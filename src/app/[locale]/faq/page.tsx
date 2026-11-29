@@ -105,7 +105,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Pulse AI yanıtları kendisi gönderir mi?',
-            a: 'Hayır. Pulse AI her geri bildirim için 2–4 cümlelik bir yanıt taslağı hazırlar; sıcak, resmi veya özür dileyen tonu siz seçersiniz. Taslağı düzenler ve onaylarsınız; hiçbir yanıt siz onaylamadan gönderilmez. Taslak hazırlamak için geri bildirim metni yapay zekâ sağlayıcısına (Anthropic, yedek olarak OpenAI) gönderilir.',
+            a: 'Hayır. Pulse AI, siz istediğinizde geri bildirim için 2–4 cümlelik bir yanıt taslağı hazırlar; sıcak, resmi veya özür dileyen tonu siz seçersiniz. Taslağı düzenler ve onaylarsınız; hiçbir yanıt siz onaylamadan gönderilmez. Taslak hazırlamak için geri bildirim metni yapay zekâ sağlayıcısına (Anthropic, yedek olarak OpenAI) gönderilir.',
             links: [{ href: p('/features/pulse-ai'), label: 'Pulse AI' }],
           },
           {
@@ -154,7 +154,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Müşteri verileri nasıl işleniyor?',
-            a: "Müşteri formunda KVKK aydınlatma onayı alınır; pazarlama izni ayrıdır ve varsayılan olarak kapalıdır. IP adresleri 90 gün sonra anonimleştirilir. Veritabanı AB'de (Frankfurt) çalışır; bazı alt işleyiciler ABD'dedir ve Veri İşleyici Sözleşmesi'nde listelenir. Pulse AI taslakları için geri bildirim metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir.",
+            a: "Müşteri formunda KVKK aydınlatma onayı alınır. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur. IP adresleri 90 gün sonra anonimleştirilir. Veritabanı AB'de (Frankfurt) çalışır; bazı alt işleyiciler ABD'dedir ve Veri İşleyici Sözleşmesi'nde listelenir. Pulse AI taslakları için geri bildirim metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir.",
             links: [
               { href: p('/kvkk'), label: 'KVKK Aydınlatma Metni' },
               { href: p('/veri-isleyici-sozlesmesi'), label: 'Veri İşleyici Sözleşmesi' },
@@ -238,7 +238,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'Does Pulse AI send replies on its own?',
-          a: 'No. Pulse AI drafts a 2–4 sentence reply for each piece of feedback, in the warm, formal or apologetic tone you choose. You edit and approve the draft; nothing is sent without your approval. To create a draft, the feedback text is sent to an AI provider (Anthropic, with OpenAI as a backup).',
+          a: 'No. When you ask, Pulse AI drafts a 2–4 sentence reply to a piece of feedback, in the warm, formal or apologetic tone you choose. You edit and approve the draft; nothing is sent without your approval. To create a draft, the feedback text is sent to an AI provider (Anthropic, with OpenAI as a backup).',
           links: [{ href: p('/features/pulse-ai'), label: 'Pulse AI' }],
         },
         {
@@ -287,7 +287,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'How is customer data handled?',
-          a: "The customer form asks for consent under KVKK, Turkey's data protection law; marketing consent is separate and off by default. IP addresses are anonymised after 90 days. The database runs in the EU (Frankfurt); some sub-processors are in the US and are listed in the Data Processing Agreement. For Pulse AI drafts, the feedback text is sent to our AI provider (Anthropic, with OpenAI as a backup).",
+          a: "The customer form asks for consent under KVKK, Turkey's data protection law. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box. IP addresses are anonymised after 90 days. The database runs in the EU (Frankfurt); some sub-processors are in the US and are listed in the Data Processing Agreement. For Pulse AI drafts, the feedback text is sent to our AI provider (Anthropic, with OpenAI as a backup).",
           links: [
             { href: p('/privacy'), label: 'Privacy policy' },
             { href: p('/veri-isleyici-sozlesmesi'), label: 'Data Processing Agreement' },

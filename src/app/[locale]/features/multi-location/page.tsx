@@ -21,12 +21,12 @@ const SLUG = 'multi-location';
 
 const META = {
   tr: {
-    title: 'Çok şubeli işletmeler ve franchise için yorum yönetimi',
+    title: 'Çok şubeli işletme ve franchise için yorum yönetimi',
     description:
       'Tüm şubelerinizi tek hesaptan yönetin: işletmeler tablosu, yazdırılabilir şube raporu, tüm platform bağlantıları tek ekranda ve şubeye göre ekip yetkisi.',
   },
   en: {
-    title: 'Review management for multi-location businesses and franchises',
+    title: 'Multi-location and franchise review management',
     description:
       'Run every location from one account: a businesses table, a printable branch report, all platform links on one screen and team access per location.',
   },

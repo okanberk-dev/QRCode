@@ -1655,7 +1655,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Pulse AI ile yanıt taslakları hazırlama',
       excerpt:
-        'Pulse AI her geri bildirim için 2–4 cümlelik yanıt taslağı hazırlar; tonu siz seçer, metni siz düzenler ve onaylarsınız. Hiçbir yanıt siz göndermeden çıkmaz.',
+        'Pulse AI istediğiniz geri bildirim için 2–4 cümlelik yanıt taslağı hazırlar; tonu siz seçer, metni siz düzenler ve onaylarsınız. Hiçbir yanıt siz göndermeden çıkmaz.',
       tags: ['pulse ai', 'yapay zeka', 'yanıt taslağı', 'ton', 'yanıt'],
       body: {
         lead: 'Pulse AI, düşük puanlı geri bildirimlere yanıt yazmayı hızlandırmak için kısa bir taslak hazırlar. Taslak bir başlangıç noktasıdır; son metni siz belirlersiniz.',
@@ -1669,9 +1669,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ],
           },
           {
-            title: 'Otomatik taslak',
+            title: 'Taslak ne zaman hazırlanır?',
             paragraphs: [
-              '**Hesabım → Pulse AI** bölümünde otomatik taslak ayarını açarsanız yeni 1–3 yıldızlı geri bildirimler için taslak kendiliğinden hazırlanır. Ayar varsayılan olarak kapalıdır; kapalıyken taslağı istediğiniz zaman elle oluşturursunuz. Varsayılan tonu da aynı bölümden seçersiniz.',
+              'Taslak yalnızca siz istediğinizde hazırlanır: yanıt kutusundaki **AI taslağı** düğmesine ya da **Taslak oluştur**a bastığınızda. Yorumu açmak yapay zekâyı çalıştırmaz. Hazırlanan taslak kaydedilir; yoruma döndüğünüzde yeniden yazılmaz. Varsayılan tonu **Hesabım → Pulse AI** bölümünden seçersiniz.',
             ],
           },
           {
@@ -1709,7 +1709,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Drafting replies with Pulse AI',
       excerpt:
-        'Pulse AI drafts a 2–4 sentence reply for each piece of feedback; you choose the tone, edit the text and approve it. No reply goes out unless you send it.',
+        'Pulse AI drafts a 2–4 sentence reply for the feedback you pick; you choose the tone, edit the text and approve it. No reply goes out unless you send it.',
       tags: ['pulse ai', 'ai', 'reply draft', 'tone', 'reply'],
       body: {
         lead: 'Pulse AI prepares a short draft to make replying to low-rated feedback faster. The draft is a starting point; you decide the final text.',
@@ -1723,9 +1723,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ],
           },
           {
-            title: 'Automatic drafts',
+            title: 'When is a draft prepared?',
             paragraphs: [
-              'If you switch on automatic drafts under **Account → Pulse AI**, a draft is prepared on its own for new 1–3 star feedback. The setting is off by default; while it is off, you create drafts by hand whenever you like. You also choose the default tone there.',
+              'A draft is only prepared when you ask for one: press **AI draft** in the reply box or **Create draft**. Opening a review does not run AI. The draft is saved and is not rewritten when you come back to the review. You choose the default tone under **Account → Pulse AI**.',
             ],
           },
           {
@@ -1790,7 +1790,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Son 7 günün ortalaması önceki dört haftaya göre en az 0,5 yıldız düştüğünde ve son 7 günde en az 5 yorum varsa pazartesi günü gelen puan düşüşü uyarısı.',
               'Deneme süresinin bitmesine 3 gün ve 1 gün kala hatırlatma.',
-              'Yeni bir cihazdan girişte ve şifreniz değiştiğinde güvenlik bildirimi.',
+              'Şifreniz değiştiğinde güvenlik bildirimi.',
             ],
           },
           {
@@ -1849,7 +1849,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'A rating-drop alert on Mondays when the last 7 days’ average is at least 0.5 stars below the previous four weeks and there were at least 5 reviews in the last 7 days.',
               'Reminders 3 days and 1 day before your trial ends.',
-              'Security notices when you sign in from a new device and when your password changes.',
+              'A security notice when your password changes.',
             ],
           },
           {
@@ -3999,24 +3999,24 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Müşteri onayları ve formda toplanan veriler',
       excerpt:
-        'Geri bildirim formu KVKK aydınlatma onayı ister; pazarlama izni ayrıdır ve varsayılan olarak kapalıdır. Form neleri ister, onaylar nasıl kaydedilir?',
+        'Geri bildirim formu yalnız KVKK aydınlatma onayı ister, kampanya izni sormaz. Form neleri ister, onaylar nasıl kaydedilir, veri sorumlusu kimdir?',
       tags: ['kvkk', 'onay', 'açık rıza', 'pazarlama izni', 'müşteri verisi'],
       body: {
         lead: 'Geri bildirim toplarken amaç, deneyimi iyileştirmek için gereken bilgiyi hukuka uygun biçimde almaktır. Buaze’nin müşteri formu buna göre tasarlanmıştır.',
         keyInsight:
-          'Form, gönderim için KVKK aydınlatma onayını ister; pazarlama izni ayrı bir kutudur ve varsayılan olarak işaretsizdir. Onaylar kayıt altına alınır.',
+          'Form, gönderim için KVKK aydınlatma onayını ister; kampanya izni sorulmaz. Onaylar kayıt altına alınır.',
         sections: [
           {
             title: 'Formda hangi bilgiler istenir?',
             paragraphs: [
-              'Özel geri bildirim formunda müşteri yorumunu ve isterse konu seçimlerini yazar; adını ve e-posta adresini bırakması isteğe bağlıdır. Herkese açık yorum bağlantısını açmak için kişisel veri gerekmez. Anketlerde ayrıca telefon numarası istenebilir.',
+              'Özel geri bildirim formunda müşteri yorumunu yazar; adını ve e-posta adresini bırakması isteğe bağlıdır. Herkese açık yorum bağlantısını açmak için kişisel veri gerekmez. Anketlerde ayrıca telefon numarası istenebilir.',
             ],
           },
           {
             title: 'Onaylar',
             items: [
               'KVKK aydınlatma onayı, formun gönderilebilmesi için gereklidir.',
-              'Pazarlama izni ayrı bir kutudur ve varsayılan olarak işaretsizdir; müşteri isterse işaretler.',
+              'Geri bildirim formu kampanya izni sormaz. Anket ve sadakat kartında kampanya izni ayrı, işaretsiz bir kutudur; müşteri isterse işaretler.',
               'Verilen onaylar, hangi metne ve ne zaman verildiğiyle birlikte kaydedilir.',
             ],
           },
@@ -4048,24 +4048,24 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Customer consent and what data is collected',
       excerpt:
-        'The feedback form asks for KVKK notice consent; marketing consent is separate and unticked by default. Learn what the form asks for and how consent is recorded.',
+        'The feedback form only asks for KVKK notice consent, not marketing consent. Learn what the form asks for, how consent is recorded and who the data controller is.',
       tags: ['kvkk', 'consent', 'privacy', 'marketing consent', 'customer data'],
       body: {
         lead: 'The aim when collecting feedback is to take the information needed to improve the experience, lawfully. Buaze’s customer form is designed with that in mind.',
         keyInsight:
-          'The form requires KVKK notice consent to submit; marketing consent is a separate box that is unticked by default. Consents are recorded.',
+          'The form requires KVKK notice consent to submit; it does not ask for marketing consent. Consents are recorded.',
         sections: [
           {
             title: 'What does the form ask for?',
             paragraphs: [
-              'In the private feedback form, the customer writes their comment and can pick topics; leaving a name and e-mail address is optional. Opening the public review link needs no personal data. Surveys can also ask for a phone number.',
+              'In the private feedback form, the customer writes their comment; leaving a name and e-mail address is optional. Opening the public review link needs no personal data. Surveys can also ask for a phone number.',
             ],
           },
           {
             title: 'Consent',
             items: [
               'KVKK notice consent is required before the form can be submitted.',
-              'Marketing consent is a separate box that is unticked by default; customers tick it only if they want to.',
+              'The feedback form does not ask for marketing consent. Surveys and the loyalty card ask for it in a separate, unticked box that customers tick only if they want to.',
               'Consents are recorded together with the text they were given for and when.',
             ],
           },
@@ -4100,7 +4100,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Hesap güvenliği: şifre, oturumlar ve erişim',
       excerpt:
-        'Aktif oturumlarınızı görüp sonlandırın, şifrenizi değiştirin, yeni cihaz uyarılarını takip edin ve ekip erişimini en dar yetkiyle sınırlayın.',
+        'Aktif oturumlarınızı görüp sonlandırın, şifrenizi değiştirin, şifre değişikliği bildirimlerini takip edin ve ekip erişimini en dar yetkiyle sınırlayın.',
       tags: ['güvenlik', 'şifre', 'oturum', 'erişim', 'hesap'],
       body: {
         lead: 'Hesap güvenliği tek bir ayardan değil, birkaç alışkanlıktan oluşur: güçlü bir şifre, açık oturumların takibi ve ekip erişiminin düzenli gözden geçirilmesi.',
@@ -4138,7 +4138,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'İki adımlı doğrulama (2FA) var mı?',
-            a: 'Şu an panelde iki adımlı doğrulama yok. Hesabınızı güçlü ve benzersiz bir şifre, oturum kontrolü ve yeni cihaz uyarılarıyla koruyun.',
+            a: 'Şu an panelde iki adımlı doğrulama yok. Hesabınızı güçlü ve benzersiz bir şifre ve düzenli oturum kontrolüyle koruyun.',
           },
           {
             q: 'Buaze benden şifremi ister mi?',
@@ -4154,7 +4154,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Account security: password, sessions and access',
       excerpt:
-        'See and end your active sessions, change your password, watch for new-device alerts and keep team access to the narrowest role each person needs.',
+        'See and end your active sessions, change your password, watch for password-change notices and keep team access to the narrowest role each person needs.',
       tags: ['security', 'password', 'session', 'access', 'account'],
       body: {
         lead: 'Account security comes from a few habits rather than a single setting: a strong password, keeping an eye on open sessions and reviewing team access regularly.',
@@ -4192,7 +4192,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Is there two-factor authentication (2FA)?',
-            a: 'There is no two-factor authentication in the panel at the moment. Protect your account with a strong, unique password, session checks and new-device alerts.',
+            a: 'There is no two-factor authentication in the panel at the moment. Protect your account with a strong, unique password and regular session checks.',
           },
           {
             q: 'Will Buaze ever ask for my password?',
@@ -4360,8 +4360,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'Yeni cihaz uyarısı aldım ama giriş yapan bendim; ne yapmalıyım?',
-            a: 'Bir şey yapmanız gerekmez. Uyarı, hesabınıza yeni bir cihazdan girildiğinde gönderilir.',
+            q: 'Şifremin değiştiğine dair e-posta aldım ama ben değiştirmedim; ne yapmalıyım?',
+            a: 'Giriş sayfasındaki "Şifremi unuttum" bağlantısıyla hemen yeni bir şifre belirleyin; şifre değişince tüm oturumlar kapanır. Ardından olanları destek adresimize yazın.',
           },
           {
             q: 'Buaze tarafında bir olay olursa bana haber verilir mi?',
@@ -4413,8 +4413,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'I got a new-device alert but it was me signing in. What should I do?',
-            a: 'Nothing. The alert is sent whenever your account is signed in from a new device.',
+            q: 'I got an e-mail saying my password changed, but I did not change it. What should I do?',
+            a: 'Set a new password right away with the "Forgot password" link on the sign-in page; changing the password ends every session. Then tell our support team what happened.',
           },
           {
             q: 'Will I be told if something happens on Buaze’s side?',

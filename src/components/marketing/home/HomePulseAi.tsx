@@ -1,14 +1,15 @@
 import Link from 'next/link';
 
 /**
- * Pulse AI section ("Ritim" `.rt-ai-*`): gradient 64 px title, a chat mock
- * with a 2 px gradient frame on the left (an "Örnek ekran" — sample screen,
+ * Pulse AI section ("Ritim" `.rt-ai-*`): 64 px title with a lime marker on
+ * the second clause, a chat mock with a 2 px graphite-to-lime frame on the left (an "Örnek ekran" — sample screen,
  * no real customer), heading + lead + four numbered steps on the right.
  * Copy follows §15: drafts only, nothing is sent until the owner approves.
  */
 const COPY = {
   tr: {
-    title: 'Pulse AI yanıt taslağını hazırlar; siz okur, düzenler ve onaylarsınız.',
+    title: 'Pulse AI yanıt taslağını hazırlar;',
+    titleMark: 'siz okur, düzenler ve onaylarsınız.',
     tabs: ['Gelen kutusu', 'Google yorumları', 'Analitik'],
     bar: 'Yanıt taslağı',
     bubble: 'Yemekler güzeldi ama siparişimiz 40 dakika gecikti.',
@@ -20,12 +21,13 @@ const COPY = {
     answerBtn: 'Düzenle ve gönder',
     sample: 'Örnek ekran',
     h3: 'Taslak hazır. Karar sizin.',
-    lead: 'Pulse AI her geri bildirim için sıcak, resmi veya özür dileyen tonda, Türkçe ya da İngilizce 2–4 cümlelik bir taslak hazırlar. Hiçbir yanıt siz onaylamadan gönderilmez.',
-    steps: ['Geri bildirim gelir.', 'Pulse AI taslak hazırlar.', 'Siz düzenler, onaylarsınız.', 'Yanıt e-postayla gider ya da panelde kalır.'],
+    lead: 'İstediğiniz geri bildirim için Pulse AI sıcak, resmi veya özür dileyen tonda, Türkçe ya da İngilizce 2–4 cümlelik bir taslak hazırlar. Hiçbir yanıt siz onaylamadan gönderilmez.',
+    steps: ['Geri bildirim gelir.', 'Taslak isteyince Pulse AI hazırlar.', 'Siz düzenler, onaylarsınız.', 'Yanıt müşteriye e-postayla gider.'],
     cta: "Pulse AI'ı inceleyin",
   },
   en: {
-    title: 'Pulse AI drafts the reply; you read it, edit it and approve it.',
+    title: 'Pulse AI drafts the reply;',
+    titleMark: 'you read it, edit it and approve it.',
     tabs: ['Inbox', 'Google reviews', 'Analytics'],
     bar: 'Reply draft',
     bubble: 'The food was great, but our order was 40 minutes late.',
@@ -37,8 +39,8 @@ const COPY = {
     answerBtn: 'Edit and send',
     sample: 'Sample screen',
     h3: 'The draft is ready. The call is yours.',
-    lead: 'Pulse AI drafts a 2–4 sentence reply to each piece of feedback, in a warm, formal or apologetic tone, in Turkish or English. Nothing is sent until you approve it.',
-    steps: ['Feedback comes in.', 'Pulse AI drafts a reply.', 'You edit and approve it.', 'The reply goes out by e-mail or stays in the panel.'],
+    lead: 'For the feedback you pick, Pulse AI drafts a 2–4 sentence reply in a warm, formal or apologetic tone, in Turkish or English. Nothing is sent until you approve it.',
+    steps: ['Feedback comes in.', 'Ask and Pulse AI drafts a reply.', 'You edit and approve it.', 'The reply goes to the customer by e-mail.'],
     cta: 'Explore Pulse AI',
   },
 } as const;
@@ -49,7 +51,7 @@ export default function HomePulseAi({ locale }: { locale: 'tr' | 'en' }) {
     <section className="rt-section rt-reveal" aria-labelledby="pulse-ai-title">
       <div className="rt-container">
         <h2 id="pulse-ai-title" className="rt-ai-title">
-          {c.title}
+          {c.title} <mark>{c.titleMark}</mark>
         </h2>
         <div className="rt-ai-grid">
           <figure>

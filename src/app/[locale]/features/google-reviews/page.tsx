@@ -19,7 +19,7 @@ const SLUG = 'google-reviews';
 
 const META = {
   tr: {
-    title: 'Google yorumları: profil analizi ve Google yorum bağlantısı',
+    title: 'Google yorumları: profil analizi ve yorum bağlantısı',
     description:
       'İşletmenizi adıyla arayın; Google puanınızı, yorum sayınızı ve 6 maddelik profil kontrol listesini görün. Google yorum bağlantınız ve QR kodunuz hazır olur.',
   },

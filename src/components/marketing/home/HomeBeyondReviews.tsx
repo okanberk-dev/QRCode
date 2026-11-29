@@ -102,10 +102,7 @@ export default function HomeBeyondReviews({ locale }: { locale: 'tr' | 'en' }) {
       <div className="rt-container">
         <div className="rt-section-head">
           <div className="rt-section-head__text">
-            <p className="rt-release-tag">
-              <b>2026</b>
-              {copy.eyebrow}
-            </p>
+            <p className="rt-eyebrow">{copy.eyebrow}</p>
             <h2 id="beyond-reviews-title" className="rt-t-h1">
               {copy.title}
             </h2>

@@ -28,7 +28,7 @@ const COPY = {
     data: {
       title: 'Müşteri verisi',
       items: [
-        'Müşteri formunda KVKK aydınlatma onayı alınır; pazarlama izni ayrıdır ve varsayılan olarak kapalıdır.',
+        'Müşteri formunda KVKK aydınlatma onayı alınır. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur.',
         'IP adresleri 90 gün sonra anonimleştirilir.',
         DATA_COPY.hosting.tr,
         `Pulse AI taslakları ve analitikteki yapay zekâ konu özetleri için ${DATA_COPY.aiSent.tr}.`,
@@ -58,7 +58,7 @@ const COPY = {
     data: {
       title: 'Customer data',
       items: [
-        "The customer form asks for consent under KVKK, Turkey's data protection law; marketing consent is separate and off by default.",
+        "The customer form asks for consent under KVKK, Turkey's data protection law. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box.",
         'IP addresses are anonymised after 90 days.',
         DATA_COPY.hosting.en,
         `For Pulse AI drafts and the AI topic summaries in analytics, ${DATA_COPY.aiSent.en}.`,

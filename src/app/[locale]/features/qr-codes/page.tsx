@@ -19,12 +19,12 @@ const SLUG = 'qr-codes';
 
 const META = {
   tr: {
-    title: 'QR kod ile yorum toplama: masa ve platform QR kodları',
+    title: 'QR kod ile yorum toplama: masa ve platform kodları',
     description:
       'Panelde masa, oda ya da platforma özel QR kod oluşturun; PNG indirin, A5 PDF yazdırın. Müşteri puan verir, geri bildirim panelinize düşer. 14 gün ücretsiz.',
   },
   en: {
-    title: 'Collect reviews with QR codes: table and platform codes',
+    title: 'Collect reviews with QR codes per table and platform',
     description:
       'Create QR codes per table, room or review platform in the panel, download PNG or print an A5 PDF. Customers rate you and feedback reaches your panel.',
   },

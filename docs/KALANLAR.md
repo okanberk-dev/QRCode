@@ -11,8 +11,8 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **PR 1 — Ölü kod + içerik doğruluğu.** Silinen dosya ve sınıflar CLAUDE.md §34.5 (2026-11-29). Düzeltilen iddialar: e-postasız geri bildirime yanıt yazılamaz (eskiden "panelde kayıt olarak kalır" yazıyordu), menü 7 tema değil 12 stil, CSV dışa aktarma 90 günle sınırlı değil, müşteri formunda kampanya izni yok.
 - [x] **PR 2 — Tanıtılmayan özellikler için sayfalar.** `/features/qr-codes`, `/features/google-reviews`, `/features/multi-location`; katalog, menü, alt bilgi, ana sayfa ürün kartları (3 sekme), `llms.txt`, site haritası.
   - [ ] İsteğe bağlı: `/features/customers` (müşteri listesi, müşteri grupları, CSV). Bugün yorum yönetimi sayfasında bir kart olarak anlatılıyor; ayrı sayfa için arama hacmi düşük.
-- [ ] **PR 3 — Tanıtım bölümlerinde estetik ince ayar.** Ana sayfa bölümleri, `FeaturePageLayout`, özellik maketleri (`features/_components/mocks.tsx`), sektör şablonu. 1440 ve 390 px ekran görüntüsüyle kontrol.
-- [ ] **PR 4 — Google dostu kontrol.** Site haritası, canonical, hreflang, JSON-LD, başlık/açıklama uzunlukları, iç bağlantılar, kırık bağlantı taraması (üretim derlemesiyle).
+- [x] **PR 3 — Tanıtım bölümlerinde estetik ince ayar + Google dostu kontrol.** Ana sayfa Pulse AI bölümü Pulse renklerine çekildi, telefonda ürün kartları yatay kayar, sohbet balonu hero düğmesini kapatmıyor, çapa hedefleri sabit menünün altında kalmıyor; Pulse AI, KVKK ve güvenlik metinleri ürünle eşitlendi; başlık/açıklama uzunlukları; 102 adreslik telefon taraması temiz.
+- [ ] **Sonraki ince ayar fikirleri (isteğe bağlı).** Ana sayfa "Nasıl çalışır" yapışkan bölümünde adımlar arası boşluk masaüstünde büyük (kaydırırken doluyor, statik görüntüde boş görünüyor); sektör sayfası şablonunun masaüstü/telefon ekran görüntüsüyle kontrolü; blog yazı sayfası okuma deneyimi.
 
 ## Bilinen ama bu planın dışında kalanlar
 

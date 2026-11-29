@@ -47,7 +47,7 @@
   --rt-grad-brand-btn: linear-gradient(90deg, #1a1a1a 0%, #0a0a0a 100%);
   --rt-grad-dark-card: linear-gradient(180deg, #0a0a0a 0%, #262626 100%);
   --rt-grad-plan-card: linear-gradient(0deg, #fafafa -10.4%, #ffffff 98.48%);
-  --rt-grad-ai: linear-gradient(94.51deg, #fed850 17.16%, #ff5006 36.53%, #dd55d2 50.03%, #e76896 59.75%, #ab8beb 67.81%, #2b4fb9 84.54%, #95caff 100%);
+  --rt-grad-ai: linear-gradient(125deg, #0a0a0a 0%, #3a3a3a 48%, #c6f24e 100%);
   --rt-scrim-bottom: linear-gradient(180deg, rgba(0,0,0,0) 66%, rgba(0,0,0,.72) 92%);
   --rt-scrim-left: linear-gradient(270deg, rgba(0,0,0,0) 39.5%, rgba(0,0,0,.7) 63%);
   --rt-scrim-card: linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,0) 55%);
@@ -167,6 +167,8 @@
 .rt-container { width: 100%; max-width: var(--rt-container); margin-inline: auto; padding-inline: var(--rt-gutter); }
 .rt-container--narrow { max-width: 1064px; }
 .rt-section { margin-bottom: var(--rt-section-gap); }
+/* Anchor targets (#features, #nasil-calisir…) land below the sticky header. */
+main [id] { scroll-margin-top: 96px; }
 
 .rt-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rt-sp-8); margin-bottom: var(--rt-sp-12); }
 .rt-section-head__text { max-width: 872px; display: grid; gap: var(--rt-sp-4); }
@@ -332,8 +334,8 @@
 .rt-hero__sub { font-size: var(--rt-fs-hero-sub); line-height: var(--rt-lh-hero-sub); max-width: 579px; }
 .rt-hero__note { font-size: 12px; line-height: 18px; opacity: .95; }
 .rt-hero__note a { text-decoration: underline; }
-.rt-hero__aside { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; }
-.rt-hero__aside a { display: inline-flex; align-items: center; gap: 6px; }
+.rt-hero__aside { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; font-size: 16px; }
+.rt-hero__aside a { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; }
 .rt-hero__aside a::after { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--rt-icon-arrow) center/contain no-repeat; mask: var(--rt-icon-arrow) center/contain no-repeat; }
 
 /* E-posta yakalama (hap input + iç buton) */
@@ -383,20 +385,21 @@
 .rt-product-card:hover .rt-product-card__arrow { background: rgba(255,255,255,.35); }
 [data-panel][hidden] { display: none !important; }
 /* ---------- 9. YAPAY ZEKÂ BÖLÜMÜ ---------- */
-.rt-ai-title { text-align: center; max-width: 1200px; margin: 0 auto 64px; font-size: var(--rt-fs-h1); line-height: var(--rt-lh-h1); background: var(--rt-grad-ai); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rt-ai-title { text-align: center; max-width: 1100px; margin: 0 auto 64px; font-size: var(--rt-fs-h1); line-height: var(--rt-lh-h1); color: var(--rt-ink-900); text-wrap: balance; }
+.rt-ai-title mark { color: inherit; background: linear-gradient(transparent 60%, rgba(198, 242, 78, .9) 60%); padding-inline: 4px; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rt-ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
 .rt-ai-chat { position: relative; border-radius: var(--rt-r-lg); padding: 2px; background: var(--rt-grad-ai); box-shadow: var(--rt-sh-float); }
 .rt-ai-chat__inner { background: #fff; border-radius: 22px; overflow: hidden; }
 .rt-ai-chat__tabs { display: flex; gap: 4px; padding: 12px 16px 0; background: var(--rt-cream); }
 .rt-ai-chat__tabs span { padding: 8px 16px; border-radius: 12px 12px 0 0; font-size: 14px; color: var(--rt-ink-700); }
-.rt-ai-chat__tabs span.is-on { background: #fff; color: var(--rt-ink-900); }
+.rt-ai-chat__tabs span.rt-is-on { background: #fff; color: var(--rt-ink-900); }
 .rt-ai-chat__bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--rt-line); font-size: 14px; }
 .rt-ai-chat__body { padding: 24px; min-height: 360px; display: grid; align-content: start; gap: 18px; }
 .rt-ai-bubble { justify-self: end; max-width: 80%; background: var(--rt-cream-3); border-radius: 18px 18px 4px 18px; padding: 12px 16px; font-size: 15px; line-height: 22px; }
 .rt-ai-thinking { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--rt-ink-700); }
-.rt-ai-thinking i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 0deg, #fed850, #ff5006, #dd55d2, #ab8beb, #2b4fb9, #95caff, #fed850); -webkit-mask: radial-gradient(circle, transparent 6px, #000 7px); mask: radial-gradient(circle, transparent 6px, #000 7px); animation: rt-spin 2.4s linear infinite; }
+.rt-ai-thinking i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 0deg, #0a0a0a, #c6f24e, #0a0a0a); -webkit-mask: radial-gradient(circle, transparent 6px, #000 7px); mask: radial-gradient(circle, transparent 6px, #000 7px); animation: rt-spin 2.4s linear infinite; }
 @keyframes rt-spin { to { transform: rotate(1turn); } }
-.rt-ai-steps-log { display: grid; gap: 8px; padding-left: 30px; font-family: "Source Code Pro", ui-monospace, monospace; font-size: 12px; line-height: 16px; color: var(--rt-ink-700); }
+.rt-ai-steps-log { display: grid; gap: 8px; padding-left: 30px; font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; line-height: 16px; color: var(--rt-ink-700); }
 .rt-ai-answer { border: 1px solid var(--rt-line); border-radius: var(--rt-r-sm); padding: 16px; display: grid; gap: 10px; font-size: 14px; line-height: 20px; }
 .rt-ai-answer strong { font-weight: 600; }
 .rt-ai-answer .rt-btn { justify-self: start; }
@@ -455,8 +458,6 @@
 .rt-chip:hover .rt-chip__peek { opacity: 1; transform: translate(-50%, 0) rotate(-4deg); }
 .rt-chips--sm .rt-chip { font-size: 18px; line-height: 24px; padding: 8px 18px; }
 /* ---------- 14. KOYU YENİLİK KARTLARI ---------- */
-.rt-release-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; margin-bottom: 16px; }
-.rt-release-tag b { font-weight: 600; padding: 2px 12px; border: 2px solid var(--rt-brand-500); border-radius: 50%; color: var(--rt-ink-900); }
 .rt-dark-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .rt-dark-card { position: relative; min-height: 550px; border-radius: var(--rt-r-md); overflow: hidden; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; background: var(--rt-grad-dark-card); isolation: isolate; }
 .rt-dark-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s var(--rt-ease); }
@@ -572,8 +573,10 @@
   .rt-segmented { gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .rt-segmented::-webkit-scrollbar { display: none; }
   .rt-segmented button { padding: 10px 18px; white-space: nowrap; }
-  .rt-product-grid { grid-template-columns: 1fr; gap: 16px; }
-  .rt-product-card { aspect-ratio: 324/453; }
+  /* Phones: one swipeable row instead of four tall cards stacked. */
+  .rt-product-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--rt-gutter); margin-inline: calc(-1 * var(--rt-gutter)); padding: 0 var(--rt-gutter) 4px; scrollbar-width: none; }
+  .rt-product-grid::-webkit-scrollbar { display: none; }
+  .rt-product-card { aspect-ratio: 296/414; scroll-snap-align: start; }
   .rt-sticky-feature__inner { grid-template-columns: 1fr; padding: 0 16px 16px; gap: 24px; }
   .rt-sticky-feature__list { padding-block: 24px; }
   .rt-sticky-feature__item { min-height: auto; font-size: 30px; line-height: 33px; }
