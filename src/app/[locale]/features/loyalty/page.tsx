@@ -222,7 +222,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       related: {
         eyebrow: 'İlgili özellikler',
         title: 'Sadakat kartıyla birlikte çalışır',
-        items: relatedFeatureLinks(['menu', 'surveys', 'review-management'], locale),
+        items: relatedFeatureLinks(['menu', 'multi-location', 'surveys'], locale),
       },
       ctaTitle: 'Sadakat kartınızı bugün kurun',
     };
@@ -381,7 +381,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     related: {
       eyebrow: 'Related features',
       title: 'Works together with the loyalty card',
-      items: relatedFeatureLinks(['menu', 'surveys', 'review-management'], locale),
+      items: relatedFeatureLinks(['menu', 'multi-location', 'surveys'], locale),
     },
     ctaTitle: 'Set up your loyalty card today',
   };

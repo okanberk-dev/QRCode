@@ -4,6 +4,8 @@ import {
   Gift,
   Link2,
   ListChecks,
+  MapPin,
+  Network,
   MessageSquareText,
   QrCode,
   Sparkles,
@@ -19,17 +21,21 @@ import {
  *
  * Paths are relative to /{locale}. Platform links live on /integrations and
  * the free generator on /solutions/qr-generator (no /features page of their
- * own).
+ * own). Panel QR codes (/features/qr-codes) are the tracked codes made in the
+ * panel, not the static generator.
  */
 
 export type FeatureId =
   | 'review-management'
+  | 'qr-codes'
+  | 'google-reviews'
   | 'pulse-ai'
   | 'analytics-reports'
   | 'menu'
   | 'surveys'
   | 'loyalty'
   | 'audit-center'
+  | 'multi-location'
   | 'platform-links'
   | 'qr-generator';
 
@@ -65,6 +71,38 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
       en: 'Ratings and comments from your QR codes in one inbox, with an instant e-mail for low ratings.',
     },
     linkLabel: { tr: 'Yorum yönetimini inceleyin', en: 'Explore review management' },
+  },
+  {
+    id: 'qr-codes',
+    path: '/features/qr-codes',
+    icon: QrCode,
+    group: 'feedback',
+    name: { tr: 'QR kodları', en: 'QR codes' },
+    summary: {
+      tr: 'Panelde üç adımda geri bildirim QR kodu oluşturun: işletme ve masa etiketi, renk ve müşterinin gideceği yorum sayfası. Kodu PNG olarak indirin ya da A5 PDF olarak yazdırın; okutmalar şube raporunda sayılır.',
+      en: 'Create a feedback QR code in the panel in three steps: business and table label, colours and the review page the customer goes to. Download it as PNG or print it as an A5 PDF; scans are counted in the branch report.',
+    },
+    short: {
+      tr: 'Masaya ve platforma özel QR kod; PNG indirme, A5 PDF yazdırma.',
+      en: 'QR codes per table and per platform, with PNG download and A5 PDF printing.',
+    },
+    linkLabel: { tr: 'QR kodlarını inceleyin', en: 'Explore QR codes' },
+  },
+  {
+    id: 'google-reviews',
+    path: '/features/google-reviews',
+    icon: MapPin,
+    group: 'feedback',
+    name: { tr: 'Google yorumları', en: 'Google reviews' },
+    summary: {
+      tr: 'İşletmenizi adıyla arayıp seçin; Google puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve 6 maddelik profil kontrol listesi panelde görünür. Google yorum bağlantınız otomatik oluşur ve QR akışınıza eklenir.',
+      en: 'Search for your business by name and pick it; your Google rating, review count, up to 5 reviews Google shares and a 6-item profile checklist appear in the panel. Your Google review link is created automatically and added to your QR flow.',
+    },
+    short: {
+      tr: 'Google puanı, yorum sayısı ve 6 maddelik profil kontrolü; yorum bağlantısı hazır.',
+      en: 'Google rating, review count and a 6-item profile check, with the review link ready.',
+    },
+    linkLabel: { tr: 'Google yorumlarını inceleyin', en: 'Explore Google reviews' },
   },
   {
     id: 'pulse-ai',
@@ -177,6 +215,22 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
       en: 'Checklists and tests your team fills in on a phone, scored for you.',
     },
     linkLabel: { tr: 'Denetim Merkezi’ni inceleyin', en: 'Explore the Audit Center' },
+  },
+  {
+    id: 'multi-location',
+    path: '/features/multi-location',
+    icon: Network,
+    group: 'operations',
+    name: { tr: 'Çok şubeli işletmeler', en: 'Multi-location' },
+    summary: {
+      tr: 'Tüm şubelerinizi tek hesapta yönetin: işletme seçiciyle geçin, işletmeler tablosunda ilgi bekleyen şubeyi görün, 7, 30 ya da 90 günlük şube raporunu PDF olarak paylaşın. Ekibinize yalnızca kendi şubelerini açın.',
+      en: 'Run all your locations in one account: switch with the business switcher, spot the location that needs attention in the businesses table and share the 7, 30 or 90-day branch report as a PDF. Give your team access to their own locations only.',
+    },
+    short: {
+      tr: 'Şubeler tek hesapta; işletmeler tablosu, PDF şube raporu ve şubeye göre ekip yetkisi.',
+      en: 'All locations in one account, with a businesses table, a PDF branch report and per-location team access.',
+    },
+    linkLabel: { tr: 'Çok şubeli kullanımı inceleyin', en: 'Explore multi-location' },
   },
   {
     id: 'qr-generator',

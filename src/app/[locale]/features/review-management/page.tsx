@@ -176,7 +176,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       related: {
         eyebrow: 'İlgili özellikler',
         title: 'Yorum yönetimiyle birlikte çalışır',
-        items: relatedFeatureLinks(['pulse-ai', 'analytics-reports', 'platform-links'], locale),
+        items: relatedFeatureLinks(['qr-codes', 'google-reviews', 'pulse-ai'], locale),
       },
       ctaTitle: 'QR geri bildirim akışınızı kurun',
     };
@@ -314,7 +314,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     related: {
       eyebrow: 'Related features',
       title: 'Works together with review management',
-      items: relatedFeatureLinks(['pulse-ai', 'analytics-reports', 'platform-links'], locale),
+      items: relatedFeatureLinks(['qr-codes', 'google-reviews', 'pulse-ai'], locale),
     },
     ctaTitle: 'Set up your QR feedback flow',
   };

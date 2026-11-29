@@ -176,7 +176,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       related: {
         eyebrow: 'İlgili özellikler',
         title: 'Analitikle birlikte çalışır',
-        items: relatedFeatureLinks(['review-management', 'pulse-ai', 'surveys'], locale),
+        items: relatedFeatureLinks(['review-management', 'multi-location', 'pulse-ai'], locale),
       },
       ctaTitle: 'Geri bildirimlerinizi ölçmeye başlayın',
     };
@@ -313,7 +313,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     related: {
       eyebrow: 'Related features',
       title: 'Works together with analytics',
-      items: relatedFeatureLinks(['review-management', 'pulse-ai', 'surveys'], locale),
+      items: relatedFeatureLinks(['review-management', 'multi-location', 'pulse-ai'], locale),
     },
     ctaTitle: 'Start measuring your feedback',
   };

@@ -87,14 +87,16 @@ export default async function MarketingFooter({ locale }: MarketingFooterProps) 
       links: [
         { label: isTr ? 'Tüm özellikler' : 'All features', href: `${base}/features` },
         { label: isTr ? 'Yorum yönetimi' : 'Review management', href: `${base}/features/review-management` },
+        { label: isTr ? 'QR kodları' : 'QR codes', href: `${base}/features/qr-codes` },
+        { label: isTr ? 'Google yorumları' : 'Google reviews', href: `${base}/features/google-reviews` },
         { label: 'Pulse AI', href: `${base}/features/pulse-ai` },
         { label: isTr ? 'QR Menü' : 'QR Menu', href: `${base}/features/menu` },
         { label: isTr ? 'Anketler' : 'Surveys', href: `${base}/features/surveys` },
         { label: isTr ? 'Sadakat kartı' : 'Loyalty card', href: `${base}/features/loyalty` },
         { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: `${base}/features/audit-center` },
         { label: isTr ? 'Analitik ve raporlar' : 'Analytics and reports', href: `${base}/features/analytics-reports` },
+        { label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location', href: `${base}/features/multi-location` },
         { label: isTr ? 'Platform bağlantıları' : 'Platform links', href: `${base}/integrations` },
-        { label: isTr ? 'Fiyatlandırma' : 'Pricing', href: `${base}/pricing` },
       ],
     },
     {
@@ -106,6 +108,7 @@ export default async function MarketingFooter({ locale }: MarketingFooterProps) 
       id: 'resources',
       title: isTr ? 'Kaynaklar' : 'Resources',
       links: [
+        { label: isTr ? 'Fiyatlandırma' : 'Pricing', href: `${base}/pricing` },
         { label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator', href: `${base}/solutions/qr-generator` },
         { label: isTr ? 'ROI hesaplayıcı' : 'ROI calculator', href: `${base}/roi` },
         { label: isTr ? 'Karşılaştırma' : 'Comparisons', href: `${base}/compare` },
