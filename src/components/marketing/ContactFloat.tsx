@@ -121,6 +121,17 @@ export function ContactFloat({ locale }: { locale: string }) {
     return () => observer.disconnect();
   }, [pathname]);
 
+  // On phones the round button waits until the visitor scrolls half a
+  // screen: in the first screen it would sit on top of the hero's sign-up
+  // button. From md: up it is always visible.
+  const [pastFold, setPastFold] = useState(false);
+  useEffect(() => {
+    const update = () => setPastFold(window.scrollY > window.innerHeight * 0.5);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [pathname]);
+
   // When the form opens, focus the first field for keyboard users.
   useEffect(() => {
     if (state === 'open') {
@@ -249,7 +260,9 @@ export function ContactFloat({ locale }: { locale: string }) {
         // bottom: 0 constant; sadece padding-bottom reflow olur → fixed
         // re-position yok. md:+ desktop'ta md:pb-0 override + md:bottom-6.
         // Pulse §11 + §38.74 + §38.160 mobile safe-area paterni reuse.
-        className="fixed right-4 bottom-0 pb-[calc(96px+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-6 md:pb-0 z-50 flex flex-col items-end gap-3 transition-[bottom,padding-bottom] duration-300 ease-out"
+        className={`fixed right-4 bottom-0 pb-[calc(16px+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-6 md:pb-0 z-50 flex flex-col items-end gap-3 transition-[opacity,transform] duration-300 ease-out ${
+          pastFold ? '' : 'max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0'
+        }`}
       >
         {showBubble && !footerInView && (
           <div
@@ -410,9 +423,9 @@ export function ContactFloat({ locale }: { locale: string }) {
       // raporu "chat baloncuğu gözükmüyor"). margin-bottom kullanılır
       // (padding-bottom outer rounded-3xl border + body shadow ile çakışır).
       // Body padding-bottom intact (form + footer için ayrı concern).
-      // Mobile margin-bottom = 96px nav clearance + safe-area; sm:+
+      // Mobile margin-bottom = 16px + safe-area (no bottom nav since §62); sm:+
       // override `sm:mb-0` ile.
-      className="bz-fade-in fixed right-4 bottom-0 left-4 z-50 mb-[calc(96px+env(safe-area-inset-bottom,0px))] sm:mb-0 flex max-h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-3xl border border-[#EDEDED] bg-white transition-[bottom,margin-bottom,max-height] duration-300 ease-out sm:left-auto sm:bottom-6 sm:right-6 sm:w-[360px]"
+      className="bz-fade-in fixed right-4 bottom-0 left-4 z-50 mb-[calc(16px+env(safe-area-inset-bottom,0px))] sm:mb-0 flex max-h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-3xl border border-[#EDEDED] bg-white transition-[bottom,margin-bottom,max-height] duration-300 ease-out sm:left-auto sm:bottom-6 sm:right-6 sm:w-[360px]"
       style={{
         boxShadow:
           '0 28px 64px -18px rgba(10,10,10,0.32), 0 4px 12px rgba(10,10,10,0.06)',

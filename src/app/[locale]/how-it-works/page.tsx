@@ -103,7 +103,7 @@ const COPY = {
         details: [
           'Eşik 4 ya da 5 yıldız olabilir',
           'Form, müşterinin tarayıcı diline göre Türkçe ya da İngilizce açılır',
-          'KVKK aydınlatma ve açık rıza onayı; pazarlama izni ayrı ve varsayılan olarak kapalı',
+          'KVKK aydınlatma ve açık rıza onayı; geri bildirim formunda kampanya izni sorulmaz',
         ],
       },
       {
@@ -212,7 +212,7 @@ const COPY = {
         details: [
           'The threshold can be 4 or 5 stars',
           'The form opens in Turkish or English, following the browser language',
-          'KVKK notice and explicit consent; marketing consent is separate and off by default',
+          'KVKK notice and explicit consent. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box',
         ],
       },
       {

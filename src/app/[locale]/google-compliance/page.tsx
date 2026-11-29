@@ -155,7 +155,7 @@ const COPY = {
       'Yorum karşılığında indirim, ikram ya da hediye vermeyin. Anketlerde gösterebileceğiniz teşekkür kuponu yalnızca anketi tamamlayana verilir ve herkese açık bir yoruma bağlanmamalıdır.',
       'Çalışanlarınıza, ailenize ya da tanıdıklarınıza yorum yazdırmayın.',
       'Müşteriden yorumunu değiştirmesini ya da silmesini istemeyin.',
-      'Kişisel verileri KVKK’ya uygun işleyin. Buaze formlarında aydınlatma metni ve açık rıza onayı bulunur; pazarlama izni ayrıdır ve varsayılan olarak kapalıdır.',
+      'Kişisel verileri KVKK’ya uygun işleyin. Buaze formlarında aydınlatma metni ve açık rıza onayı bulunur. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur.',
     ],
     faqEyebrow: 'Sık sorulan sorular',
     faqTitle: 'Google kuralları ve Buaze hakkında',
@@ -186,7 +186,7 @@ const COPY = {
       },
       {
         q: 'Formu dolduran müşterinin verileri nasıl işleniyor?',
-        a: 'Formlarda KVKK aydınlatma metni ve açık rıza onayı bulunur; pazarlama izni ayrıdır ve varsayılan olarak kapalıdır. IP adresleri 90 gün sonra anonimleştirilir. ' + DATA_COPY.hosting.tr,
+        a: 'Formlarda KVKK aydınlatma metni ve açık rıza onayı bulunur. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur. IP adresleri 90 gün sonra anonimleştirilir. ' + DATA_COPY.hosting.tr,
       },
     ],
     cta: {
@@ -284,7 +284,7 @@ const COPY = {
       'Do not give discounts, free items or gifts for reviews. A thank-you coupon you show in a survey goes to people who complete the survey and must not be tied to a public review.',
       'Do not have staff, family or friends write reviews.',
       'Do not ask customers to change or delete their review.',
-      'Process personal data in line with KVKK. Buaze forms show a notice and an explicit consent box; marketing consent is separate and off by default.',
+      'Process personal data in line with KVKK. Buaze forms show a notice and an explicit consent box. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box.',
     ],
     faqEyebrow: 'Frequently asked questions',
     faqTitle: 'About Google’s rules and Buaze',
@@ -315,7 +315,7 @@ const COPY = {
       },
       {
         q: 'How is customer data processed?',
-        a: 'Forms show a KVKK notice and an explicit consent box; marketing consent is separate and off by default. IP addresses are anonymised after 90 days. ' + DATA_COPY.hosting.en,
+        a: 'Forms show a KVKK notice and an explicit consent box. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box. IP addresses are anonymised after 90 days. ' + DATA_COPY.hosting.en,
       },
     ],
     cta: {

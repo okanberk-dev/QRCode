@@ -84,13 +84,13 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             icon: Zap,
-            title: 'İsteğe bağlı otomatik taslak',
-            body: 'Ayarlardan açarsanız yeni bir 1–3 yıldızlık geri bildirim geldiğinde taslak arka planda hazırlanır ve gelen kutusunda sizi bekler. Otomatik taslak da onayınız olmadan gönderilmez.',
+            title: 'Yalnız istediğinizde',
+            body: 'Yorumu açmak yapay zekâyı çalıştırmaz; taslak yalnız "AI taslağı" ya da "Taslak oluştur" düğmesine bastığınızda hazırlanır. Hazırlanan taslak kaydedilir, yoruma döndüğünüzde yeniden yazılmaz. Birden çok düşük puan için toplu taslak da isteyebilirsiniz.',
           },
           {
             icon: FileText,
             title: 'Kısa özet',
-            body: 'Yorum metni olan geri bildirimlerde Pulse AI olumlu noktaları, iyileştirme alanlarını ve müşterinin tekrar gelme ihtimalini kısa bir özetle gösterir.',
+            body: 'Yorum metni olan geri bildirimlerde "Özet çıkar" düğmesine bastığınızda Pulse AI olumlu noktaları, iyileştirme alanlarını ve müşterinin tekrar gelme ihtimalini kısa bir özetle gösterir.',
           },
           {
             icon: LifeBuoy,
@@ -105,7 +105,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Geri bildirimi açın',
-            body: 'Gelen kutusunda 1–3 yıldızlık bir geri bildirim seçin. Otomatik taslak açıksa Pulse AI’ın önerisi hazırdır; değilse tek tıkla taslak oluşturursunuz.',
+            body: 'Gelen kutusunda 1–3 yıldızlık bir geri bildirim seçin ve tek tıkla taslak oluşturun. Daha önce taslak istediyseniz kayıtlı taslak hazır bekler.',
           },
           {
             title: 'Tonu seçin',
@@ -220,13 +220,13 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           icon: Zap,
-          title: 'Optional automatic drafts',
-          body: 'Turn it on in settings and a draft is prepared in the background whenever new 1–3★ feedback arrives, ready in the inbox. Automatic drafts are never sent without your approval either.',
+          title: 'Only when you ask',
+          body: 'Opening a review does not run AI; a draft is only prepared when you press "AI draft" or "Create draft". The draft is saved and is not rewritten when you come back to the review. You can also request drafts for several low ratings at once.',
         },
         {
           icon: FileText,
           title: 'Short summary',
-          body: 'For feedback with a written comment, Pulse AI shows a short summary: the positives, the areas to improve and how likely the customer is to come back.',
+          body: 'For feedback with a written comment, press "Summarise" and Pulse AI shows a short summary: the positives, the areas to improve and how likely the customer is to come back.',
         },
         {
           icon: LifeBuoy,
@@ -241,7 +241,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Open the feedback',
-          body: 'Pick a piece of 1–3★ feedback in the inbox. If automatic drafts are on, Pulse AI’s suggestion is already there; if not, you create a draft with one click.',
+          body: 'Pick a piece of 1–3★ feedback in the inbox and create a draft with one click. If you asked for one before, the saved draft is waiting.',
         },
         {
           title: 'Choose a tone',
