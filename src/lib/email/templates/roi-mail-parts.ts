@@ -8,8 +8,6 @@
 import { PULSE, FONTS } from '../tokens';
 import { escapeHtml } from '../escape';
 
-/** limeDeep @ 20% over white / over limeSoft, @ 33% over limeSoft. */
-export const ROI_LIME_LINE_ON_WHITE = '#EEF7D5';
 export const ROI_LIME_LINE_ON_SOFT = '#DDF29C';
 export const ROI_LIME_LINE_STRONG = '#D4ED8A';
 /** white @ 90 / 75 / 65 / 55 % over graphite. */

@@ -8,7 +8,7 @@ import { canAccessRestaurant, resolveOwnerUserId } from '@/lib/panel-access';
 import { rateLimit } from '@/lib/rate-limit';
 import { AI_QUOTAS, checkLayeredAiQuota } from '@/lib/ai-quota';
 import { autoDraftAllowed, coerceTone, generateReplyDraft, type AiDraftTone } from '@/lib/ai-draft';
-import { buildReplyTemplate } from '@/lib/scaffolding';
+import { buildReplyTemplate } from '@/lib/reply-template';
 
 export async function POST(
   req: NextRequest,

@@ -28,9 +28,9 @@ const COPY: Record<'tr' | 'en', { title: string; lead: string; items: StickyItem
       },
       {
         title: 'Geri bildirimi yanıtlayın',
-        body: 'Özel geri bildirimler panelinize düşer. Müşteri e-posta bıraktıysa yanıtınız e-postayla gider; bırakmadıysa panelde kayıt olarak kalır.',
+        body: 'Özel geri bildirimler panelinize düşer. Müşteri e-posta bıraktıysa yanıtınızı yazar, e-postayla gönderirsiniz.',
         img: img('destek-ekip'),
-        caption: 'Yanıtınız e-postayla gider ya da panelde kalır.',
+        caption: 'Yanıtınız müşteriye e-postayla gider.',
       },
       {
         title: 'Anında e-posta uyarısı',
@@ -64,9 +64,9 @@ const COPY: Record<'tr' | 'en', { title: string; lead: string; items: StickyItem
       },
       {
         title: 'Reply to feedback',
-        body: 'Private feedback lands in your panel. If the customer left an e-mail, your reply goes by e-mail; if not, it stays on record in the panel.',
+        body: 'Private feedback lands in your panel. If the customer left an e-mail address, you write your reply and send it by e-mail.',
         img: img('destek-ekip'),
-        caption: 'Your reply goes by e-mail or stays in the panel.',
+        caption: 'Your reply goes out by e-mail.',
       },
       {
         title: 'Instant e-mail alerts',

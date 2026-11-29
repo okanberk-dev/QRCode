@@ -239,18 +239,6 @@ export function formatUsd(value: number): string {
   }).format(value);
 }
 
-/** Fetch every subscription row the revenue helpers need, plus all tiers. */
-export async function loadRevenueInputs(): Promise<{
-  subscriptions: RevenueSubscription[];
-  tiers: AdminPlanRow[];
-}> {
-  const [subscriptions, tierRows] = await prisma.$transaction([
-    prisma.billingSubscription.findMany({ select: REVENUE_SUBSCRIPTION_SELECT }),
-    prisma.subscriptionPlan.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
-  ]);
-  return { subscriptions, tiers: tierRows.map(toAdminRow) };
-}
-
 // ─── MRR trend ────────────────────────────────────────────────────────
 
 export interface MrrPoint {

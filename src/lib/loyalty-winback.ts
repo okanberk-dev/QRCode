@@ -15,7 +15,6 @@ import { plainLegalValue } from '@/lib/legal/loyalty-legal';
 import { isValidEmail } from '@/lib/validations';
 import { loyaltyUnsubscribeUrl } from '@/lib/loyalty-unsubscribe';
 
-export const WINBACK_DAY_OPTIONS = [30, 45, 60, 90] as const;
 /** Same member again only after this many days. */
 export const WINBACK_REPEAT_DAYS = 90;
 

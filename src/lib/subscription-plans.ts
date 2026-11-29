@@ -347,20 +347,6 @@ export function resolveBillingAmount(
   };
 }
 
-/**
- * Aktif paketlerin **admin-row** formatında listesi (canonical billing
- * resolver için). `getAllPlansForAdmin` zaten her şeyi döner ama
- * `MemberBillingModal` ve `/api/admin/members/[id]/billing` yalnızca aktif
- * tier'ları seçilebilir görmek ister.
- */
-export async function getActivePlansAsAdmin(): Promise<AdminPlanRow[]> {
-  const rows = await prisma.subscriptionPlan.findMany({
-    where: { isActive: true },
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-  });
-  return rows.map(toAdminRow);
-}
-
 export async function getActivePlans(locale: 'tr' | 'en'): Promise<PublicPlan[]> {
   const rows = await prisma.subscriptionPlan.findMany({
     where: { isActive: true },

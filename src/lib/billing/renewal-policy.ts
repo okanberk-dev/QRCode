@@ -90,8 +90,6 @@ export const RENEWAL_STATES: readonly RenewalState[] = [
 ];
 
 export const TERMINAL_STATES: ReadonlySet<RenewalState> = new Set<RenewalState>(['succeeded', 'lapsed', 'canceled']);
-/** The engine never makes an automatic attempt from these. */
-export const NO_AUTO_ATTEMPT_STATES: ReadonlySet<RenewalState> = new Set<RenewalState>([...TERMINAL_STATES, 'manual_review']);
 /** A payment for the period is in flight: never expire, never hard-delete without deferral. */
 export const IN_FLIGHT_STATES: ReadonlySet<RenewalState> = new Set<RenewalState>(['owner_paying', 'charging', 'awaiting_confirmation']);
 

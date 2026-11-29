@@ -329,8 +329,6 @@ export function formatMemberCode(code: string): string {
   return code.length === MEMBER_CODE_LENGTH ? `${code.slice(0, 3)} ${code.slice(3)}` : code;
 }
 
-export const CARD_TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
-
 export type LookupQuery =
   | { kind: 'token'; token: string }
   | { kind: 'code'; code: string }

@@ -15,18 +15,9 @@ export const SECTION_Y = 'py-[64px] lg:py-[112px]';
 
 export const CARD = 'rounded-[var(--rt-r-lg)] border border-[var(--rt-line)] bg-[image:var(--rt-grad-plan-card)] p-6 sm:p-8';
 
-
-export const BTN_LIME = 'rt-btn rt-btn--primary';
-
 export const BTN_DARK = 'rt-btn rt-btn--solid';
 
 export const BTN_OUTLINE = 'rt-btn rt-btn--outline';
-
-/** Outline button on a graphite background. */
-export const BTN_OUTLINE_ON_DARK = 'rt-btn rt-btn--ghost-white';
-
-/** Lime button on a graphite background (ring offset matches the surface). */
-export const BTN_LIME_ON_DARK = 'rt-btn rt-btn--white';
 
 /** Inline text link with the lime underline used across the marketing site. */
 export const TEXT_LINK = 'rt-link';

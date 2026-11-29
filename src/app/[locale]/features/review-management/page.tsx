@@ -68,7 +68,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: Inbox,
             title: 'Tek gelen kutusu',
-            body: 'QR akışından gelen her geri bildirim tek listede. Tarihe, puana ve platforma göre daraltın; okunmamış, düşük puanlı, yanıtlanmış ve beklemedeki kayıtları sekmelerle ayırın. Listeyi son 90 güne kadar CSV olarak indirebilirsiniz.',
+            body: 'QR akışından gelen her geri bildirim tek listede. Tarihe, puana ve platforma göre daraltın; okunmamış, düşük puanlı, yanıtlanmış ve beklemedeki kayıtları sekmelerle ayırın. Seçtiğiniz dönemin listesini CSV olarak indirebilirsiniz.',
           },
           {
             icon: Mail,
@@ -78,7 +78,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: Reply,
             title: 'E-postayla yanıt',
-            body: '1–3 yıldızlık geri bildirimlere panelden yanıt yazarsınız; isterseniz Pulse AI taslağını düzenleyerek kullanırsınız. Müşteri e-posta bıraktıysa yanıt ona e-postayla gider, bırakmadıysa panelde kayıt olarak kalır.',
+            body: 'Müşteri e-posta adresini bıraktıysa yanıtınızı panelden yazarsınız; isterseniz Pulse AI taslağını düzenleyerek kullanırsınız. Yanıt müşteriye e-postayla gider. E-posta bırakılmayan geri bildirimde yanıt kutusu yerine, varsa telefon numarası görünür.',
           },
           {
             icon: ShieldCheck,
@@ -164,7 +164,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Yanıtım müşteriye nasıl ulaşır?',
-            a: 'Müşteri formda e-posta adresini bıraktıysa yanıtınız ona e-postayla gönderilir. E-posta bırakılmadıysa yanıt panelde kayıt olarak saklanır. Göndermeden önce her yanıtta içerikten sorumlu olduğunuzu onaylarsınız; küfür, tehdit veya kişisel veri gibi riskli ifadeler içeren yanıtlar gönderilmez.',
+            a: 'Yanıtlar e-postayla gider: müşteri formda e-posta adresini bıraktıysa yanıtınız ona e-postayla gönderilir. E-posta bırakılmadıysa yanıt yazılamaz; müşteri telefon bıraktıysa onu arayabilirsiniz. Göndermeden önce her yanıtta içerikten sorumlu olduğunuzu onaylarsınız; küfür, tehdit veya kişisel veri gibi riskli ifadeler içeren yanıtlar gönderilmez.',
           },
           {
             q: 'Birden fazla işletmem varsa ne olur?',
@@ -206,7 +206,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: Inbox,
           title: 'One inbox',
-          body: 'Every piece of feedback from your QR flow in one list. Narrow it down by date, rating and platform and use tabs to separate unread, low-rated, replied and pending items. You can export up to the last 90 days of the list as CSV.',
+          body: 'Every piece of feedback from your QR flow in one list. Narrow it down by date, rating and platform and use tabs to separate unread, low-rated, replied and pending items. You can export the list for the period you pick as CSV.',
         },
         {
           icon: Mail,
@@ -216,7 +216,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: Reply,
           title: 'Reply by e-mail',
-          body: 'You answer 1–3★ feedback from the panel, writing the reply yourself or editing a Pulse AI draft. If the customer left an e-mail address, the reply goes to them by e-mail; if not, it stays in the panel as a record.',
+          body: 'When the customer left an e-mail address, you reply from the panel, writing it yourself or editing a Pulse AI draft, and the reply goes to them by e-mail. Feedback without an e-mail address shows the phone number, if one was left, instead of a reply box.',
         },
         {
           icon: ShieldCheck,
@@ -302,7 +302,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'How does my reply reach the customer?',
-          a: 'If the customer left an e-mail address on the form, your reply is sent to them by e-mail. If not, the reply is kept in the panel as a record. Before sending, you confirm for each reply that you are responsible for its content, and replies with risky content such as profanity, threats or personal data are not sent.',
+          a: 'Replies go out by e-mail: if the customer left an e-mail address on the form, your reply is sent to them by e-mail. Without an e-mail address there is nothing to reply to; if the customer left a phone number, you can call them. Before sending, you confirm for each reply that you are responsible for its content, and replies with risky content such as profanity, threats or personal data are not sent.',
         },
         {
           q: 'What if I have more than one business?',

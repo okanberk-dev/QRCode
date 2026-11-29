@@ -158,7 +158,3 @@ export async function isGoogleTenantAllowed(userRef: string | null | undefined):
   return allowed;
 }
 
-/** Test hook. */
-export function __resetGbpAccessMemoForTests(): void {
-  memo.clear();
-}

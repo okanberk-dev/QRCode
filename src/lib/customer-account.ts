@@ -2,7 +2,6 @@
  * Buaze customer account operations (CLAUDE.md §61): create, cards, linking
  * a card, profile sync to linked cards, deletion, account e-mails.
  */
-import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { normalizePhone, phoneLast4 } from '@/lib/loyalty';
 import { rateLimit } from '@/lib/rate-limit';
@@ -299,4 +298,3 @@ export function safeNextPath(value: unknown): string {
   return /^\/(hesap(\/[a-z-]*)?|l\/[a-z0-9-]{1,80}(\/k\/[A-Za-z0-9_-]{24,64})?)(\?[A-Za-z0-9=&_.-]*)?$/.test(value) ? value : '/hesap';
 }
 
-export const ACCOUNT_UPDATE_SELECT = CUSTOMER_SELECT satisfies Prisma.CustomerAccountSelect;

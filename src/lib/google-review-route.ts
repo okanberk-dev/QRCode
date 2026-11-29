@@ -88,8 +88,3 @@ export async function gateConnectedGoogleReviewRoute(
   return { ...base, integration, selection };
 }
 
-/** `accounts/{a}/locations/{l}/reviews/{reviewId}` rebuilt from the trusted selection. */
-export function canonicalReviewName(selection: GoogleRestaurantLocationSelection, reviewId: string): string | null {
-  if (!/^[A-Za-z0-9_-]{1,200}$/.test(reviewId)) return null;
-  return `accounts/${selection.accountId}/locations/${selection.locationId}/reviews/${reviewId}`;
-}

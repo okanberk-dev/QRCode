@@ -20,8 +20,6 @@ import { referenceFingerprint, type HmacKeys } from './vault-crypto';
 
 /** The exact pattern the gated CHECK constraint enforces. */
 export const FINGERPRINTED_REFERENCE_PATTERN = '^(rf1_[A-Za-z0-9_-]{22}|paynkolay:[A-Za-z0-9_-]{1,64})$';
-export const FINGERPRINTED_REFERENCE_RE = new RegExp(FINGERPRINTED_REFERENCE_PATTERN);
-
 export interface BackfillCounts {
   updated: number;
   conflicts: number;

@@ -217,18 +217,18 @@ export default function GuidePage({ params }: { params: Promise<{ locale: string
       titleTr: 'KVKK rızası açık olsun',
       titleEn: 'Keep KVKK consent transparent',
       bodyTr:
-        'Müşteri formundaki pazarlama izni her zaman isteğe bağlıdır; kutu işaretsiz gelir. Bildirim e-posta adresini işletme Ayarlar → Genel sekmesinden güncel tut.',
+        'Müşteri formunda yalnızca KVKK onayı istenir; kampanya izni sorulmaz. Bildirim e-posta adresini işletme Ayarlar → Genel sekmesinden güncel tut.',
       bodyEn:
-        'Marketing consent on the customer form is always optional — the box starts unticked. Keep your notification email up to date in the business Settings → General tab.',
+        'The customer form only asks for KVKK consent; it does not ask for marketing consent. Keep your notification email up to date in the business Settings → General tab.',
     },
     {
       icon: <MessageSquare size={14} strokeWidth={2} />,
       titleTr: 'Müşteriye direkt e-posta yaz',
       titleEn: 'Email customers directly',
       bodyTr:
-        'Müşteri e-posta adresi bıraktıysa yanıt formunda "Müşteriye e-posta gönder" seçeneği açılır — yanıtın doğrudan müşterinin gelen kutusuna gider.',
+        'Yanıt kutusu yalnızca müşteri e-posta adresi bıraktığında açılır; "Müşteriye e-posta gönder" işaretliyken yanıtın doğrudan müşterinin gelen kutusuna gider.',
       bodyEn:
-        'If the customer left an email address, the reply form offers "Email the customer" — your reply goes straight to their inbox.',
+        'The reply box only opens when the customer left an email address; with "Email the customer" ticked, your reply goes straight to their inbox.',
     },
   ];
 

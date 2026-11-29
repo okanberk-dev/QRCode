@@ -164,16 +164,6 @@ export async function getScopedRestaurantIdsForUserPayload(
 }
 
 /**
- * Server-component variant of `getTeamMemberRole` for pages that only hold a
- * verified `user_token` payload. `null` for the workspace owner (no gating).
- */
-export async function getTeamMemberRoleForUserPayload(
-  payload: UserTokenPayload,
-): Promise<string | null> {
-  return getTeamMemberRole(actorFromUserPayload(payload));
-}
-
-/**
  * UI gating for server pages: can this token holder change things? Workspace
  * owners always can; a team member only when their active role is not
  * `viewer`. The API layer (`canWriteRestaurant`) stays the real gate — this
@@ -343,36 +333,6 @@ export async function canDeleteRestaurant(
   if (actor.role === 'manager' && actor.source === 'admin') return true;
   if (actor.role === 'restaurant_owner') return true;
   // team_member (workspace üye) — silmek YASAK
-  return false;
-}
-
-/**
- * Faturalandırma yönetim yetkisi (§38.238).
- *
- * `resolveOwnerUserId` bir workspace'in owner id'sini AKTİF HER team
- * member için döndürür — `TeamMember.role` hiç bakılmaz. Billing route'ları
- * yalnız onu kullanınca, `viewer` etiketiyle davet edilmiş bir üye bile
- * (eski Dodo) müşteri portalına yönlendirilebiliyordu: tüm fatura geçmişi, fatura adresi, kayıtlı kart bilgisi
- * görünür; ödeme yöntemi değiştirilebilir; abonelik iptal edilebilir.
- *
- * Billing, `canWriteRestaurant`'ın kapsadığı operasyonel yazma değil,
- * `canDeleteRestaurant` sınıfı bir sahiplik aksiyonudur (para + geri
- * alınamaz iptal). Bu yüzden aynı posture uygulanır:
- *  - `superadmin` (admin source) — Buaze iç ekibi
- *  - `manager` (admin source) — admin panelinden operasyonel iş
- *  - `restaurant_owner` (user source) — workspace sahibi
- *
- * `team_member` HİÇBİR rolde (owner/manager/staff/viewer etiketi dahil)
- * faturalandırmayı yönetemez. Owner'ın ödeme yetkisi davet ettiği üyelere
- * devredilmez.
- *
- * Not: read-only billing özeti (`/api/billing/summary`) bu gate'e tabi
- * değildir — plan adını görmek workspace üyeleri için zararsız.
- */
-export function canManageBilling(actor: PanelActor): boolean {
-  if (actor.role === 'superadmin') return true;
-  if (actor.role === 'manager' && actor.source === 'admin') return true;
-  if (actor.role === 'restaurant_owner' && actor.source === 'user') return true;
   return false;
 }
 

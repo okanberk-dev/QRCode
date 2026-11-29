@@ -239,8 +239,3 @@ export function maybeSweep(now = Date.now()) {
   }
 }
 
-/**
- * Whether this process is using Upstash Redis (true) or the in-memory
- * fallback (false). Useful for diagnostics; not consumed by route logic.
- */
-export const isDistributedRateLimit = Boolean(process.env.REDIS_URL) || redis !== null;

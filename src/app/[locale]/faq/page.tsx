@@ -110,7 +110,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Müşteriye nasıl yanıt veririm?',
-            a: 'Müşteri e-posta adresini bıraktıysa yanıtınızı gelen kutusundan e-postayla gönderirsiniz; bırakmadıysa yanıtınız panelde kayıt olarak kalır. Her yanıt gönderilmeden önce otomatik bir kontrolden geçer: tehdit, hakaret veya kişisel veri içeren yanıtlar gönderilmez.',
+            a: 'Müşteri e-posta adresini bıraktıysa yanıtınızı gelen kutusundan e-postayla gönderirsiniz; e-posta bırakılmayan geri bildirime yanıt yazılmaz. Her yanıt gönderilmeden önce otomatik bir kontrolden geçer: tehdit, hakaret veya kişisel veri içeren yanıtlar gönderilmez.',
           },
         ],
       },
@@ -243,7 +243,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How do I reply to a customer?',
-          a: 'If the customer left an e-mail address, you send your reply by e-mail from the inbox; otherwise your reply is kept as a record in the panel. Every reply goes through an automatic check before it is sent: replies that contain threats, insults or personal data are not sent.',
+          a: 'If the customer left an e-mail address, you send your reply by e-mail from the inbox; feedback without an e-mail address cannot be replied to. Every reply goes through an automatic check before it is sent: replies that contain threats, insults or personal data are not sent.',
         },
       ],
     },

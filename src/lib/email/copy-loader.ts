@@ -163,11 +163,6 @@ export function invalidateMailCopyCache(key: MailTemplateKey, locale: MailLocale
   cache.delete(`${key}:${locale}`);
 }
 
-/** Test helper / admin-triggered full reset (no auth here — caller gates). */
-export function clearMailCopyCache() {
-  cache.clear();
-}
-
 /**
  * Set process-local draft override for a (key, locale). Used by admin
  * preview/test endpoints to render unsaved editor content without writing

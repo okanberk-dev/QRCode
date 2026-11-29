@@ -6,8 +6,9 @@ import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib
 import { relatedFeatureLinks } from '../_components/feature-catalog';
 import { MenuMock } from '../_components/mocks';
 
-// /features/menu — QR menu. Facts from src/lib/validations.ts (7 themes,
-// 12 badges, 12 allergens), the menu builder (drag-and-drop with touch and
+// /features/menu — QR menu. Facts from src/lib/menu-design.ts (12 styles,
+// 8 backgrounds, 6 typefaces, layout knobs, cover + tagline),
+// src/lib/validations.ts (12 badges, 12 allergens), the menu builder (drag-and-drop with touch and
 // keyboard, setup wizard, sold-out switch on the row, hide in the row menu),
 // /api/restaurants/[id]/menu/qr (PNG/SVG) and menu analytics (views,
 // category taps, item views/taps, traffic source, low-interest flags).
@@ -19,12 +20,12 @@ const META = {
   tr: {
     title: 'QR Menü: dijital menü oluşturma ve menü analitiği',
     description:
-      'Sürükle-bırak düzenleyici, 7 tema, ürün görselleri, 12 rozet ve 12 alerjen etiketiyle dijital menünüzü kurun; menü QR kodunu PNG veya SVG olarak indirin.',
+      'Sürükle-bırak düzenleyici, 12 menü stili, ürün görselleri, 12 rozet ve 12 alerjen etiketiyle dijital menünüzü kurun; menü QR kodunu PNG veya SVG olarak indirin.',
   },
   en: {
     title: 'QR Menu: digital menu builder with menu analytics',
     description:
-      'Build your digital menu with a drag-and-drop editor, 7 themes, product photos, 12 badges and 12 allergen labels, then download its QR code as PNG or SVG.',
+      'Build your digital menu with a drag-and-drop editor, 12 menu styles, product photos, 12 badges and 12 allergen labels, then download its QR code as PNG or SVG.',
   },
 } as const;
 
@@ -47,7 +48,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     return {
       eyebrow: 'QR Menü',
       title: 'QR menünüzü oluşturun, tek karekodla paylaşın',
-      lead: 'Sürükle-bırak düzenleyici, yedi tema ve ürün görselleriyle dijital menünüzü kurun; menüye özel QR kodunu basın, hangi ürünlerin ilgi gördüğünü menü analitiğinde izleyin.',
+      lead: 'Sürükle-bırak düzenleyici, 12 menü stili ve ürün görselleriyle dijital menünüzü kurun; menüye özel QR kodunu basın, hangi ürünlerin ilgi gördüğünü menü analitiğinde izleyin.',
       secondary: { href: `${base}/solutions/qr-generator`, label: 'Ücretsiz QR kod oluşturun' },
       mockCaption:
         'Örnek ekran: müşterinin telefonda gördüğü menü; kategoriler, fiyatlar, rozetler, alerjenler ve tükendi işareti.',
@@ -68,12 +69,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: LayoutGrid,
             title: 'Sürükle-bırak düzenleyici',
-            body: 'Kategori ve ürün sırasını sürükleyerek değiştirin; dokunmatik ekranda ve klavyede de çalışır. Biten ürünü satırdaki anahtarla tek dokunuşta tükendi olarak işaretleyin.',
+            body: 'Kategori ve ürün sırasını sürükleyerek değiştirin; dokunmatik ekranda ve klavyede de çalışır. Ad ve fiyatı listede yazarak düzenleyin, biten ürünü Servis görünümünde tek dokunuşla tükendi yapın. Yaptığınız her değişikliği geri alabilirsiniz.',
           },
           {
             icon: Palette,
-            title: '7 hazır tema',
-            body: 'Klasik, Modern, Şık, Gastronomi, Minimal, Bistro ve Pulse temalarından birini seçin; vurgu renginizi ve logonuzu ekleyin.',
+            title: '12 menü stili',
+            body: 'Klasik, Şık, Bistro, Sokak, Meyhane ve Gece gibi 12 stilden birini seçin; renk, zemin, yazı karakteri, ürün düzeni, logo ve kapak fotoğrafını kendinize göre ayarlayın. Seçtiğiniz renk okunmuyorsa menüde okunur tonu otomatik kullanılır.',
           },
           {
             icon: ImageIcon,
@@ -106,8 +107,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Boş bir menüde kurulum sihirbazı işletme türünüze uygun kategoriler önerir; ürün listenizi yapıştırarak toplu ekleyebilirsiniz. Fiyat, açıklama ve görselleri sonra tamamlarsınız.',
           },
           {
-            title: 'Temanızı seçin',
-            body: 'Yedi temadan işletmenize uyanı seçin, vurgu renginizi ve logonuzu ekleyin.',
+            title: 'Görünümü seçin',
+            body: '12 stilden işletmenize uyanı seçin; renginizi, logonuzu ve kapak fotoğrafınızı ekleyin. Değişiklikleri önce telefon önizlemesinde görür, sonra uygularsınız.',
           },
           {
             title: 'Yayınlayın ve QR kodu indirin',
@@ -123,7 +124,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         eyebrow: 'Kısaca',
         title: 'QR Menü bir bakışta',
         items: [
-          { value: '7', label: 'Hazır menü teması' },
+          { value: '12', label: 'Menü stili' },
           { value: '12', label: 'Ürün rozeti' },
           { value: '12', label: 'Alerjen etiketi' },
           { value: 'PNG + SVG', label: 'Menü QR kodu biçimleri' },
@@ -150,7 +151,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Menüyü güncellersem QR kodu yeniden basmam gerekir mi?',
-            a: 'Hayır. QR kod menünüzün adresini açar, içeriğini değil. Ürün, fiyat, görsel veya tema değiştirdiğinizde aynı kod güncel menüyü göstermeye devam eder.',
+            a: 'Hayır. QR kod menünüzün adresini açar, içeriğini değil. Ürün, fiyat, görsel veya stil değiştirdiğinizde aynı kod güncel menüyü göstermeye devam eder.',
           },
           {
             q: 'Menüde alerjen bilgisi gösterebilir miyim?',
@@ -183,7 +184,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   return {
     eyebrow: 'QR Menu',
     title: 'Create your QR menu and share it with one code',
-    lead: 'Build your digital menu with a drag-and-drop editor, seven themes and product photos; print its own QR code and see which items get attention in menu analytics.',
+    lead: 'Build your digital menu with a drag-and-drop editor, 12 menu styles and product photos; print its own QR code and see which items get attention in menu analytics.',
     secondary: { href: `${base}/solutions/qr-generator`, label: 'Make a free QR code' },
     mockCaption:
       'Sample screen: the menu a customer sees on their phone, with categories, prices, badges, allergens and an out-of-stock label.',
@@ -204,12 +205,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: LayoutGrid,
           title: 'Drag-and-drop editor',
-          body: 'Reorder categories and items by dragging; it works on touch screens and with the keyboard too. Mark an item out of stock with one tap on the switch in its row.',
+          body: 'Reorder categories and items by dragging; it works on touch screens and with the keyboard too. Edit names and prices right in the list and mark an item sold out with one tap in Service view. Every change can be undone.',
         },
         {
           icon: Palette,
-          title: '7 ready themes',
-          body: 'Choose from the Classic, Modern, Elegant, Gastronomy, Minimal, Bistro and Pulse themes, then add your accent colour and logo.',
+          title: '12 menu styles',
+          body: 'Pick one of 12 styles such as Classic, Elegant, Bistro, Street, Tavern and Noir, then set the colour, background, typeface, item layout, logo and cover photo yourself. If your colour would be hard to read, the menu uses a readable shade automatically.',
         },
         {
           icon: ImageIcon,
@@ -242,8 +243,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           body: 'For an empty menu, the setup wizard suggests categories for your type of business, and you can paste your item list to add it in one go. Fill in prices, descriptions and photos afterwards.',
         },
         {
-          title: 'Pick a theme',
-          body: 'Choose the one of seven themes that suits your business, then add your accent colour and logo.',
+          title: 'Choose the look',
+          body: 'Pick the one of 12 styles that suits your business and add your colour, logo and cover photo. You see each change in the phone preview first and apply it when you are happy.',
         },
         {
           title: 'Publish and download the QR code',
@@ -259,7 +260,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'In short',
       title: 'QR Menu at a glance',
       items: [
-        { value: '7', label: 'Ready menu themes' },
+        { value: '12', label: 'Menu styles' },
         { value: '12', label: 'Item badges' },
         { value: '12', label: 'Allergen labels' },
         { value: 'PNG + SVG', label: 'Menu QR code formats' },
@@ -286,7 +287,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Do I need to reprint the QR code when I update the menu?',
-          a: 'No. The QR code opens your menu’s address, not its contents. When you change items, prices, photos or the theme, the same code keeps showing the current menu.',
+          a: 'No. The QR code opens your menu’s address, not its contents. When you change items, prices, photos or the style, the same code keeps showing the current menu.',
         },
         {
           q: 'Can I show allergen information on the menu?',

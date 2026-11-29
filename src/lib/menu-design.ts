@@ -141,8 +141,6 @@ const SANS = "var(--font-inter, system-ui), system-ui, -apple-system, 'Segoe UI'
 const SERIF = "Georgia, 'Times New Roman', serif";
 /** Price style "mono" (also a whitelisted stack literal). */
 export const MENU_MONO_STACK = 'var(--font-jetbrains-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, monospace';
-export const MENU_SANS_STACK = SANS;
-
 interface Size { fs: number; lh: number }
 
 export interface TypefaceDef {

@@ -67,11 +67,6 @@ export const LOCKED_MAIL_FIELDS: Partial<Record<MailTemplateKey, Set<string>>> =
   ]),
 };
 
-export function isFieldLocked(templateKey: string, fieldKey: string): boolean {
-  const set = LOCKED_MAIL_FIELDS[templateKey as MailTemplateKey];
-  return set?.has(fieldKey) ?? false;
-}
-
 /**
  * Filter a content payload by removing any locked field values. Used by
  * the PATCH endpoint to enforce server-side write protection regardless

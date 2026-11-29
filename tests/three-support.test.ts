@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {
   capPixelRatio,
   decideThreeMode,
-  ecgPath,
-  ecgPulse,
   isSoftwareRenderer,
   shouldDrawFrame,
 } from '../src/components/marketing/three/three-support';
@@ -86,26 +84,4 @@ test('capPixelRatio: caps phones at 1.5 and desktops at 2', () => {
   assert.equal(capPixelRatio(1, 1440), 1);
   assert.equal(capPixelRatio(Number.NaN, 1440), 1);
   assert.equal(capPixelRatio(0, 390), 1);
-});
-
-test('ecgPulse: one R peak near 1 per cycle, flat baseline, periodic', () => {
-  assert.ok(ecgPulse(0.22) > 0.95, 'R peak');
-  assert.ok(Math.abs(ecgPulse(0.7)) < 0.01, 'baseline');
-  assert.ok(ecgPulse(0.245) < 0, 'S dip');
-  assert.ok(Math.abs(ecgPulse(1.22) - ecgPulse(0.22)) < 1e-9, 'periodic');
-  assert.ok(Math.abs(ecgPulse(-0.78) - ecgPulse(0.22)) < 1e-9, 'negative phase wraps');
-});
-
-test('ecgPath: compact valid SVG path inside the box, peaks drawn', () => {
-  const d = ecgPath(1200, 320, { beats: 3, amplitude: 0.3 });
-  assert.match(d, /^M0\.0 [\d.]+( L[\d.]+ -?[\d.]+)+$/);
-  assert.ok(d.length < 2500, `path stays small (${d.length} chars)`);
-  const ys = [...d.matchAll(/[ML][\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1]));
-  assert.ok(ys.every((y) => y >= 0 && y <= 320), 'y within height');
-  const xs = [...d.matchAll(/[ML]([\d.]+) /g)].map((m) => Number(m[1]));
-  assert.equal(xs[xs.length - 1], 1200, 'ends at the right edge');
-  // The R peak (ecgPulse ≈ 1) must appear: y ≈ mid − amp.
-  const mid = 320 * 0.62;
-  const amp = 320 * 0.3;
-  assert.ok(Math.min(...ys) < mid - amp * 0.95, 'R peak is sampled');
 });

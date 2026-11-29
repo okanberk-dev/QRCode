@@ -40,7 +40,6 @@ import {
  */
 
 const SCENE_LOADERS: Record<SceneName, () => Promise<SceneModule>> = {
-  'pulse-field': () => import('./scenes/pulse-field'),
   'platform-orbit': () => import('./scenes/platform-orbit'),
 };
 
