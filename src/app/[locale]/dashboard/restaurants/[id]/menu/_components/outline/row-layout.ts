@@ -32,9 +32,6 @@ export const ROW_MEDIUM =
 export const ROW_FULL =
   'pointer-fine:@2xl/outline:grid-cols-[20px_20px_40px_minmax(0,1fr)_96px_120px_32px_32px] pointer-fine:@2xl/outline:min-h-[56px]';
 
-/** Selection mode in the narrow tier: a 28 px checkbox column first (chunk 3). */
-export const ROW_NARROW_SELECT = 'grid-cols-[28px_48px_minmax(0,1fr)_auto]';
-
 // ── Cell placement per tier ──
 
 /** Photo: narrow col 1 over both lines; medium col 2; full col 3. */

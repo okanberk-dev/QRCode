@@ -31,13 +31,6 @@ export const TEMPLATE_IDS = [
 
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
-export const DEFAULT_TEMPLATE_ID: TemplateId = 'classic';
-
-/** All template IDs registered — useful for server-side validation. */
-export function getTemplateIds(): readonly string[] {
-  return TEMPLATE_IDS;
-}
-
 /** Is the provided string a valid template id in the registry? */
 export function isValidTemplateId(id: unknown): id is TemplateId {
   return typeof id === 'string' && (TEMPLATE_IDS as readonly string[]).includes(id);

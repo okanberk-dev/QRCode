@@ -137,4 +137,4 @@ export async function checkLayeredAiQuota(layers: AiQuotaLayer[]): Promise<AiQuo
   return { allowed: true, scope: 'all' };
 }
 
-export { DAY_MS as AI_QUOTA_DAY_MS, WEEK_MS as AI_QUOTA_WEEK_MS };
+export { WEEK_MS as AI_QUOTA_WEEK_MS };

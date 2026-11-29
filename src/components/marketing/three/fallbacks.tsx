@@ -1,5 +1,3 @@
-import { ecgPath } from './three-support';
-
 /**
  * Server-rendered stand-ins for the three.js scenes (CLAUDE.md §50). They are
  * what crawlers, no-JS visitors and devices that skip 3D see, and what shows
@@ -19,46 +17,6 @@ const PLATFORM_COLORS = [
   '#D32323',
   '#F94877',
 ];
-
-/** Dark band: a dotted floor with one lime heartbeat line. */
-export function PulseFieldFallback({ id = 'bz-pulse' }: { id?: string }) {
-  const width = 1200;
-  const height = 320;
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="xMidYMid slice"
-      className="h-full w-full"
-      focusable="false"
-    >
-      <defs>
-        <pattern id={`${id}-dots`} width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="7" cy="7" r="1.1" fill="#FFFFFF" fillOpacity="0.09" />
-        </pattern>
-        <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0A0A0A" stopOpacity="1" />
-          <stop offset="0.45" stopColor="#0A0A0A" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={`${id}-line`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#C6F24E" stopOpacity="0" />
-          <stop offset="0.25" stopColor="#C6F24E" stopOpacity="0.55" />
-          <stop offset="0.75" stopColor="#C6F24E" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#C6F24E" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect x="0" y={height * 0.42} width={width} height={height * 0.58} fill={`url(#${id}-dots)`} />
-      <rect x="0" y={height * 0.42} width={width} height={height * 0.58} fill={`url(#${id}-floor)`} />
-      <path
-        d={ecgPath(width, height, { beats: 3, amplitude: 0.3 })}
-        fill="none"
-        stroke={`url(#${id}-line)`}
-        strokeWidth="2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 /** Platform orbit: three tilted rings, ten brand-colored nodes, lime core. */
 export function PlatformOrbitFallback({

@@ -55,10 +55,6 @@ import { TopMentionsPolarity } from '@/components/dashboard/analytics/TopMention
 import { extractThemes, getCachedThemes } from '@/lib/analytics-themes';
 import { extractStructuredInsight, getCachedStructuredInsight } from '@/lib/weekly-structured-insight';
 import { calculateNPS, satisfactionDisplay } from '@/lib/analytics-nps';
-// §38.158 — buildWeeklyTrend + getWeeklyTrendWindow import kaldırıldı
-// (PulseTrendChart 14-haftalık görünüm sadece bu helper'ları tüketiyordu).
-// Helper dosyası lib/analytics-weekly-trend.ts orphan kaldı — gelecek
-// dashboard veya rapor surface'inde reuse ihtiyacı çıkarsa restore edilir.
 import { buildVolumeSeries } from '@/lib/volume-series';
 import {
   BACKLOG_REPLY_DAYS,

@@ -74,10 +74,6 @@ function loadRecaptchaScript(siteKey: string): Promise<void> {
   return scriptPromise;
 }
 
-export function isRecaptchaConfigured(): boolean {
-  return Boolean(SITE_KEY);
-}
-
 /**
  * Warm the reCAPTCHA Enterprise script during idle time so the first
  * `getRecaptchaToken` call on submit doesn't pay the script download +

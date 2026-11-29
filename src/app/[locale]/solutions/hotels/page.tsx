@@ -86,7 +86,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UtensilsCrossed,
           title: 'Restoran ve oda servisi için QR Menü',
           body:
-            'Otel restoranınızın ya da oda servisinizin menüsünü QR Menü ile yayınlayabilirsiniz; 7 tema, 12 rozet ve 12 alerjen etiketi hazır. Menü tek dilde yayımlanır ve sipariş almaz.',
+            'Otel restoranınızın ya da oda servisinizin menüsünü QR Menü ile yayınlayabilirsiniz; 12 menü stili, 12 rozet ve 12 alerjen etiketi hazır. Menü tek dilde yayımlanır ve sipariş almaz.',
         },
         {
           icon: UsersRound,
@@ -238,7 +238,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UtensilsCrossed,
           title: 'QR Menu for the restaurant and room service',
           body:
-            'Publish your hotel restaurant’s or room service menu with QR Menu; 7 themes, 12 badges and 12 allergen labels are ready to use. The menu is published in one language and doesn’t take orders.',
+            'Publish your hotel restaurant’s or room service menu with QR Menu; 12 menu styles, 12 badges and 12 allergen labels are ready to use. The menu is published in one language and doesn’t take orders.',
         },
         {
           icon: UsersRound,

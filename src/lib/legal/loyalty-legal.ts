@@ -11,14 +11,6 @@ import type { LegalDocumentKey, LegalLocale } from '@/lib/legal/keys';
 import { substituteLegalVariables } from '@/lib/legal/variables';
 import type { LoyaltyPortal } from '@/lib/loyalty-portal';
 
-export const LOYALTY_LEGAL_KEYS = [
-  'sadakat-uyelik-kosullari',
-  'sadakat-aydinlatma',
-  'musteri-hesabi-kosullari',
-  'musteri-hesabi-aydinlatma',
-  'sadakat-isletme-eki',
-] as const satisfies readonly LegalDocumentKey[];
-
 export interface LegalBusinessInfo {
   name: string;
   address: string | null;

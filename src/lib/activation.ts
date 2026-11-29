@@ -91,16 +91,3 @@ export function computeActivation(input: ActivationInput): ActivationResult {
   };
 }
 
-/**
- * Suggested actions — UI'da top 1-3 öneri için. Tamamlanmamış step'lerden
- * en kritik olanları sıralı döner.
- */
-export function getSuggestedSteps(
-  result: ActivationResult,
-  max = 3,
-): ActivationStep[] {
-  return result.steps
-    .filter((s) => !s.done)
-    .slice(0, max)
-    .map((s) => s.step);
-}

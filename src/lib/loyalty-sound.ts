@@ -73,10 +73,6 @@ export function unlockAudio(): void {
   }
 }
 
-export function audioUnlocked(): boolean {
-  return Boolean(ctx && ctx.state === 'running');
-}
-
 /** One bell-like partial: sine body + soft overtone, fast attack, long decay. */
 function bell(at: number, freq: number, length: number, peak: number): void {
   if (!ctx || !master) return;

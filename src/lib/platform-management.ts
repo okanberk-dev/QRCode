@@ -256,13 +256,6 @@ export const MANAGED_REVIEW_PLATFORMS: readonly ManageablePlatformDef[] =
       isManageablePlatform(platform) && platform.category === 'review',
   );
 
-export const MANAGED_SOCIAL_PLATFORMS: readonly ManageablePlatformDef[] =
-  MANAGED_PLATFORM_DEFS.filter(
-    (platform): platform is ManageablePlatformDef =>
-      isManageablePlatform(platform) &&
-      (platform.category === 'social' || platform.category === 'message'),
-  );
-
 export function getManagedPlatform(slug: string | null | undefined) {
   return MANAGED_PLATFORM_DEFS.find((platform) => platform.slug === slug);
 }

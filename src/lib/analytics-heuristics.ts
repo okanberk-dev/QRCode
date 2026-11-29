@@ -192,8 +192,3 @@ export function buildUpsellInsights(params: {
   return insights.slice(0, 6);
 }
 
-// Percentage formatting helper.
-export function formatPct(n: number, digits = 1): string {
-  if (!Number.isFinite(n)) return '—';
-  return `${(n * 100).toFixed(digits)} %`;
-}

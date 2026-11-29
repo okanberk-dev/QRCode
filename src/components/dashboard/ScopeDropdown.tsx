@@ -15,8 +15,6 @@ import { PulseMenu, PulseMenuItem } from '@/components/ui';
 
 export type DashboardScope = '7d' | '30d' | '90d' | 'ytd';
 
-export const DASHBOARD_SCOPE_VALUES: DashboardScope[] = ['7d', '30d', '90d', 'ytd'];
-
 // Rolling windows (the page counts back 7 / 30 / 90 days from now), so the
 // labels say "Son N gün" — the KPI cards below use the same words.
 const LABELS: Record<DashboardScope, { tr: string; en: string }> = {

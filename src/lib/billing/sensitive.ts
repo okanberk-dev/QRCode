@@ -55,6 +55,3 @@ export function sensitive<T extends string>(v: T): Sensitive<T> {
   return new Sensitive(v);
 }
 
-export function isSensitive(v: unknown): v is Sensitive {
-  return v instanceof Sensitive;
-}

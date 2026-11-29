@@ -109,7 +109,7 @@
   :root:has(.bz-panel) .bz-elev-3 { box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18); }
 
   /* Buttons — pills. Shared shape first, variants after. */
-  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-primary, .bz-btn-lime, .bz-btn-ghost, .bz-btn-danger, .bz-btn-warn, .bz-btn-on-dark) {
+  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-primary, .bz-btn-lime, .bz-btn-ghost, .bz-btn-danger, .bz-btn-on-dark) {
     min-height: 44px;
     padding: 0 22px;
     border-radius: 999px;
@@ -125,7 +125,7 @@
       box-shadow 200ms var(--pn-ease),
       transform 120ms var(--pn-ease);
   }
-  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-primary, .bz-btn-lime, .bz-btn-ghost, .bz-btn-danger, .bz-btn-warn, .bz-btn-on-dark):active:not(:disabled) {
+  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-primary, .bz-btn-lime, .bz-btn-ghost, .bz-btn-danger, .bz-btn-on-dark):active:not(:disabled) {
     transform: scale(0.97);
   }
   :root:has(.bz-panel) .bz-btn-sm {
@@ -168,7 +168,6 @@
 
   :root:has(.bz-panel) .bz-btn-danger { background: #FFF; color: #D92D20; border: 1px solid #F6CFCC; }
   :root:has(.bz-panel) .bz-btn-danger:hover:not(:disabled) { background: #FEF3F2; border-color: #F1A9A3; color: #B42318; }
-  :root:has(.bz-panel) .bz-btn-warn { background: #FFFAEB; color: #93370D; border: 1px solid #FEDF89; }
 
   /* On a dark surface: translucent white pill. */
   :root:has(.bz-panel) .bz-btn-on-dark {

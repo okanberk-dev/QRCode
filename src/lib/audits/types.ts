@@ -39,21 +39,3 @@ export type AuditAssignmentStatus = (typeof AUDIT_ASSIGNMENT_STATUSES)[number];
 export const AUDIT_LOCALES = ['tr', 'en'] as const;
 export type AuditLocale = (typeof AUDIT_LOCALES)[number];
 
-// Helper: bilinmeyen string güvenli normalize. Schema flexible (yeni
-// option eklerken migration yerine literal'a entry yeter), runtime
-// kötü değerleri varsayılana düşürür.
-export function isAuditSector(value: unknown): value is AuditSector {
-  return typeof value === 'string' && (AUDIT_SECTORS as readonly string[]).includes(value);
-}
-
-export function isAuditQuestionType(value: unknown): value is AuditQuestionType {
-  return (
-    typeof value === 'string' && (AUDIT_QUESTION_TYPES as readonly string[]).includes(value)
-  );
-}
-
-export function isAuditScoringMode(value: unknown): value is AuditScoringMode {
-  return (
-    typeof value === 'string' && (AUDIT_SCORING_MODES as readonly string[]).includes(value)
-  );
-}

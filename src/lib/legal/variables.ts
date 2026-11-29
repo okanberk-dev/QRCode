@@ -290,13 +290,3 @@ export function substituteLegalVariables(
   });
 }
 
-/** Bir metin içinde geçen tüm `{{KEY}}` token'larını döker (admin UI için). */
-export function extractPlaceholders(content: string): string[] {
-  const found = new Set<string>();
-  let m: RegExpExecArray | null;
-  const re = new RegExp(PLACEHOLDER_REGEX);
-  while ((m = re.exec(content)) !== null) {
-    found.add(m[1]);
-  }
-  return Array.from(found);
-}

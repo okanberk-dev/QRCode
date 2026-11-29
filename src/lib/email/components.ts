@@ -167,33 +167,10 @@ export function renderFooter(params: FooterParams = {}): string {
   `;
 }
 
-export function renderStarRow(rating: number, opts: { size?: number; color?: string } = {}): string {
-  const size = opts.size ?? 18;
-  const color = opts.color ?? PULSE.graphite;
-  const filled = '★'.repeat(Math.max(0, Math.min(5, rating)));
-  const empty = '★'.repeat(5 - Math.max(0, Math.min(5, rating)));
-  return `<span style="font-size:${size}px;letter-spacing:2px;color:${color};white-space:nowrap;">${filled}<span style="color:${PULSE.n300};">${empty}</span></span>`;
-}
-
 export interface StatCell {
   label: string;
   value: string;
   delta?: string;
-}
-
-export function renderStatGrid(stats: StatCell[], opts: { dark?: boolean } = {}): string {
-  const dark = !!opts.dark;
-  const labelColor = dark ? PULSE.n400 : PULSE.n500;
-  const valueColor = dark ? PULSE.pure : PULSE.graphite;
-  const borderColor = dark ? PULSE.n800 : PULSE.n200;
-  const cells = stats.map((s, i) => `
-    <td class="stack-col" valign="top" style="padding:0 16px;${i === 0 ? 'padding-left:0;' : ''}${i === stats.length - 1 ? 'padding-right:0;' : `border-right:1px solid ${borderColor};`}width:${Math.floor(100 / stats.length)}%;">
-      <div style="font-family:${FONTS.label};font-size:10px;letter-spacing:0.12em;font-weight:600;color:${labelColor};text-transform:uppercase;">${s.label}</div>
-      <div style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.02em;color:${valueColor};line-height:1.05;margin-top:6px;">${s.value}</div>
-      ${s.delta ? `<div style="margin-top:6px;font-size:12px;color:${PULSE.lime};font-weight:500;">${s.delta}</div>` : ''}
-    </td>
-  `).join('');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row"><tr>${cells}</tr></table>`;
 }
 
 export function renderH1(text: string, opts: { color?: string; size?: number } = {}): string {
@@ -338,26 +315,6 @@ export interface TimelineItem {
   label: string;
   body: string;
   status?: 'done' | 'current' | 'pending';
-}
-
-export function renderTimeline(items: TimelineItem[]): string {
-  const rows = items.map((it, i) => {
-    const status = it.status ?? (i === 0 ? 'done' : i === 1 ? 'current' : 'pending');
-    const dotColor = status === 'done' ? PULSE.graphite : status === 'current' ? PULSE.lime : PULSE.n300;
-    const dotBorder = status === 'current' ? `border:2px solid ${PULSE.graphite};` : '';
-    const lineColor = PULSE.n200;
-    return `<tr>
-      <td valign="top" align="center" style="width:32px;padding:6px 0;">
-        <div style="width:12px;height:12px;background:${dotColor};${dotBorder}border-radius:50%;display:inline-block;line-height:1;"></div>
-        ${i === items.length - 1 ? '' : `<div style="width:2px;background:${lineColor};height:36px;margin:4px auto 0;"></div>`}
-      </td>
-      <td valign="top" style="padding:6px 0 6px 16px;">
-        <div style="font-family:${FONTS.label};font-size:11px;letter-spacing:0.12em;color:${status === 'done' ? PULSE.graphite : PULSE.n500};text-transform:uppercase;font-weight:500;">${escapeHtmlInline(it.label)}</div>
-        <div style="font-family:${FONTS.body};font-size:14px;color:${PULSE.graphite};margin-top:2px;line-height:1.5;">${escapeHtmlInline(it.body)}</div>
-      </td>
-    </tr>`;
-  }).join('');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${rows}</table>`;
 }
 
 // Local re-export of escape helper to avoid a `./escape` round-trip on every

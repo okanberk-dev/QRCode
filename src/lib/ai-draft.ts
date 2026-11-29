@@ -8,7 +8,7 @@
 // endpoint when the owner sends.
 import { prisma } from '@/lib/prisma';
 import { chatCompletion, hasOpenAIKey } from '@/lib/openai';
-import { buildReplyTemplate } from '@/lib/scaffolding';
+import { buildReplyTemplate } from '@/lib/reply-template';
 import { AI_QUOTAS, checkLayeredAiQuota, type AiQuotaLayer } from '@/lib/ai-quota';
 
 export type AiDraftTone = 'warm' | 'formal' | 'apologetic';

@@ -10,7 +10,7 @@
  * ThreeStage imports it eagerly.
  */
 
-export type SceneName = 'pulse-field' | 'platform-orbit';
+export type SceneName = 'platform-orbit';
 
 /**
  * WebGL2 context attributes per scene. ThreeStage creates the context with
@@ -18,16 +18,6 @@ export type SceneName = 'pulse-field' | 'platform-orbit';
  * rasterisers are skipped) and hands the same context to the scene.
  */
 export const SCENE_CONTEXT_ATTRIBUTES: Record<SceneName, WebGLContextAttributes> = {
-  // Points only, additive, no depth sorting needed.
-  'pulse-field': {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power',
-    failIfMajorPerformanceCaveat: true,
-  },
   // Meshes + lines: depth and antialiasing matter.
   'platform-orbit': {
     alpha: true,

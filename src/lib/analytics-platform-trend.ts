@@ -49,8 +49,6 @@ export interface BuildPlatformDailyTrendOptions {
   now?: Date;
 }
 
-const KNOWN_PLATFORMS = new Set(['google', 'tripadvisor']);
-
 /**
  * Window'daki feedback'leri günlük buckets'a böler, her gün için 4-bucket
  * platform breakdown üretir.
@@ -143,5 +141,3 @@ export function aggregatePlatformTotals(points: PlatformDailyPoint[]): {
   );
 }
 
-/** Whitelist export — yeni platform eklendiğinde bu set güncellenir. */
-export const PLATFORM_TREND_KNOWN_KEYS = KNOWN_PLATFORMS;

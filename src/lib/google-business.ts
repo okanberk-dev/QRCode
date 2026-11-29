@@ -301,12 +301,6 @@ export function withSelectedGoogleLocation(
   };
 }
 
-export async function getGoogleIntegrationForActor(actor: PanelActor) {
-  return prisma.googleIntegration.findUnique({
-    where: { userId: googleOwnerRef(actor) },
-  });
-}
-
 /**
  * Resolve the Google integration a restaurant's panel surfaces should use.
  *

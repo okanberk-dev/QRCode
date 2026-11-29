@@ -106,16 +106,6 @@ export function placeMapsUrl(placeId: string): string {
   return `https://www.google.com/maps/search/?api=1&query=_&query_place_id=${encodeURIComponent(placeId)}`;
 }
 
-/** Hostname-only label of an https/http URL (for compact link text). */
-export function hostLabel(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    return new URL(url).hostname.replace(/^www\./i, '') || null;
-  } catch {
-    return null;
-  }
-}
-
 // ─────────────────────────────────────────────────────────────────────────
 // Response validation (defence in depth: the server already normalises)
 // ─────────────────────────────────────────────────────────────────────────

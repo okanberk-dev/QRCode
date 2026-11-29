@@ -16,11 +16,6 @@
  * Pure: no Prisma, no React — tests pin the math (tests/feedback-metrics.test.ts).
  */
 
-/** Prisma `where` fragment for "feedback, not a redirect event". */
-export const FEEDBACK_ONLY = { redirected: false } as const;
-/** Prisma `where` fragment for redirect events. */
-export const REDIRECTS_ONLY = { redirected: true } as const;
-
 /** A reply can be sent: the customer left an e-mail (replies go out by e-mail). */
 export function hasReplyChannel(email: string | null | undefined): boolean {
   return typeof email === 'string' && email.trim() !== '';
@@ -352,7 +347,3 @@ export function redirectBadgeLabel(platform: string | null | undefined, isTr: bo
   return isTr ? `${name}${TR_DATIVE[key]} yönlendirildi` : `Sent to ${name}`;
 }
 
-/** Display name for a customer without one (or without consent). */
-export function anonymousName(isTr: boolean): string {
-  return isTr ? 'İsimsiz' : 'Unnamed';
-}

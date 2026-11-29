@@ -40,7 +40,6 @@ export const OPTIONS_MAX = 6;
 export const TITLE_MAX = 140;
 export const DESCRIPTION_MAX = 1000;
 export const THANK_YOU_MAX = 600;
-export const KVKK_TEXT_MAX = 4000;
 export const QUESTION_TEXT_MAX = 280;
 export const OPTION_TEXT_MAX = 80;
 export const MAX_QUESTIONS_PER_SURVEY = 30;

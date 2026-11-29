@@ -14,7 +14,6 @@ import {
   OPTIONS_MIN,
   OPTION_TEXT_MAX,
   QUESTION_TEXT_MAX,
-  SURVEY_QUESTION_TYPES,
   THANK_YOU_MAX,
   TITLE_MAX,
   findNewOptionDuplicates,
@@ -114,8 +113,6 @@ export const ACCENT_SWATCHES: ReadonlyArray<{ hex: string; tr: string; en: strin
   { hex: '#A855F7', tr: 'Mor', en: 'Purple' },
   { hex: '#0EA5E9', tr: 'Gök mavisi', en: 'Sky blue' },
 ];
-
-export const QUESTION_TYPE_ORDER: ReadonlyArray<SurveyQuestionType> = SURVEY_QUESTION_TYPES;
 
 export const QUESTION_TYPE_LABELS: Record<SurveyQuestionType, { tr: string; en: string }> = {
   rating: { tr: 'Yıldız puanı', en: 'Star rating' },

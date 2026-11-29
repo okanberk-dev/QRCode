@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import type { BillingLocale } from './billing-format';
-import { nextWindowSlot, RENEWAL_POLICY } from './renewal-policy';
 import { stripDigitRuns } from './renewal-store-prisma';
 
 /**
@@ -123,45 +122,6 @@ export interface AutoRenewOffer {
   textHash: string;
   terms: AutoRenewTerms;
   cardHandle: string;
-}
-
-const HOUR_MS = 60 * 60_000;
-
-/**
- * The server's offer for the panel enable path (§8.3 step 4). The first
- * charge is the first window slot at or after max(E, now + 72 h): never
- * before the period end (D4) and never sooner than the 72 h notice the text
- * promises (D5) — so the date shown can always be honoured.
- */
-export function buildAutoRenewOffer(
-  input: {
-    plan: { id: string; name: string };
-    amountMinor: number;
-    renewsAt: Date;
-    card: { handle: string; last4: string | null };
-    legalDocVersions: Record<string, string>;
-  },
-  locale: BillingLocale,
-  now: Date,
-): AutoRenewOffer {
-  const first = nextWindowSlot(new Date(Math.max(input.renewsAt.getTime(), now.getTime() + RENEWAL_POLICY.minNoticeHours * HOUR_MS)));
-  const terms: AutoRenewTerms = {
-    version: AUTO_RENEW_CONSENT_VERSION,
-    locale: locale === 'en' ? 'en' : 'tr',
-    planId: input.plan.id,
-    planName: input.plan.name,
-    amountMinor: input.amountMinor,
-    cycle: 'monthly',
-    firstChargeDate: first.toISOString(),
-    last4: input.card.last4,
-    noticeHours: 72,
-    retryGapHours: 48,
-    graceHours: 120,
-    maxAttempts: 3,
-    legalDocVersions: { ...input.legalDocVersions },
-  };
-  const text = autoRenewConsentText(terms);
-  return { textVersion: AUTO_RENEW_CONSENT_VERSION, text, textHash: consentTextHash(text), terms, cardHandle: input.card.handle };
 }
 
 /** Legal documents a billing consent refers to (LegalDocument CMS keys). */

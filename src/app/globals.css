@@ -363,20 +363,8 @@ body {
   .pulse-blog-lead::first-letter { font-size: 88px; }
 }
 
-/* Card hover lift — gentle Y-axis nudge + shadow ramp.
- * Used on solution / feature / pricing tiles. */
-.pulse-card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.15s ease;
-}
-.pulse-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 40px -20px rgba(10, 10, 10, 0.18);
-  border-color: #0A0A0A;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pulse-btn-dark:active,
-  .pulse-card-hover:hover {
+  .pulse-btn-dark:active {
     transform: none !important;
   }
 }
@@ -454,7 +442,6 @@ body {
   from { transform: translateX(100%); }
   to   { transform: translateX(0); }
 }
-
 
 /* §38.69 — Mobile bottom sheet (UserDashboardShell "More") aşağıdan slide-in */
 @keyframes bz-mob-sheet-in {
@@ -605,22 +592,6 @@ body {
 /* iOS notch / home-indicator safe-area utilities — used by sticky bottom
  * nav and right-anchored drawers. Composes with Tailwind padding classes. */
 .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.pl-safe { padding-left:  env(safe-area-inset-left,  0px); }
-.pr-safe { padding-right: env(safe-area-inset-right, 0px); }
-
-/* Smooth accordion body — used by mobile nav drawer sections so
- * expand/collapse glides instead of hard-cutting. Capped at 720px to
- * cover the longest section (8-item solutions list with CTA). */
-.accordion-body {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-}
-.accordion-body.open { max-height: 720px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .accordion-body { transition: none; }
-}
 
 /* Hide scrollbar for clean inputs */
 input::-webkit-outer-spin-button,
@@ -667,9 +638,6 @@ input::-webkit-inner-spin-button {
    `translate-y-[-1px]` lift effect. Pulse lime accent + graphite
    palette sabit; sadece "design dili" polish. */
 
-.bz-elev-2 {
-  box-shadow: 0 4px 16px rgba(10, 10, 10, 0.06);
-}
 .bz-elev-3 {
   box-shadow: 0 12px 32px rgba(10, 10, 10, 0.10);
 }
@@ -680,35 +648,6 @@ input::-webkit-inner-spin-button {
   transition-property: transform, box-shadow, background-color, border-color, color, opacity;
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-
-/* Stage 80 §38.160 + Stage 81 §38.161 — Mobile foundation utility'leri.
-   Owner + admin panel mobile uplift (CLAUDE.md §25.5 + §38.74 + §38.77
-   paterni reuse). "Uygulama gibi" rahat mobil deneyim için:
-
-   .bz-touch-target — WCAG 2.5.5 (Target Size Level AA) minimum
-   44×44 touch target. Mobile-only kuvvetli garanti; desktop
-   mevcut Tailwind class'ları intact bırakır (sm:+ override caller
-   tarafında `sm:min-h-0 sm:min-w-0` ile iptal edilir).
-
-   Stage 81 §38.161 cleanup — `.bz-safe-bottom` + `.bz-mobile-sticky-action`
-   utility'leri silindi (CLAUDE.md §38.49 dead utility class disipline).
-   Mevcut callsite'larda farklı semantic kullanılıyor:
-   - UserDashboardShell line 985: `pb-[calc(96px+env(safe-area-inset-bottom,0px))]`
-     (96px bottom nav + safe-area composite, .bz-safe-bottom max(16px,...)
-     paterniyle uyumsuz)
-   - UnsavedChangesBar: `paddingBottom: 'env(safe-area-inset-bottom)'`
-     (no max() guard; .bz-safe-bottom migration UX değiştirir)
-   - .bz-mobile-sticky-action: 0 callsite, restaurants "Yeni İşletme"
-     CTA Stage 80 §38.160 DEFER kararı (PageHeader actions slot zaten
-     doğal pozisyon). Adopt zorlama scope creep.
-   Gelecek pratik adopt yer çıkarsa CLAUDE.md §38.61 paterni reuse
-   ile yeniden eklenebilir.
-*/
-.bz-touch-target {
-  min-height: 44px;
-  min-width: 44px;
 }
 
 /* ── Buttons ── */
@@ -793,23 +732,6 @@ input::-webkit-inner-spin-button {
 .bz-btn-danger:focus-visible { box-shadow: 0 0 0 3px rgba(220,38,38,0.18); }
 .bz-btn-danger:disabled { background: #F5F5F5; border-color: #EDEDED; color: #A3A3A3; cursor: not-allowed; transform: none; }
 
-.bz-btn-warn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  background: #FFFBEB; color: #92400E;
-  min-height: 38px;
-  font-size: 13px; font-weight: 600;
-  padding: 9px 14px; border-radius: 999px;
-  border: 1px solid #FDE68A;
-  cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
-  font-family: var(--font-body);
-  white-space: nowrap;
-  outline: none;
-}
-.bz-btn-warn:hover { background: #FEF3C7; border-color: #FCD34D; color: #78350F; }
-.bz-btn-warn:active { transform: scale(0.98); }
-.bz-btn-warn:focus-visible { box-shadow: 0 0 0 3px rgba(217,119,6,0.18); }
-.bz-btn-warn:disabled { background: #F5F5F5; border-color: #EDEDED; color: #A3A3A3; cursor: not-allowed; transform: none; }
-
 .bz-btn-on-dark {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   background: rgba(255,255,255,0.08); color: #FFFFFF;
@@ -869,7 +791,6 @@ input::-webkit-inner-spin-button {
   .bz-btn-lime,
   .bz-btn-ghost,
   .bz-btn-danger,
-  .bz-btn-warn,
   .bz-btn-on-dark {
     min-height: 44px;
   }
@@ -1145,16 +1066,9 @@ select.bz-input option:checked {
 }
 .bz-fade-in { animation: bz-fade-in 220ms ease both; }
 
-/* ── Menu Studio: row flash + toast entrance (menu spec §15.6) ──
- * `bz-row-flash` marks a row that was just saved / added / moved;
- * `bz-toast-in` is the single toast bar's entrance. Reduced motion: the
- * toast simply appears, and the flash becomes a static lime tint for the
- * same 900ms (no fade). */
-@keyframes bz-row-flash {
-  from { background-color: #EAF9B8; }
-  to { background-color: transparent; }
-}
-.bz-row-flash { animation: bz-row-flash 900ms ease-out 1; }
+/* ── Menu Studio: toast entrance (menu spec §15.6) ──
+ * `bz-toast-in` is the single toast bar's entrance; with reduced motion the
+ * toast simply appears. */
 @keyframes bz-toast-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -1162,7 +1076,6 @@ select.bz-input option:checked {
 .bz-toast-in { animation: bz-toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) {
   .bz-toast-in { animation: none !important; }
-  .bz-row-flash { animation: bz-row-flash 900ms steps(1, end) 1 !important; }
 }
 
 /* §38.101 — `.bz-side-item-active` removed (0 callsite — sidebar nav
@@ -1199,8 +1112,6 @@ select.bz-input option:checked {
  * DASHBOARD_DESIGN.md); `.bz-side-cta`, `.bz-user-menu*`, `.bz-progress`,
  * `.bz-wordmark`, `.bz-lift`, `.bz-elev-1` and the drawer keyframe went with
  * them. */
-
-
 
 /* ── Generic dropdown menu primitive (panel scope) ──
  * Used by native action menus, workspace switcher, PulseSelect listbox,
@@ -1362,7 +1273,6 @@ select.bz-input option:checked {
   .bz-menu-backdrop { display: none; }
 }
 
-
 /* Panel look (owner + admin) lives in src/components/panel/pano/pano.css
  * ("Pano", docs/design/DASHBOARD_DESIGN.md). The old §49 shadcn override
  * block was removed with it. */
@@ -1423,7 +1333,7 @@ select.bz-input option:checked {
  *   - bz-eyebrow / bz-tnum  → mevcut .pulse-eyebrow / Tailwind tabular-nums
  *   - bz-avatar--lg/xl/soft → Avatar primitive size/color prop
  *   - bz-kpi*               → <StatCard> primitive (CLAUDE.md §23.3)
- *   - bz-chip               → PulseRangeToggle inline Tailwind
+ *   - bz-chip               → inline Tailwind
  *   - bz-stars*             → <StarRow> primitive
  *   - bz-spark*             → <Sparkline> primitive (custom inline SVG)
  *   - bz-bottomnav*         → MobileBottomNav inline Tailwind
@@ -1642,13 +1552,12 @@ select.bz-input option:checked {
 @keyframes bzm-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bzm-splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 .bzm-sheet-in { animation: bzm-sheet-in 260ms cubic-bezier(.2,.8,.2,1) both; }
-.bzm-pop-in { animation: bzm-pop-in 220ms cubic-bezier(.2,.8,.2,1) both; }
 .bzm-fade-in { animation: bzm-fade-in 180ms cubic-bezier(.2,.8,.2,1) both; }
 @container sheet (min-width: 36rem) {
   .bzm-sheet-in { animation-name: bzm-pop-in; animation-duration: 220ms; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bzm-sheet-in, .bzm-pop-in, .bzm-fade-in { animation: none !important; }
+  .bzm-sheet-in, .bzm-fade-in { animation: none !important; }
   [data-menu-splash] { display: none !important; }
   [style*='bzm-splash-out'] { animation: none !important; }
 }

@@ -321,8 +321,7 @@ src/
 │   └── ...                    # client-image, format, help-articles, sectors, totp, vb.
 ├── hooks/                     # Paylaşılan React hooks
 ├── types/                     # Cross-cutting TypeScript types
-├── middleware.ts              # Auth + locale + rate-limit gate
-└── proxy.ts                   # Firebase Auth proxy yardımcıları
+└── middleware.ts              # Auth + locale + rate-limit gate
 prisma/
 ├── schema.prisma              # Tüm modeller
 └── seed-case-studies.ts       # Case-study seed (manuel runner)
@@ -925,7 +924,7 @@ Tüm motion `prefers-reduced-motion: reduce` altında devre dışı (globals.css
 
 ### Marketing component'leri (`src/components/marketing/`)
 
-Güncel (2026-11-26, §62): `MarketingFooter` / `MarketingNavbar(Client)`, `ritim/` (`ritim.css`, `interactive.tsx`, `icons.tsx`, `media.ts`), `NewsletterSignup`, `ContactFloat`, `BuazeLogo`, `PlatformLogo`, `FeaturePageLayout`, `SolutionPageLayout`, `ComparisonLayout`, klasörler `home/`, `commercial/`, `company/`, `footer/`, `heroes/`, `three/`. **Silindi, geri ekleme**: `AnimatedCounter`, `MarqueeRow`, `StickyCtaBar`, `SocialProofToast`, `VideoModal`, `WatchDemoButton`, `HomeIndustryTabs`, `LiveReviewTicker`, `HomeHeroDashboard`, `HomeHero`, `PulseIllustrations`, `FooterLiveTicker`, `PricingFaq`, hero varyantları (`HeroStarClimb`, `HeroParallax`, `HeroVariantPicker`, `NEXT_PUBLIC_HERO_VARIANT`) ve `src/components/animations/` klasörünün tamamı (§34.5); 2026-11-26'da `MobileBottomNav`, `heroes/HeroStage` + `hero-helpers` (+ testi), `three/FooterPulseHorizon`, `home/SectionHeader` (§62).
+Güncel (2026-11-26, §62): `MarketingFooter` / `MarketingNavbar(Client)`, `ritim/` (`ritim.css`, `interactive.tsx`, `icons.tsx`, `media.ts`), `NewsletterSignup`, `ContactFloat`, `BuazeLogo`, `PlatformLogo`, `FeaturePageLayout`, `SolutionPageLayout`, klasörler `home/`, `commercial/`, `company/`, `footer/`, `heroes/`, `three/`. **Silindi, geri ekleme**: `AnimatedCounter`, `MarqueeRow`, `StickyCtaBar`, `SocialProofToast`, `VideoModal`, `WatchDemoButton`, `HomeIndustryTabs`, `LiveReviewTicker`, `HomeHeroDashboard`, `HomeHero`, `PulseIllustrations`, `FooterLiveTicker`, `PricingFaq`, hero varyantları (`HeroStarClimb`, `HeroParallax`, `HeroVariantPicker`, `NEXT_PUBLIC_HERO_VARIANT`) ve `src/components/animations/` klasörünün tamamı (§34.5); 2026-11-26'da `MobileBottomNav`, `heroes/HeroStage` + `hero-helpers` (+ testi), `three/FooterPulseHorizon`, `home/SectionHeader` (§62).
 
 ### Faz log'u
 
@@ -2383,7 +2382,6 @@ Buaze yardım merkezi **hybrid** veri kaynağıyla çalışır: Prisma `HelpArti
 | Veri | `src/lib/help-articles.ts` | Static makale array'i + helper fonksiyonlar (`getStaticHelpArticles`, `getStaticHelpArticle`, `getStaticHelpCategoryCounts`, `getStaticPopularHelpArticles`, `searchStaticHelpArticles`) |
 | Taksonomi | `src/lib/help-categories.ts` | 8 kategori (slug, symbol, TR/EN title + desc) |
 | Public sayfalar | `src/app/[locale]/help/page.tsx`, `category/[slug]/page.tsx`, `[slug]/page.tsx`, `search/page.tsx` | Pulse: pure white + graphite + lime |
-| Public API | `src/app/api/help/articles/route.ts` | `?slug=`, `?category=`, `?search=`, default mode |
 
 **8 kategori**: getting-started, qr-codes, review-management, integrations, team-roles, billing, api-webhook, security-kvkk.
 
@@ -3746,6 +3744,7 @@ Detaylı bağlam için `git log` + PR referansı. Bu tablo sadece "neyin silindi
 | 2026-05-02 | — | Image attribute sweep — 18 raw `<img>` → `loading="lazy" decoding="async"` (below-fold) veya sadece `decoding="async"` (LCP candidate hero/menu logo) |
 | 2026-05-02 | — | Auth flow paralelize — login + Google sign-in 4-tetik `Promise.all` (reCAPTCHA + rate-limit IP/email + findUnique). bcrypt sequential intact. |
 | 2026-11-26 | §38.270 | "Ritim" pazarlama tasarımı: `MobileBottomNav`, `heroes/HeroStage`, `heroes/hero-helpers` (+ `tests/hero-helpers.test.ts`), `three/FooterPulseHorizon`, `home/SectionHeader`. Geri eklenmez; yeni pazarlama bileşeni `ritim/` sınıflarıyla yazılır (§62). |
+| 2026-11-29 | §38.282 | Ölü kod: `src/proxy.ts` (Next 15 okumuyor, `middleware.ts` asıl), `src/lib/anim/*` (+2 test), `src/lib/scaffolding.ts` (`buildReplyTemplate` artık doğrudan `@/lib/reply-template`), `analytics-weekly-trend.ts` (+test), `PulseRangeToggle`, `ComparisonLayout`, `RtVTabs`, `/api/help/articles` (çağıran yok), kökteki boş `0` dosyası, ~55 hiç kullanılmayan export, ritim.css'te ~170 satır paket sınıfı, globals.css'te `accordion-body`, `bz-btn-warn`, `bz-elev-2`, `bz-row-flash`, `bz-touch-target`, `pulse-card-hover`, `pl/pr-safe`. Geri eklenmez. |
 | 2026-11-20 | §38.260 | Eski menü oluşturucu bileşenleri (Menu Studio ile değiştirildi): `_components/BulkAddModal`, `CategoryMenu`, `CategoryModal`, `CategoryNav`, `ItemEditorModal`, `ItemList`, `MenuDesignModal` (kaydet-tıklayınca görünüm; yerine yerel taslak + Uygula), `MenuItemRow`, `MenuLivePreview`, `MenuSetupWizard`, `MenuShareModal`, `MenuStatusBar`, `SortableCategoryRow`, `SwitchRow`, `menu-copy.ts` (`buildMenuCopy`; yerine `menu-i18n.ts`), `useMenuBuilder.ts` (yerine `data/*`); `menu-ui.ts` `MENU_INPUT_CLASS`, `MENU_LABEL_CLASS`, `copyText`. Geri eklenmez; yeni menü yüzeyi §12.1 klasör yapısına girer. |
 | 2026-11-14 | §38.254 | Pazarlama sitesi yeniden yazımı: `src/components/animations/` (tümü), `HomeHero`, `HomeIndustryTabs`, `MarqueeRow`, `StickyCtaBar`, `WatchDemoButton`, `FooterLiveTicker`, `PulseIllustrations`, `PricingFaq`, hero varyantları, `/blog/google-2026`, 13 yardım makalesi + api-webhook kategorisi (308 yönlendirmeli), `framer-motion` paketi, 30 kullanılmayan çeviri anahtarı (google_compliance_*, siteDescription), ölü CSS (marquee, faq/scb/bzEchoSweep keyframe'leri, brand-ink/paper token'ları). Geri eklemek için kullanıcı talebi gerekir. |
 | 2026-10-09 | §38.241 | Müşteri kampanya maili özelliği tamamen kaldırıldı — owner `/dashboard/campaigns` + admin `/admin/campaign-approvals` + `/admin/customer-campaign-templates` + `/admin/notifications` (yalnız kampanya olaylarını taşıyordu) + tüm `/api/customer-campaigns/*`, `/api/admin/campaigns/*`, `/api/admin/customer-campaign-templates/*`, `/api/admin/notifications/*` + 3 mail template + sender + ops alert + `admin-notifications.ts` + `legal/iys.ts` + `/features/campaigns` pazarlama sayfası + `campaignsEnabled` şalteri + rbac `campaigns` kaynağı. **Korunan**: `/api/customers/unsubscribe` (gönderilmiş maillerdeki link, KVKK/ETK) + `customer-unsubscribe-token.ts`; Prisma modelleri/kolonları (veri kaybı yok, DEPRECATED yorumlu); `/admin/campaigns` (QR baskı kampanyası, mail değil); bülten (`/admin/newsletters/campaigns`). Geri eklemek için kullanıcı açık talebi gerekir. |
@@ -3817,8 +3816,6 @@ Tüm public sayfalar `application/ld+json` script bloğu taşır. Coverage matri
 | Solutions/qr-generator | WebApplication + BreadcrumbList | inline |
 | Features (list) + features/pulse-ai | ItemList / SoftwareApplication + BreadcrumbList | per-page inline |
 | Integrations | ItemList + BreadcrumbList | per-page inline |
-| vs/individual-qr + vs/spreadsheet | WebPage + BreadcrumbList (via `ComparisonLayout` wrapper'ı dışından, page-level) | per-page inline |
-| Careers | ItemList (open positions) + BreadcrumbList | per-page inline |
 | Legal (kvkk, gizlilik, terms vb.) | — (yok, gerek yok) | — |
 
 **Pattern**: per-page inline `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />`. Shared helper YAPILMADI — breadcrumb 9+ yerde tekrarlandı ama her birinde label + position farklı; CLAUDE.md §7 disiplini.
@@ -6145,7 +6142,7 @@ Kategoriler (`ReplyRiskKind`): `threat`, `hate`, `profanity` (§47 sözlüğü +
 
 ## §50 — three.js dekoratif sahneler (kanonik, 2026-11, Stage 172)
 
-> **2026-11-26 (§62):** "Ritim" tasarımıyla alt bilgi bandı (`FooterPulseHorizon`) ve ana sayfadaki yörünge kaldırıldı; yalnız /integrations hero'sundaki `platform-orbit` duruyor. `pulse-field` sahnesi kayıtlı ama kullanılmıyor; `three` paketi kaldırılmadı (bağımlılık kaldırma onay ister, §10).
+> **2026-11-26 (§62):** "Ritim" tasarımıyla alt bilgi bandı (`FooterPulseHorizon`) ve ana sayfadaki yörünge kaldırıldı; yalnız /integrations hero'sundaki `platform-orbit` duruyor. `pulse-field` sahnesi ve ECG yardımcıları 2026-11-29'da silindi; `three` paketi yalnız `platform-orbit` için duruyor.
 
 Pazarlama sitesinde yalnız iki sahne vardı: `pulse-field` (alt bilgi üst bandı, her sayfada, `FooterPulseHorizon`) ve `platform-orbit` (ana sayfa platform bölümü koyu tema + /integrations hero açık tema yalnız masaüstü, `PlatformOrbitStage`). Kod `src/components/marketing/three/` altında.
 

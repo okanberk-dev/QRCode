@@ -100,24 +100,3 @@ export const TR_DELIVERY: PlatformItem[] = [
   { id: 'trendyol-go', name: 'Trendyol GO', tag: 'Paket servis' },
 ];
 
-export const TR_REVIEW: PlatformItem[] = [
-  { id: 'google', name: 'Google', tag: 'Yorum & arama' },
-  { id: 'tripadvisor', name: 'Tripadvisor', tag: 'Seyahat & konaklama' },
-  { id: 'yandex', name: 'Yandex', tag: 'Harita & yorum' },
-  { id: 'foursquare', name: 'Foursquare', tag: 'Konum & yorum' },
-];
-
-export const GLOBAL_REVIEW: PlatformItem[] = [
-  { id: 'google', name: 'Google', tag: 'Reviews & search' },
-  { id: 'tripadvisor', name: 'Tripadvisor', tag: 'Travel & hospitality' },
-  { id: 'yelp', name: 'Yelp', tag: 'Local reviews' },
-  { id: 'foursquare', name: 'Foursquare', tag: 'Places & tips' },
-  { id: 'yandex', name: 'Yandex', tag: 'Maps & reviews' },
-];
-
-// Booking platforms (kept under the historical "delivery" name; Buaze's
-// supported delivery apps are Turkey-only — see TR_DELIVERY).
-export const GLOBAL_DELIVERY: PlatformItem[] = [
-  { id: 'booking', name: 'Booking.com', tag: 'Hotel stays' },
-  { id: 'airbnb', name: 'Airbnb', tag: 'Short stays' },
-];

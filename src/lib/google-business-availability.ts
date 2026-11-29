@@ -175,9 +175,3 @@ export async function clearBusinessApiNotProvisioned(
   }
 }
 
-/** Test hook. */
-export function __resetBusinessAvailabilityForTests(): void {
-  memo = null;
-  lastStampWriteAt = 0;
-  lastClearAt.clear();
-}

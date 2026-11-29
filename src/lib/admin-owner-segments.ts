@@ -22,34 +22,6 @@ export interface SegmentDescriptor {
   description: string;
 }
 
-export const OWNER_SEGMENT_PRESETS: SegmentDescriptor[] = [
-  {
-    preset: 'all',
-    label: 'Tüm aktif sahipler',
-    description: 'Buaze\'ye kayıtlı, isActive=true olan tüm restaurant_owner hesapları.',
-  },
-  {
-    preset: 'trial_expiring_3d',
-    label: 'Trial bitime 3 gün kalan',
-    description: 'Plan=trial, trialEndsAt 0-3 gün arası. Conversion fırsatı.',
-  },
-  {
-    preset: 'inactive_14d',
-    label: 'Pasif (14g+ giriş yok)',
-    description: 'updatedAt 14+ gün öncesi (lastLoginAt yok, proxy).',
-  },
-  {
-    preset: 'high_volume',
-    label: 'Yüksek hacim (>50 yorum)',
-    description: 'Toplam Feedback._count > 50 (her restoranı toplu).',
-  },
-  {
-    preset: 'custom',
-    label: 'Özel seçim',
-    description: 'Admin tarafından multi-select edilen ID listesi.',
-  },
-];
-
 /**
  * Preset ID listesi resolver. `ids` param (admin'in checkbox seçimleri):
  *   - preset='custom' → sadece `ids` döner (validation: existsCheck).

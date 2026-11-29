@@ -161,10 +161,6 @@ export function validateAnnouncement(body: unknown): { ok: true; data: Announcem
 
 export const MENU_THEMES = ['classic', 'modern', 'elegant', 'gastronomy', 'minimal', 'bistro', 'pulse'] as const;
 export type MenuTheme = (typeof MENU_THEMES)[number];
-export function isValidMenuTheme(v: unknown): v is MenuTheme {
-  return typeof v === 'string' && (MENU_THEMES as readonly string[]).includes(v);
-}
-
 export const MENU_BADGES = [
   'populer', 'yeni', 'vegan', 'vegetaryen', 'aci', 'sef_onerisi', 'glutensiz',
   'kahvalti', 'organik', 'taze', 'sezonluk', 'ev_yapimi',

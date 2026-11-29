@@ -23,10 +23,6 @@ export function accountErrorResponse(err: unknown): NextResponse {
   return fail('INTERNAL', 500);
 }
 
-export function parseLocale(v: unknown): 'tr' | 'en' {
-  return v === 'en' ? 'en' : 'tr';
-}
-
 /** 403 for a cross-site browser request (see request-origin.ts), else null. */
 export function refuseCrossSite(req: Request): NextResponse | null {
   return isCrossSiteRequest(req.headers) ? fail('FORBIDDEN', 403) : null;

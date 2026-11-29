@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/translations';
 import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
 import { HELP_CATEGORIES } from '@/lib/help-categories';
-import { helpQueryWords, normalizeHelpSearchText, scoreHelpMatch } from '@/lib/help-search';
+import { normalizeHelpSearchText } from '@/lib/help-search';
 
 export { normalizeHelpSearchText } from '@/lib/help-search';
 
@@ -1539,7 +1539,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Yorumlar** sayfasında geri bildirimi açın; düşük puanlıları **Düşük puan** sekmesinde bulabilirsiniz.',
               'Yanıtınızı yazın ya da Pulse AI taslağını düzenleyin.',
-              'Müşteri e-posta bıraktıysa **Müşteriye e-posta gönder** kutusunu işaretli bırakın; bırakmadıysa yanıt panelde kayıt olarak saklanır.',
+              'Yanıt kutusu yalnızca müşteri e-posta bıraktığında görünür. **Müşteriye e-posta gönder** işaretliyken yanıt müşteriye gider; işareti kaldırırsanız yanıt yalnızca panelde not olarak kalır.',
               'Sorumluluk onayını işaretleyip gönderin.',
             ],
           },
@@ -1605,7 +1605,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Open the feedback on the **Reviews** page; low ratings are on the **Low rating** tab.',
               'Write your reply or edit the Pulse AI draft.',
-              'If the customer left an e-mail, keep **Email the customer** ticked; if not, the reply is saved as a record in the panel.',
+              'The reply box only appears when the customer left an e-mail address. With **Email the customer** ticked, the reply goes to them; untick it and the reply stays in the panel as a note.',
               'Tick the responsibility confirmation and send.',
             ],
           },
@@ -4036,7 +4036,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Müşterinin e-posta bırakması zorunlu mu?',
-            a: 'Hayır. E-posta isteğe bağlıdır; bırakılmadığında yanıtınız panelde kayıt olarak saklanır.',
+            a: 'Hayır. E-posta isteğe bağlıdır; ancak yanıtlar e-postayla gittiği için e-posta bırakılmayan geri bildirime yanıt yazılamaz. Müşteri telefon bıraktıysa onu arayabilirsiniz.',
           },
           {
             q: 'Pazarlama izni olmayan müşteriye kampanya e-postası gönderebilir miyim?',
@@ -4085,7 +4085,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Does the customer have to leave an e-mail?',
-            a: 'No. The e-mail is optional; if none is left, your reply is saved as a record in the panel.',
+            a: 'No. The e-mail is optional, but replies go out by e-mail, so feedback without an e-mail address cannot be replied to. If the customer left a phone number, you can call them.',
           },
           {
             q: 'Can I send campaign e-mails to customers without marketing consent?',
@@ -4567,15 +4567,6 @@ export function getStaticHelpArticle(locale: Locale, slug: string) {
   return STATIC_HELP_ARTICLES.find((article) => article.locale === locale && article.slug === slug) ?? null;
 }
 
-export function getStaticHelpCategoryCounts(locale: Locale) {
-  const counts: Record<string, number> = {};
-  for (const article of STATIC_HELP_ARTICLES) {
-    if (article.locale !== locale) continue;
-    counts[article.category] = (counts[article.category] ?? 0) + 1;
-  }
-  return counts;
-}
-
 /** Text a static article is searched by: title, excerpt, tags, headings, summary and FAQ questions. */
 export function helpArticleSearchText(article: StaticHelpArticle): string {
   const struct = article.bodyStruct;
@@ -4588,20 +4579,3 @@ export function helpArticleSearchText(article: StaticHelpArticle): string {
   return normalizeHelpSearchText(parts.join(' '));
 }
 
-/**
- * Every word of the query must appear somewhere in the article text.
- * Title matches rank first; ties keep the category order.
- */
-export function searchStaticHelpArticles(locale: Locale, query: string, take = 30) {
-  const words = helpQueryWords(query);
-  if (words.length === 0) return [];
-  return getStaticHelpArticles(locale)
-    .map((article) => {
-      const score = scoreHelpMatch(words, helpArticleSearchText(article), normalizeHelpSearchText(article.title));
-      return score === null ? null : { article, score };
-    })
-    .filter((hit): hit is { article: StaticHelpArticle; score: number } => hit !== null)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, take)
-    .map((hit) => hit.article);
-}

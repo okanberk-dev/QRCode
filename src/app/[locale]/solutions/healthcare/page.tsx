@@ -157,7 +157,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Formu doldurmak için hastanın hesap açması gerekir mi?',
-          a: 'Hayır. Hasta QR kodu okutup puan verir; ad ve e-posta isteğe bağlıdır. Yanıt almak isteyen hasta e-posta adresini bırakır, bırakmazsa yanıtınız panelde kayıt olarak kalır.',
+          a: 'Hayır. Hasta QR kodu okutup puan verir; ad ve e-posta isteğe bağlıdır. Yanıt almak isteyen hasta e-posta adresini bırakır; yanıtlar yalnızca e-postayla gider.',
         },
         {
           q: 'Hasta formu hangi dillerde?',
@@ -318,7 +318,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Does a patient need an account to fill in the form?',
-          a: 'No. The patient scans the QR code and gives a rating; name and e-mail are optional. Patients who want a reply leave their e-mail address; otherwise your reply stays on record in the panel.',
+          a: 'No. The patient scans the QR code and gives a rating; name and e-mail are optional. Patients who want a reply leave their e-mail address; replies are sent by e-mail only.',
         },
         {
           q: 'Which languages is the patient form in?',

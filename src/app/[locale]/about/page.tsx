@@ -100,7 +100,7 @@ const COPY = {
         {
           icon: 'clipboard',
           title: 'Menü, anket ve denetim',
-          body: 'Aynı hesapta 7 temalı QR menü, 8 hazır şablonla başlayabileceğiniz kısa anketler ve hijyen ya da vardiya kontrol listeleri için Denetim Merkezi bulunur.',
+          body: 'Aynı hesapta 12 stilli QR menü, 8 hazır şablonla başlayabileceğiniz kısa anketler ve hijyen ya da vardiya kontrol listeleri için Denetim Merkezi bulunur.',
           link: { path: '/features', label: 'Tüm özellikler' },
         },
         {
@@ -205,7 +205,7 @@ const COPY = {
         {
           icon: 'clipboard',
           title: 'Menu, surveys and audits',
-          body: 'The same account includes a QR menu with 7 themes, short surveys you can start from 8 ready templates, and the Audit Center for hygiene or shift checklists.',
+          body: 'The same account includes a QR menu with 12 styles, short surveys you can start from 8 ready templates, and the Audit Center for hygiene or shift checklists.',
           link: { path: '/features', label: 'All features' },
         },
         {
