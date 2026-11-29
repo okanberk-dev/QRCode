@@ -52,9 +52,13 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
   'features/surveys': { priority: 0.8, changefreq: 'monthly' },
   // 'sadakat kartı' / 'dijital sadakat kartı' / 'kafe damga kartı' (§60).
   'features/loyalty': { priority: 0.85, changefreq: 'monthly' },
-  // /features/review-management + /features/analytics-reports heuristic
-  // default 0.7 ile çalışıyor — Stage 134 priority audit gerekiyorsa
-  // ayrı PR (kapsam dışı).
+  'features/review-management': { priority: 0.85, changefreq: 'monthly' },
+  'features/analytics-reports': { priority: 0.8, changefreq: 'monthly' },
+  // 'qr kod ile yorum toplama', 'google yorum bağlantısı', 'çok şubeli
+  // işletme' hedefli; ürün tarafı canlıydı, pazarlama sayfası 2026-11-29.
+  'features/qr-codes': { priority: 0.85, changefreq: 'monthly' },
+  'features/google-reviews': { priority: 0.85, changefreq: 'monthly' },
+  'features/multi-location': { priority: 0.8, changefreq: 'monthly' },
   integrations: { priority: 0.8, changefreq: 'monthly' },
   // ROI + google-compliance now ship FAQPage JSON-LD (PR #298 and the
   // 2026-05 compliance copy parity pass); bumped to 0.8 to match `/faq`

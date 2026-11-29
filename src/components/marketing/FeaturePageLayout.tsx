@@ -218,6 +218,9 @@ const HERO_PHOTO: Record<string, string> = {
   'audit-center': 'mutfak-ekip',
   'analytics-reports': 'entegrasyon',
   'qr-generator': 'kafe-sayac',
+  'qr-codes': 'qr-telefon',
+  'google-reviews': 'musteri-telefon',
+  'multi-location': 'restoran-aydinlik',
 };
 
 /**

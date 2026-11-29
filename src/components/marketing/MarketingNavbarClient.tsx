@@ -179,6 +179,8 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
             title: isTr ? 'Yorumlar' : 'Reviews',
             links: [
               { href: `${base}/features/review-management`, label: isTr ? 'Yorum yönetimi' : 'Review management' },
+              { href: `${base}/features/qr-codes`, label: isTr ? 'QR kodları' : 'QR codes' },
+              { href: `${base}/features/google-reviews`, label: isTr ? 'Google yorumları' : 'Google reviews' },
               { href: `${base}/features/pulse-ai`, label: 'Pulse AI' },
               { href: `${base}/integrations`, label: isTr ? 'Platform bağlantıları' : 'Platform links' },
               { href: `${base}/features/analytics-reports`, label: isTr ? 'Analitik ve raporlar' : 'Analytics and reports' },
@@ -193,6 +195,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
               { href: `${base}/features/surveys`, label: isTr ? 'Anketler' : 'Surveys' },
               { href: `${base}/features/loyalty`, label: isTr ? 'Sadakat kartı' : 'Loyalty card' },
               { href: `${base}/features/audit-center`, label: isTr ? 'Denetim Merkezi' : 'Audit Center' },
+              { href: `${base}/features/multi-location`, label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location' },
             ],
           },
         ],

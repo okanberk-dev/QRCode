@@ -610,3 +610,238 @@ export function HubMock({ locale }: { locale: Locale }) {
     </div>
   );
 }
+
+/* ─── QR kodları: oluşturma sihirbazının önizleme adımı ────────────────── */
+
+/** Decorative QR-like grid (not a scannable code): three finder squares and
+ * a fixed module pattern, so the sample screen never encodes a real URL. */
+function FakeQr({ size = 132 }: { size?: number }) {
+  const n = 21;
+  const cell = size / n;
+  const finder = (x: number, y: number) => (
+    <g key={`${x}-${y}`}>
+      <rect x={x * cell} y={y * cell} width={7 * cell} height={7 * cell} fill="#0A0A0A" />
+      <rect x={(x + 1) * cell} y={(y + 1) * cell} width={5 * cell} height={5 * cell} fill="#FFFFFF" />
+      <rect x={(x + 2) * cell} y={(y + 2) * cell} width={3 * cell} height={3 * cell} fill="#0A0A0A" />
+    </g>
+  );
+  const inFinder = (x: number, y: number) =>
+    (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  const modules: ReactNode[] = [];
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (inFinder(x, y)) continue;
+      if ((x * 7 + y * 13 + x * y) % 5 < 2) {
+        modules.push(<rect key={`${x}:${y}`} x={x * cell} y={y * cell} width={cell} height={cell} fill="#0A0A0A" />);
+      }
+    }
+  }
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="presentation" className="block">
+      <rect width={size} height={size} fill="#FFFFFF" />
+      {modules}
+      {finder(0, 0)}
+      {finder(n - 7, 0)}
+      {finder(0, n - 7)}
+    </svg>
+  );
+}
+
+export function QrStudioMock({ locale }: { locale: Locale }) {
+  const tr = locale === 'tr';
+  const steps = tr ? ['Hedef', 'Renk', 'Önizle'] : ['Target', 'Colour', 'Preview'];
+  const rows = tr
+    ? [
+        { label: 'İşletme', value: 'Örnek Kafe' },
+        { label: 'Masa etiketi', value: 'A1' },
+        { label: 'Yönlendirme', value: 'Google Maps' },
+      ]
+    : [
+        { label: 'Business', value: 'Sample Café' },
+        { label: 'Table label', value: 'A1' },
+        { label: 'Sends to', value: 'Google Maps' },
+      ];
+
+  return (
+    <div className="p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px] font-semibold text-[#0A0A0A]">{tr ? 'QR oluştur' : 'Create QR'}</span>
+        <div className="flex items-center gap-1">
+          {steps.map((s, i) => (
+            <span
+              key={s}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium ${
+                i === 2 ? 'bg-[#0A0A0A] text-white' : 'bg-[#F5F5F5] text-[#525252]'
+              }`}
+            >
+              {i < 2 ? <Check size={11} strokeWidth={2.6} /> : null}
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+        <div className="rounded-[14px] bg-[#C6F24E] p-2.5">
+          <div className="rounded-[8px] bg-white p-1.5">
+            <FakeQr size={92} />
+          </div>
+          <p className="mt-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0A0A0A]">
+            {tr ? 'Bizi puanlayın' : 'Rate us'}
+          </p>
+        </div>
+        <ul className="divide-y divide-[#F2F2F2] rounded-[12px] border border-[#EDEDED]">
+          {rows.map((r) => (
+            <li key={r.label} className="px-3 py-2">
+              <span className="block text-[11px] leading-[1.3] text-[#737373]">{r.label}</span>
+              <span className="block truncate text-[13px] font-medium leading-[1.35] text-[#0A0A0A]">{r.value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-3 flex items-center gap-1.5 text-[12px] text-[#166534]">
+        <Check size={13} strokeWidth={2.4} className="shrink-0" />
+        {tr ? 'Renk kontrastı okutmaya uygun' : 'Colour contrast is easy to scan'}
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <span className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-full bg-[#0A0A0A] px-3 text-[12px] font-semibold text-white">
+          {tr ? 'PNG indir' : 'Download PNG'}
+        </span>
+        <span className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-full border border-[#0A0A0A] px-3 text-[12px] font-semibold text-[#0A0A0A]">
+          {tr ? 'A5 PDF yazdır' : 'Print A5 PDF'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Google yorumları: profil özeti ve kontrol listesi ────────────────── */
+
+export function GoogleProfileMock({ locale }: { locale: Locale }) {
+  const tr = locale === 'tr';
+  const checks = tr
+    ? [
+        { label: 'Telefon', value: 'Var', ok: true },
+        { label: 'Web sitesi', value: 'Var', ok: true },
+        { label: 'Çalışma saatleri', value: 'Girilmiş', ok: true },
+        { label: 'Fotoğraflar', value: '2 · en az 4 önerilir', ok: false },
+        { label: 'İşletme durumu', value: 'Faaliyette', ok: true },
+        { label: 'Kategori', value: 'Kafe', ok: true },
+      ]
+    : [
+        { label: 'Phone', value: 'Added', ok: true },
+        { label: 'Website', value: 'Added', ok: true },
+        { label: 'Opening hours', value: 'Added', ok: true },
+        { label: 'Photos', value: '2 · 4+ suggested', ok: false },
+        { label: 'Business status', value: 'Operational', ok: true },
+        { label: 'Category', value: 'Café', ok: true },
+      ];
+
+  return (
+    <div className="p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px] font-semibold text-[#0A0A0A]">{tr ? 'Google profili' : 'Google profile'}</span>
+        <span className="text-[11px] text-[#737373]">Google Maps</span>
+      </div>
+
+      <div className="mt-3 flex items-center gap-3 rounded-[12px] border border-[#EDEDED] bg-[#FAFAFA] p-3">
+        <span className="bz-h-tight text-[34px] leading-none text-[#0A0A0A]">{tr ? '4,6' : '4.6'}</span>
+        <div className="min-w-0">
+          <Stars filled={5} size={12} />
+          <p className="mt-1 text-[12px] text-[#737373]">{tr ? '214 Google yorumu' : '214 Google reviews'}</p>
+        </div>
+      </div>
+      <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#3F5408]">
+        <ArrowUpRight size={13} strokeWidth={2.2} className="shrink-0" />
+        {tr ? 'Google yorum bağlantınız hazır' : 'Your Google review link is ready'}
+      </p>
+
+      <p className="mt-3 text-[12px] font-medium text-[#0A0A0A]">{tr ? 'Profil kontrol listesi' : 'Profile checklist'}</p>
+      <ul className="mt-1.5 divide-y divide-[#F2F2F2] rounded-[12px] border border-[#EDEDED]">
+        {checks.map((c) => (
+          <li key={c.label} className="flex items-center gap-2 px-3 py-[7px] text-[12px]">
+            <span
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                c.ok ? 'bg-[#0A0A0A] text-[#C6F24E]' : 'bg-[#D97706] text-white'
+              }`}
+            >
+              {c.ok ? <Check size={10} strokeWidth={3} /> : '!'}
+            </span>
+            <span className="min-w-0 flex-1 font-medium text-[#0A0A0A]">{c.label}</span>
+            <span className={`truncate text-right ${c.ok ? 'text-[#737373]' : 'font-medium text-[#92400E]'}`}>{c.value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ─── Çok şubeli işletmeler: işletmeler tablosu ────────────────────────── */
+
+export function BranchesMock({ locale }: { locale: Locale }) {
+  const tr = locale === 'tr';
+  const rows = tr
+    ? [
+        { name: 'Merkez', reviews: '48', rating: '4,7', pending: 0, links: 'ok' as const },
+        { name: 'Sahil', reviews: '31', rating: '4,2', pending: 3, links: 'warn' as const },
+        { name: 'İstasyon', reviews: '19', rating: '4,5', pending: 1, links: 'ok' as const },
+      ]
+    : [
+        { name: 'Downtown', reviews: '48', rating: '4.7', pending: 0, links: 'ok' as const },
+        { name: 'Seaside', reviews: '31', rating: '4.2', pending: 3, links: 'warn' as const },
+        { name: 'Station', reviews: '19', rating: '4.5', pending: 1, links: 'ok' as const },
+      ];
+  const head = tr ? ['Şube', 'Yorum', 'Puan', 'Bekleyen'] : ['Location', 'Reviews', 'Rating', 'Pending'];
+
+  return (
+    <div className="p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[14px] font-semibold text-[#0A0A0A]">{tr ? 'İşletmeler' : 'Businesses'}</span>
+        <div className="flex gap-1">
+          <Chip active>{tr ? 'Tümü' : 'All'}</Chip>
+          <Chip>{tr ? 'Dikkat' : 'Needs attention'}</Chip>
+        </div>
+      </div>
+      <p className="mt-1 text-[12px] text-[#737373]">{tr ? 'Son 30 gün' : 'Last 30 days'}</p>
+
+      <div className="mt-3 overflow-hidden rounded-[12px] border border-[#EDEDED]">
+        <div className="grid grid-cols-[1.4fr_0.8fr_0.8fr_0.9fr] bg-[#FAFAFA] px-3 py-2 text-[11px] font-medium text-[#737373]">
+          {head.map((h, i) => (
+            <span key={h} className={i === 0 ? '' : 'text-right'}>
+              {h}
+            </span>
+          ))}
+        </div>
+        {rows.map((r) => (
+          <div
+            key={r.name}
+            className="grid grid-cols-[1.4fr_0.8fr_0.8fr_0.9fr] items-center border-t border-[#F2F2F2] px-3 py-2.5 text-[13px]"
+          >
+            <span className="flex min-w-0 items-center gap-2 font-medium text-[#0A0A0A]">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${r.links === 'ok' ? 'bg-[#16A34A]' : 'bg-[#D97706]'}`} />
+              <span className="truncate">{r.name}</span>
+            </span>
+            <span className="text-right tabular-nums text-[#0A0A0A]">{r.reviews}</span>
+            <span className="text-right tabular-nums text-[#0A0A0A]">{r.rating}</span>
+            <span className="text-right">
+              {r.pending > 0 ? (
+                <span className="inline-flex rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                  {r.pending}
+                </span>
+              ) : (
+                <span className="text-[#A3A3A3]">—</span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 flex items-center gap-2 rounded-[12px] bg-[#FEF3C7] px-3 py-2 text-[12px] text-[#92400E]">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" />
+        <span className="min-w-0 flex-1">
+          {tr ? 'Sahil: Yemeksepeti bağlantısı açılmıyor' : 'Seaside: the Yemeksepeti link does not open'}
+        </span>
+      </div>
+    </div>
+  );
+}

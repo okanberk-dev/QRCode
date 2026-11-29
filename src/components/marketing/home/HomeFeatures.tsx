@@ -5,28 +5,48 @@ import { img } from '../ritim/media';
 
 /**
  * Product cards ("Ritim" `.rt-product-grid`): section head with a segmented
- * control on the right, two panels of four 296×414 photo cards with the
+ * control on the right, three panels of four 296×414 photo cards with the
  * brand gradient and a white centred title. Every card links to its feature
  * page; the one-line texts only state what the product does (§51).
  */
 type Card = { title: string; text: string; img: string; href: string };
 
-function cards(locale: 'tr' | 'en'): { reviews: Card[]; tools: Card[] } {
+function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: Card[] } {
   const b = `/${locale}`;
   const tr = locale === 'tr';
   return {
     reviews: [
       {
-        title: tr ? 'QR geri bildirim' : 'QR feedback',
-        text: tr ? 'İstediğiniz kadar QR kod; yeniden basmadan yön değiştirin.' : 'As many QR codes as you need; redirect them without reprinting.',
+        title: tr ? 'QR kodları' : 'QR codes',
+        text: tr ? 'Masaya ve platforma özel kod; PNG indirin, A5 PDF yazdırın.' : 'Codes per table and per platform; download PNG, print A5 PDF.',
         img: img('qr-telefon'),
+        href: `${b}/features/qr-codes`,
+      },
+      {
+        title: tr ? 'Yorum yönetimi' : 'Review management',
+        text: tr ? 'Tek gelen kutusu, düşük puanda anında e-posta.' : 'One inbox and an instant e-mail for low ratings.',
+        img: img('restoran-masalar'),
         href: `${b}/features/review-management`,
+      },
+      {
+        title: tr ? 'Google yorumları' : 'Google reviews',
+        text: tr ? 'Google puanı, profil kontrolü ve hazır yorum bağlantısı.' : 'Google rating, a profile check and a ready review link.',
+        img: img('musteri-telefon'),
+        href: `${b}/features/google-reviews`,
       },
       {
         title: 'Pulse AI',
         text: tr ? 'Siz onaylayınca gönderilen yanıt taslakları.' : 'Reply drafts sent only after you approve.',
         img: img('ai-panel'),
         href: `${b}/features/pulse-ai`,
+      },
+    ],
+    manage: [
+      {
+        title: tr ? 'Analitik' : 'Analytics',
+        text: tr ? 'Puan trendi, platform ve saat dağılımı, CSV raporu.' : 'Rating trend, platform and hour breakdowns, CSV export.',
+        img: img('entegrasyon'),
+        href: `${b}/features/analytics-reports`,
       },
       {
         title: tr ? 'Platform bağlantıları' : 'Platform links',
@@ -35,16 +55,22 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; tools: Card[] } {
         href: `${b}/integrations`,
       },
       {
-        title: tr ? 'Analitik' : 'Analytics',
-        text: tr ? 'Puan trendi, platform ve saat dağılımı, CSV raporu.' : 'Rating trend, platform and hour breakdowns, CSV export.',
-        img: img('entegrasyon'),
-        href: `${b}/features/analytics-reports`,
+        title: tr ? 'Çok şubeli işletmeler' : 'Multi-location',
+        text: tr ? 'Şubeler tek hesapta; tablo, PDF rapor, şubeye göre yetki.' : 'All locations in one account, with a PDF report and per-location access.',
+        img: img('restoran-aydinlik'),
+        href: `${b}/features/multi-location`,
+      },
+      {
+        title: tr ? 'Denetim Merkezi' : 'Audit Center',
+        text: tr ? 'Hijyen, açılış ve vardiya devri kontrol listeleri.' : 'Checklists for hygiene, opening and shift handover.',
+        img: img('mutfak-ekip'),
+        href: `${b}/features/audit-center`,
       },
     ],
     tools: [
       {
         title: tr ? 'QR Menü' : 'QR Menu',
-        text: tr ? 'Temalar, alerjen etiketleri ve menü analitiği.' : 'Themes, allergen labels and menu analytics.',
+        text: tr ? '12 menü stili, alerjen etiketleri ve menü analitiği.' : '12 menu styles, allergen labels and menu analytics.',
         img: img('menu-telefon'),
         href: `${b}/features/menu`,
       },
@@ -61,10 +87,10 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; tools: Card[] } {
         href: `${b}/features/loyalty`,
       },
       {
-        title: tr ? 'Denetim Merkezi' : 'Audit Center',
-        text: tr ? 'Hijyen, açılış ve vardiya devri kontrol listeleri.' : 'Checklists for hygiene, opening and shift handover.',
-        img: img('mutfak-ekip'),
-        href: `${b}/features/audit-center`,
+        title: tr ? 'Ücretsiz QR oluşturucu' : 'Free QR generator',
+        text: tr ? 'Hesap açmadan statik QR kod; PNG ve A5 PDF.' : 'A static QR code without an account; PNG and A5 PDF.',
+        img: img('kafe-sayac'),
+        href: `${b}/solutions/qr-generator`,
       },
     ],
   };
@@ -89,7 +115,7 @@ function Grid({ items }: { items: Card[] }) {
 
 export default function HomeFeatures({ locale }: { locale: 'tr' | 'en' }) {
   const tr = locale === 'tr';
-  const { reviews, tools } = cards(locale);
+  const { reviews, manage, tools } = cards(locale);
   return (
     <section id="features" className="rt-section rt-reveal" aria-labelledby="features-title">
       <div className="rt-container">
@@ -109,7 +135,8 @@ export default function HomeFeatures({ locale }: { locale: 'tr' | 'en' }) {
           }
           tabs={[
             { id: 'reviews', label: tr ? 'Yorumlar' : 'Reviews', content: <Grid items={reviews} /> },
-            { id: 'tools', label: tr ? 'İşletme araçları' : 'Business tools', content: <Grid items={tools} /> },
+            { id: 'manage', label: tr ? 'Yönetim' : 'Management', content: <Grid items={manage} /> },
+            { id: 'tools', label: tr ? 'Araçlar' : 'Tools', content: <Grid items={tools} /> },
           ]}
         />
       </div>

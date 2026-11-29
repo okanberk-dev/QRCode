@@ -9,12 +9,8 @@ Son güncelleme: 2026-11-29
 Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin; tanıtım bölümleri estetik olarak ince ayarlansın; tanıtılmayan özellikler için sayfa açılsın; site Google dostu olsun; gereksiz ve ölü kod silinsin. Her parça ayrı PR olarak main'e gider.
 
 - [x] **PR 1 — Ölü kod + içerik doğruluğu.** Silinen dosya ve sınıflar CLAUDE.md §34.5 (2026-11-29). Düzeltilen iddialar: e-postasız geri bildirime yanıt yazılamaz (eskiden "panelde kayıt olarak kalır" yazıyordu), menü 7 tema değil 12 stil, CSV dışa aktarma 90 günle sınırlı değil, müşteri formunda kampanya izni yok.
-- [ ] **PR 2 — Tanıtılmayan özellikler için sayfalar.** Panelde olup pazarlamada sayfası olmayanlar:
-  - `/features/qr-codes` — panel QR kodları: platforma özel QR, masa/oda etiketi, PNG + A5 PDF, QR şablonları, okutma sayısı.
-  - `/features/google-reviews` — Google profil analizi (puan, yorum sayısı, 6 maddelik kontrol listesi), itibar sağlık skoru, aylık sağlık raporu; yanıt kutusu "Google erişim onayına bağlı".
-  - `/features/multi-location` — çok şubeli işletmeler: işletme geçişi, işletmeler tablosu, şube raporu (7/30/90 gün, PDF), tüm işletmelerde platform matrisi, ekip rolleri, zincir sadakat kartı.
-  - `/features/customers` — müşteri listesi: KVKK onaylı iletişim bırakanlar, müşteri grupları, ziyaret ve ortalama puan, CSV.
-  - Her sayfa için: `feature-catalog.ts`, menü (`MarketingNavbarClient`), alt bilgi, `/features` sayfası, `public/llms.txt`, `scripts/generate-public-routes.mjs` çalıştır, ilgili sayfalardan iç bağlantı.
+- [x] **PR 2 — Tanıtılmayan özellikler için sayfalar.** `/features/qr-codes`, `/features/google-reviews`, `/features/multi-location`; katalog, menü, alt bilgi, ana sayfa ürün kartları (3 sekme), `llms.txt`, site haritası.
+  - [ ] İsteğe bağlı: `/features/customers` (müşteri listesi, müşteri grupları, CSV). Bugün yorum yönetimi sayfasında bir kart olarak anlatılıyor; ayrı sayfa için arama hacmi düşük.
 - [ ] **PR 3 — Tanıtım bölümlerinde estetik ince ayar.** Ana sayfa bölümleri, `FeaturePageLayout`, özellik maketleri (`features/_components/mocks.tsx`), sektör şablonu. 1440 ve 390 px ekran görüntüsüyle kontrol.
 - [ ] **PR 4 — Google dostu kontrol.** Site haritası, canonical, hreflang, JSON-LD, başlık/açıklama uzunlukları, iç bağlantılar, kırık bağlantı taraması (üretim derlemesiyle).
 

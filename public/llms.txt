@@ -10,7 +10,8 @@ all feedback in one panel, which includes:
 - e-mail alerts for low ratings
 - Pulse AI reply drafts (Turkish or English, three tones, always reviewed and approved by
   a person before anything is sent)
-- analytics and a customer list
+- analytics, a customer list and a printable branch report for businesses with several locations
+- a Google profile check (rating, review count, 6-item checklist) and a ready Google review link
 - QR menus, surveys and checklists (Denetim Merkezi)
 - a digital loyalty card (stamps or points) with no app to install; see below
 
@@ -64,12 +65,15 @@ drafts.
 - https://www.buaze.com/tr — homepage
 - https://www.buaze.com/tr/features — all features
 - https://www.buaze.com/tr/features/review-management — QR feedback and review management
+- https://www.buaze.com/tr/features/qr-codes — feedback QR codes per table and per platform (PNG, A5 PDF)
+- https://www.buaze.com/tr/features/google-reviews — Google rating, review count, 6-item profile checklist and Google review link
 - https://www.buaze.com/tr/features/pulse-ai — Pulse AI reply drafts
 - https://www.buaze.com/tr/features/analytics-reports — analytics and reports
 - https://www.buaze.com/tr/features/menu — QR menu builder
 - https://www.buaze.com/tr/features/surveys — QR surveys
 - https://www.buaze.com/tr/features/audit-center — checklists and audits (Denetim Merkezi)
 - https://www.buaze.com/tr/features/loyalty — digital loyalty card (stamps or points)
+- https://www.buaze.com/tr/features/multi-location — several businesses in one account: businesses table, branch report, per-location team access
 - https://www.buaze.com/tr/how-it-works — how the QR review flow works
 - https://www.buaze.com/tr/integrations — review platform links
 - https://www.buaze.com/tr/google-compliance — Google's review rules and how the Buaze flow works
@@ -132,4 +136,4 @@ yearly; current plans and prices are on the pricing page.
 - E-mail: support@buaze.com
 - Location: Istanbul, Türkiye
 - Support hours: weekdays 09:00–18:00 (Turkey time); replies usually within one business day
-- Last updated: 2026-11-26
+- Last updated: 2026-11-29
