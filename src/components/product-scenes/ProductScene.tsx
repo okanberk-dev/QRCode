@@ -4,6 +4,8 @@ import { FigureFrame } from './FigureFrame';
 import { SCENE_COPY, type SceneLang } from './scene-copy';
 import {
   AuditScene,
+  AnalyticsScene,
+  BranchReportScene,
   GoogleProfileScene,
   LoyaltyScene,
   MenuAnalyticsScene,
@@ -40,6 +42,8 @@ const SCENES: Record<BlogFigureKey, { stage: string; Scene: SceneComponent }> = 
   survey: { stage: 'bf-sv', Scene: SurveyScene },
   'recommend-score': { stage: 'bf-rs', Scene: RecommendScoreScene },
   audit: { stage: 'bf-au', Scene: AuditScene },
+  'rating-analytics': { stage: 'bf-an', Scene: AnalyticsScene },
+  'branch-report': { stage: 'bf-br', Scene: BranchReportScene },
 };
 
 export function ProductScene({

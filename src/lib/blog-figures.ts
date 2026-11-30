@@ -22,6 +22,8 @@ export const BLOG_FIGURE_KEYS = [
   'survey',
   'recommend-score',
   'audit',
+  'rating-analytics',
+  'branch-report',
 ] as const;
 
 export type BlogFigureKey = (typeof BLOG_FIGURE_KEYS)[number];
@@ -62,7 +64,7 @@ const PLACEMENT_GROUPS: Array<{ slugs: string[]; figures: FigurePlacement[] }> =
   },
   {
     slugs: ['cok-subeli-isletmelerde-yorum-yonetimi', 'review-management-for-multi-location-businesses'],
-    figures: [p('qr-flow', 2), p('platform-links', 6), p('loyalty-card', 8)],
+    figures: [p('qr-flow', 2), p('platform-links', 6), p('branch-report', 7)],
   },
   {
     slugs: ['google-yorum-linki-nasil-alinir', 'how-to-get-a-google-review-link'],

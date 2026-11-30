@@ -972,3 +972,119 @@ export function AuditScene({ tr }: SceneProps) {
     </>
   );
 }
+
+/* ─── 11 · Rating analytics ─────────────────────────────────────────────── */
+
+/** [redirects, private feedback] per day — sample data. */
+const VOLUME_SAMPLE: Array<[number, number]> = [
+  [3, 1], [4, 1], [2, 0], [5, 2], [6, 1], [3, 1], [4, 0],
+  [7, 2], [5, 1], [4, 1], [6, 2], [3, 0], [5, 1], [8, 1],
+];
+
+export function AnalyticsScene({ tr }: SceneProps) {
+  const max = Math.max(...VOLUME_SAMPLE.map(([r, f]) => r + f));
+  const total = VOLUME_SAMPLE.reduce((sum, [r, f]) => sum + r + f, 0);
+  const share = (n: number) => `${((n / max) * 100).toFixed(1)}%`;
+  return (
+    <div className="bf-panel">
+      <div className="bf-panel__head">
+        <span className="bf-panel__title">{tr ? 'Analitik · son 14 gün' : 'Analytics · last 14 days'}</span>
+        <span className="bf-chip">{tr ? 'Örnek veri' : 'Sample data'}</span>
+      </div>
+      <div className="bf-an__kpis">
+        <div className="bf-an__kpi bf-a">
+          <small>{tr ? 'Puan' : 'Ratings'}</small>
+          <b>
+            <span className="bf-count" style={vars({ '--bf-to': total })} />
+          </b>
+        </div>
+        <div className="bf-an__kpi bf-a">
+          <small>{tr ? 'Ortalama puan' : 'Average rating'}</small>
+          <b>{tr ? '4,4' : '4.4'}</b>
+        </div>
+        <div className="bf-an__kpi bf-an__kpi--dark bf-a">
+          <small>{tr ? 'Memnuniyet farkı' : 'Happy vs unhappy'}</small>
+          <b>
+            +<span className="bf-count" style={vars({ '--bf-to': 31 })} />
+          </b>
+          <em className="bf-narrow-hide">{tr ? '%55 memnun · %24 memnun değil' : '55% happy · 24% unhappy'}</em>
+        </div>
+      </div>
+      <div className="bf-an__chart">
+        {VOLUME_SAMPLE.map(([redirects, feedback], day) => (
+          <div key={day} className="bf-an__col" style={vars({ '--i': day })}>
+            <i className="bf-an__fb" style={vars({ height: share(feedback) })} />
+            <i className="bf-an__rd" style={vars({ height: share(redirects) })} />
+          </div>
+        ))}
+      </div>
+      <div className="bf-an__legend">
+        <span>
+          <i className="bf-an__key bf-an__key--rd" />
+          {tr ? 'Yorum sayfasına yönlendirme' : 'Sent to review page'}
+        </span>
+        <span>
+          <i className="bf-an__key bf-an__key--fb" />
+          {tr ? 'Özel geri bildirim' : 'Private feedback'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── 12 · Location report ──────────────────────────────────────────────── */
+
+const BRANCH_SAMPLE = [
+  { tr: 'Merkez', en: 'Centre', reviews: 42, rating: [4.6, 0.2], reply: 92, broken: 0 },
+  { tr: 'Sahil', en: 'Seafront', reviews: 31, rating: [4.1, -0.3], reply: 70, broken: 1 },
+  { tr: 'AVM', en: 'Mall', reviews: 18, rating: [4.4, 0.1], reply: 85, broken: 0 },
+] as const;
+
+export function BranchReportScene({ tr }: SceneProps) {
+  const num = (n: number) => (tr ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
+  return (
+    <div className="bf-panel">
+      <div className="bf-panel__head">
+        <span className="bf-panel__title">{tr ? 'Şube raporu · son 30 gün' : 'Location report · last 30 days'}</span>
+        <span className="bf-chip">{tr ? 'Örnek veri' : 'Sample data'}</span>
+      </div>
+      <div className="bf-br__table">
+        <div className="bf-br__row bf-br__row--head">
+          <span>{tr ? 'Şube' : 'Location'}</span>
+          <span>{tr ? 'Yorum' : 'Reviews'}</span>
+          <span>{tr ? 'Puan' : 'Rating'}</span>
+          <span className="bf-narrow-hide">{tr ? 'Yanıt' : 'Replied'}</span>
+          <span>{tr ? 'Linkler' : 'Links'}</span>
+        </div>
+        {BRANCH_SAMPLE.map((b, index) => (
+          <div
+            key={b.en}
+            className={`bf-br__row bf-a${b.broken ? ' bf-br__row--warn' : ''}`}
+            style={vars({ '--i': index })}
+          >
+            <span className="bf-br__name">{tr ? b.tr : b.en}</span>
+            <span>{b.reviews}</span>
+            <span>
+              {num(b.rating[0])}{' '}
+              <small className={b.rating[1] < 0 ? 'bf-br__down' : 'bf-br__up'}>
+                {b.rating[1] < 0 ? '↓' : '↑'} {num(Math.abs(b.rating[1]))}
+              </small>
+            </span>
+            <span className="bf-narrow-hide">{tr ? `%${b.reply}` : `${b.reply}%`}</span>
+            <span>
+              {b.broken ? (
+                <em className="bf-br__broken bf-a">{tr ? `${b.broken} bozuk` : `${b.broken} broken`}</em>
+              ) : (
+                <Check size={13} strokeWidth={3} className="bf-br__ok" />
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="bf-br__actions">
+        <span className="bf-btn bf-btn--ghost">{tr ? 'Yazdır' : 'Print'}</span>
+        <span className="bf-btn bf-br__pdf bf-a">PDF</span>
+      </div>
+    </div>
+  );
+}
