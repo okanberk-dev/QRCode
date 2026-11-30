@@ -615,7 +615,7 @@ export function HubMock({ locale }: { locale: Locale }) {
 
 /** Decorative QR-like grid (not a scannable code): three finder squares and
  * a fixed module pattern, so the sample screen never encodes a real URL. */
-function FakeQr({ size = 132 }: { size?: number }) {
+export function FakeQr({ size = 132 }: { size?: number }) {
   const n = 21;
   const cell = size / n;
   const finder = (x: number, y: number) => (

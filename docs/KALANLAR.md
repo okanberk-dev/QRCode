@@ -16,9 +16,12 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 
 - [x] **İçerik (2026-11-30).** Dört yeni blog rehberi, TR + EN: dijital sadakat kartı, QR menü, müşteri memnuniyeti anketi, Google İşletme Profili kontrol listesi (CLAUDE.md §38.284). Sonraki aday konular: Pulse AI ile yorum yanıtı yazma, şube/zincir işletmelerde yorum yönetimi, işletme denetimi (denetim merkezi) kontrol listesi.
 
+- [x] **Blog görselleri (2026-11-30).** Blog yazılarına kodla çizilmiş hareketli Buaze ekranları (9 sahne) ve desteklenen 10 platformun logoları (CLAUDE.md §38.285, §51). Sonraki adaylar: Pulse AI taslak ekranı için ayrı sahne, şube raporu sahnesi; yeni blog yazısı eklenince `src/lib/blog-figures.ts`'e yerleşimi.
+
 ## Bilinen ama bu planın dışında kalanlar
 
 - Analitik sayfasındaki AI içgörüleri önbellekten otomatik üretiliyor (AI yalnız istekle kuralının dışında, §15). Ürün kararı bekliyor.
 - Tablo/kolon kaldırma: şemadan çıkmış `subscription_plans.dodo_product_id`, `dodo_webhook_events` ve kampanya modelleri için ayrı DROP migration'ı (onay gerekir).
 - Supabase ve Upstash geri dönüş penceresi bitince (Supabase 2026-12-08, Upstash 2026-12-09) env'ler, `@supabase/supabase-js`, `@upstash/*` paketleri ve `src/lib/legal/subprocessors.ts` `TRANSITION` kaldırılır.
 - Sunucu dışı yedek (R2 / B2) kullanıcının hesabını bekliyor.
+- Uber Eats, DoorDash vb. Buaze'nin yorum platformu değil; logoları `public/platforms`'ta duruyor ama pazarlamada ve blog görsellerinde gösterilmez. Platform olarak eklenmesi ayrı bir ürün kararı (CLAUDE.md §5 yeni platform adımları).

@@ -8,6 +8,7 @@ import { getTranslations } from '@/lib/translations';
 import type { Locale } from '@/lib/translations';
 import { prisma } from '@/lib/prisma';
 import { sanitizeBlogContent } from '@/lib/blog-content';
+import { insertDefaultFigures, stripFigureMarkers } from '@/lib/blog-figures';
 import { blogDateToIso } from '@/lib/blog-date';
 import { resolveBlogPairFromDb } from '@/lib/blog-translation-pairs';
 import { SITE_URL } from '@/lib/site';
@@ -236,7 +237,8 @@ export default async function BlogPostPage({
     : `${SITE_URL}/images/open-graph-${lang}.png`;
   const postUrl = `${SITE_URL}/${lang}/blog/${slug}`;
   const publishedIso = blogDateToIso(post.date) ?? post.createdAt?.toISOString?.() ?? null;
-  const content = addHeadingAnchors(sanitizeBlogContent(post.content));
+  // Animated sample screens are placed per post (src/lib/blog-figures.ts).
+  const content = insertDefaultFigures(addHeadingAnchors(sanitizeBlogContent(post.content)), slug);
   const tocItems = extractHeadings(content);
 
   // Admin override → manual tag list, fallback → keyword auto-derive.
@@ -275,7 +277,7 @@ export default async function BlogPostPage({
         isAccessibleForFree: true,
         articleSection: isTr ? 'İtibar yönetimi' : 'Reputation management',
         keywords: getBlogKeywords(post.title, post.description, lang),
-        wordCount: stripHtml(post.content).split(' ').filter(Boolean).length,
+        wordCount: stripFigureMarkers(stripHtml(post.content)).split(' ').filter(Boolean).length,
       },
       {
         '@type': 'BreadcrumbList',
