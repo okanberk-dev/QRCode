@@ -191,7 +191,7 @@ export default async function LocaleLayout({
       // Same facts as the footer <address> (getCompanyFacts, NAP parity).
       address: company.postalAddress,
       areaServed: 'TR',
-      foundingDate: '2023',
+      foundingDate: '2026',
     },
     {
       '@context': 'https://schema.org',

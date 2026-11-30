@@ -50,7 +50,7 @@ const COPY = {
     crumb: 'Hakkımızda',
     h1: 'Buaze hakkında',
     lead: 'Buaze, işletmelerin müşteri geri bildirimini QR kodla topladığı ve müşterilerini Google gibi platformlardaki yorum sayfalarına yönlendirdiği bir yazılımdır. Restoranlar, oteller, klinikler, mağazalar ve hizmet işletmeleri için geliştirildi.',
-    lead2: "2023'te İstanbul'da kurulduk. Ürün Türkçe ve İngilizce kullanılabilir: panel, müşteri formu ve e-postalar iki dilde de hazır.",
+    lead2: "2026'da İstanbul'da kurulduk. Ürün Türkçe ve İngilizce kullanılabilir: panel, müşteri formu ve e-postalar iki dilde de hazır.",
     factsTitle: 'Kısaca Buaze',
     facts: {
       founded: 'Kuruluş',
@@ -155,7 +155,7 @@ const COPY = {
     crumb: 'About us',
     h1: 'About Buaze',
     lead: 'Buaze is software that helps businesses collect customer feedback with QR codes and send customers on to their review pages on platforms such as Google. It is built for restaurants, hotels, clinics, shops and service businesses.',
-    lead2: 'We started in Istanbul in 2023. The product works in Turkish and English: the panel, the customer form and the e-mails are available in both languages.',
+    lead2: 'We started in Istanbul in 2026. The product works in Turkish and English: the panel, the customer form and the e-mails are available in both languages.',
     factsTitle: 'Buaze at a glance',
     facts: {
       founded: 'Founded',
@@ -336,7 +336,7 @@ export default async function AboutPage({
   };
 
   const facts: Array<{ term: string; value: ReactNode }> = [
-    { term: copy.facts.founded, value: '2023' },
+    { term: copy.facts.founded, value: '2026' },
     { term: copy.facts.based, value: company.addressDisplay[lang] },
     ...(company.legalName ? [{ term: copy.facts.legalName, value: company.legalName }] : []),
     ...(company.registry
