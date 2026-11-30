@@ -4,6 +4,11 @@ import NewsletterSignup from '@/components/marketing/NewsletterSignup';
 import BlogReadingProgress from '@/components/marketing/BlogReadingProgress';
 import BlogCopyLinkButton from '@/components/marketing/BlogCopyLinkButton';
 import { authorInitials } from '../_lib/author';
+import { splitFigureContent } from '@/lib/blog-figures';
+import { BlogFigure } from '@/components/blog/figures/BlogFigure';
+
+const PROSE_CLASS =
+  'pulse-blog-content prose prose-lg max-w-none prose-headings:font-medium prose-headings:text-[#0A0A0A] prose-headings:tracking-[-0.02em] prose-h2:text-[26px] sm:prose-h2:text-[32px] prose-h2:mt-12 prose-h2:mb-4 prose-h2:scroll-mt-24 prose-h3:text-[20px] prose-h3:mt-8 prose-h3:mb-3 prose-p:text-[#525252] prose-p:leading-[1.75] prose-p:mb-6 prose-p:text-[16px] prose-strong:font-semibold prose-strong:text-[#0A0A0A] prose-a:text-[#0A0A0A] prose-a:font-medium prose-a:underline prose-a:decoration-[#C6F24E] prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:text-[#525252] prose-li:text-[#525252] prose-li:leading-[1.7] prose-blockquote:not-italic prose-img:rounded-2xl prose-img:border prose-img:border-[#EDEDED] prose-hr:border-[#EDEDED] break-words';
 
 // Brand SVGs — lucide-react dropped Twitter/Linkedin/Whatsapp icons; inline
 // glyph paths keep the share row dependency-free and recolour via currentColor.
@@ -75,6 +80,11 @@ export default function BlogPostView({
   relatedPosts,
 }: BlogPostViewProps) {
   const isTr = lang === 'tr';
+  const segments = splitFigureContent(content);
+  const figureNumbers = new Map<number, number>();
+  segments.forEach((segment, index) => {
+    if (segment.kind === 'figure') figureNumbers.set(index, figureNumbers.size + 1);
+  });
   const base = `/${lang}`;
   const shareText = encodeURIComponent(post.title);
   const shareUrl = encodeURIComponent(postUrl);
@@ -246,22 +256,25 @@ export default function BlogPostView({
             <article id="article-body">
               <div className="pulse-blog-lead">{post.description}</div>
 
-              <div
-                className="pulse-blog-content prose prose-lg max-w-none
-                  prose-headings:font-medium prose-headings:text-[#0A0A0A] prose-headings:tracking-[-0.02em]
-                  prose-h2:text-[26px] sm:prose-h2:text-[32px] prose-h2:mt-12 prose-h2:mb-4 prose-h2:scroll-mt-24
-                  prose-h3:text-[20px] prose-h3:mt-8 prose-h3:mb-3
-                  prose-p:text-[#525252] prose-p:leading-[1.75] prose-p:mb-6 prose-p:text-[16px]
-                  prose-strong:font-semibold prose-strong:text-[#0A0A0A]
-                  prose-a:text-[#0A0A0A] prose-a:font-medium prose-a:underline prose-a:decoration-[#C6F24E] prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:text-[#525252]
-                  prose-li:text-[#525252] prose-li:leading-[1.7]
-                  prose-blockquote:not-italic
-                  prose-img:rounded-2xl prose-img:border prose-img:border-[#EDEDED]
-                  prose-hr:border-[#EDEDED]
-                  break-words"
-                style={{ fontFamily: 'var(--font-body)' }}
-                dangerouslySetInnerHTML={{ __html: content }}
-              />
+              {/* Figures sit between the text chunks, outside .pulse-blog-content,
+                  so the article typography never reaches their markup. */}
+              {segments.map((segment, index) =>
+                segment.kind === 'figure' ? (
+                  <BlogFigure
+                    key={`figure-${index}`}
+                    figure={segment.figure}
+                    lang={lang}
+                    number={figureNumbers.get(index) ?? 1}
+                  />
+                ) : (
+                  <div
+                    key={`html-${index}`}
+                    className={PROSE_CLASS}
+                    style={{ fontFamily: 'var(--font-body)' }}
+                    dangerouslySetInnerHTML={{ __html: segment.html }}
+                  />
+                ),
+              )}
 
               {post.pullQuote && (
                 <figure className="my-14 border-y border-[#0A0A0A] py-9">
