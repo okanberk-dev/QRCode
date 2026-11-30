@@ -480,7 +480,7 @@ function PlatformStep({
     { id: 'yandex', chip: 'yandex', label: 'Yandex', group: 'review' as const },
     { id: 'yemeksepeti', chip: 'yemeksepeti', label: 'Yemeksepeti', group: 'delivery' as const },
     { id: 'getir', chip: 'getir', label: 'Getir', group: 'delivery' as const },
-    { id: 'trendyol_go', chip: 'trendyol', label: 'Trendyol GO', group: 'delivery' as const },
+    { id: 'trendyol_go', chip: 'trendyol', label: 'Uber Eats Trendyol Go', group: 'delivery' as const },
     { id: 'booking', chip: 'booking', label: 'Booking', group: 'hospitality' as const },
     { id: 'airbnb', chip: 'airbnb', label: 'Airbnb', group: 'hospitality' as const },
   ];

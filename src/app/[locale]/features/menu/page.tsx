@@ -333,6 +333,7 @@ export default async function FeatureMenuPage({ params }: { params: Promise<{ lo
       copy={getCopy(locale)}
       mock={<MenuMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'qr-menu' }, { figure: 'menu-analytics' }]}
     />
   );
 }

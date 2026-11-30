@@ -88,7 +88,7 @@ const COPY = {
         {
           icon: 'link',
           title: 'Yorum bağlantıları',
-          body: 'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare olmak üzere 10 platformun yorum bağlantısını tek panelde yönetirsiniz. Bağlantılar her gün otomatik olarak kontrol edilir.',
+          body: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare olmak üzere 10 platformun yorum bağlantısını tek panelde yönetirsiniz. Bağlantılar her gün otomatik olarak kontrol edilir.',
           link: { path: '/integrations', label: 'Platform bağlantıları' },
         },
         {
@@ -193,7 +193,7 @@ const COPY = {
         {
           icon: 'link',
           title: 'Review links',
-          body: 'Manage the review links of 10 platforms in one panel: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. Links are checked automatically every day.',
+          body: 'Manage the review links of 10 platforms in one panel: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. Links are checked automatically every day.',
           link: { path: '/integrations', label: 'Platform links' },
         },
         {

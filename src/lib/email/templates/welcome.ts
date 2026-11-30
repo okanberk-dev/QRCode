@@ -35,7 +35,7 @@ export async function renderWelcome(
     steps: [
       { n: '01', t: 'İşletme profilini tamamla', d: 'İsim, telefon, adres. Yorumların altında bu bilgiler görünür.', state: 'done' as const },
       { n: '02', t: 'Sektörünü seç', d: 'Restoran, otel, klinik, perakende — şablonlar buna göre uyarlanır.', state: 'current' as const },
-      { n: '03', t: 'Platformları bağla', d: 'Google, Yemeksepeti, Getir, Trendyol GO. Tek panelden hepsi.', state: 'pending' as const },
+      { n: '03', t: 'Platformları bağla', d: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go. Tek panelden hepsi.', state: 'pending' as const },
       { n: '04', t: 'İlk QR kodunu üret', d: 'Masa, paket, fiş — şablon seç, indir, kullanmaya başla.', state: 'pending' as const },
     ],
     resources: [
@@ -57,7 +57,7 @@ export async function renderWelcome(
     steps: [
       { n: '01', t: 'Complete your business profile', d: 'Name, phone, address. These appear under your reviews.', state: 'done' as const },
       { n: '02', t: 'Pick your industry', d: 'Restaurant, hotel, clinic, retail — templates adapt.', state: 'current' as const },
-      { n: '03', t: 'Connect platforms', d: 'Google, Yemeksepeti, Getir, Trendyol GO. All from one panel.', state: 'pending' as const },
+      { n: '03', t: 'Connect platforms', d: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go. All from one panel.', state: 'pending' as const },
       { n: '04', t: 'Generate your first QR', d: 'Table, takeaway, receipt — pick a template, download, start.', state: 'pending' as const },
     ],
     resources: [

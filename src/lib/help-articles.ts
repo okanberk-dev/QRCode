@@ -231,7 +231,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '2. Yorum bağlantılarınızı ekleyin',
             paragraphs: [
-              'Panelde **Platform bağlantıları** sayfasını açın ve Google satırındaki **Bağla** düğmesine basın. İşletmenizi adıyla arayıp listeden seçmeniz yeterlidir; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Trendyol GO, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
+              'Panelde **Platform bağlantıları** sayfasını açın ve Google satırındaki **Bağla** düğmesine basın. İşletmenizi adıyla arayıp listeden seçmeniz yeterlidir; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
             ],
           },
           {
@@ -293,7 +293,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '2. Add your review links',
             paragraphs: [
-              'Open the **Platform links** page in the panel and press **Add link** on the Google row. Search for your business by name and pick it from the list; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Trendyol GO, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. See [Adding your Google review link](/en/help/google-review-link).',
+              'Open the **Platform links** page in the panel and press **Add link** on the Google row. Search for your business by name and pick it from the list; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. See [Adding your Google review link](/en/help/google-review-link).',
             ],
           },
           {
@@ -2691,7 +2691,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
 
   ...pair('integrations', 40, 'delivery-platform-links', {
     tr: {
-      title: 'Yemeksepeti, Getir ve Trendyol GO bağlantıları',
+      title: 'Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantıları',
       excerpt:
         'Paket servis yapıyorsanız teslimat platformlarındaki yorum sayfalarınızın bağlantısını ekleyin ve paketteki QR kodunu ilgili platforma sabitleyin.',
       tags: ['yemeksepeti', 'getir', 'trendyol go', 'paket servis', 'teslimat'],
@@ -2742,7 +2742,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       },
     },
     en: {
-      title: 'Yemeksepeti, Getir and Trendyol GO links',
+      title: 'Yemeksepeti, Getir and Uber Eats Trendyol Go links',
       excerpt:
         'If you deliver, add the links to your review pages on the delivery platforms and pin the QR code on your delivery bags to the right platform.',
       tags: ['yemeksepeti', 'getir', 'trendyol go', 'delivery', 'takeaway'],
@@ -2801,7 +2801,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare bağlantılarını nasıl ekleyeceğinizi ve hangi sektörlerde öne çıktıklarını öğrenin.',
       tags: ['tripadvisor', 'booking.com', 'airbnb', 'yandex', 'yelp', 'foursquare'],
       body: {
-        lead: 'Buaze 10 herkese açık yorum platformunu destekler: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu rehber, Google ve teslimat platformları dışındakileri anlatır.',
+        lead: 'Buaze 10 herkese açık yorum platformunu destekler: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu rehber, Google ve teslimat platformları dışındakileri anlatır.',
         keyInsight:
           'İşletmenizin profili olan ve müşterilerinizin gerçekten kullandığı platformları ekleyin; boş ya da az kullanılan bir profile müşteri göndermek yerine ana profilinizi güçlendirin.',
         sections: [
@@ -2842,7 +2842,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Expedia, Agoda veya Trustpilot destekleniyor mu?',
-            a: 'Hayır. Desteklenen 10 platform Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare’dir.',
+            a: 'Hayır. Desteklenen 10 platform Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare’dir.',
           },
           {
             q: 'Bu platformlardaki yorumlar panele aktarılıyor mu?',
@@ -2857,7 +2857,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'How to add your Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare links, which sectors each one suits and how they appear in the customer flow.',
       tags: ['tripadvisor', 'booking.com', 'airbnb', 'yandex', 'yelp', 'foursquare'],
       body: {
-        lead: 'Buaze supports 10 public review platforms: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. This guide covers the ones other than Google and the delivery platforms.',
+        lead: 'Buaze supports 10 public review platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. This guide covers the ones other than Google and the delivery platforms.',
         keyInsight:
           'Add the platforms where your business has a profile and your customers actually go; rather than sending customers to an empty or rarely used profile, strengthen your main one.',
         sections: [
@@ -2898,7 +2898,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Are Expedia, Agoda or Trustpilot supported?',
-            a: 'No. The 10 supported platforms are Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare.',
+            a: 'No. The 10 supported platforms are Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare.',
           },
           {
             q: 'Are reviews from these platforms imported into the panel?',

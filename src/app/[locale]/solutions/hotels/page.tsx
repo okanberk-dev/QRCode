@@ -336,6 +336,7 @@ export default async function HotelsSolutionPage({ params }: { params: Promise<{
       sector="hospitality"
       content={CONTENT[locale]}
       illustration={<IllusHotel />}
+      scene={{ figure: 'qr-flow', sample: 'hotel' }}
     />
   );
 }

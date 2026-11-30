@@ -31,8 +31,8 @@ export const PLATFORMS: Record<PlatformId, PlatformConfig> = {
   // Yandex resmi kırmızı. TR'de Google'a alternatif harita + review.
   yandex: { label: "Yandex", short: "YX", color: "#FC3F1D", urlHost: "yandex.com.tr/maps/..." },
   yemeksepeti: { label: "Yemeksepeti", short: "YS", color: "#FA0050", urlHost: "yemeksepeti.com/..." },
-  trendyol: { label: "Trendyol GO", short: "TY", color: "#F27A1A", urlHost: "tgoapp.com/..." },
-  trendyol_go: { label: "Trendyol GO", short: "TY", color: "#F27A1A", urlHost: "tgoapp.com/..." },
+  trendyol: { label: "Uber Eats Trendyol Go", short: "UE", color: "#06C167", urlHost: "tgoapp.com/..." },
+  trendyol_go: { label: "Uber Eats Trendyol Go", short: "UE", color: "#06C167", urlHost: "tgoapp.com/..." },
   getir: { label: "Getir Yemek", short: "GT", color: "#5D3EBC", urlHost: "getir.com/yemek/..." },
   foursquare: { label: "Foursquare", short: "4SQ", color: "#F94877", urlHost: "foursquare.com/..." },
   yelp: { label: "Yelp", short: "YLP", color: "#FF1A1A", urlHost: "yelp.com/..." },

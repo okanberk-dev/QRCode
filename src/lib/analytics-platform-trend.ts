@@ -32,7 +32,7 @@ export interface PlatformDailyPoint {
   /** Direkt QR (platform === null) — Buaze QR runtime label. */
   buazeQr: number;
   /**
-   * Diğer platformlar (Yemeksepeti / Getir / Trendyol GO / Yandex / Yelp /
+   * Diğer platformlar (Yemeksepeti / Getir / Uber Eats Trendyol Go / Yandex / Yelp /
    * Foursquare / Booking / Airbnb). HANDOFF main chart 3-series sade kalır;
    * owner farklı platform kullanırsa "diğer" bucket'ında görünür (data
    * kaybolmaz).

@@ -38,7 +38,7 @@ const PLATFORM_COLORS = [
   '#4285F4', // Google
   '#FA0050', // Yemeksepeti
   '#5D3EBC', // Getir
-  '#F27A1A', // Trendyol GO
+  '#06C167', // Uber Eats Trendyol Go
   '#34E0A1', // Tripadvisor
   '#FF5A5F', // Airbnb
   '#0A5CC2', // Booking.com

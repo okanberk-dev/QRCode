@@ -22,7 +22,7 @@ export const REVIEW_PLATFORMS: readonly ReviewPlatform[] = [
   { key: 'foursquare', name: 'Foursquare', color: '#F94877', logo: 'foursquare', group: 'search' },
   { key: 'yemeksepeti', name: 'Yemeksepeti', color: '#FA0050', logo: 'yemeksepeti', group: 'delivery' },
   { key: 'getir', name: 'Getir', color: '#5D3EBC', logo: 'getir-yemek', group: 'delivery' },
-  { key: 'trendyol_go', name: 'Trendyol GO', color: '#F27A1A', logo: 'trendyol-go', group: 'delivery' },
+  { key: 'trendyol_go', name: 'Uber Eats Trendyol Go', color: '#06C167', logo: 'trendyol-go', group: 'delivery' },
   { key: 'tripadvisor', name: 'Tripadvisor', color: '#34E0A1', logo: 'tripadvisor', group: 'travel' },
   { key: 'booking', name: 'Booking.com', color: '#003580', logo: 'booking', group: 'travel' },
   { key: 'airbnb', name: 'Airbnb', color: '#FF5A5F', logo: 'airbnb', group: 'travel' },

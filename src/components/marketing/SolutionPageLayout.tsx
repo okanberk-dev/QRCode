@@ -21,6 +21,7 @@ import { SECTOR_PLATFORMS, type SectorKey } from '@/lib/sector-platforms';
 import { templatesForSector, type SurveyTemplateId } from '@/lib/survey-templates';
 import type { SurveyQuestionType } from '@/lib/surveys';
 import type { Locale } from '@/lib/translations';
+import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/SceneShowcase';
 
 /**
  * Shared layout for sector pages under /solutions (spec D4, §4 rhythm).
@@ -109,6 +110,8 @@ export interface SolutionPageLayoutProps {
   content: SolutionPageContent;
   /** Decorative inline SVG for the hero (aria-hidden, no text). */
   illustration?: ReactNode;
+  /** Animated product scene under "How it works" (sample business of this sector). */
+  scene?: ShowcaseItem;
 }
 
 const CONTAINER = 'rt-container';
@@ -122,8 +125,8 @@ const PLATFORM_INFO: Record<string, { name: string; color: string }> = {
   google: { name: 'Google', color: '#4285F4' },
   yemeksepeti: { name: 'Yemeksepeti', color: '#FA0050' },
   getir: { name: 'Getir', color: '#5D3EBC' },
-  trendyol: { name: 'Trendyol GO', color: '#F27A1A' },
-  trendyol_go: { name: 'Trendyol GO', color: '#F27A1A' },
+  trendyol: { name: 'Uber Eats Trendyol Go', color: '#06C167' },
+  trendyol_go: { name: 'Uber Eats Trendyol Go', color: '#06C167' },
   tripadvisor: { name: 'Tripadvisor', color: '#34E0A1' },
   booking: { name: 'Booking.com', color: '#003580' },
   airbnb: { name: 'Airbnb', color: '#FF5A5F' },
@@ -309,7 +312,9 @@ function SectionHeading({
 const SECTOR_PHOTO: Record<string, string> = {
   restaurants: 'restoran-ic',
   delivery: 'online-siparis',
-  hotels: 'fine-dining',
+  hotels: 'otel-lobi',
+  healthcare: 'klinik',
+  'beauty-salon': 'kuafor',
   retail: 'market',
 };
 
@@ -319,6 +324,7 @@ export default function SolutionPageLayout({
   sector,
   content,
   illustration,
+  scene,
 }: SolutionPageLayoutProps) {
   const shared = SHARED[locale];
   const base = `/${locale}`;
@@ -450,6 +456,11 @@ export default function SolutionPageLayout({
                 </li>
               ))}
             </ol>
+            {scene ? (
+              <div className="mt-14 sm:mt-20">
+                <SceneShowcase lang={locale} items={[scene]} />
+              </div>
+            ) : null}
           </div>
         </section>
 

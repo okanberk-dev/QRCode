@@ -108,7 +108,7 @@ const PLATFORM_META: Record<
   google: { label: "Google Maps", chipId: "google", urlField: "googlePlaceId", sectorKey: "google" },
   yemeksepeti: { label: "Yemeksepeti", chipId: "yemeksepeti", urlField: "yemekSepetiUrl", sectorKey: "yemeksepeti" },
   getir: { label: "Getir Yemek", chipId: "getir", urlField: "getirYemekUrl", sectorKey: "getir" },
-  trendyol_go: { label: "Trendyol GO", chipId: "trendyol_go", urlField: "trendyolYemekUrl", sectorKey: "trendyol" },
+  trendyol_go: { label: "Uber Eats Trendyol Go", chipId: "trendyol_go", urlField: "trendyolYemekUrl", sectorKey: "trendyol" },
   tripadvisor: { label: "Tripadvisor", chipId: "tripadvisor", urlField: "tripAdvisorUrl", sectorKey: "tripadvisor" },
   airbnb: { label: "Airbnb", chipId: "airbnb", urlField: "airbnbUrl", sectorKey: "airbnb" },
   booking: { label: "Booking", chipId: "booking", urlField: "bookingUrl", sectorKey: "booking" },

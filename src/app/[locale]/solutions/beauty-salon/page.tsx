@@ -346,6 +346,7 @@ export default async function BeautySalonSolutionPage({ params }: { params: Prom
       sector="spa"
       content={CONTENT[locale]}
       illustration={<IllusSalon />}
+      scene={{ figure: 'loyalty-card', sample: 'salon' }}
     />
   );
 }

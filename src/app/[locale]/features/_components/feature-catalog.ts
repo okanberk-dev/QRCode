@@ -143,8 +143,8 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'feedback',
     name: { tr: 'Platform bağlantıları', en: 'Platform links' },
     summary: {
-      tr: 'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare yorum sayfalarının bağlantısını tek yerden yönetin; bağlantılar her gün otomatik kontrol edilir. Buaze bu platformlardan yorum çekmez, müşterinin yorum yazacağı sayfanın bağlantısını tutar.',
-      en: 'Manage the review-page links for Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one place; the links are checked automatically every day. Buaze does not import reviews from these platforms; it keeps the link to the page where the customer writes the review.',
+      tr: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare yorum sayfalarının bağlantısını tek yerden yönetin; bağlantılar her gün otomatik kontrol edilir. Buaze bu platformlardan yorum çekmez, müşterinin yorum yazacağı sayfanın bağlantısını tutar.',
+      en: 'Manage the review-page links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one place; the links are checked automatically every day. Buaze does not import reviews from these platforms; it keeps the link to the page where the customer writes the review.',
     },
     short: {
       tr: '10 yorum platformunun bağlantısı tek yerde; her gün otomatik kontrol.',

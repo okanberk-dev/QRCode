@@ -61,3 +61,25 @@ Referans sitenin (Toast) fotoğrafları, logoları ve videoları **kullanılmam�
 | `tako.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1611250188496-e966043a0629) |
 | `yemek-flatlay.jpg` | 1200×900 | [Unsplash](https://images.unsplash.com/photo-1504674900247-0877df9cc836) |
 | `yemek-tabak.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1573225342350-16731dd9bf3d) |
+| `otel-lobi.jpg` | 1600×1067 | [Unsplash](https://images.unsplash.com/photo-1782890790046-2aefb0b503cb) (Maverick Frame) — otel sektör sayfası |
+| `klinik.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1777355340892-6b580febd693) (Harold Hisona) — sağlık sektör sayfası |
+| `kuafor.jpg` | 1600×1068 | [Unsplash](https://images.unsplash.com/photo-1562322140-8baeececf3df) — güzellik salonu sektör sayfası |
+
+## Platform logoları (`public/platforms/*.svg`)
+
+Dosya adları sabittir: panel (`PlatformChip`, platform sayfaları) ve pazarlama (`PlatformLogo`) aynı dosyaları okur. Logolar elle çizilmez; resmi kaynaktan alınıp 40×40 kareye yerleştirilir (raster olanlar 96 px PNG olarak SVG içine gömülüdür). Üretim betiği: oturum içi `mklogos.cjs` (yeniden üretmek için aynı kaynakları kullanın).
+
+| Dosya | Kaynak |
+|---|---|
+| `google.svg` | Google kimlik düğmesindeki resmi dört renkli "G" (vektör) |
+| `yemeksepeti.svg` | yemeksepeti.com site ikonu (pembe zemin, beyaz "y") |
+| `getir.svg` | Google Play "getir" uygulama ikonu |
+| `trendyol-go.svg` | Google Play "Uber Eats Trendyol Go" uygulama ikonu (tgoyemek.com ile aynı) |
+| `tripadvisor.svg` | Google Play Tripadvisor uygulama ikonu |
+| `booking.svg` | Google Play Booking.com uygulama ikonu |
+| `airbnb.svg` | Google Play Airbnb uygulama ikonu |
+| `yandex.svg` | Wikimedia Commons `File:Yandex_icon.svg` (vektör) |
+| `yelp.svg` | Google Play Yelp uygulama ikonu |
+| `foursquare.svg` | Simple Icons (CC0) Foursquare işareti, marka rengi `#3333FF` |
+
+Marka logoları yalnız "bu platformla çalışır" bilgisini göstermek için kullanılır; logo değiştirilmez, kırpılmaz, başka anlam yüklenmez.

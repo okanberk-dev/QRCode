@@ -354,6 +354,7 @@ export default async function HealthcareSolutionPage({ params }: { params: Promi
       sector="clinic"
       content={CONTENT[locale]}
       illustration={<IllusClinic />}
+      scene={{ figure: 'qr-flow', sample: 'clinic' }}
     />
   );
 }

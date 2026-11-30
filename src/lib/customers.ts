@@ -190,7 +190,7 @@ const CHANNEL_LABELS_TR: Record<string, string> = {
   google: 'Google',
   yemeksepeti: 'Yemeksepeti',
   getir: 'Getir',
-  trendyol_go: 'Trendyol GO',
+  trendyol_go: 'Uber Eats Trendyol Go',
   tripadvisor: 'Tripadvisor',
   airbnb: 'Airbnb',
   booking: 'Booking',

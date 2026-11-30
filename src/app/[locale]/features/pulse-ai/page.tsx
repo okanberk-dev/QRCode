@@ -334,6 +334,7 @@ export default async function PulseAiPage({ params }: { params: Promise<{ locale
       copy={getCopy(locale)}
       mock={<PulseAiMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'reply-inbox' }]}
     />
   );
 }

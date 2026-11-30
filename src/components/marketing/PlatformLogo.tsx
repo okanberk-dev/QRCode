@@ -97,6 +97,6 @@ export type PlatformItem = { id: PlatformId; name: string; tag: string };
 export const TR_DELIVERY: PlatformItem[] = [
   { id: 'yemeksepeti', name: 'Yemeksepeti', tag: 'Paket servis' },
   { id: 'getir-yemek', name: 'Getir Yemek', tag: 'Paket servis' },
-  { id: 'trendyol-go', name: 'Trendyol GO', tag: 'Paket servis' },
+  { id: 'trendyol-go', name: 'Uber Eats Trendyol Go', tag: 'Paket servis' },
 ];
 

@@ -185,7 +185,7 @@ describe('computeLastChannel', () => {
   it('maps known platform strings to label', () => {
     assert.equal(computeLastChannel('google', 'tr'), 'Google');
     assert.equal(computeLastChannel('yemeksepeti', 'tr'), 'Yemeksepeti');
-    assert.equal(computeLastChannel('trendyol_go', 'tr'), 'Trendyol GO');
+    assert.equal(computeLastChannel('trendyol_go', 'tr'), 'Uber Eats Trendyol Go');
     assert.equal(computeLastChannel('whatsapp', 'tr'), 'WhatsApp');
   });
 

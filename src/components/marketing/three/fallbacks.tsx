@@ -9,7 +9,7 @@ const PLATFORM_COLORS = [
   '#4285F4',
   '#FA0050',
   '#5D3EBC',
-  '#F27A1A',
+  '#06C167',
   '#34E0A1',
   '#FF5A5F',
   '#0A5CC2',

@@ -21,6 +21,7 @@ export const BLOG_FIGURE_KEYS = [
   'menu-analytics',
   'survey',
   'recommend-score',
+  'audit',
 ] as const;
 
 export type BlogFigureKey = (typeof BLOG_FIGURE_KEYS)[number];

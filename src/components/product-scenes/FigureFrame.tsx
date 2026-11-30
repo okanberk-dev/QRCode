@@ -4,10 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
 
 /**
- * Frame of an animated blog figure. The scene runs only while it is on
+ * Frame of an animated product scene. The scene runs only while it is on
  * screen; the first time it scrolls into view it restarts from its first
  * frame so the reader sees the whole story. A visible pause button covers
  * WCAG 2.2.2 (reduced motion hides it, scenes are still then).
+ *
+ * With a `number` it is a blog figure (numbered caption below); without one
+ * it is a page scene with no caption — the page prints the text next to it.
  */
 export function FigureFrame({
   stageClass,
@@ -18,7 +21,7 @@ export function FigureFrame({
 }: {
   stageClass: string;
   lang: 'tr' | 'en';
-  number: number;
+  number?: number;
   caption: ReactNode;
   children: ReactNode;
 }) {
@@ -61,8 +64,7 @@ export function FigureFrame({
       ? 'Animasyonu duraklat'
       : 'Pause animation';
 
-  return (
-    <figure className="bf-figure not-prose">
+  const shell = (
       <div className="bf-shell">
         <span className="bf-badge" aria-hidden="true">
           {tr ? 'Örnek ekran' : 'Sample screen'}
@@ -80,6 +82,13 @@ export function FigureFrame({
           {children}
         </div>
       </div>
+  );
+
+  if (number === undefined) return <div className="bf-figure bf-figure--page">{shell}</div>;
+
+  return (
+    <figure className="bf-figure not-prose">
+      {shell}
       <figcaption className="bf-caption">
         <span className="bf-caption__num">{tr ? `ŞEKİL ${number}` : `FIG. ${number}`}</span>
         <span>{caption}</span>
