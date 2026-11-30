@@ -182,6 +182,18 @@ body {
   box-shadow: 0 20px 50px -36px rgba(10, 10, 10, 0.45);
 }
 
+.pulse-blog-content code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: #0A0A0A;
+  background: #F4F4F4;
+  border: 1px solid #EDEDED;
+  border-radius: 6px;
+  padding: 1px 6px;
+  /* Long links (review URLs) wrap instead of widening the page on phones. */
+  overflow-wrap: anywhere;
+}
+
 .pulse-blog-content h2,
 .pulse-blog-content h3,
 .pulse-blog-content p,

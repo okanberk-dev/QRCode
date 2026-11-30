@@ -22,11 +22,12 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **Giriş ekranı: işletme / müşteri girişi** (2026-11-30). Sekmeli giriş, iki form aynı görünüm, seçime göre değişen sağ panel (CLAUDE.md §38.287).
 - [x] **Canlıdaki React #418 hidrasyon hatası** (2026-11-30). Ana sayfa, Denetim Merkezi ve sadakat sayfasında ara sıra sayfanın tamamı istemcide yeniden çiziliyordu; Next 15.5'in React kopyasındaki hata, derleme zamanı düzeltmesiyle kapatıldı (CLAUDE.md §65). Next 16'ya geçişte loader kaldırılır.
 - [ ] **Alt sayfaların tek tek denetimi** (içerik + tasarım + foto; kullanıcı isteği, 2026-11-30). Devam ediyor.
-- [ ] **Ürünü anlatan yeni blog yazıları** (Pulse AI ile yanıt, çok şubeli işletme, denetim kontrol listesi). Devam ediyor.
+- [x] **Ürünü anlatan yeni blog yazıları** (2026-11-30). Üç rehber TR + EN: yapay zekâ ile yorum yanıtı, çok şubeli işletmelerde yorum yönetimi, Google yorum linki (CLAUDE.md §38.289). Denetim kontrol listesi yazılmadı: Denetim Merkezi menüde yalnız verisi olan hesaplara görünüyor (§57).
 - [ ] Açık PR'lar: #748 ve #752 eski depo geçmişinde, kapatılabilir; #781 (Claude review workflow) Anthropic kredisi/anahtarı olmadan çalışmıyor — kullanıcı kararı.
 
 ## Bilinen ama bu planın dışında kalanlar
 
+- Anketler ve Denetim Merkezi panel menüsünde yalnız verisi olan hesaplara görünüyor (§57, `FEATURE_SURVEYS` / `FEATURE_AUDITS`), ama pazarlamada (özellik sayfaları, anket blog yazısı) herkese tanıtılıyor. Karar gerekiyor: bayrakları `on` yapmak ya da tanıtımı buna göre değiştirmek.
 - Analitik sayfasındaki AI içgörüleri önbellekten otomatik üretiliyor (AI yalnız istekle kuralının dışında, §15). Ürün kararı bekliyor.
 - Tablo/kolon kaldırma: şemadan çıkmış `subscription_plans.dodo_product_id`, `dodo_webhook_events` ve kampanya modelleri için ayrı DROP migration'ı (onay gerekir).
 - Supabase ve Upstash geri dönüş penceresi bitince (Supabase 2026-12-08, Upstash 2026-12-09) env'ler, `@supabase/supabase-js`, `@upstash/*` paketleri ve `src/lib/legal/subprocessors.ts` `TRANSITION` kaldırılır.
