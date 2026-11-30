@@ -382,8 +382,8 @@ export default function BlogPostView({
                 </div>
               )}
 
-              <div className="rounded-[16px] bg-[#0A0A0A] p-5 text-white">
-                <div className="pulse-eyebrow text-[#C6F24E]">
+              <div className="rounded-[16px] border border-[#EDEDED] bg-[#FAFAFA] p-5 text-[#0A0A0A]">
+                <div className="pulse-eyebrow text-[#0A0A0A]">
                   {isTr ? 'Bülten' : 'Newsletter'}
                 </div>
                 <div
@@ -392,7 +392,7 @@ export default function BlogPostView({
                 >
                   {isTr ? 'Ayda bir e-posta' : 'One e-mail a month'}
                 </div>
-                <p className="mt-2 text-[13px] leading-[1.55] text-white/75">
+                <p className="mt-2 text-[13px] leading-[1.55] text-[#525252]">
                   {isTr
                     ? 'Son blog yazılarımızı ayda bir e-postayla gönderiyoruz. Her e-postada abonelikten çıkma bağlantısı bulunur.'
                     : 'We send our latest blog posts by e-mail once a month. Every e-mail has an unsubscribe link.'}

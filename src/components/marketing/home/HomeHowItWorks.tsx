@@ -3,16 +3,17 @@ import { img } from '../ritim/media';
 
 /**
  * How it works — "Ritim" sticky feature slider (`.rt-sticky-feature`): cream
- * 48 px panel, 48/52.8 list on the left (inactive items in ink-300), a
- * sticky 636×720 photo on the right that cross-fades with the active item.
+ * panel, numbered steps on the left (every description readable, the active
+ * step in full ink), a sticky 636×720 photo on the right that cross-fades
+ * with the active step.
  * The review flow is told once, the D1 way (§51): at or above the owner's
  * threshold the chosen platform's review page opens; below it the customer
  * can write privately first, and the public link stays on the same screen.
  */
 const COPY: Record<'tr' | 'en', { title: string; lead: string; items: StickyItem[] }> = {
   tr: {
-    title: 'QR kodla yorum toplama üç adımda işler',
-    lead: 'Teknik bilgi gerekmez: QR kodunuzu panelden oluşturup yerleştirmeniz yeterli.',
+    title: 'QR kodla yorum toplama nasıl işler',
+    lead: 'Teknik bilgi gerekmez: QR kodunuzu panelden oluşturup yerleştirmeniz yeterli. Uyarılar ve ekip yetkileri aynı panelde.',
     items: [
       {
         title: 'QR kodunuzu yerleştirin',
@@ -47,8 +48,8 @@ const COPY: Record<'tr' | 'en', { title: string; lead: string; items: StickyItem
     ],
   },
   en: {
-    title: 'Collecting reviews with a QR code takes three steps',
-    lead: 'No technical skills needed: create your QR code in the panel and put it where customers will see it.',
+    title: 'How collecting reviews with a QR code works',
+    lead: 'No technical skills needed: create your QR code in the panel and put it where customers will see it. Alerts and team roles live in the same panel.',
     items: [
       {
         title: 'Place your QR code',

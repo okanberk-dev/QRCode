@@ -131,7 +131,10 @@ export function RtStickyFeature({ head, items }: { head: ReactNode; items: Stick
                 onClick={() => setActive(i)}
               >
                 <span>
-                  {it.title}
+                  <span className="rt-sticky-feature__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="rt-sticky-feature__title">{it.title}</span>
                   <span className="rt-sticky-feature__body">{it.body}</span>
                 </span>
                 <span className="rt-circle-btn rt-circle-btn--brand" aria-hidden="true" />

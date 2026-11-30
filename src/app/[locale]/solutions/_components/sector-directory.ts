@@ -35,7 +35,7 @@ interface SectorMeta {
 const SECTOR_META: Record<string, SectorMeta> = {
   restaurants: {
     sector: 'food',
-    where: { tr: 'Masa kartı, hesap sümeni ve paket', en: 'Table cards, bill folders and takeaway bags' },
+    where: { tr: 'Masa kartı, adisyon kabı ve paket', en: 'Table cards, bill folders and takeaway bags' },
   },
   delivery: {
     sector: 'delivery',

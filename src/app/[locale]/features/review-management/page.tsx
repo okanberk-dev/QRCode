@@ -93,7 +93,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: Users,
             title: 'Müşteri listesi',
-            body: 'İletişim bilgisi bırakan müşteriler müşteri listenize eklenir; her birinin ziyaret sayısını ve ortalama puanını görürsünüz. Liste yeni, düzenli, VIP, risk ve kayıp olarak beş segmente ayrılır; segmenti elle de değiştirebilirsiniz.',
+            body: 'İletişim bilgisi bırakan müşteriler müşteri listenize eklenir; her birinin ziyaret sayısını ve ortalama puanını görürsünüz. Liste yeni, düzenli, VIP, risk ve kayıp olarak beş müşteri grubuna ayrılır; grubu elle de değiştirebilirsiniz.',
           },
         ],
       },
@@ -231,7 +231,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: Users,
           title: 'Customer list',
-          body: 'Customers who leave contact details are added to your customer list, where you see each one’s visit count and average rating. The list is split into five segments (new, loyal, VIP, at-risk and churned), and you can change a segment by hand.',
+          body: 'Customers who leave contact details are added to your customer list, where you see each one’s visit count and average rating. The list is split into five customer groups (new, loyal, VIP, at-risk and churned), and you can change a group by hand.',
         },
       ],
     },

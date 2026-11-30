@@ -410,8 +410,8 @@ main [id] { scroll-margin-top: 96px; }
 /* ---------- 10. YAPIŞKAN ÖZELLİK KAYDIRICI ---------- */
 .rt-sticky-feature { background: var(--rt-cream); border-radius: var(--rt-r-xl); }
 .rt-sticky-feature__inner { display: grid; grid-template-columns: 1fr 636px; gap: 64px; padding: 0 0 0 64px; }
-.rt-sticky-feature__list { padding-block: 96px; display: grid; gap: 16px; align-content: start; }
-.rt-sticky-feature__item { font-size: var(--rt-fs-h2); line-height: var(--rt-lh-h2); color: var(--rt-ink-300); transition: color var(--rt-dur) var(--rt-ease); display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 380px; }
+.rt-sticky-feature__list { padding-block: 48px 72px; display: grid; gap: 0; align-content: start; list-style: none; margin: 0; }
+.rt-sticky-feature__item { font-size: var(--rt-fs-h3); line-height: var(--rt-lh-h3); color: var(--rt-ink-500); transition: color var(--rt-dur) var(--rt-ease); display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 248px; padding-block: 32px; border-top: 1px solid var(--rt-line); }
 .rt-sticky-feature__item.rt-is-active { color: var(--rt-ink-900); }
 .rt-sticky-feature__item .rt-circle-btn { opacity: 0; transition: opacity var(--rt-dur); }
 .rt-sticky-feature__item.rt-is-active .rt-circle-btn { opacity: 1; }
@@ -517,7 +517,8 @@ main [id] { scroll-margin-top: 96px; }
 .rt-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--rt-dur) var(--rt-ease); }
 .rt-faq__a > div { overflow: hidden; }
 .rt-faq__a p { padding: 16px 32px 24px; color: var(--rt-ink-700); }
-.rt-faq__q[aria-expanded="true"] + .rt-faq__a { grid-template-rows: 1fr; }
+/* Düğme <h3> içinde: cevap düğmenin değil başlığın kardeşi. */
+.rt-faq__item:has(.rt-faq__q[aria-expanded="true"]) .rt-faq__a { grid-template-rows: 1fr; }
 .rt-faq__item:has(.rt-faq__q[aria-expanded="true"]) { background: #fff; }
 /* ---------- 19. ÜRÜN SAYFASI ---------- */
 
@@ -542,7 +543,7 @@ main [id] { scroll-margin-top: 96px; }
   .rt-product-grid { grid-template-columns: repeat(2, 1fr); }
   .rt-sticky-feature__inner { grid-template-columns: 1fr 1fr; padding-left: 40px; }
   .rt-footer-top { grid-template-columns: repeat(4, 1fr); }
-  .rt-footer-top .rt-footer-mark { grid-column: 1 / -1; }
+  .rt-footer-top .rt-footer-brand { grid-column: 1 / -1; max-width: 420px; }
   .rt-site-footer { padding-inline: 32px; }
   .rt-footer-card { padding-inline: 48px; }
   
@@ -579,8 +580,8 @@ main [id] { scroll-margin-top: 96px; }
   .rt-product-card { aspect-ratio: 296/414; scroll-snap-align: start; }
   .rt-sticky-feature__inner { grid-template-columns: 1fr; padding: 0 16px 16px; gap: 24px; }
   .rt-sticky-feature__list { padding-block: 24px; }
-  .rt-sticky-feature__item { min-height: auto; font-size: 30px; line-height: 33px; }
-  .rt-sticky-feature__media { position: relative; top: 0; height: 420px; }
+  .rt-sticky-feature__item { min-height: auto; padding-block: 24px; }
+  .rt-sticky-feature__media { position: relative; top: 0; height: 320px; }
   .rt-sticky-feature__head { padding-top: 40px; }
   .rt-cta-panel .rt-checklist li { font-size: 18px; line-height: 26px; }
   
@@ -670,12 +671,20 @@ main [id] { scroll-margin-top: 96px; }
 :root:has(.rt-header) .bz-input { border-radius: var(--rt-r-input); border-color: var(--rt-line-2); font-family: var(--rt-font-ui); }
 @layer components {
   .rt-sticky-feature__item > span:first-child { display: grid; gap: 12px; }
-  .rt-sticky-feature__body { font-size: var(--rt-fs-lead); line-height: var(--rt-lh-lead); color: var(--rt-ink-700); max-width: 480px; opacity: 0; transition: opacity var(--rt-dur) var(--rt-ease); }
-  .rt-sticky-feature__item.rt-is-active .rt-sticky-feature__body { opacity: 1; }
+  .rt-sticky-feature__body { font-size: var(--rt-fs-body-lg); line-height: var(--rt-lh-body-lg); color: var(--rt-ink-500); max-width: 480px; transition: color var(--rt-dur) var(--rt-ease); }
+  .rt-sticky-feature__item.rt-is-active .rt-sticky-feature__body { color: var(--rt-ink-700); }
+  .rt-sticky-feature__num { font-family: var(--rt-font-mono); font-size: 13px; line-height: 16px; letter-spacing: 0.12em; color: var(--rt-ink-500); }
+  .rt-sticky-feature__item.rt-is-active .rt-sticky-feature__num { color: var(--rt-ink-900); }
+  .rt-sticky-feature__title { font-family: var(--rt-font-display); font-weight: 500; letter-spacing: -0.01em; }
   .rt-sticky-feature__item { cursor: pointer; }
   .rt-story-strip { padding: 0; border: 0; }
   .rt-faq__item h3 { font-size: inherit; line-height: inherit; }
-  @media (max-width: 767px) { .rt-sticky-feature__body { opacity: 1; font-size: 16px; line-height: 24px; } }
+  @media (max-width: 767px) {
+    .rt-sticky-feature__body { font-size: 16px; line-height: 24px; color: var(--rt-ink-700); }
+    /* Telefonda yapışkan fotoğraf yok: her adım tam renkte okunur. */
+    .rt-sticky-feature__item, .rt-sticky-feature__num { color: var(--rt-ink-900); }
+    .rt-sticky-feature__item .rt-circle-btn { display: none; }
+  }
 }
 @layer components {
   /* Türkçe uzun kelimeler (ör. "yorumlarınızı") 64 px'te 390 px ekrana sığmaz. */
