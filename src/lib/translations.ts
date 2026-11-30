@@ -109,8 +109,8 @@ export const translations = {
     // Auth
     auth_login_title: 'Panelinize Giriş Yapın',
     auth_login_subtitle: 'Buaze Dashboard portalına hoş geldiniz.',
-    auth_email: 'Kurumsal/Kişisel E-posta',
-    auth_password: 'Güvenli Şifreniz',
+    auth_email: 'E-posta',
+    auth_password: 'Şifre',
     auth_login_btn: 'Oturum Aç',
     auth_login_loading: 'Doğrulanıyor...',
     auth_no_account: 'Henüz hesabınız yok mu?',
@@ -422,8 +422,8 @@ export const translations = {
     // Auth
     auth_login_title: 'Log In to Your Panel',
     auth_login_subtitle: 'Welcome to the Buaze Dashboard portal.',
-    auth_email: 'Corporate/Personal Email',
-    auth_password: 'Your Secure Password',
+    auth_email: 'Email',
+    auth_password: 'Password',
     auth_login_btn: 'Sign In',
     auth_login_loading: 'Verifying...',
     auth_no_account: 'Don’t have an account yet?',
