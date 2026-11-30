@@ -14,6 +14,8 @@ const ALLOWED_TAGS = new Set([
   'br',
   'img',
   'hr',
+  // Inline code: addresses such as review links in guides. No attributes kept.
+  'code',
 ]);
 
 function escapeHtml(value: string) {

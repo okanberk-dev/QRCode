@@ -57,6 +57,18 @@ const PLACEMENT_GROUPS: Array<{ slugs: string[]; figures: FigurePlacement[] }> =
     figures: [p('google-profile', 0), p('qr-flow', 10)],
   },
   {
+    slugs: ['yapay-zeka-ile-yorum-yaniti-nasil-yazilir', 'how-to-reply-to-reviews-with-ai'],
+    figures: [p('reply-inbox', 2)],
+  },
+  {
+    slugs: ['cok-subeli-isletmelerde-yorum-yonetimi', 'review-management-for-multi-location-businesses'],
+    figures: [p('qr-flow', 2), p('platform-links', 6), p('loyalty-card', 8)],
+  },
+  {
+    slugs: ['google-yorum-linki-nasil-alinir', 'how-to-get-a-google-review-link'],
+    figures: [p('google-profile', 4), p('qr-flow', 6), p('platform-links', 7)],
+  },
+  {
     slugs: ['cok-platformlu-yorum-yonetimi'],
     figures: [p('platform-links', 3), p('qr-flow', 4)],
   },
