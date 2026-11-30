@@ -23,12 +23,18 @@ export default function AuthView({
   mode: initialMode,
   next,
   intro,
+  embedded = false,
 }: {
   locale: AccountLocale;
   mode: Mode;
   next: string;
   /** Optional line above the form, e.g. "Kafe Lale kartınızı hesabınıza ekleyin". */
   intro?: string | null;
+  /**
+   * Inside another page (the business sign-in page's "Müşteri" tab): no card
+   * background and the title is an h2, because the page has its own h1.
+   */
+  embedded?: boolean;
 }) {
   const c = ACCOUNT_COPY[locale];
   const legal = accountLegalLinks(locale);
@@ -287,10 +293,15 @@ export default function AuthView({
     </>
   );
 
+  const Title = embedded ? 'h2' : 'h1';
+  // Embedded on a white page: phones keep the grey card so the white fields
+  // stay visible; from 640 px the fields are grey on the white page.
+  const shell = embedded ? 'rounded-[24px] bg-[#F6F6F6] p-5 sm:bg-transparent sm:p-0' : CARD;
+
   if (google) {
     return (
-      <section className={CARD}>
-        <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] sm:text-[26px]">{c.googleConsentTitle}</h1>
+      <section className={shell}>
+        <Title className="text-[24px] font-semibold leading-tight tracking-[-0.02em] sm:text-[26px]">{c.googleConsentTitle}</Title>
         <p className={`mt-1.5 text-[14.5px] leading-relaxed ${MUTED}`}>{c.googleConsentLead}</p>
         <form onSubmit={finishGoogleSignup} className="mt-5 space-y-4">
           <p className="truncate rounded-full bg-white px-4 py-3 text-[14px] text-[#525252] sm:bg-[#F6F6F6]">{google.profile.email}</p>
@@ -313,16 +324,18 @@ export default function AuthView({
   }
 
   return (
-    <section className={CARD}>
+    <section className={shell}>
       {intro && <p className="mb-4 inline-flex rounded-full bg-[#F4FBDC] px-3 py-1.5 text-[13px] font-medium text-[#111110]">{intro}</p>}
-      <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[28px]">{mode === 'login' ? c.loginTitle : c.registerTitle}</h1>
-      <p className={`mt-1.5 text-[14.5px] leading-relaxed ${MUTED}`}>{mode === 'login' ? c.loginLead : c.registerLead}</p>
+      <Title className={embedded ? 'sr-only' : 'text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[28px]'}>
+        {mode === 'login' ? c.loginTitle : c.registerTitle}
+      </Title>
+      {embedded ? null : <p className={`mt-1.5 text-[14.5px] leading-relaxed ${MUTED}`}>{mode === 'login' ? c.loginLead : c.registerLead}</p>}
 
       <button
         type="button"
         onClick={() => void startGoogle()}
         disabled={busy !== null}
-        className="mt-6 flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F] transition-colors duration-200 hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 disabled:opacity-60"
+        className={`${embedded ? '' : 'mt-6 '}flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F] transition-colors duration-200 hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 disabled:opacity-60`}
       >
         {busy === 'google' ? <Loader2 size={18} className="animate-spin" /> : <GoogleMark />}
         {busy === 'google' ? c.googleBusy : c.google}

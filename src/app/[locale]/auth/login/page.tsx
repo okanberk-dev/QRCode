@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { getTranslations } from '@/lib/translations';
-import type { Locale } from '@/lib/translations';
-import LoginForm from '@/components/auth/LoginForm';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getTranslations, type Locale } from '@/lib/translations';
 import { verifyUserTokenForLayout } from '@/lib/auth';
+import { getCustomerFromCookies } from '@/lib/customer-auth';
 import { getSiteSettings } from '@/lib/site-settings';
-
 import BuazeLogo from '@/components/marketing/BuazeLogo';
+import LoginSwitcher, { type LoginAudience } from '@/components/auth/LoginSwitcher';
+import { ProductScene } from '@/components/product-scenes/ProductScene';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,25 +21,67 @@ export async function generateMetadata({
   const { locale } = await params;
   return {
     title: locale === 'tr' ? 'Giriş Yap' : 'Log In',
-    description: locale === 'tr'
-      ? 'Buaze hesabınıza giriş yapın ve işletmenizin itibarını yönetmeye devam edin.'
-      : 'Log in to your Buaze account and keep managing your business\'s reputation.',
+    description:
+      locale === 'tr'
+        ? 'İşletme paneline ya da sadakat kartlarınızın bulunduğu Buaze müşteri hesabına giriş yapın.'
+        : 'Sign in to your business panel or to the Buaze customer account that keeps your loyalty cards.',
     robots: { index: false, follow: false },
   };
 }
 
+function initialAudience(value: string | string[] | undefined): LoginAudience {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v === 'musteri' || v === 'customer' ? 'customer' : 'business';
+}
+
+/** Right-hand hero, one per audience: what the account is for, plus a live sample screen. */
+function Hero({
+  eyebrow,
+  title,
+  body,
+  scene,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  scene: React.ReactNode;
+}) {
+  // One wrapper element: a fragment would reach the client switcher as an
+  // unkeyed array (React key warning).
+  return (
+    <div className="flex h-full w-full flex-col justify-between gap-10">
+      <div className="pointer-events-none absolute right-0 top-0 h-[500px] w-[500px] -translate-y-1/2 translate-x-1/2 rounded-full bg-[#C6F24E]/10 blur-[120px]" />
+      <div className="relative z-10 inline-flex items-center gap-2 self-start rounded-full border border-[#C6F24E]/30 bg-[#C6F24E]/15 px-3 py-1.5">
+        <span className="pulse-heartbeat h-1.5 w-1.5 rounded-full bg-[#C6F24E]" />
+        <span className="pulse-eyebrow text-[#C6F24E]">{eyebrow}</span>
+      </div>
+      <div className="relative z-10 max-w-[520px]">
+        <p
+          className="text-[38px] font-medium leading-[1.02] tracking-[-0.03em] text-white xl:text-[46px]"
+          style={{ fontFamily: 'var(--font-heading)' }}
+        >
+          {title}
+        </p>
+        <p className="mt-5 max-w-[440px] text-[15px] leading-[1.6] text-white/70">{body}</p>
+      </div>
+      <div className="relative z-10 w-full max-w-[480px]">{scene}</div>
+    </div>
+  );
+}
+
 export default async function LoginPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
+  const sp = await searchParams;
 
-  // Auth check: Redirect to dashboard if already logged in.
-  // §38.189 hotfix — must match dashboard layout's `verifyUserTokenForLayout`
-  // (UserSession revoke + tier matrix). Bare `verifyJwt` here caused a redirect
-  // loop: dashboard layout rejected revoked sessions → /auth/login → login
-  // saw a signature-valid token → /dashboard → loop. Parity restored.
+  // Already signed in to the panel → straight to the dashboard. Must match the
+  // dashboard layout's `verifyUserTokenForLayout` (§38.189: a bare `verifyJwt`
+  // here caused a redirect loop for revoked sessions).
   const cookieStore = await cookies();
   const token = cookieStore.get('user_token')?.value;
   if (token) {
@@ -49,131 +91,72 @@ export default async function LoginPage({
     }
   }
 
+  const customer = await getCustomerFromCookies().catch(() => null);
   const t = getTranslations(locale);
   const { logoUrl } = await getSiteSettings();
   const isTr = locale === 'tr';
 
-  const bottomStats = [
-    { k: '10', l: isTr ? 'yorum platformu' : 'review platforms' },
-    { k: 'TR + EN', l: isTr ? 'ürün dili' : 'product languages' },
-    { k: isTr ? '14 gün' : '14 days', l: isTr ? 'ücretsiz deneme' : 'free trial' },
-  ];
+  const logo = (
+    <Link key="logo" href={`/${locale}`} className="group inline-flex items-center gap-2 self-start">
+      <BuazeLogo size={32} imageUrl={logoUrl} />
+      <span
+        className="text-[20px] font-medium tracking-[-0.03em] text-[#0A0A0A]"
+        style={{ fontFamily: 'var(--font-heading)' }}
+      >
+        buaze<span className="text-[#C6F24E]">.</span>
+      </span>
+    </Link>
+  );
+
+  // Elements handed to the client switcher carry keys (React warns otherwise).
+  const footer = <p key="footer" className="pulse-eyebrow text-[#A3A3A3]">© {new Date().getFullYear()} BUAZE</p>;
+
+  const heroes = {
+    business: (
+      <Hero
+        key="business"
+        eyebrow={isTr ? 'İŞLETME PANELİ' : 'BUSINESS PANEL'}
+        title={isTr ? 'Yorumlar, uyarılar ve yanıt taslakları tek panelde.' : 'Reviews, alerts and reply drafts in one panel.'}
+        body={
+          isTr
+            ? 'Müşteriniz QR kodu okutup puan verir; düşük puanlar e-postayla bildirilir. Pulse AI taslakları siz onaylamadan gönderilmez.'
+            : 'Customers scan the QR code and rate you; low ratings arrive by e-mail. Pulse AI drafts are never sent without your approval.'
+        }
+        scene={<ProductScene figure="qr-flow" lang={locale} />}
+      />
+    ),
+    customer: (
+      <Hero
+        key="customer"
+        eyebrow={isTr ? 'BUAZE MÜŞTERİ HESABI' : 'BUAZE CUSTOMER ACCOUNT'}
+        title={isTr ? 'Sadakat kartlarınız tek yerde.' : 'All your loyalty cards in one place.'}
+        body={
+          isTr
+            ? 'Kartınızı kasada okutun; damga telefonunuzdaki karta anında düşer. Uygulama indirmeniz gerekmez.'
+            : 'Show your card at the till; the stamp lands on the card on your phone at once. No app to install.'
+        }
+        scene={<ProductScene figure="loyalty-card" lang={locale} />}
+      />
+    ),
+  };
 
   return (
-    <div className="min-h-screen bg-white font-sans lg:grid lg:grid-cols-2">
-      {/* LEFT — Form */}
-      <div className="flex min-h-screen flex-col justify-between bg-white px-6 py-10 sm:px-10 sm:py-12 lg:px-16 lg:py-12">
-        <Link href={`/${locale}`} className="inline-flex items-center gap-2 self-start group">
-          <BuazeLogo size={32} imageUrl={logoUrl} />
-          <span
-            className="text-[20px] font-medium tracking-[-0.03em] text-[#0A0A0A]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            buaze<span className="text-[#C6F24E]">.</span>
-          </span>
-        </Link>
-
-        <div className="mx-auto w-full max-w-[400px] py-10">
-          <h1
-            className="text-[32px] sm:text-[42px] font-medium leading-[1.02] tracking-[-0.03em] text-[#0A0A0A]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            {isTr ? (
-              <>Tekrar<br />hoş geldin.</>
-            ) : (
-              <>Welcome<br />back.</>
-            )}
-          </h1>
-          <p className="mt-2.5 text-[14px] text-[#737373]">
-            {isTr ? 'Panele giriş yap ve nabzını dinle.' : 'Sign in to your panel and feel the pulse.'}
-          </p>
-
-          <div className="mt-8">
-            {/* Structural fallback — matches LoginForm geometry (gap-3.5 flex
-                col: Google CTA + OR divider + 2 input groups + submit + reCAPTCHA
-                line). Previously `h-80 animate-pulse` undersized the form by
-                ~140px and caused a visible jump on hydration. */}
-            <Suspense fallback={
-              <div className="flex flex-col gap-3.5">
-                <div className="bz-skeleton w-full h-12 rounded-[10px]" />
-                <div className="flex items-center gap-2.5 my-1">
-                  <div className="flex-1 h-px bg-[#EDEDED]" />
-                  <span className="pulse-eyebrow text-[#A3A3A3]">{locale === 'tr' ? 'YA DA' : 'OR'}</span>
-                  <div className="flex-1 h-px bg-[#EDEDED]" />
-                </div>
-                <div className="space-y-2">
-                  <div className="bz-skeleton h-[10px] w-16 rounded-sm" />
-                  <div className="bz-skeleton w-full h-12 rounded-[10px]" />
-                </div>
-                <div className="space-y-2">
-                  <div className="bz-skeleton h-[10px] w-20 rounded-sm" />
-                  <div className="bz-skeleton w-full h-12 rounded-[10px]" />
-                </div>
-                <div className="bz-skeleton w-full h-12 rounded-full mt-2" />
-                <div className="bz-skeleton h-[11px] w-3/4 rounded mx-auto mt-1" />
-              </div>
-            }>
-              <LoginForm locale={locale} t={t} />
-            </Suspense>
-          </div>
+    <Suspense
+      fallback={
+        <div className="min-h-[100dvh] bg-white px-6 py-10 sm:px-10 lg:px-16">
+          {logo}
         </div>
-
-        <p className="pulse-eyebrow text-[#A3A3A3]">© {new Date().getFullYear()} BUAZE</p>
-      </div>
-
-      {/* RIGHT — Dark hero */}
-      <div className="relative hidden lg:flex flex-col justify-between bg-[#0A0A0A] text-white px-12 xl:px-14 py-12 overflow-hidden">
-        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]">
-          <defs>
-            <pattern id="loginGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" strokeWidth="0.5" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#loginGrid)" />
-        </svg>
-
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#C6F24E]/10 blur-[120px] rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-[#C6F24E]/5 blur-[100px] rounded-full -translate-x-1/2 translate-y-1/2 pointer-events-none" />
-
-        <div className="relative z-10 inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full bg-[#C6F24E]/15 border border-[#C6F24E]/30">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C6F24E] pulse-heartbeat" />
-          <span className="pulse-eyebrow text-[#C6F24E]">
-            {isTr ? 'BUAZE PANELİ' : 'BUAZE PANEL'}
-          </span>
-        </div>
-
-        {/* Product facts only — no invented customer quote or rating lift
-            (CLAUDE.md §35.10). */}
-        <div className="relative z-10 max-w-[520px]">
-          <p
-            className="text-[40px] xl:text-[52px] font-medium leading-[0.98] tracking-[-0.03em] text-white"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            {isTr
-              ? 'Yorumlar, uyarılar ve yanıt taslakları tek panelde.'
-              : 'Reviews, alerts and reply drafts in one panel.'}
-          </p>
-          <p className="mt-6 max-w-[440px] text-[15px] leading-[1.6] text-white/70">
-            {isTr
-              ? 'Düşük puanlar e-postayla bildirilir. Pulse AI taslakları sen onaylamadan gönderilmez.'
-              : 'Low ratings arrive by e-mail. Pulse AI drafts are never sent without your approval.'}
-          </p>
-        </div>
-
-        <div className="relative z-10 flex items-end gap-10">
-          {bottomStats.map((s) => (
-            <div key={s.l}>
-              <div
-                className="text-[30px] font-medium text-white leading-none tracking-[-0.02em]"
-                style={{ fontFamily: 'var(--font-heading)' }}
-              >
-                {s.k}
-              </div>
-              <div className="pulse-eyebrow text-white/60 mt-2">{s.l}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <LoginSwitcher
+        locale={locale}
+        t={t}
+        initial={initialAudience(sp.hesap ?? sp.type)}
+        customerEmail={customer?.email ?? null}
+        logo={logo}
+        footer={footer}
+        heroes={heroes}
+      />
+    </Suspense>
   );
 }
