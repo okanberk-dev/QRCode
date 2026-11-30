@@ -7,7 +7,7 @@ import { IllusDelivery } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "delivery" drives the platform
-// list (Google, Yemeksepeti, Getir, Trendyol GO) and the survey templates.
+// list (Google, Yemeksepeti, Getir, Uber Eats Trendyol Go) and the survey templates.
 
 const SLUG = 'delivery';
 
@@ -17,7 +17,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Paket servis için QR ile müşteri geri bildirimi',
       description:
-        'Paket servis için poşet QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Trendyol GO ve Google bağlantıları tek yerde.',
+        'Paket servis için poşet QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
     },
     eyebrow: 'Paket servis',
     h1: 'Paket servis için QR ile müşteri geri bildirimi ve yorum bağlantıları',
@@ -29,7 +29,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Her platform için ayrı kart hazırlayın',
           body:
-            'Panelde Yemeksepeti, Getir ve Trendyol GO için birer QR kod oluşturup her birini o platforma sabitleyin. Kodlara “YS”, “Getir”, “TGO” gibi etiketler verirseniz geri bildirimin hangi kanaldan geldiğini e-postada görürsünüz.',
+            'Panelde Yemeksepeti, Getir ve Uber Eats Trendyol Go için birer QR kod oluşturup her birini o platforma sabitleyin. Kodlara “YS”, “Getir”, “TGO” gibi etiketler verirseniz geri bildirimin hangi kanaldan geldiğini e-postada görürsünüz.',
         },
         {
           title: 'Müşteri evde puan verir',
@@ -90,7 +90,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: Link2,
           title: 'Bozuk bağlantıya müşteri gitmez',
           body:
-            'Yemeksepeti, Getir ve Trendyol GO bağlantılarınız her gün otomatik olarak test edilir. Son 24 saatte bozuk çıkan bağlantı QR akışında atlanır; çalışan başka bir platform bağlantınız varsa müşteri oraya yönlendirilir.',
+            'Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarınız her gün otomatik olarak test edilir. Son 24 saatte bozuk çıkan bağlantı QR akışında atlanır; çalışan başka bir platform bağlantınız varsa müşteri oraya yönlendirilir.',
         },
         {
           icon: Sparkles,
@@ -103,7 +103,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Paket serviste öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Trendyol GO bağlantılarını gösterir. Bağlantıları bir kez eklersiniz; hangi QR kodun hangi platforma gideceğini siz seçersiniz.',
+        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez eklersiniz; hangi QR kodun hangi platforma gideceğini siz seçersiniz.',
       note:
         'Buaze teslimat platformlarına bağlanmaz: siparişleri, kurye bilgisini ya da platformdaki puanınızı göremez. Bu platformlarda yorumu genellikle yalnızca o platformdan sipariş veren müşteri yazabildiği için kartı siparişin geldiği platforma sabitlemek en anlamlısıdır. Google’a sabitlenmiş bir kart ise siparişi nereden verirse versin her müşteri için çalışır.',
     },
@@ -137,7 +137,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Paket servis için sık sorulan sorular',
       items: [
         {
-          q: 'Yemeksepeti, Getir veya Trendyol GO puanımı panelde görebilir miyim?',
+          q: 'Yemeksepeti, Getir veya Uber Eats Trendyol Go puanımı panelde görebilir miyim?',
           a: 'Hayır. Buaze teslimat platformlarına bağlanmaz; puanınızı, yorumlarınızı ya da siparişlerinizi çekmez. Panelde QR akışından gelen geri bildirimleri ve Google profilinizin özetini görürsünüz.',
         },
         {
@@ -169,7 +169,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback for food delivery',
       description:
-        'Delivery bag QR cards: customers rate their order at home and can write to you first below your threshold. Yemeksepeti, Getir, Trendyol GO and Google links.',
+        'Delivery bag QR cards: customers rate their order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
     },
     eyebrow: 'Delivery',
     h1: 'QR codes for customer feedback and review links in food delivery',
@@ -181,7 +181,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Make a separate card for each platform',
           body:
-            'In the panel, create one QR code each for Yemeksepeti, Getir and Trendyol GO and pin each code to that platform. If you label the codes “YS”, “Getir” and “TGO”, the e-mail tells you which channel the feedback came from.',
+            'In the panel, create one QR code each for Yemeksepeti, Getir and Uber Eats Trendyol Go and pin each code to that platform. If you label the codes “YS”, “Getir” and “TGO”, the e-mail tells you which channel the feedback came from.',
         },
         {
           title: 'The customer rates at home',
@@ -242,7 +242,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: Link2,
           title: 'No customer is sent to a broken link',
           body:
-            'Your Yemeksepeti, Getir and Trendyol GO links are tested automatically every day. A link that failed in the last 24 hours is skipped in the QR flow; if you have another working platform link, the customer is sent there instead.',
+            'Your Yemeksepeti, Getir and Uber Eats Trendyol Go links are tested automatically every day. A link that failed in the last 24 hours is skipped in the QR flow; if you have another working platform link, the customer is sent there instead.',
         },
         {
           icon: Sparkles,
@@ -255,7 +255,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for delivery',
       lead:
-        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Trendyol GO links. You add the links once and decide which QR code goes to which platform.',
+        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and decide which QR code goes to which platform.',
       note:
         'Buaze doesn’t connect to delivery platforms: it can’t see your orders, courier details or your rating there. On these platforms, usually only customers who ordered through them can write a review, so pinning the card to the platform the order came from makes the most sense. A card pinned to Google works for every customer, wherever they ordered.',
     },
@@ -289,7 +289,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Delivery FAQ',
       items: [
         {
-          q: 'Can I see my Yemeksepeti, Getir or Trendyol GO rating in the panel?',
+          q: 'Can I see my Yemeksepeti, Getir or Uber Eats Trendyol Go rating in the panel?',
           a: 'No. Buaze doesn’t connect to delivery platforms and doesn’t import your rating, reviews or orders. In the panel you see the feedback from your QR flow and a summary of your Google profile.',
         },
         {
@@ -334,6 +334,7 @@ export default async function DeliverySolutionPage({ params }: { params: Promise
       sector="delivery"
       content={CONTENT[locale]}
       illustration={<IllusDelivery />}
+      scene={{ figure: 'platform-links' }}
     />
   );
 }

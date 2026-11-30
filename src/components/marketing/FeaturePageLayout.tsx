@@ -10,6 +10,7 @@ import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
+import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/SceneShowcase';
 
 /**
  * Shared layout for the /features pages (marketing spec §4, D11, D12).
@@ -24,6 +25,8 @@ import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
  *   3. Capabilities — claims checked against the product.
  *   4. How it works — visible steps with id="step-N"; the HowTo JSON-LD is
  *      built from the same array.
+ *   4b. "Ekranda nasıl görünür?" — optional animated product scenes
+ *      (src/components/product-scenes), sample data, text beside each.
  *   5. Facts — only values the product itself guarantees (§38.248).
  *   6. Industry links — real /solutions pages from RELATED_SOLUTIONS_LIST.
  *   7. FAQ — <details>; the FAQPage JSON-LD is built from the same array.
@@ -141,6 +144,8 @@ const SHARED = {
     ctaFacts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal edebilirsiniz'],
     ctaSecondary: 'Fiyatları inceleyin',
     contactTitle: 'Başka bir sorunuz mu var?',
+    scenesTitle: 'Ekranda nasıl görünür?',
+    scenesLead: 'Bu ekranlar örnek veriyle çizildi; panelinizde kendi işletmenizin bilgileri görünür.',
   },
   en: {
     primary: 'Start free trial',
@@ -151,6 +156,8 @@ const SHARED = {
     ctaFacts: ['14-day free trial', 'No credit card required', 'Cancel anytime'],
     ctaSecondary: 'See pricing',
     contactTitle: 'Have another question?',
+    scenesTitle: 'See it on screen',
+    scenesLead: 'These screens use sample data; your panel shows your own business.',
   },
 } as const;
 
@@ -374,6 +381,7 @@ export default function FeaturePageLayout({
   copy,
   mock,
   schema,
+  scenes,
 }: {
   locale: FeatureLocale;
   slug: string;
@@ -381,6 +389,8 @@ export default function FeaturePageLayout({
   /** Server-rendered sample UI (generic data). Hidden from screen readers; `copy.mockCaption` describes it. */
   mock: ReactNode;
   schema: FeatureSchemaInfo;
+  /** Animated product scenes shown after "How it works". */
+  scenes?: readonly ShowcaseItem[];
 }) {
   const shared = SHARED[locale];
   const base = `/${locale}`;
@@ -521,6 +531,23 @@ export default function FeaturePageLayout({
           </ol>
         </div>
       </section>
+
+      {/* 4b · Animated product scenes */}
+      {scenes && scenes.length > 0 ? (
+        <section aria-labelledby="feature-scenes-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
+          <div className={FEATURE_CONTAINER}>
+            <FeatureSectionHeading
+              id="feature-scenes-title"
+              eyebrow={shared.sample}
+              title={shared.scenesTitle}
+              lead={shared.scenesLead}
+            />
+            <div className="mt-12 sm:mt-14">
+              <SceneShowcase lang={locale} items={scenes} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* 5 · Facts */}
       <section aria-labelledby="feature-facts-title" className="rt-container">

@@ -105,14 +105,14 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
       desc: 'Google ve diğer 9 platformun yorum bağlantılarını ekleme, eşik ve kontrol.',
       seoTitle: 'Platform bağlantıları: Google ve diğer platformlar',
       seoDescription:
-        'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor ve diğer platformların yorum bağlantılarını ekleme, yönlendirme eşiği ve günlük bağlantı kontrolü.',
+        'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformların yorum bağlantılarını ekleme, yönlendirme eşiği ve günlük bağlantı kontrolü.',
     },
     en: {
       title: 'Platform links',
       desc: 'Adding review links for Google and 9 other platforms, the threshold and link checks.',
       seoTitle: 'Platform links: Google and other review links',
       seoDescription:
-        'Adding review links for Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor and other platforms, the redirect threshold and the daily link checks.',
+        'Adding review links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and other platforms, the redirect threshold and the daily link checks.',
     },
   },
   {

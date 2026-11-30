@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yandex">
-  <rect width="64" height="64" rx="14" fill="#FC3F1D"/>
-  <path d="M37.4 51h-7.7V33.4h-3.7L18 51h-8.5l9.6-19.6c-4.5-2.3-7.5-6.6-7.5-13C11.6 9.6 18.2 4 26 4h11.4v47zm-7.7-23.5V10.7h-2.9c-4.6 0-7.4 3-7.4 8.4 0 5.3 2.7 8.4 7.4 8.4h2.9z" fill="#FFFFFF"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Yandex"><title>Yandex</title><rect width="40" height="40" fill="#fff"/><g transform="translate(0.8 0.8) scale(1.6)"><path d="M2.04 12c0-5.523 4.476-10 10-10 5.522 0 10 4.477 10 10s-4.478 10-10 10c-5.524 0-10-4.477-10-10z" fill="#FC3F1D"/><path d="M13.32 7.666h-.924c-1.694 0-2.585.858-2.585 2.123 0 1.43.616 2.1 1.881 2.959l1.045.704-3.003 4.487H7.49l2.695-4.014c-1.55-1.111-2.42-2.19-2.42-4.015 0-2.288 1.595-3.85 4.62-3.85h3.003v11.868H13.32V7.666z" fill="#fff"/></g></svg>

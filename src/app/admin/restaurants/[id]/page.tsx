@@ -937,7 +937,7 @@ export default function RestaurantDetailPage() {
             icon={<Globe size={17} strokeWidth={2.2} />}
             eyebrow="Platformlar"
             title="Google dışı platformlar"
-            description="Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking, Airbnb ve Yandex yönlendirmeleri."
+            description="Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking, Airbnb ve Yandex yönlendirmeleri."
             checked={externalPlatformsEnabled}
             loading={featureSaving === 'externalPlatformsEnabled'}
             onChange={(next) => saveFeatureSetting({ externalPlatformsEnabled: next })}
@@ -1239,7 +1239,7 @@ export default function RestaurantDetailPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-[13px] font-medium text-[#737373] inline-flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 rounded-full bg-[#F27A1A]" aria-hidden />
+                    <span className="inline-block h-2 w-2 rounded-full bg-[#06C167]" aria-hidden />
                     Trendyol Yemek URL
                   </label>
                   <PlatformUrlHelp platform="trendyol" />
@@ -1249,7 +1249,7 @@ export default function RestaurantDetailPage() {
                   value={formData.trendyolYemekUrl}
                   onChange={(e) => setFormData(prev => ({ ...prev, trendyolYemekUrl: e.target.value }))}
                   placeholder="https://www.trendyol.com/..."
-                  className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[13px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-[#F27A1A] focus:ring-2 focus:ring-[#F27A1A]/30"
+                  className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[13px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-[#06C167] focus:ring-2 focus:ring-[#06C167]/30"
                 />
               </div>
             )}

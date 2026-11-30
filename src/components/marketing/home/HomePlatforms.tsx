@@ -1,30 +1,15 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { img } from '../ritim/media';
+import PlatformLogo from '../PlatformLogo';
+import { REVIEW_PLATFORMS } from '../commercial/review-platforms';
+import { ProductScene } from '@/components/product-scenes/ProductScene';
 
 /**
- * "Platform bağlantıları" — the homepage's first dark section and the only
- * place it lists the 10 review platforms. The three.js orbit (spec D14,
- * placement 2) is decorative: pulses travel from the core out to the
- * platforms, matching the copy — Buaze sends the customer on to a review
- * page; it imports no reviews. The platform names are real HTML text.
- *
- * Dot colors match the scene's node colors (Booking.com uses #0A5CC2, a
- * lighter shade of its brand blue that stays visible on graphite).
+ * "Platform bağlantıları" — the only homepage section that lists the 10
+ * review platforms, each with its logo (real HTML names beside them). The
+ * animated sample screen on the right is the panel's link check
+ * (src/components/product-scenes): Buaze stores the links and sends the
+ * customer on to a review page; it imports no reviews.
  */
-
-const PLATFORMS: readonly { name: string; color: string }[] = [
-  { name: 'Google', color: '#4285F4' },
-  { name: 'Yemeksepeti', color: '#FA0050' },
-  { name: 'Getir', color: '#5D3EBC' },
-  { name: 'Trendyol GO', color: '#F27A1A' },
-  { name: 'Tripadvisor', color: '#34E0A1' },
-  { name: 'Airbnb', color: '#FF5A5F' },
-  { name: 'Booking.com', color: '#0A5CC2' },
-  { name: 'Yandex', color: '#FC3F1D' },
-  { name: 'Yelp', color: '#D32323' },
-  { name: 'Foursquare', color: '#F94877' },
-];
 
 const COPY = {
   tr: {
@@ -60,9 +45,9 @@ export default function HomePlatforms({ locale }: { locale: 'tr' | 'en' }) {
             <p className="rt-t-lead">{copy.lead}</p>
             <p className="rt-eyebrow">{copy.listLabel}</p>
             <ul className="rt-chips rt-chips--sm" style={{ justifyContent: 'flex-start', margin: 0 }}>
-              {PLATFORMS.map((platform) => (
-                <li key={platform.name} className="rt-chip">
-                  <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 99, background: platform.color, marginRight: 10 }} />
+              {REVIEW_PLATFORMS.map((platform) => (
+                <li key={platform.key} className="rt-chip" style={{ gap: 10, paddingLeft: 10 }}>
+                  <PlatformLogo id={platform.logo} size={22} rounded={7} />
                   {platform.name}
                 </li>
               ))}
@@ -73,7 +58,7 @@ export default function HomePlatforms({ locale }: { locale: 'tr' | 'en' }) {
             </Link>
           </div>
           <div className="rt-promo-split__media">
-            <Image src={img('misafirler')} alt="" width={723} height={579} sizes="(max-width: 1023px) 100vw, 720px" />
+            <ProductScene figure="platform-links" lang={locale} />
           </div>
         </div>
       </div>

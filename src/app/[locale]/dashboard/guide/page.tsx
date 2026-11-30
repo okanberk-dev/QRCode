@@ -69,9 +69,9 @@ export default function GuidePage({ params }: { params: Promise<{ locale: string
       titleTr: 'İşletmeni ekle ve platformları bağla',
       titleEn: 'Add your business and connect platforms',
       bodyTr:
-        'Birden fazla işletme yönetebilirsin. İşletmeyi ekledikten sonra sol menüdeki Platform bağlantıları sayfasından Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor ve diğer platformlardaki yorum sayfalarının bağlantılarını ekle.',
+        'Birden fazla işletme yönetebilirsin. İşletmeyi ekledikten sonra sol menüdeki Platform bağlantıları sayfasından Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlardaki yorum sayfalarının bağlantılarını ekle.',
       bodyEn:
-        'You can manage multiple businesses. After adding one, open Platform links in the sidebar and add the review page links for Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor and other platforms.',
+        'You can manage multiple businesses. After adding one, open Platform links in the sidebar and add the review page links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and other platforms.',
       bulletsTr: [
         'Marka rengini işletme ayarlarından belirle — QR sihirbazında hazır şablon olarak çıkar.',
         'Platform bağlantıları sayfasındaki "Tümünü kontrol et" ile bağlantıların çalışıp çalışmadığını gör.',

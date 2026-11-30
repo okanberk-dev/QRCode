@@ -97,10 +97,10 @@ const MANAGED_PLATFORM_DEFS_INTERNAL = [
   {
     slug: 'trendyol',
     provider: 'trendyol_go',
-    name: 'Trendyol GO',
+    name: 'Uber Eats Trendyol Go',
     category: 'review',
     categoryLabel: { tr: 'Yorum', en: 'Review' },
-    accent: '#F27A1A',
+    accent: '#06C167',
     initials: 'TY',
     placeholder: 'https://tgoapp.com/restaurant/...',
     uiPlatformId: 'trendyol',

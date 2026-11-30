@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import {
   AlertTriangle,
+  Camera,
   Check,
   Gift,
   Hash,
@@ -25,6 +26,116 @@ import { REVIEW_PLATFORMS } from '@/components/marketing/commercial/review-platf
  */
 
 type SceneProps = { tr: boolean };
+
+/** Generic sample businesses, so a sector page shows its own kind of place. */
+export type SceneSample = 'cafe' | 'hotel' | 'clinic' | 'salon' | 'shop';
+
+interface SampleCopy {
+  name: string;
+  initial: string;
+  place: string;
+  ask: string;
+  complaint: [string, string];
+  reward: string;
+}
+
+const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
+  cafe: {
+    tr: {
+      name: 'Örnek Kafe',
+      initial: 'Ö',
+      place: 'Masa A4',
+      ask: 'Bugünkü deneyiminizi puanlar mısınız?',
+      complaint: ['Siparişimiz biraz geç geldi,', 'çorba da ılıktı.'],
+      reward: '10 damgada ücretsiz kahve',
+    },
+    en: {
+      name: 'Sample Café',
+      initial: 'S',
+      place: 'Table A4',
+      ask: 'How was your visit today?',
+      complaint: ['Our order came a bit late,', 'and the soup was lukewarm.'],
+      reward: 'Free coffee at 10 stamps',
+    },
+  },
+  hotel: {
+    tr: {
+      name: 'Örnek Otel',
+      initial: 'Ö',
+      place: 'Oda 204',
+      ask: 'Konaklamanızı puanlar mısınız?',
+      complaint: ['Odamız geç hazırlandı,', 'klima da gürültülüydü.'],
+      reward: '10 konaklamada 1 gece hediye',
+    },
+    en: {
+      name: 'Sample Hotel',
+      initial: 'S',
+      place: 'Room 204',
+      ask: 'How was your stay with us?',
+      complaint: ['Our room was ready late,', 'and the air conditioning was noisy.'],
+      reward: 'A free night at 10 stays',
+    },
+  },
+  clinic: {
+    tr: {
+      name: 'Örnek Klinik',
+      initial: 'Ö',
+      place: 'Bekleme salonu',
+      ask: 'Bugünkü ziyaretinizi puanlar mısınız?',
+      complaint: ['Randevu saatinden 30 dakika', 'sonra içeri alındık.'],
+      reward: '10 damgada ücretsiz kontrol',
+    },
+    en: {
+      name: 'Sample Clinic',
+      initial: 'S',
+      place: 'Waiting room',
+      ask: 'How was your visit today?',
+      complaint: ['We were seen 30 minutes', 'after our appointment time.'],
+      reward: 'A free check-up at 10 stamps',
+    },
+  },
+  salon: {
+    tr: {
+      name: 'Örnek Kuaför',
+      initial: 'Ö',
+      place: 'Koltuk 2',
+      ask: 'Bugünkü hizmetimizi puanlar mısınız?',
+      complaint: ['Randevumuz biraz gecikti,', 'bekleme alanı da kalabalıktı.'],
+      reward: '10 damgada ücretsiz saç bakımı',
+    },
+    en: {
+      name: 'Sample Salon',
+      initial: 'S',
+      place: 'Chair 2',
+      ask: 'How was your appointment today?',
+      complaint: ['Our appointment started late,', 'and the waiting area was crowded.'],
+      reward: 'A free hair treatment at 10 stamps',
+    },
+  },
+  shop: {
+    tr: {
+      name: 'Örnek Mağaza',
+      initial: 'Ö',
+      place: 'Kasa',
+      ask: 'Alışverişinizi puanlar mısınız?',
+      complaint: ['Aradığım beden yoktu,', 'kasada sıra da uzundu.'],
+      reward: '10 damgada %20 indirim',
+    },
+    en: {
+      name: 'Sample Store',
+      initial: 'S',
+      place: 'Checkout',
+      ask: 'How was your shopping today?',
+      complaint: ['My size was out of stock,', 'and the checkout queue was long.'],
+      reward: '20% off at 10 stamps',
+    },
+  },
+};
+
+export function sampleCopy(sample: SceneSample | undefined, tr: boolean): SampleCopy {
+  const entry = SAMPLES[sample ?? 'cafe'];
+  return tr ? entry.tr : entry.en;
+}
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
@@ -57,7 +168,8 @@ function StarRow({ fillClass = '' }: { fillClass?: string }) {
 
 /* ─── 1 · QR flow ───────────────────────────────────────────────────────── */
 
-export function QrFlowScene({ tr }: SceneProps) {
+export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
+  const biz = sampleCopy(sample, tr);
   return (
     <>
       <div className="bf-qf__tent bf-narrow-hide">
@@ -71,13 +183,13 @@ export function QrFlowScene({ tr }: SceneProps) {
       <Phone>
         <div className="bf-screen bf-qf__a bf-a">
           <div className="bf-qf__biz">
-            <span className="bf-logo">{tr ? 'Ö' : 'S'}</span>
+            <span className="bf-logo">{biz.initial}</span>
             <div>
-              <b>{tr ? 'Örnek Kafe' : 'Sample Café'}</b>
-              <span>{tr ? 'Masa A4' : 'Table A4'}</span>
+              <b>{biz.name}</b>
+              <span>{biz.place}</span>
             </div>
           </div>
-          <p className="bf-qf__ask">{tr ? 'Bugünkü deneyiminizi puanlar mısınız?' : 'How was your visit today?'}</p>
+          <p className="bf-qf__ask">{biz.ask}</p>
           <StarRow fillClass="bf-qf__fill bf-a" />
           <div className="bf-qf__scale">
             <span>{tr ? 'Kötü' : 'Poor'}</span>
@@ -107,16 +219,16 @@ export function QrFlowScene({ tr }: SceneProps) {
 
         <div className="bf-screen bf-qf__c bf-a">
           <div className="bf-qf__biz">
-            <span className="bf-logo">{tr ? 'Ö' : 'S'}</span>
+            <span className="bf-logo">{biz.initial}</span>
             <div>
-              <b>{tr ? 'Örnek Kafe' : 'Sample Café'}</b>
+              <b>{biz.name}</b>
               <span>{tr ? 'Size özel geri bildirim' : 'Private feedback'}</span>
             </div>
           </div>
           <h4>{tr ? 'Üzgünüz. Ne oldu?' : "We're sorry. What happened?"}</h4>
           <div className="bf-qf__field">
-            <span className="bf-qf__t1 bf-a">{tr ? 'Siparişimiz biraz geç geldi,' : 'Our order came a bit late,'}</span>
-            <span className="bf-qf__t2 bf-a">{tr ? 'çorba da ılıktı.' : 'and the soup was lukewarm.'}</span>
+            <span className="bf-qf__t1 bf-a">{biz.complaint[0]}</span>
+            <span className="bf-qf__t2 bf-a">{biz.complaint[1]}</span>
           </div>
           <div className="bf-qf__input">{tr ? 'E-posta (isteğe bağlı)' : 'Email (optional)'}</div>
           <span className="bf-btn">{tr ? 'Gönder' : 'Send'}</span>
@@ -330,7 +442,7 @@ export function PlatformLinksScene({ tr }: SceneProps) {
     { logo: 'google', name: 'Google', url: 'search.google.com/local/writereview…', ok: true },
     { logo: 'yemeksepeti', name: 'Yemeksepeti', url: 'yemeksepeti.com/restaurant/…', ok: true },
     { logo: 'getir-yemek', name: 'Getir', url: 'getir.com/yemek/restoran/…', ok: true },
-    { logo: 'trendyol-go', name: 'Trendyol GO', url: 'tgoyemek.com/restoran/…', ok: true },
+    { logo: 'trendyol-go', name: 'Uber Eats Trendyol Go', url: 'tgoyemek.com/restoran/…', ok: true },
     { logo: 'tripadvisor', name: 'Tripadvisor', url: 'tripadvisor.com.tr', ok: false },
   ] as const;
   const shown = new Set<string>(rows.map((r) => r.logo));
@@ -391,7 +503,8 @@ export function PlatformLinksScene({ tr }: SceneProps) {
 
 /* ─── 5 · Loyalty card ──────────────────────────────────────────────────── */
 
-export function LoyaltyScene({ tr }: SceneProps) {
+export function LoyaltyScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
+  const biz = sampleCopy(sample, tr);
   return (
     <>
       <div className="bf-narrow-hide">
@@ -424,9 +537,9 @@ export function LoyaltyScene({ tr }: SceneProps) {
         <Phone>
           <div className="bf-screen bf-lc__card-screen">
             <div className="bf-qf__biz">
-              <span className="bf-logo">{tr ? 'Ö' : 'S'}</span>
+              <span className="bf-logo">{biz.initial}</span>
               <div>
-                <b>{tr ? 'Örnek Kafe' : 'Sample Café'}</b>
+                <b>{biz.name}</b>
                 <span>{tr ? 'Sadakat kartı' : 'Loyalty card'}</span>
               </div>
             </div>
@@ -452,7 +565,7 @@ export function LoyaltyScene({ tr }: SceneProps) {
               </div>
             </div>
             <div className="bf-lc__reward">
-              <b>{tr ? '10 damgada ücretsiz kahve' : 'Free coffee at 10 stamps'}</b>
+              <b>{biz.reward}</b>
               <span className="bf-swap">
                 <span className="bf-lc__n6 bf-a">{tr ? '4 damga kaldı' : '4 stamps to go'}</span>
                 <span className="bf-lc__n7 bf-a">{tr ? '3 damga kaldı' : '3 stamps to go'}</span>
@@ -767,5 +880,95 @@ export function RecommendScoreScene({ tr }: SceneProps) {
         <span className="bf-rs__score bf-count" style={vars({ '--bf-to': 48 })} />
       </div>
     </div>
+  );
+}
+
+/* ─── 10 · Audit checklist ──────────────────────────────────────────────── */
+
+export function AuditScene({ tr }: SceneProps) {
+  return (
+    <>
+      <Phone>
+        <div className="bf-screen bf-au__screen">
+          <div className="bf-au__head">
+            <span>{tr ? 'Örnek Kafe · her gün 08:30' : 'Sample Café · daily 8:30'}</span>
+            <b>{tr ? 'Açılış kontrolü' : 'Opening checklist'}</b>
+            <span className="bf-au__progress">
+              <i />
+            </span>
+          </div>
+          <div className="bf-au__q">
+            <p>{tr ? '1. Tezgâh ve yüzeyler temiz mi?' : '1. Are counters and surfaces clean?'}</p>
+            <div className="bf-au__row">
+              <span className="bf-au__opt bf-au__yes bf-a">{tr ? 'Evet' : 'Yes'}</span>
+              <span className="bf-au__opt">{tr ? 'Hayır' : 'No'}</span>
+            </div>
+          </div>
+          <div className="bf-au__q">
+            <p>{tr ? '2. Buzdolabı sıcaklığı' : '2. Fridge temperature'}</p>
+            <div className="bf-au__row">
+              <span className="bf-au__opt bf-au__pick bf-a">
+                <i />
+                0–4 °C
+              </span>
+              <span className="bf-au__opt">
+                <i />
+                {tr ? '5 °C ve üstü' : '5 °C or more'}
+              </span>
+            </div>
+          </div>
+          <div className="bf-au__q">
+            <p>{tr ? '3. Mutfak girişinin fotoğrafı' : '3. Photo of the kitchen entrance'}</p>
+            <div className="bf-au__photo bf-swap">
+              <span className="bf-au__cam bf-a">
+                <Camera size={13} />
+                {tr ? 'Fotoğraf ekle' : 'Add a photo'}
+              </span>
+              <span className="bf-au__shot bf-a">
+                <i />
+                <Check size={12} strokeWidth={3} />
+                {tr ? 'giris.jpg eklendi' : 'entrance.jpg added'}
+              </span>
+            </div>
+          </div>
+          <div className="bf-au__q">
+            <p>{tr ? '4. Salonun genel düzeni (1–5)' : '4. Overall tidiness of the room (1–5)'}</p>
+            <div className="bf-au__scale">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span key={n} className={n === 5 ? 'bf-au__five bf-a' : undefined}>
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+          <span className="bf-btn bf-au__send bf-a">{tr ? 'Gönder' : 'Submit'}</span>
+        </div>
+      </Phone>
+
+      <div className="bf-panel bf-au__result bf-a bf-narrow-hide">
+        <div className="bf-panel__head">
+          <span className="bf-panel__title">{tr ? 'Denetim sonucu' : 'Audit result'}</span>
+          <span className="bf-chip bf-chip--lime bf-au__pass bf-a">
+            <Check size={12} strokeWidth={3} />
+            {tr ? 'Geçti' : 'Passed'}
+          </span>
+        </div>
+        <div className="bf-au__score">
+          <svg viewBox="0 0 80 80" width="92" height="92" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" className="bf-au__track" />
+            <circle cx="40" cy="40" r="34" className="bf-au__ring bf-a" />
+          </svg>
+          <b className="bf-au__pct">
+            <span className="bf-count" style={vars({ '--bf-to': 100 })} />
+          </b>
+        </div>
+        <ul className="bf-au__facts">
+          <li>{tr ? 'Puanlama: yüzde · geçme puanı %80' : 'Scoring: percentage · pass mark 80%'}</li>
+          <li>{tr ? '4 / 4 madde tamamlandı' : '4 / 4 items completed'}</li>
+          <li>{tr ? '1 fotoğraf eklendi' : '1 photo attached'}</li>
+          <li>{tr ? 'Giriş yapmadan, paylaşılan bağlantıdan dolduruldu' : 'Filled in from a shared link, no sign-in'}</li>
+        </ul>
+      </div>
+    </>
   );
 }

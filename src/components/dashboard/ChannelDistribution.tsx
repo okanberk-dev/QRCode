@@ -45,7 +45,7 @@ const PLATFORM_META: Record<string, { tone: string; short: string }> = {
   google: { tone: '#4285F4', short: 'G' },
   yemeksepeti: { tone: '#FA0050', short: 'YS' },
   getir: { tone: '#5D3EBC', short: 'G' },
-  trendyol_go: { tone: '#F27A1A', short: 'TY' },
+  trendyol_go: { tone: '#06C167', short: 'UE' },
   tripadvisor: { tone: '#34E0A1', short: 'TA' },
   airbnb: { tone: '#FF5A5F', short: 'AB' },
   booking: { tone: '#003580', short: 'BC' },

@@ -135,7 +135,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         lead: 'QR kodun yeri ve öne çıkan yorum platformları sektöre göre değişir.',
         items: [
           { slug: 'restaurants', use: 'Masada ve adisyonda QR; Google, Tripadvisor ve paket servis platformları.' },
-          { slug: 'delivery', use: 'Paketin içinde QR; Google, Yemeksepeti, Getir ve Trendyol GO.' },
+          { slug: 'delivery', use: 'Paketin içinde QR; Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go.' },
           { slug: 'hotels', use: 'Resepsiyonda ve odada QR; Google, Booking.com, Tripadvisor ve Airbnb.' },
           { slug: 'healthcare', use: 'Kayıt masasında ve bekleme alanında QR; Google ve Yandex.' },
           { slug: 'beauty-salon', use: 'Kasada ve ayna önünde QR; Google ve Yandex.' },
@@ -156,7 +156,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Hangi yorum platformlarını kullanabilirim?',
-            a: 'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu 10 platformun yorum sayfası bağlantısını panelde saklarsınız; bağlantılar her gün otomatik olarak kontrol edilir.',
+            a: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu 10 platformun yorum sayfası bağlantısını panelde saklarsınız; bağlantılar her gün otomatik olarak kontrol edilir.',
           },
           {
             q: 'Google yorumlarına Buaze üzerinden yanıt verebilir miyim?',
@@ -273,7 +273,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       lead: 'Where the QR code goes, and which review platforms matter, depends on your industry.',
       items: [
         { slug: 'restaurants', use: 'QR on tables and bills; Google, Tripadvisor and delivery platforms.' },
-        { slug: 'delivery', use: 'QR in the order bag; Google, Yemeksepeti, Getir and Trendyol GO.' },
+        { slug: 'delivery', use: 'QR in the order bag; Google, Yemeksepeti, Getir and Uber Eats Trendyol Go.' },
         { slug: 'hotels', use: 'QR at reception and in rooms; Google, Booking.com, Tripadvisor and Airbnb.' },
         { slug: 'healthcare', use: 'QR at the front desk and in the waiting area; Google and Yandex.' },
         { slug: 'beauty-salon', use: 'QR at the till and by the mirror; Google and Yandex.' },
@@ -294,7 +294,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Which review platforms can I use?',
-          a: 'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You store the review-page link for each of these 10 platforms in the panel, and the links are checked automatically every day.',
+          a: 'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You store the review-page link for each of these 10 platforms in the panel, and the links are checked automatically every day.',
         },
         {
           q: 'Can I reply to Google reviews through Buaze?',
@@ -336,6 +336,7 @@ export default async function ReviewManagementPage({ params }: { params: Promise
       copy={getCopy(locale)}
       mock={<InboxMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'reply-inbox' }, { figure: 'qr-flow' }]}
     />
   );
 }

@@ -335,6 +335,7 @@ export default async function AuditCenterPage({ params }: { params: Promise<{ lo
       copy={getCopy(locale)}
       mock={<AuditMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'audit' }]}
     />
   );
 }

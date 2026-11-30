@@ -124,7 +124,7 @@ function buildPrompt({ data, locale }: InsightInput): string {
       '- Müşteri QR kodu okutur ve puan verir. İşletmenin belirlediği eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçilen platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce işletmeye özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
       '- 1-3 yıldızlı geri bildirimde işletmeye anında e-posta gider.',
       '- Pulse AI, geri bildirimlere sıcak, resmi ya da özür dileyen tonda yanıt taslağı hazırlar. Taslak, işletme onaylamadan gönderilmez.',
-      '- 10 yorum platformunun bağlantısı eklenebilir: Google, Yandex, Foursquare, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yelp. Bağlantılar her gün kontrol edilir.',
+      '- 10 yorum platformunun bağlantısı eklenebilir: Google, Yandex, Foursquare, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yelp. Bağlantılar her gün kontrol edilir.',
       '- Her pazartesi haftalık özet e-postası gönderilir.',
       'Bu işletme için 2-3 cümlelik özet, 1 cümlelik öne çıkan nokta ve ilk 30 gün için 3 öneri yazın.',
     ]
@@ -151,7 +151,7 @@ function buildPrompt({ data, locale }: InsightInput): string {
     '- The customer scans the QR code and gives a rating. At or above the threshold the business sets (5 stars by default), the chosen platform’s review page opens. Below it, the customer can first send private feedback to the business; the public review link is shown on the same screen.',
     '- Feedback rated 1-3 stars triggers an instant e-mail to the business.',
     '- Pulse AI drafts replies to feedback in a warm, formal or apologetic tone. A draft is never sent until the business approves it.',
-    '- Links can be added for 10 review platforms: Google, Yandex, Foursquare, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yelp. Links are checked every day.',
+    '- Links can be added for 10 review platforms: Google, Yandex, Foursquare, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yelp. Links are checked every day.',
     '- A weekly summary e-mail is sent every Monday.',
     'Write a 2-3 sentence summary, a 1-sentence key point and 3 suggestions for the first 30 days for this business.',
   ]

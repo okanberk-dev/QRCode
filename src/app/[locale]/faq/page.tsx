@@ -64,7 +64,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Yemeksepeti, Getir ve diğer platformlarla nasıl çalışır?',
-            a: 'Buaze 10 platformu destekler: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu platformlardaki yorum sayfalarınızın bağlantılarını panele eklersiniz; QR kodu oluştururken hangi platformun açılacağını seçebilir ya da varsayılan bir platform belirleyebilirsiniz. Buaze bu platformlardaki yorumları panele aktarmaz ve onlara yanıt vermez.',
+            a: 'Buaze 10 platformu destekler: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu platformlardaki yorum sayfalarınızın bağlantılarını panele eklersiniz; QR kodu oluştururken hangi platformun açılacağını seçebilir ya da varsayılan bir platform belirleyebilirsiniz. Buaze bu platformlardaki yorumları panele aktarmaz ve onlara yanıt vermez.',
             links: [{ href: p('/integrations'), label: 'Platform bağlantıları' }],
           },
           {
@@ -197,7 +197,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How does it work with Yemeksepeti, Getir and other platforms?',
-          a: 'Buaze supports 10 platforms: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You add the links to your review pages on these platforms in the panel, and when you create a QR code you can choose which platform opens or set a default one. Buaze does not import reviews from these platforms or reply to them.',
+          a: 'Buaze supports 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You add the links to your review pages on these platforms in the panel, and when you create a QR code you can choose which platform opens or set a default one. Buaze does not import reviews from these platforms or reply to them.',
           links: [{ href: p('/integrations'), label: 'Platform links' }],
         },
         {

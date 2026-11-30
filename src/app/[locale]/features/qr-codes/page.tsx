@@ -138,7 +138,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         lead: 'Kodun en çok okutulduğu yer sektörden sektöre değişir.',
         items: [
           { slug: 'restaurants', use: 'Masa kartı, adisyon ve hesap fişi; masa etiketiyle.' },
-          { slug: 'delivery', use: 'Paketin içine konan kart; doğrudan Yemeksepeti, Getir veya Trendyol GO.' },
+          { slug: 'delivery', use: 'Paketin içine konan kart; doğrudan Yemeksepeti, Getir veya Uber Eats Trendyol Go.' },
           { slug: 'hotels', use: 'Resepsiyon, oda ve kahvaltı salonu; oda etiketiyle.' },
           { slug: 'healthcare', use: 'Kayıt masası ve bekleme alanı.' },
           { slug: 'beauty-salon', use: 'Kasa ve ayna önü.' },
@@ -277,7 +277,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       lead: 'Where a code gets scanned most depends on your industry.',
       items: [
         { slug: 'restaurants', use: 'Table cards, bills and receipts, with a table label.' },
-        { slug: 'delivery', use: 'A card in the order bag, straight to Yemeksepeti, Getir or Trendyol GO.' },
+        { slug: 'delivery', use: 'A card in the order bag, straight to Yemeksepeti, Getir or Uber Eats Trendyol Go.' },
         { slug: 'hotels', use: 'Reception, rooms and the breakfast room, with a room label.' },
         { slug: 'healthcare', use: 'The front desk and the waiting area.' },
         { slug: 'beauty-salon', use: 'The till and by the mirror.' },
@@ -340,6 +340,7 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
       copy={getCopy(locale)}
       mock={<QrStudioMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'qr-flow' }]}
     />
   );
 }

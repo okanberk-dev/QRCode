@@ -40,9 +40,9 @@ const GUIDE: Record<HelpPlatform, { title: string; steps: string[]; hint?: strin
     ],
   },
   trendyol: {
-    title: 'Trendyol GO Restoran Linki',
+    title: 'Uber Eats Trendyol Go Restoran Linki',
     steps: [
-      'Trendyol GO uygulamasında restoranınızı bulun.',
+      'Uber Eats Trendyol Go uygulamasında restoranınızı bulun.',
       'Restoran detay sayfasını açın → paylaş → linki kopyalayın.',
       'trendyol.com/... ile başlayan URL\'yi buraya yapıştırın.',
     ],

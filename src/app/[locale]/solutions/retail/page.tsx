@@ -354,6 +354,7 @@ export default async function RetailSolutionPage({ params }: { params: Promise<{
       sector="retail"
       content={CONTENT[locale]}
       illustration={<IllusRetail />}
+      scene={{ figure: 'loyalty-card', sample: 'shop' }}
     />
   );
 }

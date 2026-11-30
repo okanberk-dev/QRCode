@@ -55,7 +55,7 @@ export const SECTORS: readonly SectorOption[] = [
     label: 'Paket Servis',
     sectorKey: 'delivery',
     display: { tr: 'Paket Servis', en: 'Delivery' },
-    sub: { tr: 'Yemeksepeti, Getir, Trendyol GO', en: 'Yemeksepeti, Getir, Trendyol GO' },
+    sub: { tr: 'Yemeksepeti, Getir, Uber Eats Trendyol Go', en: 'Yemeksepeti, Getir, Uber Eats Trendyol Go' },
   },
   {
     id: 'otel',

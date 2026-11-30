@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="GetirYemek">
-  <rect width="1024" height="1024" rx="220" fill="#5D3EBC"/>
-  <text
-    x="512"
-    y="560"
-    text-anchor="middle"
-    font-family="Arial Rounded MT Bold, Helvetica, Arial, sans-serif"
-    font-size="170"
-    font-weight="700"
-    letter-spacing="-5"
-  >
-    <tspan fill="#FFD300">getir</tspan><tspan fill="#FFFFFF">yemek</tspan>
-  </text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Getir"><title>Getir</title><image width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAY1BMVEVdPrxNLspRMcj/3wD+0A7/3AFeP7v/0Q39zg9gQbn/2AVXOMD+1AlbO75UNcTuxhrlviVmRa6UcXr2zhO3lFiKZ4ddPLVvTqGtiWGigmvcuC7DnUZ9W5PIpUfWsTOeeGrQqjoSUaGvAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAE9klEQVR4nLVa15bqOgx1j9zSSAihzv9/5V1muDNA5JIwR088GG2rF4eQMlKEDUZU66mc/4VD9c8A1Gb+pQBsK/8yAE2HrfyLADTrN/MvAdD1ZIT4dwCK+NZsFqD6AwOIQNsBdH2Wcf4CoHLGuPBDbJTAHqMKAjBciqZtm/CjAuxcXkG3mIIEGNkezp22Vnfn+WvHHXIyw1/5feNw2UHw62hpbb1S3taUdXPDxQIiK8AhIgCYXc+Y0lrdL6K0ttTPbqHOrQKAbCeq9cthTejUvntEToAZFwDk0dZ6eb5W7y6RUZFvUQHAHK1d8idEW/KGkBaAjWgMCLfrUP5Bhm5XiXKACwoA8sx0VKuvmTHFX9luhxtgoDpxq+uzktIC3DATC9fsvSrVaxrgC9MQ8D6qoG/B26f2IHXQv9nrIYBprSoPzvU+BBkBiKrPZRJoNiAAdwuk+BPi9VP4J29yRFqttAst/SjjpAIxwblOmuAtfEpV+WziNPsAcCgB0KxHTFCgodcitbYUgBzZXwGw01ICUUGXjoJyAFVflzYQps34aLkNyEvEPwjkKWuCUi8iWLWEAhuXxgFajkHOWRsTop7qYAKgwwB4JhHdI3Ryv/9IAewwCQq89CWAVquoLwiDZ/9OHMQBblmA15utdtNDPpcWlkw0W0M+DjT7Kiv6eKpwuUh+T8Jrk50wU7ocvHcKq9M1TxthUchTsk5YwUmX5GU7Xlq7fwj4nGrr6HuzuaEzdRPSuEfb/fWdI5jW4621wsaJ4qT1SyCvKIIm2LiSACDqtU9+Qjh2b+NTuD7zJ74cljctQeAxAP4EhNKqpufFfJYDwBNqIHDfIyzRdyKW1eeLxMbkatsMWN2H8HnylDJGqZ36q5HooJ8ZAn10DL+vEUx7Gg6H4dQ6bpYjeAmAji8SAoRw8k4GX1MUAJCQsxO7HHhQ/EQeYPpg21UAQOJ2/iMAounpI4QsgCL2mlh5fQ5AlPfHDxDyAERbe0WSDEZiEwDR3p6QXdaSwG0DIIrQ2ZisEOAa2AZAlKbTkbskhAB+nZfGKgMgRNf1vONVHCLsCLFOqhSAKEW7IWwuMQwBQrqZ7ZF+vBiAEO1pd2ildPACIgDASXeaGDpYrwAgSnvqx1MT0mdg+0h0RspmmKjFW8E1ACRsLhndj8NxZzgPiZpzA+0w7qnVKoyl5QDR3kprz6jtzv1tGIbh0I+dpcxrFdttxK5ak8TSTCtfh2IZymVtyXeDEVkvRVjUY2otR+6r5G9SKv3OgPNnPb+whAwYKYutl1CAoE3BL8znJ+LnP01oEEa7XuCXOrLdXdWlYXepz8HdQF730TY6N7wmAf4/CrKZ6G97SLbt0VPr0tCC0nhEvP4LzRMowJM/g+ODZUVCxDRUpdelAnh7pgXeFJslUBW9DOBg5KmjIRVkBMDHLQzgbfYDkLt5n4HQFBt5cYBlzoKKN3PIl/EESMdog1kAUAlwvDlMjPnHo9Ybe0VHF+vy0ThYzgQCHHdf/Z4yr37T2/0+WrH6IKP8q9LRT4CQsjmNHaO1/0mlmlhaj8dUW7bi8Q/ASbn7ms9dHQoBDRXBTrejTL42r4jJ6v64a7jZHS+HW9/3t8OlddIk549q7VQjHmWeB7oPT5l+DzMyGzNP4PBD+ZYYASAKf33aRtHEIv4hAPnoQ4qqAOCjT0GKAMLHLB98S/EM8B+TD6EvFj0bhAAAAABJRU5ErkJggg=="/></svg>

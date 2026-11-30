@@ -72,3 +72,14 @@ test('split keeps html around figures and drops unknown keys', () => {
 test('markers are removed from plain text', () => {
   assert.equal(stripFigureMarkers('bir [[figure:qr-menu]] iki').replace(/\s+/g, ' '), 'bir iki');
 });
+
+test('every scene has TR and EN copy', async () => {
+  const { SCENE_COPY } = await import('../src/components/product-scenes/scene-copy');
+  for (const key of BLOG_FIGURE_KEYS) {
+    for (const lang of ['tr', 'en'] as const) {
+      const text = SCENE_COPY[key][lang];
+      assert.ok(text.title.trim().length > 0, `${key}/${lang} title`);
+      assert.ok(text.body.trim().length > 20, `${key}/${lang} body`);
+    }
+  }
+});

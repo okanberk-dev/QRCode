@@ -38,9 +38,9 @@ const META = {
 } as const;
 
 const PLATFORMS_TR =
-  'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare';
+  'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare';
 const PLATFORMS_EN =
-  'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare';
+  'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare';
 
 const MEDIUM_TR = `Buaze, restoran, otel, klinik ve mağaza gibi işletmeler için geliştirilen bir geri bildirim ve yorum bağlantısı yazılımıdır. Müşteri QR kodu okutup puan verir; işletmenin belirlediği eşik ve üzerindeki puanlarda seçilen platformun yorum sayfası açılır, eşiğin altındaki puanlarda müşteri önce işletmeye özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda görünür. Buaze 10 platformun yorum bağlantısını yönetir: ${PLATFORMS_TR}.`;
 const MEDIUM_EN = `Buaze is feedback and review-link software for businesses such as restaurants, hotels, clinics and shops. The customer scans a QR code and gives a rating; at or above the threshold the business sets, the chosen platform's review page opens, and below it the customer can first send the business private feedback, with the public review link shown on the same screen. Buaze manages review links for 10 platforms: ${PLATFORMS_EN}.`;

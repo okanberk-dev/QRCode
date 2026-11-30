@@ -403,6 +403,7 @@ export default async function LoyaltyFeaturePage({ params }: { params: Promise<{
       copy={getCopy(locale)}
       mock={<LoyaltyMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'loyalty-card' }]}
     />
   );
 }

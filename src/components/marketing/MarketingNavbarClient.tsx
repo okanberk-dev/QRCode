@@ -226,7 +226,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
           href: `${base}/solutions/delivery`,
           img: '/images/site/online-siparis.jpg',
           title: isTr ? 'Paket servis' : 'Delivery',
-          text: 'Yemeksepeti, Getir, Trendyol GO.',
+          text: 'Yemeksepeti, Getir, Uber Eats Trendyol Go.',
         },
         {
           href: `${base}/solutions/retail`,
@@ -242,7 +242,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
             title: isTr ? 'Platformlar' : 'Platforms',
             links: [
               { href: `${base}/integrations`, label: 'Google' },
-              { href: `${base}/integrations`, label: 'Yemeksepeti, Getir, Trendyol GO' },
+              { href: `${base}/integrations`, label: 'Yemeksepeti, Getir, Uber Eats Trendyol Go' },
               { href: `${base}/integrations`, label: 'Booking.com, Tripadvisor, Airbnb' },
               { href: `${base}/integrations`, label: isTr ? 'Tüm platformlar' : 'All platforms' },
             ],

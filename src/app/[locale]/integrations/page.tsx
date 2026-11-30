@@ -24,6 +24,7 @@ import {
   SECTION_Y,
 } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
+import { SceneShowcase } from '@/components/product-scenes/SceneShowcase';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -31,12 +32,12 @@ const META = {
   tr: {
     title: 'Platform bağlantıları: 10 yorum platformu',
     description:
-      'Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare bağlantılarınız tek panelde; her gün kontrol edilir.',
+      'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare bağlantılarınız tek panelde; her gün kontrol edilir.',
   },
   en: {
     title: 'Platform links for 10 review platforms',
     description:
-      'Keep your review links for Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one panel, checked daily.',
+      'Keep your review links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one panel, checked daily.',
   },
 } as const;
 
@@ -74,7 +75,7 @@ const PLATFORM_NOTES: Record<'tr' | 'en', Record<string, string>> = {
     foursquare: 'Foursquare’deki mekân sayfanız.',
     yemeksepeti: 'Yemeksepeti’ndeki restoran sayfanız.',
     getir: 'Getir Yemek’teki restoran sayfanız.',
-    trendyol_go: 'Trendyol GO’daki restoran sayfanız.',
+    trendyol_go: 'Uber Eats Trendyol Go’daki restoran sayfanız.',
     tripadvisor: 'Restoran, otel ya da mekân sayfanız.',
     booking: 'Booking.com’daki tesis sayfanız.',
     airbnb: 'Airbnb’deki ilan sayfanız.',
@@ -86,7 +87,7 @@ const PLATFORM_NOTES: Record<'tr' | 'en', Record<string, string>> = {
     foursquare: 'Your venue page on Foursquare.',
     yemeksepeti: 'Your restaurant page on Yemeksepeti.',
     getir: 'Your restaurant page on Getir Yemek.',
-    trendyol_go: 'Your restaurant page on Trendyol GO.',
+    trendyol_go: 'Your restaurant page on Uber Eats Trendyol Go.',
     tripadvisor: 'Your restaurant, hotel or venue page.',
     booking: 'Your property page on Booking.com.',
     airbnb: 'Your listing page on Airbnb.',
@@ -418,6 +419,9 @@ export default async function IntegrationsPage({
                 </li>
               ))}
             </ol>
+            <div className="mt-14 sm:mt-20">
+              <SceneShowcase lang={locale} items={[{ figure: 'platform-links' }]} />
+            </div>
           </div>
         </section>
 

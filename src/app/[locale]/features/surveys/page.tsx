@@ -334,6 +334,7 @@ export default async function SurveysPage({ params }: { params: Promise<{ locale
       copy={getCopy(locale)}
       mock={<SurveyMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'survey' }, { figure: 'recommend-score' }]}
     />
   );
 }

@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Yemeksepeti">
-  <rect width="1024" height="1024" rx="220" fill="#EA004B"/>
-  <text
-    x="512"
-    y="560"
-    text-anchor="middle"
-    font-family="Arial Rounded MT Bold, Helvetica, Arial, sans-serif"
-    font-size="150"
-    font-weight="700"
-    fill="#FFFFFF"
-    letter-spacing="-4"
-  >
-    yemeksepeti
-  </text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Yemeksepeti"><title>Yemeksepeti</title><image width="40" height="40" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAANlBMVEX6AFD+oLj/9fb8NGz6AEX7DVT8SHv//////f76AEv/2uL/wtH7HV//6u79Yoz+scT9eZ39iKjwZ8ijAAAACXBIWXMAAAsTAAALEwEAmpwYAAAChUlEQVR4nO1Z25LlIAjEqAFyNf//s1vmZBI0OVs7irUv6cexqvsA0mAG4MWLFy9e/H8wswYJfD2aJl8pwY695y8/1IdxWJfJ1fBPwayrCdY/sHBAJKSxrwnCYATN6+JzFu47JCLCOfhSerbzzkGEtOWHfkSK4oQUSkNgOxwkdwUX9qN4il1fqMDTcLFQwiKOkHAoTRKPgmWULG47TyKWwqvkViEw2ysEF6tz0hOaUoENRaaXU4D9pVwn0HciBHMKuOUU3lFR5fmpCLLCmfRvBbys8vBThJg5yT9Mxb3MW+ykg+fnrrg+qTCJ4vwarj8FkDC45woX0wO4o5c/TKu/V5hwLE8QALDshD3XPF112duj9AblloNEGLn4+ssucHPBXwpYeVEDnwaokyDI7MgA8GdEXAmqGWgRLsgL72VvV7XYCbadsAQrOi/pvRqsgnJZrr6IgqU2nYSwCIFxUE4QZM4Wh6eocNXKcilsiTVfWod1VMMlF0e2wG2VKcX6IBBHqE4A8Fmx7gKbFj/EBS8XqJoyjxteBsKKKfOgELIQsi2pXmCSDlG1LX6BS8ZwHG6q9JBMthYBACSDvkUAfZIi/QBAdgKhUTOJpxpXLxJ3sM8C0KWH3YzkFVJt4ohsk9BtYjgem41sdAenFahfhTJwtst9VuB2Vkoaq0rCP6UBaA6a+15U8aD8jjHzUfUSd0kTDOo2tEl+wk29i8fWGZp1HzQ53NK1tQknuywaqbqAadtlkA97dSP16cYVGgt0+tuEFwIVH//+bdiQ/r4FyaeV/VOCOrw5npbxI7LGszsH++3Ty4Sz+rpyoDcDUTeYFr9/h/PWWjsBN/1XCjekf/HixYsX8Ff8AbrfLJ2pU4k1AAAAAElFTkSuQmCC"/></svg>

@@ -362,6 +362,7 @@ export default async function RestaurantsSolutionPage({ params }: { params: Prom
       sector="food"
       content={CONTENT[locale]}
       illustration={<IllusRestaurant />}
+      scene={{ figure: 'qr-flow', sample: 'cafe' }}
     />
   );
 }

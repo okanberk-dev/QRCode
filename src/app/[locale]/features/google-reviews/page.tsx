@@ -339,6 +339,7 @@ export default async function FeatureGoogleReviewsPage({ params }: { params: Pro
       copy={getCopy(locale)}
       mock={<GoogleProfileMock locale={locale} />}
       schema={SCHEMA[locale]}
+      scenes={[{ figure: 'google-profile' }]}
     />
   );
 }
