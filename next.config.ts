@@ -1,8 +1,10 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import { embedGoogleRewrites } from "./src/lib/embed-variant";
 import { retiredPageRedirects } from "./src/lib/seo/retired-pages";
+import reactHydrationReplayFix from "./scripts/react-hydration-replay-fix.cjs";
 
 // Bundle analyzer — manuel monitoring tool. `ANALYZE=true npm run build`
 // `.next/analyze/{client,nodejs,edge}.html` raporları üretir. Default
@@ -81,6 +83,21 @@ const nextConfig: NextConfig = {
 
   typescript: {
     ignoreBuildErrors: true,
+  },
+
+  // React DOM bug in the copy Next.js 15.5 vendors (19.2 canary): when an
+  // element suspends while hydrating and is replayed, the hydration cursor is
+  // not rewound, React throws error #418 and re-renders the whole page on the
+  // client (on a fraction of loads). This pre-loader adds the upstream fix
+  // (facebook/react#35494) to Next's react-dom at build time. Remove it when
+  // Next.js ships React 19.3+ (CLAUDE.md §65).
+  webpack(config: { module: { rules: unknown[] } }) {
+    config.module.rules.push({
+      test: reactHydrationReplayFix.TARGET_PATTERN,
+      enforce: 'pre',
+      loader: path.join(process.cwd(), 'scripts', 'react-hydration-replay-fix.cjs'),
+    });
+    return config;
   },
   eslint: {
     ignoreDuringBuilds: true,
