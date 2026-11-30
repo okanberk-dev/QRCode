@@ -20,6 +20,7 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 
 - [x] **Ürün ekranları, logolar, sektör fotoğrafları (2026-11-30).** Ana sayfa, özellik, sektör ve entegrasyon sayfalarında hareketli ürün ekranları; resmi platform logoları; Uber Eats Trendyol Go adı; otel/klinik/kuaför fotoğrafları (CLAUDE.md §38.286).
 - [x] **Giriş ekranı: işletme / müşteri girişi** (2026-11-30). Sekmeli giriş, iki form aynı görünüm, seçime göre değişen sağ panel (CLAUDE.md §38.287).
+- [x] **Canlıdaki React #418 hidrasyon hatası** (2026-11-30). Ana sayfa, Denetim Merkezi ve sadakat sayfasında ara sıra sayfanın tamamı istemcide yeniden çiziliyordu; Next 15.5'in React kopyasındaki hata, derleme zamanı düzeltmesiyle kapatıldı (CLAUDE.md §65). Next 16'ya geçişte loader kaldırılır.
 - [ ] **Alt sayfaların tek tek denetimi** (içerik + tasarım + foto; kullanıcı isteği, 2026-11-30). Devam ediyor.
 - [ ] **Ürünü anlatan yeni blog yazıları** (Pulse AI ile yanıt, çok şubeli işletme, denetim kontrol listesi). Devam ediyor.
 - [ ] Açık PR'lar: #748 ve #752 eski depo geçmişinde, kapatılabilir; #781 (Claude review workflow) Anthropic kredisi/anahtarı olmadan çalışmıyor — kullanıcı kararı.
