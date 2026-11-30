@@ -114,4 +114,24 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
       body: 'Your team fills in the checklist on a phone from a link you share, without signing in: yes/no, choice, photo and scale questions. On submit the score is calculated and the result lands in your panel.',
     },
   },
+  'rating-analytics': {
+    tr: {
+      title: 'Puan analitiği',
+      body: 'Her gün kaç puan geldiğini, bunların kaçının yorum sayfasına yönlendirme, kaçının size özel geri bildirim olduğunu görürsünüz. Memnuniyet farkı, 5 yıldız verenlerin oranından 1–3 yıldız verenlerin oranının çıkarılmasıyla bulunur. Rakamlar örnektir.',
+    },
+    en: {
+      title: 'Rating analytics',
+      body: 'You see how many ratings arrive each day, and how many of them sent the customer to a review page or came to you as private feedback. Happy vs unhappy is the share of 5-star ratings minus the share of 1–3-star ratings. The numbers are sample data.',
+    },
+  },
+  'branch-report': {
+    tr: {
+      title: 'Şube raporu',
+      body: 'Şubelerinizi son 7, 30 ya da 90 gün için yan yana görürsünüz: yorum sayısı, puan ve değişimi, yanıt oranı ve bozuk bağlantılar. Raporu yazdırabilir ya da PDF olarak kaydedebilirsiniz. Rakamlar örnektir.',
+    },
+    en: {
+      title: 'Location report',
+      body: 'You see your locations side by side for the last 7, 30 or 90 days: review count, rating and its change, reply rate and broken links. You can print the report or save it as a PDF. The numbers are sample data.',
+    },
+  },
 };

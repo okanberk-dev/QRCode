@@ -340,6 +340,7 @@ export default async function FeatureMultiLocationPage({ params }: { params: Pro
       locale={locale}
       slug={SLUG}
       copy={getCopy(locale)}
+      scenes={[{ figure: 'branch-report' }, { figure: 'platform-links' }]}
       mock={<BranchesMock locale={locale} />}
       schema={SCHEMA[locale]}
     />

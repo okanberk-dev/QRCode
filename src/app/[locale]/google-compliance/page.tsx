@@ -18,6 +18,7 @@ import {
 } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
 import { DATA_COPY } from '@/lib/legal/subprocessors';
+import { ProductScene } from '@/components/product-scenes/ProductScene';
 
 // ISR (1 day): trust/policy content changes rarely.
 export const revalidate = 86400;
@@ -456,7 +457,8 @@ export default async function GoogleCompliancePage({
         <section id="akis" aria-labelledby="gc-flow-title" className={`scroll-mt-20 bg-[#FAFAFA] ${SECTION_Y}`}>
           <div className={CONTAINER}>
             <SectionHeader id="gc-flow-title" eyebrow={copy.flowEyebrow} title={copy.flowTitle} lead={copy.flowLead} />
-            <ol className="mt-10 space-y-4 sm:mt-12">
+            <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-start lg:gap-12">
+            <ol className="space-y-4">
               {copy.flow.map((step, i) => (
                 <li
                   key={step.title}
@@ -476,6 +478,12 @@ export default async function GoogleCompliancePage({
                 </li>
               ))}
             </ol>
+            {/* The same flow as a sample screen: every rating step ends with the
+                public review link on screen (§51 D1). */}
+            <div className="lg:sticky lg:top-28">
+              <ProductScene figure="qr-flow" lang={locale} />
+            </div>
+            </div>
           </div>
         </section>
 

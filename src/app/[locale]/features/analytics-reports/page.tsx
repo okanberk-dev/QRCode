@@ -333,6 +333,7 @@ export default async function AnalyticsReportsPage({ params }: { params: Promise
       locale={locale}
       slug={SLUG}
       copy={getCopy(locale)}
+      scenes={[{ figure: 'rating-analytics' }]}
       mock={<AnalyticsMock locale={locale} />}
       schema={SCHEMA[locale]}
     />
