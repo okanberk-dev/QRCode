@@ -14,6 +14,8 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **PR 3 — Tanıtım bölümlerinde estetik ince ayar + Google dostu kontrol.** Ana sayfa Pulse AI bölümü Pulse renklerine çekildi, telefonda ürün kartları yatay kayar, sohbet balonu hero düğmesini kapatmıyor, çapa hedefleri sabit menünün altında kalmıyor; Pulse AI, KVKK ve güvenlik metinleri ürünle eşitlendi; başlık/açıklama uzunlukları; 102 adreslik telefon taraması temiz.
 - [x] **PR 4 — Kalan ince ayarlar (2026-11-30).** SSS cevapları hiç açılmıyordu (ana sayfa, tüm özellik ve sektör sayfaları; düğme `<h3>` içine alınınca CSS kardeş seçicisi kırılmıştı). "Nasıl çalışır" bölümü numaralı ve sıkı (masaüstünde 2496 → 1755 px), başlık "üç adım" yerine "nasıl işler" (beş madde var), telefonda tüm adımlar tam renkte. Blog kenar çubuğundaki bülten kartında onay bağlantıları görünmüyordu (koyu zeminde koyu yazı); kart açık zemine alındı. Alt bilgide telefonda/tablette logo açıklaması tam satır. "Hesap sümeni" → "Adisyon kabı"; pazarlamada "segment" → "müşteri grubu" (panelle aynı).
 
+- [x] **İçerik (2026-11-30).** Dört yeni blog rehberi, TR + EN: dijital sadakat kartı, QR menü, müşteri memnuniyeti anketi, Google İşletme Profili kontrol listesi (CLAUDE.md §38.284). Sonraki aday konular: Pulse AI ile yorum yanıtı yazma, şube/zincir işletmelerde yorum yönetimi, işletme denetimi (denetim merkezi) kontrol listesi.
+
 ## Bilinen ama bu planın dışında kalanlar
 
 - Analitik sayfasındaki AI içgörüleri önbellekten otomatik üretiliyor (AI yalnız istekle kuralının dışında, §15). Ürün kararı bekliyor.
