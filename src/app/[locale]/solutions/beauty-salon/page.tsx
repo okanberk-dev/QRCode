@@ -78,7 +78,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UsersRound,
           title: 'Düzenli müşterilerinizi tanıyın',
           body:
-            'E-posta bırakan müşteriler müşteri listenize kendiliğinden eklenir; ziyaret sayısı, ortalama puan ve son konu görünür. Liste yeni, risk, VIP, düzenli ve kayıp olmak üzere beş segmente ayrılır.',
+            'E-posta bırakan müşteriler müşteri listenize kendiliğinden eklenir; ziyaret sayısı, ortalama puan ve son konu görünür. Liste yeni, risk, VIP, düzenli ve kayıp olmak üzere beş müşteri grubuna ayrılır.',
         },
         {
           icon: MessageCircle,
@@ -236,7 +236,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UsersRound,
           title: 'Get to know your regulars',
           body:
-            'Clients who leave an e-mail address are added to your customer list automatically, with visit count, average rating and last topic. The list is split into five segments: new, at risk, VIP, loyal and churned.',
+            'Clients who leave an e-mail address are added to your customer list automatically, with visit count, average rating and last topic. The list is split into five customer groups: new, at risk, VIP, loyal and churned.',
         },
         {
           icon: MessageCircle,

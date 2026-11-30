@@ -2,7 +2,7 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-11-29
+Son güncelleme: 2026-11-30
 
 ## Devam eden plan (2026-11-29 oturumu)
 
@@ -10,9 +10,9 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 
 - [x] **PR 1 — Ölü kod + içerik doğruluğu.** Silinen dosya ve sınıflar CLAUDE.md §34.5 (2026-11-29). Düzeltilen iddialar: e-postasız geri bildirime yanıt yazılamaz (eskiden "panelde kayıt olarak kalır" yazıyordu), menü 7 tema değil 12 stil, CSV dışa aktarma 90 günle sınırlı değil, müşteri formunda kampanya izni yok.
 - [x] **PR 2 — Tanıtılmayan özellikler için sayfalar.** `/features/qr-codes`, `/features/google-reviews`, `/features/multi-location`; katalog, menü, alt bilgi, ana sayfa ürün kartları (3 sekme), `llms.txt`, site haritası.
-  - [ ] İsteğe bağlı: `/features/customers` (müşteri listesi, müşteri grupları, CSV). Bugün yorum yönetimi sayfasında bir kart olarak anlatılıyor; ayrı sayfa için arama hacmi düşük.
+  - Yapılmadı (karar): `/features/customers`. Müşteri listesi yalnız özel geri bildirim formunda iletişim bırakanlardan oluşur; form yalnız eşiğin altındaki puanda açıldığı için liste çoğunlukla memnun olmayan müşterilerdir. Ayrı sayfa özelliği olduğundan büyük gösterirdi; yorum yönetimi sayfasındaki kart yeterli.
 - [x] **PR 3 — Tanıtım bölümlerinde estetik ince ayar + Google dostu kontrol.** Ana sayfa Pulse AI bölümü Pulse renklerine çekildi, telefonda ürün kartları yatay kayar, sohbet balonu hero düğmesini kapatmıyor, çapa hedefleri sabit menünün altında kalmıyor; Pulse AI, KVKK ve güvenlik metinleri ürünle eşitlendi; başlık/açıklama uzunlukları; 102 adreslik telefon taraması temiz.
-- [ ] **Sonraki ince ayar fikirleri (isteğe bağlı).** Ana sayfa "Nasıl çalışır" yapışkan bölümünde adımlar arası boşluk masaüstünde büyük (kaydırırken doluyor, statik görüntüde boş görünüyor); sektör sayfası şablonunun masaüstü/telefon ekran görüntüsüyle kontrolü; blog yazı sayfası okuma deneyimi.
+- [x] **PR 4 — Kalan ince ayarlar (2026-11-30).** SSS cevapları hiç açılmıyordu (ana sayfa, tüm özellik ve sektör sayfaları; düğme `<h3>` içine alınınca CSS kardeş seçicisi kırılmıştı). "Nasıl çalışır" bölümü numaralı ve sıkı (masaüstünde 2496 → 1755 px), başlık "üç adım" yerine "nasıl işler" (beş madde var), telefonda tüm adımlar tam renkte. Blog kenar çubuğundaki bülten kartında onay bağlantıları görünmüyordu (koyu zeminde koyu yazı); kart açık zemine alındı. Alt bilgide telefonda/tablette logo açıklaması tam satır. "Hesap sümeni" → "Adisyon kabı"; pazarlamada "segment" → "müşteri grubu" (panelle aynı).
 
 ## Bilinen ama bu planın dışında kalanlar
 

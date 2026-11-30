@@ -53,9 +53,9 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
             'Masadaki küçük bir kart, kahve ya da tatlı beklenirken okutulur. Her masaya ayrı etiketli QR koyabilirsiniz; etiket, geri bildirimin hangi masadan geldiğini gösterir.',
         },
         {
-          title: 'Hesap sümeni',
+          title: 'Adisyon kabı',
           body:
-            'Hesap getirildiğinde sümenin içindeki QR kod, ödeme beklenirken puan vermeyi kolaylaştırır. Yemek deneyimini bütünüyle değerlendirmek için en doğal andır.',
+            'Hesap getirildiğinde adisyon kabının içindeki QR kod, ödeme beklenirken puan vermeyi kolaylaştırır. Yemek deneyimini bütünüyle değerlendirmek için en doğal andır.',
         },
         {
           title: 'Tepsi bırakma noktası ve çıkış',

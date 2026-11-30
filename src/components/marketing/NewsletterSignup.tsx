@@ -70,7 +70,7 @@ const COPY = {
 } as const;
 
 /**
- * Newsletter sign-up for dark surfaces (footer card, blog sidebar).
+ * Newsletter sign-up for light surfaces (footer card, blog sidebar).
  *
  * Commercial e-mail needs opt-in consent (6563 sayılı Kanun / İYS), so the
  * consent box starts unticked and is required on the client and on the
