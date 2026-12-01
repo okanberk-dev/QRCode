@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { resolveOwnerUserId } from '@/lib/panel-access';
-import { PLAN_QUOTA, PLAN_QUOTA_AI_REPLIES, PLAN_LABELS } from '@/lib/constants';
+import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
 import { resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
+import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { openRenewalFor } from '@/lib/billing/card-api';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { summaryPaymentMethod } from '@/lib/billing/owner-guard';
@@ -58,9 +59,11 @@ async function handleGET(req: NextRequest) {
         subscriptionPlan: true,
       },
     }),
+    // Every business of the owner (the plan's business cap counts them all,
+    // src/lib/plan-limits.ts) + whether its menu is published.
     prisma.restaurant.findMany({
       where: { userId },
-      select: { id: true },
+      select: { id: true, menuPublished: true },
     }),
   ]);
 
@@ -84,9 +87,10 @@ async function handleGET(req: NextRequest) {
   // §15.2 canonical amount — eğer subscription tier'a bağlıysa
   // resolveBillingAmount kanonik tutarı verir; admin `amount` field'ı doluysa
   // override olarak kullanılır (örn. sezonluk indirim).
-  const tierBilling = subscription?.subscriptionPlan
+  const tierRow = subscription?.subscriptionPlan ? toAdminRow(subscription.subscriptionPlan) : null;
+  const tierBilling = tierRow && subscription
     ? resolveBillingAmount(
-        toAdminRow(subscription.subscriptionPlan),
+        tierRow,
         subscription.billingCycle === 'yearly' || subscription.billingCycle === 'monthly'
           ? subscription.billingCycle
           : null,
@@ -105,19 +109,18 @@ async function handleGET(req: NextRequest) {
   const trialEnd = subscription?.trialEndsAt ?? user.trialEndsAt ?? null;
   const isTrial = plan === 'trial';
 
-  // Usage: feedback rows across every restaurant owned by this user,
-  // month-to-date window.
+  // Usage: feedback rows this month across every restaurant of the owner,
+  // plus what a smaller plan would turn off (plan modules, CLAUDE.md §5.2):
+  // loyalty members, published menus, live surveys. One transaction (§40.1).
   const restaurantIds = restaurants.map((r) => r.id);
+  const publishedMenus = restaurants.filter((r) => r.menuPublished).length;
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  // §38.51 — feedback ingest + AI reply quota tek transaction (CLAUDE.md §14.1
-  // pgbouncer connection_limit=1 disiplini). FeedbackReply.source='ai_copilot'
-  // owner panelinde Pulse AI Co-Pilot kullanımı; aylık quota Plan widget'a yansır.
-  const [used, aiRepliesUsed] =
+  const [used, loyaltyMembers, activeSurveys] =
     restaurantIds.length === 0
-      ? [0, 0]
+      ? [0, 0, 0]
       : await prisma.$transaction([
           prisma.feedback.count({
             where: {
@@ -125,20 +128,15 @@ async function handleGET(req: NextRequest) {
               createdAt: { gte: monthStart },
             },
           }),
-          prisma.feedbackReply.count({
-            where: {
-              source: 'ai_copilot',
-              feedback: {
-                restaurantId: { in: restaurantIds },
-              },
-              createdAt: { gte: monthStart },
-            },
+          prisma.loyaltyMember.count({
+            where: { program: { restaurantId: { in: restaurantIds } } },
+          }),
+          prisma.survey.count({
+            where: { restaurantId: { in: restaurantIds }, isPublished: true, isActive: true },
           }),
         ]);
 
-
   const limit = PLAN_QUOTA[plan] ?? PLAN_QUOTA.trial;
-  const aiRepliesQuota = PLAN_QUOTA_AI_REPLIES[plan] ?? PLAN_QUOTA_AI_REPLIES.trial;
 
   // Saved cards (billing spec §11.5): team-readable renewal state, never card data (D9). The panel asks
   // /api/billing/payment-method (owner only) for the saved card; the admin-entered card label (brand +
@@ -165,11 +163,20 @@ async function handleGET(req: NextRequest) {
     {
       plan,
       planLabel,
-      status: subscription?.status ?? 'active',
+      // A trial is never "active": no row yet, or an admin-made trial row.
+      status:
+        isTrial && (!subscription || subscription.status === 'active')
+          ? 'trial'
+          : subscription?.status ?? (user.plan === 'expired' ? 'expired' : 'active'),
       trialDaysLeft: isTrial ? trialDaysLeft(trialEnd) : null,
       renewsAt: renewsAt ? renewsAt.toISOString() : null,
       quota: { used, limit },
-      aiReplies: { used: aiRepliesUsed, limit: aiRepliesQuota },
+      usage: {
+        businessCount: restaurantIds.length,
+        loyaltyMembers,
+        publishedMenus,
+        activeSurveys,
+      },
       paymentMethod,
       // Pricing snapshot — Faz 2 owner-readonly billing card. Null when admin
       // hasn't seeded values yet; UI falls back to plan-derived label.
@@ -181,11 +188,15 @@ async function handleGET(req: NextRequest) {
       currency: subscription?.currency ?? 'TRY',
       billingCycle: subscription?.billingCycle ?? null,
       subscriptionPlanId: subscription?.subscriptionPlanId ?? null,
-      tier: subscription?.subscriptionPlan
+      tier: tierRow
         ? {
-            id: subscription.subscriptionPlan.id,
+            id: tierRow.id,
             name: tierName,
-            isFeatured: subscription.subscriptionPlan.isFeatured,
+            isFeatured: tierRow.isFeatured,
+            // null = no business cap.
+            maxBusinesses: tierRow.maxBusinesses,
+            // Empty when the plan does not manage modules (same rule as /api/plans).
+            moduleKeys: tierRow.modulesManaged ? normalizeModuleKeys(tierRow.moduleKeys) : [],
           }
         : null,
       // §44 — 'paynkolay' = owner paid a period by card (UI shows

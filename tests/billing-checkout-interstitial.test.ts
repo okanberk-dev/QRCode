@@ -96,4 +96,18 @@ describe('checkout hand-off page', () => {
     assert.match(monthlyTr, /her ay/);
     assert.doesNotMatch(renderCheckoutInterstitial(input()), /Otomatik yenileme/, 'no auto-renew line without a start date');
   });
+
+  it('6. links the distance contract and refund policy; says "no automatic charge" only when nothing renews', () => {
+    const tr = renderCheckoutInterstitial(input());
+    assert.match(tr, /<p class="legal">Ödeme koşulları: <a href="\/tr\/mesafeli-hizmet-sozlesmesi" target="_blank" rel="noopener">Mesafeli Hizmet Sözleşmesi<\/a>/);
+    assert.match(tr, /<a href="\/tr\/iade-iptal-politikasi" target="_blank" rel="noopener">İade ve İptal Politikası<\/a>/);
+    assert.match(tr, /bir aylık dönem açar; otomatik çekim yapılmaz/);
+    const yearlyEn = renderCheckoutInterstitial(input({ locale: 'en' }, { cycle: 'yearly', amountMinor: 999000 }));
+    assert.match(yearlyEn, /href="\/en\/mesafeli-hizmet-sozlesmesi"/);
+    assert.match(yearlyEn, /covers one year; there is no automatic charge/);
+    const renewing = renderCheckoutInterstitial(input({}, { autoRenewFrom: new Date('2027-11-20T09:00:00Z') }));
+    assert.match(renewing, /Mesafeli Hizmet Sözleşmesi/);
+    assert.doesNotMatch(renewing, /otomatik çekim yapılmaz/);
+    assert.match(INTERSTITIAL_STYLE, /\.legal\{/, 'styled by the hashed stylesheet, not a style attribute');
+  });
 });

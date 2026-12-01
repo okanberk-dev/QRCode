@@ -78,26 +78,18 @@ export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, stri
     eyebrow: 'PLAN ÖNERİSİ',
     title: 'Merhaba ${firstName}, ${restaurantName} büyüyor',
     intro:
-      '${restaurantName} için ${feedbackCount} yorum topladınız. Bu hacimde yorumu manuel takip etmek yorucu olabilir — Buaze Pro size birkaç önemli alan açıyor:',
-    feature1: 'Pulse AI ile yorumlara saniyeler içinde profesyonel yanıt taslağı',
-    feature2: 'Otomatik düşük puan uyarıları + e-posta bildirimi',
-    feature3: 'Detaylı analitik: platform dağılımı, saat-bazlı trend, sentiment teması',
-    feature4: 'Birden fazla şube + ekip rolleri',
-    cta: 'Planları görüntüle',
-    footnote: 'Bu öneri sadece ayda bir gönderilir. Mevcut planınızda kalmak isterseniz hiçbir şey yapmanıza gerek yok.',
+      '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde bir üst paket işinizi kolaylaştıran araçları açar:',
+    cta: 'Paketleri karşılaştırın',
+    footnote: 'Bu öneri en fazla ayda bir gönderilir. Mevcut paketinizde kalmak isterseniz bir şey yapmanız gerekmez.',
   },
   en: {
     eyebrow: 'PLAN SUGGESTION',
     title: 'Hi ${firstName}, ${restaurantName} is growing',
     intro:
-      "You've collected ${feedbackCount} reviews for ${restaurantName}. At this volume, manual tracking gets tiring — Buaze Pro opens up several useful areas:",
-    feature1: 'Pulse AI drafts professional reply suggestions in seconds',
-    feature2: 'Automatic low-rating alerts + email notifications',
-    feature3: 'Detailed analytics: platform breakdown, hourly trend, sentiment themes',
-    feature4: 'Multiple locations + team roles',
-    cta: 'View plans',
+      "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume, the next plan adds:",
+    cta: 'Compare plans',
     footnote:
-      'This suggestion is sent only once a month. If you prefer your current plan, no action needed.',
+      'We send this suggestion at most once a month. If you want to stay on your current plan, you do not need to do anything.',
   },
 };
 

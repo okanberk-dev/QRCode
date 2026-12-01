@@ -63,6 +63,7 @@ import {
   type LatestCheckLite,
 } from '@/lib/platform-link-status';
 import { localizeCheckError } from '@/lib/platform-link-messages';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 export type ProviderRestaurantInfo = {
   id: string;
@@ -565,11 +566,18 @@ export default function PlatformProviderWizard({
       </div>
 
       {gated && (
-        <AlertBanner kind="warn">
-          {isTr
-            ? 'Google dışındaki yorum platformları bu işletme için kapalı. Kayıtlı link korunur; müşterilere önerilmez ve kontrol edilmez.'
-            : 'Review platforms other than Google are off for this business. The saved link is kept, but it is not offered to customers or checked.'}
-        </AlertBanner>
+        <PlanLockedNotice
+          module="externalPlatforms"
+          locale={locale}
+          variant="inline"
+          surface="white"
+          businessName={selectedRestaurant?.name}
+          note={
+            isTr
+              ? 'Kayıtlı link korunur; bu sürede müşterilere önerilmez ve kontrol edilmez.'
+              : 'The saved link is kept, but meanwhile it is not offered to customers or checked.'
+          }
+        />
       )}
 
       {platform.slug === 'google' && (

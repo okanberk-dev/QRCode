@@ -83,15 +83,39 @@ export const BILLING_COPY = {
   'pm.legacyNone': { tr: 'Henüz ödeme yöntemi eklenmedi.', en: 'No payment method on file.' },
 
   // ── Plan hero (§12.1) ──
+  'hero.currentPlan': { tr: 'Mevcut paket', en: 'Current plan' },
   'hero.payNow': { tr: 'Şimdi öde', en: 'Pay now' },
-  'hero.changePlan': { tr: 'Planı değiştir', en: 'Change plan' },
+  'hero.changePlan': { tr: 'Paketi değiştir', en: 'Change plan' },
   'hero.extend': { tr: 'Süreyi uzat', en: 'Extend period' },
   'hero.upgrade': { tr: 'Planı yükselt', en: 'Upgrade plan' },
-  'hero.autoOff': { tr: 'Otomatik çekim kapalı; dönem bitmeden uzatabilirsiniz.', en: 'Automatic charging is off; extend before the period ends.' },
+  'hero.autoOff': {
+    tr: 'Otomatik çekim yok. Her ödeme bir dönem açar; süre bitmeden uzatabilirsiniz.',
+    en: 'No automatic charge. Each payment opens one period; extend before it ends.',
+  },
   'hero.pickPlan': {
     tr: 'Paketinizi seçin, PayNKolay güvenli ödeme sayfasına geçin.',
     en: 'Pick a plan and continue to the secure PayNKolay page.',
   },
+  'hero.trialPick': {
+    tr: 'Deneme bitmeden paketinizi seçin; verileriniz ve QR kodlarınız aynı kalır.',
+    en: 'Pick a plan before the trial ends; your data and QR codes stay the same.',
+  },
+  'hero.statusActive': { tr: 'Aktif', en: 'Active' },
+  'hero.statusPastDue': { tr: 'Ödeme bekliyor', en: 'Payment past due' },
+  'hero.statusCanceled': { tr: 'İptal edildi', en: 'Canceled' },
+  'hero.statusExpired': { tr: 'Süresi doldu', en: 'Expired' },
+  'hero.trialDays': { tr: 'Deneme · {days} gün kaldı', en: 'Trial · {days} days left' },
+  'hero.trialOneDay': { tr: 'Deneme · 1 gün kaldı', en: 'Trial · 1 day left' },
+  'hero.trialToday': { tr: 'Deneme · bugün bitiyor', en: 'Trial · ends today' },
+  'hero.periodEnd': { tr: 'Süre bitişi: {date}', en: 'Period ends: {date}' },
+  'hero.nextBill': { tr: 'Bir sonraki fatura: {date}', en: 'Next bill: {date}' },
+  'hero.noRenewal': { tr: 'Yenileme planlaması yok', en: 'No renewal scheduled' },
+  'price.perMonth': { tr: '/ ay', en: '/ mo' },
+  'price.perYear': { tr: '/ yıl', en: '/ yr' },
+
+  // ── Usage row ──
+  'usage.businesses': { tr: 'İşletme', en: 'Businesses' },
+  'usage.team': { tr: 'Ekip üyesi', en: 'Team members' },
 
   // ── Renewal notices (§12.1 RenewalNotice) ──
   'notice.pastDue': {
@@ -320,16 +344,39 @@ export const BILLING_COPY = {
   // ── Plan picker (§12.7) ──
   'picker.title': { tr: 'Paket seç', en: 'Pick a plan' },
   'picker.intro': {
-    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Otomatik yenileme isteğe bağlıdır.",
-    en: "Payment is taken on PayNKolay's secure page. Auto-renew is optional.",
+    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz.",
+    en: "Payment is taken on PayNKolay's secure page. Each payment opens one month or one year; your card is never charged automatically.",
   },
   'picker.introLegacy': {
-    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Kartınızdan otomatik çekim yapılmaz.",
-    en: "Payment is taken on PayNKolay's secure page. Your card is never charged automatically.",
+    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz.",
+    en: "Payment is taken on PayNKolay's secure page. Each payment opens one month or one year; your card is never charged automatically.",
   },
-  'picker.footer': { tr: 'GÜVENLİ ÖDEME · 3D SECURE · TAAHHÜTSÜZ', en: 'SECURE PAYMENT · 3D SECURE · NO COMMITMENT' },
+  'picker.footer': { tr: 'Güvenli ödeme · 3D Secure · Taahhüt yok', en: 'Secure payment · 3D Secure · No commitment' },
   'picker.continue': { tr: 'Devam et · {price}', en: 'Continue · {price}' },
-  'picker.current': { tr: 'Mevcut plan', en: 'Current plan' },
+  'picker.extend': { tr: 'Süreyi uzat · {price}', en: 'Extend · {price}' },
+  'picker.current': { tr: 'Mevcut paket', en: 'Current plan' },
+  'picker.featured': { tr: 'Önerilen', en: 'Recommended' },
+  'picker.soon': { tr: 'Yakında', en: 'Coming soon' },
+  'picker.soonHint': { tr: 'Bu paket için kartla ödeme henüz açılmadı.', en: 'Card payment is not set up for this plan yet.' },
+  'picker.tooSmall': {
+    tr: '{count} işletmeniz var; bu paket en çok {max} işletme içindir.',
+    en: 'You have {count} businesses; this plan covers up to {max}.',
+  },
+  'picker.tooSmallButton': { tr: 'İşletme sayınıza yetmez', en: 'Too small for your businesses' },
+  'picker.loses': { tr: 'Bu pakette kapanır: {list}', en: 'Turns off on this plan: {list}' },
+  'picker.lossLoyalty': { tr: 'Sadakat kartı ({count} üye)', en: 'Loyalty card ({count} members)' },
+  'picker.lossLoyaltyOne': { tr: 'Sadakat kartı ({count} üye)', en: 'Loyalty card ({count} member)' },
+  'picker.lossMenu': { tr: 'Dijital menü ({count} yayında)', en: 'Digital menu ({count} published)' },
+  'picker.lossSurveys': { tr: 'Anketler ({count} yayında)', en: 'Surveys ({count} live)' },
+  'picker.dataKept': {
+    tr: 'Veriler silinmez; daha büyük bir pakete geçince kaldığı yerden açılır.',
+    en: 'Nothing is deleted; it comes back as it was on a larger plan.',
+  },
+  'picker.preInfoBefore': { tr: 'Ödemeye geçerek ', en: 'By continuing to payment you accept the ' },
+  'picker.preInfoContract': { tr: 'Mesafeli Hizmet Sözleşmesi’ni', en: 'Distance Service Agreement' },
+  'picker.preInfoMiddle': { tr: ' ve ', en: ' and the ' },
+  'picker.preInfoRefund': { tr: 'İade ve İptal Politikası’nı', en: 'Refund and Cancellation Policy' },
+  'picker.preInfoAfter': { tr: ' kabul edersiniz.', en: '.' },
   'picker.monthlyShort': { tr: '/ay', en: '/mo' },
   'picker.yearlyShort': { tr: '/yıl', en: '/yr' },
 } as const satisfies Record<string, Copy>;

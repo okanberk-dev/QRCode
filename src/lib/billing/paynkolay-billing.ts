@@ -55,6 +55,20 @@ export function nextPeriod(
   return { renewsAt: addPeriod(cycle, now, anchor), anchorDay: anchor };
 }
 
+/**
+ * Paying during the trial keeps the remaining trial days: the paid period
+ * starts when the trial ends. Returns that start (the trial end) for an owner
+ * still on the trial with days left, null otherwise. Paid owners changing plan
+ * are not affected (their period restarts from now, as before).
+ */
+export function trialCarryOverStart(
+  owner: { plan: string | null; trialEndsAt: Date | null } | null,
+  now: Date,
+): Date | null {
+  if (!owner || owner.plan !== 'trial' || !owner.trialEndsAt) return null;
+  return owner.trialEndsAt.getTime() > now.getTime() ? owner.trialEndsAt : null;
+}
+
 /** End of the paid period (Istanbul calendar, month-end safe). */
 export function nextPeriodEnd(
   cycle: BillingCycle,
@@ -350,14 +364,17 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         const anchorDay = anchorFor(current.billingAnchorDay, current.renewsAt);
         const renewsAt = addPeriod(cycle, current.renewsAt, anchorDay);
         period = renewsAt.getTime() > now.getTime() ? { renewsAt, anchorDay } : nextPeriod(cycle, null, now);
-      } else if (samePlanId && current?.status === 'active') {
+      } else if (samePlanId && current?.status === 'active' && current.renewsAt && current.renewsAt.getTime() > now.getTime()) {
         // Same plan, active: stacking as before (§11.2 e), whatever the cycle — the days already paid for are
         // never lost. A cycle change re-anchors to the current period end (§11.1).
-        const anchor = current.renewsAt && sameCycle ? anchorFor(current.billingAnchorDay, current.renewsAt) : null;
+        const anchor = sameCycle ? anchorFor(current.billingAnchorDay, current.renewsAt) : null;
         period = nextPeriod(cycle, current.renewsAt, now, anchor);
       } else {
-        // New or changed plan: restart from now with a fresh anchor day.
-        period = nextPeriod(cycle, null, now);
+        // New or changed plan: restart from now with a fresh anchor day — or, for an owner paying during the
+        // trial, from the trial end (the remaining trial days are kept). Plan changes of paying owners still
+        // restart from now (no proration).
+        const owner = await tx.user.findUnique({ where: { id: payment.userId }, select: { plan: true, trialEndsAt: true } });
+        period = nextPeriod(cycle, trialCarryOverStart(owner, now), now);
       }
       // The owner paid (another plan or cycle) while holding an open renewal of the old period (D19,
       // checkout of any intent): that renewal is resolved by this payment. Without this it would stay

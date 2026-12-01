@@ -11,6 +11,8 @@ import type { WeeklyReportParams } from '@/lib/email/templates/weekly-report';
 import type { NewsletterParams } from '@/lib/email/templates/newsletter';
 import type { CustomerReplyParams } from '@/lib/email/templates/customer-reply';
 import type { TrialEndingParams } from '@/lib/email/templates/trial-ending';
+import type { MailPlan } from '@/lib/email/plan-offer-mail';
+import { PLAN_CATALOG } from '@/lib/plan-catalog';
 import type { ContactAdminParams } from '@/lib/email/templates/contact-admin';
 import type { VerifyEmailParams } from '@/lib/email/templates/verify-email';
 import type { RoiCustomerReportParams } from '@/lib/email/templates/roi-customer-report';
@@ -41,6 +43,20 @@ export function isPreviewTemplate(value: unknown): value is PreviewTemplate {
 }
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
+
+// Catalog lineup (src/lib/plan-catalog.ts) shaped like getActivePlans('tr').
+const PREVIEW_PLANS: MailPlan[] = PLAN_CATALOG.map((p) => ({
+  id: p.key,
+  name: p.nameTr,
+  moduleKeys: p.moduleKeys,
+  maxBusinesses: p.maxBusinesses,
+  sortOrder: p.sortOrder,
+  priceMonthly: p.priceUsd,
+  tryPrices: { monthly: p.priceTry, listMonthly: p.priceTry, yearlyTotal: p.priceYearlyTry, yearlyMonthly: Math.round(p.priceYearlyTry / 12) },
+  discount: { active: false, type: null, value: null, label: '', discountedMonthly: p.priceUsd },
+  features: p.featuresTr,
+  isFeatured: p.isFeatured,
+}));
 
 
 // ROI preview: the same path /api/roi/save takes — normalised calculator
@@ -190,9 +206,11 @@ export const SEEDS = {
   'trial-ending': (): TrialEndingParams => ({
     firstName: 'Mert',
     daysLeft: 3,
-    usage: { reviews: 47, avgRating: 4.6, aiReplies: 38, growthPct: 184 },
+    usage: { reviews: 47, avgRating: 4.6, aiReplies: 38 },
     // CLAUDE.md §38.132 — /dashboard/billing route YOK, account tab deeplink.
     upgradeUrl: `${APP_URL}/tr/dashboard/account?section=billing`,
+    // The sender reads the live plan list; the preview uses the catalog lineup.
+    plans: PREVIEW_PLANS,
   }),
   'contact-admin': (): ContactAdminParams => ({
     name: 'Mert Demir',

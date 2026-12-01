@@ -1001,7 +1001,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     // Low ratings only — the inbox never offers a draft for 4–5★, and every
     // draft spends the same daily quota as "Taslak oluştur".
     const targetIds = filteredList
-      .filter((f) => needsReply(f))
+      .filter((f) => needsReply(f) && f.aiAutoDraftEnabled !== false)
       .slice(0, 50)
       .map((f) => f.id);
     if (targetIds.length === 0) {
@@ -1070,9 +1070,16 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     return () => clearTimeout(t);
   }, [bulkNotice]);
 
+  // Rows whose business has Pulse AI off in its plan get no draft: they are
+  // left out, and the button is hidden when no loaded business has Pulse AI
+  // (the detail pane shows the plan notice for those rows instead).
   const bulkEligibleCount = useMemo(
-    () => filteredList.filter((f) => needsReply(f)).slice(0, 50).length,
+    () => filteredList.filter((f) => needsReply(f) && f.aiAutoDraftEnabled !== false).slice(0, 50).length,
     [filteredList],
+  );
+  const pulseAiOffEverywhere = useMemo(
+    () => feedbacks.length > 0 && feedbacks.every((f) => f.aiAutoDraftEnabled === false),
+    [feedbacks],
   );
 
   const allFiltersCount =
@@ -1276,33 +1283,35 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
               <Download size={16} strokeWidth={2} aria-hidden="true" />
               {isTr ? 'Dışa aktar' : 'Export'}
             </a>
-            <button
-              type="button"
-              onClick={onBulkAiReply}
-              disabled={bulkBusy || loading || bulkEligibleCount === 0}
-              className="bz-btn-primary"
-              title={
-                bulkEligibleCount === 0
-                  ? isTr
-                    ? 'Yanıt bekleyen yorum yok'
-                    : 'No reviews awaiting reply'
-                  : isTr
-                    ? 'Yanıt bekleyen en fazla 50 yorum için Pulse AI taslağı hazırlar; hiçbir şey otomatik gönderilmez.'
-                    : 'Prepares Pulse AI drafts for up to 50 reviews awaiting reply; nothing is sent automatically.'
-              }
-            >
-              {bulkBusy ? (
-                <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
-              )}
-              {isTr ? 'AI taslakları' : 'AI drafts'}
-              {!loading && bulkEligibleCount > 0 && (
-                <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-white px-1.5 text-[12px] font-medium leading-none text-pn-accent tabular-nums">
-                  {bulkEligibleCount}
-                </span>
-              )}
-            </button>
+            {!pulseAiOffEverywhere && (
+              <button
+                type="button"
+                onClick={onBulkAiReply}
+                disabled={bulkBusy || loading || bulkEligibleCount === 0}
+                className="bz-btn-primary"
+                title={
+                  bulkEligibleCount === 0
+                    ? isTr
+                      ? 'Yanıt bekleyen yorum yok'
+                      : 'No reviews awaiting reply'
+                    : isTr
+                      ? 'Yanıt bekleyen en fazla 50 yorum için Pulse AI taslağı hazırlar; hiçbir şey otomatik gönderilmez.'
+                      : 'Prepares Pulse AI drafts for up to 50 reviews awaiting reply; nothing is sent automatically.'
+                }
+              >
+                {bulkBusy ? (
+                  <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
+                )}
+                {isTr ? 'AI taslakları' : 'AI drafts'}
+                {!loading && bulkEligibleCount > 0 && (
+                  <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-white px-1.5 text-[12px] font-medium leading-none text-pn-accent tabular-nums">
+                    {bulkEligibleCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -227,7 +227,7 @@ export default async function DashboardLayout({
   // also when a business in scope has the surveys module on (trials, and the
   // plans that include it), since they are part of what the owner pays for.
   const scopedIds = allRestaurants.map((r) => r.id);
-  const [toolUsage, surveysOnBusiness] = await Promise.all([
+  const [toolUsage, surveysOnBusiness, planName] = await Promise.all([
     getToolUsage(scopedIds),
     scopedIds.length > 0
       ? prisma.restaurant.findFirst({
@@ -235,6 +235,19 @@ export default async function DashboardLayout({
           select: { id: true },
         })
       : Promise.resolve(null),
+    isTeamMember
+      ? Promise.resolve(null)
+      : prisma.billingSubscription
+          .findUnique({
+            where: { userId: user.id },
+            select: { status: true, subscriptionPlan: { select: { nameTr: true, nameEn: true } } },
+          })
+          .then((sub) =>
+            sub && sub.status === 'active' && sub.subscriptionPlan
+              ? ((locale === 'en' ? sub.subscriptionPlan.nameEn : sub.subscriptionPlan.nameTr) ?? sub.subscriptionPlan.nameTr)
+              : null,
+          )
+          .catch(() => null),
   ]);
   const tools = toolVisibility({ ...toolUsage, surveysEnabled: surveysOnBusiness !== null });
 
@@ -254,6 +267,7 @@ export default async function DashboardLayout({
         email: user.email,
         plan: user.plan,
         trialEndsAt: user.trialEndsAt?.toISOString() || null,
+        planName,
       }}
       workspace={{
         primaryName: restaurants[0]?.name ?? null,

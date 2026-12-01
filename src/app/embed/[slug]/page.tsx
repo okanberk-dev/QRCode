@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
-import { SYSTEM_FEEDBACK } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,32 +106,26 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
   });
   if (!restaurant || !restaurant.isActive) notFound();
 
-  // Filter zorunlu: sadece 4-5 yıldız widget'ta görünür. Düşük puan
-  // müşterisi yorumu asla embed'de gösterilmez (işletme reputation koruma).
-  // Badge variant ihtiyaç duymadığı için recent listesini tamamen atlıyor —
-  // 1 query (count + avg) + body row yerine yalnız aggregate çekilir.
+  // Puan özeti işletmenin TÜM QR puanlarından (yönlendirmeler dahil,
+  // CLAUDE.md §58 "Puan"): yalnız yüksek puanları saymak seçici gösterim olur.
+  // Yorum listesi aynı kalır: müşterinin yazdığı 4-5 yıldızlı geri bildirimler;
+  // yönlendirme kayıtlarının metni yok (`redirected = true`).
+  // Badge variant ihtiyaç duymadığı için recent listesini tamamen atlıyor.
   const recentTake = variant === 'badge' ? 0 : variant === 'spotlight' ? 1 : 3;
 
-  const [avgAgg, totalCount, recent] = await Promise.all([
+  const [ratingAgg, recent] = await Promise.all([
     prisma.feedback.aggregate({
-      where: { restaurantId: restaurant.id, rating: { gte: 4 } },
+      where: { restaurantId: restaurant.id },
       _avg: { rating: true },
-    }),
-    prisma.feedback.count({
-      where: { restaurantId: restaurant.id, rating: { gte: 4 } },
+      _count: { _all: true },
     }),
     recentTake > 0
       ? prisma.feedback.findMany({
           where: {
             restaurantId: restaurant.id,
             rating: { gte: 4 },
+            redirected: false,
             comment: { not: null },
-            // Yüksek puan yönlendirmesi `comment: 'High Rating Redirect'`
-            // sentinel'i ile kaydedilir (src/lib/constants.ts). stats / export /
-            // mail bunu zaten filtreliyordu; embed widget FİLTRELEMİYORDU →
-            // işletmenin kendi sitesinde bu iç sistem metni müşteri yorumu
-            // gibi tırnak içinde render ediliyordu.
-            NOT: { comment: SYSTEM_FEEDBACK.HIGH_RATING_REDIRECT },
           },
           orderBy: { createdAt: 'desc' },
           take: recentTake,
@@ -147,7 +140,8 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
         }>),
   ]);
 
-  const avgRating = avgAgg._avg.rating ?? 0;
+  const totalCount = ratingAgg._count._all;
+  const avgRating = ratingAgg._avg.rating ?? 0;
   const reviewUrl = `/r/${restaurant.slug}?source=embed`;
   const trackPixelUrl = `/api/embed/track?slug=${encodeURIComponent(restaurant.slug)}`;
 
@@ -189,7 +183,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
   );
 
   // ───────────────────────────────────────── Badge variant
-  // Single-line trust pill: ★★★★★ 4.8 · 142 yorum · [Yorumla →]
+  // Single-line trust pill: ★★★★★ 4.8 · 142 puan · [Yorumla →]
   // Designed for headers/footers/sidebars where vertical space is scarce.
   if (variant === 'badge') {
     return (
@@ -217,7 +211,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
         >
           {totalCount === 0 ? (
             <span style={{ fontSize: 12, color: palette.muted, fontWeight: 500 }}>
-              Henüz yorum yok — siz ilk olun.
+              Henüz puan yok — ilk puanı siz verin.
             </span>
           ) : (
             <>
@@ -226,7 +220,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
                 {avgRating.toFixed(1)}
               </span>
               <span style={{ color: palette.muted, fontSize: 12 }}>
-                · {totalCount.toLocaleString('tr-TR')} yorum
+                · {totalCount.toLocaleString('tr-TR')} puan
               </span>
             </>
           )}
@@ -286,7 +280,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
         >
           {totalCount === 0 ? (
             <span style={{ fontSize: 13, color: palette.muted, fontWeight: 500 }}>
-              Henüz yorum yok — siz ilk olun.
+              Henüz puan yok — ilk puanı siz verin.
             </span>
           ) : (
             <>
@@ -295,7 +289,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
               </span>
               <StarRow rating={Math.round(avgRating)} color={palette.accent} />
               <span style={{ color: palette.muted, fontSize: 12, marginLeft: 'auto' }}>
-                {totalCount.toLocaleString('tr-TR')} yorum
+                {totalCount.toLocaleString('tr-TR')} puan
               </span>
             </>
           )}
@@ -395,7 +389,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
         borderRadius: 14,
       }}
     >
-      {/* Header — avg rating + count (zero-state ayrı: sadece "Henüz yorum yok") */}
+      {/* Header — avg rating + count (zero-state ayrı: sadece "Henüz puan yok") */}
       <div
         style={{
           display: 'flex',
@@ -407,7 +401,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
       >
         {totalCount === 0 ? (
           <span style={{ fontSize: 13, color: palette.muted, fontWeight: 500 }}>
-            Henüz yorum yok — siz ilk olun.
+            Henüz puan yok — ilk puanı siz verin.
           </span>
         ) : (
           <>
@@ -416,7 +410,7 @@ export default async function EmbedPage({ params, searchParams }: RouteParams) {
             </span>
             <StarRow rating={Math.round(avgRating)} color={palette.accent} />
             <span style={{ color: palette.muted, fontSize: 12, marginLeft: 'auto' }}>
-              {totalCount.toLocaleString('tr-TR')} yorum
+              {totalCount.toLocaleString('tr-TR')} puan
             </span>
           </>
         )}

@@ -39,8 +39,11 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Turkish text for `surveys_disabled` (module off in the plan, CLAUDE.md §5.2). */
+const SURVEYS_DISABLED_TR = 'Anketler bu işletmenin paketinde kapalı.';
+
 const EN_MESSAGES: Record<string, string> = {
-  surveys_disabled: 'The Surveys module is turned off by Buaze for this business.',
+  surveys_disabled: "Surveys are turned off in this business's plan.",
   rate_limit: 'Too many requests. Please wait a moment and try again.',
   no_questions: 'Add at least one question before publishing.',
 };
@@ -60,6 +63,8 @@ export async function readSurveyApiError(res: Response, locale: Locale): Promise
   if (locale === 'en') {
     return EN_MESSAGES[code] ?? 'Something went wrong. Please try again.';
   }
+  // Plan wording instead of the API's "turned off by Buaze" sentence.
+  if (code === 'surveys_disabled') return SURVEYS_DISABLED_TR;
   if (typeof body?.message === 'string' && body.message.trim()) return body.message;
   if (res.status === 403) return 'Bu işlem için yetkin yok.';
   if (res.status === 404) return 'Anket bulunamadı. Sayfayı yenile.';

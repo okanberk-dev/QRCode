@@ -49,6 +49,7 @@ import {
   type DetailRestaurant,
   type DetailSurvey,
 } from './survey-owner-ui';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 // The customer view is only needed once the preview opens.
 const PublicSurveyView = dynamic(() => import('@/app/s/[slug]/PublicSurveyView'), {
@@ -109,8 +110,8 @@ export default function SurveyDetailClient({
   const publicUrl = surveyPublicUrl(publicBaseUrl, survey.slug);
   const moduleOff = !restaurant.surveysEnabled;
   const moduleOffText = isTr
-    ? `Anket modülü ${restaurant.name} için Buaze yönetimi tarafından kapatıldı. Mevcut anketlerin korunur; yeni anket yayınlanamaz ve yayındaki linkler yanıt toplamaz.`
-    : `The Surveys module is turned off by Buaze for ${restaurant.name}. Your existing surveys are kept, but new surveys can't be published and live links stop collecting answers.`;
+    ? `Anketler ${restaurant.name} için kapalı. Mevcut anketler korunur; yeni anket yayınlanamaz ve yayındaki linkler yanıt toplamaz.`
+    : `Surveys are off for ${restaurant.name}. Existing surveys are kept, but new surveys can't be published and live links stop collecting answers.`;
 
   function changeTab(id: string) {
     const next: TabId = id === 'results' ? 'results' : 'share';
@@ -374,7 +375,20 @@ export default function SurveyDetailClient({
       />
 
       <div className="space-y-3">
-        {moduleOff && <AlertBanner kind="warn">{moduleOffText}</AlertBanner>}
+        {moduleOff && (
+          <PlanLockedNotice
+            module="surveys"
+            locale={isTr ? 'tr' : 'en'}
+            variant="inline"
+            surface="white"
+            businessName={restaurant.name}
+            note={
+              isTr
+                ? 'Mevcut anketler korunur; yayındaki linkler bu sürede yanıt toplamaz.'
+                : 'Existing surveys are kept; live links do not collect answers meanwhile.'
+            }
+          />
+        )}
         {createdBanner && (
           <AlertBanner kind="lime" onDismiss={dismissCreatedBanner}>
             {survey.isPublished

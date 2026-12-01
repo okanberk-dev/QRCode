@@ -631,8 +631,11 @@ const STALE_MESSAGE = {
   en: 'This survey was changed somewhere else. Reload the page before saving, so answered questions aren\'t removed. You may want to copy your text first.',
 } as const;
 
+/** Turkish text for `surveys_disabled` (same as survey-owner-ui.ts). */
+const SURVEYS_DISABLED_TR = 'Anketler bu işletmenin paketinde kapalı.';
+
 const EN_ERRORS: Record<string, string> = {
-  surveys_disabled: 'The Surveys module is turned off by Buaze for this business.',
+  surveys_disabled: "Surveys are turned off in this business's plan.",
   rate_limit: 'Too many requests. Please wait a moment and try again.',
   question_locked: "A question that already has responses can't change its type, and its answered options can't change or be removed.",
   invalid_options: 'Multiple-choice questions need 2–6 different options.',
@@ -677,6 +680,8 @@ export function describeSaveError(
     return { kind, message: 'Something went wrong. Please try again.' };
   }
 
+  // Plan wording instead of the API's "turned off by Buaze" sentence.
+  if (disabled) return { kind, message: SURVEYS_DISABLED_TR };
   if (serverMessage && code !== 'validation_error') {
     return {
       kind,

@@ -6,6 +6,7 @@ import { mirrorCards, type PublicSavedCard } from './card-vault';
 import { riskGateState, type CheckoutIntent, type RiskGateState } from './checkout-post';
 import { cardSaveConsent } from './consent';
 import type { BillingFlags } from './flags';
+import { trialCarryOverStart } from './paynkolay-billing';
 import { addPeriod, anchorFits, istanbulDayOfMonth, RENEWAL_POLICY, TERMINAL_STATES } from './renewal-policy';
 
 /**
@@ -124,6 +125,11 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   if (amountMinor === null) return emptyModel(input, 'no_plan');
   const pub = toPublicPlan(admin, locale);
 
+  const user = await db.user.findUnique({
+    where: { id: input.userId },
+    select: { emailVerified: true, createdAt: true, lastLoginRiskScore: true, lastLoginRiskAt: true, plan: true, trialEndsAt: true },
+  });
+
   // Projected period (display only; settlement decides).
   const samePlan = !!sub && sub.subscriptionPlanId === row.id && (sub.billingCycle ?? cycle) === cycle;
   let from = now;
@@ -137,6 +143,9 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   ) {
     from = sub.renewsAt;
     storedAnchor = sub.billingAnchorDay;
+  } else {
+    // Paying during the trial: the paid period starts when the trial ends (settlement §11.2 e).
+    from = trialCarryOverStart(user, now) ?? now;
   }
   const anchor = storedAnchor != null && anchorFits(storedAnchor, from) ? storedAnchor : istanbulDayOfMonth(from);
   const to = addPeriod(cycle, from, anchor);
@@ -148,10 +157,6 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
       })
     : null;
 
-  const user = await db.user.findUnique({
-    where: { id: input.userId },
-    select: { emailVerified: true, createdAt: true, lastLoginRiskScore: true, lastLoginRiskAt: true },
-  });
   let savedCard: PublicSavedCard | null = null;
   if (input.flags.cardStorage) {
     const cards = await mirrorCards(db, input.userId, now, sub?.renewsAt ?? null);

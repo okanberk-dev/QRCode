@@ -3,7 +3,7 @@
 // Per user × active restaurant 3 lifecycle email kuralı:
 //   1. qr_not_downloaded      — account ≥ 1 gün, qrGenerationCount=0, lifetime
 //   2. first_feedback_tips    — qrGenerationCount>0, feedbackCount=0, ≥ 2 gün QR sonrası, lifetime
-//   3. upgrade_suggestion     — feedbackCount ≥ 50, plan ∈ {trial, starter}, 30g cooldown
+//   3. upgrade_suggestion     — feedbackCount ≥ 50, aktif Başlangıç (Pulse AI'sız giriş paketi) aboneliği, 30g cooldown
 //
 // 2026-11 (CLAUDE.md §21.39): inactive_reactivation kaldırıldı — "aktivite"
 // user.updatedAt'ten okunuyordu (giriş bunu güncellemez), panele her gün
@@ -23,6 +23,13 @@ import {
   sendFirstFeedbackTipsEmail,
   sendUpgradeSuggestionEmail,
 } from './email';
+import {
+  isEntryTierSubscription,
+  pickUpgradeOffer,
+  type MailPlan,
+  type MailSubscription,
+  type UpgradeOffer,
+} from './email/plan-offer-mail';
 
 export interface LifecycleUserContext {
   id: string;
@@ -31,6 +38,10 @@ export interface LifecycleUserContext {
   plan: string;
   locale: 'tr' | 'en';
   createdAt: Date;
+  /** Billing subscription and its linked plan (upgrade_suggestion only). */
+  subscription?: MailSubscription | null;
+  /** Active businesses of the owner; the suggested plan must cover them. */
+  businessCount?: number;
 }
 
 export interface LifecycleRestaurantContext {
@@ -48,6 +59,8 @@ export interface LifecycleApplyParams {
   now?: Date;
   /** Public app URL — CTA links. */
   appUrl: string;
+  /** Active plans per locale (test override); loaded on demand otherwise. */
+  loadPlans?: (locale: 'tr' | 'en') => Promise<readonly MailPlan[]>;
 }
 
 export interface LifecycleResult {
@@ -58,6 +71,13 @@ export interface LifecycleResult {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** upgrade_suggestion: QR ratings of the business before the next plan is suggested. */
+export const UPGRADE_MIN_RATINGS = 50;
+
+async function defaultLoadPlans(locale: 'tr' | 'en'): Promise<readonly MailPlan[]> {
+  const { getActivePlans } = await import('./subscription-plans');
+  return getActivePlans(locale);
+}
 
 function daysBetween(a: Date, b: Date): number {
   return Math.floor((a.getTime() - b.getTime()) / DAY_MS);
@@ -132,12 +152,29 @@ export async function applyLifecycleRules(
   });
 
   // Rule 3: upgrade_suggestion
-  // Feedback ≥ 50 + trial/starter plan + 30 gün cooldown.
+  // ≥ 50 puan + aktif Başlangıç aboneliği (plan modüllerine göre: Pulse AI ve
+  // sadakat kartı yok) + 30 gün cooldown. Deneme kullanıcıları bu maili almaz
+  // (tüm modüller açık; dönüşüm maili trial-ending). `User.plan` hiçbir zaman
+  // 'starter' yazılmadığı için eski koşul hiç tutmuyordu.
+  let offer: UpgradeOffer | null = null;
+  if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && isEntryTierSubscription(user.subscription, now)) {
+    const loadPlans = params.loadPlans ?? defaultLoadPlans;
+    try {
+      offer = pickUpgradeOffer(
+        await loadPlans(user.locale),
+        user.subscription?.plan?.id ?? null,
+        user.businessCount ?? 1,
+        user.locale,
+      );
+    } catch (err) {
+      console.error('[lifecycle-emails] plan list unavailable', {
+        errName: err instanceof Error ? err.name : 'unknown',
+      });
+    }
+  }
   await runRule({
     type: 'upgrade_suggestion',
-    condition: () =>
-      restaurant.feedbackCount >= 50 &&
-      ['trial', 'starter'].includes(user.plan),
+    condition: () => offer !== null,
     log: {
       userId: user.id,
       restaurantId: restaurant.id,
@@ -151,6 +188,7 @@ export async function applyLifecycleRules(
         restaurantName: restaurant.name,
         feedbackCount: restaurant.feedbackCount,
         pricingUrl: `${localeRoot}/pricing`,
+        offer,
         locale: user.locale,
       }),
     results,
@@ -305,6 +343,22 @@ export async function buildLifecycleContexts(
   const feedbackByRestaurant = new Map(
     feedbackGroups.map((g) => [g.restaurantId, g._count._all]),
   );
+  // upgrade_suggestion: the owner's subscription and its linked plan modules.
+  const subscriptions = await prisma.billingSubscription.findMany({
+    where: { userId: { in: users.map((u) => u.id) } },
+    select: {
+      userId: true,
+      status: true,
+      renewsAt: true,
+      subscriptionPlan: { select: { id: true, moduleKeys: true, modulesManaged: true } },
+    },
+  });
+  const subscriptionByUser = new Map<string, MailSubscription>(
+    subscriptions.map((sub) => [
+      sub.userId,
+      { status: sub.status, renewsAt: sub.renewsAt, plan: sub.subscriptionPlan },
+    ]),
+  );
 
   const contexts: LifecycleApplyParams[] = [];
   for (const u of users) {
@@ -319,6 +373,8 @@ export async function buildLifecycleContexts(
           plan: u.plan,
           locale: userLocale,
           createdAt: u.createdAt,
+          subscription: subscriptionByUser.get(u.id) ?? null,
+          businessCount: u.restaurants.length,
         },
         restaurant: {
           id: r.id,
@@ -382,9 +438,22 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
   let skipped = 0;
   let failures = 0;
 
+  // One plan-list read per locale per run (upgrade_suggestion).
+  const planCache = new Map<'tr' | 'en', Promise<readonly MailPlan[]>>();
+  const loadPlans = (locale: 'tr' | 'en') => {
+    let plans = planCache.get(locale);
+    if (!plans) {
+      plans = defaultLoadPlans(locale);
+      planCache.set(locale, plans);
+      // A failed read is retried by the next context, not cached.
+      plans.catch(() => planCache.delete(locale));
+    }
+    return plans;
+  };
+
   for (const ctx of contexts) {
     try {
-      const results = await applyLifecycleRules(ctx);
+      const results = await applyLifecycleRules({ ...ctx, loadPlans });
       for (const r of results) {
         if (r.sent) sent[r.type as ActiveLifecycleRule] = (sent[r.type as ActiveLifecycleRule] ?? 0) + 1;
         else if (r.error) failures++;

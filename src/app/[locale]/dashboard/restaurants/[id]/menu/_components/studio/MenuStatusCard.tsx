@@ -13,6 +13,7 @@ import type { MenuFilter } from '../menu-filter';
 import type { MenuNudges } from '../menu-status';
 import type { RestaurantShape } from '../menu-types';
 import { STATUS_TEXT_COLUMN } from './status-layout';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 export type MenuStepId = 'category' | 'items' | 'publish';
 export type MenuLockReason = 'locked' | 'viewer' | null;
@@ -156,14 +157,18 @@ export function MenuStatusCard({
       <Badge kind="off">
         <Lock size={11} strokeWidth={2.25} aria-hidden="true" /> {copy.status.lockedBadge}
       </Badge>,
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          {title(copy.status.lockedTitle)}
-          <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">{copy.status.lockedBody}</p>
-        </div>
-        <a href={`mailto:support@buaze.com?subject=${encodeURIComponent(copy.status.contactSubject)}`} className="bz-btn-ghost shrink-0">
-          {copy.status.contactUs}
-        </a>
+      <div className="min-w-0">
+        {title(copy.status.lockedTitle)}
+        <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">{copy.status.lockedBody}</p>
+        {/* Names the plan only when one really turns the menu on (src/lib/plan-upsell.ts). */}
+        <PlanLockedNotice
+          module="menu"
+          locale={isTr ? 'tr' : 'en'}
+          variant="inline"
+          businessName={restaurant.name}
+          surface="white"
+          className="mt-3"
+        />
       </div>,
       'muted',
     );

@@ -5,11 +5,28 @@ import { renderTrialEnding } from '../../../src/lib/email/templates/trial-ending
 import { renderUpgradeSuggestion } from '../../../src/lib/email/templates/upgrade-suggestion';
 import { renderQrNotDownloaded } from '../../../src/lib/email/templates/qr-not-downloaded';
 import { renderFirstFeedbackTips } from '../../../src/lib/email/templates/first-feedback-tips';
+import { PLAN_CATALOG } from '../../../src/lib/plan-catalog';
+import { pickUpgradeOffer, type MailPlan } from '../../../src/lib/email/plan-offer-mail';
 import { APP_URL, LONG_NAME, LONG_URL, LONG_WORD, type MailFixture } from './_env';
 
 const DASHBOARD_URL = `${APP_URL}/tr/dashboard`;
 const QR_URL = `${APP_URL}/tr/dashboard/qr`;
 const PRICING_URL = `${APP_URL}/tr/dashboard/account?section=billing`;
+const MAIL_PLANS = (tl: boolean): MailPlan[] =>
+  PLAN_CATALOG.map((p) => ({
+    id: p.key,
+    name: p.nameTr,
+    moduleKeys: p.moduleKeys,
+    maxBusinesses: p.maxBusinesses,
+    sortOrder: p.sortOrder,
+    priceMonthly: p.priceUsd,
+    tryPrices: tl
+      ? { monthly: p.priceTry, listMonthly: p.priceTry, yearlyTotal: p.priceYearlyTry, yearlyMonthly: Math.round(p.priceYearlyTry / 12) }
+      : null,
+    discount: { active: false, type: null, value: null, label: '', discountedMonthly: p.priceUsd },
+    features: p.featuresTr,
+    isFeatured: p.isFeatured,
+  }));
 const RESTAURANT = 'Kahve Dükkanı Moda';
 
 export const FIXTURES_G4: MailFixture[] = [
@@ -43,6 +60,7 @@ export const FIXTURES_G4: MailFixture[] = [
           daysLeft: 3,
           usage: { reviews: 128, avgRating: 4.6, aiReplies: 37, growthPct: 24 },
           upgradeUrl: PRICING_URL,
+          plans: MAIL_PLANS(true),
         },
         locale,
       ),
@@ -86,7 +104,7 @@ export const FIXTURES_G4: MailFixture[] = [
           daysLeft: 2,
           usage: { reviews: 312, avgRating: 4.8, aiReplies: 120, growthPct: 63 },
           upgradeUrl: PRICING_URL,
-          prices: { starter: '$19', pro: '$49', starterPeriod: '/ mo · 1 location', proPeriod: '/ mo · 5 locations' },
+          plans: MAIL_PLANS(false),
         },
         locale,
       ),
@@ -103,12 +121,7 @@ export const FIXTURES_G4: MailFixture[] = [
           usage: { reviews: 1234567, avgRating: 4.7, aiReplies: 9876543, growthPct: 1234 },
           upgradeUrl: LONG_URL,
           comparisonUrl: LONG_URL,
-          prices: {
-            starter: '₺124.499,90',
-            pro: '₺1.249.999,00',
-            starterPeriod: '/ ay · 1 şube · yıllık ödemede',
-            proPeriod: '/ ay · 5 şube · yıllık ödemede',
-          },
+          plans: MAIL_PLANS(true).map((p) => ({ ...p, name: LONG_NAME, features: [LONG_WORD, ...p.features] })),
         },
         locale,
       ),
@@ -120,7 +133,7 @@ export const FIXTURES_G4: MailFixture[] = [
     template: 'upgrade-suggestion',
     render: (locale) =>
       renderUpgradeSuggestion(
-        { firstName: 'Mert', restaurantName: RESTAURANT, feedbackCount: 124, pricingUrl: PRICING_URL },
+        { firstName: 'Mert', restaurantName: RESTAURANT, feedbackCount: 124, pricingUrl: PRICING_URL, offer: pickUpgradeOffer(MAIL_PLANS(true), 'starter', 1, 'tr') },
         locale,
       ),
   },
@@ -129,7 +142,7 @@ export const FIXTURES_G4: MailFixture[] = [
     template: 'upgrade-suggestion',
     render: (locale) =>
       renderUpgradeSuggestion(
-        { firstName: null, restaurantName: RESTAURANT, feedbackCount: 1204, pricingUrl: PRICING_URL },
+        { firstName: null, restaurantName: RESTAURANT, feedbackCount: 1204, pricingUrl: PRICING_URL, offer: pickUpgradeOffer(MAIL_PLANS(true), 'starter', 1, 'tr') },
         locale,
       ),
   },
@@ -139,7 +152,7 @@ export const FIXTURES_G4: MailFixture[] = [
     stress: true,
     render: (locale) =>
       renderUpgradeSuggestion(
-        { firstName: LONG_WORD, restaurantName: LONG_NAME, feedbackCount: 1234567, pricingUrl: LONG_URL },
+        { firstName: LONG_WORD, restaurantName: LONG_NAME, feedbackCount: 1234567, pricingUrl: LONG_URL, offer: { planId: 'g', name: LONG_NAME, price: '₺124.499,90', maxBusinesses: 3, gains: [LONG_WORD, LONG_NAME] } },
         locale,
       ),
   },

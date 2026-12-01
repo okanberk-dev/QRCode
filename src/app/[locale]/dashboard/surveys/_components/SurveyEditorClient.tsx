@@ -69,6 +69,7 @@ import QuestionCard, { QUESTION_TYPE_ICONS, type QuestionCardHandle } from './Qu
 import SurveyPhonePreview from './SurveyPhonePreview';
 import SurveyTemplatePicker, { type TemplatePick } from './SurveyTemplatePicker';
 import { useUnsavedGuard } from './useUnsavedGuard';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import {
   QUESTION_TYPE_LABELS,
   QUESTION_TYPE_MENU_ORDER,
@@ -122,9 +123,10 @@ export interface SurveyEditorProps {
 type Phase = 'pick' | 'edit';
 type SubmitAction = 'draft' | 'publish' | 'save' | 'saveAndPublish';
 
-const MODULE_OFF_MESSAGE = {
-  tr: 'Anket modülü bu işletme için Buaze yönetimi tarafından kapatıldı. Yeni anket oluşturamaz veya yayınlayamazsın.',
-  en: 'The Surveys module is turned off by Buaze for this business. You can\'t create or publish surveys.',
+/** Shown with the plan notice while the Surveys module is off. */
+const MODULE_OFF_NOTE = {
+  tr: 'Bu sürede yeni anket oluşturulamaz ve yayınlanamaz; mevcut anketler korunur.',
+  en: 'Meanwhile surveys can\'t be created or published; existing surveys are kept.',
 } as const;
 
 /** Deterministic ids for the first render, so server and browser build the same state. */
@@ -612,8 +614,14 @@ export default function SurveyEditorClient({
           title={isTr ? 'Yeni anket' : 'New survey'}
           description={<BusinessLine locale={locale} name={restaurant.name} hint={businessHint} />}
         />
-        <AlertBanner kind="warn">{MODULE_OFF_MESSAGE[locale]}</AlertBanner>
-        <Link href={listHref} className="bz-btn-primary inline-flex min-h-11 items-center justify-center">
+        <PlanLockedNotice
+          module="surveys"
+          locale={locale}
+          businessName={restaurant.name}
+          note={MODULE_OFF_NOTE[locale]}
+          showForViewers
+        />
+        <Link href={listHref} className="bz-btn inline-flex min-h-11 items-center justify-center">
           {isTr ? 'Anketlere dön' : 'Back to surveys'}
         </Link>
       </div>
@@ -773,7 +781,16 @@ export default function SurveyEditorClient({
         }
       />
 
-      {isEdit && moduleOff && <AlertBanner kind="warn">{MODULE_OFF_MESSAGE[locale]}</AlertBanner>}
+      {isEdit && moduleOff && (
+        <PlanLockedNotice
+          module="surveys"
+          locale={locale}
+          variant="inline"
+          surface="white"
+          businessName={restaurant.name}
+          note={MODULE_OFF_NOTE[locale]}
+        />
+      )}
 
       {isEdit && isPublished && (
         <AlertBanner kind="lime">

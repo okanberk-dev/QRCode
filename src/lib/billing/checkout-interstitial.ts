@@ -100,6 +100,8 @@ export const INTERSTITIAL_STYLE = [
   '.trust{margin:20px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#737373}',
   '.lock{flex:none}',
   'noscript p{margin:16px 0 0;font-size:13px;color:#525252}',
+  '.legal{margin:12px auto 0;max-width:360px;font-size:12px;line-height:1.5;color:#737373}',
+  '.legal a{color:#525252;text-decoration:underline;text-underline-offset:2px}',
   '@media (prefers-reduced-motion: reduce){.bar.run{animation:none;transform:scaleX(1)}button{transition:none}}',
 ].join('');
 
@@ -145,6 +147,43 @@ const LOCK_SVG =
   '<svg class="lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
   '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
+/**
+ * Legal line under the payment card (distance contract + refund policy, and
+ * "no automatic charge" when nothing renews by itself). Plain text with links;
+ * no style attribute, the stylesheet's `.legal` rule covers it.
+ */
+const LEGAL_COPY = {
+  tr: {
+    before: 'Ödeme koşulları: ',
+    contract: 'Mesafeli Hizmet Sözleşmesi',
+    middle: ' ve ',
+    refund: 'İade ve İptal Politikası',
+    after: '.',
+    monthly: ' Bu ödeme bir aylık dönem açar; otomatik çekim yapılmaz.',
+    yearly: ' Bu ödeme bir yıllık dönem açar; otomatik çekim yapılmaz.',
+  },
+  en: {
+    before: 'Payment terms: ',
+    contract: 'Distance Services Agreement',
+    middle: ' and ',
+    refund: 'Refund & Cancellation Policy',
+    after: '.',
+    monthly: ' This payment covers one month; there is no automatic charge.',
+    yearly: ' This payment covers one year; there is no automatic charge.',
+  },
+} as const;
+
+function legalLine(locale: BillingLocale, cycle: 'monthly' | 'yearly', autoRenews: boolean): string {
+  const c = LEGAL_COPY[locale === 'en' ? 'en' : 'tr'];
+  const base = `/${locale === 'en' ? 'en' : 'tr'}`;
+  const link = (path: string, label: string) =>
+    `<a href="${htmlEscape(`${base}/${path}`)}" target="_blank" rel="noopener">${htmlEscape(label)}</a>`;
+  return (
+    `<p class="legal">${htmlEscape(c.before)}${link('mesafeli-hizmet-sozlesmesi', c.contract)}${htmlEscape(c.middle)}` +
+    `${link('iade-iptal-politikasi', c.refund)}${htmlEscape(c.after)}${autoRenews ? '' : htmlEscape(cycle === 'yearly' ? c.yearly : c.monthly)}</p>`
+  );
+}
+
 function isSafeBackUrl(url: string): boolean {
   return url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\');
 }
@@ -183,6 +222,7 @@ export function renderCheckoutInterstitial(input: InterstitialInput): string {
     `<p class="lead">${t('inter.body')}</p>` +
     `<div class="card"><div class="row"><span class="plan">${htmlEscape(summary.planName)} · ${htmlEscape(cycle)}${htmlEscape(kind)}</span>` +
     `<span class="amount">${htmlEscape(amount)}</span></div>${ticks.join('')}</div>` +
+    legalLine(locale, summary.cycle, !!summary.autoRenewFrom) +
     `<form id="pnk" method="post" action="${htmlEscape(input.action)}" data-delay="${delay}" data-back="${htmlEscape(backUrl)}">` +
     inputs +
     '<div class="track" aria-hidden="true"><div id="pnk-bar" class="bar"></div></div>' +

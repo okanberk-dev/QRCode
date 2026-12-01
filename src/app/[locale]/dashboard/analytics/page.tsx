@@ -42,6 +42,7 @@ function makeZonedDayHour(timeZone: string) {
 // gelecek başka surface'tan reuse ihtiyacı çıkarsa restore edilir.
 import { AnalyticsKpiGrid } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
 import { AiInsightsCard } from '@/components/dashboard/analytics/AiInsightsCard';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import { ChannelDistributionMini } from '@/components/dashboard/analytics/ChannelDistributionMini';
 // Stage 66 §38.147 — HANDOFF AnalyticsDesktop redesign component'ları:
 // MainTrendChart (stacked area + crosshair tooltip), SentimentDonut (SVG arc
@@ -764,7 +765,13 @@ async function renderAnalyticsPage({
             extractThemes themes[] data direkt. Polarity derive: pos% ≥60
             → ↑ green, <35 → ↓ red, else → · neutral. AI yok ise empty
             state ("yeterli veri yok"). */}
-        <TopMentionsPolarity themes={themes.themes} isTr={isTr} />
+        {aiAnalyticsAvailable || restaurantIds.length === 0 ? (
+          <TopMentionsPolarity themes={themes.themes} isTr={isTr} />
+        ) : (
+          // AI analytics off in the plan for every shown business: say so once
+          // (the AI insights card below is left out) instead of an empty card.
+          <PlanLockedNotice module="aiAnalytics" locale={isTr ? 'tr' : 'en'} />
+        )}
       </div>
 
       {/* 2-col 1fr/1fr: Günlük dağılım + Saat-bazlı dağılım */}
@@ -794,12 +801,14 @@ async function renderAnalyticsPage({
       {/* §38.50 — Bottom row: Heatmap + AI İÇGÖRÜLER 2-up grid (tasarım birebir).
           AI İÇGÖRÜLER artık light card (CLAUDE.md §38.50). KONU SENTİMENT
           (eski bottom dark) yukarı 2-up grid sağ kart'a taşındı. */}
-      <AiInsightsCard
-        trend={structuredInsight.trend}
-        win={structuredInsight.win}
-        risk={structuredInsight.risk}
-        isTr={isTr}
-      />
+      {aiAnalyticsAvailable && (
+        <AiInsightsCard
+          trend={structuredInsight.trend}
+          win={structuredInsight.win}
+          risk={structuredInsight.risk}
+          isTr={isTr}
+        />
+      )}
     </div>
   );
 }

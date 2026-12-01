@@ -53,6 +53,8 @@ interface DashboardUser {
   email: string;
   plan: string;
   trialEndsAt: string | null;
+  /** Paid plan's name in the page language ("Büyüme"); shown under the user's name. */
+  planName?: string | null;
 }
 
 interface DashboardWorkspace {
@@ -544,7 +546,11 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         : isTr
           ? 'Deneme'
           : 'Trial'
-      : user.email;
+      : user.planName && user.plan !== 'team' && user.plan !== 'expired' && user.plan !== 'free'
+        ? isTr
+          ? `${user.planName} paketi`
+          : `${user.planName} plan`
+        : user.email;
   const helpLabel = isTr ? 'Yardım merkezi' : 'Help center';
   const createQrHref = hrefWithActiveRestaurant(`/${locale}/dashboard/qr?new=1`);
   const railBrand = (
@@ -783,9 +789,14 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           // without an explicit width they shrank to their content (§42.1).
           className="flex min-h-0 min-w-0 flex-1 flex-col pb-[env(safe-area-inset-bottom,0px)] lg:pt-2 [&>*]:w-full"
         >
-          {user.plan === 'trial' && trialDaysLeft !== null && trialDaysLeft <= 7 && (
-            <TrialBanner locale={locale} daysLeft={trialDaysLeft} />
-          )}
+          {/* Owners only: team members cannot pay (they follow the owner's plan). */}
+          {canAddBusiness &&
+            user.plan !== 'team' &&
+            ((user.plan === 'trial' && trialDaysLeft !== null && trialDaysLeft <= 7) ||
+              user.plan === 'monthly' ||
+              user.plan === 'yearly') && (
+              <TrialBanner locale={locale} plan={user.plan} trialDaysLeft={trialDaysLeft} />
+            )}
           {viewerMode && (
             <div
               role="status"

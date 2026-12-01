@@ -4,7 +4,7 @@
 // no program → setup wizard; program → stats + Kasa / Üyeler / Program /
 // Paylaş tabs.
 import { useEffect, useMemo, useState } from 'react';
-import { Gift, Lock } from 'lucide-react';
+import { Gift } from 'lucide-react';
 import { AlertBanner, EmptyState, PageHeader, StatCard, Tabs } from '@/components/ui';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import type { LoyaltyTemplate } from '@/lib/loyalty';
@@ -15,6 +15,7 @@ import SharePanel from './SharePanel';
 import PortalEditor from './PortalEditor';
 import { BranchesCard, JoinChainCard, type ChainDto, type ChainOption } from './ChainPanels';
 import WinbackCard from './WinbackCard';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import type { PortalBusinessDto } from '@/lib/loyalty-server';
 import { draftFromProgram, loyaltyFetch, loyaltyMessage, type AccessDto, type ProgramDto, type StatsDto } from './loyalty-client';
 
@@ -149,19 +150,12 @@ export default function LoyaltyClient({
           <div className="bz-skeleton h-64 rounded-[20px]" />
         </div>
       ) : !data.moduleEnabled ? (
-        <EmptyState
-          icon={<Lock size={22} />}
-          title={tr ? 'Sadakat kartı paketinizde kapalı' : 'The loyalty card is off in your plan'}
-          body={
-            tr
-              ? 'Büyüme ve Zincir paketlerinde açıktır. Mevcut üyeler ve bakiyeler silinmez.'
-              : 'It is included in the Growth and Scale plans. Existing members and balances are kept.'
-          }
-          action={
-            <a href={`/${locale}/dashboard/account?section=billing`} className="bz-btn-primary">
-              {tr ? 'Paketleri gör' : 'See plans'}
-            </a>
-          }
+        <PlanLockedNotice
+          module="loyalty"
+          locale={locale}
+          businessName={restaurant?.name}
+          showForViewers
+          note={tr ? 'Mevcut üyeler ve bakiyeler silinmez.' : 'Existing members and balances are kept.'}
         />
       ) : !data.program ? (
         data.access.manage ? (

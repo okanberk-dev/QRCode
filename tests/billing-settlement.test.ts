@@ -295,6 +295,33 @@ describe('billing settlement against PostgreSQL', { skip }, () => {
     assert.deepEqual([s?.renewsAt?.toISOString(), s?.billingAnchorDay], ['2027-04-20T09:00:00.000Z', 20]);
   });
 
+  it('paying during the trial keeps the remaining trial days; a paid owner changing plan still restarts from now', async () => {
+    const now = new Date('2027-03-10T09:00:00Z');
+    // trial with 5 days left, no subscription row yet: the paid month starts at the trial end
+    const trialing = await user();
+    await db.user.update({ where: { id: trialing }, data: { trialEndsAt: new Date('2027-03-15T09:00:00Z') } });
+    assert.equal(await settlePaynkolayPayment(await payment(trialing), ok('REF-TRIAL'), deps(now)), 'succeeded');
+    const t = await subOf(trialing);
+    assert.deepEqual([t?.renewsAt?.toISOString(), t?.billingAnchorDay, t?.plan], ['2027-04-15T09:00:00.000Z', 15, 'monthly']);
+    assert.equal((await db.user.findUnique({ where: { id: trialing }, select: { plan: true } }))?.plan, 'monthly');
+    // yearly during the trial: one year from the trial end
+    const yearly = await user();
+    await db.user.update({ where: { id: yearly }, data: { trialEndsAt: new Date('2027-03-15T09:00:00Z') } });
+    await settlePaynkolayPayment(await payment(yearly, { billingCycle: 'yearly' }), ok('REF-TRIAL-Y'), deps(now));
+    assert.equal((await subOf(yearly))?.renewsAt?.toISOString(), '2028-03-15T09:00:00.000Z');
+    // the trial already ended: from now
+    const ended = await user();
+    await db.user.update({ where: { id: ended }, data: { trialEndsAt: new Date('2027-03-01T09:00:00Z') } });
+    await settlePaynkolayPayment(await payment(ended), ok('REF-TRIAL-OVER'), deps(now));
+    assert.equal((await subOf(ended))?.renewsAt?.toISOString(), '2027-04-10T09:00:00.000Z');
+    // a paying owner (plan no longer 'trial') changing plan: from now, no carry-over (no proration either)
+    const paying = await user();
+    await db.user.update({ where: { id: paying }, data: { plan: 'monthly', trialEndsAt: new Date('2027-03-15T09:00:00Z') } });
+    await sub(paying, { renewsAt: new Date('2027-03-20T09:00:00Z'), billingAnchorDay: 20, subscriptionPlanId: otherPlanId });
+    await settlePaynkolayPayment(await payment(paying), ok('REF-PLAN-CHANGE'), deps(now));
+    assert.equal((await subOf(paying))?.renewsAt?.toISOString(), '2027-04-10T09:00:00.000Z');
+  });
+
   it('two concurrent first settles for an owner without a subscription row both count (no silent overwrite)', async () => {
     for (let run = 0; run < 3; run++) {
       const u = await user();

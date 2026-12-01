@@ -2,31 +2,31 @@ import { PULSE, FONTS } from '../tokens';
 import { pulseLayout } from '../layout';
 import { escapeHtml } from '../escape';
 import { renderEyebrow, renderP, renderButton, renderBadge, spacer } from '../components';
-import { LC_TABLE, lcPage, lcSection, lcHero, lcTextLink, lcSubLine, lcMapStrings } from './lifecycle-ui';
+import { LC_TABLE, lcPage, lcSection, lcHero, lcTextLink, lcSubLine, lcMapStrings, lcFootnote } from './lifecycle-ui';
 import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
+import { formatPlanPrice } from '@/lib/plan-offer';
+import { orderPlansForMail, planHighlights, planPeriodLabel, type MailPlan } from '../plan-offer-mail';
 
 export interface TrialEndingParams {
   firstName?: string | null;
   daysLeft: number;
-  /** Trial usage proof. The 4-col stat grid mirrors the JSX prototype:
-   *  yorum / ortalama / AI yanıt / +X% organik artış. Any null is rendered as
-   *  an em-dash so the layout stays even when a metric isn't tracked yet. */
+  /** Trial usage proof (2-up stat grid). `growthPct` is accepted but not shown:
+   *  a trial has no earlier period to compare with. Any null renders as —. */
   usage: {
     reviews: number | null;
     avgRating: number | null;
     aiReplies: number | null;
-    growthPct: number | null;
+    growthPct?: number | null;
   };
   upgradeUrl: string;
   comparisonUrl?: string;
-  /** Pricing per locale. Defaults to JSX prototype values (TRY) when omitted. */
-  prices?: {
-    starter: string;
-    pro: string;
-    starterPeriod?: string;
-    proPeriod?: string;
-  };
+  /**
+   * Active plans for this locale (`getActivePlans(locale)`): the mail shows the
+   * featured plan first, then the others, with the pricing page's names,
+   * prices and bullets. The sender loads them; empty = no plan cards.
+   */
+  plans?: readonly MailPlan[];
 }
 
 export async function renderTrialEnding(
@@ -34,71 +34,63 @@ export async function renderTrialEnding(
   locale: 'tr' | 'en' = 'tr',
 ): Promise<{ subject: string; html: string; text: string }> {
   const isTr = locale !== 'en';
+  const loc: 'tr' | 'en' = isTr ? 'tr' : 'en';
   const days = Math.max(0, params.daysLeft);
 
   const subject = isTr
-    ? `Deneme süren ${days} gün sonra bitiyor`
+    ? `Deneme süreniz ${days} gün sonra bitiyor`
     : `Your trial ends in ${days} day${days === 1 ? '' : 's'}`;
   // Nothing tracked yet (the cron passes 0 / null): no stats card, no stats in
   // the preview line, and the plans follow the headline directly.
   const hasUsage =
     (params.usage.reviews ?? 0) > 0 ||
     (params.usage.avgRating ?? 0) > 0 ||
-    (params.usage.aiReplies ?? 0) > 0 ||
-    (params.usage.growthPct ?? 0) !== 0;
+    (params.usage.aiReplies ?? 0) > 0;
+  const avgText =
+    params.usage.avgRating != null
+      ? params.usage.avgRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      : '—';
   const preheader = !hasUsage
-    ? (isTr ? 'Devam etmek için planı seç.' : 'Pick a plan to continue.')
+    ? (isTr ? 'Paketinizi seçin, kaldığınız yerden devam edin.' : 'Pick a plan and carry on where you left off.')
     : isTr
-      ? `${params.usage.reviews ?? 0} yorum yönettin · ${params.usage.avgRating?.toFixed(1) ?? '—'} ortalama. Devam etmek için planı seç.`
-      : `You handled ${params.usage.reviews ?? 0} reviews · ${params.usage.avgRating?.toFixed(1) ?? '—'} avg. Pick a plan to continue.`;
-
-  // Pricing fallback. JSX prototip değerleri burada — caller param.prices
-  // geçmezse plan kartlarında ₺499 / ₺1.299 görünür. Gerçek pricing
-  // değişikliklerini billing UI veya MailTemplate DB content'e (Faz 2)
-  // taşımak en doğrusu; şimdilik default fallback olarak kalıyor.
-  const prices = params.prices ?? (isTr
-    ? { starter: '₺499', pro: '₺1.299', starterPeriod: '/ ay · 1 şube', proPeriod: '/ ay · 5 şube' }
-    : { starter: '$19', pro: '$49', starterPeriod: '/ mo · 1 location', proPeriod: '/ mo · 5 locations' });
+      ? `${params.usage.reviews ?? 0} müşteri puanı · ${avgText} ortalama. Paketinizi seçin, kaldığınız yerden devam edin.`
+      : `${params.usage.reviews ?? 0} customer ratings · ${avgText} average. Pick a plan and carry on where you left off.`;
 
   const baseAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
-  const comparisonUrl = params.comparisonUrl ?? `${baseAppUrl}/${isTr ? 'tr' : 'en'}/pricing`;
+  const comparisonUrl = params.comparisonUrl ?? `${baseAppUrl}/${loc}/pricing`;
 
   const inlineDefault = isTr ? {
     headerEyebrow: 'Faturalandırma · Hatırlatma',
     eyebrow: 'Deneme · ${daysLeft} gün kaldı',
-    titleA: '14 gündür birlikteyiz.',
-    titleB: 'Devam edelim mi?',
-    usageEyebrow: 'Bu 14 günde Buaze\'de',
-    statReviews: 'yorum aldın',
+    titleA: 'Denemeniz bitmek üzere',
+    titleB: 'Paketinizi seçin, kaldığınız yerden devam edin',
+    usageEyebrow: 'Deneme sürenizde',
+    statReviews: 'müşteri puanı',
     statAvg: 'ortalama puan',
     statAi: 'Pulse AI yanıtı',
-    statGrowth: 'organik artış',
-    plansEyebrow: 'Plan seç · İlk ay %50',
-    starterTitle: 'Pulse Starter',
-    starterBody: 'Tek şube, sınırsız QR, 100 AI yanıt/ay.',
-    proTitle: 'Pulse Pro',
-    proBody: 'Çoklu şube, sınırsız AI, OAuth + webhook, öncelikli destek.',
-    proBadge: 'ÖNERİLEN',
-    cta: 'Planımı seç →',
-    comparisonLink: 'Detaylı karşılaştırma',
+    plansEyebrow: 'Paketler',
+    featuredBadge: 'Önerilen',
+    carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: ücretli dönem deneme bittiğinde başlar.',
+    paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
+    dataNote: 'Deneme bittiğinde panel kapanır, verileriniz silinmez. Ödeme yaptığınızda kaldığınız yerden devam edersiniz.',
+    cta: 'Paketimi seç →',
+    comparisonLink: 'Paketleri karşılaştır',
   } : {
     headerEyebrow: 'Billing · Reminder',
     eyebrow: 'Trial · ${daysLeft} days left',
-    titleA: 'We\'ve been at it for 14 days.',
-    titleB: 'Keep going?',
-    usageEyebrow: 'In your 14 days on Buaze',
-    statReviews: 'reviews handled',
+    titleA: 'Your trial is almost over',
+    titleB: 'Pick a plan and carry on where you left off',
+    usageEyebrow: 'During your trial',
+    statReviews: 'customer ratings',
     statAvg: 'average rating',
     statAi: 'Pulse AI replies',
-    statGrowth: 'organic growth',
-    plansEyebrow: 'Pick a plan · 50% off month one',
-    starterTitle: 'Pulse Starter',
-    starterBody: 'Single location, unlimited QRs, 100 AI replies/mo.',
-    proTitle: 'Pulse Pro',
-    proBody: 'Multi-location, unlimited AI, OAuth + webhooks, priority support.',
-    proBadge: 'RECOMMENDED',
+    plansEyebrow: 'Plans',
+    featuredBadge: 'Recommended',
+    carryNote: 'Pay now and you keep your remaining trial days: the paid period starts when the trial ends.',
+    paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
+    dataNote: 'When the trial ends the panel closes and your data is kept. Pay and you carry on where you left off.',
     cta: 'Pick my plan →',
-    comparisonLink: 'Detailed comparison',
+    comparisonLink: 'Compare plans',
   };
 
   // DB-driven override + placeholder substitution. `${firstName}`,
@@ -119,65 +111,70 @@ export async function renderTrialEnding(
   const copy = deepSubstitute(merged, vars, 'html');
   const copyText = deepSubstitute(merged, vars, 'text');
 
-  // Usage proof — 2x2 grid at every width. The old 4-up row left ~95px per
-  // cell on desktop (a 7-digit count clipped) and relied on inline-block
-  // cells + a media query to reflow on phones; 2x2 needs neither.
+  // Usage proof — 2x2 grid: reviews | average on top, AI replies across the
+  // bottom row. (A 4-up row left ~95px per cell and clipped 7-digit counts.)
   const stats = [
     { v: params.usage.reviews?.toString() ?? '—', k: copy.statReviews },
-    { v: params.usage.avgRating !== null ? params.usage.avgRating.toFixed(1) : '—', k: copy.statAvg },
+    { v: avgText, k: copy.statAvg },
     { v: params.usage.aiReplies?.toString() ?? '—', k: copy.statAi },
-    { v: params.usage.growthPct !== null ? `${params.usage.growthPct >= 0 ? '+' : ''}${params.usage.growthPct}%` : '—', k: copy.statGrowth },
   ];
-  const statCell = (s: { v: string; k: string }, i: number) => {
-    const left = i % 2 === 0;
-    const topRow = i < 2;
-    const border = `${left ? `border-right:1px solid ${PULSE.n800};` : ''}${topRow ? `border-bottom:1px solid ${PULSE.n800};` : ''}`;
-    const pad = `${topRow ? '0' : '18px'} ${left ? '14px' : '0'} ${topRow ? '18px' : '0'} ${left ? '0' : '14px'}`;
-    return `
-      <td valign="top" width="50%" style="width:50%;padding:${pad};${border}">
+  const statValue = (s: { v: string; k: string }) => `
         <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.02em;color:${PULSE.pure};line-height:1.05;">${escapeHtml(s.v)}</div>
-        <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n400};">${s.k}</div>
-      </td>`;
-  };
+        <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n400};">${s.k}</div>`;
   const statGrid = `
     <table ${LC_TABLE} width="100%" style="width:100%;">
-      <tr>${statCell(stats[0], 0)}${statCell(stats[1], 1)}</tr>
-      <tr>${statCell(stats[2], 2)}${statCell(stats[3], 3)}</tr>
+      <tr>
+        <td valign="top" width="50%" style="width:50%;padding:0 14px 18px 0;border-right:1px solid ${PULSE.n800};border-bottom:1px solid ${PULSE.n800};">${statValue(stats[0])}</td>
+        <td valign="top" width="50%" style="width:50%;padding:0 0 18px 14px;border-bottom:1px solid ${PULSE.n800};">${statValue(stats[1])}</td>
+      </tr>
+      <tr>
+        <td valign="top" colspan="2" style="padding:18px 0 0;">${statValue(stats[2])}</td>
+      </tr>
     </table>`;
 
   // Plan cards — full-width "pricing rows", one per plan, stacked. Side-by-side
-  // cards were never reliably equal-height (only sibling cells stretch, nested
-  // height:100% tables don't) and overflowed phones as soon as the <style> block
-  // was stripped (two 28px prices + a badge have a ~290px min-content). A single
-  // card is one cell, so it is robust either way.
-  // Inside: [badge + title | price + period] on one line, body underneath. The
-  // inner cells carry stack-col so phones read title → price → body. The
-  // "recommended" badge sits above the title (not position:absolute — Gmail /
-  // Outlook drop it, and beside the title it would squeeze the price).
-  const planCard = (c: { title: string; price: string; period?: string; body: string; badge?: string; featured?: boolean }) => `
+  // cards were never reliably equal-height and overflowed phones once the
+  // <style> block was stripped; a single card is one cell, robust either way.
+  // Inside: [badge + title | price + period] on one line, bullets underneath.
+  // The inner cells carry stack-col so phones read title → price → bullets.
+  // The badge sits above the title (Gmail / Outlook drop position:absolute).
+  const planCard = (plan: MailPlan) => {
+    const featured = plan.isFeatured;
+    const { base, items } = planHighlights(plan.features, 3);
+    const bulletColor = featured ? PULSE.n700 : PULSE.n600;
+    const bullets = items.map((item) => `
+              <tr>
+                <td valign="top" width="18" style="width:18px;padding:3px 8px 3px 0;font-family:${FONTS.body};font-size:13px;line-height:1.5;color:${PULSE.graphite};">✓</td>
+                <td valign="top" style="padding:3px 0;font-family:${FONTS.body};font-size:13px;line-height:1.5;color:${bulletColor};">${escapeHtml(item)}</td>
+              </tr>`).join('');
+    return `
     <table ${LC_TABLE} width="100%" style="width:100%;border-collapse:separate;">
       <tr>
-        <td style="background:${c.featured ? PULSE.limeSoft : PULSE.pure};border:${c.featured ? `2px solid ${PULSE.graphite}` : `1px solid ${PULSE.n200}`};border-radius:14px;padding:${c.featured ? '18px 15px' : '19px 16px'};">
+        <td style="background:${featured ? PULSE.limeSoft : PULSE.pure};border:${featured ? `2px solid ${PULSE.graphite}` : `1px solid ${PULSE.n200}`};border-radius:14px;padding:${featured ? '18px 15px' : '19px 16px'};">
           <table ${LC_TABLE} width="100%" class="stack-row" style="width:100%;">
             <tr>
               <td class="stack-col" valign="middle" style="padding:0 8px 0 0;">
-                ${c.badge ? `<div style="margin-bottom:8px;">${renderBadge({ text: c.badge, variant: 'lime-on-dark' })}</div>` : ''}
-                <div style="font-family:${FONTS.heading};font-size:17px;font-weight:600;line-height:1.3;color:${PULSE.graphite};">${c.title}</div>
+                ${featured ? `<div style="margin-bottom:8px;">${renderBadge({ text: copy.featuredBadge, variant: 'lime-on-dark' })}</div>` : ''}
+                <div style="font-family:${FONTS.heading};font-size:17px;font-weight:600;line-height:1.3;color:${PULSE.graphite};">${escapeHtml(plan.name)}</div>
               </td>
               <td class="stack-col" valign="middle" align="right" style="padding:0;text-align:right;">
-                <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(c.price)}</div>
-                ${c.period ? `<div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${c.featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(c.period)}</div>` : ''}
+                <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(formatPlanPrice(plan, loc))}</div>
+                <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(planPeriodLabel(plan.maxBusinesses, loc))}</div>
               </td>
             </tr>
             <tr>
-              <td class="stack-col" colspan="2" valign="top" style="padding:12px 0 0;">${renderP(c.body, { size: 13, color: c.featured ? PULSE.n700 : PULSE.n600 })}</td>
+              <td class="stack-col" colspan="2" valign="top" style="padding:12px 0 0;">
+                ${base ? renderP(escapeHtml(base), { size: 13, color: PULSE.n500 }) : ''}
+                ${bullets ? `<table ${LC_TABLE} width="100%" style="width:100%;${base ? 'margin-top:4px;' : ''}">${bullets}</table>` : ''}
+              </td>
             </tr>
           </table>
         </td>
       </tr>
     </table>`;
-  const starterCard = planCard({ title: copy.starterTitle, price: prices.starter, period: prices.starterPeriod, body: copy.starterBody });
-  const proCard = planCard({ title: copy.proTitle, price: prices.pro, period: prices.proPeriod, body: copy.proBody, badge: copy.proBadge, featured: true });
+  };
+  const plans = orderPlansForMail(params.plans ?? []);
+  const planCards = plans.map(planCard).join(spacer(12));
 
   const content = lcPage([
     lcHero({
@@ -197,17 +194,17 @@ export async function renderTrialEnding(
         )]
       : []),
     lcSection(
-      `${renderEyebrow(copy.plansEyebrow)}
-       ${spacer(14)}
-       ${starterCard}
-       ${spacer(12)}
-       ${proCard}`,
+      `${planCards ? `${renderEyebrow(copy.plansEyebrow)}${spacer(14)}${planCards}${spacer(16)}` : ''}
+       ${renderP(copy.carryNote, { size: 13, color: PULSE.n700 })}
+       ${spacer(6)}
+       ${renderP(copy.paymentNote, { size: 13, color: PULSE.n500 })}`,
       { padding: hasUsage ? '32px 40px 8px' : '28px 40px 8px' },
     ),
     lcSection(
       `${renderButton({ href: escapeHtml(params.upgradeUrl), label: copy.cta, size: 'lg' })}${spacer(6)}${lcTextLink(comparisonUrl, copy.comparisonLink)}`,
-      { padding: '28px 40px 44px' },
+      { padding: '24px 40px 28px' },
     ),
+    lcFootnote(copy.dataNote),
   ]);
 
   const html = pulseLayout({
@@ -220,6 +217,22 @@ export async function renderTrialEnding(
     footer: { locale, unsubText: isTr ? 'Faturalandırma maillerini ayarlamak için' : 'To adjust billing emails' },
   });
   const textStats = hasUsage ? stats.filter((s) => s.v !== '—').map((s) => `${s.v} ${s.k}`).join(' · ') : '';
-  const text = `${copyText.titleA} ${copyText.titleB}\n\n${textStats ? `${textStats}\n\n` : ''}${copyText.cta} ${params.upgradeUrl}\n${copyText.comparisonLink}: ${comparisonUrl}`;
+  const textPlans = plans
+    .map((p) => {
+      const { items } = planHighlights(p.features, 3);
+      const head = `${p.name}${p.isFeatured ? ` (${copyText.featuredBadge})` : ''}: ${formatPlanPrice(p, loc)} ${planPeriodLabel(p.maxBusinesses, loc)}`;
+      return [head, ...items.map((i) => `  - ${i}`)].join('\n');
+    })
+    .join('\n');
+  const text = [
+    `${copyText.titleA}\n${copyText.titleB}`,
+    textStats,
+    textPlans,
+    `${copyText.carryNote}\n${copyText.paymentNote}`,
+    `${copyText.cta} ${params.upgradeUrl}\n${copyText.comparisonLink}: ${comparisonUrl}`,
+    copyText.dataNote,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
   return { subject, html, text };
 }

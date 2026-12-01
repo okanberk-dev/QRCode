@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { AlertBanner } from '@/components/ui';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import { PlatformLogo } from '@/components/dashboard/platforms/PlatformLogo';
 import {
   PlatformStateIcon,
@@ -163,11 +163,13 @@ export function BusinessPlatformLinksSummary({
       </ul>
 
       {restaurant.externalPlatformsEnabled === false && (
-        <AlertBanner kind="info">
-          {isTr
-            ? 'Google dışındaki yorum platformları bu işletme için kapalı. Kayıtlı linkler korunur.'
-            : 'Review platforms other than Google are off for this business. Saved links are kept.'}
-        </AlertBanner>
+        <PlanLockedNotice
+          module="externalPlatforms"
+          locale={locale}
+          variant="inline"
+          surface="white"
+          note={isTr ? 'Kayıtlı linkler korunur.' : 'Saved links are kept.'}
+        />
       )}
 
       <section aria-labelledby="bpls-review-title" className="bz-card p-5 sm:p-6">

@@ -57,7 +57,7 @@ export async function POST(
       return NextResponse.json(
         {
           error: 'surveys_disabled',
-          message: 'Anketler bu işletme için Buaze yönetimi tarafından kapatıldı.',
+          message: 'Anketler bu işletmenin paketinde kapalı.',
         },
         { status: 403 },
       );

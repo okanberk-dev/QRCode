@@ -19,6 +19,7 @@ import {
 } from './utils';
 import { PulseAiSuggestionCard, ReplyComposerCard, focusReplyTextarea } from './FeedbackReplyComposer';
 import { AiSummaryCard } from './AiSummaryCard';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 interface FeedbackDetailProps {
   feedback: FeedbackRow;
@@ -129,6 +130,10 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
   const hasEmail = hasReplyChannel(active.customerEmail);
   const canReply = !isHigh && hasEmail && (!active.isReplied || lastReplyFailed);
   const showAiCard = !isHigh && hasEmail && !active.isReplied;
+  // Pulse AI off in the business's plan (GET /api/feedback sends it per row as
+  // `aiAutoDraftEnabled`; a 403 from suggest-reply sets aiDisabledByAdmin).
+  // No AI buttons then, one plan notice instead of a click into a 403.
+  const aiOff = active.aiAutoDraftEnabled === false || props.aiDisabledByAdmin === true;
   const noReplyChannel = !isHigh && !hasEmail && !active.isReplied;
 
   const aspects = [
@@ -307,7 +312,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
           )}
 
           {/* §38.53 — AI özet (fallback / kısa yorumda kart gizlenir). */}
-          {active.comment && active.comment.trim().length >= 10 && (
+          {active.comment && active.comment.trim().length >= 10 && !aiOff && (
             <div className="mt-3">
               <AiSummaryCard
                 key={active.id}
@@ -422,11 +427,19 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
           )}
 
           {/* Pulse AI suggestion (low rating, not replied) or a gate. */}
-          {showAiCard ? (
-            // Shown once there is something to show: a saved or new draft, a
-            // draft being written, or the "turned off" note. With no draft
-            // the composer's "AI taslağı" button is the way in.
-            (props.aiSuggestion || props.aiLoading || props.aiRegenerating || props.aiDisabledByAdmin) && (
+          {showAiCard && aiOff ? (
+            <PlanLockedNotice
+              module="pulseAi"
+              locale={isTr ? 'tr' : 'en'}
+              variant="inline"
+              businessName={active.restaurant?.name}
+              className="mt-6"
+            />
+          ) : showAiCard ? (
+            // Shown once there is something to show: a saved or new draft or a
+            // draft being written. With no draft the composer's "AI taslağı"
+            // button is the way in.
+            (props.aiSuggestion || props.aiLoading || props.aiRegenerating) && (
             <PulseAiSuggestionCard
               locale={locale}
               aiLoading={props.aiLoading}
@@ -557,7 +570,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
             sendingReply={props.sendingReply}
             onSendReply={props.onSendReply}
             replyNotice={props.replyNotice}
-            onAiDraft={showAiCard && !props.aiDisabledByAdmin ? props.onAiDraftToReply : undefined}
+            onAiDraft={showAiCard && !aiOff ? props.onAiDraftToReply : undefined}
             aiBusy={props.aiLoading || props.aiRegenerating}
             hasAiDraft={Boolean(props.aiSuggestion)}
           />

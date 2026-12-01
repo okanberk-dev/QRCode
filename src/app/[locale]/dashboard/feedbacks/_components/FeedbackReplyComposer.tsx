@@ -146,11 +146,12 @@ export function PulseAiSuggestionCard({
       </div>
 
       {aiDisabledByAdmin ? (
-        // 403 eskiden yutuluyordu ve "Yeniden öner" boşuna sunuluyordu.
+        // Fallback only: FeedbackDetail shows the plan notice instead of this
+        // card when Pulse AI is off (pulse_ai_disabled_by_admin 403).
         <p className="mt-3 text-[14px] leading-[1.6] text-[#737373]">
           {isTr
-            ? 'Pulse AI bu işletme için yönetici tarafından kapatıldı.'
-            : 'Pulse AI has been turned off for this business by an administrator.'}
+            ? 'Pulse AI bu işletmenin paketinde kapalı. Paketleri Hesabım › Plan ve faturalama bölümünde görebilirsiniz.'
+            : "Pulse AI is off in this business's plan. See the plans under Account › Plan & billing."}
         </p>
       ) : aiLoading ? (
         <div className="mt-3 space-y-2" aria-hidden="true">

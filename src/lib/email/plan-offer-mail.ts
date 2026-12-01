@@ -1,0 +1,99 @@
+/**
+ * Plan data for the conversion mails (trial-ending, upgrade-suggestion). Pure
+ * and Prisma-free: the senders load `getActivePlans(locale)` and pass the
+ * plans in, so a mail names the same plans, prices and bullets as the pricing
+ * page (src/lib/plan-offer.ts).
+ */
+import { businessCountLabel } from '@/lib/plan-catalog';
+import { cheapestPlanFor, effectiveMonthlyPrice, formatPlanPrice, type OfferPlan } from '@/lib/plan-offer';
+import type { PublicPlan } from '@/lib/subscription-plans';
+
+export type MailPlan = OfferPlan & Pick<PublicPlan, 'features' | 'isFeatured'>;
+
+/** "Başlangıç planındaki her şey" / "Everything in Starter" — the lead line of a higher tier. */
+const BASE_LINE = /planındaki her şey|^everything in\b/i;
+
+/** A plan's bullets: the "everything in …" lead line split off, then at most `max` bullets. */
+export function planHighlights(features: readonly string[], max = 3): { base: string | null; items: string[] } {
+  const clean = features.map((f) => f.trim()).filter(Boolean);
+  const base = clean.find((f) => BASE_LINE.test(f)) ?? null;
+  return { base, items: clean.filter((f) => f !== base).slice(0, max) };
+}
+
+/** "/ ay · 3 işletmeye kadar" — the line under a plan price. */
+export function planPeriodLabel(maxBusinesses: number | null, locale: 'tr' | 'en'): string {
+  const per = locale === 'en' ? '/ mo' : '/ ay';
+  if (maxBusinesses == null || maxBusinesses < 1) return per;
+  const count =
+    locale === 'en'
+      ? maxBusinesses === 1
+        ? '1 business'
+        : `up to ${maxBusinesses} businesses`
+      : businessCountLabel(maxBusinesses, 'tr');
+  return `${per} · ${count}`;
+}
+
+/** Paid plans for a mail: the featured plan first, then the rest cheapest tier first (at most `limit`). */
+export function orderPlansForMail<T extends MailPlan>(plans: readonly T[], limit = 3): T[] {
+  const paid = plans
+    .filter((p) => effectiveMonthlyPrice(p) > 0)
+    .sort((a, b) => a.sortOrder - b.sortOrder || effectiveMonthlyPrice(a) - effectiveMonthlyPrice(b));
+  const featured = paid.find((p) => p.isFeatured);
+  const ordered = featured ? [featured, ...paid.filter((p) => p !== featured)] : paid;
+  return ordered.slice(0, limit);
+}
+
+export interface MailSubscription {
+  /** BillingSubscription.status ('active', 'past_due', 'canceled', 'expired', …). */
+  status: string;
+  renewsAt: Date | null;
+  /** The linked SubscriptionPlan; null when the subscription is not linked to one. */
+  plan: { id: string; moduleKeys: readonly string[]; modulesManaged: boolean } | null;
+}
+
+/**
+ * True for an owner paying for the entry tier (Başlangıç): an active, not yet
+ * ended period on a plan that manages modules and has neither Pulse AI nor
+ * the loyalty card. Matched by modules, never by plan name (admins rename plans).
+ */
+export function isEntryTierSubscription(sub: MailSubscription | null | undefined, now: Date): boolean {
+  if (!sub || sub.status !== 'active' || !sub.plan || !sub.plan.modulesManaged) return false;
+  if (sub.renewsAt && sub.renewsAt.getTime() <= now.getTime()) return false;
+  return !sub.plan.moduleKeys.includes('pulseAi') && !sub.plan.moduleKeys.includes('loyalty');
+}
+
+export interface UpgradeOffer {
+  planId: string;
+  name: string;
+  /** "₺999" on the Turkish page, "$20" otherwise. */
+  price: string;
+  maxBusinesses: number | null;
+  /** What the plan adds over the entry tier: its pricing-page bullets without the "everything in" line. */
+  gains: string[];
+}
+
+/**
+ * The plan to suggest to an entry-tier owner: the cheapest active plan with
+ * Pulse AI that covers the owner's businesses, other than the current one.
+ */
+export function pickUpgradeOffer(
+  plans: readonly MailPlan[],
+  currentPlanId: string | null,
+  ownedBusinesses: number,
+  locale: 'tr' | 'en',
+): UpgradeOffer | null {
+  const target = cheapestPlanFor(
+    plans.filter((p) => p.id !== currentPlanId && effectiveMonthlyPrice(p) > 0),
+    { module: 'pulseAi', minBusinesses: Math.max(1, ownedBusinesses) },
+  );
+  if (!target) return null;
+  const gains = planHighlights(target.features, 4).items;
+  if (gains.length === 0) return null;
+  return {
+    planId: target.id,
+    name: target.name,
+    price: formatPlanPrice(target, locale),
+    maxBusinesses: target.maxBusinesses,
+    gains,
+  };
+}

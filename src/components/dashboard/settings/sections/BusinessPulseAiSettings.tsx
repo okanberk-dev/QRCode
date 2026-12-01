@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { AlertBanner, RadioCard, Skeleton } from "@/components/ui";
 import type { Locale } from "@/lib/translations";
+import PlanLockedNotice from "@/components/dashboard/plan/PlanLockedNotice";
 
 type Tone = "warm" | "formal" | "apologetic";
 
@@ -68,8 +69,8 @@ function describeAiSettingsError(code: unknown, isTr: boolean): string {
   switch (code) {
     case "pulse_ai_disabled_by_admin":
       return isTr
-        ? "Pulse AI bu işletme için Buaze tarafından kapatıldı."
-        : "Pulse AI is turned off for this location by Buaze.";
+        ? "Pulse AI bu işletmenin paketinde kapalı."
+        : "Pulse AI is off in this business's plan.";
     case "not_found":
       return isTr ? "İşletme bulunamadı." : "Business not found.";
     case "invalid_tone":
@@ -251,13 +252,13 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
                   </div>
                 )}
                 {!loadError && !pulseEnabled && (
-                  <div className="mt-4">
-                    <AlertBanner kind="warn">
-                      {isTr
-                        ? "Pulse AI bu işletme için Buaze tarafından kapalı. Taslaklar ve Google AI yardımcıları bu özellik paketine eklenene kadar kullanılamaz."
-                        : "Pulse AI is turned off for this location by Buaze. Drafts and Google AI helpers are unavailable until the feature is added to your package."}
-                    </AlertBanner>
-                  </div>
+                  <PlanLockedNotice
+                    module="pulseAi"
+                    locale={isTr ? "tr" : "en"}
+                    variant="inline"
+                    businessName={r.name}
+                    className="mt-4"
+                  />
                 )}
                 <div className="mt-4">
                   <p className="mb-2 text-[14px] font-medium text-pn-ink">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Repeat, Sparkles, ThumbsUp, Wrench } from 'lucide-react';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 // §38.53 — AI ÖZET card (3-sinyal: Pozitif / İyileştirme / Tekrar gelme niyeti).
 // Tasarım kaynağı: .design-owner-2026/page-feedbacks.jsx FeedbackDetail body
@@ -16,6 +17,8 @@ interface SummaryData {
   improvements: string[];
   returnIntent: 'high' | 'medium' | 'low';
   source: 'openai' | 'fallback';
+  /** Pulse AI or AI analytics is off in the business's plan. */
+  disabled?: boolean;
 }
 
 export interface AiSummaryCardProps {
@@ -40,7 +43,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
   const cacheKey = `${feedbackId}:${locale}`;
   const [data, setData] = useState<SummaryData | null>(() => summaryCache.get(cacheKey) ?? null);
   // idle → the owner has not asked yet; done → asked (data or nothing to show).
-  const [phase, setPhase] = useState<'idle' | 'loading' | 'done' | 'error'>(() =>
+  const [phase, setPhase] = useState<'idle' | 'loading' | 'done' | 'error' | 'off'>(() =>
     summaryCache.has(cacheKey) ? 'done' : 'idle',
   );
   // The parent keys this card by feedback id; guard a late answer anyway.
@@ -65,6 +68,11 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
           setPhase('error');
           return;
         }
+        if (d.disabled) {
+          // Module off in the plan: a plan notice, not "nothing to summarise".
+          setPhase('off');
+          return;
+        }
         const usable = d.source === 'fallback' ? null : d;
         summaryCache.set(cacheKey, usable);
         setData(usable);
@@ -74,6 +82,10 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
         if (aliveRef.current) setPhase('error');
       });
   };
+
+  if (phase === 'off') {
+    return <PlanLockedNotice module="aiAnalytics" locale={locale} variant="inline" />;
+  }
 
   const hasSignals =
     data !== null && data.positives.length + data.improvements.length + (data.returnIntent ? 1 : 0) > 0;

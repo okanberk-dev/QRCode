@@ -760,7 +760,19 @@ export async function sendCustomerReplyEmail(params: CustomerReplyParams & { to:
 
 export async function sendTrialEndingEmail(params: TrialEndingParams & { to: string; locale?: 'tr' | 'en' }): Promise<boolean> {
   const { to, locale, ...rest } = params;
-  const rendered = await renderTrialEnding(rest, locale ?? 'tr');
+  // The plan cards come from the live plan list (same names and prices as
+  // /pricing). A failed read sends the mail without cards rather than not at all.
+  let plans = rest.plans;
+  if (!plans) {
+    try {
+      const { getActivePlans } = await import('@/lib/subscription-plans');
+      plans = await getActivePlans(locale ?? 'tr');
+    } catch (err) {
+      console.error('[TRIAL_ENDING] plan list unavailable', { errName: err instanceof Error ? err.name : 'unknown' });
+      plans = [];
+    }
+  }
+  const rendered = await renderTrialEnding({ ...rest, plans }, locale ?? 'tr');
   return sendResendEmail({
     template: 'trial-ending',
     locale: locale ?? 'tr',

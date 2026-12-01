@@ -62,6 +62,7 @@ import { estimateSurveySeconds, formatSurveyDuration } from '@/lib/surveys';
 import { templatesForSector, type SurveyTemplate, type SurveyTemplateIcon } from '@/lib/survey-templates';
 import type { SurveyListRow } from '@/lib/surveys-query';
 import { MENU_TOUCH } from './menu-touch';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import {
   connectionErrorMessage,
   copyText,
@@ -217,8 +218,8 @@ export default function SurveysClient({
   const moduleOff = targetRestaurant ? !targetRestaurant.surveysEnabled : false;
   const moduleOffMessage = (names: string) =>
     isTr
-      ? `Anket modülü ${names} için Buaze yönetimi tarafından kapatıldı. Mevcut anketlerin korunur; yeni anket yayınlanamaz ve yayındaki linkler yanıt toplamaz.`
-      : `The Surveys module is turned off by Buaze for ${names}. Your existing surveys are kept, but new surveys can't be published and live links stop collecting answers.`;
+      ? `Anketler ${names} için kapalı. Mevcut anketler korunur; yeni anket yayınlanamaz ve yayındaki linkler yanıt toplamaz.`
+      : `Surveys are off for ${names}. Existing surveys are kept, but new surveys can't be published and live links stop collecting answers.`;
   // Banner: the shown business, or every business with the module off.
   const disabledNames = restaurants
     .filter((r) => !r.surveysEnabled && (!listRestaurantId || r.id === listRestaurantId))
@@ -447,9 +448,19 @@ export default function SurveysClient({
       />
 
       {disabledNames ? (
-        <div className="mb-4">
-          <AlertBanner kind="warn">{moduleOffMessage(disabledNames)}</AlertBanner>
-        </div>
+        <PlanLockedNotice
+          module="surveys"
+          locale={locale}
+          variant="inline"
+          surface="white"
+          businessName={disabledNames}
+          note={
+            isTr
+              ? 'Mevcut anketler korunur; yayındaki linkler bu sürede yanıt toplamaz.'
+              : 'Existing surveys are kept; live links do not collect answers meanwhile.'
+          }
+          className="mb-4"
+        />
       ) : null}
 
       {/* One toolbar: which businesses are shown · summary. Hidden while

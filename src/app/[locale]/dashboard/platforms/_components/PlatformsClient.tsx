@@ -57,6 +57,7 @@ import {
   summarizePlatformLinks,
   type LatestCheckLite,
 } from '@/lib/platform-link-status';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
 export type PlatformsRestaurant = {
   id: string;
@@ -423,11 +424,14 @@ export default function PlatformsClient({
         </div>
 
         {restaurant.externalPlatformsEnabled === false && (
-          <AlertBanner kind="info">
-            {isTr
-              ? 'Google dışındaki yorum platformları bu işletme için kapalı. Kayıtlı linkler korunur.'
-              : 'Review platforms other than Google are off for this business. Saved links are kept.'}
-          </AlertBanner>
+          <PlanLockedNotice
+            module="externalPlatforms"
+            locale={locale}
+            variant="inline"
+            surface="white"
+            businessName={restaurant.name}
+            note={isTr ? 'Kayıtlı linkler korunur.' : 'Saved links are kept.'}
+          />
         )}
 
         {/* ── Review platforms ─────────────────────────────────────────── */}

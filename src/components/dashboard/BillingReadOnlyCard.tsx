@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { paymentResultMessage } from '@/lib/billing/payment-result-copy';
+import { lostModulesLine, planFit, type WorkspaceUsage } from '@/lib/billing/owner-plan-view';
 import type { RenewalNoticeData } from '@/lib/billing/card-types';
 import { Check, Download, FileText, Loader2, Receipt } from 'lucide-react';
 import SavedCardPanel from '@/components/dashboard/billing/SavedCardPanel';
 import RenewalNotice from '@/components/dashboard/billing/RenewalNotice';
 import { billingText } from '@/components/dashboard/billing/billing-copy';
 import { AlertBanner, Badge, Eyebrow, Modal } from '@/components/ui';
+import type { BadgeKind } from '@/components/ui/Badge';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
@@ -23,8 +25,8 @@ export interface BillingUsageCounts {
 interface BillingReadOnlyCardProps {
   isTr: boolean;
   /**
-   * Optional "Kullanım" row: businesses + team members (+ this month's AI
-   * replies from the summary). Omitted → the row is not rendered.
+   * Optional "Kullanım" row: businesses (against the plan's cap) + team
+   * members. Omitted → the row is not rendered.
    */
   usage?: BillingUsageCounts;
 }
@@ -36,8 +38,8 @@ interface BillingSummary {
   trialDaysLeft: number | null;
   renewsAt: string | null;
   quota: { used: number; limit: number };
-  /** Pulse AI replies this month (FeedbackReply.source='ai_copilot'). */
-  aiReplies?: { used: number; limit: number };
+  /** Workspace counts: business cap + what a smaller plan would turn off. */
+  usage?: WorkspaceUsage;
   paymentMethod: { brand: string; last4: string } | null;
   amount: number | null;
   /** §15.2 canonical billing — yıllık toplam (tier'a bağlı subscription'da). */
@@ -45,7 +47,14 @@ interface BillingSummary {
   currency: string | null;
   billingCycle: string | null;
   subscriptionPlanId?: string | null;
-  tier?: { id: string; name: string | null; isFeatured: boolean } | null;
+  tier?: {
+    id: string;
+    name: string | null;
+    isFeatured: boolean;
+    /** null = no business cap. */
+    maxBusinesses?: number | null;
+    moduleKeys?: string[];
+  } | null;
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
    *  'paynkolay' = owner paid a period by card (no auto-renewal).
    *  Stage 149 §38.229 — eski 'iyzico' enum slot kaldırıldı (provider iptal). */
@@ -78,16 +87,16 @@ interface Invoice {
 }
 
 const STATUS_LABELS_TR: Record<Invoice['status'], string> = {
-  paid: 'ÖDENDİ',
-  pending: 'BEKLİYOR',
-  failed: 'BAŞARISIZ',
-  refunded: 'İADE',
+  paid: 'Ödendi',
+  pending: 'Bekliyor',
+  failed: 'Başarısız',
+  refunded: 'İade',
 };
 const STATUS_LABELS_EN: Record<Invoice['status'], string> = {
-  paid: 'PAID',
-  pending: 'PENDING',
-  failed: 'FAILED',
-  refunded: 'REFUNDED',
+  paid: 'Paid',
+  pending: 'Pending',
+  failed: 'Failed',
+  refunded: 'Refunded',
 };
 
 const STATUS_KIND: Record<Invoice['status'], 'lime' | 'ghost' | 'danger' | 'info'> = {
@@ -113,10 +122,8 @@ function formatCurrency(amount: number, currency: string | null, locale: 'tr' | 
 }
 
 /**
- * Owner panel "Faturalandırma" card — read-only mirror of admin-managed
- * subscription state. Mirrors `.design-pulse-2026/...Faturalandirma`
- * screenshot: dark "Mevcut Plan" hero + payment method + billing address +
- * invoice table.
+ * Owner panel "Plan ve faturalama" card: current plan (white Pano card) +
+ * payment method + billing address + usage + invoice table.
  *
  * Card payments go through PayNKolay (§44): one payment buys one period and
  * the owner extends from this card; admin-managed plans stay manual (§44.5).
@@ -160,7 +167,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   }, [isTr]);
 
   // §44 Stage 148 (§38.228) — Owner-side plan picker modal for self-service
-  // upgrade. Triggered by "Planı yükselt" CTA in the dark hero. Fetches the
+  // plan choice. Opened by "Planı yükselt" / "Paketi değiştir". Fetches the
   // public plan catalog (/api/plans) lazily on open so the card mount stays
   // cheap. Each card-payable tier opens the PayNKolay checkout.
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -212,6 +219,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   // birkaç kez açabilir). 10s fresh + 60s SWR header (/api/plans, §38.219)
   // browser cache'inde zaten korunuyor; bu state mount-scope cache.
   const handleOpenPicker = async () => {
+    setPickerCycle(summary?.billingCycle === 'yearly' ? 'yearly' : 'monthly');
     setPickerOpen(true);
     if (pickerPlans !== null || pickerLoading) return;
     setPickerLoading(true);
@@ -247,11 +255,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
     return (
       <section id="billing" className="space-y-4 scroll-mt-20" aria-busy="true">
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3.5">
-          <div className="rounded-[24px] bg-[#000000] p-5 sm:p-6 space-y-3">
-            <div className="h-3 w-24 rounded bg-white/15" />
-            <div className="h-9 w-40 rounded bg-white/15" />
-            <div className="h-3 w-32 rounded bg-white/10" />
-            <div className="h-10 w-36 rounded-full bg-white/15 mt-6" />
+          <div className="bz-card p-5 sm:p-6 space-y-3">
+            <SkBox className="h-3 w-24" />
+            <SkBox className="h-9 w-40" />
+            <SkBox className="h-5 w-32 rounded-full" />
+            <div className="flex gap-2 pt-5">
+              <SkBox className="h-11 w-32 rounded-full sm:h-9" />
+              <SkBox className="h-11 w-32 rounded-full sm:h-9" />
+            </div>
           </div>
           <div className="flex flex-col gap-3.5">
             {/* Same shape as SavedCardPanel (card + meta line + actions), so nothing below jumps on load. */}
@@ -277,17 +288,67 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   }
 
   const intLocale = isTr ? 'tr-TR' : 'en-US';
+  const businessCount = summary?.usage?.businessCount ?? usage?.restaurantCount ?? 0;
   const usageItems: Array<{ label: string; used: number; limit: number | null }> = usage
     ? [
-        { label: isTr ? 'Toplam işletme' : 'Total businesses', used: usage.restaurantCount, limit: null },
-        { label: isTr ? 'Ekip üyesi' : 'Team members', used: usage.teamCount, limit: null },
-        {
-          label: isTr ? 'AI yanıt (bu ay)' : 'AI replies (this month)',
-          used: summary?.aiReplies?.used ?? 0,
-          limit: summary?.aiReplies?.limit ?? null,
-        },
+        { label: billingText('usage.businesses', locale), used: businessCount, limit: summary?.tier?.maxBusinesses ?? null },
+        { label: billingText('usage.team', locale), used: usage.teamCount, limit: null },
       ]
     : [];
+  // Workspace counts for the picker; an older summary without `usage` still
+  // blocks too-small plans from the business count the page knows.
+  const workspaceUsage: WorkspaceUsage | null =
+    summary?.usage ?? (usage ? { businessCount, loyaltyMembers: 0, publishedMenus: 0, activeSurveys: 0 } : null);
+
+  const isTrial = summary?.status === 'trial' || summary?.plan === 'trial';
+  const status = summary?.status ?? 'active';
+  const statusBadge: { kind: BadgeKind; label: string } = isTrial
+    ? {
+        kind: (summary?.trialDaysLeft ?? 0) <= 3 ? 'warn' : 'lime',
+        label:
+          summary?.trialDaysLeft == null
+            ? (isTr ? 'Deneme' : 'Trial')
+            : summary.trialDaysLeft <= 0
+              ? billingText('hero.trialToday', locale)
+              : summary.trialDaysLeft === 1
+                ? billingText('hero.trialOneDay', locale)
+                : billingText('hero.trialDays', locale, { days: summary.trialDaysLeft }),
+      }
+    : status === 'past_due'
+      ? { kind: 'warn', label: billingText('hero.statusPastDue', locale) }
+      : status === 'canceled'
+        ? { kind: 'danger', label: billingText('hero.statusCanceled', locale) }
+        : status === 'expired'
+          ? { kind: 'danger', label: billingText('hero.statusExpired', locale) }
+          : { kind: 'ok', label: billingText('hero.statusActive', locale) };
+
+  // Same plan + cycle as today: "Süreyi uzat" goes straight to the checkout.
+  const checkoutHref = (planId: string, cycle: 'monthly' | 'yearly') =>
+    cardStorage
+      ? `/billing/${locale}/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}`
+      : `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}&locale=${locale}`;
+  const currentCycle =
+    summary?.billingCycle === 'monthly' || summary?.billingCycle === 'yearly' ? summary.billingCycle : null;
+  const extendHref =
+    paidByCard && summary?.subscriptionPlanId && currentCycle && status === 'active'
+      ? checkoutHref(summary.subscriptionPlanId, currentCycle)
+      : null;
+
+  // Pre-contract information next to every pay button (Mesafeli Sözleşmeler
+  // Yönetmeliği), same wording as the pricing page.
+  const preInfo = (
+    <p className="text-[12px] leading-[1.5] text-[#737373]">
+      {billingText('picker.preInfoBefore', locale)}
+      <a href={`/${locale}/mesafeli-hizmet-sozlesmesi`} target="_blank" rel="noopener noreferrer" className="text-pn-ink underline underline-offset-2">
+        {billingText('picker.preInfoContract', locale)}
+      </a>
+      {billingText('picker.preInfoMiddle', locale)}
+      <a href={`/${locale}/iade-iptal-politikasi`} target="_blank" rel="noopener noreferrer" className="text-pn-ink underline underline-offset-2">
+        {billingText('picker.preInfoRefund', locale)}
+      </a>
+      {billingText('picker.preInfoAfter', locale)}
+    </p>
+  );
 
   // The settings section above already titles this block ("Plan ve
   // faturalama"), so the old in-card eyebrow + title + "contact us" caption
@@ -319,92 +380,81 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         />
       ) : null}
 
-      {/* ─── Top row: Plan hero (black) + Payment method ─── */}
+      {/* ─── Top row: Plan hero + Payment method ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3.5">
-        {/* Plan hero — black bg */}
-        <div className="rounded-[24px] bg-[#000000] p-5 sm:p-6 text-white">
-          <p className="tabular-nums text-[12px] font-medium text-white/70">
-            {isTr ? 'MEVCUT PLAN' : 'CURRENT PLAN'}
-          </p>
-          <h3 className="bz-h-tight-2 mt-1.5 text-[36px] sm:text-[40px] text-white">
-            {planName}
-          </h3>
-          <p className="mt-1.5 text-[13px] text-white/70">
-            {summary?.status === 'past_due'
-              ? isTr ? 'Ödeme bekliyor' : 'Payment past due'
-              : summary?.status === 'canceled'
-                ? isTr ? 'İptal edildi' : 'Canceled'
-                : isTr ? 'Aktif abonelik' : 'Active subscription'}
-          </p>
+        {/* Plan hero — white Pano card (DASHBOARD_DESIGN.md: no dark hero). */}
+        <div className="bz-card p-5 sm:p-6">
+          <p className="text-[13px] text-[#737373]">{billingText('hero.currentPlan', locale)}</p>
+          <h3 className="bz-h-tight-2 mt-1.5 text-[32px] sm:text-[36px] text-pn-ink">{planName}</h3>
+          <div className="mt-2">
+            <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
+          </div>
 
-          {/* §15.2 canonical hero — yıllık döngüde marketing /pricing
-              kartlarına benzer: yıllık toplam + aylık-eşdeğer subtitle;
-              aylık döngüde sade ₺X/ay. Admin override ise `amount`
-              hangi cycle'a aitse onu gösterir. */}
-          {summary?.amount != null ? (
+          {/* §15.2 canonical amount — yearly cycle shows the yearly total +
+              the monthly equivalent; an admin override shows the cycle it
+              belongs to. */}
+          {summary?.amount != null && !isTrial ? (
             <div className="mt-4">
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="bz-h-tight-2 text-[28px] sm:text-[32px] text-white">
-                  {formatCurrency(summary.amount, summary.currency, isTr ? 'tr' : 'en')}
+                <span className="bz-h-tight-2 text-[28px] sm:text-[32px] text-pn-ink">
+                  {formatCurrency(summary.amount, summary.currency, locale)}
                 </span>
-                <span className="text-[13px] text-white/70">
+                <span className="text-[13px] text-[#737373]">
                   {summary.billingCycle === 'yearly'
-                    ? isTr ? '/ yıl' : '/ year'
+                    ? billingText('price.perYear', locale)
                     : summary.billingCycle === 'monthly'
-                      ? isTr ? '/ ay' : '/ mo'
+                      ? billingText('price.perMonth', locale)
                       : ''}
                 </span>
               </div>
               {summary.billingCycle === 'yearly' && summary.yearlyTotal != null ? (
-                <div className="mt-1 text-[12px] text-white/70">
-                  {isTr
-                    ? `≈ ${formatCurrency(Math.round(summary.yearlyTotal / 12), summary.currency, 'tr')} / ay`
-                    : `≈ ${formatCurrency(Math.round(summary.yearlyTotal / 12), summary.currency, 'en')} / mo`}
-                </div>
-              ) : null}
-              {summary.tier?.name ? (
-                <div className="mt-1 text-[12px] text-white/70">
-                  {isTr ? 'Paket' : 'Plan'}:{' '}
-                  <span className="text-white font-medium">{summary.tier.name}</span>
+                <div className="mt-1 text-[12px] text-[#737373]">
+                  ≈ {formatCurrency(Math.round(summary.yearlyTotal / 12), summary.currency, locale)}{' '}
+                  {billingText('price.perMonth', locale)}
                 </div>
               ) : null}
             </div>
           ) : null}
 
-          <p className="mt-4 text-[12px] text-white/70">
-            {summary?.trialDaysLeft
-              ? isTr
-                ? `${summary.trialDaysLeft} günlük deneme kaldı`
-                : `${summary.trialDaysLeft} trial days left`
+          <p className="mt-4 text-[13px] text-[#525252]">
+            {isTrial
+              ? billingText('hero.trialPick', locale)
               : summary?.renewsAt
-                ? isTr
-                  ? `Bir sonraki fatura: ${dateFormat(summary.renewsAt)}`
-                  : `Next bill: ${dateFormat(summary.renewsAt)}`
-                : isTr
-                  ? 'Yenileme planlaması yok'
-                  : 'No renewal scheduled'}
+                ? billingText(paidByCard ? 'hero.periodEnd' : 'hero.nextBill', locale, { date: dateFormat(summary.renewsAt) })
+                : billingText('hero.noRenewal', locale)}
           </p>
 
+          {/* Only the owner pays (checkout refuses team members: owner_only). */}
+          {summary?.viewerIsOwner === false ? null : (
+          <>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {/* §44 PayNKolay: each payment buys one period; there is no
                 automatic charge, so a card subscriber extends from here. */}
             {needsPayment ? (
-              <a href={`/billing/${locale}/checkout?intent=renew`} className="bz-btn-lime inline-flex min-h-[44px] items-center sm:min-h-0">
+              <a href={`/billing/${locale}/checkout?intent=renew`} className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-0">
                 {billingText('hero.payNow', locale)}
               </a>
-            ) : (
-              <button
-                type="button"
-                onClick={handleOpenPicker}
-                className="bz-btn-lime inline-flex min-h-[44px] items-center sm:min-h-0"
-              >
-                {billingText(paidByCard ? 'hero.extend' : 'hero.upgrade', locale)}
-              </button>
-            )}
-            <span className="text-[12px] text-white/70">
-              {billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
-            </span>
+            ) : extendHref ? (
+              <a href={extendHref} rel="nofollow" className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-0">
+                {billingText('hero.extend', locale)}
+              </a>
+            ) : null}
+            <button
+              type="button"
+              onClick={handleOpenPicker}
+              className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex min-h-[44px] items-center sm:min-h-0`}
+            >
+              {billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
+            </button>
           </div>
+          {isTrial ? null : (
+            <p className="mt-3 text-[12px] leading-[1.5] text-[#737373]">
+              {billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
+            </p>
+          )}
+          {extendHref && !needsPayment ? <div className="mt-1.5">{preInfo}</div> : null}
+          </>
+          )}
         </div>
 
         {/* Payment method + Billing address (right column stacked) */}
@@ -420,7 +470,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             )
           ) : (
           <div className="bz-card p-5">
-            <Eyebrow>{isTr ? 'ÖDEME YÖNTEMİ' : 'PAYMENT METHOD'}</Eyebrow>
+            <Eyebrow>{isTr ? 'Ödeme yöntemi' : 'Payment method'}</Eyebrow>
             {summary?.viewerIsOwner === false ? (
               // D9: the summary carries no card data for team members.
               <p className="mt-3 text-[13px] leading-[1.5] text-[#525252]">{billingText('pm.teamOnly', locale)}</p>
@@ -445,7 +495,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           )}
 
           <div className="bz-card p-5">
-            <Eyebrow>{isTr ? 'FATURA ADRESİ' : 'BILLING ADDRESS'}</Eyebrow>
+            <Eyebrow>{isTr ? 'Fatura adresi' : 'Billing address'}</Eyebrow>
             {summary?.billingAddress?.companyName ||
             summary?.billingAddress?.address ||
             summary?.billingAddress?.city ? (
@@ -476,9 +526,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         </div>
       </div>
 
-      {/* ─── Usage (businesses, team, AI replies this month) ─── */}
+      {/* ─── Usage (businesses against the plan's cap, team) ─── */}
       {usageItems.length > 0 && (
-        <div className="bz-card grid grid-cols-3 divide-x divide-pn-line">
+        <div className="bz-card grid grid-cols-2 divide-x divide-pn-line">
           {usageItems.map((item) => {
             const pct =
               item.limit && item.limit > 0
@@ -510,7 +560,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       className="h-full rounded-full"
                       style={{
                         width: `${pct}%`,
-                        background: pct >= 90 ? '#DC2626' : pct >= 70 ? '#D97706' : '#111110',
+                        // Reaching the plan's cap is normal; only going over it is a problem.
+                        background: item.limit != null && item.used > item.limit ? '#D92D20' : '#111110',
                       }}
                     />
                   </div>
@@ -543,22 +594,11 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr
-                  className="tabular-nums border-b border-pn-line bg-pn-canvas text-[#737373]"
-                  style={{ fontSize: 11, letterSpacing: '0.16em' }}
-                >
-                  <th className="px-5 py-3 font-medium ">
-                    {isTr ? 'TARİH' : 'DATE'}
-                  </th>
-                  <th className="px-5 py-3 font-medium ">
-                    {isTr ? 'FATURA NO' : 'INVOICE'}
-                  </th>
-                  <th className="px-5 py-3 font-medium ">
-                    {isTr ? 'TUTAR' : 'AMOUNT'}
-                  </th>
-                  <th className="px-5 py-3 font-medium ">
-                    {isTr ? 'DURUM' : 'STATUS'}
-                  </th>
+                <tr className="border-b border-pn-line bg-pn-canvas text-[12px] text-[#737373]">
+                  <th className="px-5 py-3 font-medium">{isTr ? 'Tarih' : 'Date'}</th>
+                  <th className="px-5 py-3 font-medium">{isTr ? 'Fatura no' : 'Invoice'}</th>
+                  <th className="px-5 py-3 font-medium">{isTr ? 'Tutar' : 'Amount'}</th>
+                  <th className="px-5 py-3 font-medium">{isTr ? 'Durum' : 'Status'}</th>
                   <th className="px-5 py-3 text-right" />
                 </tr>
               </thead>
@@ -655,9 +695,10 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
 
       {/* §44 Stage 148 (§38.228) — Plan picker modal. Owner panel'da inline
           tier seçimi yaparak marketing /pricing turunu atlatır. PayNKolay ile
-          ödenebilen tier'lar "Kartla öde" CTA'sıyla checkout'a gider;
-          wired olmayan tier'lar "Yakında" badge + disabled state gösterir
-          (admin paneli üzerinden product ID set edilince otomatik aktif).
+          ödenebilen tier'lar checkout'a gider; TL fiyatı olmayanlar
+          "Yakında" + disabled. Her kart tüm maddelerini gösterir; işletme
+          sayısına yetmeyen paket seçilemez, sahibin kullandığı modülleri
+          kapatan paket bunu satırda söyler (engellemez, §5.2).
 
           Modal primitive `open` prop almıyor — conditional render kullanılır
           (CLAUDE.md §23.3, mevcut customer + restaurants + menu callsite
@@ -666,7 +707,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
       <Modal
         onClose={() => setPickerOpen(false)}
         size={780}
-        title={isTr ? 'Paket seç' : 'Pick a plan'}
+        title={billingText('picker.title', locale)}
       >
         <p className="-mt-1 mb-4 text-[13px] text-[#737373] leading-snug">
           {billingText(cardStorage ? 'picker.intro' : 'picker.introLegacy', locale)}
@@ -679,11 +720,11 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
               aria-pressed={pickerCycle === c}
               onClick={() => setPickerCycle(c)}
               className={`min-h-[36px] rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                pickerCycle === c ? 'bg-white text-pn-ink ' : 'text-[#525252] hover:text-pn-ink'
+                pickerCycle === c ? 'bg-pn-ink text-white' : 'text-[#525252] hover:text-pn-ink'
               }`}
             >
               {billingText(c === 'monthly' ? 'review.monthly' : 'review.yearly', locale)}
-              {c === 'yearly' ? <span className={`ml-1.5 text-[12px] ${pickerCycle === c ? 'text-white/80' : 'text-pn-accent'}`}>· {billingText('review.yearlyHint', locale)}</span> : null}
+              {c === 'yearly' ? <span className={`ml-1.5 text-[12px] ${pickerCycle === c ? 'text-white/70' : 'text-[#737373]'}`}>· {billingText('review.yearlyHint', locale)}</span> : null}
             </button>
           ))}
         </div>
@@ -715,125 +756,98 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                   : null;
               const wired = checkoutTry != null && checkoutTry > 0;
               const isCurrent = !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
-              const checkoutHref = cardStorage
-                ? `/billing/${locale}/checkout?planId=${encodeURIComponent(p.id)}&cycle=${pickerCycle}`
-                : `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(p.id)}&cycle=${pickerCycle}&locale=${locale}`;
-              const isDark = p.isFeatured;
+              const fit = planFit(p, workspaceUsage);
+              const lossLine = lostModulesLine(fit.lostModules, locale);
+              const featured = p.isFeatured;
               const monthlyShown = p.discount.active ? p.discount.discountedMonthly : p.priceMonthly;
+              const tryLabel = wired
+                ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry as number)
+                : null;
               return (
                 <div
                   key={p.id}
-                  className={`flex flex-col rounded-[24px] p-5 ${
-                    isDark
-                      ? 'bg-pn-accent text-white'
-                      : 'border border-pn-line bg-white'
+                  className={`flex flex-col rounded-[24px] bg-white p-5 ${
+                    featured ? 'border-2 border-pn-ink' : 'border border-pn-line'
                   }`}
                 >
-                  {(isDark || isCurrent) && (
+                  {(featured || isCurrent) && (
                     <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                      {isDark ? (
-                        <span className="text-[13px] font-medium inline-block rounded-full bg-white px-3 py-1 text-pn-accent">
-                          {isTr ? 'EN POPÜLER' : 'MOST POPULAR'}
+                      {featured ? (
+                        <span className="inline-block rounded-full bg-pn-olive px-3 py-1 text-[12px] font-medium text-pn-ink">
+                          {billingText('picker.featured', locale)}
                         </span>
                       ) : null}
-                      {isCurrent ? <Badge kind="lime">{billingText('picker.current', locale)}</Badge> : null}
+                      {isCurrent ? <Badge kind="ok">{billingText('picker.current', locale)}</Badge> : null}
                     </div>
                   )}
-                  <h3
-                    className={`text-[18px] font-medium tracking-[-0.02em] ${
-                      isDark ? 'text-white' : 'text-pn-ink'
-                    }`}
-                  >
-                    {p.name}
-                  </h3>
-                  <p
-                    className={`mt-1 text-[12px] leading-snug ${
-                      isDark ? 'text-white/80' : 'text-[#525252]'
-                    }`}
-                  >
-                    {p.description}
-                  </p>
+                  <h3 className="text-[18px] font-medium tracking-[-0.02em] text-pn-ink">{p.name}</h3>
+                  <p className="mt-1 text-[12px] leading-snug text-[#525252]">{p.description}</p>
                   <div className="mt-3 flex items-baseline gap-2">
-                    <span
-                      className={`bz-h-tight text-[28px] font-medium leading-none tracking-[-0.03em] ${
-                        isDark ? 'text-white' : 'text-pn-ink'
-                      }`}
-                    >
-                      {checkoutTry != null && checkoutTry > 0
-                        ? new Intl.NumberFormat(isTr ? 'tr-TR' : 'en-US', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry)
-                        : monthlyShown === 0
-                          ? isTr ? 'Ücretsiz' : 'Free'
-                          : `$${monthlyShown.toLocaleString('en-US')}`}
+                    <span className="bz-h-tight text-[28px] font-medium leading-none tracking-[-0.03em] text-pn-ink">
+                      {tryLabel ?? (monthlyShown === 0 ? (isTr ? 'Ücretsiz' : 'Free') : `$${monthlyShown.toLocaleString('en-US')}`)}
                     </span>
                     {monthlyShown > 0 && (
-                      <span
-                        className={`text-[13px] font-medium ${isDark ? 'text-white/75' : 'text-[#737373]'}`}
-                      >
-                        {wired && pickerCycle === 'yearly' ? (isTr ? '/ YIL' : '/ YR') : isTr ? '/ AY' : '/ MO'}
+                      <span className="text-[13px] text-[#737373]">
+                        {billingText(wired && pickerCycle === 'yearly' ? 'price.perYear' : 'price.perMonth', locale)}
                       </span>
                     )}
                   </div>
                   {p.maxBusinesses != null && (
-                    <p className={`mt-2 text-[12px] font-medium ${isDark ? 'text-white' : 'text-pn-ink'}`}>
-                      {businessCountLabel(p.maxBusinesses, isTr ? 'tr' : 'en')}
+                    <p className="mt-2 text-[12px] font-medium text-pn-ink">
+                      {businessCountLabel(p.maxBusinesses, locale)}
                     </p>
                   )}
+                  {/* Every bullet: the module differences between plans are the reason to pick one. */}
                   <ul className="mt-3 mb-4 flex-1 space-y-1.5">
-                    {p.features.slice(0, 4).map((feat) => (
-                      <li
-                        key={feat}
-                        className={`flex items-start gap-2 text-[12px] ${
-                          isDark ? 'text-white/90' : 'text-pn-ink'
-                        }`}
-                      >
-                        <Check
-                          size={11}
-                          strokeWidth={2.5}
-                          className={`mt-0.5 shrink-0 ${
-                            isDark ? 'text-white' : 'text-pn-accent-ink'
-                          }`}
-                        />
+                    {p.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-2 text-[12px] text-pn-ink">
+                        <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
                         {feat}
                       </li>
                     ))}
-                    {p.features.length > 4 && (
-                      <li
-                        className={`pl-5 text-[12px] ${
-                          isDark ? 'text-white/75' : 'text-[#737373]'
-                        }`}
-                      >
-                        {isTr
-                          ? `+ ${p.features.length - 4} özellik daha`
-                          : `+ ${p.features.length - 4} more`}
-                      </li>
-                    )}
                   </ul>
-                  {wired ? (
+                  {lossLine && !fit.tooSmall ? (
+                    <div className="mb-3 rounded-[12px] bg-pn-canvas px-3 py-2 text-[12px] leading-[1.45] text-[#525252]">
+                      <p className="font-medium text-pn-ink">{lossLine}</p>
+                      <p className="mt-0.5">{billingText('picker.dataKept', locale)}</p>
+                    </div>
+                  ) : null}
+                  {fit.tooSmall && p.maxBusinesses != null ? (
+                    <p className="mb-3 text-[12px] leading-[1.45] text-[#B42318]">
+                      {billingText('picker.tooSmall', locale, {
+                        count: workspaceUsage?.businessCount ?? 0,
+                        max: p.maxBusinesses,
+                      })}
+                    </p>
+                  ) : null}
+                  {fit.tooSmall ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="block min-h-[44px] w-full cursor-not-allowed rounded-full bg-pn-canvas py-2.5 text-center text-[13px] font-medium text-[#A3A3A3]"
+                    >
+                      {billingText('picker.tooSmallButton', locale)}
+                    </button>
+                  ) : wired ? (
                     <a
-                      href={checkoutHref}
+                      href={checkoutHref(p.id, pickerCycle)}
                       rel="nofollow"
-                      className={`block min-h-[40px] w-full rounded-full py-2.5 text-center text-[13px] font-medium transition-colors ${
-                        isDark
-                          ? 'bg-white text-pn-accent hover:bg-pn-accent-soft'
-                          : 'border border-pn-accent text-pn-accent hover:bg-pn-accent hover:text-white'
+                      className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-3 py-2.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 ${
+                        featured ? 'bg-pn-ink text-white hover:bg-pn-ink-3' : 'bg-pn-canvas text-pn-ink hover:bg-pn-line'
                       }`}
                     >
-                      {billingText('picker.continue', locale, {
-                        price: `${new Intl.NumberFormat(isTr ? 'tr-TR' : 'en-US', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry as number)}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
+                      {billingText(isCurrent && paidByCard ? 'picker.extend' : 'picker.continue', locale, {
+                        price: `${tryLabel}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
                       })}
                     </a>
                   ) : (
                     <button
                       type="button"
                       disabled
-                      className="block min-h-[40px] w-full rounded-full bg-pn-canvas py-2.5 text-center text-[13px] font-medium text-[#A3A3A3] cursor-not-allowed"
-                      title={
-                        isTr
-                          ? 'Bu paket için kartla ödeme henüz açılmadı.'
-                          : 'Card payment is not set up for this plan yet.'
-                      }
+                      className="block min-h-[44px] w-full cursor-not-allowed rounded-full bg-pn-canvas py-2.5 text-center text-[13px] font-medium text-[#A3A3A3]"
+                      title={billingText('picker.soonHint', locale)}
                     >
-                      {isTr ? 'Yakında' : 'Coming soon'}
+                      {billingText('picker.soon', locale)}
                     </button>
                   )}
                 </div>
@@ -841,7 +855,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             })}
           </div>
         )}
-        <p className="text-[13px] font-medium mt-6 text-center text-[#737373]">
+        <div className="mt-5">{preInfo}</div>
+        <p className="mt-3 text-[12px] font-medium text-[#737373]">
           {billingText('picker.footer', locale)}
         </p>
       </Modal>
