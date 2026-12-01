@@ -79,7 +79,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         eyebrow: 'Tanım',
         title: 'Dijital sadakat kartı nedir?',
         paragraphs: [
-          'Dijital sadakat kartı, kâğıt damga kartının telefondaki karşılığıdır. Müşteri kasadaki QR kodu okutur ve Google ile tek dokunuşta ya da yalnızca adını yazarak katılır; telefon numarası istenmez. Kartı tarayıcıda açılır ve ana ekrana eklenebilir. Uygulama indirmesi gerekmez.',
+          'Dijital sadakat kartı, kâğıt damga kartının telefondaki karşılığıdır. Müşteri kasadaki QR kodu okutur ve Google ile tek dokunuşta ya da adını ve soyadını yazarak katılır; telefon numarası zorunlu değildir. Kartı tarayıcıda açılır ve ana ekrana eklenebilir. Uygulama indirmesi gerekmez.',
           'Her ziyarette personel kartın QR’ını okutur ya da kart kodunu, telefon numarasını yazar ve damga / puan ekler. Bakiye ödülün bedeline ulaşınca ödül kasada verilir ve bakiyeden düşülür.',
           'Kart yalnız ziyaret ve alışverişle dolar. Yorum ya da puan karşılığında damga verilmez; Google kuralları yorum karşılığında ödüle izin vermez.',
         ],
@@ -131,7 +131,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: BarChart3,
             title: 'Üyeler ve istatistik',
-            body: 'Üye sayısı, son 30 gündeki ziyaretler, tekrar gelen üye oranı ve verilen ödüller. Üyelerin ad, soyad ve telefonu sizde; listeyi kampanya izni tarihleriyle birlikte CSV olarak indirin.',
+            body: 'Üye sayısı, son 30 gündeki ziyaretler, tekrar gelen üye oranı ve verilen ödüller. Üyelerin ad, soyad ve (verdiyse) telefonu sizde; listeyi kampanya izni tarihleriyle birlikte CSV olarak indirin.',
           },
           {
             icon: Palette,
@@ -238,7 +238,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'Definition',
       title: 'What is a digital loyalty card?',
       paragraphs: [
-        'A digital loyalty card is the phone version of a paper stamp card. The customer scans the QR code at the counter and joins with one tap through Google or just by entering their name; no phone number is asked for. The card opens in the browser and can be added to the home screen. No app is needed.',
+        'A digital loyalty card is the phone version of a paper stamp card. The customer scans the QR code at the counter and joins with one tap through Google or by entering their first and last name; a phone number is not required. The card opens in the browser and can be added to the home screen. No app is needed.',
         'On every visit, staff scan the QR on the card or type the card code or phone number and add stamps or points. Once the balance reaches a reward’s cost, the reward is given at the counter and taken off the balance.',
         'The card fills with visits and purchases only. Stamps are never given for a review or a rating; Google does not allow rewards for reviews.',
       ],
@@ -290,7 +290,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: BarChart3,
           title: 'Members and statistics',
-          body: 'Member count, visits in the last 30 days, the share of returning members and rewards given. You keep members’ names and phone numbers; export the list as CSV with the consent dates.',
+          body: 'Member count, visits in the last 30 days, the share of returning members and rewards given. You keep members’ names and (if given) phone numbers; export the list as CSV with the consent dates.',
         },
         {
           icon: Palette,

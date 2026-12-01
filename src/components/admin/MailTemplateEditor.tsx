@@ -159,7 +159,7 @@ const FIELDS_BY_TEMPLATE: Record<string, FieldDef[]> = {
     { key: 'ctaPlanLink', label: 'Plan bağlantısı metni', hint: '"Planları görün"' },
     { key: 'riskFree1', label: 'Güvence etiketi 1', hint: '"14 gün ücretsiz"' },
     { key: 'riskFree2', label: 'Güvence etiketi 2', hint: '"Kredi kartı gerekmez"' },
-    { key: 'riskFree3', label: 'Güvence etiketi 3', hint: '"İstediğiniz zaman iptal"' },
+    { key: 'riskFree3', label: 'Güvence etiketi 3', hint: '"Otomatik çekim yok"' },
     { key: 'calibrationFooter', label: 'Tahmin uyarısı (alt not)', multiline: true, hint: 'Rakamların ziyaretçinin girdiği değerlere dayanan bir tahmin olduğunu söyler' },
   ],
   'roi-admin-notification': [

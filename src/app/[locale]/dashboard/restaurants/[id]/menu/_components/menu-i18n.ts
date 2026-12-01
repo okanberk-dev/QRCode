@@ -69,7 +69,7 @@ const tr = {
     liveHintOk: 'Anladım',
     liveEmpty: 'Menün yayında ama müşterilere gösterilecek ürün yok. Gizli olmayan en az bir ürün ekle.',
     lockedTitle: 'Dijital menü bu işletmede kapalı',
-    lockedBody: 'Mevcut menünü görüntüleyebilirsin; düzenleme ve yayınlama kapalı.',
+    lockedBody: 'Mevcut menünüzü görüntüleyebilirsiniz; düzenleme ve yayınlama kapalı.',
     viewerOnly: 'Bu menüyü yalnızca görüntüleyebilirsin (izleyici rolü).',
     lastChange: 'Son değişiklik',
     publish: 'Yayına al',

@@ -32,6 +32,8 @@ const MODULE_LABEL: Record<LockedModule, { tr: string; en: string }> = {
   externalPlatforms: { tr: 'Google dışı yorum platformları', en: 'Review platforms other than Google' },
 };
 
+const PLURAL_MODULES = new Set<LockedModule>(['surveys', 'externalPlatforms']);
+
 const AI_MODULES = new Set<LockedModule>(['pulseAi', 'aiAnalytics']);
 
 interface Copy {
@@ -50,7 +52,9 @@ function noticeCopy(
 ): Copy | null {
   const tr = locale === 'tr';
   const label = MODULE_LABEL[module][locale];
-  const title = tr ? `${label} bu işletmede kapalı` : `${label} is off for this business`;
+  const plural = PLURAL_MODULES.has(module);
+  const be = plural ? 'are' : 'is';
+  const title = tr ? `${label} bu işletmede kapalı` : `${label} ${be} off for this business`;
   const where = businessName?.trim()
     ? tr
       ? `${businessName.trim()} için`
@@ -76,9 +80,9 @@ function noticeCopy(
         ? `${label} ${lock.planName} paketinde var (${price}). ${
             isTrial ? 'Bu paketi seçtiğinizde' : 'Paketinizi yükselttiğinizde'
           } ${where} hemen açılır.`
-        : `${label} is included in the ${lock.planName} plan (${price}). ${
-            isTrial ? 'Choose this plan and it' : 'Upgrade your plan and it'
-          } turns on ${where} right away.`;
+        : `${label} ${be} included in the ${lock.planName} plan (${price}). ${
+            isTrial ? 'Choose this plan and' : 'Upgrade your plan and'
+          } ${plural ? 'they turn' : 'it turns'} on ${where} right away.`;
       return {
         title,
         body,
@@ -104,7 +108,7 @@ function noticeCopy(
         body: lock.planName
           ? tr
             ? `${label} ${lock.planName} paketinde var. Açmak için işletme sahibinin paketi yükseltmesi gerekiyor.`
-            : `${label} is included in the ${lock.planName} plan. To turn it on, the business owner needs to upgrade the plan.`
+            : `${label} ${be} included in the ${lock.planName} plan. To turn ${plural ? 'them' : 'it'} on, the business owner needs to upgrade the plan.`
           : tr
             ? 'Bu modülü açmak için işletme sahibinin paketi yükseltmesi gerekiyor.'
             : 'To turn this module on, the business owner needs to upgrade the plan.',

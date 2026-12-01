@@ -30,15 +30,15 @@ interface Row {
 const COPY = {
   tr: {
     eyebrow: 'Karşılaştırma',
-    title: 'Planları yan yana karşılaştırın',
-    lead: 'Çekirdek özellikler her planda vardır; planlar işletme sayısı ve açtıkları modüllerle ayrılır.',
-    caption: 'Plan karşılaştırması: işletme sayısı ve her plandaki özellikler',
+    title: 'Paketleri yan yana karşılaştırın',
+    lead: 'Çekirdek özellikler her pakette vardır; paketler işletme sayısı ve açtıkları modüllerle ayrılır.',
+    caption: 'Paket karşılaştırması: işletme sayısı ve her paketteki özellikler',
     feature: 'Özellik',
     businesses: 'İşletme sayısı',
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
-    core: 'Her planda',
+    core: 'Her pakette',
     modules: 'Modüller',
     scroll: 'Tabloyu yana kaydırabilirsiniz.',
   },
@@ -118,13 +118,19 @@ function moduleRows(locale: Locale): Row[] {
     const i = MODULE_ORDER.indexOf(key);
     return i === -1 ? MODULE_ORDER.length : i;
   };
-  return [...modules]
+  const rows: Row[] = [...modules]
     .sort((a, b) => rank(a.key) - rank(b.key))
     .map((m) => ({
       key: m.key,
       label: MODULE_LABELS[m.key]?.[locale] ?? m[locale],
       has: (p: PublicPlan) => p.moduleKeys.includes(m.key),
     }));
+  rows.push({
+    key: 'priority-support',
+    label: locale === 'tr' ? 'Öncelikli destek' : 'Priority support',
+    has: (p: PublicPlan) => p.features.some((f) => /öncelikli destek|priority support/i.test(f)),
+  });
+  return rows;
 }
 
 function Cell({ on, featured, copy }: { on: boolean; featured: boolean; copy: (typeof COPY)[Locale] }) {

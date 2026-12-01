@@ -17,7 +17,7 @@ type Billing = 'monthly' | 'yearly';
 
 const COPY = {
   tr: {
-    heading: 'Plan seçenekleri',
+    heading: 'Paket seçenekleri',
     billingLabel: 'Ödeme dönemi',
     monthly: 'Aylık',
     yearly: 'Yıllık',
@@ -68,7 +68,7 @@ const COPY = {
       `You have ${owned} businesses; this plan covers ${max === 1 ? '1 business' : `up to ${max}`}`,
     preInfo: {
       before: 'By continuing to payment you accept the ',
-      contract: 'Distance Service Agreement',
+      contract: 'Distance Services Agreement',
       middle: ' and the ',
       refund: 'Refund and Cancellation Policy',
       after: '.',

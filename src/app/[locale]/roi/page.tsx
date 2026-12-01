@@ -107,9 +107,9 @@ const COPY = {
     ],
     cta: {
       title: '14 gün ücretsiz deneyin, kendi rakamlarınızı görün',
-      facts: [...TRIAL_FACTS.tr],
+      facts: TRIAL_FACTS.tr.slice(1),
       primary: 'Ücretsiz deneyin',
-      secondary: 'Planları görün',
+      secondary: 'Paketleri görün',
     },
     breadcrumbHome: 'Ana sayfa',
     breadcrumbSelf: 'ROI hesaplayıcı',
@@ -163,7 +163,7 @@ const COPY = {
     ],
     cta: {
       title: 'Try it free for 14 days and see your own numbers',
-      facts: [...TRIAL_FACTS.en],
+      facts: TRIAL_FACTS.en.slice(1),
       primary: 'Start free trial',
       secondary: 'See plans',
     },

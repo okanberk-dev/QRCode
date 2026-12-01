@@ -87,7 +87,7 @@ export const BILLING_COPY = {
   'hero.payNow': { tr: 'Şimdi öde', en: 'Pay now' },
   'hero.changePlan': { tr: 'Paketi değiştir', en: 'Change plan' },
   'hero.extend': { tr: 'Süreyi uzat', en: 'Extend period' },
-  'hero.upgrade': { tr: 'Planı yükselt', en: 'Upgrade plan' },
+  'hero.upgrade': { tr: 'Paketi yükselt', en: 'Upgrade plan' },
   'hero.autoOff': {
     tr: 'Otomatik çekim yok. Her ödeme bir dönem açar; süre bitmeden uzatabilirsiniz.',
     en: 'No automatic charge. Each payment opens one period; extend before it ends.',
@@ -109,7 +109,7 @@ export const BILLING_COPY = {
   'hero.trialToday': { tr: 'Deneme · bugün bitiyor', en: 'Trial · ends today' },
   'hero.periodEnd': { tr: 'Süre bitişi: {date}', en: 'Period ends: {date}' },
   'hero.nextBill': { tr: 'Bir sonraki fatura: {date}', en: 'Next bill: {date}' },
-  'hero.noRenewal': { tr: 'Yenileme planlaması yok', en: 'No renewal scheduled' },
+  'hero.noRenewal': { tr: 'Bitiş tarihi yok', en: 'No renewal scheduled' },
   'price.perMonth': { tr: '/ ay', en: '/ mo' },
   'price.perYear': { tr: '/ yıl', en: '/ yr' },
 
@@ -190,8 +190,8 @@ export const BILLING_COPY = {
     en: 'By pressing “Pay {amount}” you accept the obligation to pay {amount}.',
   },
   'review.trust': { tr: "3D Secure · Kart bilgileri PayNKolay'da girilir", en: 'Card details are entered at PayNKolay · 3D Secure' },
-  'review.legal': { tr: 'Mesafeli Hizmet Sözleşmesi · İade ve İptal Politikası', en: 'Distance Service Agreement · Refund and Cancellation Policy' },
-  'review.distance': { tr: 'Mesafeli Hizmet Sözleşmesi', en: 'Distance Service Agreement' },
+  'review.legal': { tr: 'Mesafeli Hizmet Sözleşmesi · İade ve İptal Politikası', en: 'Distance Services Agreement · Refund and Cancellation Policy' },
+  'review.distance': { tr: 'Mesafeli Hizmet Sözleşmesi', en: 'Distance Services Agreement' },
   'review.refund': { tr: 'İade ve İptal Politikası', en: 'Refund and Cancellation Policy' },
   'review.pastDue': {
     tr: 'Son dönemin ödemesi alınamadı. Bu ödemeyle planınız kesintisiz devam eder.',
@@ -373,7 +373,7 @@ export const BILLING_COPY = {
     en: 'Nothing is deleted; it comes back as it was on a larger plan.',
   },
   'picker.preInfoBefore': { tr: 'Ödemeye geçerek ', en: 'By continuing to payment you accept the ' },
-  'picker.preInfoContract': { tr: 'Mesafeli Hizmet Sözleşmesi’ni', en: 'Distance Service Agreement' },
+  'picker.preInfoContract': { tr: 'Mesafeli Hizmet Sözleşmesi’ni', en: 'Distance Services Agreement' },
   'picker.preInfoMiddle': { tr: ' ve ', en: ' and the ' },
   'picker.preInfoRefund': { tr: 'İade ve İptal Politikası’nı', en: 'Refund and Cancellation Policy' },
   'picker.preInfoAfter': { tr: ' kabul edersiniz.', en: '.' },

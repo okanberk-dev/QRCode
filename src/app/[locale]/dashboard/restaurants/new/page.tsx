@@ -66,7 +66,7 @@ export default async function NewRestaurantPage({ params }: PageProps) {
               href={`/${locale}/dashboard/account?section=billing`}
               className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
             >
-              {isTr ? 'Planı yükselt' : 'Upgrade plan'}
+              {isTr ? 'Paketi yükselt' : 'Upgrade plan'}
             </Link>
             <Link
               href={`/${locale}/dashboard/restaurants`}

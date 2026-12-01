@@ -187,7 +187,7 @@ const COPY = {
       title: 'Yorum bağlantılarınızı tek panelde toplayın',
       facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
-      secondary: 'Planları görün',
+      secondary: 'Paketleri görün',
     },
     itemListName: 'Buaze’nin desteklediği yorum platformları',
     breadcrumbHome: 'Ana sayfa',

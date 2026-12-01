@@ -138,17 +138,17 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
     icon: 'billing',
     tr: {
       title: 'Faturalandırma',
-      desc: '14 günlük deneme, aylık abonelik, faturalar ve iptal.',
-      seoTitle: 'Faturalandırma: deneme, abonelik, fatura ve iptal',
+      desc: '14 günlük deneme, paketler, kartla ödeme ve faturalar.',
+      seoTitle: 'Faturalandırma: deneme, paketler, ödeme ve fatura',
       seoDescription:
-        'Kredi kartı istemeyen 14 günlük ücretsiz deneme, USD ile aylık abonelik, faturaları görme, kartı değiştirme, aboneliği iptal etme ve yıllık ödeme.',
+        'Kredi kartı istemeyen 14 günlük ücretsiz deneme, KDV dahil TL fiyatlar, kartla bir aylık ya da yıllık ödeme (otomatik çekim yok), süre uzatma ve faturalar.',
     },
     en: {
       title: 'Billing',
-      desc: 'The 14-day trial, monthly subscription, invoices and cancelling.',
-      seoTitle: 'Billing: trial, plans, invoices and cancelling',
+      desc: 'The 14-day trial, plans, card payments and invoices.',
+      seoTitle: 'Billing: trial, plans, card payments and invoices',
       seoDescription:
-        'The 14-day free trial with no credit card, monthly subscriptions in USD, viewing invoices, changing your card, cancelling your plan and paying yearly.',
+        'The 14-day free trial with no credit card, Turkish lira prices with VAT, one-month or one-year card payments with no automatic charge, extending the period and invoices.',
     },
   },
   {

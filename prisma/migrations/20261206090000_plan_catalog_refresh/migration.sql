@@ -36,7 +36,7 @@ UPDATE "subscription_plans" SET
   "descriptionEn" = 'AI, a loyalty card and surveys for up to 3 businesses.',
   "price_try" = 999, "price_yearly_try" = 9990,
   "price_usd" = 20, "price_yearly_usd" = 200,
-  "features_tr" = '["Başlangıç planındaki her şey","Pulse AI yanıt taslakları","Yapay zekâyla yorum temaları ve haftalık içgörü","Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC","Müşteri anketleri","Şubeler arası geçiş, şube raporu ve ortak sadakat kartı"]'::JSONB,
+  "features_tr" = '["Başlangıç paketindeki her şey","Pulse AI yanıt taslakları","Yapay zekâyla yorum temaları ve haftalık içgörü","Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC","Müşteri anketleri","Şubeler arası geçiş, şube raporu ve ortak sadakat kartı"]'::JSONB,
   "features_en" = '["Everything in Starter","Pulse AI reply drafts","AI review themes and a weekly insight","Digital loyalty card: stamps or points, counter screen, NFC","Customer surveys","Switching between branches, branch report and a shared loyalty card"]'::JSONB,
   "module_keys" = ARRAY['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty']::TEXT[], "modules_managed" = TRUE,
   "max_businesses" = 3, "updated_at" = NOW()
@@ -49,7 +49,7 @@ UPDATE "subscription_plans" SET
   "descriptionEn" = 'For growing chains and groups, up to 10 businesses.',
   "price_try" = 2499, "price_yearly_try" = 24990,
   "price_usd" = 50, "price_yearly_usd" = 500,
-  "features_tr" = '["Büyüme planındaki her şey","Google yorumlarına panelden yanıt (Google erişimi açıldığında)","Öncelikli destek"]'::JSONB,
+  "features_tr" = '["Büyüme paketindeki her şey","Google yorumlarına panelden yanıt (Google erişimi açıldığında)","Öncelikli destek"]'::JSONB,
   "features_en" = '["Everything in Growth","Reply to Google reviews from the panel (once Google opens access)","Priority support"]'::JSONB,
   "module_keys" = ARRAY['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'googleReviews']::TEXT[], "modules_managed" = TRUE,
   "max_businesses" = 10, "updated_at" = NOW()

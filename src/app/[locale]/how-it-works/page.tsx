@@ -70,7 +70,7 @@ const COPY = {
     lead:
       'Panelden QR kodunuzu oluşturursunuz, müşteriniz puan verir, size gelen geri bildirimi tek yerden yanıtlarsınız. Teknik bilgi gerekmez.',
     heroPrimary: 'Ücretsiz deneyin',
-    heroSecondary: 'Planları görün',
+    heroSecondary: 'Paketleri görün',
     stepsEyebrow: 'Dört adım',
     stepsTitle: 'Kurulumdan ilk yanıta',
     stepsLead: 'Her adım panelde çalışan bir özelliği anlatır. Yanlarındaki görseller örnek ekrandır.',
@@ -163,9 +163,9 @@ const COPY = {
     ],
     cta: {
       title: 'Buaze’yi 14 gün ücretsiz deneyin',
-      facts: [...TRIAL_FACTS.tr],
+      facts: TRIAL_FACTS.tr.slice(1),
       primary: 'Ücretsiz deneyin',
-      secondary: 'Planları görün',
+      secondary: 'Paketleri görün',
     },
     breadcrumbHome: 'Ana sayfa',
     breadcrumbSelf: 'Nasıl çalışır',
@@ -272,7 +272,7 @@ const COPY = {
     ],
     cta: {
       title: 'Try Buaze free for 14 days',
-      facts: [...TRIAL_FACTS.en],
+      facts: TRIAL_FACTS.en.slice(1),
       primary: 'Start free trial',
       secondary: 'See plans',
     },

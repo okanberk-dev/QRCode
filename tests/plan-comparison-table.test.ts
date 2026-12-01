@@ -82,11 +82,11 @@ test('homepage teaser: at most three differences per plan, derived from modules'
   assert.equal(s.length, 3);
   assert.ok(s.includes('Dijital QR menü'));
   const g = keyDifferences(growth, starter, 'tr');
-  assert.equal(g[0], 'Başlangıç planındaki her şey');
+  assert.equal(g[0], 'Başlangıç paketindeki her şey');
   assert.ok(g.includes('Pulse AI yanıt taslakları'));
   assert.ok(g.length <= 3);
   const z = keyDifferences(scale, growth, 'tr');
-  assert.deepEqual(z, ['Büyüme planındaki her şey', 'Google yorumlarına panelden yanıt (Google erişimi açıldığında)']);
+  assert.deepEqual(z, ['Büyüme paketindeki her şey', 'Google yorumlarına panelden yanıt (Google erişimi açıldığında)']);
   const en = keyDifferences(planFrom('growth', 'en'), planFrom('starter', 'en'), 'en');
   assert.equal(en[0], 'Everything in Starter');
 });

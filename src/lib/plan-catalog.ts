@@ -87,7 +87,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     maxBusinesses: 3,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty'],
     featuresTr: [
-      'Başlangıç planındaki her şey',
+      'Başlangıç paketindeki her şey',
       'Pulse AI yanıt taslakları',
       'Yapay zekâyla yorum temaları ve haftalık içgörü',
       'Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC',
@@ -119,7 +119,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     maxBusinesses: 10,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'googleReviews'],
     featuresTr: [
-      'Büyüme planındaki her şey',
+      'Büyüme paketindeki her şey',
       'Google yorumlarına panelden yanıt (Google erişimi açıldığında)',
       'Öncelikli destek',
     ],

@@ -21,12 +21,12 @@ type Locale = 'tr' | 'en';
 const COPY = {
   tr: {
     title: 'Paketler ve fiyatlar',
-    lead: 'QR geri bildirim akışı, yorum yönlendirme ve e-postayla yanıt her plandadır; planlar işletme sayısı ve açtıkları modüllerle ayrılır.',
+    lead: 'QR geri bildirim akışı, yorum yönlendirme ve e-postayla yanıt her pakette vardır; paketler işletme sayısı ve açtıkları modüllerle ayrılır.',
     perMonth: '/ay',
     vat: 'KDV dahil',
     recommended: 'Önerilen',
     compare: 'Tüm özellikleri karşılaştırın',
-    everything: (name: string) => `${name} planındaki her şey`,
+    everything: (name: string) => `${name} paketindeki her şey`,
     core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
   en: {

@@ -14,6 +14,8 @@ import ComparisonTable, {
 } from '@/components/marketing/commercial/ComparisonTable';
 import { BTN_DARK, BTN_OUTLINE, CONTAINER, SECTION_Y, TEXT_LINK } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
+import { getActivePlans } from '@/lib/subscription-plans';
+import { cheapestPlanFor, formatPlanPrice } from '@/lib/plan-offer';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
@@ -58,7 +60,7 @@ export async function generateMetadata({
   };
 }
 
-function buildCopy(locale: 'tr' | 'en') {
+function buildCopy(locale: 'tr' | 'en', from: string) {
   const tr = locale === 'tr';
   const columns: ComparisonColumn[] = [
     { key: 'buaze', label: 'Buaze', highlight: true },
@@ -134,7 +136,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Maliyet',
           cells: {
-            buaze: { kind: 'text', text: '14 gün ücretsiz; paketler ₺499/ay’dan başlar' },
+            buaze: { kind: 'text', text: from ? `14 gün ücretsiz; paketler ${from}/ay’dan başlar` : '14 gün ücretsiz' },
             qr: { kind: 'text', text: 'Ücretsiz' },
             sheet: { kind: 'text', text: 'Mevcut lisansınız' },
             paper: { kind: 'text', text: 'Baskı maliyeti' },
@@ -208,7 +210,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Cost',
           cells: {
-            buaze: { kind: 'text', text: '14 days free; plans start at ₺499/month' },
+            buaze: { kind: 'text', text: from ? `14 days free; plans start at ${from}/month` : '14 days free' },
             qr: { kind: 'text', text: 'Free' },
             sheet: { kind: 'text', text: 'Your existing licence' },
             paper: { kind: 'text', text: 'Printing costs' },
@@ -223,7 +225,7 @@ function buildCopy(locale: 'tr' | 'en') {
         lead:
           'Statik QR kod, Excel tablosu ve kâğıt form bazı işletmeler için yeterlidir. Hangisinin ne zaman yettiğini ve Buaze’nin neyi farklı yaptığını tek tabloda görün.',
         heroPrimary: 'Ücretsiz deneyin',
-        heroSecondary: 'Planları görün',
+        heroSecondary: 'Paketleri görün',
         tableEyebrow: 'Yan yana',
         tableTitle: 'Dört yöntem, aynı sorular',
         tableLead:
@@ -327,7 +329,14 @@ export default async function ComparePage({
   const { locale: rawLocale } = await params;
   const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
   const base = `/${locale}`;
-  const copy = buildCopy(locale);
+  let from = '';
+  try {
+    const first = cheapestPlanFor(await getActivePlans(locale), {});
+    if (first) from = formatPlanPrice(first, locale);
+  } catch {
+    from = '';
+  }
+  const copy = buildCopy(locale, from);
 
   const breadcrumb = {
     '@context': 'https://schema.org',

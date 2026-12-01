@@ -44,7 +44,7 @@ describe('plan data for conversion mails', () => {
   it('splits the "everything in" line off a higher tier and keeps the rest as bullets', () => {
     const growth = PLAN_CATALOG.find((p) => p.key === 'growth')!;
     const tr = planHighlights(growth.featuresTr, 3);
-    assert.equal(tr.base, 'Başlangıç planındaki her şey');
+    assert.equal(tr.base, 'Başlangıç paketindeki her şey');
     assert.deepEqual(tr.items, growth.featuresTr.slice(1, 4));
     const en = planHighlights(growth.featuresEn, 2);
     assert.equal(en.base, 'Everything in Starter');
@@ -136,7 +136,7 @@ describe('conversion mail rendering', () => {
     assert.match(html, /3 işletmeye kadar/);
     assert.match(html, /Pulse AI yanıt taslakları/);
     assert.match(html, /otomatik çekim yoktur/);
-    assert.match(html, /kalan deneme günleriniz kaybolmaz/);
+    assert.match(html, /kalan deneme günleriniz ücretli döneme eklenir/);
     assert.doesNotMatch(html, /Pulse (Starter|Pro)|%50|webhook|OAuth|organik/i);
     assert.doesNotMatch(html, /\+100%/, 'no growth stat for a trial');
     assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · 3 işletmeye kadar/);

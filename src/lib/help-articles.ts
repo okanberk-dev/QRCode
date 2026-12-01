@@ -261,7 +261,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Deneme süresinde kart bilgisi gerekiyor mu?',
-            a: 'Hayır. 14 günlük deneme kart bilgisi olmadan başlar. Ücretli plana geçmek isterseniz **Hesabım → Plan ve faturalama** bölümünden kartla ödersiniz. Paketler Başlangıç (499 TL/ay), Büyüme (999 TL/ay) ve Zincir (2.499 TL/ay) paketleridir; fiyatlara KDV dahildir. Her ödeme bir ay ya da bir yıl (10 aylık tutar) açar, otomatik çekim yapılmaz.',
+            a: 'Hayır. 14 günlük deneme kart bilgisi olmadan başlar. Ücretli pakete geçmek isterseniz **Hesabım → Plan ve faturalama** bölümünden kartla ödersiniz. Paketler ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır; fiyatlara KDV dahildir. Her ödeme bir ay ya da bir yıl (10 aylık tutar) açar, otomatik çekim yapılmaz.',
           },
           {
             q: 'Deneme amaçlı gönderdiğim geri bildirimler raporlarımı etkiler mi?',
@@ -323,7 +323,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Do I need a card during the trial?',
-            a: 'No. The 14-day trial starts without card details. To move to a paid plan, pay by card from **Account → Plan & billing**. The plans are Starter (499 TL/month), Growth (999 TL/month) and Scale (2,499 TL/month); Turkish lira prices include VAT. Each payment opens one month or one year (ten months of the monthly price), and nothing is charged automatically.',
+            a: 'No. The 14-day trial starts without card details. To move to a paid plan, pay by card from **Account → Plan & billing**. The plans and current prices are on the [pricing page](/en/pricing); Turkish lira prices include VAT. Each payment opens one month or one year (ten months of the monthly price), and nothing is charged automatically.',
           },
           {
             q: 'Does feedback I send while testing affect my reports?',
@@ -864,7 +864,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Deneme süresinde kart bilgisi vermem gerekiyor mu?',
-            a: 'Hayır. Deneme kart bilgisi olmadan başlar; ücretli plana geçtiğinizde ödeme adımı açılır.',
+            a: 'Hayır. Deneme kart bilgisi olmadan başlar; ücretli pakete geçtiğinizde ödeme adımı açılır.',
           },
           {
             q: 'Kurulumda takıldım; nereden yardım alabilirim?',
@@ -3162,7 +3162,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Yalnızca hesap sahibinin yapabildikleri',
             items: [
               'Ekip arkadaşı davet etmek ve ekipten çıkarmak.',
-              'Planı yükseltmek, aboneliği yönetmek ve iptal etmek.',
+              'Paketi yükseltmek, aboneliği yönetmek ve iptal etmek.',
               'Bir işletmeyi silmek.',
             ],
           },
@@ -3186,7 +3186,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Ekip üyelerim faturalandırmayı yönetebilir mi?',
-            a: 'Hayır. Planı yükseltmek, aboneliği yönetmek ve iptal etmek yalnızca hesap sahibine açıktır.',
+            a: 'Hayır. Paketi yükseltmek, aboneliği yönetmek ve iptal etmek yalnızca hesap sahibine açıktır.',
           },
           {
             q: 'Görüntüleyici yanıt yazabilir mi?',
@@ -3677,14 +3677,14 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
   /* --------------------------- Faturalandırma ------------------------ */
   ...pair('billing', 10, 'plans-trial-upgrade', {
     tr: {
-      title: 'Ücretsiz deneme ve plana geçiş',
+      title: 'Ücretsiz deneme ve pakete geçiş',
       excerpt:
-        '14 günlük deneme kredi kartı istemeden başlar. Deneme bitmeden aylık plana geçebilirsiniz; süre dolduğunda panele giriş, plan alınana kadar durur.',
-      tags: ['deneme süresi', 'plan', 'abonelik', 'fiyat', 'yükseltme'],
+        '14 günlük deneme kredi kartı istemeden başlar. Deneme bitmeden aylık pakete geçebilirsiniz; süre dolduğunda panele giriş, paket alınana kadar durur.',
+      tags: ['deneme süresi', 'paket', 'abonelik', 'fiyat', 'yükseltme'],
       body: {
-        lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve ücretli plana nasıl geçeceğinizi anlatır.',
+        lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve ücretli pakete nasıl geçeceğinizi anlatır.',
         keyInsight:
-          'Deneme kart bilgisi olmadan başlar; ücretli plana **Hesabım → Plan ve faturalama** bölümündeki **Planı yükselt** düğmesiyle geçersiniz.',
+          'Deneme kart bilgisi olmadan başlar; ücretli pakete **Hesabım → Plan ve faturalama** bölümündeki **Paketi yükselt** düğmesiyle geçersiniz.',
         sections: [
           {
             title: 'Deneme süresince',
@@ -3696,15 +3696,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ],
           },
           {
-            title: 'Plana geçme',
+            title: 'Pakete geçme',
             paragraphs: [
-              '**Hesabım → Plan ve faturalama** bölümünde **Planı yükselt** düğmesine basın ve planınızı seçin. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar. Planlar ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
+              '**Hesabım → Plan ve faturalama** bölümünde **Paketi yükselt** düğmesine basın ve paketinizi seçin. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar. Paketler ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
             ],
           },
           {
             title: 'Deneme biterse',
             paragraphs: [
-              `Deneme süresi dolduğunda panele girdiğinizde fiyatlandırma sayfası açılır; plan alana kadar panel kullanılamaz, verileriniz otomatik olarak silinmez. Planı bu sayfadan kartla alabilir ya da [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
+              `Deneme süresi dolduğunda panele girdiğinizde fiyatlandırma sayfası açılır; paket alana kadar panel kullanılamaz, verileriniz otomatik olarak silinmez. Paketi bu sayfadan kartla alabilir ya da [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
             ],
           },
         ],
@@ -3712,16 +3712,16 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'Deneme bitiş tarihi biliniyor.',
           'QR akışı gerçek müşterilerle denendi.',
           'Ekip davet edildi.',
-          'Plan, deneme bitmeden seçildi.',
+          'Paket, deneme bitmeden seçildi.',
         ],
         faq: [
           {
             q: 'Deneme için kredi kartı gerekiyor mu?',
-            a: 'Hayır. Deneme kart bilgisi olmadan başlar; kart bilgisi yalnızca plana geçerken istenir.',
+            a: 'Hayır. Deneme kart bilgisi olmadan başlar; kart bilgisi yalnızca pakete geçerken istenir.',
           },
           {
-            q: 'Planlar arasında özellik farkı var mı?',
-            a: `Planların kapsamı ve fiyatları fiyatlandırma sayfasında yer alır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+            q: 'Paketler arasında özellik farkı var mı?',
+            a: `Paketlerin kapsamı ve fiyatları fiyatlandırma sayfasında yer alır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
           },
           {
             q: 'Fiyatlar hangi para biriminde?',
@@ -3900,7 +3900,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       title: 'Aylık ve yıllık ödeme',
       excerpt:
         'Paketinizi aylık ya da yıllık olarak panelden kartla ödersiniz. Hangi durumda hangisinin uygun olduğuna dair notlar.',
-      tags: ['aylık', 'yıllık', 'plan', 'ödeme', 'abonelik'],
+      tags: ['aylık', 'yıllık', 'paket', 'ödeme', 'abonelik'],
       body: {
         lead: 'Ödeme döngüsü seçimi yalnızca fiyat değil, esneklik kararıdır. Aylık ödeme, iş modeli henüz oturmamış işletmeye esneklik sağlar; yıllık ödeme ise uzun süreli kullanımı planlayanlar içindir.',
         keyInsight:
@@ -3938,7 +3938,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Evet. Bir sonraki ödemenizde yıllık seçeneğini seçmeniz yeterlidir; yeni süre mevcut dönemin sonuna eklenir.',
           },
           {
-            q: 'Yıllık planı erken iptal edersem ne olur?',
+            q: 'Yıllık paketi erken iptal edersem ne olur?',
             a: 'İade ve cayma koşulları [İade ve İptal Politikası](/tr/iade-iptal-politikasi) sayfasında açıklanır.',
           },
         ],

@@ -45,3 +45,7 @@ WHERE "key" = 'upgrade-suggestion'
     $q$${restaurantName} için ${feedbackCount} yorum topladınız. Bu hacimde yorumu manuel takip etmek yorucu olabilir — Buaze Pro size birkaç önemli alan açıyor:$q$,
     $q$You've collected ${feedbackCount} reviews for ${restaurantName}. At this volume, manual tracking gets tiring — Buaze Pro opens up several useful areas:$q$
   );
+
+-- roi-customer-report: the third reassurance label no longer promises "cancel anytime" (there is no auto-charge).
+UPDATE "mail_templates" SET "content" = "content" - 'riskFree3'
+WHERE "key" = 'roi-customer-report' AND "content"->>'riskFree3' IN ($q$İstediğiniz zaman iptal$q$, $q$Cancel anytime$q$);

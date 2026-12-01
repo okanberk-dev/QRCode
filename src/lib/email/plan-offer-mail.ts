@@ -10,8 +10,8 @@ import type { PublicPlan } from '@/lib/subscription-plans';
 
 export type MailPlan = OfferPlan & Pick<PublicPlan, 'features' | 'isFeatured'>;
 
-/** "Başlangıç planındaki her şey" / "Everything in Starter" — the lead line of a higher tier. */
-const BASE_LINE = /planındaki her şey|^everything in\b/i;
+/** "Başlangıç paketindeki her şey" / "Everything in Starter" — the lead line of a higher tier. */
+const BASE_LINE = /paketindeki her şey|planındaki her şey|^everything in\b/i;
 
 /** A plan's bullets: the "everything in …" lead line split off, then at most `max` bullets. */
 export function planHighlights(features: readonly string[], max = 3): { base: string | null; items: string[] } {

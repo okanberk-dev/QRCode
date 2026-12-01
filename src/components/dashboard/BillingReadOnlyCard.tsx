@@ -167,7 +167,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   }, [isTr]);
 
   // §44 Stage 148 (§38.228) — Owner-side plan picker modal for self-service
-  // plan choice. Opened by "Planı yükselt" / "Paketi değiştir". Fetches the
+  // plan choice. Opened by "Paketi yükselt" / "Paketi değiştir". Fetches the
   // public plan catalog (/api/plans) lazily on open so the card mount stays
   // cheap. Each card-payable tier opens the PayNKolay checkout.
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -431,18 +431,18 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             {/* §44 PayNKolay: each payment buys one period; there is no
                 automatic charge, so a card subscriber extends from here. */}
             {needsPayment ? (
-              <a href={`/billing/${locale}/checkout?intent=renew`} className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-0">
+              <a href={`/billing/${locale}/checkout?intent=renew`} className="bz-btn-primary inline-flex items-center">
                 {billingText('hero.payNow', locale)}
               </a>
             ) : extendHref ? (
-              <a href={extendHref} rel="nofollow" className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-0">
+              <a href={extendHref} rel="nofollow" className="bz-btn-primary inline-flex items-center">
                 {billingText('hero.extend', locale)}
               </a>
             ) : null}
             <button
               type="button"
               onClick={handleOpenPicker}
-              className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex min-h-[44px] items-center sm:min-h-0`}
+              className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
             >
               {billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
             </button>

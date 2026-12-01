@@ -358,6 +358,8 @@ export interface FeaturePlanNote extends OfferQuery {
   extra?: { tr: string; en: string };
   /** Set false when the free trial does not cover the whole feature. */
   trial?: boolean;
+  /** Replaces the whole generated text with one custom sentence. */
+  only?: { tr: string; en: string };
 }
 
 /** "Which plan?" note near the closing CTA. Renders nothing without plans. */
@@ -371,8 +373,10 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
   if (plans.length === 0) return null;
   const tr = locale === 'tr';
   const query: OfferQuery = { module: note.module, minBusinesses: note.minBusinesses };
-  let sentence: string;
-  if (note.everyPlan || (!note.module && !note.minBusinesses)) {
+  let sentence = '';
+  if (note.only) {
+    sentence = tr ? note.only.tr : note.only.en;
+  } else if (note.everyPlan || (!note.module && !note.minBusinesses)) {
     const first = cheapestPlanFor(plans, {});
     if (!first) return null;
     const price = formatPlanPrice(first, locale);
@@ -400,8 +404,8 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
     }
   }
   const parts = [sentence];
-  if (note.trial !== false) parts.push(tr ? '14 günlük ücretsiz denemede açıktır.' : 'It is open during the 14-day free trial.');
-  if (note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
+  if (!note.only && note.trial !== false) parts.push(tr ? 'Bu özellik 14 günlük ücretsiz denemede de açıktır.' : 'This feature is also open during the 14-day free trial.');
+  if (!note.only && note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
   const shared = SHARED[locale];
   return (
     <section aria-label={tr ? 'Hangi pakette?' : 'Which plan?'} className="rt-container pb-8">

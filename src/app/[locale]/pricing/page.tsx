@@ -42,9 +42,9 @@ import type { Locale } from '@/lib/translations';
 
 const META = {
   tr: {
-    title: 'Fiyatlandırma: planlar ve 14 gün ücretsiz deneme',
+    title: 'Fiyatlandırma: paketler ve 14 gün ücretsiz deneme',
     description:
-      'Buaze planlarını ve KDV dahil Türk lirası fiyatlarını karşılaştırın. 14 gün ücretsiz deneyin; kredi kartı gerekmez, otomatik çekim yoktur.',
+      'Buaze paketlerini ve KDV dahil Türk lirası fiyatlarını karşılaştırın. 14 gün ücretsiz deneyin; kredi kartı gerekmez, otomatik çekim yoktur.',
   },
   en: {
     title: 'Pricing: plans and a 14-day free trial',
@@ -90,13 +90,13 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   if (locale === 'tr') {
     return {
       eyebrow: 'Fiyatlandırma',
-      title: 'Planlar ve fiyatlar',
-      lead: `Planlar kapsadıkları işletme sayısı ve açtıkları modüllerle ayrılır${
-        menuEverywhere ? '; QR menü her planda vardır' : ''
+      title: 'Paketler ve fiyatlar',
+      lead: `Paketler kapsadıkları işletme sayısı ve açtıkları modüllerle ayrılır${
+        menuEverywhere ? '; QR menü her pakette vardır' : ''
       }. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
       ticks: TRIAL_FACTS.tr,
       empty: {
-        title: 'Planlar şu anda güncelleniyor',
+        title: 'Paketler şu anda güncelleniyor',
         body: 'Güncel fiyatları kısa süre içinde burada göreceksiniz. Bu arada 14 günlük ücretsiz denemeyi başlatabilir ya da fiyatlar için bize yazabilirsiniz.',
         trial: '14 gün ücretsiz deneyin',
         contact: 'Bize yazın',
@@ -104,9 +104,9 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
       paymentNote:
         'Kartla ödemeden önce ücretsiz hesabınızı açın ve giriş yapın; ödeme PayNKolay’ın güvenli kart sayfasında, Türk lirası olarak alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz, dönem bitmeden panelden uzatırsınız.',
       included: {
-        eyebrow: 'Her planda',
-        title: 'Her planda bulunanlar',
-        lead: 'Hangi planı seçerseniz seçin, aşağıdaki özellikler hesabınızda açıktır.',
+        eyebrow: 'Her pakette',
+        title: 'Her pakette bulunanlar',
+        lead: 'Hangi paketi seçerseniz seçin, aşağıdaki özellikler hesabınızda açıktır.',
         items: [
           {
             icon: QrCode,
@@ -140,8 +140,8 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
           },
           {
             icon: Users,
-            title: 'Ekip ve işletmeler arası geçiş',
-            body: 'Ekibinizi yönetici, personel ya da görüntüleyici rolüyle davet edin. Planınız birden çok işletmeyi kapsıyorsa aralarında tek tıkla geçin.',
+            title: 'Ekip yönetimi',
+            body: 'Ekibinizi yönetici, personel ya da görüntüleyici rolüyle davet edin.',
             href: '/features',
           },
           {
@@ -245,8 +245,8 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         },
         {
           icon: Users,
-          title: 'Teams and switching businesses',
-          body: 'Invite your team as managers, staff or viewers. If your plan covers several businesses, switch between them in one click.',
+          title: 'Team management',
+          body: 'Invite your team as managers, staff or viewers.',
           href: '/features',
         },
         {
@@ -299,7 +299,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   };
 }
 
-/** "Planlar arasındaki fark ne?" from the catalog (src/lib/plan-catalog.ts). */
+/** "Paketler arasındaki fark ne?" from the catalog (src/lib/plan-catalog.ts). */
 function planDifferenceAnswer(locale: 'tr' | 'en'): string {
   const [starter, growth, scale] = (['starter', 'growth', 'scale'] as const).map(
     (key) => PLAN_CATALOG.find((p) => p.key === key)!,
@@ -319,7 +319,7 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde paneli kullanmaya devam etmek için aylık ya da yıllık bir plan seçersiniz.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde paneli kullanmaya devam etmek için aylık ya da yıllık bir paket seçersiniz.',
       },
       {
         q: 'Ödemeyi nasıl yapıyorum?',
@@ -327,7 +327,7 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
       },
       {
         q: 'Yıllık ödeme yapabilir miyim?',
-        a: 'Evet. Plan kartlarında “Yıllık”ı seçip kartla ödeyebilirsiniz; yıllık ödeme 12 ay yerine 10 ayın fiyatıdır.',
+        a: 'Evet. Paket kartlarında “Yıllık”ı seçip kartla ödeyebilirsiniz; yıllık ödeme 12 ay yerine 10 ayın fiyatıdır.',
       },
       {
         q: 'Aboneliğimi nasıl bitiririm?',
@@ -342,7 +342,7 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
         a: `${SUPPORT_EMAIL} adresine ya da iletişim formuna yazabilirsiniz. ${SUPPORT_HOURS.tr} Yardım merkezinde Türkçe ve İngilizce rehberler bulunur.`,
       },
       {
-        q: 'Planlar arasındaki fark ne?',
+        q: 'Paketler arasındaki fark ne?',
         a: planDifferenceAnswer('tr'),
       },
       {
@@ -382,7 +382,7 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
     },
     {
       q: 'Which currency are prices in?',
-      a: 'This page shows prices in US dollars for reference; they are close to the Turkish lira price. Your card is charged in Turkish lira, VAT included, and the card page shows the exact amount.',
+      a: 'This page shows prices in US dollars for reference. Your card is charged in Turkish lira, VAT included, and the card page shows the exact amount.',
     },
   ];
 }
@@ -392,23 +392,26 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
  * PayNKolay charges). `tryPlans` are the Turkish projections (they carry
  * `tryPrices`); names follow the page's language. No AggregateRating (§51).
  */
-function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: string) {
+function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: string, locale: 'tr' | 'en') {
   const names = new Map(pagePlans.map((p) => [p.id, p.name] as const));
-  return tryPlans
-    .filter((p) => p.tryPrices && effectiveMonthlyPrice(p) > 0)
+  // English page: offers match the visible USD prices; Turkish page: TRY.
+  const usd = locale === 'en';
+  const currency = usd ? 'USD' : 'TRY';
+  return (usd ? pagePlans : tryPlans)
+    .filter((p) => (usd ? effectiveMonthlyPrice(p) > 0 : p.tryPrices && effectiveMonthlyPrice(p) > 0))
     .map((p) => {
       const price = effectiveMonthlyPrice(p);
       return {
         '@type': 'Offer',
         name: names.get(p.id) ?? p.name,
         price,
-        priceCurrency: 'TRY',
+        priceCurrency: currency,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           price,
-          priceCurrency: 'TRY',
+          priceCurrency: currency,
           billingDuration: 'P1M',
-          valueAddedTaxIncluded: true,
+          ...(usd ? {} : { valueAddedTaxIncluded: true }),
         },
         url,
         availability: 'https://schema.org/InStock',
@@ -436,7 +439,7 @@ export default async function PricingPage({
   const tryPlans = locale === 'tr' ? plans : await getActivePlans('tr');
 
   const pageUrl = `${SITE_URL}/${locale}/pricing`;
-  const offers = buildOffers(tryPlans, plans, `${pageUrl}#plans`);
+  const offers = buildOffers(tryPlans, plans, `${pageUrl}#plans`, locale);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
