@@ -26,6 +26,8 @@ const COPY = {
     vat: 'KDV dahil',
     recommended: 'Önerilen',
     compare: 'Tüm özellikleri karşılaştırın',
+    freeAfterTrial:
+      'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
     everything: (name: string) => `${name} paketindeki her şey`,
     core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
@@ -36,6 +38,8 @@ const COPY = {
     vat: 'VAT included',
     recommended: 'Recommended',
     compare: 'Compare all features',
+    freeAfterTrial:
+      'When the trial ends and you have one business, you continue on the free plan: one business and links to Google only.',
     everything: (name: string) => `Everything in ${name}`,
     core: [`QR feedback and links to ${REVIEW_PLATFORM_COUNT} review platforms`, 'Feedback inbox and e-mail replies'],
   },
@@ -139,6 +143,7 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
 
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p className="text-[15px] text-[#525252]">{trialFactsLine(locale)}</p>
+          <p className="max-w-[640px] text-[14px] leading-[1.6] text-[#737373]">{copy.freeAfterTrial}</p>
           <Link className="rt-link-arrow" href={`${base}/pricing`}>
             {copy.compare}
           </Link>

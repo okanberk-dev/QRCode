@@ -1,10 +1,11 @@
 // g4 — lifecycle & onboarding mails (welcome, trial-ending, upgrade-suggestion,
-// plan-ending-reminder, qr-not-downloaded, first-feedback-tips).
+// plan-ending-reminder, free-plan-started, qr-not-downloaded, first-feedback-tips).
 import { renderWelcome } from '../../../src/lib/email/templates/welcome';
 import { renderTrialEnding } from '../../../src/lib/email/templates/trial-ending';
 import { renderUpgradeSuggestion } from '../../../src/lib/email/templates/upgrade-suggestion';
 import { renderPlanEndingReminder } from '../../../src/lib/email/templates/plan-ending-reminder';
 import { planEndingRenewUrl } from '../../../src/lib/plan-ending-rules';
+import { renderFreePlanStarted } from '../../../src/lib/email/templates/free-plan-started';
 import { renderQrNotDownloaded } from '../../../src/lib/email/templates/qr-not-downloaded';
 import { renderFirstFeedbackTips } from '../../../src/lib/email/templates/first-feedback-tips';
 import { PLAN_CATALOG } from '../../../src/lib/plan-catalog';
@@ -214,6 +215,26 @@ export const FIXTURES_G4: MailFixture[] = [
         },
         locale,
       ),
+  },
+
+  // ── free-plan-started ────────────────────────────────────────────────
+  {
+    id: 'free-plan-started',
+    template: 'free-plan-started',
+    render: (locale) =>
+      renderFreePlanStarted({ firstName: 'Mert', reason: 'trial', pricingUrl: `${APP_URL}/${locale}/pricing` }, locale),
+  },
+  {
+    id: 'free-plan-started:plan-no-name',
+    template: 'free-plan-started',
+    render: (locale) =>
+      renderFreePlanStarted({ firstName: null, reason: 'plan', pricingUrl: `${APP_URL}/${locale}/pricing` }, locale),
+  },
+  {
+    id: 'free-plan-started:stress',
+    template: 'free-plan-started',
+    stress: true,
+    render: (locale) => renderFreePlanStarted({ firstName: LONG_WORD, reason: 'plan', pricingUrl: LONG_URL }, locale),
   },
 
   // ── qr-not-downloaded ────────────────────────────────────────────────

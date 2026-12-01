@@ -793,6 +793,7 @@ export const MAIL_INLINE_DEFAULTS: Record<
   'first-feedback-tips': LIFECYCLE_INLINE_DEFAULTS['first-feedback-tips'],
   'upgrade-suggestion': LIFECYCLE_INLINE_DEFAULTS['upgrade-suggestion'],
   'plan-ending-reminder': LIFECYCLE_INLINE_DEFAULTS['plan-ending-reminder'],
+  'free-plan-started': LIFECYCLE_INLINE_DEFAULTS['free-plan-started'],
   // CLAUDE.md §42 Phase 3 — audit-completed bildirim.
   'audit-completed': {
     tr: {

@@ -247,6 +247,19 @@ const FIELDS_BY_TEMPLATE: Record<string, FieldDef[]> = {
     { key: 'cta', label: 'Birincil CTA buton metni', hint: '"Süreyi uzat"' },
     { key: 'footnote', label: 'Footer dipnot', multiline: true },
   ],
+  // Lapsed one-business owner moved to the free plan (CLAUDE.md §15.2). The
+  // included / turned-off lists come from the product facts in code.
+  'free-plan-started': [
+    { key: 'eyebrow', label: 'Eyebrow', hint: '"ÜCRETSİZ PAKET"' },
+    { key: 'title', label: 'Başlık', placeholders: MAIL_PLACEHOLDERS['free-plan-started'] },
+    { key: 'introTrial', label: 'Giriş (deneme bitti)', multiline: true, placeholders: MAIL_PLACEHOLDERS['free-plan-started'] },
+    { key: 'introPlan', label: 'Giriş (paket dönemi bitti)', multiline: true, placeholders: MAIL_PLACEHOLDERS['free-plan-started'] },
+    { key: 'includedTitle', label: 'Liste başlığı: pakette olanlar' },
+    { key: 'offTitle', label: 'Liste başlığı: kapananlar' },
+    { key: 'dataNote', label: 'Veri notu', multiline: true },
+    { key: 'cta', label: 'Birincil CTA buton metni', hint: '"Paketleri gör"' },
+    { key: 'footnote', label: 'Footer dipnot', multiline: true },
+  ],
   // Wave B1 (CLAUDE.md §38.B) — password-changed security alert. KVKK
   // lock'lu 4 alan (statusText/notYouTitle/notYouBody/notYouLink) admin
   // editor'da disabled görünür (locked-fields.ts).

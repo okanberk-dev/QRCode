@@ -34,6 +34,7 @@ import {
 } from '@/components/marketing/commercial/styles';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { PLAN_CATALOG } from '@/lib/plan-catalog';
+import { FREE_TIER } from '@/lib/free-tier';
 import { effectiveMonthlyPrice, inEveryPlan } from '@/lib/plan-offer';
 import type { Locale } from '@/lib/translations';
 
@@ -305,21 +306,60 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
     (key) => PLAN_CATALOG.find((p) => p.key === key)!,
   );
   if (locale === 'tr') {
-    const starterScope =
-      starter.maxBusinesses === 1 ? 'tek işletme içindir' : `${starter.maxBusinesses} işletmeye kadar kapsar`;
-    return `${starter.nameTr} ${starterScope}: QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menü. ${growth.nameTr} ${growth.maxBusinesses} işletmeye kadar çıkar; Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını, anketleri ve şube araçlarını (şubeler arası geçiş, şube raporu) ekler. ${scale.nameTr} ${scale.maxBusinesses} işletmeye kadar çıkar; Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve öncelikli desteği ekler. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
+    return `${starter.nameTr} paketine ${starter.maxBusinesses} işletme dahildir: QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menü. ${growth.nameTr} paketine ${growth.maxBusinesses} işletme dahildir; Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını, anketleri ve şube araçlarını (şubeler arası geçiş, şube raporu) ekler. ${scale.nameTr} paketine ${scale.maxBusinesses} işletme dahildir; Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve öncelikli desteği ekler. Her pakete ücretli ek işletme ekleyebilirsiniz. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
   }
-  const starterScope =
-    starter.maxBusinesses === 1 ? 'covers one business' : `covers up to ${starter.maxBusinesses} businesses`;
-  return `${starter.nameEn} ${starterScope}: QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} covers up to ${growth.maxBusinesses} businesses and adds Pulse AI reply drafts, AI insights, the digital loyalty card, surveys and branch tools (switching between branches, a branch report). ${scale.nameEn} covers up to ${scale.maxBusinesses} businesses and adds replying to Google reviews from the panel (once Google opens access) and priority support. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
+  const scope = (n: number) => (n === 1 ? 'one business' : `${n} businesses`);
+  return `${starter.nameEn} includes ${scope(starter.maxBusinesses)}: QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} includes ${scope(growth.maxBusinesses)} and adds Pulse AI reply drafts, AI insights, the digital loyalty card, surveys and branch tools (switching between branches, a branch report). ${scale.nameEn} includes ${scope(scale.maxBusinesses)} and adds replying to Google reviews from the panel (once Google opens access) and priority support. You can add paid extra businesses to every plan. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
 }
 
-function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
+/**
+ * "Pakete işletme ekleyebilir miyim?" from the live plans, in the page's
+ * currency (the same numbers the plan cards show). Null when no plan has an
+ * extra-business add-on.
+ */
+function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string | null {
+  const parts = plans.flatMap((p) => {
+    const offer = p.extraBusiness;
+    const unit = offer ? (p.tryPrices ? offer.tryMonthly : offer.usdMonthly) : null;
+    if (!offer || unit == null || unit <= 0 || p.maxBusinesses == null) return [];
+    const price = p.tryPrices
+      ? new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+          style: 'currency',
+          currency: 'TRY',
+          maximumFractionDigits: 0,
+        }).format(unit)
+      : `$${unit.toLocaleString('en-US')}`;
+    return [
+      locale === 'tr'
+        ? `${p.name}: işletme başına ${price}/ay, en çok ${offer.max} ek işletme`
+        : `${p.name}: ${price}/mo per business, up to ${offer.max} extra businesses`,
+    ];
+  });
+  if (parts.length === 0) return null;
+  return locale === 'tr'
+    ? `Evet. Paketin kapsadığı işletme sayısının üstüne ek işletme ekleyebilirsiniz (${parts.join('; ')}). Yıllık ödemede ek işletme de 10 ayın fiyatıdır. İşletme sayısını paket kartında ya da Hesabım → Plan ve faturalama bölümünde seçersiniz.`
+    : `Yes. You can add extra businesses on top of the number a plan includes (${parts.join('; ')}). With yearly payment an extra business also costs the price of 10 months. Choose the number of businesses on the plan card or under Account → Plan & billing.`;
+}
+
+/** ["Tek işletme", "Analitik raporlar"] → "Tek işletme, analitik raporlar". */
+function featureSentence(items: readonly string[], locale: 'tr' | 'en'): string {
+  const lower = locale === 'tr' ? 'tr-TR' : 'en-US';
+  return items
+    .map((item, i) => (i === 0 ? item : `${item.charAt(0).toLocaleLowerCase(lower)}${item.slice(1)}`))
+    .join(', ');
+}
+
+function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[]): FaqEntry[] {
+  const extras = extraBusinessAnswer(plans, locale);
   if (locale === 'tr') {
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde paneli kullanmaya devam etmek için aylık ya da yıllık bir paket seçersiniz.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları kapanır. Birden çok işletmeniz varsa devam etmek için bir paket seçersiniz. Verileriniz silinmez.',
+      },
+      {
+        q: 'Ücretsiz pakette neler var?',
+        a: `${featureSentence(FREE_TIER.featuresTr, 'tr')}. Dijital menü, Pulse AI, yapay zekâ içgörüleri, anketler, sadakat kartı ve Google dışındaki yorum platformları kapalıdır; bunlar için bir paket seçersiniz.`,
       },
       {
         q: 'Ödemeyi nasıl yapıyorum?',
@@ -331,7 +371,12 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
       },
       {
         q: 'Aboneliğimi nasıl bitiririm?',
-        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez: dönemi uzatmazsanız, ödediğiniz dönemin sonunda panel erişiminiz durur. İade koşulları İade ve İptal Politikası’nda yer alır.',
+        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince tek işletmeniz varsa hesabınız ücretsiz pakette devam eder; birden çok işletmeniz varsa panel, bir paket seçene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
+      },
+      ...(extras ? [{ q: 'Pakete işletme ekleyebilir miyim?', a: extras }] : []),
+      {
+        q: 'Dönem ortasında paketi değiştirirsem ne olur?',
+        a: 'Kartla ödediğiniz dönem sürerken paketi ya da işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün). Aynı paketi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
       },
       {
         q: 'Verileri nasıl koruyorsunuz?',
@@ -354,7 +399,11 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. When the trial ends, you choose a monthly or yearly plan to keep using the panel.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. When the trial ends and you have one business, your account continues on the free plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off. If you have more businesses, you choose a plan to continue. Your data is not deleted.',
+    },
+    {
+      q: 'What does the free plan include?',
+      a: `${featureSentence(FREE_TIER.featuresEn, 'en')}. The digital menu, Pulse AI, AI insights, surveys, the loyalty card and review platforms other than Google are off; you choose a plan for them.`,
     },
     {
       q: 'How do I pay?',
@@ -366,7 +415,12 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
     },
     {
       q: 'How do I end my subscription?',
-      a: 'There is no automatic charge, so there is nothing to cancel: if you do not extend, panel access stops at the end of the period you paid for. Refund terms are set out in the Refund and Cancellation Policy.',
+      a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, when the period you paid for ends and you have one business, your account continues on the free plan; with more businesses the panel closes until you choose a plan. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
+    },
+    ...(extras ? [{ q: 'Can I add businesses to a plan?', a: extras }] : []),
+    {
+      q: 'What happens if I change plan in the middle of a period?',
+      a: 'If you change plan or the number of businesses while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days). If you pay for the same plan again, the new period is added to the end of the current one.',
     },
     {
       q: 'How do you protect data?',
@@ -427,12 +481,12 @@ export default async function PricingPage({
   const { locale: rawLocale } = await params;
   const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
   const base = `/${locale}`;
-  const faqs = buildFaqs(locale);
 
   // Plans come from the SubscriptionPlan table (admin /admin/plans). A DB
   // error is NOT swallowed: during ISR regeneration Next keeps serving the
   // last good page instead of caching an empty one for an hour.
   const plans = await getActivePlans(locale);
+  const faqs = buildFaqs(locale, plans);
   const copy = buildCopy(locale, inEveryPlan(plans, { module: 'menu' }));
   const hasCheckout = plans.some((p) => p.paymentProvider === 'paynkolay' && !!p.checkout);
   // Offers carry the lira price the card is charged (the English page shows USD).
@@ -542,7 +596,7 @@ export default async function PricingPage({
           </div>
         </section>
 
-        <PlanComparisonTable locale={locale} plans={plans} />
+        <PlanComparisonTable locale={locale} plans={plans} showFree />
 
         <section aria-labelledby="pricing-included-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
           <div className={CONTAINER}>

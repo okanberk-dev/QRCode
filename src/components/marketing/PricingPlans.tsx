@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Minus, Plus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
-import { businessCountLabel } from '@/lib/plan-catalog';
-import { effectiveMonthlyPrice } from '@/lib/plan-offer';
+import { businessCountLabel, extraBusinessYearlyPrice } from '@/lib/plan-catalog';
+import { effectiveMonthlyPrice, extrasNeeded } from '@/lib/plan-offer';
+import { FREE_TIER } from '@/lib/free-tier';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
 
 interface Props {
@@ -32,7 +33,18 @@ const COPY = {
     contactFallback: 'Bize yazın',
     toPanel: 'Panele dönün',
     teamNote: 'Ödemeyi hesap sahibi yapar.',
-    tooSmall: (owned: number, max: number) => `${owned} işletmeniz var; bu paket ${max} işletme kapsar`,
+    tooSmall: (owned: number, max: number) => `${owned} işletmeniz var; bu paket en çok ${max} işletme kapsar`,
+    businessCount: 'İşletme sayısı',
+    fewer: 'Bir işletme azalt',
+    more: 'Bir işletme ekle',
+    countUnit: (n: number) => `${n} işletme`,
+    included: (n: number) => `Pakete ${n} işletme dahil.`,
+    extraLine: (price: string, max: number) => `Ek işletme: ${price}/ay (en çok +${max})`,
+    ownedNote: (n: number) => `${n} işletmenize göre seçildi.`,
+    freeTitle: 'Ücretsiz paket',
+    freeBody:
+      '14 günlük deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder. Menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları için bir paket seçersiniz; verileriniz silinmez.',
+    freeCta: 'Ücretsiz başlayın',
     preInfo: {
       before: 'Ödemeye geçerek ',
       contract: 'Mesafeli Hizmet Sözleşmesi’ni',
@@ -46,7 +58,7 @@ const COPY = {
     listPrice: 'Liste fiyatı',
     yearlyTotal: (v: string) => `Yıllık toplam ${v}`,
     yearlySaving: (n: number) => `aylık ödemeye göre %${n} daha az`,
-    enterprise: '10’dan fazla işletmeniz mi var? Size özel fiyat için bize yazın.',
+    enterprise: (n: number) => `Paketler en çok ${n} işletmeyi kapsar; daha fazlası için size özel fiyat almak üzere bize yazın.`,
   },
   en: {
     heading: 'Plan options',
@@ -66,6 +78,17 @@ const COPY = {
     teamNote: 'Only the account owner can pay.',
     tooSmall: (owned: number, max: number) =>
       `You have ${owned} businesses; this plan covers ${max === 1 ? '1 business' : `up to ${max}`}`,
+    businessCount: 'Businesses',
+    fewer: 'Remove one business',
+    more: 'Add one business',
+    countUnit: (n: number) => (n === 1 ? '1 business' : `${n} businesses`),
+    included: (n: number) => (n === 1 ? '1 business included.' : `${n} businesses included.`),
+    extraLine: (price: string, max: number) => `Extra business: ${price}/mo (up to +${max})`,
+    ownedNote: (n: number) => (n === 1 ? 'Set for your 1 business.' : `Set for your ${n} businesses.`),
+    freeTitle: 'Free plan',
+    freeBody:
+      'When the 14-day trial ends and you have one business, your account continues on the free plan. Choose a plan for the menu, Pulse AI, the loyalty card, surveys and other review platforms; your data is not deleted.',
+    freeCta: 'Start for free',
     preInfo: {
       before: 'By continuing to payment you accept the ',
       contract: 'Distance Services Agreement',
@@ -79,7 +102,7 @@ const COPY = {
     listPrice: 'List price',
     yearlyTotal: (v: string) => `${v} billed per year`,
     yearlySaving: (n: number) => `${n}% less than paying monthly`,
-    enterprise: 'More than 10 businesses? Write to us for a custom price.',
+    enterprise: (n: number) => `Plans cover up to ${n} businesses; for more, write to us for a custom price.`,
   },
 } as const;
 
@@ -124,6 +147,34 @@ function formatUsd(value: number): string {
 }
 
 /**
+ * Monthly price of one extra business in the page's currency (TL on the
+ * Turkish page, USD on the English one), or null when the plan has no
+ * add-on in that currency (CLAUDE.md §15.2).
+ */
+function extraUnitMonthly(p: PublicPlan): number | null {
+  const offer = p.extraBusiness;
+  if (!offer || p.maxBusinesses == null) return null;
+  const value = p.tryPrices ? offer.tryMonthly : offer.usdMonthly;
+  return value != null && value > 0 ? value : null;
+}
+
+/**
+ * Lira amount PayNKolay charges for the plan plus `extras` extra businesses
+ * for one period (the same formula as paynkolayCheckoutAmounts). Null when
+ * there is no card checkout, or when extras are asked for but have no lira
+ * price (the checkout route refuses those, it never undercharges).
+ */
+function checkoutAmount(p: PublicPlan, billing: Billing, extras: number): number | null {
+  if (p.paymentProvider !== 'paynkolay' || !p.checkout) return null;
+  const amount = billing === 'yearly' ? p.checkout.yearlyTry : p.checkout.monthlyTry;
+  if (amount == null || amount <= 0) return null;
+  if (extras <= 0) return amount;
+  const unit = p.extraBusiness?.tryMonthly;
+  if (unit == null || extras > (p.extraBusiness?.max ?? 0)) return null;
+  return amount + extras * (billing === 'yearly' ? extraBusinessYearlyPrice(unit) : unit);
+}
+
+/**
  * Pricing cards — plans, prices, descriptions and bullets come from the
  * SubscriptionPlan table (admin /admin/plans). The Turkish page shows TRY
  * (what PayNKolay charges, VAT included), the English page USD for
@@ -137,6 +188,11 @@ function formatUsd(value: number): string {
  *     covers fewer businesses than the owner has is shown disabled, the same
  *     rule the checkout route enforces (?payment=plan_too_small).
  *   • team member / admin → back to the panel; only the owner can pay.
+ * A plan with an extra-business add-on (CLAUDE.md §15.2) gets an "İşletme
+ * sayısı" stepper: it changes the shown price and adds `&extra=<n>` to the
+ * checkout link. A signed-in owner starts at the extras their business count
+ * needs. Under the cards, a strip explains the free plan the account falls
+ * back to after the trial (one business, Google only).
  */
 function formatTry(value: number, locale: 'tr' | 'en'): string {
   return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
@@ -150,6 +206,8 @@ export default function PricingPlans({ locale, plans }: Props) {
   const copy = COPY[locale];
   const base = `/${locale}`;
   const [billing, setBilling] = useState<Billing>('monthly');
+  // Extra businesses picked on each card; unset = what the owner needs (0 for visitors).
+  const [chosenExtras, setChosenExtras] = useState<Record<string, number>>({});
   const auth = useMarketingAuth();
 
   // Who is looking. Until the probe answers, the visitor buttons are shown.
@@ -172,6 +230,14 @@ export default function PricingPlans({ locale, plans }: Props) {
           ? copy.flatBadge(maxSaving)
           : copy.upToBadge(maxSaving)
       : null;
+
+  // The most businesses any plan covers with its extras (the "write to us" line).
+  const maxCoverage = plans.reduce(
+    (max, p) =>
+      Math.max(max, (p.maxBusinesses ?? 0) + (extraUnitMonthly(p) != null ? (p.extraBusiness?.max ?? 0) : 0)),
+    0,
+  );
+  const visitorMode = !ownerMode && !panelMode;
 
   const gridCols =
     plans.length >= 4
@@ -227,10 +293,28 @@ export default function PricingPlans({ locale, plans }: Props) {
 
       <div className={`grid grid-cols-1 gap-5 lg:gap-6 ${gridCols}`}>
         {plans.map((p) => {
-          const monthly = effectiveMonthlyPrice(p);
-          const hasMonthlyDiscount = monthly < listMonthly(p);
+          // Extra businesses (CLAUDE.md §15.2): a signed-in owner starts at
+          // what their business count needs; a plan that cannot cover them
+          // even with every extra is disabled (the checkout route refuses it).
+          const unit = extraUnitMonthly(p);
+          const canAddBusinesses = unit != null && p.maxBusinesses != null;
+          const extraMax = canAddBusinesses ? (p.extraBusiness?.max ?? 0) : 0;
+          const neededRaw = ownerMode ? extrasNeeded(p, ownedBusinesses) : 0;
+          const needed = canAddBusinesses ? neededRaw : neededRaw === 0 ? 0 : null;
+          const minExtras = needed ?? 0;
+          const extras = canAddBusinesses
+            ? Math.min(extraMax, Math.max(minExtras, chosenExtras[p.id] ?? minExtras))
+            : 0;
+          const setExtras = (n: number) =>
+            setChosenExtras((prev) => ({ ...prev, [p.id]: Math.min(extraMax, Math.max(minExtras, n)) }));
+          const extraMonthly = extras * (unit ?? 0);
+          const extraYearly = unit != null ? extras * extraBusinessYearlyPrice(unit) : 0;
+
+          const monthly = effectiveMonthlyPrice(p) + extraMonthly;
+          const hasMonthlyDiscount = effectiveMonthlyPrice(p) < listMonthly(p);
           const saving = yearlySavingPct(p);
-          const price = billing === 'monthly' ? monthly : yearlyMonthlyOf(p);
+          const yearlyTotal = yearlyTotalOf(p) + extraYearly;
+          const price = billing === 'monthly' ? monthly : extras > 0 ? Math.round(yearlyTotal / 12) : yearlyMonthlyOf(p);
           // Turkish page: TRY, the currency PayNKolay charges. English: USD.
           const fmt = (v: number) => (p.tryPrices ? formatTry(v, locale) : formatUsd(v));
           // "Ritim" plan cards: all light; the featured one gets a 2 px brand border + flag.
@@ -244,18 +328,14 @@ export default function PricingPlans({ locale, plans }: Props) {
               ? p.buttonHref
               : `${base}${p.buttonHref.startsWith('/') ? '' : '/'}${p.buttonHref}`;
           const primaryLabel = trialPrimary ? copy.trial : p.buttonText || copy.contactFallback;
-          // Card payment (PayNKolay, TRY) for the selected period, when set up.
-          const checkoutTry =
-            p.paymentProvider === 'paynkolay' && p.checkout
-              ? billing === 'yearly'
-                ? p.checkout.yearlyTry
-                : p.checkout.monthlyTry
-              : null;
+          // Card payment (PayNKolay, TRY) for the selected period and extras, when set up.
+          const checkoutTry = checkoutAmount(p, billing, extras);
           const checkoutReady = checkoutTry != null && checkoutTry > 0;
-          const checkoutHref = `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(p.id)}&cycle=${billing}&locale=${locale}`;
+          const checkoutHref = `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(p.id)}&cycle=${billing}&locale=${locale}${
+            extras > 0 ? `&extra=${extras}` : ''
+          }`;
           // Same rule as the checkout route (?payment=plan_too_small).
-          const tooSmall =
-            ownerMode && p.maxBusinesses != null && ownedBusinesses > p.maxBusinesses;
+          const tooSmall = ownerMode && needed == null;
           const tooSmallId = `plan-${p.id}-too-small`;
           const primaryClass = `rt-btn rt-btn--block ${featured ? 'rt-btn--primary' : 'rt-btn--solid'}`;
           const contactLabel = billing === 'yearly' && price > 0 ? copy.yearlyContact : copy.contactFallback;
@@ -340,14 +420,14 @@ export default function PricingPlans({ locale, plans }: Props) {
                   <p className={`mt-2 text-[13px] ${muted}`}>
                     {copy.listPrice}:{' '}
                     <span className="line-through">
-                      {fmt(listMonthly(p))}
+                      {fmt(listMonthly(p) + extraMonthly)}
                       {copy.perMonth}
                     </span>
                   </p>
                 ) : null}
-                {billing === 'yearly' && yearlyTotalOf(p) > 0 ? (
+                {billing === 'yearly' && yearlyTotal > 0 ? (
                   <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
-                    {copy.yearlyTotal(fmt(yearlyTotalOf(p)))}
+                    {copy.yearlyTotal(fmt(yearlyTotal))}
                     {saving > 0
                       ? ` · ${isTenForTwelve(p) ? copy.twoMonthsFree : copy.yearlySaving(saving)}`
                       : ''}
@@ -355,7 +435,50 @@ export default function PricingPlans({ locale, plans }: Props) {
                 ) : null}
               </div>
 
-              {p.maxBusinesses != null ? (
+              {canAddBusinesses && p.maxBusinesses != null && unit != null ? (
+                <div className="mt-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <span id={`plan-${p.id}-count`} className="text-[15px] font-semibold text-[#0A0A0A]">
+                      {copy.businessCount}
+                    </span>
+                    <div
+                      role="group"
+                      aria-labelledby={`plan-${p.id} plan-${p.id}-count`}
+                      className="inline-flex items-center rounded-full border border-[#EDEDED] bg-white"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setExtras(extras - 1)}
+                        disabled={extras <= minExtras || tooSmall}
+                        aria-label={copy.fewer}
+                        className="flex h-11 w-11 items-center justify-center rounded-full text-[#0A0A0A] transition-colors hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:text-[#A3A3A3] disabled:hover:bg-transparent"
+                      >
+                        <Minus size={16} strokeWidth={2.25} aria-hidden="true" />
+                      </button>
+                      <output
+                        aria-live="polite"
+                        className="min-w-[2.5ch] text-center text-[16px] font-semibold tabular-nums text-[#0A0A0A]"
+                      >
+                        {p.maxBusinesses + extras}
+                        <span className="sr-only"> · {copy.countUnit(p.maxBusinesses + extras)}</span>
+                      </output>
+                      <button
+                        type="button"
+                        onClick={() => setExtras(extras + 1)}
+                        disabled={extras >= extraMax || tooSmall}
+                        aria-label={copy.more}
+                        className="flex h-11 w-11 items-center justify-center rounded-full text-[#0A0A0A] transition-colors hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:text-[#A3A3A3] disabled:hover:bg-transparent"
+                      >
+                        <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
+                    {copy.included(p.maxBusinesses)} {copy.extraLine(fmt(unit), extraMax)}
+                    {ownerMode && (needed ?? 0) > 0 ? ` ${copy.ownedNote(ownedBusinesses)}` : ''}
+                  </p>
+                </div>
+              ) : p.maxBusinesses != null ? (
                 <p className={`mt-6 text-[15px] font-semibold ${dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
                   {businessCountLabel(p.maxBusinesses, locale)}
                 </p>
@@ -393,7 +516,7 @@ export default function PricingPlans({ locale, plans }: Props) {
                         {copy.continuePlan(formatTry(checkoutTry as number, locale))}
                       </button>
                       <p id={tooSmallId} className={`text-center text-[13px] leading-[1.5] ${muted}`}>
-                        {copy.tooSmall(ownedBusinesses, p.maxBusinesses as number)}
+                        {copy.tooSmall(ownedBusinesses, (p.maxBusinesses ?? 0) + extraMax)}
                       </p>
                     </>
                   ) : checkoutReady ? (
@@ -448,11 +571,45 @@ export default function PricingPlans({ locale, plans }: Props) {
           );
         })}
       </div>
-      <p className="mt-8 text-center text-[14px] text-[#525252]">
-        <Link href={`${base}/contact`} className="underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:text-[#0A0A0A]">
-          {copy.enterprise}
-        </Link>
-      </p>
+
+      {/* Free plan (CLAUDE.md §15.2): not a fourth card. It is what a one-business
+          account keeps after the trial or a paid period ends without payment. */}
+      <section
+        aria-labelledby="plan-free-title"
+        className="mt-6 rounded-[var(--rt-r-lg)] border border-[var(--rt-line)] bg-[var(--rt-cream)] p-6 sm:p-8 lg:flex lg:items-center lg:gap-10"
+      >
+        <div className="min-w-0 lg:flex-1">
+          <h3 id="plan-free-title" className="text-[18px] font-semibold leading-[1.3] text-[#0A0A0A]">
+            {copy.freeTitle}
+          </h3>
+          <p className="mt-2 max-w-[760px] text-[15px] leading-[1.6] text-[#525252]">{copy.freeBody}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            {(locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr).map((feat) => (
+              <li key={feat} className="flex items-center gap-2 text-[14px] leading-[1.5] text-[#0A0A0A]">
+                <Check size={14} strokeWidth={2.5} className="shrink-0 text-[var(--rt-brand-700)]" aria-hidden="true" />
+                {feat}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {visitorMode ? (
+          <Link
+            href={`${base}/auth/register`}
+            rel="nofollow"
+            className="rt-btn rt-btn--outline rt-btn--sm mt-6 w-full shrink-0 sm:w-auto lg:mt-0"
+          >
+            {copy.freeCta}
+          </Link>
+        ) : null}
+      </section>
+
+      {maxCoverage > 0 ? (
+        <p className="mt-8 text-center text-[14px] text-[#525252]">
+          <Link href={`${base}/contact`} className="underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:text-[#0A0A0A]">
+            {copy.enterprise(maxCoverage)}
+          </Link>
+        </p>
+      ) : null}
     </div>
   );
 }

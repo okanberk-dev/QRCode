@@ -22,6 +22,9 @@ export type LifecycleEmailType =
   // (metadata.periodEnd = BillingSubscription.renewsAt ISO).
   | 'plan_ending_7d'
   | 'plan_ending_1d'
+  // A lapsed one-business owner moved to the free plan (CLAUDE.md §15.2);
+  // one per owner, 20-day cooldown (src/lib/free-plan-notice.ts).
+  | 'free_plan_started'
   // Retired 2026-11 (CLAUDE.md §21.39) — nothing sends these any more; the
   // literals stay so older LifecycleEmailLog rows remain filterable in the
   // admin log viewer.

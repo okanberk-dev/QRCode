@@ -32,6 +32,7 @@ export const MAIL_PLACEHOLDERS = {
   'first-feedback-tips': ['firstName', 'restaurantName'],
   'upgrade-suggestion': ['firstName', 'restaurantName', 'feedbackCount'],
   'plan-ending-reminder': ['firstName', 'planName', 'date', 'daysLeft'],
+  'free-plan-started': ['firstName'],
   // CLAUDE.md §42 Phase 3 — audit-completed mail.
   'audit-completed': [
     'restaurantName',

@@ -2,21 +2,27 @@ import { Check, Minus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
+import { FREE_TIER } from '@/lib/free-tier';
 import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
 
 /**
  * Plan comparison on /pricing (server component). Every cell comes from the
- * plan data: the business row from `maxBusinesses`, the module rows from
- * `moduleKeys` (the same list src/lib/plan-modules.ts switches on for the
- * owner's businesses), so the table cannot promise what a plan does not
- * switch on. Rendered only when every plan manages its modules
- * (`moduleKeys` is empty otherwise, see toPublicPlan).
+ * plan data: the business row from `maxBusinesses`, the extra-business row
+ * from `extraBusiness`, the module rows from `moduleKeys` (the same list
+ * src/lib/plan-modules.ts switches on for the owner's businesses), so the
+ * table cannot promise what a plan does not switch on. Rendered only when
+ * every plan manages its modules (`moduleKeys` is empty otherwise, see
+ * toPublicPlan).
  *
  * The core rows are in every plan today (src/lib/plan-catalog.ts CORE_*);
  * the platform row follows the `externalPlatforms` module, which every
  * catalog plan includes.
+ *
+ * `showFree` adds a first column for the free plan (src/lib/free-tier.ts,
+ * CLAUDE.md §15.2): one business, the core rows, links to Google only and
+ * no modules.
  */
 
 type Locale = 'tr' | 'en';
@@ -25,6 +31,8 @@ interface Row {
   key: string;
   label: string;
   has: (p: PublicPlan) => boolean;
+  /** Free plan cell: true / false, or a short text when it is partly included. */
+  free: boolean | string;
 }
 
 const COPY = {
@@ -35,12 +43,17 @@ const COPY = {
     caption: 'Paket karşılaştırması: işletme sayısı ve her paketteki özellikler',
     feature: 'Özellik',
     businesses: 'İşletme sayısı',
+    extraBusinesses: 'Ek işletme',
+    extraCell: (max: number, price: string) => `En çok +${max} · ${price}/ay`,
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
     core: 'Her pakette',
     modules: 'Modüller',
     scroll: 'Tabloyu yana kaydırabilirsiniz.',
+    freeHeader: FREE_TIER.nameTr,
+    freeNote: 'Deneme sonrası',
+    googleOnly: 'Yalnız Google',
   },
   en: {
     eyebrow: 'Comparison',
@@ -49,12 +62,17 @@ const COPY = {
     caption: 'Plan comparison: number of businesses and the features in each plan',
     feature: 'Feature',
     businesses: 'Businesses',
+    extraBusinesses: 'Extra businesses',
+    extraCell: (max: number, price: string) => `Up to +${max} · ${price}/mo`,
     noLimit: 'No limit',
     yes: 'Included',
     no: 'Not included',
     core: 'In every plan',
     modules: 'Modules',
     scroll: 'You can scroll the table sideways.',
+    freeHeader: FREE_TIER.nameEn,
+    freeNote: 'After the trial',
+    googleOnly: 'Google only',
   },
 } as const;
 
@@ -62,6 +80,7 @@ const always = () => true;
 
 function coreRows(locale: Locale): Row[] {
   const tr = locale === 'tr';
+  const copy = COPY[locale];
   return [
     {
       key: 'platforms',
@@ -69,6 +88,7 @@ function coreRows(locale: Locale): Row[] {
         ? `QR kod ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, bağlantılar her gün kontrol edilir`
         : `QR codes and links to ${REVIEW_PLATFORM_COUNT} review platforms, checked every day`,
       has: (p) => p.moduleKeys.includes('externalPlatforms'),
+      free: copy.googleOnly,
     },
     {
       key: 'inbox',
@@ -76,20 +96,23 @@ function coreRows(locale: Locale): Row[] {
         ? 'Geri bildirim kutusu, e-postayla yanıt ve yanıt şablonları'
         : 'Feedback inbox, e-mail replies and reply templates',
       has: always,
+      free: true,
     },
     {
       key: 'alerts',
       label: tr ? 'Düşük puan uyarısı ve haftalık özet e-postası' : 'Low-rating alert and weekly summary e-mail',
       has: always,
+      free: true,
     },
-    { key: 'google-profile', label: tr ? 'Google profil analizi' : 'Google profile check', has: always },
-    { key: 'customers', label: tr ? 'Müşteri listesi' : 'Customer list', has: always },
+    { key: 'google-profile', label: tr ? 'Google profil analizi' : 'Google profile check', has: always, free: true },
+    { key: 'customers', label: tr ? 'Müşteri listesi' : 'Customer list', has: always, free: true },
     {
       key: 'analytics',
       label: tr ? 'Analitik raporlar ve CSV dışa aktarma' : 'Analytics reports and CSV export',
       has: always,
+      free: true,
     },
-    { key: 'team', label: tr ? 'Sınırsız ekip üyesi' : 'Unlimited team members', has: always },
+    { key: 'team', label: tr ? 'Sınırsız ekip üyesi' : 'Unlimited team members', has: always, free: true },
   ];
 }
 
@@ -124,18 +147,51 @@ function moduleRows(locale: Locale): Row[] {
       key: m.key,
       label: MODULE_LABELS[m.key]?.[locale] ?? m[locale],
       has: (p: PublicPlan) => p.moduleKeys.includes(m.key),
+      // The free plan switches every module off (FREE_TIER.moduleKeys is empty).
+      free: (FREE_TIER.moduleKeys as readonly string[]).includes(m.key),
     }));
   rows.push({
     key: 'priority-support',
     label: locale === 'tr' ? 'Öncelikli destek' : 'Priority support',
     has: (p: PublicPlan) => p.features.some((f) => /öncelikli destek|priority support/i.test(f)),
+    free: false,
   });
   return rows;
 }
 
-function Cell({ on, featured, copy }: { on: boolean; featured: boolean; copy: (typeof COPY)[Locale] }) {
+/** "₺249" / "$5" — one extra business a month in the page's currency, or null. */
+function extraPrice(p: PublicPlan, locale: Locale): { max: number; price: string } | null {
+  const offer = p.extraBusiness;
+  if (!offer || p.maxBusinesses == null) return null;
+  const unit = p.tryPrices ? offer.tryMonthly : offer.usdMonthly;
+  if (unit == null || unit <= 0) return null;
+  const price = p.tryPrices
+    ? new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+        style: 'currency',
+        currency: 'TRY',
+        maximumFractionDigits: 0,
+      }).format(unit)
+    : `$${unit.toLocaleString('en-US')}`;
+  return { max: offer.max, price };
+}
+
+function Cell({
+  on,
+  featured,
+  muted,
+  copy,
+}: {
+  on: boolean | string;
+  featured: boolean;
+  muted?: boolean;
+  copy: (typeof COPY)[Locale];
+}) {
+  const bg = featured ? 'bg-[#F4FBDC]' : muted ? 'bg-[#FAFAFA]' : '';
+  if (typeof on === 'string') {
+    return <td className={`px-4 py-3.5 text-center align-middle text-[14px] text-[#525252] ${bg}`}>{on}</td>;
+  }
   return (
-    <td className={`px-4 py-3.5 text-center align-middle ${featured ? 'bg-[#F4FBDC]' : ''}`}>
+    <td className={`px-4 py-3.5 text-center align-middle ${bg}`}>
       {on ? (
         <span
           aria-hidden="true"
@@ -151,14 +207,25 @@ function Cell({ on, featured, copy }: { on: boolean; featured: boolean; copy: (t
   );
 }
 
-export default function PlanComparisonTable({ locale, plans }: { locale: Locale; plans: PublicPlan[] }) {
+export default function PlanComparisonTable({
+  locale,
+  plans,
+  showFree = false,
+}: {
+  locale: Locale;
+  plans: PublicPlan[];
+  /** Adds a first column for the free plan. */
+  showFree?: boolean;
+}) {
   if (plans.length === 0 || !plans.every((p) => p.moduleKeys.length > 0)) return null;
   const copy = COPY[locale];
   const groups = [
     { key: 'core', title: copy.core, rows: coreRows(locale) },
     { key: 'modules', title: copy.modules, rows: moduleRows(locale) },
   ];
-  const colSpan = plans.length + 1;
+  const colSpan = plans.length + 1 + (showFree ? 1 : 0);
+  const extras = plans.map((p) => extraPrice(p, locale));
+  const hasExtras = extras.some((e) => e != null);
 
   return (
     <section aria-labelledby="pricing-compare-title" className={`border-t border-[#EDEDED] ${SECTION_Y}`}>
@@ -171,13 +238,24 @@ export default function PlanComparisonTable({ locale, plans }: { locale: Locale;
           aria-labelledby="pricing-compare-title"
           tabIndex={0}
         >
-          <table className="w-full min-w-[640px] border-collapse text-left text-[15px] leading-[1.5] text-[#0A0A0A]">
+          <table
+            className={`w-full ${showFree ? 'min-w-[760px]' : 'min-w-[640px]'} border-collapse text-left text-[15px] leading-[1.5] text-[#0A0A0A]`}
+          >
             <caption className="sr-only">{copy.caption}</caption>
             <thead>
               <tr className="border-b border-[#EDEDED] bg-[#FAFAFA]">
-                <th scope="col" className="w-[44%] px-4 py-4 text-[14px] font-medium text-[#525252] sm:px-6">
+                <th
+                  scope="col"
+                  className={`${showFree ? 'w-[36%]' : 'w-[44%]'} px-4 py-4 text-[14px] font-medium text-[#525252] sm:px-6`}
+                >
                   {copy.feature}
                 </th>
+                {showFree ? (
+                  <th scope="col" className="px-4 py-4 text-center text-[16px] font-semibold text-[#525252]">
+                    {copy.freeHeader}
+                    <span className="block text-[12px] font-normal text-[#737373]">{copy.freeNote}</span>
+                  </th>
+                ) : null}
                 {plans.map((p) => (
                   <th
                     key={p.id}
@@ -194,6 +272,11 @@ export default function PlanComparisonTable({ locale, plans }: { locale: Locale;
                 <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
                   {copy.businesses}
                 </th>
+                {showFree ? (
+                  <td className="bg-[#FAFAFA] px-4 py-3.5 text-center font-semibold text-[#525252]">
+                    {businessCountLabel(FREE_TIER.maxBusinesses, locale)}
+                  </td>
+                ) : null}
                 {plans.map((p) => (
                   <td
                     key={p.id}
@@ -203,6 +286,27 @@ export default function PlanComparisonTable({ locale, plans }: { locale: Locale;
                   </td>
                 ))}
               </tr>
+              {hasExtras ? (
+                <tr className="border-b border-[#EDEDED]">
+                  <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
+                    {copy.extraBusinesses}
+                  </th>
+                  {showFree ? <Cell on={false} featured={false} muted copy={copy} /> : null}
+                  {plans.map((p, i) => {
+                    const e = extras[i];
+                    return e ? (
+                      <td
+                        key={p.id}
+                        className={`px-4 py-3.5 text-center text-[14px] ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
+                      >
+                        {copy.extraCell(e.max, e.price)}
+                      </td>
+                    ) : (
+                      <Cell key={p.id} on={false} featured={p.isFeatured} copy={copy} />
+                    );
+                  })}
+                </tr>
+              ) : null}
             </tbody>
             {groups.map((group) => (
               <tbody key={group.key}>
@@ -216,6 +320,7 @@ export default function PlanComparisonTable({ locale, plans }: { locale: Locale;
                     <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
                       {row.label}
                     </th>
+                    {showFree ? <Cell on={row.free} featured={false} muted copy={copy} /> : null}
                     {plans.map((p) => (
                       <Cell key={p.id} on={row.has(p)} featured={p.isFeatured} copy={copy} />
                     ))}

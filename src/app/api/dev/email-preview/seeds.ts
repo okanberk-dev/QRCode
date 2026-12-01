@@ -12,6 +12,7 @@ import type { NewsletterParams } from '@/lib/email/templates/newsletter';
 import type { CustomerReplyParams } from '@/lib/email/templates/customer-reply';
 import type { TrialEndingParams } from '@/lib/email/templates/trial-ending';
 import type { PlanEndingReminderParams } from '@/lib/email/templates/plan-ending-reminder';
+import type { FreePlanStartedParams } from '@/lib/email/templates/free-plan-started';
 import { planEndingRenewUrl } from '@/lib/plan-ending-rules';
 import type { MailPlan } from '@/lib/email/plan-offer-mail';
 import { PLAN_CATALOG } from '@/lib/plan-catalog';
@@ -33,6 +34,7 @@ export const PREVIEW_TEMPLATES = [
   'customer-reply',
   'trial-ending',
   'plan-ending-reminder',
+  'free-plan-started',
   'contact-admin',
   'verify-email',
   'roi-customer-report',
@@ -225,6 +227,11 @@ export const SEEDS = {
     renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale: 'tr', planId: 'growth', cycle: 'monthly', purchasable: true }),
     businessCount: 1,
     variant: '7d',
+  }),
+  'free-plan-started': (): FreePlanStartedParams => ({
+    firstName: 'Mert',
+    reason: 'trial',
+    pricingUrl: `${APP_URL}/tr/pricing`,
   }),
   'contact-admin': (): ContactAdminParams => ({
     name: 'Mert Demir',

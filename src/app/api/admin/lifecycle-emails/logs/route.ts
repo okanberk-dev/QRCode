@@ -36,6 +36,7 @@ const VALID_TYPES = new Set<LifecycleEmailType>([
   'first_reply_celebration',
   'plan_ending_7d',
   'plan_ending_1d',
+  'free_plan_started',
 ]);
 
 const VALID_DAYS = new Set([7, 30, 90]);

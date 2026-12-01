@@ -1,4 +1,7 @@
+import { after } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
+import { sendFreePlanStartedNotice } from '@/lib/free-plan-notice';
 import { FREE_PLAN, FREE_TIER, freeTierEligible } from '@/lib/free-tier';
 import { applyModuleKeysForOwner } from '@/lib/plan-modules';
 import { planLapse, type PlanState } from '@/lib/workspace-access';
@@ -13,7 +16,28 @@ import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
  */
 export type FreeMoveResult = 'moved' | 'not_lapsed' | 'too_many_businesses';
 
-export async function moveLapsedOwnerToFree(userId: string, now: Date = new Date()): Promise<FreeMoveResult> {
+/**
+ * How the "Hesabınız ücretsiz pakete geçti" mail goes out after a move:
+ * `background` (panel paths: after the response, never slowing the page),
+ * `await` (cron sweep: sent in order, spaced for Resend), `none`.
+ */
+export type FreeMoveNotify = 'background' | 'await' | 'none';
+
+function notifyInBackground(userId: string, reason: 'trial' | 'plan'): void {
+  const send = () => sendFreePlanStartedNotice(userId, reason).then(() => undefined);
+  try {
+    after(send);
+  } catch {
+    // Outside a request (scripts, tests): send without waiting; the notice never throws.
+    void send();
+  }
+}
+
+export async function moveLapsedOwnerToFree(
+  userId: string,
+  now: Date = new Date(),
+  notify: FreeMoveNotify = 'background',
+): Promise<FreeMoveResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { role: true, plan: true, trialEndsAt: true, isActive: true, deactivatedAt: true },
@@ -31,6 +55,10 @@ export async function moveLapsedOwnerToFree(userId: string, now: Date = new Date
   // Paid modules off (menu unpublished, Pulse AI drafts removed, only Google
   // in the review flow). Skipped if a payment moved the owner on meanwhile.
   await applyModuleKeysForOwner(userId, FREE_TIER.moduleKeys, { onlyIfPlan: FREE_PLAN });
+  // The owner is told once what changed (src/lib/free-plan-notice.ts; skipped if a payment came in meanwhile).
+  const reason = user.plan === 'trial' ? 'trial' : 'plan';
+  if (notify === 'await') await sendFreePlanStartedNotice(userId, reason);
+  else if (notify === 'background') notifyInBackground(userId, reason);
   return 'moved';
 }
 
@@ -54,8 +82,11 @@ export async function moveLapsedOwnersToFree(
   let tooManyBusinesses = 0;
   for (const c of candidates) {
     try {
-      const result = await moveLapsedOwnerToFree(c.id, now);
-      if (result === 'moved') moved += 1;
+      const result = await moveLapsedOwnerToFree(c.id, now, 'await');
+      if (result === 'moved') {
+        moved += 1;
+        await new Promise((resolve) => setTimeout(resolve, MAIL_SEND_GAP_MS));
+      }
       else if (result === 'too_many_businesses') tooManyBusinesses += 1;
     } catch (err) {
       console.error('[free-tier] move failed', { userId: c.id, message: (err as Error).message });

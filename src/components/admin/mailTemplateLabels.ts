@@ -21,6 +21,7 @@ export const MAIL_TEMPLATE_LABELS: Record<string, string> = {
   'first-feedback-tips': 'İlk yorum rehberi',
   'upgrade-suggestion': 'Plan yükseltme önerisi',
   'plan-ending-reminder': 'Paket süresi doluyor',
+  'free-plan-started': 'Ücretsiz pakete geçiş',
   'audit-completed': 'Denetim tamamlandı',
   'password-changed': 'Şifre değişti (güvenlik)',
   'team-member-joined': 'Yeni ekip üyesi',

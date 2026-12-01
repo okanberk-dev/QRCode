@@ -62,6 +62,8 @@ export const SUPPORTED_MAIL_KEYS = [
   // Card periods end without an automatic charge (CLAUDE.md §44): reminder
   // about a week and one day before a paid PayNKolay period ends.
   'plan-ending-reminder',
+  // A lapsed one-business owner moved to the free plan (CLAUDE.md §15.2).
+  'free-plan-started',
   // CLAUDE.md §42 Phase 3 — Denetim Merkezi yanıt tamamlandı bildirimi.
   // Owner'a (Restaurant.notificationEmail) gönderilir. Skor + geçti/kaldı +
   // panel detay link.

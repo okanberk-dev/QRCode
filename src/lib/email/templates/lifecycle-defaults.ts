@@ -133,6 +133,37 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
   },
 };
 
+// "Hesabınız ücretsiz pakete geçti" — sent once when a lapsed one-business
+// owner moves to the free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
+// The included / turned-off lists are rendered in code from the product
+// facts (FREE_TIER and the free plan's switches), not from this copy.
+export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, string>> = {
+  tr: {
+    eyebrow: 'ÜCRETSİZ PAKET',
+    title: 'Merhaba ${firstName}, hesabınız ücretsiz pakete geçti',
+    introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz pakette devam ediyor.',
+    introPlan: 'Ücretli paket döneminiz sona erdi. Hesabınız kapanmadı; ücretsiz pakette devam ediyor.',
+    includedTitle: 'Ücretsiz pakette olanlar',
+    offTitle: 'Kapanan özellikler',
+    dataNote:
+      'Verileriniz silinmez. Bir paket seçtiğinizde bu özellikler yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
+    cta: 'Paketleri gör',
+    footnote: 'Bu e-postayı hesabınız ücretsiz pakete geçtiğinde bir kez göndeririz.',
+  },
+  en: {
+    eyebrow: 'FREE PLAN',
+    title: 'Hi ${firstName}, your account moved to the free plan',
+    introTrial: 'Your trial has ended. Your account is still open and continues on the free plan.',
+    introPlan: 'Your paid plan period has ended. Your account is still open and continues on the free plan.',
+    includedTitle: 'What the free plan includes',
+    offTitle: 'What turned off',
+    dataNote:
+      'Your data is not deleted. When you choose a plan, these features turn back on; to show your menu to customers again, publish it from the menu page.',
+    cta: 'See plans',
+    footnote: 'We send this e-mail once, when your account moves to the free plan.',
+  },
+};
+
 // Lookup map — admin API GET endpoint'i bunu kullanarak DB content boş veya
 // row yoksa inline default'ı fallback olarak döner. SUPPORTED_MAIL_KEYS'teki
 // lifecycle key'leri ile birebir eşleşmeli.
@@ -144,4 +175,5 @@ export const LIFECYCLE_INLINE_DEFAULTS: Record<
   'first-feedback-tips': FIRST_FEEDBACK_TIPS_DEFAULTS,
   'upgrade-suggestion': UPGRADE_SUGGESTION_DEFAULTS,
   'plan-ending-reminder': PLAN_ENDING_REMINDER_DEFAULTS,
+  'free-plan-started': FREE_PLAN_STARTED_DEFAULTS,
 };

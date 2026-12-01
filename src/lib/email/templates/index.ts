@@ -52,6 +52,8 @@ export { renderUpgradeSuggestion } from './upgrade-suggestion';
 export type { UpgradeSuggestionParams } from './upgrade-suggestion';
 export { renderPlanEndingReminder } from './plan-ending-reminder';
 export type { PlanEndingReminderParams } from './plan-ending-reminder';
+export { renderFreePlanStarted } from './free-plan-started';
+export type { FreePlanStartedParams } from './free-plan-started';
 
 // Ops-internal — Pazartesi 10:00 UTC weekly digest summary mail to
 // hello@buaze.com (CLAUDE.md §21.x weekly digest summary cron).

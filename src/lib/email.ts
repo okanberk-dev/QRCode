@@ -17,6 +17,7 @@ import {
   renderFirstFeedbackTips,
   renderUpgradeSuggestion,
   renderPlanEndingReminder,
+  renderFreePlanStarted,
   renderWeeklyDigestSummary,
   renderAuditCompleted,
   renderMonthlyHealthReport,
@@ -45,6 +46,7 @@ import {
   type FirstFeedbackTipsParams,
   type UpgradeSuggestionParams,
   type PlanEndingReminderParams,
+  type FreePlanStartedParams,
   type WeeklyDigestSummaryParams,
   type MonthlyHealthReportParams,
   // Wave B (CLAUDE.md §38.B) — type imports omitted; public senders below
@@ -857,6 +859,28 @@ export async function sendPlanEndingReminderEmail(
     html: rendered.html,
     text: rendered.text,
     logMetadata: { variant: rest.variant, cycle: rest.cycle },
+  });
+}
+
+/**
+ * "Hesabınız ücretsiz pakete geçti" — a lapsed one-business owner moved to the
+ * free plan (CLAUDE.md §15.2). Sent by sendFreePlanStartedNotice
+ * (src/lib/free-plan-notice.ts). True only when Resend accepted the message.
+ */
+export async function sendFreePlanStartedEmail(
+  params: FreePlanStartedParams & { to: string; locale?: 'tr' | 'en' },
+): Promise<boolean> {
+  const { to, locale, ...rest } = params;
+  const loc = locale ?? 'tr';
+  const rendered = await renderFreePlanStarted(rest, loc);
+  return sendResendEmail({
+    template: 'free-plan-started',
+    locale: loc,
+    to,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    logMetadata: { reason: rest.reason },
   });
 }
 

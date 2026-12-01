@@ -27,6 +27,7 @@ const ALL_TYPE_LABEL: Record<string, string> = {
   monthly_health_report: 'Aylık Sağlık Raporu',
   plan_ending_7d: 'Paket Bitiyor (7 gün)',
   plan_ending_1d: 'Paket Bitiyor (1 gün)',
+  free_plan_started: 'Ücretsiz Pakete Geçiş',
   rating_drop_alert: 'Puan Düşüşü Uyarısı',
   inactive_reactivation: 'Tekrar Canlandırma (kaldırıldı)',
   first_feedback_celebration: 'İlk Yorum Kutlaması (kaldırıldı)',
