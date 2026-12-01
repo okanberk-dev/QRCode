@@ -182,6 +182,7 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
             newAmount: amountMinor / 100,
             newCycle: cycle,
             now,
+            trialEndsAt: user?.trialEndsAt ?? null,
           })
         : null;
     if (creditStart) creditDays = Math.round((creditStart.getTime() - now.getTime()) / (24 * 60 * 60_000));

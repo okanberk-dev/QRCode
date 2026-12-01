@@ -14,7 +14,7 @@ import { getPanelRestaurants, getPanelUser, getToolUsage } from './_lib/panel-da
 import { toolVisibility } from '@/lib/feature-visibility';
 import { panelAccess } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
-import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree } from '@/lib/free-tier-server';
+import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree, panelOpensAfterMove } from '@/lib/free-tier-server';
 import { FREE_PLAN } from '@/lib/free-tier';
 import WorkspaceLapsedNotice from '@/components/auth/WorkspaceLapsedNotice';
 import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
@@ -176,8 +176,8 @@ export default async function DashboardLayout({
     // Ended trial or card period: a workspace with one business continues on
     // the free plan (CLAUDE.md §15.2); the cron sweep does the same in the background.
     const move = access.who === 'team' ? await moveWorkspaceOwnerToFree(user.email) : await moveLapsedOwnerToFree(user.id);
-    if (move === 'moved') {
-      if (access.who === 'owner') user = { ...user, plan: FREE_PLAN };
+    if (panelOpensAfterMove(move)) {
+      if (access.who === 'owner' && move !== 'not_lapsed') user = { ...user, plan: FREE_PLAN };
     } else if (access.who === 'team') {
       return <WorkspaceLapsedNotice locale={locale} reason={access.reason} />;
     } else {

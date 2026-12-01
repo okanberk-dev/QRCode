@@ -193,6 +193,30 @@ export async function PATCH(
     const before = await prisma.subscriptionPlan.findUnique({ where: { id }, select: PLAN_AUDIT_SELECT });
     if (!before) return ApiErrors.notFound('Plan bulunamadı');
 
+    // Subscribers who pay for extra businesses renew with the same number: the
+    // add-on cannot drop below what they use or lose its lira price (renewals
+    // would have no amount to charge).
+    if (data.maxExtraBusinesses !== undefined || data.extraBusinessPriceTry !== undefined) {
+      const inUse = await prisma.billingSubscription.aggregate({
+        where: { subscriptionPlanId: id, status: { in: ['active', 'past_due'] }, extraBusinesses: { gt: 0 } },
+        _max: { extraBusinesses: true },
+      });
+      const used = inUse._max.extraBusinesses ?? 0;
+      const nextMax = data.maxExtraBusinesses !== undefined ? data.maxExtraBusinesses : before.maxExtraBusinesses;
+      const nextTry = data.extraBusinessPriceTry !== undefined ? data.extraBusinessPriceTry : before.extraBusinessPriceTry;
+      if (used > 0 && ((nextMax ?? 0) < used || nextTry == null)) {
+        return NextResponse.json(
+          {
+            error: 'PLAN_EXTRAS_IN_USE',
+            code: 'PLAN_EXTRAS_IN_USE',
+            inUse: used,
+            message: `Bu pakette ${used} ek işletme için ödeme yapan abone var. Ek işletme sınırı ${used}'den az olamaz ve TL fiyatı boş bırakılamaz.`,
+          },
+          { status: 409, headers: { 'Cache-Control': 'no-store, must-revalidate' } },
+        );
+      }
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       if (data.isFeatured === true) {
         await tx.subscriptionPlan.updateMany({

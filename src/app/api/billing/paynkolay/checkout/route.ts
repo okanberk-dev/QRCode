@@ -171,6 +171,7 @@ async function handleGET(req: NextRequest) {
     newAmount: amountTry,
     newCycle: cycle,
     now,
+    trialEndsAt: ownerState?.trialEndsAt ?? null,
   } as const;
   const creditDays = isChange && !trialCarryOverStart(ownerState, now) ? planChangeCreditDays(creditInput) : 0;
   const creditStart = creditDays > 0 ? planChangeCreditStart(creditInput) : null;

@@ -91,6 +91,12 @@ export interface PlanChangeCreditInput {
   newAmount: number;
   newCycle: BillingCycle;
   now: Date;
+  /**
+   * The owner's trial end. A period paid during the trial starts there
+   * (trialCarryOverStart), so the days before it were never paid for and are
+   * not carried over.
+   */
+  trialEndsAt?: Date | null;
 }
 
 /**
@@ -105,7 +111,8 @@ export function planChangeCreditDays(input: PlanChangeCreditInput): number {
   const cur = input.current;
   if (!cur || cur.source !== 'paynkolay' || cur.status !== 'active' || !cur.renewsAt) return 0;
   if ((cur.currency ?? 'TRY') !== 'TRY' || !(cur.amount != null && cur.amount > 0) || !(input.newAmount > 0)) return 0;
-  const remainingDays = (cur.renewsAt.getTime() - input.now.getTime()) / DAY_MS;
+  const paidFrom = Math.max(input.now.getTime(), input.trialEndsAt?.getTime() ?? 0);
+  const remainingDays = (cur.renewsAt.getTime() - paidFrom) / DAY_MS;
   if (!(remainingDays > 0)) return 0;
   const oldCycle: BillingCycle = cur.billingCycle === 'yearly' ? 'yearly' : 'monthly';
   const value = (cur.amount / periodDays(oldCycle)) * remainingDays;
@@ -447,6 +454,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
           newAmount: amountMajor,
           newCycle: cycle,
           now,
+          trialEndsAt: owner?.trialEndsAt ?? null,
         });
         period = nextPeriod(cycle, trialCarryOverStart(owner, now) ?? creditStart, now);
       }

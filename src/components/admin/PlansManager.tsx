@@ -322,7 +322,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(data?.error || 'Kaydedilemedi.');
+        setError(data?.message || data?.error || 'Kaydedilemedi.');
         return;
       }
       await refreshPlans();

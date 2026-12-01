@@ -146,7 +146,7 @@ export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, strin
     includedTitle: 'Ücretsiz pakette olanlar',
     offTitle: 'Kapanan özellikler',
     dataNote:
-      'Verileriniz silinmez. Bir paket seçtiğinizde bu özellikler yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
+      'Verileriniz silinmez. Bir paket seçtiğinizde paketin içerdiği özellikler yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
     cta: 'Paketleri gör',
     footnote: 'Bu e-postayı hesabınız ücretsiz pakete geçtiğinde bir kez göndeririz.',
   },
@@ -158,7 +158,7 @@ export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, strin
     includedTitle: 'What the free plan includes',
     offTitle: 'What turned off',
     dataNote:
-      'Your data is not deleted. When you choose a plan, these features turn back on; to show your menu to customers again, publish it from the menu page.',
+      'Your data is not deleted. When you choose a plan, the features it includes turn back on; to show your menu to customers again, publish it from the menu page.',
     cta: 'See plans',
     footnote: 'We send this e-mail once, when your account moves to the free plan.',
   },

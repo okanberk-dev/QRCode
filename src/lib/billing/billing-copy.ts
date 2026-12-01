@@ -298,7 +298,7 @@ export const BILLING_COPY = {
   'inter.renew': { tr: 'Yenileme', en: 'Renewal' },
   'inter.extras': {
     tr: 'Pakete ek {count} işletme dahil.',
-    en: 'Includes {count} extra businesses on top of the plan.',
+    en: 'Extra businesses on top of the plan: {count}.',
   },
   'inter.credit': {
     tr: 'Mevcut paketinizde kalan günlerin değeri yeni pakete {days} gün olarak eklenir; yeni dönem {date} tarihinde başlar.',

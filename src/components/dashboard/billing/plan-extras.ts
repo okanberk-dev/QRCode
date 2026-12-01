@@ -34,10 +34,10 @@ export const PLAN_EXTRAS_COPY = {
     extrasBadge: (n: number) => `+${n} ek işletme`,
     addBusiness: 'Ek işletme ekle',
     addBusinessHint:
-      'Ek işletmeyle yeni bir dönem başlar; bu dönemde kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir.',
+      'Ek işletmeyle yeni bir dönem başlar; bu dönemde kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok bir yıl).',
     pickerExtras: (n: number) => `+${n} ek işletme dahil`,
     pickerCarry:
-      'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir.',
+      'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok bir yıl).',
   },
   en: {
     freeLead: 'The free plan covers one business and links to Google only. Your data is not deleted.',
@@ -57,10 +57,10 @@ export const PLAN_EXTRAS_COPY = {
     extrasBadge: (n: number) => (n === 1 ? '+1 extra business' : `+${n} extra businesses`),
     addBusiness: 'Add a business',
     addBusinessHint:
-      'Adding a business starts a new period; the value of the days you have not used in this one is added to it as extra days.',
+      'Adding a business starts a new period; the value of the days you have not used in this one is added to it as extra days (up to one year).',
     pickerExtras: (n: number) => (n === 1 ? '+1 extra business included' : `+${n} extra businesses included`),
     pickerCarry:
-      'If you change plan or the number of businesses during a period, the value of the days you have not used is added to the new plan as extra days.',
+      'If you change plan or the number of businesses during a period, the value of the days you have not used is added to the new plan as extra days (up to one year).',
   },
 } as const;
 

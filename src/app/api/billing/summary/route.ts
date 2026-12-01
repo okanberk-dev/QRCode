@@ -110,7 +110,12 @@ async function handleGET(req: NextRequest) {
   const displayAmount = overrideAmount ?? tierBilling?.amount ?? null;
   // Yıllık toplam — sadece tier bağlıysa hesaplanır; legacy `amount` override'da
   // owner cycle bilgisi olmadığı için yıllık toplam türetilemez (null).
-  const yearlyTotal = tierBilling?.amountYearlyTotal ?? null;
+  // A yearly card period stores what was paid (plan + extra businesses), so
+  // the per-month line follows that amount, not the plan's base price.
+  const yearlyTotal =
+    subscription?.billingCycle === 'yearly' && overrideAmount != null
+      ? overrideAmount
+      : tierBilling?.amountYearlyTotal ?? null;
 
   // Prefer the subscription's own trial end (payment provider will set it
   // once checkout succeeds), fall back to the User's onboarding trial.

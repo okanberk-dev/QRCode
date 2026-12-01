@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
@@ -41,28 +42,41 @@ export async function applyModuleKeysForOwner(
   keys: readonly string[],
   opts: { onlyIfPlan?: string } = {},
 ): Promise<number> {
-  const switches = moduleSwitches(keys);
   const restaurants = await prisma.$transaction(async (tx) => {
     if (opts.onlyIfPlan) {
       const rows = await tx.$queryRaw<{ plan: string }[]>`SELECT "plan" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
       if (rows[0]?.plan !== opts.onlyIfPlan) return [];
     }
-    const list = await tx.restaurant.findMany({ where: { userId }, select: { id: true, slug: true } });
-    if (list.length === 0) return list;
-    const ids = list.map((r) => r.id);
-    await tx.restaurant.updateMany({
-      where: { id: { in: ids } },
-      // Turning the menu off also unpublishes it (same rule as the admin switch).
-      data: switches.menuEnabled ? switches : { ...switches, menuPublished: false },
-    });
-    // Pulse AI off: pending drafts would keep showing in the inbox.
-    if (!switches.pulseAiEnabled) {
-      await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } });
-    }
-    return list;
+    return applyModuleSwitchesInTx(tx, userId, keys);
   });
   for (const r of restaurants) revalidatePublicMenu(r.slug);
   return restaurants.length;
+}
+
+/**
+ * The module write itself, inside the caller's transaction (the free plan
+ * move flips `User.plan` and the switches together). Returns the owner's
+ * businesses; the caller refreshes their public menus after commit.
+ */
+export async function applyModuleSwitchesInTx(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  keys: readonly string[],
+): Promise<{ id: string; slug: string }[]> {
+  const switches = moduleSwitches(keys);
+  const list = await tx.restaurant.findMany({ where: { userId }, select: { id: true, slug: true } });
+  if (list.length === 0) return list;
+  const ids = list.map((r) => r.id);
+  await tx.restaurant.updateMany({
+    where: { id: { in: ids } },
+    // Turning the menu off also unpublishes it (same rule as the admin switch).
+    data: switches.menuEnabled ? switches : { ...switches, menuPublished: false },
+  });
+  // Pulse AI off: pending drafts would keep showing in the inbox.
+  if (!switches.pulseAiEnabled) {
+    await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } });
+  }
+  return list;
 }
 
 /** Re-applies a plan to every active subscriber after the plan was edited. */

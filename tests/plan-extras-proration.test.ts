@@ -123,3 +123,15 @@ test('free plan: one business, no modules, honest lapse sentence', () => {
   assert.match(afterLapseSentence(3, 'en'), /panel closes/);
   assert.equal(FREE_TIER.featuresTr.length, FREE_TIER.featuresEn.length);
 });
+
+test('plan change: trial days before a period paid during the trial are not carried over', () => {
+  // Paid during the trial: the 30-day period starts when the trial ends in 10 days.
+  const trialEndsAt = new Date(now.getTime() + 10 * DAY);
+  const current = { source: 'paynkolay', status: 'active', renewsAt: new Date(trialEndsAt.getTime() + 30 * DAY), amount: 999, currency: 'TRY', billingCycle: 'monthly' };
+  const withTrial = planChangeCreditDays({ current, newAmount: 999, newCycle: 'monthly', now, trialEndsAt });
+  const without = planChangeCreditDays({ current, newAmount: 999, newCycle: 'monthly', now });
+  assert.equal(withTrial, 30, 'only the paid 30 days carry over');
+  assert.equal(without, 40);
+  // A trial that already ended changes nothing.
+  assert.equal(planChangeCreditDays({ current, newAmount: 999, newCycle: 'monthly', now, trialEndsAt: new Date(now.getTime() - DAY) }), 40);
+});

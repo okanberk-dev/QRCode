@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { planLapse, type PlanState } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
-import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree } from '@/lib/free-tier-server';
+import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree, panelOpensAfterMove } from '@/lib/free-tier-server';
 
 /**
  * Server-side paywall for panel APIs (CLAUDE.md §15.2).
@@ -33,7 +33,7 @@ export interface LapseLoaders {
   ownerState(userId: string): Promise<PlanState | null>;
   memberOwnerState(email: string | null): Promise<PlanState | null>;
   now(): Date;
-  /** Moves the lapsed workspace to the free plan when it fits; true = moved (open). */
+  /** Moves the lapsed workspace to the free plan when it fits; true = the panel opens (moved, or paid meanwhile). */
   moveToFree?(userId: string, role: string, email: string | null): Promise<boolean>;
 }
 
@@ -73,5 +73,5 @@ export const isWorkspaceLapsed = createLapseChecker({
   memberOwnerState: (email) => findWorkspaceOwnerPlan(email),
   now: () => new Date(),
   moveToFree: async (userId, role, email) =>
-    (role === 'team_member' ? await moveWorkspaceOwnerToFree(email) : await moveLapsedOwnerToFree(userId)) === 'moved',
+    panelOpensAfterMove(role === 'team_member' ? await moveWorkspaceOwnerToFree(email) : await moveLapsedOwnerToFree(userId)),
 });

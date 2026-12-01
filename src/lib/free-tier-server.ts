@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
 import { sendFreePlanStartedNotice } from '@/lib/free-plan-notice';
 import { FREE_PLAN, FREE_TIER, freeTierEligible } from '@/lib/free-tier';
-import { applyModuleKeysForOwner } from '@/lib/plan-modules';
+import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
+import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 import { planLapse, type PlanState } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 
@@ -14,7 +15,15 @@ import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
  * billing and lifecycle crons. An owner with more than one business stays
  * lapsed: the panel sends them to /pricing until they choose a plan.
  */
-export type FreeMoveResult = 'moved' | 'not_lapsed' | 'too_many_businesses';
+export type FreeMoveResult = 'moved' | 'already_free' | 'not_lapsed' | 'too_many_businesses' | 'ineligible';
+
+/**
+ * True when the panel can open after a move attempt: moved now, moved by a
+ * concurrent request, or no longer lapsed (a payment settled meanwhile).
+ */
+export function panelOpensAfterMove(result: FreeMoveResult): boolean {
+  return result === 'moved' || result === 'already_free' || result === 'not_lapsed';
+}
 
 /**
  * How the "Hesabınız ücretsiz pakete geçti" mail goes out after a move:
@@ -22,6 +31,23 @@ export type FreeMoveResult = 'moved' | 'not_lapsed' | 'too_many_businesses';
  * `await` (cron sweep: sent in order, spaced for Resend), `none`.
  */
 export type FreeMoveNotify = 'background' | 'await' | 'none';
+
+/**
+ * Public menus refresh after the response: `revalidatePath` is refused while
+ * a page renders (the dashboard layout moves owners lazily), but allowed in
+ * `after()`. Outside a request it runs at once.
+ */
+function refreshMenusLater(slugs: string[]): void {
+  if (slugs.length === 0) return;
+  const run = () => {
+    for (const slug of slugs) revalidatePublicMenu(slug);
+  };
+  try {
+    after(run);
+  } catch {
+    run();
+  }
+}
 
 function notifyInBackground(userId: string, reason: 'trial' | 'plan'): void {
   const send = () => sendFreePlanStartedNotice(userId, reason).then(() => undefined);
@@ -40,23 +66,32 @@ export async function moveLapsedOwnerToFree(
 ): Promise<FreeMoveResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, plan: true, trialEndsAt: true, isActive: true, deactivatedAt: true },
+    select: { role: true, isActive: true, deactivatedAt: true },
   });
-  if (!user || user.role !== 'restaurant_owner' || !user.isActive || user.deactivatedAt) return 'not_lapsed';
-  if (planLapse(user, now) === null) return 'not_lapsed';
-  const businesses = await prisma.restaurant.count({ where: { userId } });
-  if (!freeTierEligible(businesses)) return 'too_many_businesses';
-  // Conditional on the plan we read: a payment settled in between wins.
-  const moved = await prisma.user.updateMany({
-    where: { id: userId, plan: user.plan },
-    data: { plan: FREE_PLAN },
+  if (!user || user.role !== 'restaurant_owner' || !user.isActive || user.deactivatedAt) return 'ineligible';
+  // One transaction with the owner row locked: a payment settling at the same
+  // time either wins (the plan is no longer lapsed) or waits, and the plan
+  // flip and the module shutdown commit together.
+  const outcome = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ plan: string; trial_ends_at: Date | null }[]>`
+      SELECT "plan", "trial_ends_at" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+    const row = rows[0];
+    if (!row) return { result: 'ineligible' as const };
+    if (row.plan === FREE_PLAN) return { result: 'already_free' as const };
+    if (planLapse({ plan: row.plan, trialEndsAt: row.trial_ends_at }, now) === null) {
+      return { result: 'not_lapsed' as const };
+    }
+    const businesses = await tx.restaurant.count({ where: { userId } });
+    if (!freeTierEligible(businesses)) return { result: 'too_many_businesses' as const };
+    await tx.user.update({ where: { id: userId }, data: { plan: FREE_PLAN } });
+    // Paid modules off: menu unpublished, Pulse AI drafts removed, only Google in the review flow.
+    const list = await applyModuleSwitchesInTx(tx, userId, FREE_TIER.moduleKeys);
+    return { result: 'moved' as const, fromTrial: row.plan === 'trial', slugs: list.map((r) => r.slug) };
   });
-  if (moved.count === 0) return 'not_lapsed';
-  // Paid modules off (menu unpublished, Pulse AI drafts removed, only Google
-  // in the review flow). Skipped if a payment moved the owner on meanwhile.
-  await applyModuleKeysForOwner(userId, FREE_TIER.moduleKeys, { onlyIfPlan: FREE_PLAN });
+  if (outcome.result !== 'moved') return outcome.result;
+  refreshMenusLater(outcome.slugs);
   // The owner is told once what changed (src/lib/free-plan-notice.ts; skipped if a payment came in meanwhile).
-  const reason = user.plan === 'trial' ? 'trial' : 'plan';
+  const reason = outcome.fromTrial ? 'trial' : 'plan';
   if (notify === 'await') await sendFreePlanStartedNotice(userId, reason);
   else if (notify === 'background') notifyInBackground(userId, reason);
   return 'moved';
@@ -98,9 +133,9 @@ export async function moveLapsedOwnersToFree(
 /** Team member of a lapsed workspace: move the workspace owner (one business) to the free plan. */
 export async function moveWorkspaceOwnerToFree(memberEmail: string | null | undefined, now: Date = new Date()): Promise<FreeMoveResult> {
   const email = memberEmail?.toLowerCase().trim();
-  if (!email) return 'not_lapsed';
+  if (!email) return 'ineligible';
   const seat = await prisma.teamMember.findFirst({ where: { email, status: 'active' }, select: { ownerId: true } });
-  return seat ? moveLapsedOwnerToFree(seat.ownerId, now) : 'not_lapsed';
+  return seat ? moveLapsedOwnerToFree(seat.ownerId, now) : 'ineligible';
 }
 
 /**
@@ -113,8 +148,9 @@ export async function workspaceOwnerPlanForSignIn(
   now: Date = new Date(),
 ): Promise<PlanState | null> {
   const state = await findWorkspaceOwnerPlan(memberEmail);
-  if (state && planLapse(state, now) !== null && (await moveWorkspaceOwnerToFree(memberEmail, now)) === 'moved') {
-    return { ...state, plan: FREE_PLAN };
-  }
-  return state;
+  if (!state || planLapse(state, now) === null) return state;
+  const result = await moveWorkspaceOwnerToFree(memberEmail, now);
+  if (result === 'moved' || result === 'already_free') return { ...state, plan: FREE_PLAN };
+  // A payment settled meanwhile: read the owner's new plan.
+  return result === 'not_lapsed' ? findWorkspaceOwnerPlan(memberEmail) : state;
 }

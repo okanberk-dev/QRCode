@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { applyPlanModulesForOwner } from '@/lib/plan-modules';
+import { applyPlanModulesForOwner, moduleSwitches } from '@/lib/plan-modules';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { writePanelAuditLog } from '@/lib/audit-log';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { getScopedRestaurantIds } from '@/lib/panel-access';
@@ -462,12 +463,32 @@ export async function POST(req: NextRequest) {
     // A new branch gets the modules of the owner's plan (§5.2), and the
     // create is audited like the other business writes (§37.2 C).
     if (ownerUserId) {
-      await applyPlanModulesForOwner(ownerUserId).catch((err) =>
+      const applied = await applyPlanModulesForOwner(ownerUserId).catch((err) => {
         console.error('[restaurants:create] plan modules not applied', {
           restaurantId: restaurant.id,
           error: (err as Error).message,
-        }),
-      );
+        });
+        return -1;
+      });
+      // No plan manages modules: a free-plan owner's business starts with the
+      // free plan's switches (only Google, no paid modules, §15.2). Other
+      // businesses of the owner are left as they are.
+      if (applied === 0) {
+        const owner = await prisma.user.findUnique({ where: { id: ownerUserId }, select: { plan: true } });
+        if (owner?.plan === FREE_PLAN) {
+          await prisma.restaurant
+            .update({
+              where: { id: restaurant.id },
+              data: { ...moduleSwitches(FREE_TIER.moduleKeys), menuPublished: false },
+            })
+            .catch((err) =>
+              console.error('[restaurants:create] free plan switches not applied', {
+                restaurantId: restaurant.id,
+                error: (err as Error).message,
+              }),
+            );
+        }
+      }
     }
     await writePanelAuditLog(
       actor,

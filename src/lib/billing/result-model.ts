@@ -70,6 +70,7 @@ export async function loadResultModel(input: {
       billingCycle: true,
       kind: true,
       subscriptionPlanId: true,
+      extraBusinesses: true,
       saveCard: true,
       cardSaveResult: true,
     },
@@ -120,6 +121,8 @@ export async function loadResultModel(input: {
   else if (payment.subscriptionPlanId) {
     retry.set('planId', payment.subscriptionPlanId);
     retry.set('cycle', cycle);
+    // The same number of extra businesses as the failed payment (CLAUDE.md §15.2).
+    if ((payment.extraBusinesses ?? 0) > 0) retry.set('extra', String(payment.extraBusinesses));
   }
   return {
     status,
