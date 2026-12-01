@@ -16,6 +16,7 @@ import {
   renderQrNotDownloaded,
   renderFirstFeedbackTips,
   renderUpgradeSuggestion,
+  renderPlanEndingReminder,
   renderWeeklyDigestSummary,
   renderAuditCompleted,
   renderMonthlyHealthReport,
@@ -43,6 +44,7 @@ import {
   type QrNotDownloadedParams,
   type FirstFeedbackTipsParams,
   type UpgradeSuggestionParams,
+  type PlanEndingReminderParams,
   type WeeklyDigestSummaryParams,
   type MonthlyHealthReportParams,
   // Wave B (CLAUDE.md §38.B) — type imports omitted; public senders below
@@ -833,6 +835,28 @@ export async function sendUpgradeSuggestionEmail(
     subject: rendered.subject,
     html: rendered.html,
     text: rendered.text,
+  });
+}
+
+/**
+ * "Paket süreniz doluyor" — a paid card period ends in about a week / a day
+ * (CLAUDE.md §44, no automatic charge). Sent by runPlanEndingReminders.
+ * Returns true only when Resend accepted the message.
+ */
+export async function sendPlanEndingReminderEmail(
+  params: PlanEndingReminderParams & { to: string; locale?: 'tr' | 'en' },
+): Promise<boolean> {
+  const { to, locale, ...rest } = params;
+  const loc = locale ?? 'tr';
+  const rendered = await renderPlanEndingReminder(rest, loc);
+  return sendResendEmail({
+    template: 'plan-ending-reminder',
+    locale: loc,
+    to,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    logMetadata: { variant: rest.variant, cycle: rest.cycle },
   });
 }
 

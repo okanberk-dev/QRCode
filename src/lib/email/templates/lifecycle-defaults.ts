@@ -93,9 +93,49 @@ export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, stri
   },
 };
 
+// "Paket süreniz doluyor" — card periods are one month or one year and are
+// never charged automatically (CLAUDE.md §44): the owner gets this about a
+// week and one day before the paid period ends. The sentences about the
+// absence of automatic charges and about what happens after the period ends
+// are rendered in code (not editable here) so they always match the product.
+export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, string>> = {
+  tr: {
+    eyebrow7: 'PAKET HATIRLATMASI',
+    eyebrow1: 'PAKETİNİZ BİTİYOR',
+    title: 'Merhaba ${firstName}, paketinizin bitmesine ${daysLeft} kaldı',
+    intro:
+      '${planName} paketinizin süresi ${date} tarihinde doluyor. Kesintisiz devam etmek için süreyi bitmeden uzatın.',
+    labelPlan: 'Paket',
+    labelCycle: 'Ödeme dönemi',
+    cycleMonthly: 'Aylık',
+    cycleYearly: 'Yıllık',
+    labelPeriodEnd: 'Dönem sonu',
+    labelDaysLeft: 'Kalan süre',
+    cta: 'Süreyi uzat',
+    footnote:
+      'Bu hatırlatmayı her ödeme dönemi için en fazla iki kez göndeririz: bitişe yaklaşık bir hafta ve bir gün kala.',
+  },
+  en: {
+    eyebrow7: 'PLAN REMINDER',
+    eyebrow1: 'YOUR PLAN ENDS SOON',
+    title: 'Hi ${firstName}, your plan ends in ${daysLeft}',
+    intro:
+      'Your ${planName} plan ends on ${date}. Extend it before it ends to keep going without a gap.',
+    labelPlan: 'Plan',
+    labelCycle: 'Billing period',
+    cycleMonthly: 'Monthly',
+    cycleYearly: 'Yearly',
+    labelPeriodEnd: 'Period end',
+    labelDaysLeft: 'Time left',
+    cta: 'Extend your plan',
+    footnote:
+      'We send this reminder at most twice per billing period: about a week and one day before it ends.',
+  },
+};
+
 // Lookup map — admin API GET endpoint'i bunu kullanarak DB content boş veya
 // row yoksa inline default'ı fallback olarak döner. SUPPORTED_MAIL_KEYS'teki
-// 3 lifecycle key ile birebir eşleşmeli.
+// lifecycle key'leri ile birebir eşleşmeli.
 export const LIFECYCLE_INLINE_DEFAULTS: Record<
   string,
   Record<MailLocale, Record<string, string>>
@@ -103,4 +143,5 @@ export const LIFECYCLE_INLINE_DEFAULTS: Record<
   'qr-not-downloaded': QR_NOT_DOWNLOADED_DEFAULTS,
   'first-feedback-tips': FIRST_FEEDBACK_TIPS_DEFAULTS,
   'upgrade-suggestion': UPGRADE_SUGGESTION_DEFAULTS,
+  'plan-ending-reminder': PLAN_ENDING_REMINDER_DEFAULTS,
 };

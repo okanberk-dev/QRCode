@@ -3,14 +3,14 @@ import { jsonLdString } from '@/lib/seo/json-ld';
 import { SITE_URL } from '@/lib/site';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
-import RoiCalculator, { type RoiPlanOption } from '@/components/marketing/RoiCalculator';
+import RoiCalculator from '@/components/marketing/RoiCalculator';
 import PageHero from '@/components/marketing/commercial/PageHero';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
 import CtaBand from '@/components/marketing/commercial/CtaBand';
 import { CONTAINER, CONTAINER_NARROW, SECTION_Y } from '@/components/marketing/commercial/styles';
 import { getActivePlans } from '@/lib/subscription-plans';
-import { plansFor } from '@/lib/plan-offer';
+import { roiPlanOptions, type RoiPlanOption } from '@/lib/roi/roi-plans';
 import type { Locale } from '@/lib/translations';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 
@@ -97,8 +97,8 @@ const COPY = {
         a: 'Hayır. Sonuçlar girdiğiniz değerlere dayanan tahminlerdir. Gerçek tasarruf, aldığınız geri bildirim sayısına ve ekibinizin yanıt alışkanlığına göre değişir.',
       },
       {
-        q: 'Hesaplayıcı neden USD kullanıyor?',
-        a: 'Hesaplayıcı, plan fiyatlarının USD liste fiyatıyla çalışır; saatlik maliyeti de USD olarak girersiniz. Türkçe fiyatlandırma sayfası fiyatları Türk lirası olarak gösterir ve kartla ödeme Türk lirası olarak alınır.',
+        q: 'Hesaplayıcı hangi para birimini kullanıyor?',
+        a: 'Türk lirasını. Plan fiyatı, kartla ödediğiniz aylık TL fiyatıdır (KDV dahil); bir çalışma saatinin maliyetini de TL olarak girersiniz. Sonuçlar ve e-postayla gelen rapor da TL olarak hesaplanır.',
       },
       {
         q: 'Raporu e-postayla alabilir miyim?',
@@ -154,7 +154,7 @@ const COPY = {
       },
       {
         q: 'Why does the calculator use USD?',
-        a: 'The calculator works with the USD list prices of the plans, so you also enter the hourly cost in USD. Card payments are taken in Turkish lira; the Turkish pricing page shows lira prices.',
+        a: 'The English calculator works with the USD list prices of the plans, so you also enter the hourly cost in USD. Card payments are taken in Turkish lira; the Turkish calculator and pricing page use lira.',
       },
       {
         q: 'Can I get the report by e-mail?',
@@ -184,24 +184,11 @@ export default async function RoiPage({
   const pageUrl = `${SITE_URL}/${locale}/roi`;
   const faqs: FaqEntry[] = [...copy.faqs];
 
-  // Real plan prices from the DB (USD). If they cannot be loaded, the
-  // calculator asks for the monthly cost instead — it still works.
+  // Real plan prices from the DB: monthly TL card price on the Turkish page,
+  // USD list price on the English page (src/lib/roi/roi-plans.ts). If they
+  // cannot be loaded, the calculator asks for the monthly cost instead.
   const plans: RoiPlanOption[] = await getActivePlans(locale)
-    .then((all) => {
-      // Pulse AI drafts are only in some plans: compare against those, cheapest first.
-      const withAi = plansFor(all, { module: 'pulseAi' });
-      return withAi.length > 0 ? withAi : all;
-    })
-    .then((rows) =>
-      rows.map((p) => ({
-        id: p.id,
-        name: p.name,
-        priceMonthly:
-          p.discount.active && p.discount.discountedMonthly < p.priceMonthly
-            ? p.discount.discountedMonthly
-            : p.priceMonthly,
-      })),
-    )
+    .then((all) => roiPlanOptions(all, locale))
     .catch((err: unknown) => {
       console.error('[roi] plans unavailable', err instanceof Error ? err.message : err);
       return [];

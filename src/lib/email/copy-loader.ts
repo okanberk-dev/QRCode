@@ -59,6 +59,9 @@ export const SUPPORTED_MAIL_KEYS = [
   'qr-not-downloaded',
   'first-feedback-tips',
   'upgrade-suggestion',
+  // Card periods end without an automatic charge (CLAUDE.md §44): reminder
+  // about a week and one day before a paid PayNKolay period ends.
+  'plan-ending-reminder',
   // CLAUDE.md §42 Phase 3 — Denetim Merkezi yanıt tamamlandı bildirimi.
   // Owner'a (Restaurant.notificationEmail) gönderilir. Skor + geçti/kaldı +
   // panel detay link.

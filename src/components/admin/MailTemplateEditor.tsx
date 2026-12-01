@@ -230,6 +230,23 @@ const FIELDS_BY_TEMPLATE: Record<string, FieldDef[]> = {
     { key: 'cta', label: 'Birincil CTA buton metni' },
     { key: 'footnote', label: 'Footer dipnot', multiline: true, hint: 'Ayda bir gönderim disclaimer' },
   ],
+  // Card period ends in ~7 days / ~1 day (no automatic charge, CLAUDE.md §44).
+  // The "no automatic charge" and "after the period ends" sentences are
+  // rendered in code and are not editable.
+  'plan-ending-reminder': [
+    { key: 'eyebrow7', label: 'Eyebrow (bir hafta kala)', hint: '"PAKET HATIRLATMASI"' },
+    { key: 'eyebrow1', label: 'Eyebrow (son günler)', hint: '"PAKETİNİZ BİTİYOR"' },
+    { key: 'title', label: 'Başlık', placeholders: MAIL_PLACEHOLDERS['plan-ending-reminder'] },
+    { key: 'intro', label: 'Giriş paragrafı', multiline: true, placeholders: MAIL_PLACEHOLDERS['plan-ending-reminder'] },
+    { key: 'labelPlan', label: 'Satır etiketi: paket' },
+    { key: 'labelCycle', label: 'Satır etiketi: ödeme dönemi' },
+    { key: 'cycleMonthly', label: 'Aylık dönem adı' },
+    { key: 'cycleYearly', label: 'Yıllık dönem adı' },
+    { key: 'labelPeriodEnd', label: 'Satır etiketi: dönem sonu' },
+    { key: 'labelDaysLeft', label: 'Satır etiketi: kalan süre' },
+    { key: 'cta', label: 'Birincil CTA buton metni', hint: '"Süreyi uzat"' },
+    { key: 'footnote', label: 'Footer dipnot', multiline: true },
+  ],
   // Wave B1 (CLAUDE.md §38.B) — password-changed security alert. KVKK
   // lock'lu 4 alan (statusText/notYouTitle/notYouBody/notYouLink) admin
   // editor'da disabled görünür (locked-fields.ts).

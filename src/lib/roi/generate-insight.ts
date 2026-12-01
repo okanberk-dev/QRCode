@@ -13,7 +13,7 @@
 
 import { chatCompletion, hasOpenAIKey } from '@/lib/openai';
 import type { RoiPdfData } from '@/lib/roi/RoiPdf';
-import { formatHours, formatUsd, isRoiSector } from '@/lib/roi/roi-model';
+import { formatHours, formatRoiMoney, isRoiSector } from '@/lib/roi/roi-model';
 import { safeParseJson } from '@/lib/safe-json';
 
 export interface RoiInsight {
@@ -78,6 +78,7 @@ const SYSTEM_PROMPT: Record<'tr' | 'en', string> = {
     'Buaze için kısa ve dürüst bir değerlendirme yazıyorsunuz. Buaze, işletmelerin QR kodla müşteri puanı ve geri bildirimi toplamasını ve yanıtlamasını sağlayan bir yazılımdır.',
     'Kurallar:',
     '- Yalnız verilen tahmini rakamları kullanın ve tahmin olduklarını belirtin. Yeni rakam üretmeyin.',
+    '- Tutarlar Türk lirasıdır (₺); başka para birimine çevirmeyin.',
     '- Daha yüksek puan, daha iyi sıralama, daha fazla müşteri, ciro ya da kazanç vaat etmeyin. Garanti, çarpan ve araştırma iddiası kullanmayın.',
     '- Düşük puanların süzüldüğünü, gizlendiğini ya da herkese açık platformlardan uzak tutulduğunu ima etmeyin. Müşteri her zaman istediği yere yorum yazabilir.',
     '- Ürünün yapmadığı bir özellik yazmayın. Yalnız kullanıcı mesajındaki ürün bilgilerini kullanın.',
@@ -88,6 +89,7 @@ const SYSTEM_PROMPT: Record<'tr' | 'en', string> = {
     'You write a short, honest assessment for Buaze, software that lets businesses collect customer ratings and feedback with a QR code and reply to them.',
     'Rules:',
     '- Use only the estimated figures provided and say they are estimates. Do not invent figures.',
+    '- Amounts are in US dollars; do not convert them to another currency.',
     '- Do not promise a higher rating, better ranking, more customers, revenue or profit. No guarantees, multipliers or research claims.',
     '- Never suggest that low ratings are filtered, hidden or kept off public platforms. Customers can always post a review wherever they like.',
     '- Do not describe features the product does not have. Use only the product facts in the user message.',
@@ -102,7 +104,9 @@ function buildPrompt({ data, locale }: InsightInput): string {
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const pct = (n: number) => (isTr ? `%${Math.round(n)}` : `${Math.round(n)}%`);
   const h = (n: number) => formatHours(n, locale);
-  const hasPlan = result.planMonthlyUsd !== null && result.monthlyDifferenceUsd !== null;
+  // TL on the Turkish page, USD on the English page.
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, locale, opts);
+  const hasPlan = result.planMonthly !== null && result.monthlyDifference !== null;
 
   if (isTr) {
     return [
@@ -112,13 +116,13 @@ function buildPrompt({ data, locale }: InsightInput): string {
       `- QR kodu okutup puan veren müşteri oranı: ${pct(inputs.ratingRatePct)}`,
       `- Yanıt yazılan geri bildirim oranı: ${pct(inputs.replySharePct)}`,
       `- Bir yanıtı elle yazma süresi: ${inputs.minutesManual} dk; Pulse AI taslağıyla: ${inputs.minutesWithDraft} dk`,
-      `- Bir çalışma saatinin maliyeti: ${formatUsd(inputs.hourlyCostUsd)}`,
-      hasPlan ? `- Plan: ${data.planName ?? 'seçilen plan'}, ${formatUsd(result.planMonthlyUsd!)} / ay` : '- Plan seçilmedi',
+      `- Bir çalışma saatinin maliyeti: ${money(inputs.hourlyCost)}`,
+      hasPlan ? `- Plan: ${data.planName ?? 'seçilen plan'}, ${money(result.planMonthly!)} / ay` : '- Plan seçilmedi',
       'Tahmini sonuçlar:',
       `- Puan: ${fmt(result.ratingsPerMonth)} / ay; yanıt: ${fmt(result.repliesPerMonth)} / ay`,
       `- Elle yanıt süresi: ${h(result.hoursManual)} saat / ay; taslakla: ${h(result.hoursWithDrafts)} saat / ay`,
-      `- Zaman tasarrufu: ${h(result.hoursSaved)} saat / ay (değeri ${formatUsd(result.timeValueUsd)} / ay)`,
-      hasPlan ? `- Plan maliyetiyle aylık fark: ${formatUsd(result.monthlyDifferenceUsd!, { signed: true })}` : '',
+      `- Zaman tasarrufu: ${h(result.hoursSaved)} saat / ay (değeri ${money(result.timeValue)} / ay)`,
+      hasPlan ? `- Plan maliyetiyle aylık fark: ${money(result.monthlyDifference!, { signed: true })}` : '',
       `- Bugünkü yanıt süresiyle yanıtlanabilecek puan oranı: ${pct(result.coverageNowPct)} → ${pct(result.coverageSameTimePct)}`,
       'Ürün bilgileri:',
       '- Müşteri QR kodu okutur ve puan verir. İşletmenin belirlediği eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçilen platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce işletmeye özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
@@ -139,13 +143,13 @@ function buildPrompt({ data, locale }: InsightInput): string {
     `- Share of customers who scan the QR code and rate: ${pct(inputs.ratingRatePct)}`,
     `- Share of feedback they reply to: ${pct(inputs.replySharePct)}`,
     `- Minutes to write a reply by hand: ${inputs.minutesManual}; with a Pulse AI draft: ${inputs.minutesWithDraft}`,
-    `- Cost of one working hour: ${formatUsd(inputs.hourlyCostUsd)}`,
-    hasPlan ? `- Plan: ${data.planName ?? 'selected plan'}, ${formatUsd(result.planMonthlyUsd!)} / month` : '- No plan selected',
+    `- Cost of one working hour: ${money(inputs.hourlyCost)}`,
+    hasPlan ? `- Plan: ${data.planName ?? 'selected plan'}, ${money(result.planMonthly!)} / month` : '- No plan selected',
     'Estimated results:',
     `- Ratings: ${fmt(result.ratingsPerMonth)} / month; replies: ${fmt(result.repliesPerMonth)} / month`,
     `- Reply time by hand: ${h(result.hoursManual)} hours / month; with drafts: ${h(result.hoursWithDrafts)} hours / month`,
-    `- Time saved: ${h(result.hoursSaved)} hours / month (worth ${formatUsd(result.timeValueUsd)} / month)`,
-    hasPlan ? `- Monthly difference after the plan cost: ${formatUsd(result.monthlyDifferenceUsd!, { signed: true })}` : '',
+    `- Time saved: ${h(result.hoursSaved)} hours / month (worth ${money(result.timeValue)} / month)`,
+    hasPlan ? `- Monthly difference after the plan cost: ${money(result.monthlyDifference!, { signed: true })}` : '',
     `- Share of ratings that could be answered in today's reply time: ${pct(result.coverageNowPct)} → ${pct(result.coverageSameTimePct)}`,
     'Product facts:',
     '- The customer scans the QR code and gives a rating. At or above the threshold the business sets (5 stars by default), the chosen platform’s review page opens. Below it, the customer can first send private feedback to the business; the public review link is shown on the same screen.',
@@ -196,18 +200,19 @@ export function buildRoiTemplateInsight({ data, locale }: InsightInput): RoiInsi
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const pct = (n: number) => (isTr ? `%${Math.round(n)}` : `${Math.round(n)}%`);
   const h = (n: number) => formatHours(n, locale);
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, locale, opts);
   const name = data.restaurantName;
-  const hasPlan = result.planMonthlyUsd !== null && result.monthlyDifferenceUsd !== null;
+  const hasPlan = result.planMonthly !== null && result.monthlyDifference !== null;
   const minutesPerReply = Math.max(0, inputs.minutesManual - inputs.minutesWithDraft);
 
   if (isTr) {
     const summary = [
       `Girdiğiniz değerlere göre ${name} ayda tahmini ${fmt(result.ratingsPerMonth)} puan alır ve bunların ${fmt(result.repliesPerMonth)} tanesine yanıt yazarsınız.`,
       result.hoursSaved > 0
-        ? `Bu yanıtları elle yazmak ayda yaklaşık ${h(result.hoursManual)} saat sürer; Pulse AI taslaklarıyla süre ${h(result.hoursWithDrafts)} saate iner ve tahmini ${h(result.hoursSaved)} saat (${formatUsd(result.timeValueUsd)}) kazanırsınız.`
+        ? `Bu yanıtları elle yazmak ayda yaklaşık ${h(result.hoursManual)} saat sürer; Pulse AI taslaklarıyla süre ${h(result.hoursWithDrafts)} saate iner ve tahmini ${h(result.hoursSaved)} saat (${money(result.timeValue)}) kazanırsınız.`
         : `Girdiğiniz sürelerde taslakla yanıt, elle yazmayla aynı sürüyor; bu yüzden zaman tasarrufu hesaplanmadı.`,
       hasPlan
-        ? `Seçtiğiniz planın aylık maliyetiyle tahmini fark ${formatUsd(result.monthlyDifferenceUsd!, { signed: true })}.`
+        ? `Seçtiğiniz planın aylık maliyetiyle tahmini fark ${money(result.monthlyDifference!, { signed: true })}.`
         : '',
     ]
       .filter(Boolean)
@@ -233,10 +238,10 @@ export function buildRoiTemplateInsight({ data, locale }: InsightInput): RoiInsi
   const summary = [
     `Based on your values, ${name} gets an estimated ${fmt(result.ratingsPerMonth)} ratings a month and you reply to ${fmt(result.repliesPerMonth)} of them.`,
     result.hoursSaved > 0
-      ? `Writing those replies by hand takes about ${h(result.hoursManual)} hours a month; with Pulse AI drafts it drops to ${h(result.hoursWithDrafts)} hours, an estimated ${h(result.hoursSaved)} hours (${formatUsd(result.timeValueUsd)}) saved.`
+      ? `Writing those replies by hand takes about ${h(result.hoursManual)} hours a month; with Pulse AI drafts it drops to ${h(result.hoursWithDrafts)} hours, an estimated ${h(result.hoursSaved)} hours (${money(result.timeValue)}) saved.`
       : 'With the times you entered, replying with a draft takes as long as writing by hand, so no time saving was calculated.',
     hasPlan
-      ? `After the plan’s monthly cost, the estimated difference is ${formatUsd(result.monthlyDifferenceUsd!, { signed: true })}.`
+      ? `After the plan’s monthly cost, the estimated difference is ${money(result.monthlyDifference!, { signed: true })}.`
       : '',
   ]
     .filter(Boolean)

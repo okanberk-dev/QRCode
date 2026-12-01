@@ -3,6 +3,8 @@ import { withCronGuard } from '@/lib/cron-guard';
 import { runLifecycleEmails } from '@/lib/lifecycle-email-rules';
 import { runTrialReminders } from '@/lib/trial-reminders';
 import { expireLapsedPaynkolayPeriods } from '@/lib/billing/paynkolay-billing';
+import { moveLapsedOwnersToFree } from '@/lib/free-tier-server';
+import { runPlanEndingReminders } from '@/lib/plan-ending-reminders';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -40,18 +42,34 @@ async function handleCron(req: NextRequest) {
     return null;
   });
 
-  // Card (PayNKolay) periods are never renewed automatically; a lapsed one
-  // moves the account to the free plan (CLAUDE.md §44).
+  // Card periods never renew automatically: remind the owner 7 days and 1 day
+  // before the end (src/lib/plan-ending-reminders.ts).
+  const planEnding = await runPlanEndingReminders().catch((err) => {
+    console.error('[lifecycle-emails cron] plan ending reminders failed', err);
+    errors.push('plan_ending');
+    return null;
+  });
+
+  // Card (PayNKolay) periods are never renewed automatically (CLAUDE.md §44).
   const lapsedCardPeriods = await expireLapsedPaynkolayPeriods().catch((err) => {
     console.error('[lifecycle-emails cron] card period expiry failed', err);
     errors.push('card_period_expiry');
     return null;
   });
 
-  if (errors.length === 3) {
+  // Ended trials and card periods: owners with one business continue on the
+  // free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
+  const freePlan = await moveLapsedOwnersToFree().catch((err) => {
+    console.error('[lifecycle-emails cron] free plan sweep failed', err);
+    errors.push('free_plan');
+    return null;
+  });
+
+  const steps = 5;
+  if (errors.length === steps) {
     return NextResponse.json({ error: 'cron_failed', failed: errors }, { status: 500 });
   }
-  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, lapsedCardPeriods, failed: errors });
+  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, planEnding, lapsedCardPeriods, freePlan, failed: errors });
 }
 
 export const GET = withCronGuard('/api/cron/lifecycle-emails', handleCron);

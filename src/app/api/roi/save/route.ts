@@ -11,7 +11,9 @@ import {
   generateRoiInsight,
   type RoiInsight,
 } from '@/lib/roi/generate-insight';
-import { computeRoi, isRoiSector, normalizeRoiInputs } from '@/lib/roi/roi-model';
+import { computeRoi, isRoiSector, normalizeRoiInputs, roiCurrency } from '@/lib/roi/roi-model';
+import { roiPlanOptions } from '@/lib/roi/roi-plans';
+import { getActivePlans } from '@/lib/subscription-plans';
 import {
   buildInsightCacheKey,
   getCachedInsight,
@@ -129,11 +131,18 @@ export async function POST(req: NextRequest) {
   // multiple-x headroom.
   const MAX_PROJECTION_BYTES = 50_000;
   let projectionJson: Prisma.InputJsonValue | undefined;
-  if (body.projection && typeof body.projection === 'object') {
+  if (body.projection && typeof body.projection === 'object' && !Array.isArray(body.projection)) {
     try {
       const serialized = JSON.stringify(body.projection);
       if (serialized.length <= MAX_PROJECTION_BYTES) {
-        projectionJson = body.projection as Prisma.InputJsonValue;
+        // The row has no locale/currency column: keep both inside the JSON so
+        // a stored estimate says which currency its amounts are in (TL on the
+        // Turkish page, USD on the English page). Server values win.
+        projectionJson = {
+          ...(body.projection as Record<string, unknown>),
+          locale,
+          currency: roiCurrency(locale),
+        } as Prisma.InputJsonValue;
       } else {
         console.warn('[roi/save] projection too large — dropped', {
           bytes: serialized.length,
@@ -162,7 +171,7 @@ export async function POST(req: NextRequest) {
   //    (roi-model) — the client's own result is never trusted for the mails.
   // 2. Summary (AI or template), then a single PDF render.
   // 3. Visitor mail (PDF attached) and sales mail (needs an email address).
-  const pdfData = buildRoiPdfData(body, row, email, locale);
+  const pdfData = await buildRoiPdfData(body, row, email, locale);
 
   if (pdfData) {
     // Cache + dedupe: aynı senaryo için tek bir OpenAI çağrısı (24 saat
@@ -312,19 +321,40 @@ export async function POST(req: NextRequest) {
 // visitor's inputs are read; the estimate is recomputed here with the same
 // model the calculator uses, so a tampered client result never reaches the
 // PDF or the mails. Unexpected shape → null (no PDF, no summary, no mails).
-function buildRoiPdfData(
+//
+// Money is in the locale's currency (TL on tr, USD on en). When the visitor
+// picked a plan, its name and monthly price are read again from the plan
+// list (the same one the page showed), not taken from the request; an
+// unknown plan id drops the comparison. Without a plan id the visitor typed
+// their own monthly cost (plans failed to load on the page) and it is kept.
+async function buildRoiPdfData(
   body: Record<string, unknown>,
   row: { restaurantName: string | null },
   email: string | null,
   locale: 'tr' | 'en',
-): RoiPdfData | null {
+): Promise<RoiPdfData | null> {
   const proj = body.projection;
   if (!proj || typeof proj !== 'object') return null;
   const p = proj as Record<string, unknown>;
   if (!p.inputs || typeof p.inputs !== 'object') return null;
 
-  const inputs = normalizeRoiInputs(p.inputs as Record<string, unknown>, locale);
-  const planName = toStr(p.planName, 60);
+  let inputs = normalizeRoiInputs(p.inputs as Record<string, unknown>, locale);
+  let planName = toStr(p.planName, 60);
+
+  const planId = toStr(p.planId, 64);
+  if (planId) {
+    const options = await getActivePlans(locale)
+      .then((all) => roiPlanOptions(all, locale))
+      .catch((err: unknown) => {
+        console.error('[roi/save] plans unavailable', err instanceof Error ? err.message : err);
+        return null;
+      });
+    if (options) {
+      const plan = options.find((o) => o.id === planId) ?? null;
+      inputs = normalizeRoiInputs({ ...inputs, planMonthly: plan ? plan.priceMonthly : null }, locale);
+      planName = plan ? plan.name : null;
+    }
+  }
 
   return {
     restaurantName: row.restaurantName ?? (locale === 'en' ? 'Your business' : 'İşletmeniz'),
@@ -332,7 +362,7 @@ function buildRoiPdfData(
     generatedAt: new Date(),
     locale,
     sector: isRoiSector(p.sector) ? p.sector : 'other',
-    planName: inputs.planMonthlyUsd === null ? null : planName,
+    planName: inputs.planMonthly === null ? null : planName,
     inputs,
     result: computeRoi(inputs),
   };

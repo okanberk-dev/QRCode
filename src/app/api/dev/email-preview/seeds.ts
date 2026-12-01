@@ -11,6 +11,8 @@ import type { WeeklyReportParams } from '@/lib/email/templates/weekly-report';
 import type { NewsletterParams } from '@/lib/email/templates/newsletter';
 import type { CustomerReplyParams } from '@/lib/email/templates/customer-reply';
 import type { TrialEndingParams } from '@/lib/email/templates/trial-ending';
+import type { PlanEndingReminderParams } from '@/lib/email/templates/plan-ending-reminder';
+import { planEndingRenewUrl } from '@/lib/plan-ending-rules';
 import type { MailPlan } from '@/lib/email/plan-offer-mail';
 import { PLAN_CATALOG } from '@/lib/plan-catalog';
 import type { ContactAdminParams } from '@/lib/email/templates/contact-admin';
@@ -30,6 +32,7 @@ export const PREVIEW_TEMPLATES = [
   'newsletter',
   'customer-reply',
   'trial-ending',
+  'plan-ending-reminder',
   'contact-admin',
   'verify-email',
   'roi-customer-report',
@@ -76,8 +79,9 @@ function roiPreviewScenario() {
       replySharePct: 60,
       minutesManual: 6,
       minutesWithDraft: 2,
-      hourlyCostUsd: 8,
-      planMonthlyUsd: 49,
+      // TL on the Turkish page (roi-model roiCurrency); Büyüme catalog price.
+      hourlyCost: 250,
+      planMonthly: 999,
     },
     'tr',
   );
@@ -211,6 +215,16 @@ export const SEEDS = {
     upgradeUrl: `${APP_URL}/tr/dashboard/account?section=billing`,
     // The sender reads the live plan list; the preview uses the catalog lineup.
     plans: PREVIEW_PLANS,
+  }),
+  'plan-ending-reminder': (): PlanEndingReminderParams => ({
+    firstName: 'Mert',
+    planName: 'Büyüme',
+    periodEnd: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    daysLeft: 7,
+    cycle: 'monthly',
+    renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale: 'tr', planId: 'growth', cycle: 'monthly', purchasable: true }),
+    businessCount: 1,
+    variant: '7d',
   }),
   'contact-admin': (): ContactAdminParams => ({
     name: 'Mert Demir',

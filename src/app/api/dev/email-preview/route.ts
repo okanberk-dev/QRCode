@@ -11,6 +11,7 @@ import {
   renderNewsletter,
   renderCustomerReply,
   renderTrialEnding,
+  renderPlanEndingReminder,
   renderContactAdmin,
   renderVerifyEmail,
 } from '@/lib/email/templates';
@@ -131,6 +132,8 @@ export async function renderTemplate(
       return renderCustomerReply(SEEDS['customer-reply'](), locale);
     case 'trial-ending':
       return renderTrialEnding(SEEDS['trial-ending'](), locale);
+    case 'plan-ending-reminder':
+      return renderPlanEndingReminder(SEEDS['plan-ending-reminder'](), locale);
     case 'contact-admin':
       return renderContactAdmin(SEEDS['contact-admin'](), locale);
     case 'verify-email':

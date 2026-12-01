@@ -9,24 +9,22 @@ import { getRecaptchaToken } from '@/lib/recaptcha-client';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import {
   ROI_DEFAULTS,
+  ROI_HOURLY_LIMITS,
   ROI_LIMITS,
   ROI_SECTORS,
   ROI_SECTOR_LABELS,
   computeRoi,
   formatHours,
-  formatUsd,
+  formatRoiMoney,
   normalizeRoiInputs,
+  roiCurrency,
   type RoiSector,
 } from '@/lib/roi/roi-model';
+import type { RoiPlanOption } from '@/lib/roi/roi-plans';
+import { parsePriceInput } from '@/lib/format';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 
-/** A plan as the calculator needs it — passed from the server (getActivePlans). */
-export interface RoiPlanOption {
-  id: string;
-  name: string;
-  /** Monthly price in USD the customer pays today (discount applied). */
-  priceMonthly: number;
-}
+export type { RoiPlanOption };
 
 interface RoiCalculatorProps {
   locale: Locale;
@@ -38,12 +36,12 @@ const COPY = {
     formEyebrow: '1. Rakamlarınız',
     formTitle: 'İşletmenizin bilgileri',
     customers: 'Aylık müşteri sayısı',
-    hourly: 'Bir çalışma saatinin maliyeti (USD)',
+    hourly: 'Bir çalışma saatinin maliyeti (TL)',
     hourlyHint: 'Yanıtları yazan kişinin saatlik maliyeti.',
     plan: 'Buaze planı',
-    planHint: 'Pulse AI taslakları Büyüme ve Zincir paketlerindedir. Karşılaştırma için aylık USD liste fiyatı kullanılır.',
+    planHint: 'Pulse AI taslakları Büyüme ve Zincir paketlerindedir. Karşılaştırma için kartla ödediğiniz aylık TL fiyatı (KDV dahil) kullanılır.',
     planNone: 'Plan seçmeden hesapla',
-    customCost: 'Aylık Buaze maliyeti (USD)',
+    customCost: 'Aylık Buaze maliyeti (TL)',
     customCostPlaceholder: 'Tutarı yazın',
     customCostHint: 'Güncel fiyatlar fiyatlandırma sayfasındadır.',
     pricingLink: 'Fiyatlandırma',
@@ -254,6 +252,10 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
   const uid = useId();
   const defaults = ROI_DEFAULTS[lang];
   const L = ROI_LIMITS;
+  // TL on the Turkish page, USD on the English page (roi-model roiCurrency).
+  const currency = roiCurrency(lang);
+  const hourlyLimits = ROI_HOURLY_LIMITS[currency];
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, lang, opts);
   const numLocale = lang === 'tr' ? 'tr-TR' : 'en-US';
   const fmt = (n: number) => n.toLocaleString(numLocale);
 
@@ -262,34 +264,35 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
   const [replySharePct, setReplySharePct] = useState<number>(defaults.replySharePct);
   const [minutesManual, setMinutesManual] = useState<number>(defaults.minutesManual);
   const [minutesWithDraft, setMinutesWithDraft] = useState<number>(defaults.minutesWithDraft);
-  const [hourlyCostUsd, setHourlyCostUsd] = useState<number>(defaults.hourlyCostUsd);
+  const [hourlyCost, setHourlyCost] = useState<number>(defaults.hourlyCost);
   const [planId, setPlanId] = useState<string>(() => plans[0]?.id ?? '');
   const [customCost, setCustomCost] = useState<string>('');
 
   const selectedPlan = plans.find((p) => p.id === planId) ?? null;
-  const planMonthlyUsd = plans.length > 0
+  const planMonthly = plans.length > 0
     ? selectedPlan
       ? selectedPlan.priceMonthly
       : null
     : customCost.trim() === ''
       ? null
-      : Number(customCost.replace(',', '.'));
+      : // "1.250" (TR thousands) and "1,250.50" (EN) both parse (§12.4).
+        parsePriceInput(customCost);
 
   const inputs = useMemo(
     () =>
       normalizeRoiInputs(
-        { monthlyCustomers, ratingRatePct, replySharePct, minutesManual, minutesWithDraft, hourlyCostUsd, planMonthlyUsd },
+        { monthlyCustomers, ratingRatePct, replySharePct, minutesManual, minutesWithDraft, hourlyCost, planMonthly },
         lang,
       ),
-    [monthlyCustomers, ratingRatePct, replySharePct, minutesManual, minutesWithDraft, hourlyCostUsd, planMonthlyUsd, lang],
+    [monthlyCustomers, ratingRatePct, replySharePct, minutesManual, minutesWithDraft, hourlyCost, planMonthly, lang],
   );
   const result = useMemo(() => computeRoi(inputs), [inputs]);
 
   const hoursSaved = formatHours(result.hoursSaved, lang);
   const monthlyDiff =
-    result.monthlyDifferenceUsd === null ? null : formatUsd(result.monthlyDifferenceUsd, { signed: true });
+    result.monthlyDifference === null ? null : money(result.monthlyDifference, { signed: true });
   const yearlyDiff =
-    result.yearlyDifferenceUsd === null ? null : formatUsd(result.yearlyDifferenceUsd, { signed: true });
+    result.yearlyDifference === null ? null : money(result.yearlyDifference, { signed: true });
 
   function setManual(value: number) {
     setMinutesManual(value);
@@ -339,7 +342,10 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
           recaptchaToken,
           locale: lang,
           projection: {
-            version: 2,
+            version: 3,
+            // Money values below are in this currency; the server re-derives
+            // it from the locale and re-reads the plan price itself.
+            currency,
             sector: leadSector,
             planId: selectedPlan?.id ?? null,
             planName: selectedPlan?.name ?? null,
@@ -428,14 +434,14 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
             id={`${uid}-hourly`}
             label={copy.hourly}
             hint={copy.hourlyHint}
-            value={hourlyCostUsd}
-            display={formatUsd(hourlyCostUsd)}
-            min={L.hourlyCostUsd.min}
-            max={L.hourlyCostUsd.max}
-            step={L.hourlyCostUsd.step}
-            minLabel={formatUsd(L.hourlyCostUsd.min)}
-            maxLabel={formatUsd(L.hourlyCostUsd.max)}
-            onChange={setHourlyCostUsd}
+            value={hourlyCost}
+            display={money(hourlyCost)}
+            min={hourlyLimits.min}
+            max={hourlyLimits.max}
+            step={hourlyLimits.step}
+            minLabel={money(hourlyLimits.min)}
+            maxLabel={money(hourlyLimits.max)}
+            onChange={setHourlyCost}
           />
 
           {plans.length > 0 ? (
@@ -462,7 +468,7 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
                       />
                       <span className="text-[15px] font-medium">{plan.name}</span>
                       <span className={`font-mono text-[13px] tabular-nums ${active ? 'text-[#C6F24E]' : 'text-[#525252]'}`}>
-                        {formatUsd(plan.priceMonthly)} {copy.perMonth}
+                        {money(plan.priceMonthly)} {copy.perMonth}
                       </span>
                     </label>
                   );
@@ -578,22 +584,22 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="text-white/75">{copy.timeValue}</dt>
               <dd className="font-semibold tabular-nums">
-                {formatUsd(result.timeValueUsd)} {copy.perMonth}
+                {money(result.timeValue)} {copy.perMonth}
               </dd>
             </div>
-            {result.planMonthlyUsd !== null ? (
+            {result.planMonthly !== null ? (
               <>
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="text-white/75">{copy.planCost}</dt>
                   <dd className="font-semibold tabular-nums">
-                    {formatUsd(result.planMonthlyUsd)} {copy.perMonth}
+                    {money(result.planMonthly)} {copy.perMonth}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-3">
                   <dt className="text-white/75">{copy.monthlyDiff}</dt>
                   <dd
                     className={`font-semibold tabular-nums ${
-                      (result.monthlyDifferenceUsd ?? 0) >= 0 ? 'text-[#C6F24E]' : 'text-white'
+                      (result.monthlyDifference ?? 0) >= 0 ? 'text-[#C6F24E]' : 'text-white'
                     }`}
                   >
                     {monthlyDiff}

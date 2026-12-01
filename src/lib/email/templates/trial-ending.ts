@@ -72,7 +72,7 @@ export async function renderTrialEnding(
     featuredBadge: 'Önerilen',
     carryNote: 'Şimdi öderseniz kalan deneme günleriniz ücretli döneme eklenir; seçtiğiniz paketin özellikleri ödeme anında geçerli olur.',
     paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
-    dataNote: 'Deneme bittiğinde panel kapanır, verileriniz silinmez. Ödeme yaptığınızda kaldığınız yerden devam edersiniz.',
+    dataNote: 'Deneme bitince tek işletmeli hesap ücretsiz pakette (yalnız Google) devam eder; birden çok işletmede panel, paket seçene kadar kapanır. Verileriniz silinmez.',
     cta: 'Paketimi seç →',
     comparisonLink: 'Paketleri karşılaştır',
   } : {
@@ -88,7 +88,7 @@ export async function renderTrialEnding(
     featuredBadge: 'Recommended',
     carryNote: 'Pay now and your remaining trial days are added to the paid period; the plan’s features apply from the moment you pay.',
     paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
-    dataNote: 'When the trial ends the panel closes and your data is kept. Pay and you carry on where you left off.',
+    dataNote: 'After the trial, a one-business account continues on the free plan (Google only); with more businesses the panel closes until you choose a plan. Your data is kept.',
     cta: 'Pick my plan →',
     comparisonLink: 'Compare plans',
   };

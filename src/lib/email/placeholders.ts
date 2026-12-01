@@ -31,6 +31,7 @@ export const MAIL_PLACEHOLDERS = {
   'qr-not-downloaded': ['firstName', 'restaurantName'],
   'first-feedback-tips': ['firstName', 'restaurantName'],
   'upgrade-suggestion': ['firstName', 'restaurantName', 'feedbackCount'],
+  'plan-ending-reminder': ['firstName', 'planName', 'date', 'daysLeft'],
   // CLAUDE.md §42 Phase 3 — audit-completed mail.
   'audit-completed': [
     'restaurantName',

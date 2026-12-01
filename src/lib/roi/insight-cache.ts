@@ -28,7 +28,8 @@ const memCache = new Map<string, { insight: RoiInsight; expiresAt: number }>();
  * Cache key — who asked (email, else business name), the business name (it
  * appears in the summary text), sector, plan and every calculator input. The
  * inputs are already normalised and rounded by roi-model, so the hash is
- * stable. `v:2` keeps entries from the old projection model out.
+ * stable. `v:3` keeps entries from older models out (v:2 summaries quoted
+ * USD on the Turkish page; v:3 amounts are TL there, USD on English).
  */
 export function buildInsightCacheKey(
   data: RoiPdfData,
@@ -36,18 +37,18 @@ export function buildInsightCacheKey(
 ): string {
   const { inputs } = data;
   const parts = [
-    'v:2',
+    'v:3',
     `loc:${locale}`,
     `id:${(data.email || data.restaurantName).toLowerCase().trim()}`,
     `name:${data.restaurantName.toLowerCase().trim()}`,
     `sec:${data.sector}`,
-    `plan:${data.planName ?? ''}:${inputs.planMonthlyUsd ?? 'none'}`,
+    `plan:${data.planName ?? ''}:${inputs.planMonthly ?? 'none'}`,
     `c:${inputs.monthlyCustomers}`,
     `r:${inputs.ratingRatePct}`,
     `s:${inputs.replySharePct}`,
     `m:${inputs.minutesManual}`,
     `d:${inputs.minutesWithDraft}`,
-    `h:${inputs.hourlyCostUsd}`,
+    `h:${inputs.hourlyCost}`,
   ];
   // SHA-256 → 16-char hex prefix; collisions are practically impossible.
   const hash = createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 16);

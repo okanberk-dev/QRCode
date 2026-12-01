@@ -34,6 +34,8 @@ const VALID_TYPES = new Set<LifecycleEmailType>([
   'qr_no_scans_reminder',
   'rating_drop_alert',
   'first_reply_celebration',
+  'plan_ending_7d',
+  'plan_ending_1d',
 ]);
 
 const VALID_DAYS = new Set([7, 30, 90]);

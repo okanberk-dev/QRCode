@@ -1,8 +1,10 @@
 // g4 — lifecycle & onboarding mails (welcome, trial-ending, upgrade-suggestion,
-// qr-not-downloaded, first-feedback-tips).
+// plan-ending-reminder, qr-not-downloaded, first-feedback-tips).
 import { renderWelcome } from '../../../src/lib/email/templates/welcome';
 import { renderTrialEnding } from '../../../src/lib/email/templates/trial-ending';
 import { renderUpgradeSuggestion } from '../../../src/lib/email/templates/upgrade-suggestion';
+import { renderPlanEndingReminder } from '../../../src/lib/email/templates/plan-ending-reminder';
+import { planEndingRenewUrl } from '../../../src/lib/plan-ending-rules';
 import { renderQrNotDownloaded } from '../../../src/lib/email/templates/qr-not-downloaded';
 import { renderFirstFeedbackTips } from '../../../src/lib/email/templates/first-feedback-tips';
 import { PLAN_CATALOG } from '../../../src/lib/plan-catalog';
@@ -153,6 +155,63 @@ export const FIXTURES_G4: MailFixture[] = [
     render: (locale) =>
       renderUpgradeSuggestion(
         { firstName: LONG_WORD, restaurantName: LONG_NAME, feedbackCount: 1234567, pricingUrl: LONG_URL, offer: { planId: 'g', name: LONG_NAME, price: '₺124.499,90', maxBusinesses: 3, gains: [LONG_WORD, LONG_NAME] } },
+        locale,
+      ),
+  },
+
+  // ── plan-ending-reminder ─────────────────────────────────────────────
+  {
+    id: 'plan-ending-reminder',
+    template: 'plan-ending-reminder',
+    render: (locale) =>
+      renderPlanEndingReminder(
+        {
+          firstName: 'Mert',
+          planName: 'Büyüme',
+          periodEnd: new Date('2026-12-08T09:30:00Z'),
+          daysLeft: 7,
+          cycle: 'monthly',
+          renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale, planId: 'growth', cycle: 'monthly', purchasable: true }),
+          businessCount: 1,
+          variant: '7d',
+        },
+        locale,
+      ),
+  },
+  {
+    id: 'plan-ending-reminder:last-call',
+    template: 'plan-ending-reminder',
+    render: (locale) =>
+      renderPlanEndingReminder(
+        {
+          firstName: null,
+          planName: 'Zincir',
+          periodEnd: new Date('2026-12-02T21:00:00Z'),
+          daysLeft: 1,
+          cycle: 'yearly',
+          renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale, planId: 'scale', cycle: 'yearly', extraBusinesses: 2, purchasable: true }),
+          businessCount: 12,
+          variant: '1d',
+        },
+        locale,
+      ),
+  },
+  {
+    id: 'plan-ending-reminder:stress',
+    template: 'plan-ending-reminder',
+    stress: true,
+    render: (locale) =>
+      renderPlanEndingReminder(
+        {
+          firstName: LONG_WORD,
+          planName: LONG_NAME,
+          periodEnd: new Date('2026-12-31T23:59:00Z'),
+          daysLeft: 6,
+          cycle: 'yearly',
+          renewUrl: LONG_URL,
+          businessCount: 3,
+          variant: '7d',
+        },
         locale,
       ),
   },

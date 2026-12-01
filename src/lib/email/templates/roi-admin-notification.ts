@@ -32,7 +32,7 @@ import { deepSubstitute } from '../placeholders';
 import {
   computeRoi,
   formatHours,
-  formatUsd,
+  formatRoiMoney,
   normalizeRoiInputs,
   type RoiInputs,
   type RoiResult,
@@ -92,10 +92,12 @@ export async function renderRoiAdminNotification(
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const pct = (n: number) => (isTr ? `%${Math.round(n)}` : `${Math.round(n)}%`);
   const hours = (n: number) => formatHours(n, lang);
+  // TL in the Turkish mail, USD in the English one (roi-model roiCurrency).
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, lang, opts);
 
   const inputs = params.inputs ?? normalizeRoiInputs({}, lang);
   const est = params.estimate ?? computeRoi(inputs);
-  const hasPlan = est.planMonthlyUsd !== null && est.monthlyDifferenceUsd !== null;
+  const hasPlan = est.planMonthly !== null && est.monthlyDifference !== null;
   const planName = (params.planName || '').trim();
   const planLabel = planName || (isTr ? 'Plan seçilmedi' : 'No plan selected');
 
@@ -161,11 +163,11 @@ export async function renderRoiAdminNotification(
   const vars = {
     restaurantName: params.restaurantName,
     netGain:
-      est.yearlyDifferenceUsd !== null
-        ? formatUsd(est.yearlyDifferenceUsd, { signed: true })
-        : formatUsd(est.timeValueUsd * 12),
+      est.yearlyDifference !== null
+        ? money(est.yearlyDifference, { signed: true })
+        : money(est.timeValue * 12),
     roiMultiple:
-      est.planMonthlyUsd && est.planMonthlyUsd > 0 ? (est.timeValueUsd / est.planMonthlyUsd).toFixed(1) : '—',
+      est.planMonthly && est.planMonthly > 0 ? (est.timeValue / est.planMonthly).toFixed(1) : '—',
     sectorLabel,
     planLabel,
   };
@@ -188,11 +190,11 @@ export async function renderRoiAdminNotification(
   const hoursLine = isTr ? `${hours(est.hoursSaved)} saat / ay` : `${hours(est.hoursSaved)} h / month`;
   const valueParts = [
     isTr
-      ? `Tahmini değeri ${formatUsd(est.timeValueUsd)} / ay`
-      : `Estimated value ${formatUsd(est.timeValueUsd)} / month`,
-    hasPlan ? `${isTr ? 'Plan' : 'Plan'} ${formatUsd(est.planMonthlyUsd!)} / ${isTr ? 'ay' : 'month'}` : null,
+      ? `Tahmini değeri ${money(est.timeValue)} / ay`
+      : `Estimated value ${money(est.timeValue)} / month`,
+    hasPlan ? `${isTr ? 'Plan' : 'Plan'} ${money(est.planMonthly!)} / ${isTr ? 'ay' : 'month'}` : null,
     hasPlan
-      ? `${isTr ? 'Fark' : 'Difference'} ${formatUsd(est.monthlyDifferenceUsd!, { signed: true })} / ${isTr ? 'ay' : 'month'}`
+      ? `${isTr ? 'Fark' : 'Difference'} ${money(est.monthlyDifference!, { signed: true })} / ${isTr ? 'ay' : 'month'}`
       : null,
   ].filter((part): part is string => part !== null);
   const valueLine = valueParts.join(' · ');
@@ -290,7 +292,7 @@ export async function renderRoiAdminNotification(
   `;
   const minutes = (n: number) => (isTr ? `${n} dk` : `${n} min`);
   const planValue = hasPlan
-    ? `${planName ? `${planName} · ` : ''}${formatUsd(est.planMonthlyUsd!)} / ${isTr ? 'ay' : 'mo'}`
+    ? `${planName ? `${planName} · ` : ''}${money(est.planMonthly!)} / ${isTr ? 'ay' : 'mo'}`
     : isTr
       ? 'Seçilmedi'
       : 'Not selected';
@@ -301,17 +303,17 @@ export async function renderRoiAdminNotification(
     { label: isTr ? 'Yanıt yazılan oran' : 'Share replied to', value: pct(inputs.replySharePct) },
     { label: isTr ? 'Elle yanıt süresi' : 'Reply time by hand', value: minutes(inputs.minutesManual) },
     { label: isTr ? 'Taslakla yanıt süresi' : 'Reply time with draft', value: minutes(inputs.minutesWithDraft) },
-    { label: isTr ? 'Saatlik maliyet' : 'Hourly cost', value: formatUsd(inputs.hourlyCostUsd) },
+    { label: isTr ? 'Saatlik maliyet' : 'Hourly cost', value: money(inputs.hourlyCost) },
     { label: isTr ? 'Plan' : 'Plan', value: planValue },
   ];
   const lastRow = hasPlan
     ? {
         label: isTr ? 'Tahmini aylık fark' : 'Est. monthly difference',
-        value: formatUsd(est.monthlyDifferenceUsd!, { signed: true }),
+        value: money(est.monthlyDifference!, { signed: true }),
       }
     : {
         label: isTr ? 'Tasarrufun tahmini değeri' : 'Est. value of time saved',
-        value: `${formatUsd(est.timeValueUsd)} / ${isTr ? 'ay' : 'mo'}`,
+        value: `${money(est.timeValue)} / ${isTr ? 'ay' : 'mo'}`,
       };
   const scenarioTable = `
     <h2 style="margin:0 0 12px;font-family:${FONTS.heading};font-size:18px;line-height:1.3;letter-spacing:-0.01em;color:${PULSE.graphite};font-weight:600;">${copy.scenarioH2}</h2>

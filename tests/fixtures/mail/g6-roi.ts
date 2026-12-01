@@ -48,8 +48,9 @@ function scenario(locale: MailFixtureLocale, s: Scenario = {}) {
       replySharePct: 60,
       minutesManual: 6,
       minutesWithDraft: 2,
-      hourlyCostUsd: 8,
-      planMonthlyUsd: planName === null ? null : 49,
+      // Money is in the locale's currency: TL on tr, USD on en.
+      hourlyCost: locale === 'tr' ? 250 : 8,
+      planMonthly: planName === null ? null : locale === 'tr' ? 999 : 20,
       ...s.inputs,
     },
     locale,
@@ -126,8 +127,8 @@ const MAX_INPUTS = {
   replySharePct: 100,
   minutesManual: 99,
   minutesWithDraft: 1,
-  hourlyCostUsd: 1000,
-  planMonthlyUsd: 1_000_000,
+  hourlyCost: 100_000,
+  planMonthly: 1_000_000,
 };
 
 /** Draft time equal to manual time: no time saved, plan costs more. */
@@ -137,7 +138,7 @@ const NO_SAVING_INPUTS = {
   replySharePct: 10,
   minutesManual: 3,
   minutesWithDraft: 3,
-  hourlyCostUsd: 1,
+  hourlyCost: 1,
 };
 
 export const FIXTURES_G6: MailFixture[] = [

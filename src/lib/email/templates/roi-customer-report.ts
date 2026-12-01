@@ -27,7 +27,7 @@ import { deepSubstitute } from '../placeholders';
 import {
   computeRoi,
   formatHours,
-  formatUsd,
+  formatRoiMoney,
   normalizeRoiInputs,
   type RoiInputs,
   type RoiResult,
@@ -82,10 +82,12 @@ export async function renderRoiCustomerReport(
   const lang: 'tr' | 'en' = isTr ? 'tr' : 'en';
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const hours = (n: number) => formatHours(n, lang);
+  // TL in the Turkish mail, USD in the English one (roi-model roiCurrency).
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, lang, opts);
 
   const inputs = params.inputs ?? normalizeRoiInputs({}, lang);
   const est = params.estimate ?? computeRoi(inputs);
-  const hasPlan = est.planMonthlyUsd !== null && est.monthlyDifferenceUsd !== null;
+  const hasPlan = est.planMonthly !== null && est.monthlyDifference !== null;
   const planName = (params.planName || '').trim();
   const planLabel = planName || 'Buaze';
 
@@ -156,11 +158,11 @@ export async function renderRoiCustomerReport(
     restaurantName: params.restaurantName,
     planLabel,
     netGain:
-      est.yearlyDifferenceUsd !== null
-        ? formatUsd(est.yearlyDifferenceUsd, { signed: true })
-        : formatUsd(est.timeValueUsd * 12),
+      est.yearlyDifference !== null
+        ? money(est.yearlyDifference, { signed: true })
+        : money(est.timeValue * 12),
     roiMultiple:
-      est.planMonthlyUsd && est.planMonthlyUsd > 0 ? (est.timeValueUsd / est.planMonthlyUsd).toFixed(1) : '—',
+      est.planMonthly && est.planMonthly > 0 ? (est.timeValue / est.planMonthly).toFixed(1) : '—',
   };
   const copy = deepSubstitute(merged, vars, 'html');
   const copyText = deepSubstitute(merged, vars, 'text');
@@ -173,8 +175,8 @@ export async function renderRoiCustomerReport(
 
   const hoursLine = isTr ? `${hours(est.hoursSaved)} saat / ay` : `${hours(est.hoursSaved)} h / month`;
   const valueLine = isTr
-    ? `Bu sürenin tahmini değeri ${formatUsd(est.timeValueUsd)} / ay.${hasPlan ? ` ${planName ? `${planName} planı` : 'Plan'} ${formatUsd(est.planMonthlyUsd!)} / ay; tahmini aylık fark ${formatUsd(est.monthlyDifferenceUsd!, { signed: true })}.` : ''}`
-    : `Estimated value of that time: ${formatUsd(est.timeValueUsd)} / month.${hasPlan ? ` ${planName ? `${planName} plan` : 'Plan'} ${formatUsd(est.planMonthlyUsd!)} / month; estimated monthly difference ${formatUsd(est.monthlyDifferenceUsd!, { signed: true })}.` : ''}`;
+    ? `Bu sürenin tahmini değeri ${money(est.timeValue)} / ay.${hasPlan ? ` ${planName ? `${planName} planı` : 'Plan'} ${money(est.planMonthly!)} / ay; tahmini aylık fark ${money(est.monthlyDifference!, { signed: true })}.` : ''}`
+    : `Estimated value of that time: ${money(est.timeValue)} / month.${hasPlan ? ` ${planName ? `${planName} plan` : 'Plan'} ${money(est.planMonthly!)} / month; estimated monthly difference ${money(est.monthlyDifference!, { signed: true })}.` : ''}`;
 
   // ─── HERO: greeting + intro + time saved ───────────────────────────────
   // Mobile class hooks: bz-roi-h1 (→24px), bz-roi-bignum / bz-roi-bignum-sm

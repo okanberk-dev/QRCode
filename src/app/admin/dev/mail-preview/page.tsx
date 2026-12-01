@@ -14,6 +14,7 @@ const TEMPLATES = [
   { key: 'newsletter', label: 'Aylık bülten', desc: 'Öne çıkan yazı + yazı listesi' },
   { key: 'customer-reply', label: 'Müşteriye yanıt', desc: 'Düşük puanlı müşteriye kişisel cevap' },
   { key: 'trial-ending', label: 'Deneme bitiyor', desc: 'Plan kartları + ÖNERİLEN rozeti' },
+  { key: 'plan-ending-reminder', label: 'Paket süresi doluyor', desc: 'Ücretli dönem bitmeden 7 gün ve 1 gün önce hatırlatma' },
   { key: 'contact-admin', label: 'İletişim formu (admin)', desc: 'Yeni iletişim talebi bildirimi' },
   { key: 'verify-email', label: 'E-posta onayı', desc: 'Davet sonrası zorunlu e-posta doğrulaması' },
   { key: 'roi-customer-report', label: 'ROI raporu (müşteri)', desc: 'Tahmini zaman tasarrufu + özet + PDF' },

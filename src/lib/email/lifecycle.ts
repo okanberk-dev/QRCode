@@ -17,6 +17,11 @@ export type LifecycleEmailType =
   | 'monthly_health_report'
   // Wave C2 (CLAUDE.md §38.194) — weekly cron, 7d cooldown per restaurant.
   | 'rating_drop_alert'
+  // Paid card period ends (CLAUDE.md §44, no automatic charge): one mail
+  // about a week before and one about a day before, once per period
+  // (metadata.periodEnd = BillingSubscription.renewsAt ISO).
+  | 'plan_ending_7d'
+  | 'plan_ending_1d'
   // Retired 2026-11 (CLAUDE.md §21.39) — nothing sends these any more; the
   // literals stay so older LifecycleEmailLog rows remain filterable in the
   // admin log viewer.

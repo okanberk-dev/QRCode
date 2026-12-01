@@ -11,7 +11,7 @@
 // the calculation, the QR flow, what is left out and how to reach us.
 import { Document, Page, Text, View, StyleSheet, Svg, Path, Circle, Font } from '@react-pdf/renderer';
 import type { RoiInputs, RoiResult } from './roi-model';
-import { formatHours, formatUsd, ROI_SECTOR_LABELS, isRoiSector } from './roi-model';
+import { formatHours, formatRoiMoney, ROI_SECTOR_LABELS, isRoiSector } from './roi-model';
 import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
 import { SITE_HOST } from '@/lib/site';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
@@ -309,6 +309,8 @@ export function RoiPdfDocument({ data }: { data: RoiPdfData }) {
   const fmt = (n: number) => n.toLocaleString(numLocale);
   const pct = (n: number) => (locale === 'tr' ? `%${Math.round(n)}` : `${Math.round(n)}%`);
   const hours = (n: number) => formatHours(n, locale);
+  // TL on the Turkish report, USD on the English one (roi-model roiCurrency).
+  const money = (n: number, opts?: { signed?: boolean }) => formatRoiMoney(n, locale, opts);
   const { inputs, result } = data;
 
   const dateStr = data.generatedAt.toLocaleDateString(numLocale, {
@@ -319,12 +321,12 @@ export function RoiPdfDocument({ data }: { data: RoiPdfData }) {
   });
   const sectorLabel = isRoiSector(data.sector) ? ROI_SECTOR_LABELS[locale][data.sector] : data.sector;
   const hasPlan =
-    result.planMonthlyUsd !== null && result.monthlyDifferenceUsd !== null && result.yearlyDifferenceUsd !== null;
+    result.planMonthly !== null && result.monthlyDifference !== null && result.yearlyDifference !== null;
   const planLine = hasPlan
-    ? L.heroPlanLine(formatUsd(result.planMonthlyUsd!), formatUsd(result.monthlyDifferenceUsd!, { signed: true }))
+    ? L.heroPlanLine(money(result.planMonthly!), money(result.monthlyDifference!, { signed: true }))
     : '';
   const planCell = hasPlan
-    ? `${data.planName ? `${data.planName} · ` : ''}${formatUsd(result.planMonthlyUsd!)} ${L.perMonth}`
+    ? `${data.planName ? `${data.planName} · ` : ''}${money(result.planMonthly!)} ${L.perMonth}`
     : L.noPlan;
   const contact = `${SITE_HOST}/${locale}/contact`;
 
@@ -341,7 +343,7 @@ export function RoiPdfDocument({ data }: { data: RoiPdfData }) {
           <Text style={styles.heroEyebrow}>{L.heroEyebrow}</Text>
           <Text style={styles.heroValue}>{L.hoursPerMonth(hours(result.hoursSaved))}</Text>
           <Text style={styles.heroSub}>
-            {L.heroValueLine(formatUsd(result.timeValueUsd))}
+            {L.heroValueLine(money(result.timeValue))}
             {planLine}
           </Text>
         </View>
@@ -404,7 +406,7 @@ export function RoiPdfDocument({ data }: { data: RoiPdfData }) {
                 { l: L.rowReplyShare, v: pct(inputs.replySharePct) },
                 { l: L.rowMinutesManual, v: L.minutes(inputs.minutesManual) },
                 { l: L.rowMinutesDraft, v: L.minutes(inputs.minutesWithDraft) },
-                { l: L.rowHourly, v: formatUsd(inputs.hourlyCostUsd) },
+                { l: L.rowHourly, v: money(inputs.hourlyCost) },
                 { l: L.rowPlan, v: planCell },
               ]}
             />
@@ -418,12 +420,12 @@ export function RoiPdfDocument({ data }: { data: RoiPdfData }) {
                 { l: L.rowHoursManual, v: L.hoursUnit(hours(result.hoursManual)) },
                 { l: L.rowHoursDraft, v: L.hoursUnit(hours(result.hoursWithDrafts)) },
                 { l: L.rowHoursSaved, v: L.hoursUnit(hours(result.hoursSaved)) },
-                { l: L.rowTimeValue, v: `${formatUsd(result.timeValueUsd)} ${L.perMonth}` },
+                { l: L.rowTimeValue, v: `${money(result.timeValue)} ${L.perMonth}` },
                 ...(hasPlan
                   ? [
-                      { l: L.rowPlanCost, v: `${formatUsd(result.planMonthlyUsd!)} ${L.perMonth}` },
-                      { l: L.rowMonthlyDiff, v: formatUsd(result.monthlyDifferenceUsd!, { signed: true }) },
-                      { l: L.rowYearlyDiff, v: formatUsd(result.yearlyDifferenceUsd!, { signed: true }) },
+                      { l: L.rowPlanCost, v: `${money(result.planMonthly!)} ${L.perMonth}` },
+                      { l: L.rowMonthlyDiff, v: money(result.monthlyDifference!, { signed: true }) },
+                      { l: L.rowYearlyDiff, v: money(result.yearlyDifference!, { signed: true }) },
                     ]
                   : []),
                 { l: L.rowCoverage, v: `${pct(result.coverageNowPct)} → ${pct(result.coverageSameTimePct)}` },
