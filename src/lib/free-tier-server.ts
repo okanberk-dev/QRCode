@@ -1,7 +1,8 @@
 import { after } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
-import { sendFreePlanStartedNotice } from '@/lib/free-plan-notice';
+import { retryFailedFreePlanNotices, sendFreePlanStartedNotice } from '@/lib/free-plan-notice';
+import { modulesTurnedOff } from '@/lib/email/templates/free-plan-started';
 import { FREE_PLAN, FREE_TIER, freeTierEligible } from '@/lib/free-tier';
 import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
@@ -49,8 +50,8 @@ function refreshMenusLater(slugs: string[]): void {
   }
 }
 
-function notifyInBackground(userId: string, reason: 'trial' | 'plan'): void {
-  const send = () => sendFreePlanStartedNotice(userId, reason).then(() => undefined);
+function notifyInBackground(userId: string, reason: 'trial' | 'plan', offModules: string[]): void {
+  const send = () => sendFreePlanStartedNotice(userId, reason, { offModules }).then(() => undefined);
   try {
     after(send);
   } catch {
@@ -83,25 +84,44 @@ export async function moveLapsedOwnerToFree(
     }
     const businesses = await tx.restaurant.count({ where: { userId } });
     if (!freeTierEligible(businesses)) return { result: 'too_many_businesses' as const };
+    // What was on before the move: the notice lists only the modules that really turn off.
+    const switches = await tx.restaurant.findMany({
+      where: { userId },
+      select: {
+        googleReviewManagementEnabled: true,
+        pulseAiEnabled: true,
+        aiAnalyticsEnabled: true,
+        menuEnabled: true,
+        surveysEnabled: true,
+        loyaltyEnabled: true,
+        externalPlatformsEnabled: true,
+      },
+    });
+    const offModules = modulesTurnedOff(switches, FREE_TIER.moduleKeys);
     await tx.user.update({ where: { id: userId }, data: { plan: FREE_PLAN } });
     // Paid modules off: menu unpublished, Pulse AI drafts removed, only Google in the review flow.
     const list = await applyModuleSwitchesInTx(tx, userId, FREE_TIER.moduleKeys);
-    return { result: 'moved' as const, fromTrial: row.plan === 'trial', slugs: list.map((r) => r.slug) };
+    return { result: 'moved' as const, fromTrial: row.plan === 'trial', slugs: list.map((r) => r.slug), offModules };
   });
   if (outcome.result !== 'moved') return outcome.result;
   refreshMenusLater(outcome.slugs);
   // The owner is told once what changed (src/lib/free-plan-notice.ts; skipped if a payment came in meanwhile).
   const reason = outcome.fromTrial ? 'trial' : 'plan';
-  if (notify === 'await') await sendFreePlanStartedNotice(userId, reason);
-  else if (notify === 'background') notifyInBackground(userId, reason);
+  if (notify === 'await') await sendFreePlanStartedNotice(userId, reason, { offModules: outcome.offModules });
+  else if (notify === 'background') notifyInBackground(userId, reason, outcome.offModules);
   return 'moved';
 }
 
-/** Cron sweep: every lapsed owner who fits the free plan moves to it. */
+/**
+ * Cron sweep: every lapsed owner who fits the free plan moves to it. The
+ * daily lifecycle sweep also resends notices that failed in the last few
+ * days (`retryFailedNotices`); the hourly billing engine leaves that to it.
+ */
 export async function moveLapsedOwnersToFree(
   now: Date = new Date(),
   limit = 500,
-): Promise<{ checked: number; moved: number; tooManyBusinesses: number }> {
+  opts: { retryFailedNotices?: boolean } = {},
+): Promise<{ checked: number; moved: number; tooManyBusinesses: number; noticesRetried: number }> {
   const candidates = await prisma.user.findMany({
     where: {
       role: 'restaurant_owner',
@@ -127,7 +147,16 @@ export async function moveLapsedOwnersToFree(
       console.error('[free-tier] move failed', { userId: c.id, message: (err as Error).message });
     }
   }
-  return { checked: candidates.length, moved, tooManyBusinesses };
+  let noticesRetried = 0;
+  if (opts.retryFailedNotices ?? true) {
+    noticesRetried = await retryFailedFreePlanNotices(now)
+      .then((r) => r.retried)
+      .catch((err) => {
+        console.error('[free-tier] notice catch-up failed', { message: (err as Error).message });
+        return 0;
+      });
+  }
+  return { checked: candidates.length, moved, tooManyBusinesses, noticesRetried };
 }
 
 /** Team member of a lapsed workspace: move the workspace owner (one business) to the free plan. */

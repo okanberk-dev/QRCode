@@ -1,9 +1,10 @@
 -- 2026-12 package refresh (CLAUDE.md §15.2, src/lib/plan-catalog.ts).
 --
 -- 1) Bring the three public tiers to the current catalog: Başlangıç now
---    includes the digital menu, Büyüme adds the loyalty card and branch tools,
---    USD reference prices follow the TL prices. Rows are updated in place
---    (matched by English name, same rule as 20261119120000_plan_lineup_max_businesses),
+--    includes the digital menu, Büyüme adds the loyalty card (one card can
+--    cover several branches), USD reference prices follow the TL prices.
+--    Rows are updated in place (matched by English name, same rule as
+--    20261119120000_plan_lineup_max_businesses),
 --    so subscription links keep their plan id. Only catalog-owned fields are
 --    written; discount, button, is_active, payment_provider, is_featured and
 --    sort_order keep the admin's values. Missing tiers are NOT inserted (the
@@ -36,8 +37,8 @@ UPDATE "subscription_plans" SET
   "descriptionEn" = 'AI, a loyalty card and surveys for up to 3 businesses.',
   "price_try" = 999, "price_yearly_try" = 9990,
   "price_usd" = 20, "price_yearly_usd" = 200,
-  "features_tr" = '["Başlangıç paketindeki her şey","Pulse AI yanıt taslakları","Yapay zekâyla yorum temaları ve haftalık içgörü","Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC","Müşteri anketleri","Şubeler arası geçiş, şube raporu ve ortak sadakat kartı"]'::JSONB,
-  "features_en" = '["Everything in Starter","Pulse AI reply drafts","AI review themes and a weekly insight","Digital loyalty card: stamps or points, counter screen, NFC","Customer surveys","Switching between branches, branch report and a shared loyalty card"]'::JSONB,
+  "features_tr" = '["Başlangıç paketindeki her şey","Pulse AI yanıt taslakları","Yapay zekâyla yorum temaları ve haftalık içgörü","Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC","Müşteri anketleri","Şubelerde ortak sadakat kartı"]'::JSONB,
+  "features_en" = '["Everything in Starter","Pulse AI reply drafts","AI review themes and a weekly insight","Digital loyalty card: stamps or points, counter screen, NFC","Customer surveys","One loyalty card across your branches"]'::JSONB,
   "module_keys" = ARRAY['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty']::TEXT[], "modules_managed" = TRUE,
   "max_businesses" = 3, "updated_at" = NOW()
 WHERE lower(trim("nameEn")) IN ('growth');

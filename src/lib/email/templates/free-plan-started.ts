@@ -5,7 +5,8 @@
 //
 // Copy (headings, intros, data note, button) is DB-editable. The two lists
 // are rendered in code so they always match the product: what the free plan
-// includes comes from FREE_TIER, what turned off from FREE_PLAN_OFF_ITEMS.
+// includes comes from FREE_TIER, what turned off from the modules that were
+// actually on before the move (freePlanOffItems); no card when none were.
 
 import { PULSE, FONTS } from '../tokens';
 import { pulseLayout } from '../layout';
@@ -16,6 +17,7 @@ import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
 import { FREE_PLAN_STARTED_DEFAULTS } from './lifecycle-defaults';
 import { FREE_TIER } from '@/lib/free-tier';
+import { PLAN_MODULES, type PlanModuleField, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 export interface FreePlanStartedParams {
   firstName?: string | null;
@@ -23,28 +25,66 @@ export interface FreePlanStartedParams {
   reason: 'trial' | 'plan';
   /** `${appUrl}/${locale}/pricing`. */
   pricingUrl: string;
+  /**
+   * Plan modules that were on before the move and turned off with it
+   * (modulesTurnedOff). Undefined (preview, test mail) lists the modules a
+   * trial owner loses; an empty list hides the card.
+   */
+  offModules?: readonly string[] | null;
 }
 
 /**
- * What the free plan turns off (its plan modules are all off, CLAUDE.md
- * §5.2): the menu is unpublished, the customer QR page offers Google only.
+ * What the free plan turns off, per plan module (CLAUDE.md §5.2; the free plan
+ * has no modules): the menu is unpublished, the customer QR page offers
+ * Google only, and so on. Pulse AI and AI analytics share a line when both
+ * were on.
  */
+const OFF_LINES: readonly { keys: readonly PlanModuleKey[]; tr: string; en: string }[] = [
+  { keys: ['menu'], tr: 'QR menü: menünüz müşterilere artık gösterilmiyor.', en: 'QR menu: your menu is no longer shown to customers.' },
+  {
+    keys: ['externalPlatforms'],
+    tr: 'QR sayfası: müşterilerinize yalnız Google yorum sayfası sunuluyor; diğer yorum platformları kapandı.',
+    en: 'QR page: customers are offered the Google review page only; other review platforms are off.',
+  },
+  { keys: ['pulseAi', 'aiAnalytics'], tr: 'Pulse AI yanıt taslakları ve AI analitik', en: 'Pulse AI reply drafts and AI analytics' },
+  { keys: ['pulseAi'], tr: 'Pulse AI yanıt taslakları', en: 'Pulse AI reply drafts' },
+  { keys: ['aiAnalytics'], tr: 'AI analitik', en: 'AI analytics' },
+  { keys: ['surveys'], tr: 'Anketler', en: 'Surveys' },
+  { keys: ['loyalty'], tr: 'Sadakat kartı', en: 'Loyalty card' },
+  { keys: ['googleReviews'], tr: 'Google yorumlarına panelden yanıt', en: 'Replying to Google reviews from the panel' },
+];
+
+/** The modules a trial owner has on (every module but Google replies, §5.2 defaults). */
+const TRIAL_DEFAULT_ON: readonly PlanModuleKey[] = ['menu', 'externalPlatforms', 'pulseAi', 'aiAnalytics', 'surveys', 'loyalty'];
+
+/** The lines for the modules that turned off, in a fixed order (each module named once). */
+export function freePlanOffItems(locale: 'tr' | 'en', offModules?: readonly string[] | null): string[] {
+  const off = new Set<string>(offModules ?? TRIAL_DEFAULT_ON);
+  const items: string[] = [];
+  for (const line of OFF_LINES) {
+    if (!line.keys.every((k) => off.has(k))) continue;
+    items.push(line[locale]);
+    for (const k of line.keys) off.delete(k);
+  }
+  return items;
+}
+
+/** The lines a trial owner sees (preview, tests). */
 export const FREE_PLAN_OFF_ITEMS: Record<'tr' | 'en', readonly string[]> = {
-  tr: [
-    'QR menü: menünüz müşterilere artık gösterilmiyor.',
-    'QR sayfası: müşterilerinize yalnız Google yorum sayfası sunuluyor; diğer yorum platformları kapandı.',
-    'Pulse AI yanıt taslakları ve AI analitik',
-    'Anketler',
-    'Sadakat kartı',
-  ],
-  en: [
-    'QR menu: your menu is no longer shown to customers.',
-    'QR page: customers are offered the Google review page only; other review platforms are off.',
-    'Pulse AI reply drafts and AI analytics',
-    'Surveys',
-    'Loyalty card',
-  ],
+  tr: freePlanOffItems('tr'),
+  en: freePlanOffItems('en'),
 };
+
+type ModuleSwitchRow = Partial<Record<PlanModuleField, boolean | null>>;
+
+/**
+ * Plan modules switched on in any of the owner's businesses that the free
+ * plan (`keep` = its module list) turns off. Read before the move.
+ */
+export function modulesTurnedOff(rows: readonly ModuleSwitchRow[], keep: readonly string[] = []): PlanModuleKey[] {
+  const kept = new Set(keep);
+  return PLAN_MODULES.filter((m) => !kept.has(m.key) && rows.some((r) => r[m.field] === true)).map((m) => m.key);
+}
 
 /** What the free plan includes, from FREE_TIER (the pricing page list). */
 export function freePlanIncludedItems(locale: 'tr' | 'en'): readonly string[] {
@@ -88,14 +128,16 @@ export async function renderFreePlanStarted(
   const intro = params.reason === 'trial' ? copy.introTrial : copy.introPlan;
   const introText = params.reason === 'trial' ? copyText.introTrial : copyText.introPlan;
   const included = freePlanIncludedItems(loc);
-  const off = FREE_PLAN_OFF_ITEMS[loc];
+  const off = freePlanOffItems(loc, params.offModules);
 
   const content = lcPage([
     lcHero({ eyebrow: copy.eyebrow, title: copy.title, titleSize: 30, intro: [intro] }),
     lcSection(listCard(copy.includedTitle, listRows(included, '✓', PULSE.lime, PULSE.graphite)), {
       padding: '24px 40px 8px',
     }),
-    lcSection(listCard(copy.offTitle, listRows(off, '–', PULSE.n200, PULSE.n700)), { padding: '16px 40px 8px' }),
+    ...(off.length > 0
+      ? [lcSection(listCard(copy.offTitle, listRows(off, '–', PULSE.n200, PULSE.n700)), { padding: '16px 40px 8px' })]
+      : []),
     lcSection(
       `${renderP(copy.dataNote, { size: 14, color: PULSE.n700 })}${spacer(20)}${renderButton({ href: escapeHtml(params.pricingUrl), label: copy.cta, variant: 'lime', size: 'lg' })}`,
       { padding: '24px 40px 28px' },
@@ -113,9 +155,7 @@ export async function renderFreePlanStarted(
     `${copyText.includedTitle}:`,
     ...included.map((item) => `• ${item}`),
     '',
-    `${copyText.offTitle}:`,
-    ...off.map((item) => `• ${item}`),
-    '',
+    ...(off.length > 0 ? [`${copyText.offTitle}:`, ...off.map((item) => `• ${item}`), ''] : []),
     copyText.dataNote,
     '',
     `→ ${copyText.cta}: ${params.pricingUrl}`,

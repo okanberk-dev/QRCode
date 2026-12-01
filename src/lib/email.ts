@@ -868,9 +868,9 @@ export async function sendPlanEndingReminderEmail(
  * (src/lib/free-plan-notice.ts). True only when Resend accepted the message.
  */
 export async function sendFreePlanStartedEmail(
-  params: FreePlanStartedParams & { to: string; locale?: 'tr' | 'en' },
+  params: FreePlanStartedParams & { to: string; locale?: 'tr' | 'en'; catchUp?: boolean },
 ): Promise<boolean> {
-  const { to, locale, ...rest } = params;
+  const { to, locale, catchUp, ...rest } = params;
   const loc = locale ?? 'tr';
   const rendered = await renderFreePlanStarted(rest, loc);
   return sendResendEmail({
@@ -880,7 +880,15 @@ export async function sendFreePlanStartedEmail(
     subject: rendered.subject,
     html: rendered.html,
     text: rendered.text,
-    logMetadata: { reason: rest.reason },
+    // A failed send is retried from this row (src/lib/free-plan-notice.ts): it needs the
+    // reason and the modules that turned off; `catchUp` marks the retry itself. `lapse`
+    // repeats the reason because a failed row's `reason` is overwritten with the send error.
+    logMetadata: {
+      reason: rest.reason,
+      lapse: rest.reason,
+      offModules: rest.offModules == null ? undefined : rest.offModules.join(','),
+      catchUp: catchUp ? 1 : undefined,
+    },
   });
 }
 

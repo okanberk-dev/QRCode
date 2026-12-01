@@ -53,6 +53,7 @@ function deps(user: FreePlanNoticeUser | null, over: Partial<FreePlanNoticeDeps>
       calls.recorded.push(p);
     },
     appUrl: 'https://www.buaze.com/',
+    sleep: async () => {},
     ...over,
   };
   return { d, calls };
@@ -99,8 +100,15 @@ test('skips within the cooldown and for owners who should not get it', async () 
 });
 
 test('a failed send is not recorded, and errors never escape', async () => {
-  const failed = deps(owner(), { send: async () => false });
+  let attempts = 0;
+  const failed = deps(owner(), {
+    send: async () => {
+      attempts += 1;
+      return false;
+    },
+  });
   assert.equal(await runFreePlanStartedNotice('u1', 'trial', failed.d), 'failed');
+  assert.equal(attempts, 2, 'one retry after a refused send');
   assert.equal(failed.calls.recorded.length, 0);
 
   const thrown = deps(owner(), {

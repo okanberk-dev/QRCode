@@ -16,6 +16,7 @@ import {
   formatPlanPrice,
   inEveryPlan,
   joinPlanNames,
+  monthlyPriceFor,
   plansFor,
   type OfferQuery,
 } from '@/lib/plan-offer';
@@ -385,13 +386,17 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
       : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month.`;
   } else {
     const matching = plansFor(plans, query);
-    const first = matching[0];
-    if (!first) return null;
+    if (matching.length === 0) return null;
     const names = joinPlanNames(
       matching.map((p) => p.name),
       locale,
     );
-    const price = formatPlanPrice(first, locale);
+    // "From" price: the cheapest way to get it, counting the extra businesses
+    // a plan needs for `minBusinesses` (2 businesses on Başlangıç = plan + 1 extra).
+    const cheapest = matching.reduce((best, p) =>
+      monthlyPriceFor(p, note.minBusinesses) < monthlyPriceFor(best, note.minBusinesses) ? p : best,
+    );
+    const price = formatPlanPrice(cheapest, locale, note.minBusinesses);
     const many = matching.length > 1;
     if (note.minBusinesses) {
       sentence = tr

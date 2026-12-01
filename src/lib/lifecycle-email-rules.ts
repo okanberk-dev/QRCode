@@ -3,7 +3,7 @@
 // Per user × active restaurant 3 lifecycle email kuralı:
 //   1. qr_not_downloaded      — account ≥ 1 gün, qrGenerationCount=0, lifetime
 //   2. first_feedback_tips    — qrGenerationCount>0, feedbackCount=0, ≥ 2 gün QR sonrası, lifetime
-//   3. upgrade_suggestion     — feedbackCount ≥ 50, aktif Başlangıç (Pulse AI'sız giriş paketi) aboneliği, 30g cooldown
+//   3. upgrade_suggestion     — feedbackCount ≥ 50, aktif Başlangıç (Pulse AI'sız giriş paketi) aboneliği, sahip başına 30g cooldown
 //
 // 2026-11 (CLAUDE.md §21.39): inactive_reactivation kaldırıldı — "aktivite"
 // user.updatedAt'ten okunuyordu (giriş bunu güncellemez), panele her gün
@@ -61,7 +61,27 @@ export interface LifecycleApplyParams {
   appUrl: string;
   /** Active plans per locale (test override); loaded on demand otherwise. */
   loadPlans?: (locale: 'tr' | 'en') => Promise<readonly MailPlan[]>;
+  /** Log and mail calls (tests replace them: no database, no Resend). */
+  io?: Partial<LifecycleIo>;
 }
+
+export interface LifecycleIo {
+  alreadySent: typeof alreadySent;
+  recordSent: typeof recordSent;
+  notifyOps: typeof notifyOpsOfMailFailure;
+  sendQrNotDownloaded: typeof sendQrNotDownloadedEmail;
+  sendFirstFeedbackTips: typeof sendFirstFeedbackTipsEmail;
+  sendUpgradeSuggestion: typeof sendUpgradeSuggestionEmail;
+}
+
+const DEFAULT_IO: LifecycleIo = {
+  alreadySent,
+  recordSent,
+  notifyOps: notifyOpsOfMailFailure,
+  sendQrNotDownloaded: sendQrNotDownloadedEmail,
+  sendFirstFeedbackTips: sendFirstFeedbackTipsEmail,
+  sendUpgradeSuggestion: sendUpgradeSuggestionEmail,
+};
 
 export interface LifecycleResult {
   type: LifecycleEmailType;
@@ -88,6 +108,7 @@ export async function applyLifecycleRules(
 ): Promise<LifecycleResult[]> {
   const now = params.now ?? new Date();
   const { user, restaurant, appUrl } = params;
+  const io: LifecycleIo = { ...DEFAULT_IO, ...params.io };
   const localeRoot = `${appUrl}/${user.locale}`;
 
   const daysSinceCreated = daysBetween(now, user.createdAt);
@@ -110,7 +131,7 @@ export async function applyLifecycleRules(
       type: 'qr_not_downloaded',
     },
     send: () =>
-      sendQrNotDownloadedEmail({
+      io.sendQrNotDownloaded({
         to: user.email,
         firstName: user.name,
         restaurantName: restaurant.name,
@@ -118,6 +139,7 @@ export async function applyLifecycleRules(
         locale: user.locale,
       }),
     results,
+    io,
     log_recordParams: { userId: user.id, restaurantId: restaurant.id, type: 'qr_not_downloaded' },
     recipient: user.email,
     userLocale: user.locale,
@@ -138,7 +160,7 @@ export async function applyLifecycleRules(
       type: 'first_feedback_tips',
     },
     send: () =>
-      sendFirstFeedbackTipsEmail({
+      io.sendFirstFeedbackTips({
         to: user.email,
         firstName: user.name,
         restaurantName: restaurant.name,
@@ -146,6 +168,7 @@ export async function applyLifecycleRules(
         locale: user.locale,
       }),
     results,
+    io,
     log_recordParams: { userId: user.id, restaurantId: restaurant.id, type: 'first_feedback_tips' },
     recipient: user.email,
     userLocale: user.locale,
@@ -156,6 +179,9 @@ export async function applyLifecycleRules(
   // sadakat kartı yok) + 30 gün cooldown. Deneme kullanıcıları bu maili almaz
   // (tüm modüller açık; dönüşüm maili trial-ending). `User.plan` hiçbir zaman
   // 'starter' yazılmadığı için eski koşul hiç tutmuyordu.
+  // Öneri sahibin paketi içindir: cooldown işletmeye değil sahibe bağlı, yoksa
+  // ek işletmeli bir sahip aynı sabah her işletme için aynı maili alırdı
+  // ("en fazla ayda bir" notu). Kayıt yine tetikleyen işletmeyi tutar.
   let offer: UpgradeOffer | null = null;
   if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && isEntryTierSubscription(user.subscription, now)) {
     const loadPlans = params.loadPlans ?? defaultLoadPlans;
@@ -177,12 +203,11 @@ export async function applyLifecycleRules(
     condition: () => offer !== null,
     log: {
       userId: user.id,
-      restaurantId: restaurant.id,
       type: 'upgrade_suggestion',
       cooldownDays: 30,
     },
     send: () =>
-      sendUpgradeSuggestionEmail({
+      io.sendUpgradeSuggestion({
         to: user.email,
         firstName: user.name,
         restaurantName: restaurant.name,
@@ -192,6 +217,7 @@ export async function applyLifecycleRules(
         locale: user.locale,
       }),
     results,
+    io,
     log_recordParams: { userId: user.id, restaurantId: restaurant.id, type: 'upgrade_suggestion' },
     recipient: user.email,
     userLocale: user.locale,
@@ -211,6 +237,7 @@ interface RunRuleParams {
   };
   send: () => Promise<boolean>;
   results: LifecycleResult[];
+  io: LifecycleIo;
   log_recordParams: {
     userId?: string;
     restaurantId?: string;
@@ -256,7 +283,7 @@ async function runRule(p: RunRuleParams): Promise<void> {
     p.results.push({ type: p.type, sent: false, skipped: 'condition_not_met' });
     return;
   }
-  if (await alreadySent(p.log)) {
+  if (await p.io.alreadySent(p.log)) {
     p.results.push({ type: p.type, sent: false, skipped: 'already_sent' });
     return;
   }
@@ -264,7 +291,7 @@ async function runRule(p: RunRuleParams): Promise<void> {
   const result = await sendWithRetry(p.send);
 
   if (result.ok) {
-    await recordSent(p.log_recordParams);
+    await p.io.recordSent(p.log_recordParams);
     p.results.push({ type: p.type, sent: true });
     return;
   }
@@ -272,7 +299,7 @@ async function runRule(p: RunRuleParams): Promise<void> {
   // Final fail (initial + 1 retry) — ops alert (CLAUDE.md §21.33).
   // notifyOpsOfMailFailure rate-limited (10/template/5dk) — Resend outage
   // sırasında inbox bombalanmaz. Helper içinde swallow edilir, throw etmez.
-  await notifyOpsOfMailFailure({
+  await p.io.notifyOps({
     template: `lifecycle:${p.type}`,
     recipient: p.recipient,
     reason: result.lastError ?? 'send_failed_after_retry',
@@ -363,7 +390,11 @@ export async function buildLifecycleContexts(
   const contexts: LifecycleApplyParams[] = [];
   for (const u of users) {
     const userLocale: 'tr' | 'en' = u.locale === 'en' ? 'en' : 'tr';
-    for (const r of u.restaurants) {
+    // Busiest business first: the once-per-owner upgrade suggestion names it.
+    const ordered = [...u.restaurants].sort(
+      (a, b) => (feedbackByRestaurant.get(b.id) ?? 0) - (feedbackByRestaurant.get(a.id) ?? 0),
+    );
+    for (const r of ordered) {
       const qr = qrByRestaurant.get(r.id);
       contexts.push({
         user: {

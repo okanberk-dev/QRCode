@@ -41,6 +41,7 @@ export const billingMailer: RenewalMailer & RetentionMailer = {
         accessUntil: v.accessUntil,
         renewUrl: v.renewUrl,
         savedCardLast4: v.savedCardLast4,
+        businessCount: v.businessCount ?? null,
       }),
     );
   },

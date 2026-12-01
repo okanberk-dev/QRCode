@@ -5,6 +5,7 @@ import { getAdminFromRequest } from '@/lib/auth';
 import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
 import { PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
+import { keepExtraBusinessesInUse } from '@/lib/plan-limits';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,8 @@ const SUMMARY_SELECT = {
   priceYearlyTry: true,
   priceUsd: true,
   maxBusinesses: true,
+  maxExtraBusinesses: true,
+  extraBusinessPriceTry: true,
   moduleKeys: true,
   modulesManaged: true,
   isFeatured: true,
@@ -28,8 +31,10 @@ const SUMMARY_SELECT = {
 // keep their plan id) and missing tiers are created; nothing is deleted.
 // Existing tiers get only the catalog-owned fields (names, descriptions,
 // prices, bullets, modules, business limit); discount, button, visibility,
-// payment provider and order keep the admin's values. The catalog's featured
-// tier becomes the only featured plan.
+// payment provider and order keep the admin's values. The extra-business cap
+// never drops below what an active or past_due subscriber pays for (they renew
+// with the same number; the plan PATCH refuses it with PLAN_EXTRAS_IN_USE).
+// The catalog's featured tier becomes the only featured plan.
 export async function POST(req: NextRequest) {
   const admin = await getAdminFromRequest(req);
   if (!admin) return ApiErrors.unauthorized();
@@ -66,9 +71,13 @@ export async function POST(req: NextRequest) {
           continue;
         }
         for (const match of matches) {
+          const inUse = await tx.billingSubscription.aggregate({
+            where: { subscriptionPlanId: match.id, status: { in: ['active', 'past_due'] }, extraBusinesses: { gt: 0 } },
+            _max: { extraBusinesses: true },
+          });
           await tx.subscriptionPlan.update({
             where: { id: match.id },
-            data: catalogOwnedPlanData(plan),
+            data: keepExtraBusinessesInUse(catalogOwnedPlanData(plan), inUse._max.extraBusinesses ?? 0),
             select: { id: true },
           });
           touched.push(match.id);

@@ -21,7 +21,7 @@ import {
   type RoiSector,
 } from '@/lib/roi/roi-model';
 import type { RoiPlanOption } from '@/lib/roi/roi-plans';
-import { parsePriceInput } from '@/lib/format';
+import { parseRoiCustomCost } from '@/lib/roi/roi-custom-cost';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 
 export type { RoiPlanOption };
@@ -273,10 +273,8 @@ export default function RoiCalculator({ locale, plans }: RoiCalculatorProps) {
     ? selectedPlan
       ? selectedPlan.priceMonthly
       : null
-    : customCost.trim() === ''
-      ? null
-      : // "1.250" (TR thousands) and "1,250.50" (EN) both parse (§12.4).
-        parsePriceInput(customCost);
+    : // Major units ("999" → 999 TL), like plan prices; "1.250" and "1,250.50" both parse (§12.4).
+      parseRoiCustomCost(customCost);
 
   const inputs = useMemo(
     () =>

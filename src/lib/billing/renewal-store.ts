@@ -200,7 +200,15 @@ export interface ScheduleCandidate {
 /** Everything `evaluateRenewal` and the reminder mails need about one owner (fresh read). */
 export interface RenewalContext {
   sub: RenewalEvalInput['sub'] & { autoRenewConsentId: string | null };
-  user: RenewalEvalInput['user'] & { email: string; locale: 'tr' | 'en'; firstName: string | null };
+  user: RenewalEvalInput['user'] & {
+    email: string;
+    locale: 'tr' | 'en';
+    firstName: string | null;
+    /** User.plan: 'free' once a lapsed one-business owner moved to the free plan (CLAUDE.md §15.2). */
+    plan?: string | null;
+    /** The owner's businesses: decides what an unpaid lapse means (free plan or a closed panel, afterLapseSentence). */
+    businessCount?: number;
+  };
   plan: { id: string; name: string; isActive: boolean; amountMinor: number | null } | null;
   /** The effective auto-renew consent; `firstChargeDate` from its terms (D4: never charged before it). */
   consent: (NonNullable<RenewalEvalInput['consent']> & { firstChargeDate?: Date | null }) | null;

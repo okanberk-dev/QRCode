@@ -47,6 +47,18 @@ export interface CheckoutForm {
 
 const PLAN_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
+/**
+ * `extra` query/form value → a whole number of extra businesses, 0 when
+ * missing or malformed. Up to 4 digits: the admin plan API allows
+ * `maxExtraBusinesses` up to 1000, and clampExtraBusinesses caps the value
+ * to the plan's own maximum afterwards. Shared by the GET redirect, the
+ * review page and this form parser so the three never disagree.
+ */
+export function parseExtraBusinessesParam(raw: string | null | undefined): number {
+  const value = (raw ?? '').trim();
+  return /^\d{1,4}$/.test(value) ? Number(value) : 0;
+}
+
 /** Form fields → a typed form; anything unexpected falls back to the safe default. */
 export function parseCheckoutForm(get: (name: string) => string | null): CheckoutForm {
   const planId = (get('planId') ?? '').trim();
@@ -56,7 +68,7 @@ export function parseCheckoutForm(get: (name: string) => string | null): Checkou
   return {
     planId: PLAN_ID_RE.test(planId) ? planId : null,
     cycle: get('cycle') === 'yearly' ? 'yearly' : 'monthly',
-    extraBusinesses: /^\d{1,2}$/.test((get('extra') ?? '').trim()) ? Number((get('extra') ?? '').trim()) : 0,
+    extraBusinesses: parseExtraBusinessesParam(get('extra')),
     locale: get('locale') === 'en' ? 'en' : 'tr',
     intent: intent === 'renew' || intent === 'replace_card' ? intent : 'new',
     saveCard: get('saveCard') === 'on',

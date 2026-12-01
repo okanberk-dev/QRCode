@@ -4,6 +4,15 @@ import { prisma } from '@/lib/prisma';
 import { getAdminFromRequest } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { loadAdminMemberDetail } from '@/lib/admin-member-detail';
+import {
+  ADMIN_FREE_PLAN_REFUSED,
+  adminFreePlanRefusal,
+  adminFreePlanSubscriptionRefusal,
+  isMoveToFreePlan,
+} from '@/lib/admin-billing-rules';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
+import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
 // GET /api/admin/members/[id] — full detail for the member detail page.
 // Returns user fields + counts (restaurants, feedback last 30d, invoices,
@@ -53,7 +62,16 @@ export async function PUT(
     const validPlans = ['trial', 'monthly', 'yearly', 'free'];
     const data: Prisma.UserUpdateInput = {};
 
-    if (plan !== undefined) {
+    // Capture before-state for the audit payload so we can diff later if
+    // ops needs to inspect a "who downgraded this owner?" chain.
+    const before = await prisma.user.findUnique({
+      where: { id },
+      select: { plan: true, isActive: true, trialEndsAt: true, email: true },
+    });
+
+    // The quick edit re-sends the current plan on every save: an unchanged
+    // plan (for example 'expired', which an admin cannot pick) is left alone.
+    if (plan !== undefined && plan !== before?.plan) {
       if (!validPlans.includes(plan)) {
         return NextResponse.json({ error: 'Geçersiz plan değeri' }, { status: 400 });
       }
@@ -74,26 +92,47 @@ export async function PUT(
       data.trialEndsAt = trialEndsAt ? new Date(trialEndsAt) : null;
     }
 
-    // Capture before-state for the audit payload so we can diff later if
-    // ops needs to inspect a "who downgraded this owner?" chain.
-    const before = await prisma.user.findUnique({
-      where: { id },
-      select: { plan: true, isActive: true, trialEndsAt: true, email: true },
+    // Moving an owner onto the free plan (CLAUDE.md §15.2) works like a lapse:
+    // one business only, and paid modules switch off in the same transaction,
+    // with the owner row locked so a payment settling at the same time waits.
+    const outcome = await prisma.$transaction(async (tx) => {
+      let toFree = false;
+      if (data.plan === FREE_PLAN) {
+        // Same lock order as settlement and the card-period expiry: subscription, then owner.
+        const subs = await tx.$queryRaw<{ status: string | null; subscription_plan_id: string | null }[]>`
+          SELECT "status", "subscription_plan_id" FROM "billing_subscriptions" WHERE "user_id" = ${id} FOR UPDATE`;
+        const rows = await tx.$queryRaw<{ plan: string }[]>`
+          SELECT "plan" FROM "users" WHERE "id" = ${id} FOR UPDATE`;
+        toFree = rows.length > 0 && isMoveToFreePlan(FREE_PLAN, rows[0].plan);
+        if (toFree) {
+          const refusal =
+            adminFreePlanSubscriptionRefusal(
+              subs[0] ? { status: subs[0].status, subscriptionPlanId: subs[0].subscription_plan_id } : null,
+            ) ?? adminFreePlanRefusal(await tx.restaurant.count({ where: { userId: id } }));
+          if (refusal) return { refusal };
+        }
+      }
+      const updated = await tx.user.update({
+        where: { id },
+        data,
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          plan: true,
+          trialEndsAt: true,
+          isActive: true,
+          deactivatedAt: true,
+        },
+      });
+      const switched = toFree ? await applyModuleSwitchesInTx(tx, id, FREE_TIER.moduleKeys) : [];
+      return { user: updated, freePlanApplied: toFree, slugs: switched.map((r) => r.slug) };
     });
-
-    const user = await prisma.user.update({
-      where: { id },
-      data,
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        plan: true,
-        trialEndsAt: true,
-        isActive: true,
-        deactivatedAt: true,
-      },
-    });
+    if ('refusal' in outcome) {
+      return NextResponse.json({ error: outcome.refusal, code: ADMIN_FREE_PLAN_REFUSED }, { status: 400 });
+    }
+    const user = outcome.user;
+    for (const slug of outcome.slugs) revalidatePublicMenu(slug);
 
     // Force-logout the owner when the admin flips them to inactive.
     // Without this the owner's existing user_token cookie keeps working
@@ -125,6 +164,7 @@ export async function PUT(
             after: { plan: user.plan, isActive: user.isActive, trialEndsAt: user.trialEndsAt },
             email: before?.email ?? user.email,
             sessionsRevoked: deactivating,
+            freePlanApplied: outcome.freePlanApplied,
           },
         },
       });

@@ -41,6 +41,7 @@ const COPY = {
     included: (n: number) => `Pakete ${n} işletme dahil.`,
     extraLine: (price: string, max: number) => `Ek işletme: ${price}/ay (en çok +${max})`,
     ownedNote: (n: number) => `${n} işletmenize göre seçildi.`,
+    keptNote: (n: number) => `Şu an +${n} ek işletme için ödüyorsunuz.`,
     freeTitle: 'Ücretsiz paket',
     freeBody:
       '14 günlük deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder. Menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları için bir paket seçersiniz; verileriniz silinmez.',
@@ -85,6 +86,8 @@ const COPY = {
     included: (n: number) => (n === 1 ? '1 business included.' : `${n} businesses included.`),
     extraLine: (price: string, max: number) => `Extra business: ${price}/mo (up to +${max})`,
     ownedNote: (n: number) => (n === 1 ? 'Set for your 1 business.' : `Set for your ${n} businesses.`),
+    keptNote: (n: number) =>
+      n === 1 ? 'You currently pay for 1 extra business.' : `You currently pay for ${n} extra businesses.`,
     freeTitle: 'Free plan',
     freeBody:
       'When the 14-day trial ends and you have one business, your account continues on the free plan. Choose a plan for the menu, Pulse AI, the loyalty card, surveys and other review platforms; your data is not deleted.',
@@ -175,6 +178,27 @@ function checkoutAmount(p: PublicPlan, billing: Billing, extras: number): number
 }
 
 /**
+ * Where a card's "İşletme sayısı" stepper starts (tests/review-fixes-ui.test.ts).
+ * `floor` is what the owner's businesses need (null need = the plan cannot
+ * cover them → 0); on the plan the owner pays for by card the stepper starts
+ * at no fewer than the extras already paid for (`kept`, same rule as
+ * pickerExtras in the billing card), so "continue" never drops a paid extra by
+ * itself while lowering it stays possible. Without an add-on all values are 0.
+ */
+export function stepperExtras(opts: {
+  canAddBusinesses: boolean;
+  extraMax: number;
+  needed: number | null;
+  ownPlan: boolean;
+  paidExtras: number;
+}): { floor: number; kept: number; start: number } {
+  if (!opts.canAddBusinesses) return { floor: 0, kept: 0, start: 0 };
+  const floor = Math.min(opts.extraMax, Math.max(0, opts.needed ?? 0));
+  const kept = opts.ownPlan ? Math.min(opts.extraMax, Math.max(0, opts.paidExtras)) : 0;
+  return { floor, kept, start: Math.max(floor, kept) };
+}
+
+/**
  * Pricing cards — plans, prices, descriptions and bullets come from the
  * SubscriptionPlan table (admin /admin/plans). The Turkish page shows TRY
  * (what PayNKolay charges, VAT included), the English page USD for
@@ -191,8 +215,11 @@ function checkoutAmount(p: PublicPlan, billing: Billing, extras: number): number
  * A plan with an extra-business add-on (CLAUDE.md §15.2) gets an "İşletme
  * sayısı" stepper: it changes the shown price and adds `&extra=<n>` to the
  * checkout link. A signed-in owner starts at the extras their business count
- * needs. Under the cards, a strip explains the free plan the account falls
- * back to after the trial (one business, Google only).
+ * needs, and on the plan they pay for by card at no fewer than the extras they
+ * already pay for (same rule as pickerExtras in the billing card): continuing
+ * never drops a paid extra by itself. Under the cards, a strip explains the
+ * free plan the account falls back to after the trial (one business, Google
+ * only).
  */
 function formatTry(value: number, locale: 'tr' | 'en'): string {
   return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
@@ -216,6 +243,9 @@ export default function PricingPlans({ locale, plans }: Props) {
   const ownerMode = signedInUser && (auth.account == null || auth.account.role === 'restaurant_owner');
   const panelMode = !auth.pending && auth.isLoggedIn && !ownerMode;
   const ownedBusinesses = ownerMode ? (auth.account?.businessCount ?? 0) : 0;
+  // The plan the owner pays for by card now, with its paid extras (null otherwise).
+  const currentPlanId = ownerMode ? (auth.account?.currentPlanId ?? null) : null;
+  const currentExtras = ownerMode ? (auth.account?.extraBusinesses ?? 0) : 0;
 
   const savingPlans = plans.filter((p) => yearlySavingPct(p) > 0);
   const savings = savingPlans.map(yearlySavingPct);
@@ -296,14 +326,24 @@ export default function PricingPlans({ locale, plans }: Props) {
           // Extra businesses (CLAUDE.md §15.2): a signed-in owner starts at
           // what their business count needs; a plan that cannot cover them
           // even with every extra is disabled (the checkout route refuses it).
+          // Their own card plan starts at the extras already paid for, so
+          // "continue" keeps them (pickerExtras); the floor stays what the
+          // businesses need, so lowering them is a deliberate choice.
           const unit = extraUnitMonthly(p);
           const canAddBusinesses = unit != null && p.maxBusinesses != null;
           const extraMax = canAddBusinesses ? (p.extraBusiness?.max ?? 0) : 0;
           const neededRaw = ownerMode ? extrasNeeded(p, ownedBusinesses) : 0;
           const needed = canAddBusinesses ? neededRaw : neededRaw === 0 ? 0 : null;
           const minExtras = needed ?? 0;
+          const { kept: keptExtras, start: defaultExtras } = stepperExtras({
+            canAddBusinesses,
+            extraMax,
+            needed,
+            ownPlan: currentPlanId === p.id,
+            paidExtras: currentExtras,
+          });
           const extras = canAddBusinesses
-            ? Math.min(extraMax, Math.max(minExtras, chosenExtras[p.id] ?? minExtras))
+            ? Math.min(extraMax, Math.max(minExtras, chosenExtras[p.id] ?? defaultExtras))
             : 0;
           const setExtras = (n: number) =>
             setChosenExtras((prev) => ({ ...prev, [p.id]: Math.min(extraMax, Math.max(minExtras, n)) }));
@@ -475,7 +515,11 @@ export default function PricingPlans({ locale, plans }: Props) {
                   </div>
                   <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
                     {copy.included(p.maxBusinesses)} {copy.extraLine(fmt(unit), extraMax)}
-                    {ownerMode && (needed ?? 0) > 0 ? ` ${copy.ownedNote(ownedBusinesses)}` : ''}
+                    {keptExtras > minExtras
+                      ? ` ${copy.keptNote(keptExtras)}`
+                      : ownerMode && (needed ?? 0) > 0
+                        ? ` ${copy.ownedNote(ownedBusinesses)}`
+                        : ''}
                   </p>
                 </div>
               ) : p.maxBusinesses != null ? (

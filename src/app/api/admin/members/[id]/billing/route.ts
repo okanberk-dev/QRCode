@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { applyPlanModulesForOwner } from '@/lib/plan-modules';
+import { applyModuleSwitchesInTx, applyPlanModulesForOwner } from '@/lib/plan-modules';
 import { getAdminFromRequest } from '@/lib/auth';
-import { resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
+import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
+import {
+  ADMIN_FREE_PLAN_REFUSED,
+  adminFreePlanRefusal,
+  adminFreePlanSubscriptionRefusal,
+  isMoveToFreePlan,
+} from '@/lib/admin-billing-rules';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
 // Admin per-user billing management — Faz 3 of Marka Kimliği + Billing flow.
 // Owner-side endpoint (/api/billing/summary) reads same row but excludes
@@ -100,6 +108,9 @@ export async function GET(
       monthlyAmount: monthly.amount,
       yearlyAmountTotal: yearly.amountYearlyTotal,
       yearlyAmountMonthly: yearly.amountMonthly,
+      // Extra-business add-on (CLAUDE.md §15.2): the modal adds n × the extra
+      // price to the canonical amount (a year = 10 months).
+      extraBusiness: extraBusinessOffer(admin),
       isFeatured: admin.isFeatured,
     };
   });
@@ -284,8 +295,30 @@ export async function PUT(
     adminNotes,
   };
 
-  const [subscription] = await prisma.$transaction([
-    prisma.billingSubscription.upsert({
+  // One transaction: subscription, audit, User.plan and — when the admin moves
+  // the owner onto the free plan (CLAUDE.md §15.2) — the paid modules switched
+  // off. The owner row is locked first so a payment settling meanwhile waits,
+  // and an owner with several businesses is refused (same rule as a lapse).
+  const outcome = await prisma.$transaction(async (tx) => {
+    let toFree = false;
+    if (plan === FREE_PLAN) {
+      // Same lock order as settlement and the card-period expiry: subscription, then owner.
+      const subs = await tx.$queryRaw<{ status: string | null; subscription_plan_id: string | null }[]>`
+        SELECT "status", "subscription_plan_id" FROM "billing_subscriptions" WHERE "user_id" = ${userId} FOR UPDATE`;
+      const rows = await tx.$queryRaw<{ plan: string }[]>`
+        SELECT "plan" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+      toFree = rows.length > 0 && isMoveToFreePlan(FREE_PLAN, rows[0].plan);
+      // The subscription as it will be after this save: an active plan link would outrank the free plan.
+      const nextSub = {
+        status: status ?? subs[0]?.status ?? 'active',
+        subscriptionPlanId: subscriptionPlanId !== undefined ? subscriptionPlanId : subs[0]?.subscription_plan_id ?? null,
+      };
+      const refusal =
+        adminFreePlanSubscriptionRefusal(nextSub) ??
+        (toFree ? adminFreePlanRefusal(await tx.restaurant.count({ where: { userId } })) : null);
+      if (refusal) return { refusal };
+    }
+    const saved = await tx.billingSubscription.upsert({
       where: { userId },
       create: {
         userId,
@@ -294,8 +327,8 @@ export async function PUT(
         ...data,
       },
       update: data,
-    }),
-    prisma.adminAuditLog.create({
+    });
+    await tx.adminAuditLog.create({
       data: {
         actorId: adminId,
         actorSource: 'admin',
@@ -323,22 +356,33 @@ export async function PUT(
             billingCycle,
             paymentLast4,
           },
+          freePlanApplied: toFree,
         },
       },
-    }),
-  ]);
-
-  // Mirror plan onto User.plan so quota lookup + onboarding gates stay
-  // consistent (existing /api/billing/summary already prefers
-  // subscription.plan over user.plan, but other surfaces still read User).
-  if (plan !== null) {
-    await prisma.user.update({ where: { id: userId }, data: { plan } });
+    });
+    // Mirror plan onto User.plan so quota lookup + onboarding gates stay
+    // consistent (existing /api/billing/summary already prefers
+    // subscription.plan over user.plan, but other surfaces still read User).
+    if (plan !== null) {
+      await tx.user.update({ where: { id: userId }, data: { plan } });
+    }
+    const switched = toFree ? await applyModuleSwitchesInTx(tx, userId, FREE_TIER.moduleKeys) : [];
+    return { subscription: saved, freeSlugs: switched.map((r) => r.slug), freeCount: switched.length };
+  });
+  if ('refusal' in outcome) {
+    return NextResponse.json(
+      { error: ADMIN_FREE_PLAN_REFUSED, message: outcome.refusal },
+      { status: 400 },
+    );
   }
+  const subscription = outcome.subscription;
+  for (const slug of outcome.freeSlugs) revalidatePublicMenu(slug);
 
   // Assigning a plan that manages modules sets the owner's feature switches
-  // (§5.2). Best effort: the billing change is already saved.
-  let modulesApplied = 0;
-  if (subscriptionPlanId !== undefined || status !== null) {
+  // (§5.2). Best effort: the billing change is already saved. On the free plan
+  // the paid modules stay off, so a linked tier never switches them back on.
+  let modulesApplied = outcome.freeCount;
+  if (plan !== FREE_PLAN && (subscriptionPlanId !== undefined || status !== null)) {
     modulesApplied = await applyPlanModulesForOwner(userId).catch((err) => {
       console.error('[admin/members/billing] plan modules not applied', {
         userId,

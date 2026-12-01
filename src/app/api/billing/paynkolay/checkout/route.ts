@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/nextjs';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { loadCardVaultDeps } from '@/lib/billing/card-vault';
 import { interstitialHeaders, renderCheckoutInterstitial } from '@/lib/billing/checkout-interstitial';
-import { checkoutPostCore, parseCheckoutForm } from '@/lib/billing/checkout-post';
+import { checkoutPostCore, parseCheckoutForm, parseExtraBusinessesParam } from '@/lib/billing/checkout-post';
 import { loadBillingFlags, loadHostedPaymentEnvCheck } from '@/lib/billing/flags';
 import { allowedBillingOrigins, billingFormOriginOk } from '@/lib/billing/owner-guard';
 import { safeError } from '@/lib/billing/redact';
@@ -68,7 +68,8 @@ async function handleGET(req: NextRequest) {
     // Saved cards: the review page shows the order, the save option and its consent before the hand-off.
     const qs = new URLSearchParams({ cycle });
     if (/^[A-Za-z0-9_-]{1,64}$/.test(planId)) qs.set('planId', planId);
-    if (extraParam && /^\d{1,2}$/.test(extraParam) && extraParam !== '0') qs.set('extra', extraParam);
+    const extraN = parseExtraBusinessesParam(extraParam);
+    if (extraN > 0) qs.set('extra', String(extraN));
     return seeOther(`/billing/${locale}/checkout?${qs.toString()}`);
   }
 

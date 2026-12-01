@@ -376,9 +376,12 @@ export const BILLING_COPY = {
   'picker.lossLoyaltyOne': { tr: 'Sadakat kartı ({count} üye)', en: 'Loyalty card ({count} member)' },
   'picker.lossMenu': { tr: 'Dijital menü ({count} yayında)', en: 'Digital menu ({count} published)' },
   'picker.lossSurveys': { tr: 'Anketler ({count} yayında)', en: 'Surveys ({count} live)' },
+  // Shown under every loss line. Turning the menu module off unpublishes the
+  // menu (src/lib/plan-modules.ts) and turning it back on does not publish it
+  // again, so the note must not promise that the menu comes back as it was.
   'picker.dataKept': {
-    tr: 'Veriler silinmez; daha büyük bir pakete geçince kaldığı yerden açılır.',
-    en: 'Nothing is deleted; it comes back as it was on a larger plan.',
+    tr: 'Veriler silinmez; daha büyük bir pakete geçince bu özellikler yeniden açılır. Dijital menü kapanırsa yayından da kalkar; müşterilere yeniden göstermek için menü sayfasından yayına almanız gerekir.',
+    en: 'Nothing is deleted; these features turn back on with a larger plan. If the digital menu turns off, it is also unpublished; publish it again from the menu page to show it to customers.',
   },
   'picker.preInfoBefore': { tr: 'Ödemeye geçerek ', en: 'By continuing to payment you accept the ' },
   'picker.preInfoContract': { tr: 'Mesafeli Hizmet Sözleşmesi’ni', en: 'Distance Services Agreement' },

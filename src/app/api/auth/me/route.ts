@@ -21,6 +21,11 @@ import { prisma } from '@/lib/prisma';
 //     owner to card checkout instead of the trial sign-up (which would loop
 //     register → dashboard → pricing) and to grey out plans that cover fewer
 //     businesses than the owner already has (same count as the checkout route).
+//     For an owner paying by card (active PayNKolay subscription) it also
+//     carries the plan id and the extra businesses they pay for, so the
+//     pricing stepper starts their own plan at those extras and "continue"
+//     never drops a paid extra by itself (same rule as the billing card,
+//     pickerExtras in src/components/dashboard/billing/plan-extras.ts).
 //   - Cache-Control: `private, no-store` — the plan changes right after a
 //     card payment, so the answer must not be reused.
 //
@@ -57,22 +62,32 @@ export async function GET(req: NextRequest) {
     plan: string;
     trialEndsAt: string | null;
     businessCount: number;
+    currentPlanId: string | null;
+    extraBusinesses: number;
   } | null = null;
   if (userId) {
     try {
-      const [user, businessCount] = await prisma.$transaction([
+      const [user, businessCount, sub] = await prisma.$transaction([
         prisma.user.findUnique({
           where: { id: userId },
           select: { role: true, plan: true, trialEndsAt: true },
         }),
         prisma.restaurant.count({ where: { userId } }),
+        prisma.billingSubscription.findUnique({
+          where: { userId },
+          select: { source: true, status: true, subscriptionPlanId: true, extraBusinesses: true },
+        }),
       ]);
       if (user) {
+        // Only a running card period: a manual, admin-billed plan is not sold by card.
+        const card = sub && sub.source === 'paynkolay' && sub.status === 'active' ? sub : null;
         account = {
           role: user.role,
           plan: user.plan,
           trialEndsAt: user.trialEndsAt ? user.trialEndsAt.toISOString() : null,
           businessCount,
+          currentPlanId: card?.subscriptionPlanId ?? null,
+          extraBusinesses: card ? Math.max(0, card.extraBusinesses ?? 0) : 0,
         };
       }
     } catch (error) {

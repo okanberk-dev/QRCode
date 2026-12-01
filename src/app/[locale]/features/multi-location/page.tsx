@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeftRight, FileChartColumn, Gift, Link2, Table2, UsersRound } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
+import { businessLimitsSentence, catalogBusinessLimits } from '@/lib/plan-catalog';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
 import { BranchesMock } from '../_components/mocks';
 
@@ -14,10 +15,15 @@ import { BranchesMock } from '../_components/mocks';
 // change, low ratings and reply rate, QR scans, platform redirects, broken
 // links, print/PDF), the platforms "All businesses" matrix + apply a social
 // link to other businesses (CLAUDE.md §19.4.6), team roles (manager, staff,
-// viewer; per-business access) and the loyalty chain card (§61). Plan
-// limits from src/lib/plan-catalog.ts (1 / 3 / 10 businesses).
+// viewer; per-business access) and the loyalty chain card (§61). Business
+// limits come from src/lib/plan-catalog.ts: today 1 / 3 / 10 included and
+// +2 / +6 / +20 paid extra businesses, so 3 / 9 / 30 at most (CLAUDE.md §15.2).
 
 const SLUG = 'multi-location';
+
+const LIMITS = catalogBusinessLimits();
+/** The largest plan, for the "at a glance" figure. */
+const TOP_TIER = LIMITS.tiers[LIMITS.tiers.length - 1];
 
 const META = {
   tr: {
@@ -63,7 +69,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           'İşletmeler tablosu tüm şubeleri tek listede toplar: son 30 gündeki yorum sayısı, ortalama puan, okunmamış düşük puanlar, bağlantı sağlığı ve son yorum tarihi. "Dikkat" sekmesi yalnızca bir şeyin beklediği şubeleri gösterir.',
           'Şube raporu seçtiğiniz dönemde her şubenin rakamlarını aynı tabloda verir; yönetim toplantısı ya da franchise sahibi için yazdırıp PDF olarak kaydedebilirsiniz.',
         ],
-        note: 'Başlangıç paketi 1, Büyüme paketi 3, Zincir paketi 10 işletmeye kadar kullanılır. Daha fazla şube için bizimle iletişime geçin.',
+        note: businessLimitsSentence('tr'),
       },
       capabilities: {
         eyebrow: 'Neler var',
@@ -128,7 +134,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         eyebrow: 'Kısaca',
         title: 'Çok şubeli kullanım bir bakışta',
         items: [
-          { value: '10', label: 'Zincir paketindeki işletme sınırı' },
+          { value: String(LIMITS.max), label: `Ek işletmeyle ${TOP_TIER.nameTr} paketindeki işletme sınırı` },
           { value: '7 / 30 / 90', label: 'Şube raporu dönemleri (gün)' },
           { value: '3', label: 'Ekip rolü: yönetici, personel, görüntüleyici' },
           { value: 'PDF', label: 'Şube raporunu yazdırma ve paylaşma' },
@@ -153,7 +159,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             q: 'Bir hesapta kaç işletme yönetebilirim?',
-            a: 'Başlangıç paketinde 1, Büyüme paketinde 3, Zincir paketinde 10 işletmeye kadar. 10’dan fazla şube için bizimle iletişime geçin. Deneme süresinde işletme sınırı uygulanmaz.',
+            a: `${businessLimitsSentence('tr')} Deneme süresinde işletme sınırı uygulanmaz.`,
           },
           {
             q: 'Şube müdürüm diğer şubelerin yorumlarını görür mü?',
@@ -202,7 +208,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         'The businesses table lists every location in one place: reviews in the last 30 days, average rating, unread low ratings, link health and the date of the latest review. The "Needs attention" tab shows only the locations where something is waiting.',
         'The branch report puts every location’s numbers for the period you pick in one table; print it or save it as a PDF for a management meeting or a franchise owner.',
       ],
-      note: 'The Starter plan covers 1 business, Growth up to 3 and Scale up to 10. For more locations, get in touch with us.',
+      note: businessLimitsSentence('en'),
     },
     capabilities: {
       eyebrow: 'What you get',
@@ -267,7 +273,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'In short',
       title: 'Multi-location use at a glance',
       items: [
-        { value: '10', label: 'Business limit on the Scale plan' },
+        { value: String(LIMITS.max), label: `Business limit on ${TOP_TIER.nameEn} with extra businesses` },
         { value: '7 / 30 / 90', label: 'Branch report periods (days)' },
         { value: '3', label: 'Team roles: manager, staff, viewer' },
         { value: 'PDF', label: 'Print and share the branch report' },
@@ -292,7 +298,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           q: 'How many businesses can I manage in one account?',
-          a: 'Up to 1 on Starter, 3 on Growth and 10 on Scale. For more than 10 locations, get in touch with us. The business limit does not apply during the trial.',
+          a: `${businessLimitsSentence('en')} The business limit does not apply during the trial.`,
         },
         {
           q: 'Will my branch manager see other branches’ reviews?',

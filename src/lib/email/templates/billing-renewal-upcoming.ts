@@ -2,6 +2,9 @@
 // mode: the subscription is not charged automatically; the mail leads the
 // owner to a 3D Secure payment on PayNKolay's hosted page. Sent at E−7d
 // (`reminder_7`) and E−1d (`reminder_1`), inside 09:00–21:00 Istanbul.
+// With the owner's business count, the footnote says what an unpaid lapse
+// means for them (afterLapseSentence: the free plan for one business, a
+// closed panel for more), like the plan-ending reminder.
 
 import { PULSE } from '../tokens';
 import { pulseLayout } from '../layout';
@@ -13,6 +16,7 @@ import { deepSubstitute } from '../placeholders';
 import { formatIstanbulDate, formatTry } from '../../billing/billing-format';
 import { BILLING_RENEWAL_UPCOMING_EN, BILLING_RENEWAL_UPCOMING_TR } from './billing-defaults';
 import { billingDetails, billingDetailsText, maskedCard, type BillingDetailRow } from './billing-mail-parts';
+import { afterLapseSentence } from '@/lib/free-tier';
 
 export interface BillingRenewalUpcomingParams {
   variant: 'reminder_7' | 'reminder_1';
@@ -26,6 +30,8 @@ export interface BillingRenewalUpcomingParams {
   /** `/billing/{locale}/checkout?intent=renew` (login required) or the panel's plan picker. */
   renewUrl: string;
   savedCardLast4?: string | null;
+  /** The owner's businesses; null (preview) keeps the editable footnote. */
+  businessCount?: number | null;
 }
 
 export async function renderBillingRenewalUpcoming(
@@ -61,6 +67,10 @@ export async function renderBillingRenewalUpcoming(
   ];
 
   const intro = [copy.intro, ...(hasGrace ? [copy.introGrace] : [])];
+  // "Panel access stops at the period end" is false for a one-business owner, who continues on the free plan.
+  const afterLapse = params.businessCount != null ? afterLapseSentence(params.businessCount, locale) : null;
+  const footnote = afterLapse ? escapeHtml(afterLapse) : copy.footnote;
+  const footnoteText = afterLapse ?? copyText.footnote;
   const content = lcPage([
     lcHero({
       eyebrow: tomorrow ? copy.eyebrow1 : copy.eyebrow7,
@@ -74,7 +84,7 @@ export async function renderBillingRenewalUpcoming(
       `${renderP(copy.howTo, { size: 14, color: PULSE.n600 })}${spacer(20)}${renderButton({ href: escapeHtml(params.renewUrl), label: copy.cta, size: 'lg' })}`,
       { padding: '24px 40px 28px' },
     ),
-    lcFootnote(copy.footnote),
+    lcFootnote(footnote),
   ]);
 
   const html = pulseLayout({
@@ -95,7 +105,7 @@ export async function renderBillingRenewalUpcoming(
     copyText.howTo,
     `${copyText.cta}: ${params.renewUrl}`,
     '',
-    copyText.footnote,
+    footnoteText,
   ].join('\n');
   return { subject, html, text };
 }

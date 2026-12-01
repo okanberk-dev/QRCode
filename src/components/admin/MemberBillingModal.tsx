@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Loader2, RotateCcw, ShieldCheck } from 'lucide-react';
 import { AlertBanner, Modal, Tabs, type TabItem } from '@/components/ui';
 import MemberInvoicesPanel from './MemberInvoicesPanel';
+import { adminCanonicalAmount, parseAdminExtras } from '@/lib/admin-billing-rules';
+import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
 
 interface MemberBillingModalProps {
   userId: string;
@@ -24,6 +26,8 @@ interface TierCatalogRow {
   monthlyAmount: number | null;
   yearlyAmountTotal: number | null;
   yearlyAmountMonthly: number | null;
+  /** Extra-business add-on (CLAUDE.md §15.2); null = the plan has none. */
+  extraBusiness?: ExtraBusinessOffer | null;
   isFeatured: boolean;
 }
 
@@ -101,6 +105,8 @@ const ERROR_LABELS: Record<string, string> = {
   invalid_billing_address: 'Adres 500 karakteri aşamaz.',
   invalid_billing_city: 'Şehir 100 karakteri aşamaz.',
   invalid_admin_notes: 'Admin notu 2000 karakteri aşamaz.',
+  invalid_extra_businesses: 'Ek işletme 0 ile 1000 arasında bir tam sayı olmalı.',
+  free_plan_too_many_businesses: 'Ücretsiz paket tek işletmeyi kapsar; bu sahibin birden çok işletmesi var.',
   forbidden: 'Yetkisiz erişim.',
   user_not_found: 'Kullanıcı bulunamadı.',
 };
@@ -200,13 +206,25 @@ export default function MemberBillingModal({
   // $40 tier, and accepting the autofill stored 40 TRY. No FX source exists, so
   // a non-USD subscription simply has no canonical amount — the admin types it.
   const canonicalCurrency = 'USD';
+  // The canonical amount includes the extra businesses (plan + n × extra
+  // price, a year = 10 months), the same total card checkout and renewal charge.
+  const extrasCount = parseAdminExtras(form.extraBusinesses);
   const expectedAmount = useMemo<number | null>(() => {
-    if (!selectedTier) return null;
     if (form.currency !== canonicalCurrency) return null;
-    if (form.billingCycle === 'yearly') return selectedTier.yearlyAmountTotal;
-    if (form.billingCycle === 'monthly') return selectedTier.monthlyAmount;
-    return null;
-  }, [selectedTier, form.billingCycle, form.currency]);
+    return adminCanonicalAmount(selectedTier, form.billingCycle, extrasCount);
+  }, [selectedTier, form.billingCycle, form.currency, extrasCount]);
+  // Extras the tier's price cannot cover (no USD extra price, or more than it offers).
+  const extrasWithoutPrice =
+    !!selectedTier &&
+    extrasCount > 0 &&
+    form.currency === canonicalCurrency &&
+    (form.billingCycle === 'monthly' || form.billingCycle === 'yearly') &&
+    expectedAmount == null;
+  // "Marketing /pricing eşi" line: the tier price with the extras, in USD.
+  const pricingMonthly =
+    form.billingCycle === 'monthly' ? adminCanonicalAmount(selectedTier, 'monthly', extrasCount) : null;
+  const pricingYearlyTotal =
+    form.billingCycle === 'yearly' ? adminCanonicalAmount(selectedTier, 'yearly', extrasCount) : null;
 
   const applyTier = (id: string) => {
     setForm((f) => {
@@ -220,9 +238,7 @@ export default function MemberBillingModal({
         amountTouchedRef.current && f.amount
           ? f.amount
           : tier
-            ? String(
-                (nextCycle === 'yearly' ? tier.yearlyAmountTotal : tier.monthlyAmount) ?? '',
-              )
+            ? String(adminCanonicalAmount(tier, nextCycle, parseAdminExtras(f.extraBusinesses)) ?? '')
             : f.amount;
       return {
         ...f,
@@ -244,11 +260,27 @@ export default function MemberBillingModal({
         amountTouchedRef.current && f.amount
           ? f.amount
           : tier
-            ? String(
-                (cycle === 'yearly' ? tier.yearlyAmountTotal : tier.monthlyAmount) ?? '',
-              )
+            ? String(adminCanonicalAmount(tier, cycle, parseAdminExtras(f.extraBusinesses)) ?? '')
             : f.amount;
       return { ...f, billingCycle: cycle, plan: nextPlan, amount: nextAmount };
+    });
+  };
+
+  // Changing the extra businesses refills the amount unless the admin typed one.
+  const applyExtras = (value: string) => {
+    setForm((f) => {
+      const tier = f.subscriptionPlanId
+        ? catalog.find((c) => c.id === f.subscriptionPlanId) ?? null
+        : null;
+      // Same rule as applyTier / applyCycle: no canonical amount (no USD extra
+      // price, more extras than the plan offers) clears the auto-filled one.
+      const nextAmount =
+        amountTouchedRef.current && f.amount
+          ? f.amount
+          : tier && f.currency === canonicalCurrency
+            ? String(adminCanonicalAmount(tier, f.billingCycle, parseAdminExtras(value)) ?? '')
+            : f.amount;
+      return { ...f, extraBusinesses: value, amount: nextAmount };
     });
   };
 
@@ -288,7 +320,7 @@ export default function MemberBillingModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(ERROR_LABELS[data.error] || data.error || 'Kaydetme başarısız.');
+        setError(data.message || ERROR_LABELS[data.error] || data.error || 'Kaydetme başarısız.');
       } else {
         setSuccess('Faturalandırma güncellendi.');
         onSaved();
@@ -409,7 +441,11 @@ export default function MemberBillingModal({
                     ? `Beklenen (tier'dan): ${formatCurrency(expectedAmount, form.currency)} — admin override'da`
                     : selectedTier && form.currency !== canonicalCurrency
                       ? `Paket fiyatları ${canonicalCurrency} tanımlı — ${form.currency} için tutarı elle gir.`
-                      : undefined
+                      : extrasWithoutPrice
+                        ? selectedTier?.extraBusiness && extrasCount > selectedTier.extraBusiness.max
+                          ? `Paket en çok +${selectedTier.extraBusiness.max} ek işletme sunuyor — tutarı elle gir.`
+                          : `Paketin ek işletme için ${canonicalCurrency} fiyatı yok — tutarı elle gir.`
+                        : undefined
               }
             >
               <div className="flex items-stretch gap-2">
@@ -473,7 +509,7 @@ export default function MemberBillingModal({
                 min={0}
                 max={1000}
                 value={form.extraBusinesses}
-                onChange={(e) => setForm((f) => ({ ...f, extraBusinesses: e.target.value }))}
+                onChange={(e) => applyExtras(e.target.value)}
                 className="bz-input"
               />
             </Field>
@@ -491,14 +527,13 @@ export default function MemberBillingModal({
                 </strong>{' '}
                 ·{' '}
                 {form.billingCycle === 'yearly' ? 'Yıllık' : 'Aylık'}
-                {form.billingCycle === 'yearly' && selectedTier.yearlyAmountMonthly != null
-                  ? ` · ${formatCurrency(selectedTier.yearlyAmountMonthly, form.currency)}/ay`
+                {extrasCount > 0 ? ` · +${extrasCount} ek işletme` : null}
+                {pricingYearlyTotal != null
+                  ? ` · ${formatCurrency(Math.round(pricingYearlyTotal / 12), form.currency)}/ay (yıllık toplam ${formatCurrency(pricingYearlyTotal, form.currency)})`
                   : null}
-                {form.billingCycle === 'yearly' && selectedTier.yearlyAmountTotal != null
-                  ? ` (yıllık toplam ${formatCurrency(selectedTier.yearlyAmountTotal, form.currency)})`
-                  : null}
-                {form.billingCycle === 'monthly' && selectedTier.monthlyAmount != null
-                  ? ` · ${formatCurrency(selectedTier.monthlyAmount, form.currency)}/ay`
+                {pricingMonthly != null ? ` · ${formatCurrency(pricingMonthly, form.currency)}/ay` : null}
+                {extrasCount > 0 && pricingYearlyTotal == null && pricingMonthly == null
+                  ? ' · ek işletme fiyatı tanımlı değil'
                   : null}
               </span>
             </div>

@@ -184,9 +184,11 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
       if (!sub) return null;
       const user = await db.user.findUnique({
         where: { id: userId },
-        select: { email: true, locale: true, name: true, isActive: true, deactivatedAt: true, scheduledDeletionAt: true },
+        select: { email: true, locale: true, name: true, plan: true, isActive: true, deactivatedAt: true, scheduledDeletionAt: true },
       });
       if (!user) return null;
+      // Same count as the free plan move (every business, active or paused).
+      const businessCount = await db.restaurant.count({ where: { userId } });
       const locale = user.locale === 'en' ? 'en' : 'tr';
       const planRow = sub.subscriptionPlanId ? await db.subscriptionPlan.findUnique({ where: { id: sub.subscriptionPlanId } }) : null;
       let plan: RenewalContext['plan'] = null;
@@ -232,6 +234,8 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           email: user.email,
           locale,
           firstName: user.name?.trim().split(/\s+/)[0] || null,
+          plan: user.plan,
+          businessCount,
           isActive: user.isActive,
           deactivatedAt: user.deactivatedAt,
           scheduledDeletionAt: user.scheduledDeletionAt,

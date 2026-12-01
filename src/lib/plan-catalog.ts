@@ -105,7 +105,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       'Yapay zekâyla yorum temaları ve haftalık içgörü',
       'Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC',
       'Müşteri anketleri',
-      'Şubeler arası geçiş, şube raporu ve ortak sadakat kartı',
+      'Şubelerde ortak sadakat kartı',
     ],
     featuresEn: [
       'Everything in Starter',
@@ -113,7 +113,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       'AI review themes and a weekly insight',
       'Digital loyalty card: stamps or points, counter screen, NFC',
       'Customer surveys',
-      'Switching between branches, branch report and a shared loyalty card',
+      'One loyalty card across your branches',
     ],
     isFeatured: true,
     sortOrder: 20,
@@ -207,4 +207,72 @@ export function extraBusinessYearlyPrice(monthly: number): number {
 export function businessCountLabel(max: number, locale: 'tr' | 'en'): string {
   if (locale === 'en') return max === 1 ? '1 business' : `${max} businesses included`;
   return max === 1 ? '1 işletme' : `${max} işletme dahil`;
+}
+
+export interface CatalogBusinessLimit {
+  key: CatalogPlan['key'];
+  nameTr: string;
+  nameEn: string;
+  /** Businesses the plan price covers (`maxBusinesses`). */
+  included: number;
+  /** The most the plan reaches with paid extra businesses. */
+  max: number;
+}
+
+/**
+ * Business limits per catalog tier, cheapest tier first, and the most any plan
+ * reaches with extra businesses (above it, the owner writes to us). Marketing
+ * copy reads these instead of hard-coding "1 / 3 / 10".
+ */
+export function catalogBusinessLimits(): { tiers: CatalogBusinessLimit[]; max: number } {
+  const tiers = [...PLAN_CATALOG]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .flatMap((plan): CatalogBusinessLimit[] =>
+      plan.maxBusinesses == null
+        ? []
+        : [
+            {
+              key: plan.key,
+              nameTr: plan.nameTr,
+              nameEn: plan.nameEn,
+              included: plan.maxBusinesses,
+              max: plan.maxBusinesses + (plan.maxExtraBusinesses ?? 0),
+            },
+          ],
+    );
+  return { tiers, max: Math.max(0, ...tiers.map((t) => t.max)) };
+}
+
+/** "3, 9 ve 30" / "3, 9 and 30". */
+function joinList(items: readonly (string | number)[], locale: 'tr' | 'en'): string {
+  const list = items.map(String);
+  if (list.length <= 1) return list[0] ?? '';
+  return `${list.slice(0, -1).join(', ')}${locale === 'tr' ? ' ve ' : ' and '}${list[list.length - 1]}`;
+}
+
+/**
+ * The plans' business limits in one sentence (/features/multi-location):
+ * included businesses, the most with paid extra businesses, and the point
+ * above which a business writes to us (the pricing page uses the same cap).
+ */
+export function businessLimitsSentence(locale: 'tr' | 'en'): string {
+  const { tiers, max } = catalogBusinessLimits();
+  const maxes = joinList(
+    tiers.map((t) => t.max),
+    locale,
+  );
+  if (locale === 'tr') {
+    const included = joinList(
+      tiers.map((t) => `${t.nameTr} paketine ${t.included}`),
+      locale,
+    );
+    return `${included} işletme dahildir; ücretli ek işletmeyle sırasıyla ${maxes} işletmeye kadar çıkabilirsiniz. ${max} işletmeden fazlası için bizimle iletişime geçin.`;
+  }
+  const included = joinList(
+    tiers.map((t, i) =>
+      i === 0 ? `${t.nameEn} includes ${t.included} ${t.included === 1 ? 'business' : 'businesses'}` : `${t.nameEn} ${t.included}`,
+    ),
+    locale,
+  );
+  return `${included}; with paid extra businesses you can go up to ${maxes} respectively. For more than ${max} businesses, get in touch with us.`;
 }

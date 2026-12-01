@@ -37,6 +37,10 @@ export interface MarketingAccount {
   trialEndsAt: string | null;
   /** Businesses the owner has (same count the checkout route checks). */
   businessCount: number;
+  /** Plan the owner pays for by card now (active PayNKolay period), or null. */
+  currentPlanId: string | null;
+  /** Extra businesses paid for on that plan (0 without a card period). */
+  extraBusinesses: number;
 }
 
 export interface MarketingAuthState {
@@ -54,7 +58,8 @@ type ProbeResult = Omit<MarketingAuthState, 'pending'>;
 
 const ANONYMOUS: ProbeResult = { isLoggedIn: false, source: null, account: null };
 
-function readAccount(value: unknown): MarketingAccount | null {
+/** Sanitises the `/api/auth/me` account (tests/review-fixes-ui.test.ts). */
+export function readAccount(value: unknown): MarketingAccount | null {
   if (!value || typeof value !== 'object') return null;
   const a = value as Record<string, unknown>;
   if (typeof a.role !== 'string' || typeof a.plan !== 'string') return null;
@@ -63,6 +68,11 @@ function readAccount(value: unknown): MarketingAccount | null {
     plan: a.plan,
     trialEndsAt: typeof a.trialEndsAt === 'string' ? a.trialEndsAt : null,
     businessCount: typeof a.businessCount === 'number' && a.businessCount >= 0 ? a.businessCount : 0,
+    currentPlanId: typeof a.currentPlanId === 'string' && a.currentPlanId ? a.currentPlanId : null,
+    extraBusinesses:
+      typeof a.extraBusinesses === 'number' && Number.isInteger(a.extraBusinesses) && a.extraBusinesses > 0
+        ? a.extraBusinesses
+        : 0,
   };
 }
 

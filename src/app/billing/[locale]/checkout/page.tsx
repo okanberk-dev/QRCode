@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { verifyUserTokenForLayout } from '@/lib/auth';
 import { billingText, reviewErrorCode } from '@/lib/billing/billing-copy';
 import { loadCheckoutReview, type ReviewModel } from '@/lib/billing/checkout-review';
+import { parseExtraBusinessesParam } from '@/lib/billing/checkout-post';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { getPaynkolayConfig } from '@/lib/payment/paynkolay';
 import { prisma } from '@/lib/prisma';
@@ -55,8 +56,7 @@ export default async function CheckoutReviewPage({
   const planIdRaw = (one(sp.planId) ?? '').trim();
   const planId = /^[A-Za-z0-9_-]{1,64}$/.test(planIdRaw) ? planIdRaw : null;
   const cycle = one(sp.cycle) === 'yearly' ? 'yearly' : 'monthly';
-  const extraRaw = (one(sp.extra) ?? '').trim();
-  const extraBusinesses = /^\d{1,2}$/.test(extraRaw) ? Number(extraRaw) : 0;
+  const extraBusinesses = parseExtraBusinessesParam(one(sp.extra));
   const error = reviewErrorCode(one(sp.error));
   const focusSave = one(sp.saveCard) === '1';
 

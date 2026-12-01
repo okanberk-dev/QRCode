@@ -59,7 +59,8 @@ import {
 import { prismaRenewalStore } from './renewal-store-prisma';
 import { runRetention, type MailTarget } from './retention';
 import { loadHmacKeys, loadVaultKeys, offLinkToken, openCustomerKey, VaultKeyError, type VaultKeys } from './vault-crypto';
-import { moveLapsedOwnersToFree } from '@/lib/free-tier-server';
+import { moveLapsedOwnerToFree, moveLapsedOwnersToFree, type FreeMoveResult } from '@/lib/free-tier-server';
+import { FREE_PLAN } from '@/lib/free-tier';
 
 /**
  * The renewal engine tick (billing spec §9), run hourly by
@@ -133,6 +134,12 @@ export interface RenewalDeps {
   offLink?: ((consentId: string, userId: string, locale: 'tr' | 'en') => string | null) | null;
   /** Wait before the single PaymentList retry after an `approved_claimed` answer (tests pass a no-op). */
   sleep?: (ms: number) => Promise<void>;
+  /**
+   * Moves a lapsed one-business owner to the free plan and sends the "ücretsiz pakete geçti" mail
+   * (moveLapsedOwnerToFree, CLAUDE.md §15.2). Phase 3 calls it before a queued period-ended mail;
+   * absent → only owners already on the free plan skip that mail.
+   */
+  moveToFree?: ((userId: string, now: Date) => Promise<FreeMoveResult>) | null;
 }
 
 export type ReminderVariant = 'reminder_7' | 'reminder_1';
@@ -151,6 +158,8 @@ export interface RenewalMailer {
       accessUntil: Date;
       renewUrl: string;
       savedCardLast4: string | null;
+      /** The owner's businesses: the mail says what an unpaid lapse means for them (afterLapseSentence). */
+      businessCount?: number | null;
     },
   ): Promise<boolean>;
   periodEnded(to: MailTarget, v: { planName: string; pricingUrl: string }): Promise<boolean>;
@@ -823,6 +832,26 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
           await store.clearPendingMail(r.id, r.pendingMail);
           continue;
         }
+        // A one-business owner continues on the free plan (CLAUDE.md §15.2): the panel stays open and the
+        // "ücretsiz pakete geçti" mail already said what changed, so "panel access stopped" would be false.
+        // An owner who lapsed at night is moved here, in the window, before this mail would go out.
+        let onFreePlan = ctx.user.plan === FREE_PLAN;
+        if (!onFreePlan && deps.moveToFree) {
+          let moved: FreeMoveResult;
+          try {
+            moved = await deps.moveToFree(r.userId, clock());
+          } catch (err) {
+            // Not moved, not mailed: the queued mail waits for the next tick.
+            billingLog('error', 'renewal.free_move_failed', { code: err instanceof Error ? err.name : 'unknown', runId: deps.runId });
+            continue;
+          }
+          if (moved === 'moved') budget -= 1; // the free plan notice went out
+          onFreePlan = moved === 'moved' || moved === 'already_free';
+        }
+        if (onFreePlan) {
+          await store.clearPendingMail(r.id, r.pendingMail);
+          continue;
+        }
         budget -= 1;
         const sent = await mailer.periodEnded(
           { email: ctx.user.email, locale: ctx.user.locale },
@@ -958,6 +987,7 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
             accessUntil: r.graceEndsAt ?? r.periodEnd,
             renewUrl: renewLinkFor(siteUrl, locale, r),
             savedCardLast4: ctx.savedCard?.last4 ?? null,
+            businessCount: ctx.user.businessCount ?? null,
           },
         );
         if (sent) summary.mailed += 1;
@@ -1374,6 +1404,33 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
 
 // ── Production wiring ──────────────────────────────────────────────────────
 
+/**
+ * Phase 5's subscription expiry (§11.3). An owner with one business then
+ * continues on the free plan (CLAUDE.md §15.2). The move mails the owner, so it
+ * runs only inside 09:00–21:00 Istanbul (D10); an owner whose period ends at
+ * night moves in phase 3 of the first tick in the window (before their queued
+ * period-ended mail), on their next panel visit or in the daily lifecycle sweep.
+ */
+export async function expireLapsedPeriods(
+  now: Date,
+  io: {
+    expire: (now: Date) => Promise<number>;
+    moveOwnersToFree: (now: Date) => Promise<unknown>;
+  } = {
+    expire: (at) => expireLapsedPaynkolayPeriods(at),
+    // Failed notices are resent by the daily lifecycle sweep only (one runner, no double mail).
+    moveOwnersToFree: (at) => moveLapsedOwnersToFree(at, 500, { retryFailedNotices: false }),
+  },
+): Promise<number> {
+  const expired = await io.expire(now);
+  if (expired > 0 && inIstanbulWindow(now)) {
+    await io.moveOwnersToFree(now).catch((err) => {
+      console.error('[billing] free plan sweep failed', { message: (err as Error).message });
+    });
+  }
+  return expired;
+}
+
 function loadVaultKeysOrNull(): VaultKeys | null {
   try {
     return loadVaultKeys();
@@ -1406,16 +1463,8 @@ export async function runBillingRenewals(): Promise<RenewalTickSummary> {
           if (vaultDeps) await reconcileCardsAfterSave(vaultDeps, id);
         },
       }),
-    expireLapsed: async (now) => {
-      const expired = await expireLapsedPaynkolayPeriods(now);
-      // An owner with one business continues on the free plan right away (CLAUDE.md §15.2).
-      if (expired > 0) {
-        await moveLapsedOwnersToFree(now).catch((err) => {
-          console.error('[billing] free plan sweep failed', { message: (err as Error).message });
-        });
-      }
-      return expired;
-    },
+    expireLapsed: (now) => expireLapsedPeriods(now),
+    moveToFree: (userId, now) => moveLapsedOwnerToFree(userId, now, 'await'),
     retention: cfg
       ? async (now) =>
           runRetention({ db: prisma, env: cfg.env, vault: await loadProviderVaultDeps(), mailer: billingMailer }, now)
