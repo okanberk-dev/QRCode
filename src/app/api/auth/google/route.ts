@@ -8,7 +8,7 @@ import { verifyFirebaseIdToken, getFirebaseProjectId } from '@/lib/firebase-admi
 import { verifyRecaptchaToken } from '@/lib/recaptcha';
 import { recordLoginRiskScore } from '@/lib/login-risk';
 import { handleOAuthSignIn, type OAuthDeps } from '@/lib/oauth';
-import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
+import { workspaceOwnerPlanForSignIn } from '@/lib/free-tier-server';
 import { createUserSessionForToken } from '@/lib/user-session';
 
 const OAUTH_USER_SELECT = {
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     const deps: OAuthDeps = {
-      findWorkspaceOwnerPlan: (user) => findWorkspaceOwnerPlan(user.email),
+      findWorkspaceOwnerPlan: (user) => workspaceOwnerPlanForSignIn(user.email),
       verifyToken: () => verifiedClaims.catch(() => null),
       // Explicit select (CLAUDE.md §14.1): only what the OAuth gate, the JWT
       // and the response need — not password hashes / 2FA secrets.

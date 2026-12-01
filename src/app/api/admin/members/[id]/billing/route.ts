@@ -123,6 +123,7 @@ export async function GET(
           amount: subscription.amount ? Number(subscription.amount) : null,
           currency: subscription.currency,
           billingCycle: subscription.billingCycle,
+          extraBusinesses: subscription.extraBusinesses ?? 0,
           companyName: subscription.companyName,
           taxNumber: subscription.taxNumber,
           billingAddress: subscription.billingAddress,
@@ -229,6 +230,16 @@ export async function PUT(
     billingCycle = body.billingCycle;
   }
 
+  // Extra businesses on top of the plan's limit (CLAUDE.md §15.2); undefined = unchanged.
+  let extraBusinesses: number | undefined;
+  if (body.extraBusinesses !== undefined && body.extraBusinesses !== null && body.extraBusinesses !== '') {
+    const n = Number(body.extraBusinesses);
+    if (!Number.isInteger(n) || n < 0 || n > 1000) {
+      return NextResponse.json({ error: 'invalid_extra_businesses' }, { status: 400 });
+    }
+    extraBusinesses = n;
+  }
+
   const companyName = trimOrNull(body.companyName, 200);
   if (companyName === 'invalid') return NextResponse.json({ error: 'invalid_company_name' }, { status: 400 });
 
@@ -260,6 +271,7 @@ export async function PUT(
     ...(renewsAt !== undefined ? { renewsAt } : {}),
     ...(subscriptionPlanId !== undefined ? { subscriptionPlanId } : {}),
     ...(periodChanged ? { billingAnchorDay: null } : {}),
+    ...(extraBusinesses !== undefined ? { extraBusinesses } : {}),
     paymentBrand,
     paymentLast4,
     amount,

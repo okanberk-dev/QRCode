@@ -39,6 +39,7 @@ interface BillingForm {
   amount: string;
   currency: string;
   billingCycle: string;
+  extraBusinesses: string;
   companyName: string;
   taxNumber: string;
   billingAddress: string;
@@ -58,6 +59,7 @@ const EMPTY: BillingForm = {
   // dropdown'da hâlâ mevcut (mevcut subscription'ları düzenlerken).
   currency: 'USD',
   billingCycle: '',
+  extraBusinesses: '0',
   companyName: '',
   taxNumber: '',
   billingAddress: '',
@@ -161,6 +163,7 @@ export default function MemberBillingModal({
           amount: sub?.amount != null ? String(sub.amount) : '',
           currency: sub?.currency ?? 'USD',
           billingCycle: sub?.billingCycle ?? '',
+          extraBusinesses: String(sub?.extraBusinesses ?? 0),
           companyName: sub?.companyName ?? '',
           taxNumber: sub?.taxNumber ?? '',
           billingAddress: sub?.billingAddress ?? '',
@@ -275,6 +278,7 @@ export default function MemberBillingModal({
           amount: form.amount === '' ? null : form.amount,
           currency: form.currency,
           billingCycle: form.billingCycle || null,
+          extraBusinesses: form.extraBusinesses.trim() === '' ? 0 : Math.max(0, Math.floor(Number(form.extraBusinesses))),
           companyName: form.companyName || null,
           taxNumber: form.taxNumber || null,
           billingAddress: form.billingAddress || null,
@@ -462,6 +466,16 @@ export default function MemberBillingModal({
                   </option>
                 ))}
               </select>
+            </Field>
+            <Field label="Ek işletme">
+              <input
+                type="number"
+                min={0}
+                max={1000}
+                value={form.extraBusinesses}
+                onChange={(e) => setForm((f) => ({ ...f, extraBusinesses: e.target.value }))}
+                className="bz-input"
+              />
             </Field>
           </div>
 

@@ -7,7 +7,7 @@ import { annotateRecaptchaAssessment, verifyRecaptchaToken } from '@/lib/recaptc
 import { recordLoginRiskScore } from '@/lib/login-risk';
 import { issueLoginSession } from '@/lib/login-session';
 import { panelAccess, refusesSignIn, teamLapseMessage } from '@/lib/workspace-access';
-import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
+import { workspaceOwnerPlanForSignIn } from '@/lib/free-tier-server';
 import * as jose from 'jose';
 
 // 2FA challenge JWT — login sonrasında geçerli kullanıcının kimliğini taşıyan
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
     // A team member follows the workspace owner and cannot pay, so a lapsed
     // workspace refuses their sign-in with a message that says why.
     if (user.role === 'team_member') {
-      const access = panelAccess(user, await findWorkspaceOwnerPlan(user.email), new Date());
+      const access = panelAccess(user, await workspaceOwnerPlanForSignIn(user.email), new Date());
       if (refusesSignIn(access)) {
         return NextResponse.json(
           { error: teamLapseMessage(access.reason, captchaLocale), workspaceLapsed: true },

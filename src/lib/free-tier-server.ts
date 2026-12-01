@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { FREE_PLAN, FREE_TIER, freeTierEligible } from '@/lib/free-tier';
 import { applyModuleKeysForOwner } from '@/lib/plan-modules';
-import { planLapse } from '@/lib/workspace-access';
+import { planLapse, type PlanState } from '@/lib/workspace-access';
+import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 
 /**
  * Moves owners whose trial or paid card period ended to the free plan
@@ -69,4 +70,20 @@ export async function moveWorkspaceOwnerToFree(memberEmail: string | null | unde
   if (!email) return 'not_lapsed';
   const seat = await prisma.teamMember.findFirst({ where: { email, status: 'active' }, select: { ownerId: true } });
   return seat ? moveLapsedOwnerToFree(seat.ownerId, now) : 'not_lapsed';
+}
+
+/**
+ * The workspace owner's plan state for a team member signing in, after
+ * moving a lapsed one-business workspace to the free plan (so the member is
+ * not refused while the cron has not run yet).
+ */
+export async function workspaceOwnerPlanForSignIn(
+  memberEmail: string | null | undefined,
+  now: Date = new Date(),
+): Promise<PlanState | null> {
+  const state = await findWorkspaceOwnerPlan(memberEmail);
+  if (state && planLapse(state, now) !== null && (await moveWorkspaceOwnerToFree(memberEmail, now)) === 'moved') {
+    return { ...state, plan: FREE_PLAN };
+  }
+  return state;
 }
