@@ -258,16 +258,37 @@ export async function DELETE(
     // Deleting would drop the tier link of paying owners (onDelete: SetNull),
     // so their next payment and plan limits would fall back to the legacy
     // bucket. Hiding the plan (isActive = false) keeps them intact.
-    const activeSubscribers = await prisma.billingSubscription.count({
-      where: { subscriptionPlanId: id, status: 'active' },
-    });
+    // Also count owners still in renewal grace (past_due), owners who lapsed
+    // in the last 7 days (settlement re-anchors to the same plan) and card
+    // payments started in the last 48 h: a deleted plan would make their
+    // settlement fail (billing_subscriptions has an FK to the plan).
+    const recentCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const [subscriberCount, pendingPayments] = await prisma.$transaction([
+      prisma.billingSubscription.count({
+        where: {
+          subscriptionPlanId: id,
+          OR: [
+            { status: { in: ['active', 'past_due'] } },
+            { status: 'canceled', renewsAt: { gte: recentCutoff } },
+          ],
+        },
+      }),
+      prisma.billingPayment.count({
+        where: {
+          subscriptionPlanId: id,
+          status: 'pending',
+          createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) },
+        },
+      }),
+    ]);
+    const activeSubscribers = subscriberCount + pendingPayments;
     if (activeSubscribers > 0) {
       return NextResponse.json(
         {
           error: 'PLAN_HAS_ACTIVE_SUBSCRIBERS',
           code: 'PLAN_HAS_ACTIVE_SUBSCRIBERS',
           activeSubscribers,
-          message: `Bu pakette ${activeSubscribers} aktif abone var. Paketi silmek yerine pasife alın; aboneler paketlerini korur.`,
+          message: `Bu pakette ${activeSubscribers} aktif abone ya da süren ödeme var. Paketi silmek yerine pasife alın; aboneler paketlerini korur.`,
         },
         { status: 409, headers: { 'Cache-Control': 'no-store, must-revalidate' } },
       );

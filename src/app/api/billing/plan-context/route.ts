@@ -19,7 +19,8 @@ import { withServerTiming } from '@/lib/server-timing';
  */
 export const dynamic = 'force-dynamic';
 
-const CACHE = 'private, max-age=0, s-maxage=30, stale-while-revalidate=60';
+// No caching: the plan changes right after a card payment (same as /api/billing/summary).
+const CACHE = 'private, no-store';
 
 interface PlanContext {
   role: UpsellRole;

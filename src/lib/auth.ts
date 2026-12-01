@@ -5,6 +5,7 @@ import { prisma } from './prisma';
 import { hashToken } from './session-hash';
 import { getClientIp } from './rate-limit';
 import { timed } from './server-timing';
+import { isLapseAllowedPath, isWorkspaceLapsed } from '@/lib/plan-lapse-gate';
 
 // Phase: admin panel — `staff` is the granular sub-tier (Stage A2 §38.94 RBAC
 // infrastructure). `superadmin` bypasses all permission checks; `manager` and
@@ -680,9 +681,21 @@ async function resolvePanelActor(req: NextRequest): Promise<PanelActor | null> {
     return null;
   }
 
+  // Lapsed workspace (trial or paid period ended): only paying, sign-out and
+  // account paths keep an actor; every other panel API sees no session.
+  const role = getStringClaim(userPayload, 'role') || 'restaurant_owner';
+  if (
+    !impersonationSessionId &&
+    typeof req.nextUrl?.pathname === 'string' &&
+    !isLapseAllowedPath(req.nextUrl.pathname) &&
+    (await isWorkspaceLapsed(userId, role, getStringClaim(userPayload, 'email')))
+  ) {
+    return null;
+  }
+
   return {
     id: userId,
-    role: getStringClaim(userPayload, 'role') || 'restaurant_owner',
+    role,
     restaurantId: getStringClaim(userPayload, 'restaurantId'),
     username: getStringClaim(userPayload, 'email'),
     email: getStringClaim(userPayload, 'email'),
