@@ -2,17 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarClock, Crown, X } from 'lucide-react';
+import { CalendarClock, Crown, Sparkles, X } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { renewalDaysLeft } from '@/lib/billing/owner-plan-view';
+import { afterLapseSentence } from '@/lib/free-tier';
 
 /**
  * Panel top banner for the workspace owner (never for team members, they
  * cannot pay):
- * - trial: shown in the last 7 days, links to the in-panel billing section;
+ * - trial: shown in the last 7 days, links to the in-panel billing section
+ *   and says what happens if the owner does not pay (the free plan for one
+ *   business, otherwise the panel waits for a plan; CLAUDE.md §15.2);
  * - paid card period (PayNKolay, CLAUDE.md §44): there is no automatic
  *   charge, so in the last 7 days it asks to extend and links straight to
- *   the checkout for the same plan and cycle.
+ *   the checkout for the same plan, cycle and extra businesses;
+ * - free plan: a slim reminder of what is off, linking to the pricing page.
  * ≤3 days uses the danger tone.
  *
  * Dismiss: localStorage `bz_<kind>_banner_dismissed_${YYYY-MM-DD}` — back the
@@ -30,6 +34,7 @@ interface SummaryForRenewal {
   renewsAt?: string | null;
   subscriptionPlanId?: string | null;
   billingCycle?: string | null;
+  extraBusinesses?: number | null;
 }
 
 function readDismissed(key: string): boolean {
@@ -44,15 +49,19 @@ export default function TrialBanner({
   locale,
   plan,
   trialDaysLeft,
+  businessCount,
 }: {
   locale: Locale;
-  /** `User.plan` of the owner: 'trial', or the paid cycle ('monthly' | 'yearly'). */
+  /** `User.plan` of the owner: 'trial', 'free', or the paid cycle ('monthly' | 'yearly'). */
   plan: string;
   trialDaysLeft: number | null;
+  /** The owner's businesses, for "what happens after the trial"; null = unknown. */
+  businessCount?: number | null;
 }) {
   const isTr = locale === 'tr';
   const isTrial = plan === 'trial';
-  const kind = isTrial ? 'trial' : 'renewal';
+  const isFree = plan === 'free';
+  const kind = isTrial ? 'trial' : isFree ? 'free' : 'renewal';
   const todayKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
   const storageKey = `bz_${kind}_banner_dismissed_${todayKey}`;
 
@@ -66,7 +75,7 @@ export default function TrialBanner({
   }, [storageKey]);
 
   useEffect(() => {
-    if (isTrial) return;
+    if (isTrial || isFree) return;
     const controller = new AbortController();
     (async () => {
       try {
@@ -76,16 +85,73 @@ export default function TrialBanner({
         const days = renewalDaysLeft(s, new Date());
         const cycle = s.billingCycle === 'monthly' || s.billingCycle === 'yearly' ? s.billingCycle : null;
         if (days == null || !s.subscriptionPlanId || !cycle) return;
+        // The same extra businesses as the period that ends (§15.2).
+        const extras = typeof s.extraBusinesses === 'number' && s.extraBusinesses > 0 ? s.extraBusinesses : 0;
         setRenewal({
           daysLeft: days,
-          href: `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(s.subscriptionPlanId)}&cycle=${cycle}&locale=${locale}`,
+          href: `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(s.subscriptionPlanId)}&cycle=${cycle}&locale=${locale}${
+            extras > 0 ? `&extra=${extras}` : ''
+          }`,
         });
       } catch {
         // No banner when the summary cannot be read.
       }
     })();
     return () => controller.abort();
-  }, [isTrial, locale]);
+  }, [isTrial, isFree, locale]);
+
+  const dismiss = () => {
+    try {
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // Private mode: hide for this page view only.
+    }
+    setDismissed(true);
+  };
+
+  const ctaClass =
+    'inline-flex h-10 shrink-0 items-center rounded-full bg-white px-5 text-[14px] font-medium text-pn-ink transition-colors hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+  const closeButton = (
+    <button
+      type="button"
+      onClick={dismiss}
+      aria-label={isTr ? 'Uyarıyı kapat' : 'Dismiss notice'}
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+    >
+      <X size={16} aria-hidden="true" />
+    </button>
+  );
+
+  if (isFree) {
+    if (dismissed) return null;
+    return (
+      <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">
+        {/* Slim, informational: the free plan is a normal state, not a warning. */}
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-[28px] bg-[#000000] py-1.5 pl-5 pr-1.5 text-[14px] text-white sm:rounded-full"
+        >
+          <Sparkles size={16} className="shrink-0 text-pn-olive" aria-hidden="true" />
+          <span className="min-w-0 flex-1 leading-snug">
+            <span className="font-medium">
+              {isTr
+                ? 'Ücretsiz paketi kullanıyorsunuz: tek işletme, yalnız Google.'
+                : 'You are on the free plan: one business, Google only.'}
+            </span>{' '}
+            <span className="hidden text-white/60 sm:inline">
+              {isTr
+                ? 'Menü, Pulse AI, sadakat kartı ve diğer platformlar için paket seçin.'
+                : 'Choose a plan for the menu, Pulse AI, the loyalty card and other platforms.'}
+            </span>
+          </span>
+          <Link href={`/${locale}/pricing`} className={ctaClass}>
+            {isTr ? 'Paketleri gör' : 'See plans'}
+          </Link>
+          {closeButton}
+        </div>
+      </div>
+    );
+  }
 
   const daysLeft = isTrial ? trialDaysLeft : renewal?.daysLeft ?? null;
   if (dismissed || daysLeft == null || daysLeft > 7) return null;
@@ -106,34 +172,29 @@ export default function TrialBanner({
         : isTr
           ? `Paketinizin süresi ${daysLeft} gün sonra bitiyor.`
           : `Your plan ends in ${daysLeft} days.`;
+  // What happens after the trial, for the owner's business count (§15.2).
   const detail = isTrial
-    ? isTr
-      ? 'Paketinizi seçin; verileriniz ve QR kodlarınız aynı kalır.'
-      : 'Pick a plan; your data and QR codes stay the same.'
+    ? businessCount != null
+      ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en')
+      : isTr
+        ? 'Paket seçmezseniz tek işletmeli hesaplar ücretsiz pakette devam eder; verileriniz silinmez.'
+        : 'If you do not choose a plan, a one-business account continues on the free plan; your data is not deleted.'
     : isTr
       ? 'Süreyi uzatın; verileriniz ve QR kodlarınız aynı kalır.'
       : 'Extend it; your data and QR codes stay the same.';
 
-  const dismiss = () => {
-    try {
-      window.localStorage.setItem(storageKey, '1');
-    } catch {
-      // Private mode: hide for this page view only.
-    }
-    setDismissed(true);
-  };
-
-  const ctaClass =
-    'inline-flex h-10 shrink-0 items-center rounded-full bg-white px-5 text-[14px] font-medium text-pn-ink transition-colors hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
   const Icon = isTrial ? Crown : CalendarClock;
 
   return (
     <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">
-      {/* Pano: a black pill with a white call to action (DASHBOARD_DESIGN.md §5.4). */}
+      {/* Pano: a black pill with a white call to action (DASHBOARD_DESIGN.md §5.4).
+          The trial detail runs to two lines, so that pill keeps a 28 px radius. */}
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-3 rounded-[28px] bg-[#000000] py-2 pl-5 pr-2 text-[14px] text-white sm:rounded-full"
+        className={`flex items-center gap-3 rounded-[28px] bg-[#000000] py-2 pl-5 pr-2 text-[14px] text-white ${
+          isTrial ? '' : 'sm:rounded-full'
+        }`}
       >
         <Icon size={18} className="shrink-0 text-white" aria-hidden="true" />
         {/* Wraps instead of truncating: on a phone the ellipsis cut off the
@@ -153,14 +214,7 @@ export default function TrialBanner({
             {isTr ? 'Süreyi uzat' : 'Extend'}
           </a>
         ) : null}
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={isTr ? 'Uyarıyı kapat' : 'Dismiss notice'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
+        {closeButton}
       </div>
     </div>
   );

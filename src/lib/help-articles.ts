@@ -3679,7 +3679,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Ücretsiz deneme ve pakete geçiş',
       excerpt:
-        '14 günlük deneme kredi kartı istemeden başlar. Deneme bitmeden aylık pakete geçebilirsiniz; süre dolduğunda panele giriş, paket alınana kadar durur.',
+        '14 günlük deneme kredi kartı istemeden başlar. Deneme bitmeden bir pakete geçebilirsiniz; geçmezseniz ve tek işletmeniz varsa hesabınız ücretsiz pakette devam eder.',
       tags: ['deneme süresi', 'paket', 'abonelik', 'fiyat', 'yükseltme'],
       body: {
         lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve ücretli pakete nasıl geçeceğinizi anlatır.',
@@ -3699,12 +3699,14 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Pakete geçme',
             paragraphs: [
               '**Hesabım → Plan ve faturalama** bölümünde **Paketi yükselt** düğmesine basın ve paketinizi seçin. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar. Paketler ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
+              'İşletmeniz paketin kapsadığından fazlaysa paket kartında ek işletme eklersiniz; ek işletme aylık ücretlidir ve yıllık ödemede 10 ayın fiyatıdır.',
             ],
           },
           {
             title: 'Deneme biterse',
             paragraphs: [
-              `Deneme süresi dolduğunda panele girdiğinizde fiyatlandırma sayfası açılır; paket alana kadar panel kullanılamaz, verileriniz otomatik olarak silinmez. Paketi bu sayfadan kartla alabilir ya da [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
+              'Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder: tek işletme ve yalnız Google yönlendirmesi. Dijital menü, Pulse AI, yapay zekâ içgörüleri, anketler, sadakat kartı ve diğer yorum platformları kapanır; istediğiniz zaman bir paket seçip yeniden açabilirsiniz.',
+              `Birden çok işletmeniz varsa panele girdiğinizde fiyatlandırma sayfası açılır ve bir paket seçene kadar panel kullanılamaz. İki durumda da verileriniz silinmez. Paketi kartla alabilir ya da [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
             ],
           },
         ],
@@ -3733,7 +3735,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Your free trial and choosing a plan',
       excerpt:
-        'The 14-day trial starts without a credit card. You can move to a monthly plan before it ends; when it expires, panel access stops until a plan is bought.',
+        'The 14-day trial starts without a credit card. You can move to a plan before it ends; if you do not and you have one business, your account continues on the free plan.',
       tags: ['free trial', 'plan', 'subscription', 'pricing', 'upgrade'],
       body: {
         lead: 'You can try Buaze free for 14 days. This guide explains what to look at during the trial and how to move to a paid plan.',
@@ -3753,12 +3755,14 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Moving to a plan',
             paragraphs: [
               'Under **Account → Plan & billing**, press **Upgrade plan** and choose your plan. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year. Plans and current prices are on the [pricing page](/en/pricing).',
+              'If you have more businesses than a plan includes, add extra businesses on the plan card; an extra business is charged monthly and costs the price of 10 months with yearly payment.',
             ],
           },
           {
             title: 'If the trial ends',
             paragraphs: [
-              `When the trial expires, opening the panel takes you to the pricing page; the panel cannot be used until you buy a plan, and your data is not deleted automatically. You can buy a plan there by card or write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
+              'When the trial ends and you have one business, your account continues on the free plan: one business and links to Google only. The digital menu, Pulse AI, AI insights, surveys, the loyalty card and other review platforms turn off; you can choose a plan at any time to switch them back on.',
+              `If you have more businesses, opening the panel takes you to the pricing page and the panel cannot be used until you choose a plan. In both cases your data is not deleted. You can buy a plan by card or write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
             ],
           },
         ],
@@ -3806,7 +3810,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Kartı değiştirme ve iptal',
             paragraphs: [
-              'Kartla ödenen paketlerde otomatik çekim yoktur: ödediğiniz dönem bitince yeni ödeme yapılana kadar panel kullanılamaz, verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
+              'Kartla ödenen paketlerde otomatik çekim yoktur: ödediğiniz dönem bitince tek işletmeniz varsa hesabınız ücretsiz pakette devam eder, birden çok işletmeniz varsa yeni ödeme yapılana kadar panel kullanılamaz; verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
             ],
           },
           {
@@ -3859,7 +3863,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Changing your card and cancelling',
             paragraphs: [
-              'Plans paid by card are never charged automatically: when the paid period ends, the panel cannot be used until a new payment is made, and your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
+              'Plans paid by card are never charged automatically: when the paid period ends and you have one business, your account continues on the free plan; with more businesses the panel cannot be used until a new payment is made. Your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
             ],
           },
           {
@@ -3938,6 +3942,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Evet. Bir sonraki ödemenizde yıllık seçeneğini seçmeniz yeterlidir; yeni süre mevcut dönemin sonuna eklenir.',
           },
           {
+            q: 'Dönem ortasında paketi ya da işletme sayısını değiştirirsem ne olur?',
+            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz ya da ek işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
+          },
+          {
             q: 'Yıllık paketi erken iptal edersem ne olur?',
             a: 'İade ve cayma koşulları [İade ve İptal Politikası](/tr/iade-iptal-politikasi) sayfasında açıklanır.',
           },
@@ -3984,6 +3992,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Can I switch from monthly to yearly?',
             a: 'Yes. Choose the yearly option at your next payment; the new period is added to the end of your current one.',
+          },
+          {
+            q: 'What happens if I change plan or the number of businesses in the middle of a period?',
+            a: 'If you move to another plan or change the number of extra businesses while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
           },
           {
             q: 'What if I cancel a yearly plan early?',

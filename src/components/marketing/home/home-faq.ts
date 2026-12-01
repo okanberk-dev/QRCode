@@ -41,7 +41,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Buaze ücretli mi, deneme süresi var mı?',
-      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez. Deneme bitince aylık ya da yıllık ödemeyle devam edersiniz; güncel fiyatlar fiyatlandırma sayfasındadır ve kartla ödeme Türk lirası olarak alınır. Otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar.',
+      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez. Deneme bitince aylık ya da yıllık bir paket seçersiniz; seçmezseniz ve tek işletmeniz varsa hesabınız ücretsiz pakette devam eder (tek işletme, yalnız Google yönlendirmesi). Paketlere ek işletme eklenebilir; dönem ortasında paket değiştirirseniz kalan günlerinizin değeri yeni pakete aktarılır. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Güncel fiyatlar fiyatlandırma sayfasındadır.',
     },
   ],
   en: [
@@ -67,7 +67,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'How much does it cost, and is there a free trial?',
-      a: 'You can try Buaze free for 14 days, with no credit card at sign-up. After the trial you continue with a monthly or yearly payment; current prices are on the pricing page, and card payments are taken in Turkish lira. Nothing is charged automatically; each payment opens one month or one year.',
+      a: 'You can try Buaze free for 14 days, with no credit card at sign-up. When the trial ends you choose a monthly or yearly plan; if you do not and you have one business, your account continues on the free plan (one business, links to Google only). Plans can take extra businesses, and if you change plan in the middle of a period the value of your remaining days moves to the new plan. Card payments are taken in Turkish lira and nothing is charged automatically; each payment opens one month or one year. Current prices are on the pricing page.',
     },
   ],
 };

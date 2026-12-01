@@ -308,7 +308,7 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
   if (locale === 'tr') {
     return `${starter.nameTr} paketine ${starter.maxBusinesses} işletme dahildir: QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menü. ${growth.nameTr} paketine ${growth.maxBusinesses} işletme dahildir; Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını, anketleri ve şube araçlarını (şubeler arası geçiş, şube raporu) ekler. ${scale.nameTr} paketine ${scale.maxBusinesses} işletme dahildir; Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve öncelikli desteği ekler. Her pakete ücretli ek işletme ekleyebilirsiniz. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
   }
-  const scope = (n: number) => (n === 1 ? 'one business' : `${n} businesses`);
+  const scope = (n: number | null) => (n === 1 ? 'one business' : `${n} businesses`);
   return `${starter.nameEn} includes ${scope(starter.maxBusinesses)}: QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} includes ${scope(growth.maxBusinesses)} and adds Pulse AI reply drafts, AI insights, the digital loyalty card, surveys and branch tools (switching between branches, a branch report). ${scale.nameEn} includes ${scope(scale.maxBusinesses)} and adds replying to Google reviews from the panel (once Google opens access) and priority support. You can add paid extra businesses to every plan. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
 }
 

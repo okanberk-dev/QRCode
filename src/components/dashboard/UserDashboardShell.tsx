@@ -546,11 +546,15 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         : isTr
           ? 'Deneme'
           : 'Trial'
-      : user.planName && user.plan !== 'team' && user.plan !== 'expired' && user.plan !== 'free'
+      : user.plan === 'free'
         ? isTr
-          ? `${user.planName} paketi`
-          : `${user.planName} plan`
-        : user.email;
+          ? 'Ücretsiz paket'
+          : 'Free plan'
+        : user.planName && user.plan !== 'team' && user.plan !== 'expired'
+          ? isTr
+            ? `${user.planName} paketi`
+            : `${user.planName} plan`
+          : user.email;
   const helpLabel = isTr ? 'Yardım merkezi' : 'Help center';
   const createQrHref = hrefWithActiveRestaurant(`/${locale}/dashboard/qr?new=1`);
   const railBrand = (
@@ -794,8 +798,14 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
             user.plan !== 'team' &&
             ((user.plan === 'trial' && trialDaysLeft !== null && trialDaysLeft <= 7) ||
               user.plan === 'monthly' ||
-              user.plan === 'yearly') && (
-              <TrialBanner locale={locale} plan={user.plan} trialDaysLeft={trialDaysLeft} />
+              user.plan === 'yearly' ||
+              user.plan === 'free') && (
+              <TrialBanner
+                locale={locale}
+                plan={user.plan}
+                trialDaysLeft={trialDaysLeft}
+                businessCount={workspace?.locationCount ?? null}
+              />
             )}
           {viewerMode && (
             <div

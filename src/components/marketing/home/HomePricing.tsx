@@ -28,6 +28,7 @@ const COPY = {
     compare: 'Tüm özellikleri karşılaştırın',
     freeAfterTrial:
       'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
+    includedWithExtras: (n: number, max: number) => `${n} işletme dahil · en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
     core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
@@ -40,6 +41,8 @@ const COPY = {
     compare: 'Compare all features',
     freeAfterTrial:
       'When the trial ends and you have one business, you continue on the free plan: one business and links to Google only.',
+    includedWithExtras: (n: number, max: number) =>
+      `${n === 1 ? '1 business' : `${n} businesses`} included · up to +${max} extra`,
     everything: (name: string) => `Everything in ${name}`,
     core: [`QR feedback and links to ${REVIEW_PLATFORM_COUNT} review platforms`, 'Feedback inbox and e-mail replies'],
   },
@@ -120,7 +123,9 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
                 {plan.tryPrices ? <p className="mt-1 text-[13px] text-[#737373]">{copy.vat}</p> : null}
                 {plan.maxBusinesses != null ? (
                   <p className="mt-5 text-[15px] font-semibold text-[#0A0A0A]">
-                    {businessCountLabel(plan.maxBusinesses, locale)}
+                    {plan.extraBusiness
+                      ? copy.includedWithExtras(plan.maxBusinesses, plan.extraBusiness.max)
+                      : businessCountLabel(plan.maxBusinesses, locale)}
                   </p>
                 ) : null}
                 <ul className="mt-4 space-y-3">

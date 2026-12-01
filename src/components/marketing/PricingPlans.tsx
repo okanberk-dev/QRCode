@@ -459,8 +459,8 @@ export default function PricingPlans({ locale, plans }: Props) {
                         aria-live="polite"
                         className="min-w-[2.5ch] text-center text-[16px] font-semibold tabular-nums text-[#0A0A0A]"
                       >
-                        {p.maxBusinesses + extras}
-                        <span className="sr-only"> · {copy.countUnit(p.maxBusinesses + extras)}</span>
+                        <span aria-hidden="true">{p.maxBusinesses + extras}</span>
+                        <span className="sr-only">{copy.countUnit(p.maxBusinesses + extras)}</span>
                       </output>
                       <button
                         type="button"

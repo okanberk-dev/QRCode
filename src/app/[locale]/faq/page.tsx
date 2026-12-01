@@ -120,7 +120,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Ücretsiz deneme var mı, kredi kartı gerekir mi?',
-            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez. Deneme süresi bitince devam etmek için bir plan seçersiniz.',
+            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez. Deneme bitince bir paket seçersiniz; seçmezseniz ve tek işletmeniz varsa hesabınız ücretsiz pakette devam eder (tek işletme, yalnız Google yönlendirmesi). Birden çok işletmeniz varsa devam etmek için bir paket seçmeniz gerekir. Verileriniz silinmez.',
           },
           {
             q: 'Fiyatlandırma nasıl işliyor?',
@@ -129,7 +129,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Aboneliğimi nasıl iptal ederim?',
-            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince panel kullanılamaz, verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
+            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince tek işletmeniz varsa hesabınız ücretsiz pakette devam eder, birden çok işletmeniz varsa panel bir paket seçene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
             links: [{ href: p('/iade-iptal-politikasi'), label: 'İade ve İptal Politikası' }],
           },
         ],
@@ -253,7 +253,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'Is there a free trial, and do I need a credit card?',
-          a: 'You can try Buaze free for 14 days, and no credit card is required at sign-up. When the trial ends, you choose a plan to continue.',
+          a: 'You can try Buaze free for 14 days, and no credit card is required at sign-up. When the trial ends you choose a plan; if you do not and you have one business, your account continues on the free plan (one business, links to Google only). With more businesses you need to choose a plan to continue. Your data is not deleted.',
         },
         {
           q: 'How does pricing work?',
@@ -262,7 +262,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How do I cancel my subscription?',
-          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends the panel cannot be used, and your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
+          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends and you have one business, your account continues on the free plan; with more businesses the panel closes until you choose a plan. Your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
           links: [{ href: p('/iade-iptal-politikasi'), label: 'Refund and Cancellation Policy' }],
         },
       ],

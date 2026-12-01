@@ -65,8 +65,8 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     matchNames: ['starter'],
     nameTr: 'Başlangıç',
     nameEn: 'Starter',
-    descriptionTr: 'Tek işletme için QR geri bildirim, yorum yönlendirme ve dijital menü.',
-    descriptionEn: 'QR feedback, review links and a digital menu for one business.',
+    descriptionTr: 'QR geri bildirim, yorum yönlendirme ve dijital menü; 1 işletme dahil, ek işletmeyle 3 işletmeye kadar.',
+    descriptionEn: 'QR feedback, review links and a digital menu: 1 business included, up to 3 with extra businesses.',
     priceTry: 499,
     priceYearlyTry: 4990,
     priceUsd: 10,
@@ -87,8 +87,8 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     matchNames: ['growth'],
     nameTr: 'Büyüme',
     nameEn: 'Growth',
-    descriptionTr: 'Yapay zekâ, sadakat kartı ve anketlerle 3 işletmeye kadar.',
-    descriptionEn: 'AI, a loyalty card and surveys for up to 3 businesses.',
+    descriptionTr: 'Yapay zekâ, sadakat kartı ve anketler; 3 işletme dahil, ek işletmeyle 9 işletmeye kadar.',
+    descriptionEn: 'AI, a loyalty card and surveys: 3 businesses included, up to 9 with extra businesses.',
     priceTry: 999,
     priceYearlyTry: 9990,
     priceUsd: 20,
@@ -200,8 +200,11 @@ export function extraBusinessYearlyPrice(monthly: number): number {
   return monthly * 10;
 }
 
-/** "1 işletme" / "3 işletmeye kadar" — printed on plan cards from `maxBusinesses`. */
+/**
+ * "1 işletme" / "3 işletme dahil" — printed on plan cards from `maxBusinesses`.
+ * Not "up to": extra businesses can be added on top (CLAUDE.md §15.2).
+ */
 export function businessCountLabel(max: number, locale: 'tr' | 'en'): string {
-  if (locale === 'en') return max === 1 ? '1 business' : `Up to ${max} businesses`;
-  return max === 1 ? '1 işletme' : `${max} işletmeye kadar`;
+  if (locale === 'en') return max === 1 ? '1 business' : `${max} businesses included`;
+  return max === 1 ? '1 işletme' : `${max} işletme dahil`;
 }

@@ -53,10 +53,18 @@ itself. A yearly payment equals 10 months. Turkish lira prices include VAT; the 
 page shows USD for reference.
 - Başlangıç (Starter): 499 TL/month, 1 business. QR codes, 10 review platforms, alerts, replies
   with templates, analytics, QR menu.
-- Büyüme (Growth): 999 TL/month, up to 3 businesses. Everything in Starter plus Pulse AI reply
+- Büyüme (Growth): 999 TL/month, 3 businesses. Everything in Starter plus Pulse AI reply
   drafts, AI analytics, surveys and the digital loyalty card.
-- Zincir (Scale): 2,499 TL/month, up to 10 businesses. Everything in Growth plus Google review
+- Zincir (Scale): 2,499 TL/month, 10 businesses. Everything in Growth plus Google review
   replies (subject to Google's access approval) and priority support.
+Extra businesses can be added to a plan: 249 TL/month each on Başlangıç (up to 2) and Büyüme
+(up to 6), 199 TL/month each on Zincir (up to 20); with yearly payment an extra business costs
+10 months. Changing plan or the number of businesses during a paid period keeps the value of the
+unused days as extra days on the new plan.
+Free plan: when the trial or a paid period ends without payment, an account with one business
+continues for free with one business and links to Google only (no menu, Pulse AI, loyalty card,
+surveys or other review platforms). Accounts with more businesses choose a plan to continue.
+Data is not deleted.
 Current plans and prices: https://www.buaze.com/en/pricing
 
 ## Languages

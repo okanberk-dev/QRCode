@@ -70,6 +70,21 @@ test('comparison table: module rows follow moduleKeys', () => {
   assert.doesNotMatch(html, /Google dışı platformlar/);
 });
 
+test('comparison table: free column and extra-business row', () => {
+  const withExtras = PLANS.map((p) =>
+    p.id === 'growth' ? { ...p, extraBusiness: { max: 6, tryMonthly: 249, usdMonthly: 5 } } : p,
+  );
+  const html = renderToStaticMarkup(
+    createElement(PlanComparisonTable, { locale: 'tr', plans: withExtras, showFree: true }),
+  );
+  assert.match(html, />Ücretsiz</);
+  assert.match(html, />Yalnız Google</);
+  assert.match(html, /En çok \+6 · ₺249\/ay/);
+  // Free first, then the paid plans: the free plan has no modules.
+  assert.deepEqual(rowCells(html, 'Pulse AI yanıt taslakları'), ['Yok', 'Yok', 'Var', 'Var']);
+  assert.deepEqual(rowCells(html, 'Müşteri listesi'), ['Var', 'Var', 'Var', 'Var']);
+});
+
 test('comparison table: hidden when a plan does not manage modules', () => {
   const unmanaged = [...PLANS.slice(0, 2), { ...PLANS[2], moduleKeys: [] }];
   assert.equal(renderToStaticMarkup(createElement(PlanComparisonTable, { locale: 'tr', plans: unmanaged })), '');

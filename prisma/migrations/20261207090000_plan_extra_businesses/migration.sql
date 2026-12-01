@@ -19,8 +19,8 @@ ALTER TABLE "billing_payments" ADD COLUMN "extra_businesses" INTEGER NOT NULL DE
 -- Starter
 UPDATE "subscription_plans" SET
   "nameTr" = 'Başlangıç', "nameEn" = 'Starter',
-  "descriptionTr" = 'Tek işletme için QR geri bildirim, yorum yönlendirme ve dijital menü.',
-  "descriptionEn" = 'QR feedback, review links and a digital menu for one business.',
+  "descriptionTr" = 'QR geri bildirim, yorum yönlendirme ve dijital menü; 1 işletme dahil, ek işletmeyle 3 işletmeye kadar.',
+  "descriptionEn" = 'QR feedback, review links and a digital menu: 1 business included, up to 3 with extra businesses.',
   "price_try" = 499, "price_yearly_try" = 4990,
   "price_usd" = 10, "price_yearly_usd" = 100,
   "features_tr" = '["Sınırsız QR kod, masa etiketi ve ekip üyesi","10 yorum platformuna yönlendirme, bağlantılar her gün kontrol edilir","Düşük puanda anında e-posta uyarısı ve haftalık özet","Geri bildirim kutusu, e-postayla yanıt ve yanıt şablonları","Google profil analizi ve müşteri listesi","Analitik raporlar ve CSV dışa aktarma","Dijital QR menü (12 stil) ve menü analitiği"]'::JSONB,
@@ -34,8 +34,8 @@ WHERE lower(trim("nameEn")) IN ('starter');
 -- Growth
 UPDATE "subscription_plans" SET
   "nameTr" = 'Büyüme', "nameEn" = 'Growth',
-  "descriptionTr" = 'Yapay zekâ, sadakat kartı ve anketlerle 3 işletmeye kadar.',
-  "descriptionEn" = 'AI, a loyalty card and surveys for up to 3 businesses.',
+  "descriptionTr" = 'Yapay zekâ, sadakat kartı ve anketler; 3 işletme dahil, ek işletmeyle 9 işletmeye kadar.',
+  "descriptionEn" = 'AI, a loyalty card and surveys: 3 businesses included, up to 9 with extra businesses.',
   "price_try" = 999, "price_yearly_try" = 9990,
   "price_usd" = 20, "price_yearly_usd" = 200,
   "features_tr" = '["Başlangıç paketindeki her şey","Pulse AI yanıt taslakları","Yapay zekâyla yorum temaları ve haftalık içgörü","Dijital sadakat kartı: damga veya puan, kasa ekranı, NFC","Müşteri anketleri","Şubeler arası geçiş, şube raporu ve ortak sadakat kartı"]'::JSONB,

@@ -4,17 +4,25 @@ import { useEffect, useState } from 'react';
 import { paymentResultMessage } from '@/lib/billing/payment-result-copy';
 import { lostModulesLine, planFit, type WorkspaceUsage } from '@/lib/billing/owner-plan-view';
 import type { RenewalNoticeData } from '@/lib/billing/card-types';
-import { Check, Download, FileText, Loader2, Receipt } from 'lucide-react';
+import { Check, Download, FileText, Loader2, Minus, Receipt } from 'lucide-react';
 import SavedCardPanel from '@/components/dashboard/billing/SavedCardPanel';
 import RenewalNotice from '@/components/dashboard/billing/RenewalNotice';
 import { billingText } from '@/components/dashboard/billing/billing-copy';
 import { AlertBanner, Badge, Eyebrow, Modal } from '@/components/ui';
 import type { BadgeKind } from '@/components/ui/Badge';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
-import type { PublicPlan } from '@/lib/subscription-plans';
+import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_LABELS } from '@/lib/constants';
+import { FREE_TIER } from '@/lib/free-tier';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
+import {
+  canAddExtraBusiness,
+  checkoutTryWithExtras,
+  extraParam,
+  pickerExtras,
+  planExtrasCopy,
+} from '@/components/dashboard/billing/plan-extras';
 
 /** Workspace counts the caller already has (no extra fetch here). */
 export interface BillingUsageCounts {
@@ -54,7 +62,13 @@ interface BillingSummary {
     /** null = no business cap. */
     maxBusinesses?: number | null;
     moduleKeys?: string[];
+    /** Extra-business add-on of the plan (CLAUDE.md §15.2); null = none. */
+    extraBusiness?: ExtraBusinessOffer | null;
   } | null;
+  /** Extra businesses paid for on top of the plan (0 on the free plan). */
+  extraBusinesses?: number;
+  /** Free plan limits; null on other plans (status 'free'). */
+  free?: { maxBusinesses: number } | null;
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
    *  'paynkolay' = owner paid a period by card (no auto-renewal).
    *  Stage 149 §38.229 — eski 'iyzico' enum slot kaldırıldı (provider iptal). */
@@ -127,6 +141,12 @@ function formatCurrency(amount: number, currency: string | null, locale: 'tr' | 
  *
  * Card payments go through PayNKolay (§44): one payment buys one period and
  * the owner extends from this card; admin-managed plans stay manual (§44.5).
+ *
+ * Free plan and extra businesses (CLAUDE.md §15.2): status 'free' shows what
+ * the free plan covers and what is off, with "Paket seç". Every checkout link
+ * for the plan the owner pays for carries `&extra=<paid extras>`; the picker
+ * adds the extras a plan needs for the owner's businesses; "Ek işletme ekle"
+ * buys one more extra (a new period, unused days carried over).
  */
 export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCardProps) {
   const [summary, setSummary] = useState<BillingSummary | null>(null);
@@ -135,12 +155,19 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   const [error, setError] = useState<string | null>(null);
   // The summary's planLabel follows the user's saved language, not the page
   // URL — resolve the legacy plan bucket label for the language on screen.
+  // Free plan (CLAUDE.md §15.2): an ended trial or card period moved the owner
+  // to it; a stale subscription row may still name the old paid plan.
+  const isFree = summary?.status === 'free';
   const planName = summary
-    ? (summary.tier?.name ?? PLAN_LABELS[summary.plan]?.[isTr ? 'tr' : 'en'] ?? summary.planLabel)
+    ? isFree
+      ? (isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn)
+      : (summary.tier?.name ?? PLAN_LABELS[summary.plan]?.[isTr ? 'tr' : 'en'] ?? summary.planLabel)
     : isTr ? 'Deneme' : 'Trial';
   const [notice, setNotice] = useState<{ kind: 'success' | 'danger'; message: string } | null>(null);
-  const paidByCard = summary?.source === 'paynkolay';
+  const paidByCard = !isFree && summary?.source === 'paynkolay';
   const locale = isTr ? 'tr' : 'en';
+  const extrasCopy = planExtrasCopy(locale);
+  const currentExtras = isFree ? 0 : Math.max(0, summary?.extraBusinesses ?? 0);
   const cardStorage = summary?.cardStorage === true;
   // A card subscription that can be renewed or have its card replaced on the review page.
   const renewable = cardStorage && paidByCard && (summary?.status === 'active' || summary?.status === 'past_due');
@@ -289,9 +316,15 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
 
   const intLocale = isTr ? 'tr-TR' : 'en-US';
   const businessCount = summary?.usage?.businessCount ?? usage?.restaurantCount ?? 0;
+  // Business cap: the free plan's one business, or the plan plus the extras paid for.
+  const businessLimit = isFree
+    ? (summary?.free?.maxBusinesses ?? FREE_TIER.maxBusinesses)
+    : summary?.tier?.maxBusinesses != null
+      ? summary.tier.maxBusinesses + currentExtras
+      : null;
   const usageItems: Array<{ label: string; used: number; limit: number | null }> = usage
     ? [
-        { label: billingText('usage.businesses', locale), used: businessCount, limit: summary?.tier?.maxBusinesses ?? null },
+        { label: billingText('usage.businesses', locale), used: businessCount, limit: businessLimit },
         { label: billingText('usage.team', locale), used: usage.teamCount, limit: null },
       ]
     : [];
@@ -314,6 +347,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 ? billingText('hero.trialOneDay', locale)
                 : billingText('hero.trialDays', locale, { days: summary.trialDaysLeft }),
       }
+    : isFree
+      ? { kind: 'ok', label: extrasCopy.statusFree }
     : status === 'past_due'
       ? { kind: 'warn', label: billingText('hero.statusPastDue', locale) }
       : status === 'canceled'
@@ -322,16 +357,23 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           ? { kind: 'danger', label: billingText('hero.statusExpired', locale) }
           : { kind: 'ok', label: billingText('hero.statusActive', locale) };
 
-  // Same plan + cycle as today: "Süreyi uzat" goes straight to the checkout.
-  const checkoutHref = (planId: string, cycle: 'monthly' | 'yearly') =>
+  // Same plan + cycle (+ the extra businesses paid for) as today: "Süreyi
+  // uzat" goes straight to the checkout. `extras` adds `&extra=<n>` (§15.2).
+  const checkoutHref = (planId: string, cycle: 'monthly' | 'yearly', extras = 0) =>
     cardStorage
-      ? `/billing/${locale}/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}`
-      : `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}&locale=${locale}`;
+      ? `/billing/${locale}/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}${extraParam(extras)}`
+      : `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}&locale=${locale}${extraParam(extras)}`;
   const currentCycle =
     summary?.billingCycle === 'monthly' || summary?.billingCycle === 'yearly' ? summary.billingCycle : null;
   const extendHref =
     paidByCard && summary?.subscriptionPlanId && currentCycle && status === 'active'
-      ? checkoutHref(summary.subscriptionPlanId, currentCycle)
+      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras)
+      : null;
+  // One more extra business on the plan the owner pays for by card: a new
+  // period starts and the unused days of this one carry over (§15.2).
+  const addBusinessHref =
+    extendHref && summary?.subscriptionPlanId && currentCycle && canAddExtraBusiness(summary.tier?.extraBusiness, currentExtras)
+      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras + 1)
       : null;
 
   // Pre-contract information next to every pay button (Mesafeli Sözleşmeler
@@ -386,14 +428,46 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         <div className="bz-card p-5 sm:p-6">
           <p className="text-[13px] text-[#737373]">{billingText('hero.currentPlan', locale)}</p>
           <h3 className="bz-h-tight-2 mt-1.5 text-[32px] sm:text-[36px] text-pn-ink">{planName}</h3>
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
+            {currentExtras > 0 && !isTrial ? <Badge kind="ghost">{extrasCopy.extrasBadge(currentExtras)}</Badge> : null}
           </div>
+
+          {/* Free plan (§15.2): what it covers and what is off until a plan is chosen. */}
+          {isFree ? (
+            <div className="mt-4 space-y-3">
+              <p className="text-[13px] leading-[1.5] text-[#525252]">{extrasCopy.freeLead}</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-[16px] bg-pn-canvas p-3.5">
+                  <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {(isTr ? FREE_TIER.featuresTr : FREE_TIER.featuresEn).map((feat) => (
+                      <li key={feat} className="flex items-start gap-2 text-[12px] leading-[1.45] text-pn-ink">
+                        <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
+                        {feat}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-[16px] bg-pn-canvas p-3.5">
+                  <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeOff}</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {extrasCopy.freeOffItems.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-[12px] leading-[1.45] text-[#525252]">
+                        <Minus size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A3A3A3]" aria-hidden />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           {/* §15.2 canonical amount — yearly cycle shows the yearly total +
               the monthly equivalent; an admin override shows the cycle it
               belongs to. */}
-          {summary?.amount != null && !isTrial ? (
+          {summary?.amount != null && !isTrial && !isFree ? (
             <div className="mt-4">
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="bz-h-tight-2 text-[28px] sm:text-[32px] text-pn-ink">
@@ -416,13 +490,15 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             </div>
           ) : null}
 
-          <p className="mt-4 text-[13px] text-[#525252]">
-            {isTrial
-              ? billingText('hero.trialPick', locale)
-              : summary?.renewsAt
-                ? billingText(paidByCard ? 'hero.periodEnd' : 'hero.nextBill', locale, { date: dateFormat(summary.renewsAt) })
-                : billingText('hero.noRenewal', locale)}
-          </p>
+          {isFree ? null : (
+            <p className="mt-4 text-[13px] text-[#525252]">
+              {isTrial
+                ? billingText('hero.trialPick', locale)
+                : summary?.renewsAt
+                  ? billingText(paidByCard ? 'hero.periodEnd' : 'hero.nextBill', locale, { date: dateFormat(summary.renewsAt) })
+                  : billingText('hero.noRenewal', locale)}
+            </p>
+          )}
 
           {/* Only the owner pays (checkout refuses team members: owner_only). */}
           {summary?.viewerIsOwner === false ? null : (
@@ -444,14 +520,26 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
               onClick={handleOpenPicker}
               className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
             >
-              {billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
+              {isFree
+                ? extrasCopy.chooseCta
+                : billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
             </button>
+            {addBusinessHref && !needsPayment ? (
+              <a href={addBusinessHref} rel="nofollow" className="bz-btn-ghost inline-flex items-center">
+                {extrasCopy.addBusiness}
+              </a>
+            ) : null}
           </div>
           {isTrial ? null : (
             <p className="mt-3 text-[12px] leading-[1.5] text-[#737373]">
-              {billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
+              {isFree
+                ? extrasCopy.freeCaption
+                : billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
             </p>
           )}
+          {addBusinessHref && !needsPayment ? (
+            <p className="mt-1.5 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.addBusinessHint}</p>
+          ) : null}
           {extendHref && !needsPayment ? <div className="mt-1.5">{preInfo}</div> : null}
           </>
           )}
@@ -749,14 +837,21 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         {!pickerLoading && !pickerError && pickerPlans && pickerPlans.length > 0 && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pickerPlans.map((p) => {
-              // Card payment (PayNKolay, TRY) for the chosen cycle.
-              const checkoutTry =
-                p.paymentProvider === 'paynkolay'
-                  ? (pickerCycle === 'yearly' ? p.checkout?.yearlyTry : p.checkout?.monthlyTry) ?? null
-                  : null;
+              // Extra businesses (§15.2): what the owner's businesses need,
+              // and on the plan they pay for at least the extras they have.
+              // Null = too small even with every extra (checkout refuses it).
+              const planExtras = pickerExtras(
+                p,
+                workspaceUsage?.businessCount ?? null,
+                isFree ? null : { planId: summary?.subscriptionPlanId ?? null, extras: currentExtras },
+              );
+              const extras = planExtras ?? 0;
+              // Card payment (PayNKolay, TRY) for the chosen cycle, extras included.
+              const checkoutTry = checkoutTryWithExtras(p, pickerCycle, extras);
               const wired = checkoutTry != null && checkoutTry > 0;
-              const isCurrent = !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
-              const fit = planFit(p, workspaceUsage);
+              const isCurrent =
+                !isFree && !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
+              const fit = { ...planFit(p, workspaceUsage), tooSmall: planExtras == null };
               const lossLine = lostModulesLine(fit.lostModules, locale);
               const featured = p.isFeatured;
               const monthlyShown = p.discount.active ? p.discount.discountedMonthly : p.priceMonthly;
@@ -795,6 +890,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                   {p.maxBusinesses != null && (
                     <p className="mt-2 text-[12px] font-medium text-pn-ink">
                       {businessCountLabel(p.maxBusinesses, locale)}
+                      {extras > 0 ? <span className="font-normal text-[#525252]"> · {extrasCopy.pickerExtras(extras)}</span> : null}
                     </p>
                   )}
                   {/* Every bullet: the module differences between plans are the reason to pick one. */}
@@ -816,7 +912,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     <p className="mb-3 text-[12px] leading-[1.45] text-[#B42318]">
                       {billingText('picker.tooSmall', locale, {
                         count: workspaceUsage?.businessCount ?? 0,
-                        max: p.maxBusinesses,
+                        max: p.maxBusinesses + (p.extraBusiness?.max ?? 0),
                       })}
                     </p>
                   ) : null}
@@ -830,13 +926,13 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     </button>
                   ) : wired ? (
                     <a
-                      href={checkoutHref(p.id, pickerCycle)}
+                      href={checkoutHref(p.id, pickerCycle, extras)}
                       rel="nofollow"
                       className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-3 py-2.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 ${
                         featured ? 'bg-pn-ink text-white hover:bg-pn-ink-3' : 'bg-pn-canvas text-pn-ink hover:bg-pn-line'
                       }`}
                     >
-                      {billingText(isCurrent && paidByCard ? 'picker.extend' : 'picker.continue', locale, {
+                      {billingText(isCurrent && paidByCard && extras === currentExtras ? 'picker.extend' : 'picker.continue', locale, {
                         price: `${tryLabel}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
                       })}
                     </a>
@@ -856,6 +952,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           </div>
         )}
         <div className="mt-5">{preInfo}</div>
+        {paidByCard && status === 'active' ? (
+          <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.pickerCarry}</p>
+        ) : null}
         <p className="mt-3 text-[12px] font-medium text-[#737373]">
           {billingText('picker.footer', locale)}
         </p>
