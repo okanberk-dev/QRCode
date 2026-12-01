@@ -19,3 +19,18 @@ export const SUPPORT_HOURS = {
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 /** Stable @id of the WebSite node in the locale layout's JSON-LD. */
 export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+/**
+ * Trial / payment facts shown next to sign-up buttons (CLAUDE.md §44.2:
+ * every payment opens one period, the card is never charged automatically).
+ * One source so "İstediğiniz zaman iptal" style copy cannot drift back.
+ */
+export const TRIAL_FACTS = {
+  tr: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'Otomatik çekim yok'],
+  en: ['14-day free trial', 'No credit card required', 'No automatic charge'],
+} as const;
+
+/** One-line version of TRIAL_FACTS for CTA captions. */
+export function trialFactsLine(locale: 'tr' | 'en'): string {
+  return TRIAL_FACTS[locale].join(' · ');
+}
