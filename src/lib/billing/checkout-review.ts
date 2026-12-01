@@ -1,12 +1,12 @@
 import type { PrismaClient } from '@prisma/client';
-import { paynkolayCheckoutAmounts, toAdminRow, toPublicPlan } from '@/lib/subscription-plans';
+import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow, toPublicPlan } from '@/lib/subscription-plans';
 import type { ReviewErrorCode } from './billing-copy';
 import { saveCardAllowed } from './card-api';
 import { mirrorCards, type PublicSavedCard } from './card-vault';
 import { riskGateState, type CheckoutIntent, type RiskGateState } from './checkout-post';
 import { cardSaveConsent } from './consent';
 import type { BillingFlags } from './flags';
-import { trialCarryOverStart } from './paynkolay-billing';
+import { planChangeCreditStart, trialCarryOverStart } from './paynkolay-billing';
 import { addPeriod, anchorFits, istanbulDayOfMonth, RENEWAL_POLICY, TERMINAL_STATES } from './renewal-policy';
 
 /**
@@ -26,6 +26,10 @@ export interface ReviewModel {
   error: ReviewErrorCode | null;
   plan: { id: string; name: string; description: string; maxBusinesses: number | null; features: string[] } | null;
   cycle: 'monthly' | 'yearly';
+  /** Extra businesses bought on top of the plan (CLAUDE.md §15.2), included in the amounts. */
+  extraBusinesses: number;
+  /** Plan change: days carried over from the running card period (display only). */
+  creditDays: number;
   /** Kuruş per cycle (null = not sold in that cycle). */
   amounts: { monthly: number | null; yearly: number | null };
   amountMinor: number | null;
@@ -53,6 +57,8 @@ export interface ReviewInput {
   intent: CheckoutIntent;
   planId: string | null;
   cycle: 'monthly' | 'yearly';
+  /** Requested extra businesses (`?extra=`); clamped to the plan's maximum. */
+  extraBusinesses?: number;
   error: ReviewErrorCode | null;
   /** isRecaptchaServerConfigured(): the sign-in score gate applies. */
   recaptchaConfigured: boolean;
@@ -67,6 +73,8 @@ function emptyModel(input: ReviewInput, blocked: ReviewBlocked): ReviewModel {
     error: input.error,
     plan: null,
     cycle: input.cycle,
+    extraBusinesses: 0,
+    creditDays: 0,
     amounts: { monthly: null, yearly: null },
     amountMinor: null,
     period: null,
@@ -88,9 +96,20 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
 
   const sub = await db.billingSubscription.findUnique({
     where: { userId: input.userId },
-    select: { source: true, status: true, subscriptionPlanId: true, billingCycle: true, renewsAt: true, billingAnchorDay: true },
+    select: {
+      source: true,
+      status: true,
+      subscriptionPlanId: true,
+      billingCycle: true,
+      renewsAt: true,
+      billingAnchorDay: true,
+      extraBusinesses: true,
+      amount: true,
+      currency: true,
+    },
   });
   let planId = input.planId;
+  let requestedExtras: number | undefined = input.extraBusinesses;
   let cycle = input.cycle;
   let intent = input.intent;
   if (intent !== 'new') {
@@ -105,16 +124,19 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
       intent = 'new';
       planId = sub.subscriptionPlanId;
       cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+      requestedExtras = sub.extraBusinesses;
     } else {
       planId = sub.subscriptionPlanId;
       cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+      requestedExtras = sub.extraBusinesses;
     }
   }
   if (!planId) return emptyModel(input, 'no_plan');
   const row = await db.subscriptionPlan.findUnique({ where: { id: planId } });
   if (!row || !row.isActive) return emptyModel(input, intent !== input.intent ? 'expired' : 'no_plan');
   const admin = toAdminRow(row);
-  const tryAmounts = paynkolayCheckoutAmounts(admin);
+  const extraBusinesses = clampExtraBusinesses(admin, requestedExtras ?? 0);
+  const tryAmounts = paynkolayCheckoutAmounts(admin, extraBusinesses);
   const amounts = {
     monthly: tryAmounts?.monthlyTry ? Math.round(tryAmounts.monthlyTry * 100) : null,
     yearly: tryAmounts?.yearlyTry ? Math.round(tryAmounts.yearlyTry * 100) : null,
@@ -131,8 +153,13 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   });
 
   // Projected period (display only; settlement decides).
-  const samePlan = !!sub && sub.subscriptionPlanId === row.id && (sub.billingCycle ?? cycle) === cycle;
+  const samePlan =
+    !!sub &&
+    sub.subscriptionPlanId === row.id &&
+    (sub.extraBusinesses ?? 0) === extraBusinesses &&
+    (sub.billingCycle ?? cycle) === cycle;
   let from = now;
+  let creditDays = 0;
   let storedAnchor: number | null = null;
   // Anchored like settlement (§11.2 c/e): past due, paid ahead, or ended ≤ 7 days ago on the same plan.
   const lapsedRecently = sub?.status === 'canceled' && !!sub.renewsAt && sub.renewsAt.getTime() >= now.getTime() - RENEWAL_POLICY.anchorAfterLapseDays * 24 * 60 * 60_000;
@@ -144,8 +171,21 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
     from = sub.renewsAt;
     storedAnchor = sub.billingAnchorDay;
   } else {
-    // Paying during the trial: the paid period starts when the trial ends (settlement §11.2 e).
-    from = trialCarryOverStart(user, now) ?? now;
+    // Paying during the trial: the paid period starts when the trial ends (settlement §11.2 e). A paying owner
+    // changing plan keeps the value of the unused days (planChangeCreditDays, same function as settlement).
+    const trialStart = trialCarryOverStart(user, now);
+    const changing = !!sub && (sub.subscriptionPlanId !== row.id || (sub.extraBusinesses ?? 0) !== extraBusinesses);
+    const creditStart =
+      !trialStart && changing
+        ? planChangeCreditStart({
+            current: { ...sub, amount: sub.amount == null ? null : Number(sub.amount) },
+            newAmount: amountMinor / 100,
+            newCycle: cycle,
+            now,
+          })
+        : null;
+    if (creditStart) creditDays = Math.round((creditStart.getTime() - now.getTime()) / (24 * 60 * 60_000));
+    from = trialStart ?? creditStart ?? now;
   }
   const anchor = storedAnchor != null && anchorFits(storedAnchor, from) ? storedAnchor : istanbulDayOfMonth(from);
   const to = addPeriod(cycle, from, anchor);
@@ -177,6 +217,8 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
       features: pub.features.slice(0, 3),
     },
     cycle,
+    extraBusinesses,
+    creditDays,
     amounts,
     amountMinor,
     period: { from: from.toISOString(), to: to.toISOString() },

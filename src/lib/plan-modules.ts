@@ -26,26 +26,41 @@ export async function applyPlanModulesForOwner(userId: string): Promise<number> 
   });
   const plan = sub?.subscriptionPlan;
   if (!plan || !plan.modulesManaged || sub?.status !== 'active') return 0;
+  return applyModuleKeysForOwner(userId, plan.moduleKeys);
+}
 
-  const switches = moduleSwitches(plan.moduleKeys);
-  const restaurants = await prisma.restaurant.findMany({
-    where: { userId },
-    select: { id: true, slug: true },
-  });
-  if (restaurants.length === 0) return 0;
-  const ids = restaurants.map((r) => r.id);
-
-  await prisma.$transaction([
-    prisma.restaurant.updateMany({
+/**
+ * Sets every business of the owner to exactly these modules. With
+ * `onlyIfPlan`, the owner's `User.plan` is locked and checked first, and
+ * nothing changes when it differs: the free plan (src/lib/free-tier-server.ts)
+ * must never switch modules off after a payment has already moved the owner
+ * to a paid plan.
+ */
+export async function applyModuleKeysForOwner(
+  userId: string,
+  keys: readonly string[],
+  opts: { onlyIfPlan?: string } = {},
+): Promise<number> {
+  const switches = moduleSwitches(keys);
+  const restaurants = await prisma.$transaction(async (tx) => {
+    if (opts.onlyIfPlan) {
+      const rows = await tx.$queryRaw<{ plan: string }[]>`SELECT "plan" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+      if (rows[0]?.plan !== opts.onlyIfPlan) return [];
+    }
+    const list = await tx.restaurant.findMany({ where: { userId }, select: { id: true, slug: true } });
+    if (list.length === 0) return list;
+    const ids = list.map((r) => r.id);
+    await tx.restaurant.updateMany({
       where: { id: { in: ids } },
       // Turning the menu off also unpublishes it (same rule as the admin switch).
       data: switches.menuEnabled ? switches : { ...switches, menuPublished: false },
-    }),
+    });
     // Pulse AI off: pending drafts would keep showing in the inbox.
-    ...(switches.pulseAiEnabled
-      ? []
-      : [prisma.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } })]),
-  ]);
+    if (!switches.pulseAiEnabled) {
+      await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } });
+    }
+    return list;
+  });
   for (const r of restaurants) revalidatePublicMenu(r.slug);
   return restaurants.length;
 }

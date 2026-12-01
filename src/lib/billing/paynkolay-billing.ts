@@ -69,6 +69,56 @@ export function trialCarryOverStart(
   return owner.trialEndsAt.getTime() > now.getTime() ? owner.trialEndsAt : null;
 }
 
+/** Days in a period, for converting money into days (a month is 365/12 days). */
+function periodDays(cycle: BillingCycle): number {
+  return cycle === 'yearly' ? 365 : 365 / 12;
+}
+
+/** The most days a plan change can carry over (a downgrade from a long yearly period). */
+export const PLAN_CHANGE_CREDIT_MAX_DAYS = 365;
+
+export interface PlanChangeCreditInput {
+  current: {
+    source: string | null;
+    status: string | null;
+    renewsAt: Date | null;
+    /** What the owner paid for the current period, in `currency`. */
+    amount: number | null;
+    currency: string | null;
+    billingCycle: string | null;
+  } | null;
+  /** TL charged for the new plan's first period. */
+  newAmount: number;
+  newCycle: BillingCycle;
+  now: Date;
+}
+
+/**
+ * Changing plan (or the number of extra businesses) while a card-paid period
+ * is still running: the unused days of the old period are not lost. Their
+ * value at the old daily price becomes days of the new plan at its daily
+ * price, added before the new period starts (CLAUDE.md §15.2). Returns those
+ * days (whole days, at most PLAN_CHANGE_CREDIT_MAX_DAYS), 0 when nothing is
+ * carried over: no running card period, a non-TL amount, or a manual plan.
+ */
+export function planChangeCreditDays(input: PlanChangeCreditInput): number {
+  const cur = input.current;
+  if (!cur || cur.source !== 'paynkolay' || cur.status !== 'active' || !cur.renewsAt) return 0;
+  if ((cur.currency ?? 'TRY') !== 'TRY' || !(cur.amount != null && cur.amount > 0) || !(input.newAmount > 0)) return 0;
+  const remainingDays = (cur.renewsAt.getTime() - input.now.getTime()) / DAY_MS;
+  if (!(remainingDays > 0)) return 0;
+  const oldCycle: BillingCycle = cur.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+  const value = (cur.amount / periodDays(oldCycle)) * remainingDays;
+  const days = Math.floor(value / (input.newAmount / periodDays(input.newCycle)));
+  return Math.max(0, Math.min(PLAN_CHANGE_CREDIT_MAX_DAYS, days));
+}
+
+/** Start of the new period after `planChangeCreditDays`, or null when no days carry over. */
+export function planChangeCreditStart(input: PlanChangeCreditInput): Date | null {
+  const days = planChangeCreditDays(input);
+  return days > 0 ? new Date(input.now.getTime() + days * DAY_MS) : null;
+}
+
 /** End of the paid period (Istanbul calendar, month-end safe). */
 export function nextPeriodEnd(
   cycle: BillingCycle,
@@ -186,6 +236,7 @@ const PAYMENT_SELECT = {
   subscriptionPlanId: true,
   billingCycle: true,
   amountMinor: true,
+  extraBusinesses: true,
 } as const;
 
 const RENEWAL_CONTEXT_SELECT = { id: true, state: true, periodEnd: true, succeededPaymentId: true } as const;
@@ -281,7 +332,17 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
 
     const current = await tx.billingSubscription.findUnique({
       where: { userId: payment.userId },
-      select: { renewsAt: true, status: true, subscriptionPlanId: true, billingCycle: true, billingAnchorDay: true },
+      select: {
+        renewsAt: true,
+        status: true,
+        subscriptionPlanId: true,
+        billingCycle: true,
+        billingAnchorDay: true,
+        extraBusinesses: true,
+        source: true,
+        amount: true,
+        currency: true,
+      },
     });
 
     // 6. Renewal context.
@@ -291,7 +352,12 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
     const renewalState = renewal && isRenewalState(renewal.state) ? renewal.state : null;
 
     const cycle: BillingCycle = payment.billingCycle === 'yearly' ? 'yearly' : 'monthly';
-    const samePlanId = !!current && current.subscriptionPlanId === payment.subscriptionPlanId;
+    // The same plan with a different number of extra businesses is a plan change (the new businesses are
+    // needed now, not after the current period), so it is not stacked.
+    const samePlanId =
+      !!current &&
+      current.subscriptionPlanId === payment.subscriptionPlanId &&
+      (current.extraBusinesses ?? 0) === (payment.extraBusinesses ?? 0);
     const sameCycle = !!current && (current.billingCycle ?? cycle) === cycle;
     const samePlan = samePlanId && sameCycle;
     const amountMajor = payment.amountMinor / 100;
@@ -371,10 +437,18 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         period = nextPeriod(cycle, current.renewsAt, now, anchor);
       } else {
         // New or changed plan: restart from now with a fresh anchor day — or, for an owner paying during the
-        // trial, from the trial end (the remaining trial days are kept). Plan changes of paying owners still
-        // restart from now (no proration).
+        // trial, from the trial end (the remaining trial days are kept). A paying owner changing plan keeps the
+        // value of the unused days of the running period as extra days (planChangeCreditDays).
         const owner = await tx.user.findUnique({ where: { id: payment.userId }, select: { plan: true, trialEndsAt: true } });
-        period = nextPeriod(cycle, trialCarryOverStart(owner, now), now);
+        const creditStart = planChangeCreditStart({
+          current: current
+            ? { ...current, amount: current.amount == null ? null : Number(current.amount) }
+            : null,
+          newAmount: amountMajor,
+          newCycle: cycle,
+          now,
+        });
+        period = nextPeriod(cycle, trialCarryOverStart(owner, now) ?? creditStart, now);
       }
       // The owner paid (another plan or cycle) while holding an open renewal of the old period (D19,
       // checkout of any intent): that renewal is resolved by this payment. Without this it would stay
@@ -431,6 +505,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         currency: 'TRY',
         source: 'paynkolay',
         billingAnchorDay: period.anchorDay,
+        extraBusinesses: payment.extraBusinesses ?? 0,
       };
       if (current) {
         // The row is locked FOR UPDATE above. autoRenew is never set here; cancelAtPeriodEnd is reset only by an
@@ -462,12 +537,17 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         currency: 'TRY',
         status: 'paid',
         providerRef: rf ?? `paynkolay:${paymentId}`,
-        description:
+        description: [
           payment.kind === 'renewal_auto'
-            ? 'Aylık abonelik · otomatik yenileme · PayNKolay'
+            ? 'Aylık abonelik · otomatik yenileme'
             : cycle === 'yearly'
-              ? 'Yıllık abonelik · PayNKolay'
-              : 'Aylık abonelik · PayNKolay',
+              ? 'Yıllık abonelik'
+              : 'Aylık abonelik',
+          (payment.extraBusinesses ?? 0) > 0 ? `+${payment.extraBusinesses} ek işletme` : null,
+          'PayNKolay',
+        ]
+          .filter(Boolean)
+          .join(' · '),
         source: 'paynkolay',
       },
       select: { id: true },

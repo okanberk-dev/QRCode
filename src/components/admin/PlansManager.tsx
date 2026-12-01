@@ -48,6 +48,9 @@ interface FormState {
   moduleKeys: string[];
   modulesManaged: boolean;
   maxBusinesses: string;
+  extraBusinessPriceTry: string;
+  extraBusinessPriceUsd: string;
+  maxExtraBusinesses: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -79,6 +82,9 @@ const EMPTY_FORM: FormState = {
   moduleKeys: [],
   modulesManaged: false,
   maxBusinesses: '',
+  extraBusinessPriceTry: '',
+  extraBusinessPriceUsd: '',
+  maxExtraBusinesses: '',
 };
 
 function rowToForm(p: AdminPlanRow): FormState {
@@ -111,6 +117,9 @@ function rowToForm(p: AdminPlanRow): FormState {
     moduleKeys: p.moduleKeys ?? [],
     modulesManaged: p.modulesManaged === true,
     maxBusinesses: p.maxBusinesses != null ? String(p.maxBusinesses) : '',
+    extraBusinessPriceTry: p.extraBusinessPriceTry != null ? String(p.extraBusinessPriceTry) : '',
+    extraBusinessPriceUsd: p.extraBusinessPriceUsd != null ? String(p.extraBusinessPriceUsd) : '',
+    maxExtraBusinesses: p.maxExtraBusinesses != null ? String(p.maxExtraBusinesses) : '',
   };
 }
 
@@ -143,6 +152,9 @@ function formToBody(f: FormState) {
     moduleKeys: f.moduleKeys,
     modulesManaged: f.modulesManaged,
     maxBusinesses: f.maxBusinesses.trim() ? Math.max(1, Math.floor(Number(f.maxBusinesses))) : null,
+    extraBusinessPriceTry: f.extraBusinessPriceTry.trim() ? Math.max(1, Math.floor(Number(f.extraBusinessPriceTry))) : null,
+    extraBusinessPriceUsd: f.extraBusinessPriceUsd.trim() ? Math.max(1, Math.floor(Number(f.extraBusinessPriceUsd))) : null,
+    maxExtraBusinesses: f.maxExtraBusinesses.trim() ? Math.max(1, Math.floor(Number(f.maxExtraBusinesses))) : null,
   };
 }
 
@@ -1150,6 +1162,35 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                     className="bz-input"
                   />
                 </Field>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <Field label="Ek işletme (TL/ay)" hint="Boş: ek işletme satılmaz. Yıllık = 10 ay.">
+                    <input
+                      type="number"
+                      min={1}
+                      value={form.extraBusinessPriceTry}
+                      onChange={(e) => setForm((f) => ({ ...f, extraBusinessPriceTry: e.target.value }))}
+                      className="bz-input"
+                    />
+                  </Field>
+                  <Field label="Ek işletme (USD/ay)" hint="İngilizce sayfada gösterilir.">
+                    <input
+                      type="number"
+                      min={1}
+                      value={form.extraBusinessPriceUsd}
+                      onChange={(e) => setForm((f) => ({ ...f, extraBusinessPriceUsd: e.target.value }))}
+                      className="bz-input"
+                    />
+                  </Field>
+                  <Field label="En çok ek işletme" hint="Sınırın üstüne eklenebilecek sayı.">
+                    <input
+                      type="number"
+                      min={1}
+                      value={form.maxExtraBusinesses}
+                      onChange={(e) => setForm((f) => ({ ...f, maxExtraBusinesses: e.target.value }))}
+                      className="bz-input"
+                    />
+                  </Field>
+                </div>
               </div>
               <div className="mt-4 border-t border-pn-line pt-3">
                 <label className="flex items-start gap-2 text-[12px] text-pn-ink">

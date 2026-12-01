@@ -7,6 +7,14 @@ import { revalidatePricing } from '@/lib/marketing-revalidate';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { getAllPlansForAdmin, toAdminRow } from '@/lib/subscription-plans';
 
+
+/** Optional positive whole number (extra-business fields); '' / null / ≤ 0 = null. */
+function optionalPositiveInt(value: unknown, max: number): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 1 ? Math.min(max, Math.floor(n)) : null;
+}
+
 export const dynamic = 'force-dynamic';
 
 const ALLOWED_PERIODS = new Set(['month', 'year', 'one-time']);
@@ -116,6 +124,10 @@ export async function POST(req: NextRequest) {
       ? null
       : Math.min(1000, Math.floor(n));
   }
+  // Extra businesses on top of the limit (CLAUDE.md §15.2).
+  if (body.extraBusinessPriceTry !== undefined) data.extraBusinessPriceTry = optionalPositiveInt(body.extraBusinessPriceTry, 100000);
+  if (body.extraBusinessPriceUsd !== undefined) data.extraBusinessPriceUsd = optionalPositiveInt(body.extraBusinessPriceUsd, 10000);
+  if (body.maxExtraBusinesses !== undefined) data.maxExtraBusinesses = optionalPositiveInt(body.maxExtraBusinesses, 1000);
   if (data.paymentProvider === 'paynkolay' && !(Number(data.priceTry) > 0)) {
     errors.push('PayNKolay için aylık TL fiyatı zorunlu.');
   }

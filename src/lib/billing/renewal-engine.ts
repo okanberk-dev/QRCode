@@ -59,6 +59,7 @@ import {
 import { prismaRenewalStore } from './renewal-store-prisma';
 import { runRetention, type MailTarget } from './retention';
 import { loadHmacKeys, loadVaultKeys, offLinkToken, openCustomerKey, VaultKeyError, type VaultKeys } from './vault-crypto';
+import { moveLapsedOwnersToFree } from '@/lib/free-tier-server';
 
 /**
  * The renewal engine tick (billing spec §9), run hourly by
@@ -1405,7 +1406,16 @@ export async function runBillingRenewals(): Promise<RenewalTickSummary> {
           if (vaultDeps) await reconcileCardsAfterSave(vaultDeps, id);
         },
       }),
-    expireLapsed: (now) => expireLapsedPaynkolayPeriods(now),
+    expireLapsed: async (now) => {
+      const expired = await expireLapsedPaynkolayPeriods(now);
+      // An owner with one business continues on the free plan right away (CLAUDE.md §15.2).
+      if (expired > 0) {
+        await moveLapsedOwnersToFree(now).catch((err) => {
+          console.error('[billing] free plan sweep failed', { message: (err as Error).message });
+        });
+      }
+      return expired;
+    },
     retention: cfg
       ? async (now) =>
           runRetention({ db: prisma, env: cfg.env, vault: await loadProviderVaultDeps(), mailer: billingMailer }, now)

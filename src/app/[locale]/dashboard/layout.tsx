@@ -14,6 +14,8 @@ import { getPanelRestaurants, getPanelUser, getToolUsage } from './_lib/panel-da
 import { toolVisibility } from '@/lib/feature-visibility';
 import { panelAccess } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
+import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree } from '@/lib/free-tier-server';
+import { FREE_PLAN } from '@/lib/free-tier';
 import WorkspaceLapsedNotice from '@/components/auth/WorkspaceLapsedNotice';
 import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
@@ -153,11 +155,12 @@ export default async function DashboardLayout({
 
   // Request-memoised (React cache): the page of this request reads the same
   // user and business list without another query.
-  const user = await getPanelUser(payload.userId);
+  const panelUser = await getPanelUser(payload.userId);
 
-  if (!user || !user.isActive) {
+  if (!panelUser || !panelUser.isActive) {
     redirect(`/${locale}/auth/login`);
   }
+  let user = panelUser;
 
   // Trial / plan gate (src/lib/workspace-access.ts). An owner whose trial or
   // paid card period (CLAUDE.md §44) has ended goes to pricing, where they can
@@ -170,10 +173,18 @@ export default async function DashboardLayout({
     new Date(),
   );
   if (!access.open) {
-    if (access.who === 'team') {
+    // Ended trial or card period: a workspace with one business continues on
+    // the free plan (CLAUDE.md §15.2); the cron sweep does the same in the background.
+    const move = access.who === 'team' ? await moveWorkspaceOwnerToFree(user.email) : await moveLapsedOwnerToFree(user.id);
+    if (move === 'moved') {
+      if (access.who === 'owner') user = { ...user, plan: FREE_PLAN };
+    } else if (access.who === 'team') {
       return <WorkspaceLapsedNotice locale={locale} reason={access.reason} />;
+    } else {
+      // More businesses than the free plan covers: choose a plan to continue.
+      const many = move === 'too_many_businesses' ? '&free=too_many' : '';
+      redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired${many}`);
     }
-    redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired`);
   }
 
   // §22 franchise destekli scope — sidebar workspace switcher + downstream

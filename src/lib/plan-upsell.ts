@@ -79,6 +79,7 @@ export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
     kind: 'upgrade',
     planId: offer.id,
     planName: offer.name,
-    price: formatPlanPrice(offer, input.locale ?? 'tr'),
+    // Includes the extra businesses the plan needs for the owner's businesses.
+    price: formatPlanPrice(offer, input.locale ?? 'tr', Math.max(1, input.ownedBusinesses)),
   };
 }

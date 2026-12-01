@@ -296,6 +296,14 @@ export const BILLING_COPY = {
   'inter.noscript': { tr: 'Devam etmek için düğmeye basın.', en: 'Press the button to continue.' },
   'inter.trust': { tr: '3D Secure · PayNKolay (Nkolay Ödeme Kuruluşu)', en: '3D Secure · PayNKolay (Nkolay Ödeme Kuruluşu)' },
   'inter.renew': { tr: 'Yenileme', en: 'Renewal' },
+  'inter.extras': {
+    tr: 'Pakete ek {count} işletme dahil.',
+    en: 'Includes {count} extra businesses on top of the plan.',
+  },
+  'inter.credit': {
+    tr: 'Mevcut paketinizde kalan günlerin değeri yeni pakete {days} gün olarak eklenir; yeni dönem {date} tarihinde başlar.',
+    en: 'The unused days of your current plan carry over as {days} days of the new plan; the new period starts on {date}.',
+  },
   'inter.replace': { tr: 'Kart değişikliği', en: 'Card replacement' },
 
   // ── Result page (§12.6) ──

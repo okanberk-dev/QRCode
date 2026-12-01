@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import type { PanelActor } from '@/lib/auth';
 import { buildHostedCheckout, cardAliasFor, type PaynkolayConfig } from '@/lib/payment/paynkolay';
-import { paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
+import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
 import { saveCardAllowed } from './card-api';
 import { getCustomerKey, getOrCreateCustomerKey, type VaultDeps } from './card-vault';
 import { renderCheckoutInterstitial } from './checkout-interstitial';
@@ -35,6 +35,8 @@ export type CheckoutIntent = 'new' | 'renew' | 'replace_card';
 export interface CheckoutForm {
   planId: string | null;
   cycle: 'monthly' | 'yearly';
+  /** Extra businesses on top of the plan (CLAUDE.md §15.2); clamped to the plan's maximum. */
+  extraBusinesses?: number;
   locale: 'tr' | 'en';
   intent: CheckoutIntent;
   saveCard: boolean;
@@ -54,6 +56,7 @@ export function parseCheckoutForm(get: (name: string) => string | null): Checkou
   return {
     planId: PLAN_ID_RE.test(planId) ? planId : null,
     cycle: get('cycle') === 'yearly' ? 'yearly' : 'monthly',
+    extraBusinesses: /^\d{1,2}$/.test((get('extra') ?? '').trim()) ? Number((get('extra') ?? '').trim()) : 0,
     locale: get('locale') === 'en' ? 'en' : 'tr',
     intent: intent === 'renew' || intent === 'replace_card' ? intent : 'new',
     saveCard: get('saveCard') === 'on',
@@ -64,11 +67,15 @@ export function parseCheckoutForm(get: (name: string) => string | null): Checkou
 }
 
 /** The review page for this form (relative path), optionally with an error code. */
-export function reviewPath(form: Pick<CheckoutForm, 'locale' | 'intent' | 'planId' | 'cycle'>, error?: string): string {
+export function reviewPath(
+  form: Pick<CheckoutForm, 'locale' | 'intent' | 'planId' | 'cycle'> & { extraBusinesses?: number },
+  error?: string,
+): string {
   const qs = new URLSearchParams();
   if (form.intent !== 'new') qs.set('intent', form.intent);
   if (form.intent === 'new' && form.planId) qs.set('planId', form.planId);
   if (form.intent === 'new') qs.set('cycle', form.cycle);
+  if (form.intent === 'new' && form.extraBusinesses && form.extraBusinesses > 0) qs.set('extra', String(form.extraBusinesses));
   if (error) qs.set('error', error);
   const q = qs.toString();
   return `/billing/${form.locale}/checkout${q ? `?${q}` : ''}`;
@@ -222,26 +229,30 @@ export async function checkoutPostCore(
   // ── Plan, cycle, amount ──
   const sub = await db.billingSubscription.findUnique({
     where: { userId },
-    select: { source: true, status: true, subscriptionPlanId: true, billingCycle: true, renewsAt: true },
+    select: { source: true, status: true, subscriptionPlanId: true, billingCycle: true, renewsAt: true, extraBusinesses: true },
   });
   let planId = form.planId;
   let cycle = form.cycle;
+  let requestedExtras = form.extraBusinesses ?? 0;
   if (form.intent !== 'new') {
     const renewable = sub?.source === 'paynkolay' && (sub.status === 'active' || sub.status === 'past_due') && !!sub.subscriptionPlanId;
     if (!renewable || (sub?.billingCycle !== 'monthly' && sub?.billingCycle !== 'yearly')) return fail('unavailable');
     planId = sub.subscriptionPlanId;
     cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    requestedExtras = sub.extraBusinesses ?? 0;
   }
   if (!planId) return fail('unavailable');
   const plan = await db.subscriptionPlan.findUnique({ where: { id: planId } });
   if (!plan || !plan.isActive) return fail('unavailable');
-  const amounts = paynkolayCheckoutAmounts(toAdminRow(plan));
+  const planRow = toAdminRow(plan);
+  const extraBusinesses = clampExtraBusinesses(planRow, requestedExtras);
+  const amounts = paynkolayCheckoutAmounts(planRow, extraBusinesses);
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
   if (!amountTry) return fail('unavailable');
   const amountMinor = Math.round(amountTry * 100);
   if (plan.maxBusinesses != null && plan.maxBusinesses > 0) {
     const owned = await db.restaurant.count({ where: { userId } });
-    if (owned > plan.maxBusinesses) return fail('plan_too_small');
+    if (owned > plan.maxBusinesses + extraBusinesses) return fail('plan_too_small');
   }
 
   // ── A payment for this period already in flight (D19) ──
@@ -315,6 +326,7 @@ export async function checkoutPostCore(
           saveCard: form.saveCard,
           cardSaveResult: form.saveCard ? 'pending' : null,
           clientIpFp: ipFp,
+          extraBusinesses,
         },
         select: { id: true },
       });
@@ -401,8 +413,9 @@ export async function checkoutPostCore(
       saveCard: form.saveCard,
       autoRenewFrom: null,
       intent: form.intent,
+      extraBusinesses,
     },
-    backUrl: reviewPath({ ...form, planId: form.intent === 'new' ? plan.id : null, cycle }),
+    backUrl: reviewPath({ ...form, planId: form.intent === 'new' ? plan.id : null, cycle, extraBusinesses }),
   });
   return { kind: 'interstitial', html, paymentId };
 }

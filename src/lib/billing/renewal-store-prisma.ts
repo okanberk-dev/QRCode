@@ -178,6 +178,7 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           renewsAt: true,
           subscriptionPlanId: true,
           autoRenewConsentId: true,
+          extraBusinesses: true,
         },
       });
       if (!sub) return null;
@@ -190,7 +191,8 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
       const planRow = sub.subscriptionPlanId ? await db.subscriptionPlan.findUnique({ where: { id: sub.subscriptionPlanId } }) : null;
       let plan: RenewalContext['plan'] = null;
       if (planRow) {
-        const amounts = paynkolayCheckoutAmounts(toAdminRow(planRow));
+        // The renewal keeps the extra businesses the owner pays for (CLAUDE.md §15.2).
+        const amounts = paynkolayCheckoutAmounts(toAdminRow(planRow), sub.extraBusinesses ?? 0);
         const amountTry = sub.billingCycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
         plan = {
           id: planRow.id,
@@ -384,7 +386,7 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           await tx.$queryRaw`SELECT "user_id" FROM "billing_subscriptions" WHERE "user_id" = ${row.userId} FOR UPDATE`;
           const sub = await tx.billingSubscription.findUnique({
             where: { userId: row.userId },
-            select: { autoRenew: true, autoRenewConsentId: true, renewsAt: true, status: true, cancelAtPeriodEnd: true },
+            select: { autoRenew: true, autoRenewConsentId: true, renewsAt: true, status: true, cancelAtPeriodEnd: true, extraBusinesses: true },
           });
           if (!sub) return { rejected: 'status' as const };
           if (!sub.autoRenew) return { rejected: 'auto_renew_off' as const };
@@ -417,6 +419,7 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
               autoRenewConsentId: row.consentId,
               chargeCardId: row.chargeCardId,
               providerOutcome: 'not_sent',
+              extraBusinesses: sub.extraBusinesses ?? 0,
             },
             select: { id: true, createdAt: true },
           });

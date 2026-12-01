@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { planLapse, type PlanState } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
+import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree } from '@/lib/free-tier-server';
 
 /**
  * Server-side paywall for panel APIs (CLAUDE.md §15.2).
@@ -12,6 +13,8 @@ import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
  * the paths below (paying, signing out, data export / account deletion).
  * Team members follow their workspace owner. Admin impersonation is never
  * gated. A database error fails open so a paying owner is never locked out.
+ * A lapsed workspace with one business is first moved to the free plan
+ * (src/lib/free-tier-server.ts) and stays open.
  */
 export const LAPSE_ALLOWED_PREFIXES = [
   '/api/auth/',
@@ -30,6 +33,8 @@ export interface LapseLoaders {
   ownerState(userId: string): Promise<PlanState | null>;
   memberOwnerState(email: string | null): Promise<PlanState | null>;
   now(): Date;
+  /** Moves the lapsed workspace to the free plan when it fits; true = moved (open). */
+  moveToFree?(userId: string, role: string, email: string | null): Promise<boolean>;
 }
 
 const TTL_MS = 30_000;
@@ -51,6 +56,7 @@ export function createLapseChecker(loaders: LapseLoaders, ttlMs = TTL_MS) {
       const state =
         role === 'team_member' ? await loaders.memberOwnerState(email) : await loaders.ownerState(userId);
       lapsed = state ? planLapse(state, loaders.now()) !== null : false;
+      if (lapsed && loaders.moveToFree && (await loaders.moveToFree(userId, role, email))) lapsed = false;
     } catch (err) {
       console.warn('[plan-lapse-gate] lookup failed, allowing request', (err as Error).message);
       return false;
@@ -66,4 +72,6 @@ export const isWorkspaceLapsed = createLapseChecker({
     prisma.user.findUnique({ where: { id: userId }, select: { plan: true, trialEndsAt: true } }),
   memberOwnerState: (email) => findWorkspaceOwnerPlan(email),
   now: () => new Date(),
+  moveToFree: async (userId, role, email) =>
+    (role === 'team_member' ? await moveWorkspaceOwnerToFree(email) : await moveLapsedOwnerToFree(userId)) === 'moved',
 });

@@ -15,7 +15,8 @@ import { isRecaptchaServerConfigured } from '@/lib/recaptcha';
 import { SITE_URL } from '@/lib/site';
 import { planLapse } from '@/lib/workspace-access';
 import { buildHostedCheckout, getPaynkolayConfig } from '@/lib/payment/paynkolay';
-import { paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
+import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
+import { planChangeCreditDays, planChangeCreditStart, trialCarryOverStart } from '@/lib/billing/paynkolay-billing';
 import { withServerTiming } from '@/lib/server-timing';
 
 export const dynamic = 'force-dynamic';
@@ -59,12 +60,15 @@ async function handleGET(req: NextRequest) {
     new URL(`/${locale}/dashboard/account?section=billing&payment=${status}`, SITE_URL);
   const planId = (sp.get('planId') || '').trim();
   const cycle = sp.get('cycle') === 'yearly' ? 'yearly' : 'monthly';
+  // Extra businesses on top of the plan (CLAUDE.md §15.2); clamped to the plan's maximum below.
+  const extraParam = sp.get('extra');
 
   const flags = await loadBillingFlags();
   if (flags.cardStorage) {
     // Saved cards: the review page shows the order, the save option and its consent before the hand-off.
     const qs = new URLSearchParams({ cycle });
     if (/^[A-Za-z0-9_-]{1,64}$/.test(planId)) qs.set('planId', planId);
+    if (extraParam && /^\d{1,2}$/.test(extraParam) && extraParam !== '0') qs.set('extra', extraParam);
     return seeOther(`/billing/${locale}/checkout?${qs.toString()}`);
   }
 
@@ -88,6 +92,8 @@ async function handleGET(req: NextRequest) {
     where: { id: actor.id },
     select: { plan: true, trialEndsAt: true },
   });
+  // `lapsed` decides only where refusals go: an owner already moved to the
+  // free plan (src/lib/free-tier-server.ts) is not lapsed and uses the panel.
   const lapsed = ownerState ? planLapse(ownerState, new Date()) : null;
   const refuseUrl = (status: string) =>
     lapsed
@@ -116,13 +122,15 @@ async function handleGET(req: NextRequest) {
 
   const row = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
   if (!row || !row.isActive) return NextResponse.redirect(refuseUrl('unavailable'));
-  // A plan smaller than the businesses the owner already has would leave
-  // them over the limit right after paying (CLAUDE.md §15.2).
+  const adminRow = toAdminRow(row);
+  const extraBusinesses = clampExtraBusinesses(adminRow, extraParam);
+  // A plan (with its extra businesses) smaller than the businesses the owner
+  // already has would leave them over the limit right after paying (§15.2).
   if (row.maxBusinesses != null && row.maxBusinesses > 0) {
     const owned = await prisma.restaurant.count({ where: { userId: actor.id } });
-    if (owned > row.maxBusinesses) return NextResponse.redirect(refuseUrl('plan_too_small'));
+    if (owned > row.maxBusinesses + extraBusinesses) return NextResponse.redirect(refuseUrl('plan_too_small'));
   }
-  const amounts = paynkolayCheckoutAmounts(toAdminRow(row));
+  const amounts = paynkolayCheckoutAmounts(adminRow, extraBusinesses);
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
   if (!amountTry) return NextResponse.redirect(refuseUrl('unavailable'));
 
@@ -135,9 +143,37 @@ async function handleGET(req: NextRequest) {
       locale,
       // Binds the row to its PayNKolay environment (billing spec D18).
       providerEnv: cfg.env,
+      extraBusinesses,
     },
     select: { id: true, amountMinor: true },
   });
+
+  // Plan change while a card period is running: show the days that carry over
+  // (display only; settlement computes them again with the same function).
+  const now = new Date();
+  const current = await prisma.billingSubscription.findUnique({
+    where: { userId: actor.id },
+    select: {
+      source: true,
+      status: true,
+      renewsAt: true,
+      amount: true,
+      currency: true,
+      billingCycle: true,
+      subscriptionPlanId: true,
+      extraBusinesses: true,
+    },
+  });
+  const isChange =
+    !!current && (current.subscriptionPlanId !== row.id || (current.extraBusinesses ?? 0) !== extraBusinesses);
+  const creditInput = {
+    current: current ? { ...current, amount: current.amount == null ? null : Number(current.amount) } : null,
+    newAmount: amountTry,
+    newCycle: cycle,
+    now,
+  } as const;
+  const creditDays = isChange && !trialCarryOverStart(ownerState, now) ? planChangeCreditDays(creditInput) : 0;
+  const creditStart = creditDays > 0 ? planChangeCreditStart(creditInput) : null;
 
   const returnUrl = `${SITE_URL}/api/billing/paynkolay/return`;
   const { action, fields } = buildHostedCheckout(cfg, {
@@ -160,6 +196,8 @@ async function handleGET(req: NextRequest) {
         saveCard: false,
         autoRenewFrom: null,
         intent: 'new',
+        extraBusinesses,
+        credit: creditStart ? { days: creditDays, startsAt: creditStart } : null,
       },
       backUrl: `/${locale}/dashboard/account?section=billing`,
     }),

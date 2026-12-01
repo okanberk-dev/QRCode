@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { resolveOwnerUserId } from '@/lib/panel-access';
 import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
-import { resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
+import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { openRenewalFor } from '@/lib/billing/card-api';
 import { loadBillingFlags } from '@/lib/billing/flags';
@@ -57,6 +58,7 @@ async function handleGET(req: NextRequest) {
         billingAddress: true,
         billingCity: true,
         subscriptionPlan: true,
+        extraBusinesses: true,
       },
     }),
     // Every business of the owner (the plan's business cap counts them all,
@@ -71,7 +73,9 @@ async function handleGET(req: NextRequest) {
 
   // BillingSubscription is source of truth once present; fall back to User.plan
   // for trial users who haven't hit checkout yet.
-  const plan = subscription?.plan ?? user.plan ?? 'trial';
+  // Free plan (CLAUDE.md §15.2): an ended trial or card period moved the owner to it.
+  const isFree = user.plan === FREE_PLAN && subscription?.status !== 'active';
+  const plan = isFree ? FREE_PLAN : subscription?.plan ?? user.plan ?? 'trial';
   const locale = user.locale === 'en' ? 'en' : 'tr';
   // §15.2 canonical billing label öncelik: gerçek tier ismi (Starter/Growth/Pro)
   // > legacy PLAN_LABELS bucket > raw plan key. Marketing pricing kartında
@@ -81,7 +85,11 @@ async function handleGET(req: NextRequest) {
       ? subscription.subscriptionPlan.nameEn
       : subscription.subscriptionPlan.nameTr
     : null;
-  const planLabel = tierName ?? PLAN_LABELS[plan]?.[locale] ?? plan;
+  const planLabel = isFree
+    ? locale === 'en'
+      ? FREE_TIER.nameEn
+      : FREE_TIER.nameTr
+    : tierName ?? PLAN_LABELS[plan]?.[locale] ?? plan;
   const renewsAt = subscription?.renewsAt ?? null;
 
   // §15.2 canonical amount — eğer subscription tier'a bağlıysa
@@ -164,10 +172,13 @@ async function handleGET(req: NextRequest) {
       plan,
       planLabel,
       // A trial is never "active": no row yet, or an admin-made trial row.
-      status:
-        isTrial && (!subscription || subscription.status === 'active')
+      status: isFree
+        ? 'free'
+        : isTrial && (!subscription || subscription.status === 'active')
           ? 'trial'
           : subscription?.status ?? (user.plan === 'expired' ? 'expired' : 'active'),
+      // Free plan limits (src/lib/free-tier.ts); null on other plans.
+      free: isFree ? { maxBusinesses: FREE_TIER.maxBusinesses } : null,
       trialDaysLeft: isTrial ? trialDaysLeft(trialEnd) : null,
       renewsAt: renewsAt ? renewsAt.toISOString() : null,
       quota: { used, limit },
@@ -197,8 +208,11 @@ async function handleGET(req: NextRequest) {
             maxBusinesses: tierRow.maxBusinesses,
             // Empty when the plan does not manage modules (same rule as /api/plans).
             moduleKeys: tierRow.modulesManaged ? normalizeModuleKeys(tierRow.moduleKeys) : [],
+            // Extra businesses on top of maxBusinesses (CLAUDE.md §15.2): the add-on and how many are paid for.
+            extraBusiness: extraBusinessOffer(tierRow),
           }
         : null,
+      extraBusinesses: isFree ? 0 : subscription?.extraBusinesses ?? 0,
       // §44 — 'paynkolay' = owner paid a period by card (UI shows
       // "Süreyi uzat"); 'manual' = admin-managed.
       source: subscription?.source ?? null,

@@ -55,6 +55,8 @@ export default async function CheckoutReviewPage({
   const planIdRaw = (one(sp.planId) ?? '').trim();
   const planId = /^[A-Za-z0-9_-]{1,64}$/.test(planIdRaw) ? planIdRaw : null;
   const cycle = one(sp.cycle) === 'yearly' ? 'yearly' : 'monthly';
+  const extraRaw = (one(sp.extra) ?? '').trim();
+  const extraBusinesses = /^\d{1,2}$/.test(extraRaw) ? Number(extraRaw) : 0;
   const error = reviewErrorCode(one(sp.error));
   const focusSave = one(sp.saveCard) === '1';
 
@@ -62,6 +64,7 @@ export default async function CheckoutReviewPage({
   if (intent !== 'new') self.set('intent', intent);
   if (intent === 'new' && planId) self.set('planId', planId);
   if (intent === 'new') self.set('cycle', cycle);
+  if (intent === 'new' && extraBusinesses > 0) self.set('extra', String(extraBusinesses));
   const loginUrl = `/${locale}/auth/login?redirect=${encodeURIComponent(`/billing/${locale}/checkout?${self.toString()}`)}`;
 
   const token = (await cookies()).get('user_token')?.value;
@@ -78,6 +81,7 @@ export default async function CheckoutReviewPage({
     intent,
     planId,
     cycle,
+    extraBusinesses,
     error,
     recaptchaConfigured: isRecaptchaServerConfigured(),
     now: new Date(),

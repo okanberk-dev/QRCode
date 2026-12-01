@@ -34,6 +34,10 @@ export interface InterstitialInput {
     saveCard: boolean;
     autoRenewFrom: Date | null;
     intent: 'new' | 'renew' | 'replace_card';
+    /** Extra businesses bought on top of the plan (CLAUDE.md §15.2). */
+    extraBusinesses?: number;
+    /** Plan change: days carried over from the running period and the day the new period starts. */
+    credit?: { days: number; startsAt: Date } | null;
   };
   /** Same-origin path of the review page; also where a bfcache `pageshow` navigates. */
   backUrl: string;
@@ -204,6 +208,14 @@ export function renderCheckoutInterstitial(input: InterstitialInput): string {
   const kind =
     summary.intent === 'renew' ? ` · ${billingText('inter.renew', locale)}` : summary.intent === 'replace_card' ? ` · ${billingText('inter.replace', locale)}` : '';
   const ticks: string[] = [];
+  if (summary.extraBusinesses && summary.extraBusinesses > 0) {
+    ticks.push(`<p class="tick">${t('inter.extras', { count: summary.extraBusinesses })}</p>`);
+  }
+  if (summary.credit && summary.credit.days > 0) {
+    ticks.push(
+      `<p class="tick">${t('inter.credit', { days: summary.credit.days, date: formatIstanbulDate(summary.credit.startsAt, locale) })}</p>`,
+    );
+  }
   if (summary.saveCard) ticks.push(`<p class="tick">${t('inter.save')}</p>`);
   if (summary.autoRenewFrom) {
     // The amount repeats once per billing cycle: a yearly plan must not read "every month".

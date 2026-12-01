@@ -1593,6 +1593,8 @@ model BillingSubscription {
   autoRenewChangedAt      DateTime? @map("auto_renew_changed_at")
   /// Europe/Istanbul day-of-month the paid period is anchored to (1..31); stops month-end drift (Jan 31 → Feb 28 → Mar 31).
   billingAnchorDay        Int?      @map("billing_anchor_day")
+  /// Extra businesses paid on top of the plan's `maxBusinesses` (src/lib/plan-limits.ts).
+  extraBusinesses         Int       @default(0) @map("extra_businesses")
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@index([subscriptionPlanId])
@@ -1816,6 +1818,8 @@ model BillingPayment {
   /// HMAC fingerprint (`ip1_…`, BILLING_HMAC_KEY) of the trusted client IP of a hosted payment: the per-IP
   /// failed-payment cap (§3.3) is counted in the database. Never the IP itself; nulled by retention after 2 days.
   clientIpFp          String?   @map("client_ip_fp") @db.VarChar(32)
+  /// Extra businesses bought with this payment (CLAUDE.md §15.2); written to the subscription on settle.
+  extraBusinesses     Int       @default(0) @map("extra_businesses")
 
   @@unique([renewalId, attemptNo]) // NULLs allowed → checkout rows unaffected
   @@index([userId, createdAt])
@@ -2067,6 +2071,12 @@ model SubscriptionPlan {
   // Null = no limit. Checked when the owner adds a business and before a card
   // payment for a smaller plan; admins can still add businesses.
   maxBusinesses Int? @map("max_businesses")
+  // Extra businesses on top of `maxBusinesses` (CLAUDE.md §15.2): monthly price
+  // per extra business (yearly = 10 months) and how many may be added. Null
+  // price or max = no add-on for this plan.
+  extraBusinessPriceTry Int? @map("extra_business_price_try")
+  extraBusinessPriceUsd Int? @map("extra_business_price_usd")
+  maxExtraBusinesses    Int? @map("max_extra_businesses")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

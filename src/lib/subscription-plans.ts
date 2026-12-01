@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { paynkolayAdvertised } from '@/lib/payment/paynkolay';
+import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
 
 /** Public-shaped subscription plan — locale projection applied. */
 export interface PublicPlan {
@@ -51,6 +52,18 @@ export interface PublicPlan {
    */
   tryPrices: { monthly: number; listMonthly: number; yearlyTotal: number; yearlyMonthly: number } | null;
   checkout: { monthlyTry: number | null; yearlyTry: number | null } | null;
+  /**
+   * Extra businesses on top of `maxBusinesses` (CLAUDE.md §15.2): monthly price
+   * of one extra business in TL and USD (yearly = 10 months) and how many may
+   * be added. Null = the plan has no add-on.
+   */
+  extraBusiness?: ExtraBusinessOffer | null;
+}
+
+export interface ExtraBusinessOffer {
+  max: number;
+  tryMonthly: number | null;
+  usdMonthly: number | null;
 }
 
 export interface AdminPlanRow {
@@ -86,6 +99,10 @@ export interface AdminPlanRow {
   modulesManaged: boolean;
   /** Business cap for the plan (src/lib/plan-limits.ts); null = no cap. */
   maxBusinesses: number | null;
+  /** Extra-business add-on (CLAUDE.md §15.2); null = none. */
+  extraBusinessPriceTry?: number | null;
+  extraBusinessPriceUsd?: number | null;
+  maxExtraBusinesses?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -95,6 +112,10 @@ function asStringArray(value: unknown): string[] {
   return value
     .map((v) => (typeof v === 'string' ? v.trim() : ''))
     .filter((v) => v.length > 0);
+}
+
+function positiveIntOrNull(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : null;
 }
 
 function discountTypeOrNull(v: unknown): 'percent' | 'fixed' | null {
@@ -143,6 +164,9 @@ export function toAdminRow(row: {
   moduleKeys?: string[] | null;
   modulesManaged?: boolean | null;
   maxBusinesses?: number | null;
+  extraBusinessPriceTry?: number | null;
+  extraBusinessPriceUsd?: number | null;
+  maxExtraBusinesses?: number | null;
   createdAt: Date;
   updatedAt: Date;
 }): AdminPlanRow {
@@ -174,6 +198,9 @@ export function toAdminRow(row: {
     moduleKeys: Array.isArray(row.moduleKeys) ? row.moduleKeys : [],
     modulesManaged: row.modulesManaged === true,
     maxBusinesses: typeof row.maxBusinesses === 'number' && row.maxBusinesses > 0 ? row.maxBusinesses : null,
+    extraBusinessPriceTry: positiveIntOrNull(row.extraBusinessPriceTry),
+    extraBusinessPriceUsd: positiveIntOrNull(row.extraBusinessPriceUsd),
+    maxExtraBusinesses: positiveIntOrNull(row.maxExtraBusinesses),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -237,7 +264,45 @@ export function toPublicPlan(
     tryPrices: isTr ? tryPricesFor(row) : null,
     // Buttons only appear once PayNKolay credentials are configured.
     checkout: opts.checkoutEnabled === false ? null : paynkolayCheckoutAmounts(row),
+    extraBusiness: extraBusinessOffer(row),
   };
+}
+
+/** The plan's extra-business add-on, or null (needs a max and at least one price). */
+export function extraBusinessOffer(
+  row: Pick<AdminPlanRow, 'maxExtraBusinesses' | 'extraBusinessPriceTry' | 'extraBusinessPriceUsd' | 'maxBusinesses'>,
+): ExtraBusinessOffer | null {
+  const max = row.maxExtraBusinesses ?? 0;
+  // An add-on only makes sense on top of a business cap.
+  if (!(max > 0) || row.maxBusinesses == null) return null;
+  const tryMonthly = row.extraBusinessPriceTry ?? null;
+  const usdMonthly = row.extraBusinessPriceUsd ?? null;
+  if (tryMonthly == null && usdMonthly == null) return null;
+  return { max, tryMonthly, usdMonthly };
+}
+
+/** Requested extra businesses → 0..max for this plan (anything invalid → 0). */
+export function clampExtraBusinesses(
+  row: Pick<AdminPlanRow, 'maxExtraBusinesses' | 'extraBusinessPriceTry' | 'extraBusinessPriceUsd' | 'maxBusinesses'>,
+  requested: unknown,
+): number {
+  const offer = extraBusinessOffer(row);
+  const n = typeof requested === 'string' ? Number(requested) : typeof requested === 'number' ? requested : 0;
+  if (!offer || !Number.isInteger(n) || n <= 0) return 0;
+  return Math.min(n, offer.max);
+}
+
+/** Price of `extras` extra businesses for one period (TL or USD). */
+export function extraBusinessesAmount(
+  offer: ExtraBusinessOffer | null,
+  extras: number,
+  cycle: 'monthly' | 'yearly',
+  currency: 'TRY' | 'USD',
+): number {
+  if (!offer || !(extras > 0)) return 0;
+  const monthly = currency === 'TRY' ? offer.tryMonthly : offer.usdMonthly;
+  if (monthly == null) return 0;
+  return extras * (cycle === 'yearly' ? extraBusinessYearlyPrice(monthly) : monthly);
 }
 
 /**
@@ -278,13 +343,17 @@ function tryPricesFor(row: AdminPlanRow): PublicPlan['tryPrices'] {
 
 export function paynkolayCheckoutAmounts(
   plan: AdminPlanRow,
+  extraBusinesses = 0,
 ): { monthlyTry: number | null; yearlyTry: number | null } | null {
   if (plan.paymentProvider !== 'paynkolay' || !(plan.priceTry > 0)) return null;
+  const offer = extraBusinessOffer(plan);
+  // Extra businesses need a TL price; without one the checkout is refused, never undercharged.
+  if (extraBusinesses > 0 && (offer?.tryMonthly == null || extraBusinesses > offer.max)) return null;
   const monthly = resolveBillingAmount(plan, 'monthly', 'TRY').amount;
   const yearly = resolveBillingAmount(plan, 'yearly', 'TRY').amount;
   return {
-    monthlyTry: monthly != null && monthly > 0 ? monthly : null,
-    yearlyTry: yearly != null && yearly > 0 ? yearly : null,
+    monthlyTry: monthly != null && monthly > 0 ? monthly + extraBusinessesAmount(offer, extraBusinesses, 'monthly', 'TRY') : null,
+    yearlyTry: yearly != null && yearly > 0 ? yearly + extraBusinessesAmount(offer, extraBusinesses, 'yearly', 'TRY') : null,
   };
 }
 

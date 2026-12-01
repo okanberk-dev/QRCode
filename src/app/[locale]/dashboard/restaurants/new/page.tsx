@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import type { Locale } from '@/lib/translations';
 import {
   businessLimitMessage,
+  extraBusinessCheckoutHref,
   getOwnerBusinessLimit,
   isBusinessLimitReached,
   ownerBusinessCount,
@@ -52,6 +53,8 @@ export default async function NewRestaurantPage({ params }: PageProps) {
   const limit = await getOwnerBusinessLimit(user.id);
   if (limit && isBusinessLimitReached(await ownerBusinessCount(user.id), limit.maxBusinesses)) {
     const isTr = locale === 'tr';
+    // Extra business on the current plan (CLAUDE.md §15.2): straight to the card payment.
+    const addOneHref = extraBusinessCheckoutHref(limit, locale);
     return (
       <div className="mx-auto max-w-[920px] px-4 sm:px-7 py-6 lg:py-8">
         <div className="bz-card p-6 sm:p-8">
@@ -62,11 +65,20 @@ export default async function NewRestaurantPage({ params }: PageProps) {
             {businessLimitMessage(limit, locale)}
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            {addOneHref ? (
+              // Raw anchor: an API route that answers with the payment hand-off page.
+              <a
+                href={addOneHref}
+                className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
+              >
+                {isTr ? 'Ek işletme ekle' : 'Add a business'}
+              </a>
+            ) : null}
             <Link
-              href={`/${locale}/dashboard/account?section=billing`}
-              className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
+              href={limit.isFree ? `/${locale}/pricing` : `/${locale}/dashboard/account?section=billing`}
+              className={`${addOneHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]`}
             >
-              {isTr ? 'Paketi yükselt' : 'Upgrade plan'}
+              {limit.isFree ? (isTr ? 'Paketleri gör' : 'See plans') : isTr ? 'Paketi yükselt' : 'Upgrade plan'}
             </Link>
             <Link
               href={`/${locale}/dashboard/restaurants`}

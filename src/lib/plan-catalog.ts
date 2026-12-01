@@ -30,6 +30,11 @@ export interface CatalogPlan {
   priceUsd: number;
   priceYearlyUsd: number;
   maxBusinesses: number | null;
+  /** Monthly price of one extra business (TL / USD; yearly = 10 months), null = no add-on. */
+  extraBusinessPriceTry: number | null;
+  extraBusinessPriceUsd: number | null;
+  /** How many extra businesses may be added on top of `maxBusinesses`. */
+  maxExtraBusinesses: number | null;
   moduleKeys: PlanModuleKey[];
   featuresTr: string[];
   featuresEn: string[];
@@ -67,6 +72,10 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     priceUsd: 10,
     priceYearlyUsd: 100,
     maxBusinesses: 1,
+    // 1 + 2 extra = 997 TL: at three businesses Büyüme (999 TL) is the better deal.
+    extraBusinessPriceTry: 249,
+    extraBusinessPriceUsd: 5,
+    maxExtraBusinesses: 2,
     moduleKeys: ['externalPlatforms', 'menu'],
     featuresTr: [...CORE_TR, 'Dijital QR menü (12 stil) ve menü analitiği'],
     featuresEn: [...CORE_EN, 'Digital QR menu (12 styles) and menu analytics'],
@@ -85,6 +94,10 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     priceUsd: 20,
     priceYearlyUsd: 200,
     maxBusinesses: 3,
+    // 3 + 6 extra = 2.493 TL: at ten businesses Zincir (2.499 TL) is the better deal.
+    extraBusinessPriceTry: 249,
+    extraBusinessPriceUsd: 5,
+    maxExtraBusinesses: 6,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty'],
     featuresTr: [
       'Başlangıç paketindeki her şey',
@@ -110,13 +123,17 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     matchNames: ['scale', 'pro'],
     nameTr: 'Zincir',
     nameEn: 'Scale',
-    descriptionTr: 'Şube sayısı artan zincirler ve gruplar için, 10 işletmeye kadar.',
-    descriptionEn: 'For growing chains and groups, up to 10 businesses.',
+    descriptionTr: 'Şube sayısı artan zincirler ve gruplar için: 10 işletme dahil, ek işletmeyle 30 işletmeye kadar.',
+    descriptionEn: 'For growing chains and groups: 10 businesses included, up to 30 with extra businesses.',
     priceTry: 2499,
     priceYearlyTry: 24990,
     priceUsd: 50,
     priceYearlyUsd: 500,
     maxBusinesses: 10,
+    // The lowest price per business: 2.499 TL for ten, 199 TL for each one after.
+    extraBusinessPriceTry: 199,
+    extraBusinessPriceUsd: 4,
+    maxExtraBusinesses: 20,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'googleReviews'],
     featuresTr: [
       'Büyüme paketindeki her şey',
@@ -153,6 +170,9 @@ export function catalogOwnedPlanData(plan: CatalogPlan) {
     moduleKeys: plan.moduleKeys,
     modulesManaged: true,
     maxBusinesses: plan.maxBusinesses,
+    extraBusinessPriceTry: plan.extraBusinessPriceTry,
+    extraBusinessPriceUsd: plan.extraBusinessPriceUsd,
+    maxExtraBusinesses: plan.maxExtraBusinesses,
   };
 }
 
@@ -170,6 +190,14 @@ export function catalogPlanData(plan: CatalogPlan) {
     discountActive: false,
     paymentProvider: 'paynkolay',
   };
+}
+
+/**
+ * Yearly price of one extra business: 10 months, the same "2 months free" rule
+ * as the plans. Used by checkout, the pricing card and the billing summary.
+ */
+export function extraBusinessYearlyPrice(monthly: number): number {
+  return monthly * 10;
 }
 
 /** "1 işletme" / "3 işletmeye kadar" — printed on plan cards from `maxBusinesses`. */

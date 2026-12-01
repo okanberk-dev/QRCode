@@ -72,6 +72,7 @@ export default function CheckoutReviewClient({
   const setCycle = (cycle: 'monthly' | 'yearly') => {
     if (cycle === model.cycle || !model.plan) return;
     const qs = new URLSearchParams({ planId: model.plan.id, cycle });
+    if (model.extraBusinesses > 0) qs.set('extra', String(model.extraBusinesses));
     startCycle(() => router.replace(`/billing/${locale}/checkout?${qs.toString()}`, { scroll: false }));
   };
 
@@ -145,17 +146,26 @@ export default function CheckoutReviewClient({
   }
 
   const plan = model.plan;
-  const businesses =
-    plan.maxBusinesses && plan.maxBusinesses > 0
-      ? plan.maxBusinesses === 1
-        ? t('review.businessOne')
-        : t('review.businesses', { count: plan.maxBusinesses })
-      : null;
-  const meta = [businesses, ...plan.features].filter(Boolean).join(' · ');
-  const periodLine = t('review.period', {
-    from: formatIstanbulDate(model.period.from, locale),
-    to: formatIstanbulDate(model.period.to, locale),
-  });
+  // Extra businesses (CLAUDE.md §15.2) are part of the amount: the count shown includes them.
+  const totalBusinesses = plan.maxBusinesses && plan.maxBusinesses > 0 ? plan.maxBusinesses + model.extraBusinesses : null;
+  const businesses = totalBusinesses
+    ? totalBusinesses === 1
+      ? t('review.businessOne')
+      : t('review.businesses', { count: totalBusinesses })
+    : null;
+  const extrasLine = model.extraBusinesses > 0 ? t('inter.extras', { count: model.extraBusinesses }) : null;
+  const meta = [businesses, extrasLine, ...plan.features].filter(Boolean).join(' · ');
+  const periodLine = [
+    t('review.period', {
+      from: formatIstanbulDate(model.period.from, locale),
+      to: formatIstanbulDate(model.period.to, locale),
+    }),
+    model.creditDays > 0
+      ? t('inter.credit', { days: model.creditDays, date: formatIstanbulDate(model.period.from, locale) })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const payLabel = t('review.pay', { amount });
   const payDisabled = submitting || replaceBlocked || verifyBlocked;
 
@@ -238,6 +248,7 @@ export default function CheckoutReviewClient({
         <form method="post" action="/api/billing/paynkolay/checkout" onSubmit={onSubmit} noValidate>
           <input type="hidden" name="planId" value={plan.id} />
           <input type="hidden" name="cycle" value={model.cycle} />
+          <input type="hidden" name="extra" value={String(model.extraBusinesses)} />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="intent" value={model.intent} />
           <input type="hidden" name="expectedAmountMinor" value={String(model.amountMinor)} />

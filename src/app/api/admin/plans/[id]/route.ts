@@ -8,6 +8,14 @@ import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
 import { toAdminRow } from '@/lib/subscription-plans';
 
+
+/** Optional positive whole number (extra-business fields); '' / null / ≤ 0 = null. */
+function optionalPositiveInt(value: unknown, max: number): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 1 ? Math.min(max, Math.floor(n)) : null;
+}
+
 export const dynamic = 'force-dynamic';
 
 const ALLOWED_PERIODS = new Set(['month', 'year', 'one-time']);
@@ -62,6 +70,9 @@ const PLAN_AUDIT_SELECT = {
   moduleKeys: true,
   modulesManaged: true,
   maxBusinesses: true,
+  extraBusinessPriceTry: true,
+  extraBusinessPriceUsd: true,
+  maxExtraBusinesses: true,
 } as const;
 
 /** Same module list, ignoring order, duplicates and unknown keys. */
@@ -172,6 +183,10 @@ export async function PATCH(
       : Math.min(1000, Math.floor(n));
   }
 
+  // Extra businesses on top of the limit (CLAUDE.md §15.2).
+  if (body.extraBusinessPriceTry !== undefined) data.extraBusinessPriceTry = optionalPositiveInt(body.extraBusinessPriceTry, 100000);
+  if (body.extraBusinessPriceUsd !== undefined) data.extraBusinessPriceUsd = optionalPositiveInt(body.extraBusinessPriceUsd, 10000);
+  if (body.maxExtraBusinesses !== undefined) data.maxExtraBusinesses = optionalPositiveInt(body.maxExtraBusinesses, 1000);
   if (errors.length) return NextResponse.json({ error: errors.join(' ') }, { status: 400 });
 
   try {
