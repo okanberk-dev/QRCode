@@ -28,7 +28,7 @@ export function planPeriodLabel(maxBusinesses: number | null, locale: 'tr' | 'en
     locale === 'en'
       ? maxBusinesses === 1
         ? '1 business'
-        : `up to ${maxBusinesses} businesses`
+        : `${maxBusinesses} businesses included`
       : businessCountLabel(maxBusinesses, 'tr');
   return `${per} · ${count}`;
 }

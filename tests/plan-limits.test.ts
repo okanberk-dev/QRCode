@@ -32,8 +32,8 @@ test('catalog: tiers grow in price, businesses and modules', () => {
 
 test('businessCountLabel', () => {
   assert.equal(businessCountLabel(1, 'tr'), '1 işletme');
-  assert.equal(businessCountLabel(3, 'tr'), '3 işletmeye kadar');
-  assert.equal(businessCountLabel(10, 'en'), 'Up to 10 businesses');
+  assert.equal(businessCountLabel(3, 'tr'), '3 işletme dahil');
+  assert.equal(businessCountLabel(10, 'en'), '10 businesses included');
 });
 
 function row(extra: Partial<AdminPlanRow> = {}): AdminPlanRow {

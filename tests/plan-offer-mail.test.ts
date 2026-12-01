@@ -55,9 +55,9 @@ describe('plan data for conversion mails', () => {
   });
 
   it('prints the business count under the price', () => {
-    assert.equal(planPeriodLabel(3, 'tr'), '/ ay · 3 işletmeye kadar');
+    assert.equal(planPeriodLabel(3, 'tr'), '/ ay · 3 işletme dahil');
     assert.equal(planPeriodLabel(1, 'tr'), '/ ay · 1 işletme');
-    assert.equal(planPeriodLabel(10, 'en'), '/ mo · up to 10 businesses');
+    assert.equal(planPeriodLabel(10, 'en'), '/ mo · 10 businesses included');
     assert.equal(planPeriodLabel(null, 'en'), '/ mo');
   });
 
@@ -133,13 +133,13 @@ describe('conversion mail rendering', () => {
     assert.ok(html.indexOf('Büyüme') < html.indexOf('Başlangıç'), 'featured plan first');
     assert.match(html, /₺999/);
     assert.match(html, /₺2\.499/);
-    assert.match(html, /3 işletmeye kadar/);
+    assert.match(html, /3 işletme dahil/);
     assert.match(html, /Pulse AI yanıt taslakları/);
     assert.match(html, /otomatik çekim yoktur/);
     assert.match(html, /kalan deneme günleriniz ücretli döneme eklenir/);
     assert.doesNotMatch(html, /Pulse (Starter|Pro)|%50|webhook|OAuth|organik/i);
     assert.doesNotMatch(html, /\+100%/, 'no growth stat for a trial');
-    assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · 3 işletmeye kadar/);
+    assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · 3 işletme dahil/);
     assert.ok(!/\$\{/.test(html + text), 'no leaked placeholder');
   });
 
@@ -162,9 +162,9 @@ describe('conversion mail rendering', () => {
     assert.equal(subject, 'Büyüme paketi Kahve Dükkanı için neler açar');
     assert.match(html, /₺999/);
     assert.doesNotMatch(html, /Buaze Pro/);
-    assert.match(html, /3 işletmeye kadar/);
+    assert.match(html, /3 işletme dahil/);
     assert.match(html, /Müşteri anketleri/);
-    assert.match(text, /Büyüme: ₺999 \/ ay · 3 işletmeye kadar/);
+    assert.match(text, /Büyüme: ₺999 \/ ay · 3 işletme dahil/);
     assert.match(text, /1\.204/);
   });
 });

@@ -51,8 +51,8 @@ test('comparison table: business counts come from maxBusinesses', () => {
   const html = renderToStaticMarkup(createElement(PlanComparisonTable, { locale: 'tr', plans: PLANS }));
   assert.match(html, /<caption class="sr-only">/);
   assert.match(html, />1 işletme</);
-  assert.match(html, />3 işletmeye kadar</);
-  assert.match(html, />10 işletmeye kadar</);
+  assert.match(html, />3 işletme dahil</);
+  assert.match(html, />10 işletme dahil</);
 });
 
 test('comparison table: module rows follow moduleKeys', () => {
