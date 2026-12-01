@@ -261,7 +261,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Deneme süresinde kart bilgisi gerekiyor mu?',
-            a: 'Hayır. 14 günlük deneme kart bilgisi olmadan başlar. Ücretli plana geçmek isterseniz **Hesabım → Plan ve faturalama** bölümünden aylık aboneliği başlatırsınız.',
+            a: 'Hayır. 14 günlük deneme kart bilgisi olmadan başlar. Ücretli plana geçmek isterseniz **Hesabım → Plan ve faturalama** bölümünden kartla ödersiniz. Paketler Başlangıç (499 TL/ay), Büyüme (999 TL/ay) ve Zincir (2.499 TL/ay) paketleridir; fiyatlara KDV dahildir. Her ödeme bir ay ya da bir yıl (10 aylık tutar) açar, otomatik çekim yapılmaz.',
           },
           {
             q: 'Deneme amaçlı gönderdiğim geri bildirimler raporlarımı etkiler mi?',
@@ -323,7 +323,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Do I need a card during the trial?',
-            a: 'No. The 14-day trial starts without card details. To move to a paid plan, start a monthly subscription from **Account → Plan & billing**.',
+            a: 'No. The 14-day trial starts without card details. To move to a paid plan, pay by card from **Account → Plan & billing**. The plans are Starter (499 TL/month), Growth (999 TL/month) and Scale (2,499 TL/month); Turkish lira prices include VAT. Each payment opens one month or one year (ten months of the monthly price), and nothing is charged automatically.',
           },
           {
             q: 'Does feedback I send while testing affect my reports?',

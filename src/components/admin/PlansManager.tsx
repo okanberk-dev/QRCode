@@ -213,7 +213,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
     if (
       force &&
       !window.confirm(
-        'Başlangıç, Büyüme ve Zincir paketleri önerilen fiyat, işletme sınırı ve modüllerle güncellenecek. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
+        'Başlangıç, Büyüme ve Zincir paketlerinin adı, açıklaması, fiyatları, madde listesi, işletme sınırı ve modülleri önerilen yapıya göre güncellenecek. İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Büyüme öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
       )
     ) {
       return;
@@ -333,7 +333,11 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
       const res = await fetch(`/api/admin/plans/${deleteId}`, { method: 'DELETE' });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        setNotice({ kind: 'danger', message: data?.error || 'Silinemedi.' });
+        const message =
+          data?.error === 'PLAN_HAS_ACTIVE_SUBSCRIBERS'
+            ? `Bu pakette ${typeof data?.activeSubscribers === 'number' ? `${data.activeSubscribers} ` : ''}aktif abone var, paket silinemez. Satışı durdurmak için paketi pasife alın; mevcut aboneler paketlerini korur.`
+            : data?.error || 'Silinemedi.';
+        setNotice({ kind: 'danger', message });
         return;
       }
       await refreshPlans();

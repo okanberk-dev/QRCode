@@ -36,6 +36,10 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
   const candidates = await prisma.user.findMany({
     where: {
       plan: 'trial',
+      // A team member has no trial of their own and cannot pay; the owner's
+      // reminder is the one that matters (legacy member rows may still say
+      // 'trial' until the team_member_access backfill has run).
+      role: { not: 'team_member' },
       isActive: true,
       // §38.197 — Hesabı silinmek üzere planlanmış kullanıcıya trial
       // hatırlatması gönderme. Ayrılmaya karar vermiş owner'a "Premium'a

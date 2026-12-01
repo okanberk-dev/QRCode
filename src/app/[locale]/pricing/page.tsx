@@ -1,13 +1,25 @@
 import type { Metadata } from 'next';
 import PaymentResultNotice from '@/components/marketing/PaymentResultNotice';
 import Link from 'next/link';
-import { BarChart3, Bell, Check, Link2, QrCode, Sparkles, Users } from 'lucide-react';
+import {
+  BarChart3,
+  Bell,
+  Check,
+  Contact,
+  Link2,
+  QrCode,
+  Sparkles,
+  Star,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { SITE_URL } from '@/lib/site';
-import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
+import { ORGANIZATION_ID, SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import PricingPlans from '@/components/marketing/PricingPlans';
+import PlanComparisonTable from '@/components/marketing/PlanComparisonTable';
 import PageHero from '@/components/marketing/commercial/PageHero';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
@@ -20,7 +32,9 @@ import {
   SECTION_Y,
   TEXT_LINK,
 } from '@/components/marketing/commercial/styles';
-import { getActivePlans } from '@/lib/subscription-plans';
+import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
+import { PLAN_CATALOG } from '@/lib/plan-catalog';
+import { effectiveMonthlyPrice, inEveryPlan } from '@/lib/plan-offer';
 import type { Locale } from '@/lib/translations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`; admin plan
@@ -30,7 +44,7 @@ const META = {
   tr: {
     title: 'Fiyatlandırma: planlar ve 14 gün ücretsiz deneme',
     description:
-      'Buaze planlarını ve Türk lirası fiyatlarını karşılaştırın. 14 gün ücretsiz deneyin; kredi kartı gerekmez, otomatik çekim yoktur.',
+      'Buaze planlarını ve KDV dahil Türk lirası fiyatlarını karşılaştırın. 14 gün ücretsiz deneyin; kredi kartı gerekmez, otomatik çekim yoktur.',
   },
   en: {
     title: 'Pricing: plans and a 14-day free trial',
@@ -68,14 +82,19 @@ export async function generateMetadata({
   };
 }
 
-function buildCopy(locale: 'tr' | 'en') {
+/**
+ * @param menuEverywhere  the digital menu module is on in every plan (the
+ *   catalog default); the hero sentence and the "in every plan" card follow it.
+ */
+function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   if (locale === 'tr') {
     return {
       eyebrow: 'Fiyatlandırma',
       title: 'Planlar ve fiyatlar',
-      lead:
-        'Planlar kapsadıkları işletme sayısı ve açtıkları modüllerle ayrılır. Fiyatlar Türk lirasıdır; yıllık ödemede iki ay ücretsizdir.',
-      ticks: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'Otomatik çekim yok'],
+      lead: `Planlar kapsadıkları işletme sayısı ve açtıkları modüllerle ayrılır${
+        menuEverywhere ? '; QR menü her planda vardır' : ''
+      }. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
+      ticks: TRIAL_FACTS.tr,
       empty: {
         title: 'Planlar şu anda güncelleniyor',
         body: 'Güncel fiyatları kısa süre içinde burada göreceksiniz. Bu arada 14 günlük ücretsiz denemeyi başlatabilir ya da fiyatlar için bize yazabilirsiniz.',
@@ -125,6 +144,28 @@ function buildCopy(locale: 'tr' | 'en') {
             body: 'Ekibinizi yönetici, personel ya da görüntüleyici rolüyle davet edin. Planınız birden çok işletmeyi kapsıyorsa aralarında tek tıkla geçin.',
             href: '/features',
           },
+          {
+            icon: Star,
+            title: 'Google profil analizi',
+            body: 'İşletmenizi adıyla bulun; Google puanınızı, yorum sayınızı, son yorumları ve 6 maddelik profil kontrol listesini panelde görün.',
+            href: '/features/google-reviews',
+          },
+          {
+            icon: Contact,
+            title: 'Müşteri listesi',
+            body: 'Geri bildirim formunda iletişim bilgisi bırakan müşterileriniz tek listede durur; ziyaret sayısını ve ortalama puanlarını görürsünüz.',
+            href: '/features/review-management',
+          },
+          ...(menuEverywhere
+            ? [
+                {
+                  icon: UtensilsCrossed,
+                  title: 'Dijital QR menü',
+                  body: '12 stilden birini seçip menünüzü panelden hazırlayın; fiyat ve ürün değişikliği kaydettiğiniz anda menüde görünür.',
+                  href: '/features/menu',
+                },
+              ]
+            : []),
         ],
       },
       platforms: {
@@ -155,8 +196,10 @@ function buildCopy(locale: 'tr' | 'en') {
   return {
     eyebrow: 'Pricing',
     title: 'Plans and pricing',
-    lead: 'Plans differ by how many businesses they cover and which modules they switch on. Paying yearly gives you two months free.',
-    ticks: ['14 days free', 'No credit card required', 'No automatic charge'],
+    lead: `Plans differ by how many businesses they cover and which modules they switch on${
+      menuEverywhere ? '; the QR menu is in every plan' : ''
+    }. Paying yearly gives you two months free.`,
+    ticks: TRIAL_FACTS.en,
     empty: {
       title: 'Plans are being updated',
       body: 'Current prices will be back here shortly. In the meantime you can start the 14-day free trial or ask us about pricing.',
@@ -206,6 +249,28 @@ function buildCopy(locale: 'tr' | 'en') {
           body: 'Invite your team as managers, staff or viewers. If your plan covers several businesses, switch between them in one click.',
           href: '/features',
         },
+        {
+          icon: Star,
+          title: 'Google profile check',
+          body: 'Find your business by name and see your Google rating, review count, latest reviews and a 6-point profile checklist in the panel.',
+          href: '/features/google-reviews',
+        },
+        {
+          icon: Contact,
+          title: 'Customer list',
+          body: 'Customers who leave their contact details on the feedback form are kept in one list, with their visit count and average rating.',
+          href: '/features/review-management',
+        },
+        ...(menuEverywhere
+          ? [
+              {
+                icon: UtensilsCrossed,
+                title: 'Digital QR menu',
+                body: 'Pick one of 12 styles and build your menu in the panel; price and item changes show on the menu as soon as you save.',
+                href: '/features/menu',
+              },
+            ]
+          : []),
       ],
     },
     platforms: {
@@ -234,12 +299,27 @@ function buildCopy(locale: 'tr' | 'en') {
   };
 }
 
+/** "Planlar arasındaki fark ne?" from the catalog (src/lib/plan-catalog.ts). */
+function planDifferenceAnswer(locale: 'tr' | 'en'): string {
+  const [starter, growth, scale] = (['starter', 'growth', 'scale'] as const).map(
+    (key) => PLAN_CATALOG.find((p) => p.key === key)!,
+  );
+  if (locale === 'tr') {
+    const starterScope =
+      starter.maxBusinesses === 1 ? 'tek işletme içindir' : `${starter.maxBusinesses} işletmeye kadar kapsar`;
+    return `${starter.nameTr} ${starterScope}: QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menü. ${growth.nameTr} ${growth.maxBusinesses} işletmeye kadar çıkar; Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını, anketleri ve şube araçlarını (şubeler arası geçiş, şube raporu) ekler. ${scale.nameTr} ${scale.maxBusinesses} işletmeye kadar çıkar; Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve öncelikli desteği ekler. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
+  }
+  const starterScope =
+    starter.maxBusinesses === 1 ? 'covers one business' : `covers up to ${starter.maxBusinesses} businesses`;
+  return `${starter.nameEn} ${starterScope}: QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} covers up to ${growth.maxBusinesses} businesses and adds Pulse AI reply drafts, AI insights, the digital loyalty card, surveys and branch tools (switching between branches, a branch report). ${scale.nameEn} covers up to ${scale.maxBusinesses} businesses and adds replying to Google reviews from the panel (once Google opens access) and priority support. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
+}
+
 function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
   if (locale === 'tr') {
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde paneli kullanmaya devam etmek için aylık bir plan başlatırsınız.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde paneli kullanmaya devam etmek için aylık ya da yıllık bir plan seçersiniz.',
       },
       {
         q: 'Ödemeyi nasıl yapıyorum?',
@@ -263,18 +343,18 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
       },
       {
         q: 'Planlar arasındaki fark ne?',
-        a: 'Başlangıç tek işletme içindir ve QR, yorum yönlendirme, uyarılar, yanıtlar ve analitiği içerir. Büyüme 3 işletmeye kadar çıkar ve Pulse AI taslaklarını, yapay zekâ içgörülerini, dijital menüyü ve anketleri açar. Zincir 10 işletmeye kadar çıkar ve Google yorumlarına panelden yanıtı ekler. 14 günlük denemede tüm özellikler açıktır.',
+        a: planDifferenceAnswer('tr'),
       },
       {
         q: 'Fiyatlar hangi para biriminde?',
-        a: 'Fiyatlar ve ödeme Türk lirasıdır. İngilizce sayfada fiyatlar bilgi için ABD doları olarak gösterilir; kart sayfasında tam tutar Türk lirası olarak görünür.',
+        a: 'Fiyatlar Türk lirasıdır ve KDV dahildir. Kartınızdan bu sayfada yazan tutar alınır; ödeme PayNKolay’ın güvenli kart sayfasında yapılır. İngilizce sayfada fiyatlar bilgi için ABD doları olarak gösterilir.',
       },
     ];
   }
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. When the trial ends, you start a monthly plan to keep using the panel.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. When the trial ends, you choose a monthly or yearly plan to keep using the panel.',
     },
     {
       q: 'How do I pay?',
@@ -298,13 +378,42 @@ function buildFaqs(locale: 'tr' | 'en'): FaqEntry[] {
     },
     {
       q: 'How do the plans differ?',
-      a: 'Starter covers one business with QR codes, review links, alerts, replies and analytics. Growth covers up to 3 businesses and adds Pulse AI drafts, AI insights, the digital menu and surveys. Scale covers up to 10 businesses and adds replying to Google reviews from the panel. Every feature is on during the 14-day trial.',
+      a: planDifferenceAnswer('en'),
     },
     {
       q: 'Which currency are prices in?',
-      a: 'This page shows prices in US dollars for reference. Card payments are taken in Turkish lira, and the card page shows the exact amount.',
+      a: 'This page shows prices in US dollars for reference; they are close to the Turkish lira price. Your card is charged in Turkish lira, VAT included, and the card page shows the exact amount.',
     },
   ];
+}
+
+/**
+ * One schema.org Offer per plan: the monthly lira price with VAT (what
+ * PayNKolay charges). `tryPlans` are the Turkish projections (they carry
+ * `tryPrices`); names follow the page's language. No AggregateRating (§51).
+ */
+function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: string) {
+  const names = new Map(pagePlans.map((p) => [p.id, p.name] as const));
+  return tryPlans
+    .filter((p) => p.tryPrices && effectiveMonthlyPrice(p) > 0)
+    .map((p) => {
+      const price = effectiveMonthlyPrice(p);
+      return {
+        '@type': 'Offer',
+        name: names.get(p.id) ?? p.name,
+        price,
+        priceCurrency: 'TRY',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price,
+          priceCurrency: 'TRY',
+          billingDuration: 'P1M',
+          valueAddedTaxIncluded: true,
+        },
+        url,
+        availability: 'https://schema.org/InStock',
+      };
+    });
 }
 
 export default async function PricingPage({
@@ -315,16 +424,19 @@ export default async function PricingPage({
   const { locale: rawLocale } = await params;
   const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
   const base = `/${locale}`;
-  const copy = buildCopy(locale);
   const faqs = buildFaqs(locale);
 
   // Plans come from the SubscriptionPlan table (admin /admin/plans). A DB
   // error is NOT swallowed: during ISR regeneration Next keeps serving the
   // last good page instead of caching an empty one for an hour.
   const plans = await getActivePlans(locale);
+  const copy = buildCopy(locale, inEveryPlan(plans, { module: 'menu' }));
   const hasCheckout = plans.some((p) => p.paymentProvider === 'paynkolay' && !!p.checkout);
+  // Offers carry the lira price the card is charged (the English page shows USD).
+  const tryPlans = locale === 'tr' ? plans : await getActivePlans('tr');
 
   const pageUrl = `${SITE_URL}/${locale}/pricing`;
+  const offers = buildOffers(tryPlans, plans, `${pageUrl}#plans`);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -345,6 +457,22 @@ export default async function PricingPage({
           { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
         ],
       },
+      ...(offers.length > 0
+        ? [
+            {
+              '@type': 'Service',
+              '@id': `${pageUrl}#service`,
+              name: 'Buaze',
+              serviceType:
+                locale === 'tr'
+                  ? 'Müşteri geri bildirimi ve yorum yönetimi yazılımı'
+                  : 'Customer feedback and review management software',
+              provider: { '@id': ORGANIZATION_ID },
+              url: pageUrl,
+              offers,
+            },
+          ]
+        : []),
     ],
   };
 
@@ -376,7 +504,7 @@ export default async function PricingPage({
           }
         />
 
-        <section className="pb-[60px] sm:pb-24">
+        <section id="plans" className="scroll-mt-24 pb-[60px] sm:pb-24">
           <div className={CONTAINER}>
             {plans.length > 0 ? (
               <>
@@ -410,6 +538,8 @@ export default async function PricingPage({
             )}
           </div>
         </section>
+
+        <PlanComparisonTable locale={locale} plans={plans} />
 
         <section aria-labelledby="pricing-included-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
           <div className={CONTAINER}>

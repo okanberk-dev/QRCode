@@ -8,6 +8,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyUserTokenForLayout } from '@/lib/auth';
 import { getSiteSettings } from '@/lib/site-settings';
+import { TRIAL_FACTS } from '@/lib/company-constants';
+import { nextFromSearchParams } from '@/lib/safe-next';
 
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 
@@ -30,19 +32,24 @@ export async function generateMetadata({
 
 export default async function RegisterPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale } = await params;
+  // `?next=` / `?redirect=` (same-origin only): where a signed-in visitor goes,
+  // and where RegisterForm continues after sign-up (e.g. a plan's checkout).
+  const next = nextFromSearchParams(await searchParams);
 
-  // Auth check: Redirect to dashboard if already logged in.
+  // Auth check: Redirect to dashboard (or the deep link) if already logged in.
   // §38.189 hotfix — see login/page.tsx; same redirect-loop guard.
   const cookieStore = await cookies();
   const token = cookieStore.get('user_token')?.value;
   if (token) {
     const payload = await verifyUserTokenForLayout(token);
     if (payload && typeof payload.userId === 'string') {
-      redirect(`/${locale}/dashboard`);
+      redirect(next ?? `/${locale}/dashboard`);
     }
   }
 
@@ -50,9 +57,12 @@ export default async function RegisterPage({
   const { logoUrl } = await getSiteSettings();
   const isTr = locale === 'tr';
 
-  const benefits = isTr
-    ? ['10 yorum platformu', 'Kredi kartı gerekmez', 'İstediğin zaman iptal et', 'Türkçe destek']
-    : ['10 review platforms', 'No credit card required', 'Cancel anytime', 'Turkish support'];
+  // The first trial fact ("14 gün ücretsiz") is the eyebrow above the list.
+  const benefits = [
+    isTr ? '10 yorum platformu' : '10 review platforms',
+    ...TRIAL_FACTS[locale].slice(1),
+    isTr ? 'Türkçe destek' : 'Turkish support',
+  ];
 
   return (
     <div className="min-h-screen bg-white font-sans lg:grid lg:grid-cols-2">
@@ -77,9 +87,9 @@ export default async function RegisterPage({
             style={{ fontFamily: 'var(--font-heading)' }}
           >
             {isTr ? (
-              <>Nabzını<br />duymaya<br />başla.</>
+              <>Nabzınızı<br />duymaya<br />başlayın</>
             ) : (
-              <>Start listening<br />to your<br />pulse.</>
+              <>Start listening<br />to your<br />pulse</>
             )}
           </h2>
 
@@ -109,7 +119,7 @@ export default async function RegisterPage({
           </h1>
           <p className="mt-2.5 text-[14px] text-[#737373]">
             {isTr
-              ? 'Hesabını oluştur, işletmeni ekle ve QR kodunu indir.'
+              ? 'Hesabınızı oluşturun, işletmenizi ekleyin ve QR kodunuzu indirin.'
               : 'Create your account, add your business and download your QR code.'}
           </p>
 

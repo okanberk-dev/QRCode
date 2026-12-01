@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { RtCapture } from '../ritim/interactive';
 import { Scribble } from '../ritim/icons';
 import { SITE_VIDEOS, img } from '../ritim/media';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 /**
  * Closing lime band. Two CTAs only; facts are verifiable (14-day trial, no
@@ -13,13 +14,13 @@ import { SITE_VIDEOS, img } from '../ritim/media';
 const COPY = {
   tr: {
     title: 'QR kodla geri bildirim toplamaya bugün başlayın',
-    facts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal edebilirsiniz'],
+    facts: [...TRIAL_FACTS.tr],
     primary: 'Ücretsiz deneyin',
     secondary: 'Fiyatları inceleyin',
   },
   en: {
     title: 'Start collecting feedback with QR codes today',
-    facts: ['14-day free trial', 'No credit card', 'Cancel anytime'],
+    facts: [...TRIAL_FACTS.en],
     primary: 'Start free trial',
     secondary: 'See pricing',
   },

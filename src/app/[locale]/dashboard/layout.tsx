@@ -12,6 +12,9 @@ import { prisma } from '@/lib/prisma';
 import { getTeamMemberRole } from '@/lib/panel-access';
 import { getPanelRestaurants, getPanelUser, getToolUsage } from './_lib/panel-data';
 import { toolVisibility } from '@/lib/feature-visibility';
+import { panelAccess } from '@/lib/workspace-access';
+import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
+import WorkspaceLapsedNotice from '@/components/auth/WorkspaceLapsedNotice';
 import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
 import type { Locale } from '@/lib/translations';
@@ -156,13 +159,21 @@ export default async function DashboardLayout({
     redirect(`/${locale}/auth/login`);
   }
 
-  const isTrialExpired = user.plan === 'trial' && user.trialEndsAt && user.trialEndsAt < new Date();
-  if (isTrialExpired) {
-    redirect(`/${locale}/pricing?trial=expired`);
-  }
-  // A paid card period that ran out (CLAUDE.md §44): same gate as an expired trial.
-  if (user.plan === 'expired') {
-    redirect(`/${locale}/pricing?plan=expired`);
+  // Trial / plan gate (src/lib/workspace-access.ts). An owner whose trial or
+  // paid card period (CLAUDE.md §44) has ended goes to pricing, where they can
+  // pay. A team member follows the workspace owner: they cannot pay, so they
+  // get a notice instead of the panel until the owner renews.
+  const isTeamMember = user.role === 'team_member';
+  const access = panelAccess(
+    user,
+    isTeamMember ? await findWorkspaceOwnerPlan(user.email) : null,
+    new Date(),
+  );
+  if (!access.open) {
+    if (access.who === 'team') {
+      return <WorkspaceLapsedNotice locale={locale} reason={access.reason} />;
+    }
+    redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired`);
   }
 
   // §22 franchise destekli scope — sidebar workspace switcher + downstream
@@ -212,8 +223,20 @@ export default async function DashboardLayout({
     }));
 
   const totalFeedbacks = restaurants.reduce((sum, r) => sum + r._count.feedbacks, 0);
-  // §57 — surveys / audits appear in "Araçlar" only for workspaces using them.
-  const tools = toolVisibility(await getToolUsage(allRestaurants.map((r) => r.id)));
+  // §57 — audits appear in "Araçlar" only for workspaces using them; surveys
+  // also when a business in scope has the surveys module on (trials, and the
+  // plans that include it), since they are part of what the owner pays for.
+  const scopedIds = allRestaurants.map((r) => r.id);
+  const [toolUsage, surveysOnBusiness] = await Promise.all([
+    getToolUsage(scopedIds),
+    scopedIds.length > 0
+      ? prisma.restaurant.findFirst({
+          where: { id: { in: scopedIds }, surveysEnabled: true },
+          select: { id: true },
+        })
+      : Promise.resolve(null),
+  ]);
+  const tools = toolVisibility({ ...toolUsage, surveysEnabled: surveysOnBusiness !== null });
 
   return (
     <>

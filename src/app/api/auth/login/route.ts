@@ -6,6 +6,8 @@ import { rateLimit, resetRateLimit, getClientIp, maybeSweep } from '@/lib/rate-l
 import { annotateRecaptchaAssessment, verifyRecaptchaToken } from '@/lib/recaptcha';
 import { recordLoginRiskScore } from '@/lib/login-risk';
 import { issueLoginSession } from '@/lib/login-session';
+import { panelAccess, refusesSignIn, teamLapseMessage } from '@/lib/workspace-access';
+import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 import * as jose from 'jose';
 
 // 2FA challenge JWT — login sonrasında geçerli kullanıcının kimliğini taşıyan
@@ -117,18 +119,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check trial status
-    const now = new Date();
-    const isTrialExpired = user.plan === 'trial' && user.trialEndsAt && user.trialEndsAt < now;
-
-    if (isTrialExpired) {
-      return NextResponse.json(
-        {
-          error: 'Ücretsiz deneme süreniz sona ermiştir.',
-          trialExpired: true,
-        },
-        { status: 402 }
-      );
+    // Trial / plan state (src/lib/workspace-access.ts). An owner whose trial
+    // or card period has ended signs in: the dashboard layout sends them to
+    // pricing so they can pay (the old 402 here left them no way to pay).
+    // A team member follows the workspace owner and cannot pay, so a lapsed
+    // workspace refuses their sign-in with a message that says why.
+    if (user.role === 'team_member') {
+      const access = panelAccess(user, await findWorkspaceOwnerPlan(user.email), new Date());
+      if (refusesSignIn(access)) {
+        return NextResponse.json(
+          { error: teamLapseMessage(access.reason, captchaLocale), workspaceLapsed: true },
+          { status: 402 },
+        );
+      }
     }
 
     // Successful auth — clear brute-force counters.

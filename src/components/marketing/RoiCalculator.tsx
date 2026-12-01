@@ -18,6 +18,7 @@ import {
   normalizeRoiInputs,
   type RoiSector,
 } from '@/lib/roi/roi-model';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 /** A plan as the calculator needs it — passed from the server (getActivePlans). */
 export interface RoiPlanOption {
@@ -40,7 +41,7 @@ const COPY = {
     hourly: 'Bir çalışma saatinin maliyeti (USD)',
     hourlyHint: 'Yanıtları yazan kişinin saatlik maliyeti.',
     plan: 'Buaze planı',
-    planHint: 'Aylık fiyatlar, USD.',
+    planHint: 'Pulse AI taslakları Büyüme ve Zincir paketlerindedir. Karşılaştırma için aylık USD liste fiyatı kullanılır.',
     planNone: 'Plan seçmeden hesapla',
     customCost: 'Aylık Buaze maliyeti (USD)',
     customCostPlaceholder: 'Tutarı yazın',
@@ -91,7 +92,7 @@ const COPY = {
     consentLink: 'gizlilik politikasına',
     consentB: ' bakın.',
     privacyHref: '/tr/gizlilik',
-    facts: ['14 gün ücretsiz deneme', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal'],
+    facts: [...TRIAL_FACTS.tr],
     privacyNote:
       'Bilgilerinizi satmayız. Raporu e-posta sağlayıcımız Resend ile gönderiyoruz; özeti hazırlamak için işletme adı, türü ve girdiğiniz değerler yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir, e-posta adresiniz gönderilmez.',
     submit: 'Raporu gönder',
@@ -113,7 +114,7 @@ const COPY = {
     hourly: 'Cost of one working hour (USD)',
     hourlyHint: 'Hourly cost of the person who writes the replies.',
     plan: 'Buaze plan',
-    planHint: 'Monthly prices in USD.',
+    planHint: 'Pulse AI drafts are on the Growth and Scale plans. Monthly USD list prices are used for the comparison.',
     planNone: 'Calculate without a plan',
     customCost: 'Monthly Buaze cost (USD)',
     customCostPlaceholder: 'Enter an amount',
@@ -164,7 +165,7 @@ const COPY = {
     consentLink: 'privacy policy',
     consentB: ' for details.',
     privacyHref: '/en/privacy',
-    facts: ['14-day free trial', 'No credit card required', 'Cancel anytime'],
+    facts: [...TRIAL_FACTS.en],
     privacyNote:
       'We do not sell your details. The report is sent through our e-mail provider, Resend. To write the summary, your business name, type and the values you entered are sent to our AI provider (Anthropic, with OpenAI as a backup); your e-mail address is not.',
     submit: 'Send the report',

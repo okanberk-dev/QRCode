@@ -14,6 +14,7 @@ import ComparisonTable, {
 } from '@/components/marketing/commercial/ComparisonTable';
 import { BTN_DARK, BTN_OUTLINE, CONTAINER, SECTION_Y, TEXT_LINK } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -115,7 +116,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Müşteriye yanıt',
           cells: {
-            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye, Pulse AI taslağıyla' },
+            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı Büyüme ve Zincir paketlerinde' },
             qr: { kind: 'no', text: 'Yok' },
             sheet: { kind: 'partial', text: 'Ayrı bir e-postayla' },
             paper: { kind: 'no', text: 'Yok' },
@@ -133,7 +134,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Maliyet',
           cells: {
-            buaze: { kind: 'text', text: 'Aylık plan, 14 gün ücretsiz' },
+            buaze: { kind: 'text', text: '14 gün ücretsiz; paketler ₺499/ay’dan başlar' },
             qr: { kind: 'text', text: 'Ücretsiz' },
             sheet: { kind: 'text', text: 'Mevcut lisansınız' },
             paper: { kind: 'text', text: 'Baskı maliyeti' },
@@ -189,7 +190,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Replying to the customer',
           cells: {
-            buaze: { kind: 'yes', text: 'By e-mail if they left an address, with Pulse AI drafts' },
+            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are on the Growth and Scale plans' },
             qr: { kind: 'no', text: 'None' },
             sheet: { kind: 'partial', text: 'In a separate e-mail' },
             paper: { kind: 'no', text: 'None' },
@@ -207,7 +208,7 @@ function buildCopy(locale: 'tr' | 'en') {
         {
           label: 'Cost',
           cells: {
-            buaze: { kind: 'text', text: 'Monthly plan, 14 days free' },
+            buaze: { kind: 'text', text: '14 days free; plans start at ₺499/month' },
             qr: { kind: 'text', text: 'Free' },
             sheet: { kind: 'text', text: 'Your existing licence' },
             paper: { kind: 'text', text: 'Printing costs' },
@@ -257,7 +258,7 @@ function buildCopy(locale: 'tr' | 'en') {
         ],
         cta: {
           title: 'Buaze’yi kendi işletmenizde deneyin',
-          facts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal'],
+          facts: [...TRIAL_FACTS.tr],
           primary: 'Ücretsiz deneyin',
           secondary: 'Nasıl çalıştığını görün',
         },
@@ -307,7 +308,7 @@ function buildCopy(locale: 'tr' | 'en') {
         ],
         cta: {
           title: 'Try Buaze in your own business',
-          facts: ['14 days free', 'No credit card required', 'Cancel anytime'],
+          facts: [...TRIAL_FACTS.en],
           primary: 'Start free trial',
           secondary: 'See how it works',
         },

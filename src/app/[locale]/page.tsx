@@ -16,6 +16,7 @@ import HomeBeyondReviews from '@/components/marketing/home/HomeBeyondReviews';
 import HomeTrust from '@/components/marketing/home/HomeTrust';
 import HomeSectors from '@/components/marketing/home/HomeSectors';
 import HomeQrTeaser from '@/components/marketing/home/HomeQrTeaser';
+import HomePricing from '@/components/marketing/home/HomePricing';
 import HomeFaq from '@/components/marketing/home/HomeFaq';
 import HomeFinalCta from '@/components/marketing/home/HomeFinalCta';
 import { HOME_FAQ } from '@/components/marketing/home/home-faq';
@@ -28,8 +29,9 @@ import { HOME_FAQ } from '@/components/marketing/home/home-faq';
  * "Ritim" home template (CLAUDE.md §62): hero → business-type strip →
  * product cards → Pulse AI → sticky "how it works" → trust panel → industry
  * story rail + business chips → platform links → dark "beyond reviews"
- * cards → free QR banner → FAQ → closing CTA. All copy is server-rendered
- * HTML; the client islands are the e-mail capture, tabs, sticky slider,
+ * cards → free QR banner → plans and prices (HomePricing, reads the active
+ * plans; admin plan saves call revalidatePricing()) → FAQ → closing CTA.
+ * All copy is server-rendered HTML; the client islands are the e-mail capture, tabs, sticky slider,
  * story rail and FAQ accordion.
  */
 
@@ -147,6 +149,7 @@ export default async function LandingPage({
         <HomePlatforms locale={locale} />
         <HomeBeyondReviews locale={locale} />
         <HomeQrTeaser locale={locale} />
+        <HomePricing locale={locale} />
         <HomeFaq locale={locale} />
         <HomeFinalCta locale={locale} />
       </main>

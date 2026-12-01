@@ -10,7 +10,9 @@ import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqLis
 import CtaBand from '@/components/marketing/commercial/CtaBand';
 import { CONTAINER, CONTAINER_NARROW, SECTION_Y } from '@/components/marketing/commercial/styles';
 import { getActivePlans } from '@/lib/subscription-plans';
+import { plansFor } from '@/lib/plan-offer';
 import type { Locale } from '@/lib/translations';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`; plan saves
 // revalidate the pricing pages, and this page picks the prices up hourly.
@@ -105,7 +107,7 @@ const COPY = {
     ],
     cta: {
       title: '14 gün ücretsiz deneyin, kendi rakamlarınızı görün',
-      facts: ['Kredi kartı gerekmez', 'Pulse AI taslakları dahil', 'İstediğiniz zaman iptal'],
+      facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
       secondary: 'Planları görün',
     },
@@ -161,7 +163,7 @@ const COPY = {
     ],
     cta: {
       title: 'Try it free for 14 days and see your own numbers',
-      facts: ['No credit card required', 'Pulse AI drafts included', 'Cancel anytime'],
+      facts: [...TRIAL_FACTS.en],
       primary: 'Start free trial',
       secondary: 'See plans',
     },
@@ -185,6 +187,11 @@ export default async function RoiPage({
   // Real plan prices from the DB (USD). If they cannot be loaded, the
   // calculator asks for the monthly cost instead — it still works.
   const plans: RoiPlanOption[] = await getActivePlans(locale)
+    .then((all) => {
+      // Pulse AI drafts are only in some plans: compare against those, cheapest first.
+      const withAi = plansFor(all, { module: 'pulseAi' });
+      return withAi.length > 0 ? withAi : all;
+    })
     .then((rows) =>
       rows.map((p) => ({
         id: p.id,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import type { User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { BCRYPT_COST } from '@/lib/bcrypt-config';
 import { signJwt } from '@/lib/auth';
@@ -10,6 +11,7 @@ import { recordLoginRiskScore } from '@/lib/login-risk';
 import { recordConsentBatch } from '@/lib/legal/consent';
 import { isSupportedLegalLocale, type LegalLocale } from '@/lib/legal/keys';
 import { createUserSessionForToken } from '@/lib/user-session';
+import { TEAM_MEMBER_PLAN } from '@/lib/workspace-access';
 
 export async function POST(req: NextRequest) {
   try {
@@ -74,19 +76,79 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-    const trialEndsAt = new Date();
-    trialEndsAt.setDate(trialEndsAt.getDate() + 14);
-
     const normalizedEmail = email.toLowerCase().trim();
-    const user = await prisma.user.create({
-      data: {
-        email: normalizedEmail,
-        passwordHash,
-        name: name?.trim() || null,
-        plan: 'trial',
-        trialEndsAt,
-      },
-    });
+
+    // Invite link (Section 5 davet kabul akışı): the mail's link may land here
+    // as /auth/register?inviteToken=… . A valid invite for this exact address
+    // (still pending, not expired, no active seat in another workspace — same
+    // guard as /api/team/accept-invite) makes a team member: no plan or trial
+    // of their own, access follows the workspace owner
+    // (src/lib/workspace-access.ts). The single-use token proves the inbox,
+    // so the address counts as verified (accept-invite does the same).
+    // Anything else is ignored and the visitor gets an ordinary owner account
+    // with the 14-day trial.
+    let invite: { id: string } | null = null;
+    if (typeof inviteToken === 'string' && inviteToken.length >= 32) {
+      try {
+        const member = await prisma.teamMember.findUnique({
+          where: { inviteToken },
+          select: { id: true, email: true, status: true, inviteTokenExpiresAt: true },
+        });
+        const tokenValid =
+          member &&
+          member.email === normalizedEmail &&
+          member.status === 'invited' &&
+          (!member.inviteTokenExpiresAt || member.inviteTokenExpiresAt.getTime() > Date.now());
+        if (tokenValid && member) {
+          const otherActiveSeat = await prisma.teamMember.findFirst({
+            where: { email: normalizedEmail, status: 'active', NOT: { id: member.id } },
+            select: { id: true },
+          });
+          if (!otherActiveSeat) invite = { id: member.id };
+        }
+      } catch (err) {
+        // DB hiccup — fall back to an owner account; /accept-invite still works.
+        console.error('[register] invite lookup failed:', (err as Error).message);
+      }
+    }
+
+    let user: User;
+    if (invite) {
+      const inviteId = invite.id;
+      // User + seat in one transaction: a team member without an active seat
+      // would sign in to an empty panel.
+      user = await prisma.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            email: normalizedEmail,
+            passwordHash,
+            name: name?.trim() || null,
+            role: 'team_member',
+            plan: TEAM_MEMBER_PLAN,
+            trialEndsAt: null,
+            emailVerified: true,
+          },
+        });
+        await tx.teamMember.update({
+          where: { id: inviteId },
+          data: { status: 'active', inviteToken: null, inviteTokenExpiresAt: null },
+        });
+        return created;
+      });
+    } else {
+      const trialEndsAt = new Date();
+      trialEndsAt.setDate(trialEndsAt.getDate() + 14);
+      user = await prisma.user.create({
+        data: {
+          email: normalizedEmail,
+          passwordHash,
+          name: name?.trim() || null,
+          plan: 'trial',
+          trialEndsAt,
+        },
+      });
+    }
+    const invitedAccepted = invite !== null;
     // Card checkout gate (billing spec §3.3): the score of this assessed sign-up.
     await recordLoginRiskScore(user.id, captcha);
 
@@ -133,53 +195,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Auto-activate TeamMember after register (Section 5 davet kabul akışı).
-    // Davet maili'ndeki link kullanıcıyı /auth/register?inviteToken=... ile buraya
-    // getirir. Email match + token geçerli ise TeamMember status invited→active +
-    // token tek-seferlik silinir. Email mismatch veya geçersiz token sessizce
-    // ignored — register zaten başarılı, kullanıcı /accept-invite'a tekrar giderse
-    // yine işler.
-    let invitedAccepted = false;
-    if (typeof inviteToken === 'string' && inviteToken.length >= 32) {
-      try {
-        const member = await prisma.teamMember.findUnique({
-          where: { inviteToken },
-          select: { id: true, email: true, status: true, inviteTokenExpiresAt: true },
-        });
-        const tokenValid =
-          member &&
-          member.email === normalizedEmail &&
-          member.status === 'invited' &&
-          (!member.inviteTokenExpiresAt || member.inviteTokenExpiresAt.getTime() > Date.now());
-        if (tokenValid && member) {
-          await prisma.teamMember.update({
-            where: { id: member.id },
-            data: {
-              status: 'active',
-              inviteToken: null,
-              inviteTokenExpiresAt: null,
-            },
-          });
-          invitedAccepted = true;
-        }
-      } catch (err) {
-        // Token mismatch veya DB hata — fail-open, kullanıcı /accept-invite'a
-        // tekrar giderse manuel akış yine çalışır.
-        console.error('[register] invite auto-activate failed:', (err as Error).message);
-      }
-    }
-
     // Welcome email after the response — a Resend hiccup must not block
     // account creation; `after()` keeps the function alive until it's sent.
+    // Not for an invited team member: the welcome mail is about setting up a
+    // business and the owner's trial.
     const userLocale: 'tr' | 'en' = locale === 'en' ? 'en' : 'tr';
-    after(async () => {
-      try {
-        const { sendWelcomeEmail } = await import('@/lib/email');
-        await sendWelcomeEmail({ to: user.email, firstName: user.name, locale: userLocale });
-      } catch (err) {
-        console.error('[register] welcome mail failed', err);
-      }
-    });
+    if (!invitedAccepted) {
+      after(async () => {
+        try {
+          const { sendWelcomeEmail } = await import('@/lib/email');
+          await sendWelcomeEmail({ to: user.email, firstName: user.name, locale: userLocale });
+        } catch (err) {
+          console.error('[register] welcome mail failed', err);
+        }
+      });
+    }
 
     // Sign tokens — no restaurantId yet; it's populated after onboarding completes.
     const token = await signJwt({

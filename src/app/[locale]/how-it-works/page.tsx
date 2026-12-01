@@ -19,6 +19,7 @@ import {
   TEXT_LINK,
 } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -162,7 +163,7 @@ const COPY = {
     ],
     cta: {
       title: 'Buaze’yi 14 gün ücretsiz deneyin',
-      facts: ['Kredi kartı gerekmez', 'Kurulum sihirbazı adım adım ilerler', 'İstediğiniz zaman iptal'],
+      facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
       secondary: 'Planları görün',
     },
@@ -271,7 +272,7 @@ const COPY = {
     ],
     cta: {
       title: 'Try Buaze free for 14 days',
-      facts: ['No credit card required', 'A setup wizard guides you', 'Cancel anytime'],
+      facts: [...TRIAL_FACTS.en],
       primary: 'Start free trial',
       secondary: 'See plans',
     },

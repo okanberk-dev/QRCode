@@ -9,7 +9,16 @@ import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
-import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
+import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
+import { getActivePlans } from '@/lib/subscription-plans';
+import {
+  cheapestPlanFor,
+  formatPlanPrice,
+  inEveryPlan,
+  joinPlanNames,
+  plansFor,
+  type OfferQuery,
+} from '@/lib/plan-offer';
 import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/SceneShowcase';
 
 /**
@@ -141,11 +150,12 @@ const SHARED = {
     sample: 'Örnek ekran',
     stepLabel: 'Adım',
     allSectors: `${SECTOR_COUNT} sektör sayfasının hepsini görün`,
-    ctaFacts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal edebilirsiniz'],
+    ctaFacts: TRIAL_FACTS.tr,
     ctaSecondary: 'Fiyatları inceleyin',
     contactTitle: 'Başka bir sorunuz mu var?',
     scenesTitle: 'Ekranda nasıl görünür?',
     scenesLead: 'Bu ekranlar örnek veriyle çizildi; panelinizde kendi işletmenizin bilgileri görünür.',
+    planCompare: 'Paketleri karşılaştırın',
   },
   en: {
     primary: 'Start free trial',
@@ -153,11 +163,12 @@ const SHARED = {
     sample: 'Sample screen',
     stepLabel: 'Step',
     allSectors: `See all ${SECTOR_COUNT} industry pages`,
-    ctaFacts: ['14-day free trial', 'No credit card required', 'Cancel anytime'],
+    ctaFacts: TRIAL_FACTS.en,
     ctaSecondary: 'See pricing',
     contactTitle: 'Have another question?',
     scenesTitle: 'See it on screen',
     scenesLead: 'These screens use sample data; your panel shows your own business.',
+    planCompare: 'Compare plans',
   },
 } as const;
 
@@ -340,6 +351,71 @@ export function FeatureFaqSection({
   );
 }
 
+export interface FeaturePlanNote extends OfferQuery {
+  /** The feature is in every plan (core feature). */
+  everyPlan?: boolean;
+  /** Extra sentence appended after the plan sentence. */
+  extra?: { tr: string; en: string };
+  /** Set false when the free trial does not cover the whole feature. */
+  trial?: boolean;
+}
+
+/** "Which plan?" note near the closing CTA. Renders nothing without plans. */
+export async function FeaturePlanNoteSection({ locale, note }: { locale: FeatureLocale; note: FeaturePlanNote }) {
+  let plans: Awaited<ReturnType<typeof getActivePlans>> = [];
+  try {
+    plans = await getActivePlans(locale);
+  } catch {
+    return null;
+  }
+  if (plans.length === 0) return null;
+  const tr = locale === 'tr';
+  const query: OfferQuery = { module: note.module, minBusinesses: note.minBusinesses };
+  let sentence: string;
+  if (note.everyPlan || (!note.module && !note.minBusinesses)) {
+    const first = cheapestPlanFor(plans, {});
+    if (!first) return null;
+    const price = formatPlanPrice(first, locale);
+    sentence = tr
+      ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler ${price}/ay'dan başlar.`
+      : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month.`;
+  } else {
+    const matching = plansFor(plans, query);
+    const first = matching[0];
+    if (!first) return null;
+    const names = joinPlanNames(
+      matching.map((p) => p.name),
+      locale,
+    );
+    const price = formatPlanPrice(first, locale);
+    const many = matching.length > 1;
+    if (note.minBusinesses) {
+      sentence = tr
+        ? `Birden fazla işletmeyi ${names} ${many ? 'paketlerinde' : 'paketinde'} yönetebilirsiniz (${price}/ay'dan).`
+        : `You can manage several businesses on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month).`;
+    } else {
+      sentence = tr
+        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (${price}/ay'dan).`
+        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month).`;
+    }
+  }
+  const parts = [sentence];
+  if (note.trial !== false) parts.push(tr ? '14 günlük ücretsiz denemede açıktır.' : 'It is open during the 14-day free trial.');
+  if (note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
+  const shared = SHARED[locale];
+  return (
+    <section aria-label={tr ? 'Hangi pakette?' : 'Which plan?'} className="rt-container pb-8">
+      <p className="rounded-[var(--rt-r-lg)] bg-[var(--rt-cream)] p-5 text-[15px] leading-relaxed sm:p-6">
+        {parts.join(' ')}{' '}
+        <Link href={`/${locale}/pricing`} className={FEATURE_TEXT_LINK}>
+          {shared.planCompare}
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      </p>
+    </section>
+  );
+}
+
 /** Closing CTA — "Ritim" centred CTA (`.rt-cta-center`) with a wide photo. */
 export function FeatureCtaSection({ locale, title }: { locale: FeatureLocale; title: string }) {
   const shared = SHARED[locale];
@@ -382,6 +458,7 @@ export default function FeaturePageLayout({
   mock,
   schema,
   scenes,
+  planNote,
 }: {
   locale: FeatureLocale;
   slug: string;
@@ -391,6 +468,8 @@ export default function FeaturePageLayout({
   schema: FeatureSchemaInfo;
   /** Animated product scenes shown after "How it works". */
   scenes?: readonly ShowcaseItem[];
+  /** "Which plan?" note above the closing CTA. */
+  planNote?: FeaturePlanNote;
 }) {
   const shared = SHARED[locale];
   const base = `/${locale}`;
@@ -664,6 +743,7 @@ export default function FeaturePageLayout({
       </section>
 
       {/* 9 · Closing CTA */}
+      {planNote ? <FeaturePlanNoteSection locale={locale} note={planNote} /> : null}
       <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
     </FeaturePageShell>
   );

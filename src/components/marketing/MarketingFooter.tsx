@@ -235,8 +235,8 @@ export default async function MarketingFooter({ locale }: MarketingFooterProps) 
           </p>
           <p>
             {isTr
-              ? '14 gün ücretsiz deneme yeni hesaplar içindir. Fiyatlara KDV dahil değildir.'
-              : 'The 14-day free trial is for new accounts. Prices exclude VAT.'}
+              ? '14 gün ücretsiz deneme yeni hesaplar içindir. Türk lirası fiyatlara KDV dahildir.'
+              : 'The 14-day free trial is for new accounts. Turkish lira prices include VAT; US dollar prices are shown for reference.'}
           </p>
         </div>
 

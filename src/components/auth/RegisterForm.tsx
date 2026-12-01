@@ -13,6 +13,7 @@ import {
 } from '@/lib/recaptcha-client';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
+import { readNextParam, withNext } from '@/lib/safe-next';
 
 function GoogleIcon({ size = 16 }: { size?: number }) {
   return (
@@ -57,6 +58,10 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
   // body'de geçer; başarılı kayıttan sonra TeamMember status invited→active.
   const inviteToken = searchParams.get('inviteToken') ?? '';
   const inviteEmail = searchParams.get('email') ?? '';
+  // Deep link to continue after sign-up (e.g. a plan's checkout from /pricing):
+  // `?next=` or `?redirect=`, same-origin paths only. Without one, the usual
+  // onboarding flow runs.
+  const nextPath = readNextParam(searchParams);
 
   const [loading, setLoading] = useState(false);
   // Google button feedback: 'popup' while the Google window is open,
@@ -98,7 +103,7 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
     if (inviteToken && !notice) {
       setNotice(
         locale === 'tr'
-          ? 'Bu adres bir Buaze ekibine davet edildi. Hesabını oluşturduğunda davet otomatik kabul edilir.'
+          ? 'Bu adres bir Buaze ekibine davet edildi. Hesabınızı oluşturduğunuzda davet kendiliğinden kabul edilir.'
           : 'This email was invited to a Buaze team. The invite is auto-accepted on register.',
       );
     }
@@ -129,6 +134,11 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
       setError(data.error || (locale === 'tr' ? 'Google ile kayıt başarısız oldu.' : 'Google sign-up failed.'));
       setLoading(false);
       setGoogleStage('idle');
+      return;
+    }
+    if (nextPath) {
+      // Full navigation: the target may be a route handler (checkout).
+      window.location.href = nextPath;
       return;
     }
     const target = data.onboardingCompleted && !data.isNewUser
@@ -235,7 +245,7 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
     if (!allRequiredConsentsGiven) {
       setError(
         locale === 'tr'
-          ? 'Devam etmek için Kullanım Şartları, Gizlilik Politikası, KVKK Aydınlatma Metni ve İçerik Sorumluluğu onaylarını işaretle.'
+          ? 'Devam etmek için Kullanım Şartları, Gizlilik Politikası, KVKK Aydınlatma Metni ve İçerik Sorumluluğu onaylarını işaretleyin.'
           : 'You must accept Terms of Service, Privacy Policy, KVKK Privacy Notice and Content Responsibility to continue.',
       );
       return;
@@ -273,8 +283,13 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
         return;
       }
 
+      if (nextPath) {
+        // Deep link (e.g. a plan's checkout): full navigation, onboarding later.
+        window.location.href = nextPath;
+        return;
+      }
       // Davet üzerinden geliyorsa onboarding'i atla, doğrudan dashboard'a.
-      // Davet maili'ndeki workspace'in bir parçasısın artık — yeni işletme
+      // Davet maili'ndeki workspace'in bir parçası artık — yeni işletme
       // kurulum akışına ihtiyaç yok.
       const target = data.invitedAccepted ? `/${locale}/dashboard` : `/${locale}/onboarding`;
       router.push(target);
@@ -563,8 +578,8 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
       <RecaptchaNotice locale={locale} className="text-center px-1" />
 
       <p className="text-center text-[13px] text-[#737373] mt-1">
-        {locale === 'tr' ? 'Hesabın var mı?' : 'Already have an account?'}{' '}
-        <Link href={`/${locale}/auth/login`} className="text-[#0A0A0A] font-semibold hover:text-[#A8D62E] transition-colors">
+        {locale === 'tr' ? 'Hesabınız var mı?' : 'Already have an account?'}{' '}
+        <Link href={withNext(`/${locale}/auth/login`, nextPath)} className="text-[#0A0A0A] font-semibold hover:text-[#A8D62E] transition-colors">
           {locale === 'tr' ? 'Giriş yap' : 'Sign in'}
         </Link>
       </p>

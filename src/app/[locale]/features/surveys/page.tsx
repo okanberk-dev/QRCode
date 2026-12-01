@@ -331,6 +331,7 @@ export default async function SurveysPage({ params }: { params: Promise<{ locale
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ module: 'surveys' }}
       copy={getCopy(locale)}
       mock={<SurveyMock locale={locale} />}
       schema={SCHEMA[locale]}

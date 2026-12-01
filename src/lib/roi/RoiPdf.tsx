@@ -172,7 +172,7 @@ const STRINGS = {
     ctaTitle: 'Kurulumda yardım ister misiniz?',
     ctaBody: (email: string, contact: string, hours: string) =>
       `${email} adresine yazabilir ya da ${contact} sayfasını kullanabilirsiniz. ${hours}`,
-    chips: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal'],
+    chips: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'Otomatik çekim yok'],
     footer: (email: string) => `Tahmini rapor · ${email}`,
     footerPage2: 'Girdiğiniz değerlere dayanan tahmindir · garanti değildir',
     docTitle: (name: string) => `Buaze tahmini rapor — ${name}`,
@@ -234,7 +234,7 @@ const STRINGS = {
     ctaTitle: 'Would you like help with setup?',
     ctaBody: (email: string, contact: string, hours: string) =>
       `Write to ${email} or use ${contact}. ${hours}`,
-    chips: ['14 days free', 'No credit card required', 'Cancel anytime'],
+    chips: ['14 days free', 'No credit card required', 'No automatic charge'],
     footer: (email: string) => `Estimate · ${email}`,
     footerPage2: 'An estimate based on your values · not a guarantee',
     docTitle: (name: string) => `Buaze estimate — ${name}`,

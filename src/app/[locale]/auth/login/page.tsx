@@ -7,6 +7,7 @@ import { getTranslations, type Locale } from '@/lib/translations';
 import { verifyUserTokenForLayout } from '@/lib/auth';
 import { getCustomerFromCookies } from '@/lib/customer-auth';
 import { getSiteSettings } from '@/lib/site-settings';
+import { nextFromSearchParams } from '@/lib/safe-next';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 import LoginSwitcher, { type LoginAudience } from '@/components/auth/LoginSwitcher';
 import { ProductScene } from '@/components/product-scenes/ProductScene';
@@ -79,7 +80,8 @@ export default async function LoginPage({
   const { locale } = await params;
   const sp = await searchParams;
 
-  // Already signed in to the panel → straight to the dashboard. Must match the
+  // Already signed in to the panel → straight to the deep link (`?next=` /
+  // `?redirect=`, same-origin only) or the dashboard. Must match the
   // dashboard layout's `verifyUserTokenForLayout` (§38.189: a bare `verifyJwt`
   // here caused a redirect loop for revoked sessions).
   const cookieStore = await cookies();
@@ -87,7 +89,7 @@ export default async function LoginPage({
   if (token) {
     const payload = await verifyUserTokenForLayout(token);
     if (payload && typeof payload.userId === 'string') {
-      redirect(`/${locale}/dashboard`);
+      redirect(nextFromSearchParams(sp) ?? `/${locale}/dashboard`);
     }
   }
 

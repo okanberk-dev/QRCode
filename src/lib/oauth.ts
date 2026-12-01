@@ -7,6 +7,8 @@
  * unit-testable (see `tests/oauth.test.ts`) — no DB, no HTTP, no Firebase.
  */
 
+import { panelAccess, refusesSignIn, teamLapseMessage, type PlanState } from './workspace-access';
+
 export interface TokenClaims {
   sub: string;
   email?: string;
@@ -32,12 +34,20 @@ export interface NewUserData {
   trialEndsAt: Date;
 }
 
+/**
+ * The workspace owner's plan state for a team member (`findWorkspaceOwnerPlan`).
+ * Optional: without it a team member is not checked here (the dashboard
+ * layout still shows the "plan ended" notice).
+ */
+export type FindWorkspaceOwnerPlan = (user: OAuthUserRecord) => Promise<PlanState | null>;
+
 export interface OAuthDeps {
   verifyToken: (idToken: string) => Promise<TokenClaims | null>;
   findUser: (email: string) => Promise<OAuthUserRecord | null>;
   createUser: (data: NewUserData) => Promise<OAuthUserRecord>;
   signToken: (payload: Record<string, unknown>) => Promise<string>;
   now: () => Date;
+  findWorkspaceOwnerPlan?: FindWorkspaceOwnerPlan;
 }
 
 export interface OAuthInput {
@@ -57,7 +67,10 @@ export type OAuthResult =
       ok: false;
       status: number;
       error: string;
+      /** No longer returned: an owner whose trial ended signs in (src/lib/workspace-access.ts). */
       trialExpired?: true;
+      /** A team member whose workspace owner's trial or plan has ended. */
+      workspaceLapsed?: true;
       code?: 'NO_BUSINESS_ACCOUNT';
       email?: string;
     };
@@ -114,7 +127,7 @@ export async function handleOAuthSignIn(
     });
   }
 
-  const gate = gateUser(user, deps.now());
+  const gate = await gateUser(user, deps.now(), deps.findWorkspaceOwnerPlan);
   if (gate) return gate;
 
   const token = await deps.signToken({
@@ -132,11 +145,12 @@ export interface RefreshDeps {
   findUserById: (id: string) => Promise<OAuthUserRecord | null>;
   signToken: (payload: Record<string, unknown>) => Promise<string>;
   now: () => Date;
+  findWorkspaceOwnerPlan?: FindWorkspaceOwnerPlan;
 }
 
 export type RefreshResult =
   | { ok: true; token: string; user: OAuthUserRecord }
-  | { ok: false; status: number; error: string; trialExpired?: true };
+  | { ok: false; status: number; error: string; trialExpired?: true; workspaceLapsed?: true };
 
 export async function handleTokenRefresh(
   input: { token: string },
@@ -182,7 +196,7 @@ export async function handleTokenRefresh(
     return { ok: false, status: 401, error: 'Kullanıcı bulunamadı.' };
   }
 
-  const gate = gateUser(user, deps.now());
+  const gate = await gateUser(user, deps.now(), deps.findWorkspaceOwnerPlan);
   if (gate) return gate;
 
   // Parity with /api/auth/login: a team member whose address is not
@@ -207,22 +221,24 @@ export async function handleTokenRefresh(
   return { ok: true, token, user };
 }
 
-function gateUser(
+/**
+ * Deactivated accounts are refused. An owner whose trial or plan has ended
+ * signs in (the dashboard layout sends them to pricing so they can pay); a
+ * team member of such a workspace is refused, since only the owner can pay.
+ */
+async function gateUser(
   user: OAuthUserRecord,
   now: Date,
-):
-  | { ok: false; status: number; error: string; trialExpired?: true }
-  | null {
+  findWorkspaceOwnerPlan?: FindWorkspaceOwnerPlan,
+): Promise<{ ok: false; status: number; error: string; workspaceLapsed?: true } | null> {
   if (!user.isActive) {
     return { ok: false, status: 403, error: 'Hesabınız askıya alınmıştır.' };
   }
-  if (user.plan === 'trial' && user.trialEndsAt && user.trialEndsAt < now) {
-    return {
-      ok: false,
-      status: 402,
-      error: 'Ücretsiz deneme süreniz sona ermiştir.',
-      trialExpired: true,
-    };
+  if (user.role === 'team_member' && findWorkspaceOwnerPlan) {
+    const access = panelAccess(user, await findWorkspaceOwnerPlan(user), now);
+    if (refusesSignIn(access)) {
+      return { ok: false, status: 402, error: teamLapseMessage(access.reason), workspaceLapsed: true };
+    }
   }
   return null;
 }

@@ -21,24 +21,51 @@ import { useEffect, useState } from 'react';
  *     promise (cached 60 s across client navigations) instead of firing
  *     three `/api/auth/me` requests on every page view.
  *   - `cache: 'no-store'` — the endpoint is per-cookie + sets its own
- *     Cache-Control: private, max-age=30 (browser tab dedupe).
+ *     Cache-Control: private, no-store.
  *   - Errors are swallowed silently (returns the default anonymous state).
  *
  * Pattern paralel: NotificationBell `/api/notifications` mount probe
  * (CLAUDE.md §38.141 Stage 60).
  */
+/** Signed-in panel user's plan state (`source: 'user'` only). */
+export interface MarketingAccount {
+  /** 'restaurant_owner' | 'team_member' */
+  role: string;
+  /** 'trial' | 'monthly' | 'yearly' | 'expired' | … */
+  plan: string;
+  /** ISO date or null. */
+  trialEndsAt: string | null;
+  /** Businesses the owner has (same count the checkout route checks). */
+  businessCount: number;
+}
+
 export interface MarketingAuthState {
   /** False until the probe resolves. After mount: reflects actual state. */
   isLoggedIn: boolean;
   /** `'user' | 'admin' | null` — caller decides routing/CTA per surface. */
   source: 'user' | 'admin' | null;
+  /** Plan state for a signed-in panel user; null for admins and visitors. */
+  account: MarketingAccount | null;
   /** True until the first probe resolves; UI may delay swap until !pending. */
   pending: boolean;
 }
 
 type ProbeResult = Omit<MarketingAuthState, 'pending'>;
 
-const ANONYMOUS: ProbeResult = { isLoggedIn: false, source: null };
+const ANONYMOUS: ProbeResult = { isLoggedIn: false, source: null, account: null };
+
+function readAccount(value: unknown): MarketingAccount | null {
+  if (!value || typeof value !== 'object') return null;
+  const a = value as Record<string, unknown>;
+  if (typeof a.role !== 'string' || typeof a.plan !== 'string') return null;
+  return {
+    role: a.role,
+    plan: a.plan,
+    trialEndsAt: typeof a.trialEndsAt === 'string' ? a.trialEndsAt : null,
+    businessCount: typeof a.businessCount === 'number' && a.businessCount >= 0 ? a.businessCount : 0,
+  };
+}
+
 const PROBE_TTL_MS = 60_000;
 let sharedProbe: { promise: Promise<ProbeResult>; startedAt: number } | null = null;
 
@@ -46,10 +73,12 @@ async function runProbe(): Promise<ProbeResult> {
   try {
     const res = await fetch('/api/auth/me', { cache: 'no-store' });
     if (!res.ok) return ANONYMOUS;
-    const data = (await res.json()) as { isLoggedIn?: unknown; source?: unknown };
+    const data = (await res.json()) as { isLoggedIn?: unknown; source?: unknown; account?: unknown };
+    const source = data.source === 'user' || data.source === 'admin' ? data.source : null;
     return {
       isLoggedIn: data.isLoggedIn === true,
-      source: data.source === 'user' || data.source === 'admin' ? data.source : null,
+      source,
+      account: source === 'user' ? readAccount(data.account) : null,
     };
   } catch {
     return ANONYMOUS;
@@ -72,6 +101,7 @@ export function useMarketingAuth(enabled = true): MarketingAuthState {
   const [state, setState] = useState<MarketingAuthState>({
     isLoggedIn: false,
     source: null,
+    account: null,
     pending: true,
   });
 

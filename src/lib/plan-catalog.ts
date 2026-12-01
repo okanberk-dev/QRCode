@@ -2,8 +2,11 @@ import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Recommended package lineup (CLAUDE.md §15.2 "Paket stratejisi"). Client-safe:
- * no Prisma. The seed route and the 2026-11 data migration use these values;
- * admins can still change everything in /admin/plans afterwards.
+ * no Prisma. The seed route and the data migrations use these values;
+ * admins can still change everything in /admin/plans afterwards. Changing a
+ * value here needs a new data migration (copy of
+ * prisma/migrations/20261206090000_plan_catalog_refresh), otherwise
+ * tests/plan-catalog-migration.test.ts fails.
  *
  * Strategy in one line: the plans differ by how many businesses they cover
  * (enforced in src/lib/plan-limits.ts) and by which modules they switch on
@@ -130,8 +133,12 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
   },
 ];
 
-/** Row data for `prisma.subscriptionPlan.create/update` from a catalog entry. */
-export function catalogPlanData(plan: CatalogPlan) {
+/**
+ * Fields the catalog owns. "Önerilen yapıyı uygula" and the 2026-12 data
+ * migration write only these on an existing plan; discount, button, visibility,
+ * payment provider and order stay as the admin set them.
+ */
+export function catalogOwnedPlanData(plan: CatalogPlan) {
   return {
     nameTr: plan.nameTr,
     nameEn: plan.nameEn,
@@ -141,9 +148,19 @@ export function catalogPlanData(plan: CatalogPlan) {
     priceYearlyTry: plan.priceYearlyTry,
     priceUsd: plan.priceUsd,
     priceYearlyUsd: plan.priceYearlyUsd,
-    period: 'month',
     featuresTr: plan.featuresTr,
     featuresEn: plan.featuresEn,
+    moduleKeys: plan.moduleKeys,
+    modulesManaged: true,
+    maxBusinesses: plan.maxBusinesses,
+  };
+}
+
+/** Full row data for `prisma.subscriptionPlan.create` (a missing tier). */
+export function catalogPlanData(plan: CatalogPlan) {
+  return {
+    ...catalogOwnedPlanData(plan),
+    period: 'month',
     buttonTextTr: 'Ücretsiz deneyin',
     buttonTextEn: 'Start free trial',
     buttonHref: '/auth/register',
@@ -152,9 +169,6 @@ export function catalogPlanData(plan: CatalogPlan) {
     sortOrder: plan.sortOrder,
     discountActive: false,
     paymentProvider: 'paynkolay',
-    moduleKeys: plan.moduleKeys,
-    modulesManaged: true,
-    maxBusinesses: plan.maxBusinesses,
   };
 }
 

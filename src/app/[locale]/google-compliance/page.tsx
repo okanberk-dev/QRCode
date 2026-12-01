@@ -19,6 +19,7 @@ import {
 import type { Locale } from '@/lib/translations';
 import { DATA_COPY } from '@/lib/legal/subprocessors';
 import { ProductScene } from '@/components/product-scenes/ProductScene';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR (1 day): trust/policy content changes rarely.
 export const revalidate = 86400;
@@ -192,7 +193,7 @@ const COPY = {
     ],
     cta: {
       title: 'Akışı kendi işletmenizde deneyin',
-      facts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal'],
+      facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
       secondary: 'Nasıl çalıştığını görün',
     },
@@ -321,7 +322,7 @@ const COPY = {
     ],
     cta: {
       title: 'Try the flow in your own business',
-      facts: ['14 days free', 'No credit card required', 'Cancel anytime'],
+      facts: [...TRIAL_FACTS.en],
       primary: 'Start free trial',
       secondary: 'See how it works',
     },

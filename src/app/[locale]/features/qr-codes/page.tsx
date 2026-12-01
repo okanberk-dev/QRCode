@@ -337,6 +337,7 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ everyPlan: true }}
       copy={getCopy(locale)}
       mock={<QrStudioMock locale={locale} />}
       schema={SCHEMA[locale]}

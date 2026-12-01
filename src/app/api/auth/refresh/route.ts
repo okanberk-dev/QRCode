@@ -5,6 +5,7 @@ import { hashToken } from '@/lib/session-hash';
 import { rateLimit, getClientIp, maybeSweep } from '@/lib/rate-limit';
 import { handleTokenRefresh, type RefreshDeps } from '@/lib/oauth';
 import { createUserSessionForToken } from '@/lib/user-session';
+import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 
 /**
  * Sliding-expiry token refresh.
@@ -12,9 +13,11 @@ import { createUserSessionForToken } from '@/lib/user-session';
  * Caller passes a still-valid `user_token` cookie (issued by login, register,
  * or /api/auth/google). We re-sign with a fresh 7-day expiry and rotate the
  * cookie + UserSession row. If the cookie is missing, malformed, expired,
- * the user is gone, deactivated, or trial is over, we fail with the
- * matching status (401 / 403 / 402) — same surface as login routes so the
- * client can react identically.
+ * the user is gone or deactivated, or a team member's workspace owner has
+ * no running trial or plan, we fail with the matching status (401 / 403 /
+ * 402) — same surface as login routes so the client can react identically.
+ * An owner whose trial ended still refreshes: the dashboard layout sends
+ * them to pricing (src/lib/workspace-access.ts).
  */
 export async function POST(req: NextRequest) {
   try {
@@ -56,12 +59,13 @@ export async function POST(req: NextRequest) {
         }),
       signToken: signJwt,
       now: () => new Date(),
+      findWorkspaceOwnerPlan: (user) => findWorkspaceOwnerPlan(user.email),
     };
 
     const result = await handleTokenRefresh({ token: oldToken }, deps);
     if (!result.ok) {
       const body: Record<string, unknown> = { error: result.error };
-      if (result.trialExpired) body.trialExpired = true;
+      if (result.workspaceLapsed) body.workspaceLapsed = true;
       return NextResponse.json(body, { status: result.status });
     }
 

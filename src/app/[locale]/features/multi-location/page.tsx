@@ -339,6 +339,7 @@ export default async function FeatureMultiLocationPage({ params }: { params: Pro
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ minBusinesses: 2 }}
       copy={getCopy(locale)}
       scenes={[{ figure: 'branch-report' }, { figure: 'platform-links' }]}
       mock={<BranchesMock locale={locale} />}

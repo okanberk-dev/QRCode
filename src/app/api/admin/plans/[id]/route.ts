@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
+import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
@@ -30,6 +31,42 @@ function asStringArray(v: unknown): string[] {
     .map((s) => (typeof s === 'string' ? s.trim() : ''))
     .filter((s) => s.length > 0)
     .slice(0, 30);
+}
+
+// Stored values the PATCH may change; read before the update for the module
+// comparison and the audit before/after (§14.1 explicit select).
+const PLAN_AUDIT_SELECT = {
+  nameTr: true,
+  nameEn: true,
+  descriptionTr: true,
+  descriptionEn: true,
+  priceTry: true,
+  priceUsd: true,
+  priceYearlyTry: true,
+  priceYearlyUsd: true,
+  period: true,
+  featuresTr: true,
+  featuresEn: true,
+  buttonTextTr: true,
+  buttonTextEn: true,
+  buttonHref: true,
+  isActive: true,
+  isFeatured: true,
+  sortOrder: true,
+  discountActive: true,
+  discountType: true,
+  discountValue: true,
+  discountLabelTr: true,
+  discountLabelEn: true,
+  paymentProvider: true,
+  moduleKeys: true,
+  modulesManaged: true,
+  maxBusinesses: true,
+} as const;
+
+/** Same module list, ignoring order, duplicates and unknown keys. */
+function sameModuleKeys(a: unknown, b: unknown): boolean {
+  return normalizeModuleKeys(a).join(',') === normalizeModuleKeys(b).join(',');
 }
 
 export async function PATCH(
@@ -138,6 +175,9 @@ export async function PATCH(
   if (errors.length) return NextResponse.json({ error: errors.join(' ') }, { status: 400 });
 
   try {
+    const before = await prisma.subscriptionPlan.findUnique({ where: { id }, select: PLAN_AUDIT_SELECT });
+    if (!before) return ApiErrors.notFound('Plan bulunamadı');
+
     const updated = await prisma.$transaction(async (tx) => {
       if (data.isFeatured === true) {
         await tx.subscriptionPlan.updateMany({
@@ -148,15 +188,41 @@ export async function PATCH(
       return tx.subscriptionPlan.update({ where: { id }, data });
     });
     revalidatePricing();
+
     // A plan that manages modules re-applies them to its active subscribers
-    // (§5.2). Best effort: the plan save already succeeded.
-    if (updated.modulesManaged && (data.moduleKeys !== undefined || data.modulesManaged !== undefined)) {
-      applyPlanModulesForPlan(id).catch((err) =>
-        console.error('[admin/plans] module re-apply failed', { planId: id, error: (err as Error).message }),
-      );
+    // (§5.2), but only when the module list or the managed flag really changed:
+    // re-applying also unpublishes menus and deletes pending AI drafts.
+    const modulesChanged =
+      (data.moduleKeys !== undefined && !sameModuleKeys(before.moduleKeys, data.moduleKeys)) ||
+      (data.modulesManaged !== undefined && data.modulesManaged !== before.modulesManaged);
+    let modulesApplied: number | null = 0;
+    if (updated.modulesManaged && modulesChanged) {
+      modulesApplied = await applyPlanModulesForPlan(id).catch((err: Error) => {
+        console.error('[admin/plans] module re-apply failed', { planId: id, error: err.message });
+        return null;
+      });
     }
+
+    const changed = Object.keys(data).filter(
+      (key) =>
+        JSON.stringify(before[key as keyof typeof before]) !==
+        JSON.stringify(updated[key as keyof typeof updated]),
+    );
+    await writeAdminAuditLog({
+      actorId: String(admin.id),
+      actorSource: 'admin',
+      action: 'admin.plans.update',
+      targetId: id,
+      payload: {
+        nameEn: updated.nameEn,
+        before: Object.fromEntries(changed.map((k) => [k, before[k as keyof typeof before]])),
+        after: Object.fromEntries(changed.map((k) => [k, updated[k as keyof typeof updated]])),
+        modulesApplied,
+      },
+    });
+
     return NextResponse.json(
-      { data: toAdminRow(updated), revalidated: true },
+      { data: toAdminRow(updated), revalidated: true, modulesApplied },
       {
         headers: {
           // §40.6 mutation paterni — bu response edge cache'lenmesin
@@ -186,8 +252,36 @@ export async function DELETE(
 
   const { id } = await params;
   try {
+    const plan = await prisma.subscriptionPlan.findUnique({ where: { id }, select: PLAN_AUDIT_SELECT });
+    if (!plan) return ApiErrors.notFound('Plan bulunamadı');
+
+    // Deleting would drop the tier link of paying owners (onDelete: SetNull),
+    // so their next payment and plan limits would fall back to the legacy
+    // bucket. Hiding the plan (isActive = false) keeps them intact.
+    const activeSubscribers = await prisma.billingSubscription.count({
+      where: { subscriptionPlanId: id, status: 'active' },
+    });
+    if (activeSubscribers > 0) {
+      return NextResponse.json(
+        {
+          error: 'PLAN_HAS_ACTIVE_SUBSCRIBERS',
+          code: 'PLAN_HAS_ACTIVE_SUBSCRIBERS',
+          activeSubscribers,
+          message: `Bu pakette ${activeSubscribers} aktif abone var. Paketi silmek yerine pasife alın; aboneler paketlerini korur.`,
+        },
+        { status: 409, headers: { 'Cache-Control': 'no-store, must-revalidate' } },
+      );
+    }
+
     await prisma.subscriptionPlan.delete({ where: { id } });
     revalidatePricing();
+    await writeAdminAuditLog({
+      actorId: String(admin.id),
+      actorSource: 'admin',
+      action: 'admin.plans.delete',
+      targetId: id,
+      payload: { before: plan, after: null },
+    });
     return NextResponse.json(
       { success: true, revalidated: true },
       { headers: { 'Cache-Control': 'no-store, must-revalidate' } },

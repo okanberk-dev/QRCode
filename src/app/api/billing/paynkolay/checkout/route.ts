@@ -13,6 +13,7 @@ import { prisma } from '@/lib/prisma';
 import { isBlocked, rateLimit } from '@/lib/rate-limit';
 import { isRecaptchaServerConfigured } from '@/lib/recaptcha';
 import { SITE_URL } from '@/lib/site';
+import { planLapse } from '@/lib/workspace-access';
 import { buildHostedCheckout, getPaynkolayConfig } from '@/lib/payment/paynkolay';
 import { paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
 import { withServerTiming } from '@/lib/server-timing';
@@ -69,17 +70,34 @@ async function handleGET(req: NextRequest) {
 
   const actor = await getPanelActorFromRequest(req);
   if (!actor) {
-    return NextResponse.redirect(new URL(`/${locale}/auth/login?redirect=/${locale}/pricing`, SITE_URL));
+    // Signed out: most visitors here are new, so sign-up with this exact
+    // checkout (plan + cycle) as `next`; the sign-up page links to sign-in
+    // with the same `next`. Same-origin path only (src/lib/safe-next.ts).
+    const next = `${req.nextUrl.pathname}${req.nextUrl.search}`;
+    return NextResponse.redirect(
+      new URL(`/${locale}/auth/register?next=${encodeURIComponent(next)}`, SITE_URL),
+    );
   }
   // Workspace owner only — team members and admins cannot pay for a workspace.
   if (actor.source !== 'user' || actor.role !== 'restaurant_owner') {
     return NextResponse.redirect(accountUrl('owner_only'));
   }
+  // A lapsed owner cannot open the panel (the layout sends them to /pricing
+  // and the `payment` reason would be lost), so refusals go to /pricing.
+  const ownerState = await prisma.user.findUnique({
+    where: { id: actor.id },
+    select: { plan: true, trialEndsAt: true },
+  });
+  const lapsed = ownerState ? planLapse(ownerState, new Date()) : null;
+  const refuseUrl = (status: string) =>
+    lapsed
+      ? new URL(`/${locale}/pricing?${lapsed === 'trial' ? 'trial' : 'plan'}=expired&payment=${status}`, SITE_URL)
+      : accountUrl(status);
   const cfg = getPaynkolayConfig();
-  if (!cfg) return NextResponse.redirect(accountUrl('unavailable'));
+  if (!cfg) return NextResponse.redirect(refuseUrl('unavailable'));
 
   const limit = await rateLimit(`paynkolay:checkout:${actor.id}`, 10, 10 * 60 * 1000);
-  if (!limit.allowed) return NextResponse.redirect(accountUrl('rate_limited'));
+  if (!limit.allowed) return NextResponse.redirect(refuseUrl('rate_limited'));
 
   // D18: no payment row of an environment the database refuses (a test deployment pointed at the
   // production database, or a database bound to the other environment) is ever created.
@@ -91,22 +109,22 @@ async function handleGET(req: NextRequest) {
       tags: { billing: 'checkout' },
       extra: { reason: envCheck.reason },
     });
-    return NextResponse.redirect(accountUrl('unavailable'));
+    return NextResponse.redirect(refuseUrl('unavailable'));
   }
 
-  if (!/^[A-Za-z0-9_-]{1,64}$/.test(planId)) return NextResponse.redirect(accountUrl('unavailable'));
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(planId)) return NextResponse.redirect(refuseUrl('unavailable'));
 
   const row = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
-  if (!row || !row.isActive) return NextResponse.redirect(accountUrl('unavailable'));
+  if (!row || !row.isActive) return NextResponse.redirect(refuseUrl('unavailable'));
   // A plan smaller than the businesses the owner already has would leave
   // them over the limit right after paying (CLAUDE.md §15.2).
   if (row.maxBusinesses != null && row.maxBusinesses > 0) {
     const owned = await prisma.restaurant.count({ where: { userId: actor.id } });
-    if (owned > row.maxBusinesses) return NextResponse.redirect(accountUrl('plan_too_small'));
+    if (owned > row.maxBusinesses) return NextResponse.redirect(refuseUrl('plan_too_small'));
   }
   const amounts = paynkolayCheckoutAmounts(toAdminRow(row));
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
-  if (!amountTry) return NextResponse.redirect(accountUrl('unavailable'));
+  if (!amountTry) return NextResponse.redirect(refuseUrl('unavailable'));
 
   const payment = await prisma.billingPayment.create({
     data: {

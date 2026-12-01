@@ -1,6 +1,6 @@
 'use client';
 
-import { safeRedirectPath } from '@/lib/safe-redirect';
+import { readNextParam, withNext } from '@/lib/safe-next';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -48,6 +48,9 @@ function GoogleIcon({ size = 16 }: { size?: number }) {
 export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProps) {
   const searchParams = useSearchParams();
   const prefilledEmail = searchParams.get('email')?.trim() ?? '';
+  // Deep link back after sign-in: `?next=` (panel pages, checkout) or the
+  // older `?redirect=` (billing review page). Same-origin paths only.
+  const nextPath = readNextParam(searchParams);
   const [loading, setLoading] = useState(false);
   // Google button feedback: 'popup' while the Google window is open,
   // 'finalizing' while our /api/auth/google round-trip runs.
@@ -56,6 +59,8 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
   // `auth/cancelled-popup-request`); only the latest attempt may touch the UI.
   const googleAttemptRef = useRef(0);
   const [error, setError] = useState('');
+  // Set with an error that has a way forward (an ended trial → pricing).
+  const [errorLink, setErrorLink] = useState<{ href: string; label: string } | null>(null);
   const [notice, setNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   // `?email=` query param ile gelen kullanıcılarda (örn. davet linki sonrası
@@ -109,9 +114,8 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
       return;
     }
     const needsOnboarding = data.isNewUser || data.onboardingCompleted === false;
-    const redirectPath = needsOnboarding
-      ? `/${locale}/onboarding`
-      : safeRedirectPath(searchParams.get('redirect'), `/${locale}/dashboard`);
+    // A deep link (e.g. a plan's checkout) wins; onboarding can follow later.
+    const redirectPath = nextPath ?? (needsOnboarding ? `/${locale}/onboarding` : `/${locale}/dashboard`);
     window.location.href = redirectPath;
   };
 
@@ -150,6 +154,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
     const attempt = ++googleAttemptRef.current;
     const isCurrent = () => attempt === googleAttemptRef.current;
     setError('');
+    setErrorLink(null);
     setNotice('');
     setLoading(true);
     setGoogleStage('popup');
@@ -208,6 +213,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setErrorLink(null);
     setNotice('');
     setLoading(true);
 
@@ -223,11 +229,17 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
 
       if (!res.ok) {
         if (data.trialExpired) {
+          // Owners now sign in after the trial and are sent to pricing by the
+          // panel; an old response still gets a way to the plans.
           setError(
             locale === 'tr'
-              ? 'Ücretsiz deneme süreniz sona ermiştir. Devam etmek için plan yükseltin.'
-              : 'Your free trial has expired. Please upgrade to continue.'
+              ? 'Ücretsiz deneme süreniz sona erdi. Devam etmek için bir paket seçebilirsiniz.'
+              : 'Your free trial has ended. Choose a plan to continue.'
           );
+          setErrorLink({
+            href: `/${locale}/pricing?trial=expired`,
+            label: locale === 'tr' ? 'Paketleri görün' : 'See the plans',
+          });
           setLoading(false);
           return;
         }
@@ -252,8 +264,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         return;
       }
 
-      const redirectPath = safeRedirectPath(searchParams.get('redirect'), `/${locale}/dashboard`);
-      window.location.href = redirectPath;
+      window.location.href = nextPath ?? `/${locale}/dashboard`;
     } catch {
       setError(locale === 'tr' ? 'Bağlantı hatası.' : 'Connection error.');
       setLoading(false);
@@ -277,8 +288,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         setLoading(false);
         return;
       }
-      const redirectPath = safeRedirectPath(searchParams.get('redirect'), `/${locale}/dashboard`);
-      window.location.href = redirectPath;
+      window.location.href = nextPath ?? `/${locale}/dashboard`;
     } catch {
       setError(locale === 'tr' ? 'Bağlantı hatası.' : 'Connection error.');
       setLoading(false);
@@ -446,7 +456,19 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-      {error && <AlertBanner kind="danger">{error}</AlertBanner>}
+      {error && (
+        <AlertBanner kind="danger">
+          {error}
+          {errorLink && (
+            <>
+              {' '}
+              <Link href={errorLink.href} className="font-semibold underline underline-offset-2">
+                {errorLink.label}
+              </Link>
+            </>
+          )}
+        </AlertBanner>
+      )}
       {notice && !error && <AlertBanner kind="lime">{notice}</AlertBanner>}
 
       <button
@@ -562,7 +584,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
 
       <p className="text-center text-[13px] text-[#737373] mt-2">
         {locale === 'tr' ? 'İşletme hesabınız yok mu?' : 'No business account yet?'}{' '}
-        <Link href={`/${locale}/auth/register`} className="font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 transition-colors hover:decoration-[#0A0A0A]">
+        <Link href={withNext(`/${locale}/auth/register`, nextPath)} className="font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 transition-colors hover:decoration-[#0A0A0A]">
           {locale === 'tr' ? '14 gün ücretsiz deneyin' : 'Start a 14-day free trial'}
         </Link>
       </p>

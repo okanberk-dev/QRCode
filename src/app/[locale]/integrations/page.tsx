@@ -25,6 +25,7 @@ import {
 } from '@/components/marketing/commercial/styles';
 import type { Locale } from '@/lib/translations';
 import { SceneShowcase } from '@/components/product-scenes/SceneShowcase';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -184,7 +185,7 @@ const COPY = {
     ],
     cta: {
       title: 'Yorum bağlantılarınızı tek panelde toplayın',
-      facts: ['14 gün ücretsiz', 'Kredi kartı gerekmez', 'İstediğiniz zaman iptal'],
+      facts: [...TRIAL_FACTS.tr],
       primary: 'Ücretsiz deneyin',
       secondary: 'Planları görün',
     },
@@ -265,7 +266,7 @@ const COPY = {
     ],
     cta: {
       title: 'Keep your review links in one panel',
-      facts: ['14 days free', 'No credit card required', 'Cancel anytime'],
+      facts: [...TRIAL_FACTS.en],
       primary: 'Start free trial',
       secondary: 'See plans',
     },

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
+import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { getAllPlansForAdmin, toAdminRow } from '@/lib/subscription-plans';
@@ -133,6 +134,29 @@ export async function POST(req: NextRequest) {
       return tx.subscriptionPlan.create({ data: data as any });
     });
     revalidatePricing();
+    await writeAdminAuditLog({
+      actorId: String(admin.id),
+      actorSource: 'admin',
+      action: 'admin.plans.create',
+      targetId: created.id,
+      payload: {
+        before: null,
+        after: {
+          nameTr: created.nameTr,
+          nameEn: created.nameEn,
+          priceTry: created.priceTry,
+          priceYearlyTry: created.priceYearlyTry,
+          priceUsd: created.priceUsd,
+          priceYearlyUsd: created.priceYearlyUsd,
+          paymentProvider: created.paymentProvider,
+          moduleKeys: created.moduleKeys,
+          modulesManaged: created.modulesManaged,
+          maxBusinesses: created.maxBusinesses,
+          isActive: created.isActive,
+          isFeatured: created.isFeatured,
+        },
+      },
+    });
     return NextResponse.json(
       { data: toAdminRow(created), revalidated: true },
       { status: 201, headers: { 'Cache-Control': 'no-store, must-revalidate' } },

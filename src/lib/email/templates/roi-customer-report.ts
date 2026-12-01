@@ -121,7 +121,7 @@ export async function renderRoiCustomerReport(
         ctaPlanLink: 'Planları görün',
         riskFree1: '14 gün ücretsiz',
         riskFree2: 'Kredi kartı gerekmez',
-        riskFree3: 'İstediğiniz zaman iptal',
+        riskFree3: 'Otomatik çekim yok',
         calibrationFooter:
           'Bu rapor girdiğiniz değerlere dayanan bir tahmindir; Buaze müşteri verisine ya da araştırmaya dayanmaz. Daha fazla yorumun ya da daha iyi bir puanın gelire etkisi hesaba katılmadı.',
       }
@@ -143,7 +143,7 @@ export async function renderRoiCustomerReport(
         ctaPlanLink: 'See the plans',
         riskFree1: '14 days free',
         riskFree2: 'No credit card required',
-        riskFree3: 'Cancel anytime',
+        riskFree3: 'No automatic charge',
         calibrationFooter:
           'This report is an estimate based on the values you entered, not on Buaze customer data or research. It leaves out any revenue effect of more reviews or a better rating.',
       };

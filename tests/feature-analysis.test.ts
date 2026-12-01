@@ -6,6 +6,26 @@ import { toolVisibility } from '../src/lib/feature-visibility';
 import { RETIRED_PAGES, retiredPageRedirects } from '../src/lib/seo/retired-pages';
 import routes from '../src/lib/seo/public-routes.generated.json';
 
+test('surveys show when used or when a business has the module on; audits only when used', () => {
+  assert.deepEqual(toolVisibility({ surveys: 0, audits: 0, surveysEnabled: true }, {}), {
+    surveys: true,
+    audits: false,
+  });
+  assert.deepEqual(toolVisibility({ surveys: 0, audits: 0, surveysEnabled: false }, {}), {
+    surveys: false,
+    audits: false,
+  });
+  assert.deepEqual(toolVisibility({ surveys: 3, audits: 0, surveysEnabled: false }, {}), {
+    surveys: true,
+    audits: false,
+  });
+  // The operator override wins over the module switch.
+  assert.deepEqual(toolVisibility({ surveys: 0, audits: 0, surveysEnabled: true }, { FEATURE_SURVEYS: 'off' }), {
+    surveys: false,
+    audits: false,
+  });
+});
+
 test('surveys / audits show only when used, unless the operator overrides', () => {
   assert.deepEqual(toolVisibility({ surveys: 0, audits: 0 }, {}), { surveys: false, audits: false });
   assert.deepEqual(toolVisibility({ surveys: 2, audits: 0 }, {}), { surveys: true, audits: false });

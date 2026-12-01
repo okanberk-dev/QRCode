@@ -20,6 +20,7 @@ import type { Locale } from '@/lib/translations';
 import { AlertBanner, PlatformChip, type PlatformId } from '@/components/ui';
 import { SECTORS, getSectorById } from '@/lib/sectors';
 import { getSectorPlatforms } from '@/lib/sector-platforms';
+import { safeNextPath } from '@/lib/safe-next';
 
 type StepId = 'profile' | 'sector' | 'location' | 'platforms' | 'qr';
 
@@ -150,6 +151,18 @@ export default function OnboardingPage({ params }: Props) {
     if (currentIdx < steps.length - 1) setStep(steps[currentIdx + 1].id);
   };
 
+  // After the wizard: a deep link (`?next=`, e.g. a plan's checkout) when one
+  // was carried here, otherwise the dashboard. Read at click time (no
+  // useSearchParams: this page renders without a Suspense boundary).
+  const goAfterOnboarding = () => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
+    if (next) {
+      window.location.href = next;
+      return;
+    }
+    router.push(`/${locale}/dashboard`);
+  };
+
   // "Tamamla" — user finished the wizard. Backend creates a restaurant only
   // if bizName is filled (see /api/onboarding/complete).
   const finish = async () => {
@@ -163,7 +176,7 @@ export default function OnboardingPage({ params }: Props) {
     } catch {
       /* ignore */
     }
-    router.push(`/${locale}/dashboard`);
+    goAfterOnboarding();
   };
 
   // "Sonra tamamla" — user skipped the wizard. ONLY persist progress state;
@@ -179,7 +192,7 @@ export default function OnboardingPage({ params }: Props) {
     } catch {
       /* ignore */
     }
-    router.push(`/${locale}/dashboard`);
+    goAfterOnboarding();
   };
 
   return (

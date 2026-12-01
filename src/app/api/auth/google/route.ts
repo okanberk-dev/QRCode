@@ -8,6 +8,7 @@ import { verifyFirebaseIdToken, getFirebaseProjectId } from '@/lib/firebase-admi
 import { verifyRecaptchaToken } from '@/lib/recaptcha';
 import { recordLoginRiskScore } from '@/lib/login-risk';
 import { handleOAuthSignIn, type OAuthDeps } from '@/lib/oauth';
+import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 import { createUserSessionForToken } from '@/lib/user-session';
 
 const OAUTH_USER_SELECT = {
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     const deps: OAuthDeps = {
+      findWorkspaceOwnerPlan: (user) => findWorkspaceOwnerPlan(user.email),
       verifyToken: () => verifiedClaims.catch(() => null),
       // Explicit select (CLAUDE.md §14.1): only what the OAuth gate, the JWT
       // and the response need — not password hashes / 2FA secrets.
@@ -100,7 +102,7 @@ export async function POST(req: NextRequest) {
 
     if (!result.ok) {
       const body: Record<string, unknown> = { error: result.error };
-      if (result.trialExpired) body.trialExpired = true;
+      if (result.workspaceLapsed) body.workspaceLapsed = true;
       if (result.code === 'NO_BUSINESS_ACCOUNT' && result.email) {
         const claims = await verifiedClaims.catch(() => null);
         const customer = await prisma.customerAccount

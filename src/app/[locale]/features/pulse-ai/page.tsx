@@ -331,6 +331,7 @@ export default async function PulseAiPage({ params }: { params: Promise<{ locale
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ module: 'pulseAi' }}
       copy={getCopy(locale)}
       mock={<PulseAiMock locale={locale} />}
       schema={SCHEMA[locale]}

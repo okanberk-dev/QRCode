@@ -43,13 +43,21 @@ reviews or ratings. Customers can keep all their cards in one free Buaze account
 → https://www.buaze.com/en/features/loyalty
 
 ## Review platforms whose links Buaze manages
-Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp,
+Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp,
 Foursquare.
 
 ## Plans
-14-day free trial, no credit card required. Plans are billed monthly or yearly. The Turkish
-pricing page shows prices in Turkish lira and the English page in USD. Current plans and
-prices: https://www.buaze.com/en/pricing
+14-day free trial, no credit card required, no automatic charge. Card payment is in Turkish lira
+(PayNKolay); each payment opens one month or one year, and the account is not charged again by
+itself. A yearly payment equals 10 months. Turkish lira prices include VAT; the English pricing
+page shows USD for reference.
+- Başlangıç (Starter): 499 TL/month, 1 business. QR codes, 10 review platforms, alerts, replies
+  with templates, analytics, QR menu.
+- Büyüme (Growth): 999 TL/month, up to 3 businesses. Everything in Starter plus Pulse AI reply
+  drafts, AI analytics, surveys and the digital loyalty card.
+- Zincir (Scale): 2,499 TL/month, up to 10 businesses. Everything in Growth plus Google review
+  replies (subject to Google's access approval) and priority support.
+Current plans and prices: https://www.buaze.com/en/pricing
 
 ## Languages
 Turkish (primary) and English, for the website, the panel, customer forms, e-mails and AI
@@ -113,7 +121,7 @@ first write to the business privately.
 
 ### Which platforms does Buaze work with?
 Buaze keeps the public review links of 10 platforms and sends each customer to the one the
-business chooses: Google, Yemeksepeti, Getir, Trendyol GO, Tripadvisor, Booking.com, Airbnb,
+business chooses: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb,
 Yandex, Yelp and Foursquare. It does not import those platforms' reviews.
 → https://www.buaze.com/en/integrations
 
@@ -127,8 +135,9 @@ Yandex, Yelp and Foursquare. It does not import those platforms' reviews.
 → https://www.buaze.com/en/kvkk
 
 ### What does Buaze cost?
-A 14-day free trial needs no credit card. After the trial, plans are billed monthly or
-yearly; current plans and prices are on the pricing page.
+A 14-day free trial needs no credit card and never charges automatically. Plans: Starter
+499 TL/month (1 business), Growth 999 TL/month (3 businesses), Scale 2,499 TL/month (10
+businesses); a yearly payment equals 10 months. Details are on the pricing page.
 → https://www.buaze.com/en/pricing
 
 ## Contact
@@ -136,4 +145,4 @@ yearly; current plans and prices are on the pricing page.
 - E-mail: support@buaze.com
 - Location: Istanbul, Türkiye
 - Support hours: weekdays 09:00–18:00 (Turkey time); replies usually within one business day
-- Last updated: 2026-11-29
+- Last updated: 2026-12-01

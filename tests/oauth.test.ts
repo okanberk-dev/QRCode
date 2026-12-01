@@ -281,7 +281,7 @@ describe('OAuth error cases', () => {
     assert.equal(result.status, 403);
   });
 
-  it('rejects an expired trial with 402 and trialExpired=true', async () => {
+  it('lets an owner whose trial ended sign in (the panel sends them to pricing)', async () => {
     const expiredTrial = new Date(FIXED_NOW);
     expiredTrial.setDate(expiredTrial.getDate() - 1);
     const existing = buildUser({ plan: 'trial', trialEndsAt: expiredTrial });
@@ -295,10 +295,7 @@ describe('OAuth error cases', () => {
 
     const result = await handleOAuthSignIn({ idToken: 'good' }, deps);
 
-    assert.equal(result.ok, false);
-    if (result.ok) return;
-    assert.equal(result.status, 402);
-    assert.equal(result.trialExpired, true);
+    assert.equal(result.ok, true);
   });
 
   it('does not check trial expiry for paid plans', async () => {
@@ -468,7 +465,7 @@ describe('Token refresh', () => {
     assert.equal(result.ok, true);
   });
 
-  it('rejects an expired trial with 402 and trialExpired=true', async () => {
+  it('still refreshes an owner whose trial ended', async () => {
     const expiredTrial = new Date(FIXED_NOW);
     expiredTrial.setDate(expiredTrial.getDate() - 1);
     const user = buildUser({ plan: 'trial', trialEndsAt: expiredTrial });
@@ -480,10 +477,7 @@ describe('Token refresh', () => {
       plan: 'trial',
     });
     const result = await handleTokenRefresh({ token }, deps);
-    assert.equal(result.ok, false);
-    if (result.ok) return;
-    assert.equal(result.status, 402);
-    assert.equal(result.trialExpired, true);
+    assert.equal(result.ok, true);
   });
 });
 

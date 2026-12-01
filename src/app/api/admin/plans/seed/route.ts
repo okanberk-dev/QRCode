@@ -2,14 +2,34 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
+import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
-import { PLAN_CATALOG, catalogPlanData } from '@/lib/plan-catalog';
+import { PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
+
+export const dynamic = 'force-dynamic';
+
+// Fields shown in the audit before/after summary.
+const SUMMARY_SELECT = {
+  id: true,
+  nameEn: true,
+  priceTry: true,
+  priceYearlyTry: true,
+  priceUsd: true,
+  maxBusinesses: true,
+  moduleKeys: true,
+  modulesManaged: true,
+  isFeatured: true,
+} as const;
 
 // Recommended lineup from src/lib/plan-catalog.ts (CLAUDE.md §15.2).
 // Without `force` an existing table is left alone. With `force`, the three
 // tiers are updated in place (matched by English name, so subscription links
 // keep their plan id) and missing tiers are created; nothing is deleted.
+// Existing tiers get only the catalog-owned fields (names, descriptions,
+// prices, bullets, modules, business limit); discount, button, visibility,
+// payment provider and order keep the admin's values. The catalog's featured
+// tier becomes the only featured plan.
 export async function POST(req: NextRequest) {
   const admin = await getAdminFromRequest(req);
   if (!admin) return ApiErrors.unauthorized();
@@ -30,33 +50,77 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const rows = await prisma.subscriptionPlan.findMany({ select: { id: true, nameEn: true } });
-    let created = 0;
-    let updated = 0;
-    const touched: string[] = [];
-    for (const plan of PLAN_CATALOG) {
-      const data = catalogPlanData(plan);
-      const matches = rows.filter((r) => plan.matchNames.includes(r.nameEn.trim().toLowerCase()));
-      if (matches.length === 0) {
-        const row = await prisma.subscriptionPlan.create({ data, select: { id: true } });
-        touched.push(row.id);
-        created++;
-        continue;
+    const result = await prisma.$transaction(async (tx) => {
+      const before = await tx.subscriptionPlan.findMany({ select: SUMMARY_SELECT });
+      let created = 0;
+      let updated = 0;
+      const touched: string[] = [];
+      const featured: string[] = [];
+      for (const plan of PLAN_CATALOG) {
+        const matches = before.filter((r) => plan.matchNames.includes(r.nameEn.trim().toLowerCase()));
+        if (matches.length === 0) {
+          const row = await tx.subscriptionPlan.create({ data: catalogPlanData(plan), select: { id: true } });
+          touched.push(row.id);
+          if (plan.isFeatured) featured.push(row.id);
+          created++;
+          continue;
+        }
+        for (const match of matches) {
+          await tx.subscriptionPlan.update({
+            where: { id: match.id },
+            data: catalogOwnedPlanData(plan),
+            select: { id: true },
+          });
+          touched.push(match.id);
+          if (plan.isFeatured) featured.push(match.id);
+          updated++;
+        }
       }
-      for (const match of matches) {
-        await prisma.subscriptionPlan.update({ where: { id: match.id }, data, select: { id: true } });
-        touched.push(match.id);
-        updated++;
+      if (featured.length > 0) {
+        await tx.subscriptionPlan.updateMany({
+          where: { isFeatured: true, id: { notIn: featured } },
+          data: { isFeatured: false },
+        });
+        await tx.subscriptionPlan.updateMany({
+          where: { id: { in: featured } },
+          data: { isFeatured: true },
+        });
       }
-    }
-    // Owners already on these plans get the plan's modules.
-    for (const id of touched) {
-      await applyPlanModulesForPlan(id).catch((err: Error) =>
-        console.error('[plans seed] modules not applied', { planId: id, error: err.message }),
-      );
+      const after = await tx.subscriptionPlan.findMany({ select: SUMMARY_SELECT });
+      return { before, after, created, updated, touched };
+    });
+
+    // Owners already on these plans get the plan's modules (§5.2).
+    let modulesApplied = 0;
+    for (const id of result.touched) {
+      modulesApplied += await applyPlanModulesForPlan(id).catch((err: Error) => {
+        console.error('[plans seed] modules not applied', { planId: id, error: err.message });
+        return 0;
+      });
     }
     revalidatePricing();
-    return NextResponse.json({ success: true, created, updated, force });
+
+    const beforeById = new Map(result.before.map((r) => [r.id, r]));
+    await writeAdminAuditLog({
+      actorId: String(admin.id),
+      actorSource: 'admin',
+      action: 'admin.plans.seed',
+      targetId: null,
+      payload: {
+        force,
+        created: result.created,
+        updated: result.updated,
+        modulesApplied,
+        plans: result.after
+          .filter((r) => result.touched.includes(r.id) || beforeById.get(r.id)?.isFeatured !== r.isFeatured)
+          .map((r) => ({ id: r.id, before: beforeById.get(r.id) ?? null, after: r })),
+      },
+    });
+
+    return NextResponse.json(
+      { success: true, created: result.created, updated: result.updated, modulesApplied, force },
+      { headers: { 'Cache-Control': 'no-store, must-revalidate' } },
+    );
   } catch (error) {
     console.error('[plans seed] failed', error);
     return ApiErrors.internalError('Planlar örneklenemedi');

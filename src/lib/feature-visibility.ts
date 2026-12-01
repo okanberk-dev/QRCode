@@ -3,14 +3,22 @@
  *
  * Live usage on 2026-11-25: surveys — 4 surveys, 4 responses ever, none in
  * the last 6 months; audits — 2 completed audits ever. Both stay fully
- * working (pages, links, public forms, data), but the menu shows them only
- * to workspaces that already use them, or everywhere when the operator turns
- * them back on (`FEATURE_SURVEYS=on`, `FEATURE_AUDITS=on`). Nothing is
- * deleted; `off` hides them even from workspaces with data.
+ * working (pages, links, public forms, data).
+ *
+ * - Audits show only to workspaces that already use them.
+ * - Surveys are sold in the Büyüme and Zincir plans (and are on during the
+ *   trial), so they also show when any business in scope has the surveys
+ *   module on (`Restaurant.surveysEnabled`); a Başlangıç workspace without
+ *   surveys does not see them.
+ * - The operator can override either: `FEATURE_SURVEYS=on|off`,
+ *   `FEATURE_AUDITS=on|off`. Nothing is deleted; `off` hides them even from
+ *   workspaces with data.
  */
 export interface ToolUsage {
   surveys: number;
   audits: number;
+  /** Any business in scope has the surveys module on. */
+  surveysEnabled?: boolean;
 }
 
 export interface ToolVisibility {
@@ -28,9 +36,9 @@ function mode(raw: string | undefined): Mode {
 }
 
 export function toolVisibility(usage: ToolUsage, env: Record<string, string | undefined> = process.env): ToolVisibility {
-  const decide = (m: Mode, count: number) => (m === 'on' ? true : m === 'off' ? false : count > 0);
+  const decide = (m: Mode, auto: boolean) => (m === 'on' ? true : m === 'off' ? false : auto);
   return {
-    surveys: decide(mode(env.FEATURE_SURVEYS), usage.surveys),
-    audits: decide(mode(env.FEATURE_AUDITS), usage.audits),
+    surveys: decide(mode(env.FEATURE_SURVEYS), usage.surveys > 0 || usage.surveysEnabled === true),
+    audits: decide(mode(env.FEATURE_AUDITS), usage.audits > 0),
   };
 }

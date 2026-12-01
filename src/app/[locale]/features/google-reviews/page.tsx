@@ -336,6 +336,7 @@ export default async function FeatureGoogleReviewsPage({ params }: { params: Pro
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ everyPlan: true, trial: false, extra: { tr: 'Profil kontrolü her pakette var; panelden Google yorumlarına yanıt yazmak yalnızca Zincir paketinde ve Google erişimi açıldığında kullanılabilir, ücretsiz deneme bunu kapsamaz.', en: 'The profile check is in every plan; replying to Google reviews from the panel is only on the Scale plan and once Google access is enabled, and the free trial does not include it.' } }}
       copy={getCopy(locale)}
       mock={<GoogleProfileMock locale={locale} />}
       schema={SCHEMA[locale]}

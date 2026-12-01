@@ -6,6 +6,7 @@ import { getClientIp, rateLimit, maybeSweep } from '@/lib/rate-limit';
 import { isStrongPassword } from '@/lib/validations';
 import { issueLoginSession } from '@/lib/login-session';
 import { sendTeamMemberJoinedEmail } from '@/lib/email';
+import { TEAM_MEMBER_PLAN } from '@/lib/workspace-access';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,8 +27,6 @@ export const runtime = 'nodejs';
 //   §22'den önce bu endpoint hesap yoksa /auth/register'a redirect ediyordu;
 //   sonra self-contained form'a geçti ama check-email step'i kalıyordu;
 //   artık davet → form → giriş tek seferde tamamlanır.
-
-const TRIAL_DAYS = 14;
 
 interface InviteInfo {
   ok: true;
@@ -381,8 +380,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-  const trialEndsAt = new Date();
-  trialEndsAt.setDate(trialEndsAt.getDate() + TRIAL_DAYS);
 
   // tx: User create + TeamMember activate atomik. Davet kabul edilirken
   // User insert'i FAIL olursa TeamMember 'invited' kalmalı (idempotent retry).
@@ -396,8 +393,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         passwordHash,
         name,
         phoneNumber,
-        plan: 'trial',
-        trialEndsAt,
+        // A team member has no plan or trial of their own: panel access
+        // follows the workspace owner (src/lib/workspace-access.ts).
+        plan: TEAM_MEMBER_PLAN,
+        trialEndsAt: null,
         // §22: davet edilen kullanıcılar 'team_member' rolüyle yaratılır;
         // panel-access bu role'ü TeamMember.locations'tan scope eder.
         role: 'team_member',

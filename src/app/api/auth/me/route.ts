@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyJwt } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 
 // Stage 83 §38.163 — lightweight auth probe for marketing surface.
 //
@@ -15,8 +16,13 @@ import { verifyJwt } from '@/lib/auth';
 //   - `isLoggedIn: false` when neither user_token nor admin_token verifies.
 //   - `source: 'user' | 'admin' | null` — UI components decide which CTA
 //     to show (e.g. mobile bottom nav center FAB: Panel vs Try-Free).
-//   - Cache-Control: `private, max-age=30` — within-tab dedupe window;
-//     post-logout reflects within 30s on the next page load.
+//   - `account` (user source only): role, plan, trial end and the number of
+//     businesses the owner has. The pricing cards use it to send a signed-in
+//     owner to card checkout instead of the trial sign-up (which would loop
+//     register → dashboard → pricing) and to grey out plans that cover fewer
+//     businesses than the owner already has (same count as the checkout route).
+//   - Cache-Control: `private, no-store` — the plan changes right after a
+//     card payment, so the answer must not be reused.
 //
 // Security: PII-free (no email, no name); only the auth state. The cookie
 // itself is the source of truth — this endpoint is just the client-side
@@ -29,11 +35,13 @@ export async function GET(req: NextRequest) {
   const adminToken = req.cookies.get('admin_token')?.value;
 
   let source: 'user' | 'admin' | null = null;
+  let userId: string | null = null;
 
   if (userToken) {
     const payload = await verifyJwt(userToken);
     if (payload && typeof payload.userId === 'string') {
       source = 'user';
+      userId = payload.userId;
     }
   }
 
@@ -44,16 +52,49 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  let account: {
+    role: string;
+    plan: string;
+    trialEndsAt: string | null;
+    businessCount: number;
+  } | null = null;
+  if (userId) {
+    try {
+      const [user, businessCount] = await prisma.$transaction([
+        prisma.user.findUnique({
+          where: { id: userId },
+          select: { role: true, plan: true, trialEndsAt: true },
+        }),
+        prisma.restaurant.count({ where: { userId } }),
+      ]);
+      if (user) {
+        account = {
+          role: user.role,
+          plan: user.plan,
+          trialEndsAt: user.trialEndsAt ? user.trialEndsAt.toISOString() : null,
+          businessCount,
+        };
+      }
+    } catch (error) {
+      // Fail-soft: the auth state alone still answers the navbar.
+      console.error('[auth/me] account lookup failed', {
+        userId,
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+    }
+  }
+
   return NextResponse.json(
     {
       isLoggedIn: source !== null,
       source,
+      account,
     },
     {
       headers: {
         // Per-cookie response cannot be shared across users → `private`.
-        // 30s within-tab dedupe + post-logout reflection window.
-        'Cache-Control': 'private, max-age=30',
+        // no-store: the plan changes right after a card payment.
+        'Cache-Control': 'private, no-store',
       },
     },
   );

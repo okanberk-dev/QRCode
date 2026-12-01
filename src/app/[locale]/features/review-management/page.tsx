@@ -333,6 +333,7 @@ export default async function ReviewManagementPage({ params }: { params: Promise
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
+      planNote={{ everyPlan: true }}
       copy={getCopy(locale)}
       mock={<InboxMock locale={locale} />}
       schema={SCHEMA[locale]}
