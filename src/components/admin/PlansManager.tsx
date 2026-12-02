@@ -1226,6 +1226,12 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                     ))}
                   </div>
                 )}
+                {form.modulesManaged && (
+                  <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">
+                    Pakette işaretli olmayan modüller, kartla ödeyen sahiplere aylık eklenti olarak satılabilir
+                    (fiyatlar sayfanın altındaki Modül eklentileri bölümünde).
+                  </p>
+                )}
               </div>
             </div>
           </div>
