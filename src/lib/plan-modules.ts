@@ -1,8 +1,26 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { after } from 'next/server';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
 import { moduleSwitches, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+
+/**
+ * Public menus refresh after the response: `revalidatePath` is refused while a
+ * page renders (the dashboard layout applies paid-trial modules lazily), but
+ * allowed in `after()`. Outside a request it runs at once.
+ */
+function refreshMenusLater(slugs: readonly string[]): void {
+  if (slugs.length === 0) return;
+  const run = () => {
+    for (const slug of slugs) revalidatePublicMenu(slug);
+  };
+  try {
+    after(run);
+  } catch {
+    run();
+  }
+}
 
 export {
   PLAN_MODULES,
@@ -20,12 +38,28 @@ export function ownerModuleKeys(planKeys: readonly string[], addonKeys: readonly
   return normalizeModuleKeys([...planKeys, ...(addonKeys ?? [])]);
 }
 
+/** `User.plan` values of a paying owner (card or admin-billed). */
+export const PAID_USER_PLANS = ['monthly', 'yearly', 'enterprise'] as const;
+
+/**
+ * True while the owner's 14-day trial has days left. An owner who pays during
+ * the trial keeps every trial module until then (user decision, 2026-12): the
+ * package and its paid add-ons are applied at the trial end
+ * (applyModulesAfterPaidTrial).
+ */
+export function trialStillRunning(trialEndsAt: Date | null | undefined, now: Date = new Date()): boolean {
+  return !!trialEndsAt && trialEndsAt.getTime() > now.getTime();
+}
+
 /**
  * Applies the owner's current plan (and the add-on modules paid by card) to
- * all of their businesses. No-op when the owner has no plan or the plan does
- * not manage modules. Returns the number of businesses updated.
+ * all of their businesses. No-op when the owner has no plan, the plan does
+ * not manage modules, or the owner's trial is still running (the trial
+ * switches stay until the trial end). Returns the number of businesses updated.
  */
-export async function applyPlanModulesForOwner(userId: string): Promise<number> {
+export async function applyPlanModulesForOwner(userId: string, now: Date = new Date()): Promise<number> {
+  const owner = await prisma.user.findUnique({ where: { id: userId }, select: { trialEndsAt: true } });
+  if (trialStillRunning(owner?.trialEndsAt, now)) return 0;
   const sub = await prisma.billingSubscription.findUnique({
     where: { userId },
     select: {
@@ -89,6 +123,82 @@ export async function applyModuleSwitchesInTx(
     await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } });
   }
   return list;
+}
+
+/**
+ * The owner paid during the trial and the trial has now ended: apply the
+ * package and its card add-ons once, then clear `User.trialEndsAt` (from then
+ * on every day is paid for). The subscription row, then the owner row, are
+ * locked (the settle / free plan order), so two callers (cron sweep and the
+ * dashboard layout) cannot both apply; the second sees the cleared trial end.
+ * Returns the number of businesses updated (0 when the paid owner had nothing
+ * to apply: the trial end is still cleared), or null when nothing was due.
+ */
+export async function applyModulesAfterPaidTrial(userId: string, now: Date = new Date()): Promise<number | null> {
+  const slugs = await prisma.$transaction(async (tx) => {
+    const subs = await tx.$queryRaw<{ status: string; source: string | null; addon_modules: string[] | null; subscription_plan_id: string | null }[]>`
+      SELECT "status", "source", "addon_modules", "subscription_plan_id"
+      FROM "billing_subscriptions" WHERE "user_id" = ${userId} FOR UPDATE`;
+    const users = await tx.$queryRaw<{ plan: string | null; trial_ends_at: Date | null }[]>`
+      SELECT "plan", "trial_ends_at" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+    const sub = subs[0];
+    const user = users[0];
+    if (!user || !user.trial_ends_at || trialStillRunning(user.trial_ends_at, now)) return null;
+    // Unpaid trials are the free plan sweep's (moveLapsedOwnerToFree).
+    if (!(PAID_USER_PLANS as readonly string[]).includes(user.plan ?? '')) return null;
+    const plan =
+      sub && sub.status === 'active' && sub.subscription_plan_id
+        ? await tx.subscriptionPlan.findUnique({
+            where: { id: sub.subscription_plan_id },
+            select: { modulesManaged: true, moduleKeys: true },
+          })
+        : null;
+    // The trial end is cleared even when there is nothing to apply (no subscription row, no plan, a plan that
+    // does not manage modules): otherwise the dashboard layout would run this locking transaction on every render.
+    const list =
+      sub && plan?.modulesManaged
+        ? await applyModuleSwitchesInTx(tx, userId, ownerModuleKeys(plan.moduleKeys, sub.source === 'paynkolay' ? sub.addon_modules ?? [] : []))
+        : [];
+    await tx.user.update({ where: { id: userId }, data: { trialEndsAt: null }, select: { id: true } });
+    return list.map((r) => r.slug);
+  });
+  if (!slugs) return null;
+  refreshMenusLater(slugs);
+  return slugs.length;
+}
+
+/**
+ * Daily sweep (lifecycle cron): owners who paid during the trial and whose
+ * trial has ended. Bounded batch; one failure does not stop the others; logs
+ * ids only (CLAUDE.md §37.7).
+ */
+export async function applyModulesAfterPaidTrials(
+  now: Date = new Date(),
+  limit = 200,
+): Promise<{ checked: number; applied: number; failed: number }> {
+  const due = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT u."id" FROM "users" u
+    JOIN "billing_subscriptions" s ON s."user_id" = u."id"
+    JOIN "subscription_plans" p ON p."id" = s."subscription_plan_id"
+    WHERE u."trial_ends_at" IS NOT NULL AND u."trial_ends_at" <= ${now}
+      AND u."plan" IN ('monthly', 'yearly', 'enterprise')
+      AND s."status" = 'active' AND p."modules_managed" = true
+    ORDER BY u."trial_ends_at" ASC
+    LIMIT ${limit}`;
+  let applied = 0;
+  let failed = 0;
+  for (const row of due) {
+    try {
+      if ((await applyModulesAfterPaidTrial(row.id, now)) !== null) applied += 1;
+    } catch (err) {
+      failed += 1;
+      console.error('[plan-modules] paid trial modules not applied', {
+        userId: row.id,
+        code: err instanceof Error ? err.name : 'unknown',
+      });
+    }
+  }
+  return { checked: due.length, applied, failed };
 }
 
 /** Re-applies a plan to every active subscriber after the plan was edited. */

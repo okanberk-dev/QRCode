@@ -20,6 +20,12 @@ import { calculateNPSFromCounts } from '@/lib/analytics-nps';
 import { csvCell } from '@/lib/csv-safe';
 import { resolveBillingAmount, toAdminRow, type AdminPlanRow } from '@/lib/subscription-plans';
 import { buildActivationFunnel, type ActivationFunnel } from '@/lib/activation-funnel';
+import {
+  buildSignupSources,
+  signupSourceLabel,
+  SIGNUP_SOURCE_COLUMNS,
+  type SignupSourceRow,
+} from '@/lib/signup-sources-report';
 
 // ─── Canonical revenue + plan classification (§15.2) ──────────────────
 
@@ -547,6 +553,8 @@ export interface BiSnapshot {
   cohort: CohortPoint[];
   /** Setup funnel for the range's signups (same day window as NPS). */
   funnel: ActivationFunnel;
+  /** The same signups by first-touch source (src/lib/signup-sources-report.ts). */
+  signupSources: SignupSourceRow[];
   generatedAt: string;
 }
 
@@ -571,7 +579,7 @@ export async function getBiSnapshot(range: '30d' | '90d' | '1y'): Promise<BiSnap
   const [owners, subscriptions, tierRows, npsGroups, funnelRestaurants] = await prisma.$transaction([
     prisma.user.findMany({
       where: { role: 'restaurant_owner' },
-      select: { id: true, createdAt: true, isActive: true, deactivatedAt: true, plan: true },
+      select: { id: true, createdAt: true, isActive: true, deactivatedAt: true, plan: true, signupSource: true },
     }),
     prisma.billingSubscription.findMany({
       where: { status: 'active' },
@@ -591,7 +599,13 @@ export async function getBiSnapshot(range: '30d' | '90d' | '1y'): Promise<BiSnap
     }),
   ]);
 
-  const funnelOwnerIds = owners.filter((o) => o.createdAt >= since).map((o) => o.id);
+  const funnelOwners = owners.filter((o) => o.createdAt >= since);
+  const funnelOwnerIds = funnelOwners.map((o) => o.id);
+  // Paid = a paid plan bucket on the user or a paid active subscription (§15.2).
+  const paidSubscriptionUsers = new Set(subscriptions.filter(isPaidSubscription).map((sub) => sub.userId));
+  const paidOwnerIds = funnelOwners
+    .filter((o) => PAID_PLAN_BUCKETS.includes((o.plan || '').toLowerCase()) || paidSubscriptionUsers.has(o.id))
+    .map((o) => o.id);
   const funnelRestaurantIds = funnelRestaurants.map((r) => r.id);
   const [qrRows, feedbackRows] = funnelRestaurantIds.length
     ? await prisma.$transaction([
@@ -621,6 +635,13 @@ export async function getBiSnapshot(range: '30d' | '90d' | '1y'): Promise<BiSnap
       restaurants: funnelRestaurants,
       qrRestaurantIds: qrRows.map((r) => r.restaurantId),
       feedbackRestaurantIds: feedbackRows.flatMap((r) => (r.restaurantId ? [r.restaurantId] : [])),
+    }),
+    signupSources: buildSignupSources({
+      owners: funnelOwners,
+      restaurants: funnelRestaurants,
+      qrRestaurantIds: qrRows.map((r) => r.restaurantId),
+      feedbackRestaurantIds: feedbackRows.flatMap((r) => (r.restaurantId ? [r.restaurantId] : [])),
+      paidOwnerIds,
     }),
     generatedAt: now.toISOString(),
   };
@@ -653,7 +674,9 @@ export function biMrrPlanLabel(key: string): string {
   return key.charAt(0).toLocaleUpperCase('tr-TR') + key.slice(1);
 }
 
-export function buildBiCsv(snapshot: BiSnapshot): string {
+export function buildBiCsv(
+  snapshot: Omit<BiSnapshot, 'signupSources'> & { signupSources?: SignupSourceRow[] },
+): string {
   const lines: string[] = [];
 
   // Section 1: MRR trend (USD, per-tier columns from the snapshot keys)
@@ -708,6 +731,17 @@ export function buildBiCsv(snapshot: BiSnapshot): string {
   lines.push(['Adım', 'İşletme sahibi', 'Kaydolanların %'].map(csvCell).join(','));
   for (const step of snapshot.funnel.steps) {
     lines.push([step.label, step.count, step.pctOfSignups].map(csvCell).join(','));
+  }
+  lines.push('');
+
+  // Section 6: Sign-up sources (same signups as the funnel)
+  const cols = SIGNUP_SOURCE_COLUMNS.tr;
+  lines.push(`# KAYIT KAYNAKLARI (son ${snapshot.funnel.windowDays} günde kaydolan işletme sahipleri)`);
+  lines.push([cols.source, cols.signups, cols.withQr, cols.withRating, cols.paid].map(csvCell).join(','));
+  for (const row of snapshot.signupSources ?? []) {
+    lines.push(
+      [signupSourceLabel(row.source, 'tr'), row.signups, row.withQr, row.withRating, row.paid].map(csvCell).join(','),
+    );
   }
   lines.push('');
 

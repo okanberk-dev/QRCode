@@ -3,7 +3,8 @@
  * change (extra business 500 TL/month in every plan, paid module add-ons,
  * the panel's "Google İşletme Profili" page with "Google işletme sağlığı").
  *
- * - llms.txt states the new extra-business price and no old one;
+ * - llms.txt (built from DB prices, catalogue fallback) states the extra-business
+ *   and module prices and no old one;
  * - the home FAQ prints no prices (they live in the plan table);
  * - the help center sends the reader to the pricing page for the extra-business
  *   price instead of printing an amount (the price is DB data, §15.2);
@@ -19,17 +20,59 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_FAQ } from '../src/components/marketing/home/home-faq';
 import { STATIC_HELP_ARTICLES } from '../src/lib/help-articles';
+import { buildLlmsTxt, catalogLlmsPrices, type LlmsPrices } from '../src/lib/seo/llms-txt';
 
 const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('marketing and sign-up copy', () => {
-  it('llms.txt has the current extra-business price', () => {
-    const llms = read('public/llms.txt');
+  it('llms.txt has the current extra-business price (catalogue)', () => {
+    const llms = buildLlmsTxt(catalogLlmsPrices());
     assert.match(llms, /500 TL\/month each/);
-    assert.ok(!/249 TL/.test(llms), 'old 249 TL extra-business price');
+    assert.ok(!/249 TL\/month each/.test(llms), 'old 249 TL extra-business price');
     assert.ok(!/199 TL\/month each/.test(llms), 'old 199 TL extra-business price');
     assert.match(llms, /Google profile health/);
+    assert.match(llms, /Başlangıç \(Starter\): 499 TL\/month, 1 business\./);
+    assert.match(llms, /Zincir \(Scale\): 2,499 TL\/month, 10 businesses\./);
+    assert.match(llms, /\(3, 9 and 30 businesses in total\)/);
+    assert.match(llms, /Pulse AI reply drafts 249 TL/);
+    assert.ok(!/Google review replies \d/.test(llms), 'Google review replies are not sold as an add-on');
+    assert.ok(!/\{\{/.test(llms), 'unfilled placeholder');
+    assert.ok(!/\d\n\s*TL/.test(llms), 'a price broken across lines');
+    const plansSection = llms.slice(llms.indexOf('## Plans'), llms.indexOf('## Languages'));
+    for (const line of plansSection.split('\n')) assert.ok(line.length <= 100, `long line: ${line}`);
+  });
+
+  it('llms.txt prints the database prices it is given', () => {
+    const base = catalogLlmsPrices();
+    const prices: LlmsPrices = {
+      plans: base.plans.map((p) => (p.key === 'growth' ? { ...p, monthlyTry: 1199, extraTry: 450 } : p)),
+      addons: [{ key: 'loyalty', nameEn: 'Loyalty card', monthlyTry: 349 }],
+    };
+    const llms = buildLlmsTxt(prices).replace(/\s+/g, ' ');
+    assert.match(llms, /Büyüme \(Growth\): 1,199 TL\/month, 3 businesses/);
+    assert.match(llms, /Growth 1,199 TL\/month/);
+    assert.match(llms, /450 TL\/month each on Büyüme/);
+    assert.match(llms, /extra businesses are priced per plan/);
+    assert.match(llms, /the loyalty card 349 TL/);
+    assert.match(llms, /from 349 TL\/month/);
+    assert.ok(!/Pulse AI reply drafts 249 TL/.test(llms));
+  });
+
+  it('llms.txt leaves out plans without a TL price and still reads without add-ons', () => {
+    const base = catalogLlmsPrices();
+    const llms = buildLlmsTxt({
+      plans: base.plans.map((p) => (p.key === 'scale' ? { ...p, monthlyTry: 0 } : p)),
+      addons: [],
+    }).replace(/\s+/g, ' ');
+    assert.ok(!/Zincir \(Scale\)/.test(llms));
+    assert.match(llms, /Module prices are on the pricing page\./);
+    assert.match(llms, /to every plan for 500 TL\/month each: up to 2 on Başlangıç and up to 6 on Büyüme/);
+    const noScaleExtras = buildLlmsTxt({
+      plans: base.plans.map((p) => (p.key === 'scale' ? { ...p, extraTry: null } : p)),
+      addons: [],
+    }).replace(/\s+/g, ' ');
+    assert.match(noScaleExtras, /to Başlangıç and Büyüme for 500 TL\/month each/);
   });
 
   it('the home FAQ prints no prices', () => {

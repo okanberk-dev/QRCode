@@ -1,6 +1,7 @@
 import { SITE_URL, SOCIAL_PROFILES } from '@/lib/site';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import ContactFloat from '@/components/marketing/LazyContactFloat';
+import SignupSourceCapture from '@/components/marketing/SignupSourceCapture';
 import type { Metadata, Viewport } from 'next';
 import { type Locale } from '@/lib/translations';
 import { notFound } from 'next/navigation';
@@ -220,6 +221,9 @@ export default async function LocaleLayout({
             the entire marketing tree can ship as ISR. The component self-hides
             when an authenticated session is detected post-mount. */}
         <ContactFloat locale={locale} />
+        {/* First-touch sign-up attribution, stored only with cookie consent
+            (CLAUDE.md §31.6). Client-only, renders nothing. */}
+        <SignupSourceCapture />
       </div>
     </RootHtml>
   );

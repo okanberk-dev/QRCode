@@ -15,7 +15,7 @@ import { mirrorCards, type PublicSavedCard } from './card-vault';
 import { riskGateState, type CheckoutIntent, type RiskGateState } from './checkout-post';
 import { cardSaveConsent } from './consent';
 import type { BillingFlags } from './flags';
-import { planChangeCreditStart, trialCarryOverStart } from './paynkolay-billing';
+import { planChangeCreditDays, planChangePeriodStart } from './paynkolay-billing';
 import { addPeriod, anchorFits, istanbulDayOfMonth, RENEWAL_POLICY, TERMINAL_STATES } from './renewal-policy';
 
 /**
@@ -200,26 +200,25 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
     from = sub.renewsAt;
     storedAnchor = sub.billingAnchorDay;
   } else {
-    // Paying during the trial: the paid period starts when the trial ends (settlement §11.2 e). A paying owner
-    // changing plan keeps the value of the unused days (planChangeCreditDays, same function as settlement).
-    const trialStart = trialCarryOverStart(user, now);
+    // While the trial end is ahead the paid period starts there (settlement §11.2 e, planChangePeriodStart), also for
+    // a change made after paying during the trial. A paying owner changing plan keeps the value of the unused days
+    // (planChangeCreditDays, same functions as settlement).
     const changing =
       !!sub &&
       (sub.subscriptionPlanId !== row.id ||
         (sub.extraBusinesses ?? 0) !== extraBusinesses ||
         !sameAddonModules(sub.addonModules, addonKeys));
-    const creditStart =
-      !trialStart && changing
-        ? planChangeCreditStart({
+    creditDays =
+      changing && sub
+        ? planChangeCreditDays({
             current: { ...sub, amount: sub.amount == null ? null : Number(sub.amount) },
             newAmount: amountMinor / 100,
             newCycle: cycle,
             now,
             trialEndsAt: user?.trialEndsAt ?? null,
           })
-        : null;
-    if (creditStart) creditDays = Math.round((creditStart.getTime() - now.getTime()) / (24 * 60 * 60_000));
-    from = trialStart ?? creditStart ?? now;
+        : 0;
+    from = planChangePeriodStart(user?.trialEndsAt, creditDays, now) ?? now;
   }
   const anchor = storedAnchor != null && anchorFits(storedAnchor, from) ? storedAnchor : istanbulDayOfMonth(from);
   const to = addPeriod(cycle, from, anchor);

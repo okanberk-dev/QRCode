@@ -12,7 +12,7 @@ import { PLAN_CATALOG } from '../src/lib/plan-catalog';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 import { renderTrialEnding } from '../src/lib/email/templates/trial-ending';
 import { renderUpgradeSuggestion } from '../src/lib/email/templates/upgrade-suggestion';
-import { trialCarryOverStart } from '../src/lib/billing/paynkolay-billing';
+import { planChangePeriodStart } from '../src/lib/billing/paynkolay-billing';
 
 // Conversion mails name the real plans: trial-ending shows the plan list, the
 // upgrade suggestion goes to entry-tier payers only, and paying during the
@@ -99,13 +99,14 @@ describe('plan data for conversion mails', () => {
     assert.equal(pickUpgradeOffer(plans('tr').filter((p) => p.id === 'starter'), 'starter', 1, 'tr'), null);
   });
 
-  it('starts the paid period at the trial end for an owner still on the trial', () => {
+  it('starts the paid period at the trial end while the trial end is ahead, paid or not', () => {
     const end = new Date('2027-03-15T09:00:00Z');
-    assert.equal(trialCarryOverStart({ plan: 'trial', trialEndsAt: end }, NOW)?.toISOString(), end.toISOString());
-    assert.equal(trialCarryOverStart({ plan: 'trial', trialEndsAt: new Date('2027-03-01T00:00:00Z') }, NOW), null, 'trial over');
-    assert.equal(trialCarryOverStart({ plan: 'monthly', trialEndsAt: end }, NOW), null, 'paid owner changing plan');
-    assert.equal(trialCarryOverStart({ plan: 'trial', trialEndsAt: null }, NOW), null);
-    assert.equal(trialCarryOverStart(null, NOW), null);
+    const DAY = 24 * 3600_000;
+    assert.equal(planChangePeriodStart(end, 0, NOW)?.toISOString(), end.toISOString());
+    assert.equal(planChangePeriodStart(end, 3, NOW)?.toISOString(), new Date(end.getTime() + 3 * DAY).toISOString(), 'days after the trial end');
+    assert.equal(planChangePeriodStart(new Date('2027-03-01T00:00:00Z'), 0, NOW), null, 'trial over');
+    assert.equal(planChangePeriodStart(new Date('2027-03-01T00:00:00Z'), 2, NOW)?.toISOString(), new Date(NOW.getTime() + 2 * DAY).toISOString());
+    assert.equal(planChangePeriodStart(null, 0, NOW), null);
   });
 });
 

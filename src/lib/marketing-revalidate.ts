@@ -150,6 +150,8 @@ export function revalidatePricing(): void {
     revalidatePath('/tr/features', 'layout');
     revalidatePath('/en/features', 'layout');
     revalidatePath('/[locale]/compare', 'page');
+    // /llms.txt prints plan, extra-business and module prices.
+    revalidatePath('/llms.txt');
   } catch (error) {
     console.error('[revalidatePricing]', error);
   }

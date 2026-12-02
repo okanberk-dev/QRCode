@@ -16,6 +16,7 @@ import { panelAccess } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
 import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree, panelOpensAfterMove } from '@/lib/free-tier-server';
 import { FREE_PLAN } from '@/lib/free-tier';
+import { PAID_USER_PLANS, applyModulesAfterPaidTrial } from '@/lib/plan-modules';
 import WorkspaceLapsedNotice from '@/components/auth/WorkspaceLapsedNotice';
 import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
@@ -185,6 +186,25 @@ export default async function DashboardLayout({
       const many = move === 'too_many_businesses' ? '&free=too_many' : '';
       redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired${many}`);
     }
+  }
+
+  // Paid during the trial: every module stayed on until the trial end; now the
+  // package and its paid add-ons apply (once; the daily cron does the same).
+  // Errors never block the panel.
+  if (
+    !isTeamMember &&
+    user.trialEndsAt &&
+    user.trialEndsAt.getTime() <= Date.now() &&
+    (PAID_USER_PLANS as readonly string[]).includes(user.plan ?? '')
+  ) {
+    const applied = await applyModulesAfterPaidTrial(user.id).catch((err) => {
+      console.error('[DashboardLayout] paid trial modules not applied', {
+        userId: user.id,
+        code: err instanceof Error ? err.name : 'unknown',
+      });
+      return null;
+    });
+    if (applied !== null) user = { ...user, trialEndsAt: null };
   }
 
   // §22 franchise destekli scope — sidebar workspace switcher + downstream

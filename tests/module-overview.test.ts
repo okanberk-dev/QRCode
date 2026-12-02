@@ -283,3 +283,39 @@ test('Google review management: included only in the package that has it', () =>
   assert.match(google.note ?? '', /Google erişimi/);
   assert.equal(google.cta, null);
 });
+
+test('package paid during the trial: in trial until the trial end, other modules say what follows', () => {
+  const trialEndsAt = new Date(NOW.getTime() + 4 * 86_400_000 + 3_600_000);
+  const base = cardSub('starter', ['loyalty']);
+  const o = buildModuleOverview(input({ ...base, user: { plan: 'monthly', trialEndsAt } }));
+  assert.equal(o.isTrial, true);
+  assert.equal(o.trialDaysLeft, 5);
+  assert.equal(o.planName, 'Başlangıç');
+  assert.equal(row(o, 'menu').status, 'included');
+  assert.equal(row(o, 'loyalty').status, 'addon');
+  const pulse = row(o, 'pulseAi');
+  assert.equal(pulse.status, 'trial');
+  assert.match(pulse.note ?? '', /^Deneme sonuna kadar açık; sonra aylık ₺\s?249 ile ekleyebilirsiniz\.$/);
+  assert.equal(pulse.cta?.kind, 'buy');
+  assert.equal(pulse.cta!.href, '/api/billing/paynkolay/checkout?planId=starter&cycle=monthly&locale=tr&modules=pulseAi,loyalty');
+  assert.equal(row(o, 'googleReviews').status, 'access_gated');
+});
+
+test('package paid during the trial: not sold alone → the plans that have it; English', () => {
+  const trialEndsAt = new Date(NOW.getTime() + 2 * 86_400_000);
+  const rows = MODULE_ADDON_CATALOG.map((r) => (r.key === 'surveys' ? { ...r, isActive: false } : r));
+  const base = cardSub('starter');
+  const tr = buildModuleOverview(input({ ...base, user: { plan: 'monthly', trialEndsAt }, addonRows: rows }));
+  assert.equal(row(tr, 'surveys').status, 'trial');
+  assert.equal(row(tr, 'surveys').note, 'Deneme sonuna kadar açık; sonra Büyüme ve Zincir paketlerinde var.');
+  const en = buildModuleOverview(input({ ...base, locale: 'en', user: { plan: 'monthly', trialEndsAt } }));
+  assert.match(row(en, 'pulseAi').note ?? '', /^On until the trial ends; then you can add it for /);
+});
+
+test('package paid during the trial: once the trial has ended the package applies as usual', () => {
+  const base = cardSub('starter');
+  const o = buildModuleOverview(input({ ...base, user: { plan: 'monthly', trialEndsAt: new Date(NOW.getTime() - 60_000) } }));
+  assert.equal(o.isTrial, false);
+  assert.equal(o.trialDaysLeft, null);
+  assert.equal(row(o, 'pulseAi').status, 'available');
+});

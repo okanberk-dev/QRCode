@@ -10,6 +10,7 @@ import { recordLoginRiskScore } from '@/lib/login-risk';
 import { handleOAuthSignIn, type OAuthDeps } from '@/lib/oauth';
 import { workspaceOwnerPlanForSignIn } from '@/lib/free-tier-server';
 import { createUserSessionForToken } from '@/lib/user-session';
+import { signupAttributionFromBody } from '@/lib/signup-attribution';
 
 const OAUTH_USER_SELECT = {
   id: true,
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = getClientIp(req.headers);
-    const { idToken, recaptchaToken, locale, intent } = await req.json();
+    const { idToken, recaptchaToken, locale, intent, signupSource } = await req.json();
     // The sign-in page sends `intent: 'login'`: an unknown Google e-mail is
     // then not turned into a business account (it may be a loyalty
     // customer, CLAUDE.md §61); the page offers "Kartlarıma git" or
@@ -90,6 +91,8 @@ export async function POST(req: NextRequest) {
             name: data.name,
             plan: 'trial',
             trialEndsAt: data.trialEndsAt,
+            // First-touch attribution (CLAUDE.md §31.6); only on account creation.
+            ...signupAttributionFromBody(signupSource),
           },
           select: OAUTH_USER_SELECT,
         });

@@ -9,9 +9,9 @@ import { trialNoteContent } from './module-notes';
 /**
  * One calm line on a module page during the 14-day trial (CLAUDE.md §5.2,
  * §15.2): the module is on now and is paid after the trial, with how to keep
- * it (a plan, or a plan plus the module). Links to the module list only:
- * paying during the trial turns the modules outside the bought plan off at
- * once, which the Modüller page explains before its buy buttons. Shows
+ * it (a plan, or a plan plus the module). Links to the module list, which
+ * shows the prices. Paying during the trial keeps the module on until the
+ * trial ends; the note then says what happens after it. Shows
  * nothing outside the trial, for viewers, while loading or on error
  * (src/components/dashboard/plan/module-notes.ts).
  */

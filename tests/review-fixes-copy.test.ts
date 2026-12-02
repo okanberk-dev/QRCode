@@ -125,7 +125,7 @@ test('no surface sells branch switching or the branch report as a plan feature',
     'src/components/marketing/PlanComparisonTable.tsx',
     'prisma/migrations/20261206090000_plan_catalog_refresh/migration.sql',
     'prisma/migrations/20261207090000_plan_extra_businesses/migration.sql',
-    'public/llms.txt',
+    'src/lib/seo/llms-txt.ts',
   ]) {
     const src = read(path);
     for (const claim of BRANCH_TOOL_CLAIMS) {

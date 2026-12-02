@@ -10,6 +10,7 @@
 //   4. Cohort retention BarChart (last N month signup, retainedActive +
 //      retainedTrial stacked)
 //   5. Setup funnel (signup → business → QR → first rating, from DB rows)
+//   6. Sign-up sources (first-touch source of the same signups, §31.6)
 //
 // Filter: dateRange chip (30d/90d/1y) + Export CSV button.
 // Server fetch: /api/admin/analytics/bi.
@@ -31,6 +32,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import {
+  signupSourceLabel,
+  SIGNUP_SOURCE_COLUMNS,
+  type SignupSourceRow,
+} from '@/lib/signup-sources-report';
 
 type Range = '30d' | '90d' | '1y';
 
@@ -78,6 +84,8 @@ interface BiSnapshot {
   cohort: CohortPoint[];
   /** Setup funnel (src/lib/activation-funnel.ts). */
   funnel: { windowDays: number; steps: FunnelStep[] };
+  /** Same signups by first-touch source (src/lib/signup-sources-report.ts). */
+  signupSources?: SignupSourceRow[];
   generatedAt: string;
 }
 
@@ -142,6 +150,11 @@ export function AdminBiSection() {
   const [snapshot, setSnapshot] = useState<BiSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Admin locale comes from <html lang> (ADMIN_LOCALE root layout, CLAUDE.md §52).
+  const [lang, setLang] = useState<'tr' | 'en'>('tr');
+  useEffect(() => {
+    setLang(document.documentElement.lang === 'en' ? 'en' : 'tr');
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -474,9 +487,77 @@ export function AdminBiSection() {
               </ol>
             )}
           </div>
+
+          {/* 6. SIGN-UP SOURCES — the same signups by first-touch source
+              (utm, our QR generator / blog, referrer host; CLAUDE.md §31.6). */}
+          <SignupSourcesCard
+            rows={snapshot.signupSources ?? []}
+            windowDays={snapshot.funnel.windowDays}
+            lang={lang}
+          />
         </div>
       )}
     </section>
+  );
+}
+
+function SignupSourcesCard({
+  rows,
+  windowDays,
+  lang,
+}: {
+  rows: SignupSourceRow[];
+  windowDays: number;
+  lang: 'tr' | 'en';
+}) {
+  const cols = SIGNUP_SOURCE_COLUMNS[lang];
+  const total = rows.reduce((acc, r) => acc + r.signups, 0);
+  const isTr = lang === 'tr';
+  return (
+    <div className="bz-card p-5 sm:p-6 lg:col-span-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="pn-card-title text-pn-ink">{isTr ? 'Kayıt kaynakları' : 'Sign-up sources'}</h3>
+        <span className="pn-change pn-change--flat">
+          <Users size={13} aria-hidden="true" />
+          {total}
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] text-[#9A9A9A]">
+        {isTr
+          ? `Son ${windowDays} günde kaydolan işletme sahiplerinin ilk geldiği yer. Kaynak yalnız çerez izni verenlerde saklanır; izin yoksa kayıt sayfasının kendi bağlantısı kullanılır.`
+          : `Where owners who signed up in the last ${windowDays} days first came from. The source is kept only with cookie consent; without it, the sign-up page's own link is used.`}
+      </p>
+      {rows.length === 0 ? (
+        <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-[#737373]">
+          {isTr ? 'Bu dönemde yeni kayıt yok' : 'No sign-ups in this period'}
+        </p>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-[13px]">
+            <thead>
+              <tr className="text-left text-[12px] text-[#9A9A9A]">
+                <th className="px-4 py-2 font-medium">{cols.source}</th>
+                <th className="px-4 py-2 text-right font-medium">{cols.signups}</th>
+                <th className="px-4 py-2 text-right font-medium">{cols.withQr}</th>
+                <th className="px-4 py-2 text-right font-medium">{cols.withRating}</th>
+                <th className="px-4 py-2 text-right font-medium">{cols.paid}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.source} className="border-t border-[#EBEBEB]">
+                  <td className="px-4 py-2.5 font-medium text-pn-ink">{signupSourceLabel(row.source, lang)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-pn-ink">{row.signups}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.withQr}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.withRating}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.paid}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 

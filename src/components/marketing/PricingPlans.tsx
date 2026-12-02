@@ -74,7 +74,7 @@ const COPY = {
     addonsHintTrial:
       '14 günlük denemede bu modüller de açıktır. Deneme bitince bu pakette olmayanı seçip paketle birlikte ödersiniz.',
     addonsHintTrialOwner:
-      'Denemenizde bu modüller de açık. Deneme sırasında ödeme yaparsanız seçmediğiniz modüller hemen kapanır; ödenen dönem deneme bitince başlar.',
+      'Denemenizde bu modüller de açık. Deneme sırasında ödeme yaparsanız modüllerin hepsi deneme sonuna kadar açık kalır; paketiniz ve seçtiğiniz ek modüller deneme bitince başlar.',
     addonChip: (name: string, price: string) => `${name} · ${price}/ay`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Seçtiğiniz ek modüller fiyata dahil: +${price}${yearly ? '/yıl' : '/ay'}`,
@@ -130,7 +130,7 @@ const COPY = {
     addonsHintTrial:
       'These modules are also on during the 14-day trial. After it, pick the ones this plan does not include and pay for them with the plan.',
     addonsHintTrialOwner:
-      'These modules are on in your trial. If you pay during the trial, the modules you do not pick turn off right away; the paid period starts when the trial ends.',
+      'These modules are on in your trial. If you pay during the trial, every module stays on until the trial ends; your plan and the add-ons you pick start when it ends.',
     addonChip: (name: string, price: string) => `${name} · ${price}/mo`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Your add-on modules are in the price: +${price}${yearly ? '/yr' : '/mo'}`,

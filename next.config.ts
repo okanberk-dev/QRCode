@@ -534,9 +534,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // DB-driven prices (ISR 1 h, revalidated on plan saves): browsers re-check, the CDN keeps it an hour.
         source: '/llms.txt',
         headers: [
-          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+          { key: 'Cache-Control', value: 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' },
         ],
       },
     ];

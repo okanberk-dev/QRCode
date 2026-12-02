@@ -295,7 +295,7 @@ describe('billing settlement against PostgreSQL', { skip }, () => {
     assert.deepEqual([s?.renewsAt?.toISOString(), s?.billingAnchorDay], ['2027-04-20T09:00:00.000Z', 20]);
   });
 
-  it('paying during the trial keeps the remaining trial days; a paid owner changing plan still restarts from now', async () => {
+  it('paying during the trial keeps the remaining trial days, also for a change made after paying during it', async () => {
     const now = new Date('2027-03-10T09:00:00Z');
     // trial with 5 days left, no subscription row yet: the paid month starts at the trial end
     const trialing = await user();
@@ -314,12 +314,17 @@ describe('billing settlement against PostgreSQL', { skip }, () => {
     await db.user.update({ where: { id: ended }, data: { trialEndsAt: new Date('2027-03-01T09:00:00Z') } });
     await settlePaynkolayPayment(await payment(ended), ok('REF-TRIAL-OVER'), deps(now));
     assert.equal((await subOf(ended))?.renewsAt?.toISOString(), '2027-04-10T09:00:00.000Z');
-    // a paying owner (plan no longer 'trial') changing plan: from now, no carry-over (no proration either)
+    // paid during the trial, then a plan change before the trial ends: still from the trial end (no amount on the
+    // old row, so no carried-over days), and the trial end is kept
     const paying = await user();
     await db.user.update({ where: { id: paying }, data: { plan: 'monthly', trialEndsAt: new Date('2027-03-15T09:00:00Z') } });
     await sub(paying, { renewsAt: new Date('2027-03-20T09:00:00Z'), billingAnchorDay: 20, subscriptionPlanId: otherPlanId });
     await settlePaynkolayPayment(await payment(paying), ok('REF-PLAN-CHANGE'), deps(now));
-    assert.equal((await subOf(paying))?.renewsAt?.toISOString(), '2027-04-10T09:00:00.000Z');
+    assert.equal((await subOf(paying))?.renewsAt?.toISOString(), '2027-04-15T09:00:00.000Z');
+    assert.equal(
+      (await db.user.findUnique({ where: { id: paying }, select: { trialEndsAt: true } }))?.trialEndsAt?.toISOString(),
+      '2027-03-15T09:00:00.000Z',
+    );
   });
 
   it('two concurrent first settles for an owner without a subscription row both count (no silent overwrite)', async () => {

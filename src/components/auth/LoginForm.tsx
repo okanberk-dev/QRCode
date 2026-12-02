@@ -1,6 +1,7 @@
 'use client';
 
 import { readNextParam, withNext } from '@/lib/safe-next';
+import { signupTouchForRegister } from '@/lib/signup-source';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -92,7 +93,14 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
       res = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken, recaptchaToken, locale, intent }),
+        body: JSON.stringify({
+          idToken,
+          recaptchaToken,
+          locale,
+          intent,
+          // Only a new business account stores it (CLAUDE.md §31.6).
+          ...(intent === 'register' ? { signupSource: signupTouchForRegister() } : {}),
+        }),
       });
       data = await res.json();
     } catch {

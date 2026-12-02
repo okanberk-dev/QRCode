@@ -16,7 +16,7 @@ import { SITE_URL } from '@/lib/site';
 import { planLapse } from '@/lib/workspace-access';
 import { buildHostedCheckout, getPaynkolayConfig } from '@/lib/payment/paynkolay';
 import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
-import { planChangeCreditDays, planChangeCreditStart, trialCarryOverStart } from '@/lib/billing/paynkolay-billing';
+import { planChangeCreditDays, planChangePeriodStart } from '@/lib/billing/paynkolay-billing';
 import { withServerTiming } from '@/lib/server-timing';
 import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules, parseAddonModulesParam, sameAddonModules } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
@@ -188,8 +188,9 @@ async function handleGET(req: NextRequest) {
     now,
     trialEndsAt: ownerState?.trialEndsAt ?? null,
   } as const;
-  const creditDays = isChange && !trialCarryOverStart(ownerState, now) ? planChangeCreditDays(creditInput) : 0;
-  const creditStart = creditDays > 0 ? planChangeCreditStart(creditInput) : null;
+  // Same start as settlement: a change made while the trial end is ahead starts at the trial end (plus the days).
+  const creditDays = isChange ? planChangeCreditDays(creditInput) : 0;
+  const creditStart = creditDays > 0 ? planChangePeriodStart(ownerState?.trialEndsAt, creditDays, now) : null;
 
   const returnUrl = `${SITE_URL}/api/billing/paynkolay/return`;
   const { action, fields } = buildHostedCheckout(cfg, {
