@@ -3,16 +3,23 @@
 import { Lock, Sparkles } from 'lucide-react';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import type { ModuleLock } from '@/lib/plan-upsell';
-import { usePlanLock } from './usePlanContext';
+import type { ModuleOverviewCta } from '@/lib/module-overview';
+import { usePlanContext, usePlanLock } from './usePlanContext';
+import { useModuleOverview } from './useModuleOverview';
+import { lockedBuyRoute, wantsLockedBuyRoute } from './module-notes';
 
 /**
  * Notice for a plan module that is off for a business (CLAUDE.md §5.2). It
  * names a plan and price only when a plan really turns the module on
  * (src/lib/plan-upsell.ts). An owner who pays for a package by card is first
  * offered the module alone as an add-on ("Bu modülü ekleyin · ₺249/ay"), with
- * the plans as the second button. Otherwise it asks the owner to write to us, a
- * team member to ask the owner, and shows nothing to viewers. The screen
- * around it stays read-only; this only explains why.
+ * the plans as the second button. An owner without an active package (free
+ * plan, ended trial or period, no subscription) gets the buy route from
+ * /api/billing/modules first when there is one (a plan, or a plan plus this
+ * module; the label carries the price), with the plans second. Otherwise it
+ * asks the owner to write to us, a team member to ask the owner, and shows
+ * nothing to viewers. The screen around it stays read-only; this only
+ * explains why.
  */
 
 export type LockedModule =
@@ -150,6 +157,41 @@ function noticeCopy(
   }
 }
 
+/**
+ * Puts the overview's buy call to action first (an owner without an active
+ * package, CLAUDE.md §5.2). Its label already names what is bought and the
+ * price; the plans stay as the second button.
+ */
+function withBuyRoute(
+  copy: Copy,
+  buy: ModuleOverviewCta,
+  lock: ModuleLock,
+  module: LockedModule,
+  locale: 'tr' | 'en',
+  businessName?: string,
+): Copy {
+  const tr = locale === 'tr';
+  const plans = { label: tr ? 'Paketleri görün' : 'See plans', href: `/${locale}/dashboard/account?section=billing` };
+  let body = copy.body;
+  if (lock.kind === 'contact') {
+    // The contact text says "write to us"; with a way to buy it, say that instead.
+    const label = MODULE_LABEL[module][locale];
+    const plural = PLURAL_MODULES.has(module);
+    const name = businessName?.trim();
+    body = tr
+      ? `${label} paketinizde yok. Ödeme yaptığınızda ${name ? `${name} için` : 'bu işletmede'} hemen açılır.`
+      : `${label} ${plural ? 'are' : 'is'} not in your plan. Pay and ${plural ? 'they turn' : 'it turns'} on ${
+          name ? `for ${name}` : 'for this business'
+        } right away.`;
+  }
+  return {
+    ...copy,
+    body,
+    action: { label: buy.label, href: buy.href, nofollow: true },
+    secondary: plans,
+  };
+}
+
 interface PlanLockedNoticeProps {
   module: LockedModule;
   locale: 'tr' | 'en';
@@ -168,30 +210,52 @@ interface PlanLockedNoticeProps {
   className?: string;
 }
 
-export default function PlanLockedNotice({
-  module,
-  locale,
-  variant = 'card',
-  businessName,
-  note,
-  showForViewers = false,
-  surface = 'canvas',
-  className = '',
-}: PlanLockedNoticeProps) {
+export default function PlanLockedNotice(props: PlanLockedNoticeProps) {
+  const { module, locale, variant = 'card', businessName, showForViewers = false, className = '' } = props;
   const { ready, lock, isTrial } = usePlanLock(module, locale);
-  const Icon = AI_MODULES.has(module) ? Sparkles : Lock;
+  const plan = usePlanContext(locale).data?.plan ?? null;
 
-  if (!ready) {
-    return (
-      <div
-        aria-busy="true"
-        className={`bz-skeleton ${variant === 'card' ? 'h-[132px] rounded-[24px]' : 'h-[56px] rounded-[16px]'} ${className}`}
-      />
-    );
-  }
+  if (!ready) return <NoticeSkeleton variant={variant} className={className} />;
 
   const copy = noticeCopy(lock, module, locale, isTrial, businessName, showForViewers);
   if (!copy) return null;
+
+  // An owner without an active package: ask the module list for a buy route.
+  if (wantsLockedBuyRoute({ lockKind: lock.kind, isTrial, planStatus: plan?.status ?? null })) {
+    return <NoticeWithBuyRoute {...props} copy={copy} lock={lock} isTrial={isTrial} planStatus={plan?.status ?? null} />;
+  }
+  return <NoticeView {...props} copy={copy} />;
+}
+
+function NoticeSkeleton({ variant = 'card', className = '' }: { variant?: 'card' | 'inline'; className?: string }) {
+  return (
+    <div
+      aria-busy="true"
+      className={`bz-skeleton ${variant === 'card' ? 'h-[132px] rounded-[24px]' : 'h-[56px] rounded-[16px]'} ${className}`}
+    />
+  );
+}
+
+function NoticeWithBuyRoute(
+  props: PlanLockedNoticeProps & { copy: Copy; lock: ModuleLock; isTrial: boolean; planStatus: string | null },
+) {
+  const { module, locale, businessName, copy, lock, isTrial, planStatus } = props;
+  const { data, isLoading } = useModuleOverview(locale);
+  // Wait for the answer so the first button does not change under the cursor.
+  if (isLoading) return <NoticeSkeleton variant={props.variant} className={props.className} />;
+  const buy = lockedBuyRoute({ module, lockKind: lock.kind, isTrial, planStatus, overview: data });
+  return <NoticeView {...props} copy={buy ? withBuyRoute(copy, buy, lock, module, locale, businessName) : copy} />;
+}
+
+function NoticeView({
+  module,
+  variant = 'card',
+  note,
+  surface = 'canvas',
+  className = '',
+  copy,
+}: PlanLockedNoticeProps & { copy: Copy }) {
+  const Icon = AI_MODULES.has(module) ? Sparkles : Lock;
 
   const primary = copy.action ? (
     <a href={copy.action.href} rel={copy.action.nofollow ? 'nofollow' : undefined} className="bz-btn-primary">

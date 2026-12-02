@@ -52,6 +52,8 @@ import PendingTasks from '@/components/dashboard/PendingTasks';
 import { buildPendingTasks } from '@/lib/dashboard-tasks';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import SinceBuazeCard from '@/components/dashboard/SinceBuazeCard';
+import ModulesHomeCard from '@/components/dashboard/modules/ModulesHomeCard';
+import { loadModuleOverview } from '@/lib/module-overview-server';
 import { buildSinceBuaze } from '@/lib/since-buaze';
 
 // TrendsChart taşır 'use client' direktifini — server-side pre-render
@@ -150,6 +152,19 @@ async function renderDashboardPage({
     role: payload.role,
     email: payload.email,
   });
+  // Paid modules card (owners only): server data so the card does not pop
+  // in after load (§40.10). Started now, awaited where the card renders.
+  const modulesOverview =
+    identity.role === 'restaurant_owner'
+      ? loadModuleOverview({ ownerId: identity.userId, role: 'owner', locale: locale === 'en' ? 'en' : 'tr' }).catch(
+          (error: unknown) => {
+            console.error('[dashboard] module overview failed', {
+              message: error instanceof Error ? error.message : String(error),
+            });
+            return undefined;
+          },
+        )
+      : Promise.resolve(undefined);
   const userRow = await getPanelUser(identity.userId);
   if (!userRow) redirect(`/${locale}/auth/login`);
   // Includes `aiAnalyticsEnabled` (§5.2 — admin master flag; AI tema
@@ -1289,6 +1304,14 @@ async function renderDashboardPage({
                 ))}
               </ul>
             </section>
+          )}
+          {/* Paid modules: what the trial / free plan turns off and what an add-on costs (§5.2, §15.2). Owners only. */}
+          {hasRestaurant && !isTeamMember && (
+            <ModulesHomeCard
+              locale={locale === 'en' ? 'en' : 'tr'}
+              initialData={await modulesOverview}
+              className="order-3 lg:order-none"
+            />
           )}
           {hasLeftColumn && activityFeed}
         </div>

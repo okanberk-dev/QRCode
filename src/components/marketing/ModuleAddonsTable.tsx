@@ -30,8 +30,8 @@ const COPY = {
     inNone: 'Yalnız ek modül olarak',
     notes: [
       'Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır.',
-      '14 günlük ücretsiz denemede modüller açıktır; kart gerekmez.',
-      'Önce bir paketi kartla ödersiniz, modülleri sonra panelde Hesabım → Plan ve faturalama bölümünden eklersiniz.',
+      '14 günlük ücretsiz denemede modüller açıktır; deneme bitince paketinizde olmayan modül aylık ücretlidir.',
+      'Modülü yukarıdaki paket kartında seçip paketle birlikte ödersiniz; paketiniz varsa panelde Hesabım → Plan ve faturalama bölümünden de eklersiniz.',
       'Yıllık ödemede modül de 10 ayın fiyatıdır. Fiyatlar KDV dahildir.',
     ],
   },
@@ -45,8 +45,8 @@ const COPY = {
     inNone: 'Only as an add-on',
     notes: [
       'A module you add turns on for every business in your account.',
-      'Modules are on during the 14-day free trial; no card needed.',
-      'Pay for a plan by card first, then add modules in the panel under Account → Plan & billing.',
+      'Modules are on during the 14-day free trial; after it, a module your plan does not include has a monthly price.',
+      'Pick a module on a plan card above and pay for it with the plan; with a plan already, you can also add it in the panel under Account → Plan & billing.',
       'With yearly payment a module also costs the price of 10 months. Card payments are charged in Turkish lira.',
     ],
   },

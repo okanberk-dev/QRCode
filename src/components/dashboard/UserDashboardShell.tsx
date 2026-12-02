@@ -6,7 +6,7 @@ import Link from '@/components/navigation/IntentLink';
 import { useIdlePrefetch } from '@/components/navigation/useIdlePrefetch';
 import nextDynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BadgeCheck, BarChart3, Bell, BookOpen, ClipboardCheck, ClipboardList, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
+import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
 import TrialBanner from './TrialBanner';
@@ -371,6 +371,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       feedbacks: isClinicMode ? (isTr ? 'Hasta geri bildirimleri' : 'Patient feedback') : (isTr ? 'Yorumlar' : 'Reviews'),
       googleReviews: isTr ? 'Google Yorumları' : 'Google Reviews',
       googleProfile: isTr ? 'Google İşletme Profili' : 'Google Business Profile',
+      // Plan modules with their prices (CLAUDE.md §5.2, §15.2); not business-scoped.
+      modules: isTr ? 'Modüller' : 'Modules',
       analytics: isTr ? 'Analitik' : 'Analytics',
       restaurants: isClinicMode ? (isTr ? 'Klinikler' : 'Clinics') : (isTr ? 'İşletmeler' : 'Locations'),
       qr: 'QR',
@@ -443,6 +445,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     // "Yönetim" (sidebar): Google İşletme Profili first, then the links and
     // the businesses (`isManagePage` keeps the three out of the top row).
     { type: 'item', href: `/${locale}/dashboard/google-profile`, icon: BadgeCheck, label: copy.googleProfile },
+    { type: 'item', href: `/${locale}/dashboard/modules`, icon: Blocks, label: copy.modules },
     { type: 'item', href: `/${locale}/dashboard/platforms`, icon: Plug, label: copy.integrations },
     { type: 'item', href: `/${locale}/dashboard/restaurants`, icon: Store, label: copy.restaurants },
     {
@@ -491,6 +494,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       const isPlatforms = item.href.endsWith('/platforms');
       const isBusinesses = item.href.endsWith('/restaurants');
       const isGoogleProfile = item.href.endsWith('/google-profile');
+      const isModules = item.href.endsWith('/modules');
       return {
         type: 'link' as const,
         ...navLink(item.href),
@@ -501,7 +505,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           : isGoogleProfile
             ? (isTr ? 'Google profili' : 'Google profile')
             : undefined,
-        secondary: isPlatforms || isBusinesses || isGoogleProfile,
+        secondary: isPlatforms || isBusinesses || isGoogleProfile || isModules,
       };
     }
     return {
@@ -526,7 +530,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   ];
   // Top row: the daily pages. Sidebar: management, tools and account, all
   // with their names visible (folds to icons below 1440px).
-  const isManagePage = (href: string) => /\/dashboard\/(google-profile|platforms|restaurants)(\?|$)/.test(href);
+  const isManagePage = (href: string) => /\/dashboard\/(google-profile|modules|platforms|restaurants)(\?|$)/.test(href);
   const topEntries = panoEntries.filter((entry) => entry.type === 'link' && !isManagePage(entry.href));
   const manageItems = panoEntries.flatMap((entry) =>
     entry.type === 'link' && isManagePage(entry.href)
@@ -857,6 +861,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           { href: `/${locale}/dashboard/feedbacks`, label: copy.feedbacks, keywords: ['yorum', 'review', 'feedback', 'inbox'] },
           { href: `/${locale}/dashboard/google-reviews`, label: copy.googleReviews, keywords: ['google', 'yorum', 'review', 'feedback'] },
           { href: `/${locale}/dashboard/google-profile`, label: copy.googleProfile, keywords: ['google', 'profil', 'profile', 'işletme', 'business', 'sağlık', 'health', 'maps', 'harita'] },
+          { href: `/${locale}/dashboard/modules`, label: copy.modules, keywords: ['modül', 'modul', 'module', 'ek modül', 'add-on', 'addon', 'fiyat', 'price', 'paket', 'plan', 'sadakat', 'pulse', 'anket', 'menü'] },
           { href: `/${locale}/dashboard/qr`, label: copy.qr, keywords: ['qr', 'kod', 'code'] },
           { href: `/${locale}/dashboard/analytics`, label: copy.analytics, keywords: ['analitik', 'rapor', 'analytics', 'report'] },
           { href: `/${locale}/dashboard/restaurants`, label: copy.restaurants, keywords: ['işletme', 'konum', 'lokasyon', 'restoran', 'location'] },

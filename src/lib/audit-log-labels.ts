@@ -142,6 +142,7 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   'admin.plans.update': { tr: 'Paket güncellendi', en: 'Plan updated' },
   'admin.plans.delete': { tr: 'Paket silindi', en: 'Plan deleted' },
   'admin.plans.seed': { tr: 'Önerilen paket yapısı uygulandı', en: 'Recommended plan lineup applied' },
+  'admin.module_addons.update': { tr: 'Ek modül fiyatları güncellendi', en: 'Add-on module prices updated' },
   'owner.google.review.reply_delete': { tr: 'Google yorum yanıtı silindi', en: 'Google review reply deleted' },
   'owner.google.review.bulk_reply_start': { tr: 'Google yorumlarına toplu yanıt başlatıldı', en: 'Bulk Google reply started' },
   'owner.google.review.bulk_reply_sent': { tr: 'Google yorumuna toplu yanıtla yanıt verildi', en: 'Google review replied (bulk)' },

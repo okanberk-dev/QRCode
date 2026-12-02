@@ -14,6 +14,7 @@ import type { MenuNudges } from '../menu-status';
 import type { RestaurantShape } from '../menu-types';
 import { STATUS_TEXT_COLUMN } from './status-layout';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
+import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 
 export type MenuStepId = 'category' | 'items' | 'publish';
 export type MenuLockReason = 'locked' | 'viewer' | null;
@@ -279,6 +280,8 @@ export function MenuStatusCard({
         )}
         {/* No nudge row when live: the filter chips right below carry the same counts and
             "Tükendi" brings the one-tap "Hepsini satışa aç" (ContextBar). */}
+        {/* During the trial: the menu is paid afterwards and how to keep it. */}
+        <ModuleTrialNote module="menu" locale={isTr ? 'tr' : 'en'} className="mt-3" />
       </section>
     );
   }
@@ -371,6 +374,7 @@ export function MenuStatusCard({
         </p>
       )}
       {nudgeRow()}
+      <ModuleTrialNote module="menu" locale={isTr ? 'tr' : 'en'} className="mt-3" />
     </>,
   );
 }

@@ -29,6 +29,7 @@ import {
 import { ProgressBar } from '@/components/ui';
 import { PanoNumber } from '@/components/panel/pano/PanoNumber';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
+import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import { resolveRestaurantPlaceId } from '@/lib/google-places';
 import {
   placesFactsFromProfile,
@@ -520,6 +521,8 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
 
       {/* AI analysis */}
       <div className="border-t border-pn-line pt-5">
+        {/* During the trial: AI analytics is paid afterwards and how to keep it. */}
+        {!data.aiLocked && <ModuleTrialNote module="aiAnalytics" locale={locale === 'en' ? 'en' : 'tr'} className="mb-4" />}
         {data.aiLocked ? (
           // `showForViewers`: a read-only viewer still gets one line instead
           // of an empty strip under the divider.

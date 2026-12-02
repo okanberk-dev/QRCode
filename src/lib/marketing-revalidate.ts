@@ -147,8 +147,31 @@ export function revalidatePricing(): void {
     // 'layout' type hits every page under /[locale]/features (Next derives a
     // `/[locale]/features/layout` tag for each, with or without a layout file).
     revalidatePath('/[locale]/features', 'layout');
+    revalidatePath('/tr/features', 'layout');
+    revalidatePath('/en/features', 'layout');
     revalidatePath('/[locale]/compare', 'page');
   } catch (error) {
     console.error('[revalidatePricing]', error);
+  }
+}
+
+/**
+ * After an admin edits add-on module prices (PUT /api/admin/module-addons,
+ * CLAUDE.md §5.2, §15.2): every marketing page that prints an add-on price,
+ * in both locales. /pricing (plan card chips, add-on table, comparison table,
+ * FAQ), the homepage (HomePricing "modules from ₺…/month") and the feature
+ * pages (FeaturePageLayout plan note "… or add it to Başlangıç for ₺…/month")
+ * — revalidatePricing covers all of them; the home page is also refreshed
+ * as a whole tree here because HomePricing sits inside it. Fail-soft.
+ */
+export function revalidateModuleAddonPrices(): void {
+  revalidatePricing();
+  try {
+    revalidatePath('/[locale]', 'page');
+    revalidatePath('/tr', 'page');
+    revalidatePath('/en', 'page');
+    revalidatePath('/[locale]/features/[...]', 'page');
+  } catch (error) {
+    console.error('[revalidateModuleAddonPrices]', error);
   }
 }

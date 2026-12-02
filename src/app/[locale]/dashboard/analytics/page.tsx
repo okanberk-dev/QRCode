@@ -43,6 +43,7 @@ function makeZonedDayHour(timeZone: string) {
 import { AnalyticsKpiGrid } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
 import { AiInsightsCard } from '@/components/dashboard/analytics/AiInsightsCard';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
+import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import { ChannelDistributionMini } from '@/components/dashboard/analytics/ChannelDistributionMini';
 // Stage 66 §38.147 — HANDOFF AnalyticsDesktop redesign component'ları:
 // MainTrendChart (stacked area + crosshair tooltip), SentimentDonut (SVG arc
@@ -733,6 +734,8 @@ async function renderAnalyticsPage({
       {/* Channel breakdown only means something across platforms: with a
           platform filter it is hidden, but sentiment + top mentions stay
           (they used to disappear with it). */}
+      {/* During the trial: AI analytics (top mentions, insights) is paid afterwards. */}
+      {aiAnalyticsAvailable && <ModuleTrialNote module="aiAnalytics" locale={isTr ? 'tr' : 'en'} />}
       <div
         className={`grid gap-2.5 ${
           showPlatformShare ? 'lg:grid-cols-[1.4fr_1fr_1fr]' : 'lg:grid-cols-2'

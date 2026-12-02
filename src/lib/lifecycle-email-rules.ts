@@ -23,6 +23,7 @@ import {
   sendFirstFeedbackTipsEmail,
   sendUpgradeSuggestionEmail,
 } from './email';
+import { ownerModuleKeys } from './plan-modules';
 import {
   isEntryTierSubscription,
   pickUpgradeOffer,
@@ -93,6 +94,29 @@ export interface LifecycleResult {
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** upgrade_suggestion: QR ratings of the business before the next plan is suggested. */
 export const UPGRADE_MIN_RATINGS = 50;
+
+/**
+ * A billing subscription row → MailSubscription. Add-on modules count only on
+ * a card-paid (`paynkolay`) subscription, the same rule as the module switches
+ * (applyPlanModulesForOwner).
+ */
+export function toMailSubscription(row: {
+  status: string;
+  renewsAt: Date | null;
+  source: string | null;
+  addonModules: readonly string[] | null;
+  subscriptionPlan: { id: string; moduleKeys: readonly string[]; modulesManaged: boolean } | null;
+}): MailSubscription {
+  const plan = row.subscriptionPlan;
+  return {
+    status: row.status,
+    renewsAt: row.renewsAt,
+    plan,
+    ownerModuleKeys: plan
+      ? ownerModuleKeys(plan.moduleKeys, row.source === 'paynkolay' ? row.addonModules : [])
+      : null,
+  };
+}
 
 async function defaultLoadPlans(locale: 'tr' | 'en'): Promise<readonly MailPlan[]> {
   const { getActivePlans } = await import('./subscription-plans');
@@ -370,21 +394,22 @@ export async function buildLifecycleContexts(
   const feedbackByRestaurant = new Map(
     feedbackGroups.map((g) => [g.restaurantId, g._count._all]),
   );
-  // upgrade_suggestion: the owner's subscription and its linked plan modules.
+  // upgrade_suggestion: the owner's subscription, its linked plan modules and
+  // the add-ons paid by card (an owner who bought Pulse AI or the loyalty card
+  // on top of Başlangıç is not asked to upgrade for them).
   const subscriptions = await prisma.billingSubscription.findMany({
     where: { userId: { in: users.map((u) => u.id) } },
     select: {
       userId: true,
       status: true,
       renewsAt: true,
+      source: true,
+      addonModules: true,
       subscriptionPlan: { select: { id: true, moduleKeys: true, modulesManaged: true } },
     },
   });
   const subscriptionByUser = new Map<string, MailSubscription>(
-    subscriptions.map((sub) => [
-      sub.userId,
-      { status: sub.status, renewsAt: sub.renewsAt, plan: sub.subscriptionPlan },
-    ]),
+    subscriptions.map((sub) => [sub.userId, toMailSubscription(sub)]),
   );
 
   const contexts: LifecycleApplyParams[] = [];
