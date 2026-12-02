@@ -2,9 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Check, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Building2, Check, Minus, Plus, Sparkles } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
-import { businessCountLabel, extraBusinessYearlyPrice } from '@/lib/plan-catalog';
+import {
+  FRANCHISE_CONTACT_PATH,
+  SELF_SERVE_MAX_BUSINESSES,
+  businessCountLabel,
+  extraBusinessYearlyPrice,
+} from '@/lib/plan-catalog';
 import { effectiveMonthlyPrice, extrasNeeded, formatAddonPrice } from '@/lib/plan-offer';
 import {
   addonModulesMonthlyTry,
@@ -51,7 +56,7 @@ const COPY = {
     perMonth: '/ay',
     vatIncluded: ' · KDV dahil',
     free: 'Ücretsiz',
-    recommended: 'ÖNERİLEN',
+    recommended: 'EN ÇOK TERCİH EDİLEN',
     trial: '14 gün ücretsiz deneyin',
     subscribe: 'Kartla öde',
     continuePlan: (price: string) => `Bu paketle devam et · ${price}`,
@@ -95,7 +100,19 @@ const COPY = {
     listPrice: 'Liste fiyatı',
     yearlyTotal: (v: string) => `Yıllık toplam ${v}`,
     yearlySaving: (n: number) => `aylık ödemeye göre %${n} daha az`,
-    enterprise: (n: number) => `Paketler en çok ${n} işletmeyi kapsar; daha fazlası için size özel fiyat almak üzere bize yazın.`,
+    enterprise: (n: number) => `${n} işletmeden fazlası ya da franchise yapınız için görüşme planlayın; fiyatı şube sayınıza göre birlikte belirleyelim.`,
+    perBusiness: '/ işletme / ay',
+    perBusinessShort: 'işletme başına',
+    totalLabel: 'Toplam',
+    totalMonthly: (count: string, v: string) => `${count} · ${v}/ay`,
+    totalYearly: (count: string, v: string) => `${count} · ${v}/yıl`,
+    perBusinessNote: (unit: string, max: number) =>
+      `Her işletme ${unit}/ay eklenir. ${max} işletmeden fazlası için Franchise.`,
+    franchiseBadge: 'KURUMSAL',
+    franchisePrice: 'Size özel fiyat',
+    franchiseSub: 'Şube sayınıza ve ihtiyacınıza göre görüşmede belirlenir.',
+    franchiseCta: 'Görüşme planlayın',
+    franchiseNote: 'Genellikle 1 iş günü içinde dönüş yaparız.',
   },
   en: {
     heading: 'Plan options',
@@ -105,7 +122,7 @@ const COPY = {
     perMonth: '/mo',
     vatIncluded: ' · VAT included',
     free: 'Free',
-    recommended: 'RECOMMENDED',
+    recommended: 'MOST POPULAR',
     trial: 'Start 14-day free trial',
     subscribe: 'Pay by card',
     continuePlan: (price: string) => `Continue with this plan · ${price}`,
@@ -151,7 +168,19 @@ const COPY = {
     listPrice: 'List price',
     yearlyTotal: (v: string) => `${v} billed per year`,
     yearlySaving: (n: number) => `${n}% less than paying monthly`,
-    enterprise: (n: number) => `Plans cover up to ${n} businesses; for more, write to us for a custom price.`,
+    enterprise: (n: number) => `More than ${n} businesses or a franchise? Book a meeting and we will price it by your branches.`,
+    perBusiness: '/ business / mo',
+    perBusinessShort: 'per business',
+    totalLabel: 'Total',
+    totalMonthly: (count: string, v: string) => `${count} · ${v}/mo`,
+    totalYearly: (count: string, v: string) => `${count} · ${v}/yr`,
+    perBusinessNote: (unit: string, max: number) =>
+      `Each business adds ${unit}/mo. More than ${max} businesses: Franchise.`,
+    franchiseBadge: 'ENTERPRISE',
+    franchisePrice: 'Custom price',
+    franchiseSub: 'Agreed in a meeting, based on your branches and needs.',
+    franchiseCta: 'Book a meeting',
+    franchiseNote: 'We usually reply within one business day.',
   },
 } as const;
 
@@ -492,9 +521,17 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                 : yearlyMonthlyOf(p);
           // Turkish page: TRY, the currency PayNKolay charges. English: USD.
           const fmt = (v: number) => (p.tryPrices ? formatTry(v, locale) : formatUsd(v));
-          // "Ritim" plan cards: all light; the featured one gets a 2 px brand border + flag.
-          const dark = false;
-          const featured = p.isFeatured;
+          // Premium cards (2026-12): the featured plan is a graphite card with
+          // lime accents; Franchise (contact sales) shows no price and books a meeting.
+          const featured = p.isFeatured && !p.contactSales;
+          const dark = featured;
+          const contact = p.contactSales === true;
+          // Per-business pricing: one business in the plan price and every
+          // further business at the same price (CLAUDE.md §15.2).
+          const perBusiness =
+            canAddBusinesses && p.maxBusinesses === 1 && unit != null && unit === effectiveMonthlyPrice(p);
+          const businessTotal = (p.maxBusinesses ?? 0) + extras;
+          const unitPrice = billing === 'monthly' ? effectiveMonthlyPrice(p) : yearlyMonthlyOf(p);
 
           const trialPrimary = isTrialHref(p.buttonHref);
           const primaryHref = trialPrimary
@@ -533,14 +570,14 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
               {copy.preInfo.before}
               <Link
                 href={`${base}/mesafeli-hizmet-sozlesmesi`}
-                className="underline decoration-[#C6F24E] decoration-2 underline-offset-2 hover:text-[#0A0A0A]"
+                className={`underline decoration-[#C6F24E] decoration-2 underline-offset-2 ${dark ? 'hover:text-white' : 'hover:text-[#0A0A0A]'}`}
               >
                 {copy.preInfo.contract}
               </Link>
               {copy.preInfo.middle}
               <Link
                 href={`${base}/iade-iptal-politikasi`}
-                className="underline decoration-[#C6F24E] decoration-2 underline-offset-2 hover:text-[#0A0A0A]"
+                className={`underline decoration-[#C6F24E] decoration-2 underline-offset-2 ${dark ? 'hover:text-white' : 'hover:text-[#0A0A0A]'}`}
               >
                 {copy.preInfo.refund}
               </Link>
@@ -552,20 +589,41 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
             <article
               key={p.id}
               aria-labelledby={`plan-${p.id}`}
-              className={`relative flex flex-col rounded-[var(--rt-r-lg)] bg-[image:var(--rt-grad-plan-card)] p-6 text-[var(--rt-ink-900)] sm:p-8 ${
-                featured ? 'mt-3 border-2 border-[var(--rt-brand-500)] md:mt-0' : 'border border-[var(--rt-line)]'
+              className={`group relative flex flex-col overflow-hidden rounded-[28px] p-7 transition-[transform,box-shadow] duration-300 motion-safe:hover:-translate-y-1 sm:p-9 ${
+                featured
+                  ? 'mt-3 bg-[#0A0A0A] text-white shadow-[0_40px_90px_-40px_rgba(10,10,10,0.75)] ring-1 ring-[#C6F24E]/50 md:mt-0'
+                  : contact
+                    ? 'border border-[#0A0A0A]/15 bg-[linear-gradient(160deg,#FFFFFF_0%,#F6F6F2_100%)] text-[#0A0A0A] shadow-[0_24px_60px_-36px_rgba(10,10,10,0.35)]'
+                    : 'border border-[#EDEDED] bg-white text-[#0A0A0A] shadow-[0_24px_60px_-40px_rgba(10,10,10,0.25)]'
               }`}
             >
               {featured ? (
-                <span className="rt-badge absolute -top-[11px] left-6 bg-[#C6F24E] text-[#0A0A0A] sm:left-8">
-                  {copy.recommended}
-                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#C6F24E]/20 blur-3xl"
+                />
               ) : null}
 
-              <div className="flex items-start justify-between gap-3">
-                <h3 id={`plan-${p.id}`} className="rt-t-h5">
-                  {p.name}
-                </h3>
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  {featured ? (
+                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#C6F24E] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#0A0A0A]">
+                      <Sparkles size={12} strokeWidth={2.5} aria-hidden="true" />
+                      {copy.recommended}
+                    </span>
+                  ) : contact ? (
+                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-white">
+                      <Building2 size={12} strokeWidth={2.5} className="text-[#C6F24E]" aria-hidden="true" />
+                      {copy.franchiseBadge}
+                    </span>
+                  ) : null}
+                  <h3
+                    id={`plan-${p.id}`}
+                    className={`text-[26px] font-medium leading-[1.15] tracking-[-0.02em] ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
+                  >
+                    {p.name}
+                  </h3>
+                </div>
                 {billing === 'monthly' && hasMonthlyDiscount && p.discount.label ? (
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
@@ -578,21 +636,29 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
               </div>
               {/* Two-line slot from md up so prices line up across cards. */}
               {p.description ? (
-                <p className={`mt-2 text-[15px] leading-[1.55] md:min-h-[3.1em] ${muted}`}>{p.description}</p>
+                <p className={`relative mt-2 text-[15px] leading-[1.55] md:min-h-[3.1em] ${muted}`}>{p.description}</p>
               ) : null}
 
-              <div className={`mt-6 border-b pb-6 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}>
-                <p className="flex items-baseline gap-1.5">
+              {contact ? (
+                <div className="relative mt-6 border-b border-[#0A0A0A]/10 pb-6">
+                  <p className="text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-[#0A0A0A]">
+                    {copy.franchisePrice}
+                  </p>
+                  <p className={`mt-2 text-[14px] leading-[1.5] ${muted}`}>{copy.franchiseSub}</p>
+                </div>
+              ) : (
+              <div className={`relative mt-6 border-b pb-6 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}>
+                <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
                   <span
-                    className={`text-[48px] leading-none tabular-nums ${
+                    className={`text-[52px] font-medium leading-none tracking-[-0.03em] tabular-nums ${
                       dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'
                     }`}
                   >
-                    {price === 0 ? copy.free : fmt(price)}
+                    {perBusiness ? fmt(unitPrice) : price === 0 ? copy.free : fmt(price)}
                   </span>
-                  {price > 0 ? (
+                  {price > 0 || perBusiness ? (
                     <span className={`text-[15px] ${muted}`}>
-                      {copy.perMonth}
+                      {perBusiness ? copy.perBusiness : copy.perMonth}
                       {p.tryPrices ? copy.vatIncluded : ''}
                     </span>
                   ) : null}
@@ -601,12 +667,12 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                   <p className={`mt-2 text-[13px] ${muted}`}>
                     {copy.listPrice}:{' '}
                     <span className="line-through">
-                      {fmt(listMonthly(p) + extraMonthly + addonShownMonthly)}
-                      {copy.perMonth}
+                      {fmt(perBusiness ? listMonthly(p) : listMonthly(p) + extraMonthly + addonShownMonthly)}
+                      {perBusiness ? copy.perBusiness : copy.perMonth}
                     </span>
                   </p>
                 ) : null}
-                {addonShownMonthly > 0 ? (
+                {!canAddBusinesses && addonShownMonthly > 0 ? (
                   <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
                     {copy.addonsIncluded(
                       fmt(billing === 'yearly' ? addonShownYearly : addonShownMonthly),
@@ -614,39 +680,44 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                     )}
                   </p>
                 ) : null}
-                {billing === 'yearly' && yearlyTotal > 0 ? (
+                {billing === 'yearly' && (saving > 0 || (!canAddBusinesses && yearlyTotal > 0)) ? (
                   <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
-                    {copy.yearlyTotal(fmt(yearlyTotal))}
-                    {saving > 0
-                      ? ` · ${isTenForTwelve(p) ? copy.twoMonthsFree : copy.yearlySaving(saving)}`
-                      : ''}
+                    {!canAddBusinesses && yearlyTotal > 0 ? copy.yearlyTotal(fmt(yearlyTotal)) : ''}
+                    {!canAddBusinesses && yearlyTotal > 0 && saving > 0 ? ' · ' : ''}
+                    {saving > 0 ? (isTenForTwelve(p) ? copy.twoMonthsFree : copy.yearlySaving(saving)) : ''}
                   </p>
                 ) : null}
               </div>
+              )}
 
               {canAddBusinesses && p.maxBusinesses != null && unit != null ? (
-                <div className="mt-6">
+                <div
+                  className={`relative mt-6 rounded-2xl p-4 ${dark ? 'bg-white/[0.06] ring-1 ring-white/10' : 'bg-[#FAFAFA] ring-1 ring-[#EDEDED]'}`}
+                >
                   <div className="flex items-center justify-between gap-3">
-                    <span id={`plan-${p.id}-count`} className="text-[15px] font-semibold text-[#0A0A0A]">
+                    <span
+                      id={`plan-${p.id}-count`}
+                      className={`text-[15px] font-semibold ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
+                    >
                       {copy.businessCount}
                     </span>
                     <div
                       role="group"
                       aria-labelledby={`plan-${p.id} plan-${p.id}-count`}
-                      className="inline-flex items-center rounded-full border border-[#EDEDED] bg-white"
+                      className={`inline-flex items-center rounded-full ${dark ? 'bg-white/10' : 'border border-[#EDEDED] bg-white'}`}
                     >
                       <button
                         type="button"
                         onClick={() => setExtras(extras - 1)}
                         disabled={extras <= minExtras || tooSmall}
                         aria-label={copy.fewer}
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-[#0A0A0A] transition-colors hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:text-[#A3A3A3] disabled:hover:bg-transparent"
+                        className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:hover:bg-transparent ${dark ? 'text-white hover:bg-white/10 disabled:text-white/30' : 'text-[#0A0A0A] hover:bg-[#F2F2F2] disabled:text-[#A3A3A3]'}`}
                       >
                         <Minus size={16} strokeWidth={2.25} aria-hidden="true" />
                       </button>
                       <output
                         aria-live="polite"
-                        className="min-w-[2.5ch] text-center text-[16px] font-semibold tabular-nums text-[#0A0A0A]"
+                        className={`min-w-[2.5ch] text-center text-[16px] font-semibold tabular-nums ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
                       >
                         <span aria-hidden="true">{p.maxBusinesses + extras}</span>
                         <span className="sr-only">{copy.countUnit(p.maxBusinesses + extras)}</span>
@@ -656,14 +727,37 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                         onClick={() => setExtras(extras + 1)}
                         disabled={extras >= extraMax || tooSmall}
                         aria-label={copy.more}
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-[#0A0A0A] transition-colors hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:text-[#A3A3A3] disabled:hover:bg-transparent"
+                        className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:hover:bg-transparent ${dark ? 'text-white hover:bg-white/10 disabled:text-white/30' : 'text-[#0A0A0A] hover:bg-[#F2F2F2] disabled:text-[#A3A3A3]'}`}
                       >
                         <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
-                  <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
-                    {copy.included(p.maxBusinesses)} {copy.extraLine(fmt(unit), extraMax)}
+                  <div
+                    className={`mt-4 flex items-baseline justify-between gap-3 border-t pt-3 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}
+                  >
+                    <span className={`text-[13px] ${muted}`}>{copy.totalLabel}</span>
+                    <span
+                      aria-live="polite"
+                      className={`text-right text-[15px] font-semibold tabular-nums ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
+                    >
+                      {billing === 'monthly'
+                        ? copy.totalMonthly(copy.countUnit(businessTotal), fmt(monthly))
+                        : copy.totalYearly(copy.countUnit(businessTotal), fmt(yearlyTotal))}
+                    </span>
+                  </div>
+                  {addonShownMonthly > 0 ? (
+                    <p className={`mt-2 text-[12px] leading-[1.5] ${muted}`}>
+                      {copy.addonsIncluded(
+                        fmt(billing === 'yearly' ? addonShownYearly : addonShownMonthly),
+                        billing === 'yearly',
+                      )}
+                    </p>
+                  ) : null}
+                  <p className={`mt-2 text-[12px] leading-[1.5] ${muted}`}>
+                    {perBusiness
+                      ? copy.perBusinessNote(fmt(unit), (p.maxBusinesses ?? 0) + extraMax)
+                      : `${copy.included(p.maxBusinesses)} ${copy.extraLine(fmt(unit), extraMax)}`}
                     {keptExtras > minExtras
                       ? ` ${copy.keptNote(keptExtras)}`
                       : ownerMode && (needed ?? 0) > 0
@@ -671,13 +765,13 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                         : ''}
                   </p>
                 </div>
-              ) : p.maxBusinesses != null ? (
-                <p className={`mt-6 text-[15px] font-semibold ${dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
+              ) : p.maxBusinesses != null && !contact ? (
+                <p className={`relative mt-6 text-[15px] font-semibold ${dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
                   {businessCountLabel(p.maxBusinesses, locale)}
                 </p>
               ) : null}
               {p.features.length > 0 ? (
-                <ul className={`${p.maxBusinesses != null ? 'mt-4' : 'mt-6'} flex-1 space-y-3`}>
+                <ul className={`relative ${p.maxBusinesses != null && !contact ? 'mt-5' : 'mt-6'} flex-1 space-y-3`}>
                   {p.features.map((feat, i) => (
                     <li key={`${p.id}-${i}`} className="flex items-start gap-3 text-[15px] leading-[1.5]">
                       <span
@@ -697,8 +791,11 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
               )}
 
               {addons.shown.length > 0 ? (
-                <div className="mt-6 border-t border-[#EDEDED] pt-5">
-                  <p id={`plan-${p.id}-addons`} className="text-[15px] font-semibold text-[#0A0A0A]">
+                <div className={`relative mt-6 border-t pt-5 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}>
+                  <p
+                    id={`plan-${p.id}-addons`}
+                    className={`text-[15px] font-semibold ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
+                  >
                     {copy.addonsTitle}
                   </p>
                   <p className={`mt-1 text-[13px] leading-[1.5] ${muted}`}>
@@ -723,7 +820,9 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                           className={`inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-full border px-3.5 text-left text-[13px] leading-[1.3] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
                             on
                               ? 'border-[#A8D62E] bg-[#EAF9B8] font-medium text-[#0A0A0A]'
-                              : 'border-[#EDEDED] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
+                              : dark
+                                ? 'border-white/15 bg-white/5 text-white hover:border-white/40'
+                                : 'border-[#EDEDED] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
                           }`}
                         >
                           {on ? (
@@ -739,8 +838,24 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                 </div>
               ) : null}
 
-              <div className="mt-8 space-y-3">
-                {ownerMode ? (
+              <div className="relative mt-8 space-y-3">
+                {contact ? (
+                  <>
+                    <Link
+                      href={`${base}${FRANCHISE_CONTACT_PATH}`}
+                      className="rt-btn rt-btn--block rt-btn--solid group/cta inline-flex items-center justify-center gap-2"
+                    >
+                      {copy.franchiseCta}
+                      <ArrowRight
+                        size={16}
+                        strokeWidth={2.25}
+                        aria-hidden="true"
+                        className="transition-transform motion-safe:group-hover/cta:translate-x-0.5"
+                      />
+                    </Link>
+                    <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>{copy.franchiseNote}</p>
+                  </>
+                ) : ownerMode ? (
                   checkoutReady && tooSmall ? (
                     <>
                       <button
@@ -844,10 +959,13 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
         ) : null}
       </section>
 
-      {maxCoverage > 0 ? (
+      {maxCoverage > 0 && !plans.some((p) => p.contactSales) ? (
         <p className="mt-8 text-center text-[14px] text-[#525252]">
-          <Link href={`${base}/contact`} className="underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:text-[#0A0A0A]">
-            {copy.enterprise(maxCoverage)}
+          <Link
+            href={`${base}${FRANCHISE_CONTACT_PATH}`}
+            className="underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:text-[#0A0A0A]"
+          >
+            {copy.enterprise(SELF_SERVE_MAX_BUSINESSES)}
           </Link>
         </p>
       ) : null}

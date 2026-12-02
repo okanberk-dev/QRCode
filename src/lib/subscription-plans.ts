@@ -59,6 +59,11 @@ export interface PublicPlan {
    * be added. Null = the plan has no add-on.
    */
   extraBusiness?: ExtraBusinessOffer | null;
+  /**
+   * Contact-sales plan (Franchise, CLAUDE.md §15.2): no price is shown, the
+   * card asks for a meeting and there is no card checkout.
+   */
+  contactSales?: boolean;
 }
 
 export interface ExtraBusinessOffer {
@@ -104,6 +109,8 @@ export interface AdminPlanRow {
   extraBusinessPriceTry?: number | null;
   extraBusinessPriceUsd?: number | null;
   maxExtraBusinesses?: number | null;
+  /** Contact-sales plan (Franchise): no public price, no card checkout. */
+  contactSales?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -168,6 +175,7 @@ export function toAdminRow(row: {
   extraBusinessPriceTry?: number | null;
   extraBusinessPriceUsd?: number | null;
   maxExtraBusinesses?: number | null;
+  contactSales?: boolean | null;
   createdAt: Date;
   updatedAt: Date;
 }): AdminPlanRow {
@@ -202,6 +210,7 @@ export function toAdminRow(row: {
     extraBusinessPriceTry: positiveIntOrNull(row.extraBusinessPriceTry),
     extraBusinessPriceUsd: positiveIntOrNull(row.extraBusinessPriceUsd),
     maxExtraBusinesses: positiveIntOrNull(row.maxExtraBusinesses),
+    contactSales: row.contactSales === true,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -264,8 +273,9 @@ export function toPublicPlan(
     moduleKeys: row.modulesManaged ? row.moduleKeys : [],
     tryPrices: isTr ? tryPricesFor(row) : null,
     // Buttons only appear once PayNKolay credentials are configured.
-    checkout: opts.checkoutEnabled === false ? null : paynkolayCheckoutAmounts(row),
-    extraBusiness: extraBusinessOffer(row),
+    checkout: opts.checkoutEnabled === false || row.contactSales ? null : paynkolayCheckoutAmounts(row),
+    extraBusiness: row.contactSales ? null : extraBusinessOffer(row),
+    contactSales: row.contactSales === true,
   };
 }
 
@@ -352,7 +362,8 @@ export function paynkolayCheckoutAmounts(
   extraBusinesses = 0,
   addonMonthlyTry = 0,
 ): { monthlyTry: number | null; yearlyTry: number | null } | null {
-  if (plan.paymentProvider !== 'paynkolay' || !(plan.priceTry > 0)) return null;
+  // A contact-sales plan (Franchise) is billed by an admin, never by card.
+  if (plan.contactSales || plan.paymentProvider !== 'paynkolay' || !(plan.priceTry > 0)) return null;
   const addons = Number.isInteger(addonMonthlyTry) && addonMonthlyTry > 0 ? addonMonthlyTry : 0;
   const offer = extraBusinessOffer(plan);
   // Extra businesses need a TL price; without one the checkout is refused, never undercharged.

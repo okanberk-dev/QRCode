@@ -42,7 +42,7 @@ export function statusBadge(status: ModuleRowStatus, isTr: boolean): { kind: Bad
   return { kind: s.kind, label: isTr ? s.tr : s.en };
 }
 
-/** "Büyüme ve Zincir paketlerinde var" / "In the Growth and Scale plans". */
+/** "Büyüme ve Franchise paketlerinde var" / "In the Growth and Franchise plans". */
 export function includedInLine(row: ModuleOverviewRow, isTr: boolean): string | null {
   const names = row.includedIn;
   if (names.length === 0) return null;

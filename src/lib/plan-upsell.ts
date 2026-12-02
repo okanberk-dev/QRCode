@@ -11,12 +11,22 @@
  * - `upgrade`   — the cheapest active plan that has the module and covers the
  *                 owner's businesses (paying applies the plan's modules to
  *                 every business, CLAUDE.md §5.2).
+ * - `meeting`   — only a contact-sales plan (Franchise, CLAUDE.md §15.2) has
+ *                 the module or covers the owner's businesses: no price, a
+ *                 link to the meeting form (FRANCHISE_CONTACT_PATH).
  * - `contact`   — the owner's paid plan already includes the module (the
  *                 switch was turned off by hand) or no plan has it.
  * - `ask_owner` — team members cannot pay; the owner has to.
  * - `hidden`    — viewers see the read-only screen without a notice.
  */
-import { cheapestPlanFor, formatAddonPrice, formatPlanPrice, type AddonPrice, type OfferPlan } from '@/lib/plan-offer';
+import {
+  cheapestPlanFor,
+  formatAddonPrice,
+  formatPlanPrice,
+  plansFor,
+  type AddonPrice,
+  type OfferPlan,
+} from '@/lib/plan-offer';
 
 export type UpsellRole = 'owner' | 'team' | 'viewer';
 
@@ -61,6 +71,7 @@ export type ModuleLock =
   | { kind: 'none' }
   | { kind: 'add_module'; href: string; price: string; planName: string | null; planPrice: string | null }
   | { kind: 'upgrade'; planId: string; planName: string; price: string }
+  | { kind: 'meeting'; planName: string }
   | { kind: 'contact' }
   | { kind: 'ask_owner'; planName: string | null }
   | { kind: 'hidden' };
@@ -94,8 +105,16 @@ export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
     !!input.ownerPlan.id &&
     cheapest?.id === input.ownerPlan.id;
   const offer = samePlan ? null : cheapest;
+  // No plan with a price fits (the module is only in Franchise, or the owner
+  // has more businesses than a card plan covers): the contact-sales plan.
+  const meeting =
+    cheapest || currentPlanIncludes(input)
+      ? null
+      : (plansFor(input.plans, { module: input.module }).find(
+          (p) => p.contactSales && p.id !== input.ownerPlan?.id,
+        ) ?? null);
 
-  if (input.role === 'team') return { kind: 'ask_owner', planName: offer?.name ?? null };
+  if (input.role === 'team') return { kind: 'ask_owner', planName: offer?.name ?? meeting?.name ?? null };
 
   const locale = input.locale ?? 'tr';
   const businesses = Math.max(1, input.ownedBusinesses);
@@ -114,7 +133,7 @@ export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
     };
   }
 
-  if (!offer) return { kind: 'contact' };
+  if (!offer) return meeting ? { kind: 'meeting', planName: meeting.name } : { kind: 'contact' };
   return {
     kind: 'upgrade',
     planId: offer.id,

@@ -118,7 +118,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Müşteriye yanıt',
           cells: {
-            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı Büyüme ve Zincir paketlerinde' },
+            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı Büyüme ve Franchise paketlerinde' },
             qr: { kind: 'no', text: 'Yok' },
             sheet: { kind: 'partial', text: 'Ayrı bir e-postayla' },
             paper: { kind: 'no', text: 'Yok' },
@@ -192,7 +192,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Replying to the customer',
           cells: {
-            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are on the Growth and Scale plans' },
+            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are on the Growth and Franchise plans' },
             qr: { kind: 'no', text: 'None' },
             sheet: { kind: 'partial', text: 'In a separate e-mail' },
             paper: { kind: 'no', text: 'None' },

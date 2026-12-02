@@ -12,6 +12,8 @@ export type OfferPlan = Pick<
   PublicPlan,
   'id' | 'name' | 'moduleKeys' | 'maxBusinesses' | 'sortOrder' | 'priceMonthly' | 'tryPrices' | 'discount'
 > & {
+  /** Contact-sales plan (Franchise): never recommended as the cheapest buy. */
+  contactSales?: boolean;
   /** Extra businesses on top of `maxBusinesses` (CLAUDE.md §15.2); absent = none. */
   extraBusiness?: ExtraBusinessOffer | null;
 };
@@ -62,8 +64,9 @@ function capacity(p: OfferPlan): number {
 
 /**
  * Cheapest first for the businesses asked about (the plan plus the extra
- * businesses it needs): with 3 businesses, Büyüme (₺999) beats Başlangıç + 2
- * extras (₺1.499). On a tie the larger plan wins (more businesses, then more
+ * businesses it needs). With per-business pricing (2026-12) Başlangıç costs
+ * 499 TL per business and Büyüme 999 TL, so the cheaper plan wins at every
+ * count; the module query decides between them. On a tie the larger plan wins (more businesses, then more
  * modules), then the tier order.
  */
 function byPrice(businesses: number | undefined) {
@@ -83,9 +86,18 @@ export function plansFor<T extends OfferPlan>(plans: readonly T[], q: OfferQuery
   return plans.filter((p) => covers(p, q)).sort(byTier);
 }
 
-/** Plans that satisfy the query, cheapest first for `minBusinesses` (see byPrice). */
+/**
+ * Plans that satisfy the query, cheapest first for `minBusinesses` (see
+ * byPrice). Contact-sales plans (Franchise) have no price to compare and are
+ * left out; callers that find nothing point to the meeting instead.
+ */
 export function plansByPrice<T extends OfferPlan>(plans: readonly T[], q: OfferQuery): T[] {
-  return plans.filter((p) => covers(p, q)).sort(byPrice(q.minBusinesses));
+  return plans.filter((p) => !p.contactSales && covers(p, q)).sort(byPrice(q.minBusinesses));
+}
+
+/** The contact-sales plan (Franchise) among `plans`, if any. */
+export function contactSalesPlan<T extends OfferPlan>(plans: readonly T[]): T | null {
+  return plans.find((p) => p.contactSales) ?? null;
 }
 
 /**
@@ -100,6 +112,23 @@ export function cheapestPlanFor<T extends OfferPlan>(plans: readonly T[], q: Off
 /** True when every plan satisfies the query (e.g. a core feature). */
 export function inEveryPlan(plans: readonly OfferPlan[], q: OfferQuery): boolean {
   return plans.length > 0 && plans.every((p) => covers(p, q));
+}
+
+/**
+ * Per-business plan (CLAUDE.md §15.2, 2026-12): the price covers one business
+ * and every further business costs the same price, so surfaces print
+ * "işletme başına" instead of a business count. Never true for a
+ * contact-sales plan.
+ */
+export function isPerBusinessPlan(p: OfferPlan): boolean {
+  if (p.contactSales || p.maxBusinesses !== 1) return false;
+  const unit = extraMonthlyPrice(p);
+  return unit > 0 && unit === effectiveMonthlyPrice(p);
+}
+
+/** Most businesses a plan covers by card (its own plus the extras); null = no limit. */
+export function planBusinessCapacity(p: OfferPlan): number | null {
+  return p.maxBusinesses == null ? null : p.maxBusinesses + (p.extraBusiness?.max ?? 0);
 }
 
 /** Monthly price for `businesses` businesses: the plan plus the extra businesses it needs. */
@@ -191,7 +220,7 @@ export function cheapestAddonRoute<T extends AddonPlan>(
   return null;
 }
 
-/** "Büyüme ve Zincir" / "Growth and Scale" — plan names joined for a sentence. */
+/** "Büyüme ve Franchise" / "Growth and Franchise" — plan names joined for a sentence. */
 export function joinPlanNames(names: readonly string[], locale: 'tr' | 'en'): string {
   if (names.length <= 1) return names[0] ?? '';
   const and = locale === 'tr' ? ' ve ' : ' and ';

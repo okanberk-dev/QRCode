@@ -105,9 +105,12 @@ export async function GET(
       priceYearlyUsd: admin.priceYearlyUsd,
       // Pre-computed canonical amounts; modal renders without re-running
       // the resolver client-side.
-      monthlyAmount: monthly.amount,
-      yearlyAmountTotal: yearly.amountYearlyTotal,
-      yearlyAmountMonthly: yearly.amountMonthly,
+      // A contact-sales plan (Franchise) has no list price: the admin types
+      // the agreed amount, nothing is auto-filled.
+      monthlyAmount: admin.contactSales ? null : monthly.amount,
+      yearlyAmountTotal: admin.contactSales ? null : yearly.amountYearlyTotal,
+      yearlyAmountMonthly: admin.contactSales ? null : yearly.amountMonthly,
+      contactSales: admin.contactSales === true,
       // Extra-business add-on (CLAUDE.md §15.2): the modal adds n × the extra
       // price to the canonical amount (a year = 10 months).
       extraBusiness: extraBusinessOffer(admin),

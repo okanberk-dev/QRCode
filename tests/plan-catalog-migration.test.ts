@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES } from '../src/lib/plan-catalog';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
 // Plan data migrations copy src/lib/plan-catalog.ts into SQL (CLAUDE.md
@@ -73,10 +73,27 @@ for (const plan of PLAN_CATALOG) {
   });
 }
 
-test('every package has the same extra-business price (500 TL / 10 USD)', () => {
+test('self-serve packages are priced per business; Franchise is contact-sales', () => {
   for (const plan of PLAN_CATALOG) {
-    assert.equal(plan.extraBusinessPriceTry, 500, plan.key);
-    assert.equal(plan.extraBusinessPriceUsd, 10, plan.key);
+    if (plan.contactSales) {
+      assert.equal(plan.maxBusinesses, null, plan.key);
+      assert.equal(plan.extraBusinessPriceTry, null, plan.key);
+      assert.equal(plan.priceTry, 0, plan.key);
+      continue;
+    }
+    assert.equal(plan.maxBusinesses, 1, plan.key);
+    assert.equal(plan.extraBusinessPriceTry, plan.priceTry, plan.key);
+    assert.equal(plan.extraBusinessPriceUsd, plan.priceUsd, plan.key);
+    assert.equal(1 + (plan.maxExtraBusinesses ?? 0), SELF_SERVE_MAX_BUSINESSES, plan.key);
+  }
+  assert.equal(PLAN_CATALOG.filter((p) => p.contactSales).length, 1);
+});
+
+test('migration sets contact_sales for every tier', () => {
+  for (const plan of PLAN_CATALOG) {
+    const stmt = statementIn(SQL, plan.matchNames);
+    assert.ok(stmt, `${plan.key}: no statement in ${latest}`);
+    assert.ok(stmt.includes(`"contact_sales" = ${plan.contactSales ? 'TRUE' : 'FALSE'},`), plan.key);
   }
 });
 
@@ -90,17 +107,23 @@ test('module_addons seed matches MODULE_ADDON_CATALOG', () => {
   }
 });
 
-test('migration leaves admin-owned plan fields alone', () => {
-  for (const column of [
-    'discount_active',
-    'button_text_tr',
-    'button_href',
-    'is_active',
-    'payment_provider',
-    'is_featured',
-    'sort_order',
-  ]) {
-    assert.ok(!SQL.includes(`"${column}" =`), `migration must not set ${column}`);
+test('migration leaves admin-owned plan fields alone (Franchise gets its meeting button)', () => {
+  for (const plan of PLAN_CATALOG) {
+    const stmt = statementIn(SQL, plan.matchNames) ?? '';
+    // A contact-sales plan must not keep a sign-up button or card checkout.
+    const allowed = plan.contactSales ? ['button_text_tr', 'button_href', 'payment_provider'] : [];
+    for (const column of [
+      'discount_active',
+      'button_text_tr',
+      'button_href',
+      'is_active',
+      'payment_provider',
+      'is_featured',
+      'sort_order',
+    ]) {
+      if (allowed.includes(column)) continue;
+      assert.ok(!stmt.includes(`"${column}" =`), `${plan.key}: migration must not set ${column}`);
+    }
   }
   assert.ok(!/INSERT\s+INTO\s+"subscription_plans"/i.test(SQL), 'migration must not insert plans');
 });

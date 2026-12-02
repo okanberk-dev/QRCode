@@ -233,6 +233,8 @@ async function handleGET(req: NextRequest) {
             moduleKeys: tierRow.modulesManaged ? normalizeModuleKeys(tierRow.moduleKeys) : [],
             // Extra businesses on top of maxBusinesses (CLAUDE.md §15.2): the add-on and how many are paid for.
             extraBusiness: extraBusinessOffer(tierRow),
+            // Contact-sales plan (Franchise): billed by an admin at a price agreed in a meeting.
+            contactSales: tierRow.contactSales === true,
           }
         : null,
       extraBusinesses: isFree ? 0 : subscription?.extraBusinesses ?? 0,

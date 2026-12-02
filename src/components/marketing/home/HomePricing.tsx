@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { ArrowRight, Building2, Check, Sparkles } from 'lucide-react';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
-import { businessCountLabel } from '@/lib/plan-catalog';
-import { addonPriceOn, formatAddonPrice, formatPlanPrice } from '@/lib/plan-offer';
+import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
+import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatPlanPrice } from '@/lib/plan-offer';
 import { moduleAddonPrices } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { trialFactsLine } from '@/lib/company-constants';
@@ -16,6 +16,11 @@ import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-
  * plan's modules: the cheapest plan lists the core loop, the next ones
  * "everything in <previous>" plus the modules they add. Renders nothing when
  * there are no plans.
+ *
+ * Per-business plans (CLAUDE.md §15.2: the price covers one business, each
+ * further business costs the same) show "/ işletme / ay" and how many
+ * businesses a card payment covers; a contact-sales plan (Franchise) shows no
+ * price and links to the meeting form.
  */
 
 type Locale = 'tr' | 'en';
@@ -23,10 +28,17 @@ type Locale = 'tr' | 'en';
 const COPY = {
   tr: {
     title: 'Paketler ve fiyatlar',
-    lead: 'QR geri bildirim akışı, yorum yönlendirme ve e-postayla yanıt her pakette vardır; paketler işletme sayısı ve açtıkları modüllerle ayrılır.',
+    lead: 'QR geri bildirim akışı, yorum yönlendirme ve e-postayla yanıt her pakette vardır; paketler açtıkları modüllerle ayrılır, kartla ödenen paketlerde fiyat işletme başınadır.',
     perMonth: '/ay',
+    perBusiness: '/ işletme / ay',
     vat: 'KDV dahil',
     recommended: 'Önerilen',
+    contactBadge: 'Kurumsal',
+    customPrice: 'Size özel fiyat',
+    customSub: 'Şube sayınıza göre görüşmede belirlenir',
+    bookMeeting: 'Görüşme planlayın',
+    upTo: (n: number) => `${n} işletmeye kadar kartla ödeme`,
+    unlimited: 'Sınırsız şube',
     compare: 'Tüm özellikleri karşılaştırın',
     freeAfterTrial:
       'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
@@ -40,10 +52,17 @@ const COPY = {
   },
   en: {
     title: 'Plans and prices',
-    lead: 'The QR feedback flow, review links and e-mail replies are in every plan; plans differ by how many businesses they cover and which modules they switch on.',
+    lead: 'The QR feedback flow, review links and e-mail replies are in every plan; plans differ by the modules they switch on, and card-paid plans are priced per business.',
     perMonth: '/mo',
+    perBusiness: '/ business / mo',
     vat: 'VAT included',
     recommended: 'Recommended',
+    contactBadge: 'Enterprise',
+    customPrice: 'Custom price',
+    customSub: 'Agreed in a meeting, based on your branches',
+    bookMeeting: 'Book a meeting',
+    upTo: (n: number) => `Up to ${n} businesses by card`,
+    unlimited: 'Unlimited branches',
     compare: 'Compare all features',
     freeAfterTrial:
       'When the trial ends and you have one business, you continue on the free plan: one business and links to Google only.',
@@ -117,48 +136,102 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
         >
           {plans.map((plan, i) => {
             const previous = i > 0 && plans[i - 1].moduleKeys.length > 0 ? plans[i - 1] : null;
+            const contact = plan.contactSales === true;
+            const featured = plan.isFeatured && !contact;
+            const unit = plan.extraBusiness ? (plan.tryPrices ? plan.extraBusiness.tryMonthly : plan.extraBusiness.usdMonthly) : null;
+            const perBusiness = !contact && plan.maxBusinesses === 1 && unit != null && unit === effectiveMonthlyPrice(plan);
+            const muted = featured ? 'text-white/65' : 'text-[#525252]';
             return (
               <li
                 key={plan.id}
-                className={`relative flex flex-col rounded-[var(--rt-r-lg)] bg-[image:var(--rt-grad-plan-card)] p-6 sm:p-8 ${
-                  plan.isFeatured
-                    ? 'mt-3 border-2 border-[var(--rt-brand-500)] md:mt-0'
-                    : 'border border-[var(--rt-line)]'
+                className={`relative flex flex-col overflow-hidden rounded-[28px] p-7 sm:p-8 ${
+                  featured
+                    ? 'bg-[#0A0A0A] text-white shadow-[0_40px_90px_-40px_rgba(10,10,10,0.75)] ring-1 ring-[#C6F24E]/50'
+                    : contact
+                      ? 'border border-[#0A0A0A]/15 bg-[linear-gradient(160deg,#FFFFFF_0%,#F6F6F2_100%)] text-[#0A0A0A]'
+                      : 'border border-[#EDEDED] bg-white text-[#0A0A0A]'
                 }`}
               >
-                {plan.isFeatured ? (
-                  <span className="rt-badge absolute -top-[11px] left-6 bg-[#C6F24E] text-[#0A0A0A] sm:left-8">
-                    {copy.recommended}
-                  </span>
+                {featured ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#C6F24E]/20 blur-3xl"
+                  />
                 ) : null}
-                <h3 className="rt-t-h5">{plan.name}</h3>
-                <p className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[40px] leading-none text-[#0A0A0A] tabular-nums">
-                    {formatPlanPrice(plan, locale)}
-                  </span>
-                  <span className="text-[15px] text-[#525252]">{copy.perMonth}</span>
+                <div className="relative">
+                  {featured ? (
+                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#C6F24E] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#0A0A0A]">
+                      <Sparkles size={12} strokeWidth={2.5} aria-hidden="true" />
+                      {copy.recommended}
+                    </span>
+                  ) : contact ? (
+                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-white">
+                      <Building2 size={12} strokeWidth={2.5} className="text-[#C6F24E]" aria-hidden="true" />
+                      {copy.contactBadge}
+                    </span>
+                  ) : null}
+                  <h3 className={`text-[24px] font-medium leading-[1.15] tracking-[-0.02em] ${featured ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                    {plan.name}
+                  </h3>
+                </div>
+                {contact ? (
+                  <div className="relative mt-4">
+                    <p className="text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-[#0A0A0A]">
+                      {copy.customPrice}
+                    </p>
+                    <p className={`mt-1 text-[13px] ${muted}`}>{copy.customSub}</p>
+                  </div>
+                ) : (
+                  <div className="relative mt-4">
+                    <p className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span
+                        className={`text-[44px] font-medium leading-none tracking-[-0.03em] tabular-nums ${
+                          featured ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'
+                        }`}
+                      >
+                        {formatPlanPrice(plan, locale)}
+                      </span>
+                      <span className={`text-[15px] ${muted}`}>{perBusiness ? copy.perBusiness : copy.perMonth}</span>
+                    </p>
+                    {plan.tryPrices ? <p className={`mt-1 text-[13px] ${muted}`}>{copy.vat}</p> : null}
+                  </div>
+                )}
+                <p className={`relative mt-5 text-[15px] font-semibold ${featured ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
+                  {contact || plan.maxBusinesses == null
+                    ? copy.unlimited
+                    : perBusiness
+                      ? copy.upTo(plan.maxBusinesses + (plan.extraBusiness?.max ?? 0))
+                      : plan.extraBusiness
+                        ? copy.includedWithExtras(plan.maxBusinesses, plan.extraBusiness.max)
+                        : businessCountLabel(plan.maxBusinesses, locale)}
                 </p>
-                {plan.tryPrices ? <p className="mt-1 text-[13px] text-[#737373]">{copy.vat}</p> : null}
-                {plan.maxBusinesses != null ? (
-                  <p className="mt-5 text-[15px] font-semibold text-[#0A0A0A]">
-                    {plan.extraBusiness
-                      ? copy.includedWithExtras(plan.maxBusinesses, plan.extraBusiness.max)
-                      : businessCountLabel(plan.maxBusinesses, locale)}
-                  </p>
-                ) : null}
-                <ul className="mt-4 space-y-3">
+                <ul className="relative mt-4 flex-1 space-y-3">
                   {keyDifferences(plan, previous, locale).map((line) => (
-                    <li key={line} className="flex items-start gap-3 text-[15px] leading-[1.5] text-[#0A0A0A]">
+                    <li
+                      key={line}
+                      className={`flex items-start gap-3 text-[15px] leading-[1.5] ${featured ? 'text-white' : 'text-[#0A0A0A]'}`}
+                    >
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF9B8]"
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                          featured ? 'bg-[#C6F24E]' : 'bg-[#EAF9B8]'
+                        }`}
                       >
-                        <Check size={12} className="text-[var(--rt-brand-700)]" strokeWidth={2.5} />
+                        <Check size={12} className="text-[#0A0A0A]" strokeWidth={2.5} />
                       </span>
                       {line}
                     </li>
                   ))}
                 </ul>
+                {contact ? (
+                  <Link
+                    href={`${base}${FRANCHISE_CONTACT_PATH}`}
+                    className="relative mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
+                  >
+                    {copy.bookMeeting}
+                    <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
+                  </Link>
+                ) : null}
               </li>
             );
           })}

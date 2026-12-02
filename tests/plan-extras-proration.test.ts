@@ -29,35 +29,35 @@ function row(key: 'starter' | 'growth' | 'scale') {
   });
 }
 
-test('extra businesses: catalog offers and clamping', () => {
-  // One price in every package: 500 TL / 10 USD a month (CLAUDE.md §15.2).
-  assert.deepEqual(extraBusinessOffer(row('starter')), { max: 2, tryMonthly: 500, usdMonthly: 10 });
-  assert.deepEqual(extraBusinessOffer(row('scale')), { max: 20, tryMonthly: 500, usdMonthly: 10 });
+test('extra businesses: per-business catalog offers and clamping', () => {
+  // Per-business pricing (CLAUDE.md §15.2): each further business costs the plan price.
+  assert.deepEqual(extraBusinessOffer(row('starter')), { max: 9, tryMonthly: 499, usdMonthly: 10 });
+  assert.deepEqual(extraBusinessOffer(row('growth')), { max: 9, tryMonthly: 999, usdMonthly: 20 });
+  assert.equal(extraBusinessOffer(row('scale')), null, 'Franchise: no card add-on');
   assert.equal(clampExtraBusinesses(row('growth'), '3'), 3);
-  assert.equal(clampExtraBusinesses(row('growth'), '60'), 6);
+  assert.equal(clampExtraBusinesses(row('growth'), '60'), 9);
   assert.equal(clampExtraBusinesses(row('growth'), '-1'), 0);
   assert.equal(clampExtraBusinesses(row('growth'), 'abc'), 0);
   assert.equal(clampExtraBusinesses(row('growth'), '1.5'), 0);
   assert.equal(extraBusinessOffer({ ...row('growth'), maxBusinesses: null }), null, 'no add-on without a cap');
 });
 
-test('extra businesses: checkout amounts include them (yearly = 10 months)', () => {
+test('extra businesses: checkout amounts = businesses × plan price (yearly = 10 months)', () => {
   assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 0), { monthlyTry: 999, yearlyTry: 9990 });
-  assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 2), { monthlyTry: 999 + 1000, yearlyTry: 9990 + 10000 });
-  assert.equal(paynkolayCheckoutAmounts(row('starter'), 3), null, 'more than the maximum is refused');
+  assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 2), { monthlyTry: 999 * 3, yearlyTry: 9990 * 3 });
+  assert.deepEqual(paynkolayCheckoutAmounts(row('starter'), 9), { monthlyTry: 4990, yearlyTry: 49900 });
+  assert.equal(paynkolayCheckoutAmounts(row('starter'), 10), null, 'more than the maximum is refused');
   assert.equal(paynkolayCheckoutAmounts({ ...row('growth'), extraBusinessPriceTry: null }, 1), null, 'no TL price: refused');
-  assert.equal(extraBusinessesAmount(extraBusinessOffer(row('scale')), 5, 'monthly', 'USD'), 50);
+  assert.equal(extraBusinessesAmount(extraBusinessOffer(row('growth')), 5, 'monthly', 'USD'), 100);
 });
 
-test('extra businesses: the add-on never beats the next plan at its own size', () => {
-  const amount = (key: 'starter' | 'growth' | 'scale', extras: number) => paynkolayCheckoutAmounts(row(key), extras)!.monthlyTry!;
-  // 3 businesses: Başlangıç + 2 (1.499 TL) costs more than Büyüme (999 TL, more modules).
-  assert.ok(amount('starter', 2) >= amount('growth', 0));
-  // 9 businesses: Büyüme + 6 (3.999 TL) costs more than Zincir (2.499 TL, 10 businesses).
-  assert.ok(amount('growth', 6) >= amount('scale', 0));
+test('Franchise is contact-sales: no card checkout at any size', () => {
+  assert.equal(row('scale').contactSales, true);
+  assert.equal(paynkolayCheckoutAmounts(row('scale'), 0), null);
+  assert.equal(paynkolayCheckoutAmounts({ ...row('scale'), paymentProvider: 'paynkolay', priceTry: 2499 }, 0), null);
 });
 
-test('plan offer: extras let a smaller plan cover more businesses', () => {
+test('plan offer: per-business prices and the Franchise above the self-serve cap', () => {
   const plans: OfferPlan[] = (['starter', 'growth', 'scale'] as const).map((key) => {
     const c = PLAN_CATALOG.find((p) => p.key === key)!;
     return {
@@ -70,15 +70,16 @@ test('plan offer: extras let a smaller plan cover more businesses', () => {
       tryPrices: { monthly: c.priceTry, listMonthly: c.priceTry, yearlyTotal: c.priceYearlyTry, yearlyMonthly: c.priceTry },
       discount: { active: false, type: null, value: null, label: '', discountedMonthly: c.priceUsd },
       extraBusiness: extraBusinessOffer(row(key)),
+      contactSales: c.contactSales,
     };
   });
-  assert.equal(extrasNeeded(plans[1], 4), 1);
-  assert.equal(extrasNeeded(plans[1], 10), null);
-  assert.equal(cheapestPlanFor(plans, { minBusinesses: 4 })?.id, 'growth');
-  assert.equal(cheapestPlanFor(plans, { minBusinesses: 10 })?.id, 'scale');
-  assert.equal(cheapestPlanFor(plans, { minBusinesses: 31 }), null);
-  assert.equal(monthlyPriceFor(plans[1], 4), 999 + 500);
-  assert.match(formatPlanPrice(plans[1], 'tr', 4), /1\.499/);
+  assert.equal(extrasNeeded(plans[1], 4), 3);
+  assert.equal(extrasNeeded(plans[1], 11), null);
+  assert.equal(cheapestPlanFor(plans, { minBusinesses: 4 })?.id, 'starter');
+  assert.equal(cheapestPlanFor(plans, { minBusinesses: 4, module: 'loyalty' })?.id, 'growth');
+  assert.equal(cheapestPlanFor(plans, { minBusinesses: 11 }), null, 'above 10: the Franchise meeting');
+  assert.equal(monthlyPriceFor(plans[1], 4), 999 * 4);
+  assert.match(formatPlanPrice(plans[1], 'tr', 4), /3\.996/);
 });
 
 test('plan change: unused days carry over by value', () => {

@@ -24,6 +24,7 @@ const SUMMARY_SELECT = {
   moduleKeys: true,
   modulesManaged: true,
   isFeatured: true,
+  contactSales: true,
 } as const;
 
 // Recommended lineup from src/lib/plan-catalog.ts (CLAUDE.md §15.2).

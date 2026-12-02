@@ -22,8 +22,9 @@ const PLANS: OverviewPlan[] = PLAN_CATALOG.map((c) => ({
     yearlyMonthly: Math.round(c.priceYearlyTry / 12),
   },
   discount: { active: false, type: null, value: null, label: '', discountedMonthly: c.priceUsd },
-  paymentProvider: 'paynkolay',
-  checkout: { monthlyTry: c.priceTry, yearlyTry: c.priceYearlyTry },
+  paymentProvider: c.contactSales ? 'manual' : 'paynkolay',
+  checkout: c.contactSales ? null : { monthlyTry: c.priceTry, yearlyTry: c.priceYearlyTry },
+  contactSales: c.contactSales,
   extraBusiness:
     c.maxExtraBusinesses && c.maxExtraBusinesses > 0
       ? { max: c.maxExtraBusinesses, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd }

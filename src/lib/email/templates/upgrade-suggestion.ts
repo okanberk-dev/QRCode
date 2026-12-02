@@ -75,7 +75,7 @@ export async function renderUpgradeSuggestion(
           <td class="stack-col" valign="middle" style="padding:16px 8px 14px 0;font-family:${FONTS.heading};font-size:18px;font-weight:600;line-height:1.3;color:${PULSE.graphite};">${escapeHtml(offer.name)}</td>
           <td class="stack-col" valign="middle" align="right" style="padding:16px 0 14px;text-align:right;">
             <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(offer.price)}</div>
-            <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n500};">${escapeHtml(planPeriodLabel(offer.maxBusinesses, loc))}</div>
+            <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n500};">${escapeHtml(planPeriodLabel(offer.maxBusinesses, loc, offer.perBusiness))}</div>
           </td>
         </tr>
       </table>`
@@ -110,7 +110,7 @@ export async function renderUpgradeSuggestion(
     '',
     copyText.intro,
     ...(offer
-      ? ['', `${offer.name}: ${offer.price} ${planPeriodLabel(offer.maxBusinesses, loc)}`, ...offer.gains.map((g) => `• ${g}`)]
+      ? ['', `${offer.name}: ${offer.price} ${planPeriodLabel(offer.maxBusinesses, loc, offer.perBusiness)}`, ...offer.gains.map((g) => `• ${g}`)]
       : []),
     '',
     `→ ${copyText.cta}: ${params.pricingUrl}`,

@@ -34,7 +34,7 @@ import {
   TEXT_LINK,
 } from '@/components/marketing/commercial/styles';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
-import { PLAN_CATALOG } from '@/lib/plan-catalog';
+import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
 import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatMoney, inEveryPlan } from '@/lib/plan-offer';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
@@ -96,9 +96,9 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
     return {
       eyebrow: 'Fiyatlandırma',
       title: 'Paketler ve fiyatlar',
-      lead: `Paketler kapsadıkları işletme sayısı ve açtıkları modüllerle ayrılır${
+      lead: `Paketler açtıkları modüllerle ayrılır ve fiyat işletme başınadır${
         menuEverywhere ? '; QR menü her pakette vardır' : ''
-      }. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
+      }. Franchise yapıları ve büyük zincirler için fiyatı görüşmede belirleriz. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
       ticks: TRIAL_FACTS.tr,
       empty: {
         title: 'Paketler şu anda güncelleniyor',
@@ -201,9 +201,9 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   return {
     eyebrow: 'Pricing',
     title: 'Plans and pricing',
-    lead: `Plans differ by how many businesses they cover and which modules they switch on${
+    lead: `Plans differ by the modules they switch on and are priced per business${
       menuEverywhere ? '; the QR menu is in every plan' : ''
-    }. Paying yearly gives you two months free.`,
+    }. For franchises and large chains we agree the price in a meeting. Paying yearly gives you two months free.`,
     ticks: TRIAL_FACTS.en,
     empty: {
       title: 'Plans are being updated',
@@ -309,45 +309,57 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
   const [starter, growth, scale] = (['starter', 'growth', 'scale'] as const).map(
     (key) => PLAN_CATALOG.find((p) => p.key === key)!,
   );
+  const n = SELF_SERVE_MAX_BUSINESSES;
   if (locale === 'tr') {
-    return `${starter.nameTr} paketine ${starter.maxBusinesses} işletme dahildir: QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menü. ${growth.nameTr} paketine ${growth.maxBusinesses} işletme dahildir; Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını (şubelerde ortak kart dahil) ve anketleri ekler. ${scale.nameTr} paketine ${scale.maxBusinesses} işletme dahildir; Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve öncelikli desteği ekler. Her pakete ücretli ek işletme ekleyebilirsiniz; birden çok işletmeniz olduğunda işletmeler arası geçiş ve şube raporu her pakette açıktır. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
+    return `${starter.nameTr} paketi QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menüyü kapsar. ${growth.nameTr} paketi bunlara Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını (şubelerde ortak kart dahil) ve anketleri ekler. İki pakette de fiyat işletme başınadır ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi sınırsız şube için Google yorumlarına panelden yanıtı (Google erişimi açıldığında), birebir kurulum desteğini ve öncelikli desteği ekler; fiyatı görüşmede şube sayınıza göre belirlenir. Birden çok işletmeniz olduğunda işletmeler arası geçiş ve şube raporu her pakette açıktır. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
   }
-  const scope = (n: number | null) => (n === 1 ? 'one business' : `${n} businesses`);
-  return `${starter.nameEn} includes ${scope(starter.maxBusinesses)}: QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} includes ${scope(growth.maxBusinesses)} and adds Pulse AI reply drafts, AI insights, the digital loyalty card (one card can cover your branches) and surveys. ${scale.nameEn} includes ${scope(scale.maxBusinesses)} and adds replying to Google reviews from the panel (once Google opens access) and priority support. You can add paid extra businesses to every plan; with more than one business, switching between them and the branch report are open on every plan. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
+  return `${starter.nameEn} covers QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} adds Pulse AI reply drafts, AI insights, the digital loyalty card (one card can cover your branches) and surveys. Both are priced per business and can be paid by card for up to ${n} businesses. ${scale.nameEn} adds, for any number of branches, replying to Google reviews from the panel (once Google opens access), one-to-one onboarding and priority support; its price is agreed in a meeting, based on your branches. With more than one business, switching between them and the branch report are open on every plan. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
 }
 
 /**
  * "Pakete işletme ekleyebilir miyim?" from the live plans, in the page's
- * currency (the same numbers the plan cards show). One price sentence when
- * every plan charges the same per extra business (the catalog default), the
- * per-plan list otherwise. Null when no plan has an extra-business add-on.
+ * currency (the same numbers the plan cards show). Per-business plans
+ * (CLAUDE.md §15.2: each further business costs the plan price) get one
+ * sentence; a plan whose extra business costs something else is listed with
+ * its price. The contact-sales plan (Franchise) is named for larger chains.
+ * Null when no plan has an extra-business add-on.
  */
 function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string | null {
   const offers = plans.flatMap((p) => {
     const offer = p.extraBusiness;
     const unit = offer ? (p.tryPrices ? offer.tryMonthly : offer.usdMonthly) : null;
-    if (!offer || unit == null || unit <= 0 || p.maxBusinesses == null) return [];
-    return [{ plan: p, max: offer.max, unit, price: formatMoney(unit, p.tryPrices ? 'TRY' : 'USD', locale) }];
+    if (p.contactSales || !offer || unit == null || unit <= 0 || p.maxBusinesses == null) return [];
+    return [
+      {
+        plan: p,
+        total: p.maxBusinesses + offer.max,
+        perBusiness: p.maxBusinesses === 1 && unit === effectiveMonthlyPrice(p),
+        price: formatMoney(unit, p.tryPrices ? 'TRY' : 'USD', locale),
+      },
+    ];
   });
   if (offers.length === 0) return null;
+  const contact = plans.find((p) => p.contactSales);
   const tail =
     locale === 'tr'
-      ? 'Yıllık ödemede ek işletme de 10 ayın fiyatıdır. İşletme sayısını paket kartında ya da Hesabım → Plan ve faturalama bölümünde seçersiniz.'
-      : 'With yearly payment an extra business also costs the price of 10 months. Choose the number of businesses on the plan card or under Account → Plan & billing.';
-  if (offers.every((o) => o.unit === offers[0].unit)) {
-    const caps = offers.map((o) => (locale === 'tr' ? `${o.plan.name} en çok ${o.max}` : `${o.plan.name} up to ${o.max}`));
-    return locale === 'tr'
-      ? `Evet. Her pakette ek işletme işletme başına ${offers[0].price}/ay’dır (ek işletme sınırı: ${caps.join(', ')}). ${tail}`
-      : `Yes. On every plan an extra business costs ${offers[0].price}/mo (extra business limit: ${caps.join(', ')}). ${tail}`;
-  }
+      ? `Yıllık ödemede her işletme 10 ayın fiyatıdır. İşletme sayısını paket kartında ya da Hesabım → Plan ve faturalama bölümünde seçersiniz.${
+          contact ? ` Daha fazla şube ya da franchise yapısı için ${contact.name} paketi görüşmesi planlayın.` : ''
+        }`
+      : `With yearly payment each business costs the price of 10 months. Choose the number of businesses on the plan card or under Account → Plan & billing.${
+          contact ? ` For more branches or a franchise, book a ${contact.name} meeting.` : ''
+        }`;
   const parts = offers.map((o) =>
-    locale === 'tr'
-      ? `${o.plan.name}: işletme başına ${o.price}/ay, en çok ${o.max} ek işletme`
-      : `${o.plan.name}: ${o.price}/mo per business, up to ${o.max} extra businesses`,
+    o.perBusiness
+      ? locale === 'tr'
+        ? `${o.plan.name}: işletme başına ${o.price}/ay, ${o.total} işletmeye kadar`
+        : `${o.plan.name}: ${o.price}/mo per business, up to ${o.total} businesses`
+      : locale === 'tr'
+        ? `${o.plan.name}: her ek işletme ${o.price}/ay, ${o.total} işletmeye kadar`
+        : `${o.plan.name}: ${o.price}/mo for each extra business, up to ${o.total} businesses`,
   );
   return locale === 'tr'
-    ? `Evet. Paketin kapsadığı işletme sayısının üstüne ek işletme ekleyebilirsiniz (${parts.join('; ')}). ${tail}`
-    : `Yes. You can add extra businesses on top of the number a plan includes (${parts.join('; ')}). ${tail}`;
+    ? `Evet. Kartla ödenen paketlere işletme ekleyebilirsiniz (${parts.join('; ')}). ${tail}`
+    : `Yes. You can add businesses to the card-paid plans (${parts.join('; ')}). ${tail}`;
 }
 
 /**

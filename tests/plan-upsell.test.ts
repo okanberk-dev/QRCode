@@ -18,6 +18,11 @@ const PLANS: OfferPlan[] = PLAN_CATALOG.map((c) => ({
     yearlyMonthly: Math.round(c.priceYearlyTry / 12),
   },
   discount: { active: false, type: null, value: null, label: '', discountedMonthly: 0 },
+  contactSales: c.contactSales,
+  extraBusiness:
+    c.maxExtraBusinesses != null
+      ? { max: c.maxExtraBusinesses, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd }
+      : null,
 }));
 
 function input(over: Partial<ModuleLockInput> = {}): ModuleLockInput {
@@ -48,14 +53,25 @@ test('owner on a smaller plan is offered the cheapest plan with the module', () 
   assert.match(lock.price, /999/);
 });
 
-test('Google review management points to the chain plan', () => {
+test('Google review management: only Franchise has it, so a meeting instead of a price', () => {
   const lock = resolveModuleLock(input({ module: 'googleReviews', ownerPlan: starterActive }));
-  assert.equal(lock.kind === 'upgrade' && lock.planId, 'scale');
+  assert.deepEqual(lock, { kind: 'meeting', planName: 'Franchise' });
+  assert.deepEqual(resolveModuleLock(input({ module: 'googleReviews', role: 'team' })), {
+    kind: 'ask_owner',
+    planName: 'Franchise',
+  });
 });
 
-test('the plan must cover the businesses the owner already has', () => {
+test('per-business price: the plan covers the businesses the owner already has', () => {
   const lock = resolveModuleLock(input({ ownedBusinesses: 5 }));
-  assert.equal(lock.kind === 'upgrade' && lock.planId, 'scale');
+  assert.equal(lock.kind === 'upgrade' && lock.planId, 'growth');
+  // 5 businesses × 999 TL.
+  assert.match(lock.kind === 'upgrade' ? lock.price : '', /4\.995/);
+});
+
+test('more businesses than a card plan covers: Franchise meeting', () => {
+  const lock = resolveModuleLock(input({ ownedBusinesses: 11 }));
+  assert.deepEqual(lock, { kind: 'meeting', planName: 'Franchise' });
 });
 
 test('trial owner is offered a plan even without a subscription', () => {

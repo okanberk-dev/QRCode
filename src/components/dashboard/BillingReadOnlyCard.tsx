@@ -12,13 +12,14 @@ import { AlertBanner, Badge, Eyebrow, Modal } from '@/components/ui';
 import type { BadgeKind } from '@/components/ui/Badge';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
-import { businessCountLabel } from '@/lib/plan-catalog';
+import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_LABELS } from '@/lib/constants';
 import { FREE_TIER } from '@/lib/free-tier';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import {
   canAddExtraBusiness,
   checkoutTryWithExtras,
+  isPerBusinessOffer,
   pickerExtras,
   planExtrasCopy,
 } from '@/components/dashboard/billing/plan-extras';
@@ -73,6 +74,8 @@ interface BillingSummary {
     moduleKeys?: string[];
     /** Extra-business add-on of the plan (CLAUDE.md §15.2); null = none. */
     extraBusiness?: ExtraBusinessOffer | null;
+    /** Contact-sales plan (Franchise): price agreed in a meeting, billed by an admin. */
+    contactSales?: boolean;
   } | null;
   /** Extra businesses paid for on top of the plan (0 on the free plan). */
   extraBusinesses?: number;
@@ -358,6 +361,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
 
   const isTrial = summary?.status === 'trial' || summary?.plan === 'trial';
   const status = summary?.status ?? 'active';
+  // Franchise (contact sales, CLAUDE.md §15.2): renewed through a meeting, not by card.
+  const onContactPlan = !isFree && summary?.tier?.contactSales === true;
   const statusBadge: { kind: BadgeKind; label: string } = isTrial
     ? {
         kind: (summary?.trialDaysLeft ?? 0) <= 3 ? 'warn' : 'lime',
@@ -451,7 +456,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           <h3 className="bz-h-tight-2 mt-1.5 text-[32px] sm:text-[36px] text-pn-ink">{planName}</h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
-            {currentExtras > 0 && !isTrial ? <Badge kind="ghost">{extrasCopy.extrasBadge(currentExtras)}</Badge> : null}
+            {currentExtras > 0 && !isTrial ? (
+              <Badge kind="ghost">
+                {summary?.tier?.maxBusinesses != null
+                  ? extrasCopy.businessesBadge(summary.tier.maxBusinesses + currentExtras)
+                  : extrasCopy.extrasBadge(currentExtras)}
+              </Badge>
+            ) : null}
+            {onContactPlan && !isTrial ? <Badge kind="ghost">{extrasCopy.contactCurrent(planName)}</Badge> : null}
           </div>
           {currentAddons.length > 0 && !isTrial ? (
             <p className="mt-2 text-[13px] leading-[1.5] text-[#525252]">
@@ -565,6 +577,17 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           )}
           {addBusinessHref && !needsPayment ? (
             <p className="mt-1.5 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.addBusinessHint}</p>
+          ) : null}
+          {onContactPlan && !isTrial ? (
+            <div className="mt-3 rounded-[16px] bg-pn-canvas p-3.5">
+              <a
+                href={`/${locale}${FRANCHISE_CONTACT_PATH}`}
+                className="text-[13px] font-medium text-pn-ink underline underline-offset-2"
+              >
+                {extrasCopy.contactRenew}
+              </a>
+              <p className="mt-1 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.contactRenewHint}</p>
+            </div>
           ) : null}
           {extendHref && !needsPayment ? <div className="mt-1.5">{preInfo}</div> : null}
           </>
@@ -905,6 +928,46 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(baseTry as number)
                     : null;
               const extendsCurrent = isCurrent && paidByCard && extras === currentExtras;
+              const contact = p.contactSales === true;
+              // Per-business plan (§15.2): price of one business, and the businesses the payment covers.
+              const unitTry = checkoutTryWithExtras(p, 'monthly', 0);
+              const perBusiness = isPerBusinessOffer(p, unitTry);
+              const unitLabel =
+                perBusiness && unitTry != null
+                  ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(unitTry)
+                  : null;
+              if (contact) {
+                return (
+                  <div key={p.id} className="flex flex-col rounded-[24px] border border-pn-line bg-white p-5">
+                    {!isFree && summary?.subscriptionPlanId === p.id ? (
+                      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                        <Badge kind="ok">{billingText('picker.current', locale)}</Badge>
+                      </div>
+                    ) : null}
+                    <h3 className="text-[18px] font-medium tracking-[-0.02em] text-pn-ink">{p.name}</h3>
+                    <p className="mt-1 text-[12px] leading-snug text-[#525252]">{p.description}</p>
+                    <p className="mt-3 bz-h-tight text-[24px] font-medium leading-none tracking-[-0.03em] text-pn-ink">
+                      {extrasCopy.customPrice}
+                    </p>
+                    <p className="mt-1.5 text-[12px] text-[#737373]">{extrasCopy.contactLine}</p>
+                    <p className="mt-2 text-[12px] font-medium text-pn-ink">{extrasCopy.unlimited}</p>
+                    <ul className="mt-3 mb-4 flex-1 space-y-1.5">
+                      {p.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2 text-[12px] text-pn-ink">
+                          <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
+                          {feat}
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={`/${locale}${FRANCHISE_CONTACT_PATH}`}
+                      className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-pn-canvas px-3 py-2.5 text-center text-[13px] font-medium text-pn-ink transition-colors hover:bg-pn-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2"
+                    >
+                      {extrasCopy.bookMeeting}
+                    </a>
+                  </div>
+                );
+              }
               return (
                 <div
                   key={p.id}
@@ -936,8 +999,17 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                   </div>
                   {p.maxBusinesses != null && (
                     <p className="mt-2 text-[12px] font-medium text-pn-ink">
-                      {businessCountLabel(p.maxBusinesses, locale)}
-                      {extras > 0 ? <span className="font-normal text-[#525252]"> · {extrasCopy.pickerExtras(extras)}</span> : null}
+                      {perBusiness && unitLabel ? (
+                        <>
+                          {extrasCopy.pickerBusinesses(p.maxBusinesses + extras)}
+                          <span className="font-normal text-[#525252]"> · {extrasCopy.perBusiness(unitLabel)}</span>
+                        </>
+                      ) : (
+                        <>
+                          {businessCountLabel(p.maxBusinesses, locale)}
+                          {extras > 0 ? <span className="font-normal text-[#525252]"> · {extrasCopy.pickerExtras(extras)}</span> : null}
+                        </>
+                      )}
                     </p>
                   )}
                   {/* Every bullet: the module differences between plans are the reason to pick one. */}

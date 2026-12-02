@@ -19,7 +19,8 @@
  *   the package and add-ons are `trial` ("on until the trial ends; then …"),
  *   with the same add-on / plan / write-to-us button.
  * - Google review management is never sold alone: `access_gated` unless the
- *   package includes it.
+ *   package includes it; when only the contact-sales plan (Franchise) has it,
+ *   the button books a meeting (no price, CLAUDE.md §15.2).
  * - Team members and viewers see the same statuses without buttons.
  */
 import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -43,6 +44,7 @@ import {
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 
 export type ModuleRowStatus = 'included' | 'addon' | 'trial' | 'available' | 'locked' | 'not_sold' | 'access_gated';
 
@@ -217,7 +219,7 @@ function trPlanWord(count: number): string {
   return count > 1 ? 'paketlerinde' : 'paketinde';
 }
 
-/** "the Growth and Scale plans" / "the Scale plan". */
+/** "the Growth and Franchise plans" / "the Franchise plan". */
 function enPlans(names: readonly string[]): string {
   return `the ${joinPlanNames(names, 'en')} plan${names.length > 1 ? 's' : ''}`;
 }
@@ -366,6 +368,20 @@ function gatedNote(includedIn: readonly string[], locale: Locale): string {
   return includedIn.length > 0 ? `In ${enPlans(includedIn)}, once Google opens access.` : 'Once Google opens access.';
 }
 
+/** "Görüşme planlayın" — the contact-sales plan (Franchise) has no price, a meeting instead. */
+function meetingCta(locale: Locale): ModuleOverviewCta {
+  return {
+    kind: 'contact',
+    label: locale === 'tr' ? 'Görüşme planlayın' : 'Book a meeting',
+    href: `/${locale}${FRANCHISE_CONTACT_PATH}`,
+  };
+}
+
+/** True when a contact-sales plan includes the module (and the owner is not on it). */
+function inContactPlan(key: PlanModuleKey, input: ModuleOverviewInput): boolean {
+  return plansFor(input.plans, { module: key }).some((p) => p.contactSales && p.id !== input.currentPlan?.id);
+}
+
 function contactCta(name: string, locale: Locale): ModuleOverviewCta {
   const subject = encodeURIComponent(locale === 'tr' ? `Modül talebi: ${name}` : `Module request: ${name}`);
   return {
@@ -460,15 +476,22 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
     let row: ModuleOverviewRow;
     if (kind === 'trial' || kind === 'none') {
       if (key === 'googleReviews') {
-        row = { ...base, status: 'access_gated', note: gatedNote(includedIn, locale) };
+        row = {
+          ...base,
+          status: 'access_gated',
+          note: gatedNote(includedIn, locale),
+          cta: inContactPlan(key, input) ? meetingCta(locale) : null,
+        };
       } else {
         const route = paidRoute(key, input, prices);
         const way = wayToGetIt(key, includedIn, route, input);
+        const cta = buyCta(key, name, route, input);
         row = {
           ...base,
           status: kind === 'trial' ? 'trial' : 'locked',
           note: kind === 'trial' ? trialNote(way, locale) : lockedNote(way, locale),
-          cta: buyCta(key, name, route, input),
+          // No card route at all but Franchise has it: a meeting, not the plan list.
+          cta: cta.kind === 'plans' && inContactPlan(key, input) ? meetingCta(locale) : cta,
         };
       }
     } else if (included.has(key)) {
@@ -498,7 +521,12 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           : null,
       };
     } else if (key === 'googleReviews') {
-      row = { ...base, status: 'access_gated', note: gatedNote(includedIn, locale) };
+      row = {
+        ...base,
+        status: 'access_gated',
+        note: gatedNote(includedIn, locale),
+        cta: inContactPlan(key, input) ? meetingCta(locale) : null,
+      };
     } else {
       const offer = kind === 'card' ? addons?.offers.find((o) => o.key === key) : undefined;
       if (offer) {
@@ -515,12 +543,11 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
         };
       } else {
         // A card owner can move to another plan that has it; a manual package goes through us.
-        const bigger =
-          kind === 'card'
-            ? plansFor(input.plans, { module: key })
-                .filter((p) => p.id !== current?.id)
-                .map((p) => p.name)
-            : [];
+        const biggerPlans =
+          kind === 'card' ? plansFor(input.plans, { module: key }).filter((p) => p.id !== current?.id) : [];
+        const bigger = biggerPlans.map((p) => p.name);
+        // Only Franchise has it: no price to switch to, a meeting instead.
+        const meetingOnly = biggerPlans.length > 0 && biggerPlans.every((p) => p.contactSales);
         if (bigger.length > 0) {
           row = {
             ...base,
@@ -530,11 +557,13 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
               : locale === 'tr'
                 ? `${joinPlanNames(bigger, 'tr')} ${trPlanWord(bigger.length)} var.`
                 : `Included in ${enPlans(bigger)}.`,
-            cta: {
-              kind: 'plans',
-              label: locale === 'tr' ? 'Paketinizi değiştirin' : 'Change plan',
-              href: `/${locale}/dashboard/account?section=billing`,
-            },
+            cta: meetingOnly
+              ? meetingCta(locale)
+              : {
+                  kind: 'plans',
+                  label: locale === 'tr' ? 'Paketinizi değiştirin' : 'Change plan',
+                  href: `/${locale}/dashboard/account?section=billing`,
+                },
           };
         } else {
           row = {

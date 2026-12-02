@@ -11,6 +11,7 @@ import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
 import { getActivePlans } from '@/lib/subscription-plans';
+import { SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { moduleAddonPrices } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import {
@@ -386,27 +387,37 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
     if (!first) return null;
     const price = formatPlanPrice(first, locale);
     sentence = tr
-      ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler ${price}/ay'dan başlar.`
-      : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month.`;
+      ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler işletme başına ${price}/ay'dan başlar.`
+      : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month per business.`;
   } else {
     const matching = plansFor(plans, query);
     if (matching.length === 0) return null;
-    const names = joinPlanNames(
-      matching.map((p) => p.name),
-      locale,
-    );
-    // "From" price: the cheapest way to get it, counting the extra businesses
-    // a plan needs for `minBusinesses` (2 businesses on Başlangıç = plan + 1 extra).
-    const cheapest = matching.reduce((best, p) =>
-      monthlyPriceFor(p, note.minBusinesses) < monthlyPriceFor(best, note.minBusinesses) ? p : best,
-    );
-    const price = formatPlanPrice(cheapest, locale, note.minBusinesses);
-    const many = matching.length > 1;
+    // Contact-sales plans (Franchise) have no list price; the "from" price
+    // comes from the plans you can buy by card.
+    const priced = matching.filter((p) => !p.contactSales);
+    const franchise = matching.find((p) => p.contactSales) ?? null;
     if (note.minBusinesses) {
+      const unit = cheapestPlanFor(plans, {});
+      const unitPrice = unit ? formatPlanPrice(unit, locale) : null;
       sentence = tr
-        ? `Birden fazla işletmeyi ${names} ${many ? 'paketlerinde' : 'paketinde'} yönetebilirsiniz (${price}/ay'dan).`
-        : `You can manage several businesses on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month).`;
+        ? `${unitPrice ? `Fiyat işletme başınadır: her işletme ${unitPrice}/ay'dan. ` : ''}${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar kartla ödersiniz${franchise ? `; daha fazlası ya da franchise yapısı için ${franchise.name} görüşmesi planlayın` : ''}.`
+        : `${unitPrice ? `Pricing is per business: from ${unitPrice}/month each. ` : ''}Pay by card for up to ${SELF_SERVE_MAX_BUSINESSES} businesses${franchise ? `; for more, or a franchise, book a ${franchise.name} meeting` : ''}.`;
+    } else if (priced.length === 0) {
+      const names = joinPlanNames(
+        matching.map((p) => p.name),
+        locale,
+      );
+      sentence = tr
+        ? `Bu özellik ${names} paketinde var; fiyatı görüşmede şube sayınıza göre belirlenir.`
+        : `This feature is on the ${names} plan; its price is agreed in a meeting, based on your branches.`;
     } else {
+      const names = joinPlanNames(
+        matching.map((p) => p.name),
+        locale,
+      );
+      const cheapest = priced.reduce((best, p) => (monthlyPriceFor(p) < monthlyPriceFor(best) ? p : best));
+      const price = formatPlanPrice(cheapest, locale);
+      const many = matching.length > 1;
       // A smaller plan can also buy the module on its own (CLAUDE.md §5.2, §15.2).
       const route = note.module
         ? cheapestAddonRoute(plans, note.module, moduleAddonPrices(await getModuleAddonRows()))
@@ -417,8 +428,8 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
           : `, or can be added to the ${route.plan.name} plan for ${formatAddonPrice(route.addon, locale)}/month`
         : '';
       sentence = tr
-        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (${price}/ay'dan)${addon}.`
-        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month)${addon}.`;
+        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (işletme başına ${price}/ay'dan)${addon}.`
+        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month per business)${addon}.`;
     }
   }
   const parts = [sentence];

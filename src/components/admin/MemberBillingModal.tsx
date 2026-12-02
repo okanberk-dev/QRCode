@@ -28,6 +28,8 @@ interface TierCatalogRow {
   yearlyAmountMonthly: number | null;
   /** Extra-business add-on (CLAUDE.md §15.2); null = the plan has none. */
   extraBusiness?: ExtraBusinessOffer | null;
+  /** Contact-sales plan (Franchise): no list price, the agreed amount is typed in. */
+  contactSales?: boolean;
   isFeatured: boolean;
 }
 
@@ -439,7 +441,9 @@ export default function MemberBillingModal({
                   ? `Otomatik (${form.billingCycle === 'yearly' ? 'yıllık toplam' : 'aylık'}): ${formatCurrency(expectedAmount, form.currency)}`
                   : expectedAmount != null && amountTouchedRef.current
                     ? `Beklenen (tier'dan): ${formatCurrency(expectedAmount, form.currency)} — admin override'da`
-                    : selectedTier && form.currency !== canonicalCurrency
+                    : selectedTier?.contactSales
+                      ? 'Görüşmeli paket (Franchise) — anlaşılan tutarı elle gir.'
+                      : selectedTier && form.currency !== canonicalCurrency
                       ? `Paket fiyatları ${canonicalCurrency} tanımlı — ${form.currency} için tutarı elle gir.`
                       : extrasWithoutPrice
                         ? selectedTier?.extraBusiness && extrasCount > selectedTier.extraBusiness.max
@@ -532,9 +536,11 @@ export default function MemberBillingModal({
                   ? ` · ${formatCurrency(Math.round(pricingYearlyTotal / 12), form.currency)}/ay (yıllık toplam ${formatCurrency(pricingYearlyTotal, form.currency)})`
                   : null}
                 {pricingMonthly != null ? ` · ${formatCurrency(pricingMonthly, form.currency)}/ay` : null}
-                {extrasCount > 0 && pricingYearlyTotal == null && pricingMonthly == null
-                  ? ' · ek işletme fiyatı tanımlı değil'
-                  : null}
+                {selectedTier.contactSales
+                  ? ' · görüşmeli paket, anlaşılan tutarı elle girin'
+                  : extrasCount > 0 && pricingYearlyTotal == null && pricingMonthly == null
+                    ? ' · ek işletme fiyatı tanımlı değil'
+                    : null}
               </span>
             </div>
           ) : null}

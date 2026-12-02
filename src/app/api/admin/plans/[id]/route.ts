@@ -73,6 +73,7 @@ const PLAN_AUDIT_SELECT = {
   extraBusinessPriceTry: true,
   extraBusinessPriceUsd: true,
   maxExtraBusinesses: true,
+  contactSales: true,
 } as const;
 
 /** Same module list, ignoring order, duplicates and unknown keys. */
@@ -187,11 +188,23 @@ export async function PATCH(
   if (body.extraBusinessPriceTry !== undefined) data.extraBusinessPriceTry = optionalPositiveInt(body.extraBusinessPriceTry, 100000);
   if (body.extraBusinessPriceUsd !== undefined) data.extraBusinessPriceUsd = optionalPositiveInt(body.extraBusinessPriceUsd, 10000);
   if (body.maxExtraBusinesses !== undefined) data.maxExtraBusinesses = optionalPositiveInt(body.maxExtraBusinesses, 1000);
+  // Contact-sales plan (Franchise, CLAUDE.md §15.2): no public price, no card payment.
+  if (body.contactSales !== undefined) data.contactSales = body.contactSales === true;
   if (errors.length) return NextResponse.json({ error: errors.join(' ') }, { status: 400 });
 
   try {
     const before = await prisma.subscriptionPlan.findUnique({ where: { id }, select: PLAN_AUDIT_SELECT });
     if (!before) return ApiErrors.notFound('Plan bulunamadı');
+
+    const nextContact = data.contactSales !== undefined ? data.contactSales : before.contactSales;
+    const nextProvider = data.paymentProvider !== undefined ? data.paymentProvider : before.paymentProvider;
+    const touchesSale = data.contactSales !== undefined || data.paymentProvider !== undefined;
+    if (touchesSale && nextContact && nextProvider === 'paynkolay') {
+      return NextResponse.json(
+        { error: 'Görüşmeli paket kartla ödenemez; ödeme sağlayıcısını "manual" seçin.' },
+        { status: 400 },
+      );
+    }
 
     // Subscribers who pay for extra businesses renew with the same number: the
     // add-on cannot drop below what they use or lose its lira price (renewals
