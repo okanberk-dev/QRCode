@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
-import { moduleSwitches } from '@/lib/plan-modules-catalog';
+import { moduleSwitches, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 
 export {
   PLAN_MODULES,
@@ -13,21 +13,33 @@ export {
 } from '@/lib/plan-modules-catalog';
 
 /**
- * Applies the owner's current plan to all of their businesses. No-op when
- * the owner has no plan or the plan does not manage modules. Returns the
- * number of businesses updated.
+ * Modules an active subscriber gets: the plan's own modules plus the paid
+ * add-on modules (src/lib/module-addons.ts), catalogue order.
+ */
+export function ownerModuleKeys(planKeys: readonly string[], addonKeys: readonly string[] | null | undefined): string[] {
+  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? [])]);
+}
+
+/**
+ * Applies the owner's current plan (and the add-on modules paid by card) to
+ * all of their businesses. No-op when the owner has no plan or the plan does
+ * not manage modules. Returns the number of businesses updated.
  */
 export async function applyPlanModulesForOwner(userId: string): Promise<number> {
   const sub = await prisma.billingSubscription.findUnique({
     where: { userId },
     select: {
       status: true,
+      source: true,
+      addonModules: true,
       subscriptionPlan: { select: { modulesManaged: true, moduleKeys: true } },
     },
   });
   const plan = sub?.subscriptionPlan;
   if (!plan || !plan.modulesManaged || sub?.status !== 'active') return 0;
-  return applyModuleKeysForOwner(userId, plan.moduleKeys);
+  // Add-ons are sold and paid by card only; an admin-billed (manual) subscription gets the plan's modules.
+  const addons = sub.source === 'paynkolay' ? sub.addonModules : [];
+  return applyModuleKeysForOwner(userId, ownerModuleKeys(plan.moduleKeys, addons));
 }
 
 /**

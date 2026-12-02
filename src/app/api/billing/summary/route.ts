@@ -11,6 +11,8 @@ import { loadBillingFlags } from '@/lib/billing/flags';
 import { summaryPaymentMethod } from '@/lib/billing/owner-guard';
 import { isRenewalState } from '@/lib/billing/renewal-policy';
 import { withServerTiming } from '@/lib/server-timing';
+import { buildAddonsPayload } from '@/lib/billing/addon-offers';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +61,7 @@ async function handleGET(req: NextRequest) {
         billingCity: true,
         subscriptionPlan: true,
         extraBusinesses: true,
+        addonModules: true,
       },
     }),
     // Every business of the owner (the plan's business cap counts them all,
@@ -157,6 +160,21 @@ async function handleGET(req: NextRequest) {
   const flags = await loadBillingFlags();
   const viewerIsOwner = actor.source === 'user' && actor.role === 'restaurant_owner' && actor.id === userId;
   const paymentMethod = summaryPaymentMethod(subscription ?? null, viewerIsOwner);
+  // Paid add-on modules (CLAUDE.md §5.2): what is on and what the owner can buy.
+  const addons = buildAddonsPayload({
+    sub: isFree ? null : subscription ?? null,
+    plan: tierRow,
+    // past_due too: the plan picker prices a checkout that keeps the add-ons paid for in grace.
+    rows:
+      viewerIsOwner &&
+      (subscription?.status === 'active' || subscription?.status === 'past_due') &&
+      subscription.source === 'paynkolay'
+        ? await getModuleAddonRows()
+        : [],
+    viewerIsOwner,
+    review: flags.cardStorage,
+    locale,
+  });
   const openRenewal = flags.cardStorageIntent ? await openRenewalFor(prisma, userId, renewsAt) : null;
   const renewal =
     openRenewal && isRenewalState(openRenewal.state)
@@ -218,6 +236,7 @@ async function handleGET(req: NextRequest) {
           }
         : null,
       extraBusinesses: isFree ? 0 : subscription?.extraBusinesses ?? 0,
+      addons,
       // §44 — 'paynkolay' = owner paid a period by card (UI shows
       // "Süreyi uzat"); 'manual' = admin-managed.
       source: subscription?.source ?? null,

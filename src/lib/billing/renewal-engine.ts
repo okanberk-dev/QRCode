@@ -1195,6 +1195,8 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
           chargeCardId: card.cardId,
           providerEnv: env,
           locale: ctx.user.locale,
+          // The add-ons decision.amountMinor covers (loadRenewalContext), recorded on the payment as-is.
+          ...(ctx.plan?.addonModules ? { addonModules: ctx.plan.addonModules } : {}),
         });
         if (payment === 'duplicate') {
           // A row for this attempt exists already: its outcome is unknown, never charge twice.

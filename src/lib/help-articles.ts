@@ -465,7 +465,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Paneli tanıyın: hangi sayfa ne işe yarar?',
       excerpt:
-        'Panel, Yorumlar, Google Yorumları, Analitik, Müşteriler, QR ve Platform bağlantıları sayfalarının ne gösterdiğini ve günlük işte hangisine bakacağınızı öğrenin.',
+        'Panel, Yorumlar, Google İşletme Profili, Analitik, Müşteriler, QR ve Platform bağlantıları sayfalarının ne gösterdiğini ve günlük işte hangisine bakacağınızı öğrenin.',
       tags: ['panel', 'tur', 'menü', 'sayfalar', 'başlangıç'],
       body: {
         lead: 'Panele ilk girdiğinizde her şeyi aynı anda öğrenmeniz gerekmez. Bu rehber, kenar çubuğundaki sayfaları ve her birinin hangi soruyu yanıtladığını kısaca anlatır.',
@@ -477,7 +477,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Panel:** seçili işletmenin genel puanı, toplam yorum sayısı, yanıt oranı, yeni müşteriler ve platformlara göre günlük yorum grafiği. Yeterli yorum biriktiğinde son 30 günde öne çıkan konular da burada görünür.',
               '**Yorumlar:** QR akışından gelen tüm geri bildirimler. Düşük puanlara yanıt yazdığınız, geri bildirimleri işaretleyip takip ettiğiniz yer burasıdır.',
-              '**Google Yorumları:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum ve 6 maddelik profil kontrol listesi. Google hesabıyla giriş gerekmez.',
+              '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
             ],
           },
           {
@@ -524,7 +524,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'A tour of the panel: what each page is for',
       excerpt:
-        'Learn what the Dashboard, Reviews, Google Reviews, Analytics, Customers, QR and Platform links pages show, and which one to open for your daily work.',
+        'Learn what the Dashboard, Reviews, Google Business Profile, Analytics, Customers, QR and Platform links pages show, and which one to open for your daily work.',
       tags: ['panel', 'tour', 'navigation', 'pages', 'getting started'],
       body: {
         lead: 'You do not need to learn everything on your first visit. This guide briefly explains the pages in the sidebar and the question each one answers.',
@@ -536,7 +536,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Dashboard:** the selected business’s average rating, total reviews, reply rate, new customers and a daily chart of reviews by platform. Once enough reviews come in, the topics mentioned most in the last 30 days appear here too.',
               '**Reviews:** all feedback from your QR flow. This is where you reply to low ratings and flag and follow up on feedback.',
-              '**Google Reviews:** your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. No Google sign-in is needed.',
+              '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button prepares a short to-do list with the AI analytics module. No Google sign-in is needed.',
             ],
           },
           {
@@ -2380,9 +2380,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ],
           },
           {
-            title: 'Google Yorumları sayfası',
+            title: 'Google İşletme Profili sayfası',
             paragraphs: [
-              'İşletmenizi seçtikten sonra **Google Yorumları** sayfasında Google puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görürsünüz. Bu görünüm için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
+              'İşletmenizi seçtikten sonra **Google İşletme Profili** sayfasında Google puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görürsünüz. Bu görünüm için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
+              'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; her pakette açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: AI analitik modülü gerekir (Büyüme ve Zincir paketlerinde var, Başlangıç paketine modül olarak eklenebilir). Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
             ],
           },
         ],
@@ -2391,12 +2392,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'Doğru işletme ve şube seçildi.',
           'Bağlantı telefonda yorum yazma ekranını açıyor.',
           'Her şubenin kendi Google bağlantısı var.',
-          'Google Yorumları sayfasında puan ve yorum sayısı görünüyor.',
+          'Google İşletme Profili sayfasında puan, yorum sayısı ve sağlık skoru görünüyor.',
         ],
         faq: [
           {
             q: 'Google hesabımla giriş yapmam gerekiyor mu?',
-            a: 'Hayır. Bağlantıyı oluşturmak ve Google Yorumları sayfasındaki görünüm için Google hesabıyla giriş gerekmez.',
+            a: 'Hayır. Bağlantıyı oluşturmak ve Google İşletme Profili sayfasındaki görünüm için Google hesabıyla giriş gerekmez.',
           },
           {
             q: 'Google yorumlarına panelden yanıt verebilir miyim?',
@@ -2436,9 +2437,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ],
           },
           {
-            title: 'The Google Reviews page',
+            title: 'The Google Business Profile page',
             paragraphs: [
-              'Once your business is selected, the **Google Reviews** page shows your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. You do not need to sign in with Google for this view. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
+              'Once your business is selected, the **Google Business Profile** page shows your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. You do not need to sign in with Google for this view. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
+              'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in every plan. The **Analyse with AI** button turns it into a short, prioritised to-do list: it needs the AI analytics module (included in Growth and Scale, and available as an add-on for Starter). Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
             ],
           },
         ],
@@ -2447,12 +2449,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'The right business and branch are selected.',
           'The link opens the review form on a phone.',
           'Each branch has its own Google link.',
-          'The Google Reviews page shows your rating and review count.',
+          'The Google Business Profile page shows your rating, review count and health score.',
         ],
         faq: [
           {
             q: 'Do I need to sign in with my Google account?',
-            a: 'No. Building the link and the view on the Google Reviews page need no Google sign-in.',
+            a: 'No. Building the link and the view on the Google Business Profile page need no Google sign-in.',
           },
           {
             q: 'Can I reply to Google reviews from the panel?',
@@ -3692,6 +3694,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'İşletmenizi, yorum bağlantılarınızı ve ilk QR kodunuzu kurun.',
               'QR kodunu gerçek müşterilerle kullanın ve geri bildirimlerin nasıl geldiğini görün.',
               'Ekibinizi davet edip yanıt akışını deneyin.',
+              'Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı deneme boyunca açıktır; hangisini kullandığınıza bakarak paketinizi seçin.',
               'Deneme bitimine 3 gün ve 1 gün kala hatırlatma e-postası gelir.',
             ],
           },
@@ -3699,7 +3702,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Pakete geçme',
             paragraphs: [
               '**Hesabım → Plan ve faturalama** bölümünde **Paketi yükselt** düğmesine basın ve paketinizi seçin. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar. Paketler ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
-              'İşletmeniz paketin kapsadığından fazlaysa paket kartında ek işletme eklersiniz; ek işletme aylık ücretlidir ve yıllık ödemede 10 ayın fiyatıdır.',
+              'İşletmeniz paketin kapsadığından fazlaysa paket kartında ek işletme eklersiniz. Her ek işletmenin aylık fiyatı fiyatlandırma sayfasındadır; yıllık ödemede 10 ayın fiyatıdır.',
+              'Paketinizde olmayan bir modülü (örneğin Başlangıç paketinde Pulse AI, AI analitik, anketler ya da sadakat kartı) bir üst pakete geçmeden, aylık ücretle tek tek ekleyebilirsiniz; modül hesabınızdaki tüm işletmelerde açılır. Modül eklemek kartla ödenmiş bir paket gerektirir; güncel modül fiyatları fiyatlandırma sayfasındadır.',
             ],
           },
           {
@@ -3723,7 +3727,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Paketler arasında özellik farkı var mı?',
-            a: `Paketlerin kapsamı ve fiyatları fiyatlandırma sayfasında yer alır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+            a: `Paketler işletme sayısı ve açtıkları modüllerle ayrılır; kapsamları ve fiyatları fiyatlandırma sayfasındadır. Tek bir modüle ihtiyacınız varsa onu paketinize ayrıca ekleyebilirsiniz. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
           },
           {
             q: 'Fiyatlar hangi para biriminde?',
@@ -3748,6 +3752,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Set up your business, your review links and your first QR code.',
               'Use the QR code with real customers and see how feedback comes in.',
               'Invite your team and try the reply flow.',
+              'Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are on throughout the trial; choose your plan by what you actually use.',
               'A reminder e-mail arrives 3 days and 1 day before the trial ends.',
             ],
           },
@@ -3755,7 +3760,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Moving to a plan',
             paragraphs: [
               'Under **Account → Plan & billing**, press **Upgrade plan** and choose your plan. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year. Plans and current prices are on the [pricing page](/en/pricing).',
-              'If you have more businesses than a plan includes, add extra businesses on the plan card; an extra business is charged monthly and costs the price of 10 months with yearly payment.',
+              'If you have more businesses than a plan includes, add extra businesses on the plan card. The monthly price of each extra business is on the pricing page; with yearly payment it costs the price of 10 months.',
+              'You can add a module your plan does not include (for example Pulse AI, AI analytics, surveys or the loyalty card on Starter) one by one for a monthly price, without moving up a plan; the module switches on for every business in your account. Adding a module needs a plan paid by card; current module prices are on the pricing page.',
             ],
           },
           {
@@ -3779,7 +3785,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Do the plans differ in features?',
-            a: `What each plan includes and its price are on the pricing page. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
+            a: `Plans differ by how many businesses they cover and which modules they switch on; what each includes and its price are on the pricing page. If you need just one module, you can add it to your plan separately. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
           },
           {
             q: 'Which currency are prices in?',
@@ -3942,8 +3948,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Evet. Bir sonraki ödemenizde yıllık seçeneğini seçmeniz yeterlidir; yeni süre mevcut dönemin sonuna eklenir.',
           },
           {
-            q: 'Dönem ortasında paketi ya da işletme sayısını değiştirirsem ne olur?',
-            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz ya da ek işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
+            q: 'Dönem ortasında paketi, işletme sayısını ya da modülleri değiştirirsem ne olur?',
+            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz, ek işletme sayısını ya da eklediğiniz modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
           },
           {
             q: 'Yıllık paketi erken iptal edersem ne olur?',
@@ -3994,8 +4000,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Yes. Choose the yearly option at your next payment; the new period is added to the end of your current one.',
           },
           {
-            q: 'What happens if I change plan or the number of businesses in the middle of a period?',
-            a: 'If you move to another plan or change the number of extra businesses while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
+            q: 'What happens if I change plan, the number of businesses or my modules in the middle of a period?',
+            a: 'If you move to another plan, or change the number of extra businesses or the modules you added while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
           },
           {
             q: 'What if I cancel a yearly plan early?',

@@ -69,6 +69,7 @@ export default async function BillingResultPage({
   const rows: { label: string; value: string }[] = model.details
     ? [
         ...(model.details.planName ? [{ label: t('result.plan'), value: model.details.planName }] : []),
+        ...(model.details.addons ? [{ label: t('review.addonsTitle'), value: model.details.addons }] : []),
         {
           label: t('result.amount'),
           value: `${formatTry(model.details.amountMinor, locale)} · ${t(model.details.cycle === 'yearly' ? 'review.yearly' : 'review.monthly')}`,

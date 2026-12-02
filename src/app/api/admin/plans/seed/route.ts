@@ -7,6 +7,7 @@ import { revalidatePricing } from '@/lib/marketing-revalidate';
 import { PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
 import { keepExtraBusinessesInUse } from '@/lib/plan-limits';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
+import { seedMissingModuleAddons } from '@/lib/module-addons-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,6 +100,12 @@ export async function POST(req: NextRequest) {
       return { before, after, created, updated, touched };
     });
 
+    // Add-on module prices (§5.2): only missing rows are created, edited prices stay.
+    const addonsCreated = await seedMissingModuleAddons().catch((err: Error) => {
+      console.error('[plans seed] module add-ons not seeded', { error: err.message });
+      return 0;
+    });
+
     // Owners already on these plans get the plan's modules (§5.2).
     let modulesApplied = 0;
     for (const id of result.touched) {
@@ -120,6 +127,7 @@ export async function POST(req: NextRequest) {
         created: result.created,
         updated: result.updated,
         modulesApplied,
+        addonsCreated,
         plans: result.after
           .filter((r) => result.touched.includes(r.id) || beforeById.get(r.id)?.isFeatured !== r.isFeatured)
           .map((r) => ({ id: r.id, before: beforeById.get(r.id) ?? null, after: r })),
@@ -127,7 +135,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json(
-      { success: true, created: result.created, updated: result.updated, modulesApplied, force },
+      { success: true, created: result.created, updated: result.updated, modulesApplied, addonsCreated, force },
       { headers: { 'Cache-Control': 'no-store, must-revalidate' } },
     );
   } catch (error) {

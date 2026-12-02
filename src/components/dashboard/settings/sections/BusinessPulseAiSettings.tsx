@@ -5,6 +5,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import { AlertBanner, RadioCard, Skeleton } from "@/components/ui";
 import type { Locale } from "@/lib/translations";
 import PlanLockedNotice from "@/components/dashboard/plan/PlanLockedNotice";
+import ModuleTrialNote from "@/components/dashboard/plan/ModuleTrialNote";
 
 type Tone = "warm" | "formal" | "apologetic";
 
@@ -196,6 +197,9 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
             : "Pulse AI writes a reply draft only when you ask: \"Generate draft\" in Reviews, \"AI reply\" on Google reviews. It never runs on its own when a review opens; nothing is sent without your approval. To write the draft, the review text is sent to our AI provider (Anthropic, with OpenAI as a backup) — make sure your customer privacy notice covers this."}
         </p>
       </div>
+
+      {/* During the trial: Pulse AI is paid afterwards and how to keep it. */}
+      <ModuleTrialNote module="pulseAi" locale={isTr ? "tr" : "en"} />
 
       {restaurants.map((r) => {
       const s = settings[r.id];

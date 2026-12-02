@@ -16,6 +16,7 @@ import PortalEditor from './PortalEditor';
 import { BranchesCard, JoinChainCard, type ChainDto, type ChainOption } from './ChainPanels';
 import WinbackCard from './WinbackCard';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
+import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import type { PortalBusinessDto } from '@/lib/loyalty-server';
 import { draftFromProgram, loyaltyFetch, loyaltyMessage, type AccessDto, type ProgramDto, type StatsDto } from './loyalty-client';
 
@@ -139,6 +140,9 @@ export default function LoyaltyClient({
           {error}
         </AlertBanner>
       )}
+
+      {/* During the trial: the card is paid afterwards and how to keep it. */}
+      {data?.moduleEnabled && <ModuleTrialNote module="loyalty" locale={locale} />}
 
       {!data ? (
         <div className="space-y-3" aria-busy="true">

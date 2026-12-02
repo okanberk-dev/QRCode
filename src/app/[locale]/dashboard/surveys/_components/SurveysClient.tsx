@@ -63,6 +63,7 @@ import { templatesForSector, type SurveyTemplate, type SurveyTemplateIcon } from
 import type { SurveyListRow } from '@/lib/surveys-query';
 import { MENU_TOUCH } from './menu-touch';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
+import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import {
   connectionErrorMessage,
   copyText,
@@ -461,7 +462,10 @@ export default function SurveysClient({
           }
           className="mb-4"
         />
-      ) : null}
+      ) : (
+        // During the trial: surveys are paid afterwards and how to keep them.
+        <ModuleTrialNote module="surveys" locale={locale} className="mb-4" />
+      )}
 
       {/* One toolbar: which businesses are shown · summary. Hidden while
           there is nothing to sum up for a single-business owner. */}

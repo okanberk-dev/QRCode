@@ -170,6 +170,13 @@ export interface GoogleReplySectionProps {
    * (§56). With it the section shows the inbox without any request.
    */
   initialData?: { status: unknown; inbox: InboxPage | null } | null;
+  /**
+   * Page the Google sign-in returns to (without the query), e.g.
+   * `/tr/dashboard/google-profile`. Default: the Yorumlar → Google page.
+   */
+  returnPath?: string;
+  /** Show the snapshot health score inside the inbox "Analiz" (off on the profile page). */
+  showHealthCard?: boolean;
 }
 
 export function GoogleReplySection({
@@ -180,6 +187,8 @@ export function GoogleReplySection({
   canWrite,
   profileSlot,
   initialData,
+  returnPath,
+  showHealthCard = true,
 }: GoogleReplySectionProps) {
   const isTr = locale === 'tr';
   const activeRestaurantId: string = restaurantId;
@@ -314,7 +323,7 @@ export function GoogleReplySection({
     setNeedsReconnect(false);
     setLocationRetryAfter(null);
     try {
-      const returnTo = `/${locale}/dashboard/google-reviews?restaurantId=${activeRestaurantId}`;
+      const returnTo = `${returnPath ?? `/${locale}/dashboard/google-reviews`}?restaurantId=${encodeURIComponent(activeRestaurantId)}`;
       const res = await fetch('/api/integrations/google/connect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1127,6 +1136,7 @@ export function GoogleReplySection({
             canWrite={canWrite !== false}
             aiEnabled={Boolean(status.googleAiEnabled)}
             profileSlot={profileSlot}
+            showHealthCard={showHealthCard}
             onDisconnect={disconnectGoogle}
             onConnectionProblem={() => setConnectionProblem(true)}
             initialPage={initialData?.inbox ?? null}

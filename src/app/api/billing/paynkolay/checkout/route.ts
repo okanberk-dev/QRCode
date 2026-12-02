@@ -18,6 +18,8 @@ import { buildHostedCheckout, getPaynkolayConfig } from '@/lib/payment/paynkolay
 import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
 import { planChangeCreditDays, planChangeCreditStart, trialCarryOverStart } from '@/lib/billing/paynkolay-billing';
 import { withServerTiming } from '@/lib/server-timing';
+import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules, parseAddonModulesParam, sameAddonModules } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -62,6 +64,8 @@ async function handleGET(req: NextRequest) {
   const cycle = sp.get('cycle') === 'yearly' ? 'yearly' : 'monthly';
   // Extra businesses on top of the plan (CLAUDE.md §15.2); clamped to the plan's maximum below.
   const extraParam = sp.get('extra');
+  // Paid add-on modules (CLAUDE.md §5.2); only modules the plan really sells are charged (below).
+  const modulesParam = sp.get('modules');
 
   const flags = await loadBillingFlags();
   if (flags.cardStorage) {
@@ -70,6 +74,8 @@ async function handleGET(req: NextRequest) {
     if (/^[A-Za-z0-9_-]{1,64}$/.test(planId)) qs.set('planId', planId);
     const extraN = parseExtraBusinessesParam(extraParam);
     if (extraN > 0) qs.set('extra', String(extraN));
+    const modulesN = parseAddonModulesParam(modulesParam);
+    if (modulesN.length > 0) qs.set('modules', modulesN.join(','));
     return seeOther(`/billing/${locale}/checkout?${qs.toString()}`);
   }
 
@@ -131,7 +137,10 @@ async function handleGET(req: NextRequest) {
     const owned = await prisma.restaurant.count({ where: { userId: actor.id } });
     if (owned > row.maxBusinesses + extraBusinesses) return NextResponse.redirect(refuseUrl('plan_too_small'));
   }
-  const amounts = paynkolayCheckoutAmounts(adminRow, extraBusinesses);
+  // Prices come from the module_addons rows, never from the request.
+  const addonOffers = addonOffersForPlan(adminRow, await getModuleAddonRows());
+  const addonModules = clampAddonModules(addonOffers, modulesParam);
+  const amounts = paynkolayCheckoutAmounts(adminRow, extraBusinesses, addonModulesMonthlyTry(addonOffers, addonModules));
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
   if (!amountTry) return NextResponse.redirect(refuseUrl('unavailable'));
 
@@ -145,6 +154,7 @@ async function handleGET(req: NextRequest) {
       // Binds the row to its PayNKolay environment (billing spec D18).
       providerEnv: cfg.env,
       extraBusinesses,
+      addonModules,
     },
     select: { id: true, amountMinor: true },
   });
@@ -163,10 +173,14 @@ async function handleGET(req: NextRequest) {
       billingCycle: true,
       subscriptionPlanId: true,
       extraBusinesses: true,
+      addonModules: true,
     },
   });
   const isChange =
-    !!current && (current.subscriptionPlanId !== row.id || (current.extraBusinesses ?? 0) !== extraBusinesses);
+    !!current &&
+    (current.subscriptionPlanId !== row.id ||
+      (current.extraBusinesses ?? 0) !== extraBusinesses ||
+      !sameAddonModules(current.addonModules, addonModules));
   const creditInput = {
     current: current ? { ...current, amount: current.amount == null ? null : Number(current.amount) } : null,
     newAmount: amountTry,
@@ -199,6 +213,7 @@ async function handleGET(req: NextRequest) {
         autoRenewFrom: null,
         intent: 'new',
         extraBusinesses,
+        addonModules,
         credit: creditStart ? { days: creditDays, startsAt: creditStart } : null,
       },
       backUrl: `/${locale}/dashboard/account?section=billing`,
@@ -238,6 +253,7 @@ export async function POST(req: NextRequest) {
         isIpBlocked: (value) => isBlocked(checkoutIpBlockKey(value)),
         recaptchaConfigured: isRecaptchaServerConfigured(),
         siteUrl: SITE_URL,
+        addonRows: await getModuleAddonRows(),
         now: () => new Date(),
         capture: (message, fingerprint, extra) =>
           Sentry.captureMessage(message, { level: 'error', fingerprint: [fingerprint], tags: { billing: 'checkout' }, extra }),

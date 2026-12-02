@@ -1595,6 +1595,8 @@ model BillingSubscription {
   billingAnchorDay        Int?      @map("billing_anchor_day")
   /// Extra businesses paid on top of the plan's `maxBusinesses` (src/lib/plan-limits.ts).
   extraBusinesses         Int       @default(0) @map("extra_businesses")
+  /// Paid add-on modules on top of the plan's `moduleKeys` (src/lib/module-addons.ts); written on settle.
+  addonModules            String[]  @default([]) @map("addon_modules")
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@index([subscriptionPlanId])
@@ -1820,6 +1822,8 @@ model BillingPayment {
   clientIpFp          String?   @map("client_ip_fp") @db.VarChar(32)
   /// Extra businesses bought with this payment (CLAUDE.md §15.2); written to the subscription on settle.
   extraBusinesses     Int       @default(0) @map("extra_businesses")
+  /// Add-on modules bought with this payment (src/lib/module-addons.ts); written to the subscription on settle.
+  addonModules        String[]  @default([]) @map("addon_modules")
 
   @@unique([renewalId, attemptNo]) // NULLs allowed → checkout rows unaffected
   @@index([userId, createdAt])
@@ -2003,6 +2007,22 @@ model BillingVaultTombstone {
 
   @@index([state, nextAttemptAt])
   @@map("billing_vault_tombstones")
+}
+
+/// Paid add-on modules (CLAUDE.md §5.2, §15.2): a module a package does not
+/// include, bought monthly per owner account. Defaults: src/lib/module-addons.ts
+/// MODULE_ADDON_CATALOG; superadmin edits prices in /admin/plans.
+model ModuleAddon {
+  /// Plan module key (src/lib/plan-modules-catalog.ts).
+  key       String   @id
+  /// Monthly price in TL; null or 0 = not sold. Yearly = 10 months.
+  priceTry  Int?     @map("price_try")
+  priceUsd  Int?     @map("price_usd")
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("module_addons")
 }
 
 // Public marketing pricing plans, fully managed from /admin/plans.

@@ -20,6 +20,7 @@ import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import PricingPlans from '@/components/marketing/PricingPlans';
 import PlanComparisonTable from '@/components/marketing/PlanComparisonTable';
+import ModuleAddonsTable from '@/components/marketing/ModuleAddonsTable';
 import PageHero from '@/components/marketing/commercial/PageHero';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
@@ -35,7 +36,10 @@ import {
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { PLAN_CATALOG } from '@/lib/plan-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
-import { effectiveMonthlyPrice, inEveryPlan } from '@/lib/plan-offer';
+import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatMoney, inEveryPlan } from '@/lib/plan-offer';
+import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
+import { moduleName } from '@/lib/module-addon-copy';
 import type { Locale } from '@/lib/translations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`; admin plan
@@ -314,31 +318,54 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
 
 /**
  * "Pakete işletme ekleyebilir miyim?" from the live plans, in the page's
- * currency (the same numbers the plan cards show). Null when no plan has an
- * extra-business add-on.
+ * currency (the same numbers the plan cards show). One price sentence when
+ * every plan charges the same per extra business (the catalog default), the
+ * per-plan list otherwise. Null when no plan has an extra-business add-on.
  */
 function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string | null {
-  const parts = plans.flatMap((p) => {
+  const offers = plans.flatMap((p) => {
     const offer = p.extraBusiness;
     const unit = offer ? (p.tryPrices ? offer.tryMonthly : offer.usdMonthly) : null;
     if (!offer || unit == null || unit <= 0 || p.maxBusinesses == null) return [];
-    const price = p.tryPrices
-      ? new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
-          style: 'currency',
-          currency: 'TRY',
-          maximumFractionDigits: 0,
-        }).format(unit)
-      : `$${unit.toLocaleString('en-US')}`;
-    return [
-      locale === 'tr'
-        ? `${p.name}: işletme başına ${price}/ay, en çok ${offer.max} ek işletme`
-        : `${p.name}: ${price}/mo per business, up to ${offer.max} extra businesses`,
-    ];
+    return [{ plan: p, max: offer.max, unit, price: formatMoney(unit, p.tryPrices ? 'TRY' : 'USD', locale) }];
   });
-  if (parts.length === 0) return null;
+  if (offers.length === 0) return null;
+  const tail =
+    locale === 'tr'
+      ? 'Yıllık ödemede ek işletme de 10 ayın fiyatıdır. İşletme sayısını paket kartında ya da Hesabım → Plan ve faturalama bölümünde seçersiniz.'
+      : 'With yearly payment an extra business also costs the price of 10 months. Choose the number of businesses on the plan card or under Account → Plan & billing.';
+  if (offers.every((o) => o.unit === offers[0].unit)) {
+    const caps = offers.map((o) => (locale === 'tr' ? `${o.plan.name} en çok ${o.max}` : `${o.plan.name} up to ${o.max}`));
+    return locale === 'tr'
+      ? `Evet. Her pakette ek işletme işletme başına ${offers[0].price}/ay’dır (ek işletme sınırı: ${caps.join(', ')}). ${tail}`
+      : `Yes. On every plan an extra business costs ${offers[0].price}/mo (extra business limit: ${caps.join(', ')}). ${tail}`;
+  }
+  const parts = offers.map((o) =>
+    locale === 'tr'
+      ? `${o.plan.name}: işletme başına ${o.price}/ay, en çok ${o.max} ek işletme`
+      : `${o.plan.name}: ${o.price}/mo per business, up to ${o.max} extra businesses`,
+  );
   return locale === 'tr'
-    ? `Evet. Paketin kapsadığı işletme sayısının üstüne ek işletme ekleyebilirsiniz (${parts.join('; ')}). Yıllık ödemede ek işletme de 10 ayın fiyatıdır. İşletme sayısını paket kartında ya da Hesabım → Plan ve faturalama bölümünde seçersiniz.`
-    : `Yes. You can add extra businesses on top of the number a plan includes (${parts.join('; ')}). With yearly payment an extra business also costs the price of 10 months. Choose the number of businesses on the plan card or under Account → Plan & billing.`;
+    ? `Evet. Paketin kapsadığı işletme sayısının üstüne ek işletme ekleyebilirsiniz (${parts.join('; ')}). ${tail}`
+    : `Yes. You can add extra businesses on top of the number a plan includes (${parts.join('; ')}). ${tail}`;
+}
+
+/**
+ * "Modülleri ayrı satın alabilir miyim?" from the add-on prices (CLAUDE.md
+ * §5.2, §15.2): the modules not in every plan that are sold on their own.
+ * Null when none is sold.
+ */
+function moduleAddonAnswer(plans: PublicPlan[], rows: readonly ModuleAddonRow[], locale: 'tr' | 'en'): string | null {
+  if (plans.length === 0) return null;
+  // Only modules a plan can really sell (card-paid, deciding its modules, not
+  // including it), the same rule as the comparison table and add-on section.
+  const prices = moduleAddonPrices(rows);
+  const sold = prices.filter((m) => plans.some((p) => addonPriceOn(p, m.key, prices) != null));
+  if (sold.length === 0) return null;
+  const list = sold.map((m) => `${moduleName(m.key, locale)} ${formatAddonPrice(m, locale)}`).join(', ');
+  return locale === 'tr'
+    ? `Evet. Paketinizde olmayan modülleri aylık ücretle hesabınıza ekleyebilirsiniz: ${list} (aylık, KDV dahil). Eklediğiniz modül tüm işletmelerinizde açılır. 14 günlük denemede bu modüller açıktır; deneme bitince paketinizde yoksa ücretlidir. Modülü paket kartında seçip paketle birlikte ödersiniz; paketiniz varsa Hesabım → Plan ve faturalama bölümünden de eklersiniz. Paketiniz sürerken modül eklemek yeni bir ödeme dönemi başlatır ve kullanmadığınız günlerin değeri yeni döneme eklenir. Yıllık ödemede modül de 10 ayın fiyatıdır.`
+    : `Yes. You can add modules your plan does not include for a monthly price: ${list} (per month). A module you add turns on for all your businesses. These modules are on during the 14-day trial; after it, they cost extra if your plan does not include them. Pick a module on a plan card and pay for it with the plan; with a plan already, you can also add it under Account → Plan & billing. Adding a module while your plan is running starts a new payment period and the value of the days you have not used carries over to it. With yearly payment a module also costs the price of 10 months.`;
 }
 
 /** ["Tek işletme", "Analitik raporlar"] → "Tek işletme, analitik raporlar". */
@@ -349,13 +376,14 @@ function featureSentence(items: readonly string[], locale: 'tr' | 'en'): string 
     .join(', ');
 }
 
-function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[]): FaqEntry[] {
+function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly ModuleAddonRow[]): FaqEntry[] {
   const extras = extraBusinessAnswer(plans, locale);
+  const addons = moduleAddonAnswer(plans, addonRows, locale);
   if (locale === 'tr') {
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları kapanır. Birden çok işletmeniz varsa devam etmek için bir paket seçersiniz. Verileriniz silinmez.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları kapanır. Birden çok işletmeniz varsa devam etmek için bir paket seçersiniz. Verileriniz silinmez.',
       },
       {
         q: 'Ücretsiz pakette neler var?',
@@ -374,9 +402,10 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[]): FaqEntry[] {
         a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince tek işletmeniz varsa hesabınız ücretsiz pakette devam eder; birden çok işletmeniz varsa panel, bir paket seçene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
       },
       ...(extras ? [{ q: 'Pakete işletme ekleyebilir miyim?', a: extras }] : []),
+      ...(addons ? [{ q: 'Modülleri ayrı satın alabilir miyim?', a: addons }] : []),
       {
         q: 'Dönem ortasında paketi değiştirirsem ne olur?',
-        a: 'Kartla ödediğiniz dönem sürerken paketi ya da işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün). Aynı paketi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
+        a: 'Kartla ödediğiniz dönem sürerken paketi, işletme sayısını ya da ek modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün). Aynı paketi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
       },
       {
         q: 'Verileri nasıl koruyorsunuz?',
@@ -399,7 +428,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[]): FaqEntry[] {
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. When the trial ends and you have one business, your account continues on the free plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off. If you have more businesses, you choose a plan to continue. Your data is not deleted.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Modules are on during the trial (except replying to Google reviews from the panel). When the trial ends and you have one business, your account continues on the free plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off. If you have more businesses, you choose a plan to continue. Your data is not deleted.',
     },
     {
       q: 'What does the free plan include?',
@@ -418,9 +447,10 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[]): FaqEntry[] {
       a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, when the period you paid for ends and you have one business, your account continues on the free plan; with more businesses the panel closes until you choose a plan. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
     },
     ...(extras ? [{ q: 'Can I add businesses to a plan?', a: extras }] : []),
+    ...(addons ? [{ q: 'Can I buy modules on their own?', a: addons }] : []),
     {
       q: 'What happens if I change plan in the middle of a period?',
-      a: 'If you change plan or the number of businesses while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days). If you pay for the same plan again, the new period is added to the end of the current one.',
+      a: 'If you change plan, the number of businesses or your add-on modules while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days). If you pay for the same plan again, the new period is added to the end of the current one.',
     },
     {
       q: 'How do you protect data?',
@@ -486,7 +516,9 @@ export default async function PricingPage({
   // error is NOT swallowed: during ISR regeneration Next keeps serving the
   // last good page instead of caching an empty one for an hour.
   const plans = await getActivePlans(locale);
-  const faqs = buildFaqs(locale, plans);
+  // Add-on module prices (falls back to the catalogue defaults on a DB error).
+  const addonRows = await getModuleAddonRows();
+  const faqs = buildFaqs(locale, plans, addonRows);
   const copy = buildCopy(locale, inEveryPlan(plans, { module: 'menu' }));
   const hasCheckout = plans.some((p) => p.paymentProvider === 'paynkolay' && !!p.checkout);
   // Offers carry the lira price the card is charged (the English page shows USD).
@@ -565,7 +597,7 @@ export default async function PricingPage({
           <div className={CONTAINER}>
             {plans.length > 0 ? (
               <>
-                <PricingPlans locale={locale} plans={plans} />
+                <PricingPlans locale={locale} plans={plans} addonRows={addonRows} />
                 {hasCheckout ? (
                   <p className="mx-auto mt-8 max-w-[720px] text-center text-[14px] leading-[1.6] text-[#737373]">
                     {copy.paymentNote}
@@ -596,7 +628,9 @@ export default async function PricingPage({
           </div>
         </section>
 
-        <PlanComparisonTable locale={locale} plans={plans} showFree />
+        <PlanComparisonTable locale={locale} plans={plans} showFree addonRows={addonRows} />
+
+        <ModuleAddonsTable locale={locale} plans={plans} rows={addonRows} />
 
         <section aria-labelledby="pricing-included-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
           <div className={CONTAINER}>

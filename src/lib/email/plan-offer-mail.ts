@@ -49,17 +49,26 @@ export interface MailSubscription {
   renewsAt: Date | null;
   /** The linked SubscriptionPlan; null when the subscription is not linked to one. */
   plan: { id: string; moduleKeys: readonly string[]; modulesManaged: boolean } | null;
+  /**
+   * Modules the owner has: the plan's plus the add-ons paid by card
+   * (ownerModuleKeys in src/lib/plan-modules.ts, CLAUDE.md §5.2). Absent =
+   * the plan's modules only.
+   */
+  ownerModuleKeys?: readonly string[] | null;
 }
 
 /**
  * True for an owner paying for the entry tier (Başlangıç): an active, not yet
- * ended period on a plan that manages modules and has neither Pulse AI nor
- * the loyalty card. Matched by modules, never by plan name (admins rename plans).
+ * ended period on a plan that manages modules, where the owner has neither
+ * Pulse AI nor the loyalty card (from the plan or as a paid add-on, so an
+ * owner who already bought them is not asked to upgrade for them). Matched by
+ * modules, never by plan name (admins rename plans).
  */
 export function isEntryTierSubscription(sub: MailSubscription | null | undefined, now: Date): boolean {
   if (!sub || sub.status !== 'active' || !sub.plan || !sub.plan.modulesManaged) return false;
   if (sub.renewsAt && sub.renewsAt.getTime() <= now.getTime()) return false;
-  return !sub.plan.moduleKeys.includes('pulseAi') && !sub.plan.moduleKeys.includes('loyalty');
+  const has = sub.ownerModuleKeys ?? sub.plan.moduleKeys;
+  return !has.includes('pulseAi') && !has.includes('loyalty');
 }
 
 export interface UpgradeOffer {

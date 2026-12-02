@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 
 /**
  * Business limits per plan (CLAUDE.md §15.2 "Paket stratejisi").
@@ -22,7 +24,15 @@ export interface OwnerBusinessLimit {
    * link parameters and the price of one more. Null on the free plan or when
    * the plan has no add-on left.
    */
-  extra: { planId: string; cycle: 'monthly' | 'yearly'; next: number; tryMonthly: number | null; usdMonthly: number | null } | null;
+  extra: {
+    planId: string;
+    cycle: 'monthly' | 'yearly';
+    next: number;
+    tryMonthly: number | null;
+    usdMonthly: number | null;
+    /** The owner's current add-on modules: the checkout keeps them (src/lib/module-addons.ts). */
+    modules: string[];
+  } | null;
 }
 
 /** Pure check (tests/plan-limits.test.ts). */
@@ -38,6 +48,8 @@ export interface OwnerBusinessLimitRows {
     source: string | null;
     billingCycle: string | null;
     extraBusinesses: number | null;
+    /** Paid add-on modules (optional for older callers). */
+    addonModules?: string[] | null;
     subscriptionPlan: {
       id: string;
       maxBusinesses: number | null;
@@ -88,6 +100,7 @@ export function ownerBusinessLimitFrom({ sub, userPlan }: OwnerBusinessLimitRows
               next: extras + 1,
               tryMonthly: plan.extraBusinessPriceTry ?? null,
               usdMonthly: plan.extraBusinessPriceUsd ?? null,
+              modules: normalizeModuleKeys(sub.addonModules ?? []),
             }
           : null,
     };
@@ -118,6 +131,7 @@ export async function getOwnerBusinessLimit(ownerUserId: string): Promise<OwnerB
         source: true,
         billingCycle: true,
         extraBusinesses: true,
+        addonModules: true,
         subscriptionPlan: {
           select: {
             id: true,
@@ -161,13 +175,13 @@ export function keepExtraBusinessesInUse<
 /** Checkout link that adds one extra business to the owner's plan, or null. */
 export function extraBusinessCheckoutHref(limit: OwnerBusinessLimit, locale: 'tr' | 'en'): string | null {
   if (!limit.extra) return null;
-  const qs = new URLSearchParams({
+  return paynkolayCheckoutHref({
     planId: limit.extra.planId,
     cycle: limit.extra.cycle,
-    extra: String(limit.extra.next),
     locale,
+    extra: limit.extra.next,
+    modules: limit.extra.modules,
   });
-  return `/api/billing/paynkolay/checkout?${qs.toString()}`;
 }
 
 export function ownerBusinessCount(ownerUserId: string): Promise<number> {

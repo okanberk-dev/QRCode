@@ -5,7 +5,7 @@
  *
  * Extra businesses: a plan with an add-on (`PublicPlan.extraBusiness`) can
  * take up to `max` businesses on top of `maxBusinesses`; checkout carries
- * `&extra=<n>` and the lira amount is the plan plus n × the extra price (a
+ * `extra=<n>` (paynkolayCheckoutHref) and the lira amount is the plan plus n × the extra price (a
  * year = 10 months), the same formula as paynkolayCheckoutAmounts.
  */
 import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
@@ -108,9 +108,4 @@ export function checkoutTryWithExtras(
 /** True when the plan the owner pays for can take one more extra business by card. */
 export function canAddExtraBusiness(offer: ExtraBusinessOffer | null | undefined, current: number): boolean {
   return !!offer && offer.tryMonthly != null && offer.tryMonthly > 0 && current < offer.max;
-}
-
-/** `&extra=<n>` for a checkout link (empty for 0). */
-export function extraParam(extras: number | null | undefined): string {
-  return extras != null && extras > 0 ? `&extra=${extras}` : '';
 }

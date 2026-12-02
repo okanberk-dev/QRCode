@@ -19,6 +19,7 @@ export function InboxAnalysis({
   refreshKey,
   profileSlot,
   embedded = false,
+  showHealthCard = true,
 }: {
   restaurantId: string;
   locale: 'tr' | 'en';
@@ -28,6 +29,12 @@ export function InboxAnalysis({
   profileSlot?: ReactNode;
   /** Shown as a page tab: always open, no collapsible header. */
   embedded?: boolean;
+  /**
+   * The snapshot-based health score. Off on the Google İşletme Profili page,
+   * where the live "Google işletme sağlığı" card already gives the score, so
+   * the owner never sees two scores that disagree.
+   */
+  showHealthCard?: boolean;
 }) {
   const isTr = locale === 'tr';
   const [openState, setOpen] = useState(false);
@@ -211,7 +218,7 @@ export function InboxAnalysis({
                 </p>
               </div>
 
-              <ReputationHealthCard restaurantId={restaurantId} locale={locale} />
+              {showHealthCard && <ReputationHealthCard restaurantId={restaurantId} locale={locale} />}
               {profileSlot}
             </>
           )}

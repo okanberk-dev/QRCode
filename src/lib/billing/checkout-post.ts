@@ -2,6 +2,15 @@ import type { PrismaClient } from '@prisma/client';
 import type { PanelActor } from '@/lib/auth';
 import { buildHostedCheckout, cardAliasFor, type PaynkolayConfig } from '@/lib/payment/paynkolay';
 import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
+import {
+  MODULE_ADDON_CATALOG,
+  addonModulesMonthlyTry,
+  addonOffersForPlan,
+  clampAddonModules,
+  parseAddonModulesParam,
+  type ModuleAddonRow,
+} from '@/lib/module-addons';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { saveCardAllowed } from './card-api';
 import { getCustomerKey, getOrCreateCustomerKey, type VaultDeps } from './card-vault';
 import { renderCheckoutInterstitial } from './checkout-interstitial';
@@ -37,6 +46,8 @@ export interface CheckoutForm {
   cycle: 'monthly' | 'yearly';
   /** Extra businesses on top of the plan (CLAUDE.md §15.2); clamped to the plan's maximum. */
   extraBusinesses?: number;
+  /** Add-on modules (`modules=a,b`, CLAUDE.md §5.2); only modules the plan sells are charged. */
+  addonModules?: PlanModuleKey[];
   locale: 'tr' | 'en';
   intent: CheckoutIntent;
   saveCard: boolean;
@@ -69,6 +80,7 @@ export function parseCheckoutForm(get: (name: string) => string | null): Checkou
     planId: PLAN_ID_RE.test(planId) ? planId : null,
     cycle: get('cycle') === 'yearly' ? 'yearly' : 'monthly',
     extraBusinesses: parseExtraBusinessesParam(get('extra')),
+    addonModules: parseAddonModulesParam(get('modules')),
     locale: get('locale') === 'en' ? 'en' : 'tr',
     intent: intent === 'renew' || intent === 'replace_card' ? intent : 'new',
     saveCard: get('saveCard') === 'on',
@@ -80,7 +92,7 @@ export function parseCheckoutForm(get: (name: string) => string | null): Checkou
 
 /** The review page for this form (relative path), optionally with an error code. */
 export function reviewPath(
-  form: Pick<CheckoutForm, 'locale' | 'intent' | 'planId' | 'cycle'> & { extraBusinesses?: number },
+  form: Pick<CheckoutForm, 'locale' | 'intent' | 'planId' | 'cycle'> & { extraBusinesses?: number; addonModules?: readonly string[] },
   error?: string,
 ): string {
   const qs = new URLSearchParams();
@@ -88,6 +100,8 @@ export function reviewPath(
   if (form.intent === 'new' && form.planId) qs.set('planId', form.planId);
   if (form.intent === 'new') qs.set('cycle', form.cycle);
   if (form.intent === 'new' && form.extraBusinesses && form.extraBusinesses > 0) qs.set('extra', String(form.extraBusinesses));
+  const modules = parseAddonModulesParam(form.addonModules ?? []);
+  if (form.intent === 'new' && modules.length > 0) qs.set('modules', modules.join(','));
   if (error) qs.set('error', error);
   const q = qs.toString();
   return `/billing/${form.locale}/checkout${q ? `?${q}` : ''}`;
@@ -107,6 +121,8 @@ export interface CheckoutDeps {
   /** isRecaptchaServerConfigured(): the sign-in score gate applies. */
   recaptchaConfigured: boolean;
   siteUrl: string;
+  /** module_addons rows (getModuleAddonRows); the catalogue defaults when omitted. */
+  addonRows?: readonly ModuleAddonRow[];
   now: () => Date;
   capture?: (message: string, fingerprint: string, extra?: Record<string, string>) => void;
 }
@@ -241,24 +257,37 @@ export async function checkoutPostCore(
   // ── Plan, cycle, amount ──
   const sub = await db.billingSubscription.findUnique({
     where: { userId },
-    select: { source: true, status: true, subscriptionPlanId: true, billingCycle: true, renewsAt: true, extraBusinesses: true },
+    select: {
+      source: true,
+      status: true,
+      subscriptionPlanId: true,
+      billingCycle: true,
+      renewsAt: true,
+      extraBusinesses: true,
+      addonModules: true,
+    },
   });
   let planId = form.planId;
   let cycle = form.cycle;
   let requestedExtras = form.extraBusinesses ?? 0;
+  let requestedAddons: readonly string[] = form.addonModules ?? [];
   if (form.intent !== 'new') {
     const renewable = sub?.source === 'paynkolay' && (sub.status === 'active' || sub.status === 'past_due') && !!sub.subscriptionPlanId;
     if (!renewable || (sub?.billingCycle !== 'monthly' && sub?.billingCycle !== 'yearly')) return fail('unavailable');
     planId = sub.subscriptionPlanId;
     cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
     requestedExtras = sub.extraBusinesses ?? 0;
+    requestedAddons = sub.addonModules ?? [];
   }
   if (!planId) return fail('unavailable');
   const plan = await db.subscriptionPlan.findUnique({ where: { id: planId } });
   if (!plan || !plan.isActive) return fail('unavailable');
   const planRow = toAdminRow(plan);
   const extraBusinesses = clampExtraBusinesses(planRow, requestedExtras);
-  const amounts = paynkolayCheckoutAmounts(planRow, extraBusinesses);
+  // Add-on prices come from the module_addons rows; a module the plan does not sell is dropped, never charged.
+  const addonOffers = addonOffersForPlan(planRow, deps.addonRows ?? MODULE_ADDON_CATALOG);
+  const addonModules = clampAddonModules(addonOffers, requestedAddons);
+  const amounts = paynkolayCheckoutAmounts(planRow, extraBusinesses, addonModulesMonthlyTry(addonOffers, addonModules));
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
   if (!amountTry) return fail('unavailable');
   const amountMinor = Math.round(amountTry * 100);
@@ -339,6 +368,7 @@ export async function checkoutPostCore(
           cardSaveResult: form.saveCard ? 'pending' : null,
           clientIpFp: ipFp,
           extraBusinesses,
+          addonModules,
         },
         select: { id: true },
       });
@@ -426,8 +456,9 @@ export async function checkoutPostCore(
       autoRenewFrom: null,
       intent: form.intent,
       extraBusinesses,
+      addonModules,
     },
-    backUrl: reviewPath({ ...form, planId: form.intent === 'new' ? plan.id : null, cycle, extraBusinesses }),
+    backUrl: reviewPath({ ...form, planId: form.intent === 'new' ? plan.id : null, cycle, extraBusinesses, addonModules }),
   });
   return { kind: 'interstitial', html, paymentId };
 }

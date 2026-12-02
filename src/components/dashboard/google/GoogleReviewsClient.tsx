@@ -9,6 +9,7 @@ import type { Locale } from '@/lib/translations';
 import type { InboxPage } from '@/components/dashboard/google/inbox/inbox-client';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { GoogleConnectFlashBanner } from '@/components/dashboard/google/GoogleConnectFlashBanner';
+import { GoogleHealthCard } from '@/components/dashboard/google/GoogleHealthCard';
 import { GoogleReplySection } from '@/components/dashboard/google/GoogleReplySection';
 import { GoogleReviewsBodySkeleton, PlacesProfileSkeleton } from '@/components/dashboard/google/GoogleReviewsSkeleton';
 import { PlacesProfileSection } from '@/components/dashboard/google/PlacesProfileSection';
@@ -40,7 +41,20 @@ export interface InitialGoogleData {
   inbox: InboxPage | null;
 }
 
+/**
+ * `reviews` (default): Yorumlar → Google yorumları — the reply inbox is the
+ * main view and the profile moves into its "Analiz" once replies are set up.
+ * `profile`: Google İşletme Profili — "Google işletme sağlığı" first, then the
+ * full profile (always shown in place) and the reply section; no review
+ * source switch.
+ */
+export type GooglePageVariant = 'reviews' | 'profile';
+
+/** Anchor of the profile section on the profile page (the health card links to its picker). */
+const PROFILE_ANCHOR_ID = 'google-profile';
+
 export interface GoogleReviewsClientProps {
+  variant?: GooglePageVariant;
   locale: Locale;
   /**
    * The owner's businesses, read on the server (the page passes them only for
@@ -63,6 +77,7 @@ const STATE_BADGE: Record<PlacesOptionState, 'ok' | 'warn' | 'off'> = {
 };
 
 export function GoogleReviewsClient({
+  variant = 'reviews',
   locale,
   initialRestaurants,
   canWrite,
@@ -70,6 +85,7 @@ export function GoogleReviewsClient({
   initialGoogle,
 }: GoogleReviewsClientProps) {
   const isTr = locale === 'tr';
+  const isProfilePage = variant === 'profile';
 
   const [restaurants, setRestaurants] = useState<RestaurantRow[]>(initialRestaurants ?? []);
   // Hydrated from the server: the list is already here. Otherwise it is
@@ -212,14 +228,16 @@ export function GoogleReviewsClient({
 
   const replySettled = Boolean(activeRestaurant && replyState.id === activeRestaurant.id && replyState.settled);
   const inboxActive = replySettled && replyState.active;
+  // The profile page always shows the full profile in place: no compact
+  // strip, and no waiting for the reply status (the profile never moves).
   const profileSection = activeRestaurant ? (
     <PlacesProfileSection
       key={`profile-${activeRestaurant.id}`}
       restaurant={activeRestaurant}
       restaurants={restaurants}
       locale={locale}
-      oauthActive={inboxActive}
-      statusLoaded={replySettled}
+      oauthActive={isProfilePage ? false : inboxActive}
+      statusLoaded={isProfilePage ? true : replySettled}
       canWrite={canWrite}
       placesConfigured={placesConfigured}
       onLinked={(result) => handleLinked(activeRestaurant.id, result)}
@@ -238,19 +256,31 @@ export function GoogleReviewsClient({
       {/* §38 audit Fix #1 — connect button returnTo bu sayfa, callback
           ?google=connected|state-*|token-* status'lerini yakalar. */}
       <GoogleConnectFlashBanner locale={locale} />
-      <div>
+      {isProfilePage ? (
         <PageHeader
-          className="!mb-4"
-          crumb={isTr ? 'Yorumlar' : 'Reviews'}
-          title={isTr ? 'Yorumlar' : 'Reviews'}
+          crumb={isTr ? 'Google İşletme Profili' : 'Google Business Profile'}
+          title={isTr ? 'Google İşletme Profili' : 'Google Business Profile'}
           description={
             isTr
-              ? 'Google puanını, yorumlarını ve profil eksiklerini tek yerde gör.'
-              : 'See your Google rating, reviews and profile gaps in one place.'
+              ? 'Google profilinizi, yorumlarınızı ve işletme sağlığınızı tek yerde görün.'
+              : 'See your Google profile, your reviews and your business health in one place.'
           }
         />
-        <ReviewSourceSwitch locale={isTr ? 'tr' : 'en'} active="google" restaurantId={activeRestaurantId} />
-      </div>
+      ) : (
+        <div>
+          <PageHeader
+            className="!mb-4"
+            crumb={isTr ? 'Yorumlar' : 'Reviews'}
+            title={isTr ? 'Yorumlar' : 'Reviews'}
+            description={
+              isTr
+                ? 'Google puanını, yorumlarını ve profil eksiklerini tek yerde gör.'
+                : 'See your Google rating, reviews and profile gaps in one place.'
+            }
+          />
+          <ReviewSourceSwitch locale={isTr ? 'tr' : 'en'} active="google" restaurantId={activeRestaurantId} />
+        </div>
+      )}
 
       {workspaceError ? (
         // §38.B Stage 122 — `/api/restaurants?limit=50` fail. Previously
@@ -273,6 +303,7 @@ export function GoogleReviewsClient({
         <GoogleReviewsBodySkeleton
           withSwitcher={loadingInitial || restaurants.length > 1}
           withSummary={showMatchSummary}
+          withHealth={isProfilePage}
         />
       ) : restaurants.length === 0 ? (
         <EmptyState
@@ -319,8 +350,21 @@ export function GoogleReviewsClient({
               only when opened), so the inbox is the main view. Until the reply
               status settles a skeleton holds its place, so no billed call is
               made for a profile that would move a moment later. */}
-          {activeRestaurant && !replySettled && <PlacesProfileSkeleton />}
-          {activeRestaurant && replySettled && !inboxActive && profileSection}
+          {isProfilePage && activeRestaurant && (
+            <>
+              <GoogleHealthCard
+                key={`health-${activeRestaurant.id}`}
+                restaurant={activeRestaurant}
+                locale={locale === 'en' ? 'en' : 'tr'}
+                pickerAnchorId={PROFILE_ANCHOR_ID}
+              />
+              <div id={PROFILE_ANCHOR_ID} className="scroll-mt-24">
+                {profileSection}
+              </div>
+            </>
+          )}
+          {!isProfilePage && activeRestaurant && !replySettled && <PlacesProfileSkeleton />}
+          {!isProfilePage && activeRestaurant && replySettled && !inboxActive && profileSection}
 
           {activeRestaurant && (
             <GoogleReplySection
@@ -329,7 +373,9 @@ export function GoogleReviewsClient({
               restaurantName={activeRestaurant.name}
               locale={locale}
               canWrite={canWrite}
-              profileSlot={inboxActive ? profileSection : null}
+              profileSlot={!isProfilePage && inboxActive ? profileSection : null}
+              returnPath={`/${locale}/dashboard/${isProfilePage ? 'google-profile' : 'google-reviews'}`}
+              showHealthCard={!isProfilePage}
               initialData={
                 initialGoogle && initialGoogle.restaurantId === activeRestaurant.id ? initialGoogle : null
               }

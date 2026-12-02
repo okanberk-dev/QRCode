@@ -11,8 +11,12 @@ import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
 import { getActivePlans } from '@/lib/subscription-plans';
+import { moduleAddonPrices } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 import {
+  cheapestAddonRoute,
   cheapestPlanFor,
+  formatAddonPrice,
   formatPlanPrice,
   inEveryPlan,
   joinPlanNames,
@@ -403,9 +407,18 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
         ? `Birden fazla işletmeyi ${names} ${many ? 'paketlerinde' : 'paketinde'} yönetebilirsiniz (${price}/ay'dan).`
         : `You can manage several businesses on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month).`;
     } else {
+      // A smaller plan can also buy the module on its own (CLAUDE.md §5.2, §15.2).
+      const route = note.module
+        ? cheapestAddonRoute(plans, note.module, moduleAddonPrices(await getModuleAddonRows()))
+        : null;
+      const addon = route
+        ? tr
+          ? `; ${route.plan.name} paketine de aylık ${formatAddonPrice(route.addon, locale)} ile eklenebilir`
+          : `, or can be added to the ${route.plan.name} plan for ${formatAddonPrice(route.addon, locale)}/month`
+        : '';
       sentence = tr
-        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (${price}/ay'dan).`
-        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month).`;
+        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (${price}/ay'dan)${addon}.`
+        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month)${addon}.`;
     }
   }
   const parts = [sentence];

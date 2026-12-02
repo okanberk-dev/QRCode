@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
 import type { BillingCopyKey } from './billing-copy';
 import { CLIENT_REF_RE, type PaymentResultStatus } from './return-flow';
+import { paynkolayCheckoutHref } from './checkout-href';
+import { addonModuleNames } from '@/lib/module-addons';
 
 /**
  * Data of the billing result page (`/billing/{locale}/result`, billing spec
@@ -18,6 +20,8 @@ export interface ResultModel {
     amountMinor: number;
     periodEnd: string | null;
     cycle: 'monthly' | 'yearly';
+    /** Add-on module names bought with the payment ("" = none). */
+    addons: string;
   };
   card: null | { state: 'saved'; last4: string | null } | { state: 'not_saved' } | { state: 'pending' };
   /** Review page for "try again" (failed only). */
@@ -71,6 +75,7 @@ export async function loadResultModel(input: {
       kind: true,
       subscriptionPlanId: true,
       extraBusinesses: true,
+      addonModules: true,
       saveCard: true,
       cardSaveResult: true,
     },
@@ -115,15 +120,22 @@ export async function loadResultModel(input: {
     !!payment.subscriptionPlanId &&
     sub.subscriptionPlanId === payment.subscriptionPlanId &&
     (sub.billingCycle === 'yearly' ? 'yearly' : 'monthly') === cycle;
-  const retry = new URLSearchParams();
-  if (payment.kind === 'renewal_link') retry.set('intent', 'renew');
-  else if (replacedCard) retry.set('intent', 'replace_card');
-  else if (payment.subscriptionPlanId) {
-    retry.set('planId', payment.subscriptionPlanId);
-    retry.set('cycle', cycle);
-    // The same number of extra businesses as the failed payment (CLAUDE.md §15.2).
-    if ((payment.extraBusinesses ?? 0) > 0) retry.set('extra', String(payment.extraBusinesses));
-  }
+  // A plan payment retries with the same extra businesses and add-on modules (CLAUDE.md §15.2, §5.2).
+  const retryPath =
+    payment.kind === 'renewal_link'
+      ? `/billing/${input.locale}/checkout?intent=renew`
+      : replacedCard
+        ? `/billing/${input.locale}/checkout?intent=replace_card`
+        : payment.subscriptionPlanId
+          ? paynkolayCheckoutHref({
+              planId: payment.subscriptionPlanId,
+              cycle,
+              locale: input.locale,
+              extra: payment.extraBusinesses ?? 0,
+              modules: payment.addonModules ?? [],
+              review: true,
+            })
+          : `/billing/${input.locale}/checkout`;
   return {
     status,
     titleKey: COPY[status].title,
@@ -133,8 +145,9 @@ export async function loadResultModel(input: {
       amountMinor: payment.amountMinor,
       periodEnd: status === 'success' && sub?.renewsAt ? sub.renewsAt.toISOString() : null,
       cycle,
+      addons: addonModuleNames(payment.addonModules ?? [], input.locale),
     },
     card,
-    retryPath: status === 'failed' ? `/billing/${input.locale}/checkout?${retry.toString()}` : null,
+    retryPath: status === 'failed' ? retryPath : null,
   };
 }

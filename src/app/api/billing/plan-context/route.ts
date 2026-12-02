@@ -5,6 +5,10 @@ import { resolveOwnerUserId } from '@/lib/panel-access';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import type { UpsellRole } from '@/lib/plan-upsell';
 import { withServerTiming } from '@/lib/server-timing';
+import { buildAddonsPayload, type AddonsPayload } from '@/lib/billing/addon-offers';
+import { loadBillingFlags } from '@/lib/billing/flags';
+import { FREE_PLAN } from '@/lib/free-tier';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 
 /**
  * GET /api/billing/plan-context?locale=tr|en
@@ -29,6 +33,8 @@ interface PlanContext {
   plan: { id: string; name: string; moduleKeys: string[]; modulesManaged: boolean; status: string } | null;
   ownedBusinesses: number;
   plans: PublicPlan[];
+  /** Paid add-on modules (CLAUDE.md §5.2); offers only for the owner (src/lib/billing/addon-offers.ts). */
+  addons: AddonsPayload;
 }
 
 async function activePlans(locale: 'tr' | 'en'): Promise<PublicPlan[]> {
@@ -61,7 +67,15 @@ async function handleGET(req: NextRequest) {
   const role: UpsellRole = actor.role === 'team_member' ? await teamRole(actor.email) : 'owner';
   const plans = await activePlans(locale);
 
-  const body: PlanContext = { role, isTrial: false, trialEndsAt: null, plan: null, ownedBusinesses: 0, plans };
+  const body: PlanContext = {
+    role,
+    isTrial: false,
+    trialEndsAt: null,
+    plan: null,
+    ownedBusinesses: 0,
+    plans,
+    addons: { active: [], offers: [], removeHrefs: {}, prices: [] },
+  };
 
   const ownerId = await resolveOwnerUserId(actor);
   if (!ownerId) return NextResponse.json(body, { headers: { 'Cache-Control': CACHE } });
@@ -78,8 +92,21 @@ async function handleGET(req: NextRequest) {
           plan: true,
           status: true,
           trialEndsAt: true,
+          source: true,
+          subscriptionPlanId: true,
+          billingCycle: true,
+          extraBusinesses: true,
+          addonModules: true,
           subscriptionPlan: {
-            select: { id: true, nameTr: true, nameEn: true, moduleKeys: true, modulesManaged: true },
+            select: {
+              id: true,
+              nameTr: true,
+              nameEn: true,
+              moduleKeys: true,
+              modulesManaged: true,
+              paymentProvider: true,
+              isActive: true,
+            },
           },
         },
       }),
@@ -104,6 +131,22 @@ async function handleGET(req: NextRequest) {
           status: subscription?.status ?? 'active',
         }
       : null;
+    // Owner role only (an admin session also reads as 'owner' but is not the workspace owner).
+    const viewerIsOwner = actor.source === 'user' && actor.role === 'restaurant_owner' && actor.id === ownerId;
+    const sellable = viewerIsOwner && subscription?.status === 'active' && subscription.source === 'paynkolay';
+    const priced =
+      viewerIsOwner &&
+      (subscription?.status === 'active' || subscription?.status === 'past_due') &&
+      subscription.source === 'paynkolay';
+    body.addons = buildAddonsPayload({
+      // The free plan has no add-ons even if an old row is left behind.
+      sub: user?.plan === FREE_PLAN && subscription?.status !== 'active' ? null : subscription ?? null,
+      plan: tier,
+      rows: priced ? await getModuleAddonRows() : [],
+      viewerIsOwner,
+      review: sellable ? (await loadBillingFlags()).cardStorage : false,
+      locale,
+    });
   } catch (error) {
     // Fail-soft: the notice still works from the plan list alone.
     console.error('[billing/plan-context] owner lookup failed', {

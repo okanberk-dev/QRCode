@@ -73,6 +73,40 @@ export function PlacesProfileSkeleton() {
   );
 }
 
+/**
+ * The "Google işletme sağlığı" card (Google İşletme Profili page): header,
+ * score, three pillar tiles, recommendation rows and the AI button. Mirrors
+ * `GoogleHealthCard`'s loaded layout.
+ */
+export function GoogleHealthSkeleton() {
+  return (
+    <div className="bz-card space-y-5 p-5 sm:p-6" aria-hidden="true">
+      <div className="flex items-start gap-3">
+        <SkBox className="h-11 w-11 shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+          <SkBox className="h-6 w-56 max-w-full" />
+          <SkBox className="h-4 w-72 max-w-full" />
+        </div>
+      </div>
+      <div className="flex items-end gap-3">
+        <SkBox className="h-12 w-24" />
+        <SkBox className="h-6 w-20 rounded-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <SkBox key={i} className="h-[76px] rounded-[16px]" />
+        ))}
+      </div>
+      <div className="space-y-2">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <SkBox key={i} className="h-16 rounded-[16px]" />
+        ))}
+      </div>
+      <SkBox className="h-11 w-44 rounded-full" />
+    </div>
+  );
+}
+
 /** The optional reply card, as one flat row. */
 export function ReplyRowSkeleton() {
   return (
@@ -118,9 +152,12 @@ export function GoogleReviewsHeaderSkeleton() {
 export function GoogleReviewsBodySkeleton({
   withSwitcher = true,
   withSummary = true,
+  withHealth = false,
 }: {
   withSwitcher?: boolean;
   withSummary?: boolean;
+  /** Google İşletme Profili: the health card sits above the profile grid. */
+  withHealth?: boolean;
 }) {
   return (
     <>
@@ -130,6 +167,7 @@ export function GoogleReviewsBodySkeleton({
           {withSummary && <SkBox className="h-[19px] w-64 max-w-full sm:hidden" />}
         </div>
       )}
+      {withHealth && <GoogleHealthSkeleton />}
       <PlacesProfileSkeleton />
       <ReplyRowSkeleton />
     </>
@@ -152,6 +190,26 @@ export function GoogleReviewsLoadingShell({
     <SkPageShell max={1280} space={6}>
       <GoogleReviewsHeaderSkeleton />
       <GoogleReviewsBodySkeleton withSwitcher={withSwitcher} withSummary={withSummary} />
+    </SkPageShell>
+  );
+}
+
+/**
+ * Complete skeleton of the Google İşletme Profili page (route `loading.tsx` +
+ * Suspense fallback): the same header and body as the reviews page plus the
+ * health card above the profile grid.
+ */
+export function GoogleProfileLoadingShell({
+  withSwitcher = true,
+  withSummary = true,
+}: {
+  withSwitcher?: boolean;
+  withSummary?: boolean;
+} = {}) {
+  return (
+    <SkPageShell max={1280} space={6}>
+      <GoogleReviewsHeaderSkeleton />
+      <GoogleReviewsBodySkeleton withSwitcher={withSwitcher} withSummary={withSummary} withHealth />
     </SkPageShell>
   );
 }

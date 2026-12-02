@@ -5,6 +5,8 @@ import { verifyUserTokenForLayout } from '@/lib/auth';
 import { billingText, reviewErrorCode } from '@/lib/billing/billing-copy';
 import { loadCheckoutReview, type ReviewModel } from '@/lib/billing/checkout-review';
 import { parseExtraBusinessesParam } from '@/lib/billing/checkout-post';
+import { parseAddonModulesParam } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { getPaynkolayConfig } from '@/lib/payment/paynkolay';
 import { prisma } from '@/lib/prisma';
@@ -57,6 +59,7 @@ export default async function CheckoutReviewPage({
   const planId = /^[A-Za-z0-9_-]{1,64}$/.test(planIdRaw) ? planIdRaw : null;
   const cycle = one(sp.cycle) === 'yearly' ? 'yearly' : 'monthly';
   const extraBusinesses = parseExtraBusinessesParam(one(sp.extra));
+  const addonModules = parseAddonModulesParam(one(sp.modules));
   const error = reviewErrorCode(one(sp.error));
   const focusSave = one(sp.saveCard) === '1';
 
@@ -65,6 +68,7 @@ export default async function CheckoutReviewPage({
   if (intent === 'new' && planId) self.set('planId', planId);
   if (intent === 'new') self.set('cycle', cycle);
   if (intent === 'new' && extraBusinesses > 0) self.set('extra', String(extraBusinesses));
+  if (intent === 'new' && addonModules.length > 0) self.set('modules', addonModules.join(','));
   const loginUrl = `/${locale}/auth/login?redirect=${encodeURIComponent(`/billing/${locale}/checkout?${self.toString()}`)}`;
 
   const token = (await cookies()).get('user_token')?.value;
@@ -82,6 +86,8 @@ export default async function CheckoutReviewPage({
     planId,
     cycle,
     extraBusinesses,
+    addonModules,
+    addonRows: await getModuleAddonRows(),
     error,
     recaptchaConfigured: isRecaptchaServerConfigured(),
     now: new Date(),

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { RtCapture } from '../ritim/interactive';
 import { Scribble } from '../ritim/icons';
 import { SITE_VIDEOS, img } from '../ritim/media';
+import { trialFactsLine } from '@/lib/company-constants';
 
 /**
  * Homepage hero — "Ritim" design (CLAUDE.md §62): 720 px full-width photo
@@ -21,11 +22,11 @@ const COPY = {
       'Müşteriniz QR kodu okutup puan verir. Her müşteri herkese açık yorum bağlantınızı görür; belirlediğiniz eşiğin altındaki puanlarda önce size özel geri bildirim yazabilir.',
     label: 'E-posta adresi',
     placeholder: 'E-posta adresiniz*',
-    button: 'Ücretsiz Dene',
-    note: '14 gün ücretsiz · Kredi kartı gerekmez · 10 yorum platformu · Ayrıntılar: ',
+    button: 'Ücretsiz deneyin',
+    noteLead: 'Ayrıntılar: ',
     noteLink: 'KVKK aydınlatma metni',
     aside: 'Fiyatları önce görmek mi istersiniz?',
-    asideLink: 'Paketleri gör',
+    asideLink: 'Paketleri görün',
     alt: 'Servis sırasında tabak hazırlayan şef',
   },
   en: {
@@ -36,8 +37,8 @@ const COPY = {
       'Your customers scan the QR code and give a rating. Every customer sees your public review link; below the threshold you set, they can send you private feedback first.',
     label: 'E-mail address',
     placeholder: 'Your e-mail*',
-    button: 'Start free',
-    note: '14-day free trial · No credit card · 10 review platforms · Details: ',
+    button: 'Start free trial',
+    noteLead: 'Details: ',
     noteLink: 'privacy notice',
     aside: 'Want to see the prices first?',
     asideLink: 'See plans',
@@ -71,7 +72,7 @@ export default function HeroCinematic({ locale }: { locale: 'tr' | 'en' }) {
           <p className="rt-hero__sub">{c.subtitle}</p>
           <RtCapture locale={locale} button={c.button} placeholder={c.placeholder} label={c.label} />
           <p className="rt-hero__note">
-            {c.note}
+            {trialFactsLine(locale)} · {c.noteLead}
             <Link href={`/${locale}/kvkk`} prefetch={false}>
               {c.noteLink}
             </Link>

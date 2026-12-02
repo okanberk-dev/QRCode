@@ -30,7 +30,7 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
       },
       {
         title: tr ? 'Google yorumları' : 'Google reviews',
-        text: tr ? 'Google puanı, profil kontrolü ve hazır yorum bağlantısı.' : 'Google rating, a profile check and a ready review link.',
+        text: tr ? 'Google profil sağlığı, puan ve hazır yorum bağlantısı.' : 'Google profile health, your rating and a ready review link.',
         img: img('musteri-telefon'),
         href: `${b}/features/google-reviews`,
       },

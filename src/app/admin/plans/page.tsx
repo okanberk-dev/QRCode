@@ -22,6 +22,9 @@ import {
   summarizeRevenue,
 } from '@/lib/admin-bi';
 import PlansManager from '@/components/admin/PlansManager';
+import ModuleAddonsManager, { type ModuleAddonAdminRow } from '@/components/admin/ModuleAddonsManager';
+import { getModuleAddonRows, invalidateModuleAddonRows } from '@/lib/module-addons-server';
+import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
 
 export const metadata: Metadata = {
   title: 'Abonelikler — Buaze Admin',
@@ -80,6 +83,15 @@ export default async function AdminPlansPage() {
     managedPlans = [];
   }
   const now = new Date();
+
+  // Add-on module prices (CLAUDE.md §5.2, §15.2); defaults when the table is
+  // missing. Fresh read: the admin edits these right here.
+  invalidateModuleAddonRows();
+  const addonRows = await getModuleAddonRows();
+  const addonAdminRows: ModuleAddonAdminRow[] = PLAN_MODULES.flatMap((m) => {
+    const row = addonRows.find((r) => r.key === m.key);
+    return row ? [{ ...row, nameTr: m.tr, nameEn: m.en }] : [];
+  });
 
   const totalOwners = owners.length;
   const activeOwners = owners.filter((o) => o.isActive).length;
@@ -259,6 +271,9 @@ export default async function AdminPlansPage() {
           Public /pricing fetches the same rows. §38.224: tier card pattern
           (marketing /pricing parity) + per-plan user count badge. */}
       <PlansManager initialPlans={managedPlans} initialUsage={planUsage} />
+
+      {/* Add-on modules sold one by one (/api/admin/module-addons, superadmin). */}
+      {payload.role === 'superadmin' ? <ModuleAddonsManager initialAddons={addonAdminRows} /> : null}
 
       {/* Ödeme entegrasyonu notu — sade, operatöre yönelik dil (§38.233). */}
       <div

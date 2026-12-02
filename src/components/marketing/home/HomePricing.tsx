@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
-import { formatPlanPrice } from '@/lib/plan-offer';
+import { addonPriceOn, formatAddonPrice, formatPlanPrice } from '@/lib/plan-offer';
+import { moduleAddonPrices } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { trialFactsLine } from '@/lib/company-constants';
 import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
 
@@ -30,6 +32,10 @@ const COPY = {
       'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
     includedWithExtras: (n: number, max: number) => `${n} işletme dahil · en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
+    // No suffix after the amount: it is DB data and a suffix ('dan / 'den)
+    // would follow its last digit.
+    addons: (price: string) =>
+      `Paketinizde olmayan bir modülü bir üst pakete geçmeden de ekleyebilirsiniz. En düşük modül fiyatı aylık ${price}.`,
     core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
   en: {
@@ -44,6 +50,8 @@ const COPY = {
     includedWithExtras: (n: number, max: number) =>
       `${n === 1 ? '1 business' : `${n} businesses`} included · up to +${max} extra`,
     everything: (name: string) => `Everything in ${name}`,
+    addons: (price: string) =>
+      `You can also add a module your plan does not include without moving up a plan, from ${price}/month.`,
     core: [`QR feedback and links to ${REVIEW_PLATFORM_COUNT} review platforms`, 'Feedback inbox and e-mail replies'],
   },
 } as const;
@@ -79,6 +87,16 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
   if (plans.length === 0) return null;
   const copy = COPY[locale];
   const base = `/${locale}`;
+  // Cheapest module sold on its own (CLAUDE.md §5.2, §15.2): only modules a
+  // plan can really sell (card-paid, deciding its modules, not including it).
+  const prices = plans.some((p) => p.paymentProvider === 'paynkolay')
+    ? moduleAddonPrices(await getModuleAddonRows())
+    : [];
+  const addons = prices.filter((m) => plans.some((p) => addonPriceOn(p, m.key, prices) != null));
+  const cheapestAddon = addons.reduce<(typeof addons)[number] | null>(
+    (best, m) => (!best || m.monthlyTry < best.monthlyTry ? m : best),
+    null,
+  );
 
   return (
     <section id="pricing" className="rt-section rt-reveal" aria-labelledby="home-pricing-title">
@@ -149,6 +167,11 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p className="text-[15px] text-[#525252]">{trialFactsLine(locale)}</p>
           <p className="max-w-[640px] text-[14px] leading-[1.6] text-[#737373]">{copy.freeAfterTrial}</p>
+          {cheapestAddon ? (
+            <p className="max-w-[640px] text-[14px] leading-[1.6] text-[#737373]">
+              {copy.addons(formatAddonPrice(cheapestAddon, locale))}
+            </p>
+          ) : null}
           <Link className="rt-link-arrow" href={`${base}/pricing`}>
             {copy.compare}
           </Link>

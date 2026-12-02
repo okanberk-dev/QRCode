@@ -120,6 +120,8 @@ export interface NewRenewalPayment {
   chargeCardId: string;
   providerEnv: BillingEnv;
   locale: 'tr' | 'en';
+  /** The add-ons `amountMinor` covers (RenewalContext.plan.addonModules); absent = recomputed by the store. */
+  addonModules?: readonly string[];
 }
 
 /** What the synchronous charge call said (persisted with the state change, §9.4-1). */
@@ -209,7 +211,11 @@ export interface RenewalContext {
     /** The owner's businesses: decides what an unpaid lapse means (free plan or a closed panel, afterLapseSentence). */
     businessCount?: number;
   };
-  plan: { id: string; name: string; isActive: boolean; amountMinor: number | null } | null;
+  /**
+   * `addonModules`: the add-ons `amountMinor` was computed with (the owner's ones the plan still sells). The
+   * renewal payment records exactly these, so the amount and the modules never drift apart.
+   */
+  plan: { id: string; name: string; isActive: boolean; amountMinor: number | null; addonModules?: string[] } | null;
   /** The effective auto-renew consent; `firstChargeDate` from its terms (D4: never charged before it). */
   consent: (NonNullable<RenewalEvalInput['consent']> & { firstChargeDate?: Date | null }) | null;
   /** billing_cards row bound to the consent, not deleted. */

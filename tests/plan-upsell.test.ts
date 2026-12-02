@@ -103,3 +103,66 @@ test('price follows the locale when the plan has no TRY price', () => {
   const lock = resolveModuleLock(input({ plans: usdPlans, locale: 'en' }));
   assert.equal(lock.kind === 'upgrade' && lock.price, '$20');
 });
+
+// ── Add-on modules (CLAUDE.md §5.2, §15.2) ───────────────────────────────────
+
+const loyaltyAddon = {
+  key: 'loyalty',
+  monthlyTry: 299,
+  monthlyUsd: 6,
+  href: '/api/billing/paynkolay/checkout?planId=starter&cycle=monthly&locale=tr&modules=loyalty',
+};
+
+test('owner with a card-paid package is offered the add-on first, the bigger plan second', () => {
+  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon] }));
+  assert.equal(lock.kind, 'add_module');
+  if (lock.kind !== 'add_module') return;
+  assert.equal(lock.href, loyaltyAddon.href);
+  assert.match(lock.price, /299/);
+  assert.equal(lock.planName, 'Büyüme');
+  assert.match(lock.planPrice ?? '', /999/);
+});
+
+test('the add-on price follows the locale (USD on the English panel when it has one)', () => {
+  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon], locale: 'en' }));
+  assert.equal(lock.kind === 'add_module' && lock.price, '$6');
+  const tlOnly = resolveModuleLock(
+    input({ ownerPlan: starterActive, addonOffers: [{ ...loyaltyAddon, monthlyUsd: null }], locale: 'en' }),
+  );
+  assert.match(tlOnly.kind === 'add_module' ? tlOnly.price : '', /299/);
+});
+
+test('an offer for another module does not change the answer', () => {
+  const lock = resolveModuleLock(
+    input({ ownerPlan: starterActive, addonOffers: [{ ...loyaltyAddon, key: 'surveys' }] }),
+  );
+  assert.equal(lock.kind, 'upgrade');
+});
+
+test('an add-on with no price or link is ignored', () => {
+  for (const bad of [{ ...loyaltyAddon, monthlyTry: 0 }, { ...loyaltyAddon, href: '' }]) {
+    assert.equal(resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [bad] })).kind, 'upgrade');
+  }
+});
+
+test('team members still ask the owner, even when the owner could buy the add-on', () => {
+  assert.deepEqual(resolveModuleLock(input({ role: 'team', ownerPlan: starterActive, addonOffers: [loyaltyAddon] })), {
+    kind: 'ask_owner',
+    planName: 'Büyüme',
+  });
+});
+
+test('an add-on the owner already pays for counts as included: the switch was turned off by hand', () => {
+  const lock = resolveModuleLock(
+    input({ ownerPlan: starterActive, activeAddons: ['loyalty'], addonOffers: [loyaltyAddon] }),
+  );
+  assert.deepEqual(lock, { kind: 'contact' });
+});
+
+test('add-on without a bigger plan to name', () => {
+  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon], plans: [] }));
+  assert.equal(lock.kind, 'add_module');
+  if (lock.kind !== 'add_module') return;
+  assert.equal(lock.planName, null);
+  assert.equal(lock.planPrice, null);
+});

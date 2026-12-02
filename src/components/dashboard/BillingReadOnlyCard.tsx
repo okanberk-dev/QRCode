@@ -19,10 +19,19 @@ import { resolveDisplayTimeZone } from '@/lib/timezone';
 import {
   canAddExtraBusiness,
   checkoutTryWithExtras,
-  extraParam,
   pickerExtras,
   planExtrasCopy,
 } from '@/components/dashboard/billing/plan-extras';
+import {
+  EMPTY_ADDONS,
+  billingAddonsCopy,
+  carriedAddons,
+  carriedAddonsTry,
+  readSummaryAddons,
+} from '@/components/dashboard/billing/billing-addons';
+import ModuleAddonsPanel from '@/components/dashboard/billing/ModuleAddonsPanel';
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import { moduleName } from '@/lib/module-addon-copy';
 
 /** Workspace counts the caller already has (no extra fetch here). */
 export interface BillingUsageCounts {
@@ -67,6 +76,11 @@ interface BillingSummary {
   } | null;
   /** Extra businesses paid for on top of the plan (0 on the free plan). */
   extraBusinesses?: number;
+  /**
+   * Add-on modules (CLAUDE.md §5.2, §15.2): active ones, offers with checkout
+   * links and "drop this one" links; read through readSummaryAddons.
+   */
+  addons?: unknown;
   /** Free plan limits; null on other plans (status 'free'). */
   free?: { maxBusinesses: number } | null;
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
@@ -147,6 +161,11 @@ function formatCurrency(amount: number, currency: string | null, locale: 'tr' | 
  * for the plan the owner pays for carries `&extra=<paid extras>`; the picker
  * adds the extras a plan needs for the owner's businesses; "Ek işletme ekle"
  * buys one more extra (a new period, unused days carried over).
+ *
+ * Add-on modules (CLAUDE.md §5.2, §15.2): every checkout link also carries the
+ * add-ons the owner pays for (paynkolayCheckoutHref `modules`), so extending
+ * never drops one; the "Ek modüller" card lists them and the modules the
+ * owner can add (summary `addons.offers`).
  */
 export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCardProps) {
   const [summary, setSummary] = useState<BillingSummary | null>(null);
@@ -168,6 +187,10 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   const locale = isTr ? 'tr' : 'en';
   const extrasCopy = planExtrasCopy(locale);
   const currentExtras = isFree ? 0 : Math.max(0, summary?.extraBusinesses ?? 0);
+  // Add-on modules on top of the package (none on the free plan).
+  const addons = isFree || !summary ? EMPTY_ADDONS : readSummaryAddons(summary.addons);
+  const currentAddons = addons.active;
+  const addonsCopy = billingAddonsCopy(locale);
   const cardStorage = summary?.cardStorage === true;
   // A card subscription that can be renewed or have its card replaced on the review page.
   const renewable = cardStorage && paidByCard && (summary?.status === 'active' || summary?.status === 'past_due');
@@ -357,23 +380,21 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           ? { kind: 'danger', label: billingText('hero.statusExpired', locale) }
           : { kind: 'ok', label: billingText('hero.statusActive', locale) };
 
-  // Same plan + cycle (+ the extra businesses paid for) as today: "Süreyi
-  // uzat" goes straight to the checkout. `extras` adds `&extra=<n>` (§15.2).
-  const checkoutHref = (planId: string, cycle: 'monthly' | 'yearly', extras = 0) =>
-    cardStorage
-      ? `/billing/${locale}/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}${extraParam(extras)}`
-      : `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(planId)}&cycle=${cycle}&locale=${locale}${extraParam(extras)}`;
+  // Same plan + cycle (+ the extra businesses and add-on modules paid for) as
+  // today: "Süreyi uzat" goes straight to the checkout (§15.2).
+  const checkoutHref = (planId: string, cycle: 'monthly' | 'yearly', extras = 0, modules: readonly string[] = []) =>
+    paynkolayCheckoutHref({ planId, cycle, locale, extra: extras, modules, review: cardStorage });
   const currentCycle =
     summary?.billingCycle === 'monthly' || summary?.billingCycle === 'yearly' ? summary.billingCycle : null;
   const extendHref =
     paidByCard && summary?.subscriptionPlanId && currentCycle && status === 'active'
-      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras)
+      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras, currentAddons)
       : null;
   // One more extra business on the plan the owner pays for by card: a new
   // period starts and the unused days of this one carry over (§15.2).
   const addBusinessHref =
     extendHref && summary?.subscriptionPlanId && currentCycle && canAddExtraBusiness(summary.tier?.extraBusiness, currentExtras)
-      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras + 1)
+      ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras + 1, currentAddons)
       : null;
 
   // Pre-contract information next to every pay button (Mesafeli Sözleşmeler
@@ -432,6 +453,11 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
             {currentExtras > 0 && !isTrial ? <Badge kind="ghost">{extrasCopy.extrasBadge(currentExtras)}</Badge> : null}
           </div>
+          {currentAddons.length > 0 && !isTrial ? (
+            <p className="mt-2 text-[13px] leading-[1.5] text-[#525252]">
+              {addonsCopy.heroLine(currentAddons.map((k) => moduleName(k, locale)).join(', '))}
+            </p>
+          ) : null}
 
           {/* Free plan (§15.2): what it covers and what is off until a plan is chosen. */}
           {isFree ? (
@@ -613,6 +639,18 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           </div>
         </div>
       </div>
+
+      {/* ─── Add-on modules (CLAUDE.md §5.2, §15.2) ─── */}
+      {!isTrial && !isFree && summary ? (
+        <ModuleAddonsPanel
+          locale={locale}
+          addons={addons}
+          cycle={currentCycle ?? 'monthly'}
+          canPay={summary.viewerIsOwner !== false && paidByCard && status === 'active' && !needsPayment}
+          teamView={summary.viewerIsOwner === false}
+          preInfo={preInfo}
+        />
+      ) : null}
 
       {/* ─── Usage (businesses against the plan's cap, team) ─── */}
       {usageItems.length > 0 && (
@@ -846,18 +884,27 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 isFree ? null : { planId: summary?.subscriptionPlanId ?? null, extras: currentExtras },
               );
               const extras = planExtras ?? 0;
+              // The add-ons this plan does not include are kept (§15.2).
+              const keptAddons = isFree ? [] : carriedAddons(p, currentAddons);
+              const keptAddonsTry = carriedAddonsTry(keptAddons, addons.prices, pickerCycle);
               // Card payment (PayNKolay, TRY) for the chosen cycle, extras included.
-              const checkoutTry = checkoutTryWithExtras(p, pickerCycle, extras);
-              const wired = checkoutTry != null && checkoutTry > 0;
+              const baseTry = checkoutTryWithExtras(p, pickerCycle, extras);
+              const wired = baseTry != null && baseTry > 0;
+              // Null = an add-on kept here has no known price: no amount on the button.
+              const checkoutTry = wired && keptAddonsTry != null ? (baseTry as number) + keptAddonsTry : null;
               const isCurrent =
                 !isFree && !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
               const fit = { ...planFit(p, workspaceUsage), tooSmall: planExtras == null };
               const lossLine = lostModulesLine(fit.lostModules, locale);
               const featured = p.isFeatured;
               const monthlyShown = p.discount.active ? p.discount.discountedMonthly : p.priceMonthly;
-              const tryLabel = wired
-                ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry as number)
-                : null;
+              const tryLabel =
+                checkoutTry != null
+                  ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry)
+                  : wired
+                    ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(baseTry as number)
+                    : null;
+              const extendsCurrent = isCurrent && paidByCard && extras === currentExtras;
               return (
                 <div
                   key={p.id}
@@ -908,6 +955,13 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       <p className="mt-0.5">{billingText('picker.dataKept', locale)}</p>
                     </div>
                   ) : null}
+                  {keptAddons.length > 0 && wired && !fit.tooSmall ? (
+                    <p className="mb-3 text-[12px] leading-[1.45] text-[#525252]">
+                      {(checkoutTry != null ? addonsCopy.pickerKept : addonsCopy.pickerKeptUnknown)(
+                        keptAddons.map((k) => moduleName(k, locale)).join(', '),
+                      )}
+                    </p>
+                  ) : null}
                   {fit.tooSmall && p.maxBusinesses != null ? (
                     <p className="mb-3 text-[12px] leading-[1.45] text-[#B42318]">
                       {billingText('picker.tooSmall', locale, {
@@ -926,15 +980,19 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     </button>
                   ) : wired ? (
                     <a
-                      href={checkoutHref(p.id, pickerCycle, extras)}
+                      href={checkoutHref(p.id, pickerCycle, extras, keptAddons)}
                       rel="nofollow"
                       className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-3 py-2.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 ${
                         featured ? 'bg-pn-ink text-white hover:bg-pn-ink-3' : 'bg-pn-canvas text-pn-ink hover:bg-pn-line'
                       }`}
                     >
-                      {billingText(isCurrent && paidByCard && extras === currentExtras ? 'picker.extend' : 'picker.continue', locale, {
-                        price: `${tryLabel}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
-                      })}
+                      {checkoutTry != null
+                        ? billingText(extendsCurrent ? 'picker.extend' : 'picker.continue', locale, {
+                            price: `${tryLabel}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
+                          })
+                        : extendsCurrent
+                          ? addonsCopy.extend
+                          : addonsCopy.continue}
                     </a>
                   ) : (
                     <button

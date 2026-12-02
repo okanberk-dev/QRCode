@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { billingText } from './billing-copy';
 import { formatIstanbulDate, formatTry, type BillingLocale } from './billing-format';
+import { addonModuleNames } from '@/lib/module-addons';
 
 /**
  * The hand-off page between Buaze and PayNKolay's hosted card page (billing
@@ -36,6 +37,8 @@ export interface InterstitialInput {
     intent: 'new' | 'renew' | 'replace_card';
     /** Extra businesses bought on top of the plan (CLAUDE.md §15.2). */
     extraBusinesses?: number;
+    /** Add-on modules bought on top of the plan's own modules (src/lib/module-addons.ts). */
+    addonModules?: readonly string[];
     /** Plan change: days carried over from the running period and the day the new period starts. */
     credit?: { days: number; startsAt: Date } | null;
   };
@@ -210,6 +213,9 @@ export function renderCheckoutInterstitial(input: InterstitialInput): string {
   const ticks: string[] = [];
   if (summary.extraBusinesses && summary.extraBusinesses > 0) {
     ticks.push(`<p class="tick">${t('inter.extras', { count: summary.extraBusinesses })}</p>`);
+  }
+  if (summary.addonModules && summary.addonModules.length > 0) {
+    ticks.push(`<p class="tick">${t('inter.addons', { names: addonModuleNames(summary.addonModules, locale) })}</p>`);
   }
   if (summary.credit && summary.credit.days > 0) {
     ticks.push(

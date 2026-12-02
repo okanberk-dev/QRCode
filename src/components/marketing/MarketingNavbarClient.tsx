@@ -317,7 +317,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
   const pricingHref = `${base}/pricing`;
   const contactHref = `${base}/contact`;
   const signInLabel = isTr ? 'Giriş Yap' : 'Sign in';
-  const trialLabel = isTr ? 'Ücretsiz Dene' : 'Start free trial';
+  const trialLabel = isTr ? 'Ücretsiz deneyin' : 'Start free trial';
 
   const ctas = isLoggedIn ? (
     <Link href={dashboardHref} className="rt-btn rt-btn--solid rt-btn--sm">
@@ -345,7 +345,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
           <div className="rt-container">
             <p>
               <strong>{isTr ? '14 gün ücretsiz deneyin.' : 'Try it free for 14 days.'}</strong>{' '}
-              {isTr ? 'QR kodunuzu bugün basın · ' : 'Print your QR code today · '}
+              {isTr ? 'Kredi kartı gerekmez · ' : 'No credit card required · '}
               <Link href={pricingHref} prefetch={false}>
                 {isTr ? 'Fiyatlandırma' : 'Pricing'}
               </Link>

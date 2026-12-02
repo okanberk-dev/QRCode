@@ -1,0 +1,540 @@
+/**
+ * "Modüller" — every plan module with its status, price and the next step
+ * (CLAUDE.md §5.2, §15.2). Pure and client-safe (no Prisma); the server
+ * loader is src/lib/module-overview-server.ts, the panel reads it through
+ * GET /api/billing/modules (useModuleOverview). Every decision lives here
+ * (tests/module-overview.test.ts):
+ *
+ * - Trial: every module is on except Google review replies; each row says
+ *   which plans keep it after the trial and, when cheaper or the only way,
+ *   the cheapest "package + this module" price. The button opens the card
+ *   checkout of the cheaper of the two (plan with the module / plan + module).
+ * - Free plan, ended trial or ended period: the same, status `locked`.
+ * - Active card-paid package: in the package → `included`; paid add-on →
+ *   `addon` (button removes it); sold as an add-on → `available` (button adds
+ *   it); otherwise `not_sold` (a bigger plan has it, or write to us).
+ * - Active manual (admin-billed) package: `included`, or `not_sold` + write to us.
+ * - Google review management is never sold alone: `access_gated` unless the
+ *   package includes it.
+ * - Team members and viewers see the same statuses without buttons.
+ */
+import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
+import { buildAddonsPayload } from '@/lib/billing/addon-offers';
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import {
+  cheapestAddonRoute,
+  cheapestPlanFor,
+  extrasNeeded,
+  formatAddonPrice,
+  formatMoney,
+  formatPlanPrice,
+  inEveryPlan,
+  joinPlanNames,
+  monthlyPriceFor,
+  plansFor,
+  type AddonPlan,
+  type AddonPrice,
+} from '@/lib/plan-offer';
+import type { PublicPlan } from '@/lib/subscription-plans';
+import { SUPPORT_EMAIL } from '@/lib/company-constants';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+
+export type ModuleRowStatus = 'included' | 'addon' | 'trial' | 'available' | 'locked' | 'not_sold' | 'access_gated';
+
+export interface ModuleOverviewCta {
+  label: string;
+  href: string;
+  kind: 'buy' | 'plans' | 'contact' | 'manage';
+}
+
+export interface ModuleOverviewRow {
+  key: PlanModuleKey;
+  name: string;
+  description: string;
+  pageHref: string | null;
+  status: ModuleRowStatus;
+  /** Add-on price; null when the module is not sold alone. */
+  monthlyTry: number | null;
+  yearlyTry: number | null;
+  monthlyUsd: number | null;
+  /** "₺299/ay" / "$6/mo" (formatAddonPrice); null when not sold. */
+  priceLabel: string | null;
+  /** Names of the active plans that include the module (tier order). */
+  includedIn: string[];
+  /** Every active plan includes it: no add-on is ever needed (menu, other platforms). */
+  everyPlan?: boolean;
+  /** One short sentence (what happens after the trial, how to get it, …). */
+  note: string | null;
+  /** Null for team members and viewers. */
+  cta: ModuleOverviewCta | null;
+}
+
+export type ModuleOverviewRole = 'owner' | 'team' | 'viewer';
+
+export interface ModuleOverview {
+  role: ModuleOverviewRole;
+  isTrial: boolean;
+  trialDaysLeft: number | null;
+  planName: string | null;
+  rows: ModuleOverviewRow[];
+}
+
+/** An active plan as the panel sees it (PublicPlan fields the decisions need). */
+export type OverviewPlan = AddonPlan & Pick<PublicPlan, 'checkout'>;
+
+export interface ModuleOverviewInput {
+  locale: 'tr' | 'en';
+  role: ModuleOverviewRole;
+  /** The workspace owner's user row. */
+  user: { plan: string | null; trialEndsAt: Date | string | null } | null;
+  subscription: {
+    /** Lifecycle bucket ('trial' | 'monthly' | 'yearly' | …). */
+    plan: string | null;
+    status: string;
+    source: string | null;
+    subscriptionPlanId: string | null;
+    billingCycle: string | null;
+    extraBusinesses: number | null;
+    addonModules: readonly string[] | null;
+    trialEndsAt?: Date | string | null;
+  } | null;
+  /** The subscription's plan, name in the page language. */
+  currentPlan: {
+    id: string;
+    name: string;
+    moduleKeys: readonly string[];
+    modulesManaged: boolean;
+    paymentProvider: string | null;
+    isActive?: boolean;
+  } | null;
+  /** Active plans for the page language (getActivePlans). */
+  plans: readonly OverviewPlan[];
+  /** module_addons rows (getModuleAddonRows). */
+  addonRows: readonly ModuleAddonRow[];
+  /** All businesses of the owner (the plan must cover them). */
+  ownedBusinesses: number;
+  /**
+   * Modules switched on in at least one of the owner's businesses. Decides
+   * "included" only for a package that does not manage modules (its switches
+   * are set by hand).
+   */
+  enabledModules?: readonly string[];
+  /** Card-storage flag on: checkout links go to the review page. */
+  review: boolean;
+  now?: Date;
+}
+
+type Locale = 'tr' | 'en';
+type AccountKind = 'trial' | 'card' | 'manual' | 'none';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const COPY: Record<PlanModuleKey, { tr: { name: string; description: string }; en: { name: string; description: string } }> = {
+  googleReviews: {
+    tr: { name: 'Google yorum yönetimi', description: 'Google yorumlarına panelden yanıt verin.' },
+    en: { name: 'Google review management', description: 'Reply to your Google reviews from the panel.' },
+  },
+  pulseAi: {
+    tr: { name: 'Pulse AI yanıt taslakları', description: 'Yorumlara yapay zekâyla yanıt taslağı hazırlar; siz onaylarsınız.' },
+    en: { name: 'Pulse AI reply drafts', description: 'Drafts replies to reviews with AI; you approve them.' },
+  },
+  aiAnalytics: {
+    tr: { name: 'AI analitik', description: 'Yorumlardaki konuları ve haftalık içgörüyü yapay zekâyla çıkarır.' },
+    en: { name: 'AI analytics', description: 'Finds review themes and a weekly insight with AI.' },
+  },
+  menu: {
+    tr: { name: 'Dijital menü', description: 'QR ile açılan menü; 12 stil ve ürün analitiği.' },
+    en: { name: 'Digital menu', description: 'A menu opened by QR code, with 12 styles and item analytics.' },
+  },
+  surveys: {
+    tr: { name: 'Anketler', description: 'Müşterilerinize kısa anketler açın, sonuçları panelde görün.' },
+    en: { name: 'Surveys', description: 'Run short customer surveys and see the results in the panel.' },
+  },
+  loyalty: {
+    tr: { name: 'Sadakat kartı', description: 'Damga ya da puan kartı; kasa ekranı ve NFC.' },
+    en: { name: 'Loyalty card', description: 'A stamp or points card with a counter screen and NFC.' },
+  },
+  externalPlatforms: {
+    tr: { name: 'Google dışı platformlar', description: 'Yemeksepeti, Tripadvisor, Booking gibi 9 platforma yönlendirme.' },
+    en: { name: 'Non-Google platforms', description: 'Send customers to 9 more platforms such as Yemeksepeti, Tripadvisor and Booking.' },
+  },
+};
+
+const PAGE_PATH: Record<PlanModuleKey, string> = {
+  googleReviews: 'google-profile',
+  pulseAi: 'feedbacks',
+  aiAnalytics: 'analytics',
+  menu: 'menu',
+  surveys: 'surveys',
+  loyalty: 'loyalty',
+  externalPlatforms: 'platforms',
+};
+
+/** Short TR/EN name and one-sentence description of a module. */
+export function moduleCopy(key: PlanModuleKey, locale: Locale): { name: string; description: string } {
+  return COPY[key][locale];
+}
+
+function toDate(value: Date | string | null | undefined): Date | null {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Same precedence as /api/billing/summary and /api/billing/plan-context. */
+function accountKind(input: ModuleOverviewInput, now: Date): { kind: AccountKind; trialEnd: Date | null; isFree: boolean } {
+  const sub = input.subscription;
+  const userPlan = input.user?.plan ?? null;
+  const isFree = userPlan === FREE_PLAN && sub?.status !== 'active';
+  const planKey = isFree ? FREE_PLAN : sub?.plan ?? userPlan ?? 'trial';
+  const trialEnd = toDate(sub?.trialEndsAt ?? input.user?.trialEndsAt ?? null);
+  if (planKey === 'trial') {
+    // No end date stored: still the onboarding trial (the panel keeps it open).
+    return { kind: !trialEnd || trialEnd.getTime() > now.getTime() ? 'trial' : 'none', trialEnd, isFree };
+  }
+  if (!isFree && sub && (sub.status === 'active' || sub.status === 'past_due')) {
+    return { kind: sub.source === 'paynkolay' ? 'card' : 'manual', trialEnd: null, isFree };
+  }
+  return { kind: 'none', trialEnd: null, isFree };
+}
+
+/** A plan the owner can pay by card right now. */
+function cardBuyable(p: OverviewPlan): boolean {
+  return p.paymentProvider === 'paynkolay' && !!p.checkout && typeof p.checkout.monthlyTry === 'number' && p.checkout.monthlyTry > 0;
+}
+
+function perMonth(locale: Locale): string {
+  return locale === 'tr' ? '/ay' : '/mo';
+}
+
+/** "paketinde" / "paketlerinde" after one or more plan names. */
+function trPlanWord(count: number): string {
+  return count > 1 ? 'paketlerinde' : 'paketinde';
+}
+
+/** "the Growth and Scale plans" / "the Scale plan". */
+function enPlans(names: readonly string[]): string {
+  return `the ${joinPlanNames(names, 'en')} plan${names.length > 1 ? 's' : ''}`;
+}
+
+/** Add-on amount in the plan's currency (TL on the Turkish page), or null. */
+function addonAmountFor(plan: OverviewPlan, addon: AddonPrice): number | null {
+  if (plan.tryPrices) return addon.monthlyTry;
+  return addon.monthlyUsd != null && addon.monthlyUsd > 0 ? addon.monthlyUsd : null;
+}
+
+interface PaidRoute {
+  /** The cheapest card plan that includes the module. */
+  plan: { plan: OverviewPlan; total: number } | null;
+  /** The cheapest card plan that can add the module, with the add-on. */
+  addon: { plan: OverviewPlan; addon: AddonPrice; total: number | null } | null;
+  /** True when buying "plan + module" is cheaper than a plan with the module (or the only way). */
+  addonWins: boolean;
+}
+
+function paidRoute(key: PlanModuleKey, input: ModuleOverviewInput, prices: readonly AddonPrice[]): PaidRoute {
+  const owned = Math.max(1, input.ownedBusinesses);
+  const cardPlans = input.plans.filter(cardBuyable);
+  const withModule = cheapestPlanFor(cardPlans, { module: key, minBusinesses: owned });
+  const route = cheapestAddonRoute(cardPlans, key, prices, owned);
+  const plan = withModule ? { plan: withModule, total: monthlyPriceFor(withModule, owned) } : null;
+  let addon: PaidRoute['addon'] = null;
+  if (route) {
+    const amount = addonAmountFor(route.plan, route.addon);
+    addon = { plan: route.plan, addon: route.addon, total: amount == null ? null : monthlyPriceFor(route.plan, owned) + amount };
+  }
+  const addonWins = !!addon && (!plan || (addon.total != null && addon.total < plan.total));
+  return { plan, addon, addonWins };
+}
+
+function buyCta(
+  key: PlanModuleKey,
+  name: string,
+  route: PaidRoute,
+  input: ModuleOverviewInput,
+): ModuleOverviewCta {
+  const { locale } = input;
+  const owned = Math.max(1, input.ownedBusinesses);
+  const per = perMonth(locale);
+  if (route.addonWins && route.addon) {
+    const { plan, addon, total } = route.addon;
+    const price =
+      total != null
+        ? `${formatMoney(total, plan.tryPrices ? 'TRY' : 'USD', locale)}${per}`
+        : `${formatPlanPrice(plan, locale, owned)} + ${formatAddonPrice(addon, locale)}${per}`;
+    return {
+      kind: 'buy',
+      label: `${plan.name} + ${name} · ${price}`,
+      href: paynkolayCheckoutHref({
+        planId: plan.id,
+        cycle: 'monthly',
+        locale,
+        extra: extrasNeeded(plan, owned) ?? 0,
+        modules: [key],
+        review: input.review,
+      }),
+    };
+  }
+  if (route.plan) {
+    const { plan } = route.plan;
+    const price = `${formatPlanPrice(plan, locale, owned)}${per}`;
+    return {
+      kind: 'buy',
+      label: locale === 'tr' ? `${plan.name} paketini seçin · ${price}` : `Choose ${plan.name} · ${price}`,
+      href: paynkolayCheckoutHref({
+        planId: plan.id,
+        cycle: 'monthly',
+        locale,
+        extra: extrasNeeded(plan, owned) ?? 0,
+        review: input.review,
+      }),
+    };
+  }
+  return { kind: 'plans', label: locale === 'tr' ? 'Paketleri görün' : 'See plans', href: `/${locale}/pricing` };
+}
+
+/** What keeps the module on after the trial / opens it on the free plan. */
+function wayToGetIt(
+  key: PlanModuleKey,
+  includedIn: readonly string[],
+  route: PaidRoute,
+  input: ModuleOverviewInput,
+): { every: boolean; plans: string[]; addon: { plan: string; price: string } | null } {
+  const every = inEveryPlan(input.plans, { module: key });
+  const addon = route.addonWins && route.addon
+    ? { plan: route.addon.plan.name, price: formatAddonPrice(route.addon.addon, input.locale) }
+    : null;
+  return { every, plans: [...includedIn], addon };
+}
+
+function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
+  const { every, plans, addon } = way;
+  if (locale === 'tr') {
+    if (every) return 'Deneme bitince tüm ücretli paketlerde açık kalır.';
+    const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)}` : null;
+    const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenerek` : null;
+    if (inPlans && added) return `Deneme bitince ${inPlans} ya da ${added} kullanılır.`;
+    if (inPlans) return `Deneme bitince ${inPlans} kullanılır.`;
+    if (added) return `Deneme bitince ${added} kullanılır.`;
+    return 'Deneme bitince kapanır.';
+  }
+  if (every) return 'After the trial it stays on in every paid plan.';
+  const inPlans = plans.length > 0 ? `included in ${enPlans(plans)}` : null;
+  const added = addon ? `added to the ${addon.plan} plan for ${addon.price}/mo` : null;
+  if (inPlans && added) return `After the trial it is ${inPlans}, or can be ${added}.`;
+  if (inPlans) return `After the trial it is ${inPlans}.`;
+  if (added) return `After the trial it can be ${added}.`;
+  return 'It turns off when the trial ends.';
+}
+
+/**
+ * How the module opens for an owner without a package. Only the "every paid
+ * plan" case says "choose a plan": otherwise a plan without the module (e.g.
+ * Başlangıç for the loyalty card) would not open it.
+ */
+function lockedNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
+  const { every, plans, addon } = way;
+  if (locale === 'tr') {
+    if (every) return 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.';
+    const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)} var` : null;
+    const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenebilir` : null;
+    if (inPlans && added) return `${inPlans}; ${added}.`;
+    if (inPlans) return `${inPlans}.`;
+    if (added) return `${added.charAt(0).toLocaleUpperCase('tr-TR')}${added.slice(1)}.`;
+    return 'Paket seçtiğinizde açılır.';
+  }
+  if (every) return 'Opens with any paid plan.';
+  const inPlans = plans.length > 0 ? `Included in ${enPlans(plans)}` : null;
+  const added = addon ? `add it to the ${addon.plan} plan for ${addon.price}/mo` : null;
+  if (inPlans && added) return `${inPlans}, or ${added}.`;
+  if (inPlans) return `${inPlans}.`;
+  if (added) return `${added.charAt(0).toUpperCase()}${added.slice(1)}.`;
+  return 'Opens when you choose a plan.';
+}
+
+function gatedNote(includedIn: readonly string[], locale: Locale): string {
+  if (locale === 'tr') {
+    return includedIn.length > 0
+      ? `${joinPlanNames(includedIn, 'tr')} ${trPlanWord(includedIn.length)}, Google erişimi açıldığında.`
+      : 'Google erişimi açıldığında.';
+  }
+  return includedIn.length > 0 ? `In ${enPlans(includedIn)}, once Google opens access.` : 'Once Google opens access.';
+}
+
+function contactCta(name: string, locale: Locale): ModuleOverviewCta {
+  const subject = encodeURIComponent(locale === 'tr' ? `Modül talebi: ${name}` : `Module request: ${name}`);
+  return {
+    kind: 'contact',
+    label: locale === 'tr' ? 'Bize yazın' : 'Write to us',
+    href: `mailto:${SUPPORT_EMAIL}?subject=${subject}`,
+  };
+}
+
+const OWNER_CAN_ADD: Record<Locale, string> = {
+  tr: 'İşletme sahibi ekleyebilir.',
+  en: 'The business owner can add it.',
+};
+
+export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview {
+  const { locale } = input;
+  const now = input.now ?? new Date();
+  const { kind, trialEnd, isFree } = accountKind(input, now);
+  const per = perMonth(locale);
+  const sold = moduleAddonPrices(input.addonRows);
+  const prices: AddonPrice[] = sold.map((s) => ({ key: s.key, monthlyTry: s.monthlyTry, monthlyUsd: s.monthlyUsd }));
+  const isOwner = input.role === 'owner';
+
+  // Paid package: what it includes and which add-ons it holds / sells.
+  const current = input.currentPlan;
+  const included = new Set<string>(
+    kind === 'card' || kind === 'manual'
+      ? current?.modulesManaged
+        ? normalizeModuleKeys([...current.moduleKeys])
+        : normalizeModuleKeys([...(input.enabledModules ?? [])])
+      : [],
+  );
+  const addons =
+    kind === 'card' || kind === 'manual'
+      ? buildAddonsPayload({
+          sub: input.subscription,
+          plan: current,
+          rows: input.addonRows,
+          // Statuses are the same for everyone; buttons are dropped below for non-owners.
+          viewerIsOwner: true,
+          review: input.review,
+          locale,
+        })
+      : null;
+
+  const rows = PLAN_MODULES.map((m): ModuleOverviewRow => {
+    const key = m.key;
+    const { name, description } = moduleCopy(key, locale);
+    const price = sold.find((s) => s.key === key) ?? null;
+    const includedIn = plansFor(input.plans, { module: key }).map((p) => p.name);
+    const base: ModuleOverviewRow = {
+      key,
+      name,
+      description,
+      pageHref: `/${locale}/dashboard/${PAGE_PATH[key]}`,
+      status: 'locked',
+      monthlyTry: price?.monthlyTry ?? null,
+      yearlyTry: price?.yearlyTry ?? null,
+      monthlyUsd: price?.monthlyUsd ?? null,
+      priceLabel: price ? `${formatAddonPrice(price, locale)}${per}` : null,
+      includedIn,
+      everyPlan: inEveryPlan(input.plans, { module: key }),
+      note: null,
+      cta: null,
+    };
+
+    let row: ModuleOverviewRow;
+    if (kind === 'trial' || kind === 'none') {
+      if (key === 'googleReviews') {
+        row = { ...base, status: 'access_gated', note: gatedNote(includedIn, locale) };
+      } else {
+        const route = paidRoute(key, input, prices);
+        const way = wayToGetIt(key, includedIn, route, input);
+        row = {
+          ...base,
+          status: kind === 'trial' ? 'trial' : 'locked',
+          note: kind === 'trial' ? trialNote(way, locale) : lockedNote(way, locale),
+          cta: buyCta(key, name, route, input),
+        };
+      }
+    } else if (included.has(key)) {
+      row = {
+        ...base,
+        status: 'included',
+        note:
+          key === 'googleReviews'
+            ? locale === 'tr'
+              ? "Google'dan yanıt, Google erişimi açıldığında çalışır."
+              : 'Replying on Google works once Google opens access.'
+            : null,
+      };
+    } else if (addons?.active.includes(key)) {
+      const removeHref = kind === 'card' ? addons.removeHrefs[key] : undefined;
+      row = {
+        ...base,
+        status: 'addon',
+        note:
+          kind === 'card'
+            ? locale === 'tr'
+              ? 'Kaldırmak yeni bir ödemeyle yeni dönem başlatır; kalan günlerinizin değeri yeni döneme eklenir.'
+              : 'Removing it starts a new period with a new payment; the value of your remaining days carries over.'
+            : null,
+        cta: removeHref
+          ? { kind: 'manage', label: locale === 'tr' ? 'Ek modülü kaldırın' : 'Remove add-on', href: removeHref }
+          : null,
+      };
+    } else if (key === 'googleReviews') {
+      row = { ...base, status: 'access_gated', note: gatedNote(includedIn, locale) };
+    } else {
+      const offer = kind === 'card' ? addons?.offers.find((o) => o.key === key) : undefined;
+      if (offer) {
+        const offerPrice = `${formatAddonPrice(offer, locale)}${per}`;
+        row = {
+          ...base,
+          status: 'available',
+          note:
+            locale === 'tr'
+              ? 'Tüm işletmelerinizde açılır; ödemede paketiniz bu modülle yeni dönem başlatır, kalan günlerinizin değeri yeni döneme eklenir.'
+              : 'It turns on for all your businesses; the payment starts a new period of your plan with this module, and the value of your remaining days carries over.',
+          cta: { kind: 'buy', label: locale === 'tr' ? `Ekleyin · ${offerPrice}` : `Add · ${offerPrice}`, href: offer.href },
+        };
+      } else {
+        // A card owner can move to another plan that has it; a manual package goes through us.
+        const bigger =
+          kind === 'card'
+            ? plansFor(input.plans, { module: key })
+                .filter((p) => p.id !== current?.id)
+                .map((p) => p.name)
+            : [];
+        if (bigger.length > 0) {
+          row = {
+            ...base,
+            status: 'not_sold',
+            note: locale === 'tr' ? `${joinPlanNames(bigger, 'tr')} ${trPlanWord(bigger.length)} var.` : `Included in ${enPlans(bigger)}.`,
+            cta: {
+              kind: 'plans',
+              label: locale === 'tr' ? 'Paketinizi değiştirin' : 'Change plan',
+              href: `/${locale}/dashboard/account?section=billing`,
+            },
+          };
+        } else {
+          row = {
+            ...base,
+            status: 'not_sold',
+            note: locale === 'tr' ? 'Paketinize eklemek için bize yazın.' : 'Write to us to add it to your plan.',
+            cta: contactCta(name, locale),
+          };
+        }
+      }
+    }
+
+    if (!isOwner) {
+      const ownerAdds = row.status === 'trial' || row.status === 'locked' || row.status === 'available' || row.status === 'not_sold';
+      row = {
+        ...row,
+        cta: null,
+        note: ownerAdds ? [row.note, OWNER_CAN_ADD[locale]].filter(Boolean).join(' ') : row.note,
+      };
+    }
+    return row;
+  });
+
+  const isTrial = kind === 'trial';
+  const trialDaysLeft =
+    isTrial && trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - now.getTime()) / DAY_MS)) : null;
+  const planName =
+    kind === 'card' || kind === 'manual'
+      ? current?.name ?? null
+      : isFree
+        ? locale === 'tr'
+          ? FREE_TIER.nameTr
+          : FREE_TIER.nameEn
+        : null;
+
+  return { role: input.role, isTrial, trialDaysLeft, planName, rows };
+}
