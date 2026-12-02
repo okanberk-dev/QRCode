@@ -1,18 +1,20 @@
+import Link from 'next/link';
 import { Check, Minus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
-import { businessCountLabel } from '@/lib/plan-catalog';
+import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
-import { addonPriceOn, formatAddonPrice, type AddonPrice } from '@/lib/plan-offer';
+import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatPlanPrice, type AddonPrice } from '@/lib/plan-offer';
 import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
 
 /**
  * Plan comparison on /pricing (server component). Every cell comes from the
- * plan data: the business row from `maxBusinesses`, the extra-business row
- * from `extraBusiness`, the module rows from `moduleKeys` (the same list
+ * plan data: the price row from the plan price (per business when every
+ * further business costs the plan price, CLAUDE.md §15.2), the business row
+ * from `maxBusinesses` + `extraBusiness.max`, the module rows from `moduleKeys` (the same list
  * src/lib/plan-modules.ts switches on for the owner's businesses), so the
  * table cannot promise what a plan does not switch on. Rendered only when
  * every plan manages its modules (`moduleKeys` is empty otherwise, see
@@ -21,6 +23,9 @@ import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
  * The core rows are in every plan today (src/lib/plan-catalog.ts CORE_*);
  * the platform row follows the `externalPlatforms` module, which every
  * catalog plan includes.
+ *
+ * A contact-sales plan (Franchise) shows "Size özel fiyat" with a link to the
+ * meeting form instead of a price, and no business limit.
  *
  * `showFree` adds a first column for the free plan (src/lib/free-tier.ts,
  * CLAUDE.md §15.2): one business, the core rows, links to Google only and
@@ -47,10 +52,18 @@ const COPY = {
   tr: {
     eyebrow: 'Karşılaştırma',
     title: 'Paketleri yan yana karşılaştırın',
-    lead: 'Çekirdek özellikler her pakette vardır; paketler işletme sayısı ve açtıkları modüllerle ayrılır.',
+    lead: 'Çekirdek özellikler her pakette vardır; paketler açtıkları modüllerle ayrılır.',
+    leadContact: (name: string) => ` ${name} paketinin fiyatı görüşmede şube sayınıza göre belirlenir.`,
     caption: 'Paket karşılaştırması: işletme sayısı ve her paketteki özellikler',
     feature: 'Özellik',
+    price: 'Aylık fiyat',
+    perBusiness: (price: string) => `İşletme başına ${price}/ay`,
+    planPrice: (price: string) => `${price}/ay`,
+    customPrice: 'Size özel fiyat',
+    bookMeeting: 'Görüşme planlayın',
+    freePrice: 'Ücretsiz',
     businesses: 'İşletme sayısı',
+    upTo: (n: number) => `${n} işletmeye kadar`,
     extraBusinesses: 'Ek işletme',
     extraCell: (max: number, price: string) => `En çok +${max} · ${price}/ay`,
     addable: (price: string) => `Eklenebilir · ${price}/ay`,
@@ -67,10 +80,18 @@ const COPY = {
   en: {
     eyebrow: 'Comparison',
     title: 'Compare the plans side by side',
-    lead: 'The core features are in every plan; plans differ by how many businesses they cover and which modules they switch on.',
+    lead: 'The core features are in every plan; plans differ by the modules they switch on.',
+    leadContact: (name: string) => ` The ${name} price is agreed in a meeting, based on your branches.`,
     caption: 'Plan comparison: number of businesses and the features in each plan',
     feature: 'Feature',
+    price: 'Monthly price',
+    perBusiness: (price: string) => `${price}/mo per business`,
+    planPrice: (price: string) => `${price}/mo`,
+    customPrice: 'Custom price',
+    bookMeeting: 'Book a meeting',
+    freePrice: 'Free',
     businesses: 'Businesses',
+    upTo: (n: number) => `Up to ${n} businesses`,
     extraBusinesses: 'Extra businesses',
     extraCell: (max: number, price: string) => `Up to +${max} · ${price}/mo`,
     addable: (price: string) => `Add-on · ${price}/mo`,
@@ -170,10 +191,23 @@ function moduleRows(locale: Locale, prices: readonly AddonPrice[]): Row[] {
   return rows;
 }
 
+/** Monthly price of one extra business in the page's currency, or null. */
+function extraUnit(p: PublicPlan): number | null {
+  const offer = p.extraBusiness;
+  if (!offer || p.maxBusinesses == null) return null;
+  const unit = p.tryPrices ? offer.tryMonthly : offer.usdMonthly;
+  return unit != null && unit > 0 ? unit : null;
+}
+
+/** Per-business plan: the price covers one business and each further one costs the same. */
+function isPerBusiness(p: PublicPlan): boolean {
+  return !p.contactSales && p.maxBusinesses === 1 && extraUnit(p) === effectiveMonthlyPrice(p);
+}
+
 /** "₺249" / "$5" — one extra business a month in the page's currency, or null. */
 function extraPrice(p: PublicPlan, locale: Locale): { max: number; price: string } | null {
   const offer = p.extraBusiness;
-  if (!offer || p.maxBusinesses == null) return null;
+  if (!offer || p.maxBusinesses == null || isPerBusiness(p)) return null;
   const unit = p.tryPrices ? offer.tryMonthly : offer.usdMonthly;
   if (unit == null || unit <= 0) return null;
   const price = p.tryPrices
@@ -239,13 +273,16 @@ export default function PlanComparisonTable({
     { key: 'modules', title: copy.modules, rows: moduleRows(locale, prices) },
   ];
   const colSpan = plans.length + 1 + (showFree ? 1 : 0);
+  const base = `/${locale}`;
+  const contactPlan = plans.find((p) => p.contactSales);
+  const lead = `${copy.lead}${contactPlan ? copy.leadContact(contactPlan.name) : ''}`;
   const extras = plans.map((p) => extraPrice(p, locale));
   const hasExtras = extras.some((e) => e != null);
 
   return (
     <section aria-labelledby="pricing-compare-title" className={`border-t border-[#EDEDED] ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionHeader id="pricing-compare-title" eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+        <SectionHeader id="pricing-compare-title" eyebrow={copy.eyebrow} title={copy.title} lead={lead} />
         <p className="mt-6 text-[13px] text-[#737373] md:hidden">{copy.scroll}</p>
         <div
           className="mt-4 overflow-x-auto rounded-[var(--rt-r-lg)] border border-[#EDEDED] md:mt-10"
@@ -285,6 +322,36 @@ export default function PlanComparisonTable({
             <tbody>
               <tr className="border-b border-[#EDEDED]">
                 <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
+                  {copy.price}
+                </th>
+                {showFree ? (
+                  <td className="bg-[#FAFAFA] px-4 py-3.5 text-center font-semibold text-[#525252]">{copy.freePrice}</td>
+                ) : null}
+                {plans.map((p) => (
+                  <td
+                    key={p.id}
+                    className={`px-4 py-3.5 text-center text-[14px] font-semibold ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
+                  >
+                    {p.contactSales ? (
+                      <>
+                        {copy.customPrice}
+                        <Link
+                          href={`${base}${FRANCHISE_CONTACT_PATH}`}
+                          className="mt-1 block text-[13px] font-normal underline decoration-[#C6F24E] decoration-2 underline-offset-2 hover:text-[#0A0A0A]"
+                        >
+                          {copy.bookMeeting}
+                        </Link>
+                      </>
+                    ) : isPerBusiness(p) ? (
+                      copy.perBusiness(formatPlanPrice(p, locale))
+                    ) : (
+                      copy.planPrice(formatPlanPrice(p, locale))
+                    )}
+                  </td>
+                ))}
+              </tr>
+              <tr className="border-b border-[#EDEDED]">
+                <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
                   {copy.businesses}
                 </th>
                 {showFree ? (
@@ -297,7 +364,11 @@ export default function PlanComparisonTable({
                     key={p.id}
                     className={`px-4 py-3.5 text-center font-semibold ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
                   >
-                    {p.maxBusinesses != null ? businessCountLabel(p.maxBusinesses, locale) : copy.noLimit}
+                    {p.maxBusinesses == null
+                      ? copy.noLimit
+                      : isPerBusiness(p)
+                        ? copy.upTo(p.maxBusinesses + (p.extraBusiness?.max ?? 0))
+                        : businessCountLabel(p.maxBusinesses, locale)}
                   </td>
                 ))}
               </tr>

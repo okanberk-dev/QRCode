@@ -7,6 +7,11 @@
  * take up to `max` businesses on top of `maxBusinesses`; checkout carries
  * `extra=<n>` (paynkolayCheckoutHref) and the lira amount is the plan plus n × the extra price (a
  * year = 10 months), the same formula as paynkolayCheckoutAmounts.
+ *
+ * Per-business plans (2026-12): the plan price covers one business and each
+ * extra one costs the same, so the card speaks of "N işletme" instead of
+ * "+N ek işletme". A contact-sales plan (Franchise) has no card checkout: the
+ * picker offers a meeting (FRANCHISE_CONTACT_PATH).
  */
 import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
 import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
@@ -32,10 +37,20 @@ export const PLAN_EXTRAS_COPY = {
     chooseCta: 'Paket seç',
     statusFree: 'Aktif',
     extrasBadge: (n: number) => `+${n} ek işletme`,
-    addBusiness: 'Ek işletme ekle',
+    businessesBadge: (n: number) => `${n} işletme`,
+    addBusiness: 'İşletme ekle',
     addBusinessHint:
-      'Ek işletmeyle yeni bir dönem başlar; bu dönemde kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok bir yıl).',
+      'İşletme eklemek yeni bir dönem başlatır; bu dönemde kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok bir yıl).',
     pickerExtras: (n: number) => `+${n} ek işletme dahil`,
+    pickerBusinesses: (n: number) => `${n} işletme`,
+    perBusiness: (price: string) => `İşletme başına ${price}/ay`,
+    customPrice: 'Size özel fiyat',
+    contactLine: 'Şube sayınıza göre görüşmede belirlenir',
+    unlimited: 'Sınırsız şube',
+    bookMeeting: 'Görüşme planlayın',
+    contactCurrent: (name: string) => `${name} · özel fiyat`,
+    contactRenew: 'Yenileme ve değişiklikler için görüşme planlayın',
+    contactRenewHint: 'Paketinizin fiyatı ve süresi görüşmede belirlenir; ödemeyi ekibimiz düzenler.',
     pickerCarry:
       'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok bir yıl).',
   },
@@ -55,10 +70,20 @@ export const PLAN_EXTRAS_COPY = {
     chooseCta: 'Choose a plan',
     statusFree: 'Active',
     extrasBadge: (n: number) => (n === 1 ? '+1 extra business' : `+${n} extra businesses`),
+    businessesBadge: (n: number) => (n === 1 ? '1 business' : `${n} businesses`),
     addBusiness: 'Add a business',
     addBusinessHint:
       'Adding a business starts a new period; the value of the days you have not used in this one is added to it as extra days (up to one year).',
     pickerExtras: (n: number) => (n === 1 ? '+1 extra business included' : `+${n} extra businesses included`),
+    pickerBusinesses: (n: number) => (n === 1 ? '1 business' : `${n} businesses`),
+    perBusiness: (price: string) => `${price}/mo per business`,
+    customPrice: 'Custom price',
+    contactLine: 'Agreed in a meeting, based on your branches',
+    unlimited: 'Unlimited branches',
+    bookMeeting: 'Book a meeting',
+    contactCurrent: (name: string) => `${name} · custom price`,
+    contactRenew: 'Book a meeting to renew or change it',
+    contactRenewHint: 'Your plan price and period are agreed in a meeting; our team arranges the payment.',
     pickerCarry:
       'If you change plan or the number of businesses during a period, the value of the days you have not used is added to the new plan as extra days (up to one year).',
   },
@@ -103,6 +128,19 @@ export function checkoutTryWithExtras(
   const unit = plan.extraBusiness?.tryMonthly;
   if (unit == null || extras > (plan.extraBusiness?.max ?? 0)) return null;
   return amount + extras * (cycle === 'yearly' ? extraBusinessYearlyPrice(unit) : unit);
+}
+
+/**
+ * Per-business plan in the picker / billing card: one business in the plan
+ * price and each further business at the same lira price.
+ */
+export function isPerBusinessOffer(
+  plan: { maxBusinesses?: number | null; extraBusiness?: ExtraBusinessOffer | null; contactSales?: boolean },
+  monthlyTry: number | null | undefined,
+): boolean {
+  if (plan.contactSales || plan.maxBusinesses !== 1) return false;
+  const unit = plan.extraBusiness?.tryMonthly;
+  return unit != null && unit > 0 && monthlyTry != null && unit === monthlyTry;
 }
 
 /** True when the plan the owner pays for can take one more extra business by card. */

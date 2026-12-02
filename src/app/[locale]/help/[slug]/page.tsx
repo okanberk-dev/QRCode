@@ -1,3 +1,4 @@
+import { metaDescription } from '@/lib/seo/meta-description';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -45,9 +46,10 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   }
   const { article } = loaded;
   const title = helpArticleMetaTitle(article.title, lang);
-  const description =
+  const description = metaDescription(
     article.excerpt ||
-    (lang === 'tr' ? `${article.title}: Buaze yardım merkezi rehberi.` : `${article.title}: a Buaze help center guide.`);
+    (lang === 'tr' ? `${article.title}: Buaze yardım merkezi rehberi.` : `${article.title}: a Buaze help center guide.`),
+  );
   const other = lang === 'tr' ? 'en' : 'tr';
   const hasOther = loaded.kind === 'static' && Boolean(getStaticHelpArticle(other, slug));
   const ogImage = lang === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';

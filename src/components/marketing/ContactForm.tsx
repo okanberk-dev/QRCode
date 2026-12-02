@@ -45,7 +45,29 @@ export default function ContactForm({ copy, locale }: ContactFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
   const renderedAtRef = useRef<number>(Date.now());
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const [franchise, setFranchise] = useState(false);
   const isTr = locale !== 'en';
+
+  // "Görüşme planlayın" on the Franchise plan opens /contact?konu=franchise
+  // (FRANCHISE_CONTACT_PATH): prefill a meeting request. Read after mount so
+  // the page stays static (CLAUDE.md §35.12.3).
+  useEffect(() => {
+    let topic: string | null = null;
+    try {
+      topic = new URLSearchParams(window.location.search).get('konu');
+    } catch {
+      topic = null;
+    }
+    if (topic !== 'franchise') return;
+    setFranchise(true);
+    const box = messageRef.current;
+    if (box && !box.value) {
+      box.value = isTr
+        ? 'Franchise paketi için görüşme planlamak istiyorum.\nŞube sayısı: \nŞehirler: \nGörüşme için uygun zaman: '
+        : 'I would like to book a meeting about the Franchise plan.\nNumber of branches: \nCities: \nA good time to talk: ';
+    }
+  }, [isTr]);
 
   // Move focus to the confirmation so keyboard and screen-reader users hear it.
   useEffect(() => {
@@ -162,6 +184,13 @@ export default function ContactForm({ copy, locale }: ContactFormProps) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+      {franchise ? (
+        <p className="rounded-2xl border border-[#0A0A0A]/10 bg-[#EAF9B8]/60 p-4 text-[14px] leading-[1.55] text-[#0A0A0A]">
+          {isTr
+            ? 'Franchise görüşme talebi: şube sayınızı ve size uygun zamanı yazın; fiyatı ve kurulumu görüşmede birlikte planlayalım.'
+            : 'Franchise meeting request: tell us how many branches you have and when suits you; we will plan the price and setup together.'}
+        </p>
+      ) : null}
       {/* Honeypot — invisible to people, filled in by naive bots. */}
       <div
         aria-hidden="true"
@@ -261,8 +290,9 @@ export default function ContactForm({ copy, locale }: ContactFormProps) {
         </label>
         <textarea
           required
+          ref={messageRef}
           name="message"
-          rows={5}
+          rows={franchise ? 6 : 5}
           id="contact-message"
           maxLength={4000}
           className={`${inputClass} resize-y`}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isBusinessLimitReached } from '../src/lib/plan-limits';
+import { businessLimitMessage, isBusinessLimitReached } from '../src/lib/plan-limits';
 import { PLAN_CATALOG, businessCountLabel } from '../src/lib/plan-catalog';
 import { toPublicPlan, type AdminPlanRow } from '../src/lib/subscription-plans';
 
@@ -17,16 +17,20 @@ test('business limit: reached at the cap', () => {
   assert.equal(isBusinessLimitReached(3, 3), true);
 });
 
-test('catalog: tiers grow in price, businesses and modules', () => {
+test('catalog: tiers grow in price and modules; Franchise last, contact-sales, unlimited', () => {
+  const priced = PLAN_CATALOG.filter((p) => !p.contactSales);
+  for (let i = 1; i < priced.length; i++) {
+    assert.ok(priced[i].priceTry > priced[i - 1].priceTry);
+  }
   for (let i = 1; i < PLAN_CATALOG.length; i++) {
     const prev = PLAN_CATALOG[i - 1];
     const cur = PLAN_CATALOG[i];
-    assert.ok(cur.priceTry > prev.priceTry);
-    assert.ok((cur.maxBusinesses ?? Infinity) > (prev.maxBusinesses ?? 0));
     for (const key of prev.moduleKeys) assert.ok(cur.moduleKeys.includes(key), `${cur.key} keeps ${key}`);
-    // Yearly = 10 months.
-    assert.equal(cur.priceYearlyTry, cur.priceTry * 10);
   }
+  for (const p of priced) assert.equal(p.priceYearlyTry, p.priceTry * 10, `${p.key}: yearly = 10 months`);
+  const last = PLAN_CATALOG[PLAN_CATALOG.length - 1];
+  assert.equal(last.contactSales, true);
+  assert.equal(last.maxBusinesses, null);
   assert.equal(PLAN_CATALOG.filter((p) => p.isFeatured).length, 1);
 });
 
@@ -58,4 +62,11 @@ test('public plan: TRY prices on the Turkish page only', () => {
 test('public plan: no checkout until PayNKolay is configured', () => {
   assert.equal(toPublicPlan(row(), 'tr', { checkoutEnabled: false }).checkout, null);
   assert.deepEqual(toPublicPlan(row(), 'tr').checkout, { monthlyTry: 999, yearlyTry: 9990 });
+});
+
+test('limit message never offers an upgrade that adds no businesses', () => {
+  const limit = { maxBusinesses: 1, planNameTr: 'Büyüme', planNameEn: 'Growth', isFree: false, extra: null } as never;
+  assert.doesNotMatch(businessLimitMessage(limit, 'tr'), /yükseltin/);
+  assert.match(businessLimitMessage(limit, 'tr'), /işletme sayınızı seçip/);
+  assert.doesNotMatch(businessLimitMessage(limit, 'en'), /Upgrade/);
 });

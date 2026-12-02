@@ -4,7 +4,7 @@ import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
 import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
-import { PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
+import { FRANCHISE_CONTACT_PATH, PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
 import { keepExtraBusinessesInUse } from '@/lib/plan-limits';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
 import { seedMissingModuleAddons } from '@/lib/module-addons-server';
@@ -24,6 +24,7 @@ const SUMMARY_SELECT = {
   moduleKeys: true,
   modulesManaged: true,
   isFeatured: true,
+  contactSales: true,
 } as const;
 
 // Recommended lineup from src/lib/plan-catalog.ts (CLAUDE.md §15.2).
@@ -78,7 +79,18 @@ export async function POST(req: NextRequest) {
           });
           await tx.subscriptionPlan.update({
             where: { id: match.id },
-            data: keepExtraBusinessesInUse(catalogOwnedPlanData(plan), inUse._max.extraBusinesses ?? 0),
+            data: {
+              ...keepExtraBusinessesInUse(catalogOwnedPlanData(plan), inUse._max.extraBusinesses ?? 0),
+              // A contact-sales plan (Franchise) is never paid by card and books a meeting.
+              ...(plan.contactSales
+                ? {
+                    paymentProvider: 'manual',
+                    buttonTextTr: 'Görüşme planlayın',
+                    buttonTextEn: 'Book a meeting',
+                    buttonHref: FRANCHISE_CONTACT_PATH,
+                  }
+                : {}),
+            },
             select: { id: true },
           });
           touched.push(match.id);

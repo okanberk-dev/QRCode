@@ -214,7 +214,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Hangi paketlerde var?',
-            a: 'Büyüme ve Zincir paketlerinde vardır; 14 günlük ücretsiz denemede de kullanabilirsiniz. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
+            a: 'Büyüme ve Franchise paketlerinde vardır; 14 günlük ücretsiz denemede de kullanabilirsiniz. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
           },
         ],
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
@@ -373,7 +373,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Which plans include it?',
-          a: 'It is in the Growth and Scale plans and in the 14-day free trial. With several businesses, each can set up its own card or join one card as a branch.',
+          a: 'It is in the Growth and Franchise plans and in the 14-day free trial. With several businesses, each can set up its own card or join one card as a branch.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },

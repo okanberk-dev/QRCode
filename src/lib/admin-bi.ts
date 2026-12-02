@@ -91,7 +91,8 @@ export function subscriptionMonthlyUsd(
     const effectiveCycle = cycle ?? (tier?.period === 'year' ? 'yearly' : 'monthly');
     return effectiveCycle === 'yearly' ? override / 12 : override;
   }
-  if (tier) {
+  // A contact-sales plan (Franchise) has no list price: unpriced unless the admin set a USD amount.
+  if (tier && !tier.contactSales) {
     const resolved = resolveBillingAmount(tier, cycle, 'USD');
     return resolved.amountMonthly;
   }

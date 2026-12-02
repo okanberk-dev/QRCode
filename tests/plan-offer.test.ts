@@ -5,7 +5,9 @@ import {
   effectiveMonthlyPrice,
   formatPlanPrice,
   inEveryPlan,
+  isPerBusinessPlan,
   joinPlanNames,
+  planBusinessCapacity,
   plansFor,
   type OfferPlan,
 } from '../src/lib/plan-offer';
@@ -34,43 +36,39 @@ const PLANS = PLAN_CATALOG.map((c) =>
     sortOrder: c.sortOrder,
     priceMonthly: c.priceUsd,
     tryPrices: { monthly: c.priceTry, listMonthly: c.priceTry, yearlyTotal: c.priceYearlyTry, yearlyMonthly: Math.round(c.priceYearlyTry / 12) },
+    contactSales: c.contactSales,
   }),
 );
 
-test('cheapestPlanFor picks the lowest tier that has the module', () => {
+test('cheapestPlanFor picks the lowest tier that has the module; never the contact-sales Franchise', () => {
   assert.equal(cheapestPlanFor(PLANS, { module: 'menu' })?.id, 'starter');
   assert.equal(cheapestPlanFor(PLANS, { module: 'loyalty' })?.id, 'growth');
   assert.equal(cheapestPlanFor(PLANS, { module: 'pulseAi' })?.id, 'growth');
-  assert.equal(cheapestPlanFor(PLANS, { module: 'googleReviews' })?.id, 'scale');
+  assert.equal(cheapestPlanFor(PLANS, { module: 'googleReviews' }), null, 'only in Franchise: a meeting');
   assert.equal(cheapestPlanFor(PLANS, { module: 'nope' }), null);
 });
 
-test('business count narrows the choice', () => {
-  assert.equal(cheapestPlanFor(PLANS, { minBusinesses: 2 })?.id, 'growth');
-  assert.equal(cheapestPlanFor(PLANS, { minBusinesses: 4 })?.id, 'scale');
-  assert.equal(cheapestPlanFor(PLANS, { minBusinesses: 11 }), null);
+test('business count: without extras only the one-business plans are left', () => {
+  assert.equal(cheapestPlanFor(PLANS, { minBusinesses: 1 })?.id, 'starter');
+  assert.equal(cheapestPlanFor(PLANS, { minBusinesses: 2 }), null);
   assert.equal(cheapestPlanFor([plan({ id: 'x', maxBusinesses: null })], { minBusinesses: 50 })?.id, 'x');
 });
 
-// The catalogue with its extra businesses (₺500 each, CLAUDE.md §15.2).
+// The catalogue with per-business pricing (CLAUDE.md §15.2).
 const PLANS_WITH_EXTRAS: OfferPlan[] = PLAN_CATALOG.map((c, i) => ({
   ...PLANS[i],
-  extraBusiness: { max: c.maxExtraBusinesses ?? 0, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd },
+  extraBusiness: c.maxExtraBusinesses
+    ? { max: c.maxExtraBusinesses, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd }
+    : null,
 }));
 
-test('cheapestPlanFor counts the extra businesses a smaller plan needs', () => {
-  // 3 businesses: Başlangıç + 2 extras is ₺1.499, Büyüme ₺999.
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'menu', minBusinesses: 3 })?.id, 'growth');
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 3 })?.id, 'growth');
-  // 2 businesses: Başlangıç + 1 extra ties Büyüme at ₺999; the larger plan wins.
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'externalPlatforms', minBusinesses: 2 })?.id, 'growth');
-  // 1 business: Başlangıç.
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'menu', minBusinesses: 1 })?.id, 'starter');
-  // 10 businesses: Zincir ₺2.499 beats Büyüme + 7 extras (over the +6 cap anyway).
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 10 })?.id, 'scale');
-  // 6 businesses: Büyüme + 3 extras ₺2.499 ties Zincir; Zincir is the larger plan.
-  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 6 })?.id, 'scale');
-  // Naming order stays the tier order.
+test('per business: the cheaper plan wins at every count up to 10, the module decides', () => {
+  for (const n of [1, 3, 6, 10]) {
+    assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: n })?.id, 'starter', `${n} businesses`);
+    assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'loyalty', minBusinesses: n })?.id, 'growth');
+  }
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 11 }), null);
+  // Naming order stays the tier order and includes the Franchise.
   assert.deepEqual(plansFor(PLANS_WITH_EXTRAS, { minBusinesses: 2 }).map((p) => p.id), ['starter', 'growth', 'scale']);
 });
 
@@ -104,4 +102,18 @@ test('catalog: tiers only use known modules and each tier contains the one below
     assert.equal(c.featuresTr.length, c.featuresEn.length, `${c.key}: TR/EN bullet count`);
     assert.equal(c.priceYearlyTry, c.priceTry * 10, `${c.key}: yearly = 10 months`);
   }
+});
+
+test('isPerBusinessPlan and planBusinessCapacity', () => {
+  const [starter, growth, franchise] = PLANS_WITH_EXTRAS;
+  assert.equal(isPerBusinessPlan(starter), true);
+  assert.equal(isPerBusinessPlan(growth), true);
+  assert.equal(isPerBusinessPlan(franchise), false);
+  assert.equal(planBusinessCapacity(starter), 10);
+  assert.equal(planBusinessCapacity(franchise), null);
+  // An extra business priced differently from the plan is not per business.
+  assert.equal(
+    isPerBusinessPlan({ ...starter, extraBusiness: { max: 2, tryMonthly: 500, usdMonthly: 10 } }),
+    false,
+  );
 });

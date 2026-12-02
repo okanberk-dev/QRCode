@@ -6,7 +6,10 @@
  * Price per locale (roi-model `roiCurrency`): on the Turkish page the monthly
  * TL price the card is charged (`PublicPlan.tryPrices.monthly`, discount and
  * VAT included); plans without a TL price are left out there. On the English
- * page the monthly USD list price with any active discount applied.
+ * page the monthly USD list price with any active discount applied. Plans are
+ * priced per business (CLAUDE.md §15.2), and the calculator estimates one
+ * business, so the plan price is the price of one business. Contact-sales
+ * plans (Franchise) have no price and are left out.
  */
 import { plansFor, type OfferPlan } from '@/lib/plan-offer';
 import { roiCurrency, type RoiLocale } from './roi-model';
@@ -32,10 +35,11 @@ function monthlyPriceIn(plan: OfferPlan, locale: RoiLocale): number | null {
  * plan is offered.
  */
 export function roiPlanOptions(plans: readonly OfferPlan[], locale: RoiLocale): RoiPlanOption[] {
-  const withAi = plansFor(plans, { module: 'pulseAi' });
+  const withAi = plansFor(plans, { module: 'pulseAi' }).filter((p) => !p.contactSales);
   const pool = withAi.length > 0 ? withAi : plansFor(plans, {});
   const options: RoiPlanOption[] = [];
   for (const p of pool) {
+    if (p.contactSales) continue;
     const price = monthlyPriceIn(p, locale);
     if (price === null || !Number.isFinite(price) || price < 0) continue;
     options.push({ id: p.id, name: p.name, priceMonthly: price });

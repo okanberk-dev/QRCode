@@ -17,7 +17,8 @@ async function loadPrices(): Promise<LlmsPrices> {
     const enById = new Map(en.map((p) => [p.id, p]));
     const fromDb = tr.flatMap((p) => {
       const monthly = p.tryPrices?.monthly ?? 0;
-      if (!(monthly > 0)) return [];
+      // Contact-sales plans (Franchise) have no price but are listed with a meeting link.
+      if (!(monthly > 0) && !p.contactSales) return [];
       const enPlan = enById.get(p.id);
       const nameEn = enPlan?.name ?? p.name;
       return [
@@ -30,6 +31,7 @@ async function loadPrices(): Promise<LlmsPrices> {
           maxBusinesses: p.maxBusinesses,
           extraTry: p.extraBusiness?.tryMonthly ?? null,
           maxExtra: p.extraBusiness?.max ?? 0,
+          contactSales: p.contactSales === true,
         },
       ];
     });

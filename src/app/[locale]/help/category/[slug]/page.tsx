@@ -1,3 +1,4 @@
+import { metaDescription } from '@/lib/seo/meta-description';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   if (!category) {
     return { title: lang === 'tr' ? 'Konu bulunamadı' : 'Topic not found', robots: { index: false, follow: true } };
   }
-  const { seoTitle: title, seoDescription: description } = category[lang];
+  const { seoTitle: title } = category[lang];
+  const description = metaDescription(category[lang].seoDescription);
   const ogImage = lang === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';
   return {
     title,

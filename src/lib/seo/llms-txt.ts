@@ -1,11 +1,13 @@
-import { PLAN_CATALOG, type CatalogPlan } from '@/lib/plan-catalog';
+import { FRANCHISE_CONTACT_PATH, PLAN_CATALOG, type CatalogPlan } from '@/lib/plan-catalog';
 import { MODULE_ADDON_CATALOG, moduleAddonPrices } from '@/lib/module-addons';
 
 /**
  * /llms.txt (site overview for AI systems). Client-safe, no Prisma: the route
  * (src/app/llms.txt/route.ts) loads the prices and calls `buildLlmsTxt`. Plan
- * prices, the extra-business price and the add-on module prices come from the
+ * prices, the per-business price and the add-on module prices come from the
  * database (CLAUDE.md §15.2, §5.2); `catalogLlmsPrices()` is the fallback.
+ * A contact-sales plan (Franchise) has no price: its line says the price is
+ * agreed in a meeting and links to the contact form.
  * Everything else is the fixed text below. Admin plan and module price saves
  * revalidate /llms.txt (revalidatePricing).
  */
@@ -24,6 +26,8 @@ export interface LlmsPlan {
   /** Monthly TL price of one extra business, null = no extra businesses. */
   extraTry: number | null;
   maxExtra: number;
+  /** Contact-sales plan (Franchise): no list price, a meeting instead. */
+  contactSales?: boolean;
 }
 
 export interface LlmsAddon {
@@ -53,7 +57,7 @@ const PLAN_SUMMARY: Record<LlmsPlanKey, string> = {
   growth:
     'Everything in Starter plus Pulse AI reply drafts, AI analytics, surveys and the digital loyalty card.',
   scale:
-    "Everything in Growth plus Google review replies (subject to Google's access approval) and priority support.",
+    "Everything in Growth for any number of branches, plus Google review replies (subject to Google's access approval), one-to-one onboarding and priority support.",
 };
 
 /** Catalogue plan for an English plan name ("Starter", "Pro" → scale), or null. */
@@ -74,6 +78,7 @@ export function catalogLlmsPrices(): LlmsPrices {
       maxBusinesses: p.maxBusinesses,
       extraTry: p.extraBusinessPriceTry,
       maxExtra: p.maxExtraBusinesses ?? 0,
+      contactSales: p.contactSales,
     })),
     addons: moduleAddonPrices(MODULE_ADDON_CATALOG).map((a) => ({ key: a.key, nameEn: a.nameEn, monthlyTry: a.monthlyTry })),
   };
@@ -124,28 +129,35 @@ export function wrapText(text: string, width = 95, indent = ''): string {
 
 function sellable(prices: LlmsPrices): LlmsPrices {
   return {
-    plans: prices.plans.filter((p) => Number.isFinite(p.monthlyTry) && p.monthlyTry > 0),
+    plans: prices.plans.filter((p) => p.contactSales === true || (Number.isFinite(p.monthlyTry) && p.monthlyTry > 0)),
     addons: prices.addons.filter((a) => Number.isFinite(a.monthlyTry) && a.monthlyTry > 0),
   };
 }
 
-function hasExtras(p: LlmsPlan): p is LlmsPlan & { extraTry: number } {
-  return p.extraTry != null && p.extraTry > 0 && p.maxExtra > 0 && p.maxBusinesses != null;
+const CONTACT_URL = `https://www.buaze.com/en${FRANCHISE_CONTACT_PATH}`;
+
+/** Per-business plan: the price covers one business and each further one costs the same. */
+function isPerBusiness(p: LlmsPlan): boolean {
+  return !p.contactSales && p.maxBusinesses === 1 && p.extraTry != null && p.extraTry === p.monthlyTry && p.maxExtra > 0;
 }
 
+function hasExtras(p: LlmsPlan): p is LlmsPlan & { extraTry: number } {
+  return !p.contactSales && p.extraTry != null && p.extraTry > 0 && p.maxExtra > 0 && p.maxBusinesses != null;
+}
+
+/** Extra businesses on plans that are not priced per business (an admin-made plan). */
 function extrasSentence(plans: LlmsPlan[]): string | null {
-  const withExtras = plans.filter(hasExtras);
+  const withExtras = plans.filter((p) => hasExtras(p) && !isPerBusiness(p));
   if (withExtras.length === 0) return null;
-  const totals = withExtras.map((p) => String((p.maxBusinesses ?? 0) + p.maxExtra));
-  const samePrice = withExtras.every((p) => p.extraTry === withExtras[0].extraTry);
-  const yearly = 'with yearly payment an extra business costs 10 months.';
-  if (samePrice) {
-    const where = withExtras.length === plans.length ? 'every plan' : joinAnd(withExtras.map((p) => p.nameTr));
-    const ups = joinAnd(withExtras.map((p) => `up to ${p.maxExtra} on ${p.nameTr}`));
-    return `Extra businesses can be added to ${where} for ${formatTl(withExtras[0].extraTry)}/month each: ${ups} (${joinAnd(totals)} businesses in total); ${yearly}`;
-  }
-  const each = joinAnd(withExtras.map((p) => `${formatTl(p.extraTry)}/month each on ${p.nameTr} (up to ${p.maxExtra})`));
-  return `Extra businesses can be added: ${each}; ${yearly}`;
+  const each = joinAnd(withExtras.map((p) => `${formatTl(p.extraTry ?? 0)}/month each on ${p.nameTr} (up to ${p.maxExtra})`));
+  return `Extra businesses can be added: ${each}; with yearly payment an extra business costs 10 months.`;
+}
+
+function priceText(p: LlmsPlan): string {
+  if (p.contactSales) return 'custom price agreed in a meeting, no business limit';
+  if (isPerBusiness(p)) return `${formatTl(p.monthlyTry)}/month per business, up to ${businesses(1 + p.maxExtra)} by card`;
+  const limit = p.maxBusinesses == null ? 'no business limit' : businesses(p.maxBusinesses);
+  return `${formatTl(p.monthlyTry)}/month, ${limit}`;
 }
 
 function modulesSentence(addons: LlmsAddon[]): string {
@@ -159,9 +171,9 @@ function modulesSentence(addons: LlmsAddon[]): string {
 function planLines(prices: LlmsPrices): string {
   const out: string[] = [];
   for (const p of prices.plans) {
-    const limit = p.maxBusinesses == null ? 'no business limit' : businesses(p.maxBusinesses);
     const summary = (p.key ? PLAN_SUMMARY[p.key] : p.descriptionEn.trim()) || '';
-    out.push(wrapText(`- ${planLabel(p)}: ${formatTl(p.monthlyTry)}/month, ${limit}. ${summary}`.trim(), 95, '  '));
+    const contact = p.contactSales ? ` Book a meeting: ${CONTACT_URL}` : '';
+    out.push(wrapText(`- ${planLabel(p)}: ${priceText(p)}. ${summary}${contact}`.trim(), 95, '  '));
   }
   const extras = extrasSentence(prices.plans);
   if (extras) out.push(wrapText(extras));
@@ -170,26 +182,23 @@ function planLines(prices: LlmsPrices): string {
 }
 
 function costAnswer(prices: LlmsPrices): string {
-  const plans = joinAnd(
-    prices.plans.map((p) => {
+  const plans = prices.plans
+    .map((p) => {
+      const name = p.nameEn || p.nameTr;
+      if (p.contactSales) return `${name}: custom price agreed in a meeting`;
+      if (isPerBusiness(p)) return `${name} ${formatTl(p.monthlyTry)}/month per business (up to ${businesses(1 + p.maxExtra)} by card)`;
       const limit = p.maxBusinesses == null ? 'no business limit' : businesses(p.maxBusinesses);
-      return `${p.nameEn || p.nameTr} ${formatTl(p.monthlyTry)}/month (${limit})`;
-    }),
-  );
-  const withExtras = prices.plans.filter(hasExtras);
-  const extras =
-    withExtras.length === 0
-      ? ''
-      : withExtras.every((p) => p.extraTry === withExtras[0].extraTry)
-        ? `each extra business is ${formatTl(withExtras[0].extraTry)}/month, `
-        : 'extra businesses are priced per plan, ';
+      return `${name} ${formatTl(p.monthlyTry)}/month (${limit})`;
+    })
+    .join('; ');
+  const extras = extrasSentence(prices.plans) != null;
   const cheapestAddon = prices.addons.reduce<number | null>((min, a) => (min == null || a.monthlyTry < min ? a.monthlyTry : min), null);
   const modules =
     cheapestAddon == null
       ? 'modules a plan does not include can be added separately'
       : `modules a plan does not include can be added separately (from ${formatTl(cheapestAddon)}/month)`;
   const text = plans
-    ? `A 14-day free trial needs no credit card and never charges automatically. Plans: ${plans}; ${extras}${modules}, and a yearly payment equals 10 months. Details are on the pricing page.`
+    ? `A 14-day free trial needs no credit card and never charges automatically. Plans: ${plans}. ${extras ? 'Some plans add extra businesses for a monthly price; ' : ''}${modules[0].toUpperCase()}${modules.slice(1)}, and a yearly payment equals 10 months. Details are on the pricing page.`
     : 'A 14-day free trial needs no credit card and never charges automatically. Plans and prices are on the pricing page.';
   return wrapText(text);
 }

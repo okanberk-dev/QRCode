@@ -2104,6 +2104,9 @@ model SubscriptionPlan {
   extraBusinessPriceTry Int? @map("extra_business_price_try")
   extraBusinessPriceUsd Int? @map("extra_business_price_usd")
   maxExtraBusinesses    Int? @map("max_extra_businesses")
+  // Contact-sales plan (CLAUDE.md §15.2, Franchise): the pricing card shows no
+  // price and asks for a meeting; no card checkout. Admin bills it manually.
+  contactSales Boolean @default(false) @map("contact_sales")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

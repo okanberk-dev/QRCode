@@ -99,7 +99,8 @@ async function handleGET(req: NextRequest) {
   // resolveBillingAmount kanonik tutarı verir; admin `amount` field'ı doluysa
   // override olarak kullanılır (örn. sezonluk indirim).
   const tierRow = subscription?.subscriptionPlan ? toAdminRow(subscription.subscriptionPlan) : null;
-  const tierBilling = tierRow && subscription
+  // A contact-sales plan (Franchise) has no list price: only the admin's amount is shown.
+  const tierBilling = tierRow && subscription && !tierRow.contactSales
     ? resolveBillingAmount(
         tierRow,
         subscription.billingCycle === 'yearly' || subscription.billingCycle === 'monthly'
@@ -233,6 +234,8 @@ async function handleGET(req: NextRequest) {
             moduleKeys: tierRow.modulesManaged ? normalizeModuleKeys(tierRow.moduleKeys) : [],
             // Extra businesses on top of maxBusinesses (CLAUDE.md §15.2): the add-on and how many are paid for.
             extraBusiness: extraBusinessOffer(tierRow),
+            // Contact-sales plan (Franchise): billed by an admin at a price agreed in a meeting.
+            contactSales: tierRow.contactSales === true,
           }
         : null,
       extraBusinesses: isFree ? 0 : subscription?.extraBusinesses ?? 0,

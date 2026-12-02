@@ -22,6 +22,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      indexnow_all:
+        description: 'Send every sitemap URL to IndexNow (Bing, Yandex) after the check'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-verify
@@ -85,3 +90,34 @@ jobs:
           done
           echo "::error::Commit $want is still not live. Check the Coolify build log."
           exit 1
+
+      # IndexNow (Bing, Yandex, Seznam, Naver; Google does not use it and reads
+      # the sitemap): after the deploy is live, tell the engines which pages
+      # changed. A push sends the home and pricing pages plus sitemap rows with
+      # a lastmod in the last 3 days (blog posts, help articles, menus); a
+      # manual run with indexnow_all sends every sitemap URL. The key file is
+      # public/<key>.txt (public by design). Never fails the deploy check.
+      - name: Notify IndexNow
+        if: success() && contains(env.BASE_URL, 'www.buaze.com')
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: 2ae8a1b02440201822892f103d0b36e2
+          INDEXNOW_ALL: ${{ inputs.indexnow_all }}
+        run: |
+          host=$(echo "$BASE_URL" | sed -E 's#https?://##; s#/.*##')
+          curl -fsS -m 30 "$BASE_URL/sitemap.xml" -o sitemap.xml
+          if [ "$INDEXNOW_ALL" = "true" ]; then
+            grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -E 's#</?loc>##g' > urls.txt
+          else
+            since=$(date -u -d '3 days ago' +%Y-%m-%d)
+            tr -d '\n' < sitemap.xml | sed 's#</url>#</url>\n#g' \
+              | awk -v since="$since" 'match($0, /<lastmod>[^<]*<\/lastmod>/) { d = substr($0, RSTART + 9, 10); if (d >= since) print }' \
+              | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g' > urls.txt || true
+            printf '%s\n' "$BASE_URL/tr" "$BASE_URL/en" "$BASE_URL/tr/pricing" "$BASE_URL/en/pricing" >> urls.txt
+          fi
+          sort -u urls.txt | head -n 10000 | jq -R . | jq -s . > list.json
+          echo "IndexNow: $(jq length list.json) URLs"
+          jq -n --arg host "$host" --arg key "$INDEXNOW_KEY" --arg loc "$BASE_URL/$INDEXNOW_KEY.txt" --slurpfile urls list.json \
+            '{host: $host, key: $key, keyLocation: $loc, urlList: $urls[0]}' > body.json
+          curl -sS -m 30 -o /dev/null -w 'IndexNow HTTP %{http_code}\n' \
+            -H 'Content-Type: application/json; charset=utf-8' --data @body.json https://api.indexnow.org/indexnow

@@ -95,7 +95,7 @@ test('pricing add-on table: sold modules only, priced in the page currency, with
   );
   assert.match(html, /Modülleri ayrı da alabilirsiniz/);
   assert.match(html, /₺299/);
-  assert.match(html, /Büyüme ve Zincir paketlerinde dahil/);
+  assert.match(html, /Büyüme ve Franchise paketlerinde dahil/);
   // In every package: nothing to buy, not listed. Google replies are not sold.
   assert.doesNotMatch(html, /Dijital QR menü/);
   assert.doesNotMatch(html, /Google yorumlarına yanıt/);

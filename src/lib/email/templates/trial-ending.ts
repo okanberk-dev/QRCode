@@ -5,7 +5,7 @@ import { renderEyebrow, renderP, renderButton, renderBadge, spacer } from '../co
 import { LC_TABLE, lcPage, lcSection, lcHero, lcTextLink, lcSubLine, lcMapStrings, lcFootnote } from './lifecycle-ui';
 import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
-import { formatPlanPrice } from '@/lib/plan-offer';
+import { formatPlanPrice, isPerBusinessPlan } from '@/lib/plan-offer';
 import { orderPlansForMail, planHighlights, planPeriodLabel, type MailPlan } from '../plan-offer-mail';
 
 export interface TrialEndingParams {
@@ -159,7 +159,7 @@ export async function renderTrialEnding(
               </td>
               <td class="stack-col" valign="middle" align="right" style="padding:0;text-align:right;">
                 <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(formatPlanPrice(plan, loc))}</div>
-                <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(planPeriodLabel(plan.maxBusinesses, loc))}</div>
+                <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(planPeriodLabel(plan.maxBusinesses, loc, isPerBusinessPlan(plan)))}</div>
               </td>
             </tr>
             <tr>
@@ -220,7 +220,7 @@ export async function renderTrialEnding(
   const textPlans = plans
     .map((p) => {
       const { items } = planHighlights(p.features, 3);
-      const head = `${p.name}${p.isFeatured ? ` (${copyText.featuredBadge})` : ''}: ${formatPlanPrice(p, loc)} ${planPeriodLabel(p.maxBusinesses, loc)}`;
+      const head = `${p.name}${p.isFeatured ? ` (${copyText.featuredBadge})` : ''}: ${formatPlanPrice(p, loc)} ${planPeriodLabel(p.maxBusinesses, loc, isPerBusinessPlan(p))}`;
       return [head, ...items.map((i) => `  - ${i}`)].join('\n');
     })
     .join('\n');

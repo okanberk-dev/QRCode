@@ -332,7 +332,7 @@ export default async function AnalyticsReportsPage({ params }: { params: Promise
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true, extra: { tr: 'AI ile tema ve haftalık içgörü Büyüme ve Zincir paketlerindedir.', en: 'AI themes and weekly insights are on the Growth and Scale plans.' } }}
+      planNote={{ everyPlan: true, extra: { tr: 'AI ile tema ve haftalık içgörü Büyüme ve Franchise paketlerindedir.', en: 'AI themes and weekly insights are on the Growth and Franchise plans.' } }}
       copy={getCopy(locale)}
       scenes={[{ figure: 'rating-analytics' }]}
       mock={<AnalyticsMock locale={locale} />}

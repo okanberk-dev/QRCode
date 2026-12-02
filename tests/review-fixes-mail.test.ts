@@ -54,6 +54,11 @@ function plans(locale: 'tr' | 'en'): MailPlan[] {
     discount: { active: false, type: null, value: null, label: '', discountedMonthly: p.priceUsd },
     features: locale === 'tr' ? p.featuresTr : p.featuresEn,
     isFeatured: p.isFeatured,
+    contactSales: p.contactSales,
+    extraBusiness:
+      p.maxExtraBusinesses != null
+        ? { max: p.maxExtraBusinesses, tryMonthly: p.extraBusinessPriceTry, usdMonthly: p.extraBusinessPriceUsd }
+        : null,
   }));
 }
 

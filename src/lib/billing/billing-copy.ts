@@ -302,8 +302,8 @@ export const BILLING_COPY = {
   'inter.trust': { tr: '3D Secure · PayNKolay (Nkolay Ödeme Kuruluşu)', en: '3D Secure · PayNKolay (Nkolay Ödeme Kuruluşu)' },
   'inter.renew': { tr: 'Yenileme', en: 'Renewal' },
   'inter.extras': {
-    tr: 'Pakete ek {count} işletme dahil.',
-    en: 'Extra businesses on top of the plan: {count}.',
+    tr: 'Fiyata {count} ek işletme dahil (işletme başı fiyat).',
+    en: 'Includes {count} more businesses at the per-business price.',
   },
   'inter.addons': {
     tr: 'Ek modüller: {names}.',

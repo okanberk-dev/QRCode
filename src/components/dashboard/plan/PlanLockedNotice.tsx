@@ -2,6 +2,7 @@
 
 import { Lock, Sparkles } from 'lucide-react';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
+import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 import type { ModuleLock } from '@/lib/plan-upsell';
 import type { ModuleOverviewCta } from '@/lib/module-overview';
 import { usePlanContext, usePlanLock } from './usePlanContext';
@@ -17,6 +18,7 @@ import { lockedBuyRoute, wantsLockedBuyRoute } from './module-notes';
  * plan, ended trial or period, no subscription) gets the buy route from
  * /api/billing/modules first when there is one (a plan, or a plan plus this
  * module; the label carries the price), with the plans second. Otherwise it
+ * offers a meeting when only the contact-sales plan (Franchise) has the module,
  * asks the owner to write to us, a team member to ask the owner, and shows
  * nothing to viewers. The screen around it stays read-only; this only
  * explains why.
@@ -132,6 +134,15 @@ function noticeCopy(
         },
       };
     }
+    case 'meeting':
+      // Franchise has no list price (CLAUDE.md §15.2): a meeting instead of a price.
+      return {
+        title,
+        body: tr
+          ? `${label} ${lock.planName} paketinde var. Bu paketin fiyatını şube sayınıza göre görüşmede birlikte belirleriz.`
+          : `${label} ${be} included in the ${lock.planName} plan. We agree its price with you in a meeting, based on your branches.`,
+        action: { label: tr ? 'Görüşme planlayın' : 'Book a meeting', href: `/${locale}${FRANCHISE_CONTACT_PATH}` },
+      };
     case 'contact': {
       const subject = encodeURIComponent(tr ? `Modül talebi: ${label}` : `Module request: ${label}`);
       return {
@@ -147,7 +158,7 @@ function noticeCopy(
         title,
         body: lock.planName
           ? tr
-            ? `${label} ${lock.planName} paketinde var. Açmak için işletme sahibinin paketi yükseltmesi gerekiyor.`
+            ? `${label} ${lock.planName} paketinde var. Açmak için işletme sahibinin paketi değiştirmesi gerekiyor.`
             : `${label} ${be} included in the ${lock.planName} plan. To turn ${plural ? 'them' : 'it'} on, the business owner needs to upgrade the plan.`
           : tr
             ? 'Bu modülü açmak için işletme sahibinin paketi yükseltmesi gerekiyor.'

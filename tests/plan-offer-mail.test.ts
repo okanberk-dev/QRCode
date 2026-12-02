@@ -33,6 +33,11 @@ function plans(locale: 'tr' | 'en'): MailPlan[] {
     discount: { active: false, type: null, value: null, label: '', discountedMonthly: p.priceUsd },
     features: locale === 'tr' ? p.featuresTr : p.featuresEn,
     isFeatured: p.isFeatured,
+    contactSales: p.contactSales,
+    extraBusiness:
+      p.maxExtraBusinesses != null
+        ? { max: p.maxExtraBusinesses, tryMonthly: p.extraBusinessPriceTry, usdMonthly: p.extraBusinessPriceUsd }
+        : null,
   }));
 }
 
@@ -54,16 +59,18 @@ describe('plan data for conversion mails', () => {
     assert.equal(starter.items.length, 3);
   });
 
-  it('prints the business count under the price', () => {
+  it('prints "per business" or the business count under the price', () => {
+    assert.equal(planPeriodLabel(1, 'tr', true), '/ ay · işletme başına');
+    assert.equal(planPeriodLabel(1, 'en', true), '/ mo · per business');
     assert.equal(planPeriodLabel(3, 'tr'), '/ ay · 3 işletme dahil');
     assert.equal(planPeriodLabel(1, 'tr'), '/ ay · 1 işletme');
     assert.equal(planPeriodLabel(10, 'en'), '/ mo · 10 businesses included');
     assert.equal(planPeriodLabel(null, 'en'), '/ mo');
   });
 
-  it('orders the featured plan first, then the cheaper tiers, and drops free plans', () => {
+  it('orders the featured plan first, then the cheaper tiers, and drops free and contact-sales plans', () => {
     const list = [...plans('tr'), { ...plans('tr')[0], id: 'free', name: 'Ücretsiz', tryPrices: null, priceMonthly: 0, discount: { active: false, type: null, value: null, label: '', discountedMonthly: 0 } }];
-    assert.deepEqual(orderPlansForMail(list).map((p) => p.id), ['growth', 'starter', 'scale']);
+    assert.deepEqual(orderPlansForMail(list).map((p) => p.id), ['growth', 'starter']);
   });
 
   it('recognises the entry tier by modules, not by name', () => {
@@ -89,12 +96,14 @@ describe('plan data for conversion mails', () => {
     assert.equal(offer.planId, 'growth');
     assert.equal(offer.name, 'Büyüme');
     assert.equal(offer.price, '₺999');
-    assert.equal(offer.maxBusinesses, 3);
+    assert.equal(offer.maxBusinesses, 1);
+    assert.equal(offer.perBusiness, true);
     assert.ok(offer.gains.includes('Pulse AI yanıt taslakları'));
     assert.ok(offer.gains.some((g) => g.startsWith('Dijital sadakat kartı')));
     assert.ok(offer.gains.includes('Müşteri anketleri'));
     assert.ok(!offer.gains.some((g) => /her şey/.test(g)));
-    assert.equal(pickUpgradeOffer(plans('tr'), 'starter', 5, 'tr')?.planId, 'scale', 'more businesses than Growth covers');
+    assert.equal(pickUpgradeOffer(plans('tr'), 'starter', 5, 'tr')?.planId, 'growth', 'per business: Growth covers 5');
+    assert.equal(pickUpgradeOffer(plans('tr'), 'starter', 11, 'tr'), null, 'never the contact-sales Franchise');
     assert.equal(pickUpgradeOffer(plans('en'), 'starter', 1, 'en')?.price, '$20');
     assert.equal(pickUpgradeOffer(plans('tr').filter((p) => p.id === 'starter'), 'starter', 1, 'tr'), null);
   });
@@ -130,17 +139,18 @@ describe('conversion mail rendering', () => {
       'tr',
     );
     assert.equal(subject, 'Deneme süreniz 3 gün sonra bitiyor');
-    for (const name of ['Büyüme', 'Başlangıç', 'Zincir']) assert.ok(html.includes(name), name);
+    for (const name of ['Büyüme', 'Başlangıç']) assert.ok(html.includes(name), name);
+    assert.ok(!html.includes('Franchise'), 'the contact-sales plan has no price to list');
     assert.ok(html.indexOf('Büyüme') < html.indexOf('Başlangıç'), 'featured plan first');
     assert.match(html, /₺999/);
-    assert.match(html, /₺2\.499/);
-    assert.match(html, /3 işletme dahil/);
+    assert.doesNotMatch(html, /₺0\b/);
+    assert.match(html, /işletme başına/);
     assert.match(html, /Pulse AI yanıt taslakları/);
     assert.match(html, /otomatik çekim yoktur/);
     assert.match(html, /kalan deneme günleriniz ücretli döneme eklenir/);
     assert.doesNotMatch(html, /Pulse (Starter|Pro)|%50|webhook|OAuth|organik/i);
     assert.doesNotMatch(html, /\+100%/, 'no growth stat for a trial');
-    assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · 3 işletme dahil/);
+    assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · işletme başına/);
     assert.ok(!/\$\{/.test(html + text), 'no leaked placeholder');
   });
 
@@ -163,9 +173,9 @@ describe('conversion mail rendering', () => {
     assert.equal(subject, 'Büyüme paketi Kahve Dükkanı için neler açar');
     assert.match(html, /₺999/);
     assert.doesNotMatch(html, /Buaze Pro/);
-    assert.match(html, /3 işletme dahil/);
+    assert.match(html, /işletme başına/);
     assert.match(html, /Müşteri anketleri/);
-    assert.match(text, /Büyüme: ₺999 \/ ay · 3 işletme dahil/);
+    assert.match(text, /Büyüme: ₺999 \/ ay · işletme başına/);
     assert.match(text, /1\.204/);
   });
 });

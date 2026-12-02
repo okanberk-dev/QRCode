@@ -6,7 +6,7 @@
  * working (pages, links, public forms, data).
  *
  * - Audits show only to workspaces that already use them.
- * - Surveys are sold in the Büyüme and Zincir plans (and are on during the
+ * - Surveys are sold in the Büyüme and Franchise plans (and are on during the
  *   trial), so they also show when any business in scope has the surveys
  *   module on (`Restaurant.surveysEnabled`); a Başlangıç workspace without
  *   surveys does not see them.

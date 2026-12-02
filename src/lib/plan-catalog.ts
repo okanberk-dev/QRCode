@@ -8,14 +8,15 @@ import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
  * prisma/migrations/20261206090000_plan_catalog_refresh), otherwise
  * tests/plan-catalog-migration.test.ts fails.
  *
- * Strategy in one line: the plans differ by how many businesses they cover
- * (enforced in src/lib/plan-limits.ts) and by which modules they switch on
- * (enforced in src/lib/plan-modules.ts). The core review loop (QR, review
+ * Strategy (2026-12): Başlangıç and Büyüme are priced per business (the plan
+ * price covers one business, every further business costs the same, up to
+ * SELF_SERVE_MAX_BUSINESSES); they differ by the modules they switch on
+ * (src/lib/plan-modules.ts). Franchise has no list price: a meeting sets the
+ * price, an admin bills it (`contactSales`). The core review loop (QR, review
  * links, private feedback, alerts, replies, analytics) is in every plan.
  *
  * Every bullet below must stay true for today's product; tier bullets only
- * name modules the plan really switches on. The business count is not a
- * bullet — the pricing card prints it from `maxBusinesses`.
+ * name modules the plan really switches on.
  */
 export interface CatalogPlan {
   key: 'starter' | 'growth' | 'scale';
@@ -39,6 +40,8 @@ export interface CatalogPlan {
   featuresTr: string[];
   featuresEn: string[];
   isFeatured: boolean;
+  /** Contact-sales plan (Franchise): no public price, a meeting instead of a card payment. */
+  contactSales: boolean;
   sortOrder: number;
 }
 
@@ -65,22 +68,24 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     matchNames: ['starter'],
     nameTr: 'Başlangıç',
     nameEn: 'Starter',
-    descriptionTr: 'QR geri bildirim, yorum yönlendirme ve dijital menü; 1 işletme dahil, ek işletmeyle 3 işletmeye kadar.',
-    descriptionEn: 'QR feedback, review links and a digital menu: 1 business included, up to 3 with extra businesses.',
+    descriptionTr: 'QR geri bildirim, yorum yönlendirme ve dijital menü. Fiyat işletme başınadır.',
+    descriptionEn: 'QR feedback, review links and a digital menu. Priced per business.',
     priceTry: 499,
     priceYearlyTry: 4990,
     priceUsd: 10,
     priceYearlyUsd: 100,
+    // Per-business pricing (CLAUDE.md §15.2, 2026-12): the price covers one
+    // business and every further business costs the same, up to
+    // SELF_SERVE_MAX_BUSINESSES; above that, the Franchise plan (a meeting).
     maxBusinesses: 1,
-    // One price per extra business in every plan (500 TL / $10 a month, CLAUDE.md §15.2).
-    // 1 + 2 extra = 1.499 TL: from the second business on, Büyüme (999 TL, 3 businesses) is the better deal.
-    extraBusinessPriceTry: 500,
+    extraBusinessPriceTry: 499,
     extraBusinessPriceUsd: 10,
-    maxExtraBusinesses: 2,
+    maxExtraBusinesses: 9,
     moduleKeys: ['externalPlatforms', 'menu'],
     featuresTr: [...CORE_TR, 'Dijital QR menü (12 stil) ve menü analitiği'],
     featuresEn: [...CORE_EN, 'Digital QR menu (12 styles) and menu analytics'],
     isFeatured: false,
+    contactSales: false,
     sortOrder: 10,
   },
   {
@@ -88,17 +93,16 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     matchNames: ['growth'],
     nameTr: 'Büyüme',
     nameEn: 'Growth',
-    descriptionTr: 'Yapay zekâ, sadakat kartı ve anketler; 3 işletme dahil, ek işletmeyle 9 işletmeye kadar.',
-    descriptionEn: 'AI, a loyalty card and surveys: 3 businesses included, up to 9 with extra businesses.',
+    descriptionTr: 'Yapay zekâ, sadakat kartı ve anketler. Fiyat işletme başınadır.',
+    descriptionEn: 'AI, a loyalty card and surveys. Priced per business.',
     priceTry: 999,
     priceYearlyTry: 9990,
     priceUsd: 20,
     priceYearlyUsd: 200,
-    maxBusinesses: 3,
-    // 3 + 6 extra = 3.999 TL: from the fourth extra business on, Zincir (2.499 TL, 10 businesses) is the better deal.
-    extraBusinessPriceTry: 500,
-    extraBusinessPriceUsd: 10,
-    maxExtraBusinesses: 6,
+    maxBusinesses: 1,
+    extraBusinessPriceTry: 999,
+    extraBusinessPriceUsd: 20,
+    maxExtraBusinesses: 9,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty'],
     featuresTr: [
       'Başlangıç paketindeki her şey',
@@ -117,39 +121,53 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       'One loyalty card across your branches',
     ],
     isFeatured: true,
+    contactSales: false,
     sortOrder: 20,
   },
   {
     key: 'scale',
-    matchNames: ['scale', 'pro'],
-    nameTr: 'Zincir',
-    nameEn: 'Scale',
-    descriptionTr: 'Şube sayısı artan zincirler ve gruplar için: 10 işletme dahil, ek işletmeyle 30 işletmeye kadar.',
-    descriptionEn: 'For growing chains and groups: 10 businesses included, up to 30 with extra businesses.',
-    priceTry: 2499,
-    priceYearlyTry: 24990,
-    priceUsd: 50,
-    priceYearlyUsd: 500,
-    maxBusinesses: 10,
-    // 2.499 TL for ten businesses, 500 TL for each one after (up to 30).
-    extraBusinessPriceTry: 500,
-    extraBusinessPriceUsd: 10,
-    maxExtraBusinesses: 20,
+    // Older rows are named Scale or Pro (the 2026-12 migration renames them).
+    matchNames: ['franchise', 'scale', 'pro'],
+    nameTr: 'Franchise',
+    nameEn: 'Franchise',
+    descriptionTr: 'Franchise ve çok şubeli zincirler için: tüm modüller, sınırsız şube ve birebir kurulum.',
+    descriptionEn: 'For franchises and multi-branch chains: every module, unlimited branches and one-to-one onboarding.',
+    // No list price: an admin bills the agreed amount (MemberBillingModal).
+    priceTry: 0,
+    priceYearlyTry: 0,
+    priceUsd: 0,
+    priceYearlyUsd: 0,
+    maxBusinesses: null,
+    extraBusinessPriceTry: null,
+    extraBusinessPriceUsd: null,
+    maxExtraBusinesses: null,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'googleReviews'],
     featuresTr: [
-      'Büyüme paketindeki her şey',
+      'Büyüme paketindeki her şey, sınırsız şube',
       'Google yorumlarına panelden yanıt (Google erişimi açıldığında)',
-      'Öncelikli destek',
+      'Kurulumda birebir destek ve öncelikli destek',
+      'Tüm şubeler tek hesapta, tek faturada',
     ],
     featuresEn: [
-      'Everything in Growth',
+      'Everything in Growth, unlimited branches',
       'Reply to Google reviews from the panel (once Google opens access)',
-      'Priority support',
+      'One-to-one onboarding and priority support',
+      'All branches in one account, on one invoice',
     ],
     isFeatured: false,
+    contactSales: true,
     sortOrder: 30,
   },
 ];
+
+/** Self-serve plans cover up to this many businesses; above it, the Franchise plan. */
+export const SELF_SERVE_MAX_BUSINESSES = 10;
+
+/**
+ * Where "Görüşme planlayın" goes (locale prefix added by the caller). The
+ * contact form reads `konu=franchise` and prefills a meeting request.
+ */
+export const FRANCHISE_CONTACT_PATH = '/contact?konu=franchise';
 
 /**
  * Fields the catalog owns. "Önerilen yapıyı uygula" and the 2026-12 data
@@ -174,6 +192,7 @@ export function catalogOwnedPlanData(plan: CatalogPlan) {
     extraBusinessPriceTry: plan.extraBusinessPriceTry,
     extraBusinessPriceUsd: plan.extraBusinessPriceUsd,
     maxExtraBusinesses: plan.maxExtraBusinesses,
+    contactSales: plan.contactSales,
   };
 }
 
@@ -182,14 +201,14 @@ export function catalogPlanData(plan: CatalogPlan) {
   return {
     ...catalogOwnedPlanData(plan),
     period: 'month',
-    buttonTextTr: 'Ücretsiz deneyin',
-    buttonTextEn: 'Start free trial',
-    buttonHref: '/auth/register',
+    buttonTextTr: plan.contactSales ? 'Görüşme planlayın' : 'Ücretsiz deneyin',
+    buttonTextEn: plan.contactSales ? 'Book a meeting' : 'Start free trial',
+    buttonHref: plan.contactSales ? FRANCHISE_CONTACT_PATH : '/auth/register',
     isActive: true,
     isFeatured: plan.isFeatured,
     sortOrder: plan.sortOrder,
     discountActive: false,
-    paymentProvider: 'paynkolay',
+    paymentProvider: plan.contactSales ? 'manual' : 'paynkolay',
   };
 }
 
@@ -210,70 +229,13 @@ export function businessCountLabel(max: number, locale: 'tr' | 'en'): string {
   return max === 1 ? '1 işletme' : `${max} işletme dahil`;
 }
 
-export interface CatalogBusinessLimit {
-  key: CatalogPlan['key'];
-  nameTr: string;
-  nameEn: string;
-  /** Businesses the plan price covers (`maxBusinesses`). */
-  included: number;
-  /** The most the plan reaches with paid extra businesses. */
-  max: number;
-}
-
 /**
- * Business limits per catalog tier, cheapest tier first, and the most any plan
- * reaches with extra businesses (above it, the owner writes to us). Marketing
- * copy reads these instead of hard-coding "1 / 3 / 10".
- */
-export function catalogBusinessLimits(): { tiers: CatalogBusinessLimit[]; max: number } {
-  const tiers = [...PLAN_CATALOG]
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .flatMap((plan): CatalogBusinessLimit[] =>
-      plan.maxBusinesses == null
-        ? []
-        : [
-            {
-              key: plan.key,
-              nameTr: plan.nameTr,
-              nameEn: plan.nameEn,
-              included: plan.maxBusinesses,
-              max: plan.maxBusinesses + (plan.maxExtraBusinesses ?? 0),
-            },
-          ],
-    );
-  return { tiers, max: Math.max(0, ...tiers.map((t) => t.max)) };
-}
-
-/** "3, 9 ve 30" / "3, 9 and 30". */
-function joinList(items: readonly (string | number)[], locale: 'tr' | 'en'): string {
-  const list = items.map(String);
-  if (list.length <= 1) return list[0] ?? '';
-  return `${list.slice(0, -1).join(', ')}${locale === 'tr' ? ' ve ' : ' and '}${list[list.length - 1]}`;
-}
-
-/**
- * The plans' business limits in one sentence (/features/multi-location):
- * included businesses, the most with paid extra businesses, and the point
- * above which a business writes to us (the pricing page uses the same cap).
+ * The plans' business rule in one sentence (/features/multi-location,
+ * llms.txt): per-business price up to the self-serve cap, Franchise above it.
  */
 export function businessLimitsSentence(locale: 'tr' | 'en'): string {
-  const { tiers, max } = catalogBusinessLimits();
-  const maxes = joinList(
-    tiers.map((t) => t.max),
-    locale,
-  );
-  if (locale === 'tr') {
-    const included = joinList(
-      tiers.map((t) => `${t.nameTr} paketine ${t.included}`),
-      locale,
-    );
-    return `${included} işletme dahildir; ücretli ek işletmeyle sırasıyla ${maxes} işletmeye kadar çıkabilirsiniz. ${max} işletmeden fazlası için bizimle iletişime geçin.`;
-  }
-  const included = joinList(
-    tiers.map((t, i) =>
-      i === 0 ? `${t.nameEn} includes ${t.included} ${t.included === 1 ? 'business' : 'businesses'}` : `${t.nameEn} ${t.included}`,
-    ),
-    locale,
-  );
-  return `${included}; with paid extra businesses you can go up to ${maxes} respectively. For more than ${max} businesses, get in touch with us.`;
+  const n = SELF_SERVE_MAX_BUSINESSES;
+  return locale === 'tr'
+    ? `Başlangıç ve Büyüme paketlerinde fiyat işletme başınadır: her işletme paketin aylık fiyatı kadar eklenir, ${n} işletmeye kadar kartla ödenir. Franchise ve ${n} işletmeden büyük zincirler için fiyatı görüşmede belirleriz.`
+    : `Starter and Growth are priced per business: each business adds the plan's monthly price, up to ${n} businesses paid by card. For franchises and chains with more than ${n} businesses, the Franchise plan's price is agreed in a meeting.`;
 }

@@ -128,7 +128,13 @@ export async function POST(req: NextRequest) {
   if (body.extraBusinessPriceTry !== undefined) data.extraBusinessPriceTry = optionalPositiveInt(body.extraBusinessPriceTry, 100000);
   if (body.extraBusinessPriceUsd !== undefined) data.extraBusinessPriceUsd = optionalPositiveInt(body.extraBusinessPriceUsd, 10000);
   if (body.maxExtraBusinesses !== undefined) data.maxExtraBusinesses = optionalPositiveInt(body.maxExtraBusinesses, 1000);
-  if (data.paymentProvider === 'paynkolay' && !(Number(data.priceTry) > 0)) {
+  // Contact-sales plan (Franchise, CLAUDE.md §15.2): no public price, a
+  // meeting instead of a card payment, so it can never be a PayNKolay plan.
+  data.contactSales = body.contactSales === true;
+  if (data.contactSales && data.paymentProvider === 'paynkolay') {
+    errors.push('Görüşmeli paket kartla ödenemez; ödeme sağlayıcısını "manual" seçin.');
+  }
+  if (!data.contactSales && data.paymentProvider === 'paynkolay' && !(Number(data.priceTry) > 0)) {
     errors.push('PayNKolay için aylık TL fiyatı zorunlu.');
   }
 

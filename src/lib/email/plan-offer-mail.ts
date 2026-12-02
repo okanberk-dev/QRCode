@@ -5,7 +5,7 @@
  * page (src/lib/plan-offer.ts).
  */
 import { businessCountLabel } from '@/lib/plan-catalog';
-import { cheapestPlanFor, effectiveMonthlyPrice, formatPlanPrice, type OfferPlan } from '@/lib/plan-offer';
+import { cheapestPlanFor, effectiveMonthlyPrice, formatPlanPrice, isPerBusinessPlan, type OfferPlan } from '@/lib/plan-offer';
 import type { PublicPlan } from '@/lib/subscription-plans';
 
 export type MailPlan = OfferPlan & Pick<PublicPlan, 'features' | 'isFeatured'>;
@@ -20,9 +20,13 @@ export function planHighlights(features: readonly string[], max = 3): { base: st
   return { base, items: clean.filter((f) => f !== base).slice(0, max) };
 }
 
-/** "/ ay · 3 işletmeye kadar" — the line under a plan price. */
-export function planPeriodLabel(maxBusinesses: number | null, locale: 'tr' | 'en'): string {
+/**
+ * "/ ay · işletme başına" (per-business plan, CLAUDE.md §15.2) or
+ * "/ ay · 3 işletme dahil" — the line under a plan price.
+ */
+export function planPeriodLabel(maxBusinesses: number | null, locale: 'tr' | 'en', perBusiness = false): string {
   const per = locale === 'en' ? '/ mo' : '/ ay';
+  if (perBusiness) return `${per} · ${locale === 'en' ? 'per business' : 'işletme başına'}`;
   if (maxBusinesses == null || maxBusinesses < 1) return per;
   const count =
     locale === 'en'
@@ -33,10 +37,14 @@ export function planPeriodLabel(maxBusinesses: number | null, locale: 'tr' | 'en
   return `${per} · ${count}`;
 }
 
-/** Paid plans for a mail: the featured plan first, then the rest cheapest tier first (at most `limit`). */
+/**
+ * Paid plans for a mail: the featured plan first, then the rest cheapest tier
+ * first (at most `limit`). Contact-sales plans (Franchise) have no price and
+ * are left out; the mails link to the pricing page, which offers the meeting.
+ */
 export function orderPlansForMail<T extends MailPlan>(plans: readonly T[], limit = 3): T[] {
   const paid = plans
-    .filter((p) => effectiveMonthlyPrice(p) > 0)
+    .filter((p) => !p.contactSales && effectiveMonthlyPrice(p) > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder || effectiveMonthlyPrice(a) - effectiveMonthlyPrice(b));
   const featured = paid.find((p) => p.isFeatured);
   const ordered = featured ? [featured, ...paid.filter((p) => p !== featured)] : paid;
@@ -77,6 +85,8 @@ export interface UpgradeOffer {
   /** "₺999" on the Turkish page, "$20" otherwise. */
   price: string;
   maxBusinesses: number | null;
+  /** Per-business plan: the price is for one business (isPerBusinessPlan). */
+  perBusiness?: boolean;
   /** What the plan adds over the entry tier: its pricing-page bullets without the "everything in" line. */
   gains: string[];
 }
@@ -92,7 +102,7 @@ export function pickUpgradeOffer(
   locale: 'tr' | 'en',
 ): UpgradeOffer | null {
   const target = cheapestPlanFor(
-    plans.filter((p) => p.id !== currentPlanId && effectiveMonthlyPrice(p) > 0),
+    plans.filter((p) => p.id !== currentPlanId && !p.contactSales && effectiveMonthlyPrice(p) > 0),
     { module: 'pulseAi', minBusinesses: Math.max(1, ownedBusinesses) },
   );
   if (!target) return null;
@@ -103,6 +113,7 @@ export function pickUpgradeOffer(
     name: target.name,
     price: formatPlanPrice(target, locale),
     maxBusinesses: target.maxBusinesses,
+    perBusiness: isPerBusinessPlan(target),
     gains,
   };
 }

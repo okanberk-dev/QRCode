@@ -51,6 +51,8 @@ interface FormState {
   extraBusinessPriceTry: string;
   extraBusinessPriceUsd: string;
   maxExtraBusinesses: string;
+  /** Contact-sales plan (Franchise, CLAUDE.md §15.2): no public price, a meeting instead of a card payment. */
+  contactSales: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -85,6 +87,7 @@ const EMPTY_FORM: FormState = {
   extraBusinessPriceTry: '',
   extraBusinessPriceUsd: '',
   maxExtraBusinesses: '',
+  contactSales: false,
 };
 
 function rowToForm(p: AdminPlanRow): FormState {
@@ -120,6 +123,7 @@ function rowToForm(p: AdminPlanRow): FormState {
     extraBusinessPriceTry: p.extraBusinessPriceTry != null ? String(p.extraBusinessPriceTry) : '',
     extraBusinessPriceUsd: p.extraBusinessPriceUsd != null ? String(p.extraBusinessPriceUsd) : '',
     maxExtraBusinesses: p.maxExtraBusinesses != null ? String(p.maxExtraBusinesses) : '',
+    contactSales: p.contactSales === true,
   };
 }
 
@@ -155,6 +159,7 @@ function formToBody(f: FormState) {
     extraBusinessPriceTry: f.extraBusinessPriceTry.trim() ? Math.max(1, Math.floor(Number(f.extraBusinessPriceTry))) : null,
     extraBusinessPriceUsd: f.extraBusinessPriceUsd.trim() ? Math.max(1, Math.floor(Number(f.extraBusinessPriceUsd))) : null,
     maxExtraBusinesses: f.maxExtraBusinesses.trim() ? Math.max(1, Math.floor(Number(f.maxExtraBusinesses))) : null,
+    contactSales: f.contactSales,
   };
 }
 
@@ -225,7 +230,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
     if (
       force &&
       !window.confirm(
-        'Başlangıç, Büyüme ve Zincir paketlerinin adı, açıklaması, fiyatları, madde listesi, işletme sınırı ve modülleri önerilen yapıya göre güncellenecek. İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Büyüme öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
+        'Başlangıç, Büyüme ve Franchise paketlerinin adı, açıklaması, fiyatları, madde listesi, işletme sınırı, görüşmeli paket ayarı ve modülleri önerilen yapıya göre güncellenecek: Başlangıç ve Büyüme işletme başına fiyatlanır, Franchise fiyatı görüşmede belirlenir. İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Büyüme öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
       )
     ) {
       return;
@@ -291,6 +296,10 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
     if (form.priceUsd.trim() === '') return 'USD fiyatı zorunlu.';
     const usd = parseInt(form.priceUsd, 10);
     if (isNaN(usd) || usd < 0) return 'USD fiyatı geçersiz.';
+    // A contact-sales plan is never paid by card (§15.2).
+    if (form.contactSales && form.paymentProvider === 'paynkolay') {
+      return 'Görüşmeli paket kartla ödenemez; ödeme türünü "Elle" seçin.';
+    }
     // PayNKolay settles in TRY only (§44).
     if (form.paymentProvider === 'paynkolay' && !(parseInt(form.priceTry, 10) > 0)) {
       return 'PayNKolay ile ödeme için aylık TL fiyatı girin.';
@@ -527,9 +536,10 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 )}
 
                 {/* Status badges row — Pasif / İndirim */}
-                {(!p.isActive || hasDiscount) && (
+                {(!p.isActive || hasDiscount || p.contactSales) && (
                   <div className="mb-3 flex flex-wrap items-center gap-1.5">
                     {!p.isActive && <Badge kind="off">Pasif</Badge>}
+                    {p.contactSales && <Badge kind="ghost">Görüşmeli · fiyat gösterilmez</Badge>}
                     {hasDiscount && p.discountValue != null && (
                       <Badge kind="warn">
                         İndirim{' '}
@@ -587,71 +597,82 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   </div>
                 </div>
 
-                {/* Price hero — Aylık USD (large) + Yıllık USD (sub).
-                    §38.225 Stage 145: USD-only. TRY field'ları schema'da kalır
-                    (backwards-compat) ama admin UI'da gösterilmez. */}
-                <div
-                  className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}
-                >
-                  <div className="flex items-baseline gap-2">
-                    <InlinePriceCell
-                      planId={p.id}
-                      field="priceUsd"
-                      value={p.priceUsd}
-                      currency="USD"
-                      label="Aylık USD fiyat"
-                      busy={busyRowId === p.id}
-                      onSave={savePriceInline}
-                      required
-                      variant="hero"
-                      dark={isDark}
-                    />
-                    <span
-                      className={`text-[13px] font-medium ${isDark ? 'text-white/75' : 'text-[#737373]'}`}
-                    >
-                      /ay
-                    </span>
+                {p.contactSales ? (
+                  <div className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}>
+                    <p className={`bz-h-tight text-[24px] ${isDark ? 'text-white' : 'text-pn-ink'}`}>Size özel fiyat</p>
+                    <p className={`mt-1 text-[12px] ${isDark ? 'text-white/75' : 'text-[#737373]'}`}>
+                      Fiyat sayfasında görüşme bağlantısı çıkar; faturayı üye fatura ekranından düzenleyin.
+                    </p>
                   </div>
-                  {/* Yıllık USD row */}
+                ) : (
+                  <>
+                  {/* Price hero — Aylık USD (large) + Yıllık USD (sub).
+                      §38.225 Stage 145: USD-only. TRY field'ları schema'da kalır
+                      (backwards-compat) ama admin UI'da gösterilmez. */}
                   <div
-                    className={`mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] ${
-                      isDark ? 'text-white/75' : 'text-[#525252]'
-                    }`}
+                    className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}
                   >
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`text-[12px] ${
-                          isDark ? 'text-white/65' : 'text-[#A3A3A3]'
-                        }`}
-                      >
-                        Yıllık toplam
-                      </span>
+                    <div className="flex items-baseline gap-2">
                       <InlinePriceCell
                         planId={p.id}
-                        field="priceYearlyUsd"
-                        value={p.priceYearlyUsd}
+                        field="priceUsd"
+                        value={p.priceUsd}
                         currency="USD"
-                        label="Yıllık USD fiyat (toplam)"
+                        label="Aylık USD fiyat"
                         busy={busyRowId === p.id}
                         onSave={savePriceInline}
+                        required
+                        variant="hero"
                         dark={isDark}
                       />
+                      <span
+                        className={`text-[13px] font-medium ${isDark ? 'text-white/75' : 'text-[#737373]'}`}
+                      >
+                        /ay
+                      </span>
                     </div>
-                    {p.priceYearlyUsd == null && p.priceUsd != null && p.priceUsd > 0 && (
-                      <>
-                        <span className={isDark ? 'text-white/20' : 'text-[#D4D4D4]'}>·</span>
+                    {/* Yıllık USD row */}
+                    <div
+                      className={`mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] ${
+                        isDark ? 'text-white/75' : 'text-[#525252]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
                         <span
                           className={`text-[12px] ${
                             isDark ? 'text-white/65' : 'text-[#A3A3A3]'
                           }`}
-                          title="Formula fallback: monthly × 12 × 0.8 (≈%20 indirim)"
                         >
-                          Otomatik ${Math.round(p.priceUsd * 12 * 0.8)}
+                          Yıllık toplam
                         </span>
-                      </>
-                    )}
+                        <InlinePriceCell
+                          planId={p.id}
+                          field="priceYearlyUsd"
+                          value={p.priceYearlyUsd}
+                          currency="USD"
+                          label="Yıllık USD fiyat (toplam)"
+                          busy={busyRowId === p.id}
+                          onSave={savePriceInline}
+                          dark={isDark}
+                        />
+                      </div>
+                      {p.priceYearlyUsd == null && p.priceUsd != null && p.priceUsd > 0 && (
+                        <>
+                          <span className={isDark ? 'text-white/20' : 'text-[#D4D4D4]'}>·</span>
+                          <span
+                            className={`text-[12px] ${
+                              isDark ? 'text-white/65' : 'text-[#A3A3A3]'
+                            }`}
+                            title="Formula fallback: monthly × 12 × 0.8 (≈%20 indirim)"
+                          >
+                            Otomatik ${Math.round(p.priceUsd * 12 * 0.8)}
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
+                  </>
+                )}
 
                 {/* Features list — first 5 + "+ N daha" */}
                 <ul className="mb-5 flex-1 space-y-2">
@@ -1115,6 +1136,26 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   otomatik çekim yoktur.
                 </p>
               </div>
+              <label className="mb-3 flex items-start gap-2 text-[12px] text-pn-ink">
+                <input
+                  type="checkbox"
+                  checked={form.contactSales}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      contactSales: e.target.checked,
+                      // Never a card plan: switch to manual billing.
+                      paymentProvider: e.target.checked ? 'manual' : f.paymentProvider,
+                    }))
+                  }
+                  className="mt-0.5"
+                />
+                <span>
+                  <strong>Görüşmeli paket (fiyat gösterilmez).</strong> Fiyat sayfasında fiyat yerine
+                  &quot;Size özel fiyat&quot; ve görüşme bağlantısı çıkar; kartla ödeme olmaz, faturayı admin
+                  düzenler (Franchise).
+                </span>
+              </label>
               <Field label="Ödeme">
                 <select
                   value={form.paymentProvider}
@@ -1127,7 +1168,9 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   className="bz-input"
                 >
                   <option value="manual">Elle (admin yönetir)</option>
-                  <option value="paynkolay">PayNKolay (kartla ödeme)</option>
+                  <option value="paynkolay" disabled={form.contactSales}>
+                    PayNKolay (kartla ödeme)
+                  </option>
                 </select>
               </Field>
               {form.paymentProvider === 'paynkolay' && (

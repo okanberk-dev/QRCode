@@ -207,7 +207,7 @@ test('addons payload prices the active add-ons too (plan picker total = plan + e
     out.prices.map((p) => p.key),
     ['pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'externalPlatforms'],
   );
-  // The picker button for the current plan: 499 + 1 extra × 500 + loyalty 299.
+  // The picker button for the current plan: 499 + 1 extra × 499 (per business) + loyalty 299.
   const addons = readSummaryAddons(JSON.parse(JSON.stringify(out)));
   const kept = carriedAddons(starter, addons.active);
   assert.deepEqual(kept, ['loyalty']);
@@ -223,7 +223,7 @@ test('addons payload prices the active add-ons too (plan picker total = plan + e
     'monthly',
     1,
   );
-  assert.equal(base, 999);
-  assert.equal((base as number) + (keptTry as number), 1298);
+  assert.equal(base, 998);
+  assert.equal((base as number) + (keptTry as number), 1297);
   assert.equal(carriedAddonsTry(kept, addons.prices, 'yearly'), 2990);
 });

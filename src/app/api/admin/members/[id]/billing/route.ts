@@ -105,9 +105,12 @@ export async function GET(
       priceYearlyUsd: admin.priceYearlyUsd,
       // Pre-computed canonical amounts; modal renders without re-running
       // the resolver client-side.
-      monthlyAmount: monthly.amount,
-      yearlyAmountTotal: yearly.amountYearlyTotal,
-      yearlyAmountMonthly: yearly.amountMonthly,
+      // A contact-sales plan (Franchise) has no list price: the admin types
+      // the agreed amount, nothing is auto-filled.
+      monthlyAmount: admin.contactSales ? null : monthly.amount,
+      yearlyAmountTotal: admin.contactSales ? null : yearly.amountYearlyTotal,
+      yearlyAmountMonthly: admin.contactSales ? null : yearly.amountMonthly,
+      contactSales: admin.contactSales === true,
       // Extra-business add-on (CLAUDE.md §15.2): the modal adds n × the extra
       // price to the canonical amount (a year = 10 months).
       extraBusiness: extraBusinessOffer(admin),
@@ -185,15 +188,19 @@ export async function PUT(
   // existence check; null/empty → clear link (admin "Tier yok" diyebilmeli,
   // legacy enterprise/free row'ları için). undefined → dokunma.
   let subscriptionPlanId: string | null | undefined;
+  // Linking a contact-sales plan (Franchise) makes the period admin-managed:
+  // no card renewal, and the card-period expiry does not end it.
+  let linksContactPlan = false;
   if (body.subscriptionPlanId === null || body.subscriptionPlanId === '') {
     subscriptionPlanId = null;
   } else if (typeof body.subscriptionPlanId === 'string') {
     const sp = await prisma.subscriptionPlan.findUnique({
       where: { id: body.subscriptionPlanId },
-      select: { id: true },
+      select: { id: true, contactSales: true },
     });
     if (!sp) return NextResponse.json({ error: 'invalid_subscription_plan_id' }, { status: 400 });
     subscriptionPlanId = sp.id;
+    linksContactPlan = sp.contactSales;
   }
 
   const status = typeof body.status === 'string' && VALID_STATUS.has(body.status) ? body.status : null;
@@ -283,6 +290,7 @@ export async function PUT(
     ...(subscriptionPlanId !== undefined ? { subscriptionPlanId } : {}),
     ...(periodChanged ? { billingAnchorDay: null } : {}),
     ...(extraBusinesses !== undefined ? { extraBusinesses } : {}),
+    ...(linksContactPlan ? { source: 'manual', autoRenew: false } : {}),
     paymentBrand,
     paymentLast4,
     amount,

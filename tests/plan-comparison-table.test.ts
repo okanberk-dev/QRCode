@@ -33,6 +33,11 @@ function planFrom(key: 'starter' | 'growth' | 'scale', locale: 'tr' | 'en' = 'tr
         ? { monthly: c.priceTry, listMonthly: c.priceTry, yearlyTotal: c.priceYearlyTry, yearlyMonthly: Math.round(c.priceYearlyTry / 12) }
         : null,
     checkout: null,
+    contactSales: c.contactSales,
+    extraBusiness:
+      c.maxExtraBusinesses != null
+        ? { max: c.maxExtraBusinesses, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd }
+        : null,
   };
 }
 
@@ -48,12 +53,18 @@ function rowCells(html: string, label: string): string[] {
   return [...row.matchAll(/<span class="sr-only">([^<]+)<\/span>/g)].map((m) => m[1]);
 }
 
-test('comparison table: business counts come from maxBusinesses', () => {
+test('comparison table: per-business prices, business capacity and the Franchise meeting', () => {
   const html = renderToStaticMarkup(createElement(PlanComparisonTable, { locale: 'tr', plans: PLANS }));
   assert.match(html, /<caption class="sr-only">/);
-  assert.match(html, />1 işletme</);
-  assert.match(html, />3 işletme dahil</);
-  assert.match(html, />10 işletme dahil</);
+  assert.match(html, />İşletme başına ₺499\/ay</);
+  assert.match(html, />İşletme başına ₺999\/ay</);
+  assert.match(html, /Size özel fiyat<a [^>]*href="\/tr\/contact\?konu=franchise">Görüşme planlayın</);
+  assert.doesNotMatch(html, /₺0/);
+  assert.equal((html.match(/>10 işletmeye kadar</g) ?? []).length, 2);
+  assert.match(html, />Sınırsız</);
+  // Per-business plans need no separate extra-business row.
+  assert.doesNotMatch(html, /Ek işletme/);
+  assert.match(html, /Franchise paketinin fiyatı görüşmede/);
 });
 
 test('comparison table: module rows follow moduleKeys', () => {
@@ -71,9 +82,9 @@ test('comparison table: module rows follow moduleKeys', () => {
   assert.doesNotMatch(html, /Google dışı platformlar/);
 });
 
-test('comparison table: free column and extra-business row', () => {
+test('comparison table: free column and extra-business row (an extra priced unlike the plan)', () => {
   const withExtras = PLANS.map((p) =>
-    p.id === 'growth' ? { ...p, extraBusiness: { max: 6, tryMonthly: 249, usdMonthly: 5 } } : p,
+    p.id === 'growth' ? { ...p, maxBusinesses: 3, extraBusiness: { max: 6, tryMonthly: 249, usdMonthly: 5 } } : p,
   );
   const html = renderToStaticMarkup(
     createElement(PlanComparisonTable, { locale: 'tr', plans: withExtras, showFree: true }),

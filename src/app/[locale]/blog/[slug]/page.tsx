@@ -1,3 +1,4 @@
+import { metaDescription } from '@/lib/seo/meta-description';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
@@ -70,7 +71,7 @@ export async function generateMetadata(
     // The layout template appends " | Buaze" (8 chars). Long post titles keep
     // their own wording instead, so the <title> stays near 60 characters.
     title: post.title.length > 52 ? { absolute: post.title } : post.title,
-    description: post.description,
+    description: metaDescription(post.description),
     keywords,
     authors: [{ name: author, url: `${SITE_URL}/${lang}/about` }],
     category: lang === 'tr' ? 'İtibar yönetimi' : 'Reputation management',

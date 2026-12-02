@@ -19,7 +19,7 @@ import { GoogleProfileMock } from '../_components/mocks';
 // score from the profile (rating, review count, phone, website, hours,
 // photos, category) and your replies, for every plan; "AI ile analiz et"
 // turns it into a short prioritised plan and needs the AI analytics module
-// (Büyüme and Zincir, or an add-on). Google review texts are never sent to
+// (Büyüme and Franchise, or an add-on). Google review texts are never sent to
 // the AI, and the AI runs only when the owner presses the button (§5.1.2, §15).
 
 const SLUG = 'google-reviews';
@@ -94,7 +94,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: Sparkles,
             title: 'AI ile analiz et',
-            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: Büyüme ve Zincir paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir.',
+            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: Büyüme ve Franchise paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir.',
           },
           {
             icon: Link2,
@@ -187,7 +187,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: '“AI ile analiz et” için hangi paket gerekir?',
-            a: 'AI analizi AI analitik modülüyle çalışır: Büyüme ve Zincir paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir ve 14 günlük denemede açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
+            a: 'AI analizi AI analitik modülüyle çalışır: Büyüme ve Franchise paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir ve 14 günlük denemede açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
           },
         ],
         more: { href: `${base}/google-compliance`, label: 'Google yorum kuralları' },
@@ -241,7 +241,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: Sparkles,
           title: 'Analyse with AI',
-          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: included in Growth and Scale, and available as an add-on for Starter.',
+          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: included in Growth and Franchise, and available as an add-on for Starter.',
         },
         {
           icon: Link2,
@@ -334,7 +334,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Which plan do I need for “Analyse with AI”?',
-          a: 'The AI analysis runs on the AI analytics module: it is included in Growth and Scale, can be added to Starter as a module and is on during the 14-day trial. The analysis is prepared only when you press the button. Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
+          a: 'The AI analysis runs on the AI analytics module: it is included in Growth and Franchise, can be added to Starter as a module and is on during the 14-day trial. The analysis is prepared only when you press the button. Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
         },
       ],
       more: { href: `${base}/google-compliance`, label: 'Google review rules' },
@@ -364,8 +364,8 @@ export default async function FeatureGoogleReviewsPage({ params }: { params: Pro
       planNote={{
         everyPlan: true,
         only: {
-          tr: 'Profil kontrolü ve Google işletme sağlığı skoru her pakette ve 14 günlük denemede açıktır. “AI ile analiz et” AI analitik modülüyle çalışır: Büyüme ve Zincir paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir. Panelden Google yorumlarına yanıt yalnızca Zincir paketinde ve Google erişimi açıldığında kullanılabilir.',
-          en: 'The profile check and the Google profile health score are in every plan and in the 14-day trial. “Analyse with AI” runs on the AI analytics module: it is included in Growth and Scale and can be added to Starter as a module. Replying to Google reviews from the panel is only in the Scale plan, once Google opens access.',
+          tr: 'Profil kontrolü ve Google işletme sağlığı skoru her pakette ve 14 günlük denemede açıktır. “AI ile analiz et” AI analitik modülüyle çalışır: Büyüme ve Franchise paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir. Panelden Google yorumlarına yanıt yalnızca Franchise paketinde ve Google erişimi açıldığında kullanılabilir.',
+          en: 'The profile check and the Google profile health score are in every plan and in the 14-day trial. “Analyse with AI” runs on the AI analytics module: it is included in Growth and Franchise and can be added to Starter as a module. Replying to Google reviews from the panel is only in the Franchise plan, once Google opens access.',
         },
       }}
       copy={getCopy(locale)}

@@ -2383,7 +2383,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Google İşletme Profili sayfası',
             paragraphs: [
               'İşletmenizi seçtikten sonra **Google İşletme Profili** sayfasında Google puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görürsünüz. Bu görünüm için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
-              'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; her pakette açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: AI analitik modülü gerekir (Büyüme ve Zincir paketlerinde var, Başlangıç paketine modül olarak eklenebilir). Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
+              'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; her pakette açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: AI analitik modülü gerekir (Büyüme ve Franchise paketlerinde var, Başlangıç paketine modül olarak eklenebilir). Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
             ],
           },
         ],
@@ -2440,7 +2440,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'The Google Business Profile page',
             paragraphs: [
               'Once your business is selected, the **Google Business Profile** page shows your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. You do not need to sign in with Google for this view. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
-              'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in every plan. The **Analyse with AI** button turns it into a short, prioritised to-do list: it needs the AI analytics module (included in Growth and Scale, and available as an add-on for Starter). Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
+              'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in every plan. The **Analyse with AI** button turns it into a short, prioritised to-do list: it needs the AI analytics module (included in Growth and Franchise, and available as an add-on for Starter). Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
             ],
           },
         ],
@@ -3702,7 +3702,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Pakete geçme',
             paragraphs: [
               '**Hesabım → Plan ve faturalama** bölümünde **Paketi yükselt** düğmesine basın ve paketinizi seçin. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar. Paketler ve güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
-              'İşletmeniz paketin kapsadığından fazlaysa paket kartında ek işletme eklersiniz. Her ek işletmenin aylık fiyatı fiyatlandırma sayfasındadır; yıllık ödemede 10 ayın fiyatıdır.',
+              'Başlangıç ve Büyüme paketlerinde fiyat işletme başınadır: işletme sayısını paket kartında seçersiniz ve her işletme için paketin aylık fiyatı alınır; yıllık ödemede her işletme 10 ayın fiyatıdır. Güncel fiyatlar fiyatlandırma sayfasındadır. Kartla 10 işletmeye kadar ödeme yapılır; daha fazla şube ya da franchise yapısı için [görüşme planlayın](/tr/contact?konu=franchise), Franchise paketinin fiyatını şube sayınıza göre birlikte belirleriz.',
               'Paketinizde olmayan bir modülü (örneğin Başlangıç paketinde Pulse AI, AI analitik, anketler ya da sadakat kartı) bir üst pakete geçmeden, aylık ücretle tek tek ekleyebilirsiniz; modül hesabınızdaki tüm işletmelerde açılır. Modül eklemek kartla ödenmiş bir paket gerektirir; güncel modül fiyatları fiyatlandırma sayfasındadır.',
             ],
           },
@@ -3727,7 +3727,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Paketler arasında özellik farkı var mı?',
-            a: `Paketler işletme sayısı ve açtıkları modüllerle ayrılır; kapsamları ve fiyatları fiyatlandırma sayfasındadır. Tek bir modüle ihtiyacınız varsa onu paketinize ayrıca ekleyebilirsiniz. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+            a: `Paketler açtıkları modüllerle ayrılır; Başlangıç ve Büyüme işletme başına fiyatlanır, Franchise paketinin fiyatı görüşmede belirlenir. Kapsamları ve fiyatları fiyatlandırma sayfasındadır. Tek bir modüle ihtiyacınız varsa onu paketinize ayrıca ekleyebilirsiniz. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
           },
           {
             q: 'Fiyatlar hangi para biriminde?',
@@ -3760,7 +3760,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Moving to a plan',
             paragraphs: [
               'Under **Account → Plan & billing**, press **Upgrade plan** and choose your plan. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year. Plans and current prices are on the [pricing page](/en/pricing).',
-              'If you have more businesses than a plan includes, add extra businesses on the plan card. The monthly price of each extra business is on the pricing page; with yearly payment it costs the price of 10 months.',
+              'Starter and Growth are priced per business: you choose the number of businesses on the plan card and pay the plan’s monthly price for each one; with yearly payment each business costs the price of 10 months. Current prices are on the pricing page. You can pay by card for up to 10 businesses; for more branches or a franchise, [book a meeting](/en/contact?konu=franchise) and we agree the Franchise price with you, based on your branches.',
               'You can add a module your plan does not include (for example Pulse AI, AI analytics, surveys or the loyalty card on Starter) one by one for a monthly price, without moving up a plan; the module switches on for every business in your account. Adding a module needs a plan paid by card; current module prices are on the pricing page.',
             ],
           },
@@ -3785,7 +3785,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Do the plans differ in features?',
-            a: `Plans differ by how many businesses they cover and which modules they switch on; what each includes and its price are on the pricing page. If you need just one module, you can add it to your plan separately. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
+            a: `Plans differ by the modules they switch on; Starter and Growth are priced per business and the Franchise price is agreed in a meeting. What each includes and its price are on the pricing page. If you need just one module, you can add it to your plan separately. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
           },
           {
             q: 'Which currency are prices in?',
@@ -3949,7 +3949,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Dönem ortasında paketi, işletme sayısını ya da modülleri değiştirirsem ne olur?',
-            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz, ek işletme sayısını ya da eklediğiniz modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
+            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz, işletme sayısını ya da eklediğiniz modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
           },
           {
             q: 'Yıllık paketi erken iptal edersem ne olur?',
@@ -4001,7 +4001,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'What happens if I change plan, the number of businesses or my modules in the middle of a period?',
-            a: 'If you move to another plan, or change the number of extra businesses or the modules you added while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
+            a: 'If you move to another plan, or change the number of businesses or the modules you added while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
           },
           {
             q: 'What if I cancel a yearly plan early?',
