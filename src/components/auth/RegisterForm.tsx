@@ -14,6 +14,7 @@ import {
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
 import { readNextParam, withNext } from '@/lib/safe-next';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 
 function GoogleIcon({ size = 16 }: { size?: number }) {
   return (
@@ -73,7 +74,7 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [form, setForm] = useState({ name: '', email: inviteEmail, businessName: '', password: '', website: '' });
+  const [form, setForm] = useState({ name: '', email: inviteEmail, password: '', website: '' });
 
   // Stage 31b §38.108 — KVKK §10 + 6502 sayılı TKHK m.4 uyumlu üyelik onayı
   // checkbox UI. Eski davranış (`recordConsentBatch` implicit log atıyordu —
@@ -300,10 +301,11 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
     }
   };
 
+  // The business itself is added in onboarding (the register API never read a
+  // business name), so the form asks only for what the account needs.
   const fields = [
-    { key: 'name' as const, label: locale === 'tr' ? 'AD SOYAD' : 'FULL NAME', placeholder: 'Emre Kaya', type: 'text', autoComplete: 'name', required: true },
-    { key: 'email' as const, label: locale === 'tr' ? 'İŞ E-POSTASI' : 'WORK EMAIL', placeholder: 'emre@arkbistro.com', type: 'email', autoComplete: 'email', required: true },
-    { key: 'businessName' as const, label: locale === 'tr' ? 'İŞLETME ADI' : 'BUSINESS NAME', placeholder: 'Ark Bistro', type: 'text', autoComplete: 'organization', required: false },
+    { key: 'name' as const, label: locale === 'tr' ? 'AD SOYAD' : 'FULL NAME', placeholder: locale === 'tr' ? 'Adınız ve soyadınız' : 'Your full name', type: 'text', autoComplete: 'name', required: true },
+    { key: 'email' as const, label: locale === 'tr' ? 'İŞ E-POSTASI' : 'WORK EMAIL', placeholder: locale === 'tr' ? 'ornek@isletmeniz.com' : 'you@yourbusiness.com', type: 'email', autoComplete: 'email', required: true },
   ];
 
   return (
@@ -571,9 +573,17 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
         {loading ? <Loader2 className="animate-spin" size={18} strokeWidth={2} /> : null}
         {loading
           ? t.auth_register_loading
-          : (locale === 'tr' ? 'Ücretsiz başla' : 'Start free')}
+          : inviteToken
+            ? (locale === 'tr' ? 'Hesabı oluştur ve katıl' : 'Create account and join')
+            : (locale === 'tr' ? '14 gün ücretsiz deneyin' : 'Start your 14-day free trial')}
         {!loading && <ArrowRight size={18} strokeWidth={2} />}
       </button>
+
+      {inviteToken ? null : (
+        <p className="text-center text-[12.5px] font-medium text-[#525252]">
+          {TRIAL_FACTS[locale].slice(1).join(' · ')}
+        </p>
+      )}
 
       <RecaptchaNotice locale={locale} className="text-center px-1" />
 

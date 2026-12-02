@@ -73,6 +73,12 @@ export const AI_QUOTAS = {
   FEEDBACK_SUMMARY_USER_DAY: 50,
   FEEDBACK_SUMMARY_WORKSPACE_DAY: 200,
   FEEDBACK_SUMMARY_GLOBAL_DAY: 1000,
+
+  // Google işletme sağlığı "AI ile analiz et" (Google Business Profile page).
+  // Button-only (never on page open), plus a 6 / 10 min per-business burst
+  // limit in the route. On overflow → rule-based analysis, never an error.
+  GOOGLE_HEALTH_WORKSPACE_DAY: 20,
+  GOOGLE_HEALTH_GLOBAL_DAY: 400,
 } as const;
 
 export interface AiQuotaLayer {

@@ -44,6 +44,23 @@ export const MODULE_ADDON_CATALOG: readonly ModuleAddonRow[] = [
   { key: 'externalPlatforms', priceTry: 99, priceUsd: 2, isActive: true, sortOrder: 70 },
 ];
 
+/**
+ * `module_addons` rows → one row per catalogue module (catalogue order). A key
+ * missing in the table falls back to MODULE_ADDON_CATALOG; unknown keys are
+ * ignored. Used by the server loader and by settlement (inside its transaction).
+ */
+export function mergeModuleAddonRows(
+  dbRows: ReadonlyArray<{ key: string; priceTry: number | null; priceUsd: number | null; isActive: boolean; sortOrder: number }>,
+): ModuleAddonRow[] {
+  const byKey = new Map(dbRows.filter((r) => isPlanModuleKey(r.key)).map((r) => [r.key, r]));
+  return MODULE_ADDON_CATALOG.map((def): ModuleAddonRow => {
+    const row = byKey.get(def.key);
+    return row
+      ? { key: def.key, priceTry: row.priceTry, priceUsd: row.priceUsd, isActive: row.isActive, sortOrder: row.sortOrder }
+      : { ...def };
+  });
+}
+
 /** Yearly price of an add-on: 10 months. */
 export function addonYearlyPrice(monthly: number): number {
   return monthly * 10;

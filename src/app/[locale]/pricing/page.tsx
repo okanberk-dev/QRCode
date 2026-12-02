@@ -36,7 +36,7 @@ import {
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { PLAN_CATALOG } from '@/lib/plan-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
-import { effectiveMonthlyPrice, formatAddonPrice, formatMoney, inEveryPlan } from '@/lib/plan-offer';
+import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatMoney, inEveryPlan } from '@/lib/plan-offer';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { moduleName } from '@/lib/module-addon-copy';
@@ -356,8 +356,11 @@ function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string |
  * Null when none is sold.
  */
 function moduleAddonAnswer(plans: PublicPlan[], rows: readonly ModuleAddonRow[], locale: 'tr' | 'en'): string | null {
-  if (plans.length === 0 || !plans.every((p) => p.moduleKeys.length > 0)) return null;
-  const sold = moduleAddonPrices(rows).filter((m) => !inEveryPlan(plans, { module: m.key }));
+  if (plans.length === 0) return null;
+  // Only modules a plan can really sell (card-paid, deciding its modules, not
+  // including it), the same rule as the comparison table and add-on section.
+  const prices = moduleAddonPrices(rows);
+  const sold = prices.filter((m) => plans.some((p) => addonPriceOn(p, m.key, prices) != null));
   if (sold.length === 0) return null;
   const list = sold.map((m) => `${moduleName(m.key, locale)} ${formatAddonPrice(m, locale)}`).join(', ');
   return locale === 'tr'

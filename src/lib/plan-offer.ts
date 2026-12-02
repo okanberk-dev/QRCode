@@ -55,18 +55,46 @@ function covers(p: OfferPlan, q: OfferQuery): boolean {
   return true;
 }
 
-function byOrder(a: OfferPlan, b: OfferPlan): number {
+/** Business limit for a tie-break: no limit sorts as the largest plan. */
+function capacity(p: OfferPlan): number {
+  return p.maxBusinesses == null ? Number.POSITIVE_INFINITY : p.maxBusinesses + (p.extraBusiness?.max ?? 0);
+}
+
+/**
+ * Cheapest first for the businesses asked about (the plan plus the extra
+ * businesses it needs): with 3 businesses, Büyüme (₺999) beats Başlangıç + 2
+ * extras (₺1.499). On a tie the larger plan wins (more businesses, then more
+ * modules), then the tier order.
+ */
+function byPrice(businesses: number | undefined) {
+  return (a: OfferPlan, b: OfferPlan): number =>
+    monthlyPriceFor(a, businesses) - monthlyPriceFor(b, businesses) ||
+    capacity(b) - capacity(a) ||
+    b.moduleKeys.length - a.moduleKeys.length ||
+    a.sortOrder - b.sortOrder;
+}
+
+function byTier(a: OfferPlan, b: OfferPlan): number {
   return a.sortOrder - b.sortOrder || effectiveMonthlyPrice(a) - effectiveMonthlyPrice(b);
 }
 
-/** Plans that satisfy the query, cheapest tier first. */
+/** Plans that satisfy the query, in tier order (for naming them in a sentence). */
 export function plansFor<T extends OfferPlan>(plans: readonly T[], q: OfferQuery): T[] {
-  return plans.filter((p) => covers(p, q)).sort(byOrder);
+  return plans.filter((p) => covers(p, q)).sort(byTier);
 }
 
-/** Cheapest plan that satisfies the query, or null. */
+/** Plans that satisfy the query, cheapest first for `minBusinesses` (see byPrice). */
+export function plansByPrice<T extends OfferPlan>(plans: readonly T[], q: OfferQuery): T[] {
+  return plans.filter((p) => covers(p, q)).sort(byPrice(q.minBusinesses));
+}
+
+/**
+ * Cheapest plan that satisfies the query, or null. Counts the extra businesses
+ * a plan needs for `minBusinesses`, so it never recommends a smaller plan that
+ * costs more once its extras are paid.
+ */
 export function cheapestPlanFor<T extends OfferPlan>(plans: readonly T[], q: OfferQuery): T | null {
-  return plansFor(plans, q)[0] ?? null;
+  return plansByPrice(plans, q)[0] ?? null;
 }
 
 /** True when every plan satisfies the query (e.g. a core feature). */
@@ -156,7 +184,7 @@ export function cheapestAddonRoute<T extends AddonPlan>(
   prices: readonly AddonPrice[],
   minBusinesses?: number,
 ): { plan: T; addon: AddonPrice } | null {
-  for (const plan of plansFor(plans, { minBusinesses })) {
+  for (const plan of plansByPrice(plans, { minBusinesses })) {
     const addon = addonPriceOn(plan, module, prices);
     if (addon) return { plan, addon };
   }

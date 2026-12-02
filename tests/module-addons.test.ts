@@ -15,6 +15,9 @@ import { paynkolayCheckoutHref } from '../src/lib/billing/checkout-href';
 import { buildAddonsPayload } from '../src/lib/billing/addon-offers';
 import { ownerModuleKeys } from '../src/lib/plan-modules';
 import { paynkolayCheckoutAmounts, type AdminPlanRow } from '../src/lib/subscription-plans';
+import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { carriedAddons, carriedAddonsTry, readSummaryAddons } from '../src/components/dashboard/billing/billing-addons';
+import { checkoutTryWithExtras } from '../src/components/dashboard/billing/plan-extras';
 
 const starter = { moduleKeys: ['externalPlatforms', 'menu'], modulesManaged: true, paymentProvider: 'paynkolay' };
 
@@ -164,20 +167,63 @@ test('addons payload: owner with an active card plan gets offers and remove link
   assert.ok(review.offers[0].href.startsWith('/billing/en/checkout?planId=starter&cycle=monthly&extra=1&modules='));
 
   // Team member: sees what is on, cannot buy.
-  const team = buildAddonsPayload({ sub, plan, rows: MODULE_ADDON_CATALOG, viewerIsOwner: false, review: false, locale: 'tr' });
-  assert.deepEqual(team, { active: ['loyalty'], offers: [], removeHrefs: {} });
-  // Manual (admin-billed) and past_due subscriptions get no offers.
+  const team = buildAddonsPayload({ sub, plan, rows: [], viewerIsOwner: false, review: false, locale: 'tr' });
+  assert.deepEqual(team, { active: ['loyalty'], offers: [], removeHrefs: {}, prices: [] });
+  // Manual (admin-billed) subscriptions get no offers.
   assert.deepEqual(
     buildAddonsPayload({ sub: { ...sub, source: 'manual' }, plan, rows: MODULE_ADDON_CATALOG, viewerIsOwner: true, review: false, locale: 'tr' }).offers,
     [],
   );
+  // past_due (grace): the add-ons still paid for stay listed and priced, nothing new is sold.
+  const grace = buildAddonsPayload({ sub: { ...sub, status: 'past_due' }, plan, rows: MODULE_ADDON_CATALOG, viewerIsOwner: true, review: false, locale: 'tr' });
+  assert.deepEqual(grace.active, ['loyalty']);
+  assert.deepEqual(grace.offers, []);
+  assert.deepEqual(grace.removeHrefs, {});
+  assert.deepEqual(grace.prices.find((p) => p.key === 'loyalty'), { key: 'loyalty', monthlyTry: 299, yearlyTry: 2990 });
+  // Canceled / expired: nothing.
   assert.deepEqual(
-    buildAddonsPayload({ sub: { ...sub, status: 'past_due' }, plan, rows: MODULE_ADDON_CATALOG, viewerIsOwner: true, review: false, locale: 'tr' }),
-    { active: [], offers: [], removeHrefs: {} },
+    buildAddonsPayload({ sub: { ...sub, status: 'expired' }, plan, rows: [], viewerIsOwner: true, review: false, locale: 'tr' }),
+    { active: [], offers: [], removeHrefs: {}, prices: [] },
   );
   // Trial / free: no subscription.
   assert.deepEqual(
-    buildAddonsPayload({ sub: null, plan: null, rows: MODULE_ADDON_CATALOG, viewerIsOwner: true, review: false, locale: 'tr' }),
-    { active: [], offers: [], removeHrefs: {} },
+    buildAddonsPayload({ sub: null, plan: null, rows: [], viewerIsOwner: true, review: false, locale: 'tr' }),
+    { active: [], offers: [], removeHrefs: {}, prices: [] },
   );
+});
+
+test('addons payload prices the active add-ons too (plan picker total = plan + extras + add-ons)', () => {
+  const sub = {
+    status: 'active',
+    source: 'paynkolay',
+    subscriptionPlanId: 'starter',
+    billingCycle: 'monthly',
+    extraBusinesses: 1,
+    addonModules: ['loyalty'],
+  };
+  const out = buildAddonsPayload({ sub, plan: { id: 'starter', ...starter }, rows: MODULE_ADDON_CATALOG, viewerIsOwner: true, review: false, locale: 'tr' });
+  // Every module on sale, active ones included; googleReviews is not sold.
+  assert.deepEqual(
+    out.prices.map((p) => p.key),
+    ['pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'externalPlatforms'],
+  );
+  // The picker button for the current plan: 499 + 1 extra × 500 + loyalty 299.
+  const addons = readSummaryAddons(JSON.parse(JSON.stringify(out)));
+  const kept = carriedAddons(starter, addons.active);
+  assert.deepEqual(kept, ['loyalty']);
+  const keptTry = carriedAddonsTry(kept, addons.prices, 'monthly');
+  assert.equal(keptTry, 299);
+  const starterRow = PLAN_CATALOG.find((p) => p.key === 'starter')!;
+  const base = checkoutTryWithExtras(
+    {
+      paymentProvider: 'paynkolay',
+      checkout: { monthlyTry: starterRow.priceTry, yearlyTry: starterRow.priceYearlyTry },
+      extraBusiness: { tryMonthly: starterRow.extraBusinessPriceTry, usdMonthly: null, max: starterRow.maxExtraBusinesses ?? 0 },
+    },
+    'monthly',
+    1,
+  );
+  assert.equal(base, 999);
+  assert.equal((base as number) + (keptTry as number), 1298);
+  assert.equal(carriedAddonsTry(kept, addons.prices, 'yearly'), 2990);
 });

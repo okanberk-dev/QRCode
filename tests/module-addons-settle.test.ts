@@ -114,4 +114,64 @@ describe('add-on modules: settlement', { skip }, () => {
     assert.equal(await settlePaynkolayPayment(p3.id, ok(`A3-${suffix}`, 49900), deps(now)), 'succeeded');
     assert.deepEqual((await db.billingSubscription.findUnique({ where: { userId: u }, select: { addonModules: true } }))?.addonModules, []);
   });
+
+  it('a past-due renewal that leaves out an add-on the plan now includes keeps the grace anchor', async () => {
+    // The plan now includes loyalty, so a renewal charges no add-on (renewalAddons / checkout clamp).
+    const included = (
+      await db.subscriptionPlan.create({
+        data: {
+          nameTr: `addon-inc-${suffix}`,
+          nameEn: `addon-inc-${suffix}`,
+          descriptionTr: '-',
+          descriptionEn: '-',
+          priceTry: 499,
+          featuresTr: [],
+          featuresEn: [],
+          paymentProvider: 'paynkolay',
+          moduleKeys: ['externalPlatforms', 'menu', 'loyalty'],
+          modulesManaged: true,
+        },
+        select: { id: true },
+      })
+    ).id;
+    const u = (
+      await db.user.create({
+        data: { email: `addon-grace-${suffix}@example.invalid`, passwordHash: 'x', plan: 'monthly' },
+        select: { id: true },
+      })
+    ).id;
+    users.push(u);
+    try {
+      const now = new Date('2027-01-10T09:00:00Z');
+      const periodEnd = new Date(now.getTime() - 2 * DAY); // 8 Jan, in grace
+      await db.billingSubscription.create({
+        data: {
+          userId: u,
+          plan: 'monthly',
+          status: 'past_due',
+          source: 'paynkolay',
+          subscriptionPlanId: included,
+          billingCycle: 'monthly',
+          renewsAt: periodEnd,
+          amount: 798,
+          currency: 'TRY',
+          addonModules: ['loyalty'],
+        },
+      });
+      const pay = await db.billingPayment.create({
+        data: { userId: u, subscriptionPlanId: included, billingCycle: 'monthly', amountMinor: 49900, providerEnv: 'live', addonModules: [] },
+        select: { id: true },
+      });
+      assert.equal(await settlePaynkolayPayment(pay.id, ok(`G1-${suffix}`, 49900), deps(now)), 'succeeded');
+      const s = await db.billingSubscription.findUnique({ where: { userId: u }, select: { renewsAt: true, addonModules: true } });
+      // Anchored to the old period end (8 Jan + 1 month), not restarted from now (10 Feb).
+      assert.equal(s?.renewsAt?.toISOString(), '2027-02-08T09:00:00.000Z');
+      assert.deepEqual(s?.addonModules, []);
+    } finally {
+      await db.billingPayment.deleteMany({ where: { userId: u } });
+      await db.billingInvoice.deleteMany({ where: { userId: u } });
+      await db.billingSubscription.deleteMany({ where: { userId: u } });
+      await db.subscriptionPlan.deleteMany({ where: { id: included } });
+    }
+  });
 });

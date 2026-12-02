@@ -2,7 +2,13 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import * as Sentry from '@sentry/nextjs';
 import { prisma } from '@/lib/prisma';
 import { applyPlanModulesForOwner } from '@/lib/plan-modules';
-import { addonModuleNames, sameAddonModules } from '@/lib/module-addons';
+import {
+  addonModuleNames,
+  addonOffersForPlan,
+  clampAddonModules,
+  mergeModuleAddonRows,
+  sameAddonModules,
+} from '@/lib/module-addons';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import type { PaymentDecision } from '@/lib/payment/paynkolay';
 import { getBillingSettings } from './billing-settings';
@@ -271,6 +277,22 @@ const PAYMENT_SELECT = {
 
 const RENEWAL_CONTEXT_SELECT = { id: true, state: true, periodEnd: true, succeededPaymentId: true } as const;
 
+/**
+ * The owner's add-ons that `planId` still sells (the set a renewal charges, renewalAddons / checkout clamp).
+ * Reads inside the settle transaction; a plan without add-on rows uses the catalogue defaults.
+ */
+async function stillSoldAddons(tx: Prisma.TransactionClient, planId: string, current: readonly string[] | null): Promise<string[]> {
+  const keys = normalizeModuleKeys(current ?? []);
+  if (keys.length === 0) return [];
+  const plan = await tx.subscriptionPlan.findUnique({
+    where: { id: planId },
+    select: { moduleKeys: true, modulesManaged: true, paymentProvider: true },
+  });
+  if (!plan) return [];
+  const rows = await tx.moduleAddon.findMany({ select: { key: true, priceTry: true, priceUsd: true, isActive: true, sortOrder: true } });
+  return clampAddonModules(addonOffersForPlan(plan, mergeModuleAddonRows(rows)), keys);
+}
+
 async function settleOnce(paymentId: string, decision: SettleDecision, deps: SettleDeps): Promise<SettleOutcome> {
   return deps.db.$transaction(async (tx) => {
     const now = deps.now();
@@ -386,13 +408,22 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
     // The same plan with a different number of extra businesses or other add-on modules is a plan change (they
     // are needed now, not after the current period), so it is not stacked; the old amount already included the
     // old extras and add-ons, so planChangeCreditDays values the unused days correctly.
-    const samePlanId =
+    const samePlanAndExtras =
       !!current &&
       current.subscriptionPlanId === payment.subscriptionPlanId &&
-      (current.extraBusinesses ?? 0) === (payment.extraBusinesses ?? 0) &&
-      sameAddonModules(current.addonModules, payment.addonModules);
+      (current.extraBusinesses ?? 0) === (payment.extraBusinesses ?? 0);
+    const samePlanId = samePlanAndExtras && sameAddonModules(current.addonModules, payment.addonModules);
     const sameCycle = !!current && (current.billingCycle ?? cycle) === cycle;
     const samePlan = samePlanId && sameCycle;
+    // A renewal (automatic, or the owner's "Süreyi uzat" in grace) charges only the add-ons the plan still sells
+    // (renewalAddons, the checkout clamp). Leaving out one the admin stopped selling, or one the plan now
+    // includes, is still a renewal of the same plan (anchored to E), not a plan change. Read only in that case.
+    const renewalSamePlan =
+      samePlan ||
+      (samePlanAndExtras &&
+        sameCycle &&
+        !!current?.subscriptionPlanId &&
+        sameAddonModules(await stillSoldAddons(tx, current.subscriptionPlanId, current.addonModules), payment.addonModules));
     const amountMajor = payment.amountMinor / 100;
     let result: SettleResult = 'succeeded';
     let period: { renewsAt: Date; anchorDay: number } | null = null;
@@ -425,7 +456,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
       canTransition(renewalState, 'succeeded') &&
       current?.renewsAt &&
       current.renewsAt.getTime() === renewal.periodEnd.getTime() &&
-      samePlan
+      renewalSamePlan
     ) {
       // c. Renewal payment: anchored to E, even when paid during grace.
       const anchorDay = anchorFor(current.billingAnchorDay, renewal.periodEnd);
@@ -460,7 +491,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         current?.status === 'canceled' &&
         !!current.renewsAt &&
         current.renewsAt.getTime() >= now.getTime() - RENEWAL_POLICY.anchorAfterLapseDays * DAY_MS;
-      if (samePlan && current?.renewsAt && (current.status === 'past_due' || recentlyLapsed)) {
+      if (renewalSamePlan && current?.renewsAt && (current.status === 'past_due' || recentlyLapsed)) {
         // Grace days are paid for: the new period starts at the old period end (E-17).
         const anchorDay = anchorFor(current.billingAnchorDay, current.renewsAt);
         const renewsAt = addPeriod(cycle, current.renewsAt, anchorDay);

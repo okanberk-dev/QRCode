@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
-import { formatAddonPrice, formatPlanPrice, inEveryPlan } from '@/lib/plan-offer';
+import { addonPriceOn, formatAddonPrice, formatPlanPrice } from '@/lib/plan-offer';
 import { moduleAddonPrices } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { trialFactsLine } from '@/lib/company-constants';
@@ -32,8 +32,10 @@ const COPY = {
       'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
     includedWithExtras: (n: number, max: number) => `${n} işletme dahil · en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
+    // No suffix after the amount: it is DB data and a suffix ('dan / 'den)
+    // would follow its last digit.
     addons: (price: string) =>
-      `Paketinizde olmayan bir modülü bir üst pakete geçmeden de ekleyebilirsiniz: aylık ${price}’dan başlar.`,
+      `Paketinizde olmayan bir modülü bir üst pakete geçmeden de ekleyebilirsiniz. En düşük modül fiyatı aylık ${price}.`,
     core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
   en: {
@@ -85,12 +87,12 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
   if (plans.length === 0) return null;
   const copy = COPY[locale];
   const base = `/${locale}`;
-  // Cheapest module sold on its own (CLAUDE.md §5.2, §15.2), leaving out the
-  // ones every plan already includes.
-  const managed = plans.every((p) => p.moduleKeys.length > 0);
-  const addons = managed
-    ? moduleAddonPrices(await getModuleAddonRows()).filter((m) => !inEveryPlan(plans, { module: m.key }))
+  // Cheapest module sold on its own (CLAUDE.md §5.2, §15.2): only modules a
+  // plan can really sell (card-paid, deciding its modules, not including it).
+  const prices = plans.some((p) => p.paymentProvider === 'paynkolay')
+    ? moduleAddonPrices(await getModuleAddonRows())
     : [];
+  const addons = prices.filter((m) => plans.some((p) => addonPriceOn(p, m.key, prices) != null));
   const cheapestAddon = addons.reduce<(typeof addons)[number] | null>(
     (best, m) => (!best || m.monthlyTry < best.monthlyTry ? m : best),
     null,

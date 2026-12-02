@@ -2009,12 +2009,6 @@ model BillingVaultTombstone {
   @@map("billing_vault_tombstones")
 }
 
-// Public marketing pricing plans, fully managed from /admin/plans.
-// Single row per plan with bilingual content (TR/EN columns) — admin
-// edits stay in lockstep across locales without needing dual rows.
-// Public render: /api/plans GET (active, ordered by sortOrder).
-// isFeatured is enforced single-row at the API layer (PATCH demotes
-// others when one is promoted).
 /// Paid add-on modules (CLAUDE.md §5.2, §15.2): a module a package does not
 /// include, bought monthly per owner account. Defaults: src/lib/module-addons.ts
 /// MODULE_ADDON_CATALOG; superadmin edits prices in /admin/plans.
@@ -2031,6 +2025,12 @@ model ModuleAddon {
   @@map("module_addons")
 }
 
+// Public marketing pricing plans, fully managed from /admin/plans.
+// Single row per plan with bilingual content (TR/EN columns) — admin
+// edits stay in lockstep across locales without needing dual rows.
+// Public render: /api/plans GET (active, ordered by sortOrder).
+// isFeatured is enforced single-row at the API layer (PATCH demotes
+// others when one is promoted).
 model SubscriptionPlan {
   id String @id @default(cuid())
 

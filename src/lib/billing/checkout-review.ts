@@ -178,12 +178,15 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   });
 
   // Projected period (display only; settlement decides).
-  const samePlan =
+  const samePlanAndExtras =
     !!sub &&
     sub.subscriptionPlanId === row.id &&
     (sub.extraBusinesses ?? 0) === extraBusinesses &&
-    sameAddonModules(sub.addonModules, addonKeys) &&
     (sub.billingCycle ?? cycle) === cycle;
+  const samePlan = samePlanAndExtras && sameAddonModules(sub?.addonModules, addonKeys);
+  // Like settlement (stillSoldAddons): a renewal that leaves out add-ons the plan no longer sells is the same plan.
+  const renewalSamePlan =
+    samePlan || (samePlanAndExtras && sameAddonModules(clampAddonModules(addonOffers, sub?.addonModules ?? []), addonKeys));
   let from = now;
   let creditDays = 0;
   let storedAnchor: number | null = null;
@@ -191,8 +194,8 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   const lapsedRecently = sub?.status === 'canceled' && !!sub.renewsAt && sub.renewsAt.getTime() >= now.getTime() - RENEWAL_POLICY.anchorAfterLapseDays * 24 * 60 * 60_000;
   if (
     sub?.renewsAt &&
-    samePlan &&
-    (sub.status === 'past_due' || lapsedRecently || (sub.status === 'active' && sub.renewsAt.getTime() > now.getTime()))
+    ((renewalSamePlan && (sub.status === 'past_due' || lapsedRecently)) ||
+      (samePlan && sub.status === 'active' && sub.renewsAt.getTime() > now.getTime()))
   ) {
     from = sub.renewsAt;
     storedAnchor = sub.billingAnchorDay;

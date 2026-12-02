@@ -17,6 +17,7 @@ import { SECTOR_COUNT } from '@/lib/related-solutions';
 import { buildSolutionMetadata, solutionUrl } from '@/lib/solution-schema';
 import { buildHowToSchema } from '@/lib/seo/howto-schema';
 import { SITE_URL } from '@/lib/site';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 import type { Locale } from '@/lib/translations';
 import { getSectorEntries } from '../_components/sector-directory';
 
@@ -44,6 +45,8 @@ interface Copy {
   lead: string;
   facts: readonly string[];
   toolLabel: string;
+  /** Sign-up card right under the tool: the next step after a download. */
+  next: { eyebrow: string; title: string; body: string; facts: readonly string[]; primary: string; secondary: string };
   how: { eyebrow: string; title: string; lead: string; steps: readonly Step[] };
   tips: { eyebrow: string; title: string; lead: string; items: readonly Step[] };
   compare: {
@@ -75,6 +78,14 @@ const COPY: Record<Locale, Copy> = {
     lead: 'Bir bağlantıyı QR koda dönüştürün, kartınızı dört temadan biriyle hazırlayın ve hesap açmadan indirin: PNG olarak kaydedin ya da A5 sayfaya PDF olarak yazdırın.',
     facts: ['Hesap gerekmez', 'Süresi dolmaz', 'Tarama verisi tutulmaz'],
     toolLabel: 'QR kod oluşturucu',
+    next: {
+      eyebrow: 'Sonraki adım',
+      title: 'QR kodunuz müşteriyi puan sayfasına götürsün',
+      body: 'Bu kod tek bir bağlantıyı açar. Buaze hesabınızdaki QR kod ise müşteriye önce puan sorar: belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık bağlantı aynı ekranda görünür. Düşük puanda anında e-posta alırsınız.',
+      facts: [...TRIAL_FACTS.tr],
+      primary: 'Ücretsiz deneyin',
+      secondary: 'Nasıl çalıştığını görün',
+    },
     how: {
       eyebrow: 'Nasıl çalışır',
       title: 'QR kod nasıl oluşturulur',
@@ -196,6 +207,14 @@ const COPY: Record<Locale, Copy> = {
     lead: 'Turn a link into a QR code, style your card with one of four themes and download it without an account: save it as a PNG or print it on an A5 page as a PDF.',
     facts: ['No account needed', 'Never expires', 'No scan tracking'],
     toolLabel: 'QR code generator',
+    next: {
+      eyebrow: 'Next step',
+      title: 'Let your QR code take customers to a rating page',
+      body: 'This code opens one link. A QR code in your Buaze account asks for a rating first: at or above the threshold you set, your review page opens; below it, the customer can write to you first and the public review link stays on the same screen. You get an instant e-mail for low ratings.',
+      facts: [...TRIAL_FACTS.en],
+      primary: 'Start free trial',
+      secondary: 'See how it works',
+    },
     how: {
       eyebrow: 'How it works',
       title: 'How to create a QR code',
@@ -419,10 +438,51 @@ export default async function QRGeneratorPage({ params }: { params: Promise<{ lo
         </div>
       </section>
 
-      {/* 2 · The tool */}
+      {/* 2 · The tool, then the sign-up card for after the download */}
       <section aria-label={copy.toolLabel} className="bg-white pb-[60px] pt-6 sm:pb-24 sm:pt-8">
         <div className={FEATURE_CONTAINER}>
           <QRGeneratorForm locale={locale} />
+
+          <aside
+            aria-labelledby="qr-next-title"
+            className="mt-10 rounded-[24px] bg-[#0A0A0A] p-6 text-white sm:mt-14 sm:p-10 lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12"
+          >
+            <div>
+              <p className="pulse-eyebrow text-[#C6F24E]">{copy.next.eyebrow}</p>
+              <h2 id="qr-next-title" className="mt-4 text-balance text-[26px] leading-[1.15] tracking-[-0.02em] sm:text-[34px]">
+                {copy.next.title}
+              </h2>
+              <p className="mt-4 max-w-[620px] text-[15px] leading-[1.65] text-white/75 sm:text-[16px]">{copy.next.body}</p>
+            </div>
+            <div className="mt-7 lg:mt-0">
+              <ul className="space-y-2.5">
+                {copy.next.facts.map((fact) => (
+                  <li key={fact} className="flex items-center gap-2.5 text-[14px] font-medium text-white">
+                    <Check size={16} aria-hidden="true" className="shrink-0 text-[#C6F24E]" strokeWidth={2.5} />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                <Link
+                  href={`${base}/auth/register`}
+                  rel="nofollow"
+                  prefetch={false}
+                  className={`${BTN} bg-[#C6F24E] text-[#0A0A0A] hover:bg-[#A8D62E]`}
+                >
+                  {copy.next.primary}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  href={`${base}/how-it-works`}
+                  prefetch={false}
+                  className={`${BTN} border border-white/25 text-white hover:border-white`}
+                >
+                  {copy.next.secondary}
+                </Link>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 

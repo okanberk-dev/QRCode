@@ -4,11 +4,14 @@ import { RtCapture } from '../ritim/interactive';
 import { Scribble } from '../ritim/icons';
 import { SITE_VIDEOS, img } from '../ritim/media';
 import { TRIAL_FACTS } from '@/lib/company-constants';
+import { getHomeStartPrice } from './home-start-price';
 
 /**
- * Closing lime band. Two CTAs only; facts are verifiable (14-day trial, no
- * card at sign-up, cancel any time with access to the end of the period).
- * Register links carry rel="nofollow" (spec §5: /auth/* is noindex).
+ * Closing band. Two CTAs only; the facts are TRIAL_FACTS (14-day trial, no
+ * card at sign-up, no automatic charge). Under them, one line with the
+ * cheapest plan's price read from the active plans (and, when a plan can add
+ * modules, that modules can be added), linking to /pricing; the line is left
+ * out when the plans cannot be read. No module prices are printed here.
  */
 
 const COPY = {
@@ -17,18 +20,25 @@ const COPY = {
     facts: [...TRIAL_FACTS.tr],
     primary: 'Ücretsiz deneyin',
     secondary: 'Fiyatları inceleyin',
+    startsAt: (price: string) => `Paketler ${price}/ay'dan başlar.`,
+    addons: 'Paketinizde olmayan modülleri ayrıca ekleyebilirsiniz.',
+    plansLink: 'Paketleri inceleyin',
   },
   en: {
     title: 'Start collecting feedback with QR codes today',
     facts: [...TRIAL_FACTS.en],
     primary: 'Start free trial',
     secondary: 'See pricing',
+    startsAt: (price: string) => `Plans start at ${price}/month.`,
+    addons: 'Modules your plan does not include can be added separately.',
+    plansLink: 'See the plans',
   },
 } as const;
 
-export default function HomeFinalCta({ locale }: { locale: 'tr' | 'en' }) {
+export default async function HomeFinalCta({ locale }: { locale: 'tr' | 'en' }) {
   const copy = COPY[locale];
   const tr = locale === 'tr';
+  const start = await getHomeStartPrice(locale);
   return (
     <section className="rt-closing" aria-labelledby="final-cta-title">
       {SITE_VIDEOS.closing ? (
@@ -58,7 +68,14 @@ export default function HomeFinalCta({ locale }: { locale: 'tr' | 'en' }) {
           label={tr ? 'E-posta adresi' : 'E-mail address'}
         />
         <p className="rt-hero__note">
-          <Link href={`/${locale}/pricing`}>{copy.secondary}</Link>
+          {start ? (
+            <>
+              {copy.startsAt(start.price)} {start.addons ? `${copy.addons} ` : ''}
+              <Link href={`/${locale}/pricing`}>{copy.plansLink}</Link>
+            </>
+          ) : (
+            <Link href={`/${locale}/pricing`}>{copy.secondary}</Link>
+          )}
         </p>
       </div>
     </section>

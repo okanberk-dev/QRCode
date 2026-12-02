@@ -79,6 +79,8 @@ export interface GoogleReviewsInboxProps {
   initialPage?: InboxPage | null;
   /** Connected Google location name, shown in the summary line (§58). */
   locationLabel?: string | null;
+  /** Show the snapshot health score inside "Analiz" (off on the profile page). */
+  showHealthCard?: boolean;
 }
 
 /** How long a cached inbox page is shown without asking the server again. */
@@ -111,6 +113,7 @@ export function GoogleReviewsInbox({
   onConnectionProblem,
   initialPage,
   locationLabel,
+  showHealthCard = true,
 }: GoogleReviewsInboxProps) {
   const isTr = locale === 'tr';
   const api = `/api/restaurants/${restaurantId}/google/business`;
@@ -735,7 +738,14 @@ export function GoogleReviewsInbox({
       )}
 
       {view === 'analysis' && (
-        <InboxAnalysis restaurantId={restaurantId} locale={locale} refreshKey={statsKey} profileSlot={profileSlot} embedded />
+        <InboxAnalysis
+          restaurantId={restaurantId}
+          locale={locale}
+          refreshKey={statsKey}
+          profileSlot={profileSlot}
+          showHealthCard={showHealthCard}
+          embedded
+        />
       )}
 
       <div className={view === 'inbox' ? 'space-y-4' : 'hidden'}>

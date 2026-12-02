@@ -74,7 +74,7 @@ async function handleGET(req: NextRequest) {
     plan: null,
     ownedBusinesses: 0,
     plans,
-    addons: { active: [], offers: [], removeHrefs: {} },
+    addons: { active: [], offers: [], removeHrefs: {}, prices: [] },
   };
 
   const ownerId = await resolveOwnerUserId(actor);
@@ -134,11 +134,15 @@ async function handleGET(req: NextRequest) {
     // Owner role only (an admin session also reads as 'owner' but is not the workspace owner).
     const viewerIsOwner = actor.source === 'user' && actor.role === 'restaurant_owner' && actor.id === ownerId;
     const sellable = viewerIsOwner && subscription?.status === 'active' && subscription.source === 'paynkolay';
+    const priced =
+      viewerIsOwner &&
+      (subscription?.status === 'active' || subscription?.status === 'past_due') &&
+      subscription.source === 'paynkolay';
     body.addons = buildAddonsPayload({
       // The free plan has no add-ons even if an old row is left behind.
       sub: user?.plan === FREE_PLAN && subscription?.status !== 'active' ? null : subscription ?? null,
       plan: tier,
-      rows: sellable ? await getModuleAddonRows() : [],
+      rows: priced ? await getModuleAddonRows() : [],
       viewerIsOwner,
       review: sellable ? (await loadBillingFlags()).cardStorage : false,
       locale,

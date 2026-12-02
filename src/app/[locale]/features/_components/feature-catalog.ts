@@ -95,12 +95,12 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'feedback',
     name: { tr: 'Google yorumları', en: 'Google reviews' },
     summary: {
-      tr: 'İşletmenizi adıyla arayıp seçin; Google puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve 6 maddelik profil kontrol listesi panelde görünür. Google yorum bağlantınız otomatik oluşur ve QR akışınıza eklenir.',
-      en: 'Search for your business by name and pick it; your Google rating, review count, up to 5 reviews Google shares and a 6-item profile checklist appear in the panel. Your Google review link is created automatically and added to your QR flow.',
+      tr: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve profil kontrol listesi görünür. Google işletme sağlığı bunları tek bir skorda toplar; “AI ile analiz et” AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Google yorum bağlantınız otomatik oluşur ve QR akışınıza eklenir.',
+      en: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count, up to 5 reviews Google shares and a profile checklist. Google profile health brings them into one score, and “Analyse with AI” prepares a short to-do list with the AI analytics module. Your Google review link is created automatically and added to your QR flow.',
     },
     short: {
-      tr: 'Google puanı, yorum sayısı ve 6 maddelik profil kontrolü; yorum bağlantısı hazır.',
-      en: 'Google rating, review count and a 6-item profile check, with the review link ready.',
+      tr: 'Google puanı, yorum sayısı ve Google işletme sağlığı skoru; yorum bağlantısı hazır.',
+      en: 'Google rating, review count and a profile health score, with the review link ready.',
     },
     linkLabel: { tr: 'Google yorumlarını inceleyin', en: 'Explore Google reviews' },
   },

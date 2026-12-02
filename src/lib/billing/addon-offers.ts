@@ -1,6 +1,6 @@
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
-import { addonOffersForPlan, type ModuleAddonOffer, type ModuleAddonRow } from '@/lib/module-addons';
+import { addonOffersForPlan, moduleAddonPrices, type ModuleAddonOffer, type ModuleAddonRow } from '@/lib/module-addons';
 import { paynkolayCheckoutHref } from './checkout-href';
 
 /**
@@ -14,13 +14,21 @@ import { paynkolayCheckoutHref } from './checkout-href';
  * members and admins get no offers. Each offer's `href` is the checkout for the
  * current plan, cycle and extra businesses plus the current add-ons and that
  * module: a new card payment; the running period's unused days carry over.
- * `removeHrefs` drops one active add-on the same way.
+ * `removeHrefs` drops one active add-on the same way. `prices` lists every
+ * module on sale (the active add-ons too) so the plan picker can price a
+ * checkout that keeps them.
+ *
+ * `active` covers `past_due` too: the owner still pays for those add-ons in the
+ * grace period, so a renewal from the picker or /pricing must keep them. Offers
+ * and remove links stay limited to an `active` subscription.
  */
 export interface AddonsPayload {
   active: PlanModuleKey[];
   offers: Array<ModuleAddonOffer & { href: string }>;
   /** Checkout that keeps everything but drops this add-on (owner only). */
   removeHrefs: Partial<Record<PlanModuleKey, string>>;
+  /** TL price of every module on sale (empty when no rows were loaded). */
+  prices: Array<{ key: PlanModuleKey; monthlyTry: number; yearlyTry: number }>;
 }
 
 export interface AddonsPayloadInput {
@@ -43,8 +51,10 @@ export interface AddonsPayloadInput {
 export function buildAddonsPayload(input: AddonsPayloadInput): AddonsPayload {
   const { sub, plan } = input;
   const subActive = !!sub && sub.status === 'active';
-  const active = subActive ? normalizeModuleKeys(sub?.addonModules ?? []) : [];
-  const empty: AddonsPayload = { active, offers: [], removeHrefs: {} };
+  const held = !!sub && (sub.status === 'active' || sub.status === 'past_due');
+  const active = held ? normalizeModuleKeys(sub?.addonModules ?? []) : [];
+  const prices = moduleAddonPrices(input.rows).map(({ key, monthlyTry, yearlyTry }) => ({ key, monthlyTry, yearlyTry }));
+  const empty: AddonsPayload = { active, offers: [], removeHrefs: {}, prices };
   if (!input.viewerIsOwner || !sub || !subActive || sub.source !== 'paynkolay' || !plan) return empty;
   if (plan.isActive === false || sub.subscriptionPlanId !== plan.id) return empty;
   const sellable = addonOffersForPlan(plan, input.rows);
@@ -58,5 +68,5 @@ export function buildAddonsPayload(input: AddonsPayloadInput): AddonsPayload {
   const offers = sellable.filter((o) => !active.includes(o.key)).map((o) => ({ ...o, href: href([...kept, o.key]) }));
   const removeHrefs: AddonsPayload['removeHrefs'] = {};
   for (const key of active) removeHrefs[key] = href(kept.filter((k) => k !== key));
-  return { active, offers, removeHrefs };
+  return { active, offers, removeHrefs, prices };
 }

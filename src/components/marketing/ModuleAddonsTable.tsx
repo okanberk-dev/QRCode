@@ -2,7 +2,7 @@ import { Check, Plus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { moduleBody, moduleName } from '@/lib/module-addon-copy';
-import { formatAddonPrice, inEveryPlan, joinPlanNames } from '@/lib/plan-offer';
+import { addonPriceOn, formatAddonPrice, joinPlanNames } from '@/lib/plan-offer';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
 
@@ -11,8 +11,10 @@ import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
  * §5.2, §15.2). One card per module that is sold as a monthly add-on
  * (`module_addons`, getModuleAddonRows → moduleAddonPrices): what it does,
  * its monthly price in the page's currency and the packages that already
- * include it. Modules every package includes are left out (nothing to buy).
- * Renders nothing when no module is sold or the plans do not manage modules.
+ * include it. A module is listed only when at least one package can really
+ * sell it (card-paid via PayNKolay, deciding its modules, not including it:
+ * addonPriceOn, the same rule as the comparison table), so the page never
+ * advertises an add-on that cannot be bought. Renders nothing otherwise.
  */
 
 type Locale = 'tr' | 'en';
@@ -59,9 +61,9 @@ export default function ModuleAddonsTable({
   plans: PublicPlan[];
   rows: readonly ModuleAddonRow[];
 }) {
-  // Add-ons only exist on packages that decide their modules.
-  if (plans.length === 0 || !plans.every((p) => p.moduleKeys.length > 0)) return null;
-  const sold = moduleAddonPrices(rows).filter((m) => !inEveryPlan(plans, { module: m.key }));
+  if (plans.length === 0) return null;
+  const prices = moduleAddonPrices(rows);
+  const sold = prices.filter((m) => plans.some((p) => addonPriceOn(p, m.key, prices) != null));
   if (sold.length === 0) return null;
   const copy = COPY[locale];
 

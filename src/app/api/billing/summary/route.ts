@@ -164,7 +164,13 @@ async function handleGET(req: NextRequest) {
   const addons = buildAddonsPayload({
     sub: isFree ? null : subscription ?? null,
     plan: tierRow,
-    rows: viewerIsOwner && subscription?.status === 'active' && subscription.source === 'paynkolay' ? await getModuleAddonRows() : [],
+    // past_due too: the plan picker prices a checkout that keeps the add-ons paid for in grace.
+    rows:
+      viewerIsOwner &&
+      (subscription?.status === 'active' || subscription?.status === 'past_due') &&
+      subscription.source === 'paynkolay'
+        ? await getModuleAddonRows()
+        : [],
     viewerIsOwner,
     review: flags.cardStorage,
     locale,

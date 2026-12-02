@@ -52,6 +52,28 @@ test('business count narrows the choice', () => {
   assert.equal(cheapestPlanFor([plan({ id: 'x', maxBusinesses: null })], { minBusinesses: 50 })?.id, 'x');
 });
 
+// The catalogue with its extra businesses (₺500 each, CLAUDE.md §15.2).
+const PLANS_WITH_EXTRAS: OfferPlan[] = PLAN_CATALOG.map((c, i) => ({
+  ...PLANS[i],
+  extraBusiness: { max: c.maxExtraBusinesses ?? 0, tryMonthly: c.extraBusinessPriceTry, usdMonthly: c.extraBusinessPriceUsd },
+}));
+
+test('cheapestPlanFor counts the extra businesses a smaller plan needs', () => {
+  // 3 businesses: Başlangıç + 2 extras is ₺1.499, Büyüme ₺999.
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'menu', minBusinesses: 3 })?.id, 'growth');
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 3 })?.id, 'growth');
+  // 2 businesses: Başlangıç + 1 extra ties Büyüme at ₺999; the larger plan wins.
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'externalPlatforms', minBusinesses: 2 })?.id, 'growth');
+  // 1 business: Başlangıç.
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { module: 'menu', minBusinesses: 1 })?.id, 'starter');
+  // 10 businesses: Zincir ₺2.499 beats Büyüme + 7 extras (over the +6 cap anyway).
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 10 })?.id, 'scale');
+  // 6 businesses: Büyüme + 3 extras ₺2.499 ties Zincir; Zincir is the larger plan.
+  assert.equal(cheapestPlanFor(PLANS_WITH_EXTRAS, { minBusinesses: 6 })?.id, 'scale');
+  // Naming order stays the tier order.
+  assert.deepEqual(plansFor(PLANS_WITH_EXTRAS, { minBusinesses: 2 }).map((p) => p.id), ['starter', 'growth', 'scale']);
+});
+
 test('plansFor and inEveryPlan', () => {
   assert.deepEqual(plansFor(PLANS, { module: 'surveys' }).map((p) => p.id), ['growth', 'scale']);
   assert.equal(inEveryPlan(PLANS, { module: 'externalPlatforms' }), true);

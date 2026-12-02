@@ -89,10 +89,10 @@ function noticeCopy(
           : ` Or move to the ${lock.planName} plan, which includes ${them}${lock.planPrice ? ` (${lock.planPrice}${per})` : ''}.`
         : '';
       const body = tr
-        ? `${label} paketinizde yok. Bu modülü hesabınıza aylık ${lock.price} ile ekleyebilirsiniz; tüm işletmelerinizde açılır. Ödeme yeni bir dönem başlatır, kalan günleriniz yeni döneme eklenir.${alternative}`
+        ? `${label} paketinizde yok. Bu modülü hesabınıza aylık ${lock.price} ile ekleyebilirsiniz; tüm işletmelerinizde açılır. Ödeme sayfasında paketiniz ile varsa ek işletmeleriniz ve diğer ek modülleriniz bu modülle birlikte yeni bir dönem için ücretlendirilir; bu dönemde kullanmadığınız günler yeni döneme eklenir.${alternative}`
         : `${label} ${plural ? 'are not' : 'is not'} in your plan. Add ${them} to your account for ${lock.price}${per}; ${
             plural ? 'they turn' : 'it turns'
-          } on for all your businesses. Paying starts a new period and your remaining days carry over.${alternative}`;
+          } on for all your businesses. On the payment page your plan and any extra businesses and other add-ons are charged together with this module for a new period; the days you have not used in this one carry over.${alternative}`;
       return {
         title,
         body,

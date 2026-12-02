@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { isPlanModuleKey } from '@/lib/plan-modules-catalog';
-import { MODULE_ADDON_CATALOG, type ModuleAddonRow } from '@/lib/module-addons';
+import { MODULE_ADDON_CATALOG, mergeModuleAddonRows, type ModuleAddonRow } from '@/lib/module-addons';
 
 const TTL_MS = 60_000;
 let cache: { at: number; rows: ModuleAddonRow[] } | null = null;
@@ -24,13 +23,7 @@ export async function getModuleAddonRows(): Promise<ModuleAddonRow[]> {
     // Do not cache a failure: the next request tries the database again.
     return MODULE_ADDON_CATALOG.map((r) => ({ ...r }));
   }
-  const byKey = new Map(dbRows.filter((r) => isPlanModuleKey(r.key)).map((r) => [r.key, r]));
-  const rows = MODULE_ADDON_CATALOG.map((def): ModuleAddonRow => {
-    const row = byKey.get(def.key);
-    return row
-      ? { key: def.key, priceTry: row.priceTry, priceUsd: row.priceUsd, isActive: row.isActive, sortOrder: row.sortOrder }
-      : { ...def };
-  });
+  const rows = mergeModuleAddonRows(dbRows);
   cache = { at: now, rows };
   return rows;
 }
