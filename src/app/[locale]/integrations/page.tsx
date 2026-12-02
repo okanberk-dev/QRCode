@@ -33,12 +33,12 @@ const META = {
   tr: {
     title: 'Platform bağlantıları: 10 yorum platformu',
     description:
-      'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare bağlantılarınız tek panelde; her gün kontrol edilir.',
+      'Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare linkleri tek panelde, her gün kontrol edilir.',
   },
   en: {
     title: 'Platform links for 10 review platforms',
     description:
-      'Keep your review links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one panel, checked daily.',
+      'Review links for Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare in one panel, checked daily.',
   },
 } as const;
 

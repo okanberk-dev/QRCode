@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+import { SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 
 /**
  * Business limits per plan (CLAUDE.md §15.2 "Paket stratejisi").
@@ -199,14 +200,19 @@ export function businessLimitMessage(limit: OwnerBusinessLimit, locale: 'tr' | '
   // with a TL price). Adding one starts a new period; unused days carry over.
   const extraPrice = limit.extra?.tryMonthly ?? null;
   const tl = extraPrice ? extraPrice.toLocaleString('tr-TR') : null;
+  // At the card limit (per-business plans stop at SELF_SERVE_MAX_BUSINESSES):
+  // more businesses go through the Franchise meeting, not an upgrade.
+  const atCardLimit = !limit.extra && limit.maxBusinesses >= SELF_SERVE_MAX_BUSINESSES;
   if (locale === 'en') {
     const base = `Your ${limit.planNameEn} plan covers ${limit.maxBusinesses} ${limit.maxBusinesses === 1 ? 'business' : 'businesses'}.`;
+    if (atCardLimit) return `${base} For more businesses, book a Franchise meeting from the contact page.`;
     return limit.extra
-      ? `${base} Add one more business${tl ? ` (${tl} TL a month each)` : ''}: a new period starts and your unused days carry over. Or upgrade your plan.`
+      ? `${base} Add one more business${tl ? ` (${tl} TL a month each)` : ''}: a new period starts and your unused days carry over.`
       : `${base} Upgrade your plan to add another.`;
   }
   const base = `${limit.planNameTr} paketiniz ${limit.maxBusinesses} işletmeyi kapsıyor.`;
+  if (atCardLimit) return `${base} Daha fazla işletme için iletişim sayfasından Franchise görüşmesi planlayın.`;
   return limit.extra
-    ? `${base} Ek işletme ekleyebilirsiniz${tl ? ` (işletme başına aylık ${tl} TL)` : ''}: yeni dönem başlar, kullanmadığınız günler aktarılır. Ya da paketinizi yükseltebilirsiniz.`
+    ? `${base} İşletme ekleyebilirsiniz${tl ? ` (işletme başına aylık ${tl} TL)` : ''}: yeni dönem başlar, kullanmadığınız günler aktarılır.`
     : `${base} Yeni işletme eklemek için paketinizi yükseltin.`;
 }

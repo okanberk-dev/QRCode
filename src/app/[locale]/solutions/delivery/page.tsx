@@ -17,7 +17,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Paket servis için QR ile müşteri geri bildirimi',
       description:
-        'Paket servis için poşet QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
+        'Poşete QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
     },
     eyebrow: 'Paket servis',
     h1: 'Paket servis için QR ile müşteri geri bildirimi ve yorum bağlantıları',
@@ -169,7 +169,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'QR customer feedback for food delivery',
       description:
-        'Delivery bag QR cards: customers rate their order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
+        'Bag QR cards: customers rate the order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
     },
     eyebrow: 'Delivery',
     h1: 'QR codes for customer feedback and review links in food delivery',

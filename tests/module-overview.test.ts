@@ -91,7 +91,7 @@ test('one row per module, catalogue order, page links and prices', () => {
   // Not sold alone.
   assert.equal(row(o, 'googleReviews').monthlyTry, null);
   assert.equal(row(o, 'googleReviews').priceLabel, null);
-  assert.deepEqual(row(o, 'loyalty').includedIn, ['Büyüme', 'Zincir']);
+  assert.deepEqual(row(o, 'loyalty').includedIn, ['Büyüme', 'Franchise']);
 });
 
 test('trial: every module on except Google, days left, cheaper route as the button', () => {
@@ -106,7 +106,7 @@ test('trial: every module on except Google, days left, cheaper route as the butt
   assert.equal(loyalty.cta?.kind, 'buy');
   assert.match(loyalty.cta!.label, /^Başlangıç \+ Sadakat kartı · ₺\s?798\/ay$/);
   assert.equal(loyalty.cta!.href, '/api/billing/paynkolay/checkout?planId=starter&cycle=monthly&locale=tr&modules=loyalty');
-  assert.match(loyalty.note ?? '', /^Deneme bitince Büyüme ve Zincir paketlerinde ya da Başlangıç paketine aylık ₺\s?299 ile eklenerek kullanılır\.$/);
+  assert.match(loyalty.note ?? '', /^Deneme bitince Büyüme ve Franchise paketlerinde ya da Başlangıç paketine aylık ₺\s?299 ile eklenerek kullanılır\.$/);
 
   // Menu is in every plan: the cheapest plan, no add-on.
   const menu = row(o, 'menu');
@@ -117,18 +117,25 @@ test('trial: every module on except Google, days left, cheaper route as the butt
   assert.equal(menu.everyPlan, true);
   assert.equal(loyalty.everyPlan, false);
 
-  // Google: only in Zincir, once Google opens access; no button.
+  // Google: only in Franchise (contact sales), once Google opens access; a meeting, no price.
   const google = row(o, 'googleReviews');
-  assert.equal(google.note, 'Zincir paketinde, Google erişimi açıldığında.');
-  assert.equal(google.cta, null);
+  assert.equal(google.note, 'Franchise paketinde, Google erişimi açıldığında.');
+  assert.deepEqual(google.cta, { kind: 'contact', label: 'Görüşme planlayın', href: '/tr/contact?konu=franchise' });
 });
 
-test('trial with three businesses: Büyüme beats Başlangıç + 2 extra businesses + module', () => {
+test('trial with three businesses: per-business prices, Başlangıç × 3 + module beats Büyüme × 3', () => {
   const o = buildModuleOverview(input({ ownedBusinesses: 3, review: true }));
   const loyalty = row(o, 'loyalty');
-  assert.match(loyalty.cta!.label, /^Büyüme paketini seçin · ₺\s?999\/ay$/);
-  assert.equal(loyalty.cta!.href, '/billing/tr/checkout?planId=growth&cycle=monthly');
-  assert.equal(loyalty.note, 'Deneme bitince Büyüme ve Zincir paketlerinde kullanılır.');
+  // 3 × 499 + 299 = 1.796 < 3 × 999 = 2.997.
+  assert.match(loyalty.cta!.label, /^Başlangıç \+ Sadakat kartı · ₺\s?1\.796\/ay$/);
+  assert.match(loyalty.cta!.href, /^\/billing\/tr\/checkout\?planId=starter&cycle=monthly&extra=2&modules=loyalty$/);
+  // Pulse AI: Başlangıç × 3 + 249 = 1.746, still cheaper than Büyüme.
+  assert.match(row(o, 'pulseAi').cta!.label, /^Başlangıç \+ /);
+});
+
+test('more businesses than a card plan covers: Franchise meeting', () => {
+  const o = buildModuleOverview(input({ ownedBusinesses: 11 }));
+  assert.deepEqual(row(o, 'loyalty').cta, { kind: 'contact', label: 'Görüşme planlayın', href: '/tr/contact?konu=franchise' });
 });
 
 test('trial without a card plan: the button opens the pricing page', () => {
@@ -137,11 +144,11 @@ test('trial without a card plan: the button opens the pricing page', () => {
 });
 
 test('English trial: USD prices', () => {
-  const o = buildModuleOverview(input({ locale: 'en', plans: PLANS.map((p) => ({ ...p, name: p.id === 'starter' ? 'Starter' : p.id === 'growth' ? 'Growth' : 'Scale', tryPrices: null })) }));
+  const o = buildModuleOverview(input({ locale: 'en', plans: PLANS.map((p) => ({ ...p, name: p.id === 'starter' ? 'Starter' : p.id === 'growth' ? 'Growth' : 'Franchise', tryPrices: null })) }));
   const loyalty = row(o, 'loyalty');
   assert.equal(loyalty.priceLabel, '$6/mo');
   assert.equal(loyalty.cta!.label, 'Starter + Loyalty card · $16/mo');
-  assert.equal(loyalty.note, 'After the trial it is included in the Growth and Scale plans, or can be added to the Starter plan for $6/mo.');
+  assert.equal(loyalty.note, 'After the trial it is included in the Growth and Franchise plans, or can be added to the Starter plan for $6/mo.');
   assert.equal(row(o, 'menu').note, 'After the trial it stays on in every paid plan.');
 });
 
@@ -150,10 +157,10 @@ test('English locked notes: no "choose a plan" lead unless every paid plan has i
     input({
       locale: 'en',
       user: { plan: 'free', trialEndsAt: null },
-      plans: PLANS.map((p) => ({ ...p, name: p.id === 'starter' ? 'Starter' : p.id === 'growth' ? 'Growth' : 'Scale', tryPrices: null })),
+      plans: PLANS.map((p) => ({ ...p, name: p.id === 'starter' ? 'Starter' : p.id === 'growth' ? 'Growth' : 'Franchise', tryPrices: null })),
     }),
   );
-  assert.equal(row(o, 'loyalty').note, 'Included in the Growth and Scale plans, or add it to the Starter plan for $6/mo.');
+  assert.equal(row(o, 'loyalty').note, 'Included in the Growth and Franchise plans, or add it to the Starter plan for $6/mo.');
   assert.equal(row(o, 'menu').note, 'Opens with any paid plan.');
 });
 
@@ -168,7 +175,7 @@ test('free plan and ended trial: locked, opens with a plan', () => {
     assert.equal(o.trialDaysLeft, null);
     for (const r of o.rows) assert.equal(r.status, r.key === 'googleReviews' ? 'access_gated' : 'locked');
     // Başlangıç alone does not open it, so no "choose a plan" lead.
-    assert.match(row(o, 'loyalty').note ?? '', /^Büyüme ve Zincir paketlerinde var; Başlangıç paketine aylık ₺\s?299 ile eklenebilir\.$/);
+    assert.match(row(o, 'loyalty').note ?? '', /^Büyüme ve Franchise paketlerinde var; Başlangıç paketine aylık ₺\s?299 ile eklenebilir\.$/);
     assert.equal(row(o, 'menu').note, 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.');
     assert.equal(row(o, 'loyalty').cta?.kind, 'buy');
   }
@@ -217,7 +224,7 @@ test('card owner: a module that is not sold alone but a bigger plan has', () => 
   const o = buildModuleOverview(input({ ...cardSub('starter'), addonRows: rows }));
   const surveys = row(o, 'surveys');
   assert.equal(surveys.status, 'not_sold');
-  assert.equal(surveys.note, 'Büyüme ve Zincir paketlerinde var.');
+  assert.equal(surveys.note, 'Büyüme ve Franchise paketlerinde var.');
   assert.deepEqual(surveys.cta, { kind: 'plans', label: 'Paketinizi değiştirin', href: '/tr/dashboard/account?section=billing' });
 });
 
@@ -308,7 +315,7 @@ test('package paid during the trial: not sold alone → the plans that have it; 
   const base = cardSub('starter');
   const tr = buildModuleOverview(input({ ...base, user: { plan: 'monthly', trialEndsAt }, addonRows: rows }));
   assert.equal(row(tr, 'surveys').status, 'trial');
-  assert.equal(row(tr, 'surveys').note, 'Deneme sonuna kadar açık; sonra Büyüme ve Zincir paketlerinde var.');
+  assert.equal(row(tr, 'surveys').note, 'Deneme sonuna kadar açık; sonra Büyüme ve Franchise paketlerinde var.');
   const en = buildModuleOverview(input({ ...base, locale: 'en', user: { plan: 'monthly', trialEndsAt } }));
   assert.match(row(en, 'pulseAi').note ?? '', /^On until the trial ends; then you can add it for /);
 });

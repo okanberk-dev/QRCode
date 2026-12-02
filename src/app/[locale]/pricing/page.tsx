@@ -36,7 +36,14 @@ import {
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
-import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatMoney, inEveryPlan } from '@/lib/plan-offer';
+import {
+  addonPriceOn,
+  effectiveMonthlyPrice,
+  formatAddonPrice,
+  formatMoney,
+  inEveryPlan,
+  isPerBusinessPlan,
+} from '@/lib/plan-offer';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { moduleName } from '@/lib/module-addon-copy';
@@ -49,12 +56,12 @@ const META = {
   tr: {
     title: 'Fiyatlandırma: paketler ve 14 gün ücretsiz deneme',
     description:
-      'Buaze paketlerini ve KDV dahil Türk lirası fiyatlarını karşılaştırın. 14 gün ücretsiz deneyin; kredi kartı gerekmez, otomatik çekim yoktur.',
+      'Buaze fiyatları işletme başınadır, franchise için görüşme planlanır. KDV dahil paketleri karşılaştırın; 14 gün ücretsiz deneyin, kredi kartı gerekmez.',
   },
   en: {
     title: 'Pricing: plans and a 14-day free trial',
     description:
-      'Compare Buaze plans and their monthly prices. Try it free for 14 days with no credit card; there is no automatic charge.',
+      'Buaze is priced per business, with a meeting for franchises. Compare the plans and try it free for 14 days with no credit card or automatic charge.',
   },
 } as const;
 
@@ -507,6 +514,17 @@ function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: strin
           price,
           priceCurrency: currency,
           billingDuration: 'P1M',
+          // Per-business pricing (CLAUDE.md §15.2): the price is for one business.
+          ...(isPerBusinessPlan(p)
+            ? {
+                unitText: usd ? 'per business per month' : 'işletme başına aylık',
+                referenceQuantity: {
+                  '@type': 'QuantitativeValue',
+                  value: 1,
+                  unitText: usd ? 'business' : 'işletme',
+                },
+              }
+            : {}),
           ...(usd ? {} : { valueAddedTaxIncluded: true }),
         },
         url,

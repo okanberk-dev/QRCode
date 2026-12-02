@@ -377,9 +377,16 @@ function meetingCta(locale: Locale): ModuleOverviewCta {
   };
 }
 
-/** True when a contact-sales plan includes the module (and the owner is not on it). */
+/**
+ * True when only a contact-sales plan (Franchise) gives the owner the module:
+ * one includes it, and no plan with a price covers the module for the owner's
+ * businesses (per-business plans stop at SELF_SERVE_MAX_BUSINESSES).
+ */
 function inContactPlan(key: PlanModuleKey, input: ModuleOverviewInput): boolean {
-  return plansFor(input.plans, { module: key }).some((p) => p.contactSales && p.id !== input.currentPlan?.id);
+  const owned = Math.max(1, input.ownedBusinesses);
+  const matching = plansFor(input.plans, { module: key });
+  if (!matching.some((p) => p.contactSales && p.id !== input.currentPlan?.id)) return false;
+  return !plansFor(input.plans, { module: key, minBusinesses: owned }).some((p) => !p.contactSales);
 }
 
 function contactCta(name: string, locale: Locale): ModuleOverviewCta {
@@ -490,7 +497,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           ...base,
           status: kind === 'trial' ? 'trial' : 'locked',
           note: kind === 'trial' ? trialNote(way, locale) : lockedNote(way, locale),
-          // No card route at all but Franchise has it: a meeting, not the plan list.
+          // No card route and only Franchise has it: a meeting, not the plan list.
           cta: cta.kind === 'plans' && inContactPlan(key, input) ? meetingCta(locale) : cta,
         };
       }

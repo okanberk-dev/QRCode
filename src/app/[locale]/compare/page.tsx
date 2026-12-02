@@ -136,7 +136,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Maliyet',
           cells: {
-            buaze: { kind: 'text', text: from ? `14 gün ücretsiz; paketler ${from}/ay’dan başlar` : '14 gün ücretsiz' },
+            buaze: { kind: 'text', text: from ? `14 gün ücretsiz; paketler işletme başına ${from}/ay’dan başlar` : '14 gün ücretsiz' },
             qr: { kind: 'text', text: 'Ücretsiz' },
             sheet: { kind: 'text', text: 'Mevcut lisansınız' },
             paper: { kind: 'text', text: 'Baskı maliyeti' },
@@ -210,7 +210,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Cost',
           cells: {
-            buaze: { kind: 'text', text: from ? `14 days free; plans start at ${from}/month` : '14 days free' },
+            buaze: { kind: 'text', text: from ? `14 days free; plans start at ${from}/month per business` : '14 days free' },
             qr: { kind: 'text', text: 'Free' },
             sheet: { kind: 'text', text: 'Your existing licence' },
             paper: { kind: 'text', text: 'Printing costs' },
