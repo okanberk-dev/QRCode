@@ -2,10 +2,8 @@
 --
 -- 1) contact_sales: a plan with no public price; the pricing card asks for a
 --    meeting and there is no card checkout (Franchise). Defaulted FALSE.
--- 2) Growth subscribers keep their business capacity: Growth used to include
---    3 businesses and now includes 1 (each further business costs the plan
---    price), so active / past-due Growth subscriptions get 2 more extra
---    businesses (capped at the new maximum of 9). Runs before the plan update.
+-- 2) Growth subscribers keep the businesses they use (see below); old
+--    Zincir/Scale subscribers become admin-managed. Runs before the plan update.
 -- 3) The three public tiers: Başlangıç and Büyüme priced per business (extra
 --    business price = plan price, up to 10 businesses), Zincir/Scale renamed
 --    Franchise, contact-sales, no list price, no business cap, billed by an
@@ -16,12 +14,41 @@
 
 ALTER TABLE "subscription_plans" ADD COLUMN "contact_sales" BOOLEAN NOT NULL DEFAULT false;
 
+-- Growth subscribers: the plan used to include 3 businesses and now
+-- includes 1. Keep what the owner uses, not the old allowance: extras =
+-- max(current extras, businesses - 1), capped at 9. An owner with one
+-- business keeps renewing at the plan price (no forced extras); an owner
+-- with three gets 2 extras. Open (pending / failed) Growth payments made
+-- before this deploy get the same number, so a late settle stacks on the
+-- subscription instead of reading as a plan change.
+UPDATE "billing_subscriptions" AS s SET
+  "extra_businesses" = LEAST(9, GREATEST(s."extra_businesses",
+    (SELECT count(*)::int FROM "restaurants" r WHERE r."user_id" = s."user_id") - 1)),
+  "updated_at" = NOW()
+WHERE s."status" IN ('active', 'past_due')
+  AND s."subscription_plan_id" IN (
+    SELECT "id" FROM "subscription_plans" WHERE lower(trim("nameEn")) IN ('growth') AND "max_businesses" = 3
+  );
+
+UPDATE "billing_payments" AS p SET
+  "extra_businesses" = LEAST(9, GREATEST(p."extra_businesses",
+    (SELECT count(*)::int FROM "restaurants" r WHERE r."user_id" = p."user_id") - 1))
+WHERE p."status" IN ('pending', 'failed')
+  AND p."subscription_plan_id" IN (
+    SELECT "id" FROM "subscription_plans" WHERE lower(trim("nameEn")) IN ('growth') AND "max_businesses" = 3
+  );
+
+-- Old Zincir / Scale card subscribers move to Franchise, which has no card
+-- checkout. Their period becomes admin-managed (source manual, no auto
+-- renew), so the card renewal button is not offered and the period-end
+-- expiry for card periods does not lock them out; an admin renews them.
 UPDATE "billing_subscriptions" SET
-  "extra_businesses" = LEAST("extra_businesses" + 2, 9),
+  "source" = 'manual',
+  "auto_renew" = false,
   "updated_at" = NOW()
 WHERE "status" IN ('active', 'past_due')
   AND "subscription_plan_id" IN (
-    SELECT "id" FROM "subscription_plans" WHERE lower(trim("nameEn")) IN ('growth') AND "max_businesses" = 3
+    SELECT "id" FROM "subscription_plans" WHERE lower(trim("nameEn")) IN ('franchise', 'scale', 'pro')
   );
 
 -- Starter

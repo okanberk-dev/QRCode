@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isBusinessLimitReached } from '../src/lib/plan-limits';
+import { businessLimitMessage, isBusinessLimitReached } from '../src/lib/plan-limits';
 import { PLAN_CATALOG, businessCountLabel } from '../src/lib/plan-catalog';
 import { toPublicPlan, type AdminPlanRow } from '../src/lib/subscription-plans';
 
@@ -62,4 +62,11 @@ test('public plan: TRY prices on the Turkish page only', () => {
 test('public plan: no checkout until PayNKolay is configured', () => {
   assert.equal(toPublicPlan(row(), 'tr', { checkoutEnabled: false }).checkout, null);
   assert.deepEqual(toPublicPlan(row(), 'tr').checkout, { monthlyTry: 999, yearlyTry: 9990 });
+});
+
+test('limit message never offers an upgrade that adds no businesses', () => {
+  const limit = { maxBusinesses: 1, planNameTr: 'Büyüme', planNameEn: 'Growth', isFree: false, extra: null } as never;
+  assert.doesNotMatch(businessLimitMessage(limit, 'tr'), /yükseltin/);
+  assert.match(businessLimitMessage(limit, 'tr'), /işletme sayınızı seçip/);
+  assert.doesNotMatch(businessLimitMessage(limit, 'en'), /Upgrade/);
 });

@@ -137,3 +137,13 @@ test('catalog migrations only switch the menu on, never off', () => {
     assert.ok(!/(pulse_ai|surveys|loyalty|ai_analytics)_enabled"\s*=\s*FALSE/.test(sql));
   }
 });
+
+test('per-business migration keeps renewals fair and old Zincir card subscribers reachable', () => {
+  const sql = readFileSync(join(MIGRATIONS, '20261211090000_per_business_pricing', 'migration.sql'), 'utf8');
+  // Growth extras follow the businesses the owner uses, never a flat +2.
+  assert.ok(!/"extra_businesses" \+ 2/.test(sql), 'no flat +2 extras');
+  assert.match(sql, /GREATEST\(s\."extra_businesses",\s*\(SELECT count\(\*\)::int FROM "restaurants"/);
+  assert.match(sql, /UPDATE "billing_payments" AS p SET/);
+  // Franchise has no card checkout: old card periods become admin-managed.
+  assert.match(sql, /"source" = 'manual',\s*"auto_renew" = false/);
+});

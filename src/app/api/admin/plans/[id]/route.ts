@@ -209,7 +209,14 @@ export async function PATCH(
     // Subscribers who pay for extra businesses renew with the same number: the
     // add-on cannot drop below what they use or lose its lira price (renewals
     // would have no amount to charge).
-    if (data.maxExtraBusinesses !== undefined || data.extraBusinessPriceTry !== undefined) {
+    // A contact-sales or uncapped plan (Franchise) has no extra-business
+    // add-on to renew: an admin bills it, so the guard does not apply.
+    const nextMaxBusinesses = data.maxBusinesses !== undefined ? data.maxBusinesses : before.maxBusinesses;
+    if (
+      !nextContact &&
+      nextMaxBusinesses != null &&
+      (data.maxExtraBusinesses !== undefined || data.extraBusinessPriceTry !== undefined)
+    ) {
       const inUse = await prisma.billingSubscription.aggregate({
         where: { subscriptionPlanId: id, status: { in: ['active', 'past_due'] }, extraBusinesses: { gt: 0 } },
         _max: { extraBusinesses: true },

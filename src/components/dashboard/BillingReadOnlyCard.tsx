@@ -196,7 +196,11 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   const addonsCopy = billingAddonsCopy(locale);
   const cardStorage = summary?.cardStorage === true;
   // A card subscription that can be renewed or have its card replaced on the review page.
-  const renewable = cardStorage && paidByCard && (summary?.status === 'active' || summary?.status === 'past_due');
+  const renewable =
+    cardStorage &&
+    paidByCard &&
+    summary?.tier?.contactSales !== true &&
+    (summary?.status === 'active' || summary?.status === 'past_due');
   const needsPayment =
     renewable &&
     (summary?.status === 'past_due' ||
@@ -391,8 +395,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
     paynkolayCheckoutHref({ planId, cycle, locale, extra: extras, modules, review: cardStorage });
   const currentCycle =
     summary?.billingCycle === 'monthly' || summary?.billingCycle === 'yearly' ? summary.billingCycle : null;
+  // Franchise is billed by an admin: no card renewal or add-business link.
   const extendHref =
-    paidByCard && summary?.subscriptionPlanId && currentCycle && status === 'active'
+    !onContactPlan && paidByCard && summary?.subscriptionPlanId && currentCycle && status === 'active'
       ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras, currentAddons)
       : null;
   // One more extra business on the plan the owner pays for by card: a new

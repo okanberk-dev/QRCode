@@ -99,7 +99,8 @@ async function handleGET(req: NextRequest) {
   // resolveBillingAmount kanonik tutarı verir; admin `amount` field'ı doluysa
   // override olarak kullanılır (örn. sezonluk indirim).
   const tierRow = subscription?.subscriptionPlan ? toAdminRow(subscription.subscriptionPlan) : null;
-  const tierBilling = tierRow && subscription
+  // A contact-sales plan (Franchise) has no list price: only the admin's amount is shown.
+  const tierBilling = tierRow && subscription && !tierRow.contactSales
     ? resolveBillingAmount(
         tierRow,
         subscription.billingCycle === 'yearly' || subscription.billingCycle === 'monthly'

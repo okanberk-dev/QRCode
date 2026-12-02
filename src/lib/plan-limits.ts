@@ -208,11 +208,11 @@ export function businessLimitMessage(limit: OwnerBusinessLimit, locale: 'tr' | '
     if (atCardLimit) return `${base} For more businesses, book a Franchise meeting from the contact page.`;
     return limit.extra
       ? `${base} Add one more business${tl ? ` (${tl} TL a month each)` : ''}: a new period starts and your unused days carry over.`
-      : `${base} Upgrade your plan to add another.`;
+      : `${base} Choose how many businesses you need on the pricing page and pay by card, or write to us.`;
   }
   const base = `${limit.planNameTr} paketiniz ${limit.maxBusinesses} işletmeyi kapsıyor.`;
   if (atCardLimit) return `${base} Daha fazla işletme için iletişim sayfasından Franchise görüşmesi planlayın.`;
   return limit.extra
     ? `${base} İşletme ekleyebilirsiniz${tl ? ` (işletme başına aylık ${tl} TL)` : ''}: yeni dönem başlar, kullanmadığınız günler aktarılır.`
-    : `${base} Yeni işletme eklemek için paketinizi yükseltin.`;
+    : `${base} Fiyatlar sayfasında işletme sayınızı seçip kartla ödeyebilir ya da bize yazabilirsiniz.`;
 }

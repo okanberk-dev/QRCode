@@ -188,15 +188,19 @@ export async function PUT(
   // existence check; null/empty → clear link (admin "Tier yok" diyebilmeli,
   // legacy enterprise/free row'ları için). undefined → dokunma.
   let subscriptionPlanId: string | null | undefined;
+  // Linking a contact-sales plan (Franchise) makes the period admin-managed:
+  // no card renewal, and the card-period expiry does not end it.
+  let linksContactPlan = false;
   if (body.subscriptionPlanId === null || body.subscriptionPlanId === '') {
     subscriptionPlanId = null;
   } else if (typeof body.subscriptionPlanId === 'string') {
     const sp = await prisma.subscriptionPlan.findUnique({
       where: { id: body.subscriptionPlanId },
-      select: { id: true },
+      select: { id: true, contactSales: true },
     });
     if (!sp) return NextResponse.json({ error: 'invalid_subscription_plan_id' }, { status: 400 });
     subscriptionPlanId = sp.id;
+    linksContactPlan = sp.contactSales;
   }
 
   const status = typeof body.status === 'string' && VALID_STATUS.has(body.status) ? body.status : null;
@@ -286,6 +290,7 @@ export async function PUT(
     ...(subscriptionPlanId !== undefined ? { subscriptionPlanId } : {}),
     ...(periodChanged ? { billingAnchorDay: null } : {}),
     ...(extraBusinesses !== undefined ? { extraBusinesses } : {}),
+    ...(linksContactPlan ? { source: 'manual', autoRenew: false } : {}),
     paymentBrand,
     paymentLast4,
     amount,
