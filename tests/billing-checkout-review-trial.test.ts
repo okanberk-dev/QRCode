@@ -46,10 +46,10 @@ describe('checkout review: projected period during the trial', () => {
     assert.deepEqual(model.period, { from: '2027-03-15T09:00:00.000Z', to: '2027-04-15T09:00:00.000Z' });
   });
 
-  it('starts now once the trial is over or the owner already pays', async () => {
+  it('starts now once the trial is over; an owner who paid during the trial still starts at the trial end', async () => {
     const over = await loadCheckoutReview(await setup({ plan: 'trial', trialEndsAt: new Date('2027-03-01T09:00:00Z') }));
     assert.equal(over.period?.from, '2027-03-10T09:00:00.000Z');
     const paying = await loadCheckoutReview(await setup({ plan: 'monthly', trialEndsAt: new Date('2027-03-15T09:00:00Z') }));
-    assert.equal(paying.period?.from, '2027-03-10T09:00:00.000Z');
+    assert.equal(paying.period?.from, '2027-03-15T09:00:00.000Z');
   });
 });

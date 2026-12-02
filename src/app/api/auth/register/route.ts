@@ -12,6 +12,7 @@ import { recordConsentBatch } from '@/lib/legal/consent';
 import { isSupportedLegalLocale, type LegalLocale } from '@/lib/legal/keys';
 import { createUserSessionForToken } from '@/lib/user-session';
 import { TEAM_MEMBER_PLAN } from '@/lib/workspace-access';
+import { signupAttributionFromBody } from '@/lib/signup-attribution';
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { email, password, name, website, recaptchaToken, locale, inviteToken, marketingConsent } = await req.json();
+    const { email, password, name, website, recaptchaToken, locale, inviteToken, marketingConsent, signupSource } = await req.json();
     const captchaLocale = locale === 'en' ? 'en' : 'tr';
 
     // Honeypot check
@@ -145,6 +146,8 @@ export async function POST(req: NextRequest) {
           name: name?.trim() || null,
           plan: 'trial',
           trialEndsAt,
+          // First-touch attribution (CLAUDE.md §31.6), written once here.
+          ...signupAttributionFromBody(signupSource),
         },
       });
     }

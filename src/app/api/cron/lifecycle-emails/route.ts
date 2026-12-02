@@ -5,6 +5,7 @@ import { runTrialReminders } from '@/lib/trial-reminders';
 import { expireLapsedPaynkolayPeriods } from '@/lib/billing/paynkolay-billing';
 import { moveLapsedOwnersToFree } from '@/lib/free-tier-server';
 import { runPlanEndingReminders } from '@/lib/plan-ending-reminders';
+import { applyModulesAfterPaidTrials } from '@/lib/plan-modules';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -65,11 +66,19 @@ async function handleCron(req: NextRequest) {
     return null;
   });
 
-  const steps = 5;
+  // Owners who paid during the trial keep every module until the trial end;
+  // then their package and paid add-ons apply (src/lib/plan-modules.ts).
+  const paidTrialModules = await applyModulesAfterPaidTrials().catch((err) => {
+    console.error('[lifecycle-emails cron] paid trial modules failed', { code: err instanceof Error ? err.name : 'unknown' });
+    errors.push('paid_trial_modules');
+    return null;
+  });
+
+  const steps = 6;
   if (errors.length === steps) {
     return NextResponse.json({ error: 'cron_failed', failed: errors }, { status: 500 });
   }
-  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, planEnding, lapsedCardPeriods, freePlan, failed: errors });
+  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, planEnding, lapsedCardPeriods, freePlan, paidTrialModules, failed: errors });
 }
 
 export const GET = withCronGuard('/api/cron/lifecycle-emails', handleCron);

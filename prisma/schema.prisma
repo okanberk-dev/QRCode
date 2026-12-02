@@ -75,6 +75,13 @@ model User {
   /// reCAPTCHA Enterprise score of the last assessed sign-in (login, register, Google). Checkout gate (CLAUDE.md §44).
   lastLoginRiskScore        Float?    @map("last_login_risk_score")
   lastLoginRiskAt           DateTime? @map("last_login_risk_at")
+  /// First-touch sign-up attribution (CLAUDE.md §31.6): short labels only, never a full URL,
+  /// query string, IP or personal data. Written once when the owner account is created.
+  signupSource              String?   @map("signup_source")
+  signupMedium              String?   @map("signup_medium")
+  signupCampaign            String?   @map("signup_campaign")
+  signupReferrerHost        String?   @map("signup_referrer_host")
+  signupLandingPath         String?   @map("signup_landing_path")
   createdAt                 DateTime  @default(now()) @map("created_at")
   updatedAt                 DateTime  @updatedAt @map("updated_at")
 

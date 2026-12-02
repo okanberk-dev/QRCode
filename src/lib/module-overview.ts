@@ -14,6 +14,10 @@
  *   `addon` (button removes it); sold as an add-on → `available` (button adds
  *   it); otherwise `not_sold` (a bigger plan has it, or write to us).
  * - Active manual (admin-billed) package: `included`, or `not_sold` + write to us.
+ * - Package paid during the trial (User.trialEndsAt still ahead): the package
+ *   starts at the trial end, so `isTrial` stays true and the modules outside
+ *   the package and add-ons are `trial` ("on until the trial ends; then …"),
+ *   with the same add-on / plan / write-to-us button.
  * - Google review management is never sold alone: `access_gated` unless the
  *   package includes it.
  * - Team members and viewers see the same statuses without buttons.
@@ -371,6 +375,22 @@ function contactCta(name: string, locale: Locale): ModuleOverviewCta {
   };
 }
 
+/**
+ * A module outside the package of an owner who paid during the trial: on until
+ * the trial ends, then the add-on price, the plans that have it, or write to us.
+ */
+function paidTrialNote(way: { addonPrice?: string; plans?: readonly string[] }, locale: Locale): string {
+  const plans = way.plans ?? [];
+  if (locale === 'tr') {
+    if (way.addonPrice) return `Deneme sonuna kadar açık; sonra aylık ${way.addonPrice} ile ekleyebilirsiniz.`;
+    if (plans.length > 0) return `Deneme sonuna kadar açık; sonra ${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)} var.`;
+    return 'Deneme sonuna kadar açık; sonra paketinize eklemek için bize yazın.';
+  }
+  if (way.addonPrice) return `On until the trial ends; then you can add it for ${way.addonPrice}/mo.`;
+  if (plans.length > 0) return `On until the trial ends; after that it is included in ${enPlans(plans)}.`;
+  return 'On until the trial ends; after that, write to us to add it to your plan.';
+}
+
 const OWNER_CAN_ADD: Record<Locale, string> = {
   tr: 'İşletme sahibi ekleyebilir.',
   en: 'The business owner can add it.',
@@ -387,6 +407,15 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
 
   // Paid package: what it includes and which add-ons it holds / sells.
   const current = input.currentPlan;
+  // Paid during the trial: the package starts at the trial end; until then
+  // every trial module stays on (src/lib/plan-modules.ts trialStillRunning).
+  const paidTrialEnd = toDate(input.user?.trialEndsAt ?? null);
+  const paidTrial =
+    (kind === 'card' || kind === 'manual') &&
+    input.subscription?.status === 'active' &&
+    !!current?.modulesManaged &&
+    !!paidTrialEnd &&
+    paidTrialEnd.getTime() > now.getTime();
   const included = new Set<string>(
     kind === 'card' || kind === 'manual'
       ? current?.modulesManaged
@@ -476,9 +505,10 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
         const offerPrice = `${formatAddonPrice(offer, locale)}${per}`;
         row = {
           ...base,
-          status: 'available',
-          note:
-            locale === 'tr'
+          status: paidTrial ? 'trial' : 'available',
+          note: paidTrial
+            ? paidTrialNote({ addonPrice: formatAddonPrice(offer, locale) }, locale)
+            : locale === 'tr'
               ? 'Tüm işletmelerinizde açılır; ödemede paketiniz bu modülle yeni dönem başlatır, kalan günlerinizin değeri yeni döneme eklenir.'
               : 'It turns on for all your businesses; the payment starts a new period of your plan with this module, and the value of your remaining days carries over.',
           cta: { kind: 'buy', label: locale === 'tr' ? `Ekleyin · ${offerPrice}` : `Add · ${offerPrice}`, href: offer.href },
@@ -494,8 +524,12 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
         if (bigger.length > 0) {
           row = {
             ...base,
-            status: 'not_sold',
-            note: locale === 'tr' ? `${joinPlanNames(bigger, 'tr')} ${trPlanWord(bigger.length)} var.` : `Included in ${enPlans(bigger)}.`,
+            status: paidTrial ? 'trial' : 'not_sold',
+            note: paidTrial
+              ? paidTrialNote({ plans: bigger }, locale)
+              : locale === 'tr'
+                ? `${joinPlanNames(bigger, 'tr')} ${trPlanWord(bigger.length)} var.`
+                : `Included in ${enPlans(bigger)}.`,
             cta: {
               kind: 'plans',
               label: locale === 'tr' ? 'Paketinizi değiştirin' : 'Change plan',
@@ -505,8 +539,12 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
         } else {
           row = {
             ...base,
-            status: 'not_sold',
-            note: locale === 'tr' ? 'Paketinize eklemek için bize yazın.' : 'Write to us to add it to your plan.',
+            status: paidTrial ? 'trial' : 'not_sold',
+            note: paidTrial
+              ? paidTrialNote({}, locale)
+              : locale === 'tr'
+                ? 'Paketinize eklemek için bize yazın.'
+                : 'Write to us to add it to your plan.',
             cta: contactCta(name, locale),
           };
         }
@@ -524,9 +562,10 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
     return row;
   });
 
-  const isTrial = kind === 'trial';
+  const isTrial = kind === 'trial' || paidTrial;
+  const shownTrialEnd = paidTrial ? paidTrialEnd : trialEnd;
   const trialDaysLeft =
-    isTrial && trialEnd ? Math.max(0, Math.ceil((trialEnd.getTime() - now.getTime()) / DAY_MS)) : null;
+    isTrial && shownTrialEnd ? Math.max(0, Math.ceil((shownTrialEnd.getTime() - now.getTime()) / DAY_MS)) : null;
   const planName =
     kind === 'card' || kind === 'manual'
       ? current?.name ?? null

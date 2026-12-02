@@ -92,18 +92,28 @@ function SummaryCard({ overview, locale }: { overview: ModuleOverview; locale: '
           : isTr
             ? `Deneme süreniz ${days} gün daha`
             : `${days} ${days === 1 ? 'day' : 'days'} left in your trial`;
-    body = isTr
-      ? 'Deneme süresince modüllerin hepsi açık (Google yanıtları hariç). Deneme bitince seçtiğiniz paketteki modüller açık kalır, diğerlerini aylık ücretle ekleyebilirsiniz.'
-      : 'During the trial every module is on (except Google replies). After the trial the modules in the plan you choose stay on, and you can add the others for a monthly fee.';
-    if (owner) {
-      // Settle applies the paid plan's modules at once, even though the paid period starts at the trial end.
-      body = `${body} ${
-        isTr
-          ? 'Deneme sırasında ödeme yaparsanız satın almadığınız modüller hemen kapanır; ödenen dönem deneme bitince başlar.'
-          : 'If you pay during the trial, the modules you do not buy turn off right away; the paid period starts when the trial ends.'
-      }`;
+    if (overview.planName) {
+      // Paid during the trial: the package starts when the trial ends (src/lib/plan-modules.ts).
+      body = isTr
+        ? `${overview.planName} paketiniz deneme bitince başlar. O zamana kadar modüllerin hepsi açık (Google yanıtları hariç); sonra paketinizdeki ve ek aldığınız modüller açık kalır.`
+        : `Your ${overview.planName} plan starts when the trial ends. Until then every module is on (except Google replies); after it, the modules in your plan and your add-ons stay on.`;
+    } else {
+      body = isTr
+        ? 'Deneme süresince modüllerin hepsi açık (Google yanıtları hariç). Deneme bitince seçtiğiniz paketteki modüller açık kalır, diğerlerini aylık ücretle ekleyebilirsiniz.'
+        : 'During the trial every module is on (except Google replies). After the trial the modules in the plan you choose stay on, and you can add the others for a monthly fee.';
+      if (owner) {
+        body = `${body} ${
+          isTr
+            ? 'Deneme sırasında ödeme yaparsanız modüller deneme sonuna kadar açık kalır; paketiniz deneme bitince başlar.'
+            : 'If you pay during the trial, every module stays on until the trial ends; your plan starts when it ends.'
+        }`;
+      }
     }
-    action = owner ? { label: isTr ? 'Paketleri karşılaştırın' : 'Compare plans', href: pricingHref } : null;
+    action = owner
+      ? overview.planName
+        ? { label: isTr ? 'Faturalama' : 'Billing', href: billingHref }
+        : { label: isTr ? 'Paketleri karşılaştırın' : 'Compare plans', href: pricingHref }
+      : null;
   } else if (locked) {
     icon = <Lock size={18} aria-hidden="true" />;
     title = isTr ? 'Modülleri açmak için paket seçin' : 'Choose a plan to turn modules on';

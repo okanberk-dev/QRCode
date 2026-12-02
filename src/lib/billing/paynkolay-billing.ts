@@ -64,37 +64,19 @@ export function nextPeriod(
 }
 
 /**
- * Paying during the trial keeps the remaining trial days: the paid period
- * starts when the trial ends. Returns that start (the trial end) for an owner
- * still on the trial with days left, null otherwise. Paid owners changing plan
- * are not affected (their period restarts from now, as before).
+ * Start of a new or changed plan's period (§11.2 e). While the owner's trial
+ * end is still ahead (a first payment on the trial, or an add-on or plan
+ * change made after paying during the trial) the period starts at the trial
+ * end plus `creditDays`: the remaining trial days and the trial modules are
+ * kept, and applyModulesAfterPaidTrial applies the plan at the trial end.
+ * Otherwise it starts after `creditDays` from now, or null (now).
+ * `creditDays` comes from planChangeCreditDays, which counts the unused days
+ * from the same point (the later of now and the trial end).
  */
-export function trialCarryOverStart(
-  owner: { plan: string | null; trialEndsAt: Date | null } | null,
-  now: Date,
-): Date | null {
-  if (!owner || owner.plan !== 'trial' || !owner.trialEndsAt) return null;
-  return owner.trialEndsAt.getTime() > now.getTime() ? owner.trialEndsAt : null;
-}
-
-/**
- * A new or changed plan settled for an owner whose trial end is still ahead,
- * but the new period does NOT start at it (`trialStart` null: the owner is
- * already paying, so the period restarts now, plus any carried-over days).
- * From then on every day from now is paid for, so the trial end must be
- * cleared: planChangeCreditDays floors paid time at the trial end, and a
- * stale trial end would drop the days between now and it on the next plan
- * change. The first change after paying during the trial still sees the
- * trial end (the period it replaces started there), which is the floor it
- * needs; the clear happens in that same settlement.
- */
-export function planChangeTrialEndReset(
-  owner: { trialEndsAt: Date | null } | null,
-  trialStart: Date | null,
-  now: Date,
-): boolean {
-  if (trialStart || !owner?.trialEndsAt) return false;
-  return owner.trialEndsAt.getTime() > now.getTime();
+export function planChangePeriodStart(trialEndsAt: Date | null | undefined, creditDays: number, now: Date): Date | null {
+  const days = Math.max(0, Math.trunc(creditDays) || 0);
+  if (trialEndsAt && trialEndsAt.getTime() > now.getTime()) return new Date(trialEndsAt.getTime() + days * DAY_MS);
+  return days > 0 ? new Date(now.getTime() + days * DAY_MS) : null;
 }
 
 /** Days in a period, for converting money into days (a month is 365/12 days). */
@@ -121,7 +103,7 @@ export interface PlanChangeCreditInput {
   now: Date;
   /**
    * The owner's trial end. A period paid during the trial starts there
-   * (trialCarryOverStart), so the days before it were never paid for and are
+   * (planChangePeriodStart), so the days before it were never paid for and are
    * not carried over.
    */
   trialEndsAt?: Date | null;
@@ -429,8 +411,6 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
     let period: { renewsAt: Date; anchorDay: number } | null = null;
     let refundReason: string | null = null;
     let refundAmountMinor: number | null = null;
-    // Set when the new period does not start at the trial end (planChangeTrialEndReset).
-    let clearTrialEnd = false;
 
     const activeAndPaidAhead = current?.status === 'active' && !!current.renewsAt && current.renewsAt.getTime() > now.getTime();
 
@@ -502,11 +482,12 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         const anchor = sameCycle ? anchorFor(current.billingAnchorDay, current.renewsAt) : null;
         period = nextPeriod(cycle, current.renewsAt, now, anchor);
       } else {
-        // New or changed plan: restart from now with a fresh anchor day — or, for an owner paying during the
-        // trial, from the trial end (the remaining trial days are kept). A paying owner changing plan keeps the
-        // value of the unused days of the running period as extra days (planChangeCreditDays).
-        const owner = await tx.user.findUnique({ where: { id: payment.userId }, select: { plan: true, trialEndsAt: true } });
-        const creditStart = planChangeCreditStart({
+        // New or changed plan: restart from now with a fresh anchor day — or, while the owner's trial end is
+        // still ahead (paying on the trial, or changing plan / add-ons after paying during it), from the trial
+        // end, so the remaining trial days and modules are kept. A paying owner changing plan keeps the value
+        // of the unused days of the running period as extra days (planChangeCreditDays).
+        const owner = await tx.user.findUnique({ where: { id: payment.userId }, select: { trialEndsAt: true } });
+        const creditDays = planChangeCreditDays({
           current: current
             ? { ...current, amount: current.amount == null ? null : Number(current.amount) }
             : null,
@@ -515,9 +496,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
           now,
           trialEndsAt: owner?.trialEndsAt ?? null,
         });
-        const trialStart = trialCarryOverStart(owner, now);
-        period = nextPeriod(cycle, trialStart ?? creditStart, now);
-        clearTrialEnd = planChangeTrialEndReset(owner, trialStart, now);
+        period = nextPeriod(cycle, planChangePeriodStart(owner?.trialEndsAt, creditDays, now), now);
       }
       // The owner paid (another plan or cycle) while holding an open renewal of the old period (D19,
       // checkout of any intent): that renewal is resolved by this payment. Without this it would stay
@@ -594,11 +573,11 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
           select: { userId: true },
         });
       }
-      // `User.plan` drives the trial gate and quotas (§15.2). A trial end that the new period no longer starts
-      // at is cleared, so a later plan change counts the paid days from now (planChangeTrialEndReset).
+      // `User.plan` drives the trial gate and quotas (§15.2). User.trialEndsAt is kept: the period starts at it
+      // (planChangePeriodStart) and applyModulesAfterPaidTrial clears it once the plan is applied.
       await tx.user.update({
         where: { id: payment.userId },
-        data: { plan: cycle, ...(clearTrialEnd ? { trialEndsAt: null } : {}) },
+        data: { plan: cycle },
         select: { id: true },
       });
     }
@@ -668,7 +647,8 @@ export async function settlePaynkolayPayment(
   for (const alert of outcome.alerts) deps.capture(alert.message, alert.fingerprint, alert.extra);
   if (outcome.alerts.length > 0) billingLog('warn', 'settle.alert', { paymentId, reason: outcome.alerts[0].fingerprint });
   if (outcome.periodGranted && outcome.userId) {
-    // Plan modules follow the paid plan; a failure here must not undo the payment.
+    // Plan modules follow the paid plan; a failure here must not undo the payment. Paid during the trial: no-op,
+    // the trial modules stay on until User.trialEndsAt and applyModulesAfterPaidTrial applies the plan then.
     try {
       await deps.applyPlanModules(outcome.userId);
     } catch (err) {

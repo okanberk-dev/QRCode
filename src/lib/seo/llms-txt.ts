@@ -1,4 +1,206 @@
-# Buaze — site overview for AI systems
+import { PLAN_CATALOG, type CatalogPlan } from '@/lib/plan-catalog';
+import { MODULE_ADDON_CATALOG, moduleAddonPrices } from '@/lib/module-addons';
+
+/**
+ * /llms.txt (site overview for AI systems). Client-safe, no Prisma: the route
+ * (src/app/llms.txt/route.ts) loads the prices and calls `buildLlmsTxt`. Plan
+ * prices, the extra-business price and the add-on module prices come from the
+ * database (CLAUDE.md §15.2, §5.2); `catalogLlmsPrices()` is the fallback.
+ * Everything else is the fixed text below. Admin plan and module price saves
+ * revalidate /llms.txt (revalidatePricing).
+ */
+
+export type LlmsPlanKey = CatalogPlan['key'];
+
+export interface LlmsPlan {
+  /** Catalogue plan this row matches (by English name), null = admin-made plan. */
+  key: LlmsPlanKey | null;
+  nameTr: string;
+  nameEn: string;
+  descriptionEn: string;
+  /** Monthly TL price that is charged (discount applied). */
+  monthlyTry: number;
+  maxBusinesses: number | null;
+  /** Monthly TL price of one extra business, null = no extra businesses. */
+  extraTry: number | null;
+  maxExtra: number;
+}
+
+export interface LlmsAddon {
+  /** Module key (PLAN_MODULES); picks the wording, `nameEn` is the fallback. */
+  key?: string;
+  nameEn: string;
+  monthlyTry: number;
+}
+
+export interface LlmsPrices {
+  plans: LlmsPlan[];
+  addons: LlmsAddon[];
+}
+
+const ADDON_PHRASE: Record<string, string> = {
+  googleReviews: 'Google review replies',
+  pulseAi: 'Pulse AI reply drafts',
+  aiAnalytics: 'AI analytics',
+  menu: 'the digital menu',
+  surveys: 'surveys',
+  loyalty: 'the loyalty card',
+  externalPlatforms: 'non-Google review platforms',
+};
+
+const PLAN_SUMMARY: Record<LlmsPlanKey, string> = {
+  starter: 'QR codes, 10 review platforms, alerts, replies with templates, analytics, QR menu.',
+  growth:
+    'Everything in Starter plus Pulse AI reply drafts, AI analytics, surveys and the digital loyalty card.',
+  scale:
+    "Everything in Growth plus Google review replies (subject to Google's access approval) and priority support.",
+};
+
+/** Catalogue plan for an English plan name ("Starter", "Pro" → scale), or null. */
+export function catalogKeyForName(nameEn: string): LlmsPlanKey | null {
+  const name = nameEn.trim().toLowerCase();
+  return PLAN_CATALOG.find((p) => p.matchNames.includes(name))?.key ?? null;
+}
+
+/** Prices from the code catalogue (fresh database or a database error). */
+export function catalogLlmsPrices(): LlmsPrices {
+  return {
+    plans: PLAN_CATALOG.map((p) => ({
+      key: p.key,
+      nameTr: p.nameTr,
+      nameEn: p.nameEn,
+      descriptionEn: p.descriptionEn,
+      monthlyTry: p.priceTry,
+      maxBusinesses: p.maxBusinesses,
+      extraTry: p.extraBusinessPriceTry,
+      maxExtra: p.maxExtraBusinesses ?? 0,
+    })),
+    addons: moduleAddonPrices(MODULE_ADDON_CATALOG).map((a) => ({ key: a.key, nameEn: a.nameEn, monthlyTry: a.monthlyTry })),
+  };
+}
+
+export function formatTl(amount: number): string {
+  return `${amount.toLocaleString('en-US')} TL`;
+}
+
+function businesses(n: number): string {
+  return n === 1 ? '1 business' : `${n} businesses`;
+}
+
+function joinAnd(items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+function planLabel(p: LlmsPlan): string {
+  return p.nameTr && p.nameEn && p.nameTr !== p.nameEn ? `${p.nameTr} (${p.nameEn})` : p.nameTr || p.nameEn;
+}
+
+/** Plain word wrap at `width`; continuation lines get `indent`. */
+export function wrapText(text: string, width = 95, indent = ''): string {
+  // "499 TL/month" never breaks between the number and "TL".
+  const words = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .reduce<string[]>((acc, w) => {
+      if (/^TL\b/.test(w) && acc.length > 0) acc[acc.length - 1] += ` ${w}`;
+      else acc.push(w);
+      return acc;
+    }, []);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const prefix = lines.length === 0 ? '' : indent;
+    if (line && prefix.length + line.length + 1 + word.length > width) {
+      lines.push(prefix + line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push((lines.length === 0 ? '' : indent) + line);
+  return lines.join('\n');
+}
+
+function sellable(prices: LlmsPrices): LlmsPrices {
+  return {
+    plans: prices.plans.filter((p) => Number.isFinite(p.monthlyTry) && p.monthlyTry > 0),
+    addons: prices.addons.filter((a) => Number.isFinite(a.monthlyTry) && a.monthlyTry > 0),
+  };
+}
+
+function hasExtras(p: LlmsPlan): p is LlmsPlan & { extraTry: number } {
+  return p.extraTry != null && p.extraTry > 0 && p.maxExtra > 0 && p.maxBusinesses != null;
+}
+
+function extrasSentence(plans: LlmsPlan[]): string | null {
+  const withExtras = plans.filter(hasExtras);
+  if (withExtras.length === 0) return null;
+  const totals = withExtras.map((p) => String((p.maxBusinesses ?? 0) + p.maxExtra));
+  const samePrice = withExtras.every((p) => p.extraTry === withExtras[0].extraTry);
+  const yearly = 'with yearly payment an extra business costs 10 months.';
+  if (samePrice) {
+    const where = withExtras.length === plans.length ? 'every plan' : joinAnd(withExtras.map((p) => p.nameTr));
+    const ups = joinAnd(withExtras.map((p) => `up to ${p.maxExtra} on ${p.nameTr}`));
+    return `Extra businesses can be added to ${where} for ${formatTl(withExtras[0].extraTry)}/month each: ${ups} (${joinAnd(totals)} businesses in total); ${yearly}`;
+  }
+  const each = joinAnd(withExtras.map((p) => `${formatTl(p.extraTry)}/month each on ${p.nameTr} (up to ${p.maxExtra})`));
+  return `Extra businesses can be added: ${each}; ${yearly}`;
+}
+
+function modulesSentence(addons: LlmsAddon[]): string {
+  const base =
+    "Modules a plan does not include (for example Pulse AI, AI analytics, the loyalty card or surveys on Başlangıç) can be added one by one for a monthly price on a card-paid plan; they switch on for all of the account's businesses.";
+  if (addons.length === 0) return `${base} Module prices are on the pricing page.`;
+  const list = joinAnd(addons.map((a) => `${(a.key && ADDON_PHRASE[a.key]) || a.nameEn} ${formatTl(a.monthlyTry)}`));
+  return `${base} Monthly prices: ${list}.`;
+}
+
+function planLines(prices: LlmsPrices): string {
+  const out: string[] = [];
+  for (const p of prices.plans) {
+    const limit = p.maxBusinesses == null ? 'no business limit' : businesses(p.maxBusinesses);
+    const summary = (p.key ? PLAN_SUMMARY[p.key] : p.descriptionEn.trim()) || '';
+    out.push(wrapText(`- ${planLabel(p)}: ${formatTl(p.monthlyTry)}/month, ${limit}. ${summary}`.trim(), 95, '  '));
+  }
+  const extras = extrasSentence(prices.plans);
+  if (extras) out.push(wrapText(extras));
+  out.push(wrapText(modulesSentence(prices.addons)));
+  return out.join('\n');
+}
+
+function costAnswer(prices: LlmsPrices): string {
+  const plans = joinAnd(
+    prices.plans.map((p) => {
+      const limit = p.maxBusinesses == null ? 'no business limit' : businesses(p.maxBusinesses);
+      return `${p.nameEn || p.nameTr} ${formatTl(p.monthlyTry)}/month (${limit})`;
+    }),
+  );
+  const withExtras = prices.plans.filter(hasExtras);
+  const extras =
+    withExtras.length === 0
+      ? ''
+      : withExtras.every((p) => p.extraTry === withExtras[0].extraTry)
+        ? `each extra business is ${formatTl(withExtras[0].extraTry)}/month, `
+        : 'extra businesses are priced per plan, ';
+  const cheapestAddon = prices.addons.reduce<number | null>((min, a) => (min == null || a.monthlyTry < min ? a.monthlyTry : min), null);
+  const modules =
+    cheapestAddon == null
+      ? 'modules a plan does not include can be added separately'
+      : `modules a plan does not include can be added separately (from ${formatTl(cheapestAddon)}/month)`;
+  const text = plans
+    ? `A 14-day free trial needs no credit card and never charges automatically. Plans: ${plans}; ${extras}${modules}, and a yearly payment equals 10 months. Details are on the pricing page.`
+    : 'A 14-day free trial needs no credit card and never charges automatically. Plans and prices are on the pricing page.';
+  return wrapText(text);
+}
+
+/** The full llms.txt text. Plans with no TL price and unsold modules are left out. */
+export function buildLlmsTxt(input: LlmsPrices): string {
+  const prices = sellable(input);
+  return LLMS_TEMPLATE.replace('{{PLAN_LINES}}', planLines(prices)).replace('{{COST_ANSWER}}', costAnswer(prices));
+}
+
+const LLMS_TEMPLATE = `# Buaze — site overview for AI systems
 
 ## What is Buaze?
 Buaze (www.buaze.com) is a QR feedback and online reputation tool for local businesses:
@@ -55,18 +257,7 @@ digital menu, surveys and the loyalty card are on during the trial. Card payment
 lira (PayNKolay); each payment opens one month or one year, and the account is not charged again
 by itself. A yearly payment equals 10 months. Turkish lira prices include VAT; the English
 pricing page shows USD for reference.
-- Başlangıç (Starter): 499 TL/month, 1 business. QR codes, 10 review platforms, alerts, replies
-  with templates, analytics, QR menu.
-- Büyüme (Growth): 999 TL/month, 3 businesses. Everything in Starter plus Pulse AI reply
-  drafts, AI analytics, surveys and the digital loyalty card.
-- Zincir (Scale): 2,499 TL/month, 10 businesses. Everything in Growth plus Google review
-  replies (subject to Google's access approval) and priority support.
-Extra businesses can be added to every plan for 500 TL/month each: up to 2 on Başlangıç, up to 6
-on Büyüme and up to 20 on Zincir (3, 9 and 30 businesses in total); with yearly payment an extra
-business costs 10 months.
-Modules a plan does not include (for example Pulse AI, AI analytics, the loyalty card or
-surveys on Başlangıç) can be added one by one for a monthly price on a card-paid plan; they
-switch on for all of the account's businesses. Module prices are on the pricing page.
+{{PLAN_LINES}}
 Changing plan, the number of businesses or the modules during a paid period keeps the value of
 the unused days as extra days on the new plan.
 Free plan: when the trial or a paid period ends without payment, an account with one business
@@ -151,10 +342,7 @@ Yandex, Yelp and Foursquare. It does not import those platforms' reviews.
 → https://www.buaze.com/en/kvkk
 
 ### What does Buaze cost?
-A 14-day free trial needs no credit card and never charges automatically. Plans: Starter
-499 TL/month (1 business), Growth 999 TL/month (3 businesses), Scale 2,499 TL/month (10
-businesses); each extra business is 500 TL/month, modules a plan does not include can be added
-separately, and a yearly payment equals 10 months. Details are on the pricing page.
+{{COST_ANSWER}}
 → https://www.buaze.com/en/pricing
 
 ## Contact
@@ -163,3 +351,4 @@ separately, and a yearly payment equals 10 months. Details are on the pricing pa
 - Location: Istanbul, Türkiye
 - Support hours: weekdays 09:00–18:00 (Turkey time); replies usually within one business day
 - Last updated: 2026-12-02
+`;

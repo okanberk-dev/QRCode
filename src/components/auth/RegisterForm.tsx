@@ -15,6 +15,7 @@ import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
 import { readNextParam, withNext } from '@/lib/safe-next';
 import { TRIAL_FACTS } from '@/lib/company-constants';
+import { signupTouchForRegister } from '@/lib/signup-source';
 
 function GoogleIcon({ size = 16 }: { size?: number }) {
   return (
@@ -122,7 +123,7 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
       res = await fetch('/api/auth/google', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken, recaptchaToken, locale }),
+        body: JSON.stringify({ idToken, recaptchaToken, locale, signupSource: signupTouchForRegister() }),
       });
       data = await res.json();
     } catch {
@@ -262,6 +263,8 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
           ...form,
           recaptchaToken,
           locale,
+          // First-touch attribution (CLAUDE.md §31.6): short labels only.
+          signupSource: signupTouchForRegister(),
           // Stage 31b §38.108 — opsiyonel ETK m.6 ticari ileti opt-in.
           // Default false (KVKK Açık Rıza + GDPR Art.7); kullanıcı checkbox
           // ile bilinçli olarak işaretlerse server `recordConsent` log atar.

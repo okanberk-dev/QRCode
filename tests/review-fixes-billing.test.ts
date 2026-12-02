@@ -24,9 +24,8 @@ import {
 import { parseCheckoutForm, parseExtraBusinessesParam } from '../src/lib/billing/checkout-post';
 import {
   planChangeCreditDays,
-  planChangeTrialEndReset,
+  planChangePeriodStart,
   settlePaynkolayPayment,
-  trialCarryOverStart,
   type PlanChangeCreditInput,
   type SettleDeps,
 } from '../src/lib/billing/paynkolay-billing';
@@ -175,44 +174,31 @@ describe('saved-card checkout: extra businesses parameter', () => {
   });
 });
 
-// ── Finding 18: a stale trial end after a plan change ──────────────────────
+// ── Finding 18: a plan change after paying during the trial keeps the trial ─
 
 describe('plan change after paying during the trial', () => {
   const t0 = new Date('2027-05-01T09:00:00Z');
   const trialEnd = new Date(t0.getTime() + 10 * DAY);
 
-  it('planChangeTrialEndReset: only when the new period does not start at a future trial end', () => {
-    // Still on the trial: the period starts at the trial end, nothing to clear.
-    const trialing = { plan: 'trial', trialEndsAt: trialEnd };
-    assert.equal(planChangeTrialEndReset(trialing, trialCarryOverStart(trialing, t0), t0), false);
-    // Already paying, trial end ahead: the period restarts now, so the trial end goes.
-    const paying = { plan: 'monthly', trialEndsAt: trialEnd };
-    assert.equal(planChangeTrialEndReset(paying, trialCarryOverStart(paying, t0), t0), true);
-    // Trial end in the past or missing: nothing to clear.
-    assert.equal(planChangeTrialEndReset({ trialEndsAt: new Date(t0.getTime() - DAY) }, null, t0), false);
-    assert.equal(planChangeTrialEndReset({ trialEndsAt: null }, null, t0), false);
-    assert.equal(planChangeTrialEndReset(null, null, t0), false);
+  it('planChangePeriodStart: a future trial end is the start for paying and trialing owners alike', () => {
+    assert.equal(planChangePeriodStart(trialEnd, 0, t0)?.toISOString(), trialEnd.toISOString());
+    assert.equal(planChangePeriodStart(trialEnd, 4, t0)?.toISOString(), new Date(trialEnd.getTime() + 4 * DAY).toISOString());
+    // Trial end in the past or missing: from now (plus the carried-over days).
+    assert.equal(planChangePeriodStart(new Date(t0.getTime() - DAY), 0, t0), null);
+    assert.equal(planChangePeriodStart(null, 3, t0)?.toISOString(), new Date(t0.getTime() + 3 * DAY).toISOString());
   });
 
-  it('the second change counts every paid day once the trial end is cleared; the first still uses the floor', () => {
-    const base = (now: Date, renewsAt: Date, amount: number): PlanChangeCreditInput => ({
-      current: { source: 'paynkolay', status: 'active', renewsAt, amount, currency: 'TRY', billingCycle: 'monthly' },
+  it('a change during the trial counts the paid days from the trial end only', () => {
+    const day1 = new Date(t0.getTime() + DAY);
+    const periodEnd = new Date(trialEnd.getTime() + (365 / 12) * DAY);
+    const input: PlanChangeCreditInput = {
+      current: { source: 'paynkolay', status: 'active', renewsAt: periodEnd, amount: 999, currency: 'TRY', billingCycle: 'monthly' },
       newAmount: 1497,
       newCycle: 'monthly',
-      now,
-    });
-    // First change (day 1): the running period started at the trial end, the floor keeps days 1–10 out.
-    const day1 = new Date(t0.getTime() + DAY);
-    const firstPeriodEnd = new Date(trialEnd.getTime() + (365 / 12) * DAY);
-    const first = base(day1, firstPeriodEnd, 999);
-    assert.ok(planChangeCreditDays({ ...first, trialEndsAt: trialEnd }) < planChangeCreditDays(first));
-    // Second change (day 2) on a period that restarted on day 1: every day from now is paid for.
-    const day2 = new Date(t0.getTime() + 2 * DAY);
-    const secondPeriodEnd = new Date(day1.getTime() + 55 * DAY);
-    const second = base(day2, secondPeriodEnd, 1248);
-    const withStale = planChangeCreditDays({ ...second, trialEndsAt: trialEnd });
-    const cleared = planChangeCreditDays({ ...second, trialEndsAt: null });
-    assert.ok(cleared > withStale, `cleared ${cleared} > stale ${withStale}`);
+      now: day1,
+    };
+    // The trial days (day 1–10) were never paid for: fewer days than counting from now.
+    assert.ok(planChangeCreditDays({ ...input, trialEndsAt: trialEnd }) < planChangeCreditDays(input));
   });
 });
 
@@ -220,7 +206,7 @@ const url = process.env.TEST_DATABASE_URL?.trim();
 const liveRef = process.env.BILLING_LIVE_DB_REF?.trim();
 const skip = !url ? 'TEST_DATABASE_URL not set' : liveRef && url.includes(liveRef) ? 'refusing the production database' : false;
 
-describe('settlement clears a stale trial end (PostgreSQL)', { skip }, () => {
+describe('settlement keeps the trial end on a change during the trial (PostgreSQL)', { skip }, () => {
   let db: PrismaClient;
   const suffix = Math.random().toString(36).slice(2, 10);
   const hmac = loadHmacKeys({ BILLING_HMAC_KEY: randomTestKey() });
@@ -269,7 +255,7 @@ describe('settlement clears a stale trial end (PostgreSQL)', { skip }, () => {
     await db.$disconnect();
   });
 
-  it('paying during the trial keeps the trial end; a later plan change clears it', async () => {
+  it('paying during the trial keeps the trial end; a change during the trial keeps it too', async () => {
     const t0 = new Date('2027-05-01T09:00:00Z');
     const trialEnd = new Date(t0.getTime() + 10 * DAY);
     const u = await db.user.create({
@@ -283,15 +269,19 @@ describe('settlement clears a stale trial end (PostgreSQL)', { skip }, () => {
         select: { id: true },
       });
     const trialEndOf = async () => (await db.user.findUnique({ where: { id: u.id }, select: { trialEndsAt: true } }))?.trialEndsAt;
+    const renewsAtOf = async () => (await db.billingSubscription.findUnique({ where: { userId: u.id }, select: { renewsAt: true } }))?.renewsAt;
 
     // Day 0, on the trial: the period starts at the trial end, which stays.
     assert.equal(await settlePaynkolayPayment((await pay(0, 99900)).id, ok(`R0-${suffix}`, 99900), deps(t0)), 'succeeded');
     assert.equal((await trialEndOf())?.toISOString(), trialEnd.toISOString());
+    const firstEnd = await renewsAtOf();
 
-    // Day 1, one extra business (a plan change): the period restarts with carried-over days; the trial end is cleared.
+    // Day 1, one extra business (a plan change): the trial end stays, the new period starts after it.
     const day1 = new Date(t0.getTime() + DAY);
     assert.equal(await settlePaynkolayPayment((await pay(1, 124800)).id, ok(`R1-${suffix}`, 124800), deps(day1)), 'succeeded');
-    assert.equal(await trialEndOf(), null);
+    assert.equal((await trialEndOf())?.toISOString(), trialEnd.toISOString());
+    const secondEnd = await renewsAtOf();
+    assert.ok(firstEnd && secondEnd && secondEnd.getTime() > firstEnd.getTime(), 'the paid days carry over after the trial end');
   });
 });
 

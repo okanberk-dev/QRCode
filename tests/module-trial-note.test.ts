@@ -38,7 +38,7 @@ test('trial note: owner sees the note and the module list, never a buy link', ()
   );
   assert.equal(c.modulesHref, '/tr/dashboard/modules');
   assert.equal(c.modulesLabel, 'Modülleri görün');
-  // Paying during the trial switches modules off at once: buying goes through the Modüller page.
+  // Buying goes through the Modüller page, which shows the prices.
   assert.equal('buy' in c, false);
   assert.equal(JSON.stringify(c).includes('/api/billing/paynkolay/checkout'), false);
 });
@@ -133,4 +133,19 @@ test('locked buy route: null without data, for non-owners, non-buy ctas and paid
     lockedBuyRoute({ ...base, planStatus: 'active', overview: overview({}, [row({ status: 'locked' })]) }),
     null,
   );
+});
+
+test('trial note: a package paid during the trial uses the row note without repeating the trial', () => {
+  const c = trialNoteContent(
+    overview({ planName: 'Başlangıç' }, [row({ note: 'Deneme sonuna kadar açık; sonra aylık ₺299 ile ekleyebilirsiniz.' })]),
+    'loyalty',
+    'tr',
+  );
+  assert.equal(c?.text, 'Sadakat kartı deneme sonuna kadar açık; sonra aylık ₺299 ile ekleyebilirsiniz.');
+  const en = trialNoteContent(
+    overview({ planName: 'Starter' }, [row({ name: 'Loyalty card', note: 'On until the trial ends; then you can add it for $6/mo.' })]),
+    'loyalty',
+    'en',
+  );
+  assert.equal(en?.text, 'Loyalty card: on until the trial ends; then you can add it for $6/mo.');
 });
