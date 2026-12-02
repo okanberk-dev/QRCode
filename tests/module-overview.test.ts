@@ -111,7 +111,8 @@ test('trial: every module on except Google, days left, cheaper route as the butt
   const menu = row(o, 'menu');
   assert.match(menu.cta!.label, /^Başlangıç paketini seçin · ₺\s?499\/ay$/);
   assert.equal(menu.cta!.href, '/api/billing/paynkolay/checkout?planId=starter&cycle=monthly&locale=tr');
-  assert.equal(menu.note, 'Deneme bitince her pakette açık kalır.');
+  // The free plan is a plan too and has no menu: "every paid plan".
+  assert.equal(menu.note, 'Deneme bitince tüm ücretli paketlerde açık kalır.');
   assert.equal(menu.everyPlan, true);
   assert.equal(loyalty.everyPlan, false);
 
@@ -140,6 +141,19 @@ test('English trial: USD prices', () => {
   assert.equal(loyalty.priceLabel, '$6/mo');
   assert.equal(loyalty.cta!.label, 'Starter + Loyalty card · $16/mo');
   assert.equal(loyalty.note, 'After the trial it is included in the Growth and Scale plans, or can be added to the Starter plan for $6/mo.');
+  assert.equal(row(o, 'menu').note, 'After the trial it stays on in every paid plan.');
+});
+
+test('English locked notes: no "choose a plan" lead unless every paid plan has it', () => {
+  const o = buildModuleOverview(
+    input({
+      locale: 'en',
+      user: { plan: 'free', trialEndsAt: null },
+      plans: PLANS.map((p) => ({ ...p, name: p.id === 'starter' ? 'Starter' : p.id === 'growth' ? 'Growth' : 'Scale', tryPrices: null })),
+    }),
+  );
+  assert.equal(row(o, 'loyalty').note, 'Included in the Growth and Scale plans, or add it to the Starter plan for $6/mo.');
+  assert.equal(row(o, 'menu').note, 'Opens with any paid plan.');
 });
 
 test('free plan and ended trial: locked, opens with a plan', () => {
@@ -152,7 +166,9 @@ test('free plan and ended trial: locked, opens with a plan', () => {
     assert.equal(o.isTrial, false);
     assert.equal(o.trialDaysLeft, null);
     for (const r of o.rows) assert.equal(r.status, r.key === 'googleReviews' ? 'access_gated' : 'locked');
-    assert.match(row(o, 'loyalty').note ?? '', /^Paket seçtiğinizde açılır: Büyüme ve Zincir paketlerinde var, Başlangıç paketine aylık ₺\s?299 ile eklenebilir\.$/);
+    // Başlangıç alone does not open it, so no "choose a plan" lead.
+    assert.match(row(o, 'loyalty').note ?? '', /^Büyüme ve Zincir paketlerinde var; Başlangıç paketine aylık ₺\s?299 ile eklenebilir\.$/);
+    assert.equal(row(o, 'menu').note, 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.');
     assert.equal(row(o, 'loyalty').cta?.kind, 'buy');
   }
   assert.equal(buildModuleOverview(input({ user: { plan: 'free', trialEndsAt: null } })).planName, 'Ücretsiz');

@@ -29,7 +29,7 @@ function overview(over: Partial<ModuleOverview> = {}, rows: ModuleOverviewRow[] 
   return { role: 'owner', isTrial: true, trialDaysLeft: 9, planName: null, rows, ...over };
 }
 
-test('trial note: owner sees the note, the module list and the buy link', () => {
+test('trial note: owner sees the note and the module list, never a buy link', () => {
   const c = trialNoteContent(overview(), 'loyalty', 'tr');
   assert.ok(c);
   assert.equal(
@@ -38,7 +38,9 @@ test('trial note: owner sees the note, the module list and the buy link', () => 
   );
   assert.equal(c.modulesHref, '/tr/dashboard/modules');
   assert.equal(c.modulesLabel, 'Modülleri görün');
-  assert.deepEqual(c.buy, { label: 'Başlangıç + Sadakat kartı · ₺798/ay', href: '/api/billing/paynkolay/checkout?planId=p1&modules=loyalty' });
+  // Paying during the trial switches modules off at once: buying goes through the Modüller page.
+  assert.equal('buy' in c, false);
+  assert.equal(JSON.stringify(c).includes('/api/billing/paynkolay/checkout'), false);
 });
 
 test('trial note: English wording and module link', () => {
@@ -53,13 +55,10 @@ test('trial note: English wording and module link', () => {
   assert.equal(c.modulesLabel, 'See modules');
 });
 
-test('trial note: team members get the note without the buy link; viewers get nothing', () => {
+test('trial note: team members get the note; viewers get nothing', () => {
   const team = trialNoteContent(overview({ role: 'team' }, [row({ cta: null })]), 'loyalty', 'tr');
   assert.ok(team);
-  assert.equal(team.buy, null);
-  // Even if a cta slipped through, only the owner can pay.
-  const teamWithCta = trialNoteContent(overview({ role: 'team' }), 'loyalty', 'tr');
-  assert.equal(teamWithCta?.buy, null);
+  assert.equal(team.modulesHref, '/tr/dashboard/modules');
   assert.equal(trialNoteContent(overview({ role: 'viewer' }), 'loyalty', 'tr'), null);
 });
 
@@ -79,13 +78,15 @@ test('trial note: falls back to a price sentence when the server sends no note',
   assert.equal(noPrice?.text, 'Sadakat kartı: included in your free trial. After the trial it comes with a paid plan.');
 });
 
-test('trial note: a non-buy or empty cta is not shown as a buy link', () => {
-  for (const kind of ['plans', 'contact', 'manage'] as const) {
-    const c = trialNoteContent(overview({}, [row({ cta: { label: 'Paketler', href: '/tr/pricing', kind } })]), 'loyalty', 'tr');
-    assert.equal(c?.buy, null, kind);
+test('trial note: the row cta never changes the note', () => {
+  for (const cta of [
+    null,
+    { label: 'Paketler', href: '/tr/pricing', kind: 'plans' as const },
+    { label: 'Al', href: '', kind: 'buy' as const },
+  ]) {
+    const c = trialNoteContent(overview({}, [row({ cta })]), 'loyalty', 'tr');
+    assert.deepEqual(c, trialNoteContent(overview(), 'loyalty', 'tr'));
   }
-  const empty = trialNoteContent(overview({}, [row({ cta: { label: 'Al', href: '', kind: 'buy' } })]), 'loyalty', 'tr');
-  assert.equal(empty?.buy, null);
 });
 
 test('locked buy route: only owners without an active package (upgrade / contact locks)', () => {

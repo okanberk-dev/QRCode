@@ -5,7 +5,7 @@ import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
 import { validateBody } from '@/lib/api/validate';
 import { writeAdminAuditLog } from '@/lib/audit-log';
-import { revalidatePricing } from '@/lib/marketing-revalidate';
+import { revalidateModuleAddonPrices } from '@/lib/marketing-revalidate';
 import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { MODULE_ADDON_CATALOG, type ModuleAddonRow } from '@/lib/module-addons';
 import { getModuleAddonRows, invalidateModuleAddonRows } from '@/lib/module-addons-server';
@@ -88,7 +88,8 @@ export async function PUT(req: NextRequest) {
     );
     invalidateModuleAddonRows();
     const after = await getModuleAddonRows();
-    revalidatePricing();
+    // /pricing, the homepage and the feature pages print add-on prices.
+    revalidateModuleAddonPrices();
     await writeAdminAuditLog({
       actorId: String(admin.id),
       actorSource: 'admin',

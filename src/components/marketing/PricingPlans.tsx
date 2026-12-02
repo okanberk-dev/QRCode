@@ -71,6 +71,10 @@ const COPY = {
     addonsKept: (names: string) => `Şu an ödediğiniz ek modüller seçili geldi: ${names}.`,
     addonsTitle: 'Ek modül ekleyin',
     addonsHint: 'Bu pakette olmayan modülü seçin; paketle birlikte ödenir ve tüm işletmelerinizde açılır.',
+    addonsHintTrial:
+      '14 günlük denemede bu modüller de açıktır. Deneme bitince bu pakette olmayanı seçip paketle birlikte ödersiniz.',
+    addonsHintTrialOwner:
+      'Denemenizde bu modüller de açık. Deneme sırasında ödeme yaparsanız seçmediğiniz modüller hemen kapanır; ödenen dönem deneme bitince başlar.',
     addonChip: (name: string, price: string) => `${name} · ${price}/ay`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Seçtiğiniz ek modüller fiyata dahil: +${price}${yearly ? '/yıl' : '/ay'}`,
@@ -123,6 +127,10 @@ const COPY = {
     addonsKept: (names: string) => `The add-on modules you pay for now are selected: ${names}.`,
     addonsTitle: 'Add a module',
     addonsHint: 'Pick a module this plan does not include; you pay for it with the plan and it turns on for all your businesses.',
+    addonsHintTrial:
+      'These modules are also on during the 14-day trial. After it, pick the ones this plan does not include and pay for them with the plan.',
+    addonsHintTrialOwner:
+      'These modules are on in your trial. If you pay during the trial, the modules you do not pick turn off right away; the paid period starts when the trial ends.',
     addonChip: (name: string, price: string) => `${name} · ${price}/mo`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Your add-on modules are in the price: +${price}${yearly ? '/yr' : '/mo'}`,
@@ -373,6 +381,8 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
     0,
   );
   const visitorMode = !ownerMode && !panelMode;
+  // Visitors and owners still in the trial read that the modules are on now and paid after it.
+  const trialView = visitorMode || (ownerMode && auth.account?.plan === 'trial');
 
   const gridCols =
     plans.length >= 4
@@ -691,7 +701,9 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                   <p id={`plan-${p.id}-addons`} className="text-[15px] font-semibold text-[#0A0A0A]">
                     {copy.addonsTitle}
                   </p>
-                  <p className={`mt-1 text-[13px] leading-[1.5] ${muted}`}>{copy.addonsHint}</p>
+                  <p className={`mt-1 text-[13px] leading-[1.5] ${muted}`}>
+                    {ownerMode && auth.account?.plan === 'trial' ? copy.addonsHintTrialOwner : trialView ? copy.addonsHintTrial : copy.addonsHint}
+                  </p>
                   <div
                     role="group"
                     aria-labelledby={`plan-${p.id}-addons`}

@@ -311,7 +311,7 @@ function wayToGetIt(
 function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
   const { every, plans, addon } = way;
   if (locale === 'tr') {
-    if (every) return 'Deneme bitince her pakette açık kalır.';
+    if (every) return 'Deneme bitince tüm ücretli paketlerde açık kalır.';
     const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)}` : null;
     const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenerek` : null;
     if (inPlans && added) return `Deneme bitince ${inPlans} ya da ${added} kullanılır.`;
@@ -319,7 +319,7 @@ function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
     if (added) return `Deneme bitince ${added} kullanılır.`;
     return 'Deneme bitince kapanır.';
   }
-  if (every) return 'After the trial it stays on in every plan.';
+  if (every) return 'After the trial it stays on in every paid plan.';
   const inPlans = plans.length > 0 ? `included in ${enPlans(plans)}` : null;
   const added = addon ? `added to the ${addon.plan} plan for ${addon.price}/mo` : null;
   if (inPlans && added) return `After the trial it is ${inPlans}, or can be ${added}.`;
@@ -328,20 +328,29 @@ function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
   return 'It turns off when the trial ends.';
 }
 
+/**
+ * How the module opens for an owner without a package. Only the "every paid
+ * plan" case says "choose a plan": otherwise a plan without the module (e.g.
+ * Başlangıç for the loyalty card) would not open it.
+ */
 function lockedNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
   const { every, plans, addon } = way;
   if (locale === 'tr') {
-    if (every) return 'Paket seçtiğinizde açılır; her pakette var.';
-    const parts: string[] = [];
-    if (plans.length > 0) parts.push(`${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)} var`);
-    if (addon) parts.push(`${addon.plan} paketine aylık ${addon.price} ile eklenebilir`);
-    return parts.length > 0 ? `Paket seçtiğinizde açılır: ${parts.join(', ')}.` : 'Paket seçtiğinizde açılır.';
+    if (every) return 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.';
+    const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)} var` : null;
+    const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenebilir` : null;
+    if (inPlans && added) return `${inPlans}; ${added}.`;
+    if (inPlans) return `${inPlans}.`;
+    if (added) return `${added.charAt(0).toLocaleUpperCase('tr-TR')}${added.slice(1)}.`;
+    return 'Paket seçtiğinizde açılır.';
   }
-  if (every) return 'Opens when you choose a plan; every plan has it.';
-  const parts: string[] = [];
-  if (plans.length > 0) parts.push(`included in ${enPlans(plans)}`);
-  if (addon) parts.push(`or add it to the ${addon.plan} plan for ${addon.price}/mo`);
-  return parts.length > 0 ? `Opens when you choose a plan: ${parts.join(', ')}.` : 'Opens when you choose a plan.';
+  if (every) return 'Opens with any paid plan.';
+  const inPlans = plans.length > 0 ? `Included in ${enPlans(plans)}` : null;
+  const added = addon ? `add it to the ${addon.plan} plan for ${addon.price}/mo` : null;
+  if (inPlans && added) return `${inPlans}, or ${added}.`;
+  if (inPlans) return `${inPlans}.`;
+  if (added) return `${added.charAt(0).toUpperCase()}${added.slice(1)}.`;
+  return 'Opens when you choose a plan.';
 }
 
 function gatedNote(includedIn: readonly string[], locale: Locale): string {

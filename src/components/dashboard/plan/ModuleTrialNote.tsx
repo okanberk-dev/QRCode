@@ -9,9 +9,11 @@ import { trialNoteContent } from './module-notes';
 /**
  * One calm line on a module page during the 14-day trial (CLAUDE.md §5.2,
  * §15.2): the module is on now and is paid after the trial, with how to keep
- * it (a plan, or a plan plus the module). Links to the module list and, for
- * the owner, straight to the checkout. Shows nothing outside the trial, for
- * viewers, while loading or on error (src/components/dashboard/plan/module-notes.ts).
+ * it (a plan, or a plan plus the module). Links to the module list only:
+ * paying during the trial turns the modules outside the bought plan off at
+ * once, which the Modüller page explains before its buy buttons. Shows
+ * nothing outside the trial, for viewers, while loading or on error
+ * (src/components/dashboard/plan/module-notes.ts).
  */
 const LINK =
   'inline-flex min-h-11 items-center text-[13px] font-medium text-pn-ink underline decoration-[#C9C9C9] underline-offset-4 hover:decoration-pn-ink pointer-fine:min-h-7';
@@ -38,12 +40,6 @@ export default function ModuleTrialNote({
           <Link href={content.modulesHref} className={LINK}>
             {content.modulesLabel}
           </Link>
-          {content.buy && (
-            // Checkout route: a plain anchor, never prefetched (CLAUDE.md §44).
-            <a href={content.buy.href} rel="nofollow" className={LINK}>
-              {content.buy.label}
-            </a>
-          )}
         </div>
       </div>
     </div>

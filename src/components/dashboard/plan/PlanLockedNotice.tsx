@@ -169,11 +169,17 @@ function withBuyRoute(
   module: LockedModule,
   locale: 'tr' | 'en',
   businessName?: string,
+  lockedNote?: string | null,
 ): Copy {
   const tr = locale === 'tr';
   const plans = { label: tr ? 'Paketleri görün' : 'See plans', href: `/${locale}/dashboard/account?section=billing` };
   let body = copy.body;
-  if (lock.kind === 'contact') {
+  if (lockedNote) {
+    // The overview's note names both ways (the plans that include the module
+    // and the cheaper "plan + module" route the button offers), so the text
+    // and the button never disagree.
+    body = lockedNote;
+  } else if (lock.kind === 'contact') {
     // The contact text says "write to us"; with a way to buy it, say that instead.
     const label = MODULE_LABEL[module][locale];
     const plural = PLURAL_MODULES.has(module);
@@ -244,7 +250,11 @@ function NoticeWithBuyRoute(
   // Wait for the answer so the first button does not change under the cursor.
   if (isLoading) return <NoticeSkeleton variant={props.variant} className={props.className} />;
   const buy = lockedBuyRoute({ module, lockKind: lock.kind, isTrial, planStatus, overview: data });
-  return <NoticeView {...props} copy={buy ? withBuyRoute(copy, buy, lock, module, locale, businessName) : copy} />;
+  const row = data?.rows.find((r) => r.key === module);
+  const lockedNote = row?.status === 'locked' ? row.note : null;
+  return (
+    <NoticeView {...props} copy={buy ? withBuyRoute(copy, buy, lock, module, locale, businessName, lockedNote) : copy} />
+  );
 }
 
 function NoticeView({

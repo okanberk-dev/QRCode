@@ -7,7 +7,10 @@ import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
  *
  * - `trialNoteContent` — the one-line note a module page shows during the
  *   14-day trial ("<Modül> deneme süresince açık. <how to keep it>"), with a
- *   link to the module list and, for the owner, the buy link.
+ *   link to the module list. No buy link: paying during the trial switches
+ *   the modules to the paid plan at once (settle applies them immediately,
+ *   the paid period starts at the trial end), so buying goes through the
+ *   Modüller page, which says so.
  * - `lockedBuyRoute` — the checkout `PlanLockedNotice` puts first for an owner
  *   who is not on an active card-paid package (free plan, ended trial or
  *   period, no subscription): the module's "buy" call to action from
@@ -21,8 +24,6 @@ export interface TrialNoteContent {
   text: string;
   modulesHref: string;
   modulesLabel: string;
-  /** Owner only: buy the plan (and the module) now. */
-  buy: { label: string; href: string } | null;
 }
 
 function rowFor(overview: ModuleOverview | undefined, module: PlanModuleKey): ModuleOverviewRow | null {
@@ -63,13 +64,11 @@ export function trialNoteContent(
   const name = row.name?.trim() || module;
   const lead = tr ? `${name} deneme süresince açık.` : `${name}: included in your free trial.`;
   const note = row.note?.trim() || fallbackNote(row, locale);
-  const buy = overview.role === 'owner' && isBuy(row.cta) ? { label: row.cta.label.trim(), href: row.cta.href } : null;
 
   return {
     text: `${lead} ${note}`,
     modulesHref: `/${locale}/dashboard/modules`,
     modulesLabel: tr ? 'Modülleri görün' : 'See modules',
-    buy,
   };
 }
 

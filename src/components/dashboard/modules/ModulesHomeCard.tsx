@@ -120,8 +120,8 @@ export function homeView(data: ModuleOverview, locale: 'tr' | 'en'): HomeView | 
     return {
       title: isTr ? 'Deneme bitince modüller' : 'Modules after the trial',
       sub: isTr
-        ? 'Denemede hepsi açık; sonra paketinizle ya da aylık ücretle kullanılır.'
-        : 'All on during the trial; after it, with your plan or for a monthly fee.',
+        ? 'Denemede açık; sonra paketinizle ya da aylık ücretle kullanılır.'
+        : 'On during the trial; after it, with your plan or for a monthly fee.',
       chip:
         days == null
           ? null

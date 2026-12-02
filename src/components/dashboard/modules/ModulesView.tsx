@@ -16,7 +16,7 @@ import { includedInLine, isExternalCta, isUsable, moduleIcon, statusBadge } from
  */
 export default function ModulesView({ locale, initialData }: { locale: 'tr' | 'en'; initialData?: ModuleOverview }) {
   const isTr = locale === 'tr';
-  const { data, isLoading, isError, refetch } = useModuleOverview(locale, initialData);
+  const { data, isLoading, isError, isForbidden, refetch } = useModuleOverview(locale, initialData);
 
   return (
     <div className={MODULES_PAGE_WRAPPER}>
@@ -40,12 +40,17 @@ export default function ModulesView({ locale, initialData }: { locale: 'tr' | 'e
           <p className="text-[13px] leading-[1.55] text-[#737373]">
             {isTr
               ? 'Fiyatlara KDV dahildir. Yıllık ödemede 10 ay ücret ödersiniz. '
-              : 'Prices include VAT. With yearly billing you pay for 10 months. '}
+              : 'Card payments are charged in Turkish lira, VAT included. With yearly billing you pay for 10 months. '}
             <Link href={`/${locale}/pricing`} className="font-medium text-pn-ink underline underline-offset-4">
               {isTr ? 'Paketleri karşılaştırın' : 'Compare plans'}
             </Link>
           </p>
         </>
+      ) : isForbidden ? (
+        // A permission answer (e.g. an admin session without a workspace), not a connection problem.
+        <p className="text-[14px] leading-[1.55] text-[#737373]">
+          {isTr ? 'Modüller yalnız işletme hesabında görünür.' : 'Modules are shown only in a business account.'}
+        </p>
       ) : isError ? (
         <ErrorState
           title={isTr ? 'Modüller yüklenemedi' : 'Could not load the modules'}
@@ -90,6 +95,14 @@ function SummaryCard({ overview, locale }: { overview: ModuleOverview; locale: '
     body = isTr
       ? 'Deneme süresince modüllerin hepsi açık (Google yanıtları hariç). Deneme bitince seçtiğiniz paketteki modüller açık kalır, diğerlerini aylık ücretle ekleyebilirsiniz.'
       : 'During the trial every module is on (except Google replies). After the trial the modules in the plan you choose stay on, and you can add the others for a monthly fee.';
+    if (owner) {
+      // Settle applies the paid plan's modules at once, even though the paid period starts at the trial end.
+      body = `${body} ${
+        isTr
+          ? 'Deneme sırasında ödeme yaparsanız satın almadığınız modüller hemen kapanır; ödenen dönem deneme bitince başlar.'
+          : 'If you pay during the trial, the modules you do not buy turn off right away; the paid period starts when the trial ends.'
+      }`;
+    }
     action = owner ? { label: isTr ? 'Paketleri karşılaştırın' : 'Compare plans', href: pricingHref } : null;
   } else if (locked) {
     icon = <Lock size={18} aria-hidden="true" />;
@@ -157,8 +170,8 @@ function ModuleCard({ row, isTr }: { row: ModuleOverviewRow; isTr: boolean }) {
       break;
     default:
       if (row.everyPlan || !row.priceLabel) {
-        // In every plan (menu, other platforms): the add-on price never applies.
-        price = row.everyPlan ? (isTr ? 'Her pakette var' : 'In every plan') : isTr ? 'Paketlerde' : 'In the plans';
+        // In every paid plan (menu, other platforms): the add-on price never applies. The free plan has neither.
+        price = row.everyPlan ? (isTr ? 'Tüm ücretli paketlerde' : 'In every paid plan') : isTr ? 'Paketlerde' : 'In the plans';
       } else {
         price = row.priceLabel;
         caption =
