@@ -92,11 +92,18 @@ describe('getOwnerBusinessLimit: extra-business offer', () => {
     const limit = ownerBusinessLimitFrom(rows({ extraBusinesses: 2, billingCycle: 'yearly' }));
     assert.ok(limit);
     assert.equal(limit.maxBusinesses, 5);
-    assert.deepEqual(limit.extra, { planId: 'growth', cycle: 'yearly', next: 3, tryMonthly: 249, usdMonthly: 5 });
+    assert.deepEqual(limit.extra, { planId: 'growth', cycle: 'yearly', next: 3, tryMonthly: 249, usdMonthly: 5, modules: [] });
     assert.equal(
       extraBusinessCheckoutHref(limit, 'tr'),
-      '/api/billing/paynkolay/checkout?planId=growth&cycle=yearly&extra=3&locale=tr',
+      '/api/billing/paynkolay/checkout?planId=growth&cycle=yearly&locale=tr&extra=3',
     );
+  });
+
+  it('the add-business link keeps the owner\'s add-on modules', () => {
+    const limit = ownerBusinessLimitFrom(rows({ extraBusinesses: 1, addonModules: ['loyalty', 'pulseAi'] }));
+    assert.ok(limit?.extra);
+    assert.deepEqual(limit.extra.modules, ['pulseAi', 'loyalty']);
+    assert.match(extraBusinessCheckoutHref(limit, 'en') ?? '', /&extra=2&modules=pulseAi,loyalty$/);
   });
 
   it('manual (admin-billed) subscription: the cap applies, no card offer (finding 7)', () => {

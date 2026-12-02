@@ -154,6 +154,11 @@ export const BILLING_COPY = {
   'review.cycle': { tr: 'Ödeme dönemi', en: 'Billing period' },
   'review.period': { tr: 'Dönem: {from} – {to}', en: 'Period: {from} – {to}' },
   'review.businesses': { tr: '{count} işletme', en: '{count} businesses' },
+  'review.addonsTitle': { tr: 'Ek modüller', en: 'Add-on modules' },
+  'review.addonsNote': {
+    tr: 'Ek modüller tüm işletmelerinizde açılır ve tutara dahildir.',
+    en: 'Add-on modules turn on for all of your businesses and are included in the amount.',
+  },
   'review.businessOne': { tr: '1 işletme', en: '1 business' },
   'review.dueToday': { tr: 'Bugün ödenecek', en: 'Due today' },
   'review.vatIncluded': { tr: 'KDV dahil · Türk lirası', en: 'VAT included · Turkish lira' },
@@ -299,6 +304,10 @@ export const BILLING_COPY = {
   'inter.extras': {
     tr: 'Pakete ek {count} işletme dahil.',
     en: 'Extra businesses on top of the plan: {count}.',
+  },
+  'inter.addons': {
+    tr: 'Ek modüller: {names}.',
+    en: 'Add-on modules: {names}.',
   },
   'inter.credit': {
     tr: 'Mevcut paketinizde kalan günlerin değeri yeni pakete {days} gün olarak eklenir; yeni dönem {date} tarihinde başlar.',

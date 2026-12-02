@@ -1,3 +1,6 @@
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+
 /**
  * "Paket süreniz doluyor" timing rules (pure, no Prisma). A paid PayNKolay
  * period is one month or one year and is never charged automatically
@@ -62,6 +65,8 @@ export interface PlanEndingRenewUrlInput {
   cycle: 'monthly' | 'yearly';
   /** BillingSubscription.extraBusinesses; added as `&extra=n` when above 0. */
   extraBusinesses?: number | null;
+  /** BillingSubscription.addonModules; added as `&modules=a,b` so the renewal keeps them. */
+  addonModules?: readonly string[] | null;
   /** False when the plan can no longer be bought by card (inactive, manual, no TL price). */
   purchasable: boolean;
 }
@@ -74,8 +79,12 @@ export interface PlanEndingRenewUrlInput {
 export function planEndingRenewUrl(input: PlanEndingRenewUrlInput): string {
   const base = input.appUrl.replace(/\/+$/, '');
   if (!input.purchasable) return `${base}/${input.locale}/pricing`;
-  const qs = new URLSearchParams({ planId: input.planId, cycle: input.cycle, locale: input.locale });
   const extra = Math.floor(Number(input.extraBusinesses ?? 0));
-  if (Number.isFinite(extra) && extra > 0) qs.set('extra', String(extra));
-  return `${base}/api/billing/paynkolay/checkout?${qs.toString()}`;
+  return `${base}${paynkolayCheckoutHref({
+    planId: input.planId,
+    cycle: input.cycle,
+    locale: input.locale,
+    extra: Number.isFinite(extra) && extra > 0 ? extra : 0,
+    modules: normalizeModuleKeys(input.addonModules ?? []),
+  })}`;
 }

@@ -4,6 +4,10 @@
  * surface names the same plan and price, and only when a plan really
  * unlocks the module:
  *
+ * - `add_module` — the owner pays for a package by card and the module is
+ *                 sold as an add-on (`/api/billing/plan-context` `addons.offers`,
+ *                 CLAUDE.md §5.2, §15.2): buy just this module; the cheapest
+ *                 plan that includes it is named as the other way.
  * - `upgrade`   — the cheapest active plan that has the module and covers the
  *                 owner's businesses (paying applies the plan's modules to
  *                 every business, CLAUDE.md §5.2).
@@ -12,7 +16,7 @@
  * - `ask_owner` — team members cannot pay; the owner has to.
  * - `hidden`    — viewers see the read-only screen without a notice.
  */
-import { cheapestPlanFor, formatPlanPrice, type OfferPlan } from '@/lib/plan-offer';
+import { cheapestPlanFor, formatAddonPrice, formatPlanPrice, type AddonPrice, type OfferPlan } from '@/lib/plan-offer';
 
 export type UpsellRole = 'owner' | 'team' | 'viewer';
 
@@ -38,20 +42,38 @@ export interface ModuleLockInput {
   role: UpsellRole;
   /** Price formatting; defaults to Turkish. */
   locale?: 'tr' | 'en';
+  /**
+   * Add-on modules the owner can buy now, each with its checkout link
+   * (plan-context `addons.offers`; empty for team members, trials and
+   * accounts without a card-paid package).
+   */
+  addonOffers?: readonly AddonOfferLink[];
+  /** Add-on modules the owner already pays for (plan-context `addons.active`). */
+  activeAddons?: readonly string[];
+}
+
+/** One add-on module offer with its checkout link. */
+export interface AddonOfferLink extends AddonPrice {
+  href: string;
 }
 
 export type ModuleLock =
   | { kind: 'none' }
+  | { kind: 'add_module'; href: string; price: string; planName: string | null; planPrice: string | null }
   | { kind: 'upgrade'; planId: string; planName: string; price: string }
   | { kind: 'contact' }
   | { kind: 'ask_owner'; planName: string | null }
   | { kind: 'hidden' };
 
-/** True when the owner's current paid plan decides this module and has it on. */
+/**
+ * True when the owner's current paid plan decides this module and has it on,
+ * in the package or as an add-on they pay for.
+ */
 function currentPlanIncludes(input: ModuleLockInput): boolean {
   const plan = input.ownerPlan;
   if (input.isTrial || !plan) return false;
-  return plan.status === 'active' && plan.modulesManaged && plan.moduleKeys.includes(input.module);
+  if (plan.status !== 'active' || !plan.modulesManaged) return false;
+  return plan.moduleKeys.includes(input.module) || (input.activeAddons ?? []).includes(input.module);
 }
 
 export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
@@ -74,12 +96,30 @@ export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
   const offer = samePlan ? null : cheapest;
 
   if (input.role === 'team') return { kind: 'ask_owner', planName: offer?.name ?? null };
+
+  const locale = input.locale ?? 'tr';
+  const businesses = Math.max(1, input.ownedBusinesses);
+  // Buying only this module is the smaller step: offered first when the
+  // owner's card-paid package can take it (the server builds the offers).
+  const addon = currentPlanIncludes(input)
+    ? null
+    : (input.addonOffers ?? []).find((o) => o.key === input.module && o.monthlyTry > 0 && !!o.href);
+  if (addon) {
+    return {
+      kind: 'add_module',
+      href: addon.href,
+      price: formatAddonPrice(addon, locale),
+      planName: offer?.name ?? null,
+      planPrice: offer ? formatPlanPrice(offer, locale, businesses) : null,
+    };
+  }
+
   if (!offer) return { kind: 'contact' };
   return {
     kind: 'upgrade',
     planId: offer.id,
     planName: offer.name,
     // Includes the extra businesses the plan needs for the owner's businesses.
-    price: formatPlanPrice(offer, input.locale ?? 'tr', Math.max(1, input.ownedBusinesses)),
+    price: formatPlanPrice(offer, locale, businesses),
   };
 }

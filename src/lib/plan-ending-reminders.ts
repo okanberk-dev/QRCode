@@ -82,6 +82,7 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
         renewsAt: true,
         billingCycle: true,
         extraBusinesses: true,
+        addonModules: true,
         subscriptionPlan: {
           select: { id: true, nameTr: true, nameEn: true, isActive: true, paymentProvider: true, priceTry: true },
         },
@@ -152,6 +153,7 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
           planId: plan.id,
           cycle,
           extraBusinesses: sub.extraBusinesses,
+          addonModules: sub.addonModules,
           purchasable: plan.isActive && plan.paymentProvider === 'paynkolay' && plan.priceTry > 0,
         });
 

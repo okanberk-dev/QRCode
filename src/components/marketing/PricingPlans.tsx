@@ -1,17 +1,42 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Minus, Plus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel, extraBusinessYearlyPrice } from '@/lib/plan-catalog';
 import { effectiveMonthlyPrice, extrasNeeded } from '@/lib/plan-offer';
+import {
+  addonModulesMonthlyTry,
+  addonOffersForPlan,
+  addonYearlyPrice,
+  clampAddonModules,
+  parseAddonModulesParam,
+  type ModuleAddonOffer,
+  type ModuleAddonRow,
+} from '@/lib/module-addons';
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import { moduleName } from '@/lib/module-addon-copy';
 import { FREE_TIER } from '@/lib/free-tier';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
 
 interface Props {
   locale: 'tr' | 'en';
   plans: PublicPlan[];
+  /**
+   * Add-on module prices (getModuleAddonRows, CLAUDE.md §5.2, §15.2). A
+   * signed-in owner keeps the add-ons they pay for when they continue with a
+   * plan that does not include them; the button price counts them.
+   */
+  addonRows?: readonly ModuleAddonRow[];
+}
+
+/** Add-ons a public plan can carry (only card-paid plans that manage modules). */
+function planAddonOffers(p: PublicPlan, rows: readonly ModuleAddonRow[]): ModuleAddonOffer[] {
+  return addonOffersForPlan(
+    { moduleKeys: p.moduleKeys, modulesManaged: p.moduleKeys.length > 0, paymentProvider: p.paymentProvider },
+    rows,
+  );
 }
 
 type Billing = 'monthly' | 'yearly';
@@ -42,6 +67,7 @@ const COPY = {
     extraLine: (price: string, max: number) => `Ek işletme: ${price}/ay (en çok +${max})`,
     ownedNote: (n: number) => `${n} işletmenize göre seçildi.`,
     keptNote: (n: number) => `Şu an +${n} ek işletme için ödüyorsunuz.`,
+    addonsKept: (names: string) => `Ek modülleriniz ödemeye dahildir: ${names}.`,
     freeTitle: 'Ücretsiz paket',
     freeBody:
       '14 günlük deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder. Menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları için bir paket seçersiniz; verileriniz silinmez.',
@@ -88,6 +114,7 @@ const COPY = {
     ownedNote: (n: number) => (n === 1 ? 'Set for your 1 business.' : `Set for your ${n} businesses.`),
     keptNote: (n: number) =>
       n === 1 ? 'You currently pay for 1 extra business.' : `You currently pay for ${n} extra businesses.`,
+    addonsKept: (names: string) => `Your add-on modules are included in the payment: ${names}.`,
     freeTitle: 'Free plan',
     freeBody:
       'When the 14-day trial ends and you have one business, your account continues on the free plan. Choose a plan for the menu, Pulse AI, the loyalty card, surveys and other review platforms; your data is not deleted.',
@@ -167,14 +194,15 @@ function extraUnitMonthly(p: PublicPlan): number | null {
  * there is no card checkout, or when extras are asked for but have no lira
  * price (the checkout route refuses those, it never undercharges).
  */
-function checkoutAmount(p: PublicPlan, billing: Billing, extras: number): number | null {
+function checkoutAmount(p: PublicPlan, billing: Billing, extras: number, addonMonthlyTry = 0): number | null {
   if (p.paymentProvider !== 'paynkolay' || !p.checkout) return null;
   const amount = billing === 'yearly' ? p.checkout.yearlyTry : p.checkout.monthlyTry;
   if (amount == null || amount <= 0) return null;
-  if (extras <= 0) return amount;
+  const addons = addonMonthlyTry > 0 ? (billing === 'yearly' ? addonYearlyPrice(addonMonthlyTry) : addonMonthlyTry) : 0;
+  if (extras <= 0) return amount + addons;
   const unit = p.extraBusiness?.tryMonthly;
   if (unit == null || extras > (p.extraBusiness?.max ?? 0)) return null;
-  return amount + extras * (billing === 'yearly' ? extraBusinessYearlyPrice(unit) : unit);
+  return amount + extras * (billing === 'yearly' ? extraBusinessYearlyPrice(unit) : unit) + addons;
 }
 
 /**
@@ -217,7 +245,10 @@ export function stepperExtras(opts: {
  * checkout link. A signed-in owner starts at the extras their business count
  * needs, and on the plan they pay for by card at no fewer than the extras they
  * already pay for (same rule as pickerExtras in the billing card): continuing
- * never drops a paid extra by itself. Under the cards, a strip explains the
+ * never drops a paid extra by itself. The same holds for the add-on modules a
+ * card-paid owner buys (CLAUDE.md §15.2): the checkout link (built with
+ * paynkolayCheckoutHref) keeps the ones the plan does not include and the
+ * button price counts them. Under the cards, a strip explains the
  * free plan the account falls back to after the trial (one business, Google
  * only).
  */
@@ -229,7 +260,7 @@ function formatTry(value: number, locale: 'tr' | 'en'): string {
   }).format(value);
 }
 
-export default function PricingPlans({ locale, plans }: Props) {
+export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
   const copy = COPY[locale];
   const base = `/${locale}`;
   const [billing, setBilling] = useState<Billing>('monthly');
@@ -246,6 +277,23 @@ export default function PricingPlans({ locale, plans }: Props) {
   // The plan the owner pays for by card now, with its paid extras (null otherwise).
   const currentPlanId = ownerMode ? (auth.account?.currentPlanId ?? null) : null;
   const currentExtras = ownerMode ? (auth.account?.extraBusinesses ?? 0) : 0;
+  // Add-on modules the owner pays for now (only a card-paid owner has any).
+  const [ownedAddons, setOwnedAddons] = useState<string[]>([]);
+  useEffect(() => {
+    if (!currentPlanId) return;
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch('/api/billing/summary', { signal: controller.signal });
+        if (!res.ok) return;
+        const data = (await res.json()) as { addons?: { active?: unknown } };
+        setOwnedAddons(parseAddonModulesParam(data.addons?.active ?? []));
+      } catch {
+        // Without the summary the buttons carry no add-ons; the panel still lists them.
+      }
+    })();
+    return () => controller.abort();
+  }, [currentPlanId]);
 
   const savingPlans = plans.filter((p) => yearlySavingPct(p) > 0);
   const savings = savingPlans.map(yearlySavingPct);
@@ -368,12 +416,21 @@ export default function PricingPlans({ locale, plans }: Props) {
               ? p.buttonHref
               : `${base}${p.buttonHref.startsWith('/') ? '' : '/'}${p.buttonHref}`;
           const primaryLabel = trialPrimary ? copy.trial : p.buttonText || copy.contactFallback;
+          // The owner's add-ons this plan does not include (CLAUDE.md §15.2):
+          // continuing keeps them, so the button price counts them.
+          const addonOffers = ownedAddons.length > 0 ? planAddonOffers(p, addonRows) : [];
+          const keptAddons = clampAddonModules(addonOffers, ownedAddons);
+          const addonMonthly = addonModulesMonthlyTry(addonOffers, keptAddons);
           // Card payment (PayNKolay, TRY) for the selected period and extras, when set up.
-          const checkoutTry = checkoutAmount(p, billing, extras);
+          const checkoutTry = checkoutAmount(p, billing, extras, addonMonthly);
           const checkoutReady = checkoutTry != null && checkoutTry > 0;
-          const checkoutHref = `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(p.id)}&cycle=${billing}&locale=${locale}${
-            extras > 0 ? `&extra=${extras}` : ''
-          }`;
+          const checkoutHref = paynkolayCheckoutHref({
+            planId: p.id,
+            cycle: billing,
+            locale,
+            extra: extras,
+            modules: keptAddons,
+          });
           // Same rule as the checkout route (?payment=plan_too_small).
           const tooSmall = ownerMode && needed == null;
           const tooSmallId = `plan-${p.id}-too-small`;
@@ -568,6 +625,11 @@ export default function PricingPlans({ locale, plans }: Props) {
                       <a href={checkoutHref} rel="nofollow" className={primaryClass}>
                         {copy.continuePlan(formatTry(checkoutTry as number, locale))}
                       </a>
+                      {keptAddons.length > 0 ? (
+                        <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>
+                          {copy.addonsKept(keptAddons.map((k) => moduleName(k, locale)).join(', '))}
+                        </p>
+                      ) : null}
                       {preInfo}
                     </>
                   ) : (

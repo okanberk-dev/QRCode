@@ -73,6 +73,7 @@ export default function CheckoutReviewClient({
     if (cycle === model.cycle || !model.plan) return;
     const qs = new URLSearchParams({ planId: model.plan.id, cycle });
     if (model.extraBusinesses > 0) qs.set('extra', String(model.extraBusinesses));
+    if (model.addons.length > 0) qs.set('modules', model.addons.map((a) => a.key).join(','));
     startCycle(() => router.replace(`/billing/${locale}/checkout?${qs.toString()}`, { scroll: false }));
   };
 
@@ -249,6 +250,9 @@ export default function CheckoutReviewClient({
           <input type="hidden" name="planId" value={plan.id} />
           <input type="hidden" name="cycle" value={model.cycle} />
           <input type="hidden" name="extra" value={String(model.extraBusinesses)} />
+          {model.addons.length > 0 ? (
+            <input type="hidden" name="modules" value={model.addons.map((a) => a.key).join(',')} />
+          ) : null}
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="intent" value={model.intent} />
           <input type="hidden" name="expectedAmountMinor" value={String(model.amountMinor)} />
@@ -284,6 +288,23 @@ export default function CheckoutReviewClient({
                   </div>
                 ) : null}
               </div>
+
+              {model.addons.length > 0 ? (
+                <div className="mt-4 rounded-xl bg-[#FAFAFA] p-4 ring-1 ring-[#EDEDED]">
+                  <p className="text-[13px] font-medium text-[#0A0A0A]">{t('review.addonsTitle')}</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {model.addons.map((a) => (
+                      <li key={a.key} className="flex items-baseline justify-between gap-3 text-[13px] text-[#404040]">
+                        <span className="min-w-0">{locale === 'en' ? a.nameEn : a.nameTr}</span>
+                        <span className="bz-mono shrink-0 text-[#525252]">
+                          +{formatTry(model.cycle === 'yearly' ? a.yearlyMinor : a.monthlyMinor, locale)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">{t('review.addonsNote')}</p>
+                </div>
+              ) : null}
 
               <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#FAFAFA] px-3 py-1.5 text-[12.5px] text-[#404040] ring-1 ring-[#EDEDED]">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#A8D62E]" />

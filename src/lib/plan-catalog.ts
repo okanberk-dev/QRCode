@@ -72,9 +72,10 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     priceUsd: 10,
     priceYearlyUsd: 100,
     maxBusinesses: 1,
-    // 1 + 2 extra = 997 TL: at three businesses Büyüme (999 TL) is the better deal.
-    extraBusinessPriceTry: 249,
-    extraBusinessPriceUsd: 5,
+    // One price per extra business in every plan (500 TL / $10 a month, CLAUDE.md §15.2).
+    // 1 + 2 extra = 1.499 TL: from the second business on, Büyüme (999 TL, 3 businesses) is the better deal.
+    extraBusinessPriceTry: 500,
+    extraBusinessPriceUsd: 10,
     maxExtraBusinesses: 2,
     moduleKeys: ['externalPlatforms', 'menu'],
     featuresTr: [...CORE_TR, 'Dijital QR menü (12 stil) ve menü analitiği'],
@@ -94,9 +95,9 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     priceUsd: 20,
     priceYearlyUsd: 200,
     maxBusinesses: 3,
-    // 3 + 6 extra = 2.493 TL: at ten businesses Zincir (2.499 TL) is the better deal.
-    extraBusinessPriceTry: 249,
-    extraBusinessPriceUsd: 5,
+    // 3 + 6 extra = 3.999 TL: from the fourth extra business on, Zincir (2.499 TL, 10 businesses) is the better deal.
+    extraBusinessPriceTry: 500,
+    extraBusinessPriceUsd: 10,
     maxExtraBusinesses: 6,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty'],
     featuresTr: [
@@ -130,9 +131,9 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     priceUsd: 50,
     priceYearlyUsd: 500,
     maxBusinesses: 10,
-    // The lowest price per business: 2.499 TL for ten, 199 TL for each one after.
-    extraBusinessPriceTry: 199,
-    extraBusinessPriceUsd: 4,
+    // 2.499 TL for ten businesses, 500 TL for each one after (up to 30).
+    extraBusinessPriceTry: 500,
+    extraBusinessPriceUsd: 10,
     maxExtraBusinesses: 20,
     moduleKeys: ['externalPlatforms', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'googleReviews'],
     featuresTr: [

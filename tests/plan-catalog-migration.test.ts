@@ -3,56 +3,92 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
 // Plan data migrations copy src/lib/plan-catalog.ts into SQL (CLAUDE.md
 // §15.2). If someone edits the catalog without a new migration, or the SQL by
-// hand, production would show different prices or bullets than the code: this
-// test checks the newest migration that says it was generated from the catalog.
+// hand, production would show different prices or bullets than the code. A
+// migration may write only some columns (20261209090000 writes just the
+// extra-business prices), so every catalog field is checked against the NEWEST
+// migration that says it was generated from the catalog AND sets that column
+// for the tier.
 const MIGRATIONS = join(__dirname, '..', 'prisma', 'migrations');
 const MARKER = 'Generated from src/lib/plan-catalog.ts';
-const latest = readdirSync(MIGRATIONS)
+const catalogMigrations = readdirSync(MIGRATIONS)
   .filter((dir) => existsSync(join(MIGRATIONS, dir, 'migration.sql')))
   .sort()
-  .filter((dir) => readFileSync(join(MIGRATIONS, dir, 'migration.sql'), 'utf8').includes(MARKER))
-  .pop();
-assert.ok(latest && latest >= '20261207090000', 'no plan catalog migration found');
+  .filter((dir) => readFileSync(join(MIGRATIONS, dir, 'migration.sql'), 'utf8').includes(MARKER));
+const latest = catalogMigrations[catalogMigrations.length - 1];
+assert.ok(latest && latest >= '20261209090000', 'no plan catalog migration found');
 const SQL = readFileSync(join(MIGRATIONS, latest, 'migration.sql'), 'utf8');
+// Newest first.
+const SQLS = catalogMigrations
+  .slice()
+  .reverse()
+  .map((dir) => ({ dir, sql: readFileSync(join(MIGRATIONS, dir, 'migration.sql'), 'utf8') }));
 
 const sqlString = (value: string) => `'${value.replace(/'/g, "''")}'`;
 
-/** The UPDATE statement for one tier, found by its WHERE clause. */
-function statementFor(matchNames: readonly string[]): string {
+/** The UPDATE statement for one tier in one migration, found by its WHERE clause (null when absent). */
+function statementIn(sql: string, matchNames: readonly string[]): string | null {
   const where = `WHERE lower(trim("nameEn")) IN (${matchNames.map(sqlString).join(', ')});`;
-  const end = SQL.indexOf(where);
-  assert.ok(end > 0, `missing UPDATE for ${matchNames.join('/')}`);
-  const start = SQL.lastIndexOf('UPDATE "subscription_plans" SET', end);
-  assert.ok(start >= 0);
-  return SQL.slice(start, end + where.length);
+  const end = sql.indexOf(where);
+  if (end < 0) return null;
+  const start = sql.lastIndexOf('UPDATE "subscription_plans" SET', end);
+  return start >= 0 ? sql.slice(start, end + where.length) : null;
+}
+
+/** The newest catalog migration statement for the tier that sets `column`. */
+function statementSetting(matchNames: readonly string[], column: string): { dir: string; stmt: string } {
+  for (const { dir, sql } of SQLS) {
+    const stmt = statementIn(sql, matchNames);
+    if (stmt && stmt.includes(`"${column}" =`)) return { dir, stmt };
+  }
+  assert.fail(`no catalog migration sets ${column} for ${matchNames.join('/')}`);
 }
 
 for (const plan of PLAN_CATALOG) {
   test(`migration matches catalog: ${plan.key}`, () => {
-    const stmt = statementFor(plan.matchNames);
-    const expect = (fragment: string) => assert.ok(stmt.includes(fragment), `${plan.key}: missing ${fragment}`);
+    const expect = (column: string, fragment: string) => {
+      const { dir, stmt } = statementSetting(plan.matchNames, column);
+      assert.ok(stmt.includes(fragment), `${plan.key} (${dir}): missing ${fragment}`);
+    };
 
-    expect(`"nameTr" = ${sqlString(plan.nameTr)}`);
-    expect(`"nameEn" = ${sqlString(plan.nameEn)}`);
-    expect(`"descriptionTr" = ${sqlString(plan.descriptionTr)}`);
-    expect(`"descriptionEn" = ${sqlString(plan.descriptionEn)}`);
-    expect(`"price_try" = ${plan.priceTry},`);
-    expect(`"price_yearly_try" = ${plan.priceYearlyTry},`);
-    expect(`"price_usd" = ${plan.priceUsd},`);
-    expect(`"price_yearly_usd" = ${plan.priceYearlyUsd},`);
-    expect(`"max_businesses" = ${plan.maxBusinesses ?? 'NULL'},`);
-    expect(`"extra_business_price_try" = ${plan.extraBusinessPriceTry ?? 'NULL'},`);
-    expect(`"extra_business_price_usd" = ${plan.extraBusinessPriceUsd ?? 'NULL'},`);
-    expect(`"max_extra_businesses" = ${plan.maxExtraBusinesses ?? 'NULL'},`);
-    expect(`"module_keys" = ARRAY[${plan.moduleKeys.map(sqlString).join(', ')}]::TEXT[]`);
-    expect(`"modules_managed" = TRUE`);
-    expect(`"features_tr" = ${sqlString(JSON.stringify(plan.featuresTr))}::JSONB`);
-    expect(`"features_en" = ${sqlString(JSON.stringify(plan.featuresEn))}::JSONB`);
+    expect('nameTr', `"nameTr" = ${sqlString(plan.nameTr)}`);
+    expect('nameEn', `"nameEn" = ${sqlString(plan.nameEn)}`);
+    expect('descriptionTr', `"descriptionTr" = ${sqlString(plan.descriptionTr)}`);
+    expect('descriptionEn', `"descriptionEn" = ${sqlString(plan.descriptionEn)}`);
+    expect('price_try', `"price_try" = ${plan.priceTry},`);
+    expect('price_yearly_try', `"price_yearly_try" = ${plan.priceYearlyTry},`);
+    expect('price_usd', `"price_usd" = ${plan.priceUsd},`);
+    expect('price_yearly_usd', `"price_yearly_usd" = ${plan.priceYearlyUsd},`);
+    expect('max_businesses', `"max_businesses" = ${plan.maxBusinesses ?? 'NULL'},`);
+    expect('extra_business_price_try', `"extra_business_price_try" = ${plan.extraBusinessPriceTry ?? 'NULL'},`);
+    expect('extra_business_price_usd', `"extra_business_price_usd" = ${plan.extraBusinessPriceUsd ?? 'NULL'},`);
+    expect('max_extra_businesses', `"max_extra_businesses" = ${plan.maxExtraBusinesses ?? 'NULL'},`);
+    expect('module_keys', `"module_keys" = ARRAY[${plan.moduleKeys.map(sqlString).join(', ')}]::TEXT[]`);
+    expect('modules_managed', `"modules_managed" = TRUE`);
+    expect('features_tr', `"features_tr" = ${sqlString(JSON.stringify(plan.featuresTr))}::JSONB`);
+    expect('features_en', `"features_en" = ${sqlString(JSON.stringify(plan.featuresEn))}::JSONB`);
   });
 }
+
+test('every package has the same extra-business price (500 TL / 10 USD)', () => {
+  for (const plan of PLAN_CATALOG) {
+    assert.equal(plan.extraBusinessPriceTry, 500, plan.key);
+    assert.equal(plan.extraBusinessPriceUsd, 10, plan.key);
+  }
+});
+
+test('module_addons seed matches MODULE_ADDON_CATALOG', () => {
+  const seed = readFileSync(join(MIGRATIONS, '20261209090000_module_addons', 'migration.sql'), 'utf8');
+  assert.ok(/ON CONFLICT \("key"\) DO NOTHING/.test(seed), 'seed must not overwrite edited prices');
+  for (const row of MODULE_ADDON_CATALOG) {
+    const n = (v: number | null) => (v == null ? 'NULL' : String(v));
+    const line = `(${sqlString(row.key)}, ${n(row.priceTry)}, ${n(row.priceUsd)}, ${row.isActive ? 'TRUE' : 'FALSE'}, ${row.sortOrder})`;
+    assert.ok(seed.includes(line), `seed missing ${line}`);
+  }
+});
 
 test('migration leaves admin-owned plan fields alone', () => {
   for (const column of [

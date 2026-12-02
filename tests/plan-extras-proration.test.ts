@@ -30,8 +30,9 @@ function row(key: 'starter' | 'growth' | 'scale') {
 }
 
 test('extra businesses: catalog offers and clamping', () => {
-  assert.deepEqual(extraBusinessOffer(row('starter')), { max: 2, tryMonthly: 249, usdMonthly: 5 });
-  assert.deepEqual(extraBusinessOffer(row('scale')), { max: 20, tryMonthly: 199, usdMonthly: 4 });
+  // One price in every package: 500 TL / 10 USD a month (CLAUDE.md §15.2).
+  assert.deepEqual(extraBusinessOffer(row('starter')), { max: 2, tryMonthly: 500, usdMonthly: 10 });
+  assert.deepEqual(extraBusinessOffer(row('scale')), { max: 20, tryMonthly: 500, usdMonthly: 10 });
   assert.equal(clampExtraBusinesses(row('growth'), '3'), 3);
   assert.equal(clampExtraBusinesses(row('growth'), '60'), 6);
   assert.equal(clampExtraBusinesses(row('growth'), '-1'), 0);
@@ -42,16 +43,18 @@ test('extra businesses: catalog offers and clamping', () => {
 
 test('extra businesses: checkout amounts include them (yearly = 10 months)', () => {
   assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 0), { monthlyTry: 999, yearlyTry: 9990 });
-  assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 2), { monthlyTry: 999 + 498, yearlyTry: 9990 + 4980 });
+  assert.deepEqual(paynkolayCheckoutAmounts(row('growth'), 2), { monthlyTry: 999 + 1000, yearlyTry: 9990 + 10000 });
   assert.equal(paynkolayCheckoutAmounts(row('starter'), 3), null, 'more than the maximum is refused');
   assert.equal(paynkolayCheckoutAmounts({ ...row('growth'), extraBusinessPriceTry: null }, 1), null, 'no TL price: refused');
-  assert.equal(extraBusinessesAmount(extraBusinessOffer(row('scale')), 5, 'monthly', 'USD'), 20);
+  assert.equal(extraBusinessesAmount(extraBusinessOffer(row('scale')), 5, 'monthly', 'USD'), 50);
 });
 
 test('extra businesses: the add-on never beats the next plan at its own size', () => {
   const amount = (key: 'starter' | 'growth' | 'scale', extras: number) => paynkolayCheckoutAmounts(row(key), extras)!.monthlyTry!;
-  assert.ok(amount('starter', 2) <= amount('growth', 0) + 2 && amount('starter', 2) >= amount('growth', 0) - 5);
-  assert.ok(amount('growth', 6) <= amount('scale', 0));
+  // 3 businesses: Başlangıç + 2 (1.499 TL) costs more than Büyüme (999 TL, more modules).
+  assert.ok(amount('starter', 2) >= amount('growth', 0));
+  // 9 businesses: Büyüme + 6 (3.999 TL) costs more than Zincir (2.499 TL, 10 businesses).
+  assert.ok(amount('growth', 6) >= amount('scale', 0));
 });
 
 test('plan offer: extras let a smaller plan cover more businesses', () => {
@@ -74,8 +77,8 @@ test('plan offer: extras let a smaller plan cover more businesses', () => {
   assert.equal(cheapestPlanFor(plans, { minBusinesses: 4 })?.id, 'growth');
   assert.equal(cheapestPlanFor(plans, { minBusinesses: 10 })?.id, 'scale');
   assert.equal(cheapestPlanFor(plans, { minBusinesses: 31 }), null);
-  assert.equal(monthlyPriceFor(plans[1], 4), 999 + 249);
-  assert.match(formatPlanPrice(plans[1], 'tr', 4), /1\.248/);
+  assert.equal(monthlyPriceFor(plans[1], 4), 999 + 500);
+  assert.match(formatPlanPrice(plans[1], 'tr', 4), /1\.499/);
 });
 
 test('plan change: unused days carry over by value', () => {

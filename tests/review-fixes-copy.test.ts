@@ -87,8 +87,9 @@ test('two businesses start at Başlangıç plus one extra business', () => {
     const cheapest = matching.reduce((best, p) => (monthlyPriceFor(p, 2) < monthlyPriceFor(best, 2) ? p : best));
     assert.equal(cheapest.id, 'starter');
     const price = formatPlanPrice(cheapest, locale, 2);
-    if (locale === 'tr') assert.equal(price.replace(/\s/g, ''), '₺748');
-    else assert.equal(price, '$15');
+    // 499 + 500 TL (one extra business, CLAUDE.md §15.2) = 10 + 10 USD.
+    if (locale === 'tr') assert.equal(price.replace(/\s/g, ''), '₺999');
+    else assert.equal(price, '$20');
   }
 });
 

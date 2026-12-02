@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { paynkolayAdvertised } from '@/lib/payment/paynkolay';
 import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
+import { addonYearlyPrice } from '@/lib/module-addons';
 
 /** Public-shaped subscription plan — locale projection applied. */
 export interface PublicPlan {
@@ -341,19 +342,30 @@ function tryPricesFor(row: AdminPlanRow): PublicPlan['tryPrices'] {
   };
 }
 
+/**
+ * `addonMonthlyTry`: monthly TL sum of the add-on modules being bought
+ * (src/lib/module-addons.ts `addonModulesMonthlyTry`, from the DB rows, never
+ * the request); the yearly charge is 10 months of it.
+ */
 export function paynkolayCheckoutAmounts(
   plan: AdminPlanRow,
   extraBusinesses = 0,
+  addonMonthlyTry = 0,
 ): { monthlyTry: number | null; yearlyTry: number | null } | null {
   if (plan.paymentProvider !== 'paynkolay' || !(plan.priceTry > 0)) return null;
+  const addons = Number.isInteger(addonMonthlyTry) && addonMonthlyTry > 0 ? addonMonthlyTry : 0;
   const offer = extraBusinessOffer(plan);
   // Extra businesses need a TL price; without one the checkout is refused, never undercharged.
   if (extraBusinesses > 0 && (offer?.tryMonthly == null || extraBusinesses > offer.max)) return null;
   const monthly = resolveBillingAmount(plan, 'monthly', 'TRY').amount;
   const yearly = resolveBillingAmount(plan, 'yearly', 'TRY').amount;
   return {
-    monthlyTry: monthly != null && monthly > 0 ? monthly + extraBusinessesAmount(offer, extraBusinesses, 'monthly', 'TRY') : null,
-    yearlyTry: yearly != null && yearly > 0 ? yearly + extraBusinessesAmount(offer, extraBusinesses, 'yearly', 'TRY') : null,
+    monthlyTry:
+      monthly != null && monthly > 0 ? monthly + extraBusinessesAmount(offer, extraBusinesses, 'monthly', 'TRY') + addons : null,
+    yearlyTry:
+      yearly != null && yearly > 0
+        ? yearly + extraBusinessesAmount(offer, extraBusinesses, 'yearly', 'TRY') + addonYearlyPrice(addons)
+        : null,
   };
 }
 

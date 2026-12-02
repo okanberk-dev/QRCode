@@ -6,6 +6,8 @@ import { CalendarClock, Crown, Sparkles, X } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { renewalDaysLeft } from '@/lib/billing/owner-plan-view';
 import { afterLapseSentence } from '@/lib/free-tier';
+import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
+import { parseAddonModulesParam } from '@/lib/module-addons';
 
 /**
  * Panel top banner for the workspace owner (never for team members, they
@@ -15,7 +17,8 @@ import { afterLapseSentence } from '@/lib/free-tier';
  *   business, otherwise the panel waits for a plan; CLAUDE.md §15.2);
  * - paid card period (PayNKolay, CLAUDE.md §44): there is no automatic
  *   charge, so in the last 7 days it asks to extend and links straight to
- *   the checkout for the same plan, cycle and extra businesses;
+ *   the checkout for the same plan, cycle, extra businesses and add-on
+ *   modules (a renewal never drops a paid add-on, CLAUDE.md §15.2);
  * - free plan: a slim reminder of what is off, linking to the pricing page.
  * ≤3 days uses the danger tone.
  *
@@ -35,6 +38,8 @@ interface SummaryForRenewal {
   subscriptionPlanId?: string | null;
   billingCycle?: string | null;
   extraBusinesses?: number | null;
+  /** Add-on modules (CLAUDE.md §5.2); only `active` is read here. */
+  addons?: { active?: unknown } | null;
 }
 
 function readDismissed(key: string): boolean {
@@ -85,13 +90,17 @@ export default function TrialBanner({
         const days = renewalDaysLeft(s, new Date());
         const cycle = s.billingCycle === 'monthly' || s.billingCycle === 'yearly' ? s.billingCycle : null;
         if (days == null || !s.subscriptionPlanId || !cycle) return;
-        // The same extra businesses as the period that ends (§15.2).
+        // The same extra businesses and add-on modules as the period that ends (§15.2).
         const extras = typeof s.extraBusinesses === 'number' && s.extraBusinesses > 0 ? s.extraBusinesses : 0;
         setRenewal({
           daysLeft: days,
-          href: `/api/billing/paynkolay/checkout?planId=${encodeURIComponent(s.subscriptionPlanId)}&cycle=${cycle}&locale=${locale}${
-            extras > 0 ? `&extra=${extras}` : ''
-          }`,
+          href: paynkolayCheckoutHref({
+            planId: s.subscriptionPlanId,
+            cycle,
+            locale: locale === 'en' ? 'en' : 'tr',
+            extra: extras,
+            modules: parseAddonModulesParam(s.addons?.active ?? []),
+          }),
         });
       } catch {
         // No banner when the summary cannot be read.

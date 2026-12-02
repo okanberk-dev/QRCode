@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client';
 import * as Sentry from '@sentry/nextjs';
 import { prisma } from '@/lib/prisma';
 import { applyPlanModulesForOwner } from '@/lib/plan-modules';
+import { addonModuleNames, sameAddonModules } from '@/lib/module-addons';
+import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import type { PaymentDecision } from '@/lib/payment/paynkolay';
 import { getBillingSettings } from './billing-settings';
 import { hostedPaymentEnvCheck } from './flags';
@@ -264,6 +266,7 @@ const PAYMENT_SELECT = {
   billingCycle: true,
   amountMinor: true,
   extraBusinesses: true,
+  addonModules: true,
 } as const;
 
 const RENEWAL_CONTEXT_SELECT = { id: true, state: true, periodEnd: true, succeededPaymentId: true } as const;
@@ -366,6 +369,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         billingCycle: true,
         billingAnchorDay: true,
         extraBusinesses: true,
+        addonModules: true,
         source: true,
         amount: true,
         currency: true,
@@ -379,12 +383,14 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
     const renewalState = renewal && isRenewalState(renewal.state) ? renewal.state : null;
 
     const cycle: BillingCycle = payment.billingCycle === 'yearly' ? 'yearly' : 'monthly';
-    // The same plan with a different number of extra businesses is a plan change (the new businesses are
-    // needed now, not after the current period), so it is not stacked.
+    // The same plan with a different number of extra businesses or other add-on modules is a plan change (they
+    // are needed now, not after the current period), so it is not stacked; the old amount already included the
+    // old extras and add-ons, so planChangeCreditDays values the unused days correctly.
     const samePlanId =
       !!current &&
       current.subscriptionPlanId === payment.subscriptionPlanId &&
-      (current.extraBusinesses ?? 0) === (payment.extraBusinesses ?? 0);
+      (current.extraBusinesses ?? 0) === (payment.extraBusinesses ?? 0) &&
+      sameAddonModules(current.addonModules, payment.addonModules);
     const sameCycle = !!current && (current.billingCycle ?? cycle) === cycle;
     const samePlan = samePlanId && sameCycle;
     const amountMajor = payment.amountMinor / 100;
@@ -538,6 +544,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         source: 'paynkolay',
         billingAnchorDay: period.anchorDay,
         extraBusinesses: payment.extraBusinesses ?? 0,
+        addonModules: normalizeModuleKeys(payment.addonModules ?? []),
       };
       if (current) {
         // The row is locked FOR UPDATE above. autoRenew is never set here; cancelAtPeriodEnd is reset only by an
@@ -581,6 +588,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
               ? 'Yıllık abonelik'
               : 'Aylık abonelik',
           (payment.extraBusinesses ?? 0) > 0 ? `+${payment.extraBusinesses} ek işletme` : null,
+          (payment.addonModules ?? []).length > 0 ? `Ek modül: ${addonModuleNames(payment.addonModules ?? [], 'tr')}` : null,
           'PayNKolay',
         ]
           .filter(Boolean)

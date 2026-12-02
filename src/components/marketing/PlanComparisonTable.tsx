@@ -3,6 +3,8 @@ import type { PublicPlan } from '@/lib/subscription-plans';
 import { businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
+import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
+import { addonPriceOn, formatAddonPrice, type AddonPrice } from '@/lib/plan-offer';
 import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
 import SectionHeader from '@/components/marketing/commercial/SectionHeader';
 import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
@@ -23,6 +25,10 @@ import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
  * `showFree` adds a first column for the free plan (src/lib/free-tier.ts,
  * CLAUDE.md §15.2): one business, the core rows, links to Google only and
  * no modules.
+ *
+ * `addonRows` (getModuleAddonRows): a module a package lacks but can buy as a
+ * monthly add-on shows "Eklenebilir · ₺249/ay" instead of a dash (CLAUDE.md
+ * §5.2, §15.2). The free plan cannot buy add-ons.
  */
 
 type Locale = 'tr' | 'en';
@@ -33,6 +39,8 @@ interface Row {
   has: (p: PublicPlan) => boolean;
   /** Free plan cell: true / false, or a short text when it is partly included. */
   free: boolean | string;
+  /** Add-on price of the module on this plan when the plan lacks it; null = not sold. */
+  addon?: (p: PublicPlan) => AddonPrice | null;
 }
 
 const COPY = {
@@ -45,6 +53,7 @@ const COPY = {
     businesses: 'İşletme sayısı',
     extraBusinesses: 'Ek işletme',
     extraCell: (max: number, price: string) => `En çok +${max} · ${price}/ay`,
+    addable: (price: string) => `Eklenebilir · ${price}/ay`,
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
@@ -64,6 +73,7 @@ const COPY = {
     businesses: 'Businesses',
     extraBusinesses: 'Extra businesses',
     extraCell: (max: number, price: string) => `Up to +${max} · ${price}/mo`,
+    addable: (price: string) => `Add-on · ${price}/mo`,
     noLimit: 'No limit',
     yes: 'Included',
     no: 'Not included',
@@ -135,7 +145,7 @@ const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
 /** Reading order: what every plan has first, the top tier's module last. */
 const MODULE_ORDER = ['menu', 'pulseAi', 'aiAnalytics', 'loyalty', 'surveys', 'googleReviews'];
 
-function moduleRows(locale: Locale): Row[] {
+function moduleRows(locale: Locale, prices: readonly AddonPrice[]): Row[] {
   const modules = PLAN_MODULES.filter((m) => m.key !== 'externalPlatforms');
   const rank = (key: string) => {
     const i = MODULE_ORDER.indexOf(key);
@@ -147,6 +157,7 @@ function moduleRows(locale: Locale): Row[] {
       key: m.key,
       label: MODULE_LABELS[m.key]?.[locale] ?? m[locale],
       has: (p: PublicPlan) => p.moduleKeys.includes(m.key),
+      addon: (p: PublicPlan) => addonPriceOn(p, m.key, prices),
       // The free plan switches every module off (FREE_TIER.moduleKeys is empty).
       free: (FREE_TIER.moduleKeys as readonly string[]).includes(m.key),
     }));
@@ -211,17 +222,21 @@ export default function PlanComparisonTable({
   locale,
   plans,
   showFree = false,
+  addonRows = [],
 }: {
   locale: Locale;
   plans: PublicPlan[];
   /** Adds a first column for the free plan. */
   showFree?: boolean;
+  /** Add-on module prices; modules sold on their own get a price instead of a dash. */
+  addonRows?: readonly ModuleAddonRow[];
 }) {
   if (plans.length === 0 || !plans.every((p) => p.moduleKeys.length > 0)) return null;
   const copy = COPY[locale];
+  const prices = moduleAddonPrices(addonRows);
   const groups = [
     { key: 'core', title: copy.core, rows: coreRows(locale) },
-    { key: 'modules', title: copy.modules, rows: moduleRows(locale) },
+    { key: 'modules', title: copy.modules, rows: moduleRows(locale, prices) },
   ];
   const colSpan = plans.length + 1 + (showFree ? 1 : 0);
   const extras = plans.map((p) => extraPrice(p, locale));
@@ -321,9 +336,18 @@ export default function PlanComparisonTable({
                       {row.label}
                     </th>
                     {showFree ? <Cell on={row.free} featured={false} muted copy={copy} /> : null}
-                    {plans.map((p) => (
-                      <Cell key={p.id} on={row.has(p)} featured={p.isFeatured} copy={copy} />
-                    ))}
+                    {plans.map((p) => {
+                      const has = row.has(p);
+                      const addon = has ? null : (row.addon?.(p) ?? null);
+                      return (
+                        <Cell
+                          key={p.id}
+                          on={addon ? copy.addable(formatAddonPrice(addon, locale)) : has}
+                          featured={p.isFeatured}
+                          copy={copy}
+                        />
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

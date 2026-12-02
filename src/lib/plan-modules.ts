@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
-import { moduleSwitches } from '@/lib/plan-modules-catalog';
+import { moduleSwitches, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 
 export {
   PLAN_MODULES,
@@ -13,7 +13,15 @@ export {
 } from '@/lib/plan-modules-catalog';
 
 /**
- * Applies the owner's current plan to all of their businesses. No-op when
+ * Modules an active subscriber gets: the plan's own modules plus the paid
+ * add-on modules (src/lib/module-addons.ts), catalogue order.
+ */
+export function ownerModuleKeys(planKeys: readonly string[], addonKeys: readonly string[] | null | undefined): string[] {
+  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? [])]);
+}
+
+/**
+ * Applies the owner's current plan (and paid add-on modules) to all of their businesses. No-op when
  * the owner has no plan or the plan does not manage modules. Returns the
  * number of businesses updated.
  */
@@ -22,12 +30,13 @@ export async function applyPlanModulesForOwner(userId: string): Promise<number> 
     where: { userId },
     select: {
       status: true,
+      addonModules: true,
       subscriptionPlan: { select: { modulesManaged: true, moduleKeys: true } },
     },
   });
   const plan = sub?.subscriptionPlan;
   if (!plan || !plan.modulesManaged || sub?.status !== 'active') return 0;
-  return applyModuleKeysForOwner(userId, plan.moduleKeys);
+  return applyModuleKeysForOwner(userId, ownerModuleKeys(plan.moduleKeys, sub.addonModules));
 }
 
 /**

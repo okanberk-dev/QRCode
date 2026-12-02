@@ -1,5 +1,14 @@
 import type { PrismaClient } from '@prisma/client';
 import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow, toPublicPlan } from '@/lib/subscription-plans';
+import {
+  MODULE_ADDON_CATALOG,
+  addonModulesMonthlyTry,
+  addonOffersForPlan,
+  clampAddonModules,
+  sameAddonModules,
+  type ModuleAddonRow,
+} from '@/lib/module-addons';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import type { ReviewErrorCode } from './billing-copy';
 import { saveCardAllowed } from './card-api';
 import { mirrorCards, type PublicSavedCard } from './card-vault';
@@ -28,6 +37,8 @@ export interface ReviewModel {
   cycle: 'monthly' | 'yearly';
   /** Extra businesses bought on top of the plan (CLAUDE.md §15.2), included in the amounts. */
   extraBusinesses: number;
+  /** Paid add-on modules (CLAUDE.md §5.2), included in the amounts; kuruş per cycle for each. */
+  addons: Array<{ key: PlanModuleKey; nameTr: string; nameEn: string; monthlyMinor: number; yearlyMinor: number }>;
   /** Plan change: days carried over from the running card period (display only). */
   creditDays: number;
   /** Kuruş per cycle (null = not sold in that cycle). */
@@ -59,6 +70,10 @@ export interface ReviewInput {
   cycle: 'monthly' | 'yearly';
   /** Requested extra businesses (`?extra=`); clamped to the plan's maximum. */
   extraBusinesses?: number;
+  /** Requested add-on modules (`?modules=`); only modules the plan sells are kept. */
+  addonModules?: readonly string[];
+  /** module_addons rows (getModuleAddonRows); defaults when omitted. */
+  addonRows?: readonly ModuleAddonRow[];
   error: ReviewErrorCode | null;
   /** isRecaptchaServerConfigured(): the sign-in score gate applies. */
   recaptchaConfigured: boolean;
@@ -74,6 +89,7 @@ function emptyModel(input: ReviewInput, blocked: ReviewBlocked): ReviewModel {
     plan: null,
     cycle: input.cycle,
     extraBusinesses: 0,
+    addons: [],
     creditDays: 0,
     amounts: { monthly: null, yearly: null },
     amountMinor: null,
@@ -104,12 +120,14 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
       renewsAt: true,
       billingAnchorDay: true,
       extraBusinesses: true,
+      addonModules: true,
       amount: true,
       currency: true,
     },
   });
   let planId = input.planId;
   let requestedExtras: number | undefined = input.extraBusinesses;
+  let requestedAddons: readonly string[] = input.addonModules ?? [];
   let cycle = input.cycle;
   let intent = input.intent;
   if (intent !== 'new') {
@@ -125,10 +143,12 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
       planId = sub.subscriptionPlanId;
       cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
       requestedExtras = sub.extraBusinesses;
+      requestedAddons = sub.addonModules ?? [];
     } else {
       planId = sub.subscriptionPlanId;
       cycle = sub.billingCycle === 'yearly' ? 'yearly' : 'monthly';
       requestedExtras = sub.extraBusinesses;
+      requestedAddons = sub.addonModules ?? [];
     }
   }
   if (!planId) return emptyModel(input, 'no_plan');
@@ -136,7 +156,12 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   if (!row || !row.isActive) return emptyModel(input, intent !== input.intent ? 'expired' : 'no_plan');
   const admin = toAdminRow(row);
   const extraBusinesses = clampExtraBusinesses(admin, requestedExtras ?? 0);
-  const tryAmounts = paynkolayCheckoutAmounts(admin, extraBusinesses);
+  const addonOffers = addonOffersForPlan(admin, input.addonRows ?? MODULE_ADDON_CATALOG);
+  const addonKeys = clampAddonModules(addonOffers, requestedAddons);
+  const addons = addonOffers
+    .filter((o) => addonKeys.includes(o.key))
+    .map((o) => ({ key: o.key, nameTr: o.nameTr, nameEn: o.nameEn, monthlyMinor: o.monthlyTry * 100, yearlyMinor: o.yearlyTry * 100 }));
+  const tryAmounts = paynkolayCheckoutAmounts(admin, extraBusinesses, addonModulesMonthlyTry(addonOffers, addonKeys));
   const amounts = {
     monthly: tryAmounts?.monthlyTry ? Math.round(tryAmounts.monthlyTry * 100) : null,
     yearly: tryAmounts?.yearlyTry ? Math.round(tryAmounts.yearlyTry * 100) : null,
@@ -157,6 +182,7 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
     !!sub &&
     sub.subscriptionPlanId === row.id &&
     (sub.extraBusinesses ?? 0) === extraBusinesses &&
+    sameAddonModules(sub.addonModules, addonKeys) &&
     (sub.billingCycle ?? cycle) === cycle;
   let from = now;
   let creditDays = 0;
@@ -174,7 +200,11 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
     // Paying during the trial: the paid period starts when the trial ends (settlement §11.2 e). A paying owner
     // changing plan keeps the value of the unused days (planChangeCreditDays, same function as settlement).
     const trialStart = trialCarryOverStart(user, now);
-    const changing = !!sub && (sub.subscriptionPlanId !== row.id || (sub.extraBusinesses ?? 0) !== extraBusinesses);
+    const changing =
+      !!sub &&
+      (sub.subscriptionPlanId !== row.id ||
+        (sub.extraBusinesses ?? 0) !== extraBusinesses ||
+        !sameAddonModules(sub.addonModules, addonKeys));
     const creditStart =
       !trialStart && changing
         ? planChangeCreditStart({
@@ -219,6 +249,7 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
     },
     cycle,
     extraBusinesses,
+    addons,
     creditDays,
     amounts,
     amountMinor,

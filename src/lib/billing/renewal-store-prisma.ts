@@ -1,6 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
+import { paynkolayCheckoutAmounts, toAdminRow, type AdminPlanRow } from '@/lib/subscription-plans';
+import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules } from '@/lib/module-addons';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
+
 import type { BillingEnv } from './flags';
 import { canTransition, isRenewalState, RENEWAL_POLICY, TERMINAL_STATES, type RenewalState } from './renewal-policy';
 import type {
@@ -27,6 +30,22 @@ import type {
  */
 
 const DAY_MS = 24 * 60 * 60_000;
+
+/**
+ * The owner's add-on modules a renewal charges: only those the plan still sells
+ * (an add-on the admin stopped selling, or one the plan now includes, is
+ * dropped rather than charged). No database read without add-ons.
+ */
+async function renewalAddons(
+  plan: AdminPlanRow | null,
+  current: readonly string[] | null | undefined,
+): Promise<{ keys: string[]; monthlyTry: number }> {
+  if (!plan || !current || current.length === 0) return { keys: [], monthlyTry: 0 };
+  const offers = addonOffersForPlan(plan, await getModuleAddonRows());
+  const keys = clampAddonModules(offers, current);
+  return { keys, monthlyTry: addonModulesMonthlyTry(offers, keys) };
+}
+
 const HOSTED_KINDS = ['checkout', 'renewal_link'];
 /** Failure reasons that only mean "PaymentList did not know the payment yet". */
 export const RECHECKABLE_FAILURES = ['transaction_not_found', 'no_transaction', 'abandoned'];
@@ -179,6 +198,7 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           subscriptionPlanId: true,
           autoRenewConsentId: true,
           extraBusinesses: true,
+          addonModules: true,
         },
       });
       if (!sub) return null;
@@ -193,8 +213,10 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
       const planRow = sub.subscriptionPlanId ? await db.subscriptionPlan.findUnique({ where: { id: sub.subscriptionPlanId } }) : null;
       let plan: RenewalContext['plan'] = null;
       if (planRow) {
-        // The renewal keeps the extra businesses the owner pays for (CLAUDE.md §15.2).
-        const amounts = paynkolayCheckoutAmounts(toAdminRow(planRow), sub.extraBusinesses ?? 0);
+        // The renewal keeps the extra businesses and add-on modules the owner pays for (CLAUDE.md §15.2, §5.2).
+        const adminRow = toAdminRow(planRow);
+        const addons = await renewalAddons(adminRow, sub.addonModules);
+        const amounts = paynkolayCheckoutAmounts(adminRow, sub.extraBusinesses ?? 0, addons.monthlyTry);
         const amountTry = sub.billingCycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
         plan = {
           id: planRow.id,
@@ -390,7 +412,15 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           await tx.$queryRaw`SELECT "user_id" FROM "billing_subscriptions" WHERE "user_id" = ${row.userId} FOR UPDATE`;
           const sub = await tx.billingSubscription.findUnique({
             where: { userId: row.userId },
-            select: { autoRenew: true, autoRenewConsentId: true, renewsAt: true, status: true, cancelAtPeriodEnd: true, extraBusinesses: true },
+            select: {
+              autoRenew: true,
+              autoRenewConsentId: true,
+              renewsAt: true,
+              status: true,
+              cancelAtPeriodEnd: true,
+              extraBusinesses: true,
+              addonModules: true,
+            },
           });
           if (!sub) return { rejected: 'status' as const };
           if (!sub.autoRenew) return { rejected: 'auto_renew_off' as const };
@@ -408,6 +438,11 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           });
           if (!renewal || renewal.state !== 'charging' || renewal.leaseId !== row.leaseId) return { rejected: 'lease_lost' as const };
           if (renewal.cancelRequestedAt) return { rejected: 'cancel_requested' as const };
+          const planRow =
+            row.subscriptionPlanId && (sub.addonModules ?? []).length > 0
+              ? await tx.subscriptionPlan.findUnique({ where: { id: row.subscriptionPlanId } })
+              : null;
+          const addonKeys = (await renewalAddons(planRow ? toAdminRow(planRow) : null, sub.addonModules)).keys;
           return tx.billingPayment.create({
             data: {
               userId: row.userId,
@@ -424,6 +459,8 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
               chargeCardId: row.chargeCardId,
               providerOutcome: 'not_sent',
               extraBusinesses: sub.extraBusinesses ?? 0,
+              // The same add-ons the amount was computed with (loadRenewalContext → renewalAddons).
+              addonModules: addonKeys,
             },
             select: { id: true, createdAt: true },
           });

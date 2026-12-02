@@ -95,6 +95,74 @@ export function formatPlanPrice(p: OfferPlan, locale: 'tr' | 'en', businesses?: 
   return `$${value.toLocaleString('en-US')}`;
 }
 
+/**
+ * Add-on module prices (src/lib/module-addons.ts `ModuleAddonOffer`): a
+ * module a package does not include, bought monthly per owner account
+ * (CLAUDE.md §5.2, §15.2). Only the fields these helpers need.
+ */
+export interface AddonPrice {
+  key: string;
+  monthlyTry: number;
+  monthlyUsd: number | null;
+}
+
+/** "₺249" / "$5". */
+export function formatMoney(value: number, currency: 'TRY' | 'USD', locale: 'tr' | 'en'): string {
+  if (currency === 'USD') return `$${value.toLocaleString('en-US')}`;
+  return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+    style: 'currency',
+    currency: 'TRY',
+    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+}
+
+/**
+ * Monthly price of an add-on module in the page's currency: TL on the
+ * Turkish page, USD on the English one (TL when it has no USD price), the
+ * same rule as the plan prices.
+ */
+export function formatAddonPrice(price: Pick<AddonPrice, 'monthlyTry' | 'monthlyUsd'>, locale: 'tr' | 'en'): string {
+  if (locale === 'en' && price.monthlyUsd != null && price.monthlyUsd > 0) {
+    return formatMoney(price.monthlyUsd, 'USD', locale);
+  }
+  return formatMoney(price.monthlyTry, 'TRY', locale);
+}
+
+/** A plan that may sell add-ons: card-paid and deciding its modules (moduleKeys is empty otherwise). */
+export type AddonPlan = OfferPlan & { paymentProvider?: string | null };
+
+function sellsAddons(p: AddonPlan): boolean {
+  return p.paymentProvider === 'paynkolay' && p.moduleKeys.length > 0;
+}
+
+/**
+ * The module's add-on price on this plan, or null when the plan includes it,
+ * cannot sell add-ons or the module is not sold.
+ */
+export function addonPriceOn(p: AddonPlan, module: string, prices: readonly AddonPrice[]): AddonPrice | null {
+  if (!sellsAddons(p) || p.moduleKeys.includes(module)) return null;
+  const price = prices.find((a) => a.key === module);
+  return price && price.monthlyTry > 0 ? price : null;
+}
+
+/**
+ * Cheapest plan that does not include `module` but can add it for a monthly
+ * price ("Başlangıç + ₺249/ay"), with that price. Covers `minBusinesses` the
+ * same way plansFor does. Null when no plan sells it.
+ */
+export function cheapestAddonRoute<T extends AddonPlan>(
+  plans: readonly T[],
+  module: string,
+  prices: readonly AddonPrice[],
+  minBusinesses?: number,
+): { plan: T; addon: AddonPrice } | null {
+  for (const plan of plansFor(plans, { minBusinesses })) {
+    const addon = addonPriceOn(plan, module, prices);
+    if (addon) return { plan, addon };
+  }
+  return null;
+}
+
 /** "Büyüme ve Zincir" / "Growth and Scale" — plan names joined for a sentence. */
 export function joinPlanNames(names: readonly string[], locale: 'tr' | 'en'): string {
   if (names.length <= 1) return names[0] ?? '';

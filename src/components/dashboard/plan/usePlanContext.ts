@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { PublicPlan } from '@/lib/subscription-plans';
-import { resolveModuleLock, type ModuleLock, type UpsellRole } from '@/lib/plan-upsell';
+import { resolveModuleLock, type AddonOfferLink, type ModuleLock, type UpsellRole } from '@/lib/plan-upsell';
 
 /** GET /api/billing/plan-context response. */
 export interface PlanContext {
@@ -12,6 +12,30 @@ export interface PlanContext {
   plan: { id: string; name: string; moduleKeys: string[]; modulesManaged: boolean; status: string } | null;
   ownedBusinesses: number;
   plans: PublicPlan[];
+  /**
+   * Add-on modules (CLAUDE.md §5.2, §15.2): what the owner already pays for
+   * and what they can buy now, each with its checkout link (offers are empty
+   * for team members, trials and accounts without a card-paid package).
+   */
+  addons?: { active: string[]; offers: AddonOfferLink[] };
+}
+
+/** Offers with a usable link and price only (an older server sends none). */
+function readOffers(value: unknown): AddonOfferLink[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((o) => {
+    if (!o || typeof o !== 'object') return [];
+    const r = o as Record<string, unknown>;
+    if (typeof r.key !== 'string' || typeof r.href !== 'string' || typeof r.monthlyTry !== 'number') return [];
+    return [
+      {
+        key: r.key,
+        href: r.href,
+        monthlyTry: r.monthlyTry,
+        monthlyUsd: typeof r.monthlyUsd === 'number' ? r.monthlyUsd : null,
+      },
+    ];
+  });
 }
 
 async function fetchPlanContext(locale: 'tr' | 'en'): Promise<PlanContext> {
@@ -54,6 +78,8 @@ export function usePlanLock(module: string, locale: 'tr' | 'en', enabled = false
     ownedBusinesses: ctx?.ownedBusinesses ?? 1,
     role: ctx?.role ?? 'owner',
     locale,
+    addonOffers: readOffers(ctx?.addons?.offers),
+    activeAddons: Array.isArray(ctx?.addons?.active) ? ctx.addons.active.filter((k) => typeof k === 'string') : [],
   });
   return { ready, lock, isTrial: ctx?.isTrial ?? false };
 }

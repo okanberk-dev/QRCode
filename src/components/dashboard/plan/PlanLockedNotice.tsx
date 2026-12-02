@@ -8,7 +8,9 @@ import { usePlanLock } from './usePlanContext';
 /**
  * Notice for a plan module that is off for a business (CLAUDE.md §5.2). It
  * names a plan and price only when a plan really turns the module on
- * (src/lib/plan-upsell.ts); otherwise it asks the owner to write to us, a
+ * (src/lib/plan-upsell.ts). An owner who pays for a package by card is first
+ * offered the module alone as an add-on ("Bu modülü ekleyin · ₺249/ay"), with
+ * the plans as the second button. Otherwise it asks the owner to write to us, a
  * team member to ask the owner, and shows nothing to viewers. The screen
  * around it stays read-only; this only explains why.
  */
@@ -39,7 +41,9 @@ const AI_MODULES = new Set<LockedModule>(['pulseAi', 'aiAnalytics']);
 interface Copy {
   title: string;
   body: string;
-  action: { label: string; href: string } | null;
+  action: { label: string; href: string; nofollow?: boolean } | null;
+  /** Quieter second action (e.g. the plans when the add-on is the main one). */
+  secondary?: { label: string; href: string } | null;
 }
 
 function noticeCopy(
@@ -74,6 +78,35 @@ function noticeCopy(
             action: null,
           }
         : null;
+    case 'add_module': {
+      // The owner pays for a package by card and can buy just this module
+      // (CLAUDE.md §5.2, §15.2); the bigger plan stays one click away.
+      const per = tr ? '/ay' : '/mo';
+      const them = plural ? 'them' : 'it';
+      const alternative = lock.planName
+        ? tr
+          ? ` Ya da modülün dahil olduğu ${lock.planName} paketine geçebilirsiniz${lock.planPrice ? ` (${lock.planPrice}${per})` : ''}.`
+          : ` Or move to the ${lock.planName} plan, which includes ${them}${lock.planPrice ? ` (${lock.planPrice}${per})` : ''}.`
+        : '';
+      const body = tr
+        ? `${label} paketinizde yok. Bu modülü hesabınıza aylık ${lock.price} ile ekleyebilirsiniz; tüm işletmelerinizde açılır. Ödeme yeni bir dönem başlatır, kalan günleriniz yeni döneme eklenir.${alternative}`
+        : `${label} ${plural ? 'are not' : 'is not'} in your plan. Add ${them} to your account for ${lock.price}${per}; ${
+            plural ? 'they turn' : 'it turns'
+          } on for all your businesses. Paying starts a new period and your remaining days carry over.${alternative}`;
+      return {
+        title,
+        body,
+        action: {
+          label: tr ? `Bu modülü ekleyin · ${lock.price}${per}` : `Add this module · ${lock.price}${per}`,
+          href: lock.href,
+          nofollow: true,
+        },
+        secondary: {
+          label: tr ? 'Paketleri görün' : 'See plans',
+          href: `/${locale}/dashboard/account?section=billing`,
+        },
+      };
+    }
     case 'upgrade': {
       const price = tr ? `${lock.price}/ay` : `${lock.price}/mo`;
       const body = tr
@@ -160,14 +193,25 @@ export default function PlanLockedNotice({
   const copy = noticeCopy(lock, module, locale, isTrial, businessName, showForViewers);
   if (!copy) return null;
 
-  const action = copy.action ? (
-    <a
-      href={copy.action.href}
-      className={`bz-btn-primary ${variant === 'inline' ? 'shrink-0 self-start sm:self-center' : ''}`}
-    >
+  const primary = copy.action ? (
+    <a href={copy.action.href} rel={copy.action.nofollow ? 'nofollow' : undefined} className="bz-btn-primary">
       {copy.action.label}
     </a>
   ) : null;
+  const secondary = copy.secondary ? (
+    <a href={copy.secondary.href} className="bz-btn-ghost">
+      {copy.secondary.label}
+    </a>
+  ) : null;
+  const action =
+    primary || secondary ? (
+      <div
+        className={`flex flex-wrap items-center gap-2 ${variant === 'inline' ? 'shrink-0 self-start sm:self-center' : ''}`}
+      >
+        {primary}
+        {secondary}
+      </div>
+    ) : null;
 
   if (variant === 'inline') {
     return (

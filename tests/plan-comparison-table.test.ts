@@ -7,6 +7,7 @@ import PlanComparisonTable from '../src/components/marketing/PlanComparisonTable
 import { keyDifferences } from '../src/components/marketing/home/HomePricing';
 import { PLAN_CATALOG } from '../src/lib/plan-catalog';
 import type { PublicPlan } from '../src/lib/subscription-plans';
+import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
 function planFrom(key: 'starter' | 'growth' | 'scale', locale: 'tr' | 'en' = 'tr'): PublicPlan {
   const c = PLAN_CATALOG.find((p) => p.key === key)!;
@@ -83,6 +84,32 @@ test('comparison table: free column and extra-business row', () => {
   // Free first, then the paid plans: the free plan has no modules.
   assert.deepEqual(rowCells(html, 'Pulse AI yanıt taslakları'), ['Yok', 'Yok', 'Var', 'Var']);
   assert.deepEqual(rowCells(html, 'Müşteri listesi'), ['Var', 'Var', 'Var', 'Var']);
+});
+
+test('comparison table: a module sold as an add-on shows its price instead of a dash', () => {
+  const rows = MODULE_ADDON_CATALOG.map((r) => ({ ...r }));
+  const html = renderToStaticMarkup(
+    createElement(PlanComparisonTable, { locale: 'tr', plans: PLANS, showFree: true, addonRows: rows }),
+  );
+  const row = (label: string) => {
+    const start = html.indexOf(label);
+    return html.slice(start, html.indexOf('</tr>', start));
+  };
+  // Başlangıç lacks loyalty: priced add-on; the free plan cannot buy add-ons.
+  const loyalty = row('Dijital sadakat kartı');
+  assert.match(loyalty, /Eklenebilir · ₺299\/ay/);
+  assert.deepEqual(rowCells(html, 'Dijital sadakat kartı'), ['Yok', 'Var', 'Var']);
+  // Google review replies are not sold on their own: still a dash.
+  assert.doesNotMatch(row('Google yorumlarına panelden yanıt'), /Eklenebilir/);
+  // English page: USD price.
+  const en = renderToStaticMarkup(
+    createElement(PlanComparisonTable, {
+      locale: 'en',
+      plans: (['starter', 'growth', 'scale'] as const).map((k) => planFrom(k, 'en')),
+      addonRows: rows,
+    }),
+  );
+  assert.match(en, /Add-on · \$6\/mo/);
 });
 
 test('comparison table: hidden when a plan does not manage modules', () => {
