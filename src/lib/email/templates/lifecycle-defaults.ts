@@ -133,7 +133,7 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
   },
 };
 
-// "Hesabınız ücretsiz pakete geçti" — sent once when a lapsed one-business
+// "Hesabınız ücretsiz pakete geçti" — sent once when a lapsed
 // owner moves to the free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
 // The included / turned-off lists are rendered in code from the product
 // facts (FREE_TIER and the free plan's switches), not from this copy.

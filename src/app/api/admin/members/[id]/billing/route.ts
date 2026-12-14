@@ -5,7 +5,6 @@ import { getAdminFromRequest } from '@/lib/auth';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
 import {
   ADMIN_FREE_PLAN_REFUSED,
-  adminFreePlanRefusal,
   adminFreePlanSubscriptionRefusal,
   isMoveToFreePlan,
 } from '@/lib/admin-billing-rules';
@@ -305,8 +304,8 @@ export async function PUT(
 
   // One transaction: subscription, audit, User.plan and — when the admin moves
   // the owner onto the free plan (CLAUDE.md §15.2) — the paid modules switched
-  // off. The owner row is locked first so a payment settling meanwhile waits,
-  // and an owner with several businesses is refused (same rule as a lapse).
+  // off. The owner row is locked first so a payment settling meanwhile waits;
+  // every business stays (same rule as a lapse).
   const outcome = await prisma.$transaction(async (tx) => {
     let toFree = false;
     if (plan === FREE_PLAN) {
@@ -321,9 +320,7 @@ export async function PUT(
         status: status ?? subs[0]?.status ?? 'active',
         subscriptionPlanId: subscriptionPlanId !== undefined ? subscriptionPlanId : subs[0]?.subscription_plan_id ?? null,
       };
-      const refusal =
-        adminFreePlanSubscriptionRefusal(nextSub) ??
-        (toFree ? adminFreePlanRefusal(await tx.restaurant.count({ where: { userId } })) : null);
+      const refusal = adminFreePlanSubscriptionRefusal(nextSub);
       if (refusal) return { refusal };
     }
     const saved = await tx.billingSubscription.upsert({

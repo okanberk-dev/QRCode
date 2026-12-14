@@ -174,17 +174,16 @@ export default async function DashboardLayout({
     new Date(),
   );
   if (!access.open) {
-    // Ended trial or card period: a workspace with one business continues on
-    // the free plan (CLAUDE.md §15.2); the cron sweep does the same in the background.
+    // Ended trial or card period: the workspace continues on the free plan,
+    // with every business it has (CLAUDE.md §15.2); the cron sweep does the same in the background.
     const move = access.who === 'team' ? await moveWorkspaceOwnerToFree(user.email) : await moveLapsedOwnerToFree(user.id);
     if (panelOpensAfterMove(move)) {
       if (access.who === 'owner' && move !== 'not_lapsed') user = { ...user, plan: FREE_PLAN };
     } else if (access.who === 'team') {
       return <WorkspaceLapsedNotice locale={locale} reason={access.reason} />;
     } else {
-      // More businesses than the free plan covers: choose a plan to continue.
-      const many = move === 'too_many_businesses' ? '&free=too_many' : '';
-      redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired${many}`);
+      // Not movable (inactive or deactivated owner row): pricing explains the ended plan.
+      redirect(`/${locale}/pricing?${access.reason === 'trial' ? 'trial' : 'plan'}=expired`);
     }
   }
 

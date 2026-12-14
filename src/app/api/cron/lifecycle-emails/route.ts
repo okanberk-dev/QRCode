@@ -58,7 +58,7 @@ async function handleCron(req: NextRequest) {
     return null;
   });
 
-  // Ended trials and card periods: owners with one business continue on the
+  // Ended trials and card periods: every owner continues on the
   // free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
   const freePlan = await moveLapsedOwnersToFree().catch((err) => {
     console.error('[lifecycle-emails cron] free plan sweep failed', err);

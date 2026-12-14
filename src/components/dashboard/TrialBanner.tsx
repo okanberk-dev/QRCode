@@ -144,8 +144,8 @@ export default function TrialBanner({
           <span className="min-w-0 flex-1 leading-snug">
             <span className="font-medium">
               {isTr
-                ? 'Ücretsiz Genel paketi kullanıyorsunuz: tek işletme, yalnız Google.'
-                : 'You are on the free General plan: one business, Google only.'}
+                ? 'Ücretsiz Genel paketi kullanıyorsunuz: yorumlar yalnız Google\'a yönlendirilir.'
+                : 'You are on the free General plan: reviews go to Google only.'}
             </span>{' '}
             <span className="hidden text-white/60 sm:inline">
               {isTr
@@ -186,8 +186,8 @@ export default function TrialBanner({
     ? businessCount != null
       ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en')
       : isTr
-        ? 'Deneme bitince tek işletmeli hesaplar ücretsiz Genel pakette devam eder; modülleri tek tek eklersiniz, verileriniz silinmez.'
-        : 'When the trial ends, a one-business account continues on the free General plan; you add modules one by one and your data is not deleted.'
+        ? 'Deneme bitince hesabınız ücretsiz Genel pakette devam eder; modülleri tek tek eklersiniz, verileriniz silinmez.'
+        : 'When the trial ends, your account continues on the free General plan; you add modules one by one and your data is not deleted.'
     : isTr
       ? 'Süreyi uzatın; verileriniz ve QR kodlarınız aynı kalır.'
       : 'Extend it; your data and QR codes stay the same.';

@@ -22,7 +22,7 @@ type Cycle = 'monthly' | 'yearly';
 
 export const PLAN_EXTRAS_COPY = {
   tr: {
-    freeLead: 'Ücretsiz Genel paket tek işletmeyi ve yalnız Google yönlendirmesini kapsar. Modülleri tek tek eklersiniz; verileriniz silinmez.',
+    freeLead: "Ücretsiz Genel pakette işletmeleriniz açık kalır ve yorumlar yalnız Google'a yönlendirilir. Genel bir işletmeyi kapsar; yeni işletme eklemek ücretlidir. Modülleri tek tek eklersiniz; verileriniz silinmez.",
     freeIncluded: 'Dahil olanlar',
     freeOff: 'Tek tek eklenen modüller',
     freeOffItems: [
@@ -55,7 +55,7 @@ export const PLAN_EXTRAS_COPY = {
       'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok bir yıl).',
   },
   en: {
-    freeLead: 'The free General plan covers one business and links to Google only. You add modules one by one; your data is not deleted.',
+    freeLead: 'On the free General plan your businesses stay open and reviews go to Google only. General includes one business; adding a new one is paid. You add modules one by one; your data is not deleted.',
     freeIncluded: 'Included',
     freeOff: 'Modules you add one by one',
     freeOffItems: [

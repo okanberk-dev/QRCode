@@ -120,7 +120,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Ücretsiz deneme var mı, kredi kartı gerekir mi?',
-            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (tek işletme, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Birden çok işletmeniz varsa devam etmek için ek işletmeleri ödersiniz. Verileriniz silinmez.',
+            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
           },
           {
             q: 'Fiyatlandırma nasıl işliyor?',
@@ -129,7 +129,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Aboneliğimi nasıl iptal ederim?',
-            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince modülleriniz kapanır; tek işletmeniz varsa hesabınız ücretsiz Genel pakette devam eder, birden çok işletmeniz varsa panel ek işletmeleri ödeyene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
+            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince modülleriniz kapanır ve hesabınız ücretsiz Genel pakette, tüm işletmelerinizle devam eder. Verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
             links: [{ href: p('/iade-iptal-politikasi'), label: 'İade ve İptal Politikası' }],
           },
         ],
@@ -253,7 +253,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'Is there a free trial, and do I need a credit card?',
-          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every module is on during the trial. When the trial ends your account continues on the free General plan (one business, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. With more businesses you pay for the extra ones to continue. Your data is not deleted.',
+          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Adding a new business is paid. Your data is not deleted.',
         },
         {
           q: 'How does pricing work?',
@@ -262,7 +262,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How do I cancel my subscription?',
-          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends your modules turn off; with one business your account continues on the free General plan, with more businesses the panel closes until you pay for the extra ones. Your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
+          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends your modules turn off and your account continues on the free General plan with all your businesses. Your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
           links: [{ href: p('/iade-iptal-politikasi'), label: 'Refund and Cancellation Policy' }],
         },
       ],

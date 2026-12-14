@@ -404,7 +404,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa devam etmek için ek işletmeleri ödersiniz. Verileriniz silinmez.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır, yorumlar yalnız Google’a yönlendirilir; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa hepsi açık kalır; yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
       },
       {
         q: 'Ücretsiz Genel pakette neler var?',
@@ -420,7 +420,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
       },
       {
         q: 'Aboneliğimi nasıl bitiririm?',
-        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince modülleriniz kapanır ve tek işletmeniz varsa hesabınız ücretsiz Genel pakette devam eder; birden çok işletmeniz varsa panel, ek işletmeleri ödeyene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
+        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince modülleriniz kapanır ve hesabınız ücretsiz Genel pakette, tüm işletmelerinizle devam eder. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
       },
       ...(extras ? [{ q: 'Pakete işletme ekleyebilir miyim?', a: extras }] : []),
       ...(addons ? [{ q: 'Modülleri ayrı satın alabilir miyim?', a: addons }] : []),
@@ -449,7 +449,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, you pay for the extra ones to continue. Your data is not deleted.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: your businesses stay open and reviews go to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, they all stay open; adding a new one is paid. Your data is not deleted.',
     },
     {
       q: 'What does the free General plan include?',
@@ -465,7 +465,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
     },
     {
       q: 'How do I end my subscription?',
-      a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, your modules turn off when the period you paid for ends; with one business your account continues on the free General plan, with more businesses the panel closes until you pay for the extra ones. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
+      a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, your modules turn off when the period you paid for ends and your account continues on the free General plan with all your businesses. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
     },
     ...(extras ? [{ q: 'Can I add businesses to a plan?', a: extras }] : []),
     ...(addons ? [{ q: 'Can I buy modules on their own?', a: addons }] : []),

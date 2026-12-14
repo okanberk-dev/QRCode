@@ -85,7 +85,7 @@ const COPY = {
     flowTitle: 'Nasıl işler?',
     flowSteps: [
       { title: '14 gün tüm modüller açık', body: 'Kart istemeden deneyin: menü, Pulse AI, sadakat kartı, anketler ve diğer platformlar dahil.' },
-      { title: 'Sonra Genel pakette devam', body: 'Deneme bitince hesabınız ücretsiz Genel pakete geçer: tek işletme ve Google yönlendirmesi. Verileriniz silinmez.' },
+      { title: 'Sonra Genel pakette devam', body: 'Deneme bitince hesabınız ücretsiz Genel pakete geçer: işletmeleriniz açık kalır, yorumlar Google\'a yönlendirilir. Verileriniz silinmez.' },
       { title: 'Modülleri tek tek ekleyin', body: 'Yalnız kullandığınız modül için ödersiniz; eklediğiniz modül tüm işletmelerinizde açılır.' },
     ],
     freeCta: 'Ücretsiz başlayın',
@@ -161,7 +161,7 @@ const COPY = {
     flowTitle: 'How it works',
     flowSteps: [
       { title: 'Every module on for 14 days', body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys and other platforms included.' },
-      { title: 'Then the General plan', body: 'When the trial ends your account continues on the free General plan: one business and Google links. Your data is not deleted.' },
+      { title: 'Then the General plan', body: 'When the trial ends your account continues on the free General plan: your businesses stay open and reviews go to Google. Your data is not deleted.' },
       { title: 'Add modules one by one', body: 'Pay only for the modules you use; a module you add turns on for all your businesses.' },
     ],
     freeCta: 'Start for free',
@@ -361,8 +361,8 @@ export function toggleAddon(selected: readonly string[], key: string): PlanModul
  * into the checkout link (paynkolayCheckoutHref `modules`), also on a first
  * purchase after the trial. The add-ons a card-paid owner already pays for
  * start selected (cardAddons). Under the cards, a strip explains the
- * free plan the account falls back to after the trial (one business, Google
- * only).
+ * free plan the account falls back to after the trial (its businesses stay
+ * open, Google only).
  */
 function formatTry(value: number, locale: 'tr' | 'en'): string {
   return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {

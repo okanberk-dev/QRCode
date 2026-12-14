@@ -54,9 +54,9 @@ gerektirmemelidir.
    gelmezse `first-feedback-tips` ve `qr-not-downloaded` e-postaları devreye
    girer.
 5. **Ödeme**: deneme bitmeden paket seçimi (kartla, Türk lirası, otomatik
-   çekim yok). Ödeme yapılmazsa tek işletmeli hesap **ücretsiz pakette**
-   devam eder (tek işletme, yalnız Google yönlendirmesi); birden çok
-   işletmede panel paket seçilene kadar kapanır. Veriler silinmez.
+   çekim yok). Ödeme yapılmazsa hesap **ücretsiz Genel pakette** devam
+   eder: mevcut işletmeleri açık kalır, yalnız Google yönlendirmesi; yeni
+   işletme ve modüller ücretlidir. Veriler silinmez.
 6. **Genişleme**: ek işletme, yeni modül ya da Franchise görüşmesi.
 
 ## 4. Fiyat mantığı (2026-12-14)

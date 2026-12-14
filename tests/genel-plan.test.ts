@@ -13,6 +13,7 @@ import {
 import { paynkolayCheckoutAmounts, toPublicPlan, type AdminPlanRow } from '../src/lib/subscription-plans';
 import { planCheckoutAllowed } from '../src/lib/billing/plan-availability';
 import { freeBasePlan } from '../src/lib/plan-offer';
+import { businessLimitMessage, extraBusinessCheckoutHref, isBusinessLimitReached, ownerBusinessLimitFrom } from '../src/lib/plan-limits';
 
 function row(key: 'genel' | 'scale', id = key): AdminPlanRow {
   const { key: _k, matchNames: _m, ...data } = PLAN_CATALOG.find((p) => p.key === key)!;
@@ -72,5 +73,37 @@ describe('Genel plan', () => {
     assert.equal(planCheckoutAllowed(retired, { subscriptionPlanId: 'growth', status: 'past_due' }), true);
     assert.equal(planCheckoutAllowed(retired, { subscriptionPlanId: 'growth', status: 'expired' }), false);
     assert.equal(planCheckoutAllowed(retired, { subscriptionPlanId: 'starter', status: 'active' }), false);
+  });
+});
+
+describe('multi-business owners stay on Genel (2026-12-14)', () => {
+  const base = { id: 'genel', maxBusinesses: 1, maxExtraBusinesses: 9, extraBusinessPriceTry: 499, extraBusinessPriceUsd: 10 };
+
+  it('one business: one included, the next one is one paid extra', () => {
+    const limit = ownerBusinessLimitFrom({ sub: null, userPlan: 'free', businessCount: 1, freeBasePlan: base });
+    assert.equal(limit?.maxBusinesses, 1);
+    assert.equal(limit?.extra?.next, 1);
+    assert.match(businessLimitMessage(limit!, 'tr'), /aylık 499 TL ile kartla ekleyebilirsiniz/);
+  });
+
+  it('three businesses: all kept free; a fourth means paying for the three beyond the included one', () => {
+    const limit = ownerBusinessLimitFrom({ sub: null, userPlan: 'free', businessCount: 3, freeBasePlan: base });
+    assert.ok(limit);
+    assert.equal(limit.isFree, true);
+    assert.equal(limit.maxBusinesses, 3, 'existing businesses stay covered');
+    assert.equal(isBusinessLimitReached(3, limit.maxBusinesses), true, 'a new one is not free');
+    assert.equal(isBusinessLimitReached(2, limit.maxBusinesses), false, 'all three can stay');
+    assert.equal(limit.extra?.next, 3);
+    assert.match(extraBusinessCheckoutHref(limit, 'tr') ?? '', /planId=genel&cycle=monthly&locale=tr&extra=3$/);
+    assert.match(businessLimitMessage(limit, 'tr'), /İşletmeleriniz Genel pakette ücretsiz kalır/);
+    assert.match(businessLimitMessage(limit, 'tr'), /3 ek işletmeyi kartla ödersiniz: aylık 1\.497 TL/);
+    assert.match(businessLimitMessage(limit, 'en'), /3 extra businesses: 1,497 TL a month/);
+  });
+
+  it('beyond the card limit: no card offer, the message points at Franchise', () => {
+    const limit = ownerBusinessLimitFrom({ sub: null, userPlan: 'free', businessCount: 10, freeBasePlan: base });
+    assert.equal(limit?.maxBusinesses, 10);
+    assert.equal(limit?.extra, null);
+    assert.match(businessLimitMessage(limit!, 'tr'), /Franchise görüşmesi/);
   });
 });

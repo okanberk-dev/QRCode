@@ -346,9 +346,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
 
   const intLocale = isTr ? 'tr-TR' : 'en-US';
   const businessCount = summary?.usage?.businessCount ?? usage?.restaurantCount ?? 0;
-  // Business cap: the free plan's one business, or the plan plus the extras paid for.
+  // Business cap: on the free plan the businesses the owner kept (at least one), or the plan plus the extras paid for.
   const businessLimit = isFree
-    ? (summary?.free?.maxBusinesses ?? FREE_TIER.maxBusinesses)
+    ? Math.max(summary?.free?.maxBusinesses ?? FREE_TIER.maxBusinesses, businessCount)
     : summary?.tier?.maxBusinesses != null
       ? summary.tier.maxBusinesses + currentExtras
       : null;

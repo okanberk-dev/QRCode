@@ -279,10 +279,10 @@ pricing page shows USD for reference.
 {{PLAN_LINES}}
 Changing the modules or the number of businesses during a paid period keeps the value of the
 unused days as extra days on the new period.
-General plan: when the trial or a paid period ends without payment, an account with one business
-continues on the free General plan with one business and links to Google only; modules it has
-not added (menu, Pulse AI, loyalty card, surveys, other review platforms) turn off. Accounts with
-more businesses pay for the extra ones to continue. Data is not deleted.
+General plan: when the trial or a paid period ends without payment, the account continues on the
+free General plan with all its businesses and links to Google only; modules it has not added
+(menu, Pulse AI, loyalty card, surveys, other review platforms) turn off. General includes one
+business; adding a new one is paid. Data is not deleted.
 Current plans and prices: https://www.buaze.com/en/pricing
 
 ## Languages

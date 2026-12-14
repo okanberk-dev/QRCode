@@ -6,7 +6,6 @@ import { hasPermission } from '@/lib/rbac';
 import { loadAdminMemberDetail } from '@/lib/admin-member-detail';
 import {
   ADMIN_FREE_PLAN_REFUSED,
-  adminFreePlanRefusal,
   adminFreePlanSubscriptionRefusal,
   isMoveToFreePlan,
 } from '@/lib/admin-billing-rules';
@@ -93,7 +92,7 @@ export async function PUT(
     }
 
     // Moving an owner onto the free plan (CLAUDE.md §15.2) works like a lapse:
-    // one business only, and paid modules switch off in the same transaction,
+    // every business stays, and paid modules switch off in the same transaction,
     // with the owner row locked so a payment settling at the same time waits.
     const outcome = await prisma.$transaction(async (tx) => {
       let toFree = false;
@@ -105,10 +104,9 @@ export async function PUT(
           SELECT "plan" FROM "users" WHERE "id" = ${id} FOR UPDATE`;
         toFree = rows.length > 0 && isMoveToFreePlan(FREE_PLAN, rows[0].plan);
         if (toFree) {
-          const refusal =
-            adminFreePlanSubscriptionRefusal(
-              subs[0] ? { status: subs[0].status, subscriptionPlanId: subs[0].subscription_plan_id } : null,
-            ) ?? adminFreePlanRefusal(await tx.restaurant.count({ where: { userId: id } }));
+          const refusal = adminFreePlanSubscriptionRefusal(
+            subs[0] ? { status: subs[0].status, subscriptionPlanId: subs[0].subscription_plan_id } : null,
+          );
           if (refusal) return { refusal };
         }
       }

@@ -145,10 +145,11 @@ describe('billing reminder footnote (finding 14)', () => {
     assert.ok(text.includes('ücretsiz Genel pakette devam eder'));
   });
 
-  it('several businesses: the panel closes until a plan is chosen (en)', async () => {
+  it('several businesses: they all stay open on the free General plan (en)', async () => {
     const { text } = await renderBillingRenewalUpcoming({ ...base, businessCount: 3 }, 'en');
     assert.ok(text.includes(afterLapseSentence(3, 'en')));
-    assert.ok(text.includes('The free General plan covers one business'));
+    assert.ok(text.includes('all your businesses stay open'));
+    assert.ok(!text.includes('panel closes'));
   });
 
   it('without a business count (preview) the editable footnote stays', async () => {
@@ -256,8 +257,16 @@ describe('renewal engine and the free plan (finding 14)', () => {
     assert.equal(t.store.renewals[0].pendingMail, null);
   });
 
-  it('several businesses: the panel really closes, the mail goes out', async () => {
-    const t = engine('2026-12-18T09:00:00Z', { plan: 'expired', businessCount: 3 }, async () => 'too_many_businesses');
+  it('several businesses: moved to the free plan too, no "panel access stopped" mail', async () => {
+    const t = engine('2026-12-18T09:00:00Z', { plan: 'expired', businessCount: 3 }, async () => 'moved');
+    queuedPeriodEnded(t.store);
+    await runRenewalTick(t.deps);
+    assert.deepEqual(t.sent, []);
+    assert.equal(t.store.renewals[0].pendingMail, null);
+  });
+
+  it('an owner that cannot be moved (inactive row) still gets the period-ended mail', async () => {
+    const t = engine('2026-12-18T09:00:00Z', { plan: 'expired', businessCount: 1 }, async () => 'ineligible');
     queuedPeriodEnded(t.store);
     await runRenewalTick(t.deps);
     assert.deepEqual(t.sent.map((m) => m.variant), ['period_ended']);

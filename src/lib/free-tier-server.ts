@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
 import { retryFailedFreePlanNotices, sendFreePlanStartedNotice } from '@/lib/free-plan-notice';
 import { modulesTurnedOff } from '@/lib/email/templates/free-plan-started';
-import { FREE_PLAN, FREE_TIER, freeTierEligible } from '@/lib/free-tier';
+import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 import { planLapse, type PlanState } from '@/lib/workspace-access';
@@ -13,10 +13,11 @@ import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
  * Moves owners whose trial or paid card period ended to the free plan
  * (CLAUDE.md §15.2, src/lib/free-tier.ts). Runs lazily when such an owner
  * opens the panel (dashboard layout, panel API gate) and in a sweep from the
- * billing and lifecycle crons. An owner with more than one business stays
- * lapsed: the panel sends them to /pricing until they choose a plan.
+ * billing and lifecycle crons. Every lapsed owner moves, whatever their
+ * business count (2026-12-14): existing businesses stay open, a new one is
+ * paid for (src/lib/plan-limits.ts).
  */
-export type FreeMoveResult = 'moved' | 'already_free' | 'not_lapsed' | 'too_many_businesses' | 'ineligible';
+export type FreeMoveResult = 'moved' | 'already_free' | 'not_lapsed' | 'ineligible';
 
 /**
  * True when the panel can open after a move attempt: moved now, moved by a
@@ -82,8 +83,6 @@ export async function moveLapsedOwnerToFree(
     if (planLapse({ plan: row.plan, trialEndsAt: row.trial_ends_at }, now) === null) {
       return { result: 'not_lapsed' as const };
     }
-    const businesses = await tx.restaurant.count({ where: { userId } });
-    if (!freeTierEligible(businesses)) return { result: 'too_many_businesses' as const };
     // What was on before the move: the notice lists only the modules that really turn off.
     const switches = await tx.restaurant.findMany({
       where: { userId },
@@ -113,7 +112,7 @@ export async function moveLapsedOwnerToFree(
 }
 
 /**
- * Cron sweep: every lapsed owner who fits the free plan moves to it. The
+ * Cron sweep: every lapsed owner moves to the free plan. The
  * daily lifecycle sweep also resends notices that failed in the last few
  * days (`retryFailedNotices`); the hourly billing engine leaves that to it.
  */
@@ -121,7 +120,7 @@ export async function moveLapsedOwnersToFree(
   now: Date = new Date(),
   limit = 500,
   opts: { retryFailedNotices?: boolean } = {},
-): Promise<{ checked: number; moved: number; tooManyBusinesses: number; noticesRetried: number }> {
+): Promise<{ checked: number; moved: number; noticesRetried: number }> {
   const candidates = await prisma.user.findMany({
     where: {
       role: 'restaurant_owner',
@@ -134,7 +133,6 @@ export async function moveLapsedOwnersToFree(
     take: limit,
   });
   let moved = 0;
-  let tooManyBusinesses = 0;
   for (const c of candidates) {
     try {
       const result = await moveLapsedOwnerToFree(c.id, now, 'await');
@@ -142,7 +140,6 @@ export async function moveLapsedOwnersToFree(
         moved += 1;
         await new Promise((resolve) => setTimeout(resolve, MAIL_SEND_GAP_MS));
       }
-      else if (result === 'too_many_businesses') tooManyBusinesses += 1;
     } catch (err) {
       console.error('[free-tier] move failed', { userId: c.id, message: (err as Error).message });
     }
@@ -156,10 +153,10 @@ export async function moveLapsedOwnersToFree(
         return 0;
       });
   }
-  return { checked: candidates.length, moved, tooManyBusinesses, noticesRetried };
+  return { checked: candidates.length, moved, noticesRetried };
 }
 
-/** Team member of a lapsed workspace: move the workspace owner (one business) to the free plan. */
+/** Team member of a lapsed workspace: move the workspace owner to the free plan. */
 export async function moveWorkspaceOwnerToFree(memberEmail: string | null | undefined, now: Date = new Date()): Promise<FreeMoveResult> {
   const email = memberEmail?.toLowerCase().trim();
   if (!email) return 'ineligible';
@@ -169,7 +166,7 @@ export async function moveWorkspaceOwnerToFree(memberEmail: string | null | unde
 
 /**
  * The workspace owner's plan state for a team member signing in, after
- * moving a lapsed one-business workspace to the free plan (so the member is
+ * moving a lapsed workspace to the free plan (so the member is
  * not refused while the cron has not run yet).
  */
 export async function workspaceOwnerPlanForSignIn(

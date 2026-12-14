@@ -3,8 +3,8 @@
 // owner to a 3D Secure payment on PayNKolay's hosted page. Sent at E−7d
 // (`reminder_7`) and E−1d (`reminder_1`), inside 09:00–21:00 Istanbul.
 // With the owner's business count, the footnote says what an unpaid lapse
-// means for them (afterLapseSentence: the free plan for one business, a
-// closed panel for more), like the plan-ending reminder.
+// means for them (afterLapseSentence: the free General plan, with every
+// business they have), like the plan-ending reminder.
 
 import { PULSE } from '../tokens';
 import { pulseLayout } from '../layout';
@@ -67,7 +67,7 @@ export async function renderBillingRenewalUpcoming(
   ];
 
   const intro = [copy.intro, ...(hasGrace ? [copy.introGrace] : [])];
-  // "Panel access stops at the period end" is false for a one-business owner, who continues on the free plan.
+  // "Panel access stops at the period end" is false: every lapsed owner continues on the free plan.
   const afterLapse = params.businessCount != null ? afterLapseSentence(params.businessCount, locale) : null;
   const footnote = afterLapse ? escapeHtml(afterLapse) : copy.footnote;
   const footnoteText = afterLapse ?? copyText.footnote;

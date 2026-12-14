@@ -2,10 +2,9 @@
  * Who may use the owner panel (pure, no Prisma; tests/workspace-access.test.ts).
  *
  * - A workspace owner (`restaurant_owner`) always signs in. When the trial or
- *   a paid card period has ended, a workspace with one business moves to the
- *   free plan (`plan = 'free'`, src/lib/free-tier-server.ts) and keeps the
- *   panel; with more businesses the dashboard layout sends the owner to the
- *   pricing page so they can pay. Refusing the sign-in (the old 402) left a
+ *   a paid card period has ended, the workspace moves to the free plan
+ *   (`plan = 'free'`, src/lib/free-tier-server.ts) with every business it
+ *   has and keeps the panel. Refusing the sign-in (the old 402) left a
  *   lapsed owner no way to ever pay.
  * - A team member has no plan of their own (`TEAM_MEMBER_PLAN`, no trial
  *   window): their access follows the workspace owner. While the owner's

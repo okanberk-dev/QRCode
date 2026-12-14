@@ -135,7 +135,7 @@ export interface RenewalDeps {
   /** Wait before the single PaymentList retry after an `approved_claimed` answer (tests pass a no-op). */
   sleep?: (ms: number) => Promise<void>;
   /**
-   * Moves a lapsed one-business owner to the free plan and sends the "ücretsiz pakete geçti" mail
+   * Moves a lapsed owner (any business count) to the free plan and sends the "ücretsiz pakete geçti" mail
    * (moveLapsedOwnerToFree, CLAUDE.md §15.2). Phase 3 calls it before a queued period-ended mail;
    * absent → only owners already on the free plan skip that mail.
    */
@@ -832,7 +832,7 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
           await store.clearPendingMail(r.id, r.pendingMail);
           continue;
         }
-        // A one-business owner continues on the free plan (CLAUDE.md §15.2): the panel stays open and the
+        // A lapsed owner continues on the free plan (CLAUDE.md §15.2): the panel stays open and the
         // "ücretsiz pakete geçti" mail already said what changed, so "panel access stopped" would be false.
         // An owner who lapsed at night is moved here, in the window, before this mail would go out.
         let onFreePlan = ctx.user.plan === FREE_PLAN;
@@ -1407,8 +1407,8 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
 // ── Production wiring ──────────────────────────────────────────────────────
 
 /**
- * Phase 5's subscription expiry (§11.3). An owner with one business then
- * continues on the free plan (CLAUDE.md §15.2). The move mails the owner, so it
+ * Phase 5's subscription expiry (§11.3). The owner then continues on the
+ * free plan (CLAUDE.md §15.2). The move mails the owner, so it
  * runs only inside 09:00–21:00 Istanbul (D10); an owner whose period ends at
  * night moves in phase 3 of the first tick in the window (before their queued
  * period-ended mail), on their next panel visit or in the daily lifecycle sweep.

@@ -13,7 +13,7 @@ import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree, panelOpensAfterMove } 
  * the paths below (paying, signing out, data export / account deletion).
  * Team members follow their workspace owner. Admin impersonation is never
  * gated. A database error fails open so a paying owner is never locked out.
- * A lapsed workspace with one business is first moved to the free plan
+ * A lapsed workspace is first moved to the free plan
  * (src/lib/free-tier-server.ts) and stays open.
  */
 export const LAPSE_ALLOWED_PREFIXES = [

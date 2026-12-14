@@ -1,6 +1,6 @@
 // "Hesabınız Genel pakette devam ediyor" — sent once when an owner whose trial or
-// paid card period ended without payment, and who has at most one business,
-// is moved to the free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
+// paid card period ended without payment is moved to the free plan, whatever
+// their business count (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
 // Sender: sendFreePlanStartedNotice (src/lib/free-plan-notice.ts).
 //
 // Copy (headings, intros, data note, button) is DB-editable. The two lists
@@ -86,9 +86,20 @@ export function modulesTurnedOff(rows: readonly ModuleSwitchRow[], keep: readonl
   return PLAN_MODULES.filter((m) => !kept.has(m.key) && rows.some((r) => r[m.field] === true)).map((m) => m.key);
 }
 
-/** What the free plan includes, from FREE_TIER (the pricing page list). */
+/**
+ * The owner keeps every business they had (src/lib/free-tier.ts): the first
+ * line of the pricing list ("1 işletme dahil") reads as a cut here, so the
+ * mail says what really happens instead.
+ */
+const KEPT_BUSINESSES_LINE = {
+  tr: 'İşletmeleriniz açık kalır (yeni işletme eklemek ücretlidir)',
+  en: 'Your businesses stay open (adding a new one is paid)',
+} as const;
+
+/** What the free plan includes: the pricing page list (FREE_TIER), businesses line first. */
 export function freePlanIncludedItems(locale: 'tr' | 'en'): readonly string[] {
-  return locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr;
+  const list = locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr;
+  return [KEPT_BUSINESSES_LINE[locale], ...list.slice(1)];
 }
 
 function listRows(items: readonly string[], chip: string, chipBg: string, chipFg: string): string {

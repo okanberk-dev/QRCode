@@ -1,8 +1,8 @@
 /**
  * "Hesabınız ücretsiz pakete geçti" notice (CLAUDE.md §15.2). Call it after
  * moveLapsedOwnerToFree (src/lib/free-tier-server.ts) returned 'moved': the
- * owner's trial or paid card period ended and, with at most one business,
- * they now continue on the free plan.
+ * owner's trial or paid card period ended and they now continue on the
+ * free plan, with every business they have.
  *
  * Sends at most once per 20 days per owner (LifecycleEmailLog type
  * `free_plan_started`), only to an active restaurant owner who is still on

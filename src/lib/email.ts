@@ -883,7 +883,7 @@ export async function sendPlanEndingReminderEmail(
 }
 
 /**
- * "Hesabınız ücretsiz pakete geçti" — a lapsed one-business owner moved to the
+ * "Hesabınız ücretsiz pakete geçti" — a lapsed owner moved to the
  * free plan (CLAUDE.md §15.2). Sent by sendFreePlanStartedNotice
  * (src/lib/free-plan-notice.ts). True only when Resend accepted the message.
  */

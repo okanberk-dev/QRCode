@@ -11,7 +11,7 @@ import {
 import { catalogPlanData } from '../src/lib/plan-catalog';
 import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { cheapestPlanFor, extrasNeeded, formatPlanPrice, monthlyPriceFor, type OfferPlan } from '../src/lib/plan-offer';
-import { afterLapseSentence, FREE_TIER, freeTierEligible } from '../src/lib/free-tier';
+import { afterLapseSentence, FREE_TIER, freeTierCoveredBusinesses } from '../src/lib/free-tier';
 
 const DAY = 24 * 60 * 60_000;
 const now = new Date('2026-12-10T09:00:00Z');
@@ -117,15 +117,19 @@ test('plan change: long yearly downgrade is capped', () => {
   assert.equal(planChangeCreditDays({ current, newAmount: 499, newCycle: 'monthly', now }), PLAN_CHANGE_CREDIT_MAX_DAYS);
 });
 
-test('free plan: one business, no modules, honest lapse sentence', () => {
+test('free plan: one business included, existing businesses kept, no modules, honest lapse sentence', () => {
   assert.equal(FREE_TIER.maxBusinesses, 1);
   assert.deepEqual(FREE_TIER.moduleKeys, []);
-  assert.equal(freeTierEligible(0), true);
-  assert.equal(freeTierEligible(1), true);
-  assert.equal(freeTierEligible(2), false);
+  assert.equal(freeTierCoveredBusinesses(0), 1);
+  assert.equal(freeTierCoveredBusinesses(1), 1);
+  assert.equal(freeTierCoveredBusinesses(3), 3, 'a multi-business owner keeps every business');
   assert.match(afterLapseSentence(1, 'tr'), /ücretsiz Genel pakette devam eder/);
-  assert.match(afterLapseSentence(3, 'tr'), /panel, ek işletmeleri ödeyene ya da Franchise seçene kadar kapanır/);
-  assert.match(afterLapseSentence(3, 'en'), /panel closes/);
+  assert.match(afterLapseSentence(3, 'tr'), /tüm işletmeleriniz açık kalır/);
+  assert.match(afterLapseSentence(3, 'tr'), /yeni işletme eklemek ücretlidir/);
+  assert.match(afterLapseSentence(3, 'en'), /all your businesses stay open/);
+  for (const n of [1, 3]) {
+    for (const loc of ['tr', 'en'] as const) assert.doesNotMatch(afterLapseSentence(n, loc), /panel (closes|kapan)|panel,|Franchise/);
+  }
   assert.equal(FREE_TIER.featuresTr.length, FREE_TIER.featuresEn.length);
 });
 

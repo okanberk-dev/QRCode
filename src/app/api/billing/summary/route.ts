@@ -4,7 +4,7 @@ import { getPanelActorFromRequest } from '@/lib/auth';
 import { resolveOwnerUserId } from '@/lib/panel-access';
 import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
-import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
+import { FREE_PLAN, FREE_TIER, freeTierCoveredBusinesses } from '@/lib/free-tier';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
 import { openRenewalFor } from '@/lib/billing/card-api';
 import { loadBillingFlags } from '@/lib/billing/flags';
@@ -201,8 +201,8 @@ async function handleGET(req: NextRequest) {
         : isTrial && (!subscription || subscription.status === 'active')
           ? 'trial'
           : subscription?.status ?? (user.plan === 'expired' ? 'expired' : 'active'),
-      // Free plan limits (src/lib/free-tier.ts); null on other plans.
-      free: isFree ? { maxBusinesses: FREE_TIER.maxBusinesses } : null,
+      // Free plan limits (src/lib/free-tier.ts): the businesses the owner kept, at least one; null on other plans.
+      free: isFree ? { maxBusinesses: freeTierCoveredBusinesses(restaurantIds.length) } : null,
       trialDaysLeft: isTrial ? trialDaysLeft(trialEnd) : null,
       renewsAt: renewsAt ? renewsAt.toISOString() : null,
       quota: { used, limit },

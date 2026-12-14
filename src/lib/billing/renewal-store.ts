@@ -206,9 +206,9 @@ export interface RenewalContext {
     email: string;
     locale: 'tr' | 'en';
     firstName: string | null;
-    /** User.plan: 'free' once a lapsed one-business owner moved to the free plan (CLAUDE.md §15.2). */
+    /** User.plan: 'free' once a lapsed owner moved to the free plan (CLAUDE.md §15.2). */
     plan?: string | null;
-    /** The owner's businesses: decides what an unpaid lapse means (free plan or a closed panel, afterLapseSentence). */
+    /** The owner's businesses: the wording of what an unpaid lapse means (afterLapseSentence). */
     businessCount?: number;
   };
   /**

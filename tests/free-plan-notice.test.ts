@@ -125,7 +125,10 @@ test('mail (tr, trial): why, what is included, what turned off, data kept, prici
   assert.equal(subject, 'Hesabınız ücretsiz Genel pakette devam ediyor');
   assert.ok(text.includes('Merhaba Ayşe, hesabınız Genel pakette devam ediyor'));
   assert.ok(text.includes('Deneme süreniz sona erdi.'));
-  for (const item of FREE_TIER.featuresTr) assert.ok(text.includes(`• ${item}`), item);
+  for (const item of FREE_TIER.featuresTr.slice(1)) assert.ok(text.includes(`• ${item}`), item);
+  // Every business the owner had stays open (2026-12-14): no "1 işletme dahil" cut in the mail.
+  assert.ok(text.includes('• İşletmeleriniz açık kalır (yeni işletme eklemek ücretlidir)'));
+  assert.ok(!text.includes('• 1 işletme dahil'));
   for (const item of FREE_PLAN_OFF_ITEMS.tr) assert.ok(text.includes(`• ${item}`), item);
   assert.ok(text.includes('menünüz müşterilere artık gösterilmiyor'));
   assert.ok(text.includes('yalnız Google yorum sayfası'));
@@ -144,6 +147,6 @@ test('mail (en, plan, no name): paid period reason and no leftover token', async
   assert.ok(text.includes('Your account continues on the General plan'));
   assert.ok(!text.includes('${firstName}'));
   assert.ok(text.includes('Your paid period has ended.'));
-  assert.deepEqual(freePlanIncludedItems('en'), FREE_TIER.featuresEn);
+  assert.deepEqual(freePlanIncludedItems('en'), ['Your businesses stay open (adding a new one is paid)', ...FREE_TIER.featuresEn.slice(1)]);
   assert.ok(text.includes('Your data is not deleted.'));
 });

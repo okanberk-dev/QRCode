@@ -38,7 +38,7 @@ Buaze'nin müşteriye, müşteri geri bildirim toplama, yönlendirme ve raporlam
 ## 4. Abonelik ve ödeme
 
 - Abonelik {{TRIAL_DAYS}} günlük ücretsiz deneme ile başlar.
-- Deneme bitiminde otomatik ödeme alınmaz. Tek işletmeli hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz Genel pakette devam eder; modüller ve ek işletmeler ayrıca, seçilen dönem için ödenir. Birden çok işletmeli hesapta panel, ek işletmeler ödenene kadar kapanır. Veriler bu nedenle silinmez.
+- Deneme bitiminde otomatik ödeme alınmaz. Hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz Genel pakette, mevcut işletmeleriyle devam eder; modüller ve yeni eklenen işletmeler ayrıca, seçilen dönem için ödenir. Veriler bu nedenle silinmez.
 - Ücretli modüller, ek işletmeler ve ücretli paketler seçilen döneme göre (aylık ya da yıllık), her dönem için ayrı ödenir.
 - Mevcut planın ücreti ödeme sayfasında ve {{PRICING_PAGE_URL}} adresinde duyurulur. Buaze, fiyat değişikliğini en az 30 gün önceden bildirim koşuluyla uygulayabilir.
 - Ödeme; kredi kartı, banka kartı veya {{PAYMENT_PROVIDER}} altyapısı üzerinden alınır.
@@ -147,7 +147,7 @@ Buaze provides the Customer with a SaaS service for collecting, redirecting and 
 ## 4. Subscription and payment
 
 - The subscription starts with a {{TRIAL_DAYS}}-day free trial.
-- No payment is taken automatically when the trial ends. An account with one business continues on the free General plan described at {{PRICING_PAGE_URL}}; modules and extra businesses are paid for separately, for the chosen period. For an account with more businesses the panel closes until the extra businesses are paid for. Data is not deleted for this reason.
+- No payment is taken automatically when the trial ends. The account continues, with its existing businesses, on the free General plan described at {{PRICING_PAGE_URL}}; modules and newly added businesses are paid for separately, for the chosen period. Data is not deleted for this reason.
 - Paid modules, extra businesses and paid plans are paid for the chosen period (monthly or yearly), separately for each period.
 - Pricing is published on the checkout page and at {{PRICING_PAGE_URL}}. Buaze may amend pricing with at least 30 days' prior notice.
 - Payments are taken via credit card, debit card or {{PAYMENT_PROVIDER}}.

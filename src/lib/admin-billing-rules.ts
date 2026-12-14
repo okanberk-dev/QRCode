@@ -1,4 +1,4 @@
-import { FREE_PLAN, freeTierEligible } from '@/lib/free-tier';
+import { FREE_PLAN } from '@/lib/free-tier';
 import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
 import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
 
@@ -7,8 +7,12 @@ import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
  * (CLAUDE.md §15.2). Client-safe: no Prisma.
  */
 
-/** Error code when an admin tries to put an owner with several businesses on the free plan. */
-export const ADMIN_FREE_PLAN_REFUSED = 'free_plan_too_many_businesses';
+/**
+ * Error code when an admin cannot put the owner on the free plan (an active
+ * plan subscription would outrank it). Any business count is allowed: the
+ * free plan keeps every business the owner has (src/lib/free-tier.ts).
+ */
+export const ADMIN_FREE_PLAN_REFUSED = 'free_plan_refused';
 
 /**
  * True when an admin edit moves the owner onto the free plan from another
@@ -17,15 +21,6 @@ export const ADMIN_FREE_PLAN_REFUSED = 'free_plan_too_many_businesses';
  */
 export function isMoveToFreePlan(nextPlan: string | null | undefined, currentPlan: string | null | undefined): boolean {
   return nextPlan === FREE_PLAN && currentPlan !== FREE_PLAN;
-}
-
-/**
- * Message shown to the admin when the owner does not fit the free plan (one
- * business), or null when they do. Businesses are never removed for them.
- */
-export function adminFreePlanRefusal(businessCount: number): string | null {
-  if (freeTierEligible(businessCount)) return null;
-  return `Ücretsiz Genel paket tek işletmeyi kapsar; bu sahibin ${businessCount} işletmesi var. Genel pakete almak için önce işletme sayısını bire indirin ya da ücretli bir paket seçin.`;
 }
 
 /**

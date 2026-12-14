@@ -3709,8 +3709,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Deneme biterse',
             paragraphs: [
-              'Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz Genel pakette devam eder: tek işletme, Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik. Eklemediğiniz modüller kapanır; istediğiniz zaman Modüller sayfasından ekleyip yeniden açabilirsiniz.',
-              `Birden çok işletmeniz varsa panele girdiğinizde fiyatlandırma sayfası açılır ve ek işletmeleri ödeyene kadar panel kullanılamaz. İki durumda da verileriniz silinmez. Kartla ödeyebilir ya da [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
+              'Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik çalışır. Yeni işletme eklemek ücretlidir. Eklemediğiniz modüller kapanır; istediğiniz zaman Modüller sayfasından ekleyip yeniden açabilirsiniz.',
+              `Birden çok işletmeniz varsa hepsi Genel pakette açık kalır; Genel bir işletmeyi kapsadığı için yeni işletme eklemek ve modül almak, ek işletmeleri kartla ödemenizi gerektirir. Verileriniz silinmez. Sorularınız için [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
             ],
           },
         ],
@@ -3767,8 +3767,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'If the trial ends',
             paragraphs: [
-              'When the trial ends and you have one business, your account continues on the free General plan: one business, Google links, the feedback inbox, alerts and analytics. The modules you have not added turn off; you can add them from the Modules page at any time to switch them back on.',
-              `If you have more businesses, opening the panel takes you to the pricing page and the panel cannot be used until you pay for the extra businesses. In both cases your data is not deleted. You can pay by card or write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
+              'When the trial ends, your account continues on the free General plan: your businesses stay open, with Google links, the feedback inbox, alerts and analytics. Adding a new business is paid. The modules you have not added turn off; you can add them from the Modules page at any time to switch them back on.',
+              `If you have more businesses, they all stay open on the General plan; as General includes one business, adding a new one or buying a module means paying for the extra businesses by card. Your data is not deleted. For questions, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
             ],
           },
         ],
@@ -3816,7 +3816,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Kartı değiştirme ve iptal',
             paragraphs: [
-              'Kartla ödemelerde otomatik çekim yoktur: ödediğiniz dönem bitince modülleriniz kapanır; tek işletmeniz varsa hesabınız ücretsiz Genel pakette devam eder, birden çok işletmeniz varsa yeni ödeme yapılana kadar panel kullanılamaz; verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
+              'Kartla ödemelerde otomatik çekim yoktur: ödediğiniz dönem bitince modülleriniz kapanır ve hesabınız ücretsiz Genel pakette, tüm işletmelerinizle devam eder; verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
             ],
           },
           {
@@ -3869,7 +3869,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Changing your card and cancelling',
             paragraphs: [
-              'Card payments are never charged automatically: when the paid period ends your modules turn off; with one business your account continues on the free General plan, with more businesses the panel cannot be used until a new payment is made. Your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
+              'Card payments are never charged automatically: when the paid period ends your modules turn off and your account continues on the free General plan with all your businesses. Your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
             ],
           },
           {
