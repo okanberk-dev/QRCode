@@ -110,6 +110,7 @@ export default async function MarketingFooter({ locale }: MarketingFooterProps) 
       links: [
         { label: isTr ? 'Fiyatlandırma' : 'Pricing', href: `${base}/pricing` },
         { label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator', href: `${base}/solutions/qr-generator` },
+        { label: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check', href: `${base}/solutions/google-profile-check` },
         { label: isTr ? 'ROI hesaplayıcı' : 'ROI calculator', href: `${base}/roi` },
         { label: isTr ? 'Karşılaştırma' : 'Comparisons', href: `${base}/compare` },
         { label: isTr ? 'Nasıl çalışır' : 'How it works', href: `${base}/how-it-works` },

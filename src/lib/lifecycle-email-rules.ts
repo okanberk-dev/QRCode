@@ -24,6 +24,7 @@ import {
   sendUpgradeSuggestionEmail,
 } from './email';
 import { ownerModuleKeys } from './plan-modules';
+import { runWeek1Reminders, type Week1Summary } from './week1-return';
 import type { AddonPrice } from './plan-offer';
 import {
   isEntryTierSubscription,
@@ -472,6 +473,8 @@ export interface LifecycleSummary {
   usersChecked: number;
   contextsProcessed: number;
   sent: Record<ActiveLifecycleRule, number>;
+  /** First-week return reminder (user level, src/lib/week1-return.ts). */
+  week1: Week1Summary | null;
   skipped: number;
   failures: number;
   durationMs: number;
@@ -553,10 +556,21 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
     }
   }
 
+  // User-level rule: also reaches owners who never added a business (the
+  // per-restaurant rules above cannot see them).
+  const week1 = await runWeek1Reminders({ appUrl }).catch((err) => {
+    console.error('[lifecycle-emails] week1 reminders failed', {
+      errName: err instanceof Error ? err.name : 'unknown',
+    });
+    failures++;
+    return null;
+  });
+
   return {
     usersChecked: userIds.length,
     contextsProcessed: contexts.length,
     sent,
+    week1,
     skipped,
     failures,
     durationMs: Date.now() - start,

@@ -57,7 +57,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'Google yorumları',
       title: 'Google yorumlarınız ve profiliniz tek bakışta',
       lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur, QR kodunuz müşteriyi doğrudan yorum ekranına götürür.',
-      secondary: { href: `${base}/google-compliance`, label: 'Google yorum kurallarını okuyun' },
+      secondary: { href: `${base}/solutions/google-profile-check`, label: 'Profilinizi ücretsiz analiz edin' },
       mockCaption:
         'Örnek ekran: Google profil özeti; puan, yorum sayısı ve profil kontrol listesi görünüyor.',
       definition: {
@@ -205,7 +205,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     eyebrow: 'Google reviews',
     title: 'Your Google reviews and profile at a glance',
     lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too, so your QR code takes customers straight to the review screen.',
-    secondary: { href: `${base}/google-compliance`, label: 'Read the Google review rules' },
+    secondary: { href: `${base}/solutions/google-profile-check`, label: 'Check your profile for free' },
     mockCaption: 'Sample screen: the Google profile overview, with the rating, review count and the profile checklist.',
     definition: {
       eyebrow: 'Definition',

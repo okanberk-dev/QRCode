@@ -41,8 +41,11 @@ gerektirmemelidir.
 ## 3. Huni
 
 1. **Keşif**: blog rehberleri (Google yorum linki, Google İşletme Profili,
-   QR menü, sadakat kartı), sektör sayfaları ve **ücretsiz QR oluşturucu**
-   (`/solutions/qr-generator`, hesap istemez).
+   QR menü, sadakat kartı), sektör sayfaları, **ücretsiz QR oluşturucu**
+   (`/solutions/qr-generator`) ve **ücretsiz Google profil analizi**
+   (`/solutions/google-profile-check`; ikisi de hesap istemez). Profil
+   analizinden "Ücretsiz başlayın" kayda gider ve onboarding o Google kaydı
+   seçili açılır.
 2. **Kayıt**: "14 gün ücretsiz deneyin · Kredi kartı gerekmez". Deneme
    süresince Google yorum yanıtı dışındaki tüm modüller açıktır. Formda
    yalnız ad, e-posta, şifre ve yasal onaylar var; Google ile kayıt tek

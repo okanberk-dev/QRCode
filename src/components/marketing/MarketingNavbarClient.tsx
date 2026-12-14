@@ -207,6 +207,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
               { href: `${base}/features`, label: isTr ? 'Tüm özellikler' : 'All features' },
               { href: `${base}/pricing`, label: isTr ? 'Fiyatlandırma' : 'Pricing' },
               { href: `${base}/solutions/qr-generator`, label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator' },
+              { href: `${base}/solutions/google-profile-check`, label: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check' },
             ],
           },
         ],
@@ -254,6 +255,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
             links: [
               { href: `${base}/solutions`, label: isTr ? 'Tüm sektörler' : 'All industries' },
               { href: `${base}/solutions/qr-generator`, label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator' },
+              { href: `${base}/solutions/google-profile-check`, label: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check' },
               { href: `${base}/roi`, label: isTr ? 'ROI hesaplayıcı' : 'ROI calculator' },
               { href: `${base}/compare`, label: isTr ? 'Karşılaştırma' : 'Comparisons' },
             ],

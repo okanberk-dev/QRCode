@@ -55,8 +55,32 @@ export function resolvePlacesCap(
   return Number.isFinite(n) ? Math.floor(n) : 0;
 }
 
-/** `g`, `r:<restaurantId>` or `a:<actorId>`. Ids are cuids / uuids. */
-const SCOPE_RE = /^(?:g|[ra]:[A-Za-z0-9_-]{1,64})$/;
+/**
+ * Public free profile check (/solutions/google-profile-check): its own daily
+ * ceiling, counted BEFORE the global one, so anonymous visitors can use at most
+ * this much of the shared Places budget and never crowd out owners.
+ * Worst case ≈ 60 × $0.032 + 40 × $0.020 ≈ $2.7/day (details without reviews).
+ */
+export const PLACES_PUBLIC_CAP_DEFAULTS = { search: 60, details: 40 } as const;
+
+const PUBLIC_CAP_ENV = {
+  search: 'PLACES_PUBLIC_SEARCH_DAILY_CAP',
+  details: 'PLACES_PUBLIC_DETAILS_DAILY_CAP',
+} as const;
+
+/** Public cap for a kind; same parsing rules as resolvePlacesCap (typo → 0, deny). */
+export function resolvePublicPlacesCap(
+  kind: PlacesCallKind,
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const raw = env[PUBLIC_CAP_ENV[kind]];
+  if (raw === undefined || raw.trim() === '') return PLACES_PUBLIC_CAP_DEFAULTS[kind];
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.floor(n) : 0;
+}
+
+/** `g`, `p` (public tool), `r:<restaurantId>` or `a:<actorId>`. Ids are cuids / uuids. */
+const SCOPE_RE = /^(?:g|p|[ra]:[A-Za-z0-9_-]{1,64})$/;
 
 /** UTC calendar day, `YYYY-MM-DD`. */
 export function placesUtcDay(now: Date = new Date()): string {
@@ -209,6 +233,21 @@ export async function reservePlacesBudget(
   const wide = await reservePlacesCall(kind, 'g', resolvePlacesCap(kind, 'global'), opts);
   if (!wide.allowed) return { allowed: false, denied: 'global' };
   return { allowed: true };
+}
+
+/**
+ * Reserve a billed call for the anonymous profile check: the public counter
+ * (`p`) first, then the global one. Either denial reads as "busy today".
+ */
+export async function reservePublicPlacesCall(
+  kind: PlacesCallKind,
+  opts: { db?: PlacesBudgetDb; now?: Date; env?: Record<string, string | undefined> } = {},
+): Promise<{ allowed: boolean }> {
+  const env = opts.env ?? process.env;
+  const narrow = await reservePlacesCall(kind, 'p', resolvePublicPlacesCap(kind, env), opts);
+  if (!narrow.allowed) return { allowed: false };
+  const wide = await reservePlacesCall(kind, 'g', resolvePlacesCap(kind, 'global', env), opts);
+  return { allowed: wide.allowed };
 }
 
 /**

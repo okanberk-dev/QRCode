@@ -28,6 +28,7 @@ const ALL_TYPE_LABEL: Record<string, string> = {
   plan_ending_7d: 'Paket Bitiyor (7 gün)',
   plan_ending_1d: 'Paket Bitiyor (1 gün)',
   free_plan_started: 'Ücretsiz Pakete Geçiş',
+  week1_return: 'İlk Hafta Dönüş Hatırlatması',
   rating_drop_alert: 'Puan Düşüşü Uyarısı',
   inactive_reactivation: 'Tekrar Canlandırma (kaldırıldı)',
   first_feedback_celebration: 'İlk Yorum Kutlaması (kaldırıldı)',
@@ -63,6 +64,7 @@ interface TriggerSummary {
   usersChecked: number;
   contextsProcessed: number;
   sent: Record<string, number>;
+  week1?: { candidates: number; sent: number; skipped: number; failures: number } | null;
   skipped: number;
   failures: number;
   durationMs: number;
@@ -137,7 +139,7 @@ export default function LifecycleEmailsAdmin() {
   };
 
   const totalSentInTrigger = triggerResult
-    ? Object.values(triggerResult.sent).reduce((sum, n) => sum + (Number(n) || 0), 0)
+    ? Object.values(triggerResult.sent).reduce((sum, n) => sum + (Number(n) || 0), 0) + (triggerResult.week1?.sent ?? 0)
     : 0;
 
   return (
@@ -205,7 +207,7 @@ export default function LifecycleEmailsAdmin() {
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
-              {Object.entries(triggerResult.sent).map(([k, v]) => (
+              {Object.entries({ ...triggerResult.sent, week1_return: triggerResult.week1?.sent ?? 0 }).map(([k, v]) => (
                 <div key={k} className="rounded-[14px] bg-white border border-pn-line px-2 py-1.5">
                   <div className="text-[#737373]">{typeLabel(k)}</div>
                   <div className="bz-h-tight text-[13px]">{v}</div>

@@ -69,6 +69,7 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
 
   // Public utility tools
   'solutions/qr-generator': { priority: 0.85, changefreq: 'monthly' },
+  'solutions/google-profile-check': { priority: 0.85, changefreq: 'monthly' },
 
   // Legal pages — yearly review cycle, lower priority
   privacy: { priority: 0.5, changefreq: 'yearly' },

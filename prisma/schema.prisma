@@ -75,6 +75,9 @@ model User {
   /// reCAPTCHA Enterprise score of the last assessed sign-in (login, register, Google). Checkout gate (CLAUDE.md §44).
   lastLoginRiskScore        Float?    @map("last_login_risk_score")
   lastLoginRiskAt           DateTime? @map("last_login_risk_at")
+  /// Last time the owner panel was opened (dashboard layout, written at most hourly;
+  /// not during admin impersonation). Drives the first-week return reminder (CLAUDE.md §19.5).
+  lastPanelSeenAt           DateTime? @map("last_panel_seen_at")
   /// First-touch sign-up attribution (CLAUDE.md §31.6): short labels only, never a full URL,
   /// query string, IP or personal data. Written once when the owner account is created.
   signupSource              String?   @map("signup_source")

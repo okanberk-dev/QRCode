@@ -54,6 +54,15 @@ export const PLACES_DETAILS_FIELD_MASK = [
   'attributions',
 ].join(',');
 
+/**
+ * Mask of the anonymous profile check (/solutions/google-profile-check): the
+ * details mask without `reviews` and `attributions` (no review text or author
+ * is shown there), which also drops the request to the cheaper SKU.
+ */
+export const PLACES_PUBLIC_CHECK_FIELD_MASK = PLACES_DETAILS_FIELD_MASK.split(',')
+  .filter((field) => field !== 'reviews' && field !== 'attributions')
+  .join(',');
+
 /** IDs-only mask: the verification call used by `places/select` (free SKU). */
 export const PLACES_VERIFY_FIELD_MASK = 'id';
 
@@ -827,6 +836,27 @@ export async function fetchGooglePlaceDetails(
   opts: PlacesFetchOptions = {},
 ): Promise<PlacesDetailsResult> {
   const outcome = await placesGet(placeId, PLACES_DETAILS_FIELD_MASK, opts, 6000);
+  if (outcome.kind === 'fail') return { ok: false, ...outcome.failure };
+
+  let json: unknown;
+  try {
+    json = JSON.parse(outcome.text);
+  } catch {
+    return { ok: false, code: 'BAD_RESPONSE' };
+  }
+  if (!asObject(json)) return { ok: false, code: 'BAD_RESPONSE' };
+  return { ok: true, profile: normalizePlaceDetails(json, placeId) };
+}
+
+/**
+ * Place Details for the public profile check: same normalisation, the
+ * review-free mask (`reviews` and `attributions` come back empty). Never throws.
+ */
+export async function fetchGooglePlaceSummary(
+  placeId: string,
+  opts: PlacesFetchOptions = {},
+): Promise<PlacesDetailsResult> {
+  const outcome = await placesGet(placeId, PLACES_PUBLIC_CHECK_FIELD_MASK, opts, 6000);
   if (outcome.kind === 'fail') return { ok: false, ...outcome.failure };
 
   let json: unknown;

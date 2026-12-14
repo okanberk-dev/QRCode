@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
@@ -9,6 +9,10 @@ import { ensureOnboardingConsents } from '@/lib/legal/consent';
 import { isSupportedLegalLocale, type LegalLocale } from '@/lib/legal/keys';
 import { getClientIp } from '@/lib/rate-limit';
 import { ApiErrors } from '@/lib/api-errors';
+import { googlePlacesConfigured, googleReviewUrlFromPlaceId } from '@/lib/google-business';
+import { isValidPlacesApiId, verifyPlaceId } from '@/lib/google-places';
+import { reportPlacesFailure } from '@/lib/google-places-budget';
+import { ensureFirstQr, sendFirstQrEmail } from '@/lib/onboarding/first-qr';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +28,39 @@ const OnboardingCompleteBody = z
     sector: z.string().trim().max(80).optional(),
     city: z.string().trim().max(100).optional(),
     locale: z.string().max(10).optional(),
+    // The Google listing picked in the first step (Places search row). Only
+    // the Place ID is kept as Google data; name and address were confirmed by
+    // the owner in the form and are their own business data from here on.
+    placeId: z.string().trim().max(512).nullable().optional(),
+    address: z.string().trim().max(300).nullable().optional(),
   })
   .passthrough();
+
+/** First-QR e-mail outcome shown on the wizard's last step. */
+type FirstQrEmailState = 'sent' | 'pending' | 'failed' | 'skipped';
+
+/** How long the request waits for the e-mail before answering "on its way". */
+const FIRST_QR_EMAIL_WAIT_MS = 6000;
+
+/**
+ * Link the picked Google listing: the ID-only Places call (free SKU) confirms
+ * it is a place, the same rule as places/select. Any doubt → not linked; the
+ * owner can link it later on the platforms page. Without a Places key only the
+ * shape check applies (local dev).
+ */
+async function verifiedPlaceId(raw: unknown): Promise<string | null> {
+  if (typeof raw !== 'string' || !isValidPlacesApiId(raw)) return null;
+  if (!googlePlacesConfigured()) return raw;
+  const result = await verifyPlaceId(raw);
+  if (result.ok) return raw;
+  if (result.code !== 'NOT_FOUND') {
+    reportPlacesFailure(
+      { code: result.code, status: result.status, googleStatus: result.googleStatus, reason: result.reason },
+      'select',
+    );
+  }
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   const actor = await getPanelActorFromRequest(req);
@@ -80,16 +115,35 @@ export async function POST(req: NextRequest) {
   const bizNameRaw = typeof bodyObj.bizName === 'string' ? bodyObj.bizName.trim() : '';
   const sector = typeof bodyObj.sector === 'string' ? bodyObj.sector.trim() : '';
   const city = typeof bodyObj.city === 'string' ? bodyObj.city.trim() : '';
+  const address = typeof bodyObj.address === 'string' ? bodyObj.address.trim() : '';
+  const mailLocale: 'tr' | 'en' = typeof bodyObj.locale === 'string' && bodyObj.locale.toLowerCase() === 'en' ? 'en' : 'tr';
 
   // Auto-create restaurant ONLY if onboarding data has business name filled in.
   // Skip/finish-later without filling name → no restaurant created.
   let createdRestaurantId: string | null = null;
+  let business: { id: string; slug: string; name: string; googleLinked: boolean } | null = null;
   if (bizNameRaw.length >= 2) {
     const existing = await prisma.restaurant.findFirst({
       where: { userId: actor.id },
-      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, slug: true, name: true, googlePlaceId: true, googleReviewUrl: true },
     });
-    if (!existing) {
+    if (existing) {
+      let googleLinked = Boolean(existing.googlePlaceId || existing.googleReviewUrl);
+      // Returning to the wizard: a listing picked now fills an EMPTY Google
+      // link only; an existing link is changed on the platforms page.
+      if (!googleLinked) {
+        const placeId = await verifiedPlaceId(bodyObj.placeId);
+        if (placeId) {
+          await prisma.restaurant.update({
+            where: { id: existing.id },
+            data: { googlePlaceId: placeId, googleReviewUrl: googleReviewUrlFromPlaceId(placeId), googleEnabled: true },
+          });
+          googleLinked = true;
+        }
+      }
+      business = { id: existing.id, slug: existing.slug, name: existing.name, googleLinked };
+    } else {
       const baseSlug = slugify(bizNameRaw) || 'restoran';
       const similar = await prisma.restaurant.findMany({
         where: { slug: { startsWith: baseSlug } },
@@ -101,6 +155,7 @@ export async function POST(req: NextRequest) {
       while (taken.has(finalSlug)) {
         finalSlug = `${baseSlug}-${counter++}`;
       }
+      const placeId = await verifiedPlaceId(bodyObj.placeId);
       const created = await prisma.restaurant.create({
         data: {
           name: bizNameRaw,
@@ -108,11 +163,59 @@ export async function POST(req: NextRequest) {
           userId: actor.id,
           category: sectorIdToLabel(sector),
           primaryColor: '#C6F24E',
-          ...(city ? { address: city } : {}),
+          ...(address ? { address } : city ? { address: city } : {}),
+          ...(city ? { city } : {}),
+          ...(placeId
+            ? { googlePlaceId: placeId, googleReviewUrl: googleReviewUrlFromPlaceId(placeId), googleEnabled: true }
+            : {}),
         },
-        select: { id: true },
+        select: { id: true, slug: true, name: true },
       });
       createdRestaurantId = created.id;
+      business = { id: created.id, slug: created.slug, name: created.name, googleLinked: placeId !== null };
+    }
+  }
+
+  // First QR (CLAUDE.md §19.5): record the default QR of the business and,
+  // for a business created just now, e-mail the owner the print-ready card.
+  // The request waits a few seconds so the last step can say "sent"; a slower
+  // send finishes after the response.
+  let firstQrEmail: FirstQrEmailState = 'skipped';
+  let emailTo: string | null = null;
+  if (business) {
+    await ensureFirstQr(business);
+    if (createdRestaurantId) {
+      const owner = await prisma.user.findUnique({
+        where: { id: actor.id },
+        select: { email: true, name: true },
+      });
+      if (owner?.email) {
+        emailTo = owner.email;
+        const sending = sendFirstQrEmail({
+          to: owner.email,
+          firstName: owner.name,
+          restaurantName: business.name,
+          restaurantId: business.id,
+          slug: business.slug,
+          userId: actor.id,
+          hasGoogleLink: business.googleLinked,
+          locale: mailLocale,
+        });
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const outcome = await Promise.race<FirstQrEmailState>([
+          sending.then((ok) => (ok ? 'sent' : 'failed')),
+          new Promise<FirstQrEmailState>((resolve) => {
+            timer = setTimeout(() => resolve('pending'), FIRST_QR_EMAIL_WAIT_MS);
+          }),
+        ]);
+        if (timer) clearTimeout(timer);
+        firstQrEmail = outcome;
+        if (outcome === 'pending') {
+          after(async () => {
+            await sending;
+          });
+        }
+      }
     }
   }
 
@@ -140,6 +243,9 @@ export async function POST(req: NextRequest) {
     step: row.step,
     completedAt: row.completedAt,
     createdRestaurantId,
+    business,
+    firstQrEmail,
+    emailTo,
   });
 }
 

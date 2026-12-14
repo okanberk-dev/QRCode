@@ -25,6 +25,9 @@ export type LifecycleEmailType =
   // A lapsed owner moved to the free plan (CLAUDE.md §15.2);
   // one per owner, 20-day cooldown (src/lib/free-plan-notice.ts).
   | 'free_plan_started'
+  // First-week return reminder (CLAUDE.md §19.5, src/lib/week1-return.ts):
+  // once per owner who has not opened the panel since their first day.
+  | 'week1_return'
   // Retired 2026-11 (CLAUDE.md §21.39) — nothing sends these any more; the
   // literals stay so older LifecycleEmailLog rows remain filterable in the
   // admin log viewer.

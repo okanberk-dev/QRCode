@@ -317,6 +317,7 @@ drafts.
 - https://www.buaze.com/tr/solutions — sector pages (restaurants and cafés, delivery, hotels,
   healthcare clinics, beauty salons, retail)
 - https://www.buaze.com/tr/solutions/qr-generator — free QR code generator (no account)
+- https://www.buaze.com/tr/solutions/google-profile-check — free Google Business Profile check (no account): rating, review count, six profile basics
 - https://www.buaze.com/tr/faq — frequently asked questions
 - https://www.buaze.com/tr/help — help center
 - https://www.buaze.com/tr/blog — blog

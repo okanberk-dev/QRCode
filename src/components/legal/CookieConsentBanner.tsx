@@ -115,11 +115,12 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  // Inside the owner panel the card would sit on top of wizard footers and
-  // save bars (it covered "İleri" on phones). No decision = analytics stay
-  // off, so hiding it there grants nothing; it shows again on the site.
+  // Inside the owner panel and the onboarding wizard the card would sit on
+  // top of wizard footers and save bars (it covered "İleri" on phones and
+  // "Devam" on desktop). No decision = analytics stay off, so hiding it there
+  // grants nothing; it shows again on the site.
   const pathname = usePathname();
-  const inPanel = /^\/(tr|en)\/dashboard(\/|$)/.test(pathname ?? '');
+  const inPanel = /^\/(tr|en)\/(dashboard|onboarding)(\/|$)/.test(pathname ?? '');
 
   useEffect(() => {
     setMounted(true);

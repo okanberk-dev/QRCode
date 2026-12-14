@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { after } from 'next/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
@@ -18,6 +19,7 @@ import { moveLapsedOwnerToFree, moveWorkspaceOwnerToFree, panelOpensAfterMove } 
 import { FREE_PLAN } from '@/lib/free-tier';
 import { PAID_USER_PLANS, applyModulesAfterPaidTrial } from '@/lib/plan-modules';
 import WorkspaceLapsedNotice from '@/components/auth/WorkspaceLapsedNotice';
+import { touchPanelSeen } from '@/lib/panel-activity';
 import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
 import type { Locale } from '@/lib/translations';
@@ -204,6 +206,13 @@ export default async function DashboardLayout({
       return null;
     });
     if (applied !== null) user = { ...user, trialEndsAt: null };
+  }
+
+  // First-week return reminder signal (CLAUDE.md §19.5); after the response,
+  // at most hourly, never while an admin is impersonating the owner.
+  if (!isImpersonating) {
+    const seenUserId = user.id;
+    after(() => touchPanelSeen(seenUserId));
   }
 
   // §22 franchise destekli scope — sidebar workspace switcher + downstream
