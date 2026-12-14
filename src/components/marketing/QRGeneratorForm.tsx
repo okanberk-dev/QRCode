@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Download, Printer } from 'lucide-react';
+import { readQrPrefill } from '@/lib/google-review-link';
 
 /**
  * Free QR generator (/solutions/qr-generator, CLAUDE.md §24).
@@ -222,6 +223,18 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(true);
   const [busy, setBusy] = useState<'card' | 'pdf' | null>(null);
+
+  // `?review=<placeId>&name=` from the free Google profile check fills the
+  // form with that business's Google review link. Only a Place ID is read,
+  // never a URL (see google-review-link.ts). Read after mount: the page is
+  // static, so the server HTML always starts from the defaults.
+  useEffect(() => {
+    const prefill = readQrPrefill(window.location.search);
+    if (!prefill) return;
+    setUrl(prefill.url);
+    setSubmittedUrl(prefill.url);
+    if (prefill.name) setBusinessName(prefill.name);
+  }, []);
 
   const palette = TEMPLATES[template];
   const headline = message.trim() || copy.defaultMessage;

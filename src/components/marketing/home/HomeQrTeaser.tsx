@@ -3,26 +3,29 @@ import Link from 'next/link';
 import { img } from '../ritim/media';
 
 /**
- * Free QR generator teaser — the homepage's second (and last) dark block,
- * as a contained card on a light section. Only what the free tool does
- * today: static code, 4 card themes, PNG download or A5 print-to-PDF, no
- * account. The fanned cards on the right are a decorative preview of the
- * generator's card (eyebrow, headline, QR on a white tile, footer line) in
- * three of its themes (aria-hidden).
+ * Free tools teaser — the homepage's second (and last) dark block, as a
+ * contained card on a light section. Only what the free tools do today: a
+ * static QR code (PNG download or A5 print-to-PDF, no account) and the
+ * Google profile check (rating, review count, six profile basics). The
+ * photo on the right is decorative (empty alt).
  */
 
 const COPY = {
   tr: {
-    eyebrow: 'Ücretsiz araç',
-    title: 'Hesap açmadan QR kod oluşturun',
-    lead: 'Web siteniz, menünüz veya Google yorum bağlantınız için statik bir QR kod oluşturun. 4 kart temasından birini seçin, kartı PNG olarak indirin ya da A5 sayfaya PDF olarak yazdırın. Kod herhangi bir hesaba bağlı değildir ve süresi dolmaz.',
+    eyebrow: 'Ücretsiz araçlar',
+    title: 'Hesap açmadan QR kod oluşturun, Google profilinizi analiz edin',
+    lead: 'Web siteniz, menünüz veya Google yorum bağlantınız için statik bir QR kod oluşturun; kartı PNG olarak indirin ya da A5 sayfaya PDF olarak yazdırın. Kod herhangi bir hesaba bağlı değildir ve süresi dolmaz.',
+    lead2: 'Profil analizi Google puanınızı, yorum sayınızı ve profilinizdeki altı temel bilginin durumunu gösterir.',
     cta: 'QR kod oluşturucuyu açın',
+    cta2: 'Google profilimi analiz et',
   },
   en: {
-    eyebrow: 'Free tool',
-    title: 'Create a QR code without an account',
-    lead: "Make a static QR code for your website, menu or Google review link. Pick one of 4 card themes, then download the card as a PNG or print it on an A5 page as a PDF. The code isn't tied to any account and never expires.",
+    eyebrow: 'Free tools',
+    title: 'Create a QR code and check your Google profile, no account needed',
+    lead: "Make a static QR code for your website, menu or Google review link, then download the card as a PNG or print it on an A5 page as a PDF. The code isn't tied to any account and never expires.",
+    lead2: 'The profile check shows your Google rating, your review count and the state of six basics on your profile.',
     cta: 'Open the QR code generator',
+    cta2: 'Check my Google profile',
   },
 } as const;
 
@@ -38,9 +41,15 @@ export default function HomeQrTeaser({ locale }: { locale: 'tr' | 'en' }) {
               {copy.title}
             </h2>
             <p className="rt-t-muted">{copy.lead}</p>
-            <Link className="rt-btn rt-btn--primary" href={`/${locale}/solutions/qr-generator`}>
-              {copy.cta}
-            </Link>
+            <p className="rt-t-muted">{copy.lead2}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <Link className="rt-btn rt-btn--primary" href={`/${locale}/solutions/qr-generator`}>
+                {copy.cta}
+              </Link>
+              <Link className="rt-btn rt-btn--outline" href={`/${locale}/solutions/google-profile-check`}>
+                {copy.cta2}
+              </Link>
+            </div>
           </div>
           <div className="rt-banner__img" style={{ position: 'relative', minHeight: 220 }}>
             <Image src={img('qr-telefon')} alt="" fill sizes="(max-width: 1023px) 100vw, 360px" />

@@ -78,7 +78,7 @@ const COPY: Record<Locale, Copy> = {
       steps: [
         { title: 'İşletmenizi arayın', body: 'İşletmenizin adını ve semtini yazın. Google Haritalar’daki eşleşen kayıtlar listelenir.' },
         { title: 'Kaydınızı seçin', body: 'Listeden kendi işletmenizi seçin. Birden çok şubeniz varsa adrese bakarak doğru kaydı bulun.' },
-        { title: 'Raporu okuyun', body: 'Puanınızı, yorum sayınızı ve altı temel bilginin durumunu görün. Eksik olan her maddenin yanında ne yapmanız gerektiği yazar.' },
+        { title: 'Raporu okuyun', body: 'Puanınızı, yorum sayınızı ve altı temel bilginin durumunu görün. Eksik olan her maddenin yanında ne yapmanız gerektiği yazar. Raporun altında Google yorum bağlantınız da durur.' },
       ],
     },
     checks: {
@@ -131,6 +131,10 @@ const COPY: Record<Locale, Copy> = {
           a: 'Hayır. Rapor yalnızca tarayıcınızda gösterilir; yazdığınız arama ve Google’dan gelen bilgiler kaydedilmez. Ücretsiz hesap açarsanız yalnızca seçtiğiniz Google kaydının kimliği işletmenize bağlanır.',
         },
         {
+          q: 'Google yorum bağlantımı buradan alabilir miyim?',
+          a: 'Evet. İşletmenizi seçtiğinizde raporun altında, müşterinin Google’da yorum yazma penceresini açan bağlantı görünür. Bağlantıyı kopyalayabilir ya da tek tıkla ücretsiz QR oluşturucuda karta çevirebilirsiniz.',
+        },
+        {
           q: 'Eksikleri Buaze düzeltebilir mi?',
           a: 'Hayır. Profil bilgileri Google İşletme Profili’nden işletme sahibi tarafından düzenlenir. Buaze, profilinizi takip etmenize, QR kodla müşteri puanı toplamanıza ve yorumları tek yerde görmenize yardımcı olur.',
         },
@@ -165,7 +169,7 @@ const COPY: Record<Locale, Copy> = {
       steps: [
         { title: 'Search for your business', body: 'Type your business name and area. Matching Google Maps listings appear.' },
         { title: 'Pick your listing', body: 'Choose your own business from the list. If you have several branches, check the address to find the right one.' },
-        { title: 'Read the report', body: 'See your rating, review count and the state of six profile basics. Each missing item says what to do next.' },
+        { title: 'Read the report', body: 'See your rating, review count and the state of six profile basics. Each missing item says what to do next. Your Google review link is under the report.' },
       ],
     },
     checks: {
@@ -216,6 +220,10 @@ const COPY: Record<Locale, Copy> = {
         {
           q: 'Do you store my search or the results?',
           a: 'No. The report is shown only in your browser; your search and the details from Google are not stored. If you open a free account, only the ID of the Google listing you pick is linked to your business.',
+        },
+        {
+          q: 'Can I get my Google review link here?',
+          a: 'Yes. When you pick your business, the link that opens the Google window for writing a review appears under the report. Copy it, or turn it into a card in the free QR code generator with one click.',
         },
         {
           q: 'Can Buaze fix what is missing?',

@@ -6,7 +6,8 @@
 // the "this is my business" button carries just the Place ID into sign-up.
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, Check, ExternalLink, Loader2, MapPin, Search, Star } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check, Copy, ExternalLink, Loader2, MapPin, QrCode, Search, Star } from 'lucide-react';
+import { googleReviewLinkFor, qrGeneratorReviewHref } from '@/lib/google-review-link';
 import { preloadRecaptcha, getRecaptchaToken } from '@/lib/recaptcha-client';
 import {
   normalizeProfileQuery,
@@ -40,6 +41,15 @@ const COPY = {
     checklistTitle: 'Profilinizde ne var, ne eksik?',
     openMaps: 'Google Haritalar’da görün',
     attribution: 'Veriler: Google Maps. Yazdığınız arama kaydedilmez.',
+    linkTitle: 'Google yorum bağlantınız',
+    linkBody:
+      'Bu bağlantı müşterinin Google’da yorum yazma penceresini doğrudan açar. Web sitenize, e-postalarınıza ya da masadaki karta koyabilirsiniz.',
+    linkLabel: 'Yorum bağlantısı',
+    linkCopy: 'Bağlantıyı kopyalayın',
+    linkCopied: 'Bağlantı kopyalandı.',
+    linkCopyFailed: 'Kopyalanamadı. Bağlantıyı seçip kopyalayın.',
+    linkQr: 'Ücretsiz QR kartına çevirin',
+    linkNote: 'Google, yorum karşılığında indirim ya da hediye verilmesine izin vermez.',
     ctaEyebrow: 'Bu işletme sizin mi?',
     ctaTitle: 'Profilinizi Buaze ile takip edin',
     ctaBody:
@@ -70,6 +80,15 @@ const COPY = {
     checklistTitle: 'What your profile has and what it misses',
     openMaps: 'View on Google Maps',
     attribution: 'Data: Google Maps. Your search is not stored.',
+    linkTitle: 'Your Google review link',
+    linkBody:
+      'This link opens the Google window where a customer writes a review. Put it on your website, in your e-mails or on a card at the table.',
+    linkLabel: 'Review link',
+    linkCopy: 'Copy the link',
+    linkCopied: 'Link copied.',
+    linkCopyFailed: 'Could not copy. Select the link and copy it.',
+    linkQr: 'Turn it into a free QR card',
+    linkNote: 'Google does not allow discounts or gifts in exchange for reviews.',
     ctaEyebrow: 'Is this your business?',
     ctaTitle: 'Keep an eye on your profile with Buaze',
     ctaBody:
@@ -469,6 +488,8 @@ function Report({
         <p className="mt-4 text-[12px] text-[#737373]">{copy.attribution}</p>
       </div>
 
+      <ReviewLinkCard result={result} locale={locale} />
+
       <aside
         aria-labelledby="gpc-cta-title"
         className="rounded-[20px] bg-[#0A0A0A] p-6 text-white sm:p-8"
@@ -493,5 +514,74 @@ function Report({
         </div>
       </aside>
     </article>
+  );
+}
+
+function ReviewLinkCard({ result, locale }: { result: ProfileCheckResult; locale: ProfileCheckLocale }) {
+  const copy = COPY[locale === 'en' ? 'en' : 'tr'];
+  const link = googleReviewLinkFor(result.placeId);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+  useEffect(() => {
+    if (status !== 'copied') return;
+    const handle = window.setTimeout(() => setStatus('idle'), 2500);
+    return () => window.clearTimeout(handle);
+  }, [status]);
+
+  // A permanently closed business gets no review prompt.
+  if (!link || result.businessStatus === 'CLOSED_PERMANENTLY') return null;
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link as string);
+      setStatus('copied');
+    } catch {
+      inputRef.current?.select();
+      setStatus('failed');
+    }
+  }
+
+  return (
+    <section aria-labelledby="gpc-link-title" className="rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
+      <h3 id="gpc-link-title" className="text-[18px] leading-[1.3] text-[#0A0A0A]">
+        {copy.linkTitle}
+      </h3>
+      <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">{copy.linkBody}</p>
+      <label htmlFor="gpc-review-link" className="sr-only">
+        {copy.linkLabel}
+      </label>
+      <input
+        ref={inputRef}
+        id="gpc-review-link"
+        type="text"
+        readOnly
+        value={link}
+        onFocus={(e) => e.currentTarget.select()}
+        className="mt-4 min-h-[48px] w-full rounded-[12px] border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 font-mono text-[13px] text-[#333333] outline-none focus:border-[#0A0A0A] focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1"
+      />
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => void copyLink()}
+          className={`${BTN} border border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#F2F2F2]`}
+        >
+          {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          {copy.linkCopy}
+        </button>
+        <a
+          href={qrGeneratorReviewHref(locale, result.placeId, result.name)}
+          rel="nofollow"
+          className={`${BTN} bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]`}
+        >
+          <QrCode size={16} aria-hidden="true" />
+          {copy.linkQr}
+        </a>
+      </div>
+      <p aria-live="polite" className="mt-2 min-h-[20px] text-[13px] text-[#525252]">
+        {status === 'copied' ? copy.linkCopied : status === 'failed' ? copy.linkCopyFailed : ''}
+      </p>
+      <p className="mt-1 text-[12px] leading-[1.5] text-[#737373]">{copy.linkNote}</p>
+    </section>
   );
 }
