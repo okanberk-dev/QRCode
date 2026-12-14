@@ -156,21 +156,21 @@ export async function renderLowRatingAlert(
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td valign="middle" style="width:32px;">
-              <span style="display:inline-block;width:24px;height:24px;border-radius:6px;background:${PULSE.lime};text-align:center;line-height:24px;color:${PULSE.graphite};font-family:${FONTS.label};font-size:11px;font-weight:600;">AI</span>
+              <span style="display:inline-block;width:24px;height:24px;border-radius:12px;background:${PULSE.lime};text-align:center;line-height:24px;color:${PULSE.graphite};font-family:${FONTS.label};font-size:11px;font-weight:600;">AI</span>
             </td>
             <td valign="middle" style="padding-left:6px;">${renderEyebrow(`${copy.aiEyebrow}${params.aiLatencyMs ? ' · ' + (params.aiLatencyMs / 1000).toFixed(1) + 's' : ''}`)}</td>
           </tr>
         </table>
         ${spacer(14)}
-        <div style="background:${PULSE.graphite};border-radius:14px;padding:24px;color:${PULSE.pure};">
-          ${renderP(escapeHtml(aiDraft).replace(/\n/g, '<br>'), { size: 14, color: PULSE.n300 })}
-          <div style="margin-top:20px;padding-top:18px;border-top:1px solid ${PULSE.n700};">
+        <div style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:24px;">
+          ${renderP(escapeHtml(aiDraft).replace(/\n/g, '<br>'), { size: 14, color: PULSE.n700 })}
+          <div style="margin-top:20px;padding-top:18px;border-top:1px solid ${PULSE.line};">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row">
               <tr>
-                <td class="stack-col" valign="middle" style="font-family:${FONTS.label};font-size:11px;line-height:1.5;color:${PULSE.n400};">${escapeHtml(copy.toneLabel)}</td>
+                <td class="stack-col" valign="middle" style="font-family:${FONTS.label};font-size:12px;line-height:1.5;color:${PULSE.n500};">${escapeHtml(copy.toneLabel)}</td>
                 <td class="stack-col" valign="middle" align="right">
-                  <a href="${reviewHref}" class="bz-btn" style="display:inline-block;font-family:${FONTS.body};font-size:13px;font-weight:500;line-height:1.2;color:${PULSE.pure};text-decoration:none;padding:10px 16px;border:1px solid ${PULSE.n600};border-radius:8px;margin-right:6px;">${copy.aiEdit}</a>
-                  <a href="${reviewHref}" class="bz-btn" style="display:inline-block;font-family:${FONTS.body};font-size:13px;font-weight:600;line-height:1.2;color:${PULSE.graphite};background:${PULSE.lime};text-decoration:none;padding:11px 16px;border-radius:8px;">${copy.aiApprove}</a>
+                  <a href="${reviewHref}" class="bz-btn" style="display:inline-block;font-family:${FONTS.body};font-size:13px;font-weight:500;line-height:1.2;color:${PULSE.graphite};background:${PULSE.pure};text-decoration:none;padding:10px 18px;border:1px solid ${PULSE.line};border-radius:999px;margin-right:6px;">${copy.aiEdit}</a>
+                  <a href="${reviewHref}" class="bz-btn" style="display:inline-block;font-family:${FONTS.body};font-size:13px;font-weight:600;line-height:1.2;color:${PULSE.pure};background:${PULSE.graphite};text-decoration:none;padding:11px 18px;border-radius:999px;">${copy.aiApprove}</a>
                 </td>
               </tr>
             </table>
@@ -189,9 +189,9 @@ export async function renderLowRatingAlert(
   ];
   const quickCards = copy.quickActions.map((a, i) => `
     <td class="stack-col" valign="top" style="width:33.33%;padding:0 ${i === 0 ? '6px 0 0' : i === copy.quickActions.length - 1 ? '0 0 6px' : '6px'};">
-      <a href="${quickHrefs[i]}" style="display:block;padding:16px;border:1px solid ${PULSE.n200};border-radius:10px;text-decoration:none;">
+      <a href="${quickHrefs[i]}" style="display:block;padding:16px;border:1px solid ${PULSE.line};border-radius:14px;text-decoration:none;">
         <div style="font-family:${FONTS.heading};font-size:14px;font-weight:600;line-height:1.35;color:${PULSE.graphite};margin-bottom:4px;">${a.l} →</div>
-        <div style="font-size:11px;line-height:1.45;color:${PULSE.n500};font-family:${FONTS.label};letter-spacing:0.03em;">${a.s}</div>
+        <div style="font-size:11px;line-height:1.45;color:${PULSE.n500};font-family:${FONTS.label};letter-spacing:0;">${a.s}</div>
       </a>
     </td>
   `).join('');
@@ -199,22 +199,18 @@ export async function renderLowRatingAlert(
   const content = `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td class="bz-ftr" style="background:${PULSE.graphite};padding:14px 40px;">
+        <td class="bz-ftr" style="padding:22px 40px 18px;border-bottom:1px solid ${PULSE.line};">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
             <tr>
-              <td valign="middle" style="font-family:${FONTS.label};font-size:11px;font-weight:500;line-height:1.45;color:${PULSE.pure};">
-                <span style="display:inline-block;width:8px;height:8px;background:${sourceCopy.dot};border-radius:50%;vertical-align:middle;margin-right:8px;"></span><span style="vertical-align:middle;font-weight:600;">${escapeHtml(sourceCopy.name)}</span><span style="vertical-align:middle;color:${PULSE.n400};"> · ${copy.eyebrowAlert}</span>
+              <td valign="middle" style="font-family:${FONTS.label};font-size:13px;font-weight:500;line-height:1.45;color:${PULSE.graphite};">
+                <span style="display:inline-block;width:8px;height:8px;background:${sourceCopy.dot};border-radius:50%;vertical-align:middle;margin-right:8px;"></span><span style="vertical-align:middle;font-weight:600;">${escapeHtml(sourceCopy.name)}</span><span style="vertical-align:middle;color:${PULSE.n500};"> · ${copy.eyebrowAlert}</span>
               </td>
               <td align="right" valign="middle" style="padding-left:12px;white-space:nowrap;">
-                <span style="font-family:${FONTS.label};font-size:11px;color:${PULSE.n400};white-space:nowrap;">${timestamp}</span>
+                <span style="font-family:${FONTS.label};font-size:12px;color:${PULSE.n500};white-space:nowrap;">${timestamp}</span>
               </td>
             </tr>
           </table>
-        </td>
-      </tr>
-      <tr>
-        <td class="bz-ftr" style="background:${PULSE.pure};padding:16px 40px;border-bottom:1px solid ${PULSE.n200};">
-          <div style="font-family:${FONTS.label};font-size:11px;letter-spacing:0.12em;line-height:1.6;color:${PULSE.n500};text-transform:uppercase;font-weight:600;">${subTitle}</div>
+          <div style="margin-top:6px;font-family:${FONTS.label};font-size:12px;letter-spacing:0;line-height:1.6;color:${PULSE.n500};">${subTitle}</div>
         </td>
       </tr>
       <tr>
@@ -225,7 +221,7 @@ export async function renderLowRatingAlert(
               : isTr
                 ? 'Müşteri e-posta bırakmadı · yanıt gönderilemez'
                 : 'No customer e-mail · no reply possible',
-            canReply ? PULSE.warning : PULSE.n500,
+            canReply ? '#B45309' : PULSE.n500,
           )}
           ${spacer(14)}
           <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.graphite};margin:0;">

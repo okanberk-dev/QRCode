@@ -82,12 +82,12 @@ export async function renderTeamMemberJoined(
 
   // margin-top: when the chip wraps onto its own line on a narrow phone it would
   // sit flush under the first line (Poppins' tall line box); this adds the gap.
-  const accent = `<span style="display:inline-block;margin-top:6px;background:${PULSE.lime};color:${PULSE.graphite};padding:0 10px;border-radius:8px;">${copy.titleAccent}</span>`;
+  const accent = `<span style="color:${PULSE.n400};">${copy.titleAccent}</span>`;
 
   const content = teamContent(`
     ${renderEyebrow(copy.eyebrow)}
     ${spacer(14)}
-    ${renderH1(`${copy.title} ${accent}`, { size: 44 })}
+    ${renderH1(`${copy.title} ${accent}`, { size: 34 })}
     ${spacer(18)}
     ${renderP(copy.intro)}
     ${spacer(26)}

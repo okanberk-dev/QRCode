@@ -41,9 +41,9 @@ export function lcEcgRow(bg: string, tone: 'graphite' | 'lime'): string {
 }
 
 export function lcH1(html: string, opts: { color?: string; size?: number } = {}): string {
-  const size = opts.size ?? 34;
+  const size = opts.size ?? 30;
   const cls = size >= 40 ? 'bz-h1-lg' : 'bz-h1';
-  return `<h1 class="${cls}" style="font-family:${FONTS.heading};font-size:${size}px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${opts.color ?? PULSE.graphite};margin:0;overflow-wrap:anywhere;word-break:break-word;">${html}</h1>`;
+  return `<h1 class="${cls}" style="font-family:${FONTS.heading};font-size:${size}px;font-weight:600;letter-spacing:-0.025em;line-height:1.18;color:${opts.color ?? PULSE.graphite};margin:0;overflow-wrap:anywhere;word-break:break-word;">${html}</h1>`;
 }
 
 /** Second tier of a two-line headline ("Merhaba Mert." / "Şimdi başlıyoruz."). A
@@ -56,7 +56,7 @@ export function lcSubLine(html: string, titleSize: number, style = ''): string {
 
 /** Amber pill used as an eyebrow when a mail flags something that needs attention. */
 export function lcWarnPill(text: string): string {
-  return `<span style="display:inline-block;max-width:100%;font-family:${FONTS.label};font-size:11px;font-weight:600;letter-spacing:0.12em;line-height:1.45;text-transform:uppercase;color:${WARN.fg};background:${WARN.bg};padding:6px 12px;border-radius:999px;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${WARN.dot};margin-right:8px;vertical-align:middle;"></span><span style="vertical-align:middle;">${text}</span></span>`;
+  return `<span style="display:inline-block;max-width:100%;font-family:${FONTS.label};font-size:12px;font-weight:600;letter-spacing:0;line-height:1.45;color:${WARN.fg};background:${WARN.bg};padding:5px 12px;border-radius:999px;"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${WARN.dot};margin-right:8px;vertical-align:middle;"></span><span style="vertical-align:middle;">${text}</span></span>`;
 }
 
 export interface LcHeroOpts {
@@ -88,7 +88,7 @@ export function lcHero(opts: LcHeroOpts): string {
     .map((p, i) => `${i > 0 ? spacer(12) : ''}${renderP(p, { size: opts.introSize ?? 15, color: opts.introColor ?? PULSE.n600 })}`)
     .join('');
   const inner = `${eyebrow}${spacer(16)}${lcH1(opts.title, { size: opts.titleSize, color: opts.titleColor })}${intro ? spacer(16) + intro : ''}`;
-  const row = lcSection(inner, { bg, hero: true, padding: opts.padding ?? (opts.ecg ? '40px 40px 32px' : '40px 40px 8px') });
+  const row = lcSection(inner, { bg, hero: true, padding: opts.padding ?? (opts.ecg ? '32px 40px 32px' : '32px 40px 8px') });
   return row + (opts.ecg ? lcEcgRow(bg, opts.ecg) : '');
 }
 
@@ -116,13 +116,13 @@ export function lcCard(
   opts: { bg?: string; border?: string; borderWidth?: number; radius?: number; padding?: string } = {},
 ): string {
   const bw = opts.borderWidth ?? 1;
-  return `<div style="background:${opts.bg ?? PULSE.n50};border:${bw}px solid ${opts.border ?? PULSE.n200};border-radius:${opts.radius ?? 16}px;padding:${opts.padding ?? '20px'};">${inner}</div>`;
+  return `<div style="background:${opts.bg ?? PULSE.n50};border:${bw}px solid ${opts.border ?? PULSE.line};border-radius:${opts.radius ?? 16}px;padding:${opts.padding ?? '20px'};">${inner}</div>`;
 }
 
 /** Muted closing note separated from the body by a hairline. */
 export function lcFootnote(text: string): string {
   return lcSection(
-    `<div style="border-top:1px solid ${PULSE.n200};padding-top:20px;">${renderP(text, { size: 12, color: PULSE.n500 })}</div>`,
+    `<div style="border-top:1px solid ${PULSE.line};padding-top:20px;">${renderP(text, { size: 12, color: PULSE.n500 })}</div>`,
     { padding: '4px 40px 40px' },
   );
 }

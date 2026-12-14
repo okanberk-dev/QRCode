@@ -16,6 +16,10 @@ export const PULSE = {
   n600: '#525252',
   n700: '#333333',
   n800: '#1A1A1A',
+  /** Page behind the white mail card (minimal look, 2026-12). */
+  canvas: '#F5F5F3',
+  /** Hairline around the mail card and between sections. */
+  line: '#EBEBEB',
   success: '#16A34A',
   warning: '#F59E0B',
   danger: '#DC2626',

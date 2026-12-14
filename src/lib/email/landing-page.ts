@@ -148,13 +148,13 @@ body{margin:0;background:${PULSE.n100};color:${PULSE.graphite};font-family:${FON
 .main{padding:32px 28px 30px;}
 .chip{width:56px;height:56px;border-radius:18px;background:${t.chipBg};color:${t.chipFg};display:flex;align-items:center;justify-content:center;}
 .chip svg{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;}
-.eyebrow{display:inline-flex;align-items:flex-start;gap:8px;max-width:100%;margin:20px 0 0;padding:6px 12px;border-radius:15px;background:${t.pillBg};border:1px solid ${t.pillBorder};color:${t.pillFg};font-weight:600;font-size:11px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;}
+.eyebrow{display:inline-flex;align-items:flex-start;gap:8px;max-width:100%;margin:20px 0 0;padding:6px 12px;border-radius:15px;background:${t.pillBg};border:1px solid ${t.pillBorder};color:${t.pillFg};font-weight:600;font-size:11px;line-height:1.4;letter-spacing:0;}
 .eyebrow i{flex:none;width:7px;height:7px;margin-top:4px;border-radius:50%;background:${t.accent};}
 .eyebrow span{min-width:0;overflow-wrap:anywhere;}
 h1{margin:16px 0 12px;font-weight:600;font-size:28px;line-height:1.18;letter-spacing:-0.02em;color:${PULSE.graphite};overflow-wrap:anywhere;text-wrap:balance;}
 .copy{margin:0;font-size:15px;line-height:1.65;color:${PULSE.n600};overflow-wrap:anywhere;}
 .detail{margin-top:20px;}
-.label{font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:${PULSE.n500};margin-bottom:8px;}
+.label{font-weight:600;font-size:11px;letter-spacing:0;color:${PULSE.n500};margin-bottom:8px;}
 .value{padding:11px 14px;border-radius:10px;background:${PULSE.n50};border:1px solid ${PULSE.n200};font-family:${FONTS.code};font-size:13px;line-height:1.5;color:${PULSE.n800};overflow-wrap:anywhere;word-break:break-all;}
 .actions{margin-top:26px;}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-height:48px;text-align:center;padding:13px 24px;border-radius:12px;background:${PULSE.graphite};color:${PULSE.pure};font-weight:600;font-size:14px;line-height:1.2;text-decoration:none;transition:background-color .18s ease,transform .18s ease;}

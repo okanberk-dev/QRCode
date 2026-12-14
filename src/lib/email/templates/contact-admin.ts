@@ -60,9 +60,9 @@ export function renderContactAdmin(
         titleMain: 'bir mesaj gönderdi.',
         titleSub: 'Önce dinle, sonra ara.',
         senderEyebrow: 'Talep eden',
-        senderEmailLabel: 'E-POSTA',
-        senderPhoneLabel: 'TELEFON',
-        senderBusinessLabel: 'İŞLETME',
+        senderEmailLabel: 'E-posta',
+        senderPhoneLabel: 'Telefon',
+        senderBusinessLabel: 'İşletme',
         senderMissing: 'belirtilmedi',
         messageEyebrow: 'Mesaj',
         consentEyebrow: 'İzinler',
@@ -87,9 +87,9 @@ export function renderContactAdmin(
         titleMain: 'sent a message.',
         titleSub: 'Listen first, then call.',
         senderEyebrow: 'Sender',
-        senderEmailLabel: 'EMAIL',
-        senderPhoneLabel: 'PHONE',
-        senderBusinessLabel: 'BUSINESS',
+        senderEmailLabel: 'Email',
+        senderPhoneLabel: 'Phone',
+        senderBusinessLabel: 'Business',
         senderMissing: 'not provided',
         messageEyebrow: 'Message',
         consentEyebrow: 'Consents',
@@ -125,7 +125,7 @@ export function renderContactAdmin(
   // the stacked tiles on top of each other.
   const tile = (label: string, valueHtml: string, bg: string): string => `
     <div style="padding:11px 13px;background:${bg};border:1px solid ${PULSE.n200};border-radius:10px;">
-      <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;font-weight:600;color:${PULSE.n500};text-transform:uppercase;">${label}</div>
+      <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0;font-weight:600;color:${PULSE.n500};">${label}</div>
       <div style="margin-top:4px;font-family:${FONTS.body};font-size:13px;line-height:1.5;font-weight:500;color:${PULSE.graphite};">${valueHtml}</div>
     </div>`;
 
@@ -217,14 +217,14 @@ export function renderContactAdmin(
       <!-- Sub-title row -->
       <tr>
         <td class="bz-ftr" style="background:${PULSE.pure};padding:14px 40px;border-bottom:1px solid ${PULSE.n200};">
-          <div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;letter-spacing:0.1em;color:${PULSE.n500};text-transform:uppercase;font-weight:600;">${subRowMeta}</div>
+          <div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;letter-spacing:0.1em;color:${PULSE.n500};font-weight:600;">${subRowMeta}</div>
         </td>
       </tr>
 
       <!-- Title -->
       <tr>
         <td class="bz-ftr" style="padding:32px 40px 4px;">
-          <span style="display:inline-block;background:${PULSE.lime};color:${PULSE.graphite};font-family:${FONTS.label};font-size:11px;line-height:1.4;letter-spacing:0.12em;font-weight:600;text-transform:uppercase;padding:5px 10px;border-radius:6px;">${copy.eyebrowAction}</span>
+          <span style="display:inline-block;background:${PULSE.lime};color:${PULSE.graphite};font-family:${FONTS.label};font-size:11px;line-height:1.4;letter-spacing:0;font-weight:600;padding:5px 10px;border-radius:6px;">${copy.eyebrowAction}</span>
           ${spacer(14)}
           <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.graphite};margin:0;">
             ${copy.titlePrefix} ${copy.titleMain}<br/>

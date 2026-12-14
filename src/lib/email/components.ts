@@ -3,7 +3,7 @@
 // styles + table primitives + a small <style> block in layout.ts that
 // handles mobile breakpoints. No flex/grid where it can be avoided.
 
-import { PULSE, FONTS, INSTAGRAM_HANDLE, INSTAGRAM_URL, mailAssetUrl } from './tokens';
+import { PULSE, FONTS, INSTAGRAM_URL, mailAssetUrl } from './tokens';
 import { COMPANY_ENTITY } from '../legal/company-entity';
 import { escapeHtml } from './escape';
 
@@ -38,37 +38,32 @@ export function renderEcgDivider(opts: { color?: string; height?: number } = {})
 }
 
 export function renderEyebrow(text: string, color: string = PULSE.n500): string {
-  return `<div style="font-family:${FONTS.label};font-size:11px;letter-spacing:0.14em;line-height:1.5;color:${color};text-transform:uppercase;font-weight:600;">${text}</div>`;
+  // Minimal look (2026-12): a small grey label in sentence case. No
+  // uppercase + wide tracking — the copy is authored in sentence case.
+  return `<div style="font-family:${FONTS.label};font-size:13px;letter-spacing:0;line-height:1.5;color:${color};font-weight:500;">${text}</div>`;
 }
 
 export function renderButton(opts: { href: string; label: string; variant?: 'dark' | 'lime'; size?: 'md' | 'lg' }): string {
   const { href, label } = opts;
   const variant = opts.variant ?? 'dark';
   const size = opts.size ?? 'md';
-  const padding = size === 'lg' ? '16px 32px' : '14px 24px';
+  const padding = size === 'lg' ? '15px 30px' : '13px 26px';
   const fontSize = size === 'lg' ? 15 : 14;
   const bg = variant === 'lime' ? PULSE.lime : PULSE.graphite;
   const fg = variant === 'lime' ? PULSE.graphite : PULSE.pure;
-  return `<a href="${href}" class="bz-btn" style="display:inline-block;background:${bg};color:${fg};padding:${padding};border-radius:10px;font-family:${FONTS.body};font-weight:600;font-size:${fontSize}px;letter-spacing:0;text-decoration:none;line-height:1.2;mso-padding-alt:0;">${label}</a>`;
+  return `<a href="${href}" class="bz-btn" style="display:inline-block;background:${bg};color:${fg};padding:${padding};border-radius:999px;font-family:${FONTS.body};font-weight:600;font-size:${fontSize}px;letter-spacing:0;text-decoration:none;line-height:1.2;mso-padding-alt:0;">${label}</a>`;
 }
 
 export function renderHeader(opts: { eyebrow?: string; dark?: boolean } = {}): string {
-  const dark = !!opts.dark;
-  const bg = dark ? PULSE.graphite : PULSE.pure;
-  const borderBottom = dark ? '' : `border-bottom:1px solid ${PULSE.n200};`;
-  const eyebrowColor = dark ? PULSE.n400 : PULSE.n500;
-  // No eyebrow → single logo cell (no empty right cell eating width). With an
-  // eyebrow, mobile CSS (.bz-hdr-logo / .bz-hdr-eyebrow) stacks the two so a
-  // long eyebrow can never collide with the logo on 320–360px screens.
-  const cells = opts.eyebrow
-    ? `<td class="bz-hdr-logo" style="padding:28px 36px;" align="left" valign="middle">${renderLogo({ size: 20, dark })}</td>
-        <td class="bz-hdr-eyebrow" style="padding:28px 36px 28px 0;" align="right" valign="middle">${renderEyebrow(opts.eyebrow, eyebrowColor)}</td>`
-    : `<td class="bz-hdr-only" style="padding:28px 36px;" align="left" valign="middle">${renderLogo({ size: 20, dark })}</td>`;
+  // Minimal look (2026-12): the logo alone on white, no rule under it. The
+  // eyebrow and dark options are accepted for old callers and ignored: every
+  // mail already names its topic in its own first line, and a dark band
+  // above a white card read as two designs.
+  void opts;
   return `
-    <table role="presentation"${opts.eyebrow ? ' class="stack-row"' : ''} cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:${bg};${borderBottom}">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:${PULSE.pure};">
       <tr>
-        <!-- §38.198 — Header padding 24px 32px → 28px 36px; logo + eyebrow shell çerçevesine bitişik durmasın. -->
-        ${cells}
+        <td class="bz-hdr-only" style="padding:36px 40px 0;" align="left" valign="middle">${renderLogo({ size: 18 })}</td>
       </tr>
     </table>
   `;
@@ -82,11 +77,8 @@ export interface FooterParams {
 
 export function renderFooter(params: FooterParams = {}): string {
   const isTr = params.locale !== 'en';
-  const unsubText = params.unsubText ?? (isTr ? 'Bu maili almak istemiyorsan' : 'If you no longer want this email');
-  const unsubLink = isTr ? 'buradan çık' : 'unsubscribe here';
-  const links = isTr ? ['buaze.com', 'Yardım', 'Gizlilik'] : ['buaze.com', 'Help', 'Privacy'];
-  const linksLabel = isTr ? 'Bağlantılar' : 'Links';
-  const followCopy = isTr ? 'Bizi takip et — vakalar, tüyolar, perde arkası.' : 'Follow us — cases, tips, behind the scenes.';
+  const unsubText = params.unsubText ?? (isTr ? 'Bu e-postaları almak istemiyorsanız' : 'If you no longer want these emails,');
+  const unsubLink = isTr ? 'abonelikten çıkın' : 'unsubscribe';
   // Sender identity (2026-11): Buaze is a brand of NextGen Yazılım Ltd. Şti.
   // 6563 sayılı Kanun requires commercial e-mails to identify the service
   // provider (trade name, address, MERSİS), so every mail carries this line.
@@ -95,72 +87,28 @@ export function renderFooter(params: FooterParams = {}): string {
       ? `Buaze, ${COMPANY_ENTITY.legalName} markasıdır. ${COMPANY_ENTITY.addressLine} · MERSİS ${COMPANY_ENTITY.mersisNo}`
       : `Buaze is a brand of ${COMPANY_ENTITY.legalName}. ${COMPANY_ENTITY.addressLine} · MERSIS ${COMPANY_ENTITY.mersisNo}`,
   );
-  const tagline = isTr ? 'Her yorum bir nabız.' : 'Every review is a pulse.';
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
-  // §38.197 — /help/page route YOK (CLAUDE.md §22 /help index vs
-  // /help/[slug] detail ayrımı). Footer link 35 mail template'inden
-  // çağrılıyor → daha önce her birinde dead 404 link rendered.
+  // §38.197 — /help is the help index (there is no /help/page route).
   const helpHref = `${appUrl}/${isTr ? 'tr' : 'en'}/help`;
   const privacyHref = isTr ? `${appUrl}/tr/gizlilik` : `${appUrl}/en/privacy`;
-
+  const link = (href: string, label: string) =>
+    `<a href="${href}" style="color:${PULSE.n600};text-decoration:none;">${label}</a>`;
+  const dot = `<span style="color:${PULSE.n300};padding:0 6px;">·</span>`;
   const unsubBlock = params.unsubscribeUrl
-    ? `${unsubText} <a href="${params.unsubscribeUrl}" style="color:${PULSE.n600};text-decoration:underline;">${unsubLink}</a>.`
+    ? `<p style="margin:10px 0 0;">${unsubText} <a href="${params.unsubscribeUrl}" style="color:${PULSE.n600};text-decoration:underline;">${unsubLink}</a>.</p>`
     : '';
 
+  // Minimal look (2026-12): the footer sits OUTSIDE the white card as small,
+  // centred grey text — links, unsubscribe, the legal sender line. No logo,
+  // ECG line, social pill or tagline: the card above already carries the brand.
   return `
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.n50};border-top:1px solid ${PULSE.n200};">
-      <!-- §38.198 — Footer padding yatay 32px → 36px, dikey breathing
-           28/18/20/18 → 32/22/24/22 ile shell çerçevesine bitişik
-           durmasın. Tagline italic 11px N500. -->
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;">
       <tr>
-        <td class="bz-ftr" style="padding:32px 36px 14px;">
-          ${renderEcgDivider({ color: PULSE.lime, height: 18 })}
-        </td>
-      </tr>
-      <tr>
-        <td class="bz-ftr" style="padding:22px 36px 0;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;">
-            <tr>
-              <td class="stack-col" valign="top" style="font-family:${FONTS.body};">
-                ${renderLogo({ size: 16 })}
-                <!-- Short Pulse tagline; the sender identity sits in the
-                     bottom rail (identityLine). -->
-                <div style="font-size:11px;color:${PULSE.n500};margin-top:10px;line-height:1.5;font-style:italic;">${tagline}</div>
-              </td>
-              <td class="stack-col" valign="top" align="right" style="font-family:${FONTS.body};">
-                ${renderEyebrow(linksLabel, PULSE.n500)}
-                <div style="font-size:12px;color:${PULSE.n700};line-height:1.8;margin-top:10px;">
-                  <a href="${appUrl}" style="color:${PULSE.n700};text-decoration:none;border-bottom:1px solid ${PULSE.n300};">${links[0]}</a>
-                  <span style="color:${PULSE.n300};margin:0 8px;">·</span>
-                  <a href="${helpHref}" style="color:${PULSE.n700};text-decoration:none;border-bottom:1px solid ${PULSE.n300};">${links[1]}</a>
-                  <span style="color:${PULSE.n300};margin:0 8px;">·</span>
-                  <a href="${privacyHref}" style="color:${PULSE.n700};text-decoration:none;border-bottom:1px solid ${PULSE.n300};">${links[2]}</a>
-                </div>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      <tr>
-        <td class="bz-ftr" style="padding:24px 36px 0;font-family:${FONTS.body};">
-          <a href="${INSTAGRAM_URL}" style="display:inline-block;padding:10px 14px;background:${PULSE.pure};border:1px solid ${PULSE.n200};border-radius:999px;text-decoration:none;vertical-align:middle;white-space:nowrap;">
-            <img src="${mailAssetUrl('buaze-instagram.png')}" width="16" height="16" alt="" style="display:inline-block;vertical-align:middle;border:0;width:16px;height:16px;">
-            <span style="font-family:${FONTS.label};font-size:12px;color:${PULSE.graphite};font-weight:500;margin-left:8px;vertical-align:middle;">${INSTAGRAM_HANDLE}</span>
-          </a>
-          <span class="bz-follow" style="font-family:${FONTS.body};font-size:11px;line-height:1.5;color:${PULSE.n500};margin-left:10px;vertical-align:middle;">${followCopy}</span>
-        </td>
-      </tr>
-      <tr>
-        <td class="bz-ftr" style="padding:22px 36px 32px;">
-          <div style="border-top:1px solid ${PULSE.n200};padding-top:16px;font-family:${FONTS.body};font-size:11px;color:${PULSE.n400};">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
-              <tr>
-                <td class="stack-col" align="left">© ${new Date().getFullYear()} Buaze — ${isTr ? 'Tüm hakları saklıdır.' : 'All rights reserved.'}</td>
-                <td class="stack-col" align="right">${unsubBlock}</td>
-              </tr>
-            </table>
-            <div style="margin-top:10px;font-size:11px;line-height:1.5;color:${PULSE.n400};">${identityLine}</div>
-          </div>
+        <td class="bz-ftr" align="center" style="padding:24px 32px 8px;font-family:${FONTS.body};font-size:12px;line-height:1.6;color:${PULSE.n500};text-align:center;">
+          <p style="margin:0;">${link(appUrl, 'buaze.com')}${dot}${link(helpHref, isTr ? 'Yardım' : 'Help')}${dot}${link(privacyHref, isTr ? 'Gizlilik' : 'Privacy')}${dot}${link(INSTAGRAM_URL, 'Instagram')}</p>
+          ${unsubBlock}
+          <p style="margin:10px 0 0;color:${PULSE.n400};">${identityLine}</p>
+          <p style="margin:6px 0 0;color:${PULSE.n400};">© ${new Date().getFullYear()} Buaze</p>
         </td>
       </tr>
     </table>
@@ -174,12 +122,12 @@ export interface StatCell {
 }
 
 export function renderH1(text: string, opts: { color?: string; size?: number } = {}): string {
-  const size = opts.size ?? 34;
+  const size = opts.size ?? 30;
   const color = opts.color ?? PULSE.graphite;
   // Responsive class by size so mobile CSS only ever steps a heading DOWN:
   // display (>=44) → 30px, hero (>=30) → 26px, smaller headings keep their size.
   const cls = size >= 44 ? ' class="bz-h1-lg"' : size >= 30 ? ' class="bz-h1"' : '';
-  return `<h1${cls} style="font-family:${FONTS.heading};font-size:${size}px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${color};margin:0;">${text}</h1>`;
+  return `<h1${cls} style="font-family:${FONTS.heading};font-size:${size}px;font-weight:600;letter-spacing:-0.025em;line-height:1.18;color:${color};margin:0;">${text}</h1>`;
 }
 
 export function renderH2(text: string, opts: { color?: string } = {}): string {
@@ -190,7 +138,7 @@ export function renderH2(text: string, opts: { color?: string } = {}): string {
 export function renderP(text: string, opts: { color?: string; size?: number } = {}): string {
   const size = opts.size ?? 15;
   const color = opts.color ?? PULSE.n600;
-  return `<p style="font-family:${FONTS.body};font-size:${size}px;line-height:1.65;color:${color};margin:0;letter-spacing:0;">${text}</p>`;
+  return `<p style="font-family:${FONTS.body};font-size:${size}px;line-height:1.7;color:${color};margin:0;letter-spacing:0;">${text}</p>`;
 }
 
 export function spacer(height: number): string {
@@ -224,7 +172,7 @@ export function renderBadge(opts: BadgeOpts): string {
       ? { bg: PULSE.limeSoft, fg: PULSE.graphite }
       : { bg: PULSE.graphite, fg: PULSE.lime };
 
-  const inner = `<span style="display:inline-block;font-family:${FONTS.label};font-size:10px;letter-spacing:0.12em;background:${colors.bg};color:${colors.fg};padding:4px 10px;border-radius:6px;text-transform:uppercase;font-weight:600;line-height:1.3;">${text}</span>`;
+  const inner = `<span style="display:inline-block;font-family:${FONTS.label};font-size:11px;letter-spacing:0;background:${colors.bg};color:${colors.fg};padding:4px 10px;border-radius:999px;font-weight:600;line-height:1.3;">${text}</span>`;
 
   if (position === 'inline') return inner;
 

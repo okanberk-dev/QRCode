@@ -14,7 +14,7 @@ import type { MailLocale } from '../copy-loader';
 
 export const QR_NOT_DOWNLOADED_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'KURULUM HATIRLATMASI',
+    eyebrow: 'Kurulum hatırlatması',
     title: 'Merhaba ${firstName}, QR kodunuz sizi bekliyor',
     intro:
       '${restaurantName} için kurulum başlattınız ama henüz QR kodunuzu indirmediniz. QR kartınız olmadan müşterileriniz size yorum bırakamaz.',
@@ -24,7 +24,7 @@ export const QR_NOT_DOWNLOADED_DEFAULTS: Record<MailLocale, Record<string, strin
       'Bu hatırlatma sadece bir kez gönderilir. Kurulumunuzu tamamlamak istiyorsanız panele giriş yaparak kontrol listesine bakabilirsiniz.',
   },
   en: {
-    eyebrow: 'SETUP REMINDER',
+    eyebrow: 'Setup reminder',
     title: "Hi ${firstName}, your QR is waiting",
     intro:
       "You started setup for ${restaurantName} but haven't downloaded your QR yet. Without a QR card, your customers can't leave reviews.",
@@ -37,7 +37,7 @@ export const QR_NOT_DOWNLOADED_DEFAULTS: Record<MailLocale, Record<string, strin
 
 export const FIRST_FEEDBACK_TIPS_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'İLK YORUM REHBERİ',
+    eyebrow: 'İlk yorum rehberi',
     title: 'Merhaba ${firstName}, ilk yorum yolda',
     intro:
       'QR kodunuzu hazırladınız — şimdi onu görünür ve davetkâr hale getirme zamanı. ${restaurantName} için hızlıca uygulayabileceğiniz 3 pratik öneri:',
@@ -54,7 +54,7 @@ export const FIRST_FEEDBACK_TIPS_DEFAULTS: Record<MailLocale, Record<string, str
     footnote: 'Bu öneri serisi sadece bir kez gönderilir. İlk yorumunuz geldiğinde panel size bildirir.',
   },
   en: {
-    eyebrow: 'FIRST REVIEW GUIDE',
+    eyebrow: 'First review guide',
     title: 'Hi ${firstName}, your first review is close',
     intro:
       'Your QR is ready — now make it visible and inviting. Three practical tips you can apply for ${restaurantName} today:',
@@ -75,7 +75,7 @@ export const FIRST_FEEDBACK_TIPS_DEFAULTS: Record<MailLocale, Record<string, str
 
 export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'MODÜL ÖNERİSİ',
+    eyebrow: 'Modül önerisi',
     title: 'Merhaba ${firstName}, ${restaurantName} büyüyor',
     intro:
       '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde şu modül işinizi kolaylaştırır; tek başına, aylık ücretle eklenir:',
@@ -83,7 +83,7 @@ export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, stri
     footnote: 'Bu öneri en fazla ayda bir gönderilir. Eklemek istemezseniz bir şey yapmanız gerekmez.',
   },
   en: {
-    eyebrow: 'MODULE SUGGESTION',
+    eyebrow: 'Module suggestion',
     title: 'Hi ${firstName}, ${restaurantName} is growing',
     intro:
       "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume this module makes the work easier; you add it on its own for a monthly price:",
@@ -100,8 +100,8 @@ export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, stri
 // are rendered in code (not editable here) so they always match the product.
 export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow7: 'PAKET HATIRLATMASI',
-    eyebrow1: 'PAKETİNİZ BİTİYOR',
+    eyebrow7: 'Paket hatırlatması',
+    eyebrow1: 'Paketiniz bitiyor',
     title: 'Merhaba ${firstName}, paketinizin bitmesine ${daysLeft} kaldı',
     intro:
       '${planName} paketinizin süresi ${date} tarihinde doluyor. Kesintisiz devam etmek için süreyi bitmeden uzatın.',
@@ -116,8 +116,8 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
       'Bu hatırlatmayı her ödeme dönemi için en fazla iki kez göndeririz: bitişe yaklaşık bir hafta ve bir gün kala.',
   },
   en: {
-    eyebrow7: 'PLAN REMINDER',
-    eyebrow1: 'YOUR PLAN ENDS SOON',
+    eyebrow7: 'Plan reminder',
+    eyebrow1: 'Your plan ends soon',
     title: 'Hi ${firstName}, your plan ends in ${daysLeft}',
     intro:
       'Your ${planName} plan ends on ${date}. Extend it before it ends to keep going without a gap.',
@@ -139,7 +139,7 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
 // facts (FREE_TIER and the free plan's switches), not from this copy.
 export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'GENEL PAKET',
+    eyebrow: 'Genel paket',
     title: 'Merhaba ${firstName}, hesabınız Genel pakette devam ediyor',
     introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
     introPlan: 'Ödediğiniz dönem sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
@@ -151,7 +151,7 @@ export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, strin
     footnote: 'Bu e-postayı hesabınız Genel pakete geçtiğinde bir kez göndeririz.',
   },
   en: {
-    eyebrow: 'GENERAL PLAN',
+    eyebrow: 'General plan',
     title: 'Hi ${firstName}, your account continues on the General plan',
     introTrial: 'Your trial has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',
     introPlan: 'Your paid period has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',

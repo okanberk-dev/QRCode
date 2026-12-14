@@ -30,7 +30,7 @@ export async function renderWelcome(
     stepsEyebrow: 'Kurulum · 4 adım',
     nextLabel: 'Sıradaki',
     cta: 'Kuruluma devam et →',
-    demoLink: 'Demo videoyu izle (2 dk)',
+    demoLink: 'Nasıl çalıştığını görün',
     resourcesEyebrow: 'İlk gün için',
     steps: [
       { n: '01', t: 'İşletme profilini tamamla', d: 'İsim, telefon, adres. Yorumların altında bu bilgiler görünür.', state: 'done' as const },
@@ -52,7 +52,7 @@ export async function renderWelcome(
     stepsEyebrow: 'Setup · 4 steps',
     nextLabel: 'Next',
     cta: 'Continue setup →',
-    demoLink: 'Watch demo (2 min)',
+    demoLink: 'See how it works',
     resourcesEyebrow: 'For your first day',
     steps: [
       { n: '01', t: 'Complete your business profile', d: 'Name, phone, address. These appear under your reviews.', state: 'done' as const },
@@ -91,14 +91,15 @@ export async function renderWelcome(
     const current = s.state === 'current';
     const chip = lcChip(done ? '✓' : s.n, {
       size: 36,
-      bg: done ? PULSE.graphite : current ? PULSE.lime : PULSE.n100,
-      fg: done ? PULSE.lime : current ? PULSE.graphite : PULSE.n500,
+      bg: done ? PULSE.limeSoft : current ? PULSE.graphite : PULSE.n100,
+      fg: done ? PULSE.graphite : current ? PULSE.pure : PULSE.n500,
+      radius: 18,
       fontSize: 12,
     });
     const nextBadge = current
-      ? `<div style="margin-bottom:8px;">${renderBadge({ text: copy.nextLabel, variant: 'lime-on-dark' })}</div>`
+      ? `<div style="margin-bottom:8px;">${renderBadge({ text: copy.nextLabel, variant: 'soft' })}</div>`
       : '';
-    const border = `${i === 0 ? `border-top:1px solid ${PULSE.n200};` : ''}border-bottom:1px solid ${PULSE.n200};`;
+    const border = i > 0 ? `border-top:1px solid ${PULSE.line};` : '';
     const titleStyle = done ? `color:${PULSE.n400};text-decoration:line-through;` : `color:${PULSE.graphite};`;
     return `
       <tr>
@@ -124,33 +125,29 @@ export async function renderWelcome(
   const baseAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
   const helpHref = `${baseAppUrl}/${isTr ? 'tr' : 'en'}/help`;
   const resourceRow = (r: { t: string; s: string; icon: string }, i: number) => {
-    const rule = i > 0 ? `border-top:1px solid ${PULSE.n200};` : '';
+    const rule = i > 0 ? `border-top:1px solid ${PULSE.line};` : '';
     return `
       <tr>
-        <td valign="middle" width="36" style="width:36px;padding:14px 0 14px 16px;${rule}">${lcChip(r.icon, { size: 36, fontSize: 16, radius: 10 })}</td>
+        <td valign="middle" width="36" style="width:36px;padding:14px 0 14px 16px;${rule}">${lcChip(r.icon, { size: 36, fontSize: 16, radius: 18, bg: PULSE.pure, fg: PULSE.graphite })}</td>
         <td valign="middle" style="padding:14px 8px 14px 14px;${rule}">
           <a href="${helpHref}" style="font-family:${FONTS.heading};font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-0.005em;color:${PULSE.graphite};text-decoration:none;">${r.t}</a>
-          <div style="margin-top:3px;font-family:${FONTS.label};font-size:11px;font-weight:500;line-height:1.4;letter-spacing:0.04em;color:${PULSE.n500};">${r.s}</div>
+          <div style="margin-top:3px;font-family:${FONTS.label};font-size:11px;font-weight:500;line-height:1.4;letter-spacing:0;color:${PULSE.n500};">${r.s}</div>
         </td>
         <td valign="middle" align="right" width="14" style="width:14px;padding:14px 16px 14px 0;${rule}"><a href="${helpHref}" style="font-family:${FONTS.body};font-size:22px;font-weight:500;line-height:1;color:${PULSE.n400};text-decoration:none;">&rsaquo;</a></td>
       </tr>`;
   };
   const resourceGrid = `
-    <table ${LC_TABLE} width="100%" style="width:100%;background:${PULSE.n50};border:1px solid ${PULSE.n200};border-radius:14px;border-collapse:separate;">
+    <table ${LC_TABLE} width="100%" style="width:100%;background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;border-collapse:separate;">
       ${copy.resources.map(resourceRow).join('')}
     </table>`;
 
   const content = lcPage([
     lcHero({
       eyebrow: copy.eyebrow,
-      eyebrowColor: PULSE.n800,
-      title: `${copy.titleHi}${lcSubLine(copy.titleSub, 44, `color:${PULSE.n800};font-style:italic;`)}`,
-      titleSize: 44,
+      title: `${copy.titleHi}${lcSubLine(copy.titleSub, 34, `color:${PULSE.n400};`)}`,
+      titleSize: 34,
       intro: [copy.intro],
       introSize: 16,
-      introColor: PULSE.n800,
-      bg: PULSE.lime,
-      ecg: 'graphite',
     }),
     lcSection(`${renderEyebrow(copy.stepsEyebrow)}${spacer(14)}<table ${LC_TABLE} width="100%">${stepRows}</table>`, { padding: '40px 40px 8px' }),
     lcSection(`${renderButton({ href: escapeHtml(params.dashboardUrl), label: copy.cta, size: 'lg' })}${spacer(6)}${lcTextLink(demoUrl, copy.demoLink)}`, { padding: '28px 40px 8px' }),

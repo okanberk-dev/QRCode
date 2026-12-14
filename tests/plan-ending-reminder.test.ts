@@ -144,7 +144,7 @@ test('last-call mail in English for an owner with several businesses, without a 
     'en',
   );
   assert.equal(subject, 'Your plan ends in 1 day');
-  assert.match(text, /^YOUR PLAN ENDS SOON/);
+  assert.match(text, /^Your plan ends soon/);
   assert.ok(text.includes('Your plan ends in 1 day'));
   assert.ok(!text.includes('${firstName}'));
   assert.ok(text.includes(afterLapseSentence(4, 'en')));

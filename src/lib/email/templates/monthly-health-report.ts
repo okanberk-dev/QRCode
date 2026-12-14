@@ -57,15 +57,15 @@ export interface MonthlyHealthReportParams {
 }
 
 const SEVERITY_COLORS: Record<MonthlyHealthReportRecommendation['severity'], { bg: string; fg: string; label: string }> = {
-  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'KRİTİK' },
-  warn: { bg: '#FEF3C7', fg: '#92400E', label: 'UYARI' },
-  tip: { bg: PULSE.limeSoft, fg: PULSE.graphite, label: 'ÖNERİ' },
+  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'Kritik' },
+  warn: { bg: '#FEF3C7', fg: '#92400E', label: 'Uyarı' },
+  tip: { bg: PULSE.limeSoft, fg: PULSE.graphite, label: 'Öneri' },
 };
 
 const SEVERITY_COLORS_EN: Record<MonthlyHealthReportRecommendation['severity'], { bg: string; fg: string; label: string }> = {
-  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'CRITICAL' },
-  warn: { bg: '#FEF3C7', fg: '#92400E', label: 'WARNING' },
-  tip: { bg: PULSE.limeSoft, fg: PULSE.graphite, label: 'TIP' },
+  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'Critical' },
+  warn: { bg: '#FEF3C7', fg: '#92400E', label: 'Warning' },
+  tip: { bg: PULSE.limeSoft, fg: PULSE.graphite, label: 'Tip' },
 };
 
 /** Whole number, compacted past 99,999 (12K / 3.4M) so it fits a half-width card on a phone. */
@@ -126,7 +126,9 @@ export function renderMonthlyHealthReport(
 
   // ─── Hero ──────────────────────────────────────────────────────────────
   const heroScoreSize = latestScore != null ? '64px' : '40px';
-  const heroScoreColor = latestScore != null && latestScore >= 70 ? PULSE.lime : PULSE.pure;
+  const heroScoreColor = PULSE.graphite;
+  // The bar keeps a brand accent: lime on a light track.
+  const heroBarColor = latestScore != null && latestScore >= 70 ? PULSE.limeDeep : PULSE.graphite;
   const greeting = isTr
     ? params.ownerName
       ? `Merhaba ${params.ownerName},`
@@ -142,8 +144,8 @@ export function renderMonthlyHealthReport(
         ${spacer(14)}
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:360px;">
           <tr>
-            <td style="background:${PULSE.n800};border-radius:100px;height:6px;line-height:6px;font-size:1px;">
-              <div style="width:${Math.min(100, Math.max(2, Math.round(latestScore)))}%;background:${heroScoreColor};height:6px;border-radius:100px;line-height:6px;font-size:1px;">&nbsp;</div>
+            <td style="background:${PULSE.n100};border-radius:100px;height:6px;line-height:6px;font-size:1px;">
+              <div style="width:${Math.min(100, Math.max(2, Math.round(latestScore)))}%;background:${heroBarColor};height:6px;border-radius:100px;line-height:6px;font-size:1px;">&nbsp;</div>
             </td>
           </tr>
         </table>`
@@ -151,30 +153,30 @@ export function renderMonthlyHealthReport(
 
   const heroSection = `
     <tr>
-      <td class="bz-pad" style="background:${PULSE.graphite};padding:40px 40px 36px;color:${PULSE.pure};">
-        ${renderEyebrow(`BUAZE · ${monthStr.toLocaleUpperCase(isTr ? 'tr-TR' : 'en-US')}`, PULSE.n400)}
+      <td class="bz-pad" style="padding:32px 40px 8px;">
+        ${renderEyebrow(isTr ? `Aylık rapor · ${monthStr}` : `Monthly report · ${monthStr}`)}
         ${spacer(14)}
-        <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;color:${PULSE.pure};margin:0;">
+        <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;color:${PULSE.graphite};margin:0;">
           ${escapeHtml(greeting)}<br/>
           ${isTr
-            ? `${escapeHtml(params.restaurantName)} için aylık <span style="color:${PULSE.lime};">sağlık raporu</span> hazır.`
-            : `${escapeHtml(params.restaurantName)}'s monthly <span style="color:${PULSE.lime};">health report</span> is ready.`}
+            ? `${escapeHtml(params.restaurantName)} için aylık <span style="color:${PULSE.n400};">sağlık raporu</span> hazır.`
+            : `${escapeHtml(params.restaurantName)}'s monthly <span style="color:${PULSE.n400};">health report</span> is ready.`}
         </h1>
         ${spacer(28)}
         <div style="font-family:${FONTS.heading};font-size:${heroScoreSize};font-weight:600;letter-spacing:-0.02em;color:${heroScoreColor};line-height:1;">
           ${latestScore ?? '—'}<span style="font-size:24px;font-weight:500;letter-spacing:0;color:${PULSE.n400};">/100</span>
         </div>
         ${spacer(10)}
-        <div style="font-family:${FONTS.label};font-size:11px;font-weight:600;letter-spacing:0.12em;line-height:1.4;color:${PULSE.n400};text-transform:uppercase;">
+        <div style="font-family:${FONTS.label};font-size:13px;font-weight:500;letter-spacing:0;line-height:1.4;color:${PULSE.n500};">
           ${latestScore != null ? scoreLabel(latestScore, locale) : isTr ? 'Veri Yok' : 'No Data'}
         </div>
         ${scoreBar}
         ${baselineDelta != null
           ? `
         ${spacer(18)}
-        <div style="font-family:${FONTS.body};font-size:13px;line-height:1.7;color:${PULSE.n300};">
-          ${isTr ? 'Buaze öncesinde' : 'Before Buaze'}: <strong style="color:${PULSE.pure};font-weight:600;">${baselineScore ?? '—'}</strong> →
-          ${isTr ? 'şimdi' : 'now'}: <strong style="color:${PULSE.lime};font-weight:600;">${latestScore ?? '—'}</strong>
+        <div style="font-family:${FONTS.body};font-size:13px;line-height:1.7;color:${PULSE.n600};">
+          ${isTr ? 'İlk ölçüm' : 'First check'}: <strong style="color:${PULSE.graphite};font-weight:600;">${baselineScore ?? '—'}</strong> →
+          ${isTr ? 'şimdi' : 'now'}: <strong style="color:${PULSE.graphite};font-weight:600;">${latestScore ?? '—'}</strong>
           <span style="color:${deltaColor(baselineDelta)};white-space:nowrap;">(${fmtDelta(baselineDelta)} ${isTr ? 'puan' : 'points'})</span>
         </div>`
           : ''}
@@ -191,7 +193,7 @@ export function renderMonthlyHealthReport(
   // 320px. Needs border-collapse:separate on the table (inline, beats the
   // global collapse rule) for the radius; the gap is a spacer cell.
   const statCard = (label: string, value: string, sub: string | null = null) => `
-      <td valign="top" width="50%" style="width:50%;background:${PULSE.n50};border:1px solid ${PULSE.n200};border-radius:14px;padding:16px 14px;">
+      <td valign="top" width="50%" style="width:50%;background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:14px;padding:16px 14px;">
         <div style="font-family:${FONTS.heading};font-size:28px;font-weight:600;letter-spacing:-0.02em;color:${PULSE.graphite};line-height:1.1;">${escapeHtml(value)}</div>
         <div style="font-family:${FONTS.body};font-size:12px;font-weight:600;line-height:1.4;color:${PULSE.graphite};margin-top:8px;">${escapeHtml(label)}</div>
         ${sub ? `<div style="font-family:${FONTS.body};font-size:11px;line-height:1.5;color:${PULSE.n500};margin-top:2px;">${escapeHtml(sub)}</div>` : ''}
@@ -301,7 +303,7 @@ export function renderMonthlyHealthReport(
       return `
         <tr>
           <td style="padding:18px 0;border-bottom:1px solid ${PULSE.n200};vertical-align:top;">
-            <span style="display:inline-block;background:${sev.bg};color:${sev.fg};font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0.1em;line-height:1.4;padding:3px 10px;border-radius:100px;text-transform:uppercase;white-space:nowrap;">${sev.label}</span>
+            <span style="display:inline-block;background:${sev.bg};color:${sev.fg};font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0.1em;line-height:1.4;padding:3px 10px;border-radius:100px;white-space:nowrap;">${sev.label}</span>
             <div style="font-family:${FONTS.heading};font-size:15px;font-weight:600;color:${PULSE.graphite};line-height:1.4;margin-top:10px;">${escapeHtml(r.title)}</div>
             <p style="font-family:${FONTS.body};font-size:13px;color:${PULSE.n600};line-height:1.6;margin:6px 0 0;">${escapeHtml(r.body)}</p>
           </td>
@@ -372,7 +374,7 @@ export function renderMonthlyHealthReport(
       : `${params.restaurantName} health report for ${monthStr}:`,
     `${isTr ? 'Sağlık skoru' : 'Health score'}: ${latestScore ?? '—'} / 100`,
     baselineDelta != null
-      ? `${isTr ? 'Buaze öncesinden bu yana' : 'Since Buaze start'}: ${fmtDelta(baselineDelta, isTr ? ' puan' : ' pts')}`
+      ? `${isTr ? 'İlk ölçümden bu yana' : 'Since the first check'}: ${fmtDelta(baselineDelta, isTr ? ' puan' : ' pts')}`
       : '',
     '',
     `${isTr ? 'Google puanı' : 'Google rating'}: ${fmtRating(params.metrics.googleRating)} (${params.metrics.googleReviewCount ?? '—'} ${isTr ? 'yorum' : 'reviews'})`,

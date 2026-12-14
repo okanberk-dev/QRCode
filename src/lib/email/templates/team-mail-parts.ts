@@ -81,7 +81,7 @@ export function teamRow(
   return `
     <tr>
       <td valign="top" style="padding:${top} 0 ${bottom};${rule}">
-        <div style="font-family:${FONTS.label};font-size:10px;letter-spacing:0.12em;line-height:1.5;text-transform:uppercase;font-weight:600;color:${t.label};">${label}</div>
+        <div style="font-family:${FONTS.label};font-size:10px;letter-spacing:0;line-height:1.5;font-weight:600;color:${t.label};">${label}</div>
         <div style="margin-top:6px;">${valueHtml}</div>
       </td>
     </tr>

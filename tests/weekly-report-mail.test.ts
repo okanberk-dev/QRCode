@@ -30,7 +30,7 @@ const base: WeeklyReportParams = {
   dashboardUrl: 'https://www.buaze.com/tr/dashboard',
 };
 
-/** Inner HTML of the lime accent span in the hero <h1>. */
+/** Inner HTML of the accent span in the hero <h1>. */
 function heroAccent(html: string): string {
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '';
   return h1.match(/<span[^>]*>([\s\S]*?)<\/span>/)?.[1].trim() ?? '';

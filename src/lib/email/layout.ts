@@ -13,6 +13,10 @@ function escapeHtmlOnce(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
+/** Width of the white mail card. 600 reads better than 640 and is the
+ *  width most clients and previews are tuned for. */
+export const SHELL_WIDTH = 600;
+
 export interface PulseLayoutParams {
   subject: string;
   preheader?: string;
@@ -38,8 +42,8 @@ export interface PulseLayoutParams {
 // output: they count toward Gmail's 8192-character limit.
 //
 // Mobile overrides, by class:
-//   bz-outer / bz-shell     outer gutter 16/8, shell radius 12
-//   bz-hdr-*                header logo and eyebrow on separate rows
+//   bz-outer / bz-shell     outer gutter 12/8, shell radius 16
+//   bz-hdr-*                header logo padding
 //   bz-pad / bz-pad-tight   content padding 28/22 and 22/22 (§38.198)
 //   bz-ftr                  footer side padding 22
 //   stack-col / col-half    two-column rows collapse to one column
@@ -58,11 +62,11 @@ const CORE_CSS = [
   '.bz-break{word-break:break-all;overflow-wrap:anywhere;}',
   '@media only screen and (max-width:600px){',
   'html,body{width:100% !important;min-width:100% !important;}',
-  'td.bz-outer{padding:16px 8px !important;}',
-  'table.bz-shell{width:100% !important;max-width:100% !important;border-radius:12px !important;}',
+  'td.bz-outer{padding:12px 8px !important;}',
+  'table.bz-shell{width:100% !important;max-width:100% !important;border-radius:16px !important;}',
   'td.bz-hdr-logo{display:block !important;width:100% !important;box-sizing:border-box !important;padding:20px 22px 6px !important;text-align:left !important;}',
   'td.bz-hdr-eyebrow{display:block !important;width:100% !important;box-sizing:border-box !important;padding:0 22px 18px !important;text-align:left !important;}',
-  'td.bz-hdr-only{padding:20px 22px !important;}',
+  'td.bz-hdr-only{padding:26px 22px 0 !important;}',
   'td.bz-pad{padding:28px 22px !important;}',
   'td.bz-pad-tight{padding:22px 22px !important;}',
   'td.bz-ftr{padding-left:22px !important;padding-right:22px !important;}',
@@ -75,7 +79,7 @@ const CORE_CSS = [
   '.bz-price-mobile{font-size:24px !important;line-height:1 !important;}',
   '.bz-hide-mobile{display:none !important;}',
   '.bz-show-mobile{display:block !important;max-height:none !important;overflow:visible !important;}',
-  'a.bz-btn{display:block !important;width:auto !important;box-sizing:border-box !important;text-align:center !important;margin:0 0 10px 0 !important;padding:15px 20px !important;}',
+  'a.bz-btn{display:block !important;width:auto !important;box-sizing:border-box !important;text-align:center !important;margin:0 0 10px 0 !important;padding:15px 22px !important;}',
   'img.bz-fluid{width:100% !important;height:auto !important;}',
   '.bz-follow{display:block !important;margin:10px 0 0 0 !important;}',
   '.bz-code{font-size:22px !important;letter-spacing:0.14em !important;}',
@@ -97,14 +101,18 @@ const CLIENT_FIX_CSS = [
   '}',
 ].join('\n');
 
-// Mobile-first email skeleton. Table-based, fluid up to 640px, MSO-aware,
+// Minimal look (2026-12): a white card with a hairline border on a warm
+// off-white page, logo-only header, and the footer OUTSIDE the card as small
+// grey text — so the card holds nothing but the message.
+//
+// Mobile-first email skeleton. Table-based, fluid up to 600px, MSO-aware,
 // Poppins via <link> with a geometric system-sans fallback so Gmail /
 // Outlook (which ignore web fonts) degrade gracefully.
 //
-// Fluid-by-default: the shell is `width:100%;max-width:640px` INLINE, so a
+// Fluid-by-default: the shell is `width:100%;max-width:600px` INLINE, so a
 // client that strips <style> (Gmail with a non-Google account, some webmails)
 // still never overflows a phone. Outlook desktop ignores max-width, so it gets
-// a fixed 640px "ghost table" through MSO conditional comments.
+// a fixed 600px "ghost table" through MSO conditional comments.
 //
 // The <style> blocks (see CORE_CSS / CLIENT_FIX_CSS above) add the word-wrap
 // safety net and the phone layout. Anything important is ALSO inline-styled
@@ -141,19 +149,19 @@ ${CORE_CSS}
 ${CLIENT_FIX_CSS}
 </style>
 </head>
-<body id="body" style="margin:0;padding:0;background:${PULSE.n100};font-family:${FONTS.body};color:${PULSE.graphite};">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${PULSE.n100};opacity:0;">${escapeHtmlOnce(preheader)}${preheaderFiller}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:${PULSE.n100};">
+<body id="body" style="margin:0;padding:0;background:${PULSE.canvas};font-family:${FONTS.body};color:${PULSE.graphite};">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${PULSE.canvas};opacity:0;">${escapeHtmlOnce(preheader)}${preheaderFiller}</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:${PULSE.canvas};">
   <tr>
-    <!-- §38.198 — Outer viewport→shell padding 24/12 → 32/16. Desktop'ta
-         shell çevresinde N100 zemin biraz daha cömert görünür; mobilde
-         .bz-outer 16/8'e iner (Poppins geniş — içerik alanı ~260px'in
-         altına düşmesin). -->
-    <td align="center" class="bz-outer" style="padding:32px 16px;">
-      <!--[if mso]><table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-      <table role="presentation" class="bz-shell" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:640px;background:${PULSE.pure};border-radius:14px;overflow:hidden;">
+    <td align="center" class="bz-outer" style="padding:40px 16px;">
+      <!--[if mso]><table role="presentation" width="${SHELL_WIDTH}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" class="bz-shell" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:${SHELL_WIDTH}px;background:${PULSE.pure};border:1px solid ${PULSE.line};border-radius:20px;overflow:hidden;">
         <tr><td>${renderHeader({ eyebrow, dark: darkHeader })}</td></tr>
         <tr><td>${content}</td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+      <!--[if mso]><table role="presentation" width="${SHELL_WIDTH}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:${SHELL_WIDTH}px;">
         <tr><td>${renderFooter(footer)}</td></tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->

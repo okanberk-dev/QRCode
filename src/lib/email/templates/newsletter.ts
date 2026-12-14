@@ -1,7 +1,7 @@
 import { PULSE, FONTS } from '../tokens';
 import { pulseLayout } from '../layout';
 import { escapeHtml } from '../escape';
-import { renderEyebrow, renderP, renderButton, renderEcgDivider, spacer } from '../components';
+import { renderEyebrow, renderP, renderButton, spacer } from '../components';
 import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
 
@@ -130,13 +130,13 @@ export async function renderNewsletter(
     ${spacer(14)}
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:separate;border-spacing:0;">
       <tr>
-        <td class="bz-pad-tight" style="background:${PULSE.graphite};border-radius:16px;padding:32px;color:${PULSE.pure};">
-          <div style="font-family:${FONTS.label};font-size:11px;letter-spacing:0.12em;line-height:1.5;color:${PULSE.lime};text-transform:uppercase;font-weight:600;">${featured.readMinutes ? `${featured.readMinutes} ${copy.readMinutesUnit} ${isTr ? 'okuma' : 'read'}` : copy.featuredReadTime}</div>
+        <td class="bz-pad-tight" style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:32px;">
+          <div style="font-family:${FONTS.label};font-size:13px;letter-spacing:0;line-height:1.5;color:${PULSE.n500};font-weight:500;">${featured.readMinutes ? `${featured.readMinutes} ${copy.readMinutesUnit} ${isTr ? 'okuma' : 'read'}` : copy.featuredReadTime}</div>
           ${spacer(12)}
-          <h2 style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.25;color:${PULSE.pure};margin:0;">${escapeHtml(featured.title)}</h2>
-          ${featured.excerpt ? `${spacer(14)}<div style="font-family:${FONTS.body};font-size:15px;color:${PULSE.n300};line-height:1.65;">${escapeHtml(featured.excerpt)}</div>` : ''}
+          <h2 style="font-family:${FONTS.heading};font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.28;color:${PULSE.graphite};margin:0;">${escapeHtml(featured.title)}</h2>
+          ${featured.excerpt ? `${spacer(12)}<div style="font-family:${FONTS.body};font-size:15px;color:${PULSE.n600};line-height:1.7;">${escapeHtml(featured.excerpt)}</div>` : ''}
           ${spacer(22)}
-          ${renderButton({ href: escapeHtml(featured.url), label: copy.featuredOpen, variant: 'lime' })}
+          ${renderButton({ href: escapeHtml(featured.url), label: copy.featuredOpen })}
         </td>
       </tr>
     </table>` : '';
@@ -152,14 +152,14 @@ export async function renderNewsletter(
     const href = escapeHtml(p.url);
     return `
       <tr>
-        <td style="padding:18px 0;border-top:1px solid ${PULSE.n200};${isLast ? `border-bottom:1px solid ${PULSE.n200};` : ''}">
+        <td style="padding:18px 0;border-top:1px solid ${PULSE.line};${isLast ? `border-bottom:1px solid ${PULSE.line};` : ''}">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
             <tr>
               <td valign="top" width="34" style="width:34px;padding-top:3px;font-family:${FONTS.label};font-size:13px;line-height:1.4;color:${PULSE.n400};font-weight:600;">${num}</td>
               <td valign="top">
                 <a href="${href}" style="font-family:${FONTS.heading};font-size:17px;font-weight:600;color:${PULSE.graphite};letter-spacing:-0.01em;line-height:1.35;text-decoration:none;">${escapeHtml(p.title)}</a>
                 ${p.excerpt ? `<div style="font-family:${FONTS.body};font-size:13px;color:${PULSE.n600};margin-top:6px;line-height:1.6;">${escapeHtml(p.excerpt)}</div>` : ''}
-                <div style="margin-top:10px;font-family:${FONTS.label};font-size:11px;font-weight:600;color:${PULSE.n500};letter-spacing:0.08em;line-height:1.5;text-transform:uppercase;">${cat}${read ? ` · ${read}` : ''}</div>
+                <div style="margin-top:10px;font-family:${FONTS.label};font-size:11px;font-weight:600;color:${PULSE.n500};letter-spacing:0;line-height:1.5;">${cat}${read ? ` · ${read}` : ''}</div>
               </td>
               <td valign="top" align="right" width="28" style="width:28px;padding-top:1px;font-family:${FONTS.body};font-size:18px;line-height:1.4;"><a href="${href}" style="color:${PULSE.n400};text-decoration:none;">→</a></td>
             </tr>
@@ -179,12 +179,12 @@ export async function renderNewsletter(
     ${spacer(32)}
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:separate;border-spacing:0;">
       <tr>
-        <td class="bz-pad-tight" style="background:${PULSE.n50};border:1px solid ${PULSE.n200};border-radius:16px;padding:28px;">
+        <td class="bz-pad-tight" style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:28px;">
           ${renderEyebrow(copy.statsTitle)}
           ${spacer(16)}
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row">
             <tr>${statsList.map((s, i) => `
-              <td class="stack-col" valign="top" style="width:${(100 / statsList.length).toFixed(2)}%;padding:0 14px;${i === 0 ? 'padding-left:0;' : ''}${i < statsList.length - 1 ? `border-right:1px solid ${PULSE.n200};` : 'padding-right:0;'}">
+              <td class="stack-col" valign="top" style="width:${(100 / statsList.length).toFixed(2)}%;padding:0 14px;${i === 0 ? 'padding-left:0;' : ''}${i < statsList.length - 1 ? `border-right:1px solid ${PULSE.line};` : 'padding-right:0;'}">
                 <div style="width:24px;height:3px;background:${PULSE.lime};border-radius:2px;font-size:1px;line-height:3px;">&nbsp;</div>
                 <div style="margin-top:12px;font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;color:${PULSE.graphite};line-height:1.1;">${escapeHtml(s.value)}</div>
                 <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.5;color:${PULSE.n500};">${escapeHtml(s.label)}</div>
@@ -202,7 +202,7 @@ export async function renderNewsletter(
   const customIntroTrimmed = params.customIntro?.trim();
   const titleHtml = customTitleTrimmed
     ? escapeHtml(customTitleTrimmed)
-    : `${copy.titleA}<br/><span style="display:inline-block;margin-top:8px;background:${PULSE.lime};padding:0 8px;border-radius:8px;">${copy.titleAccent}</span> ${copy.titleEnd}`;
+    : `${copy.titleA}<br/><span style="color:${PULSE.n400};">${copy.titleAccent} ${copy.titleEnd}</span>`;
   const introText = customIntroTrimmed ?? copy.intro;
   // The campaign intro is admin-typed plain text (textarea); the default copy is
   // trusted, already-substituted HTML. Only the custom text needs escaping.
@@ -211,18 +211,17 @@ export async function renderNewsletter(
   const content = `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td class="bz-pad" style="padding:40px;">
+        <td class="bz-pad" style="padding:32px 40px 40px;">
           ${renderEyebrow(copy.eyebrowTop)}
           ${spacer(16)}
-          <h1 class="bz-h1-lg" style="font-family:${FONTS.heading};font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.graphite};margin:0;">
+          <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:34px;font-weight:600;letter-spacing:-0.025em;line-height:1.18;color:${PULSE.graphite};margin:0;">
             ${titleHtml}
           </h1>
           ${spacer(20)}
           ${renderP(introHtml, { size: 16 })}
           ${spacer(24)}
           ${renderButton({ href: escapeHtml(editorNoteUrl), label: copy.cta, size: 'lg' })}
-          ${spacer(36)}
-          ${renderEcgDivider({ color: PULSE.lime, height: 24 })}
+          ${spacer(12)}
           ${featuredBlock}
           ${restPosts.length > 0 ? `
           ${spacer(36)}
@@ -235,7 +234,7 @@ export async function renderNewsletter(
           ${spacer(8)}
           ${renderP(copy.futureBody, { size: 13, color: PULSE.n600 })}
           ${spacer(18)}
-          <a href="${escapeHtml(exploreUrl)}" class="bz-btn" style="display:inline-block;color:${PULSE.graphite};border:1px solid ${PULSE.graphite};padding:12px 22px;border-radius:10px;font-family:${FONTS.body};font-weight:600;font-size:14px;line-height:1.2;text-decoration:none;mso-padding-alt:0;">${copy.exploreCta}</a>
+          <a href="${escapeHtml(exploreUrl)}" class="bz-btn" style="display:inline-block;color:${PULSE.graphite};border:1px solid ${PULSE.line};padding:12px 24px;border-radius:999px;font-family:${FONTS.body};font-weight:600;font-size:14px;line-height:1.2;text-decoration:none;mso-padding-alt:0;">${copy.exploreCta}</a>
         </td>
       </tr>
     </table>

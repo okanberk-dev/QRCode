@@ -1,5 +1,6 @@
 // g4 — lifecycle & onboarding mails (welcome, trial-ending, upgrade-suggestion,
-// plan-ending-reminder, free-plan-started, qr-not-downloaded, first-feedback-tips).
+// plan-ending-reminder, free-plan-started, qr-not-downloaded, first-feedback-tips,
+// first-qr-ready, week1-return).
 import { renderWelcome } from '../../../src/lib/email/templates/welcome';
 import { renderTrialEnding } from '../../../src/lib/email/templates/trial-ending';
 import { renderUpgradeSuggestion } from '../../../src/lib/email/templates/upgrade-suggestion';
@@ -8,6 +9,8 @@ import { planEndingRenewUrl } from '../../../src/lib/plan-ending-rules';
 import { renderFreePlanStarted } from '../../../src/lib/email/templates/free-plan-started';
 import { renderQrNotDownloaded } from '../../../src/lib/email/templates/qr-not-downloaded';
 import { renderFirstFeedbackTips } from '../../../src/lib/email/templates/first-feedback-tips';
+import { renderFirstQrReady } from '../../../src/lib/email/templates/first-qr-ready';
+import { renderWeek1Return } from '../../../src/lib/email/templates/week1-return';
 import { PLAN_CATALOG } from '../../../src/lib/plan-catalog';
 import { pickUpgradeOffer, type MailPlan } from '../../../src/lib/email/plan-offer-mail';
 import { APP_URL, LONG_NAME, LONG_URL, LONG_WORD, type MailFixture } from './_env';
@@ -277,5 +280,60 @@ export const FIXTURES_G4: MailFixture[] = [
     stress: true,
     render: (locale) =>
       renderFirstFeedbackTips({ firstName: LONG_WORD, restaurantName: LONG_NAME, dashboardUrl: LONG_URL }, locale),
+  },
+  // ── first-qr-ready (onboarding, render-only) ─────────────────────────
+  {
+    id: 'first-qr-ready',
+    template: 'first-qr-ready',
+    render: async (locale) =>
+      renderFirstQrReady(
+        { firstName: 'Mert', restaurantName: RESTAURANT, qrPageUrl: QR_URL, platformsUrl: `${APP_URL}/tr/dashboard/platforms`, hasGoogleLink: true },
+        locale,
+      ),
+  },
+  {
+    id: 'first-qr-ready:no-google',
+    template: 'first-qr-ready',
+    render: async (locale) =>
+      renderFirstQrReady(
+        { firstName: null, restaurantName: RESTAURANT, qrPageUrl: QR_URL, platformsUrl: `${APP_URL}/tr/dashboard/platforms`, hasGoogleLink: false },
+        locale,
+      ),
+  },
+  {
+    id: 'first-qr-ready:stress',
+    template: 'first-qr-ready',
+    stress: true,
+    render: async (locale) =>
+      renderFirstQrReady(
+        { firstName: LONG_WORD, restaurantName: LONG_NAME, qrPageUrl: LONG_URL, platformsUrl: LONG_URL, hasGoogleLink: false },
+        locale,
+      ),
+  },
+  // ── week1-return (first-week reminder, render-only) ──────────────────
+  {
+    id: 'week1-return:setup',
+    template: 'week1-return',
+    render: async (locale) =>
+      renderWeek1Return({ firstName: 'Mert', variant: 'setup', restaurantName: null, ratings: 0, ctaUrl: `${APP_URL}/tr/onboarding` }, locale),
+  },
+  {
+    id: 'week1-return:qr',
+    template: 'week1-return',
+    render: async (locale) =>
+      renderWeek1Return({ firstName: null, variant: 'qr', restaurantName: RESTAURANT, ratings: 0, ctaUrl: QR_URL }, locale),
+  },
+  {
+    id: 'week1-return:ratings',
+    template: 'week1-return',
+    render: async (locale) =>
+      renderWeek1Return({ firstName: 'Mert', variant: 'ratings', restaurantName: RESTAURANT, ratings: 7, ctaUrl: DASHBOARD_URL }, locale),
+  },
+  {
+    id: 'week1-return:stress',
+    template: 'week1-return',
+    stress: true,
+    render: async (locale) =>
+      renderWeek1Return({ firstName: LONG_WORD, variant: 'ratings', restaurantName: LONG_NAME, ratings: 1234567, ctaUrl: LONG_URL }, locale),
   },
 ];

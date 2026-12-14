@@ -59,7 +59,7 @@ const WELCOME_TR: FlatCopy = {
   stepsEyebrow: 'Kurulum · 4 adım',
   nextLabel: 'Sıradaki',
   cta: 'Kuruluma devam et →',
-  demoLink: 'Demo videoyu izle (2 dk)',
+  demoLink: 'Nasıl çalıştığını görün',
   resourcesEyebrow: 'İlk gün için',
 };
 
@@ -70,7 +70,7 @@ const WELCOME_EN: FlatCopy = {
   stepsEyebrow: 'Setup · 4 steps',
   nextLabel: 'Next',
   cta: 'Continue setup →',
-  demoLink: 'Watch demo (2 min)',
+  demoLink: 'See how it works',
   resourcesEyebrow: 'For your first day',
 };
 
@@ -269,7 +269,7 @@ const WEEKLY_REPORT_EN: FlatCopy = {
 
 const CUSTOMER_REPLY_TR: FlatCopy = {
   headerEyebrow: 'Sana özel · Kişisel yanıt',
-  ownerLabel: 'İŞLETMECİ',
+  ownerLabel: 'İşletmeci',
   titleSubA: 'bizi',
   titleSubItalic: 'duyduğun için',
   titleSubB: 'teşekkürler',
@@ -287,7 +287,7 @@ const CUSTOMER_REPLY_TR: FlatCopy = {
 
 const CUSTOMER_REPLY_EN: FlatCopy = {
   headerEyebrow: 'For you · Personal reply',
-  ownerLabel: 'OWNER',
+  ownerLabel: 'Owner',
   titleSubA: 'thank you for',
   titleSubItalic: 'hearing us',
   titleSubB: '',
@@ -446,7 +446,7 @@ const FORM_CONFIRMATION_EN: VariantCopy = {
 // ───────────────────────────────────────────────────────────────────────
 
 const VERIFY_EMAIL_TR: FlatCopy = {
-  eyebrow: 'E-POSTA ONAYI',
+  eyebrow: 'E-posta onayı',
   title: 'Hesabını birkaç',
   titleAccent: 'saniyede aç',
   intro: 'Merhaba <strong style="color:#0A0A0A;font-weight:500;">${firstName}</strong>. Buaze hesabını oluşturduğun için teşekkürler. Devam edebilmek için aşağıdaki butonla e-posta adresini onayla. Bağlantı 24 saat geçerli.',
@@ -455,7 +455,7 @@ const VERIFY_EMAIL_TR: FlatCopy = {
 };
 
 const VERIFY_EMAIL_EN: FlatCopy = {
-  eyebrow: 'EMAIL VERIFICATION',
+  eyebrow: 'Email verification',
   title: 'Activate your account',
   titleAccent: 'in seconds',
   intro: 'Hi <strong style="color:#0A0A0A;font-weight:500;">${firstName}</strong>. Thanks for creating a Buaze account. To continue, confirm your email address with the button below. The link is valid for 24 hours.',
@@ -466,13 +466,13 @@ const VERIFY_EMAIL_EN: FlatCopy = {
 const ROI_CUSTOMER_REPORT_TR: FlatCopy = {
   subjectTemplate: '${restaurantName} için tahmini Buaze raporunuz',
   preheaderPrefix: 'Tahmini zaman tasarrufu ve kısa bir özet.',
-  heroEyebrow: 'TAHMİNİ RAPOR · ROI HESAPLAYICI',
+  heroEyebrow: 'Tahmini rapor · ROI hesaplayıcı',
   heroIntroPdf:
     '${restaurantName} için hesaplayıcıya girdiğiniz değerlerle hazırladığımız tahmin aşağıda; ayrıntılı PDF ektedir. Rakamlar sizin girdiğiniz değerlere dayanır.',
   heroIntroNoPdf:
     '${restaurantName} için hesaplayıcıya girdiğiniz değerlerle hazırladığımız tahmin aşağıda. Rakamlar sizin girdiğiniz değerlere dayanır.',
-  netGainEyebrow: 'TAHMİNİ ZAMAN TASARRUFU',
-  ctaEyebrow: 'SIRADAKİ ADIM',
+  netGainEyebrow: 'Tahmini zaman tasarrufu',
+  ctaEyebrow: 'Sıradaki adım',
   ctaTitle: 'Buaze’yi 14 gün ücretsiz deneyin',
   ctaBody:
     'Kurulumda yardım isterseniz bize yazın; sorularınızı birlikte yanıtlayalım. Deneme için kredi kartı gerekmez.',
@@ -489,13 +489,13 @@ const ROI_CUSTOMER_REPORT_TR: FlatCopy = {
 const ROI_CUSTOMER_REPORT_EN: FlatCopy = {
   subjectTemplate: 'Your Buaze estimate for ${restaurantName}',
   preheaderPrefix: 'Estimated time saved and a short summary.',
-  heroEyebrow: 'ESTIMATE · ROI CALCULATOR',
+  heroEyebrow: 'Estimate · ROI calculator',
   heroIntroPdf:
     'Here is the estimate for ${restaurantName}, based on the values you entered in the calculator; the detailed PDF is attached. The figures come from your own values.',
   heroIntroNoPdf:
     'Here is the estimate for ${restaurantName}, based on the values you entered in the calculator. The figures come from your own values.',
-  netGainEyebrow: 'ESTIMATED TIME SAVED',
-  ctaEyebrow: 'NEXT STEP',
+  netGainEyebrow: 'Estimated time saved',
+  ctaEyebrow: 'Next step',
   ctaTitle: 'Try Buaze free for 14 days',
   ctaBody:
     'If you would like help with setup, write to us and we will answer your questions. No credit card is needed for the trial.',
@@ -512,11 +512,11 @@ const ROI_CUSTOMER_REPORT_EN: FlatCopy = {
 const ROI_ADMIN_NOTIFICATION_TR: FlatCopy = {
   subjectTemplate: '[Lead] ${restaurantName} · ROI hesabı',
   preheaderPrefix: '${restaurantName} ROI hesaplayıcıyı kullandı.',
-  alertEyebrow: 'YENİ ROI TALEBİ',
+  alertEyebrow: 'Yeni ROI talebi',
   statusPill: '1 iş günü içinde yanıtla',
-  netGainEyebrow: 'TAHMİNİ ZAMAN TASARRUFU',
+  netGainEyebrow: 'Tahmini zaman tasarrufu',
   scenarioH2: 'Girdiği değerler',
-  quickEyebrow: 'HIZLI AKSİYON',
+  quickEyebrow: 'Hızlı aksiyon',
   replyLabel: 'Yanıt yaz',
   replySub: 'E-posta gönder',
   callLabel: 'Telefonla ara',
@@ -531,11 +531,11 @@ const ROI_ADMIN_NOTIFICATION_TR: FlatCopy = {
 const ROI_ADMIN_NOTIFICATION_EN: FlatCopy = {
   subjectTemplate: '[Lead] ${restaurantName} · ROI estimate',
   preheaderPrefix: '${restaurantName} used the ROI calculator.',
-  alertEyebrow: 'NEW ROI REQUEST',
+  alertEyebrow: 'New ROI request',
   statusPill: 'Reply within 1 business day',
-  netGainEyebrow: 'ESTIMATED TIME SAVED',
+  netGainEyebrow: 'Estimated time saved',
   scenarioH2: 'Values entered',
-  quickEyebrow: 'QUICK ACTION',
+  quickEyebrow: 'Quick action',
   replyLabel: 'Reply',
   replySub: 'Send email',
   callLabel: 'Call',

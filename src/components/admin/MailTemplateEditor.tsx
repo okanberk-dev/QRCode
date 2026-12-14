@@ -32,7 +32,7 @@ const FIELDS_BY_TEMPLATE: Record<string, FieldDef[]> = {
     { key: 'stepsEyebrow', label: 'Adımlar bölüm etiketi', hint: '"Kurulum · 4 adım"' },
     { key: 'nextLabel', label: 'Sıradaki rozet', hint: 'Aktif adımın yanındaki "Sıradaki" etiketi' },
     { key: 'cta', label: 'Birincil CTA buton metni' },
-    { key: 'demoLink', label: 'İkincil link metni', hint: '"Demo videoyu izle (2 dk)"' },
+    { key: 'demoLink', label: 'İkincil link metni', hint: '"Nasıl çalıştığını görün"' },
     { key: 'resourcesEyebrow', label: 'Kaynaklar bölüm etiketi' },
   ],
   newsletter: [

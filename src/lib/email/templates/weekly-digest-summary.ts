@@ -140,7 +140,7 @@ export function renderWeeklyDigestSummary(
               <tr>
                 <td valign="top" style="font-family:${FONTS.body};font-size:14px;font-weight:600;line-height:1.4;color:${PULSE.graphite};">${escapeHtml(r.restaurantName)}</td>
                 <td valign="top" align="right" style="width:1%;padding-left:12px;white-space:nowrap;">
-                  <span style="display:inline-block;background:${statusBg};color:${statusFg};font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0.1em;line-height:1.4;padding:4px 10px;border-radius:100px;text-transform:uppercase;white-space:nowrap;">${statusLabel}</span>
+                  <span style="display:inline-block;background:${statusBg};color:${statusFg};font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0.1em;line-height:1.4;padding:4px 10px;border-radius:100px;white-space:nowrap;">${statusLabel}</span>
                 </td>
               </tr>
               <tr>

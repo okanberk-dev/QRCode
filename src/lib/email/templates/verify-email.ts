@@ -41,7 +41,7 @@ export async function renderVerifyEmail(
   const hasName = Boolean(params.firstName && params.firstName.trim());
 
   const inlineDefault = isTr ? {
-    eyebrow: 'E-POSTA ONAYI',
+    eyebrow: 'E-posta onayı',
     title: 'Hesabını birkaç',
     titleAccent: 'saniyede aç',
     intro: hasName
@@ -53,7 +53,7 @@ export async function renderVerifyEmail(
     notYouTitle: 'Sen değil misin?',
     notYouBody: 'Bu maili görmezden gel. Hesap aktive edilmez, daha sonra otomatik silinir.',
   } : {
-    eyebrow: 'EMAIL VERIFICATION',
+    eyebrow: 'Email verification',
     title: 'Activate your account',
     titleAccent: 'in seconds',
     intro: hasName

@@ -92,7 +92,7 @@ export async function renderRatingDropAlert(
   const baselineValue = `${params.baselineAvg.toFixed(1)} / 5`;
   const deltaValue = params.delta.toFixed(1);
 
-  const labelStyle = `font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0.12em;line-height:1.5;text-transform:uppercase;color:${PULSE.n600};`;
+  const labelStyle = `font-family:${FONTS.label};font-size:10px;font-weight:600;letter-spacing:0;line-height:1.5;color:${PULSE.n600};`;
   const metaCell = (label: string, value: string, accent?: string) => `
     <td width="33%" valign="top" style="padding:0 8px 0 0;width:33%;">
       <div style="${labelStyle}">${label}</div>

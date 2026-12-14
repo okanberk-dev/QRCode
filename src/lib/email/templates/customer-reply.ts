@@ -52,7 +52,7 @@ export async function renderCustomerReply(
 
   const inlineDefault = isTr ? {
     headerEyebrow: 'Sana özel · Kişisel yanıt',
-    ownerLabel: 'İŞLETMECİ',
+    ownerLabel: 'İşletmeci',
     titleA: '${customerFirstName},',
     titleSubA: 'bizi',
     titleSubItalic: 'duyduğun için',
@@ -69,7 +69,7 @@ export async function renderCustomerReply(
     sentSuffix: 'ile gönderildi',
   } : {
     headerEyebrow: 'For you · Personal reply',
-    ownerLabel: 'OWNER',
+    ownerLabel: 'Owner',
     titleA: '${customerFirstName},',
     titleSubA: 'thank you for',
     titleSubItalic: 'hearing us',
@@ -122,7 +122,7 @@ export async function renderCustomerReply(
 
   const actionsBlock = actionItems.length ? `
         ${spacer(24)}
-        <div style="background:${PULSE.pure};border:1px solid ${PULSE.n200};border-radius:14px;padding:24px;">
+        <div style="background:${PULSE.pure};border:1px solid ${PULSE.line};border-radius:16px;padding:24px;">
           ${renderEyebrow(copy.actionsEyebrow)}
           ${spacer(14)}
           ${actionItems.map(([title, desc], i) => `
@@ -147,14 +147,14 @@ export async function renderCustomerReply(
   const couponBody = params.couponBody ? escapeHtml(params.couponBody) : copy.couponDescDefault;
   const couponBlock = params.couponCode ? `
         ${spacer(28)}
-        <div style="background:${PULSE.graphite};border-radius:14px;padding:26px 24px;color:${PULSE.pure};">
-          ${renderEyebrow(copy.couponEyebrow, PULSE.lime)}
-          ${spacer(14)}
-          ${renderH2(escapeHtml(params.couponLabel || copy.couponTitle).replace(/\n/g, '<br/>'), { color: PULSE.pure })}
-          ${spacer(14)}
-          ${renderP(couponBody, { size: 14, color: PULSE.n300 })}
+        <div style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:26px 24px;">
+          ${renderEyebrow(copy.couponEyebrow)}
+          ${spacer(12)}
+          ${renderH2(escapeHtml(params.couponLabel || copy.couponTitle).replace(/\n/g, '<br/>'))}
+          ${spacer(12)}
+          ${renderP(couponBody, { size: 14 })}
           ${spacer(20)}
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.pure};border-radius:12px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.pure};border:1px dashed ${PULSE.n300};border-radius:12px;border-collapse:separate;">
             <tr>
               <td style="padding:12px 20px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row">
@@ -163,7 +163,7 @@ export async function renderCustomerReply(
                       <div class="bz-break" style="font-family:${FONTS.code};font-size:20px;font-weight:700;line-height:1.35;letter-spacing:0.08em;color:${PULSE.graphite};">${escapeHtml(params.couponCode)}</div>
                     </td>
                     <td class="stack-col" valign="middle" align="right" style="padding:0;">
-                      <span style="display:inline-block;font-family:${FONTS.label};font-size:11px;font-weight:600;line-height:1.4;letter-spacing:0.04em;color:${PULSE.graphite};background:${PULSE.limeSoft};border-radius:999px;padding:5px 12px;white-space:nowrap;">${params.couponDays ?? 30} ${copy.daysSuffix}</span>
+                      <span style="display:inline-block;font-family:${FONTS.label};font-size:11px;font-weight:600;line-height:1.4;letter-spacing:0;color:${PULSE.graphite};background:${PULSE.limeSoft};border-radius:999px;padding:5px 12px;white-space:nowrap;">${params.couponDays ?? 30} ${copy.daysSuffix}</span>
                     </td>
                   </tr>
                 </table>
@@ -175,14 +175,14 @@ export async function renderCustomerReply(
   // Contact cards (jsx:144-164). Two present → 50/50 (stacked on phones);
   // one present → full width instead of half a row with an empty half.
   const callCard = params.phone ? `
-    <a href="tel:${params.phone.replace(/[^+0-9]/g, '')}" style="display:block;padding:14px 16px;background:${PULSE.n50};border:1px solid ${PULSE.n200};border-radius:10px;text-decoration:none;">
+    <a href="tel:${params.phone.replace(/[^+0-9]/g, '')}" style="display:block;padding:14px 16px;background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:14px;text-decoration:none;">
       ${renderEyebrow(copy.callEyebrow)}
       <div style="height:4px;line-height:1px;font-size:1px;">&nbsp;</div>
       <div style="font-family:${FONTS.label};font-size:14px;font-weight:600;line-height:1.4;color:${PULSE.graphite};">${escapeHtml(params.phone)}</div>
     </a>
   ` : '';
   const mapsCard = params.mapsUrl && /^https?:\/\//i.test(params.mapsUrl.trim()) ? `
-    <a href="${escapeHtml(params.mapsUrl.trim())}" style="display:block;padding:14px 16px;background:${PULSE.n50};border:1px solid ${PULSE.n200};border-radius:10px;text-decoration:none;">
+    <a href="${escapeHtml(params.mapsUrl.trim())}" style="display:block;padding:14px 16px;background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:14px;text-decoration:none;">
       ${renderEyebrow(copy.mapsEyebrow)}
       <div style="height:4px;line-height:1px;font-size:1px;">&nbsp;</div>
       <div style="font-family:${FONTS.body};font-size:14px;font-weight:600;line-height:1.4;color:${PULSE.graphite};">${escapeHtml(params.mapsLabel || params.restaurantName)}</div>
@@ -206,34 +206,34 @@ export async function renderCustomerReply(
   const content = `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td class="bz-pad" style="background:${PULSE.limeSoft};padding:40px 40px 34px;">
+        <td class="bz-pad" style="padding:32px 40px 8px;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row">
             <tr>
               <td class="stack-col" valign="middle">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td valign="middle">
-                      <div style="width:36px;height:36px;border-radius:10px;background:${PULSE.graphite};color:${PULSE.lime};text-align:center;line-height:36px;font-family:${FONTS.heading};font-weight:600;font-size:16px;">${restaurantInitial}</div>
+                      <div style="width:36px;height:36px;border-radius:18px;background:${PULSE.n100};color:${PULSE.graphite};text-align:center;line-height:36px;font-family:${FONTS.heading};font-weight:600;font-size:16px;">${restaurantInitial}</div>
                     </td>
                     <td valign="middle" style="padding-left:12px;">
                       <div style="font-family:${FONTS.heading};font-size:15px;font-weight:600;line-height:1.35;color:${PULSE.graphite};">${restaurant}</div>
-                      ${ownerName ? `<div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;color:${PULSE.n600};letter-spacing:0.08em;text-transform:uppercase;font-weight:500;">${ownerName} · ${copy.ownerLabel}</div>` : ''}
+                      ${ownerName ? `<div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;color:${PULSE.n600};letter-spacing:0;font-weight:500;">${ownerName} · ${copy.ownerLabel}</div>` : ''}
                     </td>
                   </tr>
                 </table>
               </td>
-              <td class="stack-col" valign="middle" align="right">${renderEyebrow(copy.headerEyebrow, PULSE.n700)}</td>
+              <td class="stack-col" valign="middle" align="right">${renderEyebrow(copy.headerEyebrow)}</td>
             </tr>
           </table>
-          ${spacer(20)}
-          <h1 class="bz-h1-lg" style="font-family:${FONTS.heading};font-size:38px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.graphite};margin:0;">
+          ${spacer(24)}
+          <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:32px;font-weight:600;letter-spacing:-0.025em;line-height:1.2;color:${PULSE.graphite};margin:0;">
             ${titleGreeting ? `${titleGreeting}<br/>` : ''}
-            ${titleSubA} <span style="font-style:italic;">${copy.titleSubItalic}</span>${copy.titleSubB ? ` ${copy.titleSubB}` : ''}<span style="color:${PULSE.success};">.</span>
+            <span style="color:${PULSE.n400};">${titleSubA} ${copy.titleSubItalic}${copy.titleSubB ? ` ${copy.titleSubB}` : ''}.</span>
           </h1>
         </td>
       </tr>
       <tr>
-        <td class="bz-pad" style="padding:36px 40px 8px;">
+        <td class="bz-pad" style="padding:28px 40px 8px;">
           <p style="${messageP}margin:0;">${message}</p>
           ${actionsBlock}
           ${couponBlock}
@@ -241,15 +241,15 @@ export async function renderCustomerReply(
           ${params.signaturePostscript ? `${renderP(escapeHtml(params.signaturePostscript), { size: 15, color: PULSE.n700 })}${spacer(22)}` : ''}
           ${renderP(isTr ? 'Tekrar teşekkürler.' : 'Thanks again.', { size: 15, color: PULSE.n700 })}
           ${spacer(6)}
-          <div style="font-family:${FONTS.heading};font-size:22px;font-weight:600;line-height:1.25;color:${PULSE.graphite};letter-spacing:-0.01em;font-style:italic;">${signoff}</div>
+          <div style="font-family:${FONTS.heading};font-size:18px;font-weight:600;line-height:1.3;color:${PULSE.graphite};letter-spacing:-0.01em;">${signoff}</div>
           ${ownerName ? `<div style="font-size:12px;line-height:1.5;color:${PULSE.n500};margin-top:4px;">${isTr ? 'İşletmeci' : 'Owner'} · ${restaurant}</div>` : ''}
           ${contactBlock}
         </td>
       </tr>
       <tr>
         <td class="bz-pad" style="padding:28px 40px 36px;text-align:center;">
-          <div style="font-size:11px;line-height:1.5;color:${PULSE.n500};font-family:${FONTS.label};letter-spacing:0.03em;">${copy.sentLine} <span style="color:${PULSE.graphite};font-weight:600;">buaze</span> ${copy.sentSuffix}</div>
-          <div style="font-size:10px;line-height:1.5;color:${PULSE.n500};margin-top:10px;">${escapeHtml(senderDisclaimer)}</div>
+          <div style="font-size:11px;line-height:1.5;color:${PULSE.n500};font-family:${FONTS.label};letter-spacing:0;">${copy.sentLine} <span style="color:${PULSE.graphite};font-weight:600;">buaze</span> ${copy.sentSuffix}</div>
+          <div style="font-size:11px;line-height:1.6;color:${PULSE.n500};margin-top:10px;">${escapeHtml(senderDisclaimer)}</div>
         </td>
       </tr>
     </table>

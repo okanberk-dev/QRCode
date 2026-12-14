@@ -16,8 +16,6 @@ import { renderEyebrow, spacer } from '../components';
 import {
   ROI_LIME_LINE_ON_SOFT,
   ROI_LIME_LINE_STRONG,
-  ROI_ON_DARK_75,
-  ROI_ON_DARK_DIVIDER,
   renderRoiBigNumber,
   renderRoiKpiGrid,
   renderRoiSteps,
@@ -108,13 +106,13 @@ export async function renderRoiCustomerReport(
     ? {
         subjectTemplate: '${restaurantName} için tahmini Buaze raporunuz',
         preheaderPrefix: 'Tahmini zaman tasarrufu ve kısa bir özet.',
-        heroEyebrow: 'TAHMİNİ RAPOR · ROI HESAPLAYICI',
+        heroEyebrow: 'Tahmini rapor · ROI hesaplayıcı',
         heroIntroPdf:
           '${restaurantName} için hesaplayıcıya girdiğiniz değerlerle hazırladığımız tahmin aşağıda; ayrıntılı PDF ektedir. Rakamlar sizin girdiğiniz değerlere dayanır.',
         heroIntroNoPdf:
           '${restaurantName} için hesaplayıcıya girdiğiniz değerlerle hazırladığımız tahmin aşağıda. Rakamlar sizin girdiğiniz değerlere dayanır.',
-        netGainEyebrow: 'TAHMİNİ ZAMAN TASARRUFU',
-        ctaEyebrow: 'SIRADAKİ ADIM',
+        netGainEyebrow: 'Tahmini zaman tasarrufu',
+        ctaEyebrow: 'Sıradaki adım',
         ctaTitle: 'Buaze’yi 14 gün ücretsiz deneyin',
         ctaBody:
           'Kurulumda yardım isterseniz bize yazın; sorularınızı birlikte yanıtlayalım. Deneme için kredi kartı gerekmez.',
@@ -130,13 +128,13 @@ export async function renderRoiCustomerReport(
     : {
         subjectTemplate: 'Your Buaze estimate for ${restaurantName}',
         preheaderPrefix: 'Estimated time saved and a short summary.',
-        heroEyebrow: 'ESTIMATE · ROI CALCULATOR',
+        heroEyebrow: 'Estimate · ROI calculator',
         heroIntroPdf:
           'Here is the estimate for ${restaurantName}, based on the values you entered in the calculator; the detailed PDF is attached. The figures come from your own values.',
         heroIntroNoPdf:
           'Here is the estimate for ${restaurantName}, based on the values you entered in the calculator. The figures come from your own values.',
-        netGainEyebrow: 'ESTIMATED TIME SAVED',
-        ctaEyebrow: 'NEXT STEP',
+        netGainEyebrow: 'Estimated time saved',
+        ctaEyebrow: 'Next step',
         ctaTitle: 'Try Buaze free for 14 days',
         ctaBody:
           'If you would like help with setup, write to us and we will answer your questions. No credit card is needed for the trial.',
@@ -189,10 +187,10 @@ export async function renderRoiCustomerReport(
     <p style="margin:14px 0 24px;font-family:${FONTS.body};font-size:15px;line-height:1.65;color:${PULSE.n800};">
       ${heroIntro}
     </p>
-    <div class="bz-roi-card" style="background:${PULSE.graphite};color:${PULSE.pure};border-radius:16px;padding:26px;">
-      ${renderEyebrow(copy.netGainEyebrow, PULSE.lime)}
-      ${renderRoiBigNumber(hoursLine, { color: PULSE.lime, size: 42 })}
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid ${ROI_ON_DARK_DIVIDER};font-family:${FONTS.body};font-size:13.5px;line-height:1.6;color:${ROI_ON_DARK_75};">
+    <div class="bz-roi-card" style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:26px;">
+      ${renderEyebrow(copy.netGainEyebrow)}
+      ${renderRoiBigNumber(hoursLine, { color: PULSE.graphite, size: 42 })}
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid ${PULSE.line};font-family:${FONTS.body};font-size:13.5px;line-height:1.6;color:${PULSE.n600};">
         ${escapeHtml(valueLine)}
       </div>
     </div>
@@ -225,7 +223,7 @@ export async function renderRoiCustomerReport(
       ${renderEyebrow(summaryEyebrow, PULSE.graphite)}
       <p style="margin:12px 0 16px;font-family:${FONTS.body};font-size:14.5px;line-height:1.7;color:${PULSE.graphite};">${escapeHtml(params.aiSummary)}</p>
       <div style="background:${PULSE.pure};border:1px solid ${ROI_LIME_LINE_STRONG};border-left:4px solid ${PULSE.limeDeep};border-radius:10px;padding:14px 16px;">
-        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:${PULSE.n600};margin-bottom:6px;">${isTr ? 'ÖNE ÇIKAN NOKTA' : 'KEY POINT'}</div>
+        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0;font-weight:600;color:${PULSE.n600};margin-bottom:6px;">${isTr ? 'ÖNE ÇIKAN NOKTA' : 'KEY POINT'}</div>
         <div style="font-family:${FONTS.body};font-size:14px;line-height:1.6;color:${PULSE.graphite};font-weight:500;">${escapeHtml(params.aiHighlight)}</div>
       </div>
     </div>
@@ -274,12 +272,12 @@ export async function renderRoiCustomerReport(
     isTr ? `Buaze tahmini raporum — ${params.restaurantName}` : `My Buaze estimate — ${params.restaurantName}`,
   );
   const ctaCard = `
-    <div class="bz-roi-card" style="background:${PULSE.lime};border-radius:16px;padding:28px 26px;text-align:center;">
-      ${renderEyebrow(copy.ctaEyebrow, PULSE.graphite)}
+    <div class="bz-roi-card" style="border-top:1px solid ${PULSE.line};padding:28px 0 0;text-align:center;">
+      ${renderEyebrow(copy.ctaEyebrow)}
       <h2 style="margin:10px 0 8px;text-wrap:balance;font-family:${FONTS.heading};font-size:22px;line-height:1.25;letter-spacing:-0.01em;color:${PULSE.graphite};font-weight:600;">${copy.ctaTitle}</h2>
-      <p style="margin:0 0 22px;font-family:${FONTS.body};font-size:13.5px;line-height:1.65;color:${PULSE.graphite};">${copy.ctaBody}</p>
-      <div><a class="bz-btn" href="${escapeHtml(trialHref)}" style="display:inline-block;background:${PULSE.graphite};color:${PULSE.pure};padding:15px 28px;border-radius:14px;text-decoration:none;font-family:${FONTS.heading};font-size:14px;line-height:1.3;font-weight:600;margin:0 0 10px;">${copy.ctaPrimary} →</a></div>
-      <div><a class="bz-btn" href="mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}" style="display:inline-block;background:${PULSE.pure};color:${PULSE.graphite};border:1px solid ${PULSE.graphite};padding:12px 22px;border-radius:14px;text-decoration:none;font-family:${FONTS.heading};font-size:13px;line-height:1.4;font-weight:600;margin:0 0 6px;">${copy.ctaSecondary}</a></div>
+      <p style="margin:0 0 22px;font-family:${FONTS.body};font-size:14px;line-height:1.7;color:${PULSE.n600};">${copy.ctaBody}</p>
+      <div><a class="bz-btn" href="${escapeHtml(trialHref)}" style="display:inline-block;background:${PULSE.graphite};color:${PULSE.pure};padding:15px 28px;border-radius:999px;text-decoration:none;font-family:${FONTS.heading};font-size:14px;line-height:1.3;font-weight:600;margin:0 0 10px;">${copy.ctaPrimary} →</a></div>
+      <div><a class="bz-btn" href="mailto:${SUPPORT_EMAIL}?subject=${mailtoSubject}" style="display:inline-block;background:${PULSE.pure};color:${PULSE.graphite};border:1px solid ${PULSE.line};padding:12px 22px;border-radius:999px;text-decoration:none;font-family:${FONTS.heading};font-size:13px;line-height:1.4;font-weight:600;margin:0 0 6px;">${copy.ctaSecondary}</a></div>
       <div style="margin-top:10px;font-family:${FONTS.body};font-size:12px;line-height:1.5;color:${PULSE.n700};">${escapeHtml(SUPPORT_HOURS[lang])}</div>
       <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.5;color:${PULSE.n700};"><a href="${escapeHtml(params.pricingUrl)}" style="color:${PULSE.graphite};font-weight:600;text-decoration:underline;">${copy.ctaPlanLink}</a> · <a href="${escapeHtml(params.contactUrl)}" style="color:${PULSE.graphite};font-weight:600;text-decoration:underline;">${isTr ? 'İletişim' : 'Contact'}</a></div>
     </div>

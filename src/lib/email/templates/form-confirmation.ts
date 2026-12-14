@@ -240,7 +240,7 @@ export async function renderFormConfirmation(
     return `
     <tr>
       <td style="padding:14px 20px;${i < arr.length - 1 ? `border-bottom:1px solid ${PULSE.n200};` : ''}">
-        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;color:${PULSE.n500};letter-spacing:0.12em;font-weight:600;text-transform:uppercase;">${escapeHtml(d.label)}</div>
+        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;color:${PULSE.n500};letter-spacing:0;font-weight:600;">${escapeHtml(d.label)}</div>
         <div${breakCls} style="margin-top:3px;font-family:${FONTS.body};font-size:14px;font-weight:500;color:${PULSE.graphite};line-height:1.5;">${escapeHtml(value)}</div>
       </td>
     </tr>`;
@@ -281,7 +281,7 @@ export async function renderFormConfirmation(
         <div style="width:24px;height:24px;border:2px solid ${chip.border};border-radius:50%;background:${chip.bg};color:${chip.fg};text-align:center;line-height:24px;font-family:${FONTS.heading};font-size:12px;font-weight:600;">${chip.glyph}</div>
       </td>
       <td valign="top" style="padding:14px 0;${line}">
-        <div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;letter-spacing:0.1em;color:${status === 'pending' ? PULSE.n500 : PULSE.graphite};text-transform:uppercase;font-weight:600;">${escapeHtml(it.label)}</div>
+        <div style="font-family:${FONTS.label};font-size:11px;line-height:1.5;letter-spacing:0.1em;color:${status === 'pending' ? PULSE.n500 : PULSE.graphite};font-weight:600;">${escapeHtml(it.label)}</div>
         <div style="margin-top:3px;font-family:${FONTS.body};font-size:14px;color:${status === 'pending' ? PULSE.n600 : PULSE.graphite};line-height:1.5;">${escapeHtml(it.body)}</div>
       </td>
     </tr>`;
@@ -324,7 +324,7 @@ export async function renderFormConfirmation(
           <div style="width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:${PULSE.limeSoft};text-align:center;line-height:64px;">
             <div style="display:inline-block;width:44px;height:44px;border-radius:50%;background:${PULSE.lime};text-align:center;line-height:44px;color:${PULSE.graphite};font-family:${FONTS.heading};font-size:22px;font-weight:600;vertical-align:middle;">✓</div>
           </div>
-          <div style="font-family:${FONTS.label};font-size:11px;line-height:1.8;letter-spacing:0.14em;font-weight:600;color:${PULSE.n500};text-transform:uppercase;">${copy.eyebrow.split(' · ')[0]}${ticketChip}</div>
+          <div style="font-family:${FONTS.label};font-size:11px;line-height:1.8;letter-spacing:0;font-weight:600;color:${PULSE.n500};">${copy.eyebrow.split(' · ')[0]}${ticketChip}</div>
           ${spacer(14)}
           <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.graphite};margin:0;">
             ${copy.titleA}<span style="color:${PULSE.lime};">.</span><br/><span style="color:${PULSE.n500};">${copy.titleB}</span>

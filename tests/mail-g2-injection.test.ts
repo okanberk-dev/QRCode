@@ -100,7 +100,7 @@ describe('customer-reply without an owner name (the production shape)', () => {
       // The greeting is not reused as a name: no lowercase "merhaba"/"hi" opener.
       assert.ok(!/merhaba,|\bhi,/.test(r.subject + r.text.split('\n')[0]), r.subject);
       const h1 = r.html.match(/<h1[\s\S]*?<\/h1>/)![0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      assert.equal(h1, locale === 'tr' ? 'Bizi duyduğun için teşekkürler .' : 'Thank you for hearing us .');
+      assert.equal(h1, locale === 'tr' ? 'Bizi duyduğun için teşekkürler.' : 'Thank you for hearing us.');
       assert.equal(r.subject, locale === 'tr' ? 'Geri bildirimin için teşekkürler' : 'Thank you for your feedback');
       assert.equal(r.text.split('\n')[0], locale === 'tr' ? 'Merhaba,' : 'Hi,');
     });

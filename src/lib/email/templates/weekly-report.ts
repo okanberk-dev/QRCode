@@ -205,12 +205,12 @@ export async function renderWeeklyReport(
   // phone, and a stacked hero wasted a full screen. Big values step down on
   // mobile through bz-roi-bignum-sm so 7-digit stress values still fit.
   const heroStatCells = stats.map((s, i) => `
-    <td valign="top" style="width:50%;${i === 0 ? `padding:0 16px 0 0;border-right:1px solid ${PULSE.n800};` : 'padding:0 0 0 20px;'}">
-      <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;font-weight:600;color:${PULSE.n400};text-transform:uppercase;">${s.k}</div>
-      <div class="bz-roi-bignum-sm" style="font-family:${FONTS.heading};font-size:36px;font-weight:600;letter-spacing:-0.02em;color:${PULSE.pure};line-height:1.1;margin-top:8px;">${s.v}</div>
+    <td valign="top" style="width:50%;${i === 0 ? `padding:0 16px 0 0;border-right:1px solid ${PULSE.line};` : 'padding:0 0 0 20px;'}">
+      <div style="font-family:${FONTS.label};font-size:13px;line-height:1.4;letter-spacing:0;font-weight:500;color:${PULSE.n500};">${s.k}</div>
+      <div class="bz-roi-bignum-sm" style="font-family:${FONTS.heading};font-size:36px;font-weight:600;letter-spacing:-0.025em;color:${PULSE.graphite};line-height:1.1;margin-top:6px;">${s.v}</div>
       ${s.delta ? (() => {
         const down = /^[-−–]/.test(s.delta.trim());
-        return `<div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.3;color:${down ? '#F87171' : PULSE.lime};font-weight:600;">${escapeHtml(s.delta)} ${down ? '↓' : '↑'}</div>`;
+        return `<div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.3;color:${down ? '#B91C1C' : '#15803D'};font-weight:600;">${escapeHtml(s.delta)} ${down ? '↓' : '↑'}</div>`;
       })() : ''}
     </td>
   `).join('');
@@ -259,25 +259,25 @@ export async function renderWeeklyReport(
   const aiBlock = hasAi ? `
     <tr>
       <td class="bz-pad" style="padding:32px 40px 8px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.graphite};border-radius:16px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;border-collapse:separate;">
           <tr>
             <td style="padding:24px 24px 22px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td width="8" valign="middle" style="width:8px;font-size:1px;line-height:1px;"><div style="width:8px;height:8px;background:${PULSE.lime};border-radius:100px;font-size:1px;line-height:8px;">&nbsp;</div></td>
-                  <td valign="middle" style="padding-left:10px;font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;font-weight:600;color:${PULSE.lime};text-transform:uppercase;">${copy.aiEyebrow}</td>
+                  <td valign="middle" style="padding-left:10px;font-family:${FONTS.label};font-size:12px;line-height:1.4;letter-spacing:0;font-weight:600;color:${PULSE.n600};">${copy.aiEyebrow}</td>
                 </tr>
               </table>
-              <div style="font-family:${FONTS.heading};font-size:22px;font-weight:600;letter-spacing:-0.015em;color:${PULSE.pure};line-height:1.25;margin-top:12px;">${copy.aiTitle}</div>
+              <div style="font-family:${FONTS.heading};font-size:20px;font-weight:600;letter-spacing:-0.015em;color:${PULSE.graphite};line-height:1.3;margin-top:12px;">${copy.aiTitle}</div>
               ${aiInsight!.summary ? `
-                <p style="font-family:${FONTS.body};font-size:14px;line-height:1.65;color:${PULSE.n200};margin:14px 0 0;">${escapeHtml(aiInsight!.summary)}</p>
+                <p style="font-family:${FONTS.body};font-size:14px;line-height:1.7;color:${PULSE.n600};margin:12px 0 0;">${escapeHtml(aiInsight!.summary)}</p>
               ` : ''}
               ${aiInsight!.recommendation ? `
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:18px;border-top:1px solid ${PULSE.n800};">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:18px;border-top:1px solid ${PULSE.line};">
                   <tr>
                     <td style="padding-top:16px;">
-                      <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;font-weight:600;color:${PULSE.n400};text-transform:uppercase;">${copy.aiRecommendationLabel}</div>
-                      <p style="font-family:${FONTS.body};font-size:14px;line-height:1.6;color:${PULSE.lime};margin:8px 0 0;font-weight:500;">${escapeHtml(aiInsight!.recommendation)}</p>
+                      <div style="font-family:${FONTS.label};font-size:12px;line-height:1.4;letter-spacing:0;font-weight:600;color:${PULSE.n500};">${copy.aiRecommendationLabel}</div>
+                      <p style="font-family:${FONTS.body};font-size:14px;line-height:1.6;color:${PULSE.graphite};margin:8px 0 0;font-weight:500;">${escapeHtml(aiInsight!.recommendation)}</p>
                     </td>
                   </tr>
                 </table>
@@ -353,15 +353,15 @@ export async function renderWeeklyReport(
   const content = `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
       <tr>
-        <td class="bz-pad" style="background:${PULSE.graphite};padding:40px 40px 36px;color:${PULSE.pure};">
-          ${renderEyebrow(copy.eyebrow, PULSE.n400)}
+        <td class="bz-pad" style="padding:32px 40px 8px;">
+          ${renderEyebrow(copy.eyebrow)}
           ${spacer(14)}
-          <h1 class="bz-h1-lg" style="font-family:${FONTS.heading};font-size:42px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:${PULSE.pure};margin:0;">
+          <h1 class="bz-h1" style="font-family:${FONTS.heading};font-size:34px;font-weight:600;letter-spacing:-0.025em;line-height:1.18;color:${PULSE.graphite};margin:0;">
             ${copy.titleA}<br/>
-            <span style="color:${PULSE.lime};">${copy.titleAccent}</span> ${copy.titleEnd}
+            <span style="color:${PULSE.n400};">${copy.titleAccent}</span> <span style="color:${PULSE.n400};">${copy.titleEnd}</span>
           </h1>
           ${spacer(28)}
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid ${PULSE.n800};">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid ${PULSE.line};">
             <tr><td style="padding-top:22px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                 <tr>${heroStatCells}</tr>
@@ -384,9 +384,9 @@ export async function renderWeeklyReport(
       ${quotesBlock}
       <tr>
         <td class="bz-pad" style="padding:32px 40px 40px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PULSE.limeSoft};border-radius:16px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid ${PULSE.line};">
             <tr>
-              <td style="padding:24px;">
+              <td style="padding:24px 0 0;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="stack-row">
                   <tr>
                     <td class="stack-col" valign="middle" style="padding:0 16px 0 0;">

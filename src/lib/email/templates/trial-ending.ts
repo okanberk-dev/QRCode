@@ -125,13 +125,13 @@ export async function renderTrialEnding(
     { v: params.usage.aiReplies?.toString() ?? '—', k: copy.statAi },
   ];
   const statValue = (s: { v: string; k: string }) => `
-        <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.02em;color:${PULSE.pure};line-height:1.05;">${escapeHtml(s.v)}</div>
-        <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n400};">${s.k}</div>`;
+        <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:30px;font-weight:600;letter-spacing:-0.025em;color:${PULSE.graphite};line-height:1.05;">${escapeHtml(s.v)}</div>
+        <div style="margin-top:6px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n500};">${s.k}</div>`;
   const statGrid = `
     <table ${LC_TABLE} width="100%" style="width:100%;">
       <tr>
-        <td valign="top" width="50%" style="width:50%;padding:0 14px 18px 0;border-right:1px solid ${PULSE.n800};border-bottom:1px solid ${PULSE.n800};">${statValue(stats[0])}</td>
-        <td valign="top" width="50%" style="width:50%;padding:0 0 18px 14px;border-bottom:1px solid ${PULSE.n800};">${statValue(stats[1])}</td>
+        <td valign="top" width="50%" style="width:50%;padding:0 14px 18px 0;border-right:1px solid ${PULSE.line};border-bottom:1px solid ${PULSE.line};">${statValue(stats[0])}</td>
+        <td valign="top" width="50%" style="width:50%;padding:0 0 18px 14px;border-bottom:1px solid ${PULSE.line};">${statValue(stats[1])}</td>
       </tr>
       <tr>
         <td valign="top" colspan="2" style="padding:18px 0 0;">${statValue(stats[2])}</td>
@@ -193,7 +193,7 @@ export async function renderTrialEnding(
     )
     .join('');
   const moduleTable = moduleRows
-    ? `<div style="border:1px solid ${PULSE.n200};border-radius:16px;padding:6px 20px;"><table ${LC_TABLE} width="100%" style="width:100%;">${moduleRows}</table></div>`
+    ? `<div style="border:1px solid ${PULSE.line};border-radius:16px;padding:6px 20px;"><table ${LC_TABLE} width="100%" style="width:100%;">${moduleRows}</table></div>`
     : '';
   const planCards = moduleTable || plans.map(planCard).join(spacer(12));
 
@@ -201,13 +201,13 @@ export async function renderTrialEnding(
     lcHero({
       eyebrow: copy.eyebrow,
       eyebrowTone: 'warn',
-      title: `${copy.titleA}${lcSubLine(copy.titleB, 36, `color:${PULSE.n500};`)}`,
-      titleSize: 36,
+      title: `${copy.titleA}${lcSubLine(copy.titleB, 32, `color:${PULSE.n400};`)}`,
+      titleSize: 32,
     }),
     ...(hasUsage
       ? [lcSection(
-          `<div class="bz-roi-card" style="background:${PULSE.graphite};border-radius:16px;padding:26px 22px;">
-            ${renderEyebrow(copy.usageEyebrow, PULSE.lime)}
+          `<div class="bz-roi-card" style="background:${PULSE.n50};border:1px solid ${PULSE.line};border-radius:16px;padding:26px 22px;">
+            ${renderEyebrow(copy.usageEyebrow)}
             ${spacer(18)}
             ${statGrid}
           </div>`,

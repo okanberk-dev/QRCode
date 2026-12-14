@@ -75,7 +75,7 @@ export function renderRoiKpiGrid(items: RoiKpi[]): string {
     const long = k.value.length > 7;
     return `<td class="bz-roi-kpi-cell" width="48%" valign="top" style="width:48%;background:${k.accent ? PULSE.limeSoft : PULSE.n50};border:1px solid ${k.accent ? ROI_LIME_LINE_ON_SOFT : PULSE.n200};border-radius:12px;padding:16px 16px 15px;">
       <div${long ? ' class="bz-roi-kpi-val"' : ''} style="font-family:${FONTS.heading};font-size:22px;line-height:1.15;letter-spacing:-0.02em;color:${PULSE.graphite};font-weight:600;">${escapeHtml(k.value)}</div>
-      <div style="margin-top:6px;font-family:${FONTS.label};font-size:10px;line-height:1.45;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:${PULSE.n500};">${escapeHtml(k.label)}</div>
+      <div style="margin-top:6px;font-family:${FONTS.label};font-size:10px;line-height:1.45;letter-spacing:0;font-weight:600;color:${PULSE.n500};">${escapeHtml(k.label)}</div>
     </td>`;
   };
   const gapCell = '<td width="10" style="width:10px;font-size:1px;line-height:1px;">&nbsp;</td>';

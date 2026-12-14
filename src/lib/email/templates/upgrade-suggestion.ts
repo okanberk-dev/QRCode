@@ -88,14 +88,9 @@ export async function renderUpgradeSuggestion(
   const content = lcPage([
     lcHero({
       eyebrow: copy.eyebrow,
-      eyebrowColor: PULSE.lime,
       title: copy.title,
-      titleSize: 34,
-      titleColor: PULSE.pure,
+      titleSize: 32,
       intro: [copy.intro],
-      introColor: PULSE.n300,
-      bg: PULSE.graphite,
-      ecg: 'lime',
     }),
     ...(offer
       ? [lcSection(

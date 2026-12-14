@@ -123,11 +123,11 @@ export async function renderRoiAdminNotification(
     ? {
         subjectTemplate: '[Lead] ${restaurantName} · ROI hesabı',
         preheaderPrefix: '${restaurantName} ROI hesaplayıcıyı kullandı.',
-        alertEyebrow: 'YENİ ROI TALEBİ',
+        alertEyebrow: 'Yeni ROI talebi',
         statusPill: '1 iş günü içinde yanıtla',
-        netGainEyebrow: 'TAHMİNİ ZAMAN TASARRUFU',
+        netGainEyebrow: 'Tahmini zaman tasarrufu',
         scenarioH2: 'Girdiği değerler',
-        quickEyebrow: 'HIZLI AKSİYON',
+        quickEyebrow: 'Hızlı aksiyon',
         replyLabel: 'Yanıt yaz',
         replySub: 'E-posta gönder',
         callLabel: 'Telefonla ara',
@@ -141,11 +141,11 @@ export async function renderRoiAdminNotification(
     : {
         subjectTemplate: '[Lead] ${restaurantName} · ROI estimate',
         preheaderPrefix: '${restaurantName} used the ROI calculator.',
-        alertEyebrow: 'NEW ROI REQUEST',
+        alertEyebrow: 'New ROI request',
         statusPill: 'Reply within 1 business day',
-        netGainEyebrow: 'ESTIMATED TIME SAVED',
+        netGainEyebrow: 'Estimated time saved',
         scenarioH2: 'Values entered',
-        quickEyebrow: 'QUICK ACTION',
+        quickEyebrow: 'Quick action',
         replyLabel: 'Reply',
         replySub: 'Send email',
         callLabel: 'Call',
@@ -265,7 +265,7 @@ export async function renderRoiAdminNotification(
     params.aiNextSteps.length > 0
       ? `
       <div style="margin-top:20px;padding-top:18px;border-top:1px solid ${ROI_ON_DARK_DIVIDER};">
-        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:${ROI_ON_DARK_55};margin-bottom:14px;">${isTr ? 'ÖNERİLER' : 'SUGGESTIONS'}</div>
+        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0;font-weight:600;color:${ROI_ON_DARK_55};margin-bottom:14px;">${isTr ? 'ÖNERİLER' : 'SUGGESTIONS'}</div>
         ${renderRoiSteps(params.aiNextSteps, { dark: true })}
       </div>`
       : '';
@@ -274,7 +274,7 @@ export async function renderRoiAdminNotification(
       ${renderEyebrow(insightSourceLabel, PULSE.lime)}
       <div style="margin-top:10px;font-family:${FONTS.body};font-size:14px;line-height:1.7;color:${ROI_ON_DARK_90};">${escapeHtml(params.aiSummary)}</div>
       <div style="margin-top:16px;padding:14px 16px;background:#212612;border-left:3px solid ${PULSE.lime};border-radius:8px;">
-        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:${PULSE.lime};margin-bottom:6px;">${isTr ? 'ÖNE ÇIKAN NOKTA' : 'KEY POINT'}</div>
+        <div style="font-family:${FONTS.label};font-size:10px;line-height:1.4;letter-spacing:0;font-weight:600;color:${PULSE.lime};margin-bottom:6px;">${isTr ? 'ÖNE ÇIKAN NOKTA' : 'KEY POINT'}</div>
         <div style="font-family:${FONTS.body};font-size:13.5px;line-height:1.6;color:${PULSE.pure};">${escapeHtml(params.aiHighlight)}</div>
       </div>
       ${prioritySection}
@@ -423,7 +423,7 @@ export async function renderRoiAdminNotification(
     subject,
     preheader,
     content,
-    eyebrow: 'BUAZE LEAD INBOX',
+    eyebrow: 'Buaze lead inbox',
     footer: { locale: lang },
   });
 
