@@ -11,7 +11,7 @@
  * business, so the plan price is the price of one business. Contact-sales
  * plans (Franchise) have no price and are left out.
  */
-import { plansFor, type OfferPlan } from '@/lib/plan-offer';
+import { addonPriceOn, freeBasePlan, plansFor, type AddonPlan, type AddonPrice, type OfferPlan } from '@/lib/plan-offer';
 import { roiCurrency, type RoiLocale } from './roi-model';
 
 /** A plan as the calculator needs it. */
@@ -30,14 +30,29 @@ function monthlyPriceIn(plan: OfferPlan, locale: RoiLocale): number | null {
 }
 
 /**
- * Pulse AI drafts are only in some plans: compare against those, cheapest
- * tier first. When no plan lists the module (modules not managed), every
- * plan is offered.
+ * Pulse AI drafts are a module (CLAUDE.md §15.2 "Modüler fiyat"): on the free
+ * Genel plan they cost the Pulse AI module price, so the calculator compares
+ * against "Genel + Pulse AI" (id = the Genel plan id). Plans that include the
+ * module are listed too, cheapest tier first. When neither exists (modules
+ * not managed), every plan is offered. `addonPrices` = moduleAddonPrices(rows),
+ * the same list on the page and in /api/roi/save.
  */
-export function roiPlanOptions(plans: readonly OfferPlan[], locale: RoiLocale): RoiPlanOption[] {
-  const withAi = plansFor(plans, { module: 'pulseAi' }).filter((p) => !p.contactSales);
-  const pool = withAi.length > 0 ? withAi : plansFor(plans, {});
+export function roiPlanOptions(
+  plans: readonly OfferPlan[],
+  locale: RoiLocale,
+  addonPrices: readonly AddonPrice[] = [],
+): RoiPlanOption[] {
   const options: RoiPlanOption[] = [];
+  const base = freeBasePlan(plans);
+  const pulse = base ? addonPriceOn(base as AddonPlan, 'pulseAi', addonPrices) : null;
+  if (base && pulse) {
+    const price = roiCurrency(locale) === 'TRY' ? pulse.monthlyTry : pulse.monthlyUsd ?? null;
+    if (price != null && Number.isFinite(price) && price > 0) {
+      options.push({ id: base.id, name: `${base.name} + Pulse AI`, priceMonthly: price });
+    }
+  }
+  const withAi = plansFor(plans, { module: 'pulseAi' }).filter((p) => !p.contactSales);
+  const pool = withAi.length > 0 || options.length > 0 ? withAi : plansFor(plans, {});
   for (const p of pool) {
     if (p.contactSales) continue;
     const price = monthlyPriceIn(p, locale);

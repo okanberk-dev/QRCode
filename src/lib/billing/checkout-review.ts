@@ -17,6 +17,7 @@ import { cardSaveConsent } from './consent';
 import type { BillingFlags } from './flags';
 import { planChangeCreditDays, planChangePeriodStart } from './paynkolay-billing';
 import { addPeriod, anchorFits, istanbulDayOfMonth, RENEWAL_POLICY, TERMINAL_STATES } from './renewal-policy';
+import { planCheckoutAllowed } from './plan-availability';
 
 /**
  * Server-side data of the review page (`/billing/{locale}/checkout`, billing
@@ -153,7 +154,8 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   }
   if (!planId) return emptyModel(input, 'no_plan');
   const row = await db.subscriptionPlan.findUnique({ where: { id: planId } });
-  if (!row || !row.isActive) return emptyModel(input, intent !== input.intent ? 'expired' : 'no_plan');
+  // A plan taken off sale stays payable for its own subscribers (renewal at their price).
+  if (!row || !planCheckoutAllowed(row, sub)) return emptyModel(input, intent !== input.intent ? 'expired' : 'no_plan');
   const admin = toAdminRow(row);
   const extraBusinesses = clampExtraBusinesses(admin, requestedExtras ?? 0);
   const addonOffers = addonOffersForPlan(admin, input.addonRows ?? MODULE_ADDON_CATALOG);

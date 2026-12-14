@@ -51,8 +51,8 @@ interface Row {
 const COPY = {
   tr: {
     eyebrow: 'Karşılaştırma',
-    title: 'Paketleri yan yana karşılaştırın',
-    lead: 'Çekirdek özellikler her pakette vardır; paketler açtıkları modüllerle ayrılır.',
+    title: 'Ne ücretsiz, ne modül?',
+    lead: 'Çekirdek özellikler ücretsiz Genel pakette vardır; diğer her şey tek tek eklenen bir modüldür.',
     leadContact: (name: string) => ` ${name} paketinin fiyatı görüşmede şube sayınıza göre belirlenir.`,
     caption: 'Paket karşılaştırması: işletme sayısı ve her paketteki özellikler',
     feature: 'Özellik',
@@ -70,17 +70,16 @@ const COPY = {
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
-    core: 'Her pakette',
+    core: 'Çekirdek (ücretsiz)',
     modules: 'Modüller',
     scroll: 'Tabloyu yana kaydırabilirsiniz.',
     freeHeader: FREE_TIER.nameTr,
     freeNote: 'Deneme sonrası',
-    googleOnly: 'Yalnız Google',
   },
   en: {
     eyebrow: 'Comparison',
-    title: 'Compare the plans side by side',
-    lead: 'The core features are in every plan; plans differ by the modules they switch on.',
+    title: 'What is free, what is a module?',
+    lead: 'The core features are in the free General plan; everything else is a module you add one by one.',
     leadContact: (name: string) => ` The ${name} price is agreed in a meeting, based on your branches.`,
     caption: 'Plan comparison: number of businesses and the features in each plan',
     feature: 'Feature',
@@ -98,12 +97,11 @@ const COPY = {
     noLimit: 'No limit',
     yes: 'Included',
     no: 'Not included',
-    core: 'In every plan',
+    core: 'Core (free)',
     modules: 'Modules',
     scroll: 'You can scroll the table sideways.',
     freeHeader: FREE_TIER.nameEn,
     freeNote: 'After the trial',
-    googleOnly: 'Google only',
   },
 } as const;
 
@@ -111,15 +109,14 @@ const always = () => true;
 
 function coreRows(locale: Locale): Row[] {
   const tr = locale === 'tr';
-  const copy = COPY[locale];
   return [
     {
-      key: 'platforms',
+      key: 'qr-google',
       label: tr
-        ? `QR kod ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, bağlantılar her gün kontrol edilir`
-        : `QR codes and links to ${REVIEW_PLATFORM_COUNT} review platforms, checked every day`,
-      has: (p) => p.moduleKeys.includes('externalPlatforms'),
-      free: copy.googleOnly,
+        ? 'QR kod ve Google yorum sayfasına yönlendirme, bağlantı her gün kontrol edilir'
+        : 'QR codes and links to your Google review page, checked every day',
+      has: always,
+      free: true,
     },
     {
       key: 'inbox',
@@ -149,6 +146,10 @@ function coreRows(locale: Locale): Row[] {
 
 /** Clearer labels than the admin catalogue names; others fall back to PLAN_MODULES. */
 const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
+  externalPlatforms: {
+    tr: `Google dışındaki ${REVIEW_PLATFORM_COUNT - 1} yorum platformu (Yemeksepeti, Booking.com…)`,
+    en: `The other ${REVIEW_PLATFORM_COUNT - 1} review platforms (Booking.com, Tripadvisor…)`,
+  },
   menu: { tr: 'Dijital QR menü (12 stil) ve menü analitiği', en: 'Digital QR menu (12 styles) and menu analytics' },
   pulseAi: { tr: 'Pulse AI yanıt taslakları', en: 'Pulse AI reply drafts' },
   aiAnalytics: {
@@ -164,10 +165,10 @@ const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
 };
 
 /** Reading order: what every plan has first, the top tier's module last. */
-const MODULE_ORDER = ['menu', 'pulseAi', 'aiAnalytics', 'loyalty', 'surveys', 'googleReviews'];
+const MODULE_ORDER = ['externalPlatforms', 'menu', 'pulseAi', 'aiAnalytics', 'loyalty', 'surveys', 'googleReviews'];
 
 function moduleRows(locale: Locale, prices: readonly AddonPrice[]): Row[] {
-  const modules = PLAN_MODULES.filter((m) => m.key !== 'externalPlatforms');
+  const modules = [...PLAN_MODULES];
   const rank = (key: string) => {
     const i = MODULE_ORDER.indexOf(key);
     return i === -1 ? MODULE_ORDER.length : i;
@@ -255,7 +256,7 @@ function Cell({
 export default function PlanComparisonTable({
   locale,
   plans,
-  showFree = false,
+  showFree: showFreeProp = false,
   addonRows = [],
 }: {
   locale: Locale;
@@ -265,8 +266,10 @@ export default function PlanComparisonTable({
   /** Add-on module prices; modules sold on their own get a price instead of a dash. */
   addonRows?: readonly ModuleAddonRow[];
 }) {
-  if (plans.length === 0 || !plans.every((p) => p.moduleKeys.length > 0)) return null;
+  if (plans.length === 0 || !plans.every((p) => p.modulesManaged ?? p.moduleKeys.length > 0)) return null;
   const copy = COPY[locale];
+  // Genel (the free base plan) is itself the free column.
+  const showFree = showFreeProp && !plans.some((p) => p.freeBase);
   const prices = moduleAddonPrices(addonRows);
   const groups = [
     { key: 'core', title: copy.core, rows: coreRows(locale) },
@@ -342,6 +345,8 @@ export default function PlanComparisonTable({
                           {copy.bookMeeting}
                         </Link>
                       </>
+                    ) : p.freeBase ? (
+                      copy.freePrice
                     ) : isPerBusiness(p) ? (
                       copy.perBusiness(formatPlanPrice(p, locale))
                     ) : (

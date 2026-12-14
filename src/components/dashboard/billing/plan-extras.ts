@@ -22,9 +22,9 @@ type Cycle = 'monthly' | 'yearly';
 
 export const PLAN_EXTRAS_COPY = {
   tr: {
-    freeLead: 'Ücretsiz paket tek işletmeyi ve yalnız Google yönlendirmesini kapsar. Verileriniz silinmez.',
+    freeLead: 'Ücretsiz Genel paket tek işletmeyi ve yalnız Google yönlendirmesini kapsar. Modülleri tek tek eklersiniz; verileriniz silinmez.',
     freeIncluded: 'Dahil olanlar',
-    freeOff: 'Kapalı olanlar',
+    freeOff: 'Tek tek eklenen modüller',
     freeOffItems: [
       'Dijital menü',
       'Pulse AI',
@@ -33,8 +33,8 @@ export const PLAN_EXTRAS_COPY = {
       'Sadakat kartı',
       'Google dışındaki yorum platformları',
     ],
-    freeCaption: 'Bir paket seçtiğinizde paketin içerdiği özellikler yeniden açılır.',
-    chooseCta: 'Paket seç',
+    freeCaption: 'Eklediğiniz modül tüm işletmelerinizde hemen açılır.',
+    chooseCta: 'Modül ekle',
     statusFree: 'Aktif',
     extrasBadge: (n: number) => `+${n} ek işletme`,
     businessesBadge: (n: number) => `${n} işletme`,
@@ -55,9 +55,9 @@ export const PLAN_EXTRAS_COPY = {
       'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok bir yıl).',
   },
   en: {
-    freeLead: 'The free plan covers one business and links to Google only. Your data is not deleted.',
+    freeLead: 'The free General plan covers one business and links to Google only. You add modules one by one; your data is not deleted.',
     freeIncluded: 'Included',
-    freeOff: 'Turned off',
+    freeOff: 'Modules you add one by one',
     freeOffItems: [
       'Digital menu',
       'Pulse AI',
@@ -66,8 +66,8 @@ export const PLAN_EXTRAS_COPY = {
       'Loyalty card',
       'Review platforms other than Google',
     ],
-    freeCaption: 'When you choose a plan, the features it includes switch back on.',
-    chooseCta: 'Choose a plan',
+    freeCaption: 'A module you add turns on for all your businesses at once.',
+    chooseCta: 'Add modules',
     statusFree: 'Active',
     extrasBadge: (n: number) => (n === 1 ? '+1 extra business' : `+${n} extra businesses`),
     businessesBadge: (n: number) => (n === 1 ? '1 business' : `${n} businesses`),
@@ -117,13 +117,14 @@ export function pickerExtras(
  * checkout route refuses those).
  */
 export function checkoutTryWithExtras(
-  plan: Pick<PublicPlan, 'paymentProvider' | 'checkout' | 'extraBusiness'>,
+  plan: Pick<PublicPlan, 'paymentProvider' | 'checkout' | 'extraBusiness' | 'freeBase'>,
   cycle: Cycle,
   extras: number,
 ): number | null {
   if (plan.paymentProvider !== 'paynkolay' || !plan.checkout) return null;
   const amount = cycle === 'yearly' ? plan.checkout.yearlyTry : plan.checkout.monthlyTry;
-  if (amount == null || amount <= 0) return null;
+  // Genel (free base) has 0 of its own: the extras and add-ons make the payment (0 = nothing to pay).
+  if (amount == null || amount < 0 || (amount === 0 && !plan.freeBase)) return null;
   if (extras <= 0) return amount;
   const unit = plan.extraBusiness?.tryMonthly;
   if (unit == null || extras > (plan.extraBusiness?.max ?? 0)) return null;

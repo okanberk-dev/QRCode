@@ -122,15 +122,15 @@ test('a failed send is not recorded, and errors never escape', async () => {
 test('mail (tr, trial): why, what is included, what turned off, data kept, pricing button', async () => {
   const pricingUrl = 'https://www.buaze.com/tr/pricing';
   const { subject, html, text } = await renderFreePlanStarted({ firstName: 'Ayşe', reason: 'trial', pricingUrl }, 'tr');
-  assert.equal(subject, 'Hesabınız ücretsiz pakete geçti');
-  assert.ok(text.includes('Merhaba Ayşe, hesabınız ücretsiz pakete geçti'));
+  assert.equal(subject, 'Hesabınız ücretsiz Genel pakette devam ediyor');
+  assert.ok(text.includes('Merhaba Ayşe, hesabınız Genel pakette devam ediyor'));
   assert.ok(text.includes('Deneme süreniz sona erdi.'));
   for (const item of FREE_TIER.featuresTr) assert.ok(text.includes(`• ${item}`), item);
   for (const item of FREE_PLAN_OFF_ITEMS.tr) assert.ok(text.includes(`• ${item}`), item);
   assert.ok(text.includes('menünüz müşterilere artık gösterilmiyor'));
   assert.ok(text.includes('yalnız Google yorum sayfası'));
   assert.ok(text.includes('Verileriniz silinmez'));
-  assert.ok(text.includes(`Paketleri gör: ${pricingUrl}`));
+  assert.ok(text.includes(`Modülleri ve fiyatları gör: ${pricingUrl}`));
   assert.ok(html.includes(pricingUrl));
   assert.ok(!/indirim|discount|son şans|hemen|acele/i.test(text));
 });
@@ -140,10 +140,10 @@ test('mail (en, plan, no name): paid period reason and no leftover token', async
     { firstName: null, reason: 'plan', pricingUrl: 'https://www.buaze.com/en/pricing' },
     'en',
   );
-  assert.equal(subject, 'Your account moved to the free plan');
-  assert.ok(text.includes('Your account moved to the free plan'));
+  assert.equal(subject, 'Your account continues on the free General plan');
+  assert.ok(text.includes('Your account continues on the General plan'));
   assert.ok(!text.includes('${firstName}'));
-  assert.ok(text.includes('Your paid plan period has ended.'));
+  assert.ok(text.includes('Your paid period has ended.'));
   assert.deepEqual(freePlanIncludedItems('en'), FREE_TIER.featuresEn);
   assert.ok(text.includes('Your data is not deleted.'));
 });

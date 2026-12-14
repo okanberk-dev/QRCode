@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES } from '../src/lib/plan-catalog';
+import { PLAN_CATALOG, RETIRED_PLAN_MATCH_NAMES, SELF_SERVE_MAX_BUSINESSES, isFreeBasePlanRow } from '../src/lib/plan-catalog';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
 // Plan data migrations copy src/lib/plan-catalog.ts into SQL (CLAUDE.md
@@ -73,7 +73,7 @@ for (const plan of PLAN_CATALOG) {
   });
 }
 
-test('self-serve packages are priced per business; Franchise is contact-sales', () => {
+test('Genel is the free base plan (modules one by one, extra businesses paid); Franchise is contact-sales', () => {
   for (const plan of PLAN_CATALOG) {
     if (plan.contactSales) {
       assert.equal(plan.maxBusinesses, null, plan.key);
@@ -81,12 +81,25 @@ test('self-serve packages are priced per business; Franchise is contact-sales', 
       assert.equal(plan.priceTry, 0, plan.key);
       continue;
     }
+    assert.equal(plan.key, 'genel');
+    assert.equal(plan.priceTry, 0, 'Genel is free');
+    assert.equal(plan.priceUsd, 0);
+    assert.deepEqual(plan.moduleKeys, [], 'every module is sold one by one');
     assert.equal(plan.maxBusinesses, 1, plan.key);
-    assert.equal(plan.extraBusinessPriceTry, plan.priceTry, plan.key);
-    assert.equal(plan.extraBusinessPriceUsd, plan.priceUsd, plan.key);
+    assert.ok((plan.extraBusinessPriceTry ?? 0) > 0, 'extra businesses have a TL price');
+    assert.ok((plan.extraBusinessPriceUsd ?? 0) > 0);
     assert.equal(1 + (plan.maxExtraBusinesses ?? 0), SELF_SERVE_MAX_BUSINESSES, plan.key);
+    assert.ok(isFreeBasePlanRow({ ...plan, paymentProvider: 'paynkolay', modulesManaged: true }));
   }
   assert.equal(PLAN_CATALOG.filter((p) => p.contactSales).length, 1);
+  assert.deepEqual([...RETIRED_PLAN_MATCH_NAMES].sort(), ['growth', 'starter']);
+});
+
+test('the Genel migration retires Başlangıç and Büyüme and features Genel', () => {
+  assert.match(SQL, /SET\s+"is_active" = FALSE, "is_featured" = FALSE[^;]*WHERE lower\(trim\("nameEn"\)\) IN \('starter', 'growth'\);/);
+  assert.match(SQL, /"is_featured" = \(lower\(trim\("nameEn"\)\) = 'general'\)/);
+  // No module switch changes: retired subscribers keep their plan until the period ends.
+  assert.ok(!/UPDATE "restaurants"/.test(SQL));
 });
 
 test('migration sets contact_sales for every tier', () => {
@@ -125,7 +138,12 @@ test('migration leaves admin-owned plan fields alone (Franchise gets its meeting
       assert.ok(!stmt.includes(`"${column}" =`), `${plan.key}: migration must not set ${column}`);
     }
   }
-  assert.ok(!/INSERT\s+INTO\s+"subscription_plans"/i.test(SQL), 'migration must not insert plans');
+  // The only insert is Genel when it is missing (matched by English name, never a duplicate).
+  const inserts = SQL.match(/INSERT\s+INTO\s+"subscription_plans"[\s\S]*?;/gi) ?? [];
+  for (const ins of inserts) {
+    assert.match(ins, /WHERE NOT EXISTS \(SELECT 1 FROM "subscription_plans" WHERE lower\(trim\("nameEn"\)\) IN \('general'\)\)/);
+  }
+  assert.ok(inserts.length <= 1, 'one plan insert at most');
 });
 
 test('catalog migrations only switch the menu on, never off', () => {

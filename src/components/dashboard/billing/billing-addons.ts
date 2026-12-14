@@ -97,10 +97,11 @@ export function carriedAddonsTry(
  * checkout drops any that are no longer for sale.
  */
 export function carriedAddons(
-  plan: { moduleKeys: readonly string[]; paymentProvider: string | null },
+  plan: { moduleKeys: readonly string[]; paymentProvider: string | null; modulesManaged?: boolean },
   active: readonly PlanModuleKey[],
 ): PlanModuleKey[] {
-  if (plan.paymentProvider !== 'paynkolay' || plan.moduleKeys.length === 0) return [];
+  // Genel manages modules with none included: every add-on is carried.
+  if (plan.paymentProvider !== 'paynkolay' || (plan.moduleKeys.length === 0 && plan.modulesManaged !== true)) return [];
   return active.filter((k) => !plan.moduleKeys.includes(k));
 }
 

@@ -134,8 +134,10 @@ export async function POST(req: NextRequest) {
   if (data.contactSales && data.paymentProvider === 'paynkolay') {
     errors.push('Görüşmeli paket kartla ödenemez; ödeme sağlayıcısını "manual" seçin.');
   }
-  if (!data.contactSales && data.paymentProvider === 'paynkolay' && !(Number(data.priceTry) > 0)) {
-    errors.push('PayNKolay için aylık TL fiyatı zorunlu.');
+  // A card plan with no own price is the free base plan (Genel, CLAUDE.md §15.2): its modules are sold one
+  // by one, so it must manage modules; otherwise a card plan needs a monthly TL price.
+  if (!data.contactSales && data.paymentProvider === 'paynkolay' && !(Number(data.priceTry) > 0) && data.modulesManaged !== true) {
+    errors.push('PayNKolay için aylık TL fiyatı zorunlu (ücretsiz temel paket için modül yönetimini açın).');
   }
 
   if (errors.length) return NextResponse.json({ error: errors.join(' ') }, { status: 400 });

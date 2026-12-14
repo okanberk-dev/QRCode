@@ -8,7 +8,8 @@ import {
   paynkolayCheckoutAmounts,
   toAdminRow,
 } from '../src/lib/subscription-plans';
-import { PLAN_CATALOG, catalogPlanData } from '../src/lib/plan-catalog';
+import { catalogPlanData } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { cheapestPlanFor, extrasNeeded, formatPlanPrice, monthlyPriceFor, type OfferPlan } from '../src/lib/plan-offer';
 import { afterLapseSentence, FREE_TIER, freeTierEligible } from '../src/lib/free-tier';
 
@@ -122,8 +123,8 @@ test('free plan: one business, no modules, honest lapse sentence', () => {
   assert.equal(freeTierEligible(0), true);
   assert.equal(freeTierEligible(1), true);
   assert.equal(freeTierEligible(2), false);
-  assert.match(afterLapseSentence(1, 'tr'), /ücretsiz pakette devam eder/);
-  assert.match(afterLapseSentence(3, 'tr'), /panel, bir paket seçene kadar kapanır/);
+  assert.match(afterLapseSentence(1, 'tr'), /ücretsiz Genel pakette devam eder/);
+  assert.match(afterLapseSentence(3, 'tr'), /panel, ek işletmeleri ödeyene ya da Franchise seçene kadar kapanır/);
   assert.match(afterLapseSentence(3, 'en'), /panel closes/);
   assert.equal(FREE_TIER.featuresTr.length, FREE_TIER.featuresEn.length);
 });

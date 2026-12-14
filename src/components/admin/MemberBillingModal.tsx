@@ -108,7 +108,7 @@ const ERROR_LABELS: Record<string, string> = {
   invalid_billing_city: 'Şehir 100 karakteri aşamaz.',
   invalid_admin_notes: 'Admin notu 2000 karakteri aşamaz.',
   invalid_extra_businesses: 'Ek işletme 0 ile 1000 arasında bir tam sayı olmalı.',
-  free_plan_too_many_businesses: 'Ücretsiz paket tek işletmeyi kapsar; bu sahibin birden çok işletmesi var.',
+  free_plan_too_many_businesses: 'Ücretsiz Genel paket tek işletmeyi kapsar; bu sahibin birden çok işletmesi var.',
   forbidden: 'Yetkisiz erişim.',
   user_not_found: 'Kullanıcı bulunamadı.',
 };

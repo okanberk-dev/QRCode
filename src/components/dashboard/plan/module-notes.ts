@@ -39,10 +39,10 @@ function fallbackNote(row: ModuleOverviewRow, locale: 'tr' | 'en'): string {
   const tr = locale === 'tr';
   if (row.priceLabel) {
     return tr
-      ? `Deneme bitince ücretlidir: bir paketin içinde ya da ek modül olarak ${row.priceLabel}.`
-      : `After the trial it is paid: in a plan or as an add-on for ${row.priceLabel}.`;
+      ? `Deneme bitince ücretlidir: Genel pakete ${row.priceLabel} ile eklenir.`
+      : `After the trial it is paid: add it to the General plan for ${row.priceLabel}.`;
   }
-  return tr ? 'Deneme bitince ücretli bir paketle kullanılır.' : 'After the trial it comes with a paid plan.';
+  return tr ? 'Deneme bitince ücretli bir modül olarak kullanılır.' : 'After the trial it is a paid module.';
 }
 
 /**

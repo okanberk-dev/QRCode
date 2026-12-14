@@ -28,6 +28,7 @@ import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { buildAddonsPayload } from '@/lib/billing/addon-offers';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import {
+  addonPriceOn,
   cheapestAddonRoute,
   cheapestPlanFor,
   extrasNeeded,
@@ -205,9 +206,10 @@ function accountKind(input: ModuleOverviewInput, now: Date): { kind: AccountKind
   return { kind: 'none', trialEnd: null, isFree };
 }
 
-/** A plan the owner can pay by card right now. */
+/** A plan the owner can pay by card right now (Genel, the free base plan, sells its modules by card). */
 function cardBuyable(p: OverviewPlan): boolean {
-  return p.paymentProvider === 'paynkolay' && !!p.checkout && typeof p.checkout.monthlyTry === 'number' && p.checkout.monthlyTry > 0;
+  if (p.paymentProvider !== 'paynkolay' || !p.checkout || typeof p.checkout.monthlyTry !== 'number') return false;
+  return p.checkout.monthlyTry > 0 || p.freeBase === true;
 }
 
 function perMonth(locale: Locale): string {
@@ -254,6 +256,18 @@ function paidRoute(key: PlanModuleKey, input: ModuleOverviewInput, prices: reado
   return { plan, addon, addonWins };
 }
 
+/** The module as an add-on on Genel (the free base plan), when Genel is on sale and sells it. */
+function freeBaseRoute(
+  key: PlanModuleKey,
+  input: ModuleOverviewInput,
+  prices: readonly AddonPrice[],
+): { plan: OverviewPlan; addon: AddonPrice } | null {
+  const base = input.plans.find((p) => p.freeBase === true && cardBuyable(p));
+  if (!base) return null;
+  const addon = addonPriceOn(base, key, prices);
+  return addon ? { plan: base, addon } : null;
+}
+
 function buyCta(
   key: PlanModuleKey,
   name: string,
@@ -269,9 +283,11 @@ function buyCta(
       total != null
         ? `${formatMoney(total, plan.tryPrices ? 'TRY' : 'USD', locale)}${per}`
         : `${formatPlanPrice(plan, locale, owned)} + ${formatAddonPrice(addon, locale)}${per}`;
+    // Genel (free base): the module is the purchase; the plan name adds nothing.
+    const label = plan.freeBase ? `${locale === 'tr' ? 'Ekleyin' : 'Add'} · ${price}` : `${plan.name} + ${name} · ${price}`;
     return {
       kind: 'buy',
-      label: `${plan.name} + ${name} · ${price}`,
+      label,
       href: paynkolayCheckoutHref({
         planId: plan.id,
         cycle: 'monthly',
@@ -306,18 +322,26 @@ function wayToGetIt(
   includedIn: readonly string[],
   route: PaidRoute,
   input: ModuleOverviewInput,
-): { every: boolean; plans: string[]; addon: { plan: string; price: string } | null } {
+): { every: boolean; plans: string[]; addon: { plan: string; price: string; freeBase: boolean } | null } {
   const every = inEveryPlan(input.plans, { module: key });
   const addon = route.addonWins && route.addon
-    ? { plan: route.addon.plan.name, price: formatAddonPrice(route.addon.addon, input.locale) }
+    ? {
+        plan: route.addon.plan.name,
+        price: formatAddonPrice(route.addon.addon, input.locale),
+        freeBase: route.addon.plan.freeBase === true,
+      }
     : null;
-  return { every, plans: [...includedIn], addon };
+  // With a module price on Genel, the contact-sales plan (Franchise) is not "the way" to get it.
+  const contactNames = new Set(input.plans.filter((p) => p.contactSales).map((p) => p.name));
+  const plans = addon?.freeBase ? includedIn.filter((n) => !contactNames.has(n)) : [...includedIn];
+  return { every, plans, addon };
 }
 
 function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
   const { every, plans, addon } = way;
   if (locale === 'tr') {
     if (every) return 'Deneme bitince tüm ücretli paketlerde açık kalır.';
+    if (addon?.freeBase && plans.length === 0) return `Deneme bitince aylık ${addon.price} ile eklersiniz; eklemezseniz kapanır.`;
     const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)}` : null;
     const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenerek` : null;
     if (inPlans && added) return `Deneme bitince ${inPlans} ya da ${added} kullanılır.`;
@@ -326,6 +350,7 @@ function trialNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string {
     return 'Deneme bitince kapanır.';
   }
   if (every) return 'After the trial it stays on in every paid plan.';
+  if (addon?.freeBase && plans.length === 0) return `After the trial you add it for ${addon.price}/mo; otherwise it turns off.`;
   const inPlans = plans.length > 0 ? `included in ${enPlans(plans)}` : null;
   const added = addon ? `added to the ${addon.plan} plan for ${addon.price}/mo` : null;
   if (inPlans && added) return `After the trial it is ${inPlans}, or can be ${added}.`;
@@ -343,6 +368,7 @@ function lockedNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string 
   const { every, plans, addon } = way;
   if (locale === 'tr') {
     if (every) return 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.';
+    if (addon?.freeBase && plans.length === 0) return `Aylık ${addon.price} ile ekleyin; tüm işletmelerinizde açılır.`;
     const inPlans = plans.length > 0 ? `${joinPlanNames(plans, 'tr')} ${trPlanWord(plans.length)} var` : null;
     const added = addon ? `${addon.plan} paketine aylık ${addon.price} ile eklenebilir` : null;
     if (inPlans && added) return `${inPlans}; ${added}.`;
@@ -351,6 +377,7 @@ function lockedNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string 
     return 'Paket seçtiğinizde açılır.';
   }
   if (every) return 'Opens with any paid plan.';
+  if (addon?.freeBase && plans.length === 0) return `Add it for ${addon.price}/mo; it turns on for all your businesses.`;
   const inPlans = plans.length > 0 ? `Included in ${enPlans(plans)}` : null;
   const added = addon ? `add it to the ${addon.plan} plan for ${addon.price}/mo` : null;
   if (inPlans && added) return `${inPlans}, or ${added}.`;
@@ -547,6 +574,24 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
               ? 'Tüm işletmelerinizde açılır; ödemede paketiniz bu modülle yeni dönem başlatır, kalan günlerinizin değeri yeni döneme eklenir.'
               : 'It turns on for all your businesses; the payment starts a new period of your plan with this module, and the value of your remaining days carries over.',
           cta: { kind: 'buy', label: locale === 'tr' ? `Ekleyin · ${offerPrice}` : `Add · ${offerPrice}`, href: offer.href },
+        };
+      } else if (kind === 'card' && current?.isActive === false && freeBaseRoute(key, input, prices)) {
+        // A plan taken off sale (Başlangıç / Büyüme): its add-ons are not sold any more; Genel sells every module.
+        const via = freeBaseRoute(key, input, prices)!;
+        const offerPrice = formatAddonPrice(via.addon, locale);
+        row = {
+          ...base,
+          status: paidTrial ? 'trial' : 'not_sold',
+          note: paidTrial
+            ? paidTrialNote({ addonPrice: offerPrice }, locale)
+            : locale === 'tr'
+              ? `Paketiniz artık satılmıyor; ${via.plan.name} pakete geçip bu modülü aylık ${offerPrice} ile ekleyebilirsiniz.`
+              : `Your plan is no longer sold; switch to ${via.plan.name} and add this module for ${offerPrice}/mo.`,
+          cta: {
+            kind: 'plans',
+            label: locale === 'tr' ? `${via.plan.name} pakete geçin` : `Switch to ${via.plan.name}`,
+            href: `/${locale}/pricing`,
+          },
         };
       } else {
         // A card owner can move to another plan that has it; a manual package goes through us.

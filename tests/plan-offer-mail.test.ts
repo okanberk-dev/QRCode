@@ -8,7 +8,7 @@ import {
   planPeriodLabel,
   type MailPlan,
 } from '../src/lib/email/plan-offer-mail';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 import { renderTrialEnding } from '../src/lib/email/templates/trial-ending';
 import { renderUpgradeSuggestion } from '../src/lib/email/templates/upgrade-suggestion';
@@ -147,7 +147,7 @@ describe('conversion mail rendering', () => {
     assert.match(html, /işletme başına/);
     assert.match(html, /Pulse AI yanıt taslakları/);
     assert.match(html, /otomatik çekim yoktur/);
-    assert.match(html, /kalan deneme günleriniz ücretli döneme eklenir/);
+    assert.match(html, /kalan deneme günleriniz kaybolmaz/);
     assert.doesNotMatch(html, /Pulse (Starter|Pro)|%50|webhook|OAuth|organik/i);
     assert.doesNotMatch(html, /\+100%/, 'no growth stat for a trial');
     assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · işletme başına/);
@@ -159,9 +159,64 @@ describe('conversion mail rendering', () => {
       { daysLeft: 1, usage: { reviews: null, avgRating: null, aiReplies: null }, upgradeUrl: 'https://x.test/a' },
       'en',
     );
-    assert.match(html, /Pick my plan/);
+    assert.match(html, /Pick modules/);
     assert.doesNotMatch(html, /Recommended/);
     assert.match(text, /no automatic charge/);
+  });
+
+  it('trial-ending under the Genel model lists module prices, not plans', async () => {
+    const genel = {
+      ...plans('tr')[0],
+      id: 'genel',
+      name: 'Genel',
+      moduleKeys: [],
+      modulesManaged: true,
+      freeBase: true,
+      isFeatured: true,
+      tryPrices: { monthly: 0, listMonthly: 0, yearlyTotal: 0, yearlyMonthly: 0 },
+      priceMonthly: 0,
+      features: ['Tek işletme'],
+    };
+    const { html, text } = await renderTrialEnding(
+      {
+        firstName: 'Mert',
+        daysLeft: 3,
+        usage: { reviews: null, avgRating: null, aiReplies: null },
+        upgradeUrl: 'https://www.buaze.com/tr/dashboard/modules',
+        plans: [genel],
+        modules: [
+          { name: 'Pulse AI yanıt taslakları', price: '₺249' },
+          { name: 'Sadakat kartı', price: '₺299' },
+        ],
+      },
+      'tr',
+    );
+    assert.match(html, /Modül fiyatları \(aylık\)/);
+    assert.match(html, /Sadakat kartı/);
+    assert.match(html, /₺299/);
+    assert.doesNotMatch(html, /Önerilen/, 'no plan card');
+    assert.match(text, /Pulse AI yanıt taslakları: ₺249/);
+    assert.match(html, /ücretsiz Genel pakette/);
+  });
+
+  it('upgrade suggestion under the Genel model offers one module with its price', async () => {
+    const genel = { ...plans('tr')[0], id: 'genel', name: 'Genel', moduleKeys: [], modulesManaged: true, freeBase: true, paymentProvider: 'paynkolay' as const };
+    const prices = [
+      { key: 'pulseAi', monthlyTry: 249, monthlyUsd: 5 },
+      { key: 'loyalty', monthlyTry: 299, monthlyUsd: 6 },
+    ];
+    const offer = pickUpgradeOffer([genel], null, 1, 'tr', prices, [])!;
+    assert.equal(offer.kind, 'module');
+    assert.equal(offer.moduleKey, 'pulseAi');
+    assert.match(offer.price, /249/);
+    // Pulse AI already bought: the loyalty card is next.
+    assert.equal(pickUpgradeOffer([genel], null, 1, 'tr', prices, ['pulseAi'])?.moduleKey, 'loyalty');
+    assert.equal(pickUpgradeOffer([genel], null, 1, 'tr', prices, ['pulseAi', 'loyalty']), null);
+    const { subject } = await renderUpgradeSuggestion(
+      { firstName: 'Mert', restaurantName: 'Kahve Dükkanı', feedbackCount: 60, pricingUrl: 'https://x.test/m', offer },
+      'tr',
+    );
+    assert.equal(subject, `Kahve Dükkanı için ${offer.name}`);
   });
 
   it('upgrade-suggestion names the plan, its price and what it adds', async () => {

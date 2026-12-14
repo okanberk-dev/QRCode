@@ -34,7 +34,7 @@ test('the free plan is refused for an owner with more than one business', () => 
   assert.equal(adminFreePlanRefusal(1), null);
   const msg = adminFreePlanRefusal(3);
   assert.ok(msg);
-  assert.match(msg!, /Ücretsiz paket tek işletmeyi kapsar/);
+  assert.match(msg!, /Ücretsiz Genel paket tek işletmeyi kapsar/);
   assert.match(msg!, /3 işletmesi var/);
   assert.equal(ADMIN_FREE_PLAN_REFUSED, 'free_plan_too_many_businesses');
 });

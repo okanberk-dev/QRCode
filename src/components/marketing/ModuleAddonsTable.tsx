@@ -21,33 +21,33 @@ type Locale = 'tr' | 'en';
 
 const COPY = {
   tr: {
-    eyebrow: 'Ek modüller',
-    title: 'Modülleri ayrı da alabilirsiniz',
-    lead: 'Paketinizde olmayan bir modülü aylık ücretle hesabınıza ekleyebilirsiniz; bir üst pakete geçmeniz gerekmez.',
+    eyebrow: 'Modüller',
+    title: 'Modül fiyatları',
+    lead: 'Ücretsiz Genel paketin üstüne istediğiniz modülü aylık ücretle tek tek eklersiniz; yalnız kullandığınız için ödersiniz.',
     perMonth: '/ay',
     includedIn: (names: string) => `${names} paketinde dahil`,
     includedInMany: (names: string) => `${names} paketlerinde dahil`,
-    inNone: 'Yalnız ek modül olarak',
+    inNone: 'Tek tek eklenir',
     notes: [
       'Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır.',
-      '14 günlük ücretsiz denemede modüller açıktır; deneme bitince paketinizde olmayan modül aylık ücretlidir.',
-      'Modülü yukarıdaki paket kartında seçip paketle birlikte ödersiniz; paketiniz varsa panelde Hesabım → Plan ve faturalama bölümünden de eklersiniz.',
-      'Yıllık ödemede modül de 10 ayın fiyatıdır. Fiyatlar KDV dahildir.',
+      '14 günlük ücretsiz denemede tüm modüller açıktır; deneme bitince yalnız eklediğiniz modüller için ödersiniz.',
+      'Modülü yukarıdaki Genel paket kartında seçip kartla ödersiniz; panelde Modüller sayfasından ya da Hesabım → Plan ve faturalama bölümünden de eklersiniz.',
+      'Yıllık ödemede modül 10 ayın fiyatıdır. Fiyatlar KDV dahildir.',
     ],
   },
   en: {
-    eyebrow: 'Add-on modules',
-    title: 'You can also buy modules on their own',
-    lead: 'Add a module your plan does not include for a monthly price; you do not have to move to a bigger plan.',
+    eyebrow: 'Modules',
+    title: 'Module prices',
+    lead: 'Add any module to the free General plan for a monthly price, one by one; you pay only for what you use.',
     perMonth: '/mo',
     includedIn: (names: string) => `Included in the ${names} plan`,
     includedInMany: (names: string) => `Included in the ${names} plans`,
-    inNone: 'Only as an add-on',
+    inNone: 'Added one by one',
     notes: [
       'A module you add turns on for every business in your account.',
-      'Modules are on during the 14-day free trial; after it, a module your plan does not include has a monthly price.',
-      'Pick a module on a plan card above and pay for it with the plan; with a plan already, you can also add it in the panel under Account → Plan & billing.',
-      'With yearly payment a module also costs the price of 10 months. Card payments are charged in Turkish lira.',
+      'Every module is on during the 14-day free trial; after it you pay only for the modules you add.',
+      'Pick a module on the General plan card above and pay by card; in the panel you can also add it from the Modules page or under Account → Plan & billing.',
+      'With yearly payment a module costs the price of 10 months. Card payments are charged in Turkish lira.',
     ],
   },
 } as const;
@@ -73,7 +73,7 @@ export default function ModuleAddonsTable({
         <SectionHeader id="pricing-addons-title" eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {sold.map((m) => {
-            const including = plans.filter((p) => p.moduleKeys.includes(m.key)).map((p) => p.name);
+            const including = plans.filter((p) => !p.contactSales && p.moduleKeys.includes(m.key)).map((p) => p.name);
             const names = joinPlanNames(including, locale);
             return (
               <li

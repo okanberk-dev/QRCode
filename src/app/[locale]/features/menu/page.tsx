@@ -330,7 +330,7 @@ export default async function FeatureMenuPage({ params }: { params: Promise<{ lo
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true, module: 'menu' }}
+      planNote={{ module: 'menu' }}
       copy={getCopy(locale)}
       mock={<MenuMock locale={locale} />}
       schema={SCHEMA[locale]}

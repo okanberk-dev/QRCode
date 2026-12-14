@@ -1,10 +1,10 @@
 /**
- * Marketing and sign-up copy that must stay true after the 2026-12 pricing
- * change (per-business prices, the Franchise meeting, paid module add-ons,
- * the panel's "Google İşletme Profili" page with "Google işletme sağlığı").
+ * Marketing and sign-up copy that must stay true after the 2026-12-14 pricing
+ * change (the free Genel plan, modules bought one by one, the Franchise
+ * meeting, the panel's "Google İşletme Profili" page with "Google işletme sağlığı").
  *
- * - llms.txt (built from DB prices, catalogue fallback) states the per-business
- *   and module prices, the Franchise meeting and no old price;
+ * - llms.txt (built from DB prices, catalogue fallback) states the free
+ *   General plan, the module prices, the Franchise meeting and no old plan;
  * - the home FAQ prints no prices (they live in the plan table);
  * - the help center sends the reader to the pricing page for the per-business
  *   price instead of printing an amount (the price is DB data, §15.2);
@@ -26,18 +26,17 @@ const root = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('marketing and sign-up copy', () => {
-  it('llms.txt has per-business prices and the Franchise meeting (catalogue)', () => {
+  it('llms.txt has the free General plan, module prices and the Franchise meeting (catalogue)', () => {
     const llms = buildLlmsTxt(catalogLlmsPrices());
     const flat = llms.replace(/\s+/g, ' ');
     assert.match(llms, /Google profile health/);
-    assert.match(flat, /Başlangıç \(Starter\): 499 TL\/month per business, up to 10 businesses by card\./);
-    assert.match(flat, /Büyüme \(Growth\): 999 TL\/month per business, up to 10 businesses by card\./);
+    assert.match(flat, /Genel \(General\): free for 1 business, each extra business 499 TL\/month, up to 10 businesses by card\./);
     assert.match(flat, /Franchise: custom price agreed in a meeting, no business limit\./);
     assert.match(flat, /Book a meeting: https:\/\/www\.buaze\.com\/en\/contact\?konu=franchise/);
-    assert.match(flat, /Franchise: custom price agreed in a meeting\. Modules/);
-    assert.ok(!/500 TL\/month each/.test(llms), 'old 500 TL extra-business price');
+    assert.match(flat, /each module .* is added one by one for a monthly price/);
+    assert.ok(!/Başlangıç|Büyüme|Starter|Growth/.test(llms), 'retired plan name');
     assert.ok(!/Zincir|Scale/.test(llms), 'old plan name');
-    assert.ok(!/0 TL\/month/.test(llms), 'Franchise shown with a zero price');
+    assert.ok(!/0 TL\/month/.test(llms), 'a plan shown with a zero price');
     assert.match(llms, /Pulse AI reply drafts 249 TL/);
     assert.ok(!/Google review replies \d/.test(llms), 'Google review replies are not sold as an add-on');
     assert.ok(!/\{\{/.test(llms), 'unfilled placeholder');
@@ -49,32 +48,38 @@ describe('marketing and sign-up copy', () => {
   it('llms.txt prints the database prices it is given', () => {
     const base = catalogLlmsPrices();
     const prices: LlmsPrices = {
-      plans: base.plans.map((p) => (p.key === 'growth' ? { ...p, monthlyTry: 1199, extraTry: 1199 } : p)),
+      plans: base.plans.map((p) => (p.key === 'genel' ? { ...p, extraTry: 599 } : p)),
       addons: [{ key: 'loyalty', nameEn: 'Loyalty card', monthlyTry: 349 }],
     };
     const llms = buildLlmsTxt(prices).replace(/\s+/g, ' ');
-    assert.match(llms, /Büyüme \(Growth\): 1,199 TL\/month per business/);
-    assert.match(llms, /Growth 1,199 TL\/month per business/);
+    assert.match(llms, /Genel \(General\): free for 1 business, each extra business 599 TL\/month/);
     assert.match(llms, /the loyalty card 349 TL/);
     assert.match(llms, /from 349 TL\/month/);
     assert.ok(!/Pulse AI reply drafts 249 TL/.test(llms));
-    // An extra business priced unlike the plan is listed on its own.
+    // An admin-made priced plan whose extra business is priced unlike the plan is listed on its own.
     const mixed = buildLlmsTxt({
-      plans: base.plans.map((p) => (p.key === 'growth' ? { ...p, maxBusinesses: 3, extraTry: 450, maxExtra: 6 } : p)),
+      plans: [
+        ...base.plans,
+        { key: null, nameTr: 'Ekip', nameEn: 'Team', descriptionEn: 'A priced plan.', monthlyTry: 999, maxBusinesses: 3, extraTry: 450, maxExtra: 6 },
+      ],
       addons: [],
     }).replace(/\s+/g, ' ');
-    assert.match(mixed, /Büyüme \(Growth\): 999 TL\/month, 3 businesses/);
-    assert.match(mixed, /450 TL\/month each on Büyüme \(up to 6\)/);
+    assert.match(mixed, /Ekip \(Team\): 999 TL\/month, 3 businesses/);
+    assert.match(mixed, /450 TL\/month each on Ekip \(up to 6\)/);
   });
 
   it('llms.txt leaves out priced plans without a TL price and still reads without add-ons', () => {
     const base = catalogLlmsPrices();
     const llms = buildLlmsTxt({
-      plans: base.plans.map((p) => (p.key === 'growth' ? { ...p, monthlyTry: 0 } : p)),
+      plans: [
+        ...base.plans,
+        { key: null, nameTr: 'Ekip', nameEn: 'Team', descriptionEn: '-', monthlyTry: 0, maxBusinesses: 3, extraTry: null, maxExtra: 0 },
+      ],
       addons: [],
     }).replace(/\s+/g, ' ');
-    assert.ok(!/Büyüme \(Growth\)/.test(llms));
+    assert.ok(!/Ekip \(Team\)/.test(llms));
     assert.match(llms, /Franchise: custom price agreed in a meeting/, 'the contact-sales plan has no price and stays');
+    assert.match(llms, /Genel \(General\): free/, 'the free base plan stays');
     assert.match(llms, /Module prices are on the pricing page\./);
   });
 
@@ -86,19 +91,20 @@ describe('marketing and sign-up copy', () => {
     }
   });
 
-  it('help center points to the pricing page for the per-business price and to the Franchise meeting', () => {
+  it('help center explains the free General plan, modules one by one and the Franchise meeting', () => {
     const article = (locale: 'tr' | 'en') =>
       STATIC_HELP_ARTICLES.find((a) => a.slug === 'plans-trial-upgrade' && a.locale === locale)!;
     const text = (locale: 'tr' | 'en') =>
       article(locale).bodyStruct!.sections.flatMap((s) => [...(s.paragraphs ?? []), ...(s.items ?? [])]).join(' ');
-    assert.match(text('tr'), /fiyat işletme başınadır/);
-    assert.match(text('tr'), /Güncel fiyatlar fiyatlandırma sayfasındadır/);
+    assert.match(text('tr'), /ücretsiz Genel pakette devam eder/);
+    assert.match(text('tr'), /Modülleri tek tek eklersiniz/);
     assert.match(text('tr'), /\/tr\/contact\?konu=franchise/);
-    assert.match(text('en'), /priced per business/);
-    assert.match(text('en'), /Current prices are on the pricing page/);
+    assert.match(text('en'), /free General plan/);
+    assert.match(text('en'), /You add modules one by one/);
     assert.match(text('en'), /\/en\/contact\?konu=franchise/);
     for (const locale of ['tr', 'en'] as const) {
       assert.ok(!/\d\s?(TL|₺)|₺\s?\d|\$\d/.test(text(locale)), `${locale}: hard-coded price`);
+      assert.ok(!/Başlangıç|Büyüme|Starter|Growth/.test(text(locale)), `${locale}: retired plan name`);
     }
   });
 

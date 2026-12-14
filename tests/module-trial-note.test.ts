@@ -73,9 +73,9 @@ test('trial note: nothing outside the trial, for other statuses, missing rows or
 
 test('trial note: falls back to a price sentence when the server sends no note', () => {
   const withPrice = trialNoteContent(overview({}, [row({ note: null })]), 'loyalty', 'tr');
-  assert.equal(withPrice?.text, 'Sadakat kartı deneme süresince açık. Deneme bitince ücretlidir: bir paketin içinde ya da ek modül olarak ₺299/ay.');
+  assert.equal(withPrice?.text, 'Sadakat kartı deneme süresince açık. Deneme bitince ücretlidir: Genel pakete ₺299/ay ile eklenir.');
   const noPrice = trialNoteContent(overview({}, [row({ note: '  ', priceLabel: null })]), 'loyalty', 'en');
-  assert.equal(noPrice?.text, 'Sadakat kartı: included in your free trial. After the trial it comes with a paid plan.');
+  assert.equal(noPrice?.text, 'Sadakat kartı: included in your free trial. After the trial it is a paid module.');
 });
 
 test('trial note: the row cta never changes the note', () => {

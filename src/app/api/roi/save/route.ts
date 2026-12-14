@@ -12,6 +12,8 @@ import {
   type RoiInsight,
 } from '@/lib/roi/generate-insight';
 import { computeRoi, isRoiSector, normalizeRoiInputs, roiCurrency } from '@/lib/roi/roi-model';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
+import { moduleAddonPrices } from '@/lib/module-addons';
 import { roiPlanOptions } from '@/lib/roi/roi-plans';
 import { getActivePlans } from '@/lib/subscription-plans';
 import {
@@ -343,8 +345,8 @@ async function buildRoiPdfData(
 
   const planId = toStr(p.planId, 64);
   if (planId) {
-    const options = await getActivePlans(locale)
-      .then((all) => roiPlanOptions(all, locale))
+    const options = await Promise.all([getActivePlans(locale), getModuleAddonRows()])
+      .then(([all, rows]) => roiPlanOptions(all, locale, moduleAddonPrices(rows)))
       .catch((err: unknown) => {
         console.error('[roi/save] plans unavailable', err instanceof Error ? err.message : err);
         return null;

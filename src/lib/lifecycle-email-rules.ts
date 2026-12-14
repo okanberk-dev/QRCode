@@ -3,7 +3,7 @@
 // Per user × active restaurant 3 lifecycle email kuralı:
 //   1. qr_not_downloaded      — account ≥ 1 gün, qrGenerationCount=0, lifetime
 //   2. first_feedback_tips    — qrGenerationCount>0, feedbackCount=0, ≥ 2 gün QR sonrası, lifetime
-//   3. upgrade_suggestion     — feedbackCount ≥ 50, aktif Başlangıç (Pulse AI'sız giriş paketi) aboneliği, sahip başına 30g cooldown
+//   3. upgrade_suggestion     — feedbackCount ≥ 50, Genel pakette (ücretsiz ya da Pulse AI / sadakat kartı almamış) sahip; tek modül önerir, sahip başına 30g cooldown
 //
 // 2026-11 (CLAUDE.md §21.39): inactive_reactivation kaldırıldı — "aktivite"
 // user.updatedAt'ten okunuyordu (giriş bunu güncellemez), panele her gün
@@ -24,6 +24,7 @@ import {
   sendUpgradeSuggestionEmail,
 } from './email';
 import { ownerModuleKeys } from './plan-modules';
+import type { AddonPrice } from './plan-offer';
 import {
   isEntryTierSubscription,
   pickUpgradeOffer,
@@ -62,6 +63,8 @@ export interface LifecycleApplyParams {
   appUrl: string;
   /** Active plans per locale (test override); loaded on demand otherwise. */
   loadPlans?: (locale: 'tr' | 'en') => Promise<readonly MailPlan[]>;
+  /** Module prices for the Genel model (test override); loaded on demand otherwise. */
+  loadModulePrices?: () => Promise<readonly AddonPrice[]>;
   /** Log and mail calls (tests replace them: no database, no Resend). */
   io?: Partial<LifecycleIo>;
 }
@@ -121,6 +124,14 @@ export function toMailSubscription(row: {
 async function defaultLoadPlans(locale: 'tr' | 'en'): Promise<readonly MailPlan[]> {
   const { getActivePlans } = await import('./subscription-plans');
   return getActivePlans(locale);
+}
+
+async function defaultLoadModulePrices(): Promise<readonly AddonPrice[]> {
+  const [{ getModuleAddonRows }, { moduleAddonPrices }] = await Promise.all([
+    import('./module-addons-server'),
+    import('./module-addons'),
+  ]);
+  return moduleAddonPrices(await getModuleAddonRows()).map((m) => ({ key: m.key, monthlyTry: m.monthlyTry, monthlyUsd: m.monthlyUsd }));
 }
 
 function daysBetween(a: Date, b: Date): number {
@@ -206,15 +217,21 @@ export async function applyLifecycleRules(
   // Öneri sahibin paketi içindir: cooldown işletmeye değil sahibe bağlı, yoksa
   // ek işletmeli bir sahip aynı sabah her işletme için aynı maili alırdı
   // ("en fazla ayda bir" notu). Kayıt yine tetikleyen işletmeyi tutar.
+  // Genel model (CLAUDE.md §15.2): an owner on the free Genel plan qualifies too; the offer is one module.
   let offer: UpgradeOffer | null = null;
-  if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && isEntryTierSubscription(user.subscription, now)) {
+  const onFreeGenel = user.plan === 'free' && user.subscription?.status !== 'active';
+  if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && (onFreeGenel || isEntryTierSubscription(user.subscription, now))) {
     const loadPlans = params.loadPlans ?? defaultLoadPlans;
+    const loadModulePrices = params.loadModulePrices ?? defaultLoadModulePrices;
     try {
+      const sub = onFreeGenel ? null : user.subscription;
       offer = pickUpgradeOffer(
         await loadPlans(user.locale),
-        user.subscription?.plan?.id ?? null,
+        sub?.plan?.id ?? null,
         user.businessCount ?? 1,
         user.locale,
+        await loadModulePrices(),
+        (sub?.ownerModuleKeys ?? sub?.plan?.moduleKeys ?? []) as string[],
       );
     } catch (err) {
       console.error('[lifecycle-emails] plan list unavailable', {
@@ -236,7 +253,8 @@ export async function applyLifecycleRules(
         firstName: user.name,
         restaurantName: restaurant.name,
         feedbackCount: restaurant.feedbackCount,
-        pricingUrl: `${localeRoot}/pricing`,
+        // A module offer goes to the Modüller page (price + buy button); a plan offer to /pricing.
+        pricingUrl: offer?.kind === 'module' ? `${localeRoot}/dashboard/modules` : `${localeRoot}/pricing`,
         offer,
         locale: user.locale,
       }),
@@ -494,6 +512,17 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
   let skipped = 0;
   let failures = 0;
 
+  // One module price read per run (upgrade_suggestion, Genel model).
+  let modulePriceCache: Promise<readonly AddonPrice[]> | null = null;
+  const loadModulePrices = () => {
+    if (!modulePriceCache) {
+      modulePriceCache = defaultLoadModulePrices();
+      modulePriceCache.catch(() => {
+        modulePriceCache = null;
+      });
+    }
+    return modulePriceCache;
+  };
   // One plan-list read per locale per run (upgrade_suggestion).
   const planCache = new Map<'tr' | 'en', Promise<readonly MailPlan[]>>();
   const loadPlans = (locale: 'tr' | 'en') => {
@@ -509,7 +538,7 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
 
   for (const ctx of contexts) {
     try {
-      const results = await applyLifecycleRules({ ...ctx, loadPlans });
+      const results = await applyLifecycleRules({ ...ctx, loadPlans, loadModulePrices });
       for (const r of results) {
         if (r.sent) sent[r.type as ActiveLifecycleRule] = (sent[r.type as ActiveLifecycleRule] ?? 0) + 1;
         else if (r.error) failures++;

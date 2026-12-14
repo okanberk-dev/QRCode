@@ -38,8 +38,8 @@ Buaze'nin müşteriye, müşteri geri bildirim toplama, yönlendirme ve raporlam
 ## 4. Abonelik ve ödeme
 
 - Abonelik {{TRIAL_DAYS}} günlük ücretsiz deneme ile başlar.
-- Deneme bitiminde otomatik ödeme alınmaz. Müşteri ücretli bir paket seçip ödeyene kadar tek işletmeli hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz pakette devam eder; birden çok işletmeli hesapta panel, paket seçilene kadar kapanır. Veriler bu nedenle silinmez.
-- Ücretli paketler seçilen döneme göre (aylık ya da yıllık), her dönem için ayrı ödenir.
+- Deneme bitiminde otomatik ödeme alınmaz. Tek işletmeli hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz Genel pakette devam eder; modüller ve ek işletmeler ayrıca, seçilen dönem için ödenir. Birden çok işletmeli hesapta panel, ek işletmeler ödenene kadar kapanır. Veriler bu nedenle silinmez.
+- Ücretli modüller, ek işletmeler ve ücretli paketler seçilen döneme göre (aylık ya da yıllık), her dönem için ayrı ödenir.
 - Mevcut planın ücreti ödeme sayfasında ve {{PRICING_PAGE_URL}} adresinde duyurulur. Buaze, fiyat değişikliğini en az 30 gün önceden bildirim koşuluyla uygulayabilir.
 - Ödeme; kredi kartı, banka kartı veya {{PAYMENT_PROVIDER}} altyapısı üzerinden alınır.
 - Kart bilgileri Buaze tarafında saklanmaz; ödeme altyapı sağlayıcısı tarafından PCI-DSS standardında işlenir.
@@ -147,8 +147,8 @@ Buaze provides the Customer with a SaaS service for collecting, redirecting and 
 ## 4. Subscription and payment
 
 - The subscription starts with a {{TRIAL_DAYS}}-day free trial.
-- No payment is taken automatically when the trial ends. Until the Customer chooses and pays for a paid plan, an account with one business continues on the free plan described at {{PRICING_PAGE_URL}}; for an account with more businesses the panel closes until a plan is chosen. Data is not deleted for this reason.
-- Paid plans are paid for the chosen period (monthly or yearly), separately for each period.
+- No payment is taken automatically when the trial ends. An account with one business continues on the free General plan described at {{PRICING_PAGE_URL}}; modules and extra businesses are paid for separately, for the chosen period. For an account with more businesses the panel closes until the extra businesses are paid for. Data is not deleted for this reason.
+- Paid modules, extra businesses and paid plans are paid for the chosen period (monthly or yearly), separately for each period.
 - Pricing is published on the checkout page and at {{PRICING_PAGE_URL}}. Buaze may amend pricing with at least 30 days' prior notice.
 - Payments are taken via credit card, debit card or {{PAYMENT_PROVIDER}}.
 - Card data is not stored by Buaze; it is processed by the payment provider in line with PCI-DSS.

@@ -25,7 +25,7 @@ export function isMoveToFreePlan(nextPlan: string | null | undefined, currentPla
  */
 export function adminFreePlanRefusal(businessCount: number): string | null {
   if (freeTierEligible(businessCount)) return null;
-  return `Ücretsiz paket tek işletmeyi kapsar; bu sahibin ${businessCount} işletmesi var. Ücretsiz pakete almak için önce işletme sayısını bire indirin ya da ücretli bir paket seçin.`;
+  return `Ücretsiz Genel paket tek işletmeyi kapsar; bu sahibin ${businessCount} işletmesi var. Genel pakete almak için önce işletme sayısını bire indirin ya da ücretli bir paket seçin.`;
 }
 
 /**
@@ -37,7 +37,7 @@ export function adminFreePlanSubscriptionRefusal(
   sub: { status: string | null; subscriptionPlanId: string | null } | null | undefined,
 ): string | null {
   if (!sub || sub.status !== 'active' || !sub.subscriptionPlanId) return null;
-  return 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz pakete almak için önce faturalandırmada aboneliği iptal edin.';
+  return 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz Genel pakete almak için önce faturalandırmada aboneliği iptal edin.';
 }
 
 /** Extra businesses typed in the admin form → whole number ≥ 0 (anything else → 0). */

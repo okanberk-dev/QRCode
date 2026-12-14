@@ -213,8 +213,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             a: 'Müşteri katılırken aydınlatma metnini onaylar; kampanya izni ayrı bir kutudur ve varsayılan olarak işaretsizdir. Kart sayfası arama motorlarına kapalıdır. Müşteri kart sayfasından programdan ayrılıp verilerini silebilir; siz de üyeyi panelden silebilirsiniz.',
           },
           {
-            q: 'Hangi paketlerde var?',
-            a: 'Büyüme ve Franchise paketlerinde vardır; 14 günlük ücretsiz denemede de kullanabilirsiniz. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
+            q: 'Sadakat kartı nasıl satın alınır?',
+            a: 'Sadakat kartı ayrı bir modüldür: ücretsiz Genel pakete aylık ücretle eklersiniz, Franchise paketinde dahildir ve 14 günlük ücretsiz denemede açıktır. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
           },
         ],
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
@@ -372,8 +372,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           a: 'Customers accept the privacy notice when they join; marketing consent is a separate box, unticked by default. The card page is closed to search engines. Customers can leave the programme and delete their data from the card page, and you can delete a member in the panel.',
         },
         {
-          q: 'Which plans include it?',
-          a: 'It is in the Growth and Franchise plans and in the 14-day free trial. With several businesses, each can set up its own card or join one card as a branch.',
+          q: 'How do I get the loyalty card?',
+          a: 'The loyalty card is a separate module: add it to the free General plan for a monthly price; it is included in Franchise and on during the 14-day free trial. With several businesses, each can set up its own card or join one card as a branch.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },

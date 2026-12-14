@@ -11,7 +11,7 @@ import {
   plansFor,
   type OfferPlan,
 } from '../src/lib/plan-offer';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { PLAN_MODULES } from '../src/lib/plan-modules-catalog';
 
 function plan(over: Partial<OfferPlan> & { id: string }): OfferPlan {

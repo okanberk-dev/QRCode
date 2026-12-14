@@ -75,21 +75,21 @@ export const FIRST_FEEDBACK_TIPS_DEFAULTS: Record<MailLocale, Record<string, str
 
 export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'PLAN ÖNERİSİ',
+    eyebrow: 'MODÜL ÖNERİSİ',
     title: 'Merhaba ${firstName}, ${restaurantName} büyüyor',
     intro:
-      '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde bir üst paket işinizi kolaylaştıran araçları açar:',
-    cta: 'Paketleri karşılaştırın',
-    footnote: 'Bu öneri en fazla ayda bir gönderilir. Mevcut paketinizde kalmak isterseniz bir şey yapmanız gerekmez.',
+      '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde şu modül işinizi kolaylaştırır; tek başına, aylık ücretle eklenir:',
+    cta: 'Modülü ekleyin',
+    footnote: 'Bu öneri en fazla ayda bir gönderilir. Eklemek istemezseniz bir şey yapmanız gerekmez.',
   },
   en: {
-    eyebrow: 'PLAN SUGGESTION',
+    eyebrow: 'MODULE SUGGESTION',
     title: 'Hi ${firstName}, ${restaurantName} is growing',
     intro:
-      "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume, the next plan adds:",
-    cta: 'Compare plans',
+      "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume this module makes the work easier; you add it on its own for a monthly price:",
+    cta: 'Add the module',
     footnote:
-      'We send this suggestion at most once a month. If you want to stay on your current plan, you do not need to do anything.',
+      'We send this suggestion at most once a month. If you do not want to add it, you do not need to do anything.',
   },
 };
 
@@ -139,28 +139,28 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
 // facts (FREE_TIER and the free plan's switches), not from this copy.
 export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'ÜCRETSİZ PAKET',
-    title: 'Merhaba ${firstName}, hesabınız ücretsiz pakete geçti',
-    introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz pakette devam ediyor.',
-    introPlan: 'Ücretli paket döneminiz sona erdi. Hesabınız kapanmadı; ücretsiz pakette devam ediyor.',
-    includedTitle: 'Ücretsiz pakette olanlar',
-    offTitle: 'Kapanan özellikler',
+    eyebrow: 'GENEL PAKET',
+    title: 'Merhaba ${firstName}, hesabınız Genel pakette devam ediyor',
+    introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
+    introPlan: 'Ödediğiniz dönem sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
+    includedTitle: 'Genel pakette olanlar',
+    offTitle: 'Kapanan modüller',
     dataNote:
-      'Verileriniz silinmez. Bir paket seçtiğinizde paketin içerdiği özellikler yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
-    cta: 'Paketleri gör',
-    footnote: 'Bu e-postayı hesabınız ücretsiz pakete geçtiğinde bir kez göndeririz.',
+      'Verileriniz silinmez. Bir modülü eklediğinizde yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
+    cta: 'Modülleri ve fiyatları gör',
+    footnote: 'Bu e-postayı hesabınız Genel pakete geçtiğinde bir kez göndeririz.',
   },
   en: {
-    eyebrow: 'FREE PLAN',
-    title: 'Hi ${firstName}, your account moved to the free plan',
-    introTrial: 'Your trial has ended. Your account is still open and continues on the free plan.',
-    introPlan: 'Your paid plan period has ended. Your account is still open and continues on the free plan.',
-    includedTitle: 'What the free plan includes',
-    offTitle: 'What turned off',
+    eyebrow: 'GENERAL PLAN',
+    title: 'Hi ${firstName}, your account continues on the General plan',
+    introTrial: 'Your trial has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',
+    introPlan: 'Your paid period has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',
+    includedTitle: 'What the General plan includes',
+    offTitle: 'Modules that turned off',
     dataNote:
-      'Your data is not deleted. When you choose a plan, the features it includes turn back on; to show your menu to customers again, publish it from the menu page.',
-    cta: 'See plans',
-    footnote: 'We send this e-mail once, when your account moves to the free plan.',
+      'Your data is not deleted. A module turns back on when you add it; to show your menu to customers again, publish it from the menu page.',
+    cta: 'See modules and prices',
+    footnote: 'We send this e-mail once, when your account moves to the General plan.',
   },
 };
 

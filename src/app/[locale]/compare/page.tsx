@@ -118,7 +118,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Müşteriye yanıt',
           cells: {
-            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı Büyüme ve Franchise paketlerinde' },
+            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı ayrı bir modül' },
             qr: { kind: 'no', text: 'Yok' },
             sheet: { kind: 'partial', text: 'Ayrı bir e-postayla' },
             paper: { kind: 'no', text: 'Yok' },
@@ -136,7 +136,15 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Maliyet',
           cells: {
-            buaze: { kind: 'text', text: from ? `14 gün ücretsiz; paketler işletme başına ${from}/ay’dan başlar` : '14 gün ücretsiz' },
+            buaze: {
+              kind: 'text',
+              text:
+                from === 'free'
+                  ? '14 gün tüm modüller ücretsiz; sonra ücretsiz Genel paket, modüller tek tek ücretli'
+                  : from
+                    ? `14 gün ücretsiz; paketler işletme başına ${from}/ay’dan başlar`
+                    : '14 gün ücretsiz',
+            },
             qr: { kind: 'text', text: 'Ücretsiz' },
             sheet: { kind: 'text', text: 'Mevcut lisansınız' },
             paper: { kind: 'text', text: 'Baskı maliyeti' },
@@ -192,7 +200,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Replying to the customer',
           cells: {
-            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are on the Growth and Franchise plans' },
+            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are a separate module' },
             qr: { kind: 'no', text: 'None' },
             sheet: { kind: 'partial', text: 'In a separate e-mail' },
             paper: { kind: 'no', text: 'None' },
@@ -210,7 +218,15 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Cost',
           cells: {
-            buaze: { kind: 'text', text: from ? `14 days free; plans start at ${from}/month per business` : '14 days free' },
+            buaze: {
+              kind: 'text',
+              text:
+                from === 'free'
+                  ? 'Every module free for 14 days; then the free General plan, modules priced one by one'
+                  : from
+                    ? `14 days free; plans start at ${from}/month per business`
+                    : '14 days free',
+            },
             qr: { kind: 'text', text: 'Free' },
             sheet: { kind: 'text', text: 'Your existing licence' },
             paper: { kind: 'text', text: 'Printing costs' },
@@ -332,7 +348,8 @@ export default async function ComparePage({
   let from = '';
   try {
     const first = cheapestPlanFor(await getActivePlans(locale), {});
-    if (first) from = formatPlanPrice(first, locale);
+    // Genel (free base, CLAUDE.md §15.2): the comparison says "free" instead of a price.
+    if (first) from = first.freeBase ? 'free' : formatPlanPrice(first, locale);
   } catch {
     from = '';
   }

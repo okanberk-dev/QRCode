@@ -10,7 +10,7 @@ import {
 } from '../src/components/dashboard/billing/billing-addons';
 import ModuleAddonsTable from '../src/components/marketing/ModuleAddonsTable';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import type { PublicPlan } from '../src/lib/subscription-plans';
 
 /** Add-on modules in the owner billing card and on /pricing (CLAUDE.md §5.2, §15.2). */
@@ -93,7 +93,7 @@ test('pricing add-on table: sold modules only, priced in the page currency, with
   const html = renderToStaticMarkup(
     createElement(ModuleAddonsTable, { locale: 'tr', plans, rows: MODULE_ADDON_CATALOG.map((r) => ({ ...r })) }),
   );
-  assert.match(html, /Modülleri ayrı da alabilirsiniz/);
+  assert.match(html, /Modül fiyatları/);
   assert.match(html, /₺299/);
   assert.match(html, /Büyüme ve Franchise paketlerinde dahil/);
   // In every package: nothing to buy, not listed. Google replies are not sold.

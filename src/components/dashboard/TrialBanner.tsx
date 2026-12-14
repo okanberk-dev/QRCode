@@ -144,17 +144,17 @@ export default function TrialBanner({
           <span className="min-w-0 flex-1 leading-snug">
             <span className="font-medium">
               {isTr
-                ? 'Ücretsiz paketi kullanıyorsunuz: tek işletme, yalnız Google.'
-                : 'You are on the free plan: one business, Google only.'}
+                ? 'Ücretsiz Genel paketi kullanıyorsunuz: tek işletme, yalnız Google.'
+                : 'You are on the free General plan: one business, Google only.'}
             </span>{' '}
             <span className="hidden text-white/60 sm:inline">
               {isTr
-                ? 'Menü, Pulse AI, sadakat kartı ve diğer platformlar için paket seçin.'
-                : 'Choose a plan for the menu, Pulse AI, the loyalty card and other platforms.'}
+                ? 'Menü, Pulse AI, sadakat kartı ve diğer platformları tek tek ekleyebilirsiniz.'
+                : 'Add the menu, Pulse AI, the loyalty card and other platforms one by one.'}
             </span>
           </span>
-          <Link href={`/${locale}/pricing`} className={ctaClass}>
-            {isTr ? 'Paketleri gör' : 'See plans'}
+          <Link href={`/${locale}/dashboard/modules`} className={ctaClass}>
+            {isTr ? 'Modül ekle' : 'Add modules'}
           </Link>
           {closeButton}
         </div>
@@ -186,8 +186,8 @@ export default function TrialBanner({
     ? businessCount != null
       ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en')
       : isTr
-        ? 'Paket seçmezseniz tek işletmeli hesaplar ücretsiz pakette devam eder; verileriniz silinmez.'
-        : 'If you do not choose a plan, a one-business account continues on the free plan; your data is not deleted.'
+        ? 'Deneme bitince tek işletmeli hesaplar ücretsiz Genel pakette devam eder; modülleri tek tek eklersiniz, verileriniz silinmez.'
+        : 'When the trial ends, a one-business account continues on the free General plan; you add modules one by one and your data is not deleted.'
     : isTr
       ? 'Süreyi uzatın; verileriniz ve QR kodlarınız aynı kalır.'
       : 'Extend it; your data and QR codes stay the same.';
@@ -215,8 +215,8 @@ export default function TrialBanner({
           <span className="hidden text-white/60 sm:inline">{detail}</span>
         </span>
         {isTrial ? (
-          <Link href={`/${locale}/dashboard/account?section=billing`} className={ctaClass}>
-            {isTr ? 'Paket seç' : 'Choose a plan'}
+          <Link href={`/${locale}/dashboard/modules`} className={ctaClass}>
+            {isTr ? 'Modülleri gör' : 'See modules'}
           </Link>
         ) : renewal ? (
           <a href={renewal.href} rel="nofollow" className={ctaClass}>

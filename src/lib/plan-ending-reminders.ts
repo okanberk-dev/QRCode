@@ -16,6 +16,7 @@
  */
 import * as Sentry from '@sentry/nextjs';
 import { prisma } from '@/lib/prisma';
+import { isFreeBasePlanRow } from '@/lib/plan-catalog';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
 import { sendPlanEndingReminderEmail } from '@/lib/email';
@@ -84,7 +85,17 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
         extraBusinesses: true,
         addonModules: true,
         subscriptionPlan: {
-          select: { id: true, nameTr: true, nameEn: true, isActive: true, paymentProvider: true, priceTry: true },
+          select: {
+            id: true,
+            nameTr: true,
+            nameEn: true,
+            isActive: true,
+            paymentProvider: true,
+            priceTry: true,
+            priceUsd: true,
+            contactSales: true,
+            modulesManaged: true,
+          },
         },
       },
     });
@@ -154,7 +165,13 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
           cycle,
           extraBusinesses: sub.extraBusinesses,
           addonModules: sub.addonModules,
-          purchasable: plan.isActive && plan.paymentProvider === 'paynkolay' && plan.priceTry > 0,
+          // Status is active here, so a plan taken off sale stays payable for
+          // this subscriber (planCheckoutAllowed). On Genel only the extra
+          // businesses and add-on modules are paid; nothing kept = nothing to renew.
+          purchasable:
+            plan.paymentProvider === 'paynkolay' &&
+            (plan.priceTry > 0 ||
+              (isFreeBasePlanRow(plan) && (sub.extraBusinesses > 0 || sub.addonModules.length > 0))),
         });
 
         if (sentBefore) await sleep(MAIL_SEND_GAP_MS);

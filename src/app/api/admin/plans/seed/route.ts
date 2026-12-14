@@ -4,7 +4,13 @@ import { ApiErrors } from '@/lib/api-errors';
 import { getAdminFromRequest } from '@/lib/auth';
 import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePricing } from '@/lib/marketing-revalidate';
-import { FRANCHISE_CONTACT_PATH, PLAN_CATALOG, catalogOwnedPlanData, catalogPlanData } from '@/lib/plan-catalog';
+import {
+  FRANCHISE_CONTACT_PATH,
+  PLAN_CATALOG,
+  RETIRED_PLAN_MATCH_NAMES,
+  catalogOwnedPlanData,
+  catalogPlanData,
+} from '@/lib/plan-catalog';
 import { keepExtraBusinessesInUse } from '@/lib/plan-limits';
 import { applyPlanModulesForPlan } from '@/lib/plan-modules';
 import { seedMissingModuleAddons } from '@/lib/module-addons-server';
@@ -28,15 +34,17 @@ const SUMMARY_SELECT = {
 } as const;
 
 // Recommended lineup from src/lib/plan-catalog.ts (CLAUDE.md §15.2).
-// Without `force` an existing table is left alone. With `force`, the three
-// tiers are updated in place (matched by English name, so subscription links
+// Without `force` an existing table is left alone. With `force`, the catalog
+// tiers (Genel, Franchise) are updated in place (matched by English name, so subscription links
 // keep their plan id) and missing tiers are created; nothing is deleted.
 // Existing tiers get only the catalog-owned fields (names, descriptions,
 // prices, bullets, modules, business limit); discount, button, visibility,
 // payment provider and order keep the admin's values. The extra-business cap
 // never drops below what an active or past_due subscriber pays for (they renew
 // with the same number; the plan PATCH refuses it with PLAN_EXTRAS_IN_USE).
-// The catalog's featured tier becomes the only featured plan.
+// The catalog's featured tier becomes the only featured plan. Retired tiers
+// (Başlangıç, Büyüme; RETIRED_PLAN_MATCH_NAMES) are set inactive and not
+// featured: their subscribers keep renewing their own plan.
 export async function POST(req: NextRequest) {
   const admin = await getAdminFromRequest(req);
   if (!admin) return ApiErrors.unauthorized();
@@ -97,6 +105,16 @@ export async function POST(req: NextRequest) {
           if (plan.isFeatured) featured.push(match.id);
           updated++;
         }
+      }
+      // Retired tiers leave the pricing page; the rows stay for their subscribers.
+      const retiredIds = before
+        .filter((r) => RETIRED_PLAN_MATCH_NAMES.includes(r.nameEn.trim().toLowerCase()) && !touched.includes(r.id))
+        .map((r) => r.id);
+      if (retiredIds.length > 0) {
+        await tx.subscriptionPlan.updateMany({
+          where: { id: { in: retiredIds } },
+          data: { isActive: false, isFeatured: false },
+        });
       }
       if (featured.length > 0) {
         await tx.subscriptionPlan.updateMany({

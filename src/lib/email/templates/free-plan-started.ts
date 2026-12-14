@@ -1,4 +1,4 @@
-// "Hesabınız ücretsiz pakete geçti" — sent once when an owner whose trial or
+// "Hesabınız Genel pakette devam ediyor" — sent once when an owner whose trial or
 // paid card period ended without payment, and who has at most one business,
 // is moved to the free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
 // Sender: sendFreePlanStartedNotice (src/lib/free-plan-notice.ts).
@@ -115,7 +115,7 @@ export async function renderFreePlanStarted(
   locale: 'tr' | 'en' = 'tr',
 ): Promise<{ subject: string; html: string; text: string }> {
   const loc: 'tr' | 'en' = locale === 'en' ? 'en' : 'tr';
-  const subject = loc === 'en' ? 'Your account moved to the free plan' : 'Hesabınız ücretsiz pakete geçti';
+  const subject = loc === 'en' ? 'Your account continues on the free General plan' : 'Hesabınız ücretsiz Genel pakette devam ediyor';
 
   const loaded = await loadMailCopy('free-plan-started', loc, FREE_PLAN_STARTED_DEFAULTS[loc]);
   // No first name: drop the token + its greeting/punctuation (no filler word).

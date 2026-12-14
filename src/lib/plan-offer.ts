@@ -10,7 +10,7 @@ import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
 
 export type OfferPlan = Pick<
   PublicPlan,
-  'id' | 'name' | 'moduleKeys' | 'maxBusinesses' | 'sortOrder' | 'priceMonthly' | 'tryPrices' | 'discount'
+  'id' | 'name' | 'moduleKeys' | 'maxBusinesses' | 'sortOrder' | 'priceMonthly' | 'tryPrices' | 'discount' | 'freeBase' | 'modulesManaged'
 > & {
   /** Contact-sales plan (Franchise): never recommended as the cheapest buy. */
   contactSales?: boolean;
@@ -64,10 +64,10 @@ function capacity(p: OfferPlan): number {
 
 /**
  * Cheapest first for the businesses asked about (the plan plus the extra
- * businesses it needs). With per-business pricing (2026-12) Başlangıç costs
- * 499 TL per business and Büyüme 999 TL, so the cheaper plan wins at every
- * count; the module query decides between them. On a tie the larger plan wins (more businesses, then more
- * modules), then the tier order.
+ * businesses it needs). Genel (the free base plan, 2026-12-14) costs only its
+ * extra businesses; the module query leaves it out (it includes no module:
+ * modules are add-ons, cheapestAddonRoute). On a tie the larger plan wins
+ * (more businesses, then more modules), then the tier order.
  */
 function byPrice(businesses: number | undefined) {
   return (a: OfferPlan, b: OfferPlan): number =>
@@ -93,6 +93,14 @@ export function plansFor<T extends OfferPlan>(plans: readonly T[], q: OfferQuery
  */
 export function plansByPrice<T extends OfferPlan>(plans: readonly T[], q: OfferQuery): T[] {
   return plans.filter((p) => !p.contactSales && covers(p, q)).sort(byPrice(q.minBusinesses));
+}
+
+/**
+ * The free base plan (Genel, CLAUDE.md §15.2) among `plans`, if any: no own
+ * price, every module bought one by one on top of it.
+ */
+export function freeBasePlan<T extends OfferPlan>(plans: readonly T[]): T | null {
+  return plans.find((p) => p.freeBase === true && !p.contactSales) ?? null;
 }
 
 /** The contact-sales plan (Franchise) among `plans`, if any. */
@@ -189,7 +197,8 @@ export function formatAddonPrice(price: Pick<AddonPrice, 'monthlyTry' | 'monthly
 export type AddonPlan = OfferPlan & { paymentProvider?: string | null };
 
 function sellsAddons(p: AddonPlan): boolean {
-  return p.paymentProvider === 'paynkolay' && p.moduleKeys.length > 0;
+  // moduleKeys is empty for a plan that does not manage modules; Genel manages them with none included.
+  return p.paymentProvider === 'paynkolay' && (p.modulesManaged === true || p.moduleKeys.length > 0);
 }
 
 /**
@@ -204,7 +213,7 @@ export function addonPriceOn(p: AddonPlan, module: string, prices: readonly Addo
 
 /**
  * Cheapest plan that does not include `module` but can add it for a monthly
- * price ("Başlangıç + ₺249/ay"), with that price. Covers `minBusinesses` the
+ * price (Genel + ₺249/ay), with that price. Covers `minBusinesses` the
  * same way plansFor does. Null when no plan sells it.
  */
 export function cheapestAddonRoute<T extends AddonPlan>(

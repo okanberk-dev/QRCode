@@ -18,6 +18,7 @@ import { cardSaveConsent, currentLegalDocVersions, recordConsent } from './conse
 import type { BillingFlags, HostedPaymentEnvCheck } from './flags';
 import { billingLog } from './redact';
 import { RENEWAL_POLICY, TERMINAL_STATES } from './renewal-policy';
+import { planCheckoutAllowed } from './plan-availability';
 import type { Sensitive } from './sensitive';
 import { clientIpFingerprint } from './vault-crypto';
 
@@ -281,7 +282,8 @@ export async function checkoutPostCore(
   }
   if (!planId) return fail('unavailable');
   const plan = await db.subscriptionPlan.findUnique({ where: { id: planId } });
-  if (!plan || !plan.isActive) return fail('unavailable');
+  // A plan taken off sale stays payable for its own subscribers (renewal at their price).
+  if (!plan || !planCheckoutAllowed(plan, sub)) return fail('unavailable');
   const planRow = toAdminRow(plan);
   const extraBusinesses = clampExtraBusinesses(planRow, requestedExtras);
   // Add-on prices come from the module_addons rows; a module the plan does not sell is dropped, never charged.

@@ -558,15 +558,20 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 {billingText('hero.extend', locale)}
               </a>
             ) : null}
-            <button
-              type="button"
-              onClick={handleOpenPicker}
-              className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
-            >
-              {isFree
-                ? extrasCopy.chooseCta
-                : billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
-            </button>
+            {isFree ? (
+              // Genel (free): modules are bought one by one on the Modüller page, which shows each price.
+              <a href={`/${locale}/dashboard/modules`} className="bz-btn-primary inline-flex items-center">
+                {extrasCopy.chooseCta}
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenPicker}
+                className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
+              >
+                {billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
+              </button>
+            )}
             {addBusinessHref && !needsPayment ? (
               <a href={addBusinessHref} rel="nofollow" className="bz-btn-ghost inline-flex items-center">
                 {extrasCopy.addBusiness}
@@ -917,7 +922,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
               const keptAddonsTry = carriedAddonsTry(keptAddons, addons.prices, pickerCycle);
               // Card payment (PayNKolay, TRY) for the chosen cycle, extras included.
               const baseTry = checkoutTryWithExtras(p, pickerCycle, extras);
-              const wired = baseTry != null && baseTry > 0;
+              // Genel: its 0 needs extras or kept add-ons to make a payment.
+              const wired = baseTry != null && (baseTry > 0 || (keptAddonsTry ?? 0) > 0);
               // Null = an add-on kept here has no known price: no amount on the button.
               const checkoutTry = wired && keptAddonsTry != null ? (baseTry as number) + keptAddonsTry : null;
               const isCurrent =
@@ -996,7 +1002,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     <span className="bz-h-tight text-[28px] font-medium leading-none tracking-[-0.03em] text-pn-ink">
                       {tryLabel ?? (monthlyShown === 0 ? (isTr ? 'Ücretsiz' : 'Free') : `$${monthlyShown.toLocaleString('en-US')}`)}
                     </span>
-                    {monthlyShown > 0 && (
+                    {(monthlyShown > 0 || wired) && (
                       <span className="text-[13px] text-[#737373]">
                         {billingText(wired && pickerCycle === 'yearly' ? 'price.perYear' : 'price.perMonth', locale)}
                       </span>

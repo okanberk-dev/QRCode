@@ -41,7 +41,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Buaze ücretli mi, deneme süresi var mı?',
-      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez; deneme süresince Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı da açıktır. Deneme bitince aylık ya da yıllık bir paket seçersiniz; seçmezseniz ve tek işletmeniz varsa hesabınız ücretsiz pakette devam eder (tek işletme, yalnız Google yönlendirmesi). Paketinize ek işletme ve paketinizde olmayan modülleri ayrıca ekleyebilirsiniz; dönem ortasında paketi, işletme sayısını ya da modülleri değiştirirseniz kalan günlerinizin değeri yeni pakete aktarılır. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Güncel fiyatlar fiyatlandırma sayfasındadır.',
+      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez; deneme süresince Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı da açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (tek işletme, Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Ek işletme de aylık ücretlidir; dönem ortasında modülleri ya da işletme sayısını değiştirirseniz kalan günlerinizin değeri yeni döneme aktarılır. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Güncel fiyatlar fiyatlandırma sayfasındadır.',
     },
   ],
   en: [
@@ -67,7 +67,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'How much does it cost, and is there a free trial?',
-      a: 'You can try Buaze free for 14 days, with no credit card at sign-up; Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are switched on during the trial too. When the trial ends you choose a monthly or yearly plan; if you do not and you have one business, your account continues on the free plan (one business, links to Google only). Plans can take extra businesses, and modules your plan does not include can be added separately; if you change the plan, the number of businesses or the modules in the middle of a period, the value of your remaining days moves to the new plan. Card payments are taken in Turkish lira and nothing is charged automatically; each payment opens one month or one year. Current prices are on the pricing page.',
+      a: 'You can try Buaze free for 14 days, with no credit card at sign-up; Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are switched on during the trial too. When the trial ends your account continues on the free General plan (one business, Google links, the feedback inbox, alerts and analytics); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Extra businesses have a monthly price too; if you change your modules or the number of businesses in the middle of a period, the value of your remaining days moves to the new period. Card payments are taken in Turkish lira and nothing is charged automatically; each payment opens one month or one year. Current prices are on the pricing page.',
     },
   ],
 };

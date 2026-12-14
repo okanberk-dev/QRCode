@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { paynkolayCheckoutAmounts, toAdminRow, type AdminPlanRow } from '@/lib/subscription-plans';
+import { planCheckoutAllowed } from '@/lib/billing/plan-availability';
 import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
@@ -222,7 +223,8 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
         plan = {
           id: planRow.id,
           name: locale === 'en' ? planRow.nameEn : planRow.nameTr,
-          isActive: planRow.isActive,
+          // A plan taken off sale still renews for its own active / past-due subscriber (§15.2).
+          isActive: planCheckoutAllowed(planRow, sub),
           amountMinor: amountTry ? Math.round(amountTry * 100) : null,
           addonModules: addons.keys,
         };

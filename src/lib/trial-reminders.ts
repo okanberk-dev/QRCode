@@ -100,7 +100,7 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
     // CLAUDE.md §38.132 — /dashboard/billing route YOK; account tab
     // section deeplink (CLAUDE.md §38.51 SettingsLayout 7 tab — billing
     // tab profile/security/notifications/ai/billing/team/legal).
-    const upgradeUrl = `${appUrl}/${userLocale}/dashboard/account?section=billing`;
+    const upgradeUrl = `${appUrl}/${userLocale}/dashboard/modules`;
 
     // Wave A1 (CLAUDE.md §38.A): per-user try/catch wrap covers BOTH
     // collectUsage (Prisma read) + sendTrialEndingEmail (Resend HTTP) +

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { applyLifecycleRules, type LifecycleApplyParams, type LifecycleIo } from '../src/lib/lifecycle-email-rules';
 import type { AlreadySentParams, RecordSentParams } from '../src/lib/email/lifecycle';
 import type { MailPlan } from '../src/lib/email/plan-offer-mail';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 import { renderBillingRenewalUpcoming } from '../src/lib/email/templates/billing-renewal-upcoming';
 import { BILLING_RENEWAL_UPCOMING_TR } from '../src/lib/email/templates/billing-defaults';
@@ -142,13 +142,13 @@ describe('billing reminder footnote (finding 14)', () => {
     assert.ok(text.includes(afterLapseSentence(1, 'tr')));
     assert.ok(!text.includes(BILLING_RENEWAL_UPCOMING_TR.footnote));
     assert.ok(!html.includes('panel erişiminiz dönem sonunda durur'));
-    assert.ok(text.includes('ücretsiz pakette devam eder'));
+    assert.ok(text.includes('ücretsiz Genel pakette devam eder'));
   });
 
   it('several businesses: the panel closes until a plan is chosen (en)', async () => {
     const { text } = await renderBillingRenewalUpcoming({ ...base, businessCount: 3 }, 'en');
     assert.ok(text.includes(afterLapseSentence(3, 'en')));
-    assert.ok(text.includes('The free plan covers one business'));
+    assert.ok(text.includes('The free General plan covers one business'));
   });
 
   it('without a business count (preview) the editable footnote stays', async () => {
@@ -444,7 +444,7 @@ describe('free plan notice: what turned off (finding 16)', () => {
       { firstName: 'Ayşe', reason: 'plan', pricingUrl: 'https://www.buaze.com/tr/pricing', offModules: ['menu', 'externalPlatforms'] },
       'tr',
     );
-    assert.ok(text.includes('Kapanan özellikler:'));
+    assert.ok(text.includes('Kapanan modüller:'));
     assert.ok(text.includes('• QR menü: menünüz müşterilere artık gösterilmiyor.'));
     assert.ok(!text.includes('Pulse AI'));
     assert.ok(!text.includes('Anketler'));
@@ -456,9 +456,9 @@ describe('free plan notice: what turned off (finding 16)', () => {
       { firstName: null, reason: 'plan', pricingUrl: 'https://www.buaze.com/en/pricing', offModules: [] },
       'en',
     );
-    assert.ok(!text.includes('What turned off'));
-    assert.ok(!html.includes('What turned off'));
-    assert.ok(text.includes('What the free plan includes'));
+    assert.ok(!text.includes('Modules that turned off'));
+    assert.ok(!html.includes('Modules that turned off'));
+    assert.ok(text.includes('What the General plan includes'));
   });
 });
 

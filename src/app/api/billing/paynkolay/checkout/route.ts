@@ -10,6 +10,7 @@ import { safeError } from '@/lib/billing/redact';
 import { checkoutIpBlockKey } from '@/lib/billing/return-flow';
 import { getTrustedClientIp } from '@/lib/client-ip';
 import { prisma } from '@/lib/prisma';
+import { planCheckoutAllowed } from '@/lib/billing/plan-availability';
 import { isBlocked, rateLimit } from '@/lib/rate-limit';
 import { isRecaptchaServerConfigured } from '@/lib/recaptcha';
 import { SITE_URL } from '@/lib/site';
@@ -128,7 +129,11 @@ async function handleGET(req: NextRequest) {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(planId)) return NextResponse.redirect(refuseUrl('unavailable'));
 
   const row = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
-  if (!row || !row.isActive) return NextResponse.redirect(refuseUrl('unavailable'));
+  // A plan taken off sale stays payable for its own subscribers (renewal at their price).
+  const ownSub = row && !row.isActive
+    ? await prisma.billingSubscription.findUnique({ where: { userId: actor.id }, select: { subscriptionPlanId: true, status: true } })
+    : null;
+  if (!row || !planCheckoutAllowed(row, ownSub)) return NextResponse.redirect(refuseUrl('unavailable'));
   const adminRow = toAdminRow(row);
   const extraBusinesses = clampExtraBusinesses(adminRow, extraParam);
   // A plan (with its extra businesses) smaller than the businesses the owner

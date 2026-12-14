@@ -15,7 +15,7 @@ import { paynkolayCheckoutHref } from '../src/lib/billing/checkout-href';
 import { buildAddonsPayload } from '../src/lib/billing/addon-offers';
 import { ownerModuleKeys } from '../src/lib/plan-modules';
 import { paynkolayCheckoutAmounts, type AdminPlanRow } from '../src/lib/subscription-plans';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { carriedAddons, carriedAddonsTry, readSummaryAddons } from '../src/components/dashboard/billing/billing-addons';
 import { checkoutTryWithExtras } from '../src/components/dashboard/billing/plan-extras';
 

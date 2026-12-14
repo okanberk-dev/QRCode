@@ -69,12 +69,12 @@ export default async function RegisterPage({
     ? [
         'Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı 14 gün boyunca açık',
         ...TRIAL_FACTS.tr.slice(1),
-        'Deneme bitince tek işletmeli hesap ücretsiz pakette devam eder',
+        'Deneme bitince ücretsiz Genel pakette devam edersiniz; modülleri tek tek eklersiniz',
       ]
     : [
         'Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are on for 14 days',
         ...TRIAL_FACTS.en.slice(1),
-        'After the trial, a single-business account continues on the free plan',
+        'After the trial you continue on the free General plan and add modules one by one',
       ];
 
   return (

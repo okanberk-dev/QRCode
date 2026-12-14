@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlanComparisonTable from '../src/components/marketing/PlanComparisonTable';
 import { keyDifferences } from '../src/components/marketing/home/HomePricing';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import type { PublicPlan } from '../src/lib/subscription-plans';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
@@ -78,8 +78,8 @@ test('comparison table: module rows follow moduleKeys', () => {
     'Var',
   ]);
   assert.deepEqual(rowCells(html, 'Müşteri listesi'), ['Var', 'Var', 'Var']);
-  // externalPlatforms has no row of its own; it drives the platform row.
-  assert.doesNotMatch(html, /Google dışı platformlar/);
+  // The other review platforms are a module row of their own (Genel model, §15.2).
+  assert.deepEqual(rowCells(html, 'Google dışındaki 9 yorum platformu (Yemeksepeti, Booking.com…)'), ['Var', 'Var', 'Var']);
 });
 
 test('comparison table: free column and extra-business row (an extra priced unlike the plan)', () => {
@@ -90,7 +90,8 @@ test('comparison table: free column and extra-business row (an extra priced unli
     createElement(PlanComparisonTable, { locale: 'tr', plans: withExtras, showFree: true }),
   );
   assert.match(html, />Ücretsiz</);
-  assert.match(html, />Yalnız Google</);
+  // Free column: Google only, the other platforms are off.
+  assert.deepEqual(rowCells(html, 'Google dışındaki 9 yorum platformu (Yemeksepeti, Booking.com…)'), ['Yok', 'Var', 'Var', 'Var']);
   assert.match(html, /En çok \+6 · ₺249\/ay/);
   // Free first, then the paid plans: the free plan has no modules.
   assert.deepEqual(rowCells(html, 'Pulse AI yanıt taslakları'), ['Yok', 'Yok', 'Var', 'Var']);

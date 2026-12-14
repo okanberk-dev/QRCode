@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildModuleOverview, type ModuleOverviewInput, type OverviewPlan } from '../src/lib/module-overview';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 
 /** "Modüller" page decisions (CLAUDE.md §5.2, §15.2). */
 
@@ -179,7 +179,7 @@ test('free plan and ended trial: locked, opens with a plan', () => {
     assert.equal(row(o, 'menu').note, 'Ücretli bir paket seçtiğinizde açılır; tüm ücretli paketlerde var.');
     assert.equal(row(o, 'loyalty').cta?.kind, 'buy');
   }
-  assert.equal(buildModuleOverview(input({ user: { plan: 'free', trialEndsAt: null } })).planName, 'Ücretsiz');
+  assert.equal(buildModuleOverview(input({ user: { plan: 'free', trialEndsAt: null } })).planName, 'Genel');
 });
 
 test('a free-plan owner with a leftover subscription row is still locked', () => {

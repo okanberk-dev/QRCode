@@ -562,8 +562,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           : 'Trial'
       : user.plan === 'free'
         ? isTr
-          ? 'Ücretsiz paket'
-          : 'Free plan'
+          ? 'Genel paket (ücretsiz)'
+          : 'General plan (free)'
         : user.planName && user.plan !== 'team' && user.plan !== 'expired'
           ? isTr
             ? `${user.planName} paketi`

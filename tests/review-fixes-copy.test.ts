@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES, businessLimitsSentence } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { cheapestPlanFor, plansFor, formatPlanPrice, type OfferPlan } from '../src/lib/plan-offer';
 import { BILLING_COPY } from '../src/lib/billing/billing-copy';
 
@@ -15,14 +16,15 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 /* ─── Finding 2: business limits include extra businesses ─── */
 
-test('business limits sentence: per business up to the self-serve cap, Franchise above', () => {
+test('business limits sentence: one business free, extra businesses up to the self-serve cap, Franchise above', () => {
   const tr = businessLimitsSentence('tr');
   const en = businessLimitsSentence('en');
-  assert.match(tr, /işletme başınadır/);
+  assert.match(tr, /bir işletme ücretsizdir/);
   assert.match(tr, new RegExp(`${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar`));
   assert.match(tr, /Franchise/);
-  assert.match(en, /per business/);
+  assert.match(en, /One business is free/);
   assert.match(en, /Franchise/);
+  assert.match(businessLimitsSentence('tr', '₺499'), /her ek işletme aylık ₺499 ile eklenir/);
 });
 
 test('multi-location page reads its limits from the catalog', () => {
@@ -38,7 +40,7 @@ test('multi-location page reads its limits from the catalog', () => {
 /* ─── Finding 3: the "from" price counts the extra businesses ─── */
 
 function offerPlan(key: 'starter' | 'growth' | 'scale', locale: 'tr' | 'en'): OfferPlan {
-  const c = PLAN_CATALOG.find((p) => p.key === key)!;
+  const c = LEGACY_PLAN_CATALOG.find((p) => p.key === key)!;
   return {
     id: key,
     name: locale === 'tr' ? c.nameTr : c.nameEn,
@@ -93,13 +95,11 @@ const BRANCH_TOOL_CLAIMS = [
   'branch tools',
 ];
 
-test('Büyüme bullets keep only the gated part (one loyalty card across branches)', () => {
-  const growth = PLAN_CATALOG.find((p) => p.key === 'growth')!;
-  assert.ok(growth.featuresTr.includes('Şubelerde ortak sadakat kartı'));
-  assert.ok(growth.featuresEn.includes('One loyalty card across your branches'));
-  assert.ok(growth.moduleKeys.includes('loyalty'), 'the shared card needs the loyalty module');
-  for (const line of [...growth.featuresTr, ...growth.featuresEn]) {
-    assert.ok(!/şube raporu|branch report|arası geçiş|switching/i.test(line), `ungated branch tool sold as Growth: ${line}`);
+test('catalog bullets never sell branch tools as a plan feature', () => {
+  for (const plan of PLAN_CATALOG) {
+    for (const line of [...plan.featuresTr, ...plan.featuresEn]) {
+      assert.ok(!/şube raporu|branch report|arası geçiş|switching/i.test(line), `ungated branch tool sold in ${plan.key}: ${line}`);
+    }
   }
 });
 
@@ -117,9 +117,6 @@ test('no surface sells branch switching or the branch report as a plan feature',
       assert.ok(!src.includes(claim), `${path}: ${claim}`);
     }
   }
-  const pricing = read('src/app/[locale]/pricing/page.tsx');
-  assert.ok(pricing.includes('işletmeler arası geçiş ve şube raporu her pakette açıktır'));
-  assert.ok(pricing.includes('switching between them and the branch report are open on every plan'));
 });
 
 /* ─── Finding 6: the plan picker does not promise the menu comes back published ─── */

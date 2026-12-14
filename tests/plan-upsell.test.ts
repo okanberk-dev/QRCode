@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveModuleLock, type ModuleLockInput } from '../src/lib/plan-upsell';
 import type { OfferPlan } from '../src/lib/plan-offer';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 
 const PLANS: OfferPlan[] = PLAN_CATALOG.map((c) => ({
   id: c.key,

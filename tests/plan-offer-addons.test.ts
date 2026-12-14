@@ -7,7 +7,7 @@ import {
   formatMoney,
   type AddonPlan,
 } from '../src/lib/plan-offer';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 
 /** Add-on module helpers (CLAUDE.md §5.2, §15.2). */
 

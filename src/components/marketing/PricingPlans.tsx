@@ -23,7 +23,6 @@ import {
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { moduleBody, moduleName } from '@/lib/module-addon-copy';
-import { FREE_TIER } from '@/lib/free-tier';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
 
 interface Props {
@@ -40,7 +39,7 @@ interface Props {
 /** Add-ons a public plan can carry (only card-paid plans that manage modules). */
 function planAddonOffers(p: PublicPlan, rows: readonly ModuleAddonRow[]): ModuleAddonOffer[] {
   return addonOffersForPlan(
-    { moduleKeys: p.moduleKeys, modulesManaged: p.moduleKeys.length > 0, paymentProvider: p.paymentProvider },
+    { moduleKeys: p.moduleKeys, modulesManaged: p.modulesManaged ?? p.moduleKeys.length > 0, paymentProvider: p.paymentProvider },
     rows,
   );
 }
@@ -83,10 +82,18 @@ const COPY = {
     addonChip: (name: string, price: string) => `${name} · ${price}/ay`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Seçtiğiniz ek modüller fiyata dahil: +${price}${yearly ? '/yıl' : '/ay'}`,
-    freeTitle: 'Ücretsiz paket',
-    freeBody:
-      '14 günlük deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder. Menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları için bir paket seçersiniz; verileriniz silinmez.',
+    flowTitle: 'Nasıl işler?',
+    flowSteps: [
+      { title: '14 gün tüm modüller açık', body: 'Kart istemeden deneyin: menü, Pulse AI, sadakat kartı, anketler ve diğer platformlar dahil.' },
+      { title: 'Sonra Genel pakette devam', body: 'Deneme bitince hesabınız ücretsiz Genel pakete geçer: tek işletme ve Google yönlendirmesi. Verileriniz silinmez.' },
+      { title: 'Modülleri tek tek ekleyin', body: 'Yalnız kullandığınız modül için ödersiniz; eklediğiniz modül tüm işletmelerinizde açılır.' },
+    ],
     freeCta: 'Ücretsiz başlayın',
+    freeBaseIncluded: (price: string, max: number) => `1 işletme ücretsiz. Ek işletme: ${price}/ay (en çok +${max}).`,
+    freeBasePick: 'Modül ya da işletme seçin',
+    freeBasePickNote: 'Genel paket ücretsizdir; yalnız seçtiğiniz modüller ve ek işletmeler ödenir.',
+    addonsTitleFree: 'Modül ekleyin',
+    addonsHintFree: 'İstediğiniz modülü seçin; aylık ödenir ve tüm işletmelerinizde açılır.',
     preInfo: {
       before: 'Ödemeye geçerek ',
       contract: 'Mesafeli Hizmet Sözleşmesi’ni',
@@ -151,10 +158,18 @@ const COPY = {
     addonChip: (name: string, price: string) => `${name} · ${price}/mo`,
     addonsIncluded: (price: string, yearly: boolean) =>
       `Your add-on modules are in the price: +${price}${yearly ? '/yr' : '/mo'}`,
-    freeTitle: 'Free plan',
-    freeBody:
-      'When the 14-day trial ends and you have one business, your account continues on the free plan. Choose a plan for the menu, Pulse AI, the loyalty card, surveys and other review platforms; your data is not deleted.',
+    flowTitle: 'How it works',
+    flowSteps: [
+      { title: 'Every module on for 14 days', body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys and other platforms included.' },
+      { title: 'Then the General plan', body: 'When the trial ends your account continues on the free General plan: one business and Google links. Your data is not deleted.' },
+      { title: 'Add modules one by one', body: 'Pay only for the modules you use; a module you add turns on for all your businesses.' },
+    ],
     freeCta: 'Start for free',
+    freeBaseIncluded: (price: string, max: number) => `1 business free. Extra business: ${price}/mo (up to +${max}).`,
+    freeBasePick: 'Pick a module or a business',
+    freeBasePickNote: 'The General plan is free; you pay only for the modules and extra businesses you pick.',
+    addonsTitleFree: 'Add a module',
+    addonsHintFree: 'Pick the modules you want; each is paid monthly and turns on for all your businesses.',
     preInfo: {
       before: 'By continuing to payment you accept the ',
       contract: 'Distance Services Agreement',
@@ -245,12 +260,17 @@ function extraUnitMonthly(p: PublicPlan): number | null {
 function checkoutAmount(p: PublicPlan, billing: Billing, extras: number, addonMonthlyTry = 0): number | null {
   if (p.paymentProvider !== 'paynkolay' || !p.checkout) return null;
   const amount = billing === 'yearly' ? p.checkout.yearlyTry : p.checkout.monthlyTry;
-  if (amount == null || amount <= 0) return null;
+  // Genel (free base) has 0 of its own; any other plan needs a price.
+  if (amount == null || amount < 0 || (amount === 0 && !p.freeBase)) return null;
   const addons = addonMonthlyTry > 0 ? (billing === 'yearly' ? addonYearlyPrice(addonMonthlyTry) : addonMonthlyTry) : 0;
-  if (extras <= 0) return amount + addons;
-  const unit = p.extraBusiness?.tryMonthly;
-  if (unit == null || extras > (p.extraBusiness?.max ?? 0)) return null;
-  return amount + extras * (billing === 'yearly' ? extraBusinessYearlyPrice(unit) : unit) + addons;
+  let total = amount + addons;
+  if (extras > 0) {
+    const unit = p.extraBusiness?.tryMonthly;
+    if (unit == null || extras > (p.extraBusiness?.max ?? 0)) return null;
+    total += extras * (billing === 'yearly' ? extraBusinessYearlyPrice(unit) : unit);
+  }
+  // Nothing picked on Genel = nothing to pay.
+  return total > 0 ? total : null;
 }
 
 /**
@@ -394,8 +414,11 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
   const maxSaving = savings.length > 0 ? Math.max(...savings) : 0;
   const uniformSaving = savings.length > 0 && savings.every((n) => n === savings[0]);
   const allTenForTwelve = savingPlans.length > 0 && savingPlans.every(isTenForTwelve);
-  const toggleBadge =
-    maxSaving > 0
+  // Genel has no own price, but its modules and extra businesses cost 10 months a year.
+  const freeBaseTenForTwelve = maxSaving === 0 && plans.some((p) => p.freeBase);
+  const toggleBadge = freeBaseTenForTwelve
+    ? copy.twoMonthsFree
+    : maxSaving > 0
       ? allTenForTwelve
         ? copy.twoMonthsFree
         : uniformSaving
@@ -497,7 +520,7 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
           // Add-on modules (CLAUDE.md §5.2, §15.2): chips for the modules this
           // plan does not include but sells; picks change the shown price and
           // go into the card payment link. A plan without card payment sells none.
-          const sellsByCard = p.paymentProvider === 'paynkolay' && (p.checkout?.monthlyTry ?? 0) > 0;
+          const sellsByCard = p.paymentProvider === 'paynkolay' && !!p.checkout && ((p.checkout.monthlyTry ?? 0) > 0 || p.freeBase === true);
           const addons = cardAddons({
             offers: sellsByCard ? planAddonOffers(p, addonRows) : [],
             chosen: chosenAddons[p.id],
@@ -741,9 +764,11 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                       aria-live="polite"
                       className={`text-right text-[15px] font-semibold tabular-nums ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
                     >
-                      {billing === 'monthly'
-                        ? copy.totalMonthly(copy.countUnit(businessTotal), fmt(monthly))
-                        : copy.totalYearly(copy.countUnit(businessTotal), fmt(yearlyTotal))}
+                      {(billing === 'monthly' ? monthly : yearlyTotal) <= 0
+                        ? `${copy.countUnit(businessTotal)} · ${copy.free}`
+                        : billing === 'monthly'
+                          ? copy.totalMonthly(copy.countUnit(businessTotal), fmt(monthly))
+                          : copy.totalYearly(copy.countUnit(businessTotal), fmt(yearlyTotal))}
                     </span>
                   </div>
                   {addonShownMonthly > 0 ? (
@@ -757,7 +782,9 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                   <p className={`mt-2 text-[12px] leading-[1.5] ${muted}`}>
                     {perBusiness
                       ? copy.perBusinessNote(fmt(unit), (p.maxBusinesses ?? 0) + extraMax)
-                      : `${copy.included(p.maxBusinesses)} ${copy.extraLine(fmt(unit), extraMax)}`}
+                      : p.freeBase && p.maxBusinesses === 1
+                        ? copy.freeBaseIncluded(fmt(unit), extraMax)
+                        : `${copy.included(p.maxBusinesses)} ${copy.extraLine(fmt(unit), extraMax)}`}
                     {keptExtras > minExtras
                       ? ` ${copy.keptNote(keptExtras)}`
                       : ownerMode && (needed ?? 0) > 0
@@ -796,10 +823,16 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                     id={`plan-${p.id}-addons`}
                     className={`text-[15px] font-semibold ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
                   >
-                    {copy.addonsTitle}
+                    {p.freeBase ? copy.addonsTitleFree : copy.addonsTitle}
                   </p>
                   <p className={`mt-1 text-[13px] leading-[1.5] ${muted}`}>
-                    {ownerMode && auth.account?.plan === 'trial' ? copy.addonsHintTrialOwner : trialView ? copy.addonsHintTrial : copy.addonsHint}
+                    {ownerMode && auth.account?.plan === 'trial'
+                      ? copy.addonsHintTrialOwner
+                      : p.freeBase
+                        ? copy.addonsHintFree
+                        : trialView
+                          ? copy.addonsHintTrial
+                          : copy.addonsHint}
                   </p>
                   <div
                     role="group"
@@ -882,6 +915,13 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                       ) : null}
                       {preInfo}
                     </>
+                  ) : p.freeBase && !tooSmall ? (
+                    <>
+                      <button type="button" disabled className={`${primaryClass} cursor-not-allowed opacity-60`}>
+                        {copy.freeBasePick}
+                      </button>
+                      <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>{copy.freeBasePickNote}</p>
+                    </>
                   ) : (
                     <Link
                       href={trialPrimary ? `${base}/contact` : primaryHref}
@@ -928,35 +968,41 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
         })}
       </div>
 
-      {/* Free plan (CLAUDE.md §15.2): not a fourth card. It is what a one-business
-          account keeps after the trial or a paid period ends without payment. */}
+      {/* How the modular pricing works (CLAUDE.md §15.2): trial with every module, then Genel, then modules one by one. */}
       <section
-        aria-labelledby="plan-free-title"
-        className="mt-6 rounded-[var(--rt-r-lg)] border border-[var(--rt-line)] bg-[var(--rt-cream)] p-6 sm:p-8 lg:flex lg:items-center lg:gap-10"
+        aria-labelledby="plan-flow-title"
+        className="mt-6 rounded-[var(--rt-r-lg)] border border-[var(--rt-line)] bg-[var(--rt-cream)] p-6 sm:p-8"
       >
-        <div className="min-w-0 lg:flex-1">
-          <h3 id="plan-free-title" className="text-[18px] font-semibold leading-[1.3] text-[#0A0A0A]">
-            {copy.freeTitle}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h3 id="plan-flow-title" className="text-[18px] font-semibold leading-[1.3] text-[#0A0A0A]">
+            {copy.flowTitle}
           </h3>
-          <p className="mt-2 max-w-[760px] text-[15px] leading-[1.6] text-[#525252]">{copy.freeBody}</p>
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-            {(locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr).map((feat) => (
-              <li key={feat} className="flex items-center gap-2 text-[14px] leading-[1.5] text-[#0A0A0A]">
-                <Check size={14} strokeWidth={2.5} className="shrink-0 text-[var(--rt-brand-700)]" aria-hidden="true" />
-                {feat}
-              </li>
-            ))}
-          </ul>
+          {visitorMode ? (
+            <Link
+              href={`${base}/auth/register`}
+              rel="nofollow"
+              className="rt-btn rt-btn--outline rt-btn--sm w-full shrink-0 sm:w-auto"
+            >
+              {copy.freeCta}
+            </Link>
+          ) : null}
         </div>
-        {visitorMode ? (
-          <Link
-            href={`${base}/auth/register`}
-            rel="nofollow"
-            className="rt-btn rt-btn--outline rt-btn--sm mt-6 w-full shrink-0 sm:w-auto lg:mt-0"
-          >
-            {copy.freeCta}
-          </Link>
-        ) : null}
+        <ol className="mt-5 grid gap-4 md:grid-cols-3">
+          {copy.flowSteps.map((step, i) => (
+            <li key={step.title} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[13px] font-semibold text-[#C6F24E]"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold leading-[1.4] text-[#0A0A0A]">{step.title}</span>
+                <span className="mt-1 block text-[14px] leading-[1.55] text-[#525252]">{step.body}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {maxCoverage > 0 && !plans.some((p) => p.contactSales) ? (

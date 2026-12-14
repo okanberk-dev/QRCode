@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { paynkolayAdvertised } from '@/lib/payment/paynkolay';
-import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
+import { extraBusinessYearlyPrice, isFreeBasePlanRow } from '@/lib/plan-catalog';
 import { addonYearlyPrice } from '@/lib/module-addons';
 
 /** Public-shaped subscription plan — locale projection applied. */
@@ -47,6 +47,14 @@ export interface PublicPlan {
   maxBusinesses: number | null;
   /** Plan modules (comparison table on /pricing). Empty when not managed. */
   moduleKeys: string[];
+  /** The plan decides the owner's module switches (and may sell add-on modules). */
+  modulesManaged?: boolean;
+  /**
+   * The free base plan (Genel, CLAUDE.md §15.2): no own price; the card
+   * payment covers only the add-on modules and extra businesses picked, so
+   * `checkout` holds 0 and a payment needs at least one of them.
+   */
+  freeBase?: boolean;
   /**
    * TRY prices for the Turkish page (what PayNKolay charges, discount
    * applied). Null on the English page or when the plan has no TRY price.
@@ -271,9 +279,16 @@ export function toPublicPlan(
     paymentProvider: row.paymentProvider === 'paynkolay' ? 'paynkolay' : 'manual',
     maxBusinesses: row.maxBusinesses,
     moduleKeys: row.modulesManaged ? row.moduleKeys : [],
+    modulesManaged: row.modulesManaged,
+    freeBase: isFreeBasePlanRow(row),
     tryPrices: isTr ? tryPricesFor(row) : null,
     // Buttons only appear once PayNKolay credentials are configured.
-    checkout: opts.checkoutEnabled === false || row.contactSales ? null : paynkolayCheckoutAmounts(row),
+    checkout:
+      opts.checkoutEnabled === false || row.contactSales
+        ? null
+        : isFreeBasePlanRow(row)
+          ? { monthlyTry: 0, yearlyTry: 0 }
+          : paynkolayCheckoutAmounts(row),
     extraBusiness: row.contactSales ? null : extraBusinessOffer(row),
     contactSales: row.contactSales === true,
   };
@@ -340,6 +355,8 @@ export function extraBusinessesAmount(
  * `priceYearlyTry`. Null when the plan is not a card-checkout plan.
  */
 function tryPricesFor(row: AdminPlanRow): PublicPlan['tryPrices'] {
+  // The free base plan (Genel) shows "Ücretsiz" in lira on the Turkish page.
+  if (isFreeBasePlanRow(row)) return { monthly: 0, listMonthly: 0, yearlyTotal: 0, yearlyMonthly: 0 };
   if (!(row.priceTry > 0)) return null;
   const monthly = resolveBillingAmount(row, 'monthly', 'TRY');
   const yearly = resolveBillingAmount(row, 'yearly', 'TRY');
@@ -363,11 +380,19 @@ export function paynkolayCheckoutAmounts(
   addonMonthlyTry = 0,
 ): { monthlyTry: number | null; yearlyTry: number | null } | null {
   // A contact-sales plan (Franchise) is billed by an admin, never by card.
-  if (plan.contactSales || plan.paymentProvider !== 'paynkolay' || !(plan.priceTry > 0)) return null;
+  if (plan.contactSales || plan.paymentProvider !== 'paynkolay') return null;
+  const freeBase = isFreeBasePlanRow(plan);
+  if (!freeBase && !(plan.priceTry > 0)) return null;
   const addons = Number.isInteger(addonMonthlyTry) && addonMonthlyTry > 0 ? addonMonthlyTry : 0;
   const offer = extraBusinessOffer(plan);
   // Extra businesses need a TL price; without one the checkout is refused, never undercharged.
   if (extraBusinesses > 0 && (offer?.tryMonthly == null || extraBusinesses > offer.max)) return null;
+  if (freeBase) {
+    // Genel: only the picked add-on modules and extra businesses are charged; nothing picked = nothing to pay.
+    const monthly = extraBusinessesAmount(offer, extraBusinesses, 'monthly', 'TRY') + addons;
+    const yearly = extraBusinessesAmount(offer, extraBusinesses, 'yearly', 'TRY') + addonYearlyPrice(addons);
+    return { monthlyTry: monthly > 0 ? monthly : null, yearlyTry: yearly > 0 ? yearly : null };
+  }
   const monthly = resolveBillingAmount(plan, 'monthly', 'TRY').amount;
   const yearly = resolveBillingAmount(plan, 'yearly', 'TRY').amount;
   return {

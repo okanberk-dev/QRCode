@@ -15,13 +15,16 @@
  *                 the module or covers the owner's businesses: no price, a
  *                 link to the meeting form (FRANCHISE_CONTACT_PATH).
  * - `contact`   — the owner's paid plan already includes the module (the
- *                 switch was turned off by hand) or no plan has it.
+ *                 switch was turned off by hand), no plan has it, or Genel
+ *                 sells it alone (the notice then puts the Modüller buy
+ *                 route first, src/components/dashboard/plan/module-notes.ts).
  * - `ask_owner` — team members cannot pay; the owner has to.
  * - `hidden`    — viewers see the read-only screen without a notice.
  */
 import {
   cheapestPlanFor,
   formatAddonPrice,
+  freeBasePlan,
   formatPlanPrice,
   plansFor,
   type AddonPrice,
@@ -105,10 +108,15 @@ export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
     !!input.ownerPlan.id &&
     cheapest?.id === input.ownerPlan.id;
   const offer = samePlan ? null : cheapest;
+  // Genel (the free base plan, CLAUDE.md §15.2) sells every module but Google
+  // replies one by one: the panel's buy route (Modüller, src/lib/module-overview.ts)
+  // is the answer, not a Franchise meeting.
+  const sellsAlone =
+    !cheapest && !currentPlanIncludes(input) && input.module !== 'googleReviews' && !!freeBasePlan(input.plans);
   // No plan with a price fits (the module is only in Franchise, or the owner
   // has more businesses than a card plan covers): the contact-sales plan.
   const meeting =
-    cheapest || currentPlanIncludes(input)
+    cheapest || currentPlanIncludes(input) || sellsAlone
       ? null
       : (plansFor(input.plans, { module: input.module }).find(
           (p) => p.contactSales && p.id !== input.ownerPlan?.id,

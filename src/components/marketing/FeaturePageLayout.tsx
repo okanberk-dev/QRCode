@@ -18,6 +18,7 @@ import {
   cheapestAddonRoute,
   cheapestPlanFor,
   formatAddonPrice,
+  formatMoney,
   formatPlanPrice,
   inEveryPlan,
   joinPlanNames,
@@ -385,18 +386,39 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
   } else if (note.everyPlan || (!note.module && !note.minBusinesses)) {
     const first = cheapestPlanFor(plans, {});
     if (!first) return null;
-    const price = formatPlanPrice(first, locale);
-    sentence = tr
-      ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler işletme başına ${price}/ay'dan başlar.`
-      : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month per business.`;
+    if (first.freeBase) {
+      // Genel (CLAUDE.md §15.2): the core features are free; modules are added one by one.
+      sentence = tr ? `Bu özellik ücretsiz ${first.name} pakette var.` : `This feature is in the free ${first.name} plan.`;
+    } else {
+      const price = formatPlanPrice(first, locale);
+      sentence = tr
+        ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler işletme başına ${price}/ay'dan başlar.`
+        : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month per business.`;
+    }
   } else {
     const matching = plansFor(plans, query);
-    if (matching.length === 0) return null;
+    // A module sold one by one on Genel (CLAUDE.md §5.2, §15.2).
+    const route = note.module
+      ? cheapestAddonRoute(plans, note.module, moduleAddonPrices(await getModuleAddonRows()))
+      : null;
+    if (matching.length === 0 && !route) return null;
     // Contact-sales plans (Franchise) have no list price; the "from" price
     // comes from the plans you can buy by card.
     const priced = matching.filter((p) => !p.contactSales);
     const franchise = matching.find((p) => p.contactSales) ?? null;
-    if (note.minBusinesses) {
+    if (note.minBusinesses && cheapestPlanFor(plans, {})?.freeBase) {
+      const base = cheapestPlanFor(plans, {})!;
+      const unit = base.extraBusiness ? (base.tryPrices ? base.extraBusiness.tryMonthly : base.extraBusiness.usdMonthly) : null;
+      const extra = unit ? formatMoney(unit, base.tryPrices ? 'TRY' : 'USD', locale) : null;
+      sentence = tr
+        ? `${base.name} pakette bir işletme ücretsizdir${extra ? `; her ek işletme aylık ${extra}` : ''}. ${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar kartla ödersiniz${franchise ? `; daha fazlası ya da franchise yapısı için ${franchise.name} görüşmesi planlayın` : ''}.`
+        : `One business is free on the ${base.name} plan${extra ? `; each extra business is ${extra}/month` : ''}. Pay by card for up to ${SELF_SERVE_MAX_BUSINESSES} businesses${franchise ? `; for more, or a franchise, book a ${franchise.name} meeting` : ''}.`;
+    } else if (route?.plan.freeBase && !note.minBusinesses) {
+      const price = formatAddonPrice(route.addon, locale);
+      sentence = tr
+        ? `Bu modülü ücretsiz ${route.plan.name} pakete aylık ${price} ile eklersiniz; eklediğiniz modül tüm işletmelerinizde açılır.`
+        : `Add this module to the free ${route.plan.name} plan for ${price}/month; it turns on for all your businesses.`;
+    } else if (note.minBusinesses) {
       const unit = cheapestPlanFor(plans, {});
       const unitPrice = unit ? formatPlanPrice(unit, locale) : null;
       sentence = tr
@@ -419,9 +441,6 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
       const price = formatPlanPrice(cheapest, locale);
       const many = matching.length > 1;
       // A smaller plan can also buy the module on its own (CLAUDE.md §5.2, §15.2).
-      const route = note.module
-        ? cheapestAddonRoute(plans, note.module, moduleAddonPrices(await getModuleAddonRows()))
-        : null;
       const addon = route
         ? tr
           ? `; ${route.plan.name} paketine de aylık ${formatAddonPrice(route.addon, locale)} ile eklenebilir`

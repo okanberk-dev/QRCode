@@ -230,7 +230,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
     if (
       force &&
       !window.confirm(
-        'Başlangıç, Büyüme ve Franchise paketlerinin adı, açıklaması, fiyatları, madde listesi, işletme sınırı, görüşmeli paket ayarı ve modülleri önerilen yapıya göre güncellenecek: Başlangıç ve Büyüme işletme başına fiyatlanır, Franchise fiyatı görüşmede belirlenir. İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Büyüme öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
+        'Genel ve Franchise paketleri önerilen yapıya göre güncellenecek (yoksa oluşturulacak): Genel ücretsizdir, modüller tek tek satılır ve ek işletme aylık ücretlidir; Franchise fiyatı görüşmede belirlenir. Başlangıç ve Büyüme satıştan kaldırılır (aboneleri kendi paketlerini yenileyebilir). İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Genel öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
       )
     ) {
       return;
@@ -736,7 +736,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                           }`}
                         >
                           PayNKolay
-                          {p.priceTry > 0 ? ` · ₺${p.priceTry}` : ' (TL fiyat eksik)'}
+                          {p.priceTry > 0 ? ` · ₺${p.priceTry}` : p.modulesManaged ? ' · ücretsiz temel paket' : ' (TL fiyat eksik)'}
                         </span>
                       </>
                     )}

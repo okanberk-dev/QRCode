@@ -5,7 +5,19 @@
  * page (src/lib/plan-offer.ts).
  */
 import { businessCountLabel } from '@/lib/plan-catalog';
-import { cheapestPlanFor, effectiveMonthlyPrice, formatPlanPrice, isPerBusinessPlan, type OfferPlan } from '@/lib/plan-offer';
+import {
+  addonPriceOn,
+  cheapestPlanFor,
+  effectiveMonthlyPrice,
+  formatAddonPrice,
+  formatPlanPrice,
+  freeBasePlan,
+  isPerBusinessPlan,
+  type AddonPlan,
+  type AddonPrice,
+  type OfferPlan,
+} from '@/lib/plan-offer';
+import { moduleBody, moduleName } from '@/lib/module-addon-copy';
 import type { PublicPlan } from '@/lib/subscription-plans';
 
 export type MailPlan = OfferPlan & Pick<PublicPlan, 'features' | 'isFeatured'>;
@@ -89,7 +101,17 @@ export interface UpgradeOffer {
   perBusiness?: boolean;
   /** What the plan adds over the entry tier: its pricing-page bullets without the "everything in" line. */
   gains: string[];
+  /**
+   * 'module': the Genel model (CLAUDE.md §15.2) — one module bought on its own
+   * (name and price are the module's). Absent = a plan.
+   */
+  kind?: 'plan' | 'module';
+  /** The suggested module (kind 'module'). */
+  moduleKey?: string;
 }
+
+/** Modules worth suggesting to a busy owner, in order (the first one they do not have yet). */
+const SUGGESTED_MODULES = ['pulseAi', 'loyalty'] as const;
 
 /**
  * The plan to suggest to an entry-tier owner: the cheapest active plan with
@@ -100,12 +122,37 @@ export function pickUpgradeOffer(
   currentPlanId: string | null,
   ownedBusinesses: number,
   locale: 'tr' | 'en',
+  /** Module prices (moduleAddonPrices) for the Genel model; empty = plans only. */
+  modulePrices: readonly AddonPrice[] = [],
+  /** Modules the owner already has (plan + add-ons). */
+  ownedModules: readonly string[] = [],
 ): UpgradeOffer | null {
   const target = cheapestPlanFor(
     plans.filter((p) => p.id !== currentPlanId && !p.contactSales && effectiveMonthlyPrice(p) > 0),
     { module: 'pulseAi', minBusinesses: Math.max(1, ownedBusinesses) },
   );
-  if (!target) return null;
+  if (!target) {
+    // Genel model: no priced plan includes the module; suggest the module itself.
+    const base = freeBasePlan(plans);
+    if (!base) return null;
+    for (const key of SUGGESTED_MODULES) {
+      if (ownedModules.includes(key)) continue;
+      const price = addonPriceOn(base as AddonPlan, key, modulePrices);
+      if (!price) continue;
+      const body = moduleBody(key, locale);
+      return {
+        planId: base.id,
+        name: moduleName(key, locale),
+        price: formatAddonPrice(price, locale),
+        maxBusinesses: null,
+        perBusiness: false,
+        gains: body ? [body] : [],
+        kind: 'module',
+        moduleKey: key,
+      };
+    }
+    return null;
+  }
   const gains = planHighlights(target.features, 4).items;
   if (gains.length === 0) return null;
   return {

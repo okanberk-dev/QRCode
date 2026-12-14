@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PricingPlans, { cardAddons, toggleAddon } from '../src/components/marketing/PricingPlans';
 import { MODULE_ADDON_CATALOG, addonOffersForPlan, type ModuleAddonRow } from '../src/lib/module-addons';
-import { PLAN_CATALOG } from '../src/lib/plan-catalog';
+import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import type { PublicPlan } from '../src/lib/subscription-plans';
 import { isEntryTierSubscription, type MailPlan } from '../src/lib/email/plan-offer-mail';
 import { applyLifecycleRules, toMailSubscription, type LifecycleIo } from '../src/lib/lifecycle-email-rules';

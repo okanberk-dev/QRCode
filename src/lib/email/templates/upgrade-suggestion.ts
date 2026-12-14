@@ -22,8 +22,8 @@ export interface UpgradeSuggestionParams {
   offer?: UpgradeOffer | null;
 }
 
-// Lifecycle email — Başlangıç (entry tier) sahibi + ≥50 puan → bir üst paket
-// önerisi (CLAUDE.md §21.34). Cooldown: 30 gün.
+// Lifecycle email — Genel paketteki (ücretsiz ya da modül alan) sahip + ≥50
+// puan → tek modül önerisi, önce Pulse AI (CLAUDE.md §21.34, §15.2). Cooldown: 30 gün.
 
 export async function renderUpgradeSuggestion(
   params: UpgradeSuggestionParams,
@@ -34,9 +34,13 @@ export async function renderUpgradeSuggestion(
   const offer = params.offer ?? null;
   const count = params.feedbackCount.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const subject = offer
-    ? isTr
-      ? `${offer.name} paketi ${params.restaurantName} için neler açar`
-      : `What ${offer.name} adds for ${params.restaurantName}`
+    ? offer.kind === 'module'
+      ? isTr
+        ? `${params.restaurantName} için ${offer.name}`
+        : `${offer.name} for ${params.restaurantName}`
+      : isTr
+        ? `${offer.name} paketi ${params.restaurantName} için neler açar`
+        : `What ${offer.name} adds for ${params.restaurantName}`
     : isTr
       ? `${params.restaurantName} için bir üst paket`
       : `The next plan for ${params.restaurantName}`;

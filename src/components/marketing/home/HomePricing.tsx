@@ -6,7 +6,7 @@ import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatPlanPrice 
 import { moduleAddonPrices } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { trialFactsLine } from '@/lib/company-constants';
-import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
+import { moduleName } from '@/lib/module-addon-copy';
 
 /**
  * Homepage pricing teaser (server component): one compact card per active
@@ -27,8 +27,11 @@ type Locale = 'tr' | 'en';
 
 const COPY = {
   tr: {
-    title: 'Paketler ve fiyatlar',
-    lead: 'QR geri bildirim akışı, yorum yönlendirme ve e-postayla yanıt her pakette vardır; paketler açtıkları modüllerle ayrılır, kartla ödenen paketlerde fiyat işletme başınadır.',
+    title: 'Ücretsiz başlayın, modülleri tek tek ekleyin',
+    lead: 'QR geri bildirim akışı, Google yönlendirmesi ve e-postayla yanıt ücretsiz Genel pakette. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek eklersiniz; yalnız kullandığınız için ödersiniz.',
+    free: 'Ücretsiz',
+    freeBaseBusinesses: (price: string) => `1 işletme ücretsiz · ek işletme ${price}/ay`,
+    modulesTitle: 'Modül fiyatları (aylık, KDV dahil)',
     perMonth: '/ay',
     perBusiness: '/ işletme / ay',
     vat: 'KDV dahil',
@@ -41,18 +44,20 @@ const COPY = {
     unlimited: 'Sınırsız şube',
     compare: 'Tüm özellikleri karşılaştırın',
     freeAfterTrial:
-      'Deneme bittiğinde tek işletmeniz varsa ücretsiz pakette devam edersiniz: tek işletme ve yalnız Google yönlendirmesi.',
+      '14 gün tüm modüller açık. Deneme bitince ücretsiz Genel pakette devam edersiniz; istediğiniz modülü o zaman eklersiniz.',
     includedWithExtras: (n: number, max: number) => `${n} işletme dahil · en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
     // No suffix after the amount: it is DB data and a suffix ('dan / 'den)
     // would follow its last digit.
-    addons: (price: string) =>
-      `Paketinizde olmayan bir modülü bir üst pakete geçmeden de ekleyebilirsiniz. En düşük modül fiyatı aylık ${price}.`,
-    core: [`QR geri bildirim ve ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme`, 'Geri bildirim kutusu ve e-postayla yanıt'],
+    addons: (price: string) => `Her modül ayrı satılır; en düşük modül fiyatı aylık ${price}.`,
+    core: ['QR geri bildirim ve Google yorum sayfasına yönlendirme', 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
   en: {
-    title: 'Plans and prices',
-    lead: 'The QR feedback flow, review links and e-mail replies are in every plan; plans differ by the modules they switch on, and card-paid plans are priced per business.',
+    title: 'Start free, add modules one by one',
+    lead: 'The QR feedback flow, Google links and e-mail replies are in the free General plan. Add the menu, Pulse AI, the loyalty card and other modules one by one; pay only for what you use.',
+    free: 'Free',
+    freeBaseBusinesses: (price: string) => `1 business free · extra business ${price}/mo`,
+    modulesTitle: 'Module prices (per month)',
     perMonth: '/mo',
     perBusiness: '/ business / mo',
     vat: 'VAT included',
@@ -65,13 +70,12 @@ const COPY = {
     unlimited: 'Unlimited branches',
     compare: 'Compare all features',
     freeAfterTrial:
-      'When the trial ends and you have one business, you continue on the free plan: one business and links to Google only.',
+      'Every module is on for 14 days. When the trial ends you continue on the free General plan and add the modules you want.',
     includedWithExtras: (n: number, max: number) =>
       `${n === 1 ? '1 business' : `${n} businesses`} included · up to +${max} extra`,
     everything: (name: string) => `Everything in ${name}`,
-    addons: (price: string) =>
-      `You can also add a module your plan does not include without moving up a plan, from ${price}/month.`,
-    core: [`QR feedback and links to ${REVIEW_PLATFORM_COUNT} review platforms`, 'Feedback inbox and e-mail replies'],
+    addons: (price: string) => `Each module is sold on its own, from ${price}/month.`,
+    core: ['QR feedback and links to your Google review page', 'Feedback inbox and e-mail replies'],
   },
 } as const;
 
@@ -91,8 +95,8 @@ const MODULE_LINES: { key: string; tr: string; en: string }[] = [
 
 export function keyDifferences(plan: PublicPlan, previous: PublicPlan | null, locale: Locale): string[] {
   const copy = COPY[locale];
-  // Plans that do not manage modules: the admin's own bullets.
-  if (plan.moduleKeys.length === 0) return plan.features.slice(0, 3);
+  // Plans without own modules (Genel), or the contact-sales plan right after Genel: the admin's own bullets.
+  if (plan.moduleKeys.length === 0 || (plan.contactSales && !previous)) return plan.features.slice(0, 3);
   const had = new Set(previous?.moduleKeys ?? []);
   const added = MODULE_LINES.filter((m) => plan.moduleKeys.includes(m.key) && !had.has(m.key)).map(
     (m) => m[locale],
@@ -189,17 +193,21 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
                           featured ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'
                         }`}
                       >
-                        {formatPlanPrice(plan, locale)}
+                        {plan.freeBase ? copy.free : formatPlanPrice(plan, locale)}
                       </span>
-                      <span className={`text-[15px] ${muted}`}>{perBusiness ? copy.perBusiness : copy.perMonth}</span>
+                      {plan.freeBase ? null : (
+                        <span className={`text-[15px] ${muted}`}>{perBusiness ? copy.perBusiness : copy.perMonth}</span>
+                      )}
                     </p>
-                    {plan.tryPrices ? <p className={`mt-1 text-[13px] ${muted}`}>{copy.vat}</p> : null}
+                    {plan.tryPrices && !plan.freeBase ? <p className={`mt-1 text-[13px] ${muted}`}>{copy.vat}</p> : null}
                   </div>
                 )}
                 <p className={`relative mt-5 text-[15px] font-semibold ${featured ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
                   {contact || plan.maxBusinesses == null
                     ? copy.unlimited
-                    : perBusiness
+                    : plan.freeBase && plan.maxBusinesses === 1 && unit != null
+                      ? copy.freeBaseBusinesses(formatAddonPrice({ monthlyTry: plan.extraBusiness?.tryMonthly ?? unit, monthlyUsd: plan.extraBusiness?.usdMonthly ?? null }, locale))
+                      : perBusiness
                       ? copy.upTo(plan.maxBusinesses + (plan.extraBusiness?.max ?? 0))
                       : plan.extraBusiness
                         ? copy.includedWithExtras(plan.maxBusinesses, plan.extraBusiness.max)
@@ -240,6 +248,22 @@ export default async function HomePricing({ locale }: { locale: Locale }) {
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p className="text-[15px] text-[#525252]">{trialFactsLine(locale)}</p>
           <p className="max-w-[640px] text-[14px] leading-[1.6] text-[#737373]">{copy.freeAfterTrial}</p>
+          {addons.length > 0 ? (
+            <div className="mt-2 w-full max-w-[880px]">
+              <p className="text-[14px] font-semibold text-[#0A0A0A]">{copy.modulesTitle}</p>
+              <ul className="mt-3 flex flex-wrap justify-center gap-2">
+                {addons.map((m) => (
+                  <li
+                    key={m.key}
+                    className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[#EDEDED] bg-white px-3.5 text-[13px] text-[#0A0A0A]"
+                  >
+                    <span>{moduleName(m.key, locale)}</span>
+                    <span className="font-semibold tabular-nums">{formatAddonPrice(m, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {cheapestAddon ? (
             <p className="max-w-[640px] text-[14px] leading-[1.6] text-[#737373]">
               {copy.addons(formatAddonPrice(cheapestAddon, locale))}

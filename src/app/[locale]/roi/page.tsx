@@ -10,6 +10,8 @@ import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqLis
 import CtaBand from '@/components/marketing/commercial/CtaBand';
 import { CONTAINER, CONTAINER_NARROW, SECTION_Y } from '@/components/marketing/commercial/styles';
 import { getActivePlans } from '@/lib/subscription-plans';
+import { getModuleAddonRows } from '@/lib/module-addons-server';
+import { moduleAddonPrices } from '@/lib/module-addons';
 import { roiPlanOptions, type RoiPlanOption } from '@/lib/roi/roi-plans';
 import type { Locale } from '@/lib/translations';
 import { TRIAL_FACTS } from '@/lib/company-constants';
@@ -187,8 +189,8 @@ export default async function RoiPage({
   // Real plan prices from the DB: monthly TL card price on the Turkish page,
   // USD list price on the English page (src/lib/roi/roi-plans.ts). If they
   // cannot be loaded, the calculator asks for the monthly cost instead.
-  const plans: RoiPlanOption[] = await getActivePlans(locale)
-    .then((all) => roiPlanOptions(all, locale))
+  const plans: RoiPlanOption[] = await Promise.all([getActivePlans(locale), getModuleAddonRows()])
+    .then(([all, rows]) => roiPlanOptions(all, locale, moduleAddonPrices(rows)))
     .catch((err: unknown) => {
       console.error('[roi] plans unavailable', err instanceof Error ? err.message : err);
       return [];

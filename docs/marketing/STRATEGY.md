@@ -22,17 +22,17 @@ yorumlara düzenli yanıt vermesini sağlar.**
   "Google işletme sağlığı" skorunu gösterir.
 - Rakiplerden farkı: tek ürün içinde QR geri bildirim, 10 yorum platformu
   bağlantısı, dijital menü, sadakat kartı ve anket; Türkçe arayüz ve destek;
-  kart istemeyen 14 günlük deneme ve süresi biten tek işletmeye ücretsiz paket.
+  kart istemeyen 14 günlük deneme, ardından ücretsiz Genel paket ve tek tek ücretli modüller.
 
 ## 2. İdeal müşteri
 
 | Segment | Tetikleyici | İlk değer | Uygun paket |
 |---|---|---|---|
-| Tek şubeli kafe / restoran | Google puanı düştü, rakip daha görünür | QR akışı + düşük puan e-postası + menü | Başlangıç |
-| Kuaför / güzellik | Randevu öncesi müşteri yorumlara bakıyor | Google profil sağlığı + yorum bağlantısı | Başlangıç, sadakat isterse modül |
-| Klinik | Hasta adres, saat ve yorumu Google'da arıyor | Profil kontrol listesi + özel geri bildirim | Başlangıç |
-| 2–3 şubeli işletme | Şubeler arasında fark görmek istiyor | İşletmeler tablosu, şube raporu, ortak sadakat kartı | Büyüme |
-| 4–30 şubeli zincir / grup | Merkezden takip, şube bazlı yetki | Tüm işletmelerde platform matrisi, ekip yetkileri | Büyüme + ek işletme ya da Zincir |
+| Tek şubeli kafe / restoran | Google puanı düştü, rakip daha görünür | QR akışı + düşük puan e-postası + menü | Genel + menü modülü |
+| Kuaför / güzellik | Randevu öncesi müşteri yorumlara bakıyor | Google profil sağlığı + yorum bağlantısı | Genel, sadakat isterse modül |
+| Klinik | Hasta adres, saat ve yorumu Google'da arıyor | Profil kontrol listesi + özel geri bildirim | Genel |
+| 2–3 şubeli işletme | Şubeler arasında fark görmek istiyor | İşletmeler tablosu, şube raporu, ortak sadakat kartı | Genel + ek işletme + sadakat |
+| 10+ şubeli zincir / grup | Merkezden takip, şube bazlı yetki | Tüm işletmelerde platform matrisi, ekip yetkileri | Franchise (görüşme) |
 
 Karar veren: işletme sahibi ya da işletme müdürü. Satın alma kararı genelde
 tek kişidedir; bu yüzden ürün kendi kendine kurulmalı, satış görüşmesi
@@ -57,35 +57,29 @@ gerektirmemelidir.
    çekim yok). Ödeme yapılmazsa tek işletmeli hesap **ücretsiz pakette**
    devam eder (tek işletme, yalnız Google yönlendirmesi); birden çok
    işletmede panel paket seçilene kadar kapanır. Veriler silinmez.
-6. **Genişleme**: ek işletme, modül eklentisi ya da bir üst paket.
+6. **Genişleme**: ek işletme, yeni modül ya da Franchise görüşmesi.
 
-## 4. Fiyat mantığı
+## 4. Fiyat mantığı (2026-12-14)
 
-| Paket | Aylık | Dahil işletme | Ek işletme | En çok |
+| Paket | Aylık | Dahil işletme | Ek işletme | Kartla en çok |
 |---|---|---|---|---|
-| Başlangıç | 499 TL ($10) | 1 | 500 TL/ay | 3 |
-| Büyüme | 999 TL ($20) | 3 | 500 TL/ay | 9 |
-| Zincir | 2.499 TL ($50) | 10 | 500 TL/ay | 30 |
+| Genel | Ücretsiz | 1 | 499 TL ($10)/ay | 10 |
+| Franchise | Görüşme | Sınırsız | — | — |
 
-- Yıllık ödeme = 10 ay ("2 ay ücretsiz"). Ek işletme yılda 5.000 TL.
-- **Modül eklentileri** (yalnız kartla ödenmiş pakete, aylık, hesabın tüm
-  işletmelerinde açılır): Pulse AI 249 TL, AI analitik 199 TL, sadakat
-  kartı 299 TL, anket 149 TL, dijital menü 149 TL, Google dışı yorum
-  platformları 99 TL. Google yorum yanıtı satılmaz (Google erişimine bağlı).
-  Pratikte eklenti yalnız **Başlangıç** için anlamlıdır: Büyüme ve Zincir
-  satılan modüllerin hepsini zaten içerir.
-- Basamaklar bilinçli: Başlangıç + 1 ek işletme = 999 TL = Büyüme (3 işletme
-  ve tüm AI modülleri). Başlangıç + 2 modül (ör. Pulse AI + sadakat) = 1.047
-  TL > Büyüme. Büyüme + 3 ek işletme = 2.499 TL = Zincir (10 işletme).
-  Mesaj: "Bir modül yetiyorsa ekleyin; ikinci modül ya da ikinci işletmede
-  Büyüme daha avantajlı." Fiyat sayfası ve panel bu karşılaştırmayı
-  göstermeli.
-- Deneme 14 gün, kart yok, Google yorum yanıtı dışındaki tüm modüller
-  açık. Ücretsiz paket, denemeyi ödemeye çeviremediğimiz tek işletmeleri
-  kaybetmememiz içindir: Google yönlendirmesi çalışmaya devam eder, paket
-  seçince modüller geri gelir.
-- Dönem ortasında paket, ek işletme ya da modül değişirse kalan günlerin
-  değeri yeni pakete gün olarak aktarılır.
+- Deneme 14 gün, kart yok; deneme süresince Google yorum yanıtı dışındaki
+  tüm modüller açık. Deneme bitince hesap ücretsiz Genel pakette devam eder:
+  QR, yorum akışı, Google profil analizi, uyarılar, yanıt, analitik.
+- **Modüller** tek tek, aylık (hesabın tüm işletmelerinde açılır): Pulse AI
+  249 TL, AI analitik 199 TL, sadakat kartı 299 TL, anket 149 TL, dijital
+  menü 149 TL, Google dışı 9 yorum platformu 99 TL. Fiyatlar yönetim
+  panelinden değişir. Google yorum yanıtı satılmaz (Google erişimine bağlı).
+- Yıllık ödeme = 10 ay ("2 ay ücretsiz"), modüller ve ek işletmeler için.
+- Mesaj: "Ücretsiz başlayın; yalnız kullandığınız modüle ödeyin." Deneme
+  sonu e-postası ve panel, kapanacak modülleri fiyatlarıyla gösterir.
+- Başlangıç ve Büyüme satıştan kalktı; mevcut aboneleri dönemleri sürdükçe
+  kendi paketini uzatabilir.
+- Dönem ortasında ek işletme ya da modül değişirse kalan günlerin değeri
+  yeni seçime gün olarak aktarılır.
 
 ## 5. Kanallar
 
@@ -154,8 +148,8 @@ gerektirmemelidir.
   panel metnini düzelt.
 
 **61–90 gün**
-- Deneme → ücretli dönüşümünü pakete göre incele; Başlangıç'ta modül
-  eklentisi alanlarla Büyüme'ye geçenleri karşılaştır.
+- Deneme → ilk modül dönüşümünü incele: hangi modül ilk alınıyor, Genel'de
+  kalanlar hangi modülü kullanıyordu.
 - İzinli ve gerçek bir müşteriyle ilk vaka çalışması (yalnız işletmenin kendi
   verisi, kohort ve dönem belirtilerek, §35.8).
 - Yıllık ödeme oranına bak; düşükse yenileme e-postalarında yıllık

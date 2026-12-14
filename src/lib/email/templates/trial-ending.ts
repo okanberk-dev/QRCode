@@ -27,6 +27,12 @@ export interface TrialEndingParams {
    * prices and bullets. The sender loads them; empty = no plan cards.
    */
   plans?: readonly MailPlan[];
+  /**
+   * Module prices (Genel model, CLAUDE.md §15.2): with a free base plan among
+   * `plans`, the mail lists each module and its monthly price instead of the
+   * plan cards. The sender loads them; empty = no list.
+   */
+  modules?: readonly { name: string; price: string }[];
 }
 
 export async function renderTrialEnding(
@@ -51,10 +57,10 @@ export async function renderTrialEnding(
       ? params.usage.avgRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : '—';
   const preheader = !hasUsage
-    ? (isTr ? 'Paketinizi seçin, kaldığınız yerden devam edin.' : 'Pick a plan and carry on where you left off.')
+    ? (isTr ? 'Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin.' : 'Add the modules you use and carry on where you left off.')
     : isTr
-      ? `${params.usage.reviews ?? 0} müşteri puanı · ${avgText} ortalama. Paketinizi seçin, kaldığınız yerden devam edin.`
-      : `${params.usage.reviews ?? 0} customer ratings · ${avgText} average. Pick a plan and carry on where you left off.`;
+      ? `${params.usage.reviews ?? 0} müşteri puanı · ${avgText} ortalama. Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin.`
+      : `${params.usage.reviews ?? 0} customer ratings · ${avgText} average. Add the modules you use and carry on where you left off.`;
 
   const baseAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
   const comparisonUrl = params.comparisonUrl ?? `${baseAppUrl}/${loc}/pricing`;
@@ -63,34 +69,34 @@ export async function renderTrialEnding(
     headerEyebrow: 'Faturalandırma · Hatırlatma',
     eyebrow: 'Deneme · ${daysLeft} gün kaldı',
     titleA: 'Denemeniz bitmek üzere',
-    titleB: 'Paketinizi seçin, kaldığınız yerden devam edin',
+    titleB: 'Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin',
     usageEyebrow: 'Deneme sürenizde',
     statReviews: 'müşteri puanı',
     statAvg: 'ortalama puan',
     statAi: 'Pulse AI yanıtı',
-    plansEyebrow: 'Paketler',
+    plansEyebrow: 'Modül fiyatları (aylık)',
     featuredBadge: 'Önerilen',
-    carryNote: 'Şimdi öderseniz kalan deneme günleriniz ücretli döneme eklenir; seçtiğiniz paketin özellikleri ödeme anında geçerli olur.',
+    carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: deneme sonuna kadar tüm modüller açık kalır, seçtiğiniz modüllerin dönemi deneme bitince başlar.',
     paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
-    dataNote: 'Deneme bitince tek işletmeli hesap ücretsiz pakette (yalnız Google) devam eder; birden çok işletmede panel, paket seçene kadar kapanır. Verileriniz silinmez.',
-    cta: 'Paketimi seç →',
-    comparisonLink: 'Paketleri karşılaştır',
+    dataNote: 'Deneme bitince tek işletmeli hesap ücretsiz Genel pakette (yalnız Google) devam eder; eklemediğiniz modüller kapanır. Birden çok işletmede panel, ek işletmeleri ödeyene kadar kapanır. Verileriniz silinmez.',
+    cta: 'Modülleri seç →',
+    comparisonLink: 'Fiyatları gör',
   } : {
     headerEyebrow: 'Billing · Reminder',
     eyebrow: 'Trial · ${daysLeft} days left',
     titleA: 'Your trial is almost over',
-    titleB: 'Pick a plan and carry on where you left off',
+    titleB: 'Add the modules you use and carry on where you left off',
     usageEyebrow: 'During your trial',
     statReviews: 'customer ratings',
     statAvg: 'average rating',
     statAi: 'Pulse AI replies',
-    plansEyebrow: 'Plans',
+    plansEyebrow: 'Module prices (monthly)',
     featuredBadge: 'Recommended',
-    carryNote: 'Pay now and your remaining trial days are added to the paid period; the plan’s features apply from the moment you pay.',
+    carryNote: 'Pay now and you keep your remaining trial days: every module stays on until the trial ends, and the period of the modules you pick starts then.',
     paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
-    dataNote: 'After the trial, a one-business account continues on the free plan (Google only); with more businesses the panel closes until you choose a plan. Your data is kept.',
-    cta: 'Pick my plan →',
-    comparisonLink: 'Compare plans',
+    dataNote: 'After the trial, a one-business account continues on the free General plan (Google only); modules you have not added turn off. With more businesses the panel closes until you pay for the extra ones. Your data is kept.',
+    cta: 'Pick modules →',
+    comparisonLink: 'See prices',
   };
 
   // DB-driven override + placeholder substitution. `${firstName}`,
@@ -173,8 +179,23 @@ export async function renderTrialEnding(
       </tr>
     </table>`;
   };
-  const plans = orderPlansForMail(params.plans ?? []);
-  const planCards = plans.map(planCard).join(spacer(12));
+  // Genel model: a free base plan sells every module one by one, so the mail lists module prices, not plans.
+  const freeBase = (params.plans ?? []).some((p) => p.freeBase === true);
+  const moduleList = freeBase ? params.modules ?? [] : [];
+  const plans = freeBase ? [] : orderPlansForMail(params.plans ?? []);
+  const moduleRows = moduleList
+    .map(
+      (m, i) => `
+      <tr>
+        <td style="padding:12px 0;${i > 0 ? `border-top:1px solid ${PULSE.n200};` : ''}font-family:${FONTS.body};font-size:14px;line-height:1.45;color:${PULSE.graphite};">${escapeHtml(m.name)}</td>
+        <td align="right" style="padding:12px 0;${i > 0 ? `border-top:1px solid ${PULSE.n200};` : ''}font-family:${FONTS.heading};font-size:15px;font-weight:600;white-space:nowrap;color:${PULSE.graphite};">${escapeHtml(m.price)}</td>
+      </tr>`,
+    )
+    .join('');
+  const moduleTable = moduleRows
+    ? `<div style="border:1px solid ${PULSE.n200};border-radius:16px;padding:6px 20px;"><table ${LC_TABLE} width="100%" style="width:100%;">${moduleRows}</table></div>`
+    : '';
+  const planCards = moduleTable || plans.map(planCard).join(spacer(12));
 
   const content = lcPage([
     lcHero({
@@ -217,7 +238,8 @@ export async function renderTrialEnding(
     footer: { locale, unsubText: isTr ? 'Faturalandırma maillerini ayarlamak için' : 'To adjust billing emails' },
   });
   const textStats = hasUsage ? stats.filter((s) => s.v !== '—').map((s) => `${s.v} ${s.k}`).join(' · ') : '';
-  const textPlans = plans
+  const textModules = moduleList.map((m) => `${m.name}: ${m.price}`).join('\n');
+  const textPlans = textModules || plans
     .map((p) => {
       const { items } = planHighlights(p.features, 3);
       const head = `${p.name}${p.isFeatured ? ` (${copyText.featuredBadge})` : ''}: ${formatPlanPrice(p, loc)} ${planPeriodLabel(p.maxBusinesses, loc, isPerBusinessPlan(p))}`;

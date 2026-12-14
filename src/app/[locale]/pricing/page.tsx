@@ -54,14 +54,14 @@ import type { Locale } from '@/lib/translations';
 
 const META = {
   tr: {
-    title: 'Fiyatlandırma: paketler ve 14 gün ücretsiz deneme',
+    title: 'Fiyatlandırma: ücretsiz Genel paket ve modül fiyatları',
     description:
-      'Buaze fiyatları işletme başınadır, franchise için görüşme planlanır. KDV dahil paketleri karşılaştırın; 14 gün ücretsiz deneyin, kredi kartı gerekmez.',
+      'Buaze’de 14 gün tüm modüller açık, sonra ücretsiz Genel paket. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek ekleyin; KDV dahil fiyatlar.',
   },
   en: {
-    title: 'Pricing: plans and a 14-day free trial',
+    title: 'Pricing: a free General plan and module prices',
     description:
-      'Buaze is priced per business, with a meeting for franchises. Compare the plans and try it free for 14 days with no credit card or automatic charge.',
+      'Every Buaze module is on for 14 days, then the free General plan. Add the menu, Pulse AI, the loyalty card and other modules one by one.',
   },
 } as const;
 
@@ -102,10 +102,10 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   if (locale === 'tr') {
     return {
       eyebrow: 'Fiyatlandırma',
-      title: 'Paketler ve fiyatlar',
-      lead: `Paketler açtıkları modüllerle ayrılır ve fiyat işletme başınadır${
-        menuEverywhere ? '; QR menü her pakette vardır' : ''
-      }. Franchise yapıları ve büyük zincirler için fiyatı görüşmede belirleriz. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
+      title: 'Fiyatlar: ücretsiz Genel paket, modüller tek tek',
+      lead: `14 gün tüm modüller açık. Deneme bitince hesabınız ücretsiz Genel pakette devam eder${
+        menuEverywhere ? '; QR menü dahil' : ''
+      }; istediğiniz modülü tek tek ekler, yalnız kullandığınız için ödersiniz. Franchise yapıları için fiyatı görüşmede belirleriz. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
       ticks: TRIAL_FACTS.tr,
       empty: {
         title: 'Paketler şu anda güncelleniyor',
@@ -114,11 +114,11 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         contact: 'Bize yazın',
       },
       paymentNote:
-        'Kartla ödemeden önce ücretsiz hesabınızı açın ve giriş yapın; ödeme PayNKolay’ın güvenli kart sayfasında, Türk lirası olarak alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz, dönem bitmeden panelden uzatırsınız.',
+        'Kartla ödemeden önce ücretsiz hesabınızı açın ve giriş yapın; ödeme PayNKolay’ın güvenli kart sayfasında, Türk lirası olarak alınır. Her ödeme seçtiğiniz modüller ve ek işletmeler için bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz, dönem bitmeden panelden uzatırsınız.',
       included: {
-        eyebrow: 'Her pakette',
-        title: 'Her pakette bulunanlar',
-        lead: 'Hangi paketi seçerseniz seçin, aşağıdaki özellikler hesabınızda açıktır.',
+        eyebrow: 'Genel pakette',
+        title: 'Ücretsiz Genel pakette olanlar',
+        lead: 'Deneme bitince de, hiçbir modül eklemeseniz de aşağıdaki özellikler hesabınızda açıktır.',
         items: [
           {
             icon: QrCode,
@@ -128,8 +128,8 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
           },
           {
             icon: Link2,
-            title: `${REVIEW_PLATFORM_COUNT} yorum platformu bağlantısı`,
-            body: 'Google’dan Booking.com’a kadar yorum sayfalarınızın bağlantılarını tek panelde tutun; bağlantılar her gün otomatik kontrol edilir.',
+            title: 'Google yorum bağlantısı',
+            body: `Google yorum sayfanızın bağlantısı her gün otomatik kontrol edilir. Yemeksepeti’nden Booking.com’a diğer ${REVIEW_PLATFORM_COUNT - 1} platformu modül olarak eklersiniz.`,
             href: '/integrations',
           },
           {
@@ -207,10 +207,10 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   }
   return {
     eyebrow: 'Pricing',
-    title: 'Plans and pricing',
-    lead: `Plans differ by the modules they switch on and are priced per business${
-      menuEverywhere ? '; the QR menu is in every plan' : ''
-    }. For franchises and large chains we agree the price in a meeting. Paying yearly gives you two months free.`,
+    title: 'Pricing: a free General plan, modules one by one',
+    lead: `Every module is on for 14 days. When the trial ends your account continues on the free General plan${
+      menuEverywhere ? ', QR menu included' : ''
+    }; add the modules you want one by one and pay only for those. For franchises and large chains we agree the price in a meeting. Paying yearly gives you two months free.`,
     ticks: TRIAL_FACTS.en,
     empty: {
       title: 'Plans are being updated',
@@ -221,9 +221,9 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
     paymentNote:
       'Before you pay by card, create your free account and sign in; payment is taken in Turkish lira on PayNKolay’s secure card page. Each payment opens one month or one year; your card is never charged automatically, you extend from the panel before the period ends.',
     included: {
-      eyebrow: 'In every plan',
-      title: 'Included in every plan',
-      lead: 'Whichever plan you choose, the following features are switched on in your account.',
+      eyebrow: 'In the General plan',
+      title: 'What the free General plan includes',
+      lead: 'After the trial, even without adding a module, the following features stay on in your account.',
       items: [
         {
           icon: QrCode,
@@ -233,8 +233,8 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         },
         {
           icon: Link2,
-          title: `Links to ${REVIEW_PLATFORM_COUNT} review platforms`,
-          body: 'Keep the links to your review pages, from Google to Booking.com, in one panel; every link is checked automatically each day.',
+          title: 'Google review link',
+          body: `Your Google review page link is checked automatically every day. The other ${REVIEW_PLATFORM_COUNT - 1} platforms, from Booking.com to Tripadvisor, are added as a module.`,
           href: '/integrations',
         },
         {
@@ -313,14 +313,12 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
 
 /** "Paketler arasındaki fark ne?" from the catalog (src/lib/plan-catalog.ts). */
 function planDifferenceAnswer(locale: 'tr' | 'en'): string {
-  const [starter, growth, scale] = (['starter', 'growth', 'scale'] as const).map(
-    (key) => PLAN_CATALOG.find((p) => p.key === key)!,
-  );
+  const [genel, scale] = (['genel', 'scale'] as const).map((key) => PLAN_CATALOG.find((p) => p.key === key)!);
   const n = SELF_SERVE_MAX_BUSINESSES;
   if (locale === 'tr') {
-    return `${starter.nameTr} paketi QR geri bildirim, ${REVIEW_PLATFORM_COUNT} yorum platformuna yönlendirme, uyarılar, e-postayla yanıt, analitik ve dijital QR menüyü kapsar. ${growth.nameTr} paketi bunlara Pulse AI yanıt taslaklarını, yapay zekâ içgörülerini, dijital sadakat kartını (şubelerde ortak kart dahil) ve anketleri ekler. İki pakette de fiyat işletme başınadır ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi sınırsız şube için Google yorumlarına panelden yanıtı (Google erişimi açıldığında), birebir kurulum desteğini ve öncelikli desteği ekler; fiyatı görüşmede şube sayınıza göre belirlenir. Birden çok işletmeniz olduğunda işletmeler arası geçiş ve şube raporu her pakette açıktır. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
+    return `${genel.nameTr} paketi ücretsizdir: QR geri bildirim, Google yorum sayfasına yönlendirme, uyarılar, e-postayla yanıt, analitik ve müşteri listesi. Dijital QR menü, Pulse AI yanıt taslakları, yapay zekâ içgörüleri, anketler, dijital sadakat kartı ve diğer ${REVIEW_PLATFORM_COUNT - 1} yorum platformu ayrı modüllerdir; her birini aylık ücretle tek tek eklersiniz ve eklediğiniz modül tüm işletmelerinizde açılır. Bir işletme ücretsizdir, ek işletmeler aylık ücretlidir ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi tüm modülleri, sınırsız şubeyi, Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve birebir kurulum desteğini kapsar; fiyatı görüşmede şube sayınıza göre belirlenir. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
   }
-  return `${starter.nameEn} covers QR feedback, links to ${REVIEW_PLATFORM_COUNT} review platforms, alerts, e-mail replies, analytics and the digital QR menu. ${growth.nameEn} adds Pulse AI reply drafts, AI insights, the digital loyalty card (one card can cover your branches) and surveys. Both are priced per business and can be paid by card for up to ${n} businesses. ${scale.nameEn} adds, for any number of branches, replying to Google reviews from the panel (once Google opens access), one-to-one onboarding and priority support; its price is agreed in a meeting, based on your branches. With more than one business, switching between them and the branch report are open on every plan. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
+  return `${genel.nameEn} is free: QR feedback, links to your Google review page, alerts, e-mail replies, analytics and the customer list. The digital QR menu, Pulse AI reply drafts, AI insights, surveys, the digital loyalty card and the other ${REVIEW_PLATFORM_COUNT - 1} review platforms are separate modules; you add each one for a monthly price, and a module you add turns on for all your businesses. One business is free; extra businesses have a monthly price and can be paid by card for up to ${n} businesses. ${scale.nameEn} includes every module, unlimited branches, replying to Google reviews from the panel (once Google opens access) and one-to-one onboarding; its price is agreed in a meeting, based on your branches. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
 }
 
 /**
@@ -356,7 +354,11 @@ function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string |
           contact ? ` For more branches or a franchise, book a ${contact.name} meeting.` : ''
         }`;
   const parts = offers.map((o) =>
-    o.perBusiness
+    o.plan.freeBase && o.plan.maxBusinesses === 1
+      ? locale === 'tr'
+        ? `${o.plan.name}: bir işletme ücretsiz, her ek işletme ${o.price}/ay, ${o.total} işletmeye kadar`
+        : `${o.plan.name}: one business free, ${o.price}/mo for each extra business, up to ${o.total} businesses`
+      : o.perBusiness
       ? locale === 'tr'
         ? `${o.plan.name}: işletme başına ${o.price}/ay, ${o.total} işletmeye kadar`
         : `${o.plan.name}: ${o.price}/mo per business, up to ${o.total} businesses`
@@ -365,8 +367,8 @@ function extraBusinessAnswer(plans: PublicPlan[], locale: 'tr' | 'en'): string |
         : `${o.plan.name}: ${o.price}/mo for each extra business, up to ${o.total} businesses`,
   );
   return locale === 'tr'
-    ? `Evet. Kartla ödenen paketlere işletme ekleyebilirsiniz (${parts.join('; ')}). ${tail}`
-    : `Yes. You can add businesses to the card-paid plans (${parts.join('; ')}). ${tail}`;
+    ? `Evet. İşletme ekleyebilirsiniz (${parts.join('; ')}). ${tail}`
+    : `Yes. You can add businesses (${parts.join('; ')}). ${tail}`;
 }
 
 /**
@@ -383,8 +385,8 @@ function moduleAddonAnswer(plans: PublicPlan[], rows: readonly ModuleAddonRow[],
   if (sold.length === 0) return null;
   const list = sold.map((m) => `${moduleName(m.key, locale)} ${formatAddonPrice(m, locale)}`).join(', ');
   return locale === 'tr'
-    ? `Evet. Paketinizde olmayan modülleri aylık ücretle hesabınıza ekleyebilirsiniz: ${list} (aylık, KDV dahil). Eklediğiniz modül tüm işletmelerinizde açılır. 14 günlük denemede bu modüller açıktır; deneme bitince paketinizde yoksa ücretlidir. Modülü paket kartında seçip paketle birlikte ödersiniz; paketiniz varsa Hesabım → Plan ve faturalama bölümünden de eklersiniz. Paketiniz sürerken modül eklemek yeni bir ödeme dönemi başlatır ve kullanmadığınız günlerin değeri yeni döneme eklenir. Yıllık ödemede modül de 10 ayın fiyatıdır.`
-    : `Yes. You can add modules your plan does not include for a monthly price: ${list} (per month). A module you add turns on for all your businesses. These modules are on during the 14-day trial; after it, they cost extra if your plan does not include them. Pick a module on a plan card and pay for it with the plan; with a plan already, you can also add it under Account → Plan & billing. Adding a module while your plan is running starts a new payment period and the value of the days you have not used carries over to it. With yearly payment a module also costs the price of 10 months.`;
+    ? `Evet. Modüller tek tek satılır: ${list} (aylık, KDV dahil). Eklediğiniz modül tüm işletmelerinizde açılır. 14 günlük denemede hepsi açıktır; deneme bitince ücretsiz Genel pakette devam edersiniz ve yalnız eklediğiniz modüller için ödersiniz. Modülü Genel paket kartında seçip kartla ödersiniz; panelde Modüller sayfasından ya da Hesabım → Plan ve faturalama bölümünden de eklersiniz. Dönem sürerken modül eklemek yeni bir ödeme dönemi başlatır ve kullanmadığınız günlerin değeri yeni döneme eklenir. Yıllık ödemede modül 10 ayın fiyatıdır.`
+    : `Yes. Modules are sold one by one: ${list} (per month). A module you add turns on for all your businesses. They are all on during the 14-day trial; after it you continue on the free General plan and pay only for the modules you add. Pick a module on the General plan card and pay by card; in the panel you can also add it from the Modules page or under Account → Plan & billing. Adding a module while a period is running starts a new payment period and the value of the days you have not used carries over to it. With yearly payment a module costs the price of 10 months.`;
 }
 
 /** ["Tek işletme", "Analitik raporlar"] → "Tek işletme, analitik raporlar". */
@@ -402,11 +404,11 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde tek işletmeniz varsa hesabınız ücretsiz pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları kapanır. Birden çok işletmeniz varsa devam etmek için bir paket seçersiniz. Verileriniz silinmez.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: tek işletme ve yalnız Google yönlendirmesi; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa devam etmek için ek işletmeleri ödersiniz. Verileriniz silinmez.',
       },
       {
-        q: 'Ücretsiz pakette neler var?',
-        a: `${featureSentence(FREE_TIER.featuresTr, 'tr')}. Dijital menü, Pulse AI, yapay zekâ içgörüleri, anketler, sadakat kartı ve Google dışındaki yorum platformları kapalıdır; bunlar için bir paket seçersiniz.`,
+        q: 'Ücretsiz Genel pakette neler var?',
+        a: `${featureSentence(FREE_TIER.featuresTr, 'tr')}. Dijital menü, Pulse AI, yapay zekâ içgörüleri, anketler, sadakat kartı ve Google dışındaki yorum platformları ayrı modüllerdir; istediğinizi aylık ücretle tek tek eklersiniz.`,
       },
       {
         q: 'Ödemeyi nasıl yapıyorum?',
@@ -414,17 +416,17 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
       },
       {
         q: 'Yıllık ödeme yapabilir miyim?',
-        a: 'Evet. Paket kartlarında “Yıllık”ı seçip kartla ödeyebilirsiniz; yıllık ödeme 12 ay yerine 10 ayın fiyatıdır.',
+        a: 'Evet. Fiyat kartında “Yıllık”ı seçip kartla ödeyebilirsiniz; modüller ve ek işletmeler için yıllık ödeme 12 ay yerine 10 ayın fiyatıdır.',
       },
       {
         q: 'Aboneliğimi nasıl bitiririm?',
-        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince tek işletmeniz varsa hesabınız ücretsiz pakette devam eder; birden çok işletmeniz varsa panel, bir paket seçene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
+        a: 'Otomatik çekim olmadığı için iptal etmeniz gerekmez. Dönemi uzatmazsanız, ödediğiniz dönem bitince modülleriniz kapanır ve tek işletmeniz varsa hesabınız ücretsiz Genel pakette devam eder; birden çok işletmeniz varsa panel, ek işletmeleri ödeyene kadar kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası’nda yer alır.',
       },
       ...(extras ? [{ q: 'Pakete işletme ekleyebilir miyim?', a: extras }] : []),
       ...(addons ? [{ q: 'Modülleri ayrı satın alabilir miyim?', a: addons }] : []),
       {
-        q: 'Dönem ortasında paketi değiştirirsem ne olur?',
-        a: 'Kartla ödediğiniz dönem sürerken paketi, işletme sayısını ya da ek modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün). Aynı paketi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
+        q: 'Dönem ortasında modül eklersem ya da çıkarırsam ne olur?',
+        a: 'Kartla ödediğiniz dönem sürerken modülleri ya da işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok 365 gün). Aynı seçimi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
       },
       {
         q: 'Verileri nasıl koruyorsunuz?',
@@ -435,7 +437,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
         a: `${SUPPORT_EMAIL} adresine ya da iletişim formuna yazabilirsiniz. ${SUPPORT_HOURS.tr} Yardım merkezinde Türkçe ve İngilizce rehberler bulunur.`,
       },
       {
-        q: 'Paketler arasındaki fark ne?',
+        q: 'Genel ve Franchise arasındaki fark ne?',
         a: planDifferenceAnswer('tr'),
       },
       {
@@ -447,11 +449,11 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Modules are on during the trial (except replying to Google reviews from the panel). When the trial ends and you have one business, your account continues on the free plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off. If you have more businesses, you choose a plan to continue. Your data is not deleted.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: one business and links to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, you pay for the extra ones to continue. Your data is not deleted.',
     },
     {
-      q: 'What does the free plan include?',
-      a: `${featureSentence(FREE_TIER.featuresEn, 'en')}. The digital menu, Pulse AI, AI insights, surveys, the loyalty card and review platforms other than Google are off; you choose a plan for them.`,
+      q: 'What does the free General plan include?',
+      a: `${featureSentence(FREE_TIER.featuresEn, 'en')}. The digital menu, Pulse AI, AI insights, surveys, the loyalty card and review platforms other than Google are separate modules; add the ones you want for a monthly price.`,
     },
     {
       q: 'How do I pay?',
@@ -459,17 +461,17 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
     },
     {
       q: 'Can I pay yearly?',
-      a: 'Yes. Choose “Yearly” on the plan cards and pay by card; a year costs the price of 10 months.',
+      a: 'Yes. Choose “Yearly” on the price card and pay by card; for modules and extra businesses a year costs the price of 10 months.',
     },
     {
       q: 'How do I end my subscription?',
-      a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, when the period you paid for ends and you have one business, your account continues on the free plan; with more businesses the panel closes until you choose a plan. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
+      a: 'There is no automatic charge, so there is nothing to cancel. If you do not extend, your modules turn off when the period you paid for ends; with one business your account continues on the free General plan, with more businesses the panel closes until you pay for the extra ones. Your data is not deleted. Refund terms are set out in the Refund and Cancellation Policy.',
     },
     ...(extras ? [{ q: 'Can I add businesses to a plan?', a: extras }] : []),
     ...(addons ? [{ q: 'Can I buy modules on their own?', a: addons }] : []),
     {
-      q: 'What happens if I change plan in the middle of a period?',
-      a: 'If you change plan, the number of businesses or your add-on modules while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days). If you pay for the same plan again, the new period is added to the end of the current one.',
+      q: 'What happens if I add or remove a module in the middle of a period?',
+      a: 'If you change your modules or the number of businesses while a card-paid period is running, the value of the days you have not used is added to the new period as extra days (up to 365 days). If you pay for the same choice again, the new period is added to the end of the current one.',
     },
     {
       q: 'How do you protect data?',
@@ -480,7 +482,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
       a: `Write to ${SUPPORT_EMAIL} or use the contact form. ${SUPPORT_HOURS.en} The help center has guides in Turkish and English.`,
     },
     {
-      q: 'How do the plans differ?',
+      q: 'How do General and Franchise differ?',
       a: planDifferenceAnswer('en'),
     },
     {
@@ -501,7 +503,8 @@ function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: strin
   const usd = locale === 'en';
   const currency = usd ? 'USD' : 'TRY';
   return (usd ? pagePlans : tryPlans)
-    .filter((p) => (usd ? effectiveMonthlyPrice(p) > 0 : p.tryPrices && effectiveMonthlyPrice(p) > 0))
+    // Genel is listed as a free offer (price 0); Franchise has no list price.
+    .filter((p) => p.freeBase || (usd ? effectiveMonthlyPrice(p) > 0 : p.tryPrices && effectiveMonthlyPrice(p) > 0))
     .map((p) => {
       const price = effectiveMonthlyPrice(p);
       return {
