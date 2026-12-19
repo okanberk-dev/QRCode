@@ -151,8 +151,8 @@ const COPY: Record<PlanModuleKey, { tr: { name: string; description: string }; e
     en: { name: 'AI analytics', description: 'Finds review themes and a weekly insight with AI.' },
   },
   menu: {
-    tr: { name: 'Dijital menü', description: 'QR ile açılan menü; 12 stil ve ürün analitiği.' },
-    en: { name: 'Digital menu', description: 'A menu opened by QR code, with 12 styles and item analytics.' },
+    tr: { name: 'Dijital menü', description: 'QR ile açılan menü; hazır tasarım ve ürün analitiği.' },
+    en: { name: 'Digital menu', description: 'A menu opened by QR code, with a ready-made design and item analytics.' },
   },
   surveys: {
     tr: { name: 'Anketler', description: 'Müşterilerinize kısa anketler açın, sonuçları panelde görün.' },

@@ -1,231 +1,143 @@
-// menu-design-final.md §5, §7.1, §7.4, §7.5 (R1–R14, R17) — presets, reader,
-// normaliser and the pure resolver.
+// Menu designs: the catalogue, the stored-value reader / normaliser and the
+// resolver (src/lib/menu-design.ts), and the "Mavi" design's colour roles
+// (src/lib/menu-designs/mavi.ts).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { contrastRatio } from '../src/lib/qr-colors';
-import { MENU_THEMES } from '../src/lib/validations';
 import {
-  MENU_FONT_STACKS, MENU_KNOB_KEYS, MENU_PRESET_LABELS, MENU_PRESET_ORDER, MENU_PRESETS, MENU_TAGLINE_MAX,
-  MENU_TYPEFACES, PRESETS, STYLE_VALUE_RE, TYPEFACES, countOverrides, designKey, effectivePresetId,
-  normalizeMenuDesign, readMenuDesign, resolveMenuDesign, sanitizeTagline, type MenuDesign,
+  DEFAULT_MENU_DESIGN, MENU_DESIGNS, MENU_DESIGN_IDS, MENU_DESIGN_ORDER, MENU_FONT_STACKS, STYLE_VALUE_RE,
+  countOverrides, defaultOptions, designIdOf, designKey, normalizeMenuDesign, readMenuDesign, resolveMenuDesign,
+  sanitizeTagline,
 } from '../src/lib/menu-design';
+import { MAVI_DEFAULT_ACCENT, MAVI_PAPERS, maviFill } from '../src/lib/menu-designs/mavi';
 
-const base = { menuAccentColor: null, primaryColor: '#1a73e8', menuDesign: null, hasCover: false };
-const resolve = (over: Partial<Parameters<typeof resolveMenuDesign>[0]> & { menuTheme: string }) =>
-  resolveMenuDesign({ ...base, ...over });
+const HEX = /^#[0-9A-F]{6}$/;
 
-// ─── reader ─────────────────────────────────────────────────────────────────
-
-test('readMenuDesign: rejects non-designs, never throws', () => {
-  for (const raw of [undefined, null, 0, 'x', true, [], [{ v: 1, preset: 'classic' }], { v: 2, preset: 'classic' },
-    { v: '1', preset: 'classic' }, { v: 1 }, { v: 1, preset: 'bogus' }, { v: 1, preset: '__proto__' }]) {
-    assert.equal(readMenuDesign(raw), null, JSON.stringify(raw));
+test('catalogue: every id has a definition, a gallery place and sane options', () => {
+  assert.deepEqual([...MENU_DESIGN_ORDER].sort(), [...MENU_DESIGN_IDS].sort());
+  assert.ok(MENU_DESIGN_IDS.includes(DEFAULT_MENU_DESIGN));
+  for (const id of MENU_DESIGN_IDS) {
+    const def = MENU_DESIGNS[id];
+    assert.equal(def.id, id);
+    assert.match(def.defaultAccent, HEX);
+    assert.ok(def.label.tr && def.label.en && def.vibe.tr && def.vibe.en && def.summary.tr && def.summary.en);
+    const keys = new Set<string>();
+    for (const opt of def.options) {
+      assert.ok(!keys.has(opt.key), `${id}.${opt.key} is unique`);
+      keys.add(opt.key);
+      assert.ok(opt.values.length >= 2, `${id}.${opt.key} offers a choice`);
+      assert.ok(opt.values.some((v) => v.id === opt.default), `${id}.${opt.key} default is a value`);
+      assert.equal(new Set(opt.values.map((v) => v.id)).size, opt.values.length);
+      for (const v of opt.values) assert.ok(v.label.tr && v.label.en);
+    }
   }
-  const hostile = { get v() { throw new Error('boom'); } };
-  assert.equal(readMenuDesign(hostile), null);
 });
 
-test('readMenuDesign: keeps valid knobs, drops invalid knobs + unknown keys, sanitises the tagline', () => {
-  assert.deepEqual(
-    readMenuDesign({ v: 1, preset: 'sokak', density: 'airy', surface: 'pink', corners: 'round', css: 'x', tagline: '  Ev\n yapımı lezzet ' }),
-    { v: 1, preset: 'sokak', density: 'airy', corners: 'round', tagline: 'Ev yapımı lezzet' },
-  );
-  assert.deepEqual(readMenuDesign({ v: 1, preset: 'classic', tagline: 'a'.repeat(81) }), { v: 1, preset: 'classic' });
-  assert.deepEqual(readMenuDesign({ v: 1, preset: 'classic', tagline: 42 }), { v: 1, preset: 'classic' });
+test('readMenuDesign: v2 kept, unknown options and keys dropped, never throws', () => {
+  assert.deepEqual(readMenuDesign({ v: 2, design: 'mavi', options: { paper: 'cream', bogus: 'x', items: 'grid' }, extra: 1 }), {
+    v: 2, design: 'mavi', options: { paper: 'cream' },
+  });
+  assert.deepEqual(readMenuDesign({ v: 2, design: 'mavi', tagline: ' Taze\n' }), { v: 2, design: 'mavi', tagline: 'Taze' });
+  for (const bad of [null, undefined, 1, 'x', [], { v: 3, design: 'mavi' }, { v: 2, design: 'classic' }, { v: 2 }]) {
+    assert.equal(readMenuDesign(bad), null, JSON.stringify(bad));
+  }
+  const throwing = { get v() { throw new Error('boom'); } };
+  assert.equal(readMenuDesign(throwing), null);
 });
 
-test('sanitizeTagline: control chars, separators, length', () => {
-  assert.equal(sanitizeTagline('A\u0000B​C\tD\r\nE F'), 'A B C D E F');
+test('readMenuDesign: a retired v1 preset row renders the default design, keeping its tagline', () => {
+  assert.equal(readMenuDesign({ v: 1, preset: 'sokak', density: 'airy' }), null);
+  assert.deepEqual(readMenuDesign({ v: 1, preset: 'noir', tagline: '1987’den beri' }), {
+    v: 2, design: DEFAULT_MENU_DESIGN, tagline: '1987’den beri',
+  });
+});
+
+test('normalizeMenuDesign: defaults dropped, canonical order, default design alone is null', () => {
+  assert.equal(normalizeMenuDesign(null), null);
+  assert.equal(normalizeMenuDesign({ v: 2, design: 'mavi' }), null);
+  assert.equal(normalizeMenuDesign({ v: 2, design: 'mavi', options: { paper: 'paper', items: 'auto' } }), null);
+  const n = normalizeMenuDesign({ v: 2, design: 'mavi', options: { case: 'asis', paper: 'cream', photos: 'mono', x: 'y' } });
+  assert.deepEqual(n, { v: 2, design: 'mavi', options: { paper: 'cream', case: 'asis' } });
+  assert.deepEqual(Object.keys(n?.options ?? {}), ['paper', 'case']);
+  assert.equal(countOverrides(n), 2);
+  assert.equal(designKey({ v: 2, design: 'mavi', options: { case: 'asis', paper: 'cream' } }), designKey(n));
+  assert.equal(designIdOf(null), DEFAULT_MENU_DESIGN);
+});
+
+test('sanitizeTagline keeps joined emoji and ZWNJ, strips bidi controls, caps length', () => {
+  assert.equal(sanitizeTagline('Şef 🧑‍🍳 önerir'), 'Şef 🧑‍🍳 önerir');
+  assert.equal(sanitizeTagline('a\u202Eb'), 'a b');
+  assert.equal(sanitizeTagline('x'.repeat(81)), null);
   assert.equal(sanitizeTagline('   '), null);
-  assert.equal(sanitizeTagline('\u0007'), null);
-  assert.equal(sanitizeTagline(null), null);
-  assert.equal(sanitizeTagline('<b>x</b>'), '<b>x</b>'); // plain text; React escapes it
-  assert.equal(sanitizeTagline('ı'.repeat(MENU_TAGLINE_MAX)), 'ı'.repeat(MENU_TAGLINE_MAX));
-  assert.equal(sanitizeTagline('ı'.repeat(MENU_TAGLINE_MAX + 1)), null);
-  assert.equal(sanitizeTagline('Café'), 'Café'); // NFC
 });
 
-// ─── normaliser ─────────────────────────────────────────────────────────────
+test('resolveMenuDesign: defaults, owner options, logo-only options fall back without a logo', () => {
+  const plain = resolveMenuDesign({ menuAccentColor: null, menuDesign: null });
+  assert.equal(plain.designId, 'mavi');
+  assert.deepEqual(plain.options, defaultOptions('mavi'));
+  assert.equal(plain.accent, MAVI_DEFAULT_ACCENT);
+  assert.equal(plain.themeColor, MAVI_DEFAULT_ACCENT);
 
-test('normalizeMenuDesign: legacy look → null, defaults dropped, tagline kept, canonical order', () => {
-  assert.equal(normalizeMenuDesign('classic', null), null);
-  assert.equal(normalizeMenuDesign('classic', { v: 1, preset: 'classic' }), null);
-  assert.equal(normalizeMenuDesign('classic', { v: 1, preset: 'classic', surface: 'white', items: 'list' }), null);
-  assert.equal(normalizeMenuDesign('classic', { v: 1, preset: 'classic', tagline: '   ' }), null);
-  assert.deepEqual(normalizeMenuDesign('modern', { v: 1, preset: 'sokak' }), { v: 1, preset: 'sokak' });
-  const out = normalizeMenuDesign('classic', {
-    tagline: ' Ev ', badges: 'quiet', surface: 'white', density: 'airy', preset: 'classic', v: 1,
-  } as MenuDesign);
-  assert.deepEqual(out, { v: 1, preset: 'classic', density: 'airy', badges: 'quiet', tagline: 'Ev' });
-  assert.deepEqual(Object.keys(out!), ['v', 'preset', 'density', 'badges', 'tagline']);
+  const withLogoChoice = { v: 2, design: 'mavi', options: { brand: 'logo' } };
+  assert.equal(resolveMenuDesign({ menuAccentColor: null, menuDesign: withLogoChoice }).options.brand, 'name');
+  assert.equal(resolveMenuDesign({ menuAccentColor: null, menuDesign: withLogoChoice, hasLogo: true }).options.brand, 'logo');
+
+  const cream = resolveMenuDesign({ menuAccentColor: '#abc', menuDesign: { v: 2, design: 'mavi', options: { paper: 'cream', case: 'asis' } } });
+  assert.equal(cream.accent, '#AABBCC');
+  assert.equal(cream.style['--m-bg'], MAVI_PAPERS.cream);
+  assert.equal(cream.style['--m-case'], 'none');
 });
 
-test('designKey: order-independent; null → "null"', () => {
-  const a: MenuDesign = { v: 1, preset: 'classic', density: 'airy', surface: 'ink', tagline: 'x' };
-  const b = { tagline: 'x', surface: 'ink', density: 'airy', preset: 'classic', v: 1 } as MenuDesign;
-  assert.equal(designKey(a), designKey(b));
-  assert.equal(designKey(null), 'null');
-  assert.notEqual(designKey(a), designKey({ ...a, density: 'compact' }));
-});
-
-test('effectivePresetId + countOverrides', () => {
-  assert.equal(effectivePresetId('modern', { v: 1, preset: 'sokak' }), 'sokak');
-  assert.equal(effectivePresetId('classic', { v: 1, preset: 'sokak' }), 'classic');
-  assert.equal(effectivePresetId('bogus', { v: 1, preset: 'sokak' }), 'classic');
-  assert.equal(effectivePresetId('bistro', null), 'bistro');
-  assert.equal(countOverrides(null), 0);
-  assert.equal(countOverrides({ v: 1, preset: 'classic', tagline: 'x' }), 0);
-  assert.equal(countOverrides({ v: 1, preset: 'classic', density: 'airy', price: 'mono' }), 2);
-});
-
-// ─── parity ─────────────────────────────────────────────────────────────────
-
-test('parity: themes, presets, order, labels, knob enums', () => {
-  for (const theme of MENU_THEMES) assert.equal(PRESETS[theme].family, theme);
-  for (const id of MENU_PRESETS) {
-    assert.ok((MENU_THEMES as readonly string[]).includes(PRESETS[id].family), id);
-    const l = MENU_PRESET_LABELS[id];
-    assert.ok(l.tr && l.en && l.vibeTr && l.vibeEn, id);
-    for (const key of MENU_KNOB_KEYS) {
-      assert.equal(readMenuDesign({ v: 1, preset: id, [key]: PRESETS[id].knobs[key] })?.[key], PRESETS[id].knobs[key], `${id}.${key}`);
-    }
-  }
-  assert.deepEqual([...MENU_PRESET_ORDER].sort(), [...MENU_PRESETS].sort());
-  assert.equal(new Set(MENU_PRESET_ORDER).size, MENU_PRESETS.length);
-});
-
-test('typeface stacks: OFL only, every var() has a fallback, generic family last', () => {
-  for (const key of MENU_TYPEFACES) {
-    for (const stack of [TYPEFACES[key].display, TYPEFACES[key].body]) {
-      assert.doesNotMatch(stack, /clash/i, key);
-      assert.doesNotMatch(stack, /--font-heading/, key);
-      assert.doesNotMatch(stack, /var\(--[a-z0-9-]+\s*\)/, `${key}: var() without fallback`);
-      assert.match(stack, /(sans-serif|serif|monospace)$/, key);
-    }
-  }
-  for (const stack of MENU_FONT_STACKS) assert.doesNotMatch(stack, /clash|--font-heading/i);
-});
-
-// ─── resolver ───────────────────────────────────────────────────────────────
-
-test('R1: classic with the default blue', () => {
-  const d = resolve({ menuTheme: 'classic' });
-  assert.equal(d.presetId, 'classic');
-  assert.equal(d.colors.accent, '#1A73E8');
-  assert.deepEqual([d.colors.accentText, d.colors.accentUi, d.colors.accentFill], ['#1A73E8', '#1A73E8', '#1A73E8']);
-  assert.equal(d.colors.onAccent, '#FFFFFF');
-  assert.equal(d.colors.banner, '#1A73E8');
-  assert.equal(d.colors.onBanner, '#FFFFFF');
-  assert.equal(d.themeColor, '#1A73E8');
-  assert.deepEqual(d.adjusted, { text: false, ui: false, fill: false, banner: false });
-  assert.equal(d.structure.header, 'banner');
-  assert.equal(d.knobs.surface, 'white');
-});
-
-test('R2: classic with lime', () => {
-  const d = resolve({ menuTheme: 'classic', menuAccentColor: '#C6F24E' });
-  assert.equal(d.colors.accentText, '#677E29');
-  assert.equal(d.colors.accentUi, '#738C2D');
-  assert.equal(d.colors.accentFill, '#C6F24E');
-  assert.equal(d.colors.onAccent, '#141210');
-  assert.equal(d.colors.accentEdge, '#738C2D');
-  assert.equal(d.adjusted.text, true);
-  assert.equal(d.adjusted.fill, false);
-});
-
-test('R3: bistro (cream) with lime → ink pill, lime text', () => {
-  const d = resolve({ menuTheme: 'bistro', menuAccentColor: '#C6F24E' });
-  assert.equal(d.colors.accentFill, '#241D14');
-  assert.equal(d.colors.onAccent, '#C6F24E');
-  assert.equal(d.adjusted.fill, true);
-});
-
-test('R4: gastronomy (ink) with black', () => {
-  const d = resolve({ menuTheme: 'gastronomy', menuAccentColor: '#0A0A0A' });
-  assert.deepEqual(
-    [d.colors.accentText, d.colors.accentUi, d.colors.accentFill, d.colors.onAccent],
-    ['#808080', '#6C6C6C', '#626262', '#FFFFFF'],
-  );
-});
-
-test('R5: classic with violet nudges the fill', () => {
-  const d = resolve({ menuTheme: 'classic', menuAccentColor: '#8B5CF6' });
-  assert.equal(d.colors.accentFill, '#8D5FF6');
-  assert.equal(d.colors.onAccent, '#141210');
-  assert.ok(contrastRatio(d.colors.onAccent, d.colors.accentFill) >= 4.5);
-});
-
-test('R6–R8: #RGB expansion, invalid colours, invalid theme', () => {
-  assert.deepEqual(
-    resolve({ menuTheme: 'classic', menuAccentColor: '#abc' }),
-    resolve({ menuTheme: 'classic', menuAccentColor: '#AABBCC' }),
-  );
-  assert.equal(resolve({ menuTheme: 'classic', menuAccentColor: 'nope', primaryColor: 'x' }).colors.accent, '#1A73E8');
-  assert.equal(resolve({ menuTheme: 'classic', menuAccentColor: '', primaryColor: '#123' }).colors.accent, '#112233');
-  const bogus = resolve({ menuTheme: 'bogus' });
-  assert.equal(bogus.family, 'classic');
-  assert.equal(bogus.presetId, 'classic');
-});
-
-test('R9–R10: preset of the family vs a mismatched preset', () => {
-  const sokak = resolve({ menuTheme: 'modern', menuDesign: { v: 1, preset: 'sokak' } });
-  assert.equal(sokak.presetId, 'sokak');
-  assert.equal(sokak.knobs.surface, 'stone');
-  assert.equal(sokak.knobs.items, 'feature');
-  const mismatch = resolve({ menuTheme: 'classic', menuDesign: { v: 1, preset: 'sokak', density: 'airy', tagline: 'Ev' } });
-  assert.equal(mismatch.presetId, 'classic');
-  assert.equal(mismatch.knobs.density, 'airy');
-  assert.equal(mismatch.knobs.surface, 'white');
-  assert.equal(mismatch.tagline, 'Ev');
-});
-
-test('R11: cover header falls back to centered without a cover', () => {
-  const design = { v: 1, preset: 'gallery' };
-  assert.equal(resolve({ menuTheme: 'modern', menuDesign: design, hasCover: false }).structure.header, 'centered');
-  assert.equal(resolve({ menuTheme: 'modern', menuDesign: design, hasCover: true }).structure.header, 'cover');
-});
-
-test('R12: pulse ink banner', () => {
-  const d = resolve({ menuTheme: 'pulse' });
-  assert.equal(d.colors.banner, '#141210');
-  assert.equal(d.colors.onBanner, '#FFFFFF');
-  assert.equal(d.themeColor, '#141210');
-  assert.equal(d.adjusted.banner, false);
-});
-
-test('R13–R14: noir blue text, dark surface override', () => {
-  assert.equal(
-    resolve({ menuTheme: 'gastronomy', menuDesign: { v: 1, preset: 'noir' }, menuAccentColor: '#1D4ED8' }).colors.accentText,
-    '#5C80E3',
-  );
-  const dark = resolve({ menuTheme: 'classic', menuDesign: { v: 1, preset: 'classic', surface: 'ink' } });
-  assert.equal(dark.scheme, 'dark');
-  assert.equal(dark.style.colorScheme, 'dark');
-  assert.equal(dark.colors.bg, '#0F0E0D');
-});
-
-test('R17: every style value is whitelisted; deterministic', () => {
-  const stacks = new Set(MENU_FONT_STACKS);
-  const cases: Parameters<typeof resolveMenuDesign>[0][] = [];
-  for (const id of MENU_PRESETS) {
-    for (const accent of [null, '#C6F24E', '#0A0A0A', '#A26F33', 'javascript:alert(1)', 'red;}']) {
-      cases.push({ menuTheme: PRESETS[id].family, menuAccentColor: accent, primaryColor: '#1a73e8',
-        menuDesign: { v: 1, preset: id, price: 'mono', tagline: '</style><script>' }, hasCover: true });
-    }
-  }
-  cases.push({ menuTheme: 'classic', menuAccentColor: null, primaryColor: null, menuDesign: { v: 1, preset: 'atelier' }, hasCover: false });
+test('resolveMenuDesign: the scope style is a closed, safe set of values', () => {
+  const cases = [
+    { menuAccentColor: null, menuDesign: null },
+    { menuAccentColor: '#C6F24E', menuDesign: { v: 2, design: 'mavi', options: { wordmark: 'sans', paper: 'white' } } },
+    { menuAccentColor: '#0A0A0A', menuDesign: { v: 2, design: 'mavi', options: { wordmark: 'serif' } } },
+  ];
   for (const input of cases) {
     const d = resolveMenuDesign(input);
     for (const [key, value] of Object.entries(d.style)) {
-      assert.equal(typeof value, 'string', key);
-      assert.ok(STYLE_VALUE_RE.test(value) || stacks.has(value), `${key}: ${value}`);
-      assert.doesNotMatch(value, /[;{}<>]|url\(|expression/i, key);
+      if (key === 'colorScheme') continue;
+      assert.match(key, /^--(m-[a-z0-9-]+|font-heading|font-menu-heading)$/, key);
+      assert.ok(STYLE_VALUE_RE.test(String(value)) || MENU_FONT_STACKS.includes(String(value)), `${key}: ${value}`);
     }
+    assert.equal(d.style['--font-heading'], 'var(--font-menu-heading)');
+    // Deterministic.
     assert.deepEqual(resolveMenuDesign(input), d);
   }
-  const arch = resolve({ menuTheme: 'bistro', menuDesign: { v: 1, preset: 'atelier' } });
-  assert.equal(arch.style['--m-r-thumb'], '999px 999px 20px 20px');
-  assert.equal(resolve({ menuTheme: 'minimal' }).style['--m-font-price'].includes('monospace'), true);
+});
+
+test('Mavi: every owner colour stays readable on every paper (text, on-fill, muted)', () => {
+  const steps = [0, 0x33, 0x66, 0x99, 0xcc, 0xff];
+  const h = (n: number) => n.toString(16).padStart(2, '0').toUpperCase();
+  let checked = 0;
+  for (const r of steps) for (const g of steps) for (const b of steps) {
+    const accent = `#${h(r)}${h(g)}${h(b)}`;
+    for (const paper of Object.keys(MAVI_PAPERS)) {
+      const d = resolveMenuDesign({ menuAccentColor: accent, menuDesign: { v: 2, design: 'mavi', options: { paper } } });
+      const s = d.style;
+      const bg = s['--m-bg'] as string;
+      assert.ok(contrastRatio(s['--m-ink'] as string, bg) >= 4.5, `ink ${accent} on ${paper}`);
+      assert.ok(contrastRatio(s['--m-muted'] as string, bg) >= 4.5, `muted ${accent} on ${paper}`);
+      assert.ok(contrastRatio(s['--m-pale'] as string, bg) >= 3, `pale ${accent} on ${paper}`);
+      assert.ok(contrastRatio(s['--m-on-fill'] as string, s['--m-fill'] as string) >= 4.5, `on-fill ${accent} on ${paper}`);
+      assert.ok(contrastRatio(s['--m-on-fill-muted'] as string, s['--m-fill'] as string) >= 4.5, `on-fill-muted ${accent}`);
+      checked += 1;
+    }
+  }
+  assert.equal(checked, 216 * 3);
+});
+
+test('Mavi: the default blue keeps its exact colour with paper text', () => {
+  const f = maviFill(MAVI_DEFAULT_ACCENT, MAVI_PAPERS.paper);
+  assert.deepEqual(f, { fill: MAVI_DEFAULT_ACCENT, onFill: MAVI_PAPERS.paper, adjusted: false });
+  const d = resolveMenuDesign({ menuAccentColor: null, menuDesign: null });
+  assert.equal(d.accentAdjusted, false);
+  assert.equal(d.style['--m-ink'], MAVI_DEFAULT_ACCENT);
+  // A light colour gets dark ink on the untouched fill.
+  const lime = maviFill('#C6F24E', MAVI_PAPERS.paper);
+  assert.equal(lime.fill, '#C6F24E');
+  assert.notEqual(lime.onFill, MAVI_PAPERS.paper);
 });

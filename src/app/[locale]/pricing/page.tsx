@@ -173,7 +173,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
                 {
                   icon: UtensilsCrossed,
                   title: 'Dijital QR menü',
-                  body: '12 stilden birini seçip menünüzü panelden hazırlayın; fiyat ve ürün değişikliği kaydettiğiniz anda menüde görünür.',
+                  body: 'Hazır menü tasarımını renginize göre ayarlayıp menünüzü panelden hazırlayın; fiyat ve ürün değişikliği kaydettiğiniz anda menüde görünür.',
                   href: '/features/menu',
                 },
               ]
@@ -278,7 +278,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
               {
                 icon: UtensilsCrossed,
                 title: 'Digital QR menu',
-                body: 'Pick one of 12 styles and build your menu in the panel; price and item changes show on the menu as soon as you save.',
+                body: 'Set the ready-made menu design to your colour and build your menu in the panel; price and item changes show on the menu as soon as you save.',
                 href: '/features/menu',
               },
             ]

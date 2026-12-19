@@ -1,22 +1,10 @@
-// Public menu design — accent contrast resolver (menu-design-final.md §7.3).
+// Public menu — colour maths shared by every design (src/lib/menu-designs/*).
 //
-// Owners pick any accent colour (12 swatches, a custom hex, or "Varsayılan" →
-// primaryColor). The public menu paints it on one of 8 curated surfaces
-// (white … forest). The raw accent is NEVER used as text or as a fill: every
-// place the accent appears reads one of the roles below, each of which is
-// guaranteed to meet WCAG AA against the surface it sits on:
-//
-//   accentText  ≥ 4.5 vs bg + surface                (prices "Renkli", numbers, links)
-//   accentUi    ≥ 3   vs bg + surface + navWorst      (rules, active underline, focus)
-//   onAccent    ≥ 4.5 vs accentFill                   (active pill, chef's pick, chips)
-//   accentEdge  ≥ 3   vs bg                           (inset edge of the fill)
-//   onBanner    ≥ 4.5 vs banner and bannerEnd         (banner masthead / splash)
-//   accentMark  ≥ 3   vs accentSoft                   (monogram letters, ≥ 24 px)
-//
-// Pure and dependency-light (reuses the WCAG maths in qr-colors.ts, which is
-// not edited), deterministic (no Date, randomness or locale calls), so it runs
-// identically on the server and in the client bundle. Same style as
-// survey-accent.ts.
+// Owners pick any accent colour (swatches, a custom hex or the design's own).
+// A design never writes the raw colour as small text: it derives its roles
+// (text on paper, text on the colour fill, hairlines) with the helpers below,
+// each checked against WCAG AA. Pure and deterministic (no Date, randomness
+// or locale calls), so the server render and hydration agree.
 
 import { contrastRatio, normaliseHex } from '@/lib/qr-colors';
 
@@ -28,48 +16,11 @@ export const BLACK = '#000000';
 export const TEXT_MIN = 4.5;
 /** WCAG AA, non-text UI (and large text). */
 export const UI_MIN = 3;
-/** On a light surface a fill stays the accent while it is at least this visible. */
-export const FILL_VISIBLE_LIGHT = 1.15;
-/** On a dark surface a fill must clear the non-text floor. */
-export const FILL_VISIBLE_DARK = 3;
-/** Content scrolling under the translucent sticky nav: bg mixed 8 % towards the extreme. */
-export const NAV_WORST_MIX = 0.08;
 
-/** Steps used by `ensureAll` and the mid-band search (i / STEPS). */
+/** Steps used by `ensureAll` (i / STEPS). */
 const STEPS = 50;
 
 export type MenuScheme = 'light' | 'dark';
-
-/** A curated surface (menu-design.ts `SURFACES`). All colours are `#RRGGBB`. */
-export interface SurfaceDef {
-  scheme: MenuScheme;
-  bg: string;
-  surface: string;
-  surface2: string;
-  ink: string;
-  ink2: string;
-  muted: string;
-  rule: string;
-  ruleStrong: string;
-}
-
-export interface AccentRoles {
-  accentText: string;
-  accentUi: string;
-  accentFill: string;
-  onAccent: string;
-  accentEdge: string;
-  accentSoft: string;
-  onAccentSoft: string;
-  accentMark: string;
-  banner: string;
-  bannerEnd: string;
-  onBanner: string;
-  glow: string;
-  focus: string;
-  /** True when the owner's colour was changed for that role (drives the Studio note). */
-  adjusted: { text: boolean; ui: boolean; fill: boolean; banner: boolean };
-}
 
 function rgb(hex: string): [number, number, number] {
   const n = normaliseHex(hex) ?? BLACK;
@@ -98,6 +49,11 @@ export function luminance(hex: string): number {
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
 }
 
+/** WCAG contrast of two colours, order-independent. */
+export function contrast(a: string, b: string): number {
+  return contrastRatio(a, b);
+}
+
 function minContrast(fg: string, refs: readonly string[]): number {
   let min = Infinity;
   for (const ref of refs) min = Math.min(min, contrastRatio(fg, ref));
@@ -106,8 +62,8 @@ function minContrast(fg: string, refs: readonly string[]): number {
 
 /**
  * The first blend of `fg` towards `toward` (in 1/50 steps) that reaches `min`
- * against EVERY reference colour. Step 50 is `toward` itself (black on light
- * surfaces, white on dark ones), so the function is total.
+ * against EVERY reference colour. Step 50 is `toward` itself, so the function
+ * is total when `toward` is the extreme opposite of the references.
  */
 export function ensureAll(
   fg: string,
@@ -126,93 +82,4 @@ export function ensureAll(
 /** Ink or white, whichever contrasts more with `fill` (ties → ink). */
 export function readableOn(fill: string): string {
   return contrastRatio(ON_DARK, fill) >= contrastRatio(WHITE, fill) ? ON_DARK : WHITE;
-}
-
-/** First step i (0…50) where `text` on `mix(fill, toward, i/50)` reaches TEXT_MIN. */
-function firstReadableStep(fill: string, toward: string, text: string): number {
-  for (let i = 0; i <= STEPS; i += 1) {
-    if (contrastRatio(text, mixHex(fill, toward, i / STEPS)) >= TEXT_MIN) return i;
-  }
-  return STEPS;
-}
-
-/**
- * Resolve every accent role for one surface. `accent` must already be a
- * normalised `#RRGGBB` (resolveMenuDesign does that); anything else is treated
- * as black.
- */
-export function resolveAccentRoles(accent: string, s: SurfaceDef, bannerTone: 'accent' | 'ink'): AccentRoles {
-  const a = normaliseHex(accent) ?? BLACK;
-  const light = s.scheme === 'light';
-  const toward = light ? BLACK : WHITE;
-  const navWorst = mixHex(s.bg, toward, NAV_WORST_MIX);
-
-  const accentText = ensureAll(a, [s.bg, s.surface], TEXT_MIN, toward);
-  const accentUi = ensureAll(a, [s.bg, s.surface, navWorst], UI_MIN, toward);
-
-  // Fill + the text on it.
-  let fill = a;
-  let inkPill = false;
-  if (light) {
-    if (contrastRatio(fill, s.bg) < FILL_VISIBLE_LIGHT) {
-      fill = s.ink;
-      inkPill = true;
-    }
-  } else if (contrastRatio(fill, s.bg) < FILL_VISIBLE_DARK) {
-    fill = ensureAll(fill, [s.bg], FILL_VISIBLE_DARK, WHITE).color;
-  }
-  let on = inkPill ? (contrastRatio(a, s.ink) >= TEXT_MIN ? a : WHITE) : readableOn(fill);
-  if (contrastRatio(on, fill) < TEXT_MIN) {
-    // Mid-luminance band (e.g. #A26F33): neither ink nor white reaches 4.5 —
-    // nudge the fill the shorter way.
-    const dk = firstReadableStep(fill, BLACK, WHITE);
-    const lt = firstReadableStep(fill, WHITE, ON_DARK);
-    if (dk <= lt) {
-      fill = mixHex(fill, BLACK, dk / STEPS);
-      on = WHITE;
-    } else {
-      fill = mixHex(fill, WHITE, lt / STEPS);
-      on = ON_DARK;
-    }
-  }
-  const accentEdge = contrastRatio(fill, s.bg) >= UI_MIN ? fill : accentUi.color;
-
-  const accentSoft = mixHex(a, s.bg, light ? 0.88 : 0.82);
-  const onAccentSoft = s.ink;
-  const accentMark = ensureAll(a, [accentSoft], UI_MIN, toward).color;
-
-  let banner: string;
-  let onBanner: string;
-  if (bannerTone === 'ink') {
-    banner = light ? ON_DARK : s.surface2;
-    onBanner = readableOn(banner);
-  } else {
-    banner = fill;
-    onBanner = on;
-  }
-  // The sheen moves AWAY from the text colour, so contrast only grows.
-  const bannerEnd = mixHex(banner, luminance(onBanner) > luminance(banner) ? BLACK : WHITE, 0.12);
-  const glow = light ? s.bg : mixHex(accentUi.color, s.bg, 0.8);
-
-  return {
-    accentText: accentText.color,
-    accentUi: accentUi.color,
-    accentFill: fill,
-    onAccent: on,
-    accentEdge,
-    accentSoft,
-    onAccentSoft,
-    accentMark,
-    banner,
-    bannerEnd,
-    onBanner,
-    glow,
-    focus: accentUi.color,
-    adjusted: {
-      text: accentText.color !== a,
-      ui: accentUi.color !== a,
-      fill: fill !== a,
-      banner: bannerTone === 'accent' && banner !== a,
-    },
-  };
 }

@@ -1,30 +1,33 @@
-// menu-design-final.md §7.2 — write-side validation (server only).
+// Write-side validation of the menu design (server only).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { AccentWrite, CoverWrite, MENU_COVER_MAX_CHARS, MenuDesignWriteSchema } from '../src/lib/menu-design-schema';
 
-test('MenuDesignWriteSchema: strict, enumerated, sanitised tagline', () => {
-  assert.deepEqual(MenuDesignWriteSchema.parse({ v: 1, preset: 'sokak', density: 'airy', tagline: ' Ev\nyapımı ' }), {
-    v: 1, preset: 'sokak', density: 'airy', tagline: 'Ev yapımı',
-  });
+test('MenuDesignWriteSchema: strict v2, enumerated options, sanitised tagline', () => {
+  assert.deepEqual(
+    MenuDesignWriteSchema.parse({ v: 2, design: 'mavi', options: { paper: 'cream', items: 'cards' }, tagline: ' Ev\nyapımı ' }),
+    { v: 2, design: 'mavi', options: { paper: 'cream', items: 'cards' }, tagline: 'Ev yapımı' },
+  );
   for (const bad of [
-    { v: 1, preset: 'classic', css: 'color:red' },
-    { v: 2, preset: 'classic' },
-    { v: 1, preset: 'bogus' },
-    { v: 1, preset: 'classic', surface: '#FF0000' },
-    { v: 1, preset: 'classic', typeface: 'clash' },
-    { v: 1, preset: 'classic', tagline: '' },
-    { v: 1, preset: 'classic', tagline: ' \n​ ' },
-    { v: 1, preset: 'classic', tagline: 'x'.repeat(81) },
-    { v: 1, preset: 'classic', tagline: 'x'.repeat(401) },
+    { v: 2, design: 'mavi', css: 'color:red' },
+    { v: 1, preset: 'classic' },
+    { v: 2, design: 'classic' },
+    { v: 2, design: 'mavi', options: { paper: '#FF0000' } },
+    { v: 2, design: 'mavi', options: { typeface: 'clash' } },
+    { v: 2, design: 'mavi', options: { paper: 'x'.repeat(41) } },
+    { v: 2, design: 'mavi', options: ['paper'] },
+    { v: 2, design: 'mavi', tagline: '' },
+    { v: 2, design: 'mavi', tagline: ' \n\u200B ' },
+    { v: 2, design: 'mavi', tagline: 'x'.repeat(81) },
+    { v: 2, design: 'mavi', tagline: 'x'.repeat(401) },
     null,
   ]) {
     assert.equal(MenuDesignWriteSchema.safeParse(bad).success, false, JSON.stringify(bad));
   }
   // HTML-looking text is plain text, stored as such (rendered escaped).
-  assert.equal(MenuDesignWriteSchema.parse({ v: 1, preset: 'classic', tagline: '<b>x</b>' }).tagline, '<b>x</b>');
+  assert.equal(MenuDesignWriteSchema.parse({ v: 2, design: 'mavi', tagline: '<b>x</b>' }).tagline, '<b>x</b>');
 });
 
 test('AccentWrite: #RGB → #RRGGBB, rejects non-hex', () => {

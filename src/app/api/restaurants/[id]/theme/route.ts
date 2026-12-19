@@ -5,8 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { requireMenuModuleAccess, touchMenuUpdated } from '@/lib/menu-access';
 import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
-import { MENU_THEMES, type MenuTheme } from '@/lib/validations';
-import { PRESETS, normalizeMenuDesign, type MenuDesign } from '@/lib/menu-design';
+import { normalizeMenuDesign, type MenuDesign } from '@/lib/menu-design';
 import { AccentWrite, CoverWrite, MenuDesignWriteSchema } from '@/lib/menu-design-schema';
 import { contentVersion } from '@/lib/menu-image-url';
 
@@ -18,9 +17,9 @@ import { contentVersion } from '@/lib/menu-image-url';
 // - Strict Zod body: an unknown key is a 400 `validation_error` on purpose —
 //   ThemeSync confirms the keys it sent on `r.ok`, so a key that was not
 //   persisted must fail loudly.
-// - menuDesign must belong to the stored (or sent) menuTheme family → else 409
-//   DESIGN_CONFLICT. It is stored normalised; a pure legacy look is SQL NULL
-//   (Prisma.DbNull, never JsonNull).
+// - menuDesign (v2: design + options + tagline) is stored normalised; the
+//   default design with nothing else is SQL NULL (Prisma.DbNull, never
+//   JsonNull). `menu_theme` (the retired presets' family) is no longer written.
 // - The cover gets a content-hash version written with it; no blob is echoed.
 // - Accent and logo are mirrored into BrandSettings (see below).
 
@@ -53,7 +52,6 @@ const LogoWrite = z.union([z.null(), z.string()]).transform((value, ctx) => {
 
 const ThemePatch = z
   .strictObject({
-    menuTheme: z.enum(MENU_THEMES).optional(),
     menuAccentColor: z.union([z.null(), AccentWrite]).optional(),
     menuLogoUrl: LogoWrite.optional(),
     menuDesign: MenuDesignWriteSchema.nullable().optional(),
@@ -91,24 +89,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const b = parsed.data;
 
   const data: Prisma.RestaurantUpdateInput = {};
-  if (b.menuTheme !== undefined) data.menuTheme = b.menuTheme;
   if (b.menuAccentColor !== undefined) data.menuAccentColor = b.menuAccentColor;
   if (b.menuLogoUrl !== undefined) data.menuLogoUrl = b.menuLogoUrl;
 
   if (b.menuDesign !== undefined) {
-    let family: MenuTheme = 'classic';
-    const sent = b.menuTheme;
-    if (sent) {
-      family = sent;
-    } else {
-      const row = await prisma.restaurant.findUnique({ where: { id }, select: { menuTheme: true } });
-      if (row && (MENU_THEMES as readonly string[]).includes(row.menuTheme)) family = row.menuTheme as MenuTheme;
-    }
-    const design = b.menuDesign as MenuDesign | null;
-    if (design && PRESETS[design.preset].family !== family) {
-      return NextResponse.json({ error: 'DESIGN_CONFLICT' }, { status: 409 });
-    }
-    const normalized = normalizeMenuDesign(family, design);
+    const normalized = normalizeMenuDesign(b.menuDesign as MenuDesign | null);
     data.menuDesign = normalized ? (normalized as unknown as Prisma.InputJsonObject) : Prisma.DbNull;
   }
 
@@ -121,7 +106,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     where: { id },
     data,
     // No blobs are echoed (logo / cover stay server-side).
-    select: { id: true, menuTheme: true, menuAccentColor: true, menuDesign: true, menuCoverVersion: true },
+    select: { id: true, menuAccentColor: true, menuDesign: true, menuCoverVersion: true },
   });
 
   // Brand settings keep their own copy of the accent and logo, and a Brand

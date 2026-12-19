@@ -10,21 +10,8 @@ import { AlertBanner, APSwitch, PLATFORMS, PulseSelect, useConfirmDialog } from 
 import RestaurantDetailLoading from './loading';
 import { getSectorPlatforms } from '@/lib/sector-platforms';
 import { SECTORS } from '@/lib/sectors';
-import { MENU_THEMES, type MenuTheme as MenuThemeKey } from '@/lib/validations';
-import { MENU_PRESET_LABELS, countOverrides, effectivePresetId, readMenuDesign, type MenuDesign } from '@/lib/menu-design';
+import { MENU_DESIGNS, countOverrides, designIdOf, readMenuDesign, type MenuDesign } from '@/lib/menu-design';
 import { formatStampInTimeZone } from '@/lib/timezone';
-
-// Theme label map — matches owner builder copy (CLAUDE.md §12). TR-only here
-// because admin panel is Turkish-first (no /en/admin equivalent).
-const THEME_LABELS: Record<MenuThemeKey, string> = {
-  classic: 'Klasik',
-  modern: 'Modern',
-  elegant: 'Zarif',
-  gastronomy: 'Gastronomi',
-  minimal: 'Minimal',
-  bistro: 'Bistro',
-  pulse: 'Pulse',
-};
 
 interface Owner {
   id: string;
@@ -128,7 +115,6 @@ export default function RestaurantDetailPage() {
   // Menu theme override (Stage 109 §A2) — superadmin can adjust theme/accent/
   // logo from admin panel without impersonating owner. Owner panel keeps
   // primary control; this is a support/operations override.
-  const [menuTheme, setMenuTheme] = useState<MenuThemeKey>('classic');
   const [menuAccentColor, setMenuAccentColor] = useState<string | null>(null);
   const [menuLogoUrl, setMenuLogoUrl] = useState<string | null>(null);
   // Owner's menu design (presets + knobs, menu-design-final §11.2): read-only
@@ -229,12 +215,6 @@ export default function RestaurantDetailPage() {
           });
           setMenuEnabled(data.menuEnabled ?? true);
           setMenuPublished(data.menuPublished ?? false);
-          // Menu theme fields — defensive cast (server may return unknown value
-          // after manual SQL or future enum change; fall back to classic).
-          const theme = (MENU_THEMES as readonly string[]).includes(data.menuTheme)
-            ? (data.menuTheme as MenuThemeKey)
-            : 'classic';
-          setMenuTheme(theme);
           setMenuAccentColor(data.menuAccentColor ?? null);
           setMenuLogoUrl(data.menuLogoUrl ?? null);
           setMenuDesign(readMenuDesign(data.menuDesign));
@@ -409,19 +389,17 @@ export default function RestaurantDetailPage() {
     setFeatureSaving(null);
   };
 
-  // Menu theme save (Stage 109 §A2). Calls /api/admin/restaurants/[id]/menu-theme.
-  // Optimistic — UI reverts on failure. Accepts partial patch ({ menuTheme?,
-  // menuAccentColor?, menuLogoUrl? }). null accentColor clears override.
+  // Menu look save (Stage 109 §A2). Calls /api/admin/restaurants/[id]/menu-theme.
+  // Optimistic — UI reverts on failure. Accepts partial patch ({ menuAccentColor?,
+  // menuLogoUrl?, menuDesign: null }). null accentColor clears the override.
   const saveMenuTheme = async (patch: {
-    menuTheme?: MenuThemeKey;
     menuAccentColor?: string | null;
     menuLogoUrl?: string | null;
     menuDesign?: null;
   }) => {
     setThemeSaving(true);
     setThemeNotice(null);
-    const prev = { theme: menuTheme, accent: menuAccentColor, logo: menuLogoUrl };
-    if (patch.menuTheme !== undefined) setMenuTheme(patch.menuTheme);
+    const prev = { accent: menuAccentColor, logo: menuLogoUrl };
     if (patch.menuAccentColor !== undefined) setMenuAccentColor(patch.menuAccentColor);
     if (patch.menuLogoUrl !== undefined) setMenuLogoUrl(patch.menuLogoUrl);
 
@@ -433,13 +411,12 @@ export default function RestaurantDetailPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Tema güncellenemedi');
-      // A theme change rewrites the design to the new family (and a reset clears it).
+      // A reset clears the design.
       if (data.restaurant && 'menuDesign' in data.restaurant) setMenuDesign(readMenuDesign(data.restaurant.menuDesign));
       setThemeNotice({ kind: 'success', text: 'Menü görünümü kaydedildi' });
       setTimeout(() => setThemeNotice(null), 3000);
     } catch (e) {
       // Revert optimistic change
-      setMenuTheme(prev.theme);
       setMenuAccentColor(prev.accent);
       setMenuLogoUrl(prev.logo);
       setThemeNotice({ kind: 'danger', text: (e as Error).message });
@@ -450,13 +427,13 @@ export default function RestaurantDetailPage() {
   const resetMenuDesign = () => {
     askConfirm({
       title: 'Tasarımı sıfırla?',
-      body: 'Menü tasarımı stilin varsayılanlarına döner. Vurgu rengi, logo ve kapak değişmez.',
+      body: 'Menü varsayılan tasarıma ve ayarlarına döner, slogan silinir. Renk, logo ve kapak değişmez.',
       confirmLabel: 'Tasarımı sıfırla',
       cancelLabel: 'İptal',
       onConfirm: () => saveMenuTheme({ menuDesign: null }),
     });
   };
-  const designPreset = effectivePresetId(menuTheme, menuDesign);
+  const designDef = MENU_DESIGNS[designIdOf(menuDesign)];
   const designOverrides = countOverrides(menuDesign);
 
   const handleDelete = () => {
@@ -738,33 +715,12 @@ export default function RestaurantDetailPage() {
             </AlertBanner>
           )}
 
-          {/* Theme selector — 7 chip horizontal scroll (compact, admin doesn't
-              need thumbnails — owner panel has those). */}
+          {/* Design summary — admins reset, owners design (Menu Studio). */}
           <div>
-            <p className="text-[13px] font-medium mb-2 text-[#737373]">Tema</p>
-            <div className="flex flex-wrap gap-2">
-              {MENU_THEMES.map((t) => {
-                const active = menuTheme === t;
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => saveMenuTheme({ menuTheme: t })}
-                    disabled={themeSaving}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-all disabled:opacity-50 ${
-                      active
-                        ? 'border-pn-accent bg-pn-accent text-white '
-                        : 'border-pn-line bg-white text-[#525252] hover:border-pn-ink hover:text-pn-ink'
-                    }`}
-                  >
-                    {THEME_LABELS[t]}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="text-[13px] font-medium mb-2 text-[#737373]">Tasarım</p>
+<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <p className="text-[13px] text-[#525252]">
-                Stil: <span className="font-medium text-pn-ink">{MENU_PRESET_LABELS[designPreset].tr}</span>
+                <span className="font-medium text-pn-ink">{designDef.label.tr}</span>
                 {' · '}
                 {designOverrides > 0 ? `${designOverrides} özelleştirme` : 'özelleştirme yok'}
               </p>
@@ -781,13 +737,13 @@ export default function RestaurantDetailPage() {
             </div>
           </div>
 
-          {/* Accent color — color input + reset (clears override → falls back
-              to restaurant.primaryColor at render time). */}
+          {/* Accent color — color input + reset (clears override → the
+              design's own colour at render time). */}
           <div>
             <div className="mb-2 flex items-baseline justify-between">
               <p className="text-[13px] font-medium text-[#737373]">Vurgu rengi</p>
               <span className="tabular-nums text-[12px] text-[#A3A3A3]">
-                {(menuAccentColor ?? formData.primaryColor ?? '#C6F24E').toUpperCase()}
+                {(menuAccentColor ?? designDef.defaultAccent).toUpperCase()}
                 {!menuAccentColor && ' (varsayılan)'}
               </span>
             </div>
@@ -795,14 +751,14 @@ export default function RestaurantDetailPage() {
               <label className="relative inline-flex h-9 cursor-pointer items-center gap-2 overflow-hidden rounded-full border border-pn-line bg-white px-3 text-[12px] font-medium text-[#525252] transition-colors hover:border-pn-ink hover:text-pn-ink">
                 <input
                   type="color"
-                  value={menuAccentColor ?? formData.primaryColor ?? '#C6F24E'}
+                  value={menuAccentColor ?? designDef.defaultAccent}
                   onChange={(e) => saveMenuTheme({ menuAccentColor: e.target.value })}
                   disabled={themeSaving}
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
                 <span
                   className="inline-block h-5 w-5 rounded-full shadow-inner ring-1 ring-black/5"
-                  style={{ backgroundColor: menuAccentColor ?? formData.primaryColor ?? '#C6F24E' }}
+                  style={{ backgroundColor: menuAccentColor ?? designDef.defaultAccent }}
                 />
                 Renk seç
               </label>

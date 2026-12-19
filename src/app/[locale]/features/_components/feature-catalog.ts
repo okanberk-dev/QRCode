@@ -159,12 +159,12 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'operations',
     name: { tr: 'QR Menü', en: 'QR Menu' },
     summary: {
-      tr: 'Sürükle-bırak düzenleyiciyle dijital menünüzü kurun: 12 menü stili, ürün görselleri, 12 rozet ve 12 alerjen etiketi. Menüye özel QR kodu PNG ya da SVG olarak indirir, hangi ürünün ilgi gördüğünü menü analitiğinde izlersiniz.',
-      en: 'Build your digital menu with a drag-and-drop editor: 12 menu styles, product photos, 12 badges and 12 allergen labels. Download a dedicated menu QR code as PNG or SVG and see which items get attention in menu analytics.',
+      tr: 'Sürükle-bırak düzenleyiciyle dijital menünüzü kurun: hazır menü tasarımı, ürün görselleri, 12 rozet ve 12 alerjen etiketi. Menüye özel QR kodu PNG ya da SVG olarak indirir, hangi ürünün ilgi gördüğünü menü analitiğinde izlersiniz.',
+      en: 'Build your digital menu with a drag-and-drop editor: a ready-made menu design, product photos, 12 badges and 12 allergen labels. Download a dedicated menu QR code as PNG or SVG and see which items get attention in menu analytics.',
     },
     short: {
-      tr: '12 stilli dijital menü, menüye özel QR kod ve menü analitiği.',
-      en: 'A digital menu with 12 styles, its own QR code and menu analytics.',
+      tr: 'Hazır tasarımlı dijital menü, menüye özel QR kod ve menü analitiği.',
+      en: 'A digital menu with a ready-made design, its own QR code and menu analytics.',
     },
     linkLabel: { tr: 'QR Menü’yü inceleyin', en: 'Explore QR Menu' },
   },

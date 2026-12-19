@@ -1,11 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MENU_THEMES, type MenuTheme } from '@/lib/validations';
-import { readMenuDesign, type MenuKnobKey, type MenuKnobs, type MenuPresetId } from '@/lib/menu-design';
+import { readMenuDesign, type MenuDesignId } from '@/lib/menu-design';
 import {
   beginThemeSave, createThemeSync, isThemeDirty, rebaseThemeDraft, settleThemeSave, themeDiff,
-  withKnob, withoutKnobs, withPreset, withPresetRestored, withTagline,
+  withDesign, withDesignRestored, withOption, withoutOptions, withTagline,
   type ThemeSyncState, type ThemeValues,
 } from '../menu-theme';
 import type { MenuData, RestaurantShape } from '../menu-types';
@@ -25,14 +24,13 @@ export interface ThemeDraft {
   draft: ThemeValues;
   /** `Uygula` would send something. */
   dirty: boolean;
-  setTheme: (theme: MenuTheme) => void;
-  /** Pick a preset (family + design); clears style knobs, keeps the tagline. Returns whether knobs were dropped. */
-  setPreset: (id: MenuPresetId) => boolean;
-  /** Bring back the theme + design from before the last knob-dropping `setPreset` (local only). */
-  restorePreset: () => void;
-  setKnob: <K extends MenuKnobKey>(key: K, value: MenuKnobs[K]) => void;
-  /** Every style knob back to the preset default; the tagline stays. */
-  resetKnobs: () => void;
+  /** Pick a design; its options start at their defaults, the tagline stays. Returns whether options were dropped. */
+  setDesign: (id: MenuDesignId) => boolean;
+  /** Bring back the design from before the last option-dropping `setDesign` (local only). */
+  restoreDesign: () => void;
+  setOption: (key: string, value: string) => void;
+  /** Every option back to the design default; the tagline stays. */
+  resetOptions: () => void;
   /** Raw tagline as typed (sanitised here; empty removes it). */
   setTagline: (text: string) => void;
   /** Swatch, custom colour (rAF-throttled: the native picker fires on every pixel) or `null` = default. */
@@ -59,7 +57,6 @@ export interface ThemeDraft {
 }
 
 const appliedOf = (r: RestaurantShape): ThemeValues => ({
-  menuTheme: r.menuTheme,
   menuAccentColor: r.menuAccentColor,
   menuLogoUrl: r.menuLogoUrl,
   menuDesign: readMenuDesign(r.menuDesign),
@@ -68,16 +65,13 @@ const appliedOf = (r: RestaurantShape): ThemeValues => ({
 
 /**
  * What the server answered for a successful PATCH, as the values ThemeSync
- * confirms: the sent patch, with `menuTheme`, `menuAccentColor` and
- * `menuDesign` replaced by the response's canonical values (normalised hex,
+ * confirms: the sent patch, with `menuAccentColor` and `menuDesign`
+ * replaced by the response's canonical values (normalised hex,
  * normalised design). Only keys that were sent are confirmed.
  */
 function canonicalPatch(patch: Partial<ThemeValues>, data: Record<string, unknown> | null): Partial<ThemeValues> {
   const out: Partial<ThemeValues> = { ...patch };
   if (!data) return out;
-  if ('menuTheme' in patch && typeof data.menuTheme === 'string' && (MENU_THEMES as readonly string[]).includes(data.menuTheme)) {
-    out.menuTheme = data.menuTheme as MenuTheme;
-  }
   if ('menuAccentColor' in patch && 'menuAccentColor' in data) {
     out.menuAccentColor = typeof data.menuAccentColor === 'string' ? data.menuAccentColor : null;
   }
@@ -87,7 +81,7 @@ function canonicalPatch(patch: Partial<ThemeValues>, data: Record<string, unknow
 
 /**
  * Local design draft (spec §7.11, fixed decision 3; menu-design-final §11):
- * preset, knobs, tagline, accent colour, logo and cover change only the
+ * design, options, tagline, accent colour, logo and cover change only the
  * preview until "Uygula". Browsing sends no PATCH; Apply
  * sends one PATCH with exactly the changed fields; its undo PATCHes the
  * previous applied values back. Both go through the `theme` queue key and the
@@ -105,16 +99,15 @@ export function useThemeDraft({
   upload: (file: File, kind: 'item' | 'logo' | 'cover') => Promise<PhotoUploadResult>;
   onAccessLost: () => void;
 }): ThemeDraft {
-  const { menuTheme, menuAccentColor, menuLogoUrl, menuDesign, menuCoverUrl } = restaurant;
+  const { menuAccentColor, menuLogoUrl, menuDesign, menuCoverUrl } = restaurant;
   const applied = useMemo<ThemeValues>(
     () => ({
-      menuTheme,
       menuAccentColor,
       menuLogoUrl,
       menuDesign: readMenuDesign(menuDesign),
       menuCoverUrl: menuCoverUrl ?? null,
     }),
-    [menuTheme, menuAccentColor, menuLogoUrl, menuDesign, menuCoverUrl],
+    [menuAccentColor, menuLogoUrl, menuDesign, menuCoverUrl],
   );
   const [draft, setDraft] = useState<ThemeValues>(() => appliedOf(restaurant));
   const [logoUploading, setLogoUploading] = useState(false);
@@ -152,32 +145,28 @@ export function useThemeDraft({
     });
   }, []);
 
-  const setTheme = useCallback((theme: MenuTheme) => {
-    setDraft((d) => (d.menuTheme === theme ? d : { ...d, menuTheme: theme }));
-  }, []);
-
-  // ── preset + knobs + tagline (menu-design-final §5.4) ──
-  const beforePreset = useRef<Pick<ThemeValues, 'menuTheme' | 'menuDesign'> | null>(null);
-  const setPreset = useCallback((id: MenuPresetId) => {
+  // ── design + options + tagline ──
+  const beforeDesign = useRef<Pick<ThemeValues, 'menuDesign'> | null>(null);
+  const setDesign = useCallback((id: MenuDesignId) => {
     const current = latest.current.draft;
-    const r = withPreset(current, id);
+    const r = withDesign(current, id);
     if (r.values === current) return false;
-    beforePreset.current = r.dropped ? { menuTheme: current.menuTheme, menuDesign: current.menuDesign } : null;
-    setDraft((d) => ({ ...d, menuTheme: r.values.menuTheme, menuDesign: r.values.menuDesign }));
+    beforeDesign.current = r.dropped ? { menuDesign: current.menuDesign } : null;
+    setDraft((d) => ({ ...d, menuDesign: r.values.menuDesign }));
     return r.dropped;
   }, []);
-  const restorePreset = useCallback(() => {
-    const before = beforePreset.current;
-    beforePreset.current = null;
-    if (before) setDraft((d) => withPresetRestored(d, before));
+  const restoreDesign = useCallback(() => {
+    const before = beforeDesign.current;
+    beforeDesign.current = null;
+    if (before) setDraft((d) => withDesignRestored(d, before));
   }, []);
-  const setKnob = useCallback(<K extends MenuKnobKey>(key: K, value: MenuKnobs[K]) => {
-    beforePreset.current = null;
-    setDraft((d) => withKnob(d, key, value));
+  const setOption = useCallback((key: string, value: string) => {
+    beforeDesign.current = null;
+    setDraft((d) => withOption(d, key, value));
   }, []);
-  const resetKnobs = useCallback(() => {
-    beforePreset.current = null;
-    setDraft((d) => withoutKnobs(d));
+  const resetOptions = useCallback(() => {
+    beforeDesign.current = null;
+    setDraft((d) => withoutOptions(d));
   }, []);
   const setTagline = useCallback((text: string) => {
     setDraft((d) => withTagline(d, text));
@@ -277,7 +266,7 @@ export function useThemeDraft({
   const discard = useCallback(() => {
     logoSeq.current += 1;
     coverSeq.current += 1;
-    beforePreset.current = null;
+    beforeDesign.current = null;
     setLogoUploading(false);
     setCoverUploading(false);
     setError(null);
@@ -290,11 +279,10 @@ export function useThemeDraft({
     applied,
     draft,
     dirty: isThemeDirty(applied, draft),
-    setTheme,
-    setPreset,
-    restorePreset,
-    setKnob,
-    resetKnobs,
+    setDesign,
+    restoreDesign,
+    setOption,
+    resetOptions,
     setTagline,
     setAccent,
     setLogoFile,

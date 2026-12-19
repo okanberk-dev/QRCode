@@ -40,7 +40,7 @@ function offenders(re: RegExp, only: (f: (typeof FILES)[number]) => boolean = (f
 
 test('the guard sees the menu components', () => {
   const names = FILES.map((f) => f.rel);
-  for (const want of ['PublicMenuView.tsx', 'ProductDetailModal.tsx', 'MenuSplash.tsx', path.join('parts', 'ItemList.tsx')]) {
+  for (const want of ['PublicMenuView.tsx', path.join('designs', 'mavi', 'MaviDocument.tsx'), path.join('designs', 'mavi', 'MaviSheet.tsx'), path.join('shared', 'useSheetA11y.ts')]) {
     assert.ok(names.includes(want), `${want} is scanned`);
   }
 });

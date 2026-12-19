@@ -111,6 +111,14 @@ export interface MenuCopy {
   emptyBody: string;
   footer: string;
   call: string;
+  /** Product sheet close link ("← geri"). */
+  back: string;
+  price: string;
+  about: string;
+  features: string;
+  contact: string;
+  hours: string;
+  address: string;
 }
 
 const COPY: Record<MenuLocale, MenuCopy> = {
@@ -130,6 +138,13 @@ const COPY: Record<MenuLocale, MenuCopy> = {
     emptyBody: 'İşletme yakında menüsünü paylaşacak.',
     footer: 'Powered by Buaze',
     call: 'Ara',
+    back: 'Geri',
+    price: 'Fiyat',
+    about: 'Açıklama',
+    features: 'Özellikler',
+    contact: 'İletişim',
+    hours: 'Saatler',
+    address: 'Adres',
   },
   en: {
     skip: 'Skip to menu',
@@ -147,6 +162,13 @@ const COPY: Record<MenuLocale, MenuCopy> = {
     emptyBody: 'The restaurant will share its menu soon.',
     footer: 'Powered by Buaze',
     call: 'Call',
+    back: 'Back',
+    price: 'Price',
+    about: 'About',
+    features: 'Details',
+    contact: 'Contact',
+    hours: 'Hours',
+    address: 'Address',
   },
 };
 

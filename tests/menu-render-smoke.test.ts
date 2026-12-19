@@ -1,24 +1,23 @@
-// menu-design-final.md §15.1 (chunk 2) — server-render smoke test: every
-// preset, and every value of every knob, renders PublicMenuView with
-// renderToString without throwing, with the public DOM contract intact.
+// Server-render smoke test: every design, and every value of every one of
+// its options, renders PublicMenuView with renderToString without throwing,
+// with the public DOM contract intact.
 //
-// next/font/google is an empty module outside Next, so the five menu font
-// loaders are stubbed before PublicMenuView is imported. The project compiles
-// JSX with the classic runtime under tsx, so React is exposed globally.
+// next/font/google is an empty module outside Next, so the menu font loaders
+// are stubbed before PublicMenuView is imported; design stylesheets are
+// stubbed too (Next bundles them). The project compiles JSX with the classic
+// runtime under tsx, so React is exposed globally.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { MENU_KNOB_KEYS, MENU_PRESETS, PRESETS, type MenuDesign, type MenuPresetId } from '../src/lib/menu-design';
-import { MENU_THEMES } from '../src/lib/validations';
+import { MENU_DESIGNS, MENU_DESIGN_IDS, type MenuDesign } from '../src/lib/menu-design';
 
 const requireCjs = createRequire(__filename);
 const fontStub = (name: string) => () => ({ className: `font-${name}`, variable: `var-${name}`, style: { fontFamily: name } });
 const google = requireCjs('next/font/google') as Record<string, unknown>;
-for (const name of ['Fraunces', 'Newsreader', 'Instrument_Serif', 'Bricolage_Grotesque', 'Playfair_Display']) {
-  google[name] = fontStub(name);
-}
+for (const name of ['Instrument_Serif']) google[name] = fontStub(name);
+(requireCjs as unknown as { extensions: Record<string, (m: unknown) => void> }).extensions['.css'] = () => undefined;
 
 type Props = Record<string, unknown>;
 let render: (props: Props) => string;
@@ -56,10 +55,10 @@ const CATEGORIES = [
   { id: 'c3', name: 'Gizli', description: null, sortOrder: 2, isVisible: false, items: [item('i7')] },
 ];
 
-function restaurant(menuTheme: string, menuDesign: MenuDesign | null, over: Record<string, unknown> = {}) {
+function restaurant(menuDesign: MenuDesign | null, over: Record<string, unknown> = {}) {
   return {
     id: 'r1', slug: 'demo', name: 'Lokanta Demo', category: 'Restoran', address: 'Kadıköy, İstanbul',
-    phone: '+90 555 000 00 00', workingHours: '09:00–23:00', primaryColor: '#1A73E8', menuTheme,
+    phone: '+90 555 000 00 00', workingHours: '09:00–23:00', primaryColor: '#1A73E8',
     menuAccentColor: null, menuLogoUrl: '/api/menu/demo/img/logo?v=1', menuDesign,
     menuCoverUrl: '/api/menu/demo/img/cover?v=2', ...over,
   };
@@ -79,45 +78,33 @@ function assertContract(html: string, label: string) {
   assert.match(html, /Alerjen/, `${label}: allergen line`);
 }
 
-test('every preset renders server-side with the DOM contract intact', async () => {
+test('every design renders server-side with the DOM contract intact', async () => {
   const r = await load();
-  for (const preset of MENU_PRESETS) {
-    const family = PRESETS[preset].family;
-    const html = r({ restaurant: restaurant(family, { v: 1, preset }), categories: CATEGORIES, disableAnalytics: true });
-    assertContract(html, preset);
-    assert.match(html, new RegExp(`data-preset="${preset}"`), `${preset}: resolved preset`);
+  for (const design of MENU_DESIGN_IDS) {
+    const html = r({ restaurant: restaurant({ v: 2, design }), categories: CATEGORIES, disableAnalytics: true });
+    assertContract(html, design);
+    assert.match(html, new RegExp(`data-design="${design}"`), `${design}: resolved design`);
   }
 });
 
-test('legacy rows (menuDesign NULL) render their family preset', async () => {
+test('rows without a design, and retired v1 rows, render the default design', async () => {
   const r = await load();
-  for (const theme of MENU_THEMES) {
-    const html = r({ restaurant: restaurant(theme, null, { menuCoverUrl: null }), categories: CATEGORIES, disableAnalytics: true });
-    assertContract(html, `legacy ${theme}`);
-    assert.match(html, new RegExp(`data-preset="${theme}"`));
+  for (const stored of [null, { v: 1, preset: 'noir', tagline: 'Gece' }] as unknown as (MenuDesign | null)[]) {
+    const html = r({ restaurant: restaurant(stored, { menuCoverUrl: null }), categories: CATEGORIES, disableAnalytics: true });
+    assertContract(html, `stored ${JSON.stringify(stored)}`);
+    assert.match(html, /data-design="mavi"/);
   }
 });
 
-test('every value of every knob renders', async () => {
+test('every value of every option renders', async () => {
   const r = await load();
-  const values: Record<string, readonly string[]> = {
-    surface: ['white', 'ivory', 'cream', 'stone', 'sage', 'ink', 'night', 'forest'],
-    typeface: ['grotesk', 'soft-serif', 'book-serif', 'display-serif', 'bold-sans', 'classic-serif'],
-    items: ['list', 'grid', 'feature', 'text'],
-    header: ['banner', 'centered', 'cover', 'compact'],
-    nav: ['pills', 'underline'],
-    cardStyle: ['cards', 'rows'],
-    density: ['airy', 'regular', 'compact'],
-    corners: ['sharp', 'soft', 'round'],
-    price: ['plain', 'accent', 'mono'],
-    badges: ['quiet', 'color'],
-  };
-  assert.deepEqual(Object.keys(values), [...MENU_KNOB_KEYS]);
-  for (const key of MENU_KNOB_KEYS) {
-    for (const value of values[key]) {
-      const design = { v: 1, preset: 'classic' as MenuPresetId, [key]: value } as MenuDesign;
-      const html = r({ restaurant: restaurant('classic', design), categories: CATEGORIES, disableAnalytics: true });
-      assertContract(html, `${key}=${value}`);
+  for (const design of MENU_DESIGN_IDS) {
+    for (const opt of MENU_DESIGNS[design].options) {
+      for (const value of opt.values) {
+        const stored = { v: 2, design, options: { [opt.key]: value.id } } as MenuDesign;
+        const html = r({ restaurant: restaurant(stored), categories: CATEGORIES, disableAnalytics: true });
+        assertContract(html, `${design}.${opt.key}=${value.id}`);
+      }
     }
   }
 });
@@ -125,54 +112,51 @@ test('every value of every knob renders', async () => {
 test('accents, tagline escaping, EN copy and the empty state', async () => {
   const r = await load();
   for (const accent of ['#C6F24E', '#0A0A0A', '#FFFFFF', null]) {
-    const html = r({ restaurant: restaurant('pulse', { v: 1, preset: 'pulse' }, { menuAccentColor: accent }), categories: CATEGORIES, disableAnalytics: true });
+    const html = r({ restaurant: restaurant(null, { menuAccentColor: accent }), categories: CATEGORIES, disableAnalytics: true });
     assertContract(html, `accent ${accent}`);
   }
 
   const tagged = r({
-    restaurant: restaurant('elegant', { v: 1, preset: 'meyhane', tagline: '<b>x</b> & ocakbaşı' }),
+    restaurant: restaurant({ v: 2, design: 'mavi', tagline: '<b>x</b> & ocakbaşı' }),
     categories: CATEGORIES, disableAnalytics: true,
   });
   assert.match(tagged, /&lt;b&gt;x&lt;\/b&gt; &amp; ocakbaşı/, 'tagline renders as escaped text');
   assert.doesNotMatch(tagged, /<b>x<\/b>/);
 
-  const en = r({ restaurant: restaurant('classic', null), categories: CATEGORIES, locale: 'en', disableAnalytics: true });
+  const en = r({ restaurant: restaurant(null), categories: CATEGORIES, locale: 'en', disableAnalytics: true });
   assert.match(en, /lang="en"/);
   assert.match(en, /Skip to menu/);
-  assert.doesNotMatch(en, /PİCK/);
 
-  for (const preset of MENU_PRESETS) {
-    const family = PRESETS[preset].family;
-    const empty = r({ restaurant: restaurant(family, { v: 1, preset }), categories: [], disableAnalytics: true });
-    assert.match(empty, /data-menu-root/, `${preset}: empty state renders`);
-    assert.match(empty, /Lokanta Demo/, `${preset}: masthead always renders on the empty state`);
+  for (const design of MENU_DESIGN_IDS) {
+    const empty = r({ restaurant: restaurant({ v: 2, design }), categories: [], disableAnalytics: true });
+    assert.match(empty, /data-menu-root/, `${design}: empty state renders`);
+    assert.match(empty, /Lokanta Demo/, `${design}: the name always renders on the empty state`);
     assert.doesNotMatch(empty, /data-pid=/);
   }
 });
 
 test('the QR splash is in the SSR HTML, outside the container query element', async () => {
   const r = await load();
-  const html = r({ restaurant: restaurant('classic', null), categories: CATEGORIES, initialSplash: true });
+  const html = r({ restaurant: restaurant(null), categories: CATEGORIES, initialSplash: true });
   assert.match(html, /data-menu-splash/);
   const canvasAt = html.indexOf('data-menu-canvas');
   const splashAt = html.indexOf('data-menu-splash');
   assert.ok(canvasAt > 0 && splashAt > canvasAt, 'splash follows the canvas');
   // The splash is never in a preview (disableAnalytics turns it off).
-  const preview = r({ restaurant: restaurant('classic', null), categories: CATEGORIES, initialSplash: true, disableAnalytics: true });
+  const preview = r({ restaurant: restaurant(null), categories: CATEGORIES, initialSplash: true, disableAnalytics: true });
   assert.doesNotMatch(preview, /data-menu-splash/);
 });
 
 test('the scope style carries only custom properties and color-scheme', async () => {
   const r = await load();
-  for (const preset of MENU_PRESETS) {
-    const family = PRESETS[preset].family;
-    const html = r({ restaurant: restaurant(family, { v: 1, preset }, { menuAccentColor: '#C6F24E' }), categories: CATEGORIES, disableAnalytics: true });
+  for (const design of MENU_DESIGN_IDS) {
+    const html = r({ restaurant: restaurant({ v: 2, design }, { menuAccentColor: '#C6F24E' }), categories: CATEGORIES, disableAnalytics: true });
     const raw = html.match(/<div data-menu-root[^>]*?style="([^"]*)"/)?.[1];
-    assert.ok(raw, `${preset}: scope has a style`);
+    assert.ok(raw, `${design}: scope has a style`);
     const style = raw.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-    for (const decl of style.split(';').map((s) => s.trim()).filter(Boolean)) {
+    for (const decl of style.split(';').map((x) => x.trim()).filter(Boolean)) {
       const prop = decl.slice(0, decl.indexOf(':')).trim();
-      assert.ok(prop.startsWith('--') || prop === 'color-scheme', `${preset}: unexpected style property ${prop}`);
+      assert.ok(prop.startsWith('--') || prop === 'color-scheme', `${design}: unexpected style property ${prop}`);
     }
   }
 });

@@ -1,26 +1,13 @@
-// Write-side validation for the menu design (menu-design-final.md §7.2).
+// Write-side validation for the menu design (v2: design + options + tagline).
 //
 // Zod lives here, NOT in menu-design.ts: this module is imported only by API
 // routes and tests, never by client code, so zod stays out of the public menu
-// and Studio bundles. Owners can only send enumerated values, a `#RRGGBB`
+// and Studio bundles. Owners can only send enumerated option values, a `#RRGGBB`
 // colour (normalised) and one sanitised plain-text tagline — never CSS or HTML.
 
 import { z } from 'zod';
 import { normaliseHex } from './qr-colors';
-import {
-  MENU_BADGE_STYLES,
-  MENU_CARD_STYLES,
-  MENU_CORNERS,
-  MENU_DENSITIES,
-  MENU_HEADERS,
-  MENU_ITEM_LAYOUTS,
-  MENU_NAVS,
-  MENU_PRESETS,
-  MENU_PRICE_STYLES,
-  MENU_SURFACES,
-  MENU_TYPEFACES,
-  sanitizeTagline,
-} from './menu-design';
+import { MENU_DESIGNS, MENU_DESIGN_IDS, isOptionValue, sanitizeTagline, type MenuDesignId } from './menu-design';
 
 // Empty after sanitising (or over 80 characters) → reject; to clear the tagline
 // the client sends no `tagline` key.
@@ -30,21 +17,29 @@ const tagline = z
   .transform((s) => sanitizeTagline(s))
   .refine((s): s is string => s !== null, 'invalid_tagline');
 
-export const MenuDesignWriteSchema = z.strictObject({
-  v: z.literal(1),
-  preset: z.enum(MENU_PRESETS),
-  surface: z.enum(MENU_SURFACES).optional(),
-  typeface: z.enum(MENU_TYPEFACES).optional(),
-  items: z.enum(MENU_ITEM_LAYOUTS).optional(),
-  header: z.enum(MENU_HEADERS).optional(),
-  nav: z.enum(MENU_NAVS).optional(),
-  cardStyle: z.enum(MENU_CARD_STYLES).optional(),
-  density: z.enum(MENU_DENSITIES).optional(),
-  corners: z.enum(MENU_CORNERS).optional(),
-  price: z.enum(MENU_PRICE_STYLES).optional(),
-  badges: z.enum(MENU_BADGE_STYLES).optional(),
-  tagline: tagline.optional(),
-});
+/**
+ * `{ v: 2, design, options?, tagline? }`. Every option key must be one the
+ * design offers and every value one of its values (unknown → 400): the
+ * Studio only sends what the catalogue lists, so anything else is a bug or
+ * tampering, not something to drop silently.
+ */
+export const MenuDesignWriteSchema = z
+  .strictObject({
+    v: z.literal(2),
+    design: z.enum(MENU_DESIGN_IDS),
+    options: z.record(z.string().max(40), z.string().max(40)).optional(),
+    tagline: tagline.optional(),
+  })
+  .superRefine((d, ctx) => {
+    const id = d.design as MenuDesignId;
+    for (const [key, value] of Object.entries(d.options ?? {})) {
+      if (!MENU_DESIGNS[id].options.some((o) => o.key === key)) {
+        ctx.addIssue({ code: 'custom', path: ['options', key], message: 'unknown_option' });
+      } else if (!isOptionValue(id, key, value)) {
+        ctx.addIssue({ code: 'custom', path: ['options', key], message: 'invalid_option_value' });
+      }
+    }
+  });
 
 /** #RGB or #RRGGBB in, uppercase #RRGGBB out (Undo of legacy #RGB rows keeps working). */
 export const AccentWrite = z

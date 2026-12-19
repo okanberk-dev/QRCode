@@ -6,7 +6,6 @@ import { ROOT_VIEWPORT } from '@/lib/root-metadata';
 import { readMenuDesign, resolveMenuDesign } from '@/lib/menu-design';
 import { prisma } from '@/lib/prisma';
 import PublicMenuView, { type MenuCategoryView, type RestaurantView } from '@/components/menu/PublicMenuView';
-import { MENU_THEMES, type MenuTheme } from '@/lib/validations';
 import { SITE_URL } from '@/lib/site';
 import { isIndexableMenu } from '@/lib/seo/indexable-menu';
 import {
@@ -39,7 +38,7 @@ async function loadMenu(slug: string) {
     select: {
       id: true, slug: true, name: true, category: true, address: true, phone: true, workingHours: true,
       primaryColor: true, isActive: true, menuEnabled: true, menuPublished: true,
-      menuTheme: true, menuAccentColor: true, menuLogoUrl: true, menuDesign: true, menuCoverVersion: true,
+      menuAccentColor: true, menuLogoUrl: true, menuDesign: true, menuCoverVersion: true,
       menuCategories: {
         where: { isVisible: true, deletedAt: null },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -65,10 +64,9 @@ const getMenu = cache(loadMenu);
 
 function resolvedFor(data: NonNullable<Awaited<ReturnType<typeof loadMenu>>>) {
   return resolveMenuDesign({
-    menuTheme: data.menuTheme,
     menuAccentColor: data.menuAccentColor,
-    primaryColor: data.primaryColor,
     menuDesign: data.menuDesign,
+    hasLogo: Boolean(data.menuLogoUrl),
     hasCover: Boolean(data.menuCoverVersion),
   });
 }
@@ -151,10 +149,6 @@ export default async function PublicMenuPage({
 
   const locale = detectLocale(null, lang);
 
-  const menuTheme: MenuTheme = (MENU_THEMES as readonly string[]).includes(data.menuTheme)
-    ? (data.menuTheme as MenuTheme)
-    : 'classic';
-
   // Stored photos are base64 data URLs. Inlined they weighed ~2 MB for a menu
   // with three photos (the same bytes landed in the <img>, the RSC payload and
   // the JSON-LD), so the page links to the cached image route instead and the
@@ -171,7 +165,6 @@ export default async function PublicMenuPage({
     phone: data.phone,
     workingHours: data.workingHours,
     primaryColor: data.primaryColor,
-    menuTheme,
     menuAccentColor: data.menuAccentColor ?? null,
     menuLogoUrl: publicImageSrc({
       slug: data.slug,
@@ -224,10 +217,11 @@ export default async function PublicMenuPage({
   const images = [logoImage, coverImage].filter((u): u is string => typeof u === 'string' && u.length > 0);
   const restaurantImage = images.length > 1 ? images : images[0];
 
-  // Page canvas colour from enumerated surface constants only (validated hex).
+  // Page canvas colour from the design's own constants only (validated hex).
   const design = resolvedFor(data);
-  const canvasCss = HEX6.test(design.colors.bg)
-    ? `html,body{background-color:${design.colors.bg};color-scheme:${design.scheme === 'dark' ? 'dark' : 'light'}}html{scroll-behavior:smooth}`
+  const pageBg = design.style['--m-bg'] ?? '';
+  const canvasCss = HEX6.test(pageBg)
+    ? `html,body{background-color:${pageBg};color-scheme:${design.scheme === 'dark' ? 'dark' : 'light'}}html{scroll-behavior:smooth}`
     : 'html{scroll-behavior:smooth}';
 
   const restaurantNode = {

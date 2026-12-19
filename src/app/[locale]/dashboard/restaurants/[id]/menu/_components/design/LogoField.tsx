@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type Ref } from 'react';
 import { ImagePlus, Loader2, UtensilsCrossed, X } from 'lucide-react';
 import { isImageFile } from '../data/usePhotoUpload';
 import { useMenuCopy } from '../kit/useMenuCopy';
@@ -12,7 +12,7 @@ import { useMenuCopy } from '../kit/useMenuCopy';
  * is saved only with "Uygula".
  */
 export function LogoField({
-  value, accent, uploading, disabled, onFile, onRemove,
+  value, accent, uploading, disabled, onFile, onRemove, buttonRef,
 }: {
   /** Draft logo (data URL or link), `null` = none. */
   value: string | null;
@@ -21,6 +21,8 @@ export function LogoField({
   disabled?: boolean;
   onFile: (file: File) => void;
   onRemove: () => void;
+  /** The upload button (the Settings tab focuses it from "Logo ekle"). */
+  buttonRef?: Ref<HTMLButtonElement>;
 }) {
   const copy = useMenuCopy();
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -93,6 +95,7 @@ export function LogoField({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <button
+            ref={buttonRef}
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={disabled || uploading}

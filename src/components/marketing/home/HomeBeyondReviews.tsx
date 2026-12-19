@@ -8,7 +8,7 @@ import type { BlogFigureKey } from '@/lib/blog-figures';
  * card (CLAUDE.md §60), QR menu (§12), surveys and the Audit Center. Each
  * tab pairs a short description with an animated sample screen of the real
  * panel (src/components/product-scenes; generic sample data, labelled).
- * Numbers are only ones the product guarantees (12 styles, 5 / 6 question
+ * Numbers are only ones the product guarantees (12 badges, 5 / 6 question
  * types, 8 templates, up to 30 questions, 3 scoring modes).
  */
 
@@ -68,9 +68,9 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         id: 'menu',
         tab: 'QR menü',
         name: 'QR menü',
-        body: 'Kategorileri ve ürünleri panelden girin, 12 stilden birini seçin; müşteri QR kodu okutunca menü telefonunda açılır. Biten ürünü servis görünümünde tek dokunuşla “Tükendi” yaparsınız.',
+        body: 'Kategorileri ve ürünleri panelden girin, hazır menü tasarımını renginize göre ayarlayın; müşteri QR kodu okutunca menü telefonunda açılır. Biten ürünü servis görünümünde tek dokunuşla “Tükendi” yaparsınız.',
         points: [
-          '12 stil; kendi renginiz, logonuz ve kapak görseliniz',
+          'Hazır tasarım; kendi renginiz, logonuz ve kapak görseliniz',
           'Alerjen ve içerik bilgisi her üründe',
           'Menü analitiği: hangi ürün görüntülendi, hangisi açıldı',
         ],
@@ -128,9 +128,9 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       id: 'menu',
       tab: 'QR menu',
       name: 'QR menu',
-      body: 'Add categories and items in the panel and pick one of 12 styles; when a guest scans the QR code the menu opens on their phone. Mark a finished item sold out with one tap in the service view.',
+      body: 'Add categories and items in the panel and set the ready-made menu design to your colour; when a guest scans the QR code the menu opens on their phone. Mark a finished item sold out with one tap in the service view.',
       points: [
-        '12 styles; your own color, logo and cover image',
+        'A ready-made design; your own color, logo and cover image',
         'Allergen and ingredient details on every item',
         'Menu analytics: which items were viewed and which were opened',
       ],

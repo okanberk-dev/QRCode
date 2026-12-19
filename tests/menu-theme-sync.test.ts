@@ -1,30 +1,30 @@
-// Menu builder: overlapping theme saves (spec 4.8). A colour dragged across
-// the picker fires many requests and the server answers in any order.
+// Menu Studio "Görünüm": overlapping saves (ThemeSync), the local draft
+// diff, and design / option / tagline edits (menu-theme.ts).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
 import {
   ACCENT_SWATCHES,
   THEME_KEYS,
   beginThemeSave,
   createThemeSync,
-  draftPresetId,
+  draftDesignId,
   findSwatch,
   isThemeDirty,
   rebaseThemeDraft,
   settleThemeSave,
   themeDiff,
-  withKnob,
-  withoutKnobs,
-  withPreset,
-  withPresetRestored,
+  withDesign,
+  withDesignRestored,
+  withOption,
+  withoutOptions,
   withTagline,
   type ThemeValues,
 } from '../src/app/[locale]/dashboard/restaurants/[id]/menu/_components/menu-theme';
-import { PRESETS, type MenuDesign } from '../src/lib/menu-design';
+import type { MenuDesign } from '../src/lib/menu-design';
 
-const start: ThemeValues = { menuTheme: 'classic', menuAccentColor: null, menuLogoUrl: null, menuDesign: null, menuCoverUrl: null };
+const start: ThemeValues = { menuAccentColor: null, menuLogoUrl: null, menuDesign: null, menuCoverUrl: null };
+const CREAM: MenuDesign = { v: 2, design: 'mavi', options: { paper: 'cream' } };
 
 test('ACCENT_SWATCHES: twelve distinct, valid, named colours', () => {
   assert.equal(ACCENT_SWATCHES.length, 12);
@@ -70,13 +70,13 @@ test('a failed save is taken back once nothing else is running', () => {
   assert.equal(failed.ui?.menuAccentColor, '#AAAAAA');
 });
 
-test('different fields do not interfere: an older theme save still counts when the newer accent save answers first', () => {
+test('different fields do not interfere: an older design save still counts when the newer accent save answers first', () => {
   let s = createThemeSync(start);
   const theme = beginThemeSave(s); s = theme.state;
   const accent = beginThemeSave(s); s = accent.state;
   s = settleThemeSave(s, accent.seq, { menuAccentColor: '#222222' }, true).state;
-  const last = settleThemeSave(s, theme.seq, { menuTheme: 'modern' }, true);
-  assert.equal(last.ui?.menuTheme, 'modern');
+  const last = settleThemeSave(s, theme.seq, { menuDesign: CREAM }, true);
+  assert.deepEqual(last.ui?.menuDesign, CREAM);
   assert.equal(last.ui?.menuAccentColor, '#222222');
 });
 
@@ -84,136 +84,88 @@ test('an older failure while a newer save succeeded: the failed field is reverte
   let s = createThemeSync(start);
   const theme = beginThemeSave(s); s = theme.state;
   const accent = beginThemeSave(s); s = accent.state;
-  s = settleThemeSave(s, theme.seq, { menuTheme: 'modern' }, false).state;
+  s = settleThemeSave(s, theme.seq, { menuDesign: CREAM }, false).state;
   const last = settleThemeSave(s, accent.seq, { menuAccentColor: '#222222' }, true);
-  assert.equal(last.ui?.menuTheme, 'classic');
+  assert.equal(last.ui?.menuDesign, null);
   assert.equal(last.ui?.menuAccentColor, '#222222');
 });
 
-// ── Local design draft (Menu Studio spec §5.7, §17) ──────────────────────
+// ── Local design draft ───────────────────────────────────────────────────
 
 test('themeDiff: no change → {}', () => {
   assert.deepEqual(themeDiff(start, { ...start }), {});
-  const saved: ThemeValues = { ...start, menuTheme: 'modern', menuAccentColor: '#C6F24E', menuLogoUrl: 'data:image/png;base64,AAA' };
+  const saved: ThemeValues = { ...start, menuDesign: CREAM, menuAccentColor: '#C6F24E', menuLogoUrl: 'data:image/png;base64,AAA' };
   assert.deepEqual(themeDiff(saved, { ...saved }), {});
-  assert.equal(isThemeDirty(saved, { ...saved }), false);
 });
 
 test('themeDiff: only the changed keys', () => {
-  assert.deepEqual(themeDiff(start, { ...start, menuTheme: 'pulse' }), { menuTheme: 'pulse' });
-  assert.deepEqual(
-    themeDiff(start, { ...start, menuTheme: 'bistro', menuAccentColor: '#0E7C66', menuLogoUrl: null }),
-    { menuTheme: 'bistro', menuAccentColor: '#0E7C66' },
-  );
+  assert.deepEqual(themeDiff(start, { ...start, menuAccentColor: '#0E7C66', menuLogoUrl: null }), { menuAccentColor: '#0E7C66' });
+  assert.deepEqual(themeDiff(start, withOption(start, 'items', 'cards')), {
+    menuDesign: { v: 2, design: 'mavi', options: { items: 'cards' } },
+  });
 });
 
 test('themeDiff: accent compared after normaliseHex (case, shorthand) and sent normalised', () => {
-  const saved: ThemeValues = { ...start, menuAccentColor: '#C6F24E' };
-  assert.deepEqual(themeDiff(saved, { ...saved, menuAccentColor: '#c6f24e' }), {});
-  assert.deepEqual(themeDiff({ ...start, menuAccentColor: '#AABBCC' }, { ...start, menuAccentColor: '#abc' }), {});
-  assert.deepEqual(themeDiff(saved, { ...saved, menuAccentColor: '#e85a4f' }), { menuAccentColor: '#E85A4F' });
-  assert.deepEqual(themeDiff(saved, { ...saved, menuAccentColor: null }), { menuAccentColor: null }, 'back to default');
+  const saved: ThemeValues = { ...start, menuAccentColor: '#AABBCC' };
+  assert.deepEqual(themeDiff(saved, { ...saved, menuAccentColor: '#abc' }), {});
+  assert.deepEqual(themeDiff(start, { ...start, menuAccentColor: '#c6f24e' }), { menuAccentColor: '#C6F24E' });
+  assert.deepEqual(themeDiff(saved, { ...saved, menuAccentColor: null }), { menuAccentColor: null });
 });
 
-test('themeDiff: logo by string equality; removal → null', () => {
-  const saved: ThemeValues = { ...start, menuLogoUrl: 'data:image/png;base64,AAA' };
-  assert.deepEqual(themeDiff(saved, { ...saved, menuLogoUrl: null }), { menuLogoUrl: null });
-  assert.deepEqual(themeDiff(saved, { ...saved, menuLogoUrl: 'data:image/png;base64,BBB' }), { menuLogoUrl: 'data:image/png;base64,BBB' });
-  assert.deepEqual(themeDiff(start, { ...start, menuLogoUrl: '' }), {}, 'empty string counts as no logo');
+test('themeDiff: logo and cover by string; removal → null', () => {
+  const saved: ThemeValues = { ...start, menuLogoUrl: 'L1', menuCoverUrl: 'C1' };
+  assert.deepEqual(themeDiff(saved, { ...saved, menuLogoUrl: 'L2' }), { menuLogoUrl: 'L2' });
+  assert.deepEqual(themeDiff(saved, { ...saved, menuLogoUrl: '', menuCoverUrl: null }), { menuLogoUrl: null, menuCoverUrl: null });
 });
 
 test('isThemeDirty follows themeDiff', () => {
-  assert.equal(isThemeDirty(start, { ...start, menuTheme: 'elegant' }), true);
-  assert.equal(isThemeDirty({ ...start, menuAccentColor: '#0a0a0a' }, { ...start, menuAccentColor: '#0A0A0A' }), false);
+  assert.equal(isThemeDirty(start, withOption(start, 'paper', 'white')), true);
+  assert.equal(isThemeDirty(start, withOption(start, 'paper', 'paper')), false, 'the default is not a change');
 });
 
-// ── Menu design keys (menu-design-final §11.2, §13 chunk 3) ──────────────
-
 test('confirmedSeq covers every THEME_KEY (a missing key would never confirm)', () => {
-  assert.deepEqual(Object.keys(createThemeSync(start).confirmedSeq), [...THEME_KEYS]);
-  for (const key of THEME_KEYS) assert.equal(createThemeSync(start).confirmedSeq[key], 0);
+  assert.deepEqual(Object.keys(createThemeSync(start).confirmedSeq).sort(), [...THEME_KEYS].sort());
 });
 
 test('themeDiff: equivalent designs with a different key order → no diff', () => {
-  const a: MenuDesign = { v: 1, preset: 'classic', surface: 'cream', density: 'airy', tagline: 'Odun ateşinde' };
-  const b = JSON.parse('{"tagline":"Odun ateşinde","density":"airy","surface":"cream","preset":"classic","v":1}') as MenuDesign;
+  const a: MenuDesign = { v: 2, design: 'mavi', options: { paper: 'cream', case: 'asis' }, tagline: 'Odun ateşinde' };
+  const b = JSON.parse('{"tagline":"Odun ateşinde","options":{"case":"asis","paper":"cream"},"design":"mavi","v":2}') as MenuDesign;
   assert.deepEqual(themeDiff({ ...start, menuDesign: a }, { ...start, menuDesign: b }), {});
 });
 
-test('themeDiff: a knob change → menuDesign only, normalised', () => {
-  const diff = themeDiff(start, withKnob(start, 'surface', 'sage'));
-  assert.deepEqual(Object.keys(diff), ['menuDesign']);
-  assert.deepEqual(diff.menuDesign, { v: 1, preset: 'classic', surface: 'sage' });
+test('withOption: defaults delete the override; the last option back to default → null design', () => {
+  const one = withOption(start, 'photos', 'natural');
+  assert.deepEqual(one.menuDesign, { v: 2, design: 'mavi', options: { photos: 'natural' } });
+  assert.equal(withOption(one, 'photos', 'mono').menuDesign, null);
+  const two = withOption(one, 'paper', 'white');
+  assert.deepEqual(Object.keys(two.menuDesign?.options ?? {}), ['paper', 'photos'], 'canonical option order');
 });
 
-test('themeDiff: a cross-family preset → menuTheme and menuDesign', () => {
-  const { values } = withPreset(start, 'sokak');
-  assert.deepEqual(themeDiff(start, values), { menuTheme: 'modern', menuDesign: { v: 1, preset: 'sokak' } });
+test('withDesign: the current design is a no-op; withDesignRestored keeps the tagline typed after it', () => {
+  assert.equal(draftDesignId(start), 'mavi');
+  const same = withDesign(start, 'mavi');
+  assert.equal(same.values, start);
+  assert.equal(same.dropped, false);
+  const custom = withTagline(withOption(start, 'items', 'list'), 'Eski slogan');
+  const restored = withDesignRestored(withTagline(start, 'Yeni slogan'), { menuDesign: custom.menuDesign });
+  assert.equal(restored.menuDesign?.options?.items, 'list');
+  assert.equal(restored.menuDesign?.tagline, 'Yeni slogan');
 });
 
-test('themeDiff: picking the preset default → no diff; back to the family preset → null design', () => {
-  assert.deepEqual(themeDiff(start, withKnob(start, 'surface', PRESETS.classic.knobs.surface)), {});
-  const saved: ThemeValues = { ...start, menuTheme: 'modern', menuDesign: { v: 1, preset: 'sokak' } };
-  assert.deepEqual(themeDiff(saved, withPreset(saved, 'modern').values), { menuDesign: null });
-});
-
-test('themeDiff: cover by string; removal → { menuCoverUrl: null }', () => {
-  const saved: ThemeValues = { ...start, menuCoverUrl: 'data:image/webp;base64,AAA' };
-  assert.deepEqual(themeDiff(saved, { ...saved, menuCoverUrl: null }), { menuCoverUrl: null });
-  assert.deepEqual(themeDiff(start, { ...start, menuCoverUrl: 'data:image/webp;base64,BBB' }), { menuCoverUrl: 'data:image/webp;base64,BBB' });
-});
-
-test('withPreset: drops knobs, keeps the tagline, reports what it dropped', () => {
-  const custom = withTagline(withKnob(start, 'density', 'compact'), '  1987’den beri  ');
-  assert.equal(custom.menuDesign?.tagline, '1987’den beri');
-  const switched = withPreset(custom, 'atelier');
-  assert.equal(switched.dropped, true);
-  assert.equal(switched.values.menuTheme, 'bistro');
-  assert.deepEqual(switched.values.menuDesign, { v: 1, preset: 'atelier', tagline: '1987’den beri' });
-  assert.equal(withPreset(start, 'pulse').dropped, false);
-  assert.equal(withPreset(start, 'classic').values, start, 'the current preset is a no-op');
-});
-
-test('withPresetRestored: undo of a preset switch keeps the tagline typed after it', () => {
-  const custom = withTagline(withKnob(start, 'density', 'compact'), 'Eski slogan');
-  const before = { menuTheme: custom.menuTheme, menuDesign: custom.menuDesign };
-  const switched = withTagline(withPreset(custom, 'atelier').values, 'Yeni slogan');
-  const restored = withPresetRestored(switched, before);
-  assert.equal(restored.menuTheme, custom.menuTheme);
-  assert.deepEqual(restored.menuDesign, { ...custom.menuDesign, tagline: 'Yeni slogan' });
-  // A tagline cleared after the switch stays cleared.
-  const cleared = withPresetRestored(withTagline(switched, ''), before);
-  assert.equal(cleared.menuDesign?.tagline, undefined);
-  assert.equal(cleared.menuDesign?.density, 'compact');
-  // Restoring a legacy (null) design with a new tagline keeps the tagline.
-  const fromNull = withPresetRestored(withTagline(withPreset(start, 'noir').values, 'Kokteyl'), {
-    menuTheme: start.menuTheme,
-    menuDesign: null,
-  });
-  assert.equal(fromNull.menuTheme, start.menuTheme);
-  assert.equal(fromNull.menuDesign?.tagline, 'Kokteyl');
-});
-
-test('withoutKnobs + withTagline: reset keeps content; empty tagline removes the key', () => {
-  const custom = withTagline(withKnob(withPreset(start, 'noir').values, 'items', 'list'), 'Kokteyl');
-  assert.deepEqual(withoutKnobs(custom).menuDesign, { v: 1, preset: 'noir', tagline: 'Kokteyl' });
-  assert.equal(withTagline(withPreset(start, 'classic').values, '   ').menuDesign, null);
-});
-
-test('knob edits on a design from another family rebase on the preset that renders', () => {
-  const stale: ThemeValues = { ...start, menuTheme: 'classic', menuDesign: { v: 1, preset: 'noir', density: 'compact' } };
-  assert.equal(draftPresetId(stale), 'classic');
-  assert.deepEqual(withKnob(stale, 'corners', 'round').menuDesign, { v: 1, preset: 'classic', density: 'compact', corners: 'round' });
+test('withoutOptions + withTagline: reset keeps content; empty tagline removes the key', () => {
+  const custom = withTagline(withOption(withOption(start, 'items', 'list'), 'case', 'asis'), '  1987’den beri  ');
+  assert.deepEqual(withoutOptions(custom).menuDesign, { v: 2, design: 'mavi', tagline: '1987’den beri' });
+  assert.equal(withTagline(custom, '   ').menuDesign?.tagline, undefined);
+  assert.equal(withTagline(start, '   ').menuDesign, null);
 });
 
 test('settleThemeSave confirms menuDesign; an out-of-order old answer never overwrites it', () => {
   let s = createThemeSync(start);
   const first = beginThemeSave(s); s = first.state;
   const second = beginThemeSave(s); s = second.state;
-  const newer: MenuDesign = { v: 1, preset: 'classic', surface: 'ink' };
-  const older: MenuDesign = { v: 1, preset: 'classic', surface: 'sage' };
+  const newer: MenuDesign = { v: 2, design: 'mavi', options: { paper: 'white' } };
   s = settleThemeSave(s, second.seq, { menuDesign: newer }, true).state;
-  const last = settleThemeSave(s, first.seq, { menuDesign: older }, true);
+  const last = settleThemeSave(s, first.seq, { menuDesign: CREAM }, true);
   assert.deepEqual(last.ui?.menuDesign, newer);
 });
 
@@ -226,7 +178,6 @@ test('rebaseThemeDraft: a clean draft becomes the new applied values', () => {
 });
 
 test('rebaseThemeDraft: undo of Apply wins on the keys the owner did not touch again', () => {
-  // Applied logo L1, then the owner changes the accent, then presses "Geri al".
   const before: ThemeValues = { ...start, menuLogoUrl: 'L1' };
   const applied: ThemeValues = { ...start, menuLogoUrl: 'L0' };
   const draft: ThemeValues = { ...before, menuAccentColor: '#E85A4F' };
@@ -236,15 +187,14 @@ test('rebaseThemeDraft: undo of Apply wins on the keys the owner did not touch a
   assert.deepEqual(themeDiff(applied, next), { menuAccentColor: '#E85A4F' }, 'the next Uygula sends only the accent');
 });
 
-test('rebaseThemeDraft: an edited key keeps the edit; family and design move together', () => {
-  const modern = withPreset(start, 'modern').values;
-  const before: ThemeValues = { ...modern, menuCoverUrl: 'C1' };
+test('rebaseThemeDraft: an edited design keeps the edit; the untouched cover follows the undo', () => {
+  const before: ThemeValues = { ...start, menuDesign: CREAM, menuCoverUrl: 'C1' };
   const applied: ThemeValues = { ...start, menuCoverUrl: null };
   const draft = withTagline(before, 'Taze');
   const next = rebaseThemeDraft(before, applied, draft);
-  assert.equal(next.menuTheme, 'modern', 'the tagline was set on the modern preset: keep the family');
   assert.equal(next.menuDesign?.tagline, 'Taze');
-  assert.equal(next.menuCoverUrl, null, 'the untouched cover follows the undo');
+  assert.equal(next.menuDesign?.options?.paper, 'cream');
+  assert.equal(next.menuCoverUrl, null);
 });
 
 test('rebaseThemeDraft: equal canonical values count as untouched; no change keeps the same object', () => {

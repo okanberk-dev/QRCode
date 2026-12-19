@@ -5,9 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getAdminFromRequest } from '@/lib/auth';
 import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
-import { MENU_THEMES } from '@/lib/validations';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
-import { PRESETS, normalizeMenuDesign, readMenuDesign } from '@/lib/menu-design';
 import { AccentWrite } from '@/lib/menu-design-schema';
 
 export const runtime = 'nodejs';
@@ -31,9 +29,8 @@ export const dynamic = 'force-dynamic';
 // - Defensive `select` (CLAUDE.md §14.1).
 const Body = z
   .object({
-    menuTheme: z.enum(MENU_THEMES).optional(),
     // Color: #RGB / #RRGGBB, stored as uppercase #RRGGBB, or null (clears the
-    // override → falls back to primaryColor at render time).
+    // override → the design's own colour at render time).
     menuAccentColor: AccentWrite.nullable().optional(),
     // Logo: data:image/ base64 (≤300 KB) or http(s) URL (≤1000 chars), or null.
     menuLogoUrl: z
@@ -54,7 +51,7 @@ const Body = z
       )
       .nullable()
       .optional(),
-    // Reset / remove only — admins do not design for owners (menu-design-final §8.2).
+    // Reset / remove only — admins do not design for owners.
     menuDesign: z.null().optional(),
     menuCoverUrl: z.null().optional(),
   })
@@ -113,7 +110,6 @@ export async function PATCH(
     where: { id },
     select: {
       id: true,
-      menuTheme: true,
       menuAccentColor: true,
       menuLogoUrl: true,
       menuDesign: true,
@@ -127,19 +123,8 @@ export async function PATCH(
   // Build a partial patch — only include keys the client explicitly sent.
   // Mirrors the feature-access endpoint's "no fields → 400" pattern.
   const data: Prisma.RestaurantUpdateInput = {};
-  if (parsed.data.menuTheme !== undefined) {
-    data.menuTheme = parsed.data.menuTheme;
-  }
   if (parsed.data.menuDesign === null) {
     data.menuDesign = Prisma.DbNull;
-  } else if (parsed.data.menuTheme !== undefined) {
-    // Family consistency: a stored design from another family is rewritten
-    // onto the new theme's own preset, keeping the owner's knobs + tagline.
-    const stored = readMenuDesign(before.menuDesign);
-    if (stored && PRESETS[stored.preset].family !== parsed.data.menuTheme) {
-      const rewritten = normalizeMenuDesign(parsed.data.menuTheme, { ...stored, preset: parsed.data.menuTheme });
-      data.menuDesign = rewritten ? (rewritten as unknown as Prisma.InputJsonObject) : Prisma.DbNull;
-    }
   }
   if (parsed.data.menuCoverUrl === null) {
     data.menuCoverUrl = null;
@@ -163,7 +148,6 @@ export async function PATCH(
     data,
     select: {
       id: true,
-      menuTheme: true,
       menuAccentColor: true,
       menuLogoUrl: true,
       menuDesign: true,
@@ -189,14 +173,12 @@ export async function PATCH(
     targetId: id,
     payload: {
       before: {
-        theme: before.menuTheme,
         accent: before.menuAccentColor,
         hasLogo: Boolean(before.menuLogoUrl),
         hasDesign: before.menuDesign !== null,
         hasCover: Boolean(before.menuCoverVersion),
       },
       after: {
-        theme: updated.menuTheme,
         accent: updated.menuAccentColor,
         hasLogo: Boolean(updated.menuLogoUrl),
         hasDesign: updated.menuDesign !== null,

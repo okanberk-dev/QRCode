@@ -1,0 +1,151 @@
+/* "Mavi" menu design (src/lib/menu-designs/mavi.ts). Every colour, font and
+   case comes from the custom properties the resolver writes on the menu
+   root (or the Studio thumbnail); nothing here is owner input. */
+
+.mv-word {
+  font-family: var(--font-menu-heading);
+  font-style: var(--m-word-style);
+  font-weight: var(--m-word-weight);
+  letter-spacing: var(--m-word-track);
+  line-height: 0.92;
+  font-synthesis: none;
+}
+
+.mv-case {
+  text-transform: var(--m-case);
+}
+
+.mv-title,
+.mv-sheet-title {
+  font-family: var(--m-font-body);
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+@container menu (min-width: 48rem) {
+  .mv-title:not(.mv-sheet-title) {
+    font-size: 58px;
+  }
+}
+
+.mv-label {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mv-name {
+  font-family: var(--m-font-body);
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mv-price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mv-card-price {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Photos. "mono": grey-scaled and screened onto the design colour, so dark
+   becomes the colour and light becomes white — the same print as the menu. */
+.mv-photo {
+  background-color: var(--m-rule);
+}
+.mv-photo[data-tone='mono'] {
+  background-color: var(--m-fill);
+}
+.mv-photo[data-tone='mono'] img {
+  filter: grayscale(1) contrast(1.12) brightness(1.04);
+  mix-blend-mode: screen;
+}
+.mv-photo[data-sold-out] img {
+  opacity: 0.55;
+}
+
+/* The nav fades at its edges while the row scrolls. */
+.mv-nav-fade {
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+
+/* Wine-list focus: hovering one row quiets the others (pointer devices only). */
+@media (hover: hover) and (pointer: fine) {
+  .mv-list .mv-row {
+    transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mv-list:hover .mv-row {
+    opacity: 0.38;
+  }
+  .mv-list .mv-row:hover,
+  .mv-list .mv-row:focus-within {
+    opacity: 1;
+  }
+  .mv-card {
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mv-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Opening: the lines rise in once. The resting state is the visible one, so
+   a page that never animates (reduced motion, a screenshot) is complete. */
+@keyframes mv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.mv-rise {
+  animation: mv-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mv-rise--2 {
+  animation-delay: 90ms;
+}
+.mv-rise--3 {
+  animation-delay: 180ms;
+}
+
+/* Splash: the glass fills with paper while the menu loads. */
+@keyframes mv-glass-fill {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(14%);
+  }
+}
+.mv-glass-fill {
+  transform-box: fill-box;
+  transform: translateY(14%);
+  animation: mv-glass-fill 2400ms cubic-bezier(0.45, 0, 0.25, 1) 250ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-rise,
+  .mv-glass-fill {
+    animation: none !important;
+  }
+  .mv-list .mv-row,
+  .mv-card {
+    transition: none !important;
+  }
+  .mv-card:hover {
+    transform: none;
+  }
+}

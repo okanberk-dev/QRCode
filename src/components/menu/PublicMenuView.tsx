@@ -1,15 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { MenuTheme } from '@/lib/validations';
 import { resolveMenuDesign, type MenuDesign } from '@/lib/menu-design';
 import { useMenuAnalytics, useProductViewTracking } from '@/hooks/useMenuAnalytics';
-import ProductDetailModal from './ProductDetailModal';
-import MenuSplash from './MenuSplash';
-import MenuDocument from './parts/MenuDocument';
+import { MENU_RENDERERS } from './designs';
 import { MENU_FONT_VARIABLES } from './menu-fonts';
 import { menuCopy } from './menu-labels';
-import type { MenuRenderContext, MenuSectionData } from './parts/types';
+import type { MenuRenderContext, MenuSectionData } from './shared/types';
 
 export interface MenuItemView {
   id: string;
@@ -42,11 +39,12 @@ export interface RestaurantView {
   address: string | null;
   phone: string | null;
   workingHours: string | null;
-  primaryColor: string;
-  menuTheme: MenuTheme;
+  primaryColor?: string;
+  /** Legacy column of the retired presets; no longer read. */
+  menuTheme?: string;
   menuAccentColor: string | null;
   menuLogoUrl: string | null;
-  /** Stored design (menu-design-final §5): preset + knob overrides + tagline. */
+  /** Stored design (v2): design id + option overrides + tagline. */
   menuDesign?: MenuDesign | null;
   /** Public cover src (the image route), or null. */
   menuCoverUrl?: string | null;
@@ -65,11 +63,14 @@ interface PublicMenuViewProps {
 const NAV_CLICK_LOCK_MS = 900;
 
 /**
- * Public restaurant menu: one token-driven renderer for every preset
- * (menu-design-final §9). The design is resolved purely from the stored row;
- * the scope root carries the only design object written into the DOM
- * (`d.style`, closed set of custom properties) and re-points --font-heading
- * so Clash Display never reaches a menu.
+ * Public restaurant menu. The stored row resolves to one design
+ * (src/lib/menu-design.ts); this component owns everything designs share —
+ * analytics, the QR splash state, the active category, the product sheet's
+ * open / close and focus return — and hands the drawing to that design's
+ * renderer (src/components/menu/designs/). The scope root carries the only
+ * design object written into the DOM (`d.style`, a closed set of custom
+ * properties) and re-points --font-heading so Clash Display never reaches a
+ * menu.
  */
 export default function PublicMenuView({
   restaurant, categories, locale = 'tr', disableAnalytics, initialSplash,
@@ -77,13 +78,12 @@ export default function PublicMenuView({
   const d = useMemo(
     () =>
       resolveMenuDesign({
-        menuTheme: restaurant.menuTheme,
         menuAccentColor: restaurant.menuAccentColor,
-        primaryColor: restaurant.primaryColor,
         menuDesign: restaurant.menuDesign ?? null,
+        hasLogo: Boolean(restaurant.menuLogoUrl),
         hasCover: Boolean(restaurant.menuCoverUrl),
       }),
-    [restaurant.menuTheme, restaurant.menuAccentColor, restaurant.primaryColor, restaurant.menuDesign, restaurant.menuCoverUrl],
+    [restaurant.menuAccentColor, restaurant.menuDesign, restaurant.menuLogoUrl, restaurant.menuCoverUrl],
   );
 
   const sections = useMemo<MenuSectionData[]>(() => {
@@ -198,32 +198,22 @@ export default function PublicMenuView({
       ?.focus({ preventScroll: true });
   }, [detailItem]);
   const endSplash = useCallback(() => setSplashOn(false), []);
+  const R = MENU_RENDERERS[d.designId];
 
   return (
     <div
       data-menu-root=""
       data-scheme={d.scheme}
-      data-preset={d.presetId}
+      data-design={d.designId}
       lang={locale}
       className={`${MENU_FONT_VARIABLES} group/menu relative flex min-h-full flex-1 flex-col bg-(--m-bg) [font-family:var(--m-font-body)] text-(--m-ink) antialiased [font-synthesis:none]`}
       style={d.style as unknown as CSSProperties}
     >
       <div ref={canvasRef} data-menu-canvas="" inert={inertCanvas || undefined} className="@container/menu flex flex-1 flex-col">
-        <MenuDocument ctx={ctx} sections={sections} activeId={activeId} onNavSelect={onNavSelect} />
+        <R.Document ctx={ctx} sections={sections} activeId={activeId} onNavSelect={onNavSelect} />
       </div>
-      {splashOn && (
-        <MenuSplash
-          name={restaurant.name}
-          category={restaurant.category}
-          logoUrl={restaurant.menuLogoUrl}
-          design={d}
-          locale={locale}
-          onDone={endSplash}
-        />
-      )}
-      {detailItem && (
-        <ProductDetailModal item={detailItem} design={d} locale={locale} priceLocale={priceLocale} onClose={closeDetail} />
-      )}
+      {splashOn && <R.Splash ctx={ctx} onDone={endSplash} />}
+      {detailItem && <R.Sheet item={detailItem} ctx={ctx} onClose={closeDetail} />}
     </div>
   );
 }

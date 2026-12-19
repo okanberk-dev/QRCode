@@ -15,7 +15,7 @@ import { Badge, EmptyState, PageHeader } from '@/components/ui';
 import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { getScopedRestaurantIds } from '@/lib/panel-access';
-import { MENU_PRESET_LABELS, effectivePresetId, readMenuDesign } from '@/lib/menu-design';
+import { MENU_DESIGNS, designIdOf, readMenuDesign } from '@/lib/menu-design';
 
 /**
  * Admin read-only menu viewer.
@@ -39,16 +39,6 @@ import { MENU_PRESET_LABELS, effectivePresetId, readMenuDesign } from '@/lib/men
 interface AdminMenuPageProps {
   params: Promise<{ id: string }>;
 }
-
-const THEME_LABEL: Record<string, string> = {
-  classic: 'Klasik',
-  modern: 'Modern',
-  elegant: 'Şık',
-  gastronomy: 'Gastronomi',
-  minimal: 'Minimal',
-  bistro: 'Bistro',
-  pulse: 'Pulse',
-};
 
 function formatPrice(cents: number, currency: string) {
   const amount = cents / 100;
@@ -89,7 +79,6 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
       id: true,
       name: true,
       slug: true,
-      menuTheme: true,
       menuAccentColor: true,
       menuLogoUrl: true,
       menuDesign: true,
@@ -131,8 +120,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
   const totalItems = categories.reduce((acc, c) => acc + c.items.length, 0);
   const visibleCategories = categories.filter((c) => c.isVisible).length;
   // The preset that renders (menu-design-final §11.2); the family label is the fallback.
-  const presetId = effectivePresetId(restaurant.menuTheme, readMenuDesign(restaurant.menuDesign));
-  const themeLabel = MENU_PRESET_LABELS[presetId]?.tr ?? THEME_LABEL[restaurant.menuTheme] ?? restaurant.menuTheme;
+  const themeLabel = MENU_DESIGNS[designIdOf(readMenuDesign(restaurant.menuDesign))].label.tr;
   const accent = restaurant.menuAccentColor || restaurant.primaryColor || '#C6F24E';
 
   return (

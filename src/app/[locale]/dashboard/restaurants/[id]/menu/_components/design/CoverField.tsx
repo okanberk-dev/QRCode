@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type Ref } from 'react';
-import { ImageIcon, ImagePlus, Loader2, PanelTop, X } from 'lucide-react';
+import { ImageIcon, ImagePlus, Loader2, X } from 'lucide-react';
 import { isImageFile } from '../data/usePhotoUpload';
 import { useMenuCopy } from '../kit/useMenuCopy';
 
@@ -14,7 +14,7 @@ import { useMenuCopy } from '../kit/useMenuCopy';
  * switches it to "Kapak".
  */
 export function CoverField({
-  value, uploading, disabled, onFile, onRemove, onShowInHeader, buttonRef,
+  value, uploading, disabled, onFile, onRemove, buttonRef,
 }: {
   /** Draft cover (data URL), `null` = none. */
   value: string | null;
@@ -22,8 +22,6 @@ export function CoverField({
   disabled?: boolean;
   onFile: (file: File) => void;
   onRemove: () => void;
-  /** Set when the header is not "cover" yet. */
-  onShowInHeader?: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }) {
   const copy = useMenuCopy();
@@ -115,17 +113,6 @@ export function CoverField({
           )}
         </div>
         <p className="text-[13px] leading-relaxed text-[#737373]">{copy.design.coverHint}</p>
-        {value && !uploading && onShowInHeader && (
-          <button
-            type="button"
-            onClick={onShowInHeader}
-            disabled={disabled}
-            className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-pn-accent px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-pn-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 pointer-fine:min-h-9"
-          >
-            <PanelTop size={14} strokeWidth={2} aria-hidden="true" />
-            {copy.design.showCoverInHeader}
-          </button>
-        )}
         <input
           ref={fileRef}
           type="file"

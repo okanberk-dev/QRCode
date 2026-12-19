@@ -70,7 +70,7 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
     tools: [
       {
         title: tr ? 'QR Menü' : 'QR Menu',
-        text: tr ? '12 menü stili, alerjen etiketleri ve menü analitiği.' : '12 menu styles, allergen labels and menu analytics.',
+        text: tr ? 'Hazır menü tasarımı, alerjen etiketleri ve menü analitiği.' : 'A ready-made menu design, allergen labels and menu analytics.',
         img: img('menu-telefon'),
         href: `${b}/features/menu`,
       },

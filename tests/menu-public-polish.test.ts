@@ -1,11 +1,9 @@
 // Public menu polish (review F4, F8, F9, F12; visual F15): pure helpers only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPEFACES, resolveMenuDesign, sanitizeTagline } from '../src/lib/menu-design';
+import { sanitizeTagline } from '../src/lib/menu-design';
 import { menuEyebrow } from '../src/components/menu/menu-labels';
-import { isScrollableOverflow, jumpTarget } from '../src/components/menu/parts/nav-jump';
-
-const base = { menuAccentColor: null, primaryColor: '#1a73e8', menuDesign: null, hasCover: false };
+import { isScrollableOverflow, jumpTarget } from '../src/components/menu/shared/nav-jump';
 
 test('sanitizeTagline keeps joined emoji and ZWNJ, still strips bidi controls', () => {
   assert.equal(sanitizeTagline('Şef 🧑‍🍳 mutfağı'), 'Şef 🧑‍🍳 mutfağı');
@@ -16,22 +14,6 @@ test('sanitizeTagline keeps joined emoji and ZWNJ, still strips bidi controls', 
   // A stray joiner at an edge or beside a space renders as nothing: dropped.
   assert.equal(sanitizeTagline('‍Taze ‍ ekmek‌'), 'Taze ekmek');
   assert.equal(sanitizeTagline('‍‌'), null);
-});
-
-test('soft-serif display weight is one Fraunces actually ships', () => {
-  assert.equal(TYPEFACES['soft-serif'].displaySize.weight, 500);
-});
-
-test('book-serif prices use the sans stack (Newsreader draws ₺ as Ł)', () => {
-  const elegant = resolveMenuDesign({ ...base, menuTheme: 'elegant', menuDesign: { v: 1, preset: 'elegant', typeface: 'book-serif' } });
-  assert.equal(elegant.style['--m-font-price'], TYPEFACES['soft-serif'].body, 'the shared sans stack');
-  assert.notEqual(elegant.style['--m-font-price'], TYPEFACES['book-serif'].body);
-  // Other faces keep their body face for prices.
-  const classic = resolveMenuDesign({ ...base, menuTheme: 'classic' });
-  assert.ok(
-    classic.style['--m-font-price'] === classic.style['--m-font-body'] ||
-      classic.style['--m-font-price'].includes('mono'),
-  );
 });
 
 test('menuEyebrow hides generic categories, keeps real ones', () => {

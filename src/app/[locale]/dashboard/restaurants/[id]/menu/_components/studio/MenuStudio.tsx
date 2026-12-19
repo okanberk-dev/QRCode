@@ -6,7 +6,6 @@ import { ArrowLeft } from 'lucide-react';
 import { EmptyState, useConfirmDialog } from '@/components/ui';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { getMenuReadiness } from '@/lib/menu-readiness';
-import { normaliseHex } from '@/lib/qr-colors';
 import { detectSector } from '@/lib/sector-platforms';
 import { useUnsavedGuard } from '@/app/[locale]/dashboard/surveys/_components/useUnsavedGuard';
 import MenuBuilderSkeleton from '../../loading';
@@ -879,7 +878,6 @@ function StudioLoaded({
   const setupCategories = empty && !readOnly ? (inSetup ? setupPreview : []) : null;
   // Nothing to show yet — except while choosing a design: the empty menu still shows its header in the theme.
   const previewNothing = !designOpen && setupCategories !== null && setupCategories.length === 0;
-  const fallbackAccent = normaliseHex(restaurant.primaryColor ?? '') ?? '#C6F24E';
 
   const phoneProps = {
     restaurant: previewRestaurant,
@@ -1264,7 +1262,6 @@ function StudioLoaded({
                     presentation="docked"
                     design={design}
                     restaurantName={restaurant.name}
-                    fallbackAccent={fallbackAccent}
                     isTr={isTr}
                     isPublished={isPublished}
                     readOnly={!canDesign}
@@ -1402,7 +1399,6 @@ function StudioLoaded({
             presentation="sheet"
             design={design}
             restaurantName={restaurant.name}
-            fallbackAccent={fallbackAccent}
             isTr={isTr}
             isPublished={isPublished}
             readOnly={!canDesign}

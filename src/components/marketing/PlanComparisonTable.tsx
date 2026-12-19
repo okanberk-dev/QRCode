@@ -150,7 +150,7 @@ const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
     tr: `Google dışındaki ${REVIEW_PLATFORM_COUNT - 1} yorum platformu (Yemeksepeti, Booking.com…)`,
     en: `The other ${REVIEW_PLATFORM_COUNT - 1} review platforms (Booking.com, Tripadvisor…)`,
   },
-  menu: { tr: 'Dijital QR menü (12 stil) ve menü analitiği', en: 'Digital QR menu (12 styles) and menu analytics' },
+  menu: { tr: 'Dijital QR menü ve menü analitiği', en: 'Digital QR menu and menu analytics' },
   pulseAi: { tr: 'Pulse AI yanıt taslakları', en: 'Pulse AI reply drafts' },
   aiAnalytics: {
     tr: 'Yapay zekâyla yorum temaları ve haftalık içgörü',

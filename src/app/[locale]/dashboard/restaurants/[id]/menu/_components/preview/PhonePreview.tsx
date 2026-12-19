@@ -75,17 +75,16 @@ export function PhonePreview({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const pausedUntil = useRef(0);
   const fit = usePhoneFit(stageRef, variant, { topOffset, height });
-  // The page colour under the menu (no white edge below a dark or cream menu).
+  // The page colour under the menu (no white edge below a cream menu).
   const pageBg = useMemo(
     () =>
       resolveMenuDesign({
-        menuTheme: restaurant.menuTheme,
         menuAccentColor: restaurant.menuAccentColor,
-        primaryColor: restaurant.primaryColor,
         menuDesign: restaurant.menuDesign ?? null,
+        hasLogo: Boolean(restaurant.menuLogoUrl),
         hasCover: Boolean(restaurant.menuCoverUrl),
-      }).colors.bg,
-    [restaurant.menuTheme, restaurant.menuAccentColor, restaurant.primaryColor, restaurant.menuDesign, restaurant.menuCoverUrl],
+      }).style['--m-bg'],
+    [restaurant.menuAccentColor, restaurant.menuDesign, restaurant.menuLogoUrl, restaurant.menuCoverUrl],
   );
 
   useEffect(() => {

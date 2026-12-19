@@ -1,13 +1,12 @@
 /**
  * Pure logic of the "Görünüm" dialog (no React): the named accent colours, the
  * bookkeeping that keeps overlapping theme saves honest, and the local design
- * draft edits (preset, knobs, tagline — menu-design-final §5.4).
+ * draft edits (design, options, tagline).
  */
 import { normaliseHex } from '@/lib/qr-colors';
-import type { MenuTheme } from '@/lib/validations';
 import {
-  PRESETS, countOverrides, designKey, effectivePresetId, normalizeMenuDesign, sanitizeTagline,
-  type MenuDesign, type MenuKnobKey, type MenuKnobs, type MenuPresetId,
+  countOverrides, designIdOf, designKey, normalizeMenuDesign, sanitizeTagline,
+  type MenuDesign, type MenuDesignId,
 } from '@/lib/menu-design';
 
 // ── Accent colours ────────────────────────────────────────────────────────
@@ -38,13 +37,12 @@ export function findSwatch(value: string | null | undefined): (typeof ACCENT_SWA
 // ── Overlapping saves ─────────────────────────────────────────────────────
 
 /** Every field the "Görünüm" draft owns. ThemeSync confirms per key, so all of them must be listed here. */
-export const THEME_KEYS = ['menuTheme', 'menuAccentColor', 'menuLogoUrl', 'menuDesign', 'menuCoverUrl'] as const;
+export const THEME_KEYS = ['menuAccentColor', 'menuLogoUrl', 'menuDesign', 'menuCoverUrl'] as const;
 
 export interface ThemeValues {
-  menuTheme: MenuTheme;
   menuAccentColor: string | null;
   menuLogoUrl: string | null;
-  /** Stored design (preset + knob overrides + tagline); `null` = the family's own preset. */
+  /** Stored design (design + option overrides + tagline); `null` = the default design. */
   menuDesign: MenuDesign | null;
   /** Cover photo (data URL in the Studio), `null` = none. */
   menuCoverUrl: string | null;
@@ -115,8 +113,8 @@ function accentKey(value: string | null): string | null {
 }
 
 /** The stored form of a draft's design (what the server would keep). */
-function storedDesign(values: Pick<ThemeValues, 'menuTheme' | 'menuDesign'>): MenuDesign | null {
-  return normalizeMenuDesign(values.menuTheme, values.menuDesign ?? null);
+function storedDesign(values: Pick<ThemeValues, 'menuDesign'>): MenuDesign | null {
+  return normalizeMenuDesign(values.menuDesign ?? null);
 }
 
 /**
@@ -124,12 +122,11 @@ function storedDesign(values: Pick<ThemeValues, 'menuTheme' | 'menuDesign'>): Me
  * nothing changed. Accent colours are compared after `normaliseHex`
  * (`#c6f24e` equals `#C6F24E`) and sent normalised; the logo and the cover are
  * compared as strings, and removing one sends `null`. Designs are compared in
- * their normalised, canonical form (key order and preset-default knobs never
+ * their normalised, canonical form (key order and default options never
  * count as a change) and the normalised draft (or `null`) is sent.
  */
 export function themeDiff(applied: ThemeValues, draft: ThemeValues): Partial<ThemeValues> {
   const diff: Partial<ThemeValues> = {};
-  if (draft.menuTheme !== applied.menuTheme) diff.menuTheme = draft.menuTheme;
   const accent = accentKey(draft.menuAccentColor);
   if (accent !== accentKey(applied.menuAccentColor)) diff.menuAccentColor = accent;
   const logo = draft.menuLogoUrl || null;
@@ -149,18 +146,15 @@ export function isThemeDirty(applied: ThemeValues, draft: ThemeValues): boolean 
 /**
  * The draft after the applied values changed from `before` to `applied` (an
  * undo of Apply, a refetch). Rebased per key: a key the owner left as it was
- * follows the new applied value, a key the owner edited keeps the edit. Family
- * and design move together (a knob or tagline belongs to the preset it was set
- * on). So an undo is never silently re-applied by the next "Uygula" because the
- * owner had also changed something else meanwhile.
+ * follows the new applied value, a key the owner edited keeps the edit. So an
+ * undo is never silently re-applied by the next "Uygula" because the owner had
+ * also changed something else meanwhile.
  */
 export function rebaseThemeDraft(before: ThemeValues, applied: ThemeValues, draft: ThemeValues): ThemeValues {
   const edited = themeDiff(before, draft);
   if (Object.keys(edited).length === 0) return applied;
-  const designEdited = 'menuTheme' in edited || 'menuDesign' in edited;
   const next: ThemeValues = {
-    menuTheme: designEdited ? draft.menuTheme : applied.menuTheme,
-    menuDesign: designEdited ? draft.menuDesign : applied.menuDesign,
+    menuDesign: 'menuDesign' in edited ? draft.menuDesign : applied.menuDesign,
     menuAccentColor: 'menuAccentColor' in edited ? draft.menuAccentColor : applied.menuAccentColor,
     menuLogoUrl: 'menuLogoUrl' in edited ? draft.menuLogoUrl : applied.menuLogoUrl,
     menuCoverUrl: 'menuCoverUrl' in edited ? draft.menuCoverUrl : applied.menuCoverUrl,
@@ -168,59 +162,52 @@ export function rebaseThemeDraft(before: ThemeValues, applied: ThemeValues, draf
   return THEME_KEYS.every((key) => next[key] === draft[key]) ? draft : next;
 }
 
-// ── Design edits (menu-design-final §5.4) ─────────────────────────────────
+// ── Design edits ─────────────────────────────────────────────────────────
 
-/** The preset the draft renders (the design's preset when it fits the family). */
-export function draftPresetId(values: Pick<ThemeValues, 'menuTheme' | 'menuDesign'>): MenuPresetId {
-  return effectivePresetId(values.menuTheme, values.menuDesign ?? null);
+/** The design the draft renders. */
+export function draftDesignId(values: Pick<ThemeValues, 'menuDesign'>): MenuDesignId {
+  return designIdOf(values.menuDesign ?? null);
 }
 
-/** The draft's design rebased on the preset it renders (knobs and tagline kept), before a change. */
+/** The draft's design as an editable object (never null). */
 function baseDesign(values: ThemeValues): MenuDesign {
-  const preset = draftPresetId(values);
-  return values.menuDesign ? { ...values.menuDesign, preset } : { v: 1, preset };
+  return values.menuDesign ? { ...values.menuDesign, design: draftDesignId(values) } : { v: 2, design: draftDesignId(values) };
 }
 
 /**
- * Pick a preset: `menuTheme` becomes its family, the style knobs are cleared
- * and the tagline (content) is kept. `dropped` says whether knobs were
- * overridden before (the panel then offers "Geri al").
+ * Pick a design: its options start at their defaults and the tagline
+ * (content) is kept. `dropped` says whether options were changed before
+ * (the panel then offers "Geri al").
  */
-export function withPreset(values: ThemeValues, id: MenuPresetId): { values: ThemeValues; dropped: boolean } {
-  if (draftPresetId(values) === id && values.menuTheme === PRESETS[id].family) return { values, dropped: false };
+export function withDesign(values: ThemeValues, id: MenuDesignId): { values: ThemeValues; dropped: boolean } {
+  if (draftDesignId(values) === id) return { values, dropped: false };
   const dropped = countOverrides(storedDesign(values)) > 0;
-  const family = PRESETS[id].family;
   const tagline = values.menuDesign?.tagline;
-  const menuDesign = normalizeMenuDesign(family, { v: 1, preset: id, ...(tagline ? { tagline } : {}) });
-  return { values: { ...values, menuTheme: family, menuDesign }, dropped };
+  const menuDesign = normalizeMenuDesign({ v: 2, design: id, ...(tagline ? { tagline } : {}) });
+  return { values: { ...values, menuDesign }, dropped };
 }
 
-/** Set one style knob; the preset's own default deletes the override. */
-export function withKnob<K extends MenuKnobKey>(values: ThemeValues, key: K, value: MenuKnobs[K]): ThemeValues {
-  const menuDesign = normalizeMenuDesign(values.menuTheme, { ...baseDesign(values), [key]: value });
+/** Set one option; the design's default deletes the override. */
+export function withOption(values: ThemeValues, key: string, value: string): ThemeValues {
+  const base = baseDesign(values);
+  const menuDesign = normalizeMenuDesign({ ...base, options: { ...(base.options ?? {}), [key]: value } });
   return { ...values, menuDesign };
 }
 
-/** "Bu stilin varsayılanlarına dön": every style knob cleared, the tagline kept. */
-export function withoutKnobs(values: ThemeValues): ThemeValues {
+/** "Varsayılanlara dön": every option cleared, the tagline kept. */
+export function withoutOptions(values: ThemeValues): ThemeValues {
   const tagline = values.menuDesign?.tagline;
-  const menuDesign = normalizeMenuDesign(values.menuTheme, {
-    v: 1, preset: draftPresetId(values), ...(tagline ? { tagline } : {}),
-  });
+  const menuDesign = normalizeMenuDesign({ v: 2, design: draftDesignId(values), ...(tagline ? { tagline } : {}) });
   return { ...values, menuDesign };
 }
 
 /**
- * Stil "Geri al": the family and design from before the preset switch, with
- * the tagline as it is NOW. The tagline is content (§5.4), so an edit made
- * after the switch must survive the undo.
+ * Design switch "Geri al": the design from before the switch, with the
+ * tagline as it is NOW (the tagline is content, an edit made after the switch
+ * survives the undo).
  */
-export function withPresetRestored(
-  values: ThemeValues,
-  before: Pick<ThemeValues, 'menuTheme' | 'menuDesign'>,
-): ThemeValues {
-  const restored: ThemeValues = { ...values, menuTheme: before.menuTheme, menuDesign: before.menuDesign };
-  return withTagline(restored, values.menuDesign?.tagline ?? '');
+export function withDesignRestored(values: ThemeValues, before: Pick<ThemeValues, 'menuDesign'>): ThemeValues {
+  return withTagline({ ...values, menuDesign: before.menuDesign }, values.menuDesign?.tagline ?? '');
 }
 
 /** The tagline as typed: sanitised; empty removes it. */
@@ -229,5 +216,5 @@ export function withTagline(values: ThemeValues, raw: string): ThemeValues {
   const next: MenuDesign = { ...baseDesign(values) };
   if (tagline) next.tagline = tagline;
   else delete next.tagline;
-  return { ...values, menuDesign: normalizeMenuDesign(values.menuTheme, next) };
+  return { ...values, menuDesign: normalizeMenuDesign(next) };
 }

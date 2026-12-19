@@ -1,26 +1,23 @@
 'use client';
 
-import type { KeyboardEvent, Ref } from 'react';
+import type { KeyboardEvent, ReactNode, Ref } from 'react';
 import { Check } from 'lucide-react';
-import type { ResolvedMenuDesign } from '@/lib/menu-design';
-import { ThemeThumb } from '../ThemeThumb';
 
 /**
- * One style in the "Stil" radio group (menu-design-final §11.1): a live mini
- * menu drawn from the resolver with the owner's name and draft accent, the
- * style's name and who it suits. Choosing it changes only the preview.
- * Selection uses Buaze owner styling (graphite ring + check), never menu tokens.
+ * One design in the "Tasarım" radio group: the design's own mini menu (its
+ * renderer's Thumb, drawn with the owner's name and draft colour), its name
+ * and who it suits. Choosing it changes only the preview. Selection uses
+ * Buaze owner styling (graphite ring + check), never menu tokens.
  */
 export function ThemeCard({
-  resolved, restaurantName, label, vibe, ariaLabel, customizedLabel, customized, checked, disabled, onSelect, onKeyDown, buttonRef,
+  thumb, label, vibe, ariaLabel, customizedLabel, customized, checked, disabled, onSelect, onKeyDown, buttonRef,
 }: {
-  resolved: ResolvedMenuDesign;
-  restaurantName: string;
+  thumb: ReactNode;
   label: string;
   vibe: string;
   ariaLabel: string;
   customizedLabel: string;
-  /** Selected and has knob overrides. */
+  /** Selected and has option overrides. */
   customized: boolean;
   checked: boolean;
   disabled?: boolean;
@@ -46,7 +43,7 @@ export function ThemeCard({
       }`}
     >
       <span className="relative block">
-        <ThemeThumb d={resolved} name={restaurantName} />
+        <span className="block aspect-[3/4] w-full overflow-hidden rounded-[14px] ring-1 ring-black/[.06]">{thumb}</span>
         {checked && (
           <span
             className="absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-pn-accent shadow-[0_0_0_2px_#FFFFFF]"

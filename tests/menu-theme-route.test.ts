@@ -1,7 +1,7 @@
 /**
- * Route-level tests for `PATCH /api/restaurants/[id]/theme` (menu design spec
- * §8.1, §13, §16) and for the cover blob staying out of the generic
- * restaurant responses (§8.6).
+ * Route-level tests for `PATCH /api/restaurants/[id]/theme` (design v2,
+ * accent, logo, cover) and for the cover blob staying out of the generic
+ * restaurant responses.
  *
  * They call the real route handlers with real auth cookies against a real
  * PostgreSQL database, so they only run when a LOCAL throwaway database is
@@ -119,7 +119,7 @@ describe('PATCH /api/restaurants/[id]/theme (route + database)', { skip }, () =>
     ids.viewer = viewer.id;
     ids.restaurant = (
       await prisma.restaurant.create({
-        data: { slug: `theme-${suffix}`, name: 'Theme Test', userId: owner.id, menuEnabled: true, menuTheme: 'classic' },
+        data: { slug: `theme-${suffix}`, name: 'Theme Test', userId: owner.id, menuEnabled: true },
         select: { id: true },
       })
     ).id;
@@ -143,37 +143,40 @@ describe('PATCH /api/restaurants/[id]/theme (route + database)', { skip }, () =>
   });
 
   it('an unknown key is a 400 and nothing is written', async () => {
-    const res = await patch({ menuTheme: 'modern', menuFancy: true });
+    const res = await patch({ menuAccentColor: '#112233', menuFancy: true });
     assert.equal(res.status, 400);
-    const row = await prisma.restaurant.findUnique({ where: { id: ids.restaurant }, select: { menuTheme: true } });
-    assert.equal(row?.menuTheme, 'classic');
+    const row = await prisma.restaurant.findUnique({ where: { id: ids.restaurant }, select: { menuAccentColor: true } });
+    assert.equal(row?.menuAccentColor, null);
+  });
+
+  it('the retired menuTheme key and v1 presets are rejected', async () => {
+    assert.equal((await patch({ menuTheme: 'modern' })).status, 400);
+    assert.equal((await patch({ menuDesign: { v: 1, preset: 'sokak' } })).status, 400);
+    assert.equal(await designIsSqlNull(), true);
   });
 
   it('a viewer gets 403', async () => {
-    const res = await patch({ menuTheme: 'modern' }, tokens.viewer);
+    const res = await patch({ menuAccentColor: '#112233' }, tokens.viewer);
     assert.equal(res.status, 403);
   });
 
   it('a declared body over the limit is a 413', async () => {
-    const res = await patch({ menuTheme: 'modern' }, tokens.owner, { 'content-length': '1000000' });
+    const res = await patch({ menuAccentColor: '#112233' }, tokens.owner, { 'content-length': '1000000' });
     assert.equal(res.status, 413);
-    const row = await prisma.restaurant.findUnique({ where: { id: ids.restaurant }, select: { menuTheme: true } });
-    assert.equal(row?.menuTheme, 'classic');
+    const row = await prisma.restaurant.findUnique({ where: { id: ids.restaurant }, select: { menuAccentColor: true } });
+    assert.equal(row?.menuAccentColor, null);
   });
 
-  it('a design from another family is a 409 DESIGN_CONFLICT', async () => {
-    const res = await patch({ menuDesign: { v: 1, preset: 'sokak' } });
-    assert.equal(res.status, 409);
-    assert.equal(res.body.error, 'DESIGN_CONFLICT');
+  it('an option the design does not offer is a 400', async () => {
+    const res = await patch({ menuDesign: { v: 2, design: 'mavi', options: { paper: 'pink' } } });
+    assert.equal(res.status, 400);
     assert.equal(await designIsSqlNull(), true);
   });
 
-  it('a family switch sent with the design is accepted and stored normalised', async () => {
-    const res = await patch({ menuTheme: 'modern', menuDesign: { v: 1, preset: 'sokak', surface: 'stone' } });
+  it('a design is stored normalised (defaults dropped)', async () => {
+    const res = await patch({ menuDesign: { v: 2, design: 'mavi', options: { paper: 'cream', items: 'auto' } } });
     assert.equal(res.status, 200);
-    // `stone` is sokak's default, so normalisation drops it.
-    assert.deepEqual(res.body.menuDesign, { v: 1, preset: 'sokak' });
-    assert.equal(res.body.menuTheme, 'modern');
+    assert.deepEqual(res.body.menuDesign, { v: 2, design: 'mavi', options: { paper: 'cream' } });
     assert.equal(await designIsSqlNull(), false);
   });
 
@@ -184,8 +187,8 @@ describe('PATCH /api/restaurants/[id]/theme (route + database)', { skip }, () =>
     assert.equal(await designIsSqlNull(), true);
   });
 
-  it("a pure family default design also stores SQL NULL", async () => {
-    const res = await patch({ menuDesign: { v: 1, preset: 'modern' } });
+  it('the default design with nothing else also stores SQL NULL', async () => {
+    const res = await patch({ menuDesign: { v: 2, design: 'mavi', options: { paper: 'paper' } } });
     assert.equal(res.status, 200);
     assert.equal(await designIsSqlNull(), true);
   });
@@ -198,7 +201,6 @@ describe('PATCH /api/restaurants/[id]/theme (route + database)', { skip }, () =>
       'menuAccentColor',
       'menuCoverVersion',
       'menuDesign',
-      'menuTheme',
     ]);
     assert.equal(res.body.menuCoverVersion, contentVersion(COVER));
     const row = await prisma.restaurant.findUnique({
