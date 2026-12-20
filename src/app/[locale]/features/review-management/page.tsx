@@ -18,12 +18,12 @@ const META = {
   tr: {
     title: 'Yorum yönetimi: QR geri bildirim ve Google profili',
     description:
-      'QR kodla gelen geri bildirimleri tek gelen kutusunda okuyun, 1–3 yıldızda anında e-posta alın ve yanıtınızı panelden yazın. 14 gün ücretsiz deneyin.',
+      'QR kodla gelen geri bildirimleri tek gelen kutusunda okuyun, 1–3 yıldızda e-posta ve telefon bildirimi alın, yanıtınızı panelden yazın. 14 gün ücretsiz.',
   },
   en: {
     title: 'Review management: QR feedback and Google profile',
     description:
-      'Read the feedback from your QR codes in one inbox, get an instant e-mail for 1–3★ ratings and write your replies in the panel. Try it free for 14 days.',
+      'Read the feedback from your QR codes in one inbox, get an e-mail and a phone notification for 1–3★ ratings and reply in the panel. Free for 14 days.',
   },
 } as const;
 
@@ -46,7 +46,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     return {
       eyebrow: 'Yorum yönetimi',
       title: 'QR geri bildirimleriniz tek panelde',
-      lead: 'Müşterilerinizin QR kodla bıraktığı puan ve yorumlar tek gelen kutusuna düşer; 1–3 yıldızlık geri bildirimde anında e-posta alırsınız, yanıtınızı da panelden yazarsınız.',
+      lead: 'Müşterilerinizin QR kodla bıraktığı puan ve yorumlar tek gelen kutusuna düşer; 1–3 yıldızlık geri bildirimde anında e-posta ve isterseniz telefon bildirimi alırsınız, yanıtınızı da panelden yazarsınız.',
       secondary: { href: `${base}/how-it-works`, label: 'Nasıl çalıştığını görün' },
       mockCaption:
         'Örnek ekran: gelen kutusunda üç QR geri bildirimi; puanlar, yorumlar ve yanıt durumları görünüyor.',
@@ -72,8 +72,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             icon: Mail,
-            title: 'Anında e-posta uyarısı',
-            body: '1–3 yıldızlık her yeni geri bildirimde size anında e-posta gelir; panelde de bildirim görürsünüz. Uyarı e-postasını ayarlardan kapatabilirsiniz.',
+            title: 'E-posta ve telefon bildirimi',
+            body: '1–3 yıldızlık her yeni geri bildirimde size anında e-posta gelir. Telefonunuzda ya da bilgisayarınızda bildirimi açarsanız aynı anda bir uyarı da düşer; kilit ekranında müşterinin adı görünmez. İkisini de ayarlardan kapatabilirsiniz.',
           },
           {
             icon: Reply,
@@ -111,7 +111,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Geri bildirim size ulaşır',
-            body: 'Geri bildirim gelen kutunuza düşer. Puan 1–3 yıldızsa size anında e-posta gelir.',
+            body: 'Geri bildirim gelen kutunuza düşer. Puan 1–3 yıldızsa size anında e-posta, bildirimi açtıysanız telefon bildirimi gelir.',
           },
           {
             title: 'Yanıtlayın',
@@ -125,7 +125,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           { value: '10', label: 'Bağlantısını yönetebileceğiniz yorum platformu' },
           { value: 'Her gün', label: 'Platform bağlantılarının otomatik kontrolü' },
-          { value: '1–3★', label: 'Anında e-posta uyarısı gönderen puanlar' },
+          { value: '1–3★', label: 'Anında e-posta ve telefon bildirimi gönderen puanlar' },
           { value: 'TR + EN', label: 'Müşteri formu, panel ve e-postalar' },
         ],
       },
@@ -185,7 +185,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   return {
     eyebrow: 'Review management',
     title: 'Your QR feedback in one panel',
-    lead: 'Ratings and comments your customers leave through your QR codes land in one inbox; you get an instant e-mail for 1–3★ feedback and write your reply in the panel.',
+    lead: 'Ratings and comments your customers leave through your QR codes land in one inbox; you get an instant e-mail and, if you like, a phone notification for 1–3★ feedback and write your reply in the panel.',
     secondary: { href: `${base}/how-it-works`, label: 'See how it works' },
     mockCaption: 'Sample screen: three QR feedback entries in the inbox, with their ratings, comments and reply status.',
     definition: {
@@ -210,8 +210,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           icon: Mail,
-          title: 'Instant e-mail alerts',
-          body: 'Every new 1–3★ piece of feedback sends you an instant e-mail and shows up as a notification in the panel. You can switch the alert e-mail off in settings.',
+          title: 'E-mail and phone notifications',
+          body: 'Every new 1–3★ piece of feedback sends you an instant e-mail. Turn notifications on for your phone or computer and an alert arrives at the same moment; the customer’s name is never shown on the lock screen. You can switch both off in settings.',
         },
         {
           icon: Reply,
@@ -249,7 +249,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'The feedback reaches you',
-          body: 'The feedback lands in your inbox. If the rating is 1–3★, you get an instant e-mail.',
+          body: 'The feedback lands in your inbox. If the rating is 1–3★, you get an instant e-mail and, if turned on, a phone notification.',
         },
         {
           title: 'Reply',
@@ -263,7 +263,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         { value: '10', label: 'Review platforms you can link to' },
         { value: 'Daily', label: 'Automatic check of your platform links' },
-        { value: '1–3★', label: 'Ratings that trigger an instant e-mail' },
+        { value: '1–3★', label: 'Ratings that trigger an e-mail and a phone notification' },
         { value: 'TR + EN', label: 'Customer form, panel and e-mails' },
       ],
     },
@@ -337,7 +337,7 @@ export default async function ReviewManagementPage({ params }: { params: Promise
       copy={getCopy(locale)}
       mock={<InboxMock locale={locale} />}
       schema={SCHEMA[locale]}
-      scenes={[{ figure: 'reply-inbox' }, { figure: 'qr-flow' }]}
+      scenes={[{ figure: 'reply-inbox' }, { figure: 'phone-alert' }, { figure: 'qr-flow' }]}
     />
   );
 }

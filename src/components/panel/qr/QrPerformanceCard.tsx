@@ -269,8 +269,8 @@ export function QrPerformanceCard({ restaurantId, locale }: QrPerformanceCardPro
             <Info size={13} className="mt-[2px] shrink-0" aria-hidden="true" />
             <span>
               {tr
-                ? 'Aynı telefon aynı QR’ı 30 dakika içinde yeniden açarsa bir kez sayılır. Etiketi olmayan QR’lar ve işletmenin yorum bağlantısı tek satırda toplanır. Etiketi garson ya da bölüm adı yaparsanız sonuçları kişi ya da bölüm bazında görürsünüz.'
-                : 'A phone reopening the same QR within 30 minutes counts once. QR codes without a label and your review link share one row. Use a waiter or area name as the label to see results per person or area.'}
+                ? 'Aynı telefon aynı QR’ı 30 dakika içinde yeniden açarsa bir kez sayılır. Etiketi olmayan QR’lar ve işletmenin yorum bağlantısı tek satırda toplanır. Etikete bölüm adı verirseniz (Teras, Bar, Paket) sonuçları bölüm bazında görürsünüz.'
+                : 'A phone reopening the same QR within 30 minutes counts once. QR codes without a label and your review link share one row. Name labels after areas (Terrace, Bar, Takeaway) to see results per area.'}
             </span>
           </p>
         </>

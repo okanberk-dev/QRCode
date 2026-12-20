@@ -18,19 +18,19 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
     reviews: [
       {
         title: tr ? 'QR kodları' : 'QR codes',
-        text: tr ? 'Masaya ve platforma özel kod; PNG indirin, A5 PDF yazdırın.' : 'Codes per table and per platform; download PNG, print A5 PDF.',
+        text: tr ? 'Masaya özel kod, masa kartı ve çıkartma baskısı, QR raporu.' : 'Codes per table, printed table cards and stickers, a per-code report.',
         img: img('qr-telefon'),
         href: `${b}/features/qr-codes`,
       },
       {
         title: tr ? 'Yorum yönetimi' : 'Review management',
-        text: tr ? 'Tek gelen kutusu, düşük puanda anında e-posta.' : 'One inbox and an instant e-mail for low ratings.',
+        text: tr ? 'Tek gelen kutusu, düşük puanda e-posta ve telefon bildirimi.' : 'One inbox, an e-mail and a phone notification for low ratings.',
         img: img('restoran-masalar'),
         href: `${b}/features/review-management`,
       },
       {
         title: tr ? 'Google yorumları' : 'Google reviews',
-        text: tr ? 'Google profil sağlığı, puan ve hazır yorum bağlantısı.' : 'Google profile health, your rating and a ready review link.',
+        text: tr ? 'Profil sağlığı, puan ve yakındaki işletmelerle karşılaştırma.' : 'Profile health, your rating and a comparison with nearby businesses.',
         img: img('musteri-telefon'),
         href: `${b}/features/google-reviews`,
       },

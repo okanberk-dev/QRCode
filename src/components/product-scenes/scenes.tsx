@@ -1088,3 +1088,160 @@ export function BranchReportScene({ tr }: SceneProps) {
     </div>
   );
 }
+
+/* ─── 13 · QR point report ──────────────────────────────────────────────── */
+
+const QR_POINT_SAMPLE = [
+  { tr: 'Masa 3', en: 'Table 3', scans: 64, ratings: 22, avg: 4.6, warn: false },
+  { tr: 'Teras', en: 'Terrace', scans: 48, ratings: 15, avg: 4.8, warn: false },
+  { tr: 'Kasa', en: 'Checkout', scans: 52, ratings: 5, avg: 4.2, warn: true },
+  { tr: 'Masa 7', en: 'Table 7', scans: 0, ratings: 0, avg: null, warn: false },
+] as const;
+
+export function QrReportScene({ tr }: SceneProps) {
+  const pct = (scans: number, ratings: number) => {
+    if (!scans) return '—';
+    const p = Math.round((ratings / scans) * 100);
+    return tr ? `%${p}` : `${p}%`;
+  };
+  const num = (n: number | null) => (n === null ? '—' : tr ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
+  const scans = QR_POINT_SAMPLE.reduce((sum, p) => sum + p.scans, 0);
+  const ratings = QR_POINT_SAMPLE.reduce((sum, p) => sum + p.ratings, 0);
+  return (
+    <div className="bf-panel">
+      <div className="bf-panel__head">
+        <span className="bf-panel__title">
+          {tr ? 'Hangi QR çalışıyor?' : 'Which QR works?'}
+          <span className="bf-narrow-hide">{tr ? ' · son 30 gün' : ' · last 30 days'}</span>
+        </span>
+        <span className="bf-chip">{tr ? 'Örnek veri' : 'Sample data'}</span>
+      </div>
+      <div className="bf-qr__stats">
+        <div className="bf-qr__stat bf-a">
+          <small>{tr ? 'Okutma' : 'Scans'}</small>
+          <b>
+            <span className="bf-count" style={vars({ '--bf-to': scans })} />
+          </b>
+        </div>
+        <div className="bf-qr__stat bf-a">
+          <small>{tr ? 'Puan' : 'Ratings'}</small>
+          <b>
+            <span className="bf-count" style={vars({ '--bf-to': ratings })} />
+          </b>
+        </div>
+        <div className="bf-qr__stat bf-a">
+          <small>{tr ? 'Puan verme oranı' : 'Rating rate'}</small>
+          <b>{pct(scans, ratings)}</b>
+        </div>
+      </div>
+      <div className="bf-qr__table">
+        <div className="bf-qr__row bf-qr__row--head">
+          <span>{tr ? 'Nokta' : 'Point'}</span>
+          <span>{tr ? 'Okutma' : 'Scans'}</span>
+          <span>{tr ? 'Puan' : 'Ratings'}</span>
+          <span>{tr ? 'Oran' : 'Rate'}</span>
+          <span className="bf-narrow-hide">{tr ? 'Ort.' : 'Avg.'}</span>
+        </div>
+        {QR_POINT_SAMPLE.map((p, index) => (
+          <div
+            key={p.en}
+            className={`bf-qr__row bf-a${p.warn ? ' bf-qr__row--warn' : ''}${p.scans ? '' : ' bf-qr__row--idle'}`}
+            style={vars({ '--i': index })}
+          >
+            <span className="bf-qr__name">{tr ? p.tr : p.en}</span>
+            <span>{p.scans}</span>
+            <span>{p.ratings}</span>
+            <span>{p.warn ? <em className="bf-qr__low bf-a">{pct(p.scans, p.ratings)}</em> : pct(p.scans, p.ratings)}</span>
+            <span className="bf-narrow-hide">{num(p.avg)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="bf-qr__tips">
+        <p className="bf-qr__tip bf-a" style={vars({ '--i': 0 })}>
+          <Lightbulb size={14} strokeWidth={2.2} />
+          {tr
+            ? 'Kasa çok okutuluyor ama puan verme oranı düşük (%10). Kartın üzerindeki yazıyı ya da QR’ın yerini değiştirmeyi deneyin.'
+            : 'Checkout is scanned often, but only 10% of those people rate. Try new wording on the card or a new spot for the QR.'}
+        </p>
+        <p className="bf-qr__tip bf-a" style={vars({ '--i': 1 })}>
+          <AlertTriangle size={14} strokeWidth={2.2} />
+          {tr
+            ? 'Masa 7 bu dönemde hiç okutulmadı. QR yerinde mi, görünüyor mu kontrol edin.'
+            : 'Table 7 was not scanned in this period. Check that it is in place and easy to see.'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ─── 14 · Phone alert ──────────────────────────────────────────────────── */
+
+export function PhoneAlertScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
+  const biz = sampleCopy(sample, tr);
+  const comment = `${biz.complaint[0]} ${biz.complaint[1]}`;
+  return (
+    <>
+      <Phone>
+        <div className="bf-screen bf-pa__lock bf-a">
+          <span className="bf-pa__time">09:41</span>
+          <div className="bf-pa__note bf-a">
+            <div className="bf-pa__note-head">
+              <span className="bf-pa__app">b</span>
+              <b>Buaze</b>
+              <span>{tr ? 'şimdi' : 'now'}</span>
+            </div>
+            <b className="bf-pa__note-title">{tr ? `Düşük puan · ${biz.name}` : `Low rating · ${biz.name}`}</b>
+            <span className="bf-pa__note-body">2★ · {comment}</span>
+            <i className="bf-pa__tap bf-a" />
+          </div>
+        </div>
+
+        <div className="bf-screen bf-pa__open bf-a">
+          <span className="bf-pa__crumb">{tr ? 'Panel › Yorumlar' : 'Panel › Reviews'}</span>
+          <div className="bf-pa__card">
+            <div className="bf-pa__card-head">
+              <span className="bf-logo">{biz.initial}</span>
+              <div>
+                <b>{tr ? 'İsimsiz' : 'Anonymous'}</b>
+                <span className="bf-pa__meta">{biz.place}</span>
+              </div>
+              <span className="bf-pa__rating">2★</span>
+            </div>
+            <p>{comment}</p>
+            <span className="bf-chip">{tr ? 'E-posta bıraktı' : 'Left an email'}</span>
+          </div>
+          <div className="bf-pa__actions">
+            <span className="bf-btn bf-btn--ghost">
+              <Sparkles size={13} />
+              {tr ? 'AI taslağı' : 'AI draft'}
+            </span>
+            <span className="bf-btn bf-pa__reply bf-a">{tr ? 'Yanıt yaz' : 'Write reply'}</span>
+          </div>
+        </div>
+      </Phone>
+
+      <div className="bf-panel bf-pa__side bf-narrow-hide">
+        <div className="bf-panel__head">
+          <span className="bf-panel__title">{tr ? 'Telefon bildirimleri' : 'Phone notifications'}</span>
+          <span className="bf-pa__switch" aria-hidden="true">
+            <i />
+          </span>
+        </div>
+        <ul className="bf-pa__list">
+          <li>
+            <Check size={13} strokeWidth={3} />
+            {tr ? '1–3★ puan gelince telefonunuza düşer' : 'Arrives on your phone for 1–3★ ratings'}
+          </li>
+          <li>
+            <Check size={13} strokeWidth={3} />
+            {tr ? 'Kilit ekranında müşteri adı görünmez' : 'No customer name on the lock screen'}
+          </li>
+          <li>
+            <Check size={13} strokeWidth={3} />
+            {tr ? 'Dokununca yorum panelde açılır' : 'Tap to open the review in your panel'}
+          </li>
+        </ul>
+      </div>
+    </>
+  );
+}

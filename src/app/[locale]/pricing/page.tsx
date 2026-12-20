@@ -141,7 +141,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
           {
             icon: Bell,
             title: 'E-posta uyarısı ve haftalık özet',
-            body: '1–3 yıldızlık her geri bildirimde size anında e-posta gelir. Her pazartesi haftalık özet e-postası gönderilir.',
+            body: '1–3 yıldızlık her geri bildirimde size anında e-posta gelir; telefonunuzda ya da bilgisayarınızda bildirimi de açabilirsiniz. Her pazartesi haftalık özet e-postası gönderilir. Bunlar ücretsiz Genel pakette de vardır.',
             href: '/features/review-management',
           },
           {
@@ -246,7 +246,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         {
           icon: Bell,
           title: 'E-mail alerts and a weekly summary',
-          body: 'Every 1–3 star piece of feedback triggers an instant e-mail. A weekly summary e-mail arrives every Monday.',
+          body: 'Every 1–3 star piece of feedback triggers an instant e-mail, and you can turn on notifications for your phone or computer too. A weekly summary e-mail arrives every Monday. All of this is in the free General plan.',
           href: '/features/review-management',
         },
         {

@@ -117,7 +117,7 @@ function getCopy(locale: Locale): HubCopy {
         ],
         privateLabel: 'Size özel geri bildirim',
         publicLabel: 'Herkese açık yorum bağlantısı',
-        footnote: '1–3 yıldızlık her geri bildirimde size anında e-posta gelir.',
+        footnote: '1–3 yıldızlık her geri bildirimde size anında e-posta, bildirimi açtıysanız telefon bildirimi gelir.',
       },
       directory: {
         eyebrow: 'Sektörler',
@@ -217,7 +217,7 @@ function getCopy(locale: Locale): HubCopy {
       ],
       privateLabel: 'Private feedback to you',
       publicLabel: 'Public review link',
-      footnote: 'Every 1–3★ piece of feedback sends you an instant e-mail.',
+      footnote: 'Every 1–3★ piece of feedback sends you an instant e-mail and, if turned on, a phone notification.',
     },
     directory: {
       eyebrow: 'Industries',

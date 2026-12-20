@@ -110,7 +110,7 @@ const COPY = {
       {
         title: 'Yanıtlayın ve takip edin',
         body:
-          '1–3 yıldızlık her geri bildirimde size anında e-posta gelir. Müşteri e-posta adresini bıraktıysa yanıtınızı e-postayla gönderirsiniz; Pulse AI 2–4 cümlelik bir taslak hazırlar, siz onaylamadan hiçbir şey gönderilmez. Her pazartesi haftalık özet e-postası gelir.',
+          '1–3 yıldızlık her geri bildirimde size anında e-posta, bildirimi açtıysanız telefon bildirimi gelir. Müşteri e-posta adresini bıraktıysa yanıtınızı e-postayla gönderirsiniz; Pulse AI 2–4 cümlelik bir taslak hazırlar, siz onaylamadan hiçbir şey gönderilmez. Her pazartesi haftalık özet e-postası gelir.',
         details: [
           'Pulse AI: sıcak, resmi ya da özür dileyen ton',
           '7, 30, 90 gün ve 12 aylık raporlar',
@@ -219,7 +219,7 @@ const COPY = {
       {
         title: 'Reply and keep track',
         body:
-          'Every 1–3 star piece of feedback triggers an instant e-mail. If the customer left an e-mail address, you reply by e-mail; Pulse AI prepares a 2–4 sentence draft and nothing is sent until you approve it. A weekly summary e-mail arrives every Monday.',
+          'Every 1–3 star piece of feedback triggers an instant e-mail and, if turned on, a phone notification. If the customer left an e-mail address, you reply by e-mail; Pulse AI prepares a 2–4 sentence draft and nothing is sent until you approve it. A weekly summary e-mail arrives every Monday.',
         details: [
           'Pulse AI: warm, formal or apologetic tone',
           'Reports for 7, 30 and 90 days and 12 months',

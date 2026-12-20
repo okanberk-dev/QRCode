@@ -344,7 +344,7 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
       copy={getCopy(locale)}
       mock={<QrStudioMock locale={locale} />}
       schema={SCHEMA[locale]}
-      scenes={[{ figure: 'qr-flow' }]}
+      scenes={[{ figure: 'qr-flow' }, { figure: 'qr-report' }]}
     />
   );
 }

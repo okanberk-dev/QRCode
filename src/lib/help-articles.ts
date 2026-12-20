@@ -1298,7 +1298,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'Etiketler yıpranır, masa kartları kaybolur, eski baskılar ortada kalır. Basılı QR materyallerini düzenli kontrol etmek ve gerektiğinde yenilemek için öneriler.',
       tags: ['baskı', 'etiket', 'masa kartı', 'bakım', 'qr'],
       body: {
-        lead: 'QR kodunun dijital tarafı sabit kalsa da basılı materyal yıpranır, kaybolur ya da yanlışlıkla eskisiyle değiştirilir. Basılı materyalleri düzenli kontrol etmek, okunmayan bir QR kodunun müşteriyi boşa çıkarmasını önler.',
+        lead: 'QR kodunun dijital tarafı sabit kalsa da basılı materyal yıpranır, kaybolur ya da yanlışlıkla eskisiyle değiştirilir. Basılı materyalleri düzenli kontrol etmek, okunmayan bir QR kodunun müşteriyi boşa çıkarmasını önler. Yeni baskı için panelin baskı kitini kullanabilirsiniz: [Masa kartı, çıkartma ve Wi-Fi QR’ı yazdırmak](/tr/help/qr-print-kit).',
         keyInsight:
           'Basılı QR kodlarını ayda bir dolaşıp okutun; yıpranmış ya da yanlış işletmeyi açan materyali hemen değiştirin.',
         sections: [
@@ -1350,7 +1350,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'Stickers wear out, table cards go missing and old prints stay in use. Tips for checking printed QR materials regularly and replacing them when needed.',
       tags: ['printing', 'sticker', 'table card', 'maintenance', 'qr'],
       body: {
-        lead: 'Even when the digital side of a QR code stays the same, printed material wears out, gets lost or is swapped for an old version by mistake. Checking it regularly keeps an unreadable code from wasting a customer’s effort.',
+        lead: 'Even when the digital side of a QR code stays the same, printed material wears out, gets lost or is swapped for an old version by mistake. Checking it regularly keeps an unreadable code from wasting a customer’s effort. For new prints, use the panel’s print kit: [Printing table cards, stickers and a Wi-Fi QR](/en/help/qr-print-kit).',
         keyInsight:
           'Walk around once a month and scan your printed QR codes; replace anything worn or anything that opens the wrong business straight away.',
         sections: [
@@ -1776,7 +1776,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Düşük puan uyarısı',
             paragraphs: [
-              '1–3 yıldızlı her yeni geri bildirimde, işletme ayarlarındaki bildirim e-postasına anında uyarı gider; adres boşsa hesabınızın e-posta adresi kullanılır. Uyarıda puan, müşterinin yorumu ve varsa masa etiketi yer alır. Paneldeki bildirim zili de yeni düşük puanları gösterir.',
+              '1–3 yıldızlı her yeni geri bildirimde, işletme ayarlarındaki bildirim e-postasına anında uyarı gider; adres boşsa hesabınızın e-posta adresi kullanılır. Uyarıda puan, müşterinin yorumu ve varsa masa etiketi yer alır. Paneldeki bildirim zili de yeni düşük puanları gösterir. Aynı uyarıyı telefonunuzda da görmek için [telefon bildirimlerini açın](/tr/help/phone-notifications).',
             ],
           },
           {
@@ -1808,8 +1808,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'Bildirimleri Slack, SMS veya mobil bildirim olarak alabilir miyim?',
-            a: 'Hayır. Bildirimler e-postayla ve paneldeki bildirim zili üzerinden gelir.',
+            q: 'Bildirimleri telefonumda alabilir miyim?',
+            a: 'Evet. Düşük puan için telefonunuzda ya da bilgisayarınızda tarayıcı bildirimi açabilirsiniz; adımlar: [Düşük puanı telefonda anında görmek](/tr/help/phone-notifications). Slack ve SMS bildirimi yoktur.',
           },
           {
             q: 'Uyarıyı birden fazla kişiye gönderebilir miyim?',
@@ -1835,7 +1835,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Low-rating alert',
             paragraphs: [
-              'For every new 1–3 star feedback, an alert goes straight to the notification e-mail in your business settings; if that address is empty, your account e-mail is used. The alert includes the rating, the customer’s comment and the table label if there is one. The notification bell in the panel also shows new low ratings.',
+              'For every new 1–3 star feedback, an alert goes straight to the notification e-mail in your business settings; if that address is empty, your account e-mail is used. The alert includes the rating, the customer’s comment and the table label if there is one. The notification bell in the panel also shows new low ratings. To see the same alert on your phone, [turn on phone notifications](/en/help/phone-notifications).',
             ],
           },
           {
@@ -1867,8 +1867,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         ],
         faq: [
           {
-            q: 'Can I get notifications in Slack, by SMS or as mobile push?',
-            a: 'No. Notifications arrive by e-mail and through the notification bell in the panel.',
+            q: 'Can I get notifications on my phone?',
+            a: 'Yes. You can turn on browser notifications for low ratings on your phone or computer; steps: [See low ratings on your phone instantly](/en/help/phone-notifications). There are no Slack or SMS notifications.',
           },
           {
             q: 'Can the alert go to more than one person?',
@@ -4544,6 +4544,510 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Does cancelling my subscription delete my data?',
             a: 'No. Your data is deleted only when you delete your account or your business.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('qr-codes', 60, 'qr-print-kit', {
+    tr: {
+      title: 'Masa kartı, çıkartma ve Wi-Fi QR’ı yazdırmak',
+      excerpt:
+        'Paneldeki baskı kitiyle QR kodunuzu masa üçgeni, A6 masa kartı, çıkartma ya da adisyon kabı kartı olarak A4’e dizip yazdırın; isterseniz yanına menü ve Wi-Fi QR’ı ekleyin.',
+      tags: ['baskı', 'masa kartı', 'çıkartma', 'wi-fi', 'adisyon', 'pdf', 'qr'],
+      body: {
+        lead: 'QR kodunu PNG olarak indirip bir matbaaya göndermek zorunda değilsiniz. Panelin baskı kiti aynı kodu dört biçimde A4 kâğıda dizer; ev ya da ofis yazıcısıyla basar veya PDF olarak kaydedersiniz.',
+        keyInsight:
+          '**QR kodları** sayfasında kodun kartındaki **Masa kartı ve çıkartma** düğmesine basın, biçimi seçin, **Yazdır**’a dokunun.',
+        sections: [
+          {
+            title: 'Dört biçim',
+            items: [
+              '**Masa üçgeni**: A4 sayfanın iki yarısına aynı yüz basılır; ortadan katlayıp masaya koyarsınız, iki taraftan da okunur.',
+              '**Masa kartı**: A6 boyutunda, bir sayfada 4 adet; A6 akrilik standa ya da menülüğe girer.',
+              '**Çıkartma**: 6 × 6 cm, bir sayfada 12 adet; kasaya, vitrine, aynaya ya da paket poşetine yapıştırılır.',
+              '**Adisyon kabı kartı**: kartvizit boyu, bir sayfada 10 adet; hesapla birlikte adisyon kabına konur.',
+            ],
+          },
+          {
+            title: 'Adım adım',
+            ordered: true,
+            items: [
+              '**QR kodları** sayfasında yazdırmak istediğiniz kodun kartında **Masa kartı ve çıkartma**’ya dokunun.',
+              'Biçimi seçin; başlığı ve alt satırı isterseniz değiştirin.',
+              'Masa üçgeni ya da masa kartında isterseniz **Menü QR’ı** ve **Wi-Fi QR’ı** ekleyin.',
+              '**Yazdır**’a basın. Yazdırma penceresinde kâğıt A4, ölçek %100 olsun; dosya almak için **PDF olarak kaydet**’i seçin.',
+              'Kesim çizgilerinden kesin; masa üçgenini ortadaki kesikli çizgiden katlayın.',
+            ],
+          },
+          {
+            title: 'Menü ve Wi-Fi QR’ı',
+            paragraphs: [
+              'Menü QR’ı yalnızca dijital menünüz yayındayken eklenebilir ve menünüzü açar. Wi-Fi QR’ı okutan misafirin telefonu ağınıza bağlanır; isterseniz ağ adı ve şifre kartta yazılı da durur.',
+              'Wi-Fi bilgisi yalnızca kullandığınız tarayıcıda saklanır, Buaze’ye gönderilmez. Wi-Fi QR’ı puan vermekten bağımsızdır: kartta “puan verene Wi-Fi” gibi bir koşul yoktur ve olmamalıdır.',
+            ],
+          },
+          {
+            title: 'Kartta ne yazabilirsiniz?',
+            paragraphs: [
+              'Varsayılan başlık “Deneyiminizi puanlayın”dır. Kendi cümlenizi yazabilirsiniz; ancak yıldız sayısı istemek (“5 yıldız verin”) ya da puan karşılığında indirim, ikram veya hediye vaat etmek Google kurallarına aykırıdır ve kit bu metinleri yazdırmaz.',
+            ],
+          },
+        ],
+        checklist: [
+          'Doğru işletmenin ve doğru etiketin QR kodu seçildi.',
+          'Yazdırma ölçeği %100, kâğıt A4.',
+          'Basılan kart telefonla okutulup denendi.',
+          'Wi-Fi şifresi değişirse kart yeniden basılacak.',
+        ],
+        faq: [
+          {
+            q: 'Renkli yazıcı gerekir mi?',
+            a: 'Hayır. QR kodu sizin seçtiğiniz renklerle basılır; siyah beyaz yazıcıda da okunur. Kartın üstündeki ince renk şeridi işletme renginizdir.',
+          },
+          {
+            q: 'Kitten yazdırınca kurulum listesindeki adım tamamlanır mı?',
+            a: 'Evet. Panel ana sayfasındaki kurulum listesinde “QR kartını yazdır veya paylaş” adımı, kitin yazdırma penceresi kapandıktan sonra tamamlanmış görünür.',
+          },
+          {
+            q: 'Wi-Fi şifremi değiştirirsem ne olur?',
+            a: 'Basılı Wi-Fi QR’ı eski şifreyi taşır. Kitte yeni şifreyi girip kartı yeniden basmanız gerekir; puan QR’ı değişmez.',
+          },
+        ],
+        policyNote:
+          'Kart metninde yıldız sayısı istemeyin ve puan karşılığında ödül vaat etmeyin. Ayrıntı: [Google kullanıcı katkısı politikaları](https://support.google.com/contributionpolicy/answer/7400114).',
+      },
+    },
+    en: {
+      title: 'Printing table cards, stickers and a Wi-Fi QR',
+      excerpt:
+        'Use the panel’s print kit to print your QR code as a table tent, A6 table cards, stickers or check presenter cards on A4, with an optional menu and Wi-Fi QR.',
+      tags: ['printing', 'table card', 'sticker', 'wi-fi', 'check presenter', 'pdf', 'qr'],
+      body: {
+        lead: 'You don’t have to download a PNG and send it to a print shop. The panel’s print kit lays out the same code in four formats on A4 paper; print it on a home or office printer or save it as a PDF.',
+        keyInsight:
+          'On the **QR codes** page, press **Table cards and stickers** on the code’s card, pick a format and tap **Print**.',
+        sections: [
+          {
+            title: 'Four formats',
+            items: [
+              '**Table tent**: the same face on both halves of an A4 sheet; fold it in the middle and stand it on the table, readable from both sides.',
+              '**Table card**: A6, 4 per sheet; fits an A6 acrylic stand or menu holder.',
+              '**Sticker**: 6 × 6 cm, 12 per sheet; for the counter, the window, a mirror or takeaway bags.',
+              '**Check presenter card**: business card size, 10 per sheet; goes in the check presenter with the bill.',
+            ],
+          },
+          {
+            title: 'Step by step',
+            ordered: true,
+            items: [
+              'On the **QR codes** page, tap **Table cards and stickers** on the card of the code you want to print.',
+              'Pick a format; change the headline and the second line if you like.',
+              'On a table tent or table card, add the **menu QR** and the **Wi-Fi QR** if you want.',
+              'Press **Print**. In the print dialog use A4 paper at 100 % scale; choose **Save as PDF** for a file.',
+              'Cut along the cut lines; fold the table tent along the dashed line in the middle.',
+            ],
+          },
+          {
+            title: 'Menu and Wi-Fi QR',
+            paragraphs: [
+              'The menu QR can only be added while your digital menu is published, and it opens your menu. Scanning the Wi-Fi QR joins the guest’s phone to your network; the network name and password can also be printed on the card.',
+              'The Wi-Fi details stay in the browser you use and are not sent to Buaze. The Wi-Fi QR is independent of rating: the card has no “rate us to get Wi-Fi” condition, and it shouldn’t.',
+            ],
+          },
+          {
+            title: 'What can the card say?',
+            paragraphs: [
+              'The default headline is “Rate your visit”. You can write your own, but asking for a star count (“give us 5 stars”) or promising a discount, treat or gift in return for a rating breaks Google’s rules, and the kit won’t print such text.',
+            ],
+          },
+        ],
+        checklist: [
+          'The QR code of the right business and label is selected.',
+          'Print scale is 100 % on A4 paper.',
+          'A printed card was scanned with a phone as a test.',
+          'The card will be reprinted if the Wi-Fi password changes.',
+        ],
+        faq: [
+          {
+            q: 'Do I need a colour printer?',
+            a: 'No. The QR code prints in the colours you chose and scans fine from a black and white printer. The thin colour strip at the top is your business colour.',
+          },
+          {
+            q: 'Does printing from the kit complete the setup checklist step?',
+            a: 'Yes. On the panel home page, the “Print or share your QR card” step shows as done once the kit’s print dialog closes.',
+          },
+          {
+            q: 'What happens if I change my Wi-Fi password?',
+            a: 'A printed Wi-Fi QR carries the old password. Enter the new one in the kit and reprint the card; the rating QR does not change.',
+          },
+        ],
+        policyNote:
+          'Don’t ask for a star count on the card and don’t promise a reward for a rating. Details: [Google user contribution policies](https://support.google.com/contributionpolicy/answer/7400114).',
+      },
+    },
+  }),
+  ...pair('qr-codes', 70, 'qr-point-report', {
+    tr: {
+      title: 'Hangi QR çalışıyor? QR noktası raporu',
+      excerpt:
+        'QR kodları sayfasındaki rapor, her QR etiketinin son 7, 30 ya da 90 gündeki okutma, puan ve puan verme oranını yan yana gösterir. Okumayı ve rakamlardan ne çıkaracağınızı öğrenin.',
+      tags: ['rapor', 'okutma', 'qr', 'etiket', 'dönüşüm', 'puan verme oranı'],
+      body: {
+        lead: 'Birden fazla QR kodunuz varsa hangisinin işe yaradığını bilmek ister misiniz? Kasadaki kod çok okutulup az puan getiriyor olabilir, terastaki kod hiç okutulmuyor olabilir. **QR kodları** sayfasındaki **Hangi QR çalışıyor?** kartı bunu gösterir.',
+        keyInsight:
+          'Okutma yüksek ama puan verme oranı düşükse kartın yazısını ya da yerini değiştirin; hiç okutulmayan bir QR’ın görünüp görünmediğini kontrol edin.',
+        sections: [
+          {
+            title: 'Rapordaki sütunlar',
+            items: [
+              '**Okutma**: QR kodunun açtığı sayfanın ziyaret sayısı. Aynı telefon aynı QR’ı 30 dakika içinde yeniden açarsa bir kez sayılır.',
+              '**Puan**: o etiketten gelen tüm puanlar (yorum sayfasına gidenler dahil).',
+              '**Puan verme oranı**: puan ÷ okutma.',
+              '**Ortalama**: o etiketten gelen puanların ortalaması.',
+              '**Yorum sayfası açıldı**: eşik ve üzerindeki puanda seçtiğiniz platformun yorum sayfasının açıldığı müşteri sayısı.',
+              '**Düşük puan**: 1–3 yıldızlık puan sayısı.',
+            ],
+          },
+          {
+            title: 'Etiketler nasıl gruplanır?',
+            paragraphs: [
+              'Rapor QR kodlarını etiketlerine göre toplar (ör. 3, Teras, Kasa). Sayı olan etiketler “Masa 3” diye görünür. Etiketi olmayan QR kodları ve işletmenizin yorum bağlantısı tek satırda, **Etiketsiz QR ve bağlantı** olarak görünür. Panelde oluşturduğunuz ama hiç okutulmayan etiketler de satır olarak çıkar.',
+            ],
+          },
+          {
+            title: 'Kartın altındaki uyarılar',
+            items: [
+              'Seçili dönemde hiç okutulmayan QR kodları.',
+              'En çok okutulan nokta.',
+              'En az 20 kez okutulup puan verme oranı %15’in altında kalan nokta.',
+              'En az 5 puan alıp ortalaması 3,5 ve altında olan nokta.',
+            ],
+          },
+        ],
+        checklist: [
+          'Her masa ya da bölüm için ayrı etiketli QR kodu var.',
+          'Rapor ayda bir 30 günlük görünümde kontrol ediliyor.',
+          'Hiç okutulmayan QR kodlarının yeri yerinde kontrol edildi.',
+          'Düşük puan getiren bölümdeki deneyim ekiple konuşuldu.',
+        ],
+        faq: [
+          {
+            q: 'Puan sayısı okutmadan fazla görünebilir mi?',
+            a: 'Evet. Aynı telefondan 30 dakika içinde gelen tekrar okutmalar tek sayılır ama her puan ayrı kaydedilir. Bu yüzden puan verme oranı en çok %100 gösterilir.',
+          },
+          {
+            q: 'Etikete çalışan adı yazmalı mıyım?',
+            a: 'Bölüm ya da masa adı yazmanızı öneririz (ör. Teras, Bar, Paket). Ekip değiştiğinde QR kodlarını yeniden basmanız gerekmez.',
+          },
+          {
+            q: 'Raporu tüm işletmeler için birlikte görebilir miyim?',
+            a: 'Rapor seçili işletme içindir; kenar menüsündeki işletme seçiciden işletme değiştirirsiniz. Şubeleri karşılaştırmak için [şube raporunu](/tr/help/multi-location-management) kullanın.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Which QR is working? The QR point report',
+      excerpt:
+        'The report on the QR codes page shows scans, ratings and the rating rate of every QR label over the last 7, 30 or 90 days, side by side. Learn how to read it and what to take from it.',
+      tags: ['report', 'scans', 'qr', 'label', 'conversion', 'rating rate'],
+      body: {
+        lead: 'If you have several QR codes, which one is working? The code at the counter may be scanned a lot but bring few ratings; the one on the terrace may never be scanned. The **Which QR is working?** card on the **QR codes** page shows this.',
+        keyInsight:
+          'High scans with a low rating rate: change the card’s wording or its spot. A code that is never scanned: check that it is in place and easy to see.',
+        sections: [
+          {
+            title: 'The columns',
+            items: [
+              '**Scans**: visits of the page the QR code opens. A phone reopening the same code within 30 minutes counts once.',
+              '**Ratings**: every rating from that label (including those sent to a review page).',
+              '**Rating rate**: ratings ÷ scans.',
+              '**Average**: the average of ratings from that label.',
+              '**Review page opened**: customers whose rating met your threshold and who were shown your chosen platform’s review page.',
+              '**Low ratings**: the number of 1–3 star ratings.',
+            ],
+          },
+          {
+            title: 'How labels are grouped',
+            paragraphs: [
+              'The report groups QR codes by label (for example 3, Terrace, Counter). Numeric labels show as “Table 3”. QR codes without a label and your business’s review link share one row, **Unlabelled QR and link**. Labels you created in the panel that were never scanned show up as rows too.',
+            ],
+          },
+          {
+            title: 'The notes under the card',
+            items: [
+              'QR codes not scanned in the selected period.',
+              'The most scanned point.',
+              'A point scanned at least 20 times with a rating rate under 15 %.',
+              'A point with at least 5 ratings and an average of 3.5 or lower.',
+            ],
+          },
+        ],
+        checklist: [
+          'Each table or area has its own labelled QR code.',
+          'The report is checked monthly in the 30-day view.',
+          'The spot of every code that is never scanned was checked in person.',
+          'The experience in an area bringing low ratings was discussed with the team.',
+        ],
+        faq: [
+          {
+            q: 'Can ratings outnumber scans?',
+            a: 'Yes. Repeat scans from the same phone within 30 minutes count once, but every rating is recorded. That is why the rating rate is capped at 100 %.',
+          },
+          {
+            q: 'Should I use staff names as labels?',
+            a: 'We suggest area or table names (Terrace, Bar, Takeaway). That way you don’t need to reprint codes when your team changes.',
+          },
+          {
+            q: 'Can I see the report for all businesses at once?',
+            a: 'The report is for the selected business; switch businesses in the sidebar. To compare locations, use the [location report](/en/help/multi-location-management).',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('review-management', 35, 'phone-notifications', {
+    tr: {
+      title: 'Düşük puanı telefonda anında görmek',
+      excerpt:
+        '1–3 yıldızlık bir puan geldiğinde telefonunuza ya da bilgisayarınıza bildirim düşsün. Android, iPhone ve bilgisayarda bildirimleri açma, deneme ve kapatma adımları.',
+      tags: ['bildirim', 'telefon', 'push', 'iphone', 'android', 'düşük puan', 'uyarı'],
+      body: {
+        lead: 'E-posta uyarısı iyi bir güvencedir ama yoğun bir serviste e-postaya bakılmayabilir. Telefon bildirimi açıkken müşteri 1–3 yıldız verdiği anda telefonunuzda bir uyarı görürsünüz; çoğu zaman müşteri hâlâ masadayken.',
+        keyInsight:
+          'Bildirimler cihaz başına açılır: **Hesabım → Bildirimler**’de **Bu cihazda bildirimleri aç**’a basın, sonra **Test bildirimi gönder** ile deneyin.',
+        sections: [
+          {
+            title: 'Android ve bilgisayar',
+            ordered: true,
+            items: [
+              'Paneli Chrome, Edge, Firefox ya da Safari’de açın.',
+              '**Hesabım → Bildirimler** bölümüne gidin (panel ana sayfasındaki öneri kartından da açabilirsiniz).',
+              '**Bu cihazda bildirimleri aç**’a basın ve tarayıcının sorusuna izin verin.',
+              '**Test bildirimi gönder** ile birkaç saniye içinde bildirimin geldiğini görün.',
+            ],
+          },
+          {
+            title: 'iPhone ve iPad',
+            ordered: true,
+            items: [
+              'Paneli Safari’de açın ve **Paylaş** düğmesine, sonra **Ana Ekrana Ekle**’ye dokunun.',
+              'Ana ekrandaki **Buaze** simgesinden paneli açın.',
+              '**Hesabım → Bildirimler**’de **Bu cihazda bildirimleri aç**’a basın ve izin verin.',
+              'Test bildirimi gönderip deneyin.',
+            ],
+          },
+          {
+            title: 'Bildirimde ne görünür?',
+            paragraphs: [
+              'Başlıkta işletmenin adı, altında yıldız sayısı ve yorumun ilk satırı yer alır. Kilit ekranında başkaları görebileceği için müşterinin adı gösterilmez. Bildirime dokununca ilgili geri bildirim panelde açılır.',
+              'Google İşletme Profili bağlantısı açık işletmelerde yeni düşük puanlı Google yorumları da bildirim olarak gelir.',
+            ],
+          },
+          {
+            title: 'Ekip ve birden fazla cihaz',
+            paragraphs: [
+              'Her ekip üyesi kendi telefonunda bildirimi açabilir; yalnızca erişebildiği işletmelerin bildirimlerini alır. Bir kişi en çok 10 cihazda açabilir. Panelden çıkış yaptığınızda o cihazın bildirimi kapanır.',
+            ],
+          },
+        ],
+        checklist: [
+          'Telefonunuzda bildirim açık ve test bildirimi geldi.',
+          'iPhone’da panel ana ekrana eklendi.',
+          'Servis sırasında bakan ekip üyeleri de bildirimi açtı.',
+          'E-posta uyarısı yedek olarak açık.',
+        ],
+        faq: [
+          {
+            q: 'Bildirim düğmesi neden görünmüyor ya da “engelli” diyor?',
+            a: 'Tarayıcı ya da telefon ayarlarından buaze.com için bildirim izni verin ve sayfayı yenileyin. iPhone’da önce paneli ana ekrana eklemeniz gerekir.',
+          },
+          {
+            q: 'E-posta uyarısını kapatırsam telefon bildirimi de kapanır mı?',
+            a: 'Hayır. İkisi ayrı ayarlardır; telefon bildirimini aynı bölümde **Bu cihazda kapat** ile kapatırsınız.',
+          },
+          {
+            q: 'Yüksek puanlar için de bildirim gelir mi?',
+            a: 'Hayır. Yalnızca 1–3 yıldızlık puanlar bildirim olarak gelir; diğerleri panelde ve haftalık özette görünür.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'See low ratings on your phone instantly',
+      excerpt:
+        'Get a notification on your phone or computer when a 1–3 star rating arrives. Steps to turn notifications on, test them and turn them off on Android, iPhone and desktop.',
+      tags: ['notification', 'phone', 'push', 'iphone', 'android', 'low rating', 'alert'],
+      body: {
+        lead: 'The e-mail alert is a good safety net, but nobody checks e-mail during a busy service. With phone notifications on, you see an alert the moment a customer gives 1–3 stars, often while they are still at the table.',
+        keyInsight:
+          'Notifications are turned on per device: in **My account → Notifications**, press **Turn on for this device**, then try **Send a test**.',
+        sections: [
+          {
+            title: 'Android and desktop',
+            ordered: true,
+            items: [
+              'Open the panel in Chrome, Edge, Firefox or Safari.',
+              'Go to **My account → Notifications** (or use the suggestion card on the panel home page).',
+              'Press **Turn on for this device** and allow the browser’s prompt.',
+              'Use **Send a test** and see the notification arrive within a few seconds.',
+            ],
+          },
+          {
+            title: 'iPhone and iPad',
+            ordered: true,
+            items: [
+              'Open the panel in Safari, tap **Share**, then **Add to Home Screen**.',
+              'Open the panel from the **Buaze** icon on the home screen.',
+              'In **My account → Notifications**, press **Turn on for this device** and allow it.',
+              'Send a test to try it.',
+            ],
+          },
+          {
+            title: 'What a notification shows',
+            paragraphs: [
+              'The title is your business name; below it, the star count and the first line of the comment. The customer’s name is never shown, since others may see your lock screen. Tapping the notification opens that feedback in the panel.',
+              'Businesses with a Google Business Profile connection also get new low Google reviews as notifications.',
+            ],
+          },
+          {
+            title: 'Team and several devices',
+            paragraphs: [
+              'Every team member can turn notifications on on their own phone and only gets alerts for the businesses they can access. One person can turn them on on up to 10 devices. Signing out of the panel turns that device’s notifications off.',
+            ],
+          },
+        ],
+        checklist: [
+          'Notifications are on on your phone and the test arrived.',
+          'On iPhone, the panel was added to the home screen.',
+          'Team members who watch the floor during service turned them on too.',
+          'The e-mail alert stays on as a backup.',
+        ],
+        faq: [
+          {
+            q: 'Why is the button missing, or why does it say notifications are blocked?',
+            a: 'Allow notifications for buaze.com in the browser or phone settings and reload the page. On iPhone, add the panel to the home screen first.',
+          },
+          {
+            q: 'If I turn off the e-mail alert, do phone notifications stop too?',
+            a: 'No. They are separate settings; turn phone notifications off in the same section with **Turn off for this device**.',
+          },
+          {
+            q: 'Do high ratings send notifications too?',
+            a: 'No. Only 1–3 star ratings send a notification; the rest show in the panel and in the weekly summary.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('integrations', 70, 'nearby-business-comparison', {
+    tr: {
+      title: 'Yakındaki işletmelerle Google karşılaştırması',
+      excerpt:
+        'Google İşletme Profili sayfasında, 1,5 km içindeki aynı türden popüler işletmelerin Google puanını ve yorum sayısını tek düğmeyle sizinkiyle yan yana görün.',
+      tags: ['google', 'rakip', 'karşılaştırma', 'puan', 'yorum sayısı', 'harita'],
+      body: {
+        lead: 'Google puanınız 4,3: bu iyi mi? Cevap çevrenize bağlı. **Google İşletme Profili** sayfasındaki **Yakındaki işletmeler** kartı, yakınınızdaki aynı türden işletmelerin puanını ve yorum sayısını sizinkiyle yan yana gösterir.',
+        keyInsight:
+          'Önce Google’daki işletmenizi seçin, sonra **Yakındaki işletmeler** kartında **Karşılaştır**’a basın.',
+        sections: [
+          {
+            title: 'Neler görünür?',
+            items: [
+              'Sizin puanınız ve yorum sayınız.',
+              '1,5 km içindeki aynı türden en popüler 5 işletmenin adı, türü, uzaklığı, Google puanı ve yorum sayısı.',
+              'Bu işletmelerin ortalama puanı ve yorum sayısı; ortalamaya göre nerede olduğunuz ve puana göre sıranız.',
+              'Her işletmenin Google Haritalar bağlantısı.',
+            ],
+          },
+          {
+            title: 'Bilgi nereden gelir?',
+            paragraphs: [
+              'Bilgiler Google Maps’ten, düğmeye bastığınız anda alınır ve kaydedilmez; sayfayı kapattığınızda silinir. İşletme türü Google’daki kategorinize göre seçilir.',
+            ],
+          },
+          {
+            title: 'Sonuçtan ne çıkarmalı?',
+            items: [
+              'Puanınız ortalamanın altındaysa son düşük puanlarda tekrar eden konulara bakın.',
+              'Yorum sayınız çok düşükse QR kodlarınızın görünür yerlerde olduğundan emin olun.',
+              'Profil kontrol listesindeki eksikleri (telefon, saatler, fotoğraflar) tamamlayın.',
+            ],
+          },
+        ],
+        checklist: [
+          'Google’daki işletmeniz seçili.',
+          'Karşılaştırma ayda bir yapılıyor.',
+          'Profil kontrol listesindeki eksikler tamamlandı.',
+        ],
+        faq: [
+          {
+            q: '“Karşılaştırma yapılamıyor” uyarısı neden çıkıyor?',
+            a: 'Google işletmenin türünü ya da konumunu vermediyse karşılaştırma yapılamaz. Google’daki kategorinizin doğru olduğundan emin olun.',
+          },
+          {
+            q: 'Karşılaştırmayı istediğim kadar yapabilir miyim?',
+            a: 'Her karşılaştırma Google’a sorgu gönderir; kısa sürede çok deneme yapılırsa birkaç dakika beklemeniz istenir, günlük sınıra ulaşılırsa ertesi gün tekrar deneyebilirsiniz.',
+          },
+          {
+            q: 'Rakiplerin yorumlarını görebilir miyim?',
+            a: 'Hayır. Yalnızca puan ve yorum sayısı görünür; yorum metinleri gösterilmez.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Comparing with nearby businesses on Google',
+      excerpt:
+        'On the Google Business Profile page, see the Google rating and review count of popular businesses of the same kind within 1.5 km next to yours, with one button.',
+      tags: ['google', 'competitors', 'comparison', 'rating', 'review count', 'maps'],
+      body: {
+        lead: 'Your Google rating is 4.3: is that good? It depends on the businesses around you. The **Nearby businesses** card on the **Google Business Profile** page puts the rating and review count of nearby businesses of the same kind next to yours.',
+        keyInsight:
+          'Pick your business on Google first, then press **Compare** on the **Nearby businesses** card.',
+        sections: [
+          {
+            title: 'What you see',
+            items: [
+              'Your rating and review count.',
+              'The name, kind, distance, Google rating and review count of the 5 most popular businesses of the same kind within 1.5 km.',
+              'Their average rating and review count, where you stand against the average and your position by rating.',
+              'A Google Maps link for each business.',
+            ],
+          },
+          {
+            title: 'Where the data comes from',
+            paragraphs: [
+              'The data comes from Google Maps the moment you press the button and is never stored; it is gone when you close the page. The kind of business is chosen from your category on Google.',
+            ],
+          },
+          {
+            title: 'What to take from it',
+            items: [
+              'Below the average? Look for recurring topics in your recent low ratings.',
+              'Very few reviews? Make sure your QR codes are where customers see them.',
+              'Fill the gaps in the profile checklist (phone, hours, photos).',
+            ],
+          },
+        ],
+        checklist: [
+          'Your business on Google is selected.',
+          'The comparison is run once a month.',
+          'Gaps in the profile checklist are filled.',
+        ],
+        faq: [
+          {
+            q: 'Why does it say the comparison cannot be made?',
+            a: 'If Google did not return the business’s type or location, it cannot be compared. Make sure your category on Google is right.',
+          },
+          {
+            q: 'Can I compare as often as I like?',
+            a: 'Each comparison sends a request to Google; after many tries in a short time you are asked to wait a few minutes, and once the daily limit is reached you can try again the next day.',
+          },
+          {
+            q: 'Can I read the other businesses’ reviews?',
+            a: 'No. Only ratings and review counts are shown; review texts are not.',
           },
         ],
       },
