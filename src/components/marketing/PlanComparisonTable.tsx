@@ -128,11 +128,32 @@ function coreRows(locale: Locale): Row[] {
     },
     {
       key: 'alerts',
-      label: tr ? 'Düşük puan uyarısı ve haftalık özet e-postası' : 'Low-rating alert and weekly summary e-mail',
+      label: tr
+        ? 'Düşük puanda e-posta ve telefon bildirimi, haftalık özet e-postası'
+        : 'E-mail and phone notification for low ratings, weekly summary e-mail',
       has: always,
       free: true,
     },
-    { key: 'google-profile', label: tr ? 'Google profil analizi' : 'Google profile check', has: always, free: true },
+    {
+      key: 'print-kit',
+      label: tr
+        ? 'Masa kartı, çıkartma ve Wi-Fi QR’lı baskı kiti'
+        : 'Print kit: table cards, stickers and a Wi-Fi QR',
+      has: always,
+      free: true,
+    },
+    {
+      key: 'qr-report',
+      label: tr ? 'QR noktası raporu (hangi QR okutuluyor, puan getiriyor)' : 'QR point report (which code gets scanned and rated)',
+      has: always,
+      free: true,
+    },
+    {
+      key: 'google-profile',
+      label: tr ? 'Google profil analizi ve yakındaki işletmelerle karşılaştırma' : 'Google profile check and nearby business comparison',
+      has: always,
+      free: true,
+    },
     { key: 'customers', label: tr ? 'Müşteri listesi' : 'Customer list', has: always, free: true },
     {
       key: 'analytics',

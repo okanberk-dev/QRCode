@@ -52,7 +52,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Oda bilgi dosyası',
           body:
-            'Odadaki bilgi dosyasına veya televizyonun yanındaki karta basılan QR kod, misafirin konaklama sırasında yaşadığı bir sorunu ayrılmadan iletmesini sağlar. Oda numarasını etiket olarak kullanın.',
+            'Odadaki bilgi dosyasına veya televizyonun yanındaki karta basılan QR kod, misafirin konaklama sırasında yaşadığı bir sorunu ayrılmadan iletmesini sağlar. Oda numarasını etiket olarak kullanın. Panelin baskı kitiyle kartı A6 boyutunda yazdırıp yanına misafirin ağa bağlanacağı Wi-Fi QR’ını ekleyebilirsiniz; Wi-Fi puan vermeye bağlı değildir.',
         },
         {
           title: 'Restoran ve bar',
@@ -80,7 +80,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: Mail,
           title: 'Şikâyet doğru ekibe gider',
           body:
-            '1–3 yıldızlık geri bildirimde oda veya alan etiketi, puan ve yorum anında e-postayla gelir; panelde de bildirim görünür. Misafir e-posta bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
+            '1–3 yıldızlık geri bildirimde oda veya alan etiketi, puan ve yorum anında e-postayla gelir; bildirimi açan ekip üyelerinin telefonuna da düşer. Misafir e-posta bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
         },
         {
           icon: UtensilsCrossed,
@@ -204,7 +204,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'In-room guest directory',
           body:
-            'A QR code in the room’s guest directory or on a card by the TV lets guests report a problem during their stay, before they leave. Use the room number as the label.',
+            'A QR code in the room’s guest directory or on a card by the TV lets guests report a problem during their stay, before they leave. Use the room number as the label. With the panel’s print kit you can print it as an A6 card with a Wi-Fi QR guests use to join your network; the Wi-Fi is never tied to rating.',
         },
         {
           title: 'Restaurant and bar',
@@ -232,7 +232,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: Mail,
           title: 'Complaints reach the right team',
           body:
-            'For every 1–3★ piece of feedback, the room or area label, rating and comment arrive by e-mail at once, and a notification appears in the panel. If the guest left an e-mail address, you reply by e-mail.',
+            'For every 1–3★ piece of feedback, the room or area label, rating and comment arrive by e-mail at once, and on the phones of team members who turned notifications on. If the guest left an e-mail address, you reply by e-mail.',
         },
         {
           icon: UtensilsCrossed,

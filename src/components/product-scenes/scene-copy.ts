@@ -134,4 +134,24 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
       body: 'You see your locations side by side for the last 7, 30 or 90 days: review count, rating and its change, reply rate and broken links. You can print the report or save it as a PDF. The numbers are sample data.',
     },
   },
+  'qr-report': {
+    tr: {
+      title: 'Hangi QR çalışıyor?',
+      body: 'Her QR etiketi için okutma, puan, puan verme oranı ve ortalama puanı yan yana görürsünüz. Hiç okutulmayan ya da çok okutulduğu hâlde az puan alan QR için panel ne yapabileceğinizi yazar. Rakamlar örnektir.',
+    },
+    en: {
+      title: 'Which QR works?',
+      body: 'For each QR label you see scans, ratings, rating rate and average rating side by side. When a QR is never scanned, or scanned often but rarely rated, the panel tells you what to try. The numbers are sample data.',
+    },
+  },
+  'phone-alert': {
+    tr: {
+      title: 'Telefon bildirimi',
+      body: '1–3 yıldızlık bir puan geldiğinde telefonunuza bildirim düşer; kilit ekranında müşteri adı yazmaz. Bildirime dokununca yorum panelde açılır, yanıtı oradan yazarsınız. Bildirimi her cihazda ayrı açarsınız.',
+    },
+    en: {
+      title: 'Phone notification',
+      body: 'When a 1–3-star rating arrives, a notification lands on your phone; the lock screen shows no customer name. Tap it to open the review in your panel and reply there. You turn notifications on separately on each device.',
+    },
+  },
 };

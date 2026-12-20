@@ -55,7 +55,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Kap veya kutu etiketi',
           body:
-            'Kapağa ya da kutuya yapıştırılan QR etiketi, kart poşette kaybolsa bile ambalajın üzerinde kalır. Ürünle birlikte masaya gelen tek şey çoğu zaman ambalajdır.',
+            'Kapağa ya da kutuya yapıştırılan QR etiketi, kart poşette kaybolsa bile ambalajın üzerinde kalır. Ürünle birlikte masaya gelen tek şey çoğu zaman ambalajdır. Panelin baskı kitinden A4’te 12 adet 6 cm çıkartma çıkar.',
         },
         {
           title: 'Sipariş fişi',
@@ -207,7 +207,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Lid or box label',
           body:
-            'A QR sticker on the lid or box stays on the packaging even if the card gets lost in the bag. The packaging is often the only thing that reaches the table with the food.',
+            'A QR sticker on the lid or box stays on the packaging even if the card gets lost in the bag. The packaging is often the only thing that reaches the table with the food. The panel’s print kit lays out twelve 6 cm stickers on an A4 sheet.',
         },
         {
           title: 'Order receipt',

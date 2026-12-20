@@ -24,6 +24,8 @@ export const BLOG_FIGURE_KEYS = [
   'audit',
   'rating-analytics',
   'branch-report',
+  'qr-report',
+  'phone-alert',
 ] as const;
 
 export type BlogFigureKey = (typeof BLOG_FIGURE_KEYS)[number];
@@ -80,7 +82,7 @@ const PLACEMENT_GROUPS: Array<{ slugs: string[]; figures: FigurePlacement[] }> =
   },
   {
     slugs: ['qr-kod-ile-musteri-geri-bildirimi-toplama-rehberi'],
-    figures: [p('qr-flow', 3), p('reply-inbox', 6)],
+    figures: [p('qr-flow', 3), p('qr-report', 4), p('reply-inbox', 6)],
   },
   {
     slugs: ['yerel-isletmeler-icin-google-yorumlari-neden-onemli', 'why-google-reviews-matter-for-local-businesses'],

@@ -9,9 +9,11 @@ import {
   GoogleProfileScene,
   LoyaltyScene,
   MenuAnalyticsScene,
+  PhoneAlertScene,
   PlatformLinksScene,
   QrFlowScene,
   QrMenuScene,
+  QrReportScene,
   RecommendScoreScene,
   ReplyInboxScene,
   SurveyScene,
@@ -44,6 +46,8 @@ const SCENES: Record<BlogFigureKey, { stage: string; Scene: SceneComponent }> = 
   audit: { stage: 'bf-au', Scene: AuditScene },
   'rating-analytics': { stage: 'bf-an', Scene: AnalyticsScene },
   'branch-report': { stage: 'bf-br', Scene: BranchReportScene },
+  'qr-report': { stage: 'bf-qr', Scene: QrReportScene },
+  'phone-alert': { stage: 'bf-pa', Scene: PhoneAlertScene },
 };
 
 export function ProductScene({

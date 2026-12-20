@@ -29,7 +29,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Buaze’yi nasıl kurarım?',
-      a: 'Hesabınızı açıp işletmenizi ekleyin. Google işletme profilinizi adıyla aratıp seçtiğinizde Buaze, Google yorum bağlantınızı oluşturur; isterseniz diğer platformların bağlantılarını da eklersiniz. Ardından QR kodunuzu PNG olarak indirir ya da PDF olarak yazdırır, masaya, adisyona veya pakete yerleştirirsiniz. Teknik bilgi gerekmez.',
+      a: 'Hesabınızı açıp işletmenizi ekleyin. Google işletme profilinizi adıyla aratıp seçtiğinizde Buaze, Google yorum bağlantınızı oluşturur; isterseniz diğer platformların bağlantılarını da eklersiniz. Ardından QR kodunuzu PNG olarak indirir ya da panelin baskı kitiyle masa kartı, çıkartma veya adisyon kartı olarak yazdırır, masaya, adisyona veya pakete yerleştirirsiniz. Düşük puan geldiğinde e-posta alırsınız; isterseniz telefonunuza da bildirim düşer. Teknik bilgi gerekmez.',
     },
     {
       q: 'Pulse AI yanıtları kendiliğinden gönderir mi?',
@@ -55,7 +55,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'How do I set it up?',
-      a: 'Create an account and add your business. Search for your Google Business Profile by name and select it, and Buaze builds your Google review link; you can add the links of other platforms too. Then download your QR code as PNG or print it to PDF, and place it on tables, bills or packages. No technical skills are needed.',
+      a: 'Create an account and add your business. Search for your Google Business Profile by name and select it, and Buaze builds your Google review link; you can add the links of other platforms too. Then download your QR code as PNG or print it with the panel’s print kit as table cards, stickers or check presenter cards, and place it on tables, bills or packages. Low ratings send you an e-mail, and a phone notification if you turn it on. No technical skills are needed.',
     },
     {
       q: 'Does Pulse AI ever send a reply without me?',

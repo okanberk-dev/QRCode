@@ -50,7 +50,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Ayna kenarı',
           body:
-            'Aynanın köşesine yapıştırılan küçük bir QR etiketi işlem biter bitmez görünür. Her koltuğa ayrı etiketli QR koyabilirsiniz.',
+            'Aynanın köşesine yapıştırılan küçük bir QR etiketi işlem biter bitmez görünür. Her koltuğa ayrı etiketli QR koyabilirsiniz; panelin baskı kitinden A4’te 12 adet 6 cm çıkartma çıkar.',
         },
         {
           title: 'Kasa ve ödeme tezgâhı',
@@ -208,7 +208,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Mirror edge',
           body:
-            'A small QR sticker in the corner of the mirror is visible as soon as the treatment ends. You can put a separately labelled code at each chair.',
+            'A small QR sticker in the corner of the mirror is visible as soon as the treatment ends. You can put a separately labelled code at each chair; the panel’s print kit lays out twelve 6 cm stickers on an A4 sheet.',
         },
         {
           title: 'Front desk and payment counter',

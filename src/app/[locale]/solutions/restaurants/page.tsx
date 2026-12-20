@@ -29,7 +29,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Masalara etiketli QR koyun',
           body:
-            'Panelde istediğiniz kadar QR kod oluşturun ve her masaya ya da bölüme kısa bir etiket verin (ör. A12, Teras-4, Bar). Kodu PNG olarak indirip masa kartına bastırırsınız.',
+            'Panelde istediğiniz kadar QR kod oluşturun ve her masaya ya da bölüme kısa bir etiket verin (ör. A12, Teras-4, Bar). Panelin baskı kitiyle aynı kodu masa üçgeni, A6 masa kartı ya da adisyon kabı kartı olarak A4’e dizip yazdırırsınız.',
         },
         {
           title: 'Misafir puan verir',
@@ -164,7 +164,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'QR Menü kodu ile geri bildirim QR kodu aynı mı?',
-          a: 'Hayır, iki ayrı QR koddur. Menü QR’ı menünüzü açar, geri bildirim QR’ı puan ekranını açar. İkisini aynı masa kartına yan yana basabilirsiniz.',
+          a: 'Hayır, iki ayrı QR koddur. Menü QR’ı menünüzü açar, geri bildirim QR’ı puan ekranını açar. Panelin baskı kitiyle ikisi aynı masa kartına yan yana basılır; isterseniz misafirin ağa bağlanacağı Wi-Fi QR’ı da eklenir. Wi-Fi puan vermeye bağlı değildir.',
         },
         {
           q: 'Birden çok şubemiz var, nasıl yönetiriz?',
@@ -195,7 +195,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Put labelled QR codes on your tables',
           body:
-            'Create as many QR codes as you need in the panel and give each table or area a short label (for example A12, Terrace-4 or Bar). Download the code as a PNG and print it on a table card.',
+            'Create as many QR codes as you need in the panel and give each table or area a short label (for example A12, Terrace-4 or Bar). With the panel’s print kit you print the same code as a table tent, A6 table cards or check presenter cards laid out on A4.',
         },
         {
           title: 'The guest gives a rating',
@@ -330,7 +330,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Is the QR Menu code the same as the feedback QR code?',
-          a: 'No, they are two separate QR codes. The menu QR code opens your menu; the feedback QR code opens the rating screen. You can print both side by side on the same table card.',
+          a: 'No, they are two separate QR codes. The menu QR code opens your menu; the feedback QR code opens the rating screen. The panel’s print kit puts both side by side on the same table card, with an optional Wi-Fi QR guests use to join your network; the Wi-Fi is never tied to rating.',
         },
         {
           q: 'We have several branches. How do we manage them?',
