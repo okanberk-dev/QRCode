@@ -79,6 +79,11 @@ export const AI_QUOTAS = {
   // limit in the route. On overflow → rule-based analysis, never an error.
   GOOGLE_HEALTH_WORKSPACE_DAY: 20,
   GOOGLE_HEALTH_GLOBAL_DAY: 400,
+  // "Fotoğraftan menü" (Menu Studio): reads menu photos / a PDF with the most
+  // capable Opus, ~$0.05–0.15 per read. Button-only, plus 4 / 10 min per
+  // business in the route. Global ceiling ≈ $15/day worst case.
+  MENU_IMPORT_WORKSPACE_DAY: 8,
+  MENU_IMPORT_GLOBAL_DAY: 120,
 } as const;
 
 export interface AiQuotaLayer {

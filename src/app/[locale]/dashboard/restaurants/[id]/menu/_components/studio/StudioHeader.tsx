@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { BarChart3, ChevronsDownUp, ChevronsUpDown, ClipboardPaste, Keyboard, ListOrdered, Maximize2, MoreHorizontal, Palette, QrCode } from 'lucide-react';
+import { BarChart3, Camera, ChevronsDownUp, ChevronsUpDown, ClipboardPaste, Keyboard, ListOrdered, Maximize2, MoreHorizontal, Palette, QrCode } from 'lucide-react';
 import { PageHeader, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
 import { useMenuCopy } from '../kit/useMenuCopy';
 import { ariaKeysFor } from '../menu-keys';
@@ -16,7 +16,7 @@ import { MENU_TOUCH, afterMenuCloses } from '../menu-ui';
  */
 export function StudioHeader({
   restaurantName, canDesign, canShare, designActive, onOpenDesign, onOpenShare, analyticsHref, fullPreview,
-  onSortCategories, onPasteList, onCollapseAll, onExpandAll, onShortcuts, designDisabledReason, organiseDisabled = false,
+  onSortCategories, onPasteList, onPhotoImport, onCollapseAll, onExpandAll, onShortcuts, designDisabledReason, organiseDisabled = false,
 }: {
   restaurantName: string;
   canDesign: boolean;
@@ -28,6 +28,8 @@ export function StudioHeader({
   fullPreview: { href: string; external: boolean };
   onSortCategories?: () => void;
   onPasteList?: () => void;
+  /** "Fotoğraftan ekle": the paste sheet, opening the file picker. */
+  onPhotoImport?: () => void;
   onCollapseAll?: () => void;
   onExpandAll?: () => void;
   onShortcuts?: () => void;
@@ -100,7 +102,7 @@ export function StudioHeader({
               >
                 {copy.header.fullPreview}
               </PulseMenuItem>
-              {(onSortCategories || onPasteList || onCollapseAll || onExpandAll) && <PulseMenuDivider />}
+              {(onSortCategories || onPasteList || onPhotoImport || onCollapseAll || onExpandAll) && <PulseMenuDivider />}
               {onSortCategories && (
                 <PulseMenuItem
                   icon={<ListOrdered size={13} strokeWidth={2} />}
@@ -117,6 +119,15 @@ export function StudioHeader({
                   onSelect={() => afterMenuCloses(onPasteList)}
                 >
                   {copy.header.pasteList}
+                </PulseMenuItem>
+              )}
+              {onPhotoImport && (
+                <PulseMenuItem
+                  icon={<Camera size={13} strokeWidth={2} />}
+                  disabled={organiseDisabled}
+                  onSelect={() => afterMenuCloses(onPhotoImport)}
+                >
+                  {copy.photoImport.addFromPhoto}
                 </PulseMenuItem>
               )}
               {onCollapseAll && (

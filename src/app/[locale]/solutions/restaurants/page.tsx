@@ -84,7 +84,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UtensilsCrossed,
           title: 'QR Menü aynı panelde',
           body:
-            'Sürükle-bırak menü oluşturucuyla kategori, fiyat, açıklama ve ürün görseli ekleyin; hazır menü tasarımı, 12 rozet ve 12 alerjen etiketi hazır. Tükenen ürünü tek dokunuşla işaretlersiniz. Menünün kendi QR kodu ve görüntülenme analitiği vardır; menü sipariş almaz.',
+            'Basılı menünüzün fotoğrafını yükleyin, ürünler ve fiyatlar listeye yazılsın; kontrol edip onaylayın. Açıklama ve ürün görselini sürükle-bırak menü oluşturucuda ekleyin; hazır menü tasarımı, 12 rozet ve 12 alerjen etiketi hazır. Tükenen ürünü tek dokunuşla işaretlersiniz. Menünün kendi QR kodu ve görüntülenme analitiği vardır; menü sipariş almaz.',
         },
         {
           icon: Sparkles,
@@ -250,7 +250,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           icon: UtensilsCrossed,
           title: 'QR Menu in the same panel',
           body:
-            'Add categories, prices, descriptions and product photos with the drag-and-drop menu builder; a ready-made menu design, 12 badges and 12 allergen labels are ready to use. Mark an item as sold out with one tap. The menu has its own QR code and view analytics; it doesn’t take orders.',
+            'Upload a photo of your printed menu and the items and prices are written into a list; check them and confirm. Add descriptions and product photos in the drag-and-drop menu builder; a ready-made menu design, 12 badges and 12 allergen labels are ready to use. Mark an item as sold out with one tap. The menu has its own QR code and view analytics; it doesn’t take orders.',
         },
         {
           icon: Sparkles,

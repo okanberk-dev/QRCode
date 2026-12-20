@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BarChart3, ImageIcon, LayoutGrid, Palette, QrCode, Tags } from 'lucide-react';
+import { BarChart3, Camera, ImageIcon, LayoutGrid, Palette, QrCode, Tags } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
 import { MenuMock } from '../_components/mocks';
 
-// /features/menu — QR menu. Facts from src/lib/menu-design.ts (menu designs,
+// /features/menu — QR menu. Facts from src/lib/menu-photo-import.ts (set up
+// from up to 4 photos or an 8-page PDF, owner reviews before adding),
+// src/lib/menu-design.ts (menu designs,
 // 8 backgrounds, 6 typefaces, layout knobs, cover + tagline),
 // src/lib/validations.ts (12 badges, 12 allergens), the menu builder (drag-and-drop with touch and
 // keyboard, setup wizard, sold-out switch on the row, hide in the row menu),
@@ -20,12 +22,12 @@ const META = {
   tr: {
     title: 'QR Menü: dijital menü oluşturma ve menü analitiği',
     description:
-      'Sürükle-bırak düzenleyici, hazır menü tasarımı, ürün görselleri, 12 rozet ve 12 alerjen etiketiyle dijital menünüzü kurun; menü QR kodunu PNG veya SVG olarak indirin.',
+      'Menünüzü elinizdeki menünün fotoğrafından kurun; hazır tasarım, ürün görselleri, 12 rozet ve 12 alerjen etiketi. Menü QR kodunu PNG veya SVG olarak indirin.',
   },
   en: {
     title: 'QR Menu: digital menu builder with menu analytics',
     description:
-      'Build your digital menu with a drag-and-drop editor, a ready-made menu design, product photos, 12 badges and 12 allergen labels, then download its QR code as PNG or SVG.',
+      'Set up your digital menu from a photo of the menu you have: a ready-made design, product photos, 12 badges, 12 allergens and a QR code as PNG or SVG.',
   },
 } as const;
 
@@ -48,7 +50,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     return {
       eyebrow: 'QR Menü',
       title: 'QR menünüzü oluşturun, tek karekodla paylaşın',
-      lead: 'Sürükle-bırak düzenleyici, hazır menü tasarımı ve ürün görselleriyle dijital menünüzü kurun; menüye özel QR kodunu basın, hangi ürünlerin ilgi gördüğünü menü analitiğinde izleyin.',
+      lead: 'Elinizdeki menünün fotoğrafını yükleyin, ürünler ve fiyatlar listeye yazılsın; kontrol edip onaylayın. Hazır tasarımla yayınlayın, menüye özel QR kodunu basın, hangi ürünlerin ilgi gördüğünü menü analitiğinde izleyin.',
       secondary: { href: `${base}/solutions/qr-generator`, label: 'Ücretsiz QR kod oluşturun' },
       mockCaption:
         'Örnek ekran: müşterinin telefonda gördüğü menü; kategoriler, fiyatlar, rozetler, alerjenler ve tükendi işareti.',
@@ -66,6 +68,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         eyebrow: 'Neler var',
         title: 'Menü düzenleyicide neler var',
         items: [
+          {
+            icon: Camera,
+            title: 'Fotoğraftan kurulum',
+            body: 'Basılı menünüzün en çok 4 fotoğrafını ya da 8 sayfalık PDF’ini yükleyin; kategoriler, ürün adları ve fiyatlar okunup listeye yazılır. Listeyi menünüzle karşılaştırıp düzeltirsiniz; siz onaylamadan hiçbir şey eklenmez. Fotoğraflar saklanmaz.',
+          },
           {
             icon: LayoutGrid,
             title: 'Sürükle-bırak düzenleyici',
@@ -104,7 +111,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Kategorileri ve ürünleri girin',
-            body: 'Boş bir menüde kurulum sihirbazı işletme türünüze uygun kategoriler önerir; ürün listenizi yapıştırarak toplu ekleyebilirsiniz. Fiyat, açıklama ve görselleri sonra tamamlarsınız.',
+            body: 'Elinizdeki menünün fotoğrafını ya da PDF’ini yükleyin; okunan kategori, ürün ve fiyatları kontrol edip onaylayın. Dilerseniz işletme türünüze uygun hazır kategorilerle başlayın ya da listenizi yapıştırın. Açıklama ve görselleri sonra tamamlarsınız.',
           },
           {
             title: 'Görünümü seçin',
@@ -124,7 +131,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         eyebrow: 'Kısaca',
         title: 'QR Menü bir bakışta',
         items: [
-          { value: '12', label: 'Menü stili' },
+          { value: '4 foto / PDF', label: 'Fotoğraftan kurulum' },
           { value: '12', label: 'Ürün rozeti' },
           { value: '12', label: 'Alerjen etiketi' },
           { value: 'PNG + SVG', label: 'Menü QR kodu biçimleri' },
@@ -148,6 +155,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             q: 'Dijital menü ile QR menü aynı şey mi?',
             a: 'Pratikte evet. Dijital menü menünün elektronik hâlini, QR menü ise müşterinin ona karekod okutarak ulaşmasını anlatır. Buaze’de menü hem doğrudan bağlantıyla hem QR kodla açılır.',
+          },
+          {
+            q: 'Elimdeki basılı menüyü tek tek yazmadan aktarabilir miyim?',
+            a: 'Evet. Kurulumda “Fotoğraftan oluştur”u seçip menünüzün en çok 4 fotoğrafını ya da 8 sayfalık PDF’ini yükleyin. Kategoriler, ürün adları ve fiyatlar okunur ve bir listeye yazılır; yanlış okunanları düzeltip onayladığınızda menüye eklenir. Fiyatı okunamayan ürünler ayrıca belirtilir. Fotoğraflar yalnız okumak için kullanılır, saklanmaz. Dolu bir menüye de “Fotoğraftan ekle” ile yeni sayfa ekleyebilirsiniz.',
           },
           {
             q: 'Menüyü güncellersem QR kodu yeniden basmam gerekir mi?',
@@ -184,7 +195,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   return {
     eyebrow: 'QR Menu',
     title: 'Create your QR menu and share it with one code',
-    lead: 'Build your digital menu with a drag-and-drop editor, a ready-made menu design and product photos; print its own QR code and see which items get attention in menu analytics.',
+    lead: 'Upload a photo of the menu you already have and the items and prices are written into a list; check them and confirm. Publish with a ready-made design, print the menu’s own QR code and see which items get attention in menu analytics.',
     secondary: { href: `${base}/solutions/qr-generator`, label: 'Make a free QR code' },
     mockCaption:
       'Sample screen: the menu a customer sees on their phone, with categories, prices, badges, allergens and an out-of-stock label.',
@@ -202,6 +213,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'What you get',
       title: 'What is in the menu editor',
       items: [
+        {
+          icon: Camera,
+          title: 'Set up from a photo',
+          body: 'Upload up to 4 photos or an 8-page PDF of your printed menu; the categories, item names and prices are read and written into a list. You compare it with your menu and fix anything; nothing is added until you confirm. Photos are not stored.',
+        },
         {
           icon: LayoutGrid,
           title: 'Drag-and-drop editor',
@@ -240,7 +256,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Add categories and items',
-          body: 'For an empty menu, the setup wizard suggests categories for your type of business, and you can paste your item list to add it in one go. Fill in prices, descriptions and photos afterwards.',
+          body: 'Upload a photo or PDF of the menu you have, then check and confirm the categories, items and prices that were read. Or start from categories for your type of business, or paste your list. Fill in descriptions and photos afterwards.',
         },
         {
           title: 'Choose the look',
@@ -260,7 +276,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       eyebrow: 'In short',
       title: 'QR Menu at a glance',
       items: [
-        { value: '12', label: 'Menu styles' },
+        { value: '4 photos / PDF', label: 'Set up from a photo' },
         { value: '12', label: 'Item badges' },
         { value: '12', label: 'Allergen labels' },
         { value: 'PNG + SVG', label: 'Menu QR code formats' },
@@ -284,6 +300,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           q: 'Is a digital menu the same as a QR menu?',
           a: 'In practice, yes. “Digital menu” describes the electronic version of the menu; “QR menu” describes how the customer reaches it, by scanning a code. In Buaze the menu opens both from a direct link and from a QR code.',
+        },
+        {
+          q: 'Can I bring over my printed menu without typing it all in?',
+          a: 'Yes. In the setup choose “Create from a photo” and upload up to 4 photos or an 8-page PDF of your menu. The categories, item names and prices are read and written into a list; fix anything that was misread and they are added when you confirm. Items whose price could not be read are listed separately. Photos are only used for reading and are not stored. For a menu that already has items, use “Add from a photo” to add a new page.',
         },
         {
           q: 'Do I need to reprint the QR code when I update the menu?',

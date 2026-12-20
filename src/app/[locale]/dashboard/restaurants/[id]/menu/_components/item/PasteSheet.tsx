@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Field } from '@/components/ui';
 import { Sheet } from '../kit/Sheet';
@@ -9,6 +9,8 @@ import type { CategoryShape } from '../menu-types';
 import { isFinePointer, useIsSmUp } from '../menu-ui';
 import { PasteReview, announcePaste } from '../outline/PasteReview';
 import { useStudio } from '../studio/studio-context';
+import { PhotoImportButton, PhotoImportResultNote, PhotoImportStatus } from '../import/PhotoImportPanel';
+import { usePhotoImport, type PhotoImportResult } from '../import/usePhotoImport';
 
 /**
  * "Liste yapıştır" sheet (spec §7.7 / §8.3): pick the category, paste lines,
@@ -16,16 +18,20 @@ import { useStudio } from '../studio/studio-context';
  * review stops following the text ("Yeniden oku" reads it again). The text is
  * kept when adding fails; every way of closing asks first when something
  * would be lost. Success closes the sheet, then toasts with "Geri al".
+ * "Fotoğraftan oku" reads a photo / PDF of the menu on the server and adds the
+ * result to the text (opened with `startWithPhoto` from "Fotoğraftan ekle").
  */
 export function PasteSheet({
-  initialCategoryId, categories, onClose, onDirtyChange,
+  initialCategoryId, startWithPhoto = false, categories, onClose, onDirtyChange,
 }: {
   initialCategoryId: string | null;
+  /** Opened from "Fotoğraftan ekle": try to open the file picker right away. */
+  startWithPhoto?: boolean;
   categories: CategoryShape[];
   onClose: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
-  const { copy, isTr, toaster, flashItem } = useStudio();
+  const { copy, isTr, toaster, flashItem, restaurantId } = useStudio();
   const smUp = useIsSmUp();
   const textId = useId();
   const categorySelectId = useId();
@@ -34,6 +40,31 @@ export function PasteSheet({
   const [readText, setReadText] = useState('');
   const [reviewEdited, setReviewEdited] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+
+  const [photoNote, setPhotoNote] = useState<PhotoImportResult | null>(null);
+  const photo = usePhotoImport({
+    restaurantId,
+    isTr,
+    // A new read is added under what is already in the box; the review then follows the whole text.
+    onResult: (result) => {
+      setPhotoNote(result);
+      if (!result.text) return;
+      const next = text.trim() ? `${text.trimEnd()}\n\n${result.text}` : result.text;
+      setText(next);
+      setReadText(next);
+      setReviewEdited(false);
+      onDirtyChange(true);
+    },
+  });
+  // "Fotoğraftan ekle": the picker opens inside the menu tap's user activation
+  // where the browser allows it; otherwise the button below is right there.
+  const autoOpened = useRef(false);
+  const { open: openPhoto } = photo;
+  useEffect(() => {
+    if (!startWithPhoto || autoOpened.current) return;
+    autoOpened.current = true;
+    openPhoto();
+  }, [startWithPhoto, openPhoto]);
 
   const sections = useMemo(() => parsePasteBlock(readText, isTr).sections, [readText, isTr]);
   const dirty = text.trim() !== '';
@@ -96,6 +127,21 @@ export function PasteSheet({
             ))}
           </select>
         </Field>
+        {photo.input}
+        <div className="flex flex-wrap items-center gap-2">
+          <PhotoImportButton
+            onClick={() => {
+              photo.clearError();
+              photo.open();
+            }}
+            disabled={photo.state.phase === 'reading'}
+          />
+          <span className="text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</span>
+        </div>
+        <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
+        {photoNote && photo.state.phase !== 'reading' && (
+          <PhotoImportResultNote result={photoNote} onDismiss={() => setPhotoNote(null)} />
+        )}
         <Field label={copy.paste.title} htmlFor={textId}>
           <textarea
             id={textId}

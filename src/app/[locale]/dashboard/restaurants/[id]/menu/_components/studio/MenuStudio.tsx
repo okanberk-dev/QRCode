@@ -42,6 +42,7 @@ import { RightPanel } from '../preview/RightPanel';
 import { SetupPreviewEmpty } from '../setup/SetupPreviewEmpty';
 import { SetupStart, type SetupStartChoice } from '../setup/SetupStart';
 import { SetupWizard } from '../setup/SetupWizard';
+import type { PhotoImportResult } from '../import/usePhotoImport';
 import { useSetupDraft, type SetupDraftState } from '../setup/useSetupDraft';
 import { ShareDialog } from '../share/ShareDialog';
 import { ContextBar } from './ContextBar';
@@ -182,7 +183,7 @@ function StudioLoaded({
   const [moveDialog, setMoveDialog] = useState<{ itemIds: string[]; fromSelection: boolean } | null>(null);
   const [bulkPrice, setBulkPrice] = useState<{ itemIds: string[] } | null>(null);
   const [categoryOrderOpen, setCategoryOrderOpen] = useState(false);
-  const [pasteSheet, setPasteSheet] = useState<{ categoryId: string | null } | null>(null);
+  const [pasteSheet, setPasteSheet] = useState<{ categoryId: string | null; photo: boolean } | null>(null);
   const [pasteDirtyKeys, setPasteDirtyKeys] = useState<Set<string>>(EMPTY_SET);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [singleKeys, setSingleKeys] = useState(() => safeLocalGet(STORAGE_KEYS.singleKeys) !== '0');
@@ -200,6 +201,7 @@ function StudioLoaded({
   const [setupRestored, setSetupRestored] = useState(() => startsEmpty && setupDraft.restored !== null);
   const [setupPlan, setSetupPlan] = useState<SetupPlanCategory[]>([]);
   const [setupKey, setSetupKey] = useState(0);
+  const [setupPhoto, setSetupPhoto] = useState<PhotoImportResult | null>(null);
 
   // ── row flash (Web Animations: survives React re-renders of the row) ──
   const flashItem = useCallback((itemId: string) => {
@@ -676,9 +678,9 @@ function StudioLoaded({
     if (ids.length) setBulkPrice({ itemIds: ids });
   }, []);
   const openCategoryOrder = useCallback(() => setCategoryOrderOpen(true), []);
-  const openPasteSheet = useCallback((categoryId: string | null) => {
+  const openPasteSheet = useCallback((categoryId: string | null, opts?: { photo?: boolean }) => {
     const { activeCategoryId: active, categories: cats } = latest.current;
-    setPasteSheet({ categoryId: categoryId ?? active ?? cats[0]?.id ?? null });
+    setPasteSheet({ categoryId: categoryId ?? active ?? cats[0]?.id ?? null, photo: opts?.photo === true });
   }, []);
   const reportPasteDirty = useCallback((key: string, dirty: boolean) => {
     setPasteDirtyKeys((prev) => {
@@ -775,15 +777,26 @@ function StudioLoaded({
   }, [empty, clearSetupDraft]);
   const onSetupPick = (choice: SetupStartChoice) => {
     setSetupInitial(null);
+    setSetupPhoto(null);
     setSetupRestored(false);
     setSetupPlan([]);
     setSetupKey((k) => k + 1);
     setSetupMode(choice);
   };
+  /** "Fotoğraftan oluştur": the read menu lands in the paste step for review. */
+  const onSetupPhotoRead = (result: PhotoImportResult) => {
+    setSetupInitial({ entry: 'paste', step: 0, reached: 0, choice: null, list: [], pasteText: result.text, listFromPaste: null });
+    setSetupPhoto(result);
+    setSetupRestored(false);
+    setSetupPlan([]);
+    setSetupKey((k) => k + 1);
+    setSetupMode('paste');
+  };
   /** "Geri" on the first wizard step, "Baştan başla", "Şablonlara dön": back to the three ways in. */
   const exitSetup = () => {
     clearSetupDraft();
     setSetupInitial(null);
+    setSetupPhoto(null);
     setSetupRestored(false);
     setSetupPlan([]);
     setSetupMode(null);
@@ -1141,6 +1154,7 @@ function StudioLoaded({
           fullPreview={openLink}
           onSortCategories={empty ? undefined : openCategoryOrder}
           onPasteList={empty ? undefined : () => openPasteSheet(null)}
+          onPhotoImport={empty ? undefined : () => openPasteSheet(null, { photo: true })}
           organiseDisabled={!canEdit}
           onCollapseAll={empty ? undefined : () => setAllCollapsed(true)}
           onExpandAll={empty ? undefined : () => setAllCollapsed(false)}
@@ -1206,6 +1220,7 @@ function StudioLoaded({
                     },
                     category: focusNewCategory,
                     paste: () => openPasteSheet(null),
+                    photo: () => openPasteSheet(null, { photo: true }),
                   }}
                   readOnly={readOnly}
                   showSearch={!phonePreview}
@@ -1276,12 +1291,13 @@ function StudioLoaded({
                 // Kept mounted (hidden) while the design panel is open, so the wizard keeps its state.
                 <div className="min-w-0" hidden={designDocked}>
                   {setupMode === null ? (
-                    <SetupStart onPick={onSetupPick} />
+                    <SetupStart onPick={onSetupPick} onPhotoRead={onSetupPhotoRead} />
                   ) : (
                     <SetupWizard
                       key={setupKey}
                       entry={setupMode === 'paste' ? 'paste' : 'template'}
                       initial={setupInitial}
+                      photoResult={setupPhoto}
                       sector={restaurant.category ? detectSector(restaurant.category) : null}
                       isTr={isTr}
                       restored={setupRestored}
@@ -1457,6 +1473,7 @@ function StudioLoaded({
         {pasteSheet && (
           <PasteSheet
             initialCategoryId={pasteSheet.categoryId}
+            startWithPhoto={pasteSheet.photo}
             categories={stable}
             onClose={() => {
               setPasteSheet(null);

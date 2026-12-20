@@ -46,8 +46,8 @@ export const SUBPROCESSORS: Subprocessor[] = [
   {
     name: 'Anthropic',
     purpose: {
-      tr: 'Yapay zekâ (Claude): Pulse AI yanıt taslakları, geri bildirim özetleri, analitik konuları, haftalık özet ve yanıt içerik kontrolü',
-      en: 'AI (Claude): Pulse AI reply drafts, feedback summaries, analytics topics, the weekly summary and reply content checks',
+      tr: 'Yapay zekâ (Claude): Pulse AI yanıt taslakları, geri bildirim özetleri, analitik konuları, haftalık özet, yanıt içerik kontrolü ve menü fotoğrafından ürün okuma (fotoğraf saklanmaz)',
+      en: 'AI (Claude): Pulse AI reply drafts, feedback summaries, analytics topics, the weekly summary, reply content checks and reading items from menu photos (photos are not stored)',
     },
     region: { tr: 'ABD', en: 'USA' },
     transfer: true,

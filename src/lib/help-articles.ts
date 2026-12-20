@@ -5053,6 +5053,142 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       },
     },
   }),
+  ...pair('getting-started', 70, 'menu-from-photo', {
+    tr: {
+      title: 'Menüyü fotoğraftan oluşturmak',
+      excerpt:
+        'Elinizdeki basılı menünün fotoğrafını ya da PDF’ini yükleyin; kategoriler, ürünler ve fiyatlar okunup listeye yazılsın, siz kontrol edip onaylayın.',
+      tags: ['menü', 'fotoğraf', 'pdf', 'qr menü', 'kurulum', 'fiyat'],
+      body: {
+        lead: 'Dijital menüyü kurarken ürünleri tek tek yazmanız gerekmez. Basılı menünüzün fotoğrafını çekin ya da menünün PDF’ini seçin; Buaze kategorileri, ürün adlarını ve fiyatları okuyup bir listeye yazar. Listeyi menünüzle karşılaştırır, düzeltir ve onaylarsınız.',
+        keyInsight:
+          'Boş menüde **Fotoğraftan oluştur**’u, dolu menüde **Diğer → Fotoğraftan ekle**’yi seçin. Siz onaylamadan menüye hiçbir şey eklenmez.',
+        sections: [
+          {
+            title: 'Adım adım',
+            ordered: true,
+            items: [
+              'Panelde **Menü**’yü açın. Menü boşsa **Fotoğraftan oluştur**’a, ürünleriniz varsa başlıktaki **Diğer → Fotoğraftan ekle**’ye dokunun.',
+              'En çok 4 fotoğraf ya da en çok 8 sayfalık tek bir PDF seçin. Telefonda doğrudan kamerayı açabilirsiniz.',
+              'Okuma 20–60 saniye sürer; bu sırada sayfada kalın.',
+              'Okunan liste metin kutusuna yazılır: her kategori iki nokta ile biten bir başlık, her ürün “ad fiyat” satırıdır. Yanlış okunan ad ya da fiyatı düzeltin.',
+              'Kurulumda **İleri** ile kategorileri ve ürünleri gözden geçirip **Menüyü oluştur**’a, dolu menüde önizlemeyi kontrol edip ekleme düğmesine (“… ürün ekle”) basın.',
+            ],
+          },
+          {
+            title: 'İyi bir fotoğraf için',
+            items: [
+              'Menüyü düz bir yüzeye koyun, telefonu tam karşıdan tutun.',
+              'Gün ışığında ya da iyi aydınlatılmış bir yerde çekin; flaş parlaması yazıyı okunmaz yapar.',
+              'Her sayfayı ayrı fotoğraflayın; tek fotoğrafa bütün menüyü sığdırmaya çalışmayın.',
+              'Elinizde menünün PDF’i varsa onu kullanın; fotoğraftan daha net okunur.',
+            ],
+          },
+          {
+            title: 'Ne okunur, ne okunmaz?',
+            paragraphs: [
+              'Kategori başlıkları, ürün adları ve fiyatlar menüde yazdığı gibi okunur; çevrilmez. Boy seçenekleri ayrı ürün olur (örneğin “Çay (Büyük)”). Adres, telefon, Wi-Fi şifresi, açılış saatleri ve “KDV dahildir” gibi notlar listeye alınmaz.',
+              'Fiyatı görünmeyen ürünler listeye eklenmez, adlarıyla ayrıca belirtilir; bunları fiyatıyla elle yazabilirsiniz. Açıklamalar, görseller, rozetler ve alerjenler okunmaz; menüyü oluşturduktan sonra ürün panelinden eklersiniz.',
+              'Menüde TL dışında bir para birimi görülürse uyarı çıkar: fiyatlar yine TL olarak eklenir, kontrol etmeniz gerekir.',
+            ],
+          },
+          {
+            title: 'Gizlilik',
+            paragraphs: [
+              'Fotoğraflar ve PDF yalnız okumak için kullanılır, Buaze’de saklanmaz. Okuma, alt işleyicilerimizden Anthropic’in yapay zekâ modeliyle yapılır (Veri İşleyen Sözleşmesi’ndeki listede yer alır).',
+            ],
+          },
+        ],
+        checklist: [
+          'Fiyatlar menüyle tek tek karşılaştırıldı.',
+          'Fiyatı okunamayan ürünler elle eklendi.',
+          'Kategori adları ve sırası kontrol edildi.',
+          'Menü yayına almadan önce telefon önizlemesinde açıldı.',
+        ],
+        faq: [
+          {
+            q: 'Günde kaç kez fotoğraftan okuma yapabilirim?',
+            a: 'Bir işletmede 10 dakikada 4 okuma yapılabilir; hesabınızın günlük bir sınırı da vardır. Sınır dolarsa listenizi yapıştırabilir ya da ertesi gün tekrar deneyebilirsiniz.',
+          },
+          {
+            q: 'Menüm 8 sayfadan uzun, ne yapmalıyım?',
+            a: 'Sayfaları birkaç seferde okutun. Her okuma metin kutusundaki listenin altına eklenir; hepsini gözden geçirip tek seferde onaylarsınız.',
+          },
+          {
+            q: 'Okunan fiyat yanlışsa sorumlu kim?',
+            a: 'Liste bir taslaktır; menünüzde gösterilen fiyatlar siz onayladığınız fiyatlardır. Menüdeki fiyatların doğru olması işletmenin sorumluluğundadır; yayına almadan önce kontrol edin.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Creating your menu from a photo',
+      excerpt:
+        'Upload a photo or PDF of your printed menu; the categories, items and prices are read and written into a list for you to check and confirm.',
+      tags: ['menu', 'photo', 'pdf', 'qr menu', 'setup', 'price'],
+      body: {
+        lead: 'You don’t have to type in every item when you set up your digital menu. Take a photo of your printed menu or choose its PDF; Buaze reads the categories, item names and prices and writes them into a list. You compare the list with your menu, fix anything and confirm.',
+        keyInsight:
+          'In an empty menu choose **Create from a photo**; in a menu with items use **More → Add from a photo**. Nothing is added to the menu until you confirm.',
+        sections: [
+          {
+            title: 'Step by step',
+            ordered: true,
+            items: [
+              'Open **Menu** in the panel. If the menu is empty, tap **Create from a photo**; if it already has items, use **More → Add from a photo** in the header.',
+              'Choose up to 4 photos or a single PDF of up to 8 pages. On a phone you can open the camera directly.',
+              'Reading takes 20–60 seconds; stay on the page.',
+              'The list is written into the text box: each category is a heading ending in a colon, each item a “name price” line. Fix any name or price that was misread.',
+              'In the setup, go through the categories and items with **Next** and press **Create menu**; in a menu with items, check the preview and press the add button (“Add … items”).',
+            ],
+          },
+          {
+            title: 'For a good photo',
+            items: [
+              'Lay the menu on a flat surface and hold the phone straight above it.',
+              'Shoot in daylight or good light; flash glare makes text unreadable.',
+              'Photograph each page separately rather than fitting the whole menu into one picture.',
+              'If you have the menu as a PDF, use it; it reads more clearly than a photo.',
+            ],
+          },
+          {
+            title: 'What is read and what is not',
+            paragraphs: [
+              'Category headings, item names and prices are read as they are written on the menu; nothing is translated. Sizes become separate items (for example “Tea (Large)”). Addresses, phone numbers, Wi-Fi passwords, opening hours and notes such as “VAT included” are left out.',
+              'Items without a visible price are not added and are listed by name instead; type them in with their prices. Descriptions, photos, badges and allergens are not read; add them from the item panel after the menu is created.',
+              'If the menu shows a currency other than Turkish lira, you get a warning: the prices are still added in lira and need checking.',
+            ],
+          },
+          {
+            title: 'Privacy',
+            paragraphs: [
+              'Photos and PDFs are only used for reading and are not stored by Buaze. The reading is done with an AI model from Anthropic, one of our sub-processors (listed in the Data Processing Agreement).',
+            ],
+          },
+        ],
+        checklist: [
+          'Each price was compared with the menu.',
+          'Items whose price could not be read were added by hand.',
+          'Category names and order were checked.',
+          'The menu was opened in the phone preview before publishing.',
+        ],
+        faq: [
+          {
+            q: 'How many photo reads can I do a day?',
+            a: 'A business can do 4 reads in 10 minutes, and your account has a daily limit. When it is reached, paste your list instead or try again the next day.',
+          },
+          {
+            q: 'My menu is longer than 8 pages. What should I do?',
+            a: 'Read the pages in a few goes. Each read is added below the list in the text box; you review everything and confirm once.',
+          },
+          {
+            q: 'Who is responsible if a price was read wrong?',
+            a: 'The list is a draft; the prices shown on your menu are the ones you confirmed. Keeping menu prices correct is the business’s responsibility, so check them before you publish.',
+          },
+        ],
+      },
+    },
+  }),
 ];
 
 /* ------------------------------------------------------------------ */

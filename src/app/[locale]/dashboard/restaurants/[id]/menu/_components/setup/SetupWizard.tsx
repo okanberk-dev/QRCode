@@ -19,6 +19,9 @@ import { formatPrice } from '@/lib/format';
 import { MENU_BULK_MAX_ITEMS } from '@/lib/menu-bulk-parse';
 import type { SectorKey } from '@/lib/sector-platforms';
 import { useMenuCopy } from '../kit/useMenuCopy';
+import { PhotoImportButton, PhotoImportResultNote, PhotoImportStatus } from '../import/PhotoImportPanel';
+import { usePhotoImport, type PhotoImportResult } from '../import/usePhotoImport';
+import { useStudio } from '../studio/studio-context';
 import { parsePasteBlock, setupCategoriesFromPaste } from '../menu-paste';
 import {
   SETUP_CATEGORY_NAME_MAX, SETUP_MAX_CATEGORIES, buildSetupPlan, categoriesFromPreset, emptySetupCategory,
@@ -123,10 +126,12 @@ function PresetCard({
  * right-column preview.
  */
 export function SetupWizard({
-  entry, initial, sector, isTr, restored, onStartOver, onExit, onChange, onCreate,
+  entry, initial, photoResult = null, sector, isTr, restored, onStartOver, onExit, onChange, onCreate,
 }: {
   entry: SetupEntry;
   initial: SetupDraftState | null;
+  /** The wizard was opened from "Fotoğraftan oluştur": what was read (shown above the text). */
+  photoResult?: PhotoImportResult | null;
   sector: SectorKey | null;
   isTr: boolean;
   /** The state came back from this tab's session: say so, offer "Baştan başla". */
@@ -150,6 +155,17 @@ export function SetupWizard({
   const [categories, setCategories] = useState<SetupCategory[]>(initial?.list ?? []);
   const [pasteText, setPasteText] = useState(initial?.pasteText ?? '');
   const [listFromPaste, setListFromPaste] = useState<string | null>(initial?.listFromPaste ?? null);
+  const [photoNote, setPhotoNote] = useState<PhotoImportResult | null>(photoResult);
+  const { restaurantId } = useStudio();
+  // "Fotoğraftan oku" in the paste step: a further read is added under what is already there.
+  const photo = usePhotoImport({
+    restaurantId,
+    isTr,
+    onResult: (result) => {
+      setPhotoNote(result);
+      if (result.text) setPasteText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${result.text}` : result.text));
+    },
+  });
   const [showMore, setShowMore] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -419,6 +435,21 @@ export function SetupWizard({
           ) : (
             <>
               {heading(0, s.pasteStepTitle, s.pasteStepBody)}
+              {photo.input}
+              <div className="flex flex-wrap items-center gap-2">
+                <PhotoImportButton
+                  onClick={() => {
+                    photo.clearError();
+                    photo.open();
+                  }}
+                  disabled={locked || photo.state.phase === 'reading'}
+                />
+                <span className="text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</span>
+              </div>
+              <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
+              {photoNote && photo.state.phase !== 'reading' && (
+                <PhotoImportResultNote result={photoNote} onDismiss={() => setPhotoNote(null)} />
+              )}
               <label htmlFor="menu-setup-paste" className="sr-only">
                 {s.pasteStepTitle}
               </label>

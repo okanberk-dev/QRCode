@@ -303,7 +303,7 @@ drafts.
 - https://www.buaze.com/tr/features/google-reviews — Google rating, review count, profile checklist, Google profile health score, Google review link and a live comparison with nearby businesses of the same kind
 - https://www.buaze.com/tr/features/pulse-ai — Pulse AI reply drafts
 - https://www.buaze.com/tr/features/analytics-reports — analytics and reports
-- https://www.buaze.com/tr/features/menu — QR menu builder
+- https://www.buaze.com/tr/features/menu — QR menu builder; set up from a photo or PDF of an existing menu (items and prices are read, the owner checks them before they are added)
 - https://www.buaze.com/tr/features/surveys — QR surveys
 - https://www.buaze.com/tr/features/audit-center — checklists and audits (Denetim Merkezi)
 - https://www.buaze.com/tr/features/loyalty — digital loyalty card (stamps or points)

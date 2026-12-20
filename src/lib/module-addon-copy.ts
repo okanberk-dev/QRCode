@@ -40,8 +40,8 @@ export const MODULE_ADDON_COPY: Record<PlanModuleKey, { name: Record<Locale, str
   menu: {
     name: { tr: 'Dijital QR menü', en: 'Digital QR menu' },
     body: {
-      tr: 'Hazır tasarımla menünüzü hazırlarsınız; değişiklik kaydettiğiniz anda menüde görünür.',
-      en: 'Build your menu on a ready-made design; changes show on the menu as soon as you save.',
+      tr: 'Menünüzü fotoğrafından kurar, hazır tasarımla yayınlarsınız; değişiklik kaydettiğiniz anda menüde görünür.',
+      en: 'Set up your menu from a photo and publish it on a ready-made design; changes show on the menu as soon as you save.',
     },
   },
   externalPlatforms: {
