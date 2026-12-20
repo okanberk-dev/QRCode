@@ -310,6 +310,15 @@ model Restaurant {
   // Google review reply settings (tone, length, address form, signature,
   // banned phrases) — CLAUDE.md §54. Read with readGoogleReplySettings(); NULL = defaults.
   googleReplySettings     Json?     @map("google_reply_settings")
+  // Google auto-reply (CLAUDE.md §54 "Otomatik yanıt"). NULL = off. Set to the
+  // moment the owner turned it on; only reviews written after it are answered
+  // (earlier reviews stay manual). Scope: 'positive' = 4–5★ sent, 1–3★ get a
+  // draft for approval; 'all' = 1–3★ sent too, under the standing approval
+  // of `googleAutoReplyBy` at `googleAutoReplyConfirmedAt`.
+  googleAutoReplySince       DateTime? @map("google_auto_reply_since")
+  googleAutoReplyScope       String    @default("positive") @map("google_auto_reply_scope") @db.VarChar(16)
+  googleAutoReplyBy          String?   @map("google_auto_reply_by")
+  googleAutoReplyConfirmedAt DateTime? @map("google_auto_reply_confirmed_at")
   createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt               DateTime  @updatedAt @map("updated_at")
 
@@ -711,6 +720,9 @@ model GoogleReviewCache {
   nextAttemptAt    DateTime?  @map("next_attempt_at")
   failureCount     Int        @default(0) @map("failure_count")
   lastErrorCode    String?    @map("last_error_code")
+  // Last pass that read every page. With auto-reply on, the queue runs a
+  // one-page pass between full passes (§54).
+  fullFetchedAt    DateTime?  @map("full_fetched_at")
   createdAt        DateTime   @default(now()) @map("created_at")
   updatedAt        DateTime   @updatedAt @map("updated_at")
 
@@ -747,6 +759,13 @@ model GoogleReview {
   // `notifyNewGoogleReviews`. The first import of a business is stored as
   // already handled, so connecting Google never mails old reviews.
   notifiedAt       DateTime?  @map("notified_at")
+  // Auto-reply state (§54): NULL = not handled. processing | queued | sent |
+  // drafted (waits for the owner) | blocked (risk gate / banned phrase) |
+  // failed | skipped. Only reviews created after auto-reply was turned on
+  // are ever claimed.
+  autoReplyStatus  String?    @map("auto_reply_status") @db.VarChar(16)
+  autoReplyAt      DateTime?  @map("auto_reply_at")
+  autoReplyCode    String?    @map("auto_reply_code") @db.VarChar(40)
   createdAt        DateTime   @default(now()) @map("created_at")
   updatedAt        DateTime   @updatedAt @map("updated_at")
 
@@ -765,6 +784,9 @@ model GoogleReplyJob {
   restaurant   Restaurant           @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   actorId      String               @map("actor_id")
   actorSource  String               @map("actor_source")
+  // bulk = owner-approved batch; auto = auto-reply (§54), `confirmedAt` is
+  // the moment the owner turned auto-reply on.
+  kind         String               @default("bulk") @db.VarChar(8)
   status       String               @default("running") // running | paused | done
   total        Int
   leaseUntil   DateTime?            @map("lease_until")

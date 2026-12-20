@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
+  Bot,
   CheckSquare,
   Inbox,
   ExternalLink,
@@ -27,6 +28,7 @@ const BulkReplyDialog = dynamic(() => import('./BulkReplyDialog').then((m) => m.
 const ReplySettingsDialog = dynamic(() => import('./ReplySettingsDialog').then((m) => m.ReplySettingsDialog), {
   ssr: false,
 });
+const AutoReplyDialog = dynamic(() => import('./AutoReplyDialog').then((m) => m.AutoReplyDialog), { ssr: false });
 import {
   DEFAULT_FILTER,
   applyReplyDeleted,
@@ -37,6 +39,7 @@ import {
   isFilterActive,
   neighbourAfter,
   removeReview,
+  type InboxAutoReply,
   type InboxFilterState,
   type InboxListState,
   type InboxPage,
@@ -137,6 +140,9 @@ export function GoogleReviewsInbox({
   const [bulkIds, setBulkIds] = useState<string[] | null>(null);
   const [resumeJobId, setResumeJobId] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [autoOpen, setAutoOpen] = useState(false);
+  // Saved in the dialog; wins over the (possibly cached) summary.
+  const [autoOverride, setAutoOverride] = useState<InboxAutoReply | null>(null);
   const [view, setView] = useState<'inbox' | 'analysis'>('inbox');
   const [statsKey, setStatsKey] = useState(0);
   const autoSyncedRef = useRef(false);
@@ -397,6 +403,7 @@ export function GoogleReviewsInbox({
 
   const items = useMemo(() => list?.items ?? [], [list]);
   const summary = list?.summary ?? null;
+  const autoReply: InboxAutoReply | null = autoOverride ?? summary?.autoReply ?? null;
 
   const leaveAndFocusNext = (reviewId: string, openNext: boolean) => {
     const next = neighbourAfter(items, reviewId);
@@ -596,7 +603,8 @@ export function GoogleReviewsInbox({
     <div className="space-y-4">
       {/* Summary: rating + three numbers + actions */}
       <section className="bz-card overflow-hidden">
-        <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center">
+        {/* Actions sit on their own row, so the three numbers keep their width. */}
+        <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full bg-pn-accent text-white">
               <span className="text-[22px] font-medium leading-none tabular-nums">
@@ -661,7 +669,7 @@ export function GoogleReviewsInbox({
               </div>
             ))}
           </dl>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
             {canWrite && (
               <button
                 type="button"
@@ -678,6 +686,27 @@ export function GoogleReviewsInbox({
                 {isTr ? 'Toplu yanıt' : 'Bulk reply'}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setAutoOpen(true)}
+              className="bz-btn-ghost min-h-11 text-[13px] sm:min-h-10"
+              aria-label={
+                autoReply?.enabled
+                  ? isTr ? 'Otomatik yanıt: açık' : 'Auto-reply: on'
+                  : isTr ? 'Otomatik yanıt: kapalı' : 'Auto-reply: off'
+              }
+            >
+              <Bot size={14} aria-hidden="true" />
+              {isTr ? 'Otomatik yanıt' : 'Auto-reply'}
+              <span
+                aria-hidden="true"
+                className={`rounded-full px-1.5 text-[12px] font-medium ${
+                  autoReply?.enabled ? 'bg-pn-olive text-pn-ink' : 'bg-black/[0.06] text-[#737373]'
+                }`}
+              >
+                {autoReply?.enabled ? (isTr ? 'Açık' : 'On') : isTr ? 'Kapalı' : 'Off'}
+              </span>
+            </button>
             <button type="button" onClick={() => setSettingsOpen(true)} className="bz-btn-ghost min-h-11 text-[13px] sm:min-h-10">
               <Settings2 size={14} aria-hidden="true" />
               {isTr ? 'Yanıt ayarları' : 'Reply settings'}
@@ -988,6 +1017,27 @@ export function GoogleReviewsInbox({
           onFinished={() => {
             setSelected(new Set());
             setStatsKey((k) => k + 1);
+          }}
+        />
+      )}
+
+      {autoOpen && (
+        <AutoReplyDialog
+          restaurantId={restaurantId}
+          locale={locale}
+          canWrite={canWrite}
+          onClose={() => setAutoOpen(false)}
+          onSaved={(state) => {
+            setAutoOverride({ enabled: state.enabled, scope: state.scope, since: state.since });
+            setSyncNotice(
+              state.enabled
+                ? isTr
+                  ? 'Otomatik yanıt açık. Bundan sonra gelen yorumlar yanıtlanacak.'
+                  : 'Auto-reply is on. Reviews that arrive from now on will be answered.'
+                : isTr
+                  ? 'Otomatik yanıt kapatıldı.'
+                  : 'Auto-reply is off.',
+            );
           }}
         />
       )}

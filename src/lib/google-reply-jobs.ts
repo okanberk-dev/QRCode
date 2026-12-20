@@ -14,7 +14,8 @@ import {
   updateGoogleReviewReply,
 } from '@/lib/google-business';
 import { recordReplyOnReview } from '@/lib/google-review-sync';
-import { ReplyApprovalRequiredError } from '@/lib/reply-approval';
+import { ReplyApprovalRequiredError, type ReplyApproval } from '@/lib/reply-approval';
+import { autoReplyApproval, readAutoReplyConfig } from '@/lib/google-auto-reply-rules';
 import {
   runReplyQueue,
   type ReplyJobStatus,
@@ -45,7 +46,22 @@ export function googleUpdateQuotaGate(): ReplyQuotaGate {
   };
 }
 
-function prismaReplyStore(restaurantId: string, audit: { actorId: string; actorSource: 'admin' | 'user' }): ReplyQueueStore {
+export type ReplyJobKind = 'bulk' | 'auto';
+
+/** Auto jobs (§54 "Otomatik yanıt") mirror each outcome on the review row. */
+async function markAutoReview(restaurantId: string, reviewId: string, status: string, code: string | null) {
+  await prisma.googleReview.updateMany({
+    where: { restaurantId, reviewId },
+    data: { autoReplyStatus: status, autoReplyCode: code, autoReplyAt: new Date() },
+  });
+}
+
+function prismaReplyStore(
+  restaurantId: string,
+  audit: { actorId: string; actorSource: 'admin' | 'user' },
+  kind: ReplyJobKind = 'bulk',
+): ReplyQueueStore {
+  const auto = kind === 'auto';
   return {
     async acquireLease(jobId, until, now) {
       const res = await prisma.googleReplyJob.updateMany({
@@ -107,12 +123,18 @@ function prismaReplyStore(restaurantId: string, audit: { actorId: string; actorS
       if (review) {
         await prisma.googleReviewAiDraft.deleteMany({ where: { restaurantId, reviewName: review.reviewName } });
       }
+      if (auto) await markAutoReview(restaurantId, item.reviewId, 'sent', null);
       await writeAdminAuditLog({
         actorId: audit.actorId,
         actorSource: audit.actorSource,
-        action: 'owner.google.review.bulk_reply_sent',
+        action: auto ? 'owner.google.review.auto_reply_sent' : 'owner.google.review.bulk_reply_sent',
         targetId: restaurantId,
-        payload: { jobId: item.jobId, reviewId: item.reviewId, comment: item.comment.slice(0, 1000) },
+        payload: {
+          jobId: item.jobId,
+          reviewId: item.reviewId,
+          comment: item.comment.slice(0, 1000),
+          ...(auto ? { autoReply: true } : {}),
+        },
       });
     },
     async markRetry(itemId, code, at) {
@@ -122,16 +144,21 @@ function prismaReplyStore(restaurantId: string, audit: { actorId: string; actorS
       });
     },
     async markFailed(itemId, code) {
-      await prisma.googleReplyJobItem.update({
+      const item = await prisma.googleReplyJobItem.update({
         where: { id: itemId },
         data: { status: 'failed', errorCode: code, nextAttemptAt: null },
+        select: { reviewId: true },
       });
+      // The reply stays as the review's draft: the owner can send it by hand.
+      if (auto) await markAutoReview(restaurantId, item.reviewId, code === 'CONTENT_BLOCKED' ? 'blocked' : 'failed', code);
     },
     async markSkipped(itemId, code) {
-      await prisma.googleReplyJobItem.update({
+      const item = await prisma.googleReplyJobItem.update({
         where: { id: itemId },
         data: { status: 'skipped', errorCode: code, nextAttemptAt: null },
+        select: { reviewId: true },
       });
+      if (auto) await markAutoReview(restaurantId, item.reviewId, 'skipped', code);
     },
     async setJobStatus(jobId, status) {
       await prisma.googleReplyJob.update({ where: { id: jobId }, data: { status } });
@@ -160,7 +187,7 @@ export function sendOutcomeFromError(err: unknown): Extract<SendOutcome, { ok: f
   return { ok: false, code: 'INTERNAL_ERROR', retriable: true };
 }
 
-async function googleReplySender(restaurantId: string): Promise<ReplySender | null> {
+async function googleReplySender(restaurantId: string, kind: ReplyJobKind = 'bulk'): Promise<ReplySender | null> {
   const restaurant = await prisma.restaurant.findUnique({
     where: { id: restaurantId },
     select: { userId: true, googleReviewManagementEnabled: true },
@@ -179,10 +206,27 @@ async function googleReplySender(restaurantId: string): Promise<ReplySender | nu
           where: { restaurantId, reviewId },
           select: { rating: true },
         });
-        // Bulk/queue sends carry no per-review approval: 1–3★ is refused.
+        // Bulk sends carry no per-review approval: 1–3★ is refused. Auto
+        // sends are re-checked against the live setting on every item: off
+        // → not sent; 1–3★ only under the standing approval of scope 'all'.
+        let approval: ReplyApproval | null = null;
+        if (kind === 'auto') {
+          const live = await prisma.restaurant.findUnique({
+            where: { id: restaurantId },
+            select: {
+              googleAutoReplySince: true,
+              googleAutoReplyScope: true,
+              googleAutoReplyBy: true,
+              googleAutoReplyConfirmedAt: true,
+            },
+          });
+          const config = live ? readAutoReplyConfig(live) : null;
+          if (!config?.enabled) return { ok: false, code: 'AUTO_REPLY_OFF', retriable: false };
+          approval = autoReplyApproval(config);
+        }
         const reply = await updateGoogleReviewReply(integration, `${prefix}${reviewId}`, comment, {
           rating: row?.rating ?? null,
-          approval: null,
+          approval,
         });
         return { ok: true, reply: { comment: reply.comment ?? comment, updateTime: reply.updateTime ?? null } };
       } catch (err) {
@@ -199,14 +243,16 @@ export async function processReplyJob(
 ): Promise<RunReplyQueueSummary | null> {
   const job = await prisma.googleReplyJob.findUnique({
     where: { id: jobId },
-    select: { restaurantId: true, actorId: true, actorSource: true, status: true },
+    select: { restaurantId: true, actorId: true, actorSource: true, status: true, kind: true },
   });
   if (!job || job.status === 'done') return null;
-  const sender = await googleReplySender(job.restaurantId);
-  const store = prismaReplyStore(job.restaurantId, {
-    actorId: job.actorId,
-    actorSource: job.actorSource === 'admin' ? 'admin' : 'user',
-  });
+  const kind: ReplyJobKind = job.kind === 'auto' ? 'auto' : 'bulk';
+  const sender = await googleReplySender(job.restaurantId, kind);
+  const store = prismaReplyStore(
+    job.restaurantId,
+    { actorId: job.actorId, actorSource: job.actorSource === 'admin' ? 'admin' : 'user' },
+    kind,
+  );
   if (!sender) {
     // Connection or location gone: every pending item waits for a reconnect.
     await prisma.googleReplyJob.update({ where: { id: jobId }, data: { status: 'paused' } });

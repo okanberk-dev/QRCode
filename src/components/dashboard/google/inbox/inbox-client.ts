@@ -47,6 +47,15 @@ export interface InboxReview {
   replyComment: string | null;
   replyUpdateTime: string | null;
   draft: InboxDraft | null;
+  /** §54 auto-reply state (null = not handled by auto-reply). */
+  autoReplyStatus?: string | null;
+  autoReplyCode?: string | null;
+}
+
+export interface InboxAutoReply {
+  enabled: boolean;
+  scope: 'positive' | 'all';
+  since: string | null;
 }
 
 export interface InboxSummary {
@@ -62,6 +71,7 @@ export interface InboxSummary {
   reviewsUrl: string | null;
   needsSync: boolean;
   activeJobId: string | null;
+  autoReply?: InboxAutoReply;
 }
 
 export interface InboxPage {
@@ -128,7 +138,7 @@ export function applyReplySent(
   const wasReplied = target.hasReply;
   const items = state.items.map((r) =>
     r.reviewId === reviewId
-      ? { ...r, hasReply: true, replyComment: reply.comment, replyUpdateTime: reply.updateTime, draft: null }
+      ? { ...r, hasReply: true, replyComment: reply.comment, replyUpdateTime: reply.updateTime, draft: null, autoReplyStatus: r.autoReplyStatus ? 'skipped' : r.autoReplyStatus }
       : r,
   );
   const summary = wasReplied ? state.summary : withCounts(state.summary, state.summary.replied + 1);

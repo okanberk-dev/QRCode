@@ -1,8 +1,10 @@
 /**
  * Low-rating reply approval (CLAUDE.md §54). A public Google reply to a 1–3★
  * review (or one whose rating is unknown) needs a recorded human approval:
- * who approved it and when. Automatic and bulk paths never carry one, so
- * they can only reply to 4–5★ reviews. Pure: no Prisma, no network.
+ * who approved it and when. Bulk sends never carry one, so they can only
+ * reply to 4–5★ reviews. Auto-reply carries the standing approval of the
+ * person who chose "all ratings" (google-auto-reply-rules.ts); with the
+ * default 4–5★ scope it carries none. Pure: no Prisma, no network.
  */
 
 export const LOW_RATING_MAX = 3;

@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit';
 import { validateBody } from '@/lib/api/validate';
 import { enqueueGoogleReviewRefresh, refreshGoogleReviewCache } from '@/lib/google-review-showcase';
 import { notifyNewGoogleReviews } from '@/lib/google-review-alerts';
+import { processGoogleAutoReplies } from '@/lib/google-auto-reply';
 import { withServerTiming } from '@/lib/server-timing';
 
 export const dynamic = 'force-dynamic';
@@ -70,7 +71,13 @@ async function handlePOST(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const result = await refreshGoogleReviewCache(id, now, { mode: trigger === 'page' ? 'recent' : 'full' });
   if (result.ok) {
-    if (result.inserted > 0) after(() => notifyNewGoogleReviews(id).then(() => undefined));
+    if (result.inserted > 0) {
+      // Alert mail first, then auto-reply (§54) for businesses that turned it on.
+      after(async () => {
+        await notifyNewGoogleReviews(id).catch(() => undefined);
+        await processGoogleAutoReplies(id, { budgetMs: 60_000 }).catch(() => undefined);
+      });
+    }
     return NextResponse.json({ ok: true, reviews: result.reviews, inserted: result.inserted });
   }
   if (result.skipped === 'busy') return NextResponse.json({ ok: true, busy: true, inserted: 0 });

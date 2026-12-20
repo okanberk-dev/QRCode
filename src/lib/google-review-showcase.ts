@@ -31,6 +31,8 @@ import {
 import { googleConnectionState, isGoogleTenantAllowed } from '@/lib/gbp-access';
 import { collectAllReviewPages, persistReviewSync } from '@/lib/google-review-sync';
 import { notifyNewGoogleReviews } from '@/lib/google-review-alerts';
+import { processGoogleAutoReplies } from '@/lib/google-auto-reply';
+import { AUTO_REPLY_REFRESH_MS } from '@/lib/google-auto-reply-rules';
 
 // ─── types ───────────────────────────────────────────────────────────────
 
@@ -308,7 +310,7 @@ export async function enqueueGoogleReviewRefresh(restaurantId: string, now: Date
 export async function refreshGoogleReviewCache(
   restaurantId: string,
   now: Date = new Date(),
-  opts: { mode?: RefreshMode } = {},
+  opts: { mode?: RefreshMode; nextInMs?: number } = {},
 ): Promise<RefreshResult> {
   const mode: RefreshMode = opts.mode ?? 'full';
   const leaseCutoff = new Date(now.getTime() - LEASE_MS);
@@ -389,8 +391,12 @@ export async function refreshGoogleReviewCache(
         fetchedAt: now,
         failureCount: 0,
         lastErrorCode: null,
-        // A page-entry refresh does not move the queue's full sync.
-        ...(fullPass ? { nextAttemptAt: new Date(now.getTime() + refreshIntervalMs(restaurantId)) } : {}),
+        ...(fullPass ? { fullFetchedAt: now } : {}),
+        // A page-entry refresh does not move the queue's schedule; the queue
+        // itself passes `nextInMs` (auto-reply businesses come back sooner).
+        ...(fullPass || opts.nextInMs != null
+          ? { nextAttemptAt: new Date(now.getTime() + (opts.nextInMs ?? refreshIntervalMs(restaurantId))) }
+          : {}),
       },
     });
     if (
@@ -455,6 +461,7 @@ export interface RefreshQueueSummary {
   skipped: number;
   stoppedForQuota: boolean;
   alertsSent: number;
+  autoReplies: number;
 }
 
 /**
@@ -473,9 +480,21 @@ export async function runGoogleReviewRefreshQueue(
   const due = await prisma.googleReviewCache.findMany({
     where: { OR: [{ nextAttemptAt: null }, { nextAttemptAt: { lte: clock() } }] },
     orderBy: { nextAttemptAt: 'asc' },
-    select: { restaurantId: true },
+    select: { restaurantId: true, fullFetchedAt: true },
     take: opts.maxJobs ?? 20,
   });
+  // §54 auto-reply: these businesses are checked every ~15 min with a
+  // one-page pass (a full pass still runs every 6–12 h).
+  const autoIds = new Set(
+    due.length > 0
+      ? (
+          await prisma.restaurant.findMany({
+            where: { id: { in: due.map((d) => d.restaurantId) }, googleAutoReplySince: { not: null } },
+            select: { id: true },
+          })
+        ).map((r) => r.id)
+      : [],
+  );
 
   const summary: RefreshQueueSummary = {
     seeded,
@@ -485,21 +504,38 @@ export async function runGoogleReviewRefreshQueue(
     skipped: 0,
     stoppedForQuota: false,
     alertsSent: 0,
+    autoReplies: 0,
   };
 
   for (let i = 0; i < due.length; i++) {
     if (Date.now() - started > budgetMs) break;
     if (i > 0 && gapMs > 0) await new Promise((resolve) => setTimeout(resolve, gapMs));
-    const result = await refreshGoogleReviewCache(due[i].restaurantId, clock());
+    const { restaurantId, fullFetchedAt } = due[i];
+    const auto = autoIds.has(restaurantId);
+    const now = clock();
+    const fullDue = !fullFetchedAt || now.getTime() - fullFetchedAt.getTime() >= refreshIntervalMs(restaurantId);
+    const result = await refreshGoogleReviewCache(
+      restaurantId,
+      now,
+      auto ? { mode: fullDue ? 'full' : 'recent', nextInMs: AUTO_REPLY_REFRESH_MS } : {},
+    );
     if (result.ok) {
       summary.refreshed++;
       // New reviews → owner alert mail right away (§54), not an hour later.
       if (result.inserted > 0) {
         try {
-          const alerts = await notifyNewGoogleReviews(due[i].restaurantId);
+          const alerts = await notifyNewGoogleReviews(restaurantId);
           summary.alertsSent += alerts.sent;
         } catch {
           /* the hourly alert cron retries unhandled rows */
+        }
+      }
+      if (auto) {
+        try {
+          const replies = await processGoogleAutoReplies(restaurantId, { budgetMs: 30_000 });
+          summary.autoReplies += replies.queued;
+        } catch {
+          /* the hourly alert cron runs the safety net */
         }
       }
     } else if (result.skipped) {
@@ -556,6 +592,9 @@ export async function deleteGoogleReviewDataForOwner(userRef: string): Promise<s
     prisma.googleReviewAiDraft.deleteMany({ where: { restaurantId: { in: ids } } }),
     prisma.googleReview.deleteMany({ where: { restaurantId: { in: ids } } }),
     prisma.googleReplyJob.deleteMany({ where: { restaurantId: { in: ids } } }),
+    // Auto-reply goes off with the connection (§54): a reconnect re-imports
+    // every review, and none of them may be answered automatically.
+    prisma.restaurant.updateMany({ where: { id: { in: ids } }, data: { googleAutoReplySince: null } }),
   ]);
   return ids;
 }

@@ -25,6 +25,8 @@ const ITEM_SELECT = {
   hasReply: true,
   replyComment: true,
   replyUpdateTime: true,
+  autoReplyStatus: true,
+  autoReplyCode: true,
 } satisfies Prisma.GoogleReviewSelect;
 
 export type GoogleInboxPage = Awaited<ReturnType<typeof loadGoogleInboxPage>>;
@@ -38,7 +40,7 @@ export async function loadGoogleInboxPage(
   const { limit } = opts;
   const cursor = opts.cursor ?? null;
 
-  const [items, matching, stored, unreplied, cache, activeJob] = await prisma.$transaction([
+  const [items, matching, stored, unreplied, cache, activeJob, autoRow] = await prisma.$transaction([
     prisma.googleReview.findMany({
       where,
       orderBy: [{ createTime: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
@@ -60,10 +62,15 @@ export async function loadGoogleInboxPage(
         reviewsUrl: true,
       },
     }),
+    // Bulk jobs only: auto-reply jobs (§54) run in the background.
     prisma.googleReplyJob.findFirst({
-      where: { restaurantId: id, status: { in: ['running', 'paused'] } },
+      where: { restaurantId: id, kind: 'bulk', status: { in: ['running', 'paused'] } },
       orderBy: { createdAt: 'desc' },
       select: { id: true },
+    }),
+    prisma.restaurant.findUnique({
+      where: { id },
+      select: { googleAutoReplySince: true, googleAutoReplyScope: true },
     }),
   ]);
 
@@ -115,6 +122,11 @@ export async function loadGoogleInboxPage(
         // synced before the inbox existed): the page asks for a sync once.
         needsSync: stored === 0 && (!cache?.fetchedAt || (cache?.totalReviewCount ?? 0) > 0),
         activeJobId: activeJob?.id ?? null,
+        autoReply: {
+          enabled: Boolean(autoRow?.googleAutoReplySince),
+          scope: autoRow?.googleAutoReplyScope === 'all' ? ('all' as const) : ('positive' as const),
+          since: autoRow?.googleAutoReplySince?.toISOString() ?? null,
+        },
       },
     };
 }

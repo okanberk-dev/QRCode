@@ -20,6 +20,7 @@ import {
 } from '@/lib/google-review-showcase';
 import { clearBusinessApiNotProvisioned } from '@/lib/google-business-availability';
 import { notifyNewGoogleReviews } from '@/lib/google-review-alerts';
+import { processGoogleAutoReplies } from '@/lib/google-auto-reply';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -97,7 +98,12 @@ export async function POST(
   if (parsed.data.action === 'refresh') {
     await enqueueGoogleReviewRefresh(id);
     const result = await refreshGoogleReviewCache(id);
-    if (result.ok && result.inserted > 0) after(() => notifyNewGoogleReviews(id).then(() => undefined));
+    if (result.ok && result.inserted > 0) {
+      after(async () => {
+        await notifyNewGoogleReviews(id).catch(() => undefined);
+        await processGoogleAutoReplies(id, { budgetMs: 60_000 }).catch(() => undefined);
+      });
+    }
     await writeAdminAuditLog({
       actorId: adminId,
       actorSource: 'admin',

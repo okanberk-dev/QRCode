@@ -126,8 +126,8 @@ export function ReplySettingsDialog({
         <div className="space-y-4">
           <p className="text-[13px] leading-[1.6] text-[#525252]">
             {isTr
-              ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Taslaklar sen göndermeden yayınlanmaz.'
-              : "AI drafts follow these settings and always use the review's language (Russian review → Russian reply). Nothing is published until you send it."}
+              ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Otomatik yanıt kapalıyken taslaklar sen göndermeden yayınlanmaz.'
+              : "AI drafts follow these settings and always use the review's language (Russian review → Russian reply). With auto-reply off, nothing is published until you send it."}
           </p>
           {error && <AlertBanner kind="warn">{error}</AlertBanner>}
 
