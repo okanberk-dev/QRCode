@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 import Link from 'next/link';
@@ -24,12 +25,30 @@ import UserDashboardShell from '@/components/dashboard/UserDashboardShell';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
 import type { Locale } from '@/lib/translations';
 import { getSiteSettings } from '@/lib/site-settings';
+import { siteIcons } from '@/lib/root-metadata';
 // React Query is only used inside the owner panel (useCurrentRole), so its
 // provider lives here instead of the root layout — public pages don't ship it.
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import '@/components/panel/pano/pano.css';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * Panel as a home-screen app (CLAUDE.md §66): its own manifest (start URL and
+ * scope = /<locale>/dashboard) and a PNG icon, so iPhone can show panel
+ * notifications once the panel is added to the home screen.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const l = locale === 'en' ? 'en' : 'tr';
+  const settings = await getSiteSettings();
+  const icons = siteIcons(settings.faviconUrl);
+  return {
+    manifest: `/panel-${l}.webmanifest`,
+    icons: { ...(icons && typeof icons === 'object' && !Array.isArray(icons) ? icons : {}), apple: '/panel-apple-icon.png' },
+    appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Buaze Panel' },
+  };
+}
 
 // Stage 25 §38.101 Phase A #3 — process-local cache.
 // Owner shell + admin shell her ikisi de aktif duyuruları fetch ediyordu;

@@ -86,6 +86,18 @@ export async function notifyNewGoogleReviews(
   ) {
     return summary;
   }
+  // Panel notifications (CLAUDE.md §66): once per claim, before the e-mail
+  // preference check — the device subscription is its own opt-in. A review
+  // released after a failed mail and claimed again repeats the same tag, so
+  // the phone replaces the notification instead of showing it twice.
+  {
+    const { notifyGoogleReviewsPush } = await import('@/lib/panel-push');
+    await notifyGoogleReviewsPush(
+      restaurantId,
+      toMail.map((row) => ({ id: row.id, rating: row.rating, text: row.originalText ?? row.comment })),
+    );
+  }
+
   const prefs = await getNotificationPrefsForUser(restaurant.user?.id ?? null);
   if (!prefs.lowRatingEmail) return summary;
 

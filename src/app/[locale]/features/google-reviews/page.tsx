@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Activity, Link2, MapPin, MessageSquareReply, Sparkles, Star } from 'lucide-react';
+import { Activity, MapPin, MessageSquareReply, Sparkles, Star, Users } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
@@ -78,8 +78,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             icon: MapPin,
-            title: 'Adla arayıp bağlayın',
-            body: 'İşletmenizi adıyla arayın, sonuçlardan doğru olanı seçin. Kategori ve adres bilgisi doğru işletmeyi bulmanızı kolaylaştırır.',
+            title: 'Adla bağlayın, yorum bağlantısı hazır',
+            body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında önce size yazabilir ve Google bağlantısı aynı ekranda görünür.',
           },
           {
             icon: Star,
@@ -94,12 +94,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             icon: Sparkles,
             title: 'AI ile analiz et',
-            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: Büyüme ve Franchise paketlerinde vardır, Başlangıç paketine modül olarak eklenebilir.',
+            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
           },
           {
-            icon: Link2,
-            title: 'Hazır yorum bağlantısı',
-            body: 'Seçtiğiniz işletmenin Google yorum yazma bağlantısı otomatik oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında önce size yazabilir ve Google bağlantısı aynı ekranda görünür.',
+            icon: Users,
+            title: 'Yakındaki işletmeler',
+            body: 'Tek düğmeyle 1,5 km içindeki aynı türden popüler işletmelerin Google puanı ve yorum sayısı sizinkiyle yan yana görünür; ortalamaya göre nerede olduğunuz yazar. Bilgi Google Maps’ten canlı alınır, kaydedilmez.',
           },
           {
             icon: MessageSquareReply,
@@ -225,8 +225,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           icon: MapPin,
-          title: 'Search by name and link',
-          body: 'Search for your business by name and pick the right result. The category and address help you find the correct business.',
+          title: 'Link by name, review link ready',
+          body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they can write to you first and the Google link stays on the same screen.',
         },
         {
           icon: Star,
@@ -241,12 +241,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           icon: Sparkles,
           title: 'Analyse with AI',
-          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: included in Growth and Franchise, and available as an add-on for Starter.',
+          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
         },
         {
-          icon: Link2,
-          title: 'A ready review link',
-          body: 'The Google review link for the business you pick is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they can write to you first and the Google link stays on the same screen.',
+          icon: Users,
+          title: 'Nearby businesses',
+          body: 'One button puts the Google rating and review count of popular businesses of the same kind within 1.5 km next to yours, with where you stand against their average. Fetched live from Google Maps, never stored.',
         },
         {
           icon: MessageSquareReply,

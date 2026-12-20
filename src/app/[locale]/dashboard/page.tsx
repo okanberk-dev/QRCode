@@ -53,6 +53,7 @@ import { buildPendingTasks } from '@/lib/dashboard-tasks';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import SinceBuazeCard from '@/components/dashboard/SinceBuazeCard';
 import ModulesHomeCard from '@/components/dashboard/modules/ModulesHomeCard';
+import { PanelPushPrompt } from '@/components/dashboard/notifications/PanelPushControls';
 import { loadModuleOverview } from '@/lib/module-overview-server';
 import { buildSinceBuaze } from '@/lib/since-buaze';
 
@@ -1304,6 +1305,11 @@ async function renderDashboardPage({
                 ))}
               </ul>
             </section>
+          )}
+          {/* Low-rating notifications on this device (§66); renders nothing
+              when they are on, unsupported or dismissed. */}
+          {hasRestaurant && (
+            <PanelPushPrompt locale={locale === 'en' ? 'en' : 'tr'} className="order-2 lg:order-none" />
           )}
           {/* Paid modules: what the trial / free plan turns off and what an add-on costs (§5.2, §15.2). Owners only. */}
           {hasRestaurant && !isTeamMember && (

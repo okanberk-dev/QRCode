@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Download, Link2, Palette, Printer, Tag, Workflow } from 'lucide-react';
+import { BarChart3, Download, Palette, Printer, Tag, Workflow } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
@@ -11,7 +11,10 @@ import { QrStudioMock } from '../_components/mocks';
 // preview; optional QR name up to 60 characters and table label up to 20;
 // default flow or one platform; contrast warning), QRCard.tsx (PNG download,
 // A5 PDF print, copy link, open the customer page), the public /r/[slug]
-// flow (threshold, TR + EN) and the branch report (QR scan counts). The
+// flow (threshold, TR + EN), the QR point report (QrPerformanceCard: scans,
+// ratings, rating rate per label; 7 / 30 / 90 days), the print kit
+// (PrintKitDialog: table tent, A6 card, 6 cm sticker, check card; optional
+// menu + Wi-Fi QR) and the branch report (QR scan counts). The
 // static generator lives on /solutions/qr-generator; scans of that code are
 // not tracked.
 
@@ -85,18 +88,18 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             icon: Download,
-            title: 'PNG indirme',
-            body: 'Kodu yüksek çözünürlüklü PNG olarak indirip masa kartına, adisyona, kapıya ya da paket etiketine yerleştirin.',
+            title: 'İndirme ve paylaşma',
+            body: 'Kodu yüksek çözünürlüklü PNG ya da A5 PDF olarak alın; açtığı bağlantıyı kopyalayıp mesajla paylaşın, müşterinin göreceği sayfayı panelden açıp deneyin.',
           },
           {
             icon: Printer,
-            title: 'A5 PDF yazdırma',
-            body: 'Tek tıkla A5 boyutunda yazdırılabilir sayfa açılır; yazıcıya gönderin ya da PDF olarak kaydedin.',
+            title: 'Masa kartı, çıkartma ve Wi-Fi',
+            body: 'Aynı kodu masa üçgeni, A6 masa kartı, 6 cm çıkartma ya da adisyon kabı kartı olarak A4’e dizip yazdırın. İsterseniz yanına menü QR’ı ve misafirin ağa bağlanacağı Wi-Fi QR’ı eklenir; Wi-Fi puan vermeye bağlı değildir.',
           },
           {
-            icon: Link2,
-            title: 'Bağlantı ve önizleme',
-            body: 'Kodun açtığı bağlantıyı kopyalayıp e-postada ya da mesajda paylaşın; müşterinin göreceği sayfayı panelden açıp kendiniz deneyin.',
+            icon: BarChart3,
+            title: 'Hangi QR çalışıyor?',
+            body: 'Her etiketin son 7, 30 ya da 90 gündeki okutma, puan ve puan verme oranı yan yana görünür. Hiç okutulmayan ya da düşük puan getiren nokta ayrıca belirtilir.',
           },
         ],
       },
@@ -118,7 +121,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Yerleştirip izleyin',
-            body: 'Kodu müşterinin kolayca göreceği yere koyun. Gelen geri bildirimleri gelen kutusunda, okutmaları şube raporunda görürsünüz.',
+            body: 'Kodu müşterinin kolayca göreceği yere koyun. Geri bildirimler gelen kutusuna düşer; her etiketin okutma ve puanlarını QR sayfasındaki raporda görürsünüz.',
           },
         ],
       },
@@ -128,7 +131,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           { value: '3 adım', label: 'Hedef, renk ve önizleme' },
           { value: '10', label: 'Kodun gönderebileceği yorum platformu' },
-          { value: 'PNG + PDF', label: 'İndirme ve A5 yazdırma' },
+          { value: '4 baskı', label: 'Masa üçgeni, masa kartı, çıkartma, adisyon kartı' },
           { value: 'TR + EN', label: 'Müşterinin gördüğü sayfa' },
         ],
       },
@@ -224,18 +227,18 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           icon: Download,
-          title: 'PNG download',
-          body: 'Download the code as a high-resolution PNG and place it on table cards, bills, doors or delivery labels.',
+          title: 'Download and share',
+          body: 'Get the code as a high-resolution PNG or an A5 PDF, copy the link it opens to share it in a message, and open the customer’s page from the panel to try it.',
         },
         {
           icon: Printer,
-          title: 'A5 PDF printing',
-          body: 'One click opens a printable A5 page; send it to your printer or save it as PDF.',
+          title: 'Table cards, stickers and Wi-Fi',
+          body: 'Print the same code as a table tent, A6 table cards, 6 cm stickers or check presenter cards laid out on A4. A menu QR and a Wi-Fi QR guests use to join your network can sit next to it; the Wi-Fi is never tied to rating.',
         },
         {
-          icon: Link2,
-          title: 'Link and preview',
-          body: 'Copy the link the code opens to share it by e-mail or message, and open the customer’s page from the panel to try it yourself.',
+          icon: BarChart3,
+          title: 'Which QR is working?',
+          body: 'Scans, ratings and the rating rate of every label over the last 7, 30 or 90 days, side by side. A point that is never scanned or brings low ratings is called out.',
         },
       ],
     },
@@ -257,7 +260,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Place it and follow up',
-          body: 'Put the code where customers easily see it. Feedback arrives in your inbox and scans show up in the branch report.',
+          body: 'Put the code where customers easily see it. Feedback arrives in your inbox; scans and ratings per label show up in the report on the QR page.',
         },
       ],
     },
@@ -267,7 +270,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         { value: '3 steps', label: 'Target, colours and preview' },
         { value: '10', label: 'Review platforms a code can send to' },
-        { value: 'PNG + PDF', label: 'Download and A5 printing' },
+        { value: '4 prints', label: 'Table tent, table card, sticker, check card' },
         { value: 'TR + EN', label: 'The page the customer sees' },
       ],
     },

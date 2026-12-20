@@ -12,6 +12,7 @@ import {
   Loader2,
   MoreHorizontal,
   Plus,
+  Printer,
   QrCode,
   Trash2,
 } from 'lucide-react';
@@ -30,6 +31,8 @@ import {
 } from '@/components/ui';
 import { CreateQRWizard, type QRGenerationResult } from '@/components/panel/qr/CreateQRWizard';
 import { QRCard, type QRCardItem } from '@/components/panel/qr/QRCard';
+import { QrPerformanceCard } from '@/components/panel/qr/QrPerformanceCard';
+import { PrintKitDialog } from '@/components/panel/qr/PrintKitDialog';
 import {
   QR_PLATFORM_LABELS as PLATFORM_LABELS,
   QR_PLATFORM_TO_CHIP as PLATFORM_TO_CHIP,
@@ -61,6 +64,9 @@ interface Restaurant {
   bookingUrl?: string | null;
   yandexUrl?: string | null;
   externalPlatformsEnabled?: boolean;
+  /** Public menu on + published: the print kit can add a menu QR. */
+  menuEnabled?: boolean;
+  menuPublished?: boolean;
 }
 
 export interface QrHistoryItem {
@@ -125,6 +131,9 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const isTr = locale === 'tr';
   const preselected = searchParams.get('restaurantId') || searchParams.get('restaurant') || '';
   const autoOpenWizard = searchParams.get('new') === '1';
+  // `?kit=1` (setup checklist "Yazdır") opens the print kit for this
+  // business's QR code — or the QR wizard when it has none yet.
+  const autoOpenKit = searchParams.get('kit') === '1';
 
   // §40.10 server-hydration — undefined → client fetch (admin session).
   const [restaurants, setRestaurants] = useState<Restaurant[]>(initialRestaurants ?? []);
@@ -150,6 +159,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const [pendingDelete, setPendingDelete] = useState<QrHistoryItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [printTarget, setPrintTarget] = useState<QrHistoryItem | null>(null);
 
   // The page follows the shell's business switcher (?restaurantId + the
   // `buaze:active-restaurant-change` event) — no second business picker here.
@@ -395,6 +405,30 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
     searchParams,
   ]);
 
+  useEffect(() => {
+    if (!autoOpenKit || !restaurantsLoaded || !selectionReady || !activeId) return;
+    const history = histories[activeId];
+    if (!history || history.status === 'loading') return;
+    const rows = history.rows;
+    const pick = rows.find((r) => !r.tableNumber && !r.platform) ?? rows[0] ?? null;
+    if (pick) setPrintTarget(pick);
+    else if (activeRestaurants.length > 0) setShowCreate(true);
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('kit');
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [autoOpenKit, restaurantsLoaded, selectionReady, activeId, histories, activeRestaurants.length, pathname, router, searchParams]);
+
+  // Printing from the kit completes the "print or share your QR" setup step
+  // (best effort; a viewer's 403 is ignored).
+  const markPrinted = useCallback((restaurantId: string) => {
+    void fetch(`/api/restaurants/${restaurantId}/activation`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'mark_qr_printed' }),
+    }).catch(() => undefined);
+  }, []);
+
   const handleCreated = (result: QRGenerationResult) => {
     const newItem: QrHistoryItem = {
       id: `local_${Date.now()}`,
@@ -522,6 +556,9 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           <PulseMenuItem icon={<Copy size={14} />} onSelect={() => void copyLink(item)}>
             {isTr ? 'Bağlantıyı kopyala' : 'Copy link'}
           </PulseMenuItem>
+          <PulseMenuItem icon={<Printer size={14} />} onSelect={() => setPrintTarget(item)}>
+            {isTr ? 'Masa kartı ve çıkartma' : 'Table cards and stickers'}
+          </PulseMenuItem>
           <PulseMenuItem
             icon={<Eye size={14} />}
             onSelect={() => window.open(item.qrUrl, '_blank', 'noopener,noreferrer')}
@@ -611,6 +648,13 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
             {isTr ? 'Tekrar dene' : 'Try again'}
           </button>
         </AlertBanner>
+      )}
+
+      {/* Scans and ratings per QR label (the active business only). Shown
+          once the business has a QR code, so a new account sees the empty
+          state below instead of an empty report. */}
+      {effectiveScope === 'business' && activeId && !pending && items.length > 0 && (
+        <QrPerformanceCard key={activeId} restaurantId={activeId} locale={locale} />
       )}
 
       {/* One toolbar: business scope · platform · count + view. Mobile:
@@ -778,6 +822,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
                 item={c}
                 locale={locale}
                 onDelete={raw ? () => setPendingDelete(raw) : undefined}
+                onPrintKit={raw ? () => setPrintTarget(raw) : undefined}
               />
             );
           })}
@@ -884,6 +929,25 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           onCreated={handleCreated}
         />
       )}
+
+      {printTarget && restaurantById.get(printTarget.restaurantId) && (() => {
+        const r = restaurantById.get(printTarget.restaurantId)!;
+        return (
+          <PrintKitDialog
+            target={printTarget}
+            restaurant={{
+              id: r.id,
+              name: r.name,
+              slug: r.slug,
+              primaryColor: r.primaryColor ?? null,
+              menuAvailable: r.menuEnabled === true && r.menuPublished === true,
+            }}
+            locale={locale}
+            onClose={() => setPrintTarget(null)}
+            onPrinted={() => markPrinted(r.id)}
+          />
+        );
+      })()}
 
       <ConfirmDialog
         open={!!pendingDelete}

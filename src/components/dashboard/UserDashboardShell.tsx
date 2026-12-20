@@ -19,6 +19,7 @@ import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTop
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
 import { detectSector } from '@/lib/sector-platforms';
+import { forgetPanelPushOnThisDevice } from '@/components/dashboard/notifications/usePanelPush';
 import { getSectorByLabel } from '@/lib/sectors';
 import {
   ACTIVE_BUSINESS_STORAGE_KEY,
@@ -467,6 +468,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   const initial = displayName.charAt(0).toUpperCase();
 
   const handleLogout = async () => {
+    // This browser stops getting this account's low-rating notifications
+    // (§66) — signing out of a shared device must not leave them on.
+    await forgetPanelPushOnThisDevice(locale === 'en' ? 'en' : 'tr');
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (error) {

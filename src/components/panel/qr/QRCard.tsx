@@ -9,6 +9,7 @@ import {
   FileText,
   Loader2,
   MoreHorizontal,
+  Printer,
   Trash2,
 } from "lucide-react";
 import { PlatformChip } from "@/components/ui";
@@ -59,12 +60,15 @@ interface QRCardProps {
   /** Optional delete handler. When omitted (e.g. read-only contexts), the
    *  "…" menu has no delete item. */
   onDelete?: () => void;
+  /** Opens the print kit (table cards, stickers, Wi-Fi). Owner QR page only. */
+  onPrintKit?: () => void;
 }
 
 export function QRCard({
   item,
   locale = "tr",
   onDelete,
+  onPrintKit,
 }: QRCardProps) {
   const [copied, setCopied] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
@@ -355,6 +359,16 @@ export function QRCard({
           )}
           {isTr ? "PDF yazdır" : "Print PDF"}
         </button>
+        {onPrintKit && (
+          <button
+            type="button"
+            onClick={onPrintKit}
+            className="bz-btn col-span-2 inline-flex h-10 w-full items-center justify-center gap-1.5 text-[13px]"
+          >
+            <Printer size={14} aria-hidden="true" />
+            {isTr ? "Masa kartı ve çıkartma" : "Table cards and stickers"}
+          </button>
+        )}
         {downloadError && (
           <p role="alert" className="col-span-2 -mt-1 text-[12px] text-[#991B1B]">
             {downloadError}
