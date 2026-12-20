@@ -28,7 +28,7 @@ export default function MaviHero({
   return (
     <header
       className={`mv-hero relative flex flex-col bg-(--m-fill) text-(--m-on-fill) ${
-        full ? 'min-h-[clamp(540px,176cqi,860px)]' : 'pb-8'
+        full ? 'min-h-[clamp(520px,160cqi,860px)]' : 'pb-8'
       }`}
     >
       <div className="mv-rise flex items-start justify-between gap-6 px-5 pt-5 text-[14px] leading-5 @3xl/menu:px-8 @3xl/menu:pt-7 @3xl/menu:text-[17px] @3xl/menu:leading-6">
@@ -68,13 +68,22 @@ export default function MaviHero({
       </div>
 
       {cover ? (
-        <div className={`mv-rise mv-rise--3 mx-auto w-[min(76%,560px)] ${full ? 'mt-[8cqi] @3xl/menu:mt-12' : 'mt-7'}`}>
-          <MaviPhoto src={cover} tone={d.options.photos} eager className="relative aspect-[4/3] w-full rounded-[4px]" />
+        <div
+          className={`mv-rise mv-rise--3 ${
+            full ? 'flex flex-1 items-center justify-center py-[8cqi] @3xl/menu:py-12' : 'mt-7'
+          }`}
+        >
+          <MaviPhoto
+            src={cover}
+            tone={d.options.photos}
+            eager
+            className="relative mx-auto aspect-[4/3] w-[min(76%,560px)] rounded-[4px]"
+          />
         </div>
       ) : null}
 
       {full && sections.length > 0 && (
-        <nav data-mv-index="" aria-label={copy.menu} className="mv-rise mv-rise--3 mt-auto px-5 pt-12 pb-6 @3xl/menu:px-8 @3xl/menu:pb-8">
+        <nav data-mv-index="" aria-label={copy.menu} className="mv-rise mv-rise--3 mt-auto px-5 pt-4 pb-6 @3xl/menu:px-8 @3xl/menu:pb-8">
           <ul className="flex flex-wrap justify-between gap-x-7 gap-y-2.5 text-[16px] leading-6 @3xl/menu:text-[20px] @3xl/menu:leading-7">
             {sections.map(({ category }) => (
               <li key={category.id}>

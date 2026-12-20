@@ -38,13 +38,14 @@
   text-transform: uppercase;
 }
 
+/* Item names are shown as the owner typed them: forcing upper case turns
+   "Flat White" into "FLAT WHİTE" under the Turkish case rules (lang="tr"). */
 .mv-name {
   font-family: var(--m-font-body);
-  font-size: 12.5px;
-  line-height: 17px;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
   overflow-wrap: anywhere;
 }
 
