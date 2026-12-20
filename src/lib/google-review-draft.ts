@@ -7,8 +7,8 @@
  *    signature and banned phrases (see google-reply-settings.ts).
  *  - 4–5★ without text get short, varied thank-you lines (no AI call); the
  *    variant is picked from the review id and never repeats inside one batch.
- *  - 1–3★ get an apology + concrete-step draft. Drafts are NEVER sent
- *    automatically: the owner always sends.
+ *  - 1–3★ get an apology + concrete-step draft. A draft is sent only by the
+ *    owner, or by auto-reply when the owner turned it on (google-auto-reply.ts).
  */
 import { createHash } from 'node:crypto';
 import { chatCompletion, hasOpenAIKey } from '@/lib/openai';

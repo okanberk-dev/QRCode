@@ -67,6 +67,7 @@ export async function POST(
     return ApiErrors.notFound('Google konumu bulunamadı. Önce konumları yenileyin.');
   }
 
+  const previousLocation = selectedGoogleLocation(cache, id)?.locationName ?? null;
   const nextCache = withSelectedGoogleLocation(cache, id, location);
   const googlePlaceId = location.placeId ?? undefined;
   const googleReviewUrl =
@@ -116,6 +117,9 @@ export async function POST(
         ...(googlePlaceId !== undefined && { googlePlaceId }),
         ...(googleReviewUrl !== undefined && { googleReviewUrl }),
         googleEnabled: true,
+        // Another location brings another review list: auto-reply must be
+        // turned on again for it (§54). Re-picking the same one keeps it.
+        ...(previousLocation !== location.locationName && { googleAutoReplySince: null }),
         ...(fetchedRating !== undefined && {
           currentGoogleRating: fetchedRating,
           ...(restaurant.initialGoogleRating === null && { initialGoogleRating: fetchedRating }),

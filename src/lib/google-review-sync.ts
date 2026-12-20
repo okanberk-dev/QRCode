@@ -229,4 +229,17 @@ export async function recordReplyOnReview(
         }
       : { hasReply: false, replyComment: null, replyUpdateTime: null },
   });
+  if (reply) {
+    // §54 auto-reply: a review answered by a person is never auto-answered
+    // later (not even if that reply is deleted), and an edited auto reply
+    // counts as the person's. An auto send sets 'sent' right after this.
+    await prisma.googleReview.updateMany({
+      where: {
+        restaurantId,
+        reviewId,
+        OR: [{ autoReplyStatus: null }, { autoReplyStatus: { in: ['drafted', 'blocked', 'failed', 'sent'] } }],
+      },
+      data: { autoReplyStatus: 'skipped', autoReplyCode: 'MANUAL', autoReplyAt: new Date() },
+    });
+  }
 }

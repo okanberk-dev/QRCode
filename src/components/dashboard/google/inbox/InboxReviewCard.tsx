@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Edit3, Flag, Languages, Loader2, PenLine, RotateCcw, Send, Sparkles, Star, Trash2 } from 'lucide-react';
+import { Bot, CheckCircle2, Edit3, Flag, Languages, Loader2, PenLine, RotateCcw, Send, Sparkles, Star, Trash2 } from 'lucide-react';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
 import { ReplyTemplatesMenu } from '@/components/reply/ReplyTemplatesMenu';
 import { fillReplyTemplate, languageName, reviewerFirstName } from '@/lib/google-review-text';
 import { formatStampInTimeZone, resolveDisplayTimeZone } from '@/lib/timezone';
+import { autoReplyStatusLabel } from '@/lib/google-auto-reply-rules';
 import type { InboxReview } from './inbox-client';
 
 export interface SendResult {
@@ -199,6 +200,8 @@ export function InboxReviewCard({
     .join('')
     .toLocaleUpperCase(isTr ? 'tr-TR' : 'en-US');
 
+  const autoLabel = review.hasReply ? null : autoReplyStatusLabel(review.autoReplyStatus, review.autoReplyCode, locale);
+
   return (
     <article
       ref={cardRef}
@@ -319,6 +322,12 @@ export function InboxReviewCard({
             <div className="mt-3 rounded-[16px] bg-[#F6F6F6] p-3">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-[13px] font-medium text-pn-ink">{isTr ? 'İşletme yanıtı' : 'Business reply'}</span>
+                {review.autoReplyStatus === 'sent' && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[12px] text-[#525252]">
+                    <Bot size={11} aria-hidden="true" />
+                    {isTr ? 'Otomatik' : 'Auto'}
+                  </span>
+                )}
                 {review.replyUpdateTime && (
                   <span className="text-[12px] text-[#9A9A9A]">{formatStampInTimeZone(review.replyUpdateTime, locale, tz)}</span>
                 )}
@@ -360,6 +369,13 @@ export function InboxReviewCard({
                 {review.replyComment}
               </p>
             </div>
+          )}
+
+          {!review.hasReply && autoLabel && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-pn-accent-soft px-2.5 py-1 text-[12px] text-pn-ink">
+              <Bot size={12} aria-hidden="true" />
+              {autoLabel}
+            </p>
           )}
 
           {!review.hasReply && !open && canWrite && (

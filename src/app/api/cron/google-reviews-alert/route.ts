@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withCronGuard } from '@/lib/cron-guard';
 import { notifyPendingGoogleReviews } from '@/lib/google-review-alerts';
+import { processPendingAutoReplies } from '@/lib/google-auto-reply';
 
 // Google review alert safety net (CLAUDE.md §54). New Google reviews are
 // mailed when a sync stores them (`notifyNewGoogleReviews`: central queue
@@ -16,7 +17,9 @@ export const maxDuration = 300;
 /** Shared helper (§21.13) — the cron and a future admin trigger call it directly. */
 async function runGoogleReviewsAlert() {
   const summary = await notifyPendingGoogleReviews();
-  return { ok: true, ...summary };
+  // Auto-reply safety net (§54): reviews a sync stored but no run handled.
+  const autoReplies = await processPendingAutoReplies({ budgetMs: 20_000 });
+  return { ok: true, ...summary, autoReplies };
 }
 
 async function handleCron(req: NextRequest) {
