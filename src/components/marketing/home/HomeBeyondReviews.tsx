@@ -68,8 +68,9 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         id: 'menu',
         tab: 'QR menü',
         name: 'QR menü',
-        body: 'Kategorileri ve ürünleri panelden girin, hazır menü tasarımını renginize göre ayarlayın; müşteri QR kodu okutunca menü telefonunda açılır. Biten ürünü servis görünümünde tek dokunuşla “Tükendi” yaparsınız.',
+        body: 'Elinizdeki menünün fotoğrafını yükleyin, ürünler ve fiyatlar listeye yazılsın; kontrol edip onaylayın. Hazır menü tasarımını renginize göre ayarlayın; müşteri QR kodu okutunca menü telefonunda açılır. Biten ürünü servis görünümünde tek dokunuşla “Tükendi” yaparsınız.',
         points: [
+          'Fotoğraftan ya da PDF’ten kurulum, yazmadan',
           'Hazır tasarım; kendi renginiz, logonuz ve kapak görseliniz',
           'Alerjen ve içerik bilgisi her üründe',
           'Menü analitiği: hangi ürün görüntülendi, hangisi açıldı',
@@ -128,8 +129,9 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       id: 'menu',
       tab: 'QR menu',
       name: 'QR menu',
-      body: 'Add categories and items in the panel and set the ready-made menu design to your colour; when a guest scans the QR code the menu opens on their phone. Mark a finished item sold out with one tap in the service view.',
+      body: 'Upload a photo of the menu you have and the items and prices are written into a list; check them and confirm. Set the ready-made menu design to your colour; when a guest scans the QR code the menu opens on their phone. Mark a finished item sold out with one tap in the service view.',
       points: [
+        'Set up from a photo or PDF, no typing',
         'A ready-made design; your own color, logo and cover image',
         'Allergen and ingredient details on every item',
         'Menu analytics: which items were viewed and which were opened',

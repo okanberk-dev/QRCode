@@ -63,6 +63,55 @@ const KNOWN: Record<string, Copy> = {
   },
   // `PATCH …/theme`: the stored menu theme moved to another family since the
   // Studio loaded (an admin, another tab), so the design no longer fits it.
+  // `POST …/menu/import` ("Fotoğraftan menü"): reading menu photos / a PDF.
+  IMPORT_NO_FILES: {
+    tr: 'Menünün fotoğrafını ya da PDF dosyasını seç.',
+    en: 'Choose a photo or a PDF of your menu.',
+  },
+  IMPORT_TOO_MANY_FILES: {
+    tr: 'En çok 4 fotoğraf ya da tek bir PDF seçebilirsin.',
+    en: 'Choose up to 4 photos or a single PDF.',
+  },
+  IMPORT_FILE_TYPE: {
+    tr: 'Bu dosya açılamadı. JPEG, PNG ya da PDF dene.',
+    en: "This file couldn't be opened. Try a JPEG, PNG or PDF.",
+  },
+  IMPORT_FILE_TOO_LARGE: {
+    tr: 'Dosya çok büyük. Fotoğraf başına 8 MB, PDF için 10 MB sınırı var.',
+    en: 'The file is too large. The limit is 8 MB per photo and 10 MB for a PDF.',
+  },
+  IMPORT_PDF_TOO_LONG: {
+    tr: 'PDF en çok 8 sayfa olabilir. Menünün sayfalarını birkaç seferde okut.',
+    en: 'The PDF can have at most 8 pages. Read the menu in parts.',
+  },
+  IMPORT_UNREADABLE: {
+    tr: 'Menü okunamadı. Daha net, karşıdan ve iyi ışıkta çekilmiş bir fotoğraf dene.',
+    en: "The menu couldn't be read. Try a sharper photo taken straight on, in good light.",
+  },
+  IMPORT_TOO_LONG: {
+    tr: 'Menü tek seferde okunamayacak kadar uzun. Sayfaları birkaç seferde okut.',
+    en: 'The menu is too long to read at once. Read the pages in a few goes.',
+  },
+  IMPORT_NOT_A_MENU: {
+    tr: 'Bu dosyada bir menü görünmüyor.',
+    en: "This file doesn't look like a menu.",
+  },
+  IMPORT_EMPTY: {
+    tr: 'Menüde ürün bulunamadı. Ürünlerin ve fiyatların göründüğü bir fotoğraf dene.',
+    en: 'No items were found. Try a photo where the items and prices are visible.',
+  },
+  IMPORT_UNAVAILABLE: {
+    tr: 'Fotoğraftan okuma şu an kullanılamıyor. Biraz sonra tekrar dene ya da listeni yapıştır.',
+    en: 'Reading from photos is unavailable right now. Try again later, or paste your list.',
+  },
+  IMPORT_DAILY_LIMIT: {
+    tr: 'Bugünkü fotoğraftan okuma hakkın doldu. Yarın tekrar deneyebilir ya da listeni yapıştırabilirsin.',
+    en: "You've used today's photo reads. Try again tomorrow, or paste your list.",
+  },
+  IMPORT_RATE_LIMITED: {
+    tr: 'Kısa sürede çok okuma yapıldı. 10 dakika sonra tekrar dene.',
+    en: 'Too many reads in a short time. Try again in 10 minutes.',
+  },
   DESIGN_CONFLICT: {
     tr: 'Görünüm başka bir yerden değişti. Sayfayı yenileyip tekrar dene.',
     en: 'The design was changed somewhere else. Refresh the page and try again.',

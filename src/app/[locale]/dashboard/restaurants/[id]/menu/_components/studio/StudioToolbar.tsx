@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpDown, ChevronDown, ClipboardPaste, FolderPlus, ListChecks, PanelRightOpen, Plus, Search, Undo2, X } from 'lucide-react';
+import { ArrowUpDown, Camera, ChevronDown, ClipboardPaste, FolderPlus, ListChecks, PanelRightOpen, Plus, Search, Undo2, X } from 'lucide-react';
 import { PulseMenu, PulseMenuItem } from '@/components/ui';
 import { ariaKeysFor } from '../menu-keys';
 import { useMenuCopy } from '../kit/useMenuCopy';
@@ -41,7 +41,7 @@ export function StudioToolbar({
   previewCollapsed: boolean;
   onShowPreview: () => void;
   categoryChips: ReactNode;
-  onAdd: { item: () => void; category: () => void; paste?: () => void };
+  onAdd: { item: () => void; category: () => void; paste?: () => void; photo?: () => void };
   readOnly: boolean;
   /** False while the phone "Önizle" view is on. */
   showSearch: boolean;
@@ -139,6 +139,11 @@ export function StudioToolbar({
       {onAdd.paste && (
         <PulseMenuItem icon={<ClipboardPaste size={13} strokeWidth={2} />} onSelect={() => afterMenuCloses(onAdd.paste!)}>
           {copy.toolbar.pasteList}
+        </PulseMenuItem>
+      )}
+      {onAdd.photo && (
+        <PulseMenuItem icon={<Camera size={13} strokeWidth={2} />} onSelect={() => afterMenuCloses(onAdd.photo!)}>
+          {copy.photoImport.addFromPhoto}
         </PulseMenuItem>
       )}
     </PulseMenu>

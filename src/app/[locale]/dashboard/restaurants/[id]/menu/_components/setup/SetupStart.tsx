@@ -1,20 +1,36 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ArrowUpRight, ChevronRight, ClipboardPaste, LayoutTemplate, PencilLine } from 'lucide-react';
+import { ArrowUpRight, Camera, ChevronRight, ClipboardPaste, LayoutTemplate, PencilLine } from 'lucide-react';
 import { useMenuCopy } from '../kit/useMenuCopy';
+import { useStudio } from '../studio/studio-context';
+import { PhotoImportStatus } from '../import/PhotoImportPanel';
+import { usePhotoImport, type PhotoImportResult } from '../import/usePhotoImport';
 
 export type SetupStartChoice = 'template' | 'paste' | 'blank';
 
 /**
- * Empty menu, first screen (spec §10): three ways in — a ready-made template,
- * the owner's own pasted list, or an empty outline. The status card and the
- * toolbar are hidden until the first category exists; the page header stays.
+ * Empty menu, first screen (spec §10): four ways in — a ready-made template,
+ * a photo / PDF of the menu the business already has ("Fotoğraftan oluştur",
+ * read on the server and handed to the paste step for review), the owner's
+ * own pasted list, or an empty outline. The status card and the toolbar are
+ * hidden until the first category exists; the page header stays.
  */
-export function SetupStart({ onPick }: { onPick: (choice: SetupStartChoice) => void }) {
+export function SetupStart({
+  onPick,
+  onPhotoRead,
+}: {
+  onPick: (choice: SetupStartChoice) => void;
+  /** A photo / PDF was read: open the paste step with this text. */
+  onPhotoRead: (result: PhotoImportResult) => void;
+}) {
   const copy = useMenuCopy();
-  const options: { id: SetupStartChoice; title: string; body: string; icon: ReactNode }[] = [
+  const { restaurantId, isTr } = useStudio();
+  const photo = usePhotoImport({ restaurantId, isTr, onResult: onPhotoRead });
+  const reading = photo.state.phase === 'reading';
+  const options: { id: SetupStartChoice | 'photo'; title: string; body: string; icon: ReactNode }[] = [
     { id: 'template', title: copy.setup.templateTitle, body: copy.setup.templateBody, icon: <LayoutTemplate size={17} strokeWidth={1.8} /> },
+    { id: 'photo', title: copy.photoImport.title, body: copy.photoImport.body, icon: <Camera size={17} strokeWidth={1.8} /> },
     { id: 'paste', title: copy.setup.pasteTitle, body: copy.setup.pasteBody, icon: <ClipboardPaste size={17} strokeWidth={1.8} /> },
     { id: 'blank', title: copy.setup.blankTitle, body: copy.setup.blankBody, icon: <PencilLine size={17} strokeWidth={1.8} /> },
   ];
@@ -26,13 +42,20 @@ export function SetupStart({ onPick }: { onPick: (choice: SetupStartChoice) => v
         </span>
       </h2>
       <p className="mt-1.5 max-w-[560px] text-[14px] leading-[1.5] text-[#737373]">{copy.setup.startBody}</p>
-      <div className="mt-6 grid gap-2.5 @min-[640px]:grid-cols-3">
+      {photo.input}
+      <div className="mt-6 grid gap-2.5 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-4">
         {options.map((option) => (
           <button
             key={option.id}
             type="button"
-            onClick={() => onPick(option.id)}
-            className="group flex min-h-[64px] items-center gap-3 rounded-[18px] bg-pn-canvas p-3 pr-4 text-left transition-[background-color,transform] duration-200 hover:bg-pn-accent-soft active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 @min-[640px]:min-h-[148px] @min-[640px]:flex-col @min-[640px]:items-start @min-[640px]:p-4"
+            disabled={reading}
+            onClick={() => {
+              if (option.id === 'photo') {
+                photo.clearError();
+                photo.open();
+              } else onPick(option.id);
+            }}
+            className="group flex min-h-[64px] items-center gap-3 rounded-[18px] bg-pn-canvas p-3 pr-4 text-left transition-[background-color,transform] duration-200 hover:bg-pn-accent-soft active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 @min-[640px]:min-h-[148px] @min-[640px]:flex-col @min-[640px]:items-start @min-[640px]:p-4 disabled:opacity-60"
           >
             <span className="flex shrink-0 items-center justify-between @min-[640px]:w-full">
               <span
@@ -56,6 +79,12 @@ export function SetupStart({ onPick }: { onPick: (choice: SetupStartChoice) => v
           </button>
         ))}
       </div>
+      {photo.state.phase !== 'idle' && (
+        <div className="mt-3">
+          <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
+        </div>
+      )}
+      <p className="mt-3 text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</p>
     </section>
   );
 }

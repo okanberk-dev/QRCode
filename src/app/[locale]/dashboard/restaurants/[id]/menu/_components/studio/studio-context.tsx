@@ -64,7 +64,7 @@ export interface StudioContextValue {
   openMoveDialog(itemIds: string[]): void;
   openBulkPrice(itemIds: string[]): void;
   openCategoryOrder(): void;
-  openPasteSheet(categoryId: string | null): void;
+  openPasteSheet(categoryId: string | null, opts?: { photo?: boolean }): void;
   /** One step up / down inside the category (⋯, Alt+↑/↓, reorder-mode arrows). */
   moveItemBy(itemId: string, dir: -1 | 1): void;
   moveCategoryBy(categoryId: string, dir: -1 | 1): void;
