@@ -91,6 +91,7 @@ model User {
   restaurants    Restaurant[]
   replyTemplates ReplyTemplate[]
   sessions       UserSession[]
+  panelPushSubscriptions PanelPushSubscription[]
   // Stage A4 §38.96 — admin impersonation reverse relation. Bir owner'a
   // birden çok admin paralel impersonation açabilir (örn. iki ayrı support
   // ticket); her biri kendi 30dk pencere'sinde expire eder.
@@ -3005,6 +3006,25 @@ model LoyaltyEvent {
 // on from the card page (reward ready, birthday gift). Deleted with the
 // card, when the customer turns them off, or when the push service says
 // the subscription is gone (404 / 410).
+/// Owner panel notifications (CLAUDE.md §66): one row per browser / phone a
+/// panel user turned notifications on. Only low-rating alerts are sent.
+model PanelPushSubscription {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint     String
+  p256dh       String
+  auth         String
+  /// Panel language when it was turned on: the notification text's language.
+  locale       String    @default("tr")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  lastSentAt   DateTime? @map("last_sent_at")
+
+  @@unique([userId, endpoint])
+  @@index([endpoint])
+  @@map("panel_push_subscriptions")
+}
+
 model LoyaltyPushSubscription {
   id         String        @id @default(cuid())
   memberId   String        @map("member_id")

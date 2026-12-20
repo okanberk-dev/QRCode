@@ -77,8 +77,9 @@ function ctaHref(step: ActivationStep, restaurantId: string, locale: string): st
     case "qr_downloaded":
       return `/${locale}/dashboard/qr?${scope}`;
     case "qr_printed_shared":
-      // Manuel mark — CTA yok, action button var
-      return `/${locale}/dashboard/qr?${scope}`;
+      // Opens the print kit (table cards, stickers); printing from it marks
+      // the step done. "Bunu yaptım" stays for owners who shared the QR another way.
+      return `/${locale}/dashboard/qr?${scope}&kit=1`;
     case "first_feedback":
       return `/${locale}/dashboard/feedbacks?${scope}`;
   }
@@ -311,6 +312,12 @@ export default function ActivationChecklistCard({
                   {s.done && <span className="sr-only">{isTr ? "Tamamlandı: " : "Done: "}</span>}
                   {label}
                 </span>
+                {!s.done && isManualPrint && (
+                  <Link href={href} className={stepButtonClass}>
+                    <Printer size={13} aria-hidden="true" />
+                    {isTr ? "Yazdır" : "Print"}
+                  </Link>
+                )}
                 {!s.done && isManualPrint && (
                   <button
                     type="button"

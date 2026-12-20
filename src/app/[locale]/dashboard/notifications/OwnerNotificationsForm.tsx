@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { Locale } from '@/lib/translations';
 import { AlertBanner, APSwitch } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import { PanelPushCard } from '@/components/dashboard/notifications/PanelPushControls';
 
 // Wave A5/A7 (CLAUDE.md §38.A) — dailyDigestEmail removed (orphan toggle);
 // receiveTrialReminders added. UI keeps every toggle in POSITIVE semantics
@@ -175,8 +176,14 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
     },
   ];
 
+  // Device notifications (CLAUDE.md §66) do not depend on the e-mail
+  // preferences, so the card shows while those are still loading.
+  const pushCard = <PanelPushCard locale={isTr ? 'tr' : 'en'} />;
+
   if (loading) {
     return (
+      <div className="space-y-4">
+      {pushCard}
       <div className="bz-card divide-y divide-pn-line p-0" aria-busy="true">
         {rows.map((row) => (
           <div key={row.key} className="flex items-center justify-between gap-4 p-4 sm:p-5">
@@ -188,11 +195,13 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
           </div>
         ))}
       </div>
+      </div>
     );
   }
 
   return (
     <div className="space-y-4">
+      {pushCard}
       {loadFailed && (
         <AlertBanner kind="danger">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

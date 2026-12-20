@@ -23,6 +23,8 @@ interface Restaurant {
   bookingUrl?: string | null;
   yandexUrl?: string | null;
   externalPlatformsEnabled?: boolean;
+  menuEnabled?: boolean;
+  menuPublished?: boolean;
 }
 
 /**
@@ -77,6 +79,8 @@ export default async function DashboardQrPage() {
             bookingUrl: true,
             yandexUrl: true,
             externalPlatformsEnabled: true,
+            menuEnabled: true,
+            menuPublished: true,
           },
           orderBy: { createdAt: 'asc' },
           take: 50,

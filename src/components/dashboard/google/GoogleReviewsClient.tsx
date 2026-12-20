@@ -10,6 +10,7 @@ import type { InboxPage } from '@/components/dashboard/google/inbox/inbox-client
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { GoogleConnectFlashBanner } from '@/components/dashboard/google/GoogleConnectFlashBanner';
 import { GoogleHealthCard } from '@/components/dashboard/google/GoogleHealthCard';
+import { GoogleCompetitorsCard } from '@/components/dashboard/google/GoogleCompetitorsCard';
 import { GoogleReplySection } from '@/components/dashboard/google/GoogleReplySection';
 import { GoogleReviewsBodySkeleton, PlacesProfileSkeleton } from '@/components/dashboard/google/GoogleReviewsSkeleton';
 import { PlacesProfileSection } from '@/components/dashboard/google/PlacesProfileSection';
@@ -361,6 +362,12 @@ export function GoogleReviewsClient({
               <div id={PROFILE_ANCHOR_ID} className="scroll-mt-24">
                 {profileSection}
               </div>
+              {/* Same-kind places within 1.5 km (§66): button-only, live, never stored. */}
+              <GoogleCompetitorsCard
+                key={`competitors-${activeRestaurant.id}`}
+                restaurant={activeRestaurant}
+                locale={locale === 'en' ? 'en' : 'tr'}
+              />
             </>
           )}
           {!isProfilePage && activeRestaurant && !replySettled && <PlacesProfileSkeleton />}

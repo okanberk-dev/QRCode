@@ -1,0 +1,19 @@
+{
+  "id": "/en/dashboard",
+  "name": "Buaze Panel",
+  "short_name": "Buaze",
+  "description": "Buaze business panel: reviews, QR codes and low-rating alerts.",
+  "start_url": "/en/dashboard?via=app",
+  "scope": "/en/dashboard",
+  "display": "standalone",
+  "background_color": "#F6F6F6",
+  "theme_color": "#111110",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/panel-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/panel-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/panel-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

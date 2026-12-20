@@ -2,7 +2,7 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-11-30
+Son güncelleme: 2026-12-20
 
 ## Devam eden plan (2026-11-29 oturumu)
 
@@ -24,6 +24,12 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **Alt sayfaların tek tek denetimi** (2026-11-30). TR + EN pazarlama sayfaları canlıda tarandı (taşma, konsol, görsel, H1, bağlantılar); analitik raporlar ve çok şubeli işletmeler sayfalarına yeni ürün ekranları, Google uyumu sayfasına akış ekranı (CLAUDE.md §38.290).
 - [x] **Ürünü anlatan yeni blog yazıları** (2026-11-30). Üç rehber TR + EN: yapay zekâ ile yorum yanıtı, çok şubeli işletmelerde yorum yönetimi, Google yorum linki (CLAUDE.md §38.289). Denetim kontrol listesi yazılmadı: Denetim Merkezi menüde yalnız verisi olan hesaplara görünüyor (§57).
 - [ ] Açık PR'lar: #748 ve #752 eski depo geçmişinde, kapatılabilir; #781 (Claude review workflow) Anthropic kredisi/anahtarı olmadan çalışmıyor — kullanıcı kararı.
+
+## İşletme araçları (2026-12-20, CLAUDE.md §66)
+
+- [ ] Panel telefon bildirimlerini gerçek cihazda dene: Android Chrome'da Hesabım → Bildirimler → "Bu cihazda bildirimleri aç" → "Test bildirimi gönder"; iPhone'da önce paneli ana ekrana ekle. Otomasyon tarayıcısı push servisine abone olamadığı için yalnız sunucu tarafı ve arayüz denendi.
+- [ ] Yakındaki işletmeler kartını canlıda bir kez dene (gerçek Places yanıtı; yerelde Google yanıtı taklit edildi). Tür eşleşmesi yoksa kart "karşılaştırma yapılamıyor" der; gerekirse `COMPETITOR_TYPES`'a tür eklenir.
+- Önerilip yapılmayanlar: fotoğraftan menü, fiyat listesi PDF'i, çok dilli menü.
 
 ## Bilinen ama bu planın dışında kalanlar
 

@@ -1,5 +1,5 @@
 import { SYSTEM_FEEDBACK } from '@/lib/constants';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { HAS_EMAIL, LOW_RATING_MAX, hasReplyChannel } from '@/lib/feedback-metrics';
@@ -289,6 +289,22 @@ export async function POST(req: NextRequest) {
         console.warn('[FEEDBACK_POST] low-rating alert suppressed by owner preference', {
           feedbackId: feedback.id,
           restaurantId,
+        });
+      }
+
+      // Panel notifications on the owner's / team's devices (CLAUDE.md §66),
+      // independent of the e-mail toggle. After the response: the customer
+      // never waits for push services.
+      if (restaurantId) {
+        const pushTarget = {
+          restaurantId,
+          feedbackId: feedback.id,
+          rating: numericRating,
+          comment: feedback.comment,
+        };
+        after(async () => {
+          const { notifyLowRatingPush } = await import('@/lib/panel-push');
+          await notifyLowRatingPush(pushTarget);
         });
       }
 

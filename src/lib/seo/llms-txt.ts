@@ -299,8 +299,8 @@ drafts.
 - https://www.buaze.com/tr — homepage
 - https://www.buaze.com/tr/features — all features
 - https://www.buaze.com/tr/features/review-management — QR feedback and review management
-- https://www.buaze.com/tr/features/qr-codes — feedback QR codes per table and per platform (PNG, A5 PDF)
-- https://www.buaze.com/tr/features/google-reviews — Google rating, review count, profile checklist, Google profile health score and Google review link
+- https://www.buaze.com/tr/features/qr-codes — feedback QR codes per table and per platform (PNG, A5 PDF), print kit (table tent, A6 table card, sticker, check card; optional menu and Wi-Fi QR) and a per-label report of scans and ratings
+- https://www.buaze.com/tr/features/google-reviews — Google rating, review count, profile checklist, Google profile health score, Google review link and a live comparison with nearby businesses of the same kind
 - https://www.buaze.com/tr/features/pulse-ai — Pulse AI reply drafts
 - https://www.buaze.com/tr/features/analytics-reports — analytics and reports
 - https://www.buaze.com/tr/features/menu — QR menu builder
