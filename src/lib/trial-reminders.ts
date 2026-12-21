@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/prisma';
+import { MODULE_SWITCH_SELECT } from '@/lib/plan-modules-catalog';
+import { modulesClosingOn } from '@/lib/module-overrides';
 import { sendTrialEndingEmail } from '@/lib/email';
 import { notifyOpsOfMailFailure } from '@/lib/email/ops-alert';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
@@ -63,9 +65,9 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
       name: true,
       locale: true,
       trialEndsAt: true,
+      // The first one feeds the usage numbers; all of them tell which modules the trial end turns off.
       restaurants: {
-        select: { id: true, slug: true },
-        take: 1,
+        select: { id: true, slug: true, isActive: true, moduleOverrides: true, ...MODULE_SWITCH_SELECT },
       },
     },
   });
@@ -117,6 +119,8 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
         daysLeft,
         usage,
         upgradeUrl,
+        // Only the modules that really turn off are priced (pinned switches stay).
+        closingModules: modulesClosingOn(user.restaurants, []),
       });
       if (ok) {
         sent++;

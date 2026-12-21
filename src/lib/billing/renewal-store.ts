@@ -210,6 +210,8 @@ export interface RenewalContext {
     plan?: string | null;
     /** The owner's businesses: the wording of what an unpaid lapse means (afterLapseSentence). */
     businessCount?: number;
+    /** Modules on now that a lapse turns off, and the pinned ones that stay. */
+    lapseModules?: { closing: string[]; kept: string[] };
   };
   /**
    * `addonModules`: the add-ons `amountMinor` was computed with (the owner's ones the plan still sells). The

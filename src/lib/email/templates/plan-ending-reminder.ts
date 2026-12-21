@@ -34,6 +34,8 @@ export interface PlanEndingReminderParams {
   renewUrl: string;
   /** Businesses the owner has; decides what happens after the period ends. */
   businessCount: number;
+  /** Modules on now that a lapse turns off, and the pinned ones that stay (afterLapseSentence). */
+  lapseModules?: { closing: readonly string[]; kept?: readonly string[] } | null;
   /** `7d` about a week before the end, `1d` in the last two days. */
   variant: '7d' | '1d';
 }
@@ -82,7 +84,7 @@ export async function renderPlanEndingReminder(
   const copyText = deepSubstitute(merged, vars, 'text');
 
   const noAutoCharge = NO_AUTO_CHARGE[loc];
-  const afterLapse = afterLapseSentence(params.businessCount, loc);
+  const afterLapse = afterLapseSentence(params.businessCount, loc, params.lapseModules);
 
   // billingDetails escapes the values itself, so it gets the plain-text copy.
   const rows: BillingDetailRow[] = [

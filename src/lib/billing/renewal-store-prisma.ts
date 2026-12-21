@@ -1,4 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client';
+import { MODULE_SWITCH_SELECT } from '@/lib/plan-modules-catalog';
+import { modulesClosingOn, modulesPinnedOn } from '@/lib/module-overrides';
 import { prisma } from '@/lib/prisma';
 import { paynkolayCheckoutAmounts, toAdminRow, type AdminPlanRow } from '@/lib/subscription-plans';
 import { planCheckoutAllowed } from '@/lib/billing/plan-availability';
@@ -210,7 +212,12 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
       });
       if (!user) return null;
       // Same count as the free plan move (every business, active or paused).
-      const businessCount = await db.restaurant.count({ where: { userId } });
+      const businesses = await db.restaurant.findMany({
+        where: { userId },
+        select: { isActive: true, moduleOverrides: true, ...MODULE_SWITCH_SELECT },
+      });
+      const businessCount = businesses.length;
+      const lapseModules = { closing: modulesClosingOn(businesses, []), kept: modulesPinnedOn(businesses) };
       const locale = user.locale === 'en' ? 'en' : 'tr';
       const planRow = sub.subscriptionPlanId ? await db.subscriptionPlan.findUnique({ where: { id: sub.subscriptionPlanId } }) : null;
       let plan: RenewalContext['plan'] = null;
@@ -262,6 +269,7 @@ export function createPrismaRenewalStore(db: PrismaClient = prisma): RenewalStor
           firstName: user.name?.trim().split(/\s+/)[0] || null,
           plan: user.plan,
           businessCount,
+          lapseModules,
           isActive: user.isActive,
           deactivatedAt: user.deactivatedAt,
           scheduledDeletionAt: user.scheduledDeletionAt,

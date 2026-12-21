@@ -14,6 +14,7 @@ import { MENU_DESIGNS, countOverrides, designIdOf, readMenuDesign, type MenuDesi
 import { formatStampInTimeZone } from '@/lib/timezone';
 import { moduleSource, type ModuleOverview, type ModuleSource } from '@/lib/module-overview';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { readModuleOverrides, type ModuleOverrides } from '@/lib/module-overrides';
 
 interface Owner {
   id: string;
@@ -166,6 +167,10 @@ export default function RestaurantDetailPage() {
     return row ? moduleSource(row) : null;
   };
   const ownerPlanName = ownerModules?.planName ?? null;
+  // Switches pinned by hand on this business (src/lib/module-overrides.ts).
+  const [moduleOverrides, setModuleOverrides] = useState<ModuleOverrides>({});
+  const [unpinning, setUnpinning] = useState<PlanModuleKey | null>(null);
+  const pinnedOf = (key: PlanModuleKey) => typeof moduleOverrides[key] === 'boolean';
 
   useEffect(() => {
     if (!ownerUserId) {
@@ -252,6 +257,7 @@ export default function RestaurantDetailPage() {
           setExternalPlatformsEnabled(data.externalPlatformsEnabled ?? true);
           setSurveysEnabled(data.surveysEnabled ?? true);
           setLoyaltyEnabled(data.loyaltyEnabled ?? true);
+          setModuleOverrides(readModuleOverrides(data.moduleOverrides));
           setSuspendedByAdmin(Boolean(data.suspendedByAdmin));
           setTemporarilyClosed(Boolean(data.temporarilyClosed));
         } else {
@@ -409,6 +415,7 @@ export default function RestaurantDetailPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Güncellenemedi');
       applyFeatureState(data.restaurant);
+      setModuleOverrides(readModuleOverrides(data.restaurant?.moduleOverrides));
       setSuccess('Özellik ayarı güncellendi');
       setTimeout(() => setSuccess(''), 2500);
     } catch (e) {
@@ -416,6 +423,29 @@ export default function RestaurantDetailPage() {
       setError((e as Error).message);
     }
     setFeatureSaving(null);
+  };
+
+  // "Pakete döndür": drop the pin; the switch takes what the owner's plan gives now.
+  const unpinModule = async (key: PlanModuleKey) => {
+    setUnpinning(key);
+    setError('');
+    setSuccess('');
+    try {
+      const res = await fetch(`/api/admin/restaurants/${id}/feature-access`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unpin: [key] }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Güncellenemedi');
+      applyFeatureState(data.restaurant);
+      setModuleOverrides(readModuleOverrides(data.restaurant?.moduleOverrides));
+      setSuccess('Şalter pakete döndü');
+      setTimeout(() => setSuccess(''), 2500);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setUnpinning(null);
   };
 
   // Menu look save (Stage 109 §A2). Calls /api/admin/restaurants/[id]/menu-theme.
@@ -865,9 +895,9 @@ export default function RestaurantDetailPage() {
               {ownerModules && (
                 <p className="mt-2 text-[12px] leading-relaxed text-pn-ink">
                   {ownerModules.planManagesModules
-                    ? `${ownerPlanName ?? 'Sahibin'} paketi bu şalterleri yönetir: ödeme, paket değişikliği ya da yeni işletmede pakete göre yeniden ayarlanır. Elle yaptığınız değişiklik o zamana kadar geçerlidir.`
+                    ? `${ownerPlanName ?? 'Sahibin'} paketi bu şalterleri yönetir: ödeme, paket değişikliği ya da yeni işletmede pakete göre yeniden ayarlanır. Burada değiştirdiğiniz şalter sabitlenir ve korunur; "Pakete döndür" ile geri alırsınız.`
                     : ownerModules.isTrial
-                      ? 'Deneme sürüyor: deneme bitince şalterler ödenen pakete, ödeme yoksa ücretsiz Genel pakete göre yeniden ayarlanır.'
+                      ? 'Deneme sürüyor: deneme bitince şalterler ödenen pakete, ödeme yoksa ücretsiz Genel pakete göre yeniden ayarlanır. Burada değiştirdiğiniz şalter sabitlenir ve korunur.'
                       : 'Sahibin paketi şalterleri yönetmiyor: burada açtığınız modül açık kalır ve sahibin Modüller sayfasında "Kullanılıyor" görünür.'}
                 </p>
               )}
@@ -901,6 +931,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'googleReviewManagementEnabled'}
             onChange={(next) => saveFeatureSetting({ googleReviewManagementEnabled: next })}
             source={sourceOf('googleReviews')}
+            pinned={pinnedOf('googleReviews')}
+            unpinning={unpinning === 'googleReviews'}
+            onUnpin={() => unpinModule('googleReviews')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -912,6 +945,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'pulseAiEnabled'}
             onChange={(next) => saveFeatureSetting({ pulseAiEnabled: next })}
             source={sourceOf('pulseAi')}
+            pinned={pinnedOf('pulseAi')}
+            unpinning={unpinning === 'pulseAi'}
+            onUnpin={() => unpinModule('pulseAi')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -923,6 +959,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'menuEnabled'}
             onChange={(next) => saveFeatureSetting({ menuEnabled: next })}
             source={sourceOf('menu')}
+            pinned={pinnedOf('menu')}
+            unpinning={unpinning === 'menu'}
+            onUnpin={() => unpinModule('menu')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -934,6 +973,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'aiAnalyticsEnabled'}
             onChange={(next) => saveFeatureSetting({ aiAnalyticsEnabled: next })}
             source={sourceOf('aiAnalytics')}
+            pinned={pinnedOf('aiAnalytics')}
+            unpinning={unpinning === 'aiAnalytics'}
+            onUnpin={() => unpinModule('aiAnalytics')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -945,6 +987,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'externalPlatformsEnabled'}
             onChange={(next) => saveFeatureSetting({ externalPlatformsEnabled: next })}
             source={sourceOf('externalPlatforms')}
+            pinned={pinnedOf('externalPlatforms')}
+            unpinning={unpinning === 'externalPlatforms'}
+            onUnpin={() => unpinModule('externalPlatforms')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -956,6 +1001,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'surveysEnabled'}
             onChange={(next) => saveFeatureSetting({ surveysEnabled: next })}
             source={sourceOf('surveys')}
+            pinned={pinnedOf('surveys')}
+            unpinning={unpinning === 'surveys'}
+            onUnpin={() => unpinModule('surveys')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -967,6 +1015,9 @@ export default function RestaurantDetailPage() {
             loading={featureSaving === 'loyaltyEnabled'}
             onChange={(next) => saveFeatureSetting({ loyaltyEnabled: next })}
             source={sourceOf('loyalty')}
+            pinned={pinnedOf('loyalty')}
+            unpinning={unpinning === 'loyalty'}
+            onUnpin={() => unpinModule('loyalty')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard
@@ -1377,6 +1428,9 @@ function FeatureToggleCard({
   onChange,
   source = null,
   planName = null,
+  pinned = false,
+  unpinning = false,
+  onUnpin,
 }: {
   icon: ReactNode;
   eyebrow: string;
@@ -1389,6 +1443,10 @@ function FeatureToggleCard({
   /** What opens the module for the owner (package / add-on / trial / nothing); null = unknown. */
   source?: ModuleSource | null;
   planName?: string | null;
+  /** Set by hand here: a plan applied later keeps it. */
+  pinned?: boolean;
+  unpinning?: boolean;
+  onUnpin?: () => void;
 }) {
   const sourceLabel =
     source === 'plan'
@@ -1404,7 +1462,7 @@ function FeatureToggleCard({
             : null;
   // The switch and the owner's plan disagree: say which way.
   const mismatch =
-    source == null
+    source == null || pinned
       ? null
       : checked && source === 'none'
         ? 'Paket açmıyor; elle açık.'
@@ -1436,6 +1494,22 @@ function FeatureToggleCard({
                   {sourceLabel}
                 </span>
                 {mismatch && <span className="text-[#B45309]">{mismatch}</span>}
+              </p>
+            )}
+            {pinned && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#525252]">
+                <span className="rounded-full bg-pn-ink px-2 py-0.5 font-medium text-white">Elle sabitlendi</span>
+                <span>Paket yeniden uygulanınca değişmez.</span>
+                {onUnpin && (
+                  <button
+                    type="button"
+                    onClick={onUnpin}
+                    disabled={unpinning}
+                    className="font-medium text-pn-ink underline underline-offset-4 disabled:opacity-50"
+                  >
+                    {unpinning ? 'Döndürülüyor…' : 'Pakete döndür'}
+                  </button>
+                )}
               </p>
             )}
           </div>

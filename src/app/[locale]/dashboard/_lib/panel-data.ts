@@ -46,6 +46,8 @@ const PANEL_RESTAURANT_SELECT = {
   pulseAiEnabled: true,
   surveysEnabled: true,
   loyaltyEnabled: true,
+  googleReviewManagementEnabled: true,
+  moduleOverrides: true,
   targetRating: true,
   googleReviewUrl: true,
   googleEnabled: true,

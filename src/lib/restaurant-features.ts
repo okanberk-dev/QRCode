@@ -8,6 +8,8 @@ export const RESTAURANT_FEATURE_SELECT = {
   externalPlatformsEnabled: true,
   surveysEnabled: true,
   loyaltyEnabled: true,
+  // Switches an admin pinned by hand (src/lib/module-overrides.ts).
+  moduleOverrides: true,
   updatedAt: true,
 } as const;
 

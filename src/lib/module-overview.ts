@@ -163,7 +163,12 @@ export interface ModuleOverviewInput {
    * is active) and, per module, in how many of them its switch is on. A switch
    * that is on although no plan, add-on or trial explains it shows `active`.
    */
-  switchCoverage?: { total: number; on: Partial<Record<PlanModuleKey, number>> };
+  switchCoverage?: {
+    total: number;
+    on: Partial<Record<PlanModuleKey, number>>;
+    /** Of those, pinned on by an admin (a plan applied later keeps them, src/lib/module-overrides.ts). */
+    pinnedOn?: Partial<Record<PlanModuleKey, number>>;
+  };
   /** Google review replies work for this workspace (tenant allowed, CLAUDE.md §53). */
   googleRepliesReady?: boolean;
   /** Card-storage flag on: checkout links go to the review page. */
@@ -494,7 +499,9 @@ function asActive(row: ModuleOverviewRow, input: ModuleOverviewInput, temporary:
   const on = Math.min(coverage?.on[row.key] ?? 0, total);
   if (on <= 0 || !SWITCH_OVERRIDES.has(row.status)) return row;
   const all = on >= total;
-  // A managed package rewrites the switches at the next payment: keep the way to make it permanent.
+  // A managed package rewrites the switches at the next payment, except pinned ones.
+  if (temporary && (coverage?.pinnedOn?.[row.key] ?? 0) >= on) temporary = false;
+  // Keep the way to make it permanent while it is not.
   const cta = all && !temporary ? null : row.cta;
   const isTr = input.locale === 'tr';
   const parts: string[] = [];

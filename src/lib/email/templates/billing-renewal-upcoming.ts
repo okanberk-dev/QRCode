@@ -32,6 +32,8 @@ export interface BillingRenewalUpcomingParams {
   savedCardLast4?: string | null;
   /** The owner's businesses; null (preview) keeps the editable footnote. */
   businessCount?: number | null;
+  /** Modules on now that a lapse turns off, and the pinned ones that stay (afterLapseSentence). */
+  lapseModules?: { closing: readonly string[]; kept?: readonly string[] } | null;
 }
 
 export async function renderBillingRenewalUpcoming(
@@ -68,7 +70,7 @@ export async function renderBillingRenewalUpcoming(
 
   const intro = [copy.intro, ...(hasGrace ? [copy.introGrace] : [])];
   // "Panel access stops at the period end" is false: every lapsed owner continues on the free plan.
-  const afterLapse = params.businessCount != null ? afterLapseSentence(params.businessCount, locale) : null;
+  const afterLapse = params.businessCount != null ? afterLapseSentence(params.businessCount, locale, params.lapseModules) : null;
   const footnote = afterLapse ? escapeHtml(afterLapse) : copy.footnote;
   const footnoteText = afterLapse ?? copyText.footnote;
   const content = lcPage([

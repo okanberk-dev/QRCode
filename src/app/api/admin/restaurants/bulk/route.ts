@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
+import { withModuleOverrides } from '@/lib/module-overrides';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { rateLimit } from '@/lib/rate-limit';
 import { validateBody } from '@/lib/api/validate';
@@ -139,6 +142,19 @@ export async function POST(req: NextRequest) {
     where: { id: { in: ids } },
     data: updateData,
   });
+  // A module switch set by hand is pinned: a plan applied later keeps it (src/lib/module-overrides.ts).
+  const pinKey = PLAN_MODULES.find((m) => m.field === feature)?.key;
+  if (pinKey) {
+    await prisma.$transaction(
+      beforeRows.map((row) =>
+        prisma.restaurant.update({
+          where: { id: row.id },
+          data: { moduleOverrides: withModuleOverrides(row.moduleOverrides, { [pinKey]: value }) ?? Prisma.DbNull },
+          select: { id: true },
+        }),
+      ),
+    );
+  }
 
   // pulseAi cleanup (CLAUDE.md §15) — single feature_override için
   // best-effort. Per-id Promise.allSettled (per-row isolation §28.4).

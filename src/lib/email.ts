@@ -787,7 +787,10 @@ export async function sendTrialEndingEmail(params: TrialEndingParams & { to: str
         import('@/lib/module-addon-copy'),
       ]);
       const loc = locale ?? 'tr';
-      modules = moduleAddonPrices(await getModuleAddonRows()).map((m) => ({
+      const closing = rest.closingModules ? new Set(rest.closingModules) : null;
+      modules = moduleAddonPrices(await getModuleAddonRows())
+        .filter((m) => !closing || closing.has(m.key))
+        .map((m) => ({
         name: moduleName(m.key, loc),
         price: formatAddonPrice(m, loc),
       }));

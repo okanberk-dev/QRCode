@@ -88,6 +88,8 @@ interface BillingSummary {
   free?: { maxBusinesses: number } | null;
   /** Module keys switched on in the businesses in use (an admin can turn one on by hand). */
   modulesOn?: string[];
+  /** Modules an admin pinned on in every business where they are on: no plan turns them off. */
+  modulesPinned?: string[];
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
    *  'paynkolay' = owner paid a period by card (no auto-renewal).
    *  Stage 149 §38.229 — eski 'iyzico' enum slot kaldırıldı (provider iptal). */
@@ -943,7 +945,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
               const checkoutTry = wired && keptAddonsTry != null ? (baseTry as number) + keptAddonsTry : null;
               const isCurrent =
                 !isFree && !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
-              const fit = { ...planFit(p, workspaceUsage), tooSmall: planExtras == null };
+              const fit = {
+                ...planFit(p, workspaceUsage, {
+                  on: Array.isArray(summary?.modulesOn) ? summary.modulesOn : null,
+                  keptAddons,
+                  pinned: Array.isArray(summary?.modulesPinned) ? summary.modulesPinned : null,
+                }),
+                tooSmall: planExtras == null,
+              };
               const lossLine = lostModulesLine(fit.lostModules, locale);
               const featured = p.isFeatured;
               const monthlyShown = p.discount.active ? p.discount.discountedMonthly : p.priceMonthly;

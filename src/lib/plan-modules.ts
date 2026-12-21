@@ -3,7 +3,9 @@ import { prisma } from '@/lib/prisma';
 import { after } from 'next/server';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
-import { moduleSwitches, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+import { PLAN_MODULES, moduleSwitches, normalizeModuleKeys, type PlanModuleField } from '@/lib/plan-modules-catalog';
+import { readModuleOverrides, switchesWithOverrides } from '@/lib/module-overrides';
+import { FREE_TIER } from '@/lib/free-tier';
 
 /**
  * Public menus refresh after the response: `revalidatePath` is refused while a
@@ -101,28 +103,63 @@ export async function applyModuleKeysForOwner(
 
 /**
  * The module write itself, inside the caller's transaction (the free plan
- * move flips `User.plan` and the switches together). Returns the owner's
- * businesses; the caller refreshes their public menus after commit.
+ * move flips `User.plan` and the switches together). Switches an admin pinned
+ * by hand (`moduleOverrides`, src/lib/module-overrides.ts) keep their value.
+ * Returns the owner's businesses; the caller refreshes their public menus
+ * after commit.
  */
 export async function applyModuleSwitchesInTx(
   tx: Prisma.TransactionClient,
   userId: string,
   keys: readonly string[],
 ): Promise<{ id: string; slug: string }[]> {
-  const switches = moduleSwitches(keys);
-  const list = await tx.restaurant.findMany({ where: { userId }, select: { id: true, slug: true } });
-  if (list.length === 0) return list;
-  const ids = list.map((r) => r.id);
-  await tx.restaurant.updateMany({
-    where: { id: { in: ids } },
-    // Turning the menu off also unpublishes it (same rule as the admin switch).
-    data: switches.menuEnabled ? switches : { ...switches, menuPublished: false },
+  const rows = await tx.restaurant.findMany({
+    where: { userId },
+    select: { id: true, slug: true, moduleOverrides: true },
   });
-  // Pulse AI off: pending drafts would keep showing in the inbox.
-  if (!switches.pulseAiEnabled) {
-    await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: ids } } } });
+  if (rows.length === 0) return [];
+  const plain = rows.filter((r) => Object.keys(readModuleOverrides(r.moduleOverrides)).length === 0);
+  const pinned = rows.filter((r) => !plain.includes(r));
+  const writes: { ids: string[]; switches: Record<PlanModuleField, boolean> }[] = [];
+  if (plain.length > 0) writes.push({ ids: plain.map((r) => r.id), switches: moduleSwitches(keys) });
+  for (const r of pinned) {
+    writes.push({ ids: [r.id], switches: switchesWithOverrides(keys, readModuleOverrides(r.moduleOverrides)) });
   }
-  return list;
+  for (const w of writes) {
+    await tx.restaurant.updateMany({
+      where: { id: { in: w.ids } },
+      // Turning the menu off also unpublishes it (same rule as the admin switch).
+      data: w.switches.menuEnabled ? w.switches : { ...w.switches, menuPublished: false },
+    });
+    // Pulse AI off: pending drafts would keep showing in the inbox.
+    if (!w.switches.pulseAiEnabled) {
+      await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: w.ids } } } });
+    }
+  }
+  return rows.map((r) => ({ id: r.id, slug: r.slug }));
+}
+
+/**
+ * The modules the owner's plan gives right now, for "Pakete döndür": the
+ * trial (every module but Google replies) while it runs, an active package
+ * that manages modules (+ card add-ons), or the free plan's (none). Null when
+ * nothing decides (a package that does not manage modules): the switch stays.
+ */
+export async function planModuleKeysFor(userId: string, now: Date = new Date()): Promise<string[] | null> {
+  const owner = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, trialEndsAt: true } });
+  if (!owner) return null;
+  if (trialStillRunning(owner.trialEndsAt, now) || (owner.plan === 'trial' && !owner.trialEndsAt)) {
+    return PLAN_MODULES.filter((m) => m.key !== 'googleReviews').map((m) => m.key);
+  }
+  const sub = await prisma.billingSubscription.findUnique({
+    where: { userId },
+    select: { status: true, source: true, addonModules: true, subscriptionPlan: { select: { modulesManaged: true, moduleKeys: true } } },
+  });
+  if (sub?.status === 'active' && sub.subscriptionPlan?.modulesManaged) {
+    return ownerModuleKeys(sub.subscriptionPlan.moduleKeys, sub.source === 'paynkolay' ? sub.addonModules : []);
+  }
+  if (owner.plan === 'free' || owner.plan === 'expired') return [...FREE_TIER.moduleKeys];
+  return null;
 }
 
 /**

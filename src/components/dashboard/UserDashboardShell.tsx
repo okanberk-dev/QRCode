@@ -62,6 +62,8 @@ interface DashboardUser {
    * replies left out). The free-plan banner does not offer these (§15.2).
    */
   modulesOn?: PlanModuleKey[];
+  /** What an unpaid trial end turns off, and the pinned modules that stay. */
+  lapseModules?: { closing: PlanModuleKey[]; kept: PlanModuleKey[] };
 }
 
 interface DashboardWorkspace {
@@ -830,6 +832,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
                 trialDaysLeft={trialDaysLeft}
                 businessCount={workspace?.locationCount ?? null}
                 modulesOn={user.modulesOn ?? null}
+                lapseModules={user.lapseModules ?? null}
               />
             )}
           {viewerMode && (
