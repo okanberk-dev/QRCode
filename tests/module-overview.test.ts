@@ -327,3 +327,64 @@ test('package paid during the trial: once the trial has ended the package applie
   assert.equal(o.trialDaysLeft, null);
   assert.equal(row(o, 'pulseAi').status, 'available');
 });
+
+test('a module already switched on in the business: "Kullanılıyor", nothing to buy', () => {
+  const free = { plan: 'free', trialEndsAt: null };
+  const o = buildModuleOverview(
+    input({ user: free, switchCoverage: { total: 1, on: { menu: 1, googleReviews: 1 } }, googleRepliesReady: true }),
+  );
+  const menu = row(o, 'menu');
+  assert.equal(menu.status, 'active');
+  assert.deepEqual(menu.activeIn, { on: 1, total: 1 });
+  assert.equal(menu.cta, null);
+  assert.equal(menu.note, null);
+  const google = row(o, 'googleReviews');
+  assert.equal(google.status, 'active');
+  assert.equal(google.cta, null);
+  assert.equal(google.note, null);
+  // Not switched on: unchanged.
+  assert.equal(row(o, 'loyalty').status, 'locked');
+  assert.equal(row(o, 'loyalty').cta?.kind, 'buy');
+  assert.equal(row(o, 'loyalty').activeIn, undefined);
+
+  // Google replies not open for this workspace yet: say so.
+  const gated = buildModuleOverview(input({ user: free, switchCoverage: { total: 1, on: { googleReviews: 1 } } }));
+  assert.equal(row(gated, 'googleReviews').status, 'active');
+  assert.match(row(gated, 'googleReviews').note ?? '', /Google erişimi açıldığında/);
+});
+
+test('switched on in some businesses: in use, the button stays for the rest', () => {
+  const o = buildModuleOverview(input({ ...cardSub('starter'), ownedBusinesses: 3, switchCoverage: { total: 3, on: { pulseAi: 1 } } }));
+  const pulse = row(o, 'pulseAi');
+  assert.equal(pulse.status, 'active');
+  assert.deepEqual(pulse.activeIn, { on: 1, total: 3 });
+  assert.equal(pulse.cta?.kind, 'buy');
+  assert.equal(pulse.note, 'Ekleyince tüm işletmelerinizde açılır.');
+  // On everywhere: nothing to buy.
+  const all = buildModuleOverview(input({ ...cardSub('starter'), ownedBusinesses: 2, switchCoverage: { total: 2, on: { pulseAi: 2 } } }));
+  assert.equal(row(all, 'pulseAi').status, 'active');
+  assert.equal(row(all, 'pulseAi').cta, null);
+});
+
+test('package, add-on and trial rows keep their own status when switched on', () => {
+  const on = { total: 1, on: { menu: 1, loyalty: 1, pulseAi: 1 } };
+  const card = buildModuleOverview(input({ ...cardSub('starter', ['loyalty']), switchCoverage: on }));
+  assert.equal(row(card, 'menu').status, 'included');
+  assert.equal(row(card, 'loyalty').status, 'addon');
+  const trial = buildModuleOverview(input({ switchCoverage: on }));
+  assert.equal(row(trial, 'pulseAi').status, 'trial');
+});
+
+test('team member: an in-use module has no button; partial coverage says the owner can add it', () => {
+  const full = buildModuleOverview(
+    input({ role: 'team', user: { plan: 'free', trialEndsAt: null }, switchCoverage: { total: 1, on: { menu: 1 } } }),
+  );
+  assert.equal(row(full, 'menu').status, 'active');
+  assert.equal(row(full, 'menu').cta, null);
+  assert.equal(row(full, 'menu').note, null);
+  const partial = buildModuleOverview(
+    input({ ...cardSub('starter'), role: 'team', ownedBusinesses: 2, switchCoverage: { total: 2, on: { pulseAi: 1 } } }),
+  );
+  assert.equal(row(partial, 'pulseAi').cta, null);
+  assert.match(row(partial, 'pulseAi').note ?? '', /İşletme sahibi ekleyebilir\.$/);
+});

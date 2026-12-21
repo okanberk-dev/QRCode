@@ -31,6 +31,7 @@ const STATUS: Record<ModuleRowStatus, { kind: BadgeKind; tr: string; en: string 
   included: { kind: 'ok', tr: 'Paketinizde', en: 'In your plan' },
   addon: { kind: 'dark', tr: 'Ek modül', en: 'Add-on' },
   trial: { kind: 'info', tr: 'Denemede açık', en: 'On during the trial' },
+  active: { kind: 'ok', tr: 'Kullanılıyor', en: 'In use' },
   available: { kind: 'off', tr: 'Eklenebilir', en: 'Can be added' },
   locked: { kind: 'off', tr: 'Kapalı', en: 'Off' },
   not_sold: { kind: 'off', tr: 'Paketinizde yok', en: 'Not in your plan' },
@@ -52,7 +53,18 @@ export function includedInLine(row: ModuleOverviewRow, isTr: boolean): string | 
 
 /** The module can be opened now (its page is usable). */
 export function isUsable(status: ModuleRowStatus): boolean {
-  return status === 'included' || status === 'addon' || status === 'trial';
+  return status === 'included' || status === 'addon' || status === 'trial' || status === 'active';
+}
+
+/** "İşletmenizde açık" / "3 işletmeden 1 tanesinde açık" for an `active` row. */
+export function activeInLine(row: ModuleOverviewRow, isTr: boolean): string | null {
+  const a = row.activeIn;
+  if (!a) return null;
+  if (a.on >= a.total) {
+    if (a.total > 1) return isTr ? 'Tüm işletmelerinizde açık' : 'On for all your businesses';
+    return isTr ? 'İşletmenizde açık' : 'On for your business';
+  }
+  return isTr ? `${a.total} işletmeden ${a.on} tanesinde açık` : `On for ${a.on} of ${a.total} businesses`;
 }
 
 /** Checkout and mail links are plain anchors (CLAUDE.md §44: never Next <Link> for the checkout route). */
