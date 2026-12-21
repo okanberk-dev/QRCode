@@ -86,6 +86,8 @@ interface BillingSummary {
   addons?: unknown;
   /** Free plan limits; null on other plans (status 'free'). */
   free?: { maxBusinesses: number } | null;
+  /** Module keys switched on in the businesses in use (an admin can turn one on by hand). */
+  modulesOn?: string[];
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
    *  'paynkolay' = owner paid a period by card (no auto-renewal).
    *  Stage 149 §38.229 — eski 'iyzico' enum slot kaldırıldı (provider iptal). */
@@ -180,6 +182,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   // Free plan (CLAUDE.md §15.2): an ended trial or card period moved the owner
   // to it; a stale subscription row may still name the old paid plan.
   const isFree = summary?.status === 'free';
+  const modulesOn = new Set(Array.isArray(summary?.modulesOn) ? summary.modulesOn : []);
   const planName = summary
     ? isFree
       ? (isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn)
@@ -479,7 +482,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           {/* Free plan (§15.2): what it covers and what is off until a plan is chosen. */}
           {isFree ? (
             <div className="mt-4 space-y-3">
-              <p className="text-[13px] leading-[1.5] text-[#525252]">{extrasCopy.freeLead}</p>
+              <p className="text-[13px] leading-[1.5] text-[#525252]">
+                {extrasCopy.freeLead(!modulesOn.has('externalPlatforms'))}
+              </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-[16px] bg-pn-canvas p-3.5">
                   <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
@@ -495,12 +500,22 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 <div className="rounded-[16px] bg-pn-canvas p-3.5">
                   <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeOff}</p>
                   <ul className="mt-2 space-y-1.5">
-                    {extrasCopy.freeOffItems.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-[12px] leading-[1.45] text-[#525252]">
-                        <Minus size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A3A3A3]" aria-hidden />
-                        {item}
-                      </li>
-                    ))}
+                    {extrasCopy.freeOffModules.map(({ key, label }) =>
+                      modulesOn.has(key) ? (
+                        // Already switched on in a business: not something to add.
+                        <li key={key} className="flex items-start gap-2 text-[12px] leading-[1.45] text-pn-ink">
+                          <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
+                          <span>
+                            {label} <span className="text-[#737373]">· {extrasCopy.freeOn}</span>
+                          </span>
+                        </li>
+                      ) : (
+                        <li key={key} className="flex items-start gap-2 text-[12px] leading-[1.45] text-[#525252]">
+                          <Minus size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A3A3A3]" aria-hidden />
+                          {label}
+                        </li>
+                      ),
+                    )}
                   </ul>
                 </div>
               </div>

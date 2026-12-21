@@ -77,7 +77,7 @@ export default function StaffCounterView({
       <main className="mx-auto max-w-[760px] space-y-3 px-4 pt-4" style={{ paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom) + 20px))' }}>
         {!moduleEnabled && (
           <AlertBanner kind="warn">
-            {tr ? 'Sadakat kartı bu işletmenin paketinde kapalı: kasa işlemi yapılamaz.' : 'The loyalty card is off in this business’s plan: no counter actions.'}
+            {tr ? 'Sadakat kartı bu işletmede kapalı: kasa işlemi yapılamaz.' : 'The loyalty card is off for this business: no counter actions.'}
           </AlertBanner>
         )}
         {moduleEnabled && !access.operate && (

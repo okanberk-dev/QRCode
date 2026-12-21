@@ -32,6 +32,7 @@ const STATUS: Record<ModuleRowStatus, { kind: BadgeKind; tr: string; en: string 
   addon: { kind: 'dark', tr: 'Ek modül', en: 'Add-on' },
   trial: { kind: 'info', tr: 'Denemede açık', en: 'On during the trial' },
   active: { kind: 'ok', tr: 'Kullanılıyor', en: 'In use' },
+  switched_off: { kind: 'off', tr: 'Kapalı', en: 'Off' },
   available: { kind: 'off', tr: 'Eklenebilir', en: 'Can be added' },
   locked: { kind: 'off', tr: 'Kapalı', en: 'Off' },
   not_sold: { kind: 'off', tr: 'Paketinizde yok', en: 'Not in your plan' },

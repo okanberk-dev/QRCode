@@ -109,6 +109,14 @@ function SummaryCard({ overview, locale }: { overview: ModuleOverview; locale: '
         }`;
       }
     }
+    const switchedOff = overview.rows.filter((r) => r.status === 'switched_off').length;
+    if (switchedOff > 0) {
+      body = `${body} ${
+        isTr
+          ? `Şu an ${switchedOff} modül işletmenizde kapalı.`
+          : `${switchedOff} ${switchedOff === 1 ? 'module is' : 'modules are'} off for your business right now.`
+      }`;
+    }
     action = owner
       ? overview.planName
         ? { label: isTr ? 'Faturalama' : 'Billing', href: billingHref }
@@ -190,6 +198,17 @@ function ModuleCard({ row, isTr }: { row: ModuleOverviewRow; isTr: boolean }) {
       break;
     case 'access_gated':
       price = isTr ? 'Ayrıca satılmaz' : 'Not sold separately';
+      break;
+    case 'switched_off':
+      // Still what the owner has: the package, the paid add-on or the trial.
+      if (row.offFrom === 'addon') {
+        price = row.priceLabel ?? (isTr ? 'Ek modül' : 'Add-on');
+        caption = isTr ? 'Ek modül olarak ödüyorsunuz' : 'You pay for it as an add-on';
+      } else if (row.offFrom === 'included') {
+        price = isTr ? 'Paketinize dahil' : 'Included in your plan';
+      } else {
+        price = isTr ? 'Denemede' : 'In the trial';
+      }
       break;
     case 'active': {
       const on = activeInLine(row, isTr) ?? (isTr ? 'İşletmenizde açık' : 'On for your business');

@@ -39,3 +39,38 @@ export function moduleSwitches(keys: readonly string[]): Record<PlanModuleField,
   return out;
 }
 
+
+/** Prisma select for a business's module switches (whether each module is on right now). */
+export const MODULE_SWITCH_SELECT = Object.fromEntries(PLAN_MODULES.map((m) => [m.field, true])) as Record<
+  PlanModuleField,
+  true
+>;
+
+/**
+ * The businesses whose switches count as "in use": the active ones, or all of
+ * them when none is active (a paused business keeps its old switches).
+ */
+export function businessesInUse<T extends { isActive?: boolean | null }>(list: readonly T[]): T[] {
+  const active = list.filter((b) => b.isActive === true);
+  return active.length > 0 ? active : [...list];
+}
+
+/** Per module, in how many of these businesses its switch is on (absent = none). */
+export function moduleSwitchCounts(
+  list: readonly Partial<Record<PlanModuleField, boolean | null>>[],
+): Partial<Record<PlanModuleKey, number>> {
+  const out: Partial<Record<PlanModuleKey, number>> = {};
+  for (const m of PLAN_MODULES) {
+    const on = list.filter((b) => b[m.field] === true).length;
+    if (on > 0) out[m.key] = on;
+  }
+  return out;
+}
+
+/** Modules switched on in at least one of the businesses in use, catalogue order. */
+export function modulesOnInUse(
+  list: readonly (Partial<Record<PlanModuleField, boolean | null>> & { isActive?: boolean | null })[],
+): PlanModuleKey[] {
+  const counts = moduleSwitchCounts(businessesInUse(list));
+  return PLAN_MODULES.filter((m) => (counts[m.key] ?? 0) > 0).map((m) => m.key);
+}

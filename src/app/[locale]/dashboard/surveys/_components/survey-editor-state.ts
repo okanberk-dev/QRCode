@@ -632,10 +632,10 @@ const STALE_MESSAGE = {
 } as const;
 
 /** Turkish text for `surveys_disabled` (same as survey-owner-ui.ts). */
-const SURVEYS_DISABLED_TR = 'Anketler bu işletmenin paketinde kapalı.';
+const SURVEYS_DISABLED_TR = 'Anketler bu işletmede kapalı.';
 
 const EN_ERRORS: Record<string, string> = {
-  surveys_disabled: "Surveys are turned off in this business's plan.",
+  surveys_disabled: "Surveys are off for this business.",
   rate_limit: 'Too many requests. Please wait a moment and try again.',
   question_locked: "A question that already has responses can't change its type, and its answered options can't change or be removed.",
   invalid_options: 'Multiple-choice questions need 2–6 different options.',

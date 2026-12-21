@@ -32,6 +32,7 @@ import MemberAuditTimeline from '@/components/admin/MemberAuditTimeline';
 import MemberBillingModal from '@/components/admin/MemberBillingModal';
 import MemberActivationPanel from '@/components/admin/MemberActivationPanel';
 import MemberSupportPanel from '@/components/admin/MemberSupportPanel';
+import MemberModulesPanel from '@/components/admin/MemberModulesPanel';
 import MemberRecentFeedbacksPanel from '@/components/admin/MemberRecentFeedbacksPanel';
 import ImpersonateButton from '@/components/admin/ImpersonateButton';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
@@ -415,6 +416,13 @@ export default function MemberDetailClient({
             <p className="text-[12px] text-[#737373]">Girişler, e-posta, platform linkleri, Google ve ödemeler</p>
           </div>
           <MemberSupportPanel userId={id} />
+        </section>
+        <section className="bz-card mb-4 p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-[15px] font-medium text-pn-ink">Modüller</h3>
+            <p className="text-[12px] text-[#737373]">Paket, ek modül ve işletmelerdeki şalterler</p>
+          </div>
+          <MemberModulesPanel userId={id} onManage={() => setActiveTab('restaurants')} />
         </section>
         {/* CLAUDE.md §38.93 (Stage A1) — admin tier owner pulse:
             Activation snapshot + Recent feedbacks aggregate. Drill-down per

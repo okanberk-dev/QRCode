@@ -12,6 +12,8 @@
 // Her kural fail-soft: bir kural fırlatırsa diğerleri devam eder.
 
 import { prisma } from '@/lib/prisma';
+import { MODULE_SWITCH_SELECT, modulesOnInUse } from '@/lib/plan-modules-catalog';
+
 import {
   alreadySent,
   recordSent,
@@ -45,6 +47,11 @@ export interface LifecycleUserContext {
   subscription?: MailSubscription | null;
   /** Active businesses of the owner; the suggested plan must cover them. */
   businessCount?: number;
+  /**
+   * Modules switched on in the owner's active businesses. On the free Genel
+   * plan such a switch stays (an admin turned it on): never offer it again.
+   */
+  modulesOn?: readonly string[];
 }
 
 export interface LifecycleRestaurantContext {
@@ -232,7 +239,10 @@ export async function applyLifecycleRules(
         user.businessCount ?? 1,
         user.locale,
         await loadModulePrices(),
-        (sub?.ownerModuleKeys ?? sub?.plan?.moduleKeys ?? []) as string[],
+        [
+          ...((sub?.ownerModuleKeys ?? sub?.plan?.moduleKeys ?? []) as string[]),
+          ...(onFreeGenel ? user.modulesOn ?? [] : []),
+        ],
       );
     } catch (err) {
       console.error('[lifecycle-emails] plan list unavailable', {
@@ -389,7 +399,7 @@ export async function buildLifecycleContexts(
       locale: true,
       createdAt: true,
       // Durdurulmuş işletme için "QR'ını indir" hatırlatması anlamsız.
-      restaurants: { where: { isActive: true }, select: { id: true, name: true } },
+      restaurants: { where: { isActive: true }, select: { id: true, name: true, ...MODULE_SWITCH_SELECT } },
     },
   });
 
@@ -450,6 +460,7 @@ export async function buildLifecycleContexts(
           createdAt: u.createdAt,
           subscription: subscriptionByUser.get(u.id) ?? null,
           businessCount: u.restaurants.length,
+          modulesOn: modulesOnInUse(u.restaurants),
         },
         restaurant: {
           id: r.id,

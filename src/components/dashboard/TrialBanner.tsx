@@ -8,6 +8,8 @@ import { renewalDaysLeft } from '@/lib/billing/owner-plan-view';
 import { afterLapseSentence } from '@/lib/free-tier';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { parseAddonModulesParam } from '@/lib/module-addons';
+import { freePlanBannerCopy } from '@/lib/free-plan-banner';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Panel top banner for the workspace owner (never for team members, they
@@ -19,7 +21,9 @@ import { parseAddonModulesParam } from '@/lib/module-addons';
  *   charge, so in the last 7 days it asks to extend and links straight to
  *   the checkout for the same plan, cycle, extra businesses and add-on
  *   modules (a renewal never drops a paid add-on, CLAUDE.md §15.2);
- * - free plan: a slim reminder of what is off, linking to the pricing page.
+ * - free plan: a slim reminder of the modules that are still off (never one
+ *   already switched on in a business, src/lib/free-plan-banner.ts), linking
+ *   to the Modüller page.
  * ≤3 days uses the danger tone.
  *
  * Dismiss: localStorage `bz_<kind>_banner_dismissed_${YYYY-MM-DD}` — back the
@@ -55,6 +59,7 @@ export default function TrialBanner({
   plan,
   trialDaysLeft,
   businessCount,
+  modulesOn = null,
 }: {
   locale: Locale;
   /** `User.plan` of the owner: 'trial', 'free', or the paid cycle ('monthly' | 'yearly'). */
@@ -62,6 +67,8 @@ export default function TrialBanner({
   trialDaysLeft: number | null;
   /** The owner's businesses, for "what happens after the trial"; null = unknown. */
   businessCount?: number | null;
+  /** Free plan: modules already switched on in a business; null = unknown. */
+  modulesOn?: readonly PlanModuleKey[] | null;
 }) {
   const isTr = locale === 'tr';
   const isTrial = plan === 'trial';
@@ -133,6 +140,7 @@ export default function TrialBanner({
 
   if (isFree) {
     if (dismissed) return null;
+    const copy = freePlanBannerCopy(modulesOn, isTr ? 'tr' : 'en');
     return (
       <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">
         {/* Slim, informational: the free plan is a normal state, not a warning. */}
@@ -142,19 +150,16 @@ export default function TrialBanner({
         >
           <Sparkles size={16} className="shrink-0 text-pn-olive" aria-hidden="true" />
           <span className="min-w-0 flex-1 leading-snug">
-            <span className="font-medium">
-              {isTr
-                ? 'Ücretsiz Genel paketi kullanıyorsunuz: yorumlar yalnız Google\'a yönlendirilir.'
-                : 'You are on the free General plan: reviews go to Google only.'}
-            </span>{' '}
-            <span className="hidden text-white/60 sm:inline">
-              {isTr
-                ? 'Menü, Pulse AI, sadakat kartı ve diğer platformları tek tek ekleyebilirsiniz.'
-                : 'Add the menu, Pulse AI, the loyalty card and other platforms one by one.'}
-            </span>
+            <span className="font-medium">{copy.lead}</span>
+            {copy.detail && (
+              <>
+                {' '}
+                <span className="hidden text-white/60 sm:inline">{copy.detail}</span>
+              </>
+            )}
           </span>
           <Link href={`/${locale}/dashboard/modules`} className={ctaClass}>
-            {isTr ? 'Modül ekle' : 'Add modules'}
+            {copy.cta}
           </Link>
           {closeButton}
         </div>

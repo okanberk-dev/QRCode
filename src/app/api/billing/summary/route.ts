@@ -5,7 +5,8 @@ import { resolveOwnerUserId } from '@/lib/panel-access';
 import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
 import { FREE_PLAN, FREE_TIER, freeTierCoveredBusinesses } from '@/lib/free-tier';
-import { normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+import { MODULE_SWITCH_SELECT, modulesOnInUse, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
+
 import { openRenewalFor } from '@/lib/billing/card-api';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { summaryPaymentMethod } from '@/lib/billing/owner-guard';
@@ -68,7 +69,7 @@ async function handleGET(req: NextRequest) {
     // src/lib/plan-limits.ts) + whether its menu is published.
     prisma.restaurant.findMany({
       where: { userId },
-      select: { id: true, menuPublished: true },
+      select: { id: true, menuPublished: true, isActive: true, ...MODULE_SWITCH_SELECT },
     }),
   ]);
 
@@ -240,6 +241,8 @@ async function handleGET(req: NextRequest) {
         : null,
       extraBusinesses: isFree ? 0 : subscription?.extraBusinesses ?? 0,
       addons,
+      // Modules switched on in the businesses in use right now (an admin can turn one on by hand).
+      modulesOn: modulesOnInUse(restaurants),
       // §44 — 'paynkolay' = owner paid a period by card (UI shows
       // "Süreyi uzat"); 'manual' = admin-managed.
       source: subscription?.source ?? null,

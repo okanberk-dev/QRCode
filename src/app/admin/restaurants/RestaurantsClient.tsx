@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import type { RestaurantFeatureKey } from '@/lib/restaurant-features';
 import { Plus, Store, Loader2, ToggleLeft, ToggleRight, Search, X, Info, MapPin, UtensilsCrossed, Link2, MoreHorizontal, Star, ExternalLink, Download, Settings2, Pencil, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -71,22 +72,19 @@ interface Owner {
 }
 
 // Stage A5 §38.97 — bulk feature override (CLAUDE.md §5.2 master flags).
-// 6 boolean field; UI adapt'i feature-access endpoint label'larıyla parite.
-type FeatureKey =
-  | 'googleReviewManagementEnabled'
-  | 'pulseAiEnabled'
-  | 'menuEnabled'
-  | 'menuPublished'
-  | 'aiAnalyticsEnabled'
-  | 'externalPlatformsEnabled';
+// Every switch the bulk API takes (RESTAURANT_FEATURE_KEYS), same labels as
+// the business detail page.
+type FeatureKey = RestaurantFeatureKey;
 
 const FEATURE_OPTIONS: Array<{ key: FeatureKey; label: string; hint: string }> = [
   { key: 'googleReviewManagementEnabled', label: 'Google yorum yönetimi', hint: 'Google yorumlarını listeleme + AI cevap taslağı' },
-  { key: 'pulseAiEnabled', label: 'Pulse AI', hint: 'Otomatik yanıt taslakları + tema çıkarımı' },
+  { key: 'pulseAiEnabled', label: 'Pulse AI', hint: 'Yorumlara AI yanıt taslağı (sahip isteyince)' },
   { key: 'menuEnabled', label: 'Menü düzenleme', hint: 'Owner menü ekleyip yayınlayabilir' },
   { key: 'menuPublished', label: 'Menü yayında', hint: 'Müşterilere açık menü sayfası yayında' },
   { key: 'aiAnalyticsEnabled', label: 'AI analitik', hint: 'Yorum temaları + haftalık AI özeti' },
   { key: 'externalPlatformsEnabled', label: 'Dış platformlar', hint: 'Yemeksepeti / Getir / Trendyol / Tripadvisor / Yelp / Foursquare ...' },
+  { key: 'surveysEnabled', label: 'Anketler', hint: 'Anket oluşturma ve yayındaki anket linkleri' },
+  { key: 'loyaltyEnabled', label: 'Sadakat kartı', hint: 'Program, kasa ekranı ve müşteri kart sayfaları' },
 ];
 
 interface RestaurantsClientProps {

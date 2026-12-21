@@ -70,8 +70,8 @@ function describeAiSettingsError(code: unknown, isTr: boolean): string {
   switch (code) {
     case "pulse_ai_disabled_by_admin":
       return isTr
-        ? "Pulse AI bu işletmenin paketinde kapalı."
-        : "Pulse AI is off in this business's plan.";
+        ? "Pulse AI bu işletmede kapalı."
+        : "Pulse AI is off for this business.";
     case "not_found":
       return isTr ? "İşletme bulunamadı." : "Business not found.";
     case "invalid_tone":

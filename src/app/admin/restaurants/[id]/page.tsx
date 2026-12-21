@@ -12,6 +12,8 @@ import { getSectorPlatforms } from '@/lib/sector-platforms';
 import { SECTORS } from '@/lib/sectors';
 import { MENU_DESIGNS, countOverrides, designIdOf, readMenuDesign, type MenuDesign } from '@/lib/menu-design';
 import { formatStampInTimeZone } from '@/lib/timezone';
+import { moduleSource, type ModuleOverview, type ModuleSource } from '@/lib/module-overview';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 interface Owner {
   id: string;
@@ -138,6 +140,33 @@ export default function RestaurantDetailPage() {
   const [siblings, setSiblings] = useState<Array<{ id: string; name: string; isActive: boolean }>>([]);
 
   const ownerUserId = meta?.user?.id ?? null;
+  // The owner's package, add-ons and trial (superadmin only; 403 elsewhere →
+  // the switches show without a source): where each switch below comes from.
+  const [ownerModules, setOwnerModules] = useState<ModuleOverview | null>(null);
+  useEffect(() => {
+    if (!ownerUserId) {
+      setOwnerModules(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/admin/members/${encodeURIComponent(ownerUserId)}/modules`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (!cancelled) setOwnerModules(body && Array.isArray(body.rows) ? (body as ModuleOverview) : null);
+      })
+      .catch(() => {
+        /* the switches work without it */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerUserId]);
+  const sourceOf = (key: PlanModuleKey): ModuleSource | null => {
+    const row = ownerModules?.rows.find((r) => r.key === key);
+    return row ? moduleSource(row) : null;
+  };
+  const ownerPlanName = ownerModules?.planName ?? null;
+
   useEffect(() => {
     if (!ownerUserId) {
       setSiblings([]);
@@ -830,8 +859,18 @@ export default function RestaurantDetailPage() {
               <p className="text-[13px] font-medium text-[#737373]">Paket Özellikleri</p>
               <h3 className="mt-0.5 text-[16px] font-medium text-pn-ink">Gelişmiş özellik yönetimi</h3>
               <p className="mt-1 text-[12px] leading-relaxed text-[#737373]">
-                Bu şalterler ileride abonelik paketlerine bağlanacak işletme bazlı yetkileri yönetir.
+                Bu işletmenin modül şalterleri. Her şalterin yanında modülü sahibin paketinin, ek modülünün ya da
+                denemesinin açıp açmadığı yazar.
               </p>
+              {ownerModules && (
+                <p className="mt-2 text-[12px] leading-relaxed text-pn-ink">
+                  {ownerModules.planManagesModules
+                    ? `${ownerPlanName ?? 'Sahibin'} paketi bu şalterleri yönetir: ödeme, paket değişikliği ya da yeni işletmede pakete göre yeniden ayarlanır. Elle yaptığınız değişiklik o zamana kadar geçerlidir.`
+                    : ownerModules.isTrial
+                      ? 'Deneme sürüyor: deneme bitince şalterler ödenen pakete, ödeme yoksa ücretsiz Genel pakete göre yeniden ayarlanır.'
+                      : 'Sahibin paketi şalterleri yönetmiyor: burada açtığınız modül açık kalır ve sahibin Modüller sayfasında "Kullanılıyor" görünür.'}
+                </p>
+              )}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -861,15 +900,19 @@ export default function RestaurantDetailPage() {
             checked={formData.googleReviewManagementEnabled}
             loading={featureSaving === 'googleReviewManagementEnabled'}
             onChange={(next) => saveFeatureSetting({ googleReviewManagementEnabled: next })}
+            source={sourceOf('googleReviews')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<Sparkles size={17} strokeWidth={2.2} />}
             eyebrow="Pulse AI"
             title="Pulse AI kullanımı"
-            description="Owner panelindeki manuel/otomatik AI yanıt taslakları ve Google AI yardımcıları."
+            description="Owner panelindeki AI yanıt taslakları (sahip isteyince) ve Google AI yardımcıları."
             checked={pulseAiEnabled}
             loading={featureSaving === 'pulseAiEnabled'}
             onChange={(next) => saveFeatureSetting({ pulseAiEnabled: next })}
+            source={sourceOf('pulseAi')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<UtensilsCrossed size={17} strokeWidth={2.2} />}
@@ -879,6 +922,8 @@ export default function RestaurantDetailPage() {
             checked={menuEnabled}
             loading={featureSaving === 'menuEnabled'}
             onChange={(next) => saveFeatureSetting({ menuEnabled: next })}
+            source={sourceOf('menu')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<BarChart3 size={17} strokeWidth={2.2} />}
@@ -888,6 +933,8 @@ export default function RestaurantDetailPage() {
             checked={aiAnalyticsEnabled}
             loading={featureSaving === 'aiAnalyticsEnabled'}
             onChange={(next) => saveFeatureSetting({ aiAnalyticsEnabled: next })}
+            source={sourceOf('aiAnalytics')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<Globe size={17} strokeWidth={2.2} />}
@@ -897,6 +944,8 @@ export default function RestaurantDetailPage() {
             checked={externalPlatformsEnabled}
             loading={featureSaving === 'externalPlatformsEnabled'}
             onChange={(next) => saveFeatureSetting({ externalPlatformsEnabled: next })}
+            source={sourceOf('externalPlatforms')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<ClipboardList size={17} strokeWidth={2.2} />}
@@ -906,6 +955,8 @@ export default function RestaurantDetailPage() {
             checked={surveysEnabled}
             loading={featureSaving === 'surveysEnabled'}
             onChange={(next) => saveFeatureSetting({ surveysEnabled: next })}
+            source={sourceOf('surveys')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={<Gift size={17} strokeWidth={2.2} />}
@@ -915,6 +966,8 @@ export default function RestaurantDetailPage() {
             checked={loyaltyEnabled}
             loading={featureSaving === 'loyaltyEnabled'}
             onChange={(next) => saveFeatureSetting({ loyaltyEnabled: next })}
+            source={sourceOf('loyalty')}
+            planName={ownerPlanName}
           />
           <FeatureToggleCard
             icon={menuPublished ? <Eye size={17} strokeWidth={2.2} /> : <EyeOff size={17} strokeWidth={2.2} />}
@@ -1322,6 +1375,8 @@ function FeatureToggleCard({
   loading,
   disabled,
   onChange,
+  source = null,
+  planName = null,
 }: {
   icon: ReactNode;
   eyebrow: string;
@@ -1331,7 +1386,31 @@ function FeatureToggleCard({
   loading?: boolean;
   disabled?: boolean;
   onChange: (next: boolean) => void;
+  /** What opens the module for the owner (package / add-on / trial / nothing); null = unknown. */
+  source?: ModuleSource | null;
+  planName?: string | null;
 }) {
+  const sourceLabel =
+    source === 'plan'
+      ? planName
+        ? `${planName} paketinde`
+        : 'Pakette'
+      : source === 'addon'
+        ? 'Ek modül'
+        : source === 'trial'
+          ? 'Denemede'
+          : source === 'none'
+            ? 'Pakette yok'
+            : null;
+  // The switch and the owner's plan disagree: say which way.
+  const mismatch =
+    source == null
+      ? null
+      : checked && source === 'none'
+        ? 'Paket açmıyor; elle açık.'
+        : !checked && source !== 'none'
+          ? 'Sahibin hakkı var ama bu işletmede kapalı.'
+          : null;
   return (
     <div
       className={`rounded-[24px] border p-4 transition-colors ${
@@ -1351,6 +1430,14 @@ function FeatureToggleCard({
             <p className="text-[13px] font-medium text-[#737373]">{eyebrow}</p>
             <p className="mt-1 text-[14px] font-medium text-pn-ink">{title}</p>
             <p className="mt-1 text-[12px] leading-relaxed text-[#737373]">{description}</p>
+            {sourceLabel && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                <span className="rounded-full bg-white px-2 py-0.5 font-medium text-pn-ink ring-1 ring-pn-line">
+                  {sourceLabel}
+                </span>
+                {mismatch && <span className="text-[#B45309]">{mismatch}</span>}
+              </p>
+            )}
           </div>
         </div>
         <APSwitch
