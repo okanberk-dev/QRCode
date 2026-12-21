@@ -60,6 +60,7 @@ export default function TrialBanner({
   trialDaysLeft,
   businessCount,
   modulesOn = null,
+  lapseModules = null,
 }: {
   locale: Locale;
   /** `User.plan` of the owner: 'trial', 'free', or the paid cycle ('monthly' | 'yearly'). */
@@ -69,6 +70,8 @@ export default function TrialBanner({
   businessCount?: number | null;
   /** Free plan: modules already switched on in a business; null = unknown. */
   modulesOn?: readonly PlanModuleKey[] | null;
+  /** Trial: the modules its end turns off and the pinned ones that stay; null = unknown. */
+  lapseModules?: { closing: readonly PlanModuleKey[]; kept?: readonly PlanModuleKey[] } | null;
 }) {
   const isTr = locale === 'tr';
   const isTrial = plan === 'trial';
@@ -189,7 +192,7 @@ export default function TrialBanner({
   // What happens after the trial, for the owner's business count (§15.2).
   const detail = isTrial
     ? businessCount != null
-      ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en')
+      ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en', lapseModules)
       : isTr
         ? 'Deneme bitince hesabınız ücretsiz Genel pakette devam eder; modülleri tek tek eklersiniz, verileriniz silinmez.'
         : 'When the trial ends, your account continues on the free General plan; you add modules one by one and your data is not deleted.'

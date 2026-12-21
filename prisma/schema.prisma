@@ -208,6 +208,10 @@ model Restaurant {
   // Admin / plan master switch for the loyalty card module (CLAUDE.md §60).
   // Default true — trial and existing owners can set up a card.
   loyaltyEnabled                Boolean @default(true) @map("loyalty_enabled")
+  // Module switches an admin set by hand ({ "menu": true, "loyalty": false }).
+  // A plan, the free plan or the trial end never rewrites a pinned switch
+  // (src/lib/module-overrides.ts, CLAUDE.md §15.2); NULL = none.
+  moduleOverrides               Json?   @map("module_overrides")
   // Set when a superadmin pauses the restaurant (detail form or bulk
   // "Duraklat"). While true the owner can no longer flip `isActive` back on
   // from Settings → Durum — before this flag an admin pause lasted only until

@@ -16,6 +16,8 @@
  */
 import * as Sentry from '@sentry/nextjs';
 import { prisma } from '@/lib/prisma';
+import { MODULE_SWITCH_SELECT } from '@/lib/plan-modules-catalog';
+import { modulesClosingOn, modulesPinnedOn } from '@/lib/module-overrides';
 import { isFreeBasePlanRow } from '@/lib/plan-catalog';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
@@ -111,7 +113,15 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
         // An account scheduled for deletion gets no lifecycle mail (§38.197).
         scheduledDeletionAt: null,
       },
-      select: { id: true, email: true, name: true, locale: true, _count: { select: { restaurants: true } } },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        locale: true,
+        _count: { select: { restaurants: true } },
+        // What turns off if the period lapses (the free plan; pinned switches stay).
+        restaurants: { select: { isActive: true, moduleOverrides: true, ...MODULE_SWITCH_SELECT } },
+      },
     });
     const userById = new Map(users.map((u) => [u.id, u]));
 
@@ -186,6 +196,7 @@ export async function runPlanEndingReminders(now: Date = new Date()): Promise<Pl
           cycle,
           renewUrl,
           businessCount: user._count.restaurants,
+          lapseModules: { closing: modulesClosingOn(user.restaurants, []), kept: modulesPinnedOn(user.restaurants) },
           variant,
         });
 

@@ -160,6 +160,8 @@ export interface RenewalMailer {
       savedCardLast4: string | null;
       /** The owner's businesses: the mail says what an unpaid lapse means for them (afterLapseSentence). */
       businessCount?: number | null;
+      /** Modules on now that a lapse turns off, and the pinned ones that stay. */
+      lapseModules?: { closing: string[]; kept: string[] } | null;
     },
   ): Promise<boolean>;
   periodEnded(to: MailTarget, v: { planName: string; pricingUrl: string }): Promise<boolean>;
@@ -988,6 +990,7 @@ export async function runRenewalTick(deps: RenewalDeps): Promise<RenewalTickSumm
             renewUrl: renewLinkFor(siteUrl, locale, r),
             savedCardLast4: ctx.savedCard?.last4 ?? null,
             businessCount: ctx.user.businessCount ?? null,
+            lapseModules: ctx.user.lapseModules ?? null,
           },
         );
         if (sent) summary.mailed += 1;

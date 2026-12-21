@@ -42,7 +42,7 @@ function stateOf(row: ModuleOverviewRow): { kind: BadgeKind; label: string } {
 function planLine(o: ModuleOverview): string {
   const plan = o.planName ? `${o.planName} paketi` : 'Paket yok';
   if (o.planManagesModules) {
-    return `${plan}. Paket modülleri yönetir: ödeme, paket değişikliği ya da yeni işletmede şalterler pakete göre yeniden ayarlanır.`;
+    return `${plan}. Paket modülleri yönetir: ödeme, paket değişikliği ya da yeni işletmede şalterler pakete göre yeniden ayarlanır; işletme sayfasında elle sabitlenen şalterler korunur.`;
   }
   if (o.isTrial) {
     const days = o.trialDaysLeft != null ? ` (${o.trialDaysLeft} gün kaldı)` : '';

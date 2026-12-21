@@ -30,6 +30,7 @@ import { siteIcons } from '@/lib/root-metadata';
 // provider lives here instead of the root layout — public pages don't ship it.
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { modulesOnInUse } from '@/lib/plan-modules-catalog';
+import { modulesClosingOn, modulesPinnedOn } from '@/lib/module-overrides';
 import '@/components/panel/pano/pano.css';
 
 export const dynamic = 'force-dynamic';
@@ -270,6 +271,8 @@ export default async function DashboardLayout({
   // Modules switched on in the active businesses (same count as the Modüller
   // page's "Kullanılıyor"); the free-plan banner does not offer them (§15.2).
   const modulesOn = modulesOnInUse(allRestaurants).filter((key) => key !== 'googleReviews');
+  // What an unpaid trial end turns off (the free plan keeps pinned switches only).
+  const lapseModules = { closing: modulesClosingOn(allRestaurants, []), kept: modulesPinnedOn(allRestaurants) };
   // Cmd+K palette list — what `GET /api/restaurants` returned to it on every
   // open: active businesses in scope, newest first, at most 20.
   const paletteRestaurants = allRestaurants
@@ -331,6 +334,7 @@ export default async function DashboardLayout({
         trialEndsAt: user.trialEndsAt?.toISOString() || null,
         planName,
         modulesOn,
+        lapseModules,
       }}
       workspace={{
         primaryName: restaurants[0]?.name ?? null,

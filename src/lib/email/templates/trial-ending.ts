@@ -33,6 +33,11 @@ export interface TrialEndingParams {
    * plan cards. The sender loads them; empty = no list.
    */
   modules?: readonly { name: string; price: string }[];
+  /**
+   * Module keys that are on now and turn off at the trial end (modulesClosingOn).
+   * The price list names only these; undefined = every module sold.
+   */
+  closingModules?: readonly string[];
 }
 
 export async function renderTrialEnding(
@@ -76,7 +81,7 @@ export async function renderTrialEnding(
     statAi: 'Pulse AI yanıtı',
     plansEyebrow: 'Modül fiyatları (aylık)',
     featuredBadge: 'Önerilen',
-    carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: deneme sonuna kadar tüm modüller açık kalır, seçtiğiniz modüllerin dönemi deneme bitince başlar.',
+    carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: açık modülleriniz deneme sonuna kadar açık kalır, seçtiğiniz modüllerin dönemi deneme bitince başlar.',
     paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
     dataNote: 'Deneme bitince hesabınız ücretsiz Genel pakette (yalnız Google) tüm işletmelerinizle devam eder; eklemediğiniz modüller kapanır. Verileriniz silinmez.',
     cta: 'Modülleri seç →',
@@ -92,7 +97,7 @@ export async function renderTrialEnding(
     statAi: 'Pulse AI replies',
     plansEyebrow: 'Module prices (monthly)',
     featuredBadge: 'Recommended',
-    carryNote: 'Pay now and you keep your remaining trial days: every module stays on until the trial ends, and the period of the modules you pick starts then.',
+    carryNote: 'Pay now and you keep your remaining trial days: the modules you have on stay on until the trial ends, and the period of the modules you pick starts then.',
     paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
     dataNote: 'After the trial, your account continues on the free General plan (Google only) with all your businesses; modules you have not added turn off. Your data is kept.',
     cta: 'Pick modules →',

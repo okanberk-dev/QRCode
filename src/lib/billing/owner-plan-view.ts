@@ -4,11 +4,13 @@
  * Used by the billing card's plan picker and the panel renewal banner.
  *
  * Plan modules (CLAUDE.md §5.2): a plan that manages modules turns every
- * module it does not list off on all of the owner's businesses. Data is never
- * deleted; the impact line only names what stops working. A plan with an empty
- * `moduleKeys` does not manage modules, so it changes nothing.
+ * module it does not list off on all of the owner's businesses (except the
+ * switches an admin pinned). Data is never deleted; the impact line only names
+ * what stops working. A plan with an empty `moduleKeys` does not manage
+ * modules, so it changes nothing; Genel (free base) manages them with none.
  */
 import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { billingText } from './billing-copy';
 import type { BillingLocale } from './billing-format';
 
@@ -25,8 +27,11 @@ export type InUseModule = 'loyalty' | 'menu' | 'surveys';
 export interface PlanFit {
   /** The plan covers fewer businesses than the owner has (not selectable). */
   tooSmall: boolean;
-  /** Modules the owner uses today that this plan would turn off. */
-  lostModules: Array<{ key: InUseModule; count: number }>;
+  /**
+   * Modules on today that this plan would turn off; `count` = what is in use
+   * (loyalty members, published menus, live surveys), null for the others.
+   */
+  lostModules: Array<{ key: PlanModuleKey; count: number | null }>;
 }
 
 const IN_USE: ReadonlyArray<{ key: InUseModule; count: (u: WorkspaceUsage) => number }> = [
@@ -35,31 +40,49 @@ const IN_USE: ReadonlyArray<{ key: InUseModule; count: (u: WorkspaceUsage) => nu
   { key: 'surveys', count: (u) => u.activeSurveys },
 ];
 
+/**
+ * What choosing `plan` would mean. A plan manages modules when it lists some,
+ * or when it is Genel (the free base plan, none included). With `modules`
+ * (summary `modulesOn` / `modulesPinned` and the add-ons the checkout keeps),
+ * every module on today that the plan, a kept add-on or an admin pin does not
+ * keep is named; without it only the three modules with usage counts are.
+ */
 export function planFit(
-  plan: { moduleKeys: readonly string[]; maxBusinesses: number | null },
+  plan: { moduleKeys: readonly string[]; maxBusinesses: number | null; freeBase?: boolean },
   usage: WorkspaceUsage | null | undefined,
+  modules?: { on?: readonly string[] | null; keptAddons?: readonly string[]; pinned?: readonly string[] | null },
 ): PlanFit {
   if (!usage) return { tooSmall: false, lostModules: [] };
   const tooSmall = plan.maxBusinesses != null && usage.businessCount > plan.maxBusinesses;
-  const lostModules =
-    plan.moduleKeys.length === 0
-      ? []
-      : IN_USE.filter((m) => m.count(usage) > 0 && !plan.moduleKeys.includes(m.key)).map((m) => ({
-          key: m.key,
-          count: m.count(usage),
-        }));
+  const manages = plan.moduleKeys.length > 0 || plan.freeBase === true;
+  if (!manages) return { tooSmall, lostModules: [] };
+  const keep = new Set([...plan.moduleKeys, ...(modules?.keptAddons ?? []), ...(modules?.pinned ?? [])]);
+  const countOf = (key: PlanModuleKey): number | null => {
+    const m = IN_USE.find((x) => x.key === key);
+    return m ? m.count(usage) : null;
+  };
+  const lostModules = modules?.on
+    ? PLAN_MODULES.filter((m) => modules.on!.includes(m.key) && !keep.has(m.key)).map((m) => ({
+        key: m.key,
+        count: countOf(m.key),
+      }))
+    : IN_USE.filter((m) => m.count(usage) > 0 && !keep.has(m.key)).map((m) => ({ key: m.key, count: m.count(usage) }));
   return { tooSmall, lostModules };
 }
 
-/** "Bu pakette kapanır: Sadakat kartı (124 üye), Anketler (2 yayında)"; '' when nothing turns off. */
+/** "Bu pakette kapanır: Sadakat kartı (124 üye), Pulse AI"; '' when nothing turns off. */
 export function lostModulesLine(lost: PlanFit['lostModules'], locale: BillingLocale): string {
   if (lost.length === 0) return '';
   const numberLocale = locale === 'en' ? 'en-US' : 'tr-TR';
   const parts = lost.map(({ key, count }) => {
-    const n = count.toLocaleString(numberLocale);
-    if (key === 'loyalty') return billingText(count === 1 ? 'picker.lossLoyaltyOne' : 'picker.lossLoyalty', locale, { count: n });
-    if (key === 'menu') return billingText('picker.lossMenu', locale, { count: n });
-    return billingText('picker.lossSurveys', locale, { count: n });
+    if (count != null && count > 0) {
+      const n = count.toLocaleString(numberLocale);
+      if (key === 'loyalty') return billingText(count === 1 ? 'picker.lossLoyaltyOne' : 'picker.lossLoyalty', locale, { count: n });
+      if (key === 'menu') return billingText('picker.lossMenu', locale, { count: n });
+      if (key === 'surveys') return billingText('picker.lossSurveys', locale, { count: n });
+    }
+    const m = PLAN_MODULES.find((x) => x.key === key);
+    return m ? (locale === 'en' ? m.en : m.tr) : key;
   });
   return billingText('picker.loses', locale, { list: parts.join(', ') });
 }

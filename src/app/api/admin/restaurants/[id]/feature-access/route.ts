@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import * as Sentry from '@sentry/nextjs';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { withModuleOverrides } from '@/lib/module-overrides';
+import { planModuleKeysFor } from '@/lib/plan-modules';
+
 import { getAdminFromRequest } from '@/lib/auth';
 import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
@@ -12,6 +17,8 @@ import {
   RESTAURANT_FEATURE_SELECT,
   type RestaurantFeatureKey,
 } from '@/lib/restaurant-features';
+
+const PLAN_MODULE_KEYS = PLAN_MODULES.map((m) => m.key) as [PlanModuleKey, ...PlanModuleKey[]];
 
 // §38.78 — Zod `.strict()` schema (CLAUDE.md §28.3 high-risk admin destructive
 // disipline). Mass assignment kapatıcı: schema dışı field'lar 400 ile reddedilir.
@@ -26,6 +33,8 @@ const PatchSchema = z.object({
   externalPlatformsEnabled: z.boolean().optional(),
   surveysEnabled: z.boolean().optional(),
   loyaltyEnabled: z.boolean().optional(),
+  // "Pakete döndür": drop these pins and set the switch to what the owner's plan gives.
+  unpin: z.array(z.enum(PLAN_MODULE_KEYS)).min(1).max(PLAN_MODULE_KEYS.length).optional(),
 }).strict();
 
 type PatchInput = z.infer<typeof PatchSchema>;
@@ -60,7 +69,8 @@ export async function PATCH(
     }
   }
 
-  if (Object.keys(data).length === 0) {
+  const unpin = parsed.data.unpin ?? [];
+  if (Object.keys(data).length === 0 && unpin.length === 0) {
     return NextResponse.json({ error: 'Güncellenecek alan yok' }, { status: 400 });
   }
 
@@ -84,9 +94,29 @@ export async function PATCH(
       return NextResponse.json({ error: 'İşletme bulunamadı' }, { status: 404 });
     }
 
+    // A module switch set here is pinned: a plan applied later keeps it. "Pakete döndür"
+    // (unpin) drops the pin and sets the switch to what the owner's plan gives now
+    // (a package that does not manage modules decides nothing: the switch stays).
+    const pins: Partial<Record<PlanModuleKey, boolean | null>> = {};
+    for (const m of PLAN_MODULES) {
+      const v = data[m.field];
+      if (typeof v === 'boolean') pins[m.key] = v;
+    }
+    if (unpin.length > 0) {
+      const planKeys = before.userId ? await planModuleKeysFor(before.userId) : null;
+      for (const key of unpin) {
+        pins[key] = null;
+        const field = PLAN_MODULES.find((m) => m.key === key)!.field;
+        if (planKeys && !(field in data)) data[field] = planKeys.includes(key);
+      }
+      if (data.menuEnabled === false) data.menuPublished = false;
+      if ('menuEnabled' in data) data.menuUpdatedAt = new Date();
+    }
+    const overrides = withModuleOverrides(before.moduleOverrides, pins);
+
     const restaurant = await prisma.restaurant.update({
       where: { id },
-      data,
+      data: { ...data, moduleOverrides: overrides ?? Prisma.DbNull },
       select: RESTAURANT_FEATURE_SELECT,
     });
 
@@ -96,13 +126,13 @@ export async function PATCH(
         changed[key] = { from: before[key], to: restaurant[key] };
       }
     }
-    if (Object.keys(changed).length > 0) {
+    if (Object.keys(changed).length > 0 || unpin.length > 0) {
       await writeAdminAuditLog({
         actorId: adminId,
         actorSource: 'admin',
         action: 'admin.restaurants.feature_access',
         targetId: before.userId ?? id,
-        payload: { restaurantId: id, changed },
+        payload: { restaurantId: id, changed, ...(unpin.length > 0 ? { unpinned: unpin } : {}) },
       });
     }
 

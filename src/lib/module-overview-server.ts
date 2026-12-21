@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { loadBillingFlags } from '@/lib/billing/flags';
+import { pinnedOnCounts } from '@/lib/module-overrides';
 import { MODULE_SWITCH_SELECT, PLAN_MODULES, businessesInUse, moduleSwitchCounts } from '@/lib/plan-modules-catalog';
 import { buildModuleOverview, type ModuleOverview, type ModuleOverviewRole } from '@/lib/module-overview';
 import type { PanelActor } from '@/lib/auth';
@@ -80,7 +81,7 @@ export async function loadModuleOverview(params: {
     // Every business counts toward the plan's limit (src/lib/plan-limits.ts).
     prisma.restaurant.findMany({
       where: { userId: ownerId },
-      select: { ...MODULE_SWITCH_SELECT, isActive: true },
+      select: { ...MODULE_SWITCH_SELECT, isActive: true, moduleOverrides: true },
     }),
   ]);
 
@@ -127,7 +128,7 @@ export async function loadModuleOverview(params: {
     addonRows,
     ownedBusinesses: businesses.length,
     enabledModules,
-    switchCoverage: { total: activeBusinesses.length, on: coverageOn },
+    switchCoverage: { total: activeBusinesses.length, on: coverageOn, pinnedOn: pinnedOnCounts(activeBusinesses) },
     googleRepliesReady,
     // Same rule as /api/billing/summary: the review page when card storage is on.
     review: flags?.cardStorage ?? false,
