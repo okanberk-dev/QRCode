@@ -359,11 +359,18 @@ test('switched on in some businesses: in use, the button stays for the rest', ()
   assert.equal(pulse.status, 'active');
   assert.deepEqual(pulse.activeIn, { on: 1, total: 3 });
   assert.equal(pulse.cta?.kind, 'buy');
-  assert.equal(pulse.note, 'Ekleyince tüm işletmelerinizde açılır.');
-  // On everywhere: nothing to buy.
+  assert.equal(
+    pulse.note,
+    'Paketinizde olmadığı için bir sonraki ödemede ya da yeni işletme eklediğinizde kapanır. Ekleyince tüm işletmelerinizde açılır.',
+  );
+  // A package that manages modules rewrites the switch at the next payment: the button stays.
   const all = buildModuleOverview(input({ ...cardSub('starter'), ownedBusinesses: 2, switchCoverage: { total: 2, on: { pulseAi: 2 } } }));
   assert.equal(row(all, 'pulseAi').status, 'active');
-  assert.equal(row(all, 'pulseAi').cta, null);
+  assert.equal(row(all, 'pulseAi').cta?.kind, 'buy');
+  assert.equal(
+    row(all, 'pulseAi').note,
+    'Paketinizde olmadığı için bir sonraki ödemede ya da yeni işletme eklediğinizde kapanır.',
+  );
 });
 
 test('package, add-on and trial rows keep their own status when switched on', () => {
@@ -387,4 +394,42 @@ test('team member: an in-use module has no button; partial coverage says the own
   );
   assert.equal(row(partial, 'pulseAi').cta, null);
   assert.match(row(partial, 'pulseAi').note ?? '', /İşletme sahibi ekleyebilir\.$/);
+});
+
+test('package, add-on or trial module switched off everywhere: "Kapalı", write to us', () => {
+  const card = buildModuleOverview(
+    input({ ...cardSub('starter', ['loyalty']), ownedBusinesses: 2, switchCoverage: { total: 2, on: { pulseAi: 1 } } }),
+  );
+  const menu = row(card, 'menu');
+  assert.equal(menu.status, 'switched_off');
+  assert.equal(menu.offFrom, 'included');
+  assert.equal(menu.note, 'Paketinizde var, ama şu an işletmenizde kapalı. Açtırmak için bize yazın.');
+  assert.equal(menu.cta?.kind, 'contact');
+  const loyalty = row(card, 'loyalty');
+  assert.equal(loyalty.status, 'switched_off');
+  assert.equal(loyalty.offFrom, 'addon');
+
+  const trial = buildModuleOverview(input({ switchCoverage: { total: 1, on: { menu: 1 } } }));
+  assert.equal(row(trial, 'menu').status, 'trial');
+  assert.equal(row(trial, 'surveys').status, 'switched_off');
+  assert.equal(row(trial, 'surveys').offFrom, 'trial');
+
+  // On in at least one business: unchanged. No coverage data: unchanged.
+  const partial = buildModuleOverview(input({ ...cardSub('starter'), switchCoverage: { total: 2, on: { menu: 1 } } }));
+  assert.equal(row(partial, 'menu').status, 'included');
+  assert.equal(row(buildModuleOverview(input(cardSub('starter'))), 'menu').status, 'included');
+
+  // Team member: the owner asks, not "write to us".
+  const team = buildModuleOverview(input({ ...cardSub('starter'), role: 'team', switchCoverage: { total: 1, on: {} } }));
+  assert.equal(row(team, 'menu').note, 'Paketinizde var, ama şu an işletmenizde kapalı. İşletme sahibi açtırabilir.');
+  assert.equal(row(team, 'menu').cta, null);
+});
+
+test('admin-billed (manual) subscription: no add-on rows', () => {
+  const base = cardSub('starter', ['loyalty']);
+  const o = buildModuleOverview(
+    input({ ...base, subscription: { ...base.subscription!, source: 'manual' }, currentPlan: { ...base.currentPlan!, paymentProvider: 'manual' } }),
+  );
+  assert.notEqual(row(o, 'loyalty').status, 'addon');
+  assert.equal(row(o, 'menu').status, 'included');
 });

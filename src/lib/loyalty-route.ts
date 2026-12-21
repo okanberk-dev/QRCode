@@ -47,7 +47,7 @@ export async function gateLoyaltyRoute(
         {
           error: 'LOYALTY_DISABLED',
           code: 'LOYALTY_DISABLED',
-          message: 'Sadakat kartı bu işletmenin paketinde kapalı.',
+          message: 'Sadakat kartı bu işletmede kapalı.',
         },
         { status: 403 },
       ),

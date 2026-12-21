@@ -418,7 +418,7 @@ test('stale / unconfirmed removal map to the reload warning in both languages', 
 });
 
 test('other errors never leak a raw code', () => {
-  assert.match(describeSaveError(403, { error: 'surveys_disabled' }, 'en').message, /turned off/);
+  assert.match(describeSaveError(403, { error: 'surveys_disabled' }, 'en').message, /is off|are off/);
   assert.equal(describeSaveError(403, { error: 'surveys_disabled' }, 'en').kind, 'disabled');
   assert.match(describeSaveError(409, { error: 'question_locked' }, 'en').message, /responses/);
   assert.equal(describeSaveError(429, { error: 'rate_limit' }, 'tr').message, 'Çok fazla istek. Biraz bekleyip tekrar dene.');

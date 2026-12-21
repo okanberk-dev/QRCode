@@ -151,7 +151,7 @@ const MESSAGES: Record<string, { tr: string; en: string }> = {
   STAMP_COST_TOO_HIGH: { tr: 'Damga kartında ödül en çok 30 damga olabilir.', en: 'A stamp reward can cost at most 30 stamps.' },
   NO_EARN_RULE: { tr: 'Ziyaret başına ya da harcamaya göre puan tanımlayın.', en: 'Set points per visit or per spend.' },
   WELCOME_BONUS_TOO_HIGH: { tr: 'Hoş geldin hediyesi en çok 5 damga olabilir.', en: 'The welcome bonus can be at most 5 stamps.' },
-  LOYALTY_DISABLED: { tr: 'Sadakat kartı bu işletmenin paketinde kapalı.', en: 'The loyalty card is off in this business’s plan.' },
+  LOYALTY_DISABLED: { tr: 'Sadakat kartı bu işletmede kapalı.', en: 'The loyalty card is off for this business.' },
   PROGRAM_PAUSED: { tr: 'Program duraklatılmış. Önce yayına alın.', en: 'The programme is paused. Publish it first.' },
   READ_ONLY: { tr: 'Görüntüleme yetkiniz var, işlem yapamazsınız.', en: 'You have view-only access.' },
   MANAGER_ONLY: { tr: 'Bu işlem için yönetici yetkisi gerekir.', en: 'This needs a manager.' },

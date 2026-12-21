@@ -17,7 +17,7 @@ interface SummaryData {
   improvements: string[];
   returnIntent: 'high' | 'medium' | 'low';
   source: 'openai' | 'fallback';
-  /** Pulse AI or AI analytics is off in the business's plan. */
+  /** Pulse AI or AI analytics is off for the business. */
   disabled?: boolean;
 }
 

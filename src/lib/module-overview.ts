@@ -24,8 +24,15 @@
  * - A module switched on in the owner's businesses although nothing above
  *   opens it (an admin turned it on by hand, a business kept it, …): `active`
  *   ("Kullanılıyor"). On in every active business → no buy button; on in some
- *   → the button stays, so the owner can turn it on for the rest. Trial and
- *   package rows keep their own status.
+ *   → the button stays, so the owner can turn it on for the rest. With an
+ *   active package that manages modules the switch is temporary (the package
+ *   is applied again at the next payment or new business): the note says so
+ *   and the button stays.
+ * - The opposite: the package, a paid add-on or the trial opens the module but
+ *   its switch is off in every active business (an admin turned it off):
+ *   `switched_off` ("Kapalı"), with `offFrom` and a write-to-us button.
+ * - Add-ons are card-only: an admin-billed (manual) subscription never shows
+ *   `addon` (src/lib/plan-modules.ts gives it the plan's modules only).
  * - Team members and viewers see the same statuses without buttons.
  */
 import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -57,6 +64,7 @@ export type ModuleRowStatus =
   | 'addon'
   | 'trial'
   | 'active'
+  | 'switched_off'
   | 'available'
   | 'locked'
   | 'not_sold'
@@ -88,6 +96,8 @@ export interface ModuleOverviewRow {
   note: string | null;
   /** `active` rows: in how many of the owner's active businesses the module is on. */
   activeIn?: { on: number; total: number };
+  /** `switched_off` rows: what opens the module although its switch is off everywhere. */
+  offFrom?: 'included' | 'addon' | 'trial';
   /** Null for team members and viewers. */
   cta: ModuleOverviewCta | null;
 }
@@ -97,6 +107,12 @@ export type ModuleOverviewRole = 'owner' | 'team' | 'viewer';
 export interface ModuleOverview {
   role: ModuleOverviewRole;
   isTrial: boolean;
+  /**
+   * An active package manages the modules: every switch is set again at the
+   * next payment, plan change or new business (applyPlanModulesForOwner), so a
+   * switch set by hand does not last.
+   */
+  planManagesModules?: boolean;
   trialDaysLeft: number | null;
   planName: string | null;
   rows: ModuleOverviewRow[];
@@ -472,13 +488,14 @@ const SWITCH_OVERRIDES = new Set<ModuleRowStatus>(['locked', 'available', 'not_s
  * plan opens it: `active` ("Kullanılıyor"). In every active business there is
  * nothing to buy; in some of them the button stays for the rest.
  */
-function asActive(row: ModuleOverviewRow, input: ModuleOverviewInput): ModuleOverviewRow {
+function asActive(row: ModuleOverviewRow, input: ModuleOverviewInput, temporary: boolean): ModuleOverviewRow {
   const coverage = input.switchCoverage;
   const total = coverage?.total ?? 0;
   const on = Math.min(coverage?.on[row.key] ?? 0, total);
   if (on <= 0 || !SWITCH_OVERRIDES.has(row.status)) return row;
   const all = on >= total;
-  const cta = all ? null : row.cta;
+  // A managed package rewrites the switches at the next payment: keep the way to make it permanent.
+  const cta = all && !temporary ? null : row.cta;
   const isTr = input.locale === 'tr';
   const parts: string[] = [];
   if (row.key === 'googleReviews' && !input.googleRepliesReady) {
@@ -486,11 +503,60 @@ function asActive(row: ModuleOverviewRow, input: ModuleOverviewInput): ModuleOve
       isTr ? "Google'dan yanıt, Google erişimi açıldığında çalışır." : 'Replying on Google works once Google opens access.',
     );
   }
+  if (temporary) {
+    parts.push(
+      isTr
+        ? 'Paketinizde olmadığı için bir sonraki ödemede ya da yeni işletme eklediğinizde kapanır.'
+        : 'It is not in your plan, so it turns off at your next payment or when you add a business.',
+    );
+  }
   if (!all && cta?.kind === 'buy') {
     parts.push(isTr ? 'Ekleyince tüm işletmelerinizde açılır.' : 'Adding it turns it on for all your businesses.');
   }
   return { ...row, status: 'active', activeIn: { on, total }, note: parts.length > 0 ? parts.join(' ') : null, cta };
 }
+
+/** Rows that open the module; a switch that is off in every active business contradicts them. */
+const OPENING = new Set<ModuleRowStatus>(['included', 'addon', 'trial']);
+
+/**
+ * The package, a paid add-on or the trial opens the module, but an admin
+ * turned its switch off in every active business: say "Kapalı" and how to get
+ * it back, instead of "Paketinizde" next to a page that says it is off.
+ */
+function asSwitchedOff(row: ModuleOverviewRow, input: ModuleOverviewInput): ModuleOverviewRow {
+  const coverage = input.switchCoverage;
+  if (!coverage || coverage.total <= 0 || (coverage.on[row.key] ?? 0) > 0) return row;
+  if (!OPENING.has(row.status)) return row;
+  const offFrom = row.status as 'included' | 'addon' | 'trial';
+  const isTr = input.locale === 'tr';
+  const why =
+    offFrom === 'included'
+      ? isTr
+        ? 'Paketinizde var'
+        : 'It is in your plan'
+      : offFrom === 'addon'
+        ? isTr
+          ? 'Ek modül olarak ödüyorsunuz'
+          : 'You pay for it as an add-on'
+        : isTr
+          ? 'Deneme süresince açık olmalı'
+          : 'It should be on during the trial';
+  const note = isTr
+    ? `${why}, ama şu an işletmenizde kapalı. ${SWITCHED_OFF_ASK.tr}`
+    : `${why}, but it is off for your business right now. ${SWITCHED_OFF_ASK.en}`;
+  return { ...row, status: 'switched_off', offFrom, note, cta: contactCta(row.name, input.locale) };
+}
+
+const SWITCHED_OFF_ASK: Record<Locale, string> = {
+  tr: 'Açtırmak için bize yazın.',
+  en: 'Write to us to turn it back on.',
+};
+
+const OWNER_CAN_ASK: Record<Locale, string> = {
+  tr: 'İşletme sahibi açtırabilir.',
+  en: 'The business owner can have it turned back on.',
+};
 
 const OWNER_CAN_ADD: Record<Locale, string> = {
   tr: 'İşletme sahibi ekleyebilir.',
@@ -536,6 +602,14 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           locale,
         })
       : null;
+
+  // An active package that manages modules rewrites every switch at the next
+  // payment / new business (applyPlanModulesForOwner): a hand-set switch is temporary.
+  const temporarySwitch =
+    (kind === 'card' || kind === 'manual') &&
+    input.subscription?.status === 'active' &&
+    !!current?.modulesManaged &&
+    !paidTrial;
 
   const rows = PLAN_MODULES.map((m): ModuleOverviewRow => {
     const key = m.key;
@@ -590,7 +664,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
               : 'Replying on Google works once Google opens access.'
             : null,
       };
-    } else if (addons?.active.includes(key)) {
+    } else if (kind === 'card' && addons?.active.includes(key)) {
       const removeHref = kind === 'card' ? addons.removeHrefs[key] : undefined;
       row = {
         ...base,
@@ -683,7 +757,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
       }
     }
 
-    row = asActive(row, input);
+    row = asSwitchedOff(asActive(row, input, temporarySwitch), input);
 
     if (!isOwner) {
       const ownerAdds =
@@ -692,11 +766,13 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
         row.status === 'available' ||
         row.status === 'not_sold' ||
         (row.status === 'active' && row.cta != null);
-      row = {
-        ...row,
-        cta: null,
-        note: ownerAdds ? [row.note, OWNER_CAN_ADD[locale]].filter(Boolean).join(' ') : row.note,
-      };
+      const note =
+        row.status === 'switched_off' && row.note
+          ? row.note.replace(SWITCHED_OFF_ASK[locale], OWNER_CAN_ASK[locale])
+          : ownerAdds
+            ? [row.note, OWNER_CAN_ADD[locale]].filter(Boolean).join(' ')
+            : row.note;
+      row = { ...row, cta: null, note };
     }
     return row;
   });
@@ -714,5 +790,20 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           : FREE_TIER.nameEn
         : null;
 
-  return { role: input.role, isTrial, trialDaysLeft, planName, rows };
+  return { role: input.role, isTrial, trialDaysLeft, planName, planManagesModules: temporarySwitch, rows };
+}
+
+/**
+ * What opens a module for the owner, whatever its switch says (admin view):
+ * the package, a paid add-on, the trial, or nothing (a switch that is on then
+ * was set by hand).
+ */
+export type ModuleSource = 'plan' | 'addon' | 'trial' | 'none';
+
+export function moduleSource(row: Pick<ModuleOverviewRow, 'status' | 'offFrom'>): ModuleSource {
+  const status = row.status === 'switched_off' ? row.offFrom ?? null : row.status;
+  if (status === 'included') return 'plan';
+  if (status === 'addon') return 'addon';
+  if (status === 'trial') return 'trial';
+  return 'none';
 }

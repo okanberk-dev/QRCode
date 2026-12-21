@@ -57,7 +57,7 @@ export async function POST(
       return NextResponse.json(
         {
           error: 'surveys_disabled',
-          message: 'Anketler bu işletmenin paketinde kapalı.',
+          message: 'Anketler bu işletmede kapalı.',
         },
         { status: 403 },
       );

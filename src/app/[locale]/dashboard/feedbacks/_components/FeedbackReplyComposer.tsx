@@ -150,8 +150,8 @@ export function PulseAiSuggestionCard({
         // card when Pulse AI is off (pulse_ai_disabled_by_admin 403).
         <p className="mt-3 text-[14px] leading-[1.6] text-[#737373]">
           {isTr
-            ? 'Pulse AI bu işletmenin paketinde kapalı. Paketleri Hesabım › Plan ve faturalama bölümünde görebilirsiniz.'
-            : "Pulse AI is off in this business's plan. See the plans under Account › Plan & billing."}
+            ? 'Pulse AI bu işletmede kapalı. Nasıl açılacağını Modüller sayfasında görebilirsiniz.'
+            : "Pulse AI is off for this business. The Modules page shows how to turn it on."}
         </p>
       ) : aiLoading ? (
         <div className="mt-3 space-y-2" aria-hidden="true">

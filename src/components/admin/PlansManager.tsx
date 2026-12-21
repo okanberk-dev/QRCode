@@ -1245,7 +1245,9 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   />
                   <span>
                     <strong>Modülleri bu paket belirlesin.</strong> Paket atandığında ya da ödendiğinde
-                    sahibin tüm işletmelerindeki özellik anahtarları aşağıdaki seçime göre ayarlanır.
+                    sahibin tüm işletmelerindeki özellik anahtarları aşağıdaki seçime göre ayarlanır. Modülleri
+                    değiştirip kaydederseniz bu paketin aktif abonelerinde de hemen yeniden ayarlanır; elle açılmış
+                    şalterler pakete döner.
                   </span>
                 </label>
                 {form.modulesManaged && (

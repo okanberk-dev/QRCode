@@ -29,6 +29,7 @@ import { siteIcons } from '@/lib/root-metadata';
 // React Query is only used inside the owner panel (useCurrentRole), so its
 // provider lives here instead of the root layout — public pages don't ship it.
 import { QueryProvider } from '@/components/providers/QueryProvider';
+import { modulesOnInUse } from '@/lib/plan-modules-catalog';
 import '@/components/panel/pano/pano.css';
 
 export const dynamic = 'force-dynamic';
@@ -266,6 +267,9 @@ export default async function DashboardLayout({
   ]);
   const viewerMode = teamRole === 'viewer';
   const restaurants = allRestaurants.slice(0, 50);
+  // Modules switched on in the active businesses (same count as the Modüller
+  // page's "Kullanılıyor"); the free-plan banner does not offer them (§15.2).
+  const modulesOn = modulesOnInUse(allRestaurants).filter((key) => key !== 'googleReviews');
   // Cmd+K palette list — what `GET /api/restaurants` returned to it on every
   // open: active businesses in scope, newest first, at most 20.
   const paletteRestaurants = allRestaurants
@@ -326,6 +330,7 @@ export default async function DashboardLayout({
         plan: user.plan,
         trialEndsAt: user.trialEndsAt?.toISOString() || null,
         planName,
+        modulesOn,
       }}
       workspace={{
         primaryName: restaurants[0]?.name ?? null,

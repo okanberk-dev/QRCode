@@ -9,6 +9,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import TrialBanner from './TrialBanner';
 import ImpersonationBanner from './ImpersonationBanner';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
@@ -56,6 +57,11 @@ interface DashboardUser {
   trialEndsAt: string | null;
   /** Paid plan's name in the page language ("Büyüme"); shown under the user's name. */
   planName?: string | null;
+  /**
+   * Sellable modules switched on in the owner's active businesses (Google
+   * replies left out). The free-plan banner does not offer these (§15.2).
+   */
+  modulesOn?: PlanModuleKey[];
 }
 
 interface DashboardWorkspace {
@@ -823,6 +829,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
                 plan={user.plan}
                 trialDaysLeft={trialDaysLeft}
                 businessCount={workspace?.locationCount ?? null}
+                modulesOn={user.modulesOn ?? null}
               />
             )}
           {viewerMode && (

@@ -130,7 +130,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
   const hasEmail = hasReplyChannel(active.customerEmail);
   const canReply = !isHigh && hasEmail && (!active.isReplied || lastReplyFailed);
   const showAiCard = !isHigh && hasEmail && !active.isReplied;
-  // Pulse AI off in the business's plan (GET /api/feedback sends it per row as
+  // Pulse AI off for the business (GET /api/feedback sends it per row as
   // `aiAutoDraftEnabled`; a 403 from suggest-reply sets aiDisabledByAdmin).
   // No AI buttons then, one plan notice instead of a click into a 403.
   const aiOff = active.aiAutoDraftEnabled === false || props.aiDisabledByAdmin === true;

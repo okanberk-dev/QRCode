@@ -105,8 +105,8 @@ const MESSAGES: Record<string, Copy> = {
     en: 'No Google location is selected for this business.',
   },
   GOOGLE_REVIEW_MANAGEMENT_DISABLED: {
-    tr: 'Yanıt özelliği bu işletmenin paketinde kapalı.',
-    en: "Replying isn't included in this business's plan.",
+    tr: 'Yanıt özelliği bu işletmede kapalı.',
+    en: "Replying is off for this business.",
   },
   CONTENT_BLOCKED: {
     tr: 'Bu yanıt gönderilemedi: küfür, tehdit, hakaret veya benzeri uygunsuz bir ifade içeriyor. Metni düzenleyip tekrar dene.',
@@ -179,8 +179,8 @@ const MESSAGES: Record<string, Copy> = {
     en: "Google hasn't enabled review replies for Buaze yet. Once it does, you'll be able to connect your Google account from this section; your profile check isn't affected.",
   },
   reply_plan_off: {
-    tr: 'Yanıt özelliği bu işletmenin paketinde kapalı.',
-    en: "Replying isn't included in this business's plan.",
+    tr: 'Yanıt özelliği bu işletmede kapalı.',
+    en: "Replying is off for this business.",
   },
   reply_plan_off_cta: { tr: 'Açtırmak için yaz', en: 'Ask to enable' },
   reply_feature_off: {

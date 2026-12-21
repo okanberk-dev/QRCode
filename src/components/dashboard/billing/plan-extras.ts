@@ -22,17 +22,21 @@ type Cycle = 'monthly' | 'yearly';
 
 export const PLAN_EXTRAS_COPY = {
   tr: {
-    freeLead: "Ücretsiz Genel pakette işletmeleriniz açık kalır ve yorumlar yalnız Google'a yönlendirilir. Genel bir işletmeyi kapsar; yeni işletme eklemek ücretlidir. Modülleri tek tek eklersiniz; verileriniz silinmez.",
+    /** `googleOnly`: the other review platforms are off (no admin switched them on). */
+    freeLead: (googleOnly: boolean) =>
+      `Ücretsiz Genel pakette işletmeleriniz açık kalır${googleOnly ? " ve yorumlar yalnız Google'a yönlendirilir" : ''}. Genel bir işletmeyi kapsar; yeni işletme eklemek ücretlidir. Modülleri tek tek eklersiniz; verileriniz silinmez.`,
     freeIncluded: 'Dahil olanlar',
     freeOff: 'Tek tek eklenen modüller',
-    freeOffItems: [
-      'Dijital menü',
-      'Pulse AI',
-      'Yapay zekâ içgörüleri',
-      'Anketler',
-      'Sadakat kartı',
-      'Google dışındaki yorum platformları',
-    ],
+    freeOffModules: [
+      { key: 'menu', label: 'Dijital menü' },
+      { key: 'pulseAi', label: 'Pulse AI' },
+      { key: 'aiAnalytics', label: 'Yapay zekâ içgörüleri' },
+      { key: 'surveys', label: 'Anketler' },
+      { key: 'loyalty', label: 'Sadakat kartı' },
+      { key: 'externalPlatforms', label: 'Google dışındaki yorum platformları' },
+    ] as const,
+    /** After a module that is already switched on in a business. */
+    freeOn: 'işletmenizde açık',
     freeCaption: 'Eklediğiniz modül tüm işletmelerinizde hemen açılır.',
     chooseCta: 'Modül ekle',
     statusFree: 'Aktif',
@@ -55,17 +59,19 @@ export const PLAN_EXTRAS_COPY = {
       'Dönem sürerken paketi ya da işletme sayısını değiştirirseniz kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok bir yıl).',
   },
   en: {
-    freeLead: 'On the free General plan your businesses stay open and reviews go to Google only. General includes one business; adding a new one is paid. You add modules one by one; your data is not deleted.',
+    freeLead: (googleOnly: boolean) =>
+      `On the free General plan your businesses stay open${googleOnly ? ' and reviews go to Google only' : ''}. General includes one business; adding a new one is paid. You add modules one by one; your data is not deleted.`,
     freeIncluded: 'Included',
     freeOff: 'Modules you add one by one',
-    freeOffItems: [
-      'Digital menu',
-      'Pulse AI',
-      'AI insights',
-      'Surveys',
-      'Loyalty card',
-      'Review platforms other than Google',
-    ],
+    freeOffModules: [
+      { key: 'menu', label: 'Digital menu' },
+      { key: 'pulseAi', label: 'Pulse AI' },
+      { key: 'aiAnalytics', label: 'AI insights' },
+      { key: 'surveys', label: 'Surveys' },
+      { key: 'loyalty', label: 'Loyalty card' },
+      { key: 'externalPlatforms', label: 'Review platforms other than Google' },
+    ] as const,
+    freeOn: 'on for your business',
     freeCaption: 'A module you add turns on for all your businesses at once.',
     chooseCta: 'Add modules',
     statusFree: 'Active',

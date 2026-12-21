@@ -40,10 +40,10 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 /** Turkish text for `surveys_disabled` (module off in the plan, CLAUDE.md §5.2). */
-const SURVEYS_DISABLED_TR = 'Anketler bu işletmenin paketinde kapalı.';
+const SURVEYS_DISABLED_TR = 'Anketler bu işletmede kapalı.';
 
 const EN_MESSAGES: Record<string, string> = {
-  surveys_disabled: "Surveys are turned off in this business's plan.",
+  surveys_disabled: "Surveys are off for this business.",
   rate_limit: 'Too many requests. Please wait a moment and try again.',
   no_questions: 'Add at least one question before publishing.',
 };
