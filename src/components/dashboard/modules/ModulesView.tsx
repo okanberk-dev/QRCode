@@ -6,7 +6,7 @@ import { Badge, ErrorState, PageHeader } from '@/components/ui';
 import type { ModuleOverview, ModuleOverviewRow } from '@/lib/module-overview';
 import { useModuleOverview } from '@/components/dashboard/plan/useModuleOverview';
 import { ModulesBodySkeleton, MODULES_GRID, MODULES_PAGE_WRAPPER } from './ModulesSkeleton';
-import { includedInLine, isExternalCta, isUsable, moduleIcon, statusBadge } from './module-ui';
+import { activeInLine, includedInLine, isExternalCta, isUsable, moduleIcon, statusBadge } from './module-ui';
 
 /**
  * Modüller — every plan module with its price and status (CLAUDE.md §5.2,
@@ -124,6 +124,7 @@ function SummaryCard({ overview, locale }: { overview: ModuleOverview; locale: '
   } else {
     const inPlan = overview.rows.filter((r) => r.status === 'included').length;
     const addons = overview.rows.filter((r) => r.status === 'addon').length;
+    const inUse = overview.rows.filter((r) => r.status === 'active').length;
     title = overview.planName
       ? isTr
         ? `Paketiniz: ${overview.planName}`
@@ -131,9 +132,21 @@ function SummaryCard({ overview, locale }: { overview: ModuleOverview; locale: '
       : isTr
         ? 'Paketiniz'
         : 'Your plan';
+    const parts = isTr
+      ? [
+          inPlan > 0 || (addons === 0 && inUse === 0) ? `${inPlan} modül paketinizde` : null,
+          addons > 0 ? `${addons} ek modül` : null,
+          inUse > 0 ? `${inUse} modül işletmenizde açık` : null,
+        ]
+      : [
+          inPlan > 0 || (addons === 0 && inUse === 0) ? `${inPlan} ${inPlan === 1 ? 'module' : 'modules'} in your plan` : null,
+          addons > 0 ? `${addons} ${addons === 1 ? 'add-on' : 'add-ons'}` : null,
+          inUse > 0 ? `${inUse} ${inUse === 1 ? 'module' : 'modules'} on for your business` : null,
+        ];
+    const summary = parts.filter(Boolean).join(', ');
     body = isTr
-      ? `${inPlan} modül paketinizde${addons > 0 ? `, ${addons} ek modül` : ''}. Ek modüller tüm işletmelerinizde açılır.`
-      : `${inPlan} ${inPlan === 1 ? 'module' : 'modules'} in your plan${addons > 0 ? `, ${addons} ${addons === 1 ? 'add-on' : 'add-ons'}` : ''}. Add-ons turn on for all your businesses.`;
+      ? `${summary.charAt(0).toLocaleUpperCase('tr-TR')}${summary.slice(1)}. Ek modüller tüm işletmelerinizde açılır.`
+      : `${summary.charAt(0).toUpperCase()}${summary.slice(1)}. Add-ons turn on for all your businesses.`;
     action = owner ? { label: isTr ? 'Faturalama' : 'Billing', href: billingHref } : null;
   }
 
@@ -178,6 +191,17 @@ function ModuleCard({ row, isTr }: { row: ModuleOverviewRow; isTr: boolean }) {
     case 'access_gated':
       price = isTr ? 'Ayrıca satılmaz' : 'Not sold separately';
       break;
+    case 'active': {
+      const on = activeInLine(row, isTr) ?? (isTr ? 'İşletmenizde açık' : 'On for your business');
+      if (row.cta?.kind === 'buy' && row.priceLabel) {
+        // On in some businesses: the price is for turning it on everywhere.
+        price = row.priceLabel;
+        caption = on;
+      } else {
+        price = on;
+      }
+      break;
+    }
     default:
       if (row.everyPlan || !row.priceLabel) {
         // In every paid plan (menu, other platforms): the add-on price never applies. The free plan has neither.

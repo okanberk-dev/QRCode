@@ -5,6 +5,8 @@ import { loadBillingFlags } from '@/lib/billing/flags';
 import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
 import { buildModuleOverview, type ModuleOverview, type ModuleOverviewRole } from '@/lib/module-overview';
 import type { PanelActor } from '@/lib/auth';
+import { isGoogleTenantAllowed } from '@/lib/gbp-access';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Server side of the "Modüller" overview (CLAUDE.md §5.2, §15.2): reads the
@@ -84,7 +86,7 @@ export async function loadModuleOverview(params: {
     // Every business counts toward the plan's limit (src/lib/plan-limits.ts).
     prisma.restaurant.findMany({
       where: { userId: ownerId },
-      select: SWITCH_SELECT,
+      select: { ...SWITCH_SELECT, isActive: true },
     }),
   ]);
 
@@ -95,9 +97,17 @@ export async function loadModuleOverview(params: {
   ]);
 
   const tier = subscription?.subscriptionPlan ?? null;
-  const enabledModules = PLAN_MODULES.filter((m) =>
-    businesses.some((b) => (b as Record<string, boolean>)[m.field] === true),
-  ).map((m) => m.key);
+  const switchOn = (b: (typeof businesses)[number], field: (typeof PLAN_MODULES)[number]['field']) =>
+    (b as unknown as Record<string, boolean>)[field] === true;
+  const enabledModules = PLAN_MODULES.filter((m) => businesses.some((b) => switchOn(b, m.field))).map((m) => m.key);
+  // "Kullanılıyor": counted over the businesses in use (paused ones keep their old switches).
+  const activeBusinesses = businesses.some((b) => b.isActive) ? businesses.filter((b) => b.isActive) : businesses;
+  const coverageOn: Partial<Record<PlanModuleKey, number>> = {};
+  for (const m of PLAN_MODULES) {
+    const on = activeBusinesses.filter((b) => switchOn(b, m.field)).length;
+    if (on > 0) coverageOn[m.key] = on;
+  }
+  const googleRepliesReady = coverageOn.googleReviews ? await isGoogleTenantAllowed(ownerId) : false;
 
   return buildModuleOverview({
     locale,
@@ -129,6 +139,8 @@ export async function loadModuleOverview(params: {
     addonRows,
     ownedBusinesses: businesses.length,
     enabledModules,
+    switchCoverage: { total: activeBusinesses.length, on: coverageOn },
+    googleRepliesReady,
     // Same rule as /api/billing/summary: the review page when card storage is on.
     review: flags?.cardStorage ?? false,
   });

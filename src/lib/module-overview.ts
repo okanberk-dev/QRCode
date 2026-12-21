@@ -21,6 +21,11 @@
  * - Google review management is never sold alone: `access_gated` unless the
  *   package includes it; when only the contact-sales plan (Franchise) has it,
  *   the button books a meeting (no price, CLAUDE.md §15.2).
+ * - A module switched on in the owner's businesses although nothing above
+ *   opens it (an admin turned it on by hand, a business kept it, …): `active`
+ *   ("Kullanılıyor"). On in every active business → no buy button; on in some
+ *   → the button stays, so the owner can turn it on for the rest. Trial and
+ *   package rows keep their own status.
  * - Team members and viewers see the same statuses without buttons.
  */
 import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -47,7 +52,15 @@ import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
 import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 
-export type ModuleRowStatus = 'included' | 'addon' | 'trial' | 'available' | 'locked' | 'not_sold' | 'access_gated';
+export type ModuleRowStatus =
+  | 'included'
+  | 'addon'
+  | 'trial'
+  | 'active'
+  | 'available'
+  | 'locked'
+  | 'not_sold'
+  | 'access_gated';
 
 export interface ModuleOverviewCta {
   label: string;
@@ -73,6 +86,8 @@ export interface ModuleOverviewRow {
   everyPlan?: boolean;
   /** One short sentence (what happens after the trial, how to get it, …). */
   note: string | null;
+  /** `active` rows: in how many of the owner's active businesses the module is on. */
+  activeIn?: { on: number; total: number };
   /** Null for team members and viewers. */
   cta: ModuleOverviewCta | null;
 }
@@ -127,6 +142,14 @@ export interface ModuleOverviewInput {
    * are set by hand).
    */
   enabledModules?: readonly string[];
+  /**
+   * The owner's active businesses (paused ones left out; all of them when none
+   * is active) and, per module, in how many of them its switch is on. A switch
+   * that is on although no plan, add-on or trial explains it shows `active`.
+   */
+  switchCoverage?: { total: number; on: Partial<Record<PlanModuleKey, number>> };
+  /** Google review replies work for this workspace (tenant allowed, CLAUDE.md §53). */
+  googleRepliesReady?: boolean;
   /** Card-storage flag on: checkout links go to the review page. */
   review: boolean;
   now?: Date;
@@ -441,6 +464,34 @@ function paidTrialNote(way: { addonPrice?: string; plans?: readonly string[] }, 
   return 'On until the trial ends; after that, write to us to add it to your plan.';
 }
 
+/** Statuses a switch that is already on overrides: nothing here opens the module. */
+const SWITCH_OVERRIDES = new Set<ModuleRowStatus>(['locked', 'available', 'not_sold', 'access_gated']);
+
+/**
+ * The module is switched on in the owner's businesses although nothing in the
+ * plan opens it: `active` ("Kullanılıyor"). In every active business there is
+ * nothing to buy; in some of them the button stays for the rest.
+ */
+function asActive(row: ModuleOverviewRow, input: ModuleOverviewInput): ModuleOverviewRow {
+  const coverage = input.switchCoverage;
+  const total = coverage?.total ?? 0;
+  const on = Math.min(coverage?.on[row.key] ?? 0, total);
+  if (on <= 0 || !SWITCH_OVERRIDES.has(row.status)) return row;
+  const all = on >= total;
+  const cta = all ? null : row.cta;
+  const isTr = input.locale === 'tr';
+  const parts: string[] = [];
+  if (row.key === 'googleReviews' && !input.googleRepliesReady) {
+    parts.push(
+      isTr ? "Google'dan yanıt, Google erişimi açıldığında çalışır." : 'Replying on Google works once Google opens access.',
+    );
+  }
+  if (!all && cta?.kind === 'buy') {
+    parts.push(isTr ? 'Ekleyince tüm işletmelerinizde açılır.' : 'Adding it turns it on for all your businesses.');
+  }
+  return { ...row, status: 'active', activeIn: { on, total }, note: parts.length > 0 ? parts.join(' ') : null, cta };
+}
+
 const OWNER_CAN_ADD: Record<Locale, string> = {
   tr: 'İşletme sahibi ekleyebilir.',
   en: 'The business owner can add it.',
@@ -632,8 +683,15 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
       }
     }
 
+    row = asActive(row, input);
+
     if (!isOwner) {
-      const ownerAdds = row.status === 'trial' || row.status === 'locked' || row.status === 'available' || row.status === 'not_sold';
+      const ownerAdds =
+        row.status === 'trial' ||
+        row.status === 'locked' ||
+        row.status === 'available' ||
+        row.status === 'not_sold' ||
+        (row.status === 'active' && row.cta != null);
       row = {
         ...row,
         cta: null,
