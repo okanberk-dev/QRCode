@@ -50,7 +50,11 @@ export function usePhoneFit(
           setFit({ zoom, height: Math.round(clamp((room - 38) / zoom, 600, 812)), tooShort: false });
         } else {
           const zoom = Math.min(1, width / PHONE_WIDTH);
-          const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dash-bottom-nav-h')) || 0;
+          // The dock is measured, not read from `--dash-bottom-nav-h`: that is a
+          // calc() string, which parseFloat turned into 0, so the phone ended
+          // under the dock.
+          const dock = document.querySelector('.pn-dock')?.getBoundingClientRect();
+          const nav = dock && dock.height > 0 ? vh - dock.top + 8 : 0;
           const budget = height ?? vh - 72 - nav - 52 - 48 - 24;
           setFit({ zoom, height: Math.round(Math.max(480, budget / zoom)), tooShort: false });
         }

@@ -209,8 +209,8 @@ export default function NotificationBell({
 
   // Stage 80 §38.160 — Inbox'ta row tıklanınca page-level PATCH isRead=true
   // sonrası `buaze:feedback-read` custom event tetiklenir; NotificationBell
-  // 60s polling beklemeden anında refetch eder. Bottom nav badge sync
-  // mevcut `buaze:notification-count` event'i ile (§38.141 Stage 60).
+  // 60s polling beklemeden anında refetch eder. Menülerdeki sayı
+  // `buaze:notification-count` event'i ile eşitlenir (`useLowRatingCount`).
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handler = () => refreshInBackground();
@@ -384,20 +384,17 @@ export default function NotificationBell({
     return annNew + lowUnreadCount;
   }, [announcements, lastViewedAt, lowUnreadCount, totalCount]);
 
-  // Stage 60 §38.141 — Mobile bottom nav badge sync. NotificationBell
-  // unreadCount değiştiğinde global custom event yayınlar; mobile bottom
-  // nav (UserDashboardShell + AdminMobileNav) listener consume eder.
-  // `base` (panelBase) channel filter — owner + admin tab'ları aynı
-  // browser'da clobber etmez. Tek source-of-truth NotificationBell;
-  // mobile nav duplicate fetch yapmaz.
+  // The menus show the unread low ratings beside "Yorumlar"
+  // (`useLowRatingCount`): the bell tells them, so nothing is counted twice.
+  // `base` keeps the owner and admin panels in one browser apart.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(
       new CustomEvent('buaze:notification-count', {
-        detail: { base, count: unreadCount },
+        detail: { base, count: unreadCount, low: lowUnreadCount },
       }),
     );
-  }, [base, unreadCount]);
+  }, [base, unreadCount, lowUnreadCount]);
 
   // First load only: a refresh in the background keeps the rows on screen.
   const showSkeleton = attention.length === 0 && (loading || (lastFetchedAt === 0 && lowUnreadCount > 0));

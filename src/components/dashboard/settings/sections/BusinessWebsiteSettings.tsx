@@ -99,7 +99,7 @@ export function BusinessWebsiteSettings({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'TEMA' : 'THEME'}
+              {isTr ? 'Tema' : 'Theme'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -126,7 +126,7 @@ export function BusinessWebsiteSettings({
 
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'STİL' : 'STYLE'}
+              {isTr ? 'Stil' : 'Style'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -159,7 +159,7 @@ export function BusinessWebsiteSettings({
 
           <div className="flex items-center gap-2 ml-auto">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'KOD TÜRÜ' : 'CODE TYPE'}
+              {isTr ? 'Kod türü' : 'Code type'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -190,7 +190,7 @@ export function BusinessWebsiteSettings({
         <div className="mt-4 overflow-hidden rounded-[14px] border border-pn-line bg-pn-canvas">
           <div className="flex items-center justify-between gap-2 border-b border-pn-line bg-white px-3 py-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'YERLEŞTİRME KODU' : 'EMBED CODE'}
+              {isTr ? 'Yerleştirme kodu' : 'Embed code'}
             </span>
             <button
               type="button"

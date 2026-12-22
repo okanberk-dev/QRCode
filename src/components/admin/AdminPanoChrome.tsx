@@ -10,6 +10,7 @@ import ViewportMount from '@/components/ui/ViewportMount';
 import { SearchTrigger } from '@/components/panel/search/SearchTrigger';
 import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTopNav';
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
+import { lowRatingBadge, useLowRatingCount } from '@/components/notifications/useLowRatingCount';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
 import type { ReactNode } from 'react';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
@@ -41,9 +42,8 @@ interface AdminPanoChromeProps {
 
 /**
  * Admin panel chrome in the Pano design (docs/design/DASHBOARD_DESIGN.md §5.1,
- * §7): single pages as pill tabs on top, page groups as round buttons in the
- * left rail (each opens its menu), the white bar + full-screen drawer below
- * 1024px. Navigation comes from `admin-nav.ts` (role + staff grants already
+ * §7): single pages as pill tabs on top, page groups as named sections in the
+ * sidebar, the dock and its menu sheet below 1024px. Navigation comes from `admin-nav.ts` (role + staff grants already
  * applied); the profile page lives in the avatar menu and the rail footer.
  */
 export default function AdminPanoChrome({ announcements = [], profile, role, permissions, children }: AdminPanoChromeProps) {
@@ -52,6 +52,7 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
   const navLocale = locale === 'en' ? 'en' : 'tr';
   const isEn = navLocale === 'en';
   const navRole = toAdminNavRole(role);
+  const lowRatings = useLowRatingCount('/admin');
   const tree = getAdminNav(navRole, new Set(permissions));
   const activeHref = getActiveAdminHref(
     pathname,
@@ -80,6 +81,7 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
         icon: child.icon,
         active: child.href === activeHref,
         secondary: true,
+        ...(child.href === '/admin/reviews' ? lowRatingBadge(lowRatings, navLocale) : {}),
       });
     }
     const rest = entry.children.filter((child) => !PROMOTED.has(child.href));
@@ -196,14 +198,15 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
       />
       <PanelMobileNav
         brand={brand}
-        entries={entries}
-        bottomEntries={topEntries}
+        tabs={topEntries}
+        sections={railSections}
         labels={{
-          more: isEn ? 'Menu' : 'Menü',
-          bottom: isEn ? 'Bottom menu' : 'Alt menü',
           open: isEn ? 'Open menu' : 'Menüyü aç',
           close: isEn ? 'Close menu' : 'Menüyü kapat',
           dialog: isEn ? 'Admin menu' : 'Yönetim menüsü',
+          menu: isEn ? 'Menu' : 'Menü',
+          closeShort: isEn ? 'Close' : 'Kapat',
+          dock: isEn ? 'Daily pages' : 'Günlük sayfalar',
         }}
         actions={
           <>
@@ -213,24 +216,20 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
             </ViewportMount>
           </>
         }
-        drawerFooter={
-          <div className="flex flex-col gap-1 border-t border-pn-line pt-4">
-            <div className="flex items-center gap-3 px-4 pb-3">
-              <span className="pn-avatar-btn !h-11 !w-11" aria-hidden="true">{initial}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-[15px] font-medium text-pn-ink">{displayName}</span>
-                <span className="block truncate text-[13px] text-[#9A9A9A]">{roleLabel}</span>
+        menuFoot={
+          <>
+            <Link href={PROFILE_HREF} aria-current={pathname === PROFILE_HREF ? 'page' : undefined} className="pn-menu-user">
+              <span className="pn-avatar-btn !h-10 !w-10" aria-hidden="true">{initial}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium leading-[1.3] text-pn-ink">{displayName}</span>
+                <span className="block truncate text-[13px] leading-[1.35] text-[#737373]">{roleLabel}</span>
               </span>
-            </div>
-            <Link href={PROFILE_HREF} aria-current={pathname === PROFILE_HREF ? 'page' : undefined} className="pn-drawer-link">
-              <User size={20} aria-hidden="true" />
-              {isEn ? 'Profile' : 'Profilim'}
+              <span className="shrink-0 text-[13px] text-[#737373]">{profileLabel}</span>
             </Link>
-            <button type="button" onClick={() => void handleLogout()} className="pn-drawer-link text-[#D92D20]">
-              <LogOut size={20} aria-hidden="true" />
+            <button type="button" onClick={() => void handleLogout()} className="pn-menu-link" data-tone="danger">
               {t('logout')}
             </button>
-          </div>
+          </>
         }
       />
       {children}

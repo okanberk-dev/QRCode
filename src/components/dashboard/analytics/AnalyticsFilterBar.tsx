@@ -141,7 +141,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
       : 'Custom';
 
   const segmentClass = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] sm:px-3.5 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
+    `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium max-[359px]:px-1 max-[359px]:text-[12px] sm:px-3.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
       active ? 'bg-pn-accent text-white' : 'text-[#737373] hover:bg-pn-canvas hover:text-pn-ink'
     }`;
 
@@ -175,7 +175,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                   ['customEnd', null],
                 ]);
               }}
-              className={`${segmentClass(active)} min-w-[44px] flex-1 sm:flex-none`}
+              className={`${segmentClass(active)} min-w-[44px] flex-auto sm:flex-none`}
               aria-pressed={active}
               aria-label={isTr ? `Son ${r.tr}` : `Last ${r.en}`}
             >
