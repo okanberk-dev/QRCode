@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, type FormEvent, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Loader2, Save, ArrowLeft, Trash2, ExternalLink, Mail, UtensilsCrossed, Eye, EyeOff, Building2, MapPin, Globe, AlertTriangle, CheckCircle2, QrCode, MessageSquare, Link2, Users, Sparkles, BarChart3, ClipboardList, ClipboardCheck, ShieldAlert, PauseCircle, Gift } from 'lucide-react';
+import { Loader2, Save, ArrowLeft, Trash2, ExternalLink, Mail, UtensilsCrossed, Eye, EyeOff, Building2, MapPin, Globe, AlertTriangle, CheckCircle2, QrCode, MessageSquare, Link2, Users, Sparkles, BarChart3, ClipboardList, ClipboardCheck, ShieldAlert, PauseCircle, Gift, Clock } from 'lucide-react';
 import Link from 'next/link';
 import PlatformUrlHelp from '@/components/admin/PlatformUrlHelp';
 import CopyUrlButton from '@/components/dashboard/CopyUrlButton';
@@ -44,7 +44,8 @@ type FeatureToggleKey =
   | 'aiAnalyticsEnabled'
   | 'externalPlatformsEnabled'
   | 'surveysEnabled'
-  | 'loyaltyEnabled';
+  | 'loyaltyEnabled'
+  | 'attendanceEnabled';
 
 // /api/admin/restaurants/[id]/overview — owner-side modules summary.
 interface OwnerModulesOverview {
@@ -130,6 +131,7 @@ export default function RestaurantDetailPage() {
   const [externalPlatformsEnabled, setExternalPlatformsEnabled] = useState(true);
   const [surveysEnabled, setSurveysEnabled] = useState(true);
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(true);
+  const [attendanceEnabled, setAttendanceEnabled] = useState(true);
   const [suspendedByAdmin, setSuspendedByAdmin] = useState(false);
   const [temporarilyClosed, setTemporarilyClosed] = useState(false);
   const [overview, setOverview] = useState<OwnerModulesOverview | null>(null);
@@ -257,6 +259,7 @@ export default function RestaurantDetailPage() {
           setExternalPlatformsEnabled(data.externalPlatformsEnabled ?? true);
           setSurveysEnabled(data.surveysEnabled ?? true);
           setLoyaltyEnabled(data.loyaltyEnabled ?? true);
+          setAttendanceEnabled(data.attendanceEnabled ?? true);
           setModuleOverrides(readModuleOverrides(data.moduleOverrides));
           setSuspendedByAdmin(Boolean(data.suspendedByAdmin));
           setTemporarilyClosed(Boolean(data.temporarilyClosed));
@@ -383,6 +386,7 @@ export default function RestaurantDetailPage() {
     }
     if (next.surveysEnabled !== undefined) setSurveysEnabled(Boolean(next.surveysEnabled));
     if (next.loyaltyEnabled !== undefined) setLoyaltyEnabled(Boolean(next.loyaltyEnabled));
+    if (next.attendanceEnabled !== undefined) setAttendanceEnabled(Boolean(next.attendanceEnabled));
   };
 
   const saveFeatureSetting = async (patch: Partial<Record<FeatureToggleKey, boolean>>) => {
@@ -401,6 +405,7 @@ export default function RestaurantDetailPage() {
       externalPlatformsEnabled,
       surveysEnabled,
       loyaltyEnabled,
+      attendanceEnabled,
     };
     const optimistic = { ...prev, ...patch };
     if (patch.menuEnabled === false) optimistic.menuPublished = false;
@@ -1018,6 +1023,20 @@ export default function RestaurantDetailPage() {
             pinned={pinnedOf('loyalty')}
             unpinning={unpinning === 'loyalty'}
             onUnpin={() => unpinModule('loyalty')}
+            planName={ownerPlanName}
+          />
+          <FeatureToggleCard
+            icon={<Clock size={17} strokeWidth={2.2} />}
+            eyebrow="Personel"
+            title="Mesai takibi"
+            description="Ücretli her üyelikte dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz, panel sayfası salt okunur olur. Kayıtlar silinmez."
+            checked={attendanceEnabled}
+            loading={featureSaving === 'attendanceEnabled'}
+            onChange={(next) => saveFeatureSetting({ attendanceEnabled: next })}
+            source={sourceOf('attendance')}
+            pinned={pinnedOf('attendance')}
+            unpinning={unpinning === 'attendance'}
+            onUnpin={() => unpinModule('attendance')}
             planName={ownerPlanName}
           />
           <FeatureToggleCard

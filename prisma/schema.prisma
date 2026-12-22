@@ -208,6 +208,9 @@ model Restaurant {
   // Admin / plan master switch for the loyalty card module (CLAUDE.md §60).
   // Default true — trial and existing owners can set up a card.
   loyaltyEnabled                Boolean @default(true) @map("loyalty_enabled")
+  // Admin / plan master switch for staff hours (CLAUDE.md §68). Part of the
+  // trial and of every paid subscription; closed on the free plan.
+  attendanceEnabled             Boolean @default(true) @map("attendance_enabled")
   // Module switches an admin set by hand ({ "menu": true, "loyalty": false }).
   // A plan, the free plan or the trial end never rewrites a pinned switch
   // (src/lib/module-overrides.ts, CLAUDE.md §15.2); NULL = none.
@@ -369,6 +372,12 @@ model Restaurant {
   loyaltyProgram           LoyaltyProgram?
   // Branch of another business's loyalty card (same owner, §61).
   loyaltyBranchOf          LoyaltyProgramBranch?
+  // Staff hours (CLAUDE.md §68): people scan the door's QR code in and out.
+  attendanceSettings       AttendanceSettings?
+  staffMembers             StaffMember[]
+  staffShifts              StaffShift[]
+  staffLeaves              StaffLeave[]
+  staffDevices             StaffDevice[]
 
   // Stage 17 §38.87 — Hot path: getScopedRestaurantIds her dashboard
   // request'inde `prisma.restaurant.findMany({ where: { userId } })`
@@ -3066,6 +3075,145 @@ model LoyaltyPushSubscription {
   @@unique([memberId, endpoint])
   @@index([endpoint])
   @@map("loyalty_push_subscriptions")
+}
+
+// ─── Staff hours ("Mesai takibi", CLAUDE.md §68) ──────────────────────────
+// Staff scan the QR code at the door on the way in and on the way out. The
+// rules (late, missing, night shifts) live in src/lib/attendance.ts.
+
+/// One row per business, made by the setup wizard.
+model AttendanceSettings {
+  id           String     @id @default(cuid())
+  restaurantId String     @unique @map("restaurant_id")
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  /// Off = the door takes no scans (paused by the owner); records stay.
+  isActive     Boolean    @default(true) @map("is_active")
+  /// Secret inside the printed QR code. A new one makes printed codes useless.
+  doorKey      String     @map("door_key")
+  /// print = printed code; screen = a tablet at the door, its code changes.
+  doorMode     String     @default("print") @map("door_mode")
+  /// Secret in the door screen's link.
+  screenKey    String     @map("screen_key")
+  /// The door screen takes a staff number from people without a phone.
+  keypad       Boolean    @default(true)
+  /// Ask the phone for its position; only the distance is stored.
+  geoCheck     Boolean    @default(false) @map("geo_check")
+  latitude     Float?
+  longitude    Float?
+  radiusMeters Int        @default(150) @map("radius_meters")
+  /// Minutes after the planned start that do not count as late.
+  graceMinutes Int        @default(5) @map("grace_minutes")
+  /// [[540,1080], …, null]: Monday first, minutes after midnight, null = closed.
+  /// Read with readWeekHours().
+  hours        Json
+  /// Earlier hours ([{ until, hours }]), so a change never rewrites past weeks.
+  hoursHistory Json       @default("[]") @map("hours_history")
+  /// Monday e-mail with last week's report.
+  weeklyReport Boolean    @default(true) @map("weekly_report")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@map("attendance_settings")
+}
+
+/// A person who works at the business. Not a login: they only have a number.
+model StaffMember {
+  id           String        @id @default(cuid())
+  restaurantId String        @map("restaurant_id")
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  title        String?
+  /// Only to send the person their number (WhatsApp); optional.
+  phone        String?
+  /// The staff number typed on a new phone or on the door screen (4-6 digits).
+  code         String
+  /// Own hours; NULL = the business hours. Read with readWeekHours().
+  hours        Json?
+  hoursHistory Json          @default("[]") @map("hours_history")
+  /// First and last day something is expected of them ("2026-12-22").
+  startedOn    String        @map("started_on")
+  endedOn      String?       @map("ended_on")
+  /// Left the business: no more scans, records stay.
+  archivedAt   DateTime?     @map("archived_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  shifts       StaffShift[]
+  leaves       StaffLeave[]
+  devices      StaffDevice[]
+
+  @@unique([restaurantId, code])
+  @@index([restaurantId, archivedAt])
+  @@map("staff_members")
+}
+
+/// One stay: the scan on the way in and the scan on the way out.
+model StaffShift {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  staffId      String      @map("staff_id")
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// The working day it belongs to ("2026-12-22"); a night shift keeps the day it began.
+  day          String
+  inAt         DateTime    @map("in_at")
+  outAt        DateTime?   @map("out_at")
+  /// qr | screen | manual
+  inVia        String      @default("qr") @map("in_via")
+  outVia       String?     @map("out_via")
+  /// StaffDevice ids, to notice one phone used for two people (no foreign key:
+  /// the record outlives the phone).
+  inDeviceId   String?     @map("in_device_id")
+  outDeviceId  String?     @map("out_device_id")
+  /// Metres to the business when the position was checked.
+  inDistance   Int?        @map("in_distance")
+  outDistance  Int?        @map("out_distance")
+  /// new_phone | unclear_place — what the report points out.
+  flags        String[]    @default([])
+  note         String?
+  /// Set when a manager added or corrected the record.
+  editedAt     DateTime?   @map("edited_at")
+  editedBy     String?     @map("edited_by")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  @@index([restaurantId, day])
+  @@index([staffId, inAt])
+  @@map("staff_shifts")
+}
+
+/// A day off the manager entered: not counted as absent.
+model StaffLeave {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  staffId      String      @map("staff_id")
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  day          String
+  /// leave | sick
+  kind         String      @default("leave")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@unique([staffId, day])
+  @@index([restaurantId, day])
+  @@map("staff_leaves")
+}
+
+/// A phone that typed a staff number once and is remembered (httpOnly cookie;
+/// only the hash of its token is stored).
+model StaffDevice {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  /// Whose phone it is now ("Ben değilim" changes it).
+  staffId      String      @map("staff_id")
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  tokenHash    String      @unique @map("token_hash")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  lastSeenAt   DateTime    @default(now()) @map("last_seen_at")
+
+  @@index([staffId])
+  @@index([restaurantId])
+  @@map("staff_devices")
 }
 
 // Buaze customer account (CLAUDE.md §61): the businesses' end customers —

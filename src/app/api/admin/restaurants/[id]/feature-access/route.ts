@@ -33,6 +33,7 @@ const PatchSchema = z.object({
   externalPlatformsEnabled: z.boolean().optional(),
   surveysEnabled: z.boolean().optional(),
   loyaltyEnabled: z.boolean().optional(),
+  attendanceEnabled: z.boolean().optional(),
   // "Pakete döndür": drop these pins and set the switch to what the owner's plan gives.
   unpin: z.array(z.enum(PLAN_MODULE_KEYS)).min(1).max(PLAN_MODULE_KEYS.length).optional(),
 }).strict();

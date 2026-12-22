@@ -8,6 +8,7 @@ export const RESTAURANT_FEATURE_SELECT = {
   externalPlatformsEnabled: true,
   surveysEnabled: true,
   loyaltyEnabled: true,
+  attendanceEnabled: true,
   // Switches an admin pinned by hand (src/lib/module-overrides.ts).
   moduleOverrides: true,
   updatedAt: true,
@@ -25,6 +26,8 @@ export const RESTAURANT_FEATURE_KEYS = [
   'surveysEnabled',
   // Loyalty card module (CLAUDE.md §60). Default true.
   'loyaltyEnabled',
+  // Staff hours (CLAUDE.md §68). Default true.
+  'attendanceEnabled',
 ] as const;
 
 export type RestaurantFeatureKey = (typeof RESTAURANT_FEATURE_KEYS)[number];

@@ -85,6 +85,7 @@ const FEATURE_OPTIONS: Array<{ key: FeatureKey; label: string; hint: string }> =
   { key: 'externalPlatformsEnabled', label: 'Dış platformlar', hint: 'Yemeksepeti / Getir / Trendyol / Tripadvisor / Yelp / Foursquare ...' },
   { key: 'surveysEnabled', label: 'Anketler', hint: 'Anket oluşturma ve yayındaki anket linkleri' },
   { key: 'loyaltyEnabled', label: 'Sadakat kartı', hint: 'Program, kasa ekranı ve müşteri kart sayfaları' },
+  { key: 'attendanceEnabled', label: 'Mesai takibi', hint: 'Personel giriş çıkışı, rapor ve kapı kodu' },
 ];
 
 interface RestaurantsClientProps {

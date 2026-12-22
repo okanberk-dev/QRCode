@@ -45,6 +45,7 @@ const LAPSE_ORDER: readonly PlanModuleKey[] = [
   'surveys',
   'externalPlatforms',
   'aiAnalytics',
+  'attendance',
   'googleReviews',
 ];
 
@@ -55,6 +56,7 @@ const LAPSE_NAMES: Record<PlanModuleKey, { tr: string; en: string }> = {
   surveys: { tr: 'anketler', en: 'surveys' },
   externalPlatforms: { tr: 'diğer yorum platformları', en: 'other review platforms' },
   aiAnalytics: { tr: 'AI analitik', en: 'AI analytics' },
+  attendance: { tr: 'mesai takibi', en: 'staff hours' },
   googleReviews: { tr: 'Google yorum yönetimi', en: 'Google review management' },
 };
 

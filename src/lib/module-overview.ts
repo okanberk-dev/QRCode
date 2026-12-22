@@ -18,6 +18,9 @@
  *   starts at the trial end, so `isTrial` stays true and the modules outside
  *   the package and add-ons are `trial` ("on until the trial ends; then …"),
  *   with the same add-on / plan / write-to-us button.
+ * - A membership module (MEMBERSHIP_MODULES: staff hours) comes with every
+ *   active subscription: `included` there; in the trial and on the free plan
+ *   the note says that any module opens it, and the button opens the list.
  * - Google review management is never sold alone: `access_gated` unless the
  *   package includes it; when only the contact-sales plan (Franchise) has it,
  *   the button books a meeting (no price, CLAUDE.md §15.2).
@@ -38,7 +41,13 @@
  *   and pay for in one go; null when nothing can be bought by card. The row
  *   buttons stay for the notices on module pages.
  */
-import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import {
+  MEMBERSHIP_MODULES,
+  PLAN_MODULES,
+  isMembershipModule,
+  normalizeModuleKeys,
+  type PlanModuleKey,
+} from '@/lib/plan-modules-catalog';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { buildAddonsPayload } from '@/lib/billing/addon-offers';
 import { buildModuleBasket, type ModuleBasket } from '@/lib/module-basket';
@@ -96,6 +105,8 @@ export interface ModuleOverviewRow {
   includedIn: string[];
   /** Every active plan includes it: no add-on is ever needed (menu, other platforms). */
   everyPlan?: boolean;
+  /** Comes with every paid membership, never sold alone (MEMBERSHIP_MODULES). */
+  membership?: boolean;
   /** One short sentence (what happens after the trial, how to get it, …). */
   note: string | null;
   /** `active` rows: in how many of the owner's active businesses the module is on. */
@@ -216,6 +227,10 @@ const COPY: Record<PlanModuleKey, { tr: { name: string; description: string }; e
     tr: { name: 'Google dışı platformlar', description: 'Yemeksepeti, Tripadvisor, Booking gibi 9 platforma yönlendirme.' },
     en: { name: 'Non-Google platforms', description: 'Send customers to 9 more platforms such as Yemeksepeti, Tripadvisor and Booking.' },
   },
+  attendance: {
+    tr: { name: 'Mesai takibi', description: 'Personel kapıdaki QR kodu okutarak girer ve çıkar; geç kalanlar haftalık raporda.' },
+    en: { name: 'Staff hours', description: 'Staff scan the QR code at the door in and out; the weekly report shows who was late.' },
+  },
 };
 
 const PAGE_PATH: Record<PlanModuleKey, string> = {
@@ -226,6 +241,7 @@ const PAGE_PATH: Record<PlanModuleKey, string> = {
   surveys: 'surveys',
   loyalty: 'loyalty',
   externalPlatforms: 'platforms',
+  attendance: 'attendance',
 };
 
 /** Short TR/EN name and one-sentence description of a module. */
@@ -436,6 +452,29 @@ function lockedNote(way: ReturnType<typeof wayToGetIt>, locale: Locale): string 
   return 'Opens when you choose a plan.';
 }
 
+/**
+ * A module that comes with every paid membership: any add-on opens it. Names
+ * the cheapest one that is on sale on the plan the owner would pay for.
+ */
+function membershipNote(kind: 'trial' | 'locked', input: ModuleOverviewInput, prices: readonly AddonPrice[]): string {
+  const { locale } = input;
+  const route = PLAN_MODULES.flatMap((m) => {
+    const r = freeBaseRoute(m.key, input, prices);
+    return r ? [{ key: m.key, addon: r.addon }] : [];
+  }).sort((a, b) => a.addon.monthlyTry - b.addon.monthlyTry)[0];
+  const cheapest = route ? { name: moduleCopy(route.key, locale).name, price: formatAddonPrice(route.addon, locale) } : null;
+  if (locale === 'tr') {
+    const how = cheapest
+      ? `Herhangi bir modül eklemeniz yeter; en uygunu ${cheapest.name}, aylık ${cheapest.price}.`
+      : 'Herhangi bir modül eklemeniz yeter.';
+    return kind === 'trial' ? `Deneme bitince ücretli her üyelikte dahildir. ${how}` : `Ücretli her üyelikte dahildir. ${how}`;
+  }
+  const how = cheapest
+    ? `Adding any module is enough; the cheapest is ${cheapest.name}, ${cheapest.price}/mo.`
+    : 'Adding any module is enough.';
+  return kind === 'trial' ? `After the trial it comes with every paid membership. ${how}` : `It comes with every paid membership. ${how}`;
+}
+
 function gatedNote(includedIn: readonly string[], locale: Locale): string {
   if (locale === 'tr') {
     return includedIn.length > 0
@@ -598,9 +637,12 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
     paidTrialEnd.getTime() > now.getTime();
   const included = new Set<string>(
     kind === 'card' || kind === 'manual'
-      ? current?.modulesManaged
-        ? normalizeModuleKeys([...current.moduleKeys])
-        : normalizeModuleKeys([...(input.enabledModules ?? [])])
+      ? [
+          ...(current?.modulesManaged
+            ? normalizeModuleKeys([...current.moduleKeys])
+            : normalizeModuleKeys([...(input.enabledModules ?? [])])),
+          ...MEMBERSHIP_MODULES,
+        ]
       : [],
   );
   const addons =
@@ -641,6 +683,7 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
       priceLabel: price ? `${formatAddonPrice(price, locale)}${per}` : null,
       includedIn,
       everyPlan: inEveryPlan(input.plans, { module: key }),
+      ...(isMembershipModule(key) ? { membership: true } : {}),
       note: null,
       cta: null,
     };
@@ -653,6 +696,17 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           status: 'access_gated',
           note: gatedNote(includedIn, locale),
           cta: inContactPlan(key, input) ? meetingCta(locale) : null,
+        };
+      } else if (isMembershipModule(key)) {
+        row = {
+          ...base,
+          status: kind === 'trial' ? 'trial' : 'locked',
+          note: membershipNote(kind === 'trial' ? 'trial' : 'locked', input, prices),
+          cta: {
+            kind: 'plans',
+            label: locale === 'tr' ? 'Modülleri gör' : 'See modules',
+            href: `/${locale}/dashboard/modules`,
+          },
         };
       } else {
         const route = paidRoute(key, input, prices);

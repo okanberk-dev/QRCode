@@ -80,7 +80,7 @@ test('one row per module, catalogue order, page links and prices', () => {
   const o = buildModuleOverview(input({}));
   assert.deepEqual(
     o.rows.map((r) => r.key),
-    ['googleReviews', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'externalPlatforms'],
+    ['googleReviews', 'pulseAi', 'aiAnalytics', 'menu', 'surveys', 'loyalty', 'externalPlatforms', 'attendance'],
   );
   assert.equal(row(o, 'loyalty').pageHref, '/tr/dashboard/loyalty');
   assert.equal(row(o, 'googleReviews').pageHref, '/tr/dashboard/google-profile');

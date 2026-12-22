@@ -30,6 +30,7 @@ const COPY = {
     includedInMany: (names: string) => `${names} paketlerinde dahil`,
     notes: [
       'Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır.',
+      'Mesai takibi ücretli her üyelikte dahildir: hangi modülü eklerseniz ekleyin, ek ücret ödemeden açılır.',
       '14 günlük ücretsiz denemede tüm ek modüller açıktır; deneme bitince yalnız eklediğiniz modüller için ödersiniz.',
       'Modülü yukarıdaki Genel paket kartında seçip kartla ödersiniz; panelde Modüller sayfasından ya da Hesabım → Plan ve faturalama bölümünden de eklersiniz.',
       'Yıllık ödemede modül 10 ayın fiyatıdır. Fiyatlar KDV dahildir.',
@@ -43,6 +44,7 @@ const COPY = {
     includedInMany: (names: string) => `Included in the ${names} plans`,
     notes: [
       'A module you add turns on for every business in your account.',
+      'Staff hours are included in every paid membership: whichever module you add, they turn on at no extra cost.',
       'Every add-on module is on during the 14-day free trial; after it you pay only for the modules you add.',
       'Pick a module on the General plan card above and pay by card; in the panel you can also add it from the Modules page or under Account → Plan & billing.',
       'With yearly payment a module costs the price of 10 months. Card payments are charged in Turkish lira.',
@@ -59,6 +61,7 @@ const MODULE_PAGE: Record<PlanModuleKey, { photo: SiteImageName; href: string }>
   loyalty: { photo: 'sadakat-karti', href: '/features/loyalty' },
   externalPlatforms: { photo: 'cok-platform', href: '/integrations' },
   googleReviews: { photo: 'google-profil', href: '/features/google-reviews' },
+  attendance: { photo: 'zaman', href: '/features/attendance' },
 };
 
 export default function ModuleAddonsTable({

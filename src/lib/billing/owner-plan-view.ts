@@ -10,7 +10,7 @@
  * modules, so it changes nothing; Genel (free base) manages them with none.
  */
 import { resolveDisplayTimeZone } from '@/lib/timezone';
-import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { MEMBERSHIP_MODULES, PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { billingText } from './billing-copy';
 import type { BillingLocale } from './billing-format';
 
@@ -56,7 +56,13 @@ export function planFit(
   const tooSmall = plan.maxBusinesses != null && usage.businessCount > plan.maxBusinesses;
   const manages = plan.moduleKeys.length > 0 || plan.freeBase === true;
   if (!manages) return { tooSmall, lostModules: [] };
-  const keep = new Set([...plan.moduleKeys, ...(modules?.keptAddons ?? []), ...(modules?.pinned ?? [])]);
+  // Every paid plan brings the membership modules (staff hours).
+  const keep = new Set([
+    ...plan.moduleKeys,
+    ...MEMBERSHIP_MODULES,
+    ...(modules?.keptAddons ?? []),
+    ...(modules?.pinned ?? []),
+  ]);
   const countOf = (key: PlanModuleKey): number | null => {
     const m = IN_USE.find((x) => x.key === key);
     return m ? m.count(usage) : null;

@@ -34,6 +34,7 @@ export const PLAN_EXTRAS_COPY = {
       { key: 'surveys', label: 'Anketler' },
       { key: 'loyalty', label: 'Sadakat kartı' },
       { key: 'externalPlatforms', label: 'Google dışındaki yorum platformları' },
+      { key: 'attendance', label: 'Mesai takibi (her modülle dahil)' },
     ] as const,
     /** After a module that is already switched on in a business. */
     freeOn: 'işletmenizde açık',
@@ -70,6 +71,7 @@ export const PLAN_EXTRAS_COPY = {
       { key: 'surveys', label: 'Surveys' },
       { key: 'loyalty', label: 'Loyalty card' },
       { key: 'externalPlatforms', label: 'Review platforms other than Google' },
+      { key: 'attendance', label: 'Staff hours (included with any module)' },
     ] as const,
     freeOn: 'on for your business',
     freeCaption: 'A module you add turns on for all your businesses at once.',

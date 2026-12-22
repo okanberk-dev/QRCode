@@ -96,7 +96,7 @@ export interface LockedBuyRouteInput {
  * the existing answer.
  */
 export function wantsLockedBuyRoute(input: Omit<LockedBuyRouteInput, 'overview' | 'module'>): boolean {
-  if (input.lockKind !== 'upgrade' && input.lockKind !== 'contact') return false;
+  if (input.lockKind !== 'upgrade' && input.lockKind !== 'contact' && input.lockKind !== 'membership') return false;
   return input.isTrial || input.planStatus !== 'active';
 }
 

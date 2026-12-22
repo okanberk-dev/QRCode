@@ -51,11 +51,24 @@ const OFF_LINES: readonly { keys: readonly PlanModuleKey[]; tr: string; en: stri
   { keys: ['aiAnalytics'], tr: 'AI analitik', en: 'AI analytics' },
   { keys: ['surveys'], tr: 'Anketler', en: 'Surveys' },
   { keys: ['loyalty'], tr: 'Sadakat kartı', en: 'Loyalty card' },
+  {
+    keys: ['attendance'],
+    tr: 'Mesai takibi (ücretli her üyelikte dahildir; herhangi bir modül eklediğinizde açılır)',
+    en: 'Staff hours (included in every paid membership; any module you add turns it on)',
+  },
   { keys: ['googleReviews'], tr: 'Google yorumlarına panelden yanıt', en: 'Replying to Google reviews from the panel' },
 ];
 
 /** The modules a trial owner has on (every module but Google replies, §5.2 defaults). */
-const TRIAL_DEFAULT_ON: readonly PlanModuleKey[] = ['menu', 'externalPlatforms', 'pulseAi', 'aiAnalytics', 'surveys', 'loyalty'];
+const TRIAL_DEFAULT_ON: readonly PlanModuleKey[] = [
+  'menu',
+  'externalPlatforms',
+  'pulseAi',
+  'aiAnalytics',
+  'surveys',
+  'loyalty',
+  'attendance',
+];
 
 /** The lines for the modules that turned off, in a fixed order (each module named once). */
 export function freePlanOffItems(locale: 'tr' | 'en', offModules?: readonly string[] | null): string[] {

@@ -30,7 +30,8 @@ export type LockedModule =
   | 'menu'
   | 'surveys'
   | 'loyalty'
-  | 'externalPlatforms';
+  | 'externalPlatforms'
+  | 'attendance';
 
 const MODULE_LABEL: Record<LockedModule, { tr: string; en: string }> = {
   googleReviews: { tr: 'Google yorumlarına yanıt', en: 'Replying to Google reviews' },
@@ -40,9 +41,10 @@ const MODULE_LABEL: Record<LockedModule, { tr: string; en: string }> = {
   surveys: { tr: 'Anketler', en: 'Surveys' },
   loyalty: { tr: 'Sadakat kartı', en: 'The loyalty card' },
   externalPlatforms: { tr: 'Google dışı yorum platformları', en: 'Review platforms other than Google' },
+  attendance: { tr: 'Mesai takibi', en: 'Staff hours' },
 };
 
-const PLURAL_MODULES = new Set<LockedModule>(['surveys', 'externalPlatforms']);
+const PLURAL_MODULES = new Set<LockedModule>(['surveys', 'externalPlatforms', 'attendance']);
 
 const AI_MODULES = new Set<LockedModule>(['pulseAi', 'aiAnalytics']);
 
@@ -146,6 +148,17 @@ function noticeCopy(
           : `${label} ${be} included in the ${lock.planName} plan. We agree its price with you in a meeting, based on your branches.`,
         action: { label: tr ? 'Görüşme planla' : 'Book a meeting', href: `/${locale}${FRANCHISE_CONTACT_PATH}` },
       };
+    case 'membership':
+      // Comes with every paid membership (MEMBERSHIP_MODULES): any module opens it.
+      return {
+        title,
+        body: tr
+          ? `${label} ücretli her üyelikte dahildir. Herhangi bir modül eklediğinizde bütün işletmelerinizde açılır.`
+          : `${label} ${plural ? 'come' : 'comes'} with every paid membership. Add any module and ${
+              plural ? 'they turn' : 'it turns'
+            } on for all your businesses.`,
+        action: { label: tr ? 'Modülleri gör' : 'See modules', href: `/${locale}/dashboard/modules` },
+      };
     case 'contact': {
       const subject = encodeURIComponent(tr ? `Modül talebi: ${label}` : `Module request: ${label}`);
       return {
@@ -242,7 +255,8 @@ export default function PlanLockedNotice(props: PlanLockedNoticeProps) {
   const copy = noticeCopy(lock, module, locale, isTrial, businessName, showForViewers);
   if (!copy) return null;
 
-  // An owner without an active package: ask the module list for a buy route.
+  // An owner without an active package: ask the module list for a buy route
+  // (for a membership module: for the cheapest way in).
   if (wantsLockedBuyRoute({ lockKind: lock.kind, isTrial, planStatus: plan?.status ?? null })) {
     return <NoticeWithBuyRoute {...props} copy={copy} lock={lock} isTrial={isTrial} planStatus={plan?.status ?? null} />;
   }
@@ -269,6 +283,7 @@ function NoticeWithBuyRoute(
   const row = data?.rows.find((r) => r.key === module);
   const lockedNote = row?.status === 'locked' ? row.note : null;
   const inBasket = data?.basket?.items.some((i) => i.key === module) ?? false;
+  if (lock.kind === 'membership') return <NoticeView {...props} copy={lockedNote ? { ...copy, body: lockedNote } : copy} />;
   return (
     <NoticeView
       {...props}

@@ -94,6 +94,7 @@ export async function moveLapsedOwnerToFree(
         surveysEnabled: true,
         loyaltyEnabled: true,
         externalPlatformsEnabled: true,
+        attendanceEnabled: true,
       },
     });
     const offModules = modulesTurnedOff(switches, FREE_TIER.moduleKeys);

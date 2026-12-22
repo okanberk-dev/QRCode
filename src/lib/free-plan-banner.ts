@@ -12,8 +12,11 @@ import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 type Locale = 'tr' | 'en';
 
-/** Banner order: what a Genel owner most often adds first. Google replies are never sold alone. */
-const ORDER: readonly Exclude<PlanModuleKey, 'googleReviews'>[] = [
+/**
+ * Banner order: what a Genel owner most often adds first. Google replies and
+ * staff hours are never sold alone (the latter comes with any of these).
+ */
+const ORDER: readonly Exclude<PlanModuleKey, 'googleReviews' | 'attendance'>[] = [
   'menu',
   'pulseAi',
   'loyalty',

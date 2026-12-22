@@ -82,8 +82,10 @@ function ModulesBody({ data, locale, preselect }: { data: ModuleOverview; locale
 
   const intro = listIntro(data, locale);
   const itemFor = (key: PlanModuleKey) => basket?.items.find((i) => i.key === key);
-  // What can be picked comes first; a module that cannot be bought here (Google replies) closes the list.
-  const rows = [...data.rows].sort((a, b) => Number(!itemFor(a.key)) - Number(!itemFor(b.key)));
+  // What can be picked comes first, then what comes with any pick; a module
+  // that cannot be bought here (Google replies) closes the list.
+  const rank = (row: ModuleOverviewRow) => (itemFor(row.key) ? 0 : row.membership ? 1 : 2);
+  const rows = [...data.rows].sort((a, b) => rank(a) - rank(b));
 
   return (
     <>
@@ -104,7 +106,9 @@ function ModulesBody({ data, locale, preselect }: { data: ModuleOverview; locale
                   price={
                     item
                       ? `${formatMoney(item.monthly, basket!.currency, locale)}${isTr ? '/ay' : '/mo'}`
-                      : rowPrice(row, isTr)
+                      : row.membership && basket
+                        ? membershipPrice(picked.length > 0, isTr)
+                        : rowPrice(row, isTr)
                   }
                   picked={item ? picked.includes(row.key) : undefined}
                   onToggle={() => toggle(row.key)}
@@ -200,6 +204,12 @@ function listIntro(data: ModuleOverview, locale: 'tr' | 'en'): { title: string; 
   };
 }
 
+/** A module that comes with every paid membership: free as soon as one other module is picked. */
+function membershipPrice(withPick: boolean, isTr: boolean): string {
+  if (withPick) return isTr ? 'Dahil' : 'Included';
+  return isTr ? 'Her modülle dahil' : 'With any module';
+}
+
 /** Price or place of a module that is not picked here. */
 function rowPrice(row: ModuleOverviewRow, isTr: boolean): string | null {
   const source = row.status === 'switched_off' ? row.offFrom : row.status;
@@ -226,7 +236,8 @@ function ModuleRow({
   const selectable = picked !== undefined;
   const chip = rowChip(row, isTr, selectable);
   const note = rowNote(row, isTr, selectable);
-  const cta = selectable ? null : row.cta;
+  // A membership module's button leads to this very page.
+  const cta = selectable || (row.membership && row.cta?.kind === 'plans') ? null : row.cta;
   const open = isUsable(row.status) && !!row.pageHref;
 
   const lead = (

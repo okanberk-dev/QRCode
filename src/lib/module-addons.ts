@@ -1,5 +1,5 @@
 // Client-safe (no Prisma). Server loader: src/lib/module-addons-server.ts.
-import { PLAN_MODULES, isPlanModuleKey, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { PLAN_MODULES, isMembershipModule, isPlanModuleKey, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Paid add-on modules (CLAUDE.md §5.2, §15.2). An owner with an active
@@ -30,8 +30,10 @@ export interface ModuleAddonOffer {
 
 /**
  * Defaults. googleReviews is not sold: Google review management depends on
- * Google opening Business Profile access (CLAUDE.md §53). Changing a value here
- * needs a data migration (see 20261209090000_module_addons) or the admin form;
+ * Google opening Business Profile access (CLAUDE.md §53). attendance is not
+ * sold either: it comes with every subscription (MEMBERSHIP_MODULES).
+ * Changing a price here needs a data migration (see
+ * 20261209090000_module_addons) or the admin form;
  * tests/plan-catalog-migration.test.ts checks the seed.
  */
 export const MODULE_ADDON_CATALOG: readonly ModuleAddonRow[] = [
@@ -42,6 +44,7 @@ export const MODULE_ADDON_CATALOG: readonly ModuleAddonRow[] = [
   { key: 'surveys', priceTry: 149, priceUsd: 3, isActive: true, sortOrder: 50 },
   { key: 'loyalty', priceTry: 299, priceUsd: 6, isActive: true, sortOrder: 60 },
   { key: 'externalPlatforms', priceTry: 99, priceUsd: 2, isActive: true, sortOrder: 70 },
+  { key: 'attendance', priceTry: null, priceUsd: null, isActive: false, sortOrder: 80 },
 ];
 
 /**
@@ -71,7 +74,9 @@ function rowFor(rows: readonly ModuleAddonRow[], key: PlanModuleKey): ModuleAddo
 }
 
 function isSold(row: ModuleAddonRow | undefined): row is ModuleAddonRow & { priceTry: number } {
-  return !!row && row.isActive && typeof row.priceTry === 'number' && Number.isInteger(row.priceTry) && row.priceTry > 0;
+  // A membership module comes with any subscription: a price set by mistake must not sell it twice.
+  if (!row || isMembershipModule(row.key)) return false;
+  return row.isActive && typeof row.priceTry === 'number' && Number.isInteger(row.priceTry) && row.priceTry > 0;
 }
 
 function toOffer(row: ModuleAddonRow & { priceTry: number }): ModuleAddonOffer {

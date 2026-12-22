@@ -14,6 +14,7 @@ export const PLAN_MODULES = [
   { key: 'surveys', field: 'surveysEnabled', tr: 'Anketler', en: 'Surveys' },
   { key: 'loyalty', field: 'loyaltyEnabled', tr: 'Sadakat kartı', en: 'Loyalty card' },
   { key: 'externalPlatforms', field: 'externalPlatformsEnabled', tr: 'Google dışı platformlar', en: 'Non-Google platforms' },
+  { key: 'attendance', field: 'attendanceEnabled', tr: 'Mesai takibi', en: 'Staff hours' },
 ] as const;
 
 export type PlanModuleKey = (typeof PLAN_MODULES)[number]['key'];
@@ -23,6 +24,18 @@ const KEYS = new Set<string>(PLAN_MODULES.map((m) => m.key));
 
 export function isPlanModuleKey(value: unknown): value is PlanModuleKey {
   return typeof value === 'string' && KEYS.has(value);
+}
+
+/**
+ * Modules that come with every active subscription, whatever was bought (one
+ * add-on, one extra business, a contract). Never sold alone and never listed
+ * in a plan; open in the trial, closed only on the free plan (user decision,
+ * 2026-12-22: staff hours belong to the cheapest paid membership too).
+ */
+export const MEMBERSHIP_MODULES: readonly PlanModuleKey[] = ['attendance'];
+
+export function isMembershipModule(key: string): boolean {
+  return (MEMBERSHIP_MODULES as readonly string[]).includes(key);
 }
 
 /** Known keys only, de-duplicated, catalogue order. */

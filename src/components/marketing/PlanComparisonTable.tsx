@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
-import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
+import { PLAN_MODULES, isMembershipModule } from '@/lib/plan-modules-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatPlanPrice, type AddonPrice } from '@/lib/plan-offer';
@@ -44,6 +44,8 @@ interface Row {
   free: boolean | string;
   /** Add-on price of the module on this plan when the plan lacks it; null = not sold. */
   addon?: (p: PublicPlan) => AddonPrice | null;
+  /** Comes with every paid membership (staff hours): on a free plan, with any module. */
+  membership?: boolean;
 }
 
 const COPY = {
@@ -64,6 +66,7 @@ const COPY = {
     extraBusinesses: 'Ek işletme',
     extraCell: (max: number, price: string) => `En çok +${max}, her biri ${price}/ay`,
     addable: (price: string) => `Eklenebilir, ${price}/ay`,
+    withAnyModule: 'Her modülle dahil',
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
@@ -90,6 +93,7 @@ const COPY = {
     extraBusinesses: 'Extra businesses',
     extraCell: (max: number, price: string) => `Up to +${max}, ${price}/mo each`,
     addable: (price: string) => `Add-on, ${price}/mo`,
+    withAnyModule: 'With any module',
     noLimit: 'No limit',
     yes: 'Included',
     no: 'Not included',
@@ -175,6 +179,10 @@ const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
   },
   loyalty: { tr: 'Dijital sadakat kartı', en: 'Digital loyalty card' },
   surveys: { tr: 'Müşteri anketleri', en: 'Customer surveys' },
+  attendance: {
+    tr: 'Mesai takibi: kapıdaki QR kodla personel giriş çıkışı ve haftalık rapor',
+    en: 'Staff hours: in and out with the QR code at the door, and a weekly report',
+  },
   googleReviews: {
     tr: 'Google yorumlarına panelden yanıt (Google erişimi açıldığında)',
     en: 'Reply to Google reviews from the panel (once Google opens access)',
@@ -182,7 +190,16 @@ const MODULE_LABELS: Record<string, { tr: string; en: string }> = {
 };
 
 /** Reading order: what every plan has first, the top tier's module last. */
-const MODULE_ORDER = ['externalPlatforms', 'menu', 'pulseAi', 'aiAnalytics', 'loyalty', 'surveys', 'googleReviews'];
+const MODULE_ORDER = [
+  'externalPlatforms',
+  'menu',
+  'pulseAi',
+  'aiAnalytics',
+  'loyalty',
+  'surveys',
+  'attendance',
+  'googleReviews',
+];
 
 function moduleRows(locale: Locale, prices: readonly AddonPrice[]): Row[] {
   const modules = [...PLAN_MODULES];
@@ -195,7 +212,8 @@ function moduleRows(locale: Locale, prices: readonly AddonPrice[]): Row[] {
     .map((m) => ({
       key: m.key,
       label: MODULE_LABELS[m.key]?.[locale] ?? m[locale],
-      has: (p: PublicPlan) => p.moduleKeys.includes(m.key),
+      has: (p: PublicPlan) => p.moduleKeys.includes(m.key) || (isMembershipModule(m.key) && !p.freeBase),
+      membership: isMembershipModule(m.key),
       addon: (p: PublicPlan) => addonPriceOn(p, m.key, prices),
       // The free plan switches every module off (FREE_TIER.moduleKeys is empty).
       free: (FREE_TIER.moduleKeys as readonly string[]).includes(m.key),
@@ -388,7 +406,11 @@ export default function PlanComparisonTable({
                       return (
                         <Cell
                           key={p.id}
-                          on={addon ? copy.addable(formatAddonPrice(addon, locale)) : has}
+                          on={
+                            addon
+                              ? copy.addable(formatAddonPrice(addon, locale))
+                              : has || (row.membership ? copy.withAnyModule : false)
+                          }
                           featured={p.isFeatured}
                           copy={copy}
                         />

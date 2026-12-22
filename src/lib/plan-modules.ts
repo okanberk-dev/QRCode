@@ -3,7 +3,13 @@ import { prisma } from '@/lib/prisma';
 import { after } from 'next/server';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
-import { PLAN_MODULES, moduleSwitches, normalizeModuleKeys, type PlanModuleField } from '@/lib/plan-modules-catalog';
+import {
+  MEMBERSHIP_MODULES,
+  PLAN_MODULES,
+  moduleSwitches,
+  normalizeModuleKeys,
+  type PlanModuleField,
+} from '@/lib/plan-modules-catalog';
 import { readModuleOverrides, switchesWithOverrides } from '@/lib/module-overrides';
 import { FREE_TIER } from '@/lib/free-tier';
 
@@ -33,11 +39,12 @@ export {
 } from '@/lib/plan-modules-catalog';
 
 /**
- * Modules an active subscriber gets: the plan's own modules plus the paid
- * add-on modules (src/lib/module-addons.ts), catalogue order.
+ * Modules an active subscriber gets: the plan's own modules, the paid add-on
+ * modules (src/lib/module-addons.ts) and the ones every subscription brings
+ * (MEMBERSHIP_MODULES), catalogue order.
  */
 export function ownerModuleKeys(planKeys: readonly string[], addonKeys: readonly string[] | null | undefined): string[] {
-  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? [])]);
+  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? []), ...MEMBERSHIP_MODULES]);
 }
 
 /** `User.plan` values of a paying owner (card or admin-billed). */
