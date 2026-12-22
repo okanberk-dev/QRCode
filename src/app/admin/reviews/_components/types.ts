@@ -9,6 +9,8 @@ export interface FeedbackRow {
   comment: string | null;
   createdAt: string;
   platform: string | null;
+  /** QR label ("4", "Kasa"); null for the business link. */
+  tableNumber?: string | null;
   redirected?: boolean;
   customerName: string | null;
   customerEmail: string | null;

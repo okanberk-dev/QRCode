@@ -8,8 +8,8 @@
  * `warning`, a `?google=` flash status — through `ownerGoogleMessage`.
  *
  * Rules every string here follows (and `tests/google-owner-copy.test.ts`
- * enforces): Turkish primary with English parity, direct "dene / seç" voice
- * (CLAUDE.md §11), no emoji, and none of: quota/kota, API, OAuth, env,
+ * enforces): Turkish primary with English parity, formal "siz" voice
+ * ("deneyin / seçin"), no emoji, and none of: quota/kota, API, OAuth, env,
  * Vercel, Cloud Console, GOOGLE_*, "sunucu". "bağla" (connect) is reserved
  * for the Google *account* sign-in; Places profile wording is "bul / seç".
  *
@@ -26,33 +26,33 @@ interface Copy {
 }
 
 export const OWNER_GOOGLE_GENERIC: Copy = {
-  tr: 'Bir sorun oluştu. Biraz sonra tekrar dene.',
+  tr: 'Bir sorun oluştu. Biraz sonra tekrar deneyin.',
   en: 'Something went wrong. Please try again shortly.',
 };
 
 /** Shared by several keys. */
 const NOT_PROVISIONED: Copy = {
-  tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabın doğru bağlı; Google erişimi açtığında konumların burada listelenecek. Profil analizin bundan etkilenmez.',
+  tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabınız doğru bağlı; Google erişimi açtığında konumlarınız burada listelenecek. Profil analiziniz bundan etkilenmez.',
   en: "Google hasn't enabled review replies for Buaze yet. Your account is connected correctly; your locations will be listed here once Google turns access on. Your profile check isn't affected.",
 };
 const BUSY: Copy = {
-  tr: 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.',
+  tr: 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.',
   en: 'Google is busy right now. Please try again in a few minutes.',
 };
 const SIGN_IN_UNAVAILABLE: Copy = {
-  tr: 'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar dene.',
+  tr: 'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
   en: "Connecting a Google account isn't available right now. Please try again later.",
 };
 const SEARCH_UNAVAILABLE: Copy = {
-  tr: 'Google araması şu an kullanılamıyor. Linkini elle ekleyebilirsin.',
+  tr: 'Google araması şu an kullanılamıyor. Linkinizi elle ekleyebilirsiniz.',
   en: "Google search isn't available right now. You can add the link manually.",
 };
 const CONNECT_FAILED: Copy = {
-  tr: 'Google hesabı bağlanamadı. Biraz sonra tekrar dene.',
+  tr: 'Google hesabı bağlanamadı. Biraz sonra tekrar deneyin.',
   en: "We couldn't connect your Google account. Please try again shortly.",
 };
 const TOO_MANY: Copy = {
-  tr: 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
+  tr: 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.',
   en: 'Too many attempts. Wait a moment and try again.',
 };
 
@@ -63,37 +63,37 @@ const TOO_MANY: Copy = {
 const MESSAGES: Record<string, Copy> = {
   // — Business Profile failure codes (GoogleBusinessFailureCode) —
   GOOGLE_REAUTH_REQUIRED: {
-    tr: 'Google bağlantının süresi doldu. Google hesabını yeniden bağla.',
+    tr: 'Google bağlantınızın süresi doldu. Google hesabınızı yeniden bağlayın.',
     en: 'Your Google connection has expired. Connect your Google account again.',
   },
   GOOGLE_RATE_LIMITED: BUSY,
   GOOGLE_API_NOT_PROVISIONED: NOT_PROVISIONED,
   GOOGLE_SERVER_ERROR: {
-    tr: 'Google geçici bir sorun yaşıyor. Biraz sonra tekrar dene.',
+    tr: 'Google geçici bir sorun yaşıyor. Biraz sonra tekrar deneyin.',
     en: 'Google is having a temporary problem. Please try again shortly.',
   },
   GOOGLE_NETWORK_ERROR: {
-    tr: "Google'a şu an ulaşılamadı. Biraz sonra tekrar dene.",
+    tr: "Google'a şu an ulaşılamadı. Biraz sonra tekrar deneyin.",
     en: "Couldn't reach Google right now. Please try again shortly.",
   },
   GOOGLE_API_ERROR: {
-    tr: "Google'dan beklenmeyen bir yanıt geldi. Biraz sonra tekrar dene.",
+    tr: "Google'dan beklenmeyen bir yanıt geldi. Biraz sonra tekrar deneyin.",
     en: 'Google sent an unexpected response. Please try again shortly.',
   },
   GOOGLE_NOT_CONFIGURED: SIGN_IN_UNAVAILABLE,
   GOOGLE_TENANT_NOT_ALLOWED: {
-    tr: 'Google yorumları yakında. Bu özellik henüz hesabın için açık değil.',
+    tr: 'Google yorumları yakında. Bu özellik henüz hesabınız için açık değil.',
     en: "Google reviews are coming soon. This isn't open for your account yet.",
   },
   missing_google_client_id: SIGN_IN_UNAVAILABLE,
 
   // — warnings / route codes of the reply section —
   CLIENT_THROTTLED: {
-    tr: 'Çok sık yenilendi. Birkaç saniye sonra tekrar dene.',
+    tr: 'Çok sık yenilendi. Birkaç saniye sonra tekrar deneyin.',
     en: 'Refreshed too often. Please try again in a few seconds.',
   },
   GOOGLE_CLIENT_THROTTLED: {
-    tr: 'Çok sık yenilendi. Birkaç saniye sonra tekrar dene.',
+    tr: 'Çok sık yenilendi. Birkaç saniye sonra tekrar deneyin.',
     en: 'Refreshed too often. Please try again in a few seconds.',
   },
   GOOGLE_NOT_CONNECTED: {
@@ -109,7 +109,7 @@ const MESSAGES: Record<string, Copy> = {
     en: "Replying is off for this business.",
   },
   CONTENT_BLOCKED: {
-    tr: 'Bu yanıt gönderilemedi: küfür, tehdit, hakaret veya benzeri uygunsuz bir ifade içeriyor. Metni düzenleyip tekrar dene.',
+    tr: 'Bu yanıt gönderilemedi: küfür, tehdit, hakaret veya benzeri uygunsuz bir ifade içeriyor. Metni düzenleyip tekrar deneyin.',
     en: 'This reply could not be sent: it contains profanity, a threat, harassment or similar inappropriate content. Please edit it.',
   },
   PULSE_AI_DISABLED: {
@@ -121,25 +121,25 @@ const MESSAGES: Record<string, Copy> = {
   GOOGLE_PLACES_NOT_CONFIGURED: SEARCH_UNAVAILABLE,
   GOOGLE_PLACES_BUSY: SEARCH_UNAVAILABLE,
   DAILY_LIMIT: {
-    tr: 'Bugün çok fazla arama yaptın. Yarın tekrar dene ya da linki elle ekle.',
+    tr: 'Bugün çok fazla arama yaptınız. Yarın tekrar deneyin ya da linki elle ekleyin.',
     en: "You've searched too much today. Try again tomorrow or add the link manually.",
   },
   places_search_failed: {
-    tr: 'Google araması şu an yanıt vermedi. Biraz sonra tekrar dene.',
+    tr: 'Google araması şu an yanıt vermedi. Biraz sonra tekrar deneyin.',
     en: "Google search didn't respond. Please try again shortly.",
   },
   PLACE_NOT_FOUND: {
-    tr: "Bu kayıt Google'da bulunamadı. Listeden başka bir sonuç seç ya da yeniden ara.",
+    tr: "Bu kayıt Google'da bulunamadı. Listeden başka bir sonuç seçin ya da yeniden arayın.",
     en: "This listing wasn't found on Google. Pick another result or search again.",
   },
   GOOGLE_UNAVAILABLE: {
-    tr: 'Google şu an doğrulayamadı. Tekrar dene.',
+    tr: 'Google şu an doğrulayamadı. Tekrar deneyin.',
     en: "Google couldn't verify this right now. Please try again.",
   },
 
   // — Places profile states —
   profile_not_found: {
-    tr: 'Seçili Google kaydı artık bulunamıyor. İşletmeni yeniden ara.',
+    tr: 'Seçili Google kaydı artık bulunamıyor. İşletmenizi yeniden arayın.',
     en: 'The selected Google listing can no longer be found. Search for your business again.',
   },
   profile_unavailable: {
@@ -147,15 +147,15 @@ const MESSAGES: Record<string, Copy> = {
     en: "Google details aren't available right now.",
   },
   profile_upstream: {
-    tr: 'Google bilgileri alınamadı. Biraz sonra tekrar dene.',
+    tr: 'Google bilgileri alınamadı. Biraz sonra tekrar deneyin.',
     en: "Couldn't load Google details. Please try again shortly.",
   },
   profile_limit_restaurant: {
-    tr: "Bugünlük Google yenileme hakkın doldu. Yarın tekrar dene; profilini Google'da açabilirsin.",
+    tr: "Bugünlük Google yenileme hakkınız doldu. Yarın tekrar deneyin; profilinizi Google'da açabilirsiniz.",
     en: "You've used today's Google refreshes. Try again tomorrow; you can still open your profile on Google.",
   },
   profile_limit_global: {
-    tr: 'Google bilgileri şu an alınamıyor. Daha sonra tekrar dene.',
+    tr: 'Google bilgileri şu an alınamıyor. Daha sonra tekrar deneyin.',
     en: "Google details can't be loaded right now. Please try again later.",
   },
 
@@ -163,19 +163,19 @@ const MESSAGES: Record<string, Copy> = {
   reply_badge_unavailable: { tr: 'Henüz açık değil', en: 'Not available yet' },
   reply_badge_coming_soon: { tr: 'Yakında', en: 'Coming soon' },
   reply_coming_soon: {
-    tr: 'Google yorumları yakında. Google hesabını bağlama bu hesap için henüz açık değil; profil analizin bundan etkilenmez.',
+    tr: 'Google yorumları yakında. Google hesabı bağlama bu hesap için henüz açık değil; profil analiziniz bundan etkilenmez.',
     en: "Google reviews are coming soon. Connecting a Google account isn't open for this account yet; your profile check isn't affected.",
   },
   reply_reconnect_client_changed: {
-    tr: 'Google bağlantın yenilendi; yorumların güncel kalması için Google hesabını yeniden bağla. Son alınan yorumlar görünmeye devam eder.',
+    tr: 'Google bağlantınız yenilendi; yorumların güncel kalması için Google hesabınızı yeniden bağlayın. Son alınan yorumlar görünmeye devam eder.',
     en: 'Your Google connection was renewed; reconnect your Google account to keep reviews up to date. The last fetched reviews stay visible.',
   },
   reply_connection_broken: {
-    tr: 'Google bağlantın koptu (erişim geri alınmış olabilir). Google hesabını yeniden bağla. Son alınan yorumlar görünmeye devam eder.',
+    tr: 'Google bağlantınız koptu (erişim geri alınmış olabilir). Google hesabınızı yeniden bağlayın. Son alınan yorumlar görünmeye devam eder.',
     en: 'Your Google connection broke (access may have been revoked). Reconnect your Google account. The last fetched reviews stay visible.',
   },
   reply_unavailable: {
-    tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Erişim açıldığında bu bölümden Google hesabını bağlayabileceksin; profil analizin bundan etkilenmez.',
+    tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Erişim açıldığında bu bölümden Google hesabınızı bağlayabileceksiniz; profil analiziniz bundan etkilenmez.',
     en: "Google hasn't enabled review replies for Buaze yet. Once it does, you'll be able to connect your Google account from this section; your profile check isn't affected.",
   },
   reply_plan_off: {
@@ -188,12 +188,12 @@ const MESSAGES: Record<string, Copy> = {
     en: "This feature isn't available right now.",
   },
   reply_connect_hint: {
-    tr: 'Google ile güvenli giriş yapacaksın; bu sayfaya geri döneceksin.',
+    tr: 'Google ile güvenli giriş yapacaksınız; bu sayfaya geri döneceksiniz.',
     en: "You'll sign in securely with Google and come back to this page.",
   },
   reply_connected_not_provisioned: NOT_PROVISIONED,
   reply_busy: {
-    tr: 'Google şu an yoğun. Birkaç dakika sonra “Yenile”yi dene.',
+    tr: 'Google şu an yoğun. Birkaç dakika sonra “Yenile”yi deneyin.',
     en: 'Google is busy right now. Try “Refresh” in a few minutes.',
   },
 
@@ -201,11 +201,11 @@ const MESSAGES: Record<string, Copy> = {
   RATE_LIMITED: TOO_MANY,
   TOO_MANY_REQUESTS: TOO_MANY,
   UNAUTHORIZED: {
-    tr: 'Oturumun sona erdi. Tekrar giriş yap.',
+    tr: 'Oturumunuz sona erdi. Tekrar giriş yapın.',
     en: 'Your session has ended. Please sign in again.',
   },
   FORBIDDEN: {
-    tr: 'Bu işlem için yetkin yok.',
+    tr: 'Bu işlem için yetkiniz yok.',
     en: "You don't have permission to do this.",
   },
   validation_error: OWNER_GOOGLE_GENERIC,
@@ -220,7 +220,7 @@ interface FlashEntry extends Copy {
 const FLASH: Record<string, FlashEntry> = {
   connected: {
     kind: 'success',
-    tr: 'Google hesabın bağlandı.',
+    tr: 'Google hesabınız bağlandı.',
     en: 'Your Google account is connected.',
   },
   cancelled: {
@@ -230,46 +230,46 @@ const FLASH: Record<string, FlashEntry> = {
   },
   'state-mismatch': {
     kind: 'danger',
-    tr: 'Bağlantı oturumu doğrulanamadı. Sayfayı yenileyip tekrar dene.',
+    tr: 'Bağlantı oturumu doğrulanamadı. Sayfayı yenileyip tekrar deneyin.',
     en: "We couldn't verify the connection session. Refresh the page and try again.",
   },
   'state-invalid': {
     kind: 'danger',
-    tr: 'Bağlantı oturumu geçersiz. Sayfayı yenileyip tekrar dene.',
+    tr: 'Bağlantı oturumu geçersiz. Sayfayı yenileyip tekrar deneyin.',
     en: "The connection session isn't valid. Refresh the page and try again.",
   },
   'state-missing': {
     kind: 'danger',
-    tr: 'Bağlantı oturumu bulunamadı. Tekrar dene.',
+    tr: 'Bağlantı oturumu bulunamadı. Tekrar deneyin.',
     en: "The connection session wasn't found. Please try again.",
   },
   'state-expired': {
     kind: 'warn',
-    tr: 'Bağlantı oturumunun süresi doldu. Tekrar dene.',
+    tr: 'Bağlantı oturumunun süresi doldu. Tekrar deneyin.',
     en: 'The connection session expired. Please try again.',
   },
   'state-actor-mismatch': {
     kind: 'danger',
-    tr: 'Farklı bir oturum algılandı. Çıkış yapıp tekrar giriş yap, sonra yeniden dene.',
+    tr: 'Farklı bir oturum algılandı. Çıkış yapıp tekrar giriş yapın, sonra yeniden deneyin.',
     en: 'A different session was detected. Sign out, sign back in and try again.',
   },
   'token-error': { kind: 'danger', ...CONNECT_FAILED },
   'token-missing': {
     kind: 'danger',
-    tr: 'Google hesabı bağlanamadı. Tekrar dene.',
+    tr: 'Google hesabı bağlanamadı. Tekrar deneyin.',
     en: "We couldn't connect your Google account. Please try again.",
   },
   'missing-config': { kind: 'danger', ...SIGN_IN_UNAVAILABLE },
   unauthorized: {
     kind: 'warn',
-    tr: 'Oturum açıp tekrar dene.',
+    tr: 'Oturum açıp tekrar deneyin.',
     en: 'Sign in and try again.',
   },
 };
 
 const ACCESS_DENIED: FlashEntry = {
   kind: 'warn',
-  tr: "Google'da izin vermedin. İstersen tekrar deneyebilirsin.",
+  tr: "Google'da izin vermediniz. İsterseniz tekrar deneyebilirsiniz.",
   en: "You didn't allow access on Google. You can try again.",
 };
 

@@ -317,12 +317,12 @@ export function describeDomainError(
   }
   if (result.reason === 'generic_homepage') {
     return locale === 'tr'
-      ? `Bu link ${label} ana sayfası gibi görünüyor — müşteri yorumu yazmak için doğru sayfaya yönlendirilemeyebilir.`
-      : `This looks like the ${label} homepage — customers may not reach the right page to leave a review.`;
+      ? `Bu link ${label} ana sayfası gibi görünüyor. Müşteriler yorum yazacakları sayfaya ulaşamayabilir.`
+      : `This looks like the ${label} homepage. Customers may not reach the right page to leave a review.`;
   }
   if (result.reason === 'not_review_link') {
     return locale === 'tr'
-      ? `Bu link ${label}'da bir restoran/listing sayfasına benzemiyor. Yorum bırakılan asıl sayfanın bağlantısını yapıştır.`
+      ? `Bu link bir ${label} işletme sayfasına benzemiyor. Yorum bırakılan asıl sayfanın bağlantısını yapıştırın.`
       : `This URL doesn't look like a ${label} listing page. Paste the link of the page where customers actually leave reviews.`;
   }
   return locale === 'tr' ? 'URL doğrulanamadı.' : 'URL could not be verified.';

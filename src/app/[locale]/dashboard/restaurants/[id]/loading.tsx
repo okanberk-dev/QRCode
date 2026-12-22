@@ -1,64 +1,43 @@
 import { SkBox, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
 
 /**
- * Owner restaurant detail — back link + PageHeader (name, meta, status badge,
- * "Ayarlar" button) + three link cards (Yorumlar / QR kodlar / Menü with
- * their counts) + customer page row + platform links strip. Spacing mirrors
- * page.tsx: header mb-5, then 12px between the blocks. (CLAUDE.md §40.10)
+ * One business: breadcrumb + name, the list of its areas, the customer page
+ * card on the right. Mirrors RestaurantDetailClient. (CLAUDE.md §40.10)
  */
 export default function Loading() {
   return (
-    <SkPageShell max={1280} space={3}>
-      {/* Back link: 44px tap target below sm, 32px above (+ mb-3 → space-y-3). */}
-      <div className="flex h-11 items-center sm:h-8">
-        <SkBox className="h-3 w-32" />
-      </div>
-
-      {/* PageHeader (no eyebrow) + its mb-5 */}
-      <div className="flex flex-col justify-between gap-3 pb-2 md:flex-row md:items-end">
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <SkBox className="h-8 w-72 max-w-full" />
-          <SkBox className="h-4 w-80 max-w-full" />
+    <SkPageShell max={1280} space={0}>
+      <SkBox className="mb-3 h-4 w-44 rounded-full" />
+      <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end lg:mb-6">
+        <div className="min-w-0 flex-1 space-y-3">
+          <SkBox className="h-8 w-64 max-w-full" />
+          <SkBox className="h-4 w-72 max-w-full" />
         </div>
-        <div className="flex items-center gap-2">
-          <SkBox className="h-6 w-16 rounded-full" />
-          <SkBox className="h-11 w-28 sm:h-9" />
-        </div>
+        <SkBox className="h-11 w-24 rounded-full" />
       </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="bz-card flex min-h-[64px] items-center gap-3 p-4 sm:p-5">
-            <SkBox className="h-9 w-9 shrink-0 rounded-[10px]" />
-            <div className="min-w-0 flex-1 space-y-2">
-              <SkBox className="h-4 w-20" />
-              <SkBox className="h-3 w-32 max-w-full" />
-              {/* The description wraps to a 2nd line between sm and xl. */}
-              <SkBox className="hidden h-3 w-20 sm:block xl:hidden" />
+      <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="bz-card px-5 py-2 sm:px-6">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex h-[77px] items-center gap-3.5 border-t border-pn-line first:border-t-0">
+              <SkBox className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <SkBox className="h-4 w-32 rounded-full" />
+                <SkBox className="h-3 w-52 max-w-full rounded-full" />
+              </div>
+              <SkBox className="h-5 w-8 rounded-full" />
             </div>
-            <SkBox className="h-6 w-8 shrink-0" />
-          </div>
-        ))}
-      </div>
-
-      {/* Customer page row */}
-      <div className="bz-card-soft flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <SkBox className="h-7 w-7 shrink-0 rounded-[14px]" />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <SkBox className="h-3 w-24" />
-            <SkBox className="h-4 w-72 max-w-full" />
+          ))}
+        </div>
+        <div className="bz-card p-5 sm:p-6">
+          <SkBox className="h-6 w-36 rounded-full" />
+          <SkBox className="mt-4 h-[196px] w-full rounded-[20px]" />
+          <div className="mt-4 flex items-center gap-2">
+            <SkBox className="h-4 flex-1 rounded-full" />
+            <SkBox className="h-11 w-11 rounded-full" />
+            <SkBox className="h-11 w-11 rounded-full" />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <SkBox className="h-3 w-28" />
-          <SkBox className="h-11 w-11 sm:h-8 sm:w-8" />
-          <SkBox className="h-11 w-11 sm:h-8 sm:w-8" />
-        </div>
       </div>
-
-      {/* Platform links strip */}
-      <SkBox className="h-14 w-full rounded-[20px]" />
     </SkPageShell>
   );
 }

@@ -8,7 +8,6 @@
 // editor (phase B) — the owner can still change every question there.
 
 import {
-  ArrowRight,
   BedDouble,
   ChevronDown,
   Gauge,
@@ -53,10 +52,13 @@ interface Props {
   onPick: (pick: TemplatePick) => void;
 }
 
-// Fintora template tile: white card on the canvas (grey on phones), a soft
-// preview strip, a black "Kullan" pill.
+// White card on the canvas (grey on phones). The whole card is the button; the
+// first questions of the template stand in it, so the choice is made on content.
 const CARD =
   'group flex h-full min-h-[132px] w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-[#F6F6F6] sm:p-5';
+
+/** Questions shown on a card; the count line tells how many there are. */
+const SHOWN_QUESTIONS = 3;
 
 function TemplateCard({
   template,
@@ -79,31 +81,36 @@ function TemplateCard({
       className={inset ? `${CARD} !bg-[#F6F6F6] max-sm:!bg-white` : CARD}
       onClick={() => onPick(template.id)}
     >
-      {/* Soft preview: question lines */}
-      <span
-        aria-hidden="true"
-        className={`flex items-center gap-3 rounded-[16px] p-3 ${inset ? 'bg-white max-sm:bg-[#F6F6F6]' : 'bg-[#F6F6F6] max-sm:bg-white'}`}
-      >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white">
+      <span className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pn-ink ${
+            inset ? 'bg-white max-sm:bg-[#F6F6F6]' : 'bg-[#F6F6F6] max-sm:bg-white'
+          }`}
+        >
           <Icon size={18} strokeWidth={1.8} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="h-1.5 w-3/4 rounded-full bg-pn-line" />
-          <span className="h-1.5 w-1/2 rounded-full bg-pn-line" />
-        </span>
+        <span className="min-w-0 text-[16px] font-medium leading-tight text-pn-ink">{template.title[locale]}</span>
       </span>
-      <span className="block text-[16px] font-medium leading-tight text-pn-ink">{template.title[locale]}</span>
       <span className="block text-[13px] leading-[1.45] text-[#737373]">{template.description[locale]}</span>
+      <span className="flex flex-col gap-1.5 border-t border-pn-line pt-3">
+        {template.questions.slice(0, SHOWN_QUESTIONS).map((q) => (
+          <span key={q.text[locale]} className="block truncate text-[13px] text-[#3A3A39]">
+            {q.text[locale]}
+          </span>
+        ))}
+      </span>
       <span className="mt-auto flex items-center justify-between gap-2 pt-1">
         <span className="text-[13px] text-[#737373]">
-          {locale === 'tr' ? `${count} soru · ${duration}` : `${count} ${count === 1 ? 'question' : 'questions'} · ${duration}`}
+          {locale === 'tr' ? `${count} soru, ${duration}` : `${count} ${count === 1 ? 'question' : 'questions'}, ${duration}`}
         </span>
         <span
           aria-hidden="true"
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-pn-accent px-3.5 text-[13px] font-medium text-white transition-colors group-hover:bg-pn-accent-hover"
+          className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white ${
+            inset ? 'bg-white max-sm:bg-[#F6F6F6]' : 'bg-[#F6F6F6] max-sm:bg-white'
+          }`}
         >
           {locale === 'tr' ? 'Kullan' : 'Use'}
-          <ArrowRight size={14} />
         </span>
       </span>
     </button>
@@ -118,14 +125,9 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
   return (
     <div className="space-y-6">
       <section aria-labelledby="survey-tpl-recommended" className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="survey-tpl-recommended" className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">
-            {isTr ? 'Senin için önerilenler' : 'Recommended for you'}
-          </h2>
-          <span className="inline-flex h-7 items-center rounded-full bg-pn-accent-soft px-3 text-[12px] font-medium text-pn-accent">
-            {sectorLabel}
-          </span>
-        </div>
+        <h2 id="survey-tpl-recommended" className="pn-card-title">
+          {isTr ? `${sectorLabel} için önerilenler` : `Recommended for ${sectorLabel}`}
+        </h2>
 
         <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {recommended.map((template) => (
@@ -150,7 +152,7 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
                   {isTr ? 'Boş anketle başla' : 'Start from blank'}
                 </span>
                 <span className="mt-1 block text-[13px] leading-[1.45] text-[#737373]">
-                  {isTr ? 'Kendi sorularını sen yaz.' : 'Write your own questions.'}
+                  {isTr ? 'Kendi sorularınızı yazın.' : 'Write your own questions.'}
                 </span>
               </span>
             </button>

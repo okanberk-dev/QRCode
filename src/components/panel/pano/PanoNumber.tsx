@@ -45,9 +45,11 @@ interface PanoNumberProps {
   value: ReactNode;
   locale?: 'tr' | 'en';
   className?: string;
+  /** Decimals in ink too: in a rating the decimal is the part that moves. */
+  plain?: boolean;
 }
 
-export function PanoNumber({ value, locale = 'tr', className = '' }: PanoNumberProps) {
+export function PanoNumber({ value, locale = 'tr', className = '', plain = false }: PanoNumberProps) {
   const text =
     typeof value === 'number'
       ? value.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR', { maximumFractionDigits: 2 })
@@ -59,7 +61,7 @@ export function PanoNumber({ value, locale = 'tr', className = '' }: PanoNumberP
     <span className={`pn-num ${className}`}>
       {parts.prefix && <span className="pn-num-affix">{parts.prefix}</span>}
       {parts.whole}
-      {parts.fraction && <span className="pn-num-frac">{parts.fraction}</span>}
+      {parts.fraction && (plain ? parts.fraction : <span className="pn-num-frac">{parts.fraction}</span>)}
       {parts.suffix && <span className="pn-num-affix">{parts.suffix}</span>}
     </span>
   );

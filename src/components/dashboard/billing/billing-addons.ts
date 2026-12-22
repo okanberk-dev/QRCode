@@ -113,7 +113,7 @@ export const BILLING_ADDONS_COPY = {
     activeBadge: 'Açık',
     offersTitle: 'Modül ekleyin',
     add: 'Ekle',
-    addAria: (name: string, price: string) => `${name} modülünü ekleyin, ${price}`,
+    addAria: (name: string, price: string) => `${name} modülünü ekle, ${price}`,
     remove: 'Bu modül olmadan uzat',
     perMonth: '/ay',
     perYear: '/yıl',

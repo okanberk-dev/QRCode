@@ -414,7 +414,7 @@ export default function RestaurantSettingsClient({
 
   if (error || !restaurant) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
         <AlertBanner kind="danger">
           {error || (locale === "tr" ? "İşletme bulunamadı." : "Business not found.")}
         </AlertBanner>
@@ -464,15 +464,12 @@ export default function RestaurantSettingsClient({
   // link actions. The status badge sits with the public URL under the title.
   const header = (
     <div className="relative">
-      <Link
-        href={`/${locale}/dashboard/restaurants/${id}`}
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-[12px] text-[#737373] hover:text-pn-ink mb-2 sm:min-h-[32px]"
-      >
-        <ArrowLeft size={13} aria-hidden="true" />
-        {isTr ? "İşletme özetine dön" : "Back to business summary"}
-      </Link>
       <PageHeader
-        eyebrow={isTr ? "İŞLETME AYARLARI" : "BUSINESS SETTINGS"}
+        trail={[
+          { label: isTr ? "İşletmeler" : "Businesses", href: `/${locale}/dashboard/restaurants` },
+          { label: restaurant.name, href: `/${locale}/dashboard/restaurants/${id}` },
+        ]}
+        crumb={isTr ? "Ayarlar" : "Settings"}
         // Long names must wrap instead of overflowing at 375px.
         title={<span className="break-words [overflow-wrap:anywhere]">{restaurant.name}</span>}
         description={
@@ -608,8 +605,8 @@ export default function RestaurantSettingsClient({
         title={sectionTitle("website")}
         description={
           isTr
-            ? "Web sitene yorum kutusu yerleştir."
-            : "Embed a review widget on your website."
+            ? "Web sitenize yorum kutusu yerleştirin."
+            : "Embed a review box on your website."
         }
       >
         <BusinessWebsiteSettings
@@ -640,7 +637,7 @@ export default function RestaurantSettingsClient({
         title={sectionTitle("status")}
         description={
           isTr
-            ? "İşletmeyi geçici olarak devre dışı bırak ya da kalıcı olarak sil."
+            ? "İşletmeyi geçici olarak devre dışı bırakın ya da kalıcı olarak silin."
             : "Disable the business for a while, or delete it permanently."
         }
       >

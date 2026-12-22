@@ -108,8 +108,8 @@ export default function NfcDialog({
           ? error
           : mode === 'write' && !url
             ? tr
-              ? 'Bağlantı hazırlanıyor…'
-              : 'Preparing the link…'
+              ? 'Bağlantı hazırlanıyor'
+              : 'Preparing the link'
             : tr
               ? 'Telefonunuzun arkasını etikete yaklaştırın.'
               : 'Hold the back of your phone to the tag.';

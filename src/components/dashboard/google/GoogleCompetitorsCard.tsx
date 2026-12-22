@@ -202,7 +202,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
               <RatingCell rating={comparison.self.rating} count={comparison.self.reviewCount} locale={locale} />
             </li>
             {comparison.places.map((p) => {
-              const meta = [p.category, distanceLabel(p.distanceM, locale)].filter(Boolean).join(' · ');
+              const meta = [p.category, distanceLabel(p.distanceM, locale)].filter(Boolean).join(', ');
               return (
                 <li key={p.id} className="pn-row">
                   <div className="min-w-0 flex-1">

@@ -77,6 +77,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-22',
   'customer-survey-setup': '2026-12-22',
+  'audit-center': '2026-12-22',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
@@ -5510,6 +5511,161 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Can I stop a survey?',
             a: 'Yes. When you press **Unpublish**, the link stops taking answers and the responses you collected stay in the panel.',
+          },
+        ],
+      },
+    },
+  }),
+
+  ...pair('team-roles', 70, 'audit-center', {
+    tr: {
+      title: 'Denetim Merkezi: kontrol listesi ve ekip testi',
+      excerpt:
+        'Hazır şablondan ya da sıfırdan kontrol listesi veya test hazırlayın, linkini ekibinize gönderin; yanıtları, puanı ve aksayan maddeleri panelde görün.',
+      tags: ['denetim', 'kontrol listesi', 'checklist', 'hijyen', 'açılış listesi', 'personel testi', 'eğitim', 'şube'],
+      body: {
+        lead: 'Denetim Merkezi, işletme içindeki işleri düzenli kontrol etmek içindir: mutfak açılış listesi, haftalık temizlik, vitrin düzeni ya da yeni personelin bilgi testi. Listeyi siz hazırlarsınız, ekibiniz linke dokunup telefonundan doldurur, sonuç puanıyla birlikte panele gelir. Müşterileriniz bu formları görmez.',
+        keyInsight:
+          'En hızlı yol **Denetim Merkezi → Hazır şablonlar**: sektörünüze uygun listede **Kullan**’a basın, linki kopyalayıp ekibinize gönderin.',
+        sections: [
+          {
+            title: 'Hazır şablonla başlamak',
+            ordered: true,
+            items: [
+              'Panelde **Denetim Merkezi**’ni açın. Henüz denetiminiz yoksa hazır şablonlar karşınıza gelir; tür ve sektöre göre süzebilirsiniz.',
+              '**Önizle** ile maddelere bakın. Olduğu gibi kullanacaksanız **Kullan**’a basın: denetim yayına girer ve linki hazır olur.',
+              'Maddeleri değiştirmek isterseniz önizlemede **Kopyala ve düzenle**’yi seçin; kendi listeniz olarak kaydedilir, şablon değişmez.',
+            ],
+          },
+          {
+            title: 'Kendi listenizi hazırlamak',
+            paragraphs: [
+              '**Yeni denetim** üç adımdır: tür ve ad, maddeler, yayınlama. **Kontrol listesi** “yapıldı mı?” sorularıyla, **Test** doğru cevabı olan sorularla başlar; ikisini aynı denetimde karıştırabilirsiniz.',
+              'Altı madde tipi vardır: Evet/Hayır, 1-5 puan, seçim, çoklu seçim, not ve fotoğraf. Fotoğraf ve not maddeleri kanıt içindir; puana ancak yanıtı açıp siz puan verirseniz katılır.',
+              'İsterseniz geçme puanı koyarsınız; altında kalan yanıtlar **Kaldı** diye işaretlenir.',
+            ],
+          },
+          {
+            title: 'Linki paylaşmak',
+            items: [
+              '**Sürekli link**: açan herkes istediği kadar doldurur. Her gün doldurulan açılış listesi için uygundur; linki mutfak tabletine kaydedebilirsiniz.',
+              '**Tek seferlik link**: ilk yanıttan sonra kapanır. Her aday ya da her şube için ayrı link vermek istediğinizde kullanın.',
+              'Linke ad verirseniz (örneğin “Mutfak tableti”) hangisinin kime ait olduğunu karıştırmazsınız; bu adı yalnız siz görürsünüz.',
+              'Linki kapattığınızda artık açılmaz, topladığınız yanıtlar kalır.',
+            ],
+          },
+          {
+            title: 'Sonuçları okumak',
+            paragraphs: [
+              '**Sonuçlar** sayfasında yanıt sayısı, ortalama puan, geçme oranı ve en çok aksayan maddeler görünür. Bir yanıtı açınca her maddeye verilen cevabı ve yüklenen fotoğrafları görür, not düşebilirsiniz.',
+              'Yanıtlar ada ya da e-postaya göre aranır ve tablo (CSV) olarak indirilir.',
+            ],
+          },
+          {
+            title: 'Yanıt aldıktan sonra değişiklik yapmak',
+            paragraphs: [
+              'Yanıtlanmış maddelerin tipi ve doğru cevabı kilitlenir, böylece eski puanlar bozulmaz; metni değiştirebilir, yeni madde ekleyebilirsiniz. Bambaşka bir liste gerekiyorsa denetimi kopyalayıp kopyayı düzenleyin.',
+            ],
+          },
+        ],
+        checklist: [
+          'Listeyi önce kendi telefonunuzda baştan sona doldurdunuz.',
+          'Her madde tek bir şeyi soruyor.',
+          'Sürekli mi tek seferlik mi link gerektiğine karar verdiniz.',
+          'Sonuçlara kimin, hangi gün bakacağı belli.',
+        ],
+        faq: [
+          {
+            q: 'Ekibimin panele girmesi gerekir mi?',
+            a: 'Hayır. Linki açan kişi hesap açmadan telefonundan doldurur. Kişisel veri onayı gerekir, adını yazması isteğe bağlıdır.',
+          },
+          {
+            q: 'Testi dolduran kişi puanını görür mü?',
+            a: 'Hayır. Puan ve doğru cevaplar yalnız sizin panelinizde görünür.',
+          },
+          {
+            q: 'Denetim yanıtları müşterilere ya da Google’a yansır mı?',
+            a: 'Hayır. Denetimler işletme içidir; yorumlardan, puanlardan ve yorum platformlarından tamamen ayrıdır.',
+          },
+          {
+            q: 'Denetimi silersem yanıtlar ne olur?',
+            a: 'Yanıt almış bir denetim silinmez, arşivlenir: linkleri kapanır, yanıtlar **Arşivlenenler** altında durur.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Audit Center: checklists and team tests',
+      excerpt:
+        'Prepare a checklist or test from a template or from scratch, send its link to your team and see answers, scores and weak spots in the panel.',
+      tags: ['audit', 'checklist', 'hygiene', 'opening checklist', 'staff test', 'training', 'branch'],
+      body: {
+        lead: 'The Audit Center is for checking work inside your business on a schedule: the kitchen opening list, the weekly deep clean, the shop window, or a knowledge test for new staff. You prepare the list, your team fills it in on a phone through a link, and the result comes back to the panel with a score. Your customers never see these forms.',
+        keyInsight:
+          'The fastest way is **Audit Center → Ready-made templates**: press **Use** on a list that fits your sector, copy the link and send it to your team.',
+        sections: [
+          {
+            title: 'Starting from a template',
+            ordered: true,
+            items: [
+              'Open **Audit Center** in the panel. If you have no audits yet, the ready-made templates open first; filter them by type and sector.',
+              'Look at the items with **Preview**. To use the list as it is, press **Use**: the audit goes live and its link is ready.',
+              'To change the items, choose **Copy and edit** in the preview; it is saved as your own list and the template stays the same.',
+            ],
+          },
+          {
+            title: 'Preparing your own list',
+            paragraphs: [
+              '**New audit** has three steps: type and name, items, publishing. A **Checklist** starts with “was it done?” questions, a **Test** with questions that have a right answer; you can mix both in one audit.',
+              'There are six item types: Yes/No, 1-5 rating, choice, multiple choice, note and photo. Photo and note items are evidence; they count towards the score only when you open the response and score them yourself.',
+              'You can set a pass mark; answers below it are marked **Failed**.',
+            ],
+          },
+          {
+            title: 'Sharing the link',
+            items: [
+              '**Reusable link**: anyone who opens it can fill it in as often as they like. It suits a daily opening list; save the link on the kitchen tablet.',
+              '**One-time link**: closes after the first response. Use it when every candidate or branch should get its own link.',
+              'Give a link a name (for example “Kitchen tablet”) and you will not mix up which one belongs to whom; only you see this name.',
+              'When you close a link it no longer opens; the responses you collected stay.',
+            ],
+          },
+          {
+            title: 'Reading the results',
+            paragraphs: [
+              'The **Results** page shows the number of responses, the average score, the pass rate and the items that fail most often. Open a response to see the answer to every item and the uploaded photos, and to add a note.',
+              'Responses can be searched by name or e-mail and downloaded as a table (CSV).',
+            ],
+          },
+          {
+            title: 'Changing an audit that has responses',
+            paragraphs: [
+              'The type and the right answer of an item that has been answered are locked so earlier scores stay correct; you can change its wording and add new items. If you need a very different list, duplicate the audit and edit the copy.',
+            ],
+          },
+        ],
+        checklist: [
+          'You filled in the list from start to finish on your own phone first.',
+          'Every item asks about one thing only.',
+          'You decided whether the link should be reusable or one-time.',
+          'It is clear who looks at the results, and on which day.',
+        ],
+        faq: [
+          {
+            q: 'Does my team need access to the panel?',
+            a: 'No. Whoever opens the link fills it in on their phone without an account. Consent to the use of their data is required, writing their name is optional.',
+          },
+          {
+            q: 'Does the person taking a test see their score?',
+            a: 'No. The score and the right answers are visible only in your panel.',
+          },
+          {
+            q: 'Do audit answers reach customers or Google?',
+            a: 'No. Audits are internal to your business and completely separate from reviews, ratings and review platforms.',
+          },
+          {
+            q: 'What happens to the responses if I delete an audit?',
+            a: 'An audit with responses is archived instead of deleted: its links close and the responses stay under **Archived**.',
           },
         ],
       },

@@ -1,0 +1,152 @@
+/**
+ * Periods of the panel ("Son 30 gün"): whole calendar days in the business's
+ * time zone, today included.
+ *
+ * A rolling 30 × 24 h window cut its first day in half, so the total on a
+ * card never matched the daily bars under it, and the same "last 30 days"
+ * gave a different number on every page that counted it its own way. Home,
+ * analytics, the CSV report, the QR points and the branch pages all use this.
+ * Pure, tested in tests/period-window.test.ts.
+ */
+
+const DAY_MS = 86_400_000;
+
+export interface PeriodWindow {
+  /** First moment of the first day. */
+  start: Date;
+  /** Now, or the last moment of the last day of a period in the past. */
+  end: Date;
+  /**
+   * The same length just before: starts on a day boundary too and stops at
+   * the same time of day, so a day that is still running is compared with the
+   * same part of an earlier day.
+   */
+  prevStart: Date;
+  prevEnd: Date;
+  /** Calendar days in the period. */
+  days: number;
+}
+
+/** Calendar day ("2026-12-22") of an instant in the time zone. */
+export function dayKeyInZone(at: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+}
+
+function zoneOffsetMs(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const n = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const local = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second'));
+  return local - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Midnight that opens a calendar day in the time zone. */
+export function zonedDayStart(dayKey: string, timeZone: string): Date {
+  const utc = Date.parse(`${dayKey}T00:00:00Z`);
+  // Second pass: the offset in force at the real instant (clock changes).
+  const guess = utc - zoneOffsetMs(new Date(utc), timeZone);
+  return new Date(utc - zoneOffsetMs(new Date(guess), timeZone));
+}
+
+/** Moves a calendar day by whole days. */
+export function shiftDayKey(dayKey: string, days: number): string {
+  return new Date(Date.parse(`${dayKey}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Calendar days from one day to another, both included. */
+export function countDays(fromKey: string, toKey: string): number {
+  return Math.round((Date.parse(`${toKey}T00:00:00Z`) - Date.parse(`${fromKey}T00:00:00Z`)) / DAY_MS) + 1;
+}
+
+function build(startKey: string, end: Date, days: number, timeZone: string): PeriodWindow {
+  return {
+    start: zonedDayStart(startKey, timeZone),
+    end,
+    prevStart: zonedDayStart(shiftDayKey(startKey, -days), timeZone),
+    prevEnd: new Date(end.getTime() - days * DAY_MS),
+    days,
+  };
+}
+
+/** The last `days` calendar days, today included. */
+export function lastDaysWindow(days: number, now: Date, timeZone: string): PeriodWindow {
+  return build(shiftDayKey(dayKeyInZone(now, timeZone), 1 - days), now, days, timeZone);
+}
+
+/** A real calendar day: "2026-02-30" is not one. */
+function isDayKey(value: string | null | undefined): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
+/** Longest custom period. */
+export const MAX_CUSTOM_DAYS = 366;
+
+/**
+ * A period picked in the calendar, both days included. Null when a date is
+ * missing or not a date, the end is before the start, or it is too long.
+ */
+export function customWindow(
+  startKey: string | null | undefined,
+  endKey: string | null | undefined,
+  timeZone: string,
+): PeriodWindow | null {
+  if (!isDayKey(startKey) || !isDayKey(endKey) || endKey < startKey) return null;
+  const days = countDays(startKey, endKey);
+  if (days > MAX_CUSTOM_DAYS) return null;
+  const lastMoment = new Date(zonedDayStart(shiftDayKey(endKey, 1), timeZone).getTime() - 1);
+  return build(startKey, lastMoment, days, timeZone);
+}
+
+/** This year so far, compared with the same part of last year. */
+export function yearToDateWindow(now: Date, timeZone: string): PeriodWindow {
+  const today = dayKeyInZone(now, timeZone);
+  const year = Number(today.slice(0, 4));
+  const firstDay = `${year}-01-01`;
+  const start = zonedDayStart(firstDay, timeZone);
+  const prevStart = zonedDayStart(`${year - 1}-01-01`, timeZone);
+  return {
+    start,
+    end: now,
+    prevStart,
+    // Same number of days in, same time of day (a leap day does not shift it).
+    prevEnd: new Date(prevStart.getTime() + (now.getTime() - start.getTime())),
+    days: countDays(firstDay, today),
+  };
+}
+
+/** Period buttons of the analytics page and its CSV (`?range=`). */
+export type AnalyticsRange = '7d' | '30d' | '90d' | '1y' | 'custom';
+export const ANALYTICS_RANGE_DAYS: Record<Exclude<AnalyticsRange, 'custom'>, number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+  '1y': 365,
+};
+
+export interface AnalyticsPeriod extends PeriodWindow {
+  range: AnalyticsRange;
+}
+
+/** `?range=`, `?customStart=`, `?customEnd=`; anything unusable is 30 days. */
+export function analyticsPeriod(
+  params: { range?: string | null; customStart?: string | null; customEnd?: string | null },
+  now: Date,
+  timeZone: string,
+): AnalyticsPeriod {
+  if (params.range === 'custom') {
+    const custom = customWindow(params.customStart, params.customEnd, timeZone);
+    if (custom) return { ...custom, range: 'custom' };
+  }
+  const range = params.range && Object.hasOwn(ANALYTICS_RANGE_DAYS, params.range) ? (params.range as keyof typeof ANALYTICS_RANGE_DAYS) : '30d';
+  return { ...lastDaysWindow(ANALYTICS_RANGE_DAYS[range], now, timeZone), range };
+}

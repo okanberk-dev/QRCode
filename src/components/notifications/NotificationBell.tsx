@@ -437,8 +437,8 @@ export default function NotificationBell({
         aria-label={
           unreadCount > 0
             ? isTr
-              ? `Bildirimler · ${unreadCount} yeni`
-              : `Notifications · ${unreadCount} new`
+              ? `Bildirimler, ${unreadCount} yeni`
+              : `Notifications, ${unreadCount} new`
             : isTr
               ? 'Bildirimler'
               : 'Notifications'
@@ -602,9 +602,9 @@ export default function NotificationBell({
                                 className={f.rating <= 2 ? 'text-[#DC2626]' : 'text-[#F59E0B]'}
                               />
                             }
-                            title={`${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)} · ${
+                            title={`${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)} ${
                               f.name || (isTr ? 'Anonim' : 'Anonymous')
-                            }${f.restaurant?.name ? ` · ${f.restaurant.name}` : ''}`}
+                            }${f.restaurant?.name ? `, ${f.restaurant.name}` : ''}`}
                             message={
                               f.comment?.trim() ||
                               (isTr ? 'Yorum bırakılmadı' : 'No comment left')

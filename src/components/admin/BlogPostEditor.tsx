@@ -182,7 +182,7 @@ export function BlogEditorSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-8">
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-8 lg:pt-4">
         <div className="space-y-6">
           <div className="space-y-4 rounded-[28px] border border-pn-line bg-white p-5 sm:p-7">
             <SkBox className="h-3 w-16" />
@@ -560,7 +560,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
           </div>
         </div>
 
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-8">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_360px] lg:pb-8 lg:pt-4">
           <section className="space-y-6">
             {error && (
               <div className="rounded-[24px] border border-red-100 bg-red-50 px-5 py-4 text-sm font-medium text-red-700">

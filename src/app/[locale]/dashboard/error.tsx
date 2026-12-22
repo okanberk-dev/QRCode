@@ -24,7 +24,7 @@ export default function DashboardError({
   }, [error, reset]);
 
   return (
-    <div className="mx-auto max-w-[640px] px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[640px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <div className="bz-card p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <div className="shrink-0 rounded-full bg-pn-canvas p-2 text-pn-ink">
@@ -46,11 +46,11 @@ export default function DashboardError({
                   ? 'Kısa süreli bir ağ hatası yakaladık. Sayfayı otomatik olarak bir kez daha deniyoruz.'
                   : 'A short network hiccup was detected. We are retrying the page once automatically.'
                 : isTr
-                  ? 'Sayfa yüklenirken geçici bir hata oluştu. Tekrar deneyebilir veya panele dönebilirsin.'
+                  ? 'Sayfa yüklenirken geçici bir hata oluştu. Tekrar deneyebilir veya panele dönebilirsiniz.'
                   : 'A temporary error happened while loading this page. Try again or return to the dashboard.'}
             </p>
             {error.digest && (
-              <p className="text-[13px] font-medium mt-3 text-[#A3A3A3]">REFERANS · {error.digest}</p>
+              <p className="text-[13px] font-medium mt-3 text-[#A3A3A3]">{isTr ? 'Referans' : 'Reference'}: {error.digest}</p>
             )}
           </div>
         </div>

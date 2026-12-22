@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { AlertTriangle, Check, Loader2, Sparkles } from 'lucide-react';
+import { AlertTriangle, Check, Loader2, Route } from 'lucide-react';
 import { PlatformChip, PLATFORMS, type PlatformId } from '@/components/ui';
 
 // Maps the UI platform key (used by `<PlatformChip>` and the Pulse design
@@ -181,7 +181,7 @@ export default function DefaultRedirectPicker({
             aria-hidden="true"
             className={`${CHIP_ICON} ${isAutomatic ? 'bg-white/20 text-white' : 'bg-white text-pn-accent max-sm:bg-[#F6F6F6]'}`}
           >
-            <Sparkles size={15} />
+            <Route size={15} />
           </span>
           {isTr ? 'Otomatik' : 'Automatic'}
           {pendingId === AUTO_KEY && isPending ? (
@@ -215,29 +215,16 @@ export default function DefaultRedirectPicker({
             </button>
           );
         })}
-        <span
-          role="status"
-          aria-live="polite"
-          className={`inline-flex items-center gap-1 text-[13px] font-medium text-[#1F6B32] transition-opacity ${
-            saved ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <Check size={12} strokeWidth={2.5} aria-hidden="true" />
-          {saved ? (isTr ? 'Kaydedildi' : 'Saved') : ''}
-        </span>
       </div>
-      <p className="mt-3 text-[13px] leading-[1.5] text-[#737373]">
-        {isTr
-          ? 'Otomatik: bağlı platformlar arasından sektörünüze en uygun olan seçilir.'
-          : 'Automatic: picks the best-matching connected platform for your sector.'}
+      <p className="mt-3 text-[13px] leading-[1.55] text-[#737373]">
+        {enabledPlatforms.length === 0
+          ? isTr
+            ? 'Seçim yapabilmek için önce bir yorum platformu bağlayın.'
+            : 'Connect a review platform first to choose one.'
+          : isTr
+            ? 'Otomatik seçimde, bağlı platformlardan sektörünüze en uygun olanı açılır.'
+            : 'Automatic opens the connected platform that fits your sector best.'}
       </p>
-      {enabledPlatforms.length === 0 && (
-        <p className="mt-1.5 text-[13px] leading-[1.5] text-[#737373]">
-          {isTr
-            ? 'Henüz aktif bir yorum platformu linki yok. Önce yukarıdan bir platform linki ekleyin.'
-            : 'No active review-platform link yet. Add a platform link above first.'}
-        </p>
-      )}
       {/* Orphan default warning — stored platform is no longer usable
           (URL removed / toggle off / locked). Surfaced as actionable amber
           notice so the owner can either re-enable it or pick a new default. */}
@@ -255,8 +242,8 @@ export default function DefaultRedirectPicker({
             </div>
             <div className="mt-1 text-[13px] leading-snug text-[#6B4300]">
               {isTr
-                ? 'Bu platformun linki kaldırılmış ya da kapalı. Yüksek puanlı müşteriler şu an otomatik olarak sıradaki bağlı platforma yönlendiriliyor. Linki yeniden ekleyin ya da başka bir varsayılan seçin.'
-                : "This platform's link was removed or switched off. High-rated customers are currently routed automatically to the next connected platform. Re-add the link or pick another default."}
+                ? 'Linki kaldırılmış ya da kapalı. Yüksek puan veren müşteriler şu an sıradaki bağlı platforma geçiyor. Linki yeniden ekleyin ya da başka bir platform seçin.'
+                : 'Its link was removed or switched off. Customers with a high rating go to the next connected platform for now. Add the link again or pick another platform.'}
             </div>
             <button
               type="button"
@@ -274,6 +261,19 @@ export default function DefaultRedirectPicker({
           {error}
         </p>
       )}
+      {/* Always mounted so the change is announced; takes no space while empty. */}
+      <p
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-1 text-[13px] font-medium text-[#1F6B32] [&:not(:empty)]:mt-2"
+      >
+        {saved && (
+          <>
+            <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+            {isTr ? 'Kaydedildi' : 'Saved'}
+          </>
+        )}
+      </p>
     </>
   );
 }

@@ -35,7 +35,7 @@ async function handleGET(req: NextRequest) {
             : { restaurantId: { in: scoped } };
 
     if (baseWhere === null) {
-      return NextResponse.json({ all: 0, new: 0, attention: 0, replied: 0, lowUnread: 0, redirects: 0 });
+      return NextResponse.json({ all: 0, new: 0, attention: 0, replied: 0, lowUnread: 0, unread: 0, pending: 0, redirects: 0 });
     }
     // §58: redirect events are not reviews — counted apart, never in tabs.
     const scopeWhere = baseWhere;
@@ -60,13 +60,17 @@ async function handleGET(req: NextRequest) {
     // returns the **gerçek total** instead of the 5-row dropdown cap.
     // CLAUDE.md §38.137 Stage 56 (Feedback.isRead schema) + §38.83 Stage 13
     // (PATCH endpoint) + §38.159 Stage 79 (backend filter wiring) zinciri.
-    const [all, attention, lowUnread, redirects] = await prisma.$transaction([
+    const [all, attention, lowUnread, unread, pending, redirects] = await prisma.$transaction([
       prisma.feedback.count({ where: baseWhere }),
       // Low rating = 1–3★, same as the owner inbox and the toolbar filter.
       prisma.feedback.count({ where: { ...baseWhere, rating: { lte: 3 } } }),
       prisma.feedback.count({
         where: { ...baseWhere, rating: { lte: 3 }, isRead: false },
       }),
+      // Owner inbox tabs ("Okunmamış", "Beklemede") of an inbox longer than
+      // one page, where the loaded rows cannot count them.
+      prisma.feedback.count({ where: { ...baseWhere, isRead: false } }),
+      prisma.feedback.count({ where: { ...baseWhere, isPending: true } }),
       prisma.feedback.count({ where: { ...scopeWhere, redirected: true } }),
     ]);
 
@@ -102,6 +106,8 @@ async function handleGET(req: NextRequest) {
         attention,
         replied,
         lowUnread,
+        unread,
+        pending,
         redirects,
       },
       {

@@ -204,10 +204,10 @@ export default function AccountSettingsClient({
         setError(
           res.status === 429
             ? isTr
-              ? "Veri dışa aktarımı saatte bir kez yapılabilir. Lütfen daha sonra tekrar dene."
+              ? "Veri dışa aktarımı saatte bir kez yapılabilir. Lütfen daha sonra tekrar deneyin."
               : "You can export your data once an hour. Please try again later."
             : isTr
-              ? "Veriler indirilemedi. Lütfen tekrar dene."
+              ? "Veriler indirilemedi. Lütfen tekrar deneyin."
               : "Could not export your data. Please try again.",
         );
         return;
@@ -225,11 +225,11 @@ export default function AccountSettingsClient({
       window.setTimeout(() => URL.revokeObjectURL(href), 1000);
       setExportNotice(
         isTr
-          ? "Verilerin indirildi. Bilgilendirme e-postası da gönderildi."
+          ? "Verileriniz indirildi. Bilgilendirme e-postası da gönderildi."
           : "Your data was downloaded. We also sent you a confirmation email.",
       );
     } catch {
-      setError(isTr ? "Bağlantı hatası. Lütfen tekrar dene." : "Connection error. Please try again.");
+      setError(isTr ? "Bağlantı hatası. Lütfen tekrar deneyin." : "Connection error. Please try again.");
     } finally {
       setExporting(false);
     }
@@ -242,7 +242,7 @@ export default function AccountSettingsClient({
       title={isTr ? "Hesabım" : "Account"}
       description={
         isTr
-          ? "Profil, güvenlik, bildirim, ekip ve abonelik ayarların."
+          ? "Profil, güvenlik, bildirim, ekip ve abonelik ayarlarınız."
           : "Your profile, security, notifications, team and subscription."
       }
       actions={
@@ -309,7 +309,7 @@ export default function AccountSettingsClient({
         active={active === "profile"}
         title={sectionTitle("profile")}
         description={
-          isTr ? "Adın, e-postan ve panel dilin." : "Your name, email and panel language."
+          isTr ? "Adınız, e-postanız ve panel diliniz." : "Your name, email and panel language."
         }
       >
         <div className="space-y-4">
@@ -324,7 +324,7 @@ export default function AccountSettingsClient({
         title={sectionTitle("security")}
         description={
           isTr
-            ? "Şifren, aktif oturumların ve hesabını silme."
+            ? "Şifreniz, aktif oturumlarınız ve hesap silme."
             : "Your password, active sessions and account deletion."
         }
       >
@@ -350,7 +350,7 @@ export default function AccountSettingsClient({
         title={sectionTitle("activity")}
         description={
           isTr
-            ? "Hesabında yapılan işlemler: senin ve Buaze yöneticilerinin yaptıkları."
+            ? "Hesabınızda yapılan işlemler: sizin ve Buaze yöneticilerinin yaptıkları."
             : "Changes made to your account, by you and by Buaze administrators."
         }
       >
@@ -362,7 +362,7 @@ export default function AccountSettingsClient({
         active={active === "notifications"}
         title={sectionTitle("notifications")}
         description={
-          isTr ? "Hangi e-postaları alacağını seç." : "Choose which emails you receive."
+          isTr ? "Hangi e-postaları alacağınızı seçin." : "Choose which emails you receive."
         }
       >
         <BusinessNotificationSettings locale={locale} />
@@ -388,7 +388,7 @@ export default function AccountSettingsClient({
         title={sectionTitle("billing")}
         description={
           isTr
-            ? "Planın, kullanımın ve faturaların."
+            ? "Planınız, kullanımınız ve faturalarınız."
             : "Your plan, usage and invoices."
         }
       >
@@ -405,7 +405,7 @@ export default function AccountSettingsClient({
         title={sectionTitle("team")}
         description={
           isTr
-            ? "Ekip üyelerin, rolleri ve erişebildikleri işletmeler."
+            ? "Ekip üyeleriniz, rolleri ve erişebildikleri işletmeler."
             : "Your team members, their roles and the businesses they can access."
         }
       >

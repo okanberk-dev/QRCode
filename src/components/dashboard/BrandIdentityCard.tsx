@@ -311,7 +311,7 @@ export default function BrandIdentityCard({
                 </button>
               )}
               <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">
-                {isTr ? 'PNG / JPG / SVG · max 5 MB' : 'PNG / JPG / SVG · max 5 MB'}
+                {isTr ? 'PNG / JPG / SVG, en fazla 5 MB' : 'PNG / JPG / SVG, max 5 MB'}
               </p>
             </div>
             <input
@@ -378,7 +378,7 @@ export default function BrandIdentityCard({
                 </button>
               )}
               <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">
-                {isTr ? 'Tarayıcı sekmesinde görünür · 256×256' : 'Browser tab icon · 256×256'}
+                {isTr ? 'Tarayıcı sekmesinde görünür, 256×256' : 'Browser tab icon, 256×256'}
               </p>
             </div>
             <input

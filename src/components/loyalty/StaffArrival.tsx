@@ -71,7 +71,7 @@ export default function StaffArrival({
         {tr ? 'Kart okundu' : 'Card read'}
       </p>
       <p className="bzl-rise mt-2 text-[15px] text-white/80" style={{ animationDelay: '280ms' }}>
-        {customerName ? `${customerName} · ` : ''}
+        {customerName ? `${customerName}, ` : ''}
         <span className="font-medium tabular-nums tracking-[0.06em]">{code}</span>
       </p>
     </div>

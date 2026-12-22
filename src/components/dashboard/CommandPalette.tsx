@@ -526,7 +526,7 @@ export default function CommandPalette({
             <PaletteStars rating={f.rating} label={isTr ? `5 üzerinden ${f.rating} yıldız` : `${f.rating} of 5 stars`} />
             <span className="truncate">
               <Highlight text={who} query={q} />
-              {f.restaurantName && <span className="font-normal text-[#9A9A9A]"> · {f.restaurantName}</span>}
+              {f.restaurantName && <span className="font-normal text-[#9A9A9A]">, {f.restaurantName}</span>}
             </span>
           </span>
         }

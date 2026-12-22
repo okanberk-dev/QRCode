@@ -221,6 +221,97 @@ function qrInsights(rows: QrPointRow[]): QrInsight[] {
   return out;
 }
 
+// ─── the QR page's one list: codes + their numbers ───────────────────────
+
+/** The fields of a saved QR code the list needs. */
+export interface QrListItem {
+  restaurantId: string;
+  tableNumber: string | null;
+  createdAt: string;
+}
+
+export interface QrListRow<T extends QrListItem> {
+  item: T;
+  /** Numbers of this code's label; null while they load or without a report. */
+  stats: QrPointRow | null;
+  /**
+   * The label's numbers are already on a row above: two codes with one label
+   * (one per platform) are counted together, so they are shown once.
+   */
+  countedAbove: boolean;
+}
+
+/**
+ * Joins the saved QR codes with the report by label. Most scanned first,
+ * newest first among equals. `rest` holds labels that have scans or ratings
+ * but no saved code (deleted from the list, or only the review link was
+ * used), so no number goes missing.
+ */
+export function attachQrStats<T extends QrListItem>(
+  items: T[],
+  reports: Record<string, Pick<QrPerformance, 'rows'> | undefined>,
+): { rows: QrListRow<T>[]; rest: Array<{ restaurantId: string; stats: QrPointRow }> } {
+  const byKey = new Map<string, QrPointRow>();
+  const key = (restaurantId: string, label: string | null) => `${restaurantId}\u0000${keyOf(label)}`;
+  for (const [restaurantId, report] of Object.entries(reports)) {
+    for (const r of report?.rows ?? []) byKey.set(key(restaurantId, r.label), r);
+  }
+  const sorted = items
+    .map((item) => ({ item, k: key(item.restaurantId, normalizeQrLabel(item.tableNumber)) }))
+    .sort((a, b) => {
+      const sa = byKey.get(a.k);
+      const sb = byKey.get(b.k);
+      const byNumbers = (sb?.scans ?? 0) - (sa?.scans ?? 0) || (sb?.ratings ?? 0) - (sa?.ratings ?? 0);
+      if (byNumbers !== 0) return byNumbers;
+      // Same numbers: codes of one label stay together, otherwise newest first.
+      if (a.k !== b.k && ((sa?.scans ?? 0) > 0 || (sa?.ratings ?? 0) > 0)) return a.k < b.k ? -1 : 1;
+      return b.item.createdAt.localeCompare(a.item.createdAt);
+    });
+  const seen = new Set<string>();
+  const rows = sorted.map(({ item, k }) => {
+    const stats = byKey.get(k) ?? null;
+    const countedAbove = stats !== null && seen.has(k);
+    seen.add(k);
+    return { item, stats, countedAbove };
+  });
+  const rest: Array<{ restaurantId: string; stats: QrPointRow }> = [];
+  for (const [restaurantId, report] of Object.entries(reports)) {
+    for (const r of report?.rows ?? []) {
+      if (!seen.has(key(restaurantId, r.label)) && (r.scans > 0 || r.ratings > 0)) rest.push({ restaurantId, stats: r });
+    }
+  }
+  return { rows, rest };
+}
+
+/** Totals over several businesses ("Tüm işletmeler"). */
+export function sumQrTotals(list: QrPerformanceTotals[]): QrPerformanceTotals {
+  const out: QrPerformanceTotals = {
+    scans: 0,
+    ratings: 0,
+    redirects: 0,
+    privateFeedback: 0,
+    lowRatings: 0,
+    avgRating: null,
+    conversion: null,
+  };
+  let sum = 0;
+  let rated = 0;
+  for (const t of list) {
+    out.scans += t.scans;
+    out.ratings += t.ratings;
+    out.redirects += t.redirects;
+    out.privateFeedback += t.privateFeedback;
+    out.lowRatings += t.lowRatings;
+    if (t.avgRating !== null) {
+      sum += t.avgRating * t.ratings;
+      rated += t.ratings;
+    }
+  }
+  out.avgRating = rated > 0 ? round1(sum / rated) : null;
+  out.conversion = ratio(out.ratings, out.scans);
+  return out;
+}
+
 // ─── copy ────────────────────────────────────────────────────────────────
 
 /** "Masa 3" for a numeric label, the label itself otherwise. */

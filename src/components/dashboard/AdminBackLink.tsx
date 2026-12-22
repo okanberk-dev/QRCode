@@ -68,7 +68,7 @@ export default function AdminBackLink({ className = '' }: Props) {
     <Link
       href={href}
       className={`inline-flex items-center gap-1.5 rounded-full border border-pn-ink bg-white px-3 py-1.5 text-[13px] font-medium text-pn-ink hover:bg-pn-canvas transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${className}`}
-      title="Admin oturumundasın — admin paneline geri dön"
+      title="Admin oturumundasınız, buradan admin paneline dönebilirsiniz"
     >
       <ShieldCheck size={11} strokeWidth={2.5} />
       Admin paneline dön

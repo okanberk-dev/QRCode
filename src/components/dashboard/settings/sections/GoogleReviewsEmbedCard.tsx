@@ -75,7 +75,7 @@ export default function GoogleReviewsEmbedCard({
   return (
     <section className="bz-card p-4 sm:p-5 space-y-3" aria-labelledby="google-embed-title">
       <header className="flex flex-wrap items-center gap-2">
-        <Eyebrow>{isTr ? 'GOOGLE YORUMLARI WIDGETI' : 'GOOGLE REVIEWS WIDGET'}</Eyebrow>
+        <Eyebrow>{isTr ? 'Google yorum kutusu' : 'Google review box'}</Eyebrow>
         {status.tenantAllowed === false && (
           <Badge kind="warn" dot={false}>{ownerGoogleMessage('reply_badge_coming_soon', locale)}</Badge>
         )}
@@ -91,7 +91,7 @@ export default function GoogleReviewsEmbedCard({
       ) : !ready ? (
         <p className="text-[13px] leading-[1.6] text-[#525252]">
           {isTr
-            ? 'Google hesabını bağlayıp konumunu seçtiğinde yorumların birkaç saat içinde hazırlanır ve kod burada görünür.'
+            ? 'Google hesabınızı bağlayıp konumunuzu seçtiğinizde yorumlarınız birkaç saat içinde hazırlanır ve kod burada görünür.'
             : 'Once you connect your Google account and pick your location, your reviews are prepared within a few hours and the code appears here.'}{' '}
           <Link href={`/${locale}/dashboard/google-reviews?restaurantId=${restaurantId}`} className="font-medium text-pn-ink underline">
             {isTr ? 'Google Yorumları sayfası' : 'Google Reviews page'}
@@ -111,7 +111,7 @@ export default function GoogleReviewsEmbedCard({
           )}
           <p className="text-[13px] text-[#525252]">
             {isTr
-              ? 'Google ortalaman, toplam yorum sayın ve son yorumların "Google yorumları" başlığıyla görünür. Yorumlar 6–12 saatte bir yenilenir.'
+              ? 'Google ortalamanız, toplam yorum sayınız ve son yorumlarınız "Google yorumları" başlığıyla görünür. Yorumlar 6–12 saatte bir yenilenir.'
               : 'Your Google average, total review count and latest reviews appear under a "Google reviews" heading. Reviews refresh every 6–12 hours.'}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

@@ -61,7 +61,7 @@ export function AiInsightsCard({
   const subtitle = eyebrowLabel ? null : isTr ? 'Bu hafta' : 'This week';
 
   return (
-    <section className="bz-card p-5 sm:p-6" aria-label={eyebrowLabel ? title : `${title} · ${subtitle}`}>
+    <section className="bz-card p-5 sm:p-6" aria-label={eyebrowLabel ? title : `${title}, ${subtitle}`}>
       <header className="flex items-center gap-3">
         <span
           aria-hidden="true"

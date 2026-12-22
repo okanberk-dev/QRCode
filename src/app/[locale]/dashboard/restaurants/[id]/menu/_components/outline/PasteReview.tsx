@@ -19,7 +19,7 @@ export function announcePaste(
 ): void {
   const parts = [copy.fmt.toast.itemsAdded(r.itemsAdded)];
   if (r.categoriesDone > 0) parts.push(copy.fmt.toast.categoriesAdded(r.categoriesDone));
-  toaster.notify({ message: parts.join(' · '), undo: r.undo });
+  toaster.notify({ message: parts.join(', '), undo: r.undo });
   if (r.firstItemId) flashItem(r.firstItemId);
 }
 
@@ -169,7 +169,7 @@ export function PasteReview({
         </h4>
         <p className="text-[13px] text-[#525252]" aria-live="polite">
           {copy.fmt.paste.willAdd(items)}
-          {unreadable > 0 && <span className="text-[#92400E]"> · {copy.fmt.paste.unreadable(unreadable)}</span>}
+          {unreadable > 0 && <span className="text-[#92400E]">, {copy.fmt.paste.unreadable(unreadable)}</span>}
         </p>
       </div>
 

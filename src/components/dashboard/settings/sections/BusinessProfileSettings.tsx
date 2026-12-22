@@ -106,7 +106,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
       if (!res.ok) {
         setError(data.error || (isTr ? "Güncelleme sırasında hata oluştu." : "Update failed."));
       } else {
-        setSuccess(isTr ? "Profilin güncellendi." : "Your profile was updated.");
+        setSuccess(isTr ? "Profiliniz güncellendi." : "Your profile was updated.");
       }
     } catch {
       setError(isTr ? "Bağlantı hatası." : "Connection error.");
@@ -173,11 +173,11 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
       <form onSubmit={handleSubmit} className="bz-card p-5 sm:p-6 space-y-4">
         <div>
           <h3 className="bz-h-tight text-[16px] text-pn-ink">
-            {isTr ? "Profil bilgilerin" : "Your profile"}
+            {isTr ? "Profil bilgileriniz" : "Your profile"}
           </h3>
           <p className="mt-1 text-[12px] leading-[1.55] text-[#737373]">
             {isTr
-              ? "Adın yorum yanıtlarında ve admin yazışmalarında görünür. E-posta panel girişin ve bildirim alıcısıdır."
+              ? "Adınız yorum yanıtlarında ve admin yazışmalarında görünür. E-posta adresiniz panele girişte ve bildirimlerde kullanılır."
               : "Your name appears in review replies and admin correspondence. Email is your sign-in and notification target."}
           </p>
         </div>
@@ -238,7 +238,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
           {/* §38.37 — yeni 3 alan: telefon / pozisyon / timezone (tasarım birebir). */}
           <Field
             label={isTr ? "Telefon" : "Phone"}
-            hint={isTr ? "Opsiyonel — admin yazışmaları için" : "Optional — admin contact"}
+            hint={isTr ? "İsteğe bağlı, admin yazışmaları için" : "Optional, for admin contact"}
           >
             <input
               type="tel"
@@ -254,7 +254,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
           </Field>
           <Field
             label={isTr ? "Pozisyon" : "Position"}
-            hint={isTr ? "İşletme içi rolün — örn. Operasyon müdürü" : "Your role — e.g. Operations manager"}
+            hint={isTr ? "İşletmedeki göreviniz, örn. Operasyon müdürü" : "Your role, e.g. Operations manager"}
           >
             <input
               type="text"
@@ -271,7 +271,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
             // this field — the old "for date/time display" hint was untrue.
             hint={
               isTr
-                ? "Hesabında saklanır; panel ve e-posta saatleri şimdilik işletmenin yerel saatiyle gösterilir."
+                ? "Hesabınızda saklanır; panel ve e-posta saatleri şimdilik işletmenin yerel saatiyle gösterilir."
                 : "Saved to your account; panel and email times currently use the business's local time."
             }
           >
@@ -307,7 +307,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
           </h3>
           <p className="mt-1 text-[12px] leading-[1.55] text-[#737373]">
             {isTr
-              ? "Bu sadece senin paneli görme dilini değiştirir. Müşteri yorum sayfası ayrı."
+              ? "Bu ayar yalnız sizin panelinizin dilini değiştirir. Müşteri yorum sayfası ayrıdır."
               : "This only changes the language of your panel. The customer review page is not affected."}
           </p>
         </div>

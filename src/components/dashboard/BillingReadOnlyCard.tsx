@@ -508,7 +508,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                         <li key={key} className="flex items-start gap-2 text-[12px] leading-[1.45] text-pn-ink">
                           <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
                           <span>
-                            {label} <span className="text-[#737373]">· {extrasCopy.freeOn}</span>
+                            {label}<span className="text-[#737373]">, {extrasCopy.freeOn}</span>
                           </span>
                         </li>
                       ) : (
@@ -760,7 +760,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           <div className="flex items-center justify-center gap-2 p-8 text-[13px] text-[#737373]">
             <FileText size={14} className="text-[#A3A3A3]" strokeWidth={2} />
             {isTr
-              ? 'Henüz fatura yok. İlk faturan oluşturulduğunda burada görünür.'
+              ? 'Henüz fatura yok. İlk faturanız oluşturulduğunda burada görünür.'
               : 'No invoices yet. Your first invoice will appear here.'}
           </div>
         ) : (
@@ -836,8 +836,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       </Badge>
                     </div>
                     <div className="mt-1 text-[12px] text-[#737373] flex items-center gap-2">
-                      <span>{dateFormat(inv.date)}</span>
-                      <span>·</span>
+                      <span>{dateFormat(inv.date)},</span>
                       <span className="bz-mono">
                         {inv.invoiceNumber || inv.id.slice(0, 8).toUpperCase()}
                       </span>
@@ -900,14 +899,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
               }`}
             >
               {billingText(c === 'monthly' ? 'review.monthly' : 'review.yearly', locale)}
-              {c === 'yearly' ? <span className={`ml-1.5 text-[12px] ${pickerCycle === c ? 'text-white/70' : 'text-[#737373]'}`}>· {billingText('review.yearlyHint', locale)}</span> : null}
+              {c === 'yearly' ? <span className={`ml-1.5 text-[12px] ${pickerCycle === c ? 'text-white/70' : 'text-[#737373]'}`}>{billingText('review.yearlyHint', locale)}</span> : null}
             </button>
           ))}
         </div>
         {pickerLoading && (
           <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
             <Loader2 size={14} className="animate-spin" />
-            {isTr ? 'Paketler yükleniyor…' : 'Loading plans…'}
+            {isTr ? 'Paketler yükleniyor' : 'Loading plans'}
           </div>
         )}
         {pickerError && (
@@ -1037,12 +1036,12 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       {perBusiness && unitLabel ? (
                         <>
                           {extrasCopy.pickerBusinesses(p.maxBusinesses + extras)}
-                          <span className="font-normal text-[#525252]"> · {extrasCopy.perBusiness(unitLabel)}</span>
+                          <span className="font-normal text-[#525252]">, {extrasCopy.perBusiness(unitLabel)}</span>
                         </>
                       ) : (
                         <>
                           {businessCountLabel(p.maxBusinesses, locale)}
-                          {extras > 0 ? <span className="font-normal text-[#525252]"> · {extrasCopy.pickerExtras(extras)}</span> : null}
+                          {extras > 0 ? <span className="font-normal text-[#525252]">, {extrasCopy.pickerExtras(extras)}</span> : null}
                         </>
                       )}
                     </p>

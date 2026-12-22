@@ -111,15 +111,15 @@ describe('getProfileRecommendations — copy', () => {
     };
     assert.equal(
       body('profile_incomplete'),
-      'Profilindeki temel bilgiler (ad, adres, kategori, çalışma saatleri, telefon) eksiksiz olduğunda müşteriler sana doğrudan ulaşabilir.',
+      'Profilinizdeki temel bilgiler (ad, adres, kategori, çalışma saatleri, telefon) eksiksiz olduğunda müşteriler size doğrudan ulaşabilir.',
     );
     assert.equal(
       body('no_photos'),
-      'Henüz fotoğraf yok. En az 4 fotoğraf ekle: dış cephe, iç mekan, ürün/hizmet, ekip.',
+      'Henüz fotoğraf yok. En az 4 fotoğraf ekleyin: dış cephe, iç mekan, ürün ya da hizmet, ekip.',
     );
     assert.equal(
       body('few_photos'),
-      'Müşteriler mekanı fotoğraflardan tanır. En az 4 fotoğraf öneriyoruz: dış mekan, iç mekan, en sevilen 2 ürün/hizmet, bir müşteri anı.',
+      'Müşteriler mekanı fotoğraflardan tanır. En az 4 fotoğraf öneriyoruz: dış cephe, iç mekan, en sevilen iki ürün ya da hizmet, ekibiniz.',
     );
     assert.equal(
       body('unanswered_questions'),
@@ -127,11 +127,11 @@ describe('getProfileRecommendations — copy', () => {
     );
     assert.equal(
       body('low_reply_rate'),
-      "1–3 yıldızlı geri bildirimlerin ve Google yorumlarının %60'ından fazlasını yanıtlamak sadakati artırır. Pulse AI taslakları bu işi hızlandırır.",
+      "1–3 yıldızlı geri bildirimlerin ve Google yorumlarının en az %60'ını yanıtlamayı hedefleyin. Pulse AI taslakları bu işi hızlandırır.",
     );
     assert.equal(
       body('few_google_reviews'),
-      'Yorum sayın az. QR kod, müşterilerin yorum bırakmasını kolaylaştırır.',
+      'Yorum sayınız az. QR kod, müşterilerinizin yorum bırakmasını kolaylaştırır.',
     );
   });
 
@@ -162,13 +162,13 @@ describe('getProfileRecommendations — copy', () => {
 
   it('keeps its own numbers honest: they come from the snapshot or the documented thresholds', () => {
     const few = getProfileRecommendations(snap({ googleMediaCount: 2 }), 'tr').find((r) => r.id === 'few_photos')!;
-    assert.equal(few.title, 'Fotoğraf sayını artır (2/4+)');
+    assert.equal(few.title, 'Daha fazla fotoğraf ekleyin (şu an 2)');
     const q3 = getProfileRecommendations(snap({ googleUnansweredQs: 3 }), 'en').find((r) => r.id === 'unanswered_questions')!;
     assert.equal(q3.title, '3 questions awaiting reply');
     const q1 = getProfileRecommendations(snap({ googleUnansweredQs: 1 }), 'en').find((r) => r.id === 'unanswered_questions')!;
     assert.equal(q1.title, '1 question awaiting reply');
     const reply = getProfileRecommendations(snap({ feedbackTotal: 8, feedbackReplied: 2 }), 'tr').find((r) => r.id === 'low_reply_rate')!;
-    assert.equal(reply.title, 'Yanıt oranın düşük: %25');
+    assert.equal(reply.title, 'Yanıt oranınız düşük: %25');
     const reviews = getProfileRecommendations(snap({ googleReviewCount: 4 }), 'en').find((r) => r.id === 'few_google_reviews')!;
     assert.equal(reviews.title, 'Only 4 Google reviews');
   });

@@ -567,15 +567,15 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     user.plan === 'trial'
       ? trialDaysLeft !== null && trialDaysLeft >= 0
         ? isTr
-          ? `Deneme · ${trialDaysLeft} gün`
-          : `Trial · ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'}`
+          ? `Deneme, ${trialDaysLeft} gün`
+          : `Trial, ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'}`
         : isTr
           ? 'Deneme'
           : 'Trial'
       : user.plan === 'free'
         ? isTr
-          ? 'Genel paket (ücretsiz)'
-          : 'General plan (free)'
+          ? 'Ücretsiz paket'
+          : 'Free plan'
         : user.planName && user.plan !== 'team' && user.plan !== 'expired'
           ? isTr
             ? `${user.planName} paketi`
@@ -625,10 +625,13 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
   const desktopActions = (
     <>
-      <Link href={createQrHref} className="bz-btn hidden min-h-[46px] xl:inline-flex">
-        <Plus size={18} aria-hidden="true" />
-        {isTr ? 'QR oluştur' : 'Create QR'}
-      </Link>
+      {/* The QR page has this button in its own header. */}
+      {!pathname.endsWith('/dashboard/qr') && (
+        <Link href={createQrHref} className="bz-btn hidden min-h-[46px] xl:inline-flex">
+          <Plus size={18} aria-hidden="true" />
+          {isTr ? 'QR oluştur' : 'Create QR'}
+        </Link>
+      )}
       {/* Search field from xl, the round button below that. */}
       <SearchTrigger
         locale={locale}
@@ -647,7 +650,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       </ViewportMount>
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
-          <button type="button" className="pn-avatar-btn" aria-label={`${displayName} — ${isTr ? 'hesap menüsü' : 'account menu'}`}>
+          <button type="button" className="pn-avatar-btn" aria-label={`${displayName}, ${isTr ? 'hesap menüsü' : 'account menu'}`}>
             {initial}
           </button>
         </DropdownMenu.Trigger>
@@ -842,7 +845,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               className="mx-2 mt-2 flex items-center gap-2 rounded-full bg-[#FFFAEB] px-5 py-2.5 text-[13px] text-[#93370D] lg:mx-2"
             >
               <span aria-hidden className="inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
-              <span className="font-medium">{isTr ? 'Sadece okuma yetkin var.' : 'Read-only access.'}</span>
+              <span className="font-medium">{isTr ? 'Sadece okuma yetkiniz var.' : 'Read-only access.'}</span>
               <span className="text-[#93370D]/80">
                 {isTr
                   ? 'Yanıt yazma, atama ve düzenleme işletme sahibi tarafından kapatıldı.'

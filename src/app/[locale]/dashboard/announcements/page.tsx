@@ -90,12 +90,12 @@ export default async function OwnerAnnouncementsPage({
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
         title={isTr ? 'Buaze\'den haberler' : 'News from Buaze'}
         description={
           isTr
-            ? 'Yeni özellikler, planlanmış bakım ve hesabınla ilgili önemli güncellemeler burada listelenir.'
+            ? 'Yeni özellikler, planlanmış bakım ve hesabınızla ilgili önemli güncellemeler burada listelenir.'
             : 'New features, scheduled maintenance, and important updates about your account are listed here.'
         }
       />
@@ -106,7 +106,7 @@ export default async function OwnerAnnouncementsPage({
           title={isTr ? 'Şu an yayında bir duyuru yok' : 'No announcements right now'}
           body={
             isTr
-              ? 'Yeni özellik veya önemli güncellemelerden haberdar olmak için bu sayfayı zaman zaman ziyaret edebilirsin.'
+              ? 'Yeni özellik veya önemli güncellemelerden haberdar olmak için bu sayfayı zaman zaman ziyaret edebilirsiniz.'
               : 'Check back occasionally for product updates and important news.'
           }
         />

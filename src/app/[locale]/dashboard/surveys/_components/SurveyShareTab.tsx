@@ -119,7 +119,7 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
           {copyFailed && (
             <p className="mt-2 text-xs text-[#991B1B]" role="alert">
               {isTr
-                ? 'Link kopyalanamadı. Alandaki linki seçip elle kopyalayabilirsin.'
+                ? 'Link kopyalanamadı. Alandaki linki seçip elle kopyalayabilirsiniz.'
                 : "Couldn't copy the link. Select it in the field and copy it by hand."}
             </p>
           )}
@@ -134,7 +134,7 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
           </h3>
           <p className="mt-1 text-xs text-[#737373]">
             {isTr
-              ? 'Masa kartına, fatura altına veya kasaya yazdırıp koy.'
+              ? 'Yazdırıp masa kartına, fatura altına veya kasaya koyun.'
               : 'Print it for table cards, receipts or the counter.'}
           </p>
           <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">

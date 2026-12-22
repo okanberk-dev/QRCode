@@ -108,8 +108,8 @@ export default function ImpersonationBanner() {
             <span className="font-medium">Destek oturumu</span>
             <span className="opacity-90">
               {actor.impersonationAdminUsername
-                ? `${actor.impersonationAdminUsername} olarak görüntülüyorsun`
-                : 'Bir yönetici olarak görüntülüyorsun'}
+                ? `${actor.impersonationAdminUsername} olarak görüntülüyorsunuz.`
+                : 'Bir yönetici olarak görüntülüyorsunuz.'}
             </span>
             {endsAt && (
               <span className="opacity-90">
@@ -117,7 +117,7 @@ export default function ImpersonationBanner() {
                   <strong>Süre doldu</strong>
                 ) : (
                   <>
-                    · <strong className="tabular-nums">{formatRemaining(remainingMs)}</strong> kaldı
+                    <strong className="tabular-nums">{formatRemaining(remainingMs)}</strong> kaldı
                   </>
                 )}
               </span>
@@ -132,7 +132,7 @@ export default function ImpersonationBanner() {
           aria-label="Admin moddan çık"
         >
           <LogOut size={16} />
-          {ending ? 'Çıkılıyor…' : 'Çıkış'}
+          {ending ? 'Çıkılıyor' : 'Çıkış'}
         </button>
       </div>
     </div>

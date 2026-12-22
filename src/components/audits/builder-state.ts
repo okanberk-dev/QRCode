@@ -263,14 +263,14 @@ export function validateBuilder(input: BuilderValidationInput): BuilderValidatio
   const isTr = input.uiLocale === 'tr';
   const quiz = input.kind === 'quiz';
 
-  const titleError = input.title.trim() ? null : isTr ? 'Başlık yaz.' : 'Write a title.';
+  const titleError = input.title.trim() ? null : isTr ? 'Başlık yazın.' : 'Write a title.';
 
   const questionsError =
     input.questions.length === 0
       ? isTr
         ? quiz
-          ? 'En az bir soru ekle.'
-          : 'En az bir madde ekle.'
+          ? 'En az bir soru ekleyin.'
+          : 'En az bir madde ekleyin.'
         : quiz
           ? 'Add at least one question.'
           : 'Add at least one item.'
@@ -291,7 +291,7 @@ export function validateBuilder(input: BuilderValidationInput): BuilderValidatio
             ? "Question text can't be empty."
             : "Item text can't be empty."
         : isTr
-          ? 'En az 2 seçenek yaz. "Detay"dan ekleyebilirsin.'
+          ? 'En az 2 seçenek yazın. "Detay"dan ekleyebilirsiniz.'
           : 'Write at least 2 options. Add them under "Details".';
     if (firstQuestionKey === null) firstQuestionKey = q.clientKey;
   }
@@ -300,10 +300,10 @@ export function validateBuilder(input: BuilderValidationInput): BuilderValidatio
   if (input.hasScorable) {
     const read = readPassingScore(input.passingScoreInput);
     if (read.invalid) {
-      passingScoreError = isTr ? '0 ile 100 arasında bir sayı yaz.' : 'Enter a number between 0 and 100.';
+      passingScoreError = isTr ? '0 ile 100 arasında bir sayı yazın.' : 'Enter a number between 0 and 100.';
     } else if (input.scoringMode === 'pass_fail' && read.value === null) {
       passingScoreError = isTr
-        ? 'Geçti / Kaldı için geçme puanı yaz.'
+        ? 'Geçti / Kaldı için geçme puanı yazın.'
         : 'Pass / Fail needs a pass mark.';
     }
   }

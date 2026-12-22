@@ -172,31 +172,31 @@ export function scoreContrast(dark: string, light: string): ContrastVerdict {
     return {
       ratio,
       level: 'excellent',
-      messageTr: 'Mükemmel — her kamerada güvenli',
-      messageEn: 'Excellent — safe on every camera',
+      messageTr: 'Mükemmel, her kamerada okunur',
+      messageEn: 'Excellent, reads on every camera',
     };
   }
   if (ratio >= 4.5) {
     return {
       ratio,
       level: 'good',
-      messageTr: 'İyi kontrast — tarama güvenli',
-      messageEn: 'Good contrast — safe to scan',
+      messageTr: 'İyi kontrast, rahat okunur',
+      messageEn: 'Good contrast, easy to scan',
     };
   }
   if (ratio >= 3) {
     return {
       ratio,
       level: 'passable',
-      messageTr: 'Sınırda — düşük ışıkta riskli olabilir',
-      messageEn: 'Borderline — may struggle in low light',
+      messageTr: 'Sınırda, loş ışıkta zor okunabilir',
+      messageEn: 'Borderline, may be hard to scan in low light',
     };
   }
   return {
     ratio,
     level: 'risky',
-    messageTr: 'Kontrast yetersiz — taranmayabilir',
-    messageEn: 'Insufficient contrast — may fail to scan',
+    messageTr: 'Kontrast yetersiz, kod okunmayabilir',
+    messageEn: 'Not enough contrast, the code may not scan',
   };
 }
 

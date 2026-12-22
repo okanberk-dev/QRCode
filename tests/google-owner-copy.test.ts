@@ -159,7 +159,7 @@ describe('ownerGoogleMessage — every key, both languages', () => {
   });
 
   it('defaults to Turkish', () => {
-    assert.equal(ownerGoogleMessage('GOOGLE_RATE_LIMITED'), 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.');
+    assert.equal(ownerGoogleMessage('GOOGLE_RATE_LIMITED'), 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.');
     assert.equal(
       ownerGoogleMessage('GOOGLE_RATE_LIMITED', 'en'),
       'Google is busy right now. Please try again in a few minutes.',
@@ -169,15 +169,15 @@ describe('ownerGoogleMessage — every key, both languages', () => {
   it('pins the copy of the messages that replaced the old jargon', () => {
     assert.equal(
       ownerGoogleMessage('GOOGLE_API_NOT_PROVISIONED', 'tr'),
-      'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabın doğru bağlı; Google erişimi açtığında konumların burada listelenecek. Profil analizin bundan etkilenmez.',
+      'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabınız doğru bağlı; Google erişimi açtığında konumlarınız burada listelenecek. Profil analiziniz bundan etkilenmez.',
     );
     assert.equal(
       ownerGoogleMessage('missing_google_client_id', 'tr'),
-      'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar dene.',
+      'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
     );
     assert.equal(
       ownerGoogleMessage('GOOGLE_PLACES_NOT_CONFIGURED', 'tr'),
-      'Google araması şu an kullanılamıyor. Linkini elle ekleyebilirsin.',
+      'Google araması şu an kullanılamıyor. Linkinizi elle ekleyebilirsiniz.',
     );
   });
 
@@ -201,15 +201,16 @@ describe('ownerGoogleMessage — every key, both languages', () => {
     }
   });
 
-  it('addresses the owner informally (sen), never with "-yın / -yiniz / -ınız" forms', () => {
-    // \w is ASCII-only, so the Unicode letter class is needed to see "bağlayın".
-    const formal = /\p{L}+(?:yın|yin|yiniz|yınız|ınız|iniz|unuz|ünüz)(?!\p{L})/iu;
-    assert.match('Hesabı yeniden bağlayın', formal, 'the pattern itself must catch the formal voice');
-    assert.match('Tekrar deneyin', formal);
-    assert.match('Yorumunuz', formal);
+  it('addresses the owner formally (siz), never with "sen" forms or a bare imperative', () => {
+    // \p{L} instead of \w: \w is ASCII-only and would split "bağla".
+    const informal =
+      /(?<!\p{L})(?:sen|senin|sana|seni)(?!\p{L})|(?:[ıiuüae]r|m[ae]z|yor|[ae]c[ae]k|m[ıiuü]ş)s[ıiuü]n(?!\p{L})|(?<!\p{L})(?:dene|ekle|seç|ara|bağla|yap)(?=[.!,;]|$)/iu;
+    assert.match('Google hesabını yeniden bağla.', informal, 'the pattern itself must catch the informal voice');
+    assert.match('Linkini elle ekleyebilirsin.', informal);
+    assert.match('Müşteriler sana ulaşabilir', informal);
     for (const key of OWNER_GOOGLE_MESSAGE_KEYS) {
       const tr = ownerGoogleMessage(key, 'tr');
-      assert.doesNotMatch(tr, formal, `${key}: formal voice -> "${tr}"`);
+      assert.doesNotMatch(tr, informal, `${key}: informal voice -> "${tr}"`);
     }
   });
 });
@@ -247,7 +248,7 @@ describe('ownerGoogleMessage — unknown keys never echo anything', () => {
 
   it('error:access_denied is the only specific error:* reason', () => {
     assert.notEqual(ownerGoogleMessage('error:access_denied', 'tr'), OWNER_GOOGLE_GENERIC.tr);
-    assert.equal(ownerGoogleMessage('error:access_denied', 'tr'), "Google'da izin vermedin. İstersen tekrar deneyebilirsin.");
+    assert.equal(ownerGoogleMessage('error:access_denied', 'tr'), "Google'da izin vermediniz. İsterseniz tekrar deneyebilirsiniz.");
     assert.equal(ownerGoogleMessage('error:access_denied', 'en'), "You didn't allow access on Google. You can try again.");
     assert.equal(ownerGoogleMessage('error:invalid_grant', 'tr'), OWNER_GOOGLE_GENERIC.tr);
     assert.equal(ownerGoogleMessage('error:redirect_uri_mismatch', 'en'), OWNER_GOOGLE_GENERIC.en);
@@ -334,7 +335,7 @@ describe('ownerGoogleMessageForBody', () => {
       { code: 'GOOGLE_PLACES_NOT_CONFIGURED', error: 'GOOGLE_MAPS_API_KEY env var tanımlı değil.' },
       'tr',
     );
-    assert.equal(out, 'Google araması şu an kullanılamıyor. Linkini elle ekleyebilirsin.');
+    assert.equal(out, 'Google araması şu an kullanılamıyor. Linkinizi elle ekleyebilirsiniz.');
   });
 
   it('maps by-design generic codes and non-objects to the generic message', () => {
@@ -364,10 +365,10 @@ describe('server-side fallbacks follow the same rules', () => {
   });
 
   it('googleFailureMessage — the previously offending codes carry the new copy', () => {
-    assert.equal(googleFailureMessage('GOOGLE_RATE_LIMITED', 'tr'), 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.');
+    assert.equal(googleFailureMessage('GOOGLE_RATE_LIMITED', 'tr'), 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.');
     assert.equal(
       googleFailureMessage('GOOGLE_API_NOT_PROVISIONED', 'tr'),
-      'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabın doğru bağlı; ek bir işlem gerekmiyor.',
+      'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabınız doğru bağlı; ek bir işlem gerekmiyor.',
     );
     assert.equal(
       googleFailureMessage('GOOGLE_API_NOT_PROVISIONED', 'en'),
@@ -375,7 +376,7 @@ describe('server-side fallbacks follow the same rules', () => {
     );
     assert.equal(
       googleFailureMessage('GOOGLE_NOT_CONFIGURED', 'tr'),
-      'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar dene.',
+      'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
     );
   });
 
@@ -398,10 +399,10 @@ describe('server-side fallbacks follow the same rules', () => {
       });
 
     const cases: Array<[number | undefined, 'tr' | 'en', string]> = [
-      [45, 'tr', 'Google şu an yoğun. 45 saniye sonra tekrar dene.'],
+      [45, 'tr', 'Google şu an yoğun. 45 saniye sonra tekrar deneyin.'],
       [45, 'en', 'Google is busy right now. Try again in 45s.'],
-      [undefined, 'tr', 'Google şu an yoğun. 60 saniye sonra tekrar dene.'],
-      [0, 'tr', 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.'],
+      [undefined, 'tr', 'Google şu an yoğun. 60 saniye sonra tekrar deneyin.'],
+      [0, 'tr', 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.'],
       [0, 'en', 'Google is busy right now. Please try again in a few minutes.'],
     ];
     for (const [retryAfter, locale, expected] of cases) {

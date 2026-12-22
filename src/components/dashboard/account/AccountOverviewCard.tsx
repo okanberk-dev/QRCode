@@ -165,7 +165,7 @@ export function AccountOverviewCard({ locale, profile }: AccountOverviewCardProp
               <AlertTriangle size={13} className="mt-0.5 shrink-0" strokeWidth={2} />
               <span>
                 {isTr
-                  ? "Hesap özeti istatistikleri şu an yüklenemedi. Birkaç saniye sonra sayfayı yenilemeyi deneyebilirsin."
+                  ? "Hesap özeti istatistikleri şu an yüklenemedi. Birkaç saniye sonra sayfayı yenilemeyi deneyebilirsiniz."
                   : "Could not load account stats right now. Try refreshing in a few seconds."}
               </span>
             </p>

@@ -71,7 +71,7 @@ describe('formatting', () => {
     assert.equal(formatDuration(3 * D, true), '3 gün');
   });
   it('topic sentiment has no signed percents', () => {
-    assert.equal(topicSentimentText(0, 100, true), '%0 olumlu · %100 olumsuz');
+    assert.equal(topicSentimentText(0, 100, true), '%0 olumlu, %100 olumsuz');
   });
   it('redirect badge uses Turkish dative', () => {
     assert.equal(redirectBadgeLabel('google', true), "Google'a yönlendirildi");

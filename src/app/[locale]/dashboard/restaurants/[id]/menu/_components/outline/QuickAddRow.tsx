@@ -143,7 +143,7 @@ export function QuickAddRow({ categoryId, categoryName, disabled = false }: { ca
       >
         <Plus size={15} strokeWidth={2.25} aria-hidden="true" />
         {copy.outline.addItem}
-        <span className="sr-only"> — {categoryName}</span>
+        <span className="sr-only">: {categoryName}</span>
       </button>
     );
   }
@@ -170,7 +170,7 @@ export function QuickAddRow({ categoryId, categoryName, disabled = false }: { ca
             onKeyDown={onKey('name')}
             onPaste={onPaste}
             placeholder={copy.outline.quickAddNamePlaceholder}
-            aria-label={`${copy.outline.quickAddName} — ${categoryName}`}
+            aria-label={`${copy.outline.quickAddName}, ${categoryName}`}
             aria-describedby={hintId}
             aria-invalid={nameError ? true : undefined}
             autoCapitalize="sentences"

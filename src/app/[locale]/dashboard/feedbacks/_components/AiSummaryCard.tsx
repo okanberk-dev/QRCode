@@ -95,7 +95,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
     const note =
       phase === 'error'
         ? isTr
-          ? 'Özet çıkarılamadı. Tekrar deneyebilirsin.'
+          ? 'Özet çıkarılamadı. Tekrar deneyebilirsiniz.'
           : 'The summary could not be prepared. You can try again.'
         : phase === 'done'
           ? isTr
@@ -115,7 +115,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
           <p className="text-[13px] text-[#737373]" role={phase === 'error' ? 'alert' : undefined}>
-            {busy ? (isTr ? 'Hazırlanıyor…' : 'Preparing…') : note}
+            {busy ? (isTr ? 'Hazırlanıyor' : 'Preparing') : note}
           </p>
         </div>
         {phase !== 'done' && (

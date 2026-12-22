@@ -155,7 +155,7 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
       out[q.clientKey] =
         check.field === 'prompt'
           ? 'Soru metni boş olamaz.'
-          : 'En az 2 seçenek yaz. "Detay"dan ekleyebilirsin.';
+          : 'En az 2 seçenek yazın. "Detay"dan ekleyebilirsiniz.';
     }
     return out;
   }, [questions, form.locale]);

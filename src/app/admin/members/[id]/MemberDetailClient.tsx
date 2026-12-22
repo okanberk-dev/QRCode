@@ -239,7 +239,7 @@ export default function MemberDetailClient({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-4">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
         <PageHeader eyebrow="İŞLETME SAHİPLERİ / DETAY" title="Yükleniyor…" />
         <div className="bz-card p-10 flex items-center justify-center text-[13px] text-[#737373] gap-2">
           <Loader2 size={14} className="animate-spin" />
@@ -251,7 +251,7 @@ export default function MemberDetailClient({
 
   if (error && !data) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-4">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
         <PageHeader eyebrow="İŞLETME SAHİPLERİ / DETAY" title="Hata" />
         <AlertBanner kind="danger">{error}</AlertBanner>
         <Link href="/admin/members" className="bz-btn-ghost inline-flex">
@@ -274,7 +274,7 @@ export default function MemberDetailClient({
     user.lastInvitedAt && Date.now() - new Date(user.lastInvitedAt).getTime() < COOLDOWN_MS;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-4">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <Link
         href="/admin/members"
         className="text-[12px] text-[#737373] hover:text-pn-ink inline-flex items-center gap-1.5"

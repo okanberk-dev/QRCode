@@ -48,7 +48,6 @@ export function StudioHeader({
     <div>
       <PageHeader
         className="!mb-0"
-        titleScale="compact"
         title={copy.header.title}
         description={<span className="font-medium text-pn-ink">{restaurantName}</span>}
         actions={

@@ -15,7 +15,7 @@ export { ErrorState } from "./ErrorState";
 export { Eyebrow } from "./Eyebrow";
 export { Field } from "./Field";
 export { Modal } from "./Modal";
-export { PageHeader } from "./PageHeader";
+export { PageHeader, PAGE_TITLE_CLASS } from "./PageHeader";
 export { PanelSelectionBar, type PanelSelectionAction } from "./PanelSelectionBar";
 export { PlatformChip, PLATFORMS, type PlatformId, type PlatformConfig } from "./PlatformChip";
 export { ProgressBar } from "./ProgressBar";

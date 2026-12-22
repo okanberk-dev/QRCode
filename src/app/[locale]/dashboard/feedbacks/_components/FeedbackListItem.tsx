@@ -1,13 +1,12 @@
 'use client';
 
 import { needsReply, redirectBadgeLabel } from '@/lib/feedback-metrics';
-import { QrCode } from 'lucide-react';
-import { PlatformChip } from '@/components/ui';
 import type { Locale } from '@/lib/translations';
+import { FeedbackOrigin, feedbackOriginText } from '@/components/dashboard/feedbacks/FeedbackOrigin';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { FeedbackRow } from './types';
-import { formatDateTime, platformIconId, platformLabel, timeAgoLabel } from './utils';
+import { formatDateTime, timeAgoLabel } from './utils';
 
 interface FeedbackListItemProps {
   feedback: FeedbackRow;
@@ -54,8 +53,7 @@ export function FeedbackListItem({
             ? 'yanıt bekliyor'
             : 'awaiting reply'
           : null;
-  const iconId = platformIconId(r.platform);
-  const pLabel = platformLabel(r.platform, isTr);
+  const hasMeta = Boolean(feedbackOriginText(r.tableNumber, isTr)) || (showBusiness && Boolean(r.restaurant?.name));
 
   return (
     <li data-feedback-id={r.id}>
@@ -99,29 +97,13 @@ export function FeedbackListItem({
                 {redirectBadgeLabel(r.platform, isTr)}
               </span>
             ) : (
-              r.comment || <span className="text-[#9A9A9A]">{isTr ? 'Metin yok' : 'No text'}</span>
+              r.comment || <span className="text-[#8A8A8A]">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
             )}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] text-[#737373]">
-            <span className="inline-flex items-center gap-1.5">
-              {iconId ? (
-                <span aria-hidden="true" className="inline-flex">
-                  <PlatformChip id={iconId} size={14} />
-                </span>
-              ) : (
-                <QrCode size={13} strokeWidth={2} aria-hidden="true" />
-              )}
-              {pLabel}
-            </span>
-            {showBusiness && r.restaurant?.name && (
-              <>
-                <span aria-hidden="true" className="text-[#D4D4D4]">
-                  ·
-                </span>
-                <span className="max-w-[160px] truncate">{r.restaurant.name}</span>
-              </>
-            )}
-            <FeedbackStatusChips feedback={r} isTr={isTr} max={2} className="ml-auto" />
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#737373] empty:hidden ${hasMeta ? 'mt-1.5' : 'has-[span]:mt-1.5'}`}>
+            <FeedbackOrigin tableNumber={r.tableNumber} isTr={isTr} iconSize={13} className="max-w-[200px]" />
+            {showBusiness && r.restaurant?.name && <span className="max-w-[160px] truncate">{r.restaurant.name}</span>}
+            <FeedbackStatusChips feedback={r} isTr={isTr} max={2} className={hasMeta ? 'ml-auto' : ''} />
           </div>
         </div>
       </button>

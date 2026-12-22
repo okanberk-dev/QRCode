@@ -266,7 +266,7 @@ test('a choice question needs two filled options; blank rows are ignored', () =>
   q.options = [{ key: 'a', text: 'Bir', locked: false }, { key: 'b', text: '  ', locked: false }];
   const form: EditorForm = { ...blankForm(id, key), title: 'T', questions: [q] };
   const v = validateEditor(form, { locale: 'tr' });
-  assert.equal(v.questionErrors[q.localId].options, 'En az 2 seçenek yaz.');
+  assert.equal(v.questionErrors[q.localId].options, 'En az 2 seçenek yazın.');
   assert.deepEqual(v.first, { kind: 'option', localId: q.localId, index: 1 });
 
   q.options = [{ key: 'a', text: 'Bir', locked: false }, { key: 'b', text: 'İki', locked: false }, { key: 'c', text: '', locked: false }];
@@ -317,7 +317,7 @@ test('a legacy bare coupon code does not block editing until the coupon is touch
   const ctx = { locale: 'tr' as const, initialCoupon: { code: initial.couponCode, label: initial.couponLabel } };
   assert.equal(validateEditor(initial, ctx).ok, true);
   const touched: EditorForm = { ...initial, couponCode: 'YENI10' };
-  assert.equal(validateEditor(touched, ctx).couponError, 'Kupon koduna bir açıklama ekle.');
+  assert.equal(validateEditor(touched, ctx).couponError, 'Kupon koduna bir açıklama ekleyin.');
   const fixed: EditorForm = { ...initial, couponLabel: 'Bir sonraki ziyarette %10' };
   assert.equal(validateEditor(fixed, ctx).ok, true);
 });
@@ -410,7 +410,7 @@ test('stale / unconfirmed removal map to the reload warning in both languages', 
     const tr = describeSaveError(409, { error: code, message: 'x' }, 'tr');
     assert.equal(tr.kind, 'stale');
     assert.match(tr.message, /başka bir yerde değiştirilmiş/);
-    assert.match(tr.message, /yenilemen gerekiyor/);
+    assert.match(tr.message, /yenilemeniz gerekiyor/);
     const en = describeSaveError(409, { error: code }, 'en');
     assert.equal(en.kind, 'stale');
     assert.match(en.message, /changed somewhere else/);
@@ -421,10 +421,10 @@ test('other errors never leak a raw code', () => {
   assert.match(describeSaveError(403, { error: 'surveys_disabled' }, 'en').message, /is off|are off/);
   assert.equal(describeSaveError(403, { error: 'surveys_disabled' }, 'en').kind, 'disabled');
   assert.match(describeSaveError(409, { error: 'question_locked' }, 'en').message, /responses/);
-  assert.equal(describeSaveError(429, { error: 'rate_limit' }, 'tr').message, 'Çok fazla istek. Biraz bekleyip tekrar dene.');
+  assert.equal(describeSaveError(429, { error: 'rate_limit' }, 'tr').message, 'Çok fazla istek. Biraz bekleyip tekrar deneyin.');
   assert.equal(describeSaveError(409, { error: 'question_locked', message: 'Yanıtı olan sorunun tipi değiştirilemez.' }, 'tr').message, 'Yanıtı olan sorunun tipi değiştirilemez.');
   assert.match(describeSaveError(400, { error: 'validation_error', message: 'Request body failed validation.' }, 'tr').message, /geçersiz/);
-  assert.equal(describeSaveError(500, null, 'tr').message, 'Bir şeyler ters gitti. Tekrar dene.');
+  assert.equal(describeSaveError(500, null, 'tr').message, 'Bir şeyler ters gitti. Tekrar deneyin.');
   assert.equal(describeSaveError(500, null, 'en').message, 'Something went wrong. Please try again.');
   for (const m of [
     describeSaveError(500, { error: 'server_error' }, 'tr').message,

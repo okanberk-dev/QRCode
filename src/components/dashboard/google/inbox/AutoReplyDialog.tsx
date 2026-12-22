@@ -178,7 +178,7 @@ export function AutoReplyDialog({
         ) : (
           <div className="flex items-center gap-2 py-6 text-[13px] text-[#737373]">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'Yükleniyor…' : 'Loading…'}
+            {isTr ? 'Yükleniyor' : 'Loading'}
           </div>
         )
       ) : (
@@ -203,8 +203,8 @@ export function AutoReplyDialog({
             sublabel={
               since
                 ? isTr
-                  ? `${since} tarihinden beri açık · ${state.sent} yanıt gönderildi`
-                  : `On since ${since} · ${state.sent} replies sent`
+                  ? `${since} tarihinden beri açık. ${state.sent} yanıt gönderildi.`
+                  : `On since ${since}. ${state.sent} replies sent.`
                 : isTr
                   ? 'Kapalı. Açtığınızda yalnız bundan sonra gelen yorumlar yanıtlanır.'
                   : 'Off. When turned on, only reviews that arrive afterwards are answered.'

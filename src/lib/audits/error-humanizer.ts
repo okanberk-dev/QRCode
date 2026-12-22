@@ -208,28 +208,28 @@ const CODE_MESSAGES_TR: Record<string, string> = {
   MISSING_REQUIRED: 'Zorunlu soru(lar) yanıtsız bırakılmış.',
   NO_KVKK_CONSENT: 'KVKK onayı zorunlu.',
   INVALID_QUESTION_ID: 'Bu şablona ait olmayan bir soru gönderildi.',
-  UNIQUE_VIOLATION: 'Çakışan kayıt mevcut. Lütfen sayfayı yenile.',
+  UNIQUE_VIOLATION: 'Çakışan kayıt mevcut. Lütfen sayfayı yenileyin.',
   FK_VIOLATION: 'İlişkili bir kayıt bulunamadı.',
   // Canlı düzenleme (spec §6.3) — yayındaki denetim linkleri kapatılmadan düzenlenir.
   QUESTION_LOCKED:
-    'Bu maddeye yanıt verilmiş. Metnini değiştirebilirsin; türünü, seçeneklerini, doğru cevabını veya puan ağırlığını değiştirmek için denetimi kopyala.',
+    'Bu maddeye yanıt verilmiş. Metnini değiştirebilirsiniz; türünü, seçeneklerini, doğru cevabını veya puan ağırlığını değiştirmek için denetimi kopyalayın.',
   QUESTION_HAS_ANSWERS: 'Yanıt almış madde silinemez.',
-  DUPLICATE_QUESTION_ID: 'Aynı madde birden fazla kez gönderildi. Sayfayı yenileyip tekrar dene.',
-  STALE_EDIT: 'Bu denetim sen düzenlerken değişti. Sayfayı yenileyip tekrar dene.',
+  DUPLICATE_QUESTION_ID: 'Aynı madde birden fazla kez gönderildi. Sayfayı yenileyip tekrar deneyin.',
+  STALE_EDIT: 'Bu denetim siz düzenlerken değişti. Sayfayı yenileyip tekrar deneyin.',
   ARCHIVED: 'Bu denetim arşivlendi; düzenlenemez.',
   // Public gönderim (spec §6.8)
-  PHOTO_TOO_LARGE: 'Fotoğraf çok büyük. Daha küçük bir fotoğraf dene.',
-  PAYLOAD_TOO_LARGE: 'Gönderilen veri çok büyük. Fotoğrafları azaltıp tekrar dene.',
-  INVALID_ANSWER: 'Bir cevap geçersiz. Cevapları kontrol edip tekrar dene.',
-  INVALID_PHOTO: 'Fotoğraf geçersiz. Yeniden çekip tekrar dene.',
-  rate_limited: 'Çok hızlı denedin. Lütfen biraz bekleyip tekrar dene.',
+  PHOTO_TOO_LARGE: 'Fotoğraf çok büyük. Daha küçük bir fotoğraf deneyin.',
+  PAYLOAD_TOO_LARGE: 'Gönderilen veri çok büyük. Fotoğrafları azaltıp tekrar deneyin.',
+  INVALID_ANSWER: 'Bir cevap geçersiz. Cevapları kontrol edip tekrar deneyin.',
+  INVALID_PHOTO: 'Fotoğraf geçersiz. Yeniden çekip tekrar deneyin.',
+  rate_limited: 'Çok hızlı denediniz. Lütfen biraz bekleyip tekrar deneyin.',
   not_found: 'Bu denetime ulaşılamıyor.',
   already_completed: 'Bu denetim zaten tamamlandı.',
 };
 
 /** `rate_limited` + `scope: 'daily'` (link günlük sınırı) için ayrı metin. */
 const DAILY_CAP_MESSAGE_TR =
-  'Bu link bugün çok fazla yanıt aldı. Yarın tekrar dene veya işletmeyle iletişime geç.';
+  'Bu link bugün çok fazla yanıt aldı. Yarın tekrar deneyin ya da işletmeyle iletişime geçin.';
 const DAILY_CAP_MESSAGE_EN =
   'This link received too many responses today. Try again tomorrow or contact the business.';
 

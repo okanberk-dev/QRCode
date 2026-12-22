@@ -242,7 +242,7 @@ test('isCouponLabelMissing: a code needs a description, empty or blank counts as
   assert.equal(isCouponLabelMissing('   ', ''), false);
   assert.equal(isCouponLabelMissing(null, 'Sadece açıklama'), false);
   assert.equal(isCouponLabelMissing(undefined, undefined), false);
-  assert.equal(COUPON_LABEL_REQUIRED_MESSAGE, 'Kupon koduna bir açıklama ekle.');
+  assert.equal(COUPON_LABEL_REQUIRED_MESSAGE, 'Kupon koduna bir açıklama ekleyin.');
 });
 
 test('calculateNpsScore delegates to npsBreakdown (one formula)', () => {

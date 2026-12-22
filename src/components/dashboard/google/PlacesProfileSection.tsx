@@ -48,20 +48,20 @@ import {
 
 const COPY = {
   tr: {
-    connectTitle: "İşletmeni Google'da bul",
+    connectTitle: "İşletmenizi Google'da bulun",
     connectBody:
-      'Adını yaz, listeden seç. Puanın ve yorumların hemen gelir; Google hesabına giriş gerekmez.',
+      'Adını yazın, listeden seçin. Puanınız ve yorumlarınız hemen gelir; Google hesabına giriş gerekmez.',
     unmatched:
-      "Google yorum linkin kayıtlı ama Google'daki işletmeyle eşleşmedi. İşletmeni seçersen link otomatik güncellenir ve puanını hemen görürsün.",
+      "Google yorum linkiniz kayıtlı ama Google'daki işletmeyle eşleşmedi. İşletmenizi seçerseniz link otomatik güncellenir ve puanınızı hemen görürsünüz.",
     manualTitle: 'Google yorum linki',
-    manualBody: 'Google araması şu an kullanılamıyor. Yorum linkini elle ekleyebilirsin.',
-    manualBodyEdit: 'Google araması şu an kullanılamıyor. Kayıtlı linki elle düzenleyebilirsin.',
+    manualBody: 'Google araması şu an kullanılamıyor. Yorum linkinizi elle ekleyebilirsiniz.',
+    manualBodyEdit: 'Google araması şu an kullanılamıyor. Kayıtlı linki elle düzenleyebilirsiniz.',
     manualBodyUnmatched:
-      "Kayıtlı yorum linkin Google'daki işletmeyle eşleşmedi. Google araması şu an kullanılamıyor; linki elle düzenleyebilirsin.",
+      "Kayıtlı yorum linkiniz Google'daki işletmeyle eşleşmedi. Google araması şu an kullanılamıyor; linki elle düzenleyebilirsiniz.",
     manualAdd: 'Linki elle ekle',
     manualEdit: 'Linki düzenle',
     matched: (name: string) => `${name} Google'da bulundu ve eşlendi.`,
-    next: (name: string) => `Sıradaki: ${name} →`,
+    next: (name: string) => `Sıradaki: ${name}`,
     cancel: 'Vazgeç',
     errorTitle: 'Google bilgileri alınamadı',
     retry: 'Tekrar dene',
@@ -73,7 +73,7 @@ const COPY = {
   en: {
     connectTitle: 'Find your business on Google',
     connectBody:
-      'Type its name and pick it from the list. Your rating and reviews appear right away — no Google sign-in needed.',
+      'Type its name and pick it from the list. Your rating and reviews appear right away. No Google sign-in needed.',
     unmatched:
       'Your Google review link is saved but not matched to a Google listing. Pick your business and the link updates automatically.',
     manualTitle: 'Google review link',
@@ -84,7 +84,7 @@ const COPY = {
     manualAdd: 'Add the link manually',
     manualEdit: 'Edit the link',
     matched: (name: string) => `${name} is matched to its Google listing.`,
-    next: (name: string) => `Next: ${name} →`,
+    next: (name: string) => `Next: ${name}`,
     cancel: 'Cancel',
     errorTitle: "Couldn't load Google details",
     retry: 'Try again',
@@ -476,7 +476,7 @@ export function PlacesProfileSection({
         retry();
       }}
     >
-      {retryWait.left > 0 ? `${copy.retry} · ${copy.retryWait(retryWait.left)}` : copy.retry}
+      {retryWait.left > 0 ? `${copy.retry} (${copy.retryWait(retryWait.left)})` : copy.retry}
     </button>
   );
 

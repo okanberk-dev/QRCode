@@ -277,7 +277,7 @@ export default function ProgramEditor({
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#737373]">
                 <span>{tr ? 'Her' : 'Every'}</span>
                 <NumberInput value={draft.spendStep} min={0} max={L.spendStepMax} onChange={(n) => set('spendStep', n)} suffix="TL" ariaLabel={tr ? 'Harcama adımı (TL)' : 'Spend step (TL)'} />
-                <span>{tr ? 'harcamaya' : '→'}</span>
+                <span>{tr ? 'harcamaya' : 'earns'}</span>
                 <NumberInput value={draft.pointsPerSpend} min={0} max={L.pointsPerSpendMax} onChange={(n) => set('pointsPerSpend', n)} suffix={tr ? 'puan' : 'points'} ariaLabel={tr ? 'Harcama başına puan' : 'Points per spend step'} />
               </div>
             </Field>
@@ -482,7 +482,7 @@ export default function ProgramEditor({
       <AlertBanner kind="info">
         {tr
           ? 'Kart yalnız ziyaret ve alışverişle dolar. Yorum ya da puan karşılığında damga vermeyin; Google kuralları buna izin vermez.'
-          : 'The card fills only with visits and purchases. Never give stamps for a review or a rating — Google does not allow it.'}
+          : 'The card fills only with visits and purchases. Never give stamps for a review or a rating. Google does not allow it.'}
       </AlertBanner>
     </div>
   );
@@ -498,8 +498,8 @@ export default function ProgramEditor({
       .filter((t) => t.name.trim())
       .map((t) =>
         tr
-          ? `${t.name}: ${t.minVisits}. ziyaretten sonra${t.perk ? ` — ${t.perk}` : ''}`
-          : `${t.name}: from visit ${t.minVisits}${t.perk ? ` — ${t.perk}` : ''}`,
+          ? `${t.name} (${t.minVisits}. ziyaretten sonra)${t.perk ? `: ${t.perk}` : ''}`
+          : `${t.name} (from visit ${t.minVisits})${t.perk ? `: ${t.perk}` : ''}`,
       ),
   ];
   const summary = (

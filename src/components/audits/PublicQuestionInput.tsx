@@ -397,7 +397,7 @@ function AutoGrowTextarea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         maxLength={TEXT_MAX_CHARS}
-        placeholder={isTr ? 'Yazmak istersen…' : 'Write here if you like…'}
+        placeholder={isTr ? 'İstersen buraya yaz' : 'Write here if you like'}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         spellCheck
@@ -550,7 +550,7 @@ function PhotoInput({
             <Camera size={20} strokeWidth={1.8} className="text-[#737373]" aria-hidden="true" />
           )}
           <span className="text-[14px] font-semibold text-pn-ink">
-            {busy ? (isTr ? 'İşleniyor…' : 'Processing…') : isTr ? 'Fotoğraf ekle' : 'Add photo'}
+            {busy ? (isTr ? 'İşleniyor' : 'Processing') : isTr ? 'Fotoğraf ekle' : 'Add photo'}
           </span>
         </button>
       )}

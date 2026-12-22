@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { Prisma } from '@prisma/client';
 import { verifyJwt, isAdminRole, type PanelActor } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getTeamMemberRole } from '@/lib/panel-access';
@@ -7,6 +8,9 @@ import { getPanelRestaurants, getPanelUser } from '../_lib/panel-data';
 import type { Locale } from '@/lib/translations';
 import { latestChecksForRestaurants } from '@/lib/platform-link-test';
 import { isExternalReviewProvider } from '@/lib/restaurant-features';
+import { dailySeries } from '@/lib/business-overview';
+import { lastDaysWindow } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { summarizeReviewPlatformLinks, type LatestCheckLite } from '@/lib/platform-link-status';
 import RestaurantsClient from './_components/RestaurantsClient';
 
@@ -65,12 +69,13 @@ export default async function DashboardRestaurantsPage({ params }: PageProps) {
   const teamRole = await getTeamMemberRole(actor);
   const viewerMode = teamRole === 'viewer';
   const now = Date.now();
-  const since30 = new Date(now - 30 * 24 * 60 * 60 * 1000);
+  const timeZone = resolveDisplayTimeZone();
+  const period = lastDaysWindow(30, new Date(now), timeZone);
   // One connection, one snapshot (CLAUDE.md §40.1). Feedback stats, the
   // review-platform link summary and the business rows feed the franchise
-  // table (§49): reviews / rating (30 days), waiting low ratings, platform
-  // health and the newest review per business.
-  const [restaurants, stats30, lowUnreadRows, lastRows, checkRows] =
+  // table (§49): ratings and their average over 30 days (and the 30 before),
+  // ratings per day, unread low ratings, platform health and the newest one.
+  const [restaurants, stats30, prevRows, dailyRows, lowUnreadRows, lastRows, checkRows] =
     ids.length > 0
       ? await prisma.$transaction([
           prisma.restaurant.findMany({
@@ -115,11 +120,30 @@ export default async function DashboardRestaurantsPage({ params }: PageProps) {
           }),
           prisma.feedback.groupBy({
             by: ['restaurantId'],
-            where: { restaurantId: { in: ids }, createdAt: { gte: since30 } },
+            where: { restaurantId: { in: ids }, createdAt: { gte: period.start, lte: period.end } },
             _count: { _all: true },
             _avg: { rating: true },
             orderBy: { restaurantId: 'asc' },
           }),
+          prisma.feedback.groupBy({
+            by: ['restaurantId'],
+            where: { restaurantId: { in: ids }, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
+            _count: { _all: true },
+            _avg: { rating: true },
+            orderBy: { restaurantId: 'asc' },
+          }),
+          // Days are the business's days; dates bound as UTC wall-clock, the
+          // way Prisma stores `timestamp(3)` (see dashboard/page.tsx).
+          prisma.$queryRaw<Array<{ restaurantId: string; day: string; n: number }>>(Prisma.sql`
+            SELECT f.restaurant_id AS "restaurantId",
+                   to_char(f.created_at AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS "day",
+                   COUNT(*)::int AS "n"
+            FROM feedback f
+            WHERE f.restaurant_id IN (${Prisma.join(ids)})
+              AND f.created_at >= (${period.start}::timestamptz AT TIME ZONE 'UTC')
+              AND f.created_at <= (${period.end}::timestamptz AT TIME ZONE 'UTC')
+            GROUP BY 1, 2
+          `),
           // Same definition as the notification bell (rating ≤ 3, unread).
           prisma.feedback.groupBy({
             by: ['restaurantId'],
@@ -135,9 +159,11 @@ export default async function DashboardRestaurantsPage({ params }: PageProps) {
           }),
           latestChecksForRestaurants(ids, new Date(now - CHECK_WINDOW_MS)),
         ])
-      : [[], [], [], [], []];
+      : [[], [], [], [], [], [], []];
 
   const statsById = new Map(stats30.map((row) => [row.restaurantId, row]));
+  const prevById = new Map(prevRows.map((row) => [row.restaurantId, row]));
+  const dailyById = dailySeries(dailyRows, period, timeZone);
   const lowUnreadById = new Map(lowUnreadRows.map((row) => [row.restaurantId, row]));
   const lastById = new Map(lastRows.map((row) => [row.restaurantId, row]));
   const checksById: Record<string, Record<string, LatestCheckLite>> = {};
@@ -159,6 +185,8 @@ export default async function DashboardRestaurantsPage({ params }: PageProps) {
       initialRestaurants={restaurants.map((restaurant) => {
         const stats = statsById.get(restaurant.id);
         const avg = stats?._avg?.rating;
+        const prev = prevById.get(restaurant.id);
+        const prevAvg = prev?._avg?.rating;
         const lowUnread = lowUnreadById.get(restaurant.id)?._count;
         const last = lastById.get(restaurant.id)?._max?.createdAt;
         return {
@@ -174,6 +202,11 @@ export default async function DashboardRestaurantsPage({ params }: PageProps) {
           _count: restaurant._count,
           reviews30d: typeof stats?._count === 'object' ? stats._count._all ?? 0 : 0,
           avgRating30d: typeof avg === 'number' ? Math.round(avg * 10) / 10 : null,
+          prev30d: {
+            reviews: typeof prev?._count === 'object' ? prev._count._all ?? 0 : 0,
+            avg: typeof prevAvg === 'number' ? Math.round(prevAvg * 10) / 10 : null,
+          },
+          daily: dailyById[restaurant.id] ?? new Array<number>(period.days).fill(0),
           lowUnread: typeof lowUnread === 'object' ? lowUnread._all ?? 0 : 0,
           lastFeedbackAt: last ? last.toISOString() : null,
           platforms: summarizeReviewPlatformLinks(restaurant, checksById[restaurant.id]),

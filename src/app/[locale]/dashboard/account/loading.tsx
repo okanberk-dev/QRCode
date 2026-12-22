@@ -10,7 +10,7 @@ import { SkBox, SkTabStrip } from '@/components/ui/skeletons/PageSkeleton';
 export default function Loading() {
   return (
     // Same wrapper as <SettingsLayout> (no space-y: the header carries its own margin).
-    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <div className="mb-5 sm:mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-3 min-w-0 flex-1">
           <SkBox className="h-8 w-36" />

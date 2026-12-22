@@ -416,15 +416,15 @@ export function CreateQRWizard({
     }
     if (!colorsValid) {
       setError(
-        isTr ? "Renk kodları geçersiz. #RRGGBB formatı kullan." : "Invalid colour code.",
+        isTr ? "Renk kodları geçersiz. #RRGGBB formatını kullanın." : "Invalid colour code.",
       );
       return;
     }
     if (contrastRisky) {
       setError(
         isTr
-          ? "Renk kontrastı çok düşük — QR taranamayabilir."
-          : "Contrast too low — the QR may fail to scan.",
+          ? "Renk kontrastı çok düşük. QR taranamayabilir."
+          : "Contrast too low. The QR may fail to scan.",
       );
       return;
     }
@@ -615,8 +615,8 @@ export function CreateQRWizard({
               )}
               {submitting
                 ? isTr
-                  ? "Oluşturuluyor…"
-                  : "Generating…"
+                  ? "Oluşturuluyor"
+                  : "Generating"
                 : isTr
                   ? "QR oluştur"
                   : "Generate QR"}
@@ -667,7 +667,7 @@ export function CreateQRWizard({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label={isTr ? "QR adı (opsiyonel)" : "QR name (optional)"}
-                hint={isTr ? "Sadece sen göreceksin" : "Internal label only"}
+                hint={isTr ? "Sadece siz görürsünüz" : "Internal label only"}
               >
                 <input
                   className="bz-input"
@@ -847,7 +847,7 @@ export function CreateQRWizard({
                       type="button"
                       onClick={() => applyPreset("brand")}
                       aria-pressed={isBrandPreset}
-                      title={isTr ? "Marka rengini kullan" : "Use brand colour"}
+                      title={isTr ? "Marka renginizi kullanın" : "Use brand colour"}
                       className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[16px] px-2 py-2.5 transition-[background-color,box-shadow,transform] duration-200 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
                         isBrandPreset
                           ? "bg-pn-accent-soft shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]"
@@ -883,7 +883,7 @@ export function CreateQRWizard({
                     type="button"
                     onClick={() => applyPreset("custom")}
                     aria-pressed={isCustomPalette}
-                    title={isTr ? "Kendi renklerini gir" : "Pick your own colours"}
+                    title={isTr ? "Kendi renklerinizi girin" : "Pick your own colours"}
                     className={`flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[16px] px-2 py-2.5 transition-[background-color,box-shadow,transform] duration-200 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
                       isCustomPalette
                         ? "bg-pn-accent-soft shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]"
@@ -977,7 +977,7 @@ export function CreateQRWizard({
                   </div>
                   <p className="mt-2.5 text-[12px] leading-[1.5] text-[#525252]">
                     {isTr
-                      ? "Renk kodunu doğrudan yazabilir veya sol kareye tıklayıp grafik seçici kullanabilirsin."
+                      ? "Renk kodunu doğrudan yazabilir veya sol kareye tıklayıp grafik seçici kullanabilirsiniz."
                       : "Type the hex code directly or tap the swatch to use the graphical picker."}
                   </p>
                 </div>
@@ -1009,7 +1009,7 @@ export function CreateQRWizard({
                       <span className="tabular-nums">{contrast.ratio.toFixed(2)}:1</span>
                       {contrast.level === "risky" && (
                         <span className="ml-1 text-[#991B1B]">
-                          {isTr ? "· Devam edemezsin" : "· Cannot proceed"}
+                          {isTr ? "(devam edemezsiniz)" : "(cannot proceed)"}
                         </span>
                       )}
                     </p>
@@ -1084,7 +1084,7 @@ export function CreateQRWizard({
               </div>
               <p className="text-center text-[13px] leading-[1.55] text-[#737373]">
                 {isTr
-                  ? "Bu, oluşturulacak QR'ın görsel önizlemesidir. «QR oluştur»a basınca panelinde kayıtlı olur ve indirebilirsin."
+                  ? "Bu, oluşturulacak QR'ın görsel önizlemesidir. «QR oluştur»a basınca panelinizde kayıtlı olur ve indirebilirsiniz."
                   : "This is a preview of the QR. Press “Generate QR” to save it to your panel and download."}
               </p>
             </div>

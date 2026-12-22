@@ -2,6 +2,7 @@
 // "İşletmelerim" table. No React, no Prisma; covered by
 // `tests/business-overview.test.ts`.
 
+import { dayKeyInZone, shiftDayKey, type PeriodWindow } from '@/lib/period-window';
 import type { PlatformLinkSummary } from '@/lib/platform-link-status';
 
 export interface PortfolioRow {
@@ -16,6 +17,10 @@ export interface PortfolioRow {
   reviews30d: number;
   /** Average rating of the last 30 days (null = no reviews). */
   avgRating30d: number | null;
+  /** The 30 days before: how many and their average, for the change. */
+  prev30d?: { reviews: number; avg: number | null };
+  /** Ratings per day over the last 30 days, oldest first. */
+  daily?: number[];
   /** Reviews the team has not opened yet. */
   unread: number;
   /** ISO time of the newest review (null = none yet). */
@@ -48,6 +53,9 @@ export interface PortfolioTotals {
   reviews30d: number;
   /** Review-weighted average over active businesses (null = no reviews). */
   avgRating30d: number | null;
+  /** Same two numbers for the 30 days before. */
+  prevReviews30d: number;
+  prevAvgRating30d: number | null;
   unread: number;
   /** Active businesses with at least one attention reason. */
   needsAttention: number;
@@ -58,6 +66,9 @@ export function portfolioTotals(rows: readonly PortfolioRow[]): PortfolioTotals 
   let reviews30d = 0;
   let ratingSum = 0;
   let ratingCount = 0;
+  let prevReviews30d = 0;
+  let prevSum = 0;
+  let prevCount = 0;
   let unread = 0;
   let needsAttention = 0;
   for (const row of rows) {
@@ -69,6 +80,13 @@ export function portfolioTotals(rows: readonly PortfolioRow[]): PortfolioTotals 
       ratingSum += row.avgRating30d * row.reviews30d;
       ratingCount += row.reviews30d;
     }
+    if (row.prev30d) {
+      prevReviews30d += row.prev30d.reviews;
+      if (row.prev30d.avg !== null) {
+        prevSum += row.prev30d.avg * row.prev30d.reviews;
+        prevCount += row.prev30d.reviews;
+      }
+    }
     if (attentionReasons(row).length > 0) needsAttention += 1;
   }
   return {
@@ -76,6 +94,8 @@ export function portfolioTotals(rows: readonly PortfolioRow[]): PortfolioTotals 
     active,
     reviews30d,
     avgRating30d: ratingCount > 0 ? Math.round((ratingSum / ratingCount) * 10) / 10 : null,
+    prevReviews30d,
+    prevAvgRating30d: prevCount > 0 ? Math.round((prevSum / prevCount) * 10) / 10 : null,
     unread,
     needsAttention,
   };
@@ -124,4 +144,25 @@ export function sortPortfolioRows(
     return diff !== 0 ? diff : a.index - b.index;
   });
   return indexed.map((entry) => entry.row);
+}
+
+/**
+ * Daily rating counts per business for a period, oldest day first, with a
+ * zero for every day nothing came in. `rows` come from a GROUP BY on the
+ * business day ("2026-12-22").
+ */
+export function dailySeries(
+  rows: ReadonlyArray<{ restaurantId: string; day: string; n: number }>,
+  period: Pick<PeriodWindow, 'start' | 'days'>,
+  timeZone: string,
+): Record<string, number[]> {
+  const first = dayKeyInZone(period.start, timeZone);
+  const index = new Map(Array.from({ length: period.days }, (_, i) => [shiftDayKey(first, i), i]));
+  const out: Record<string, number[]> = {};
+  for (const row of rows) {
+    const at = index.get(row.day);
+    if (at === undefined) continue;
+    (out[row.restaurantId] ??= new Array<number>(period.days).fill(0))[at] += row.n;
+  }
+  return out;
 }

@@ -51,8 +51,8 @@ export function googleBusinessErrorResponse(
     const retryAfter = error.retryAfterSeconds ?? 60;
     const body = isTr
       ? (retryAfter > 0
-        ? `Google şu an yoğun. ${retryAfter} saniye sonra tekrar dene.`
-        : 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.')
+        ? `Google şu an yoğun. ${retryAfter} saniye sonra tekrar deneyin.`
+        : 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.')
       : (retryAfter > 0
         ? `Google is busy right now. Try again in ${retryAfter}s.`
         : 'Google is busy right now. Please try again in a few minutes.');

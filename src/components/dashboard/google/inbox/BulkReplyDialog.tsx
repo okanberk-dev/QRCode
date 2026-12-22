@@ -214,7 +214,7 @@ export function BulkReplyDialog({
             return { ...i, problem: r.phrases?.length ? `${text} (${r.phrases.join(', ')})` : text };
           }),
         );
-        setError(isTr ? 'İşaretli yanıtları düzelt ya da listeden çıkar.' : 'Fix or remove the marked replies.');
+        setError(isTr ? 'İşaretli yanıtları düzeltin ya da listeden çıkarın.' : 'Fix or remove the marked replies.');
         setPhase('review');
         return;
       }
@@ -226,7 +226,7 @@ export function BulkReplyDialog({
       setJobId(data.jobId);
       setPhase('sending');
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar dene.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
       setPhase('review');
     }
   };
@@ -244,7 +244,7 @@ export function BulkReplyDialog({
       finishedRef.current = false;
       setPhase('sending');
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar dene.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
     }
   };
 
@@ -332,14 +332,14 @@ export function BulkReplyDialog({
             <div className="flex items-center justify-between text-[13px] text-[#525252]">
               <span>
                 {phase === 'drafting'
-                  ? isTr ? `Taslaklar hazırlanıyor… ${drafted}/${reviewIds.length}` : `Preparing drafts… ${drafted}/${reviewIds.length}`
+                  ? isTr ? `Taslaklar hazırlanıyor: ${drafted}/${reviewIds.length}` : `Preparing drafts: ${drafted}/${reviewIds.length}`
                   : phase === 'submitting'
-                    ? isTr ? 'Kontrol ediliyor…' : 'Checking…'
+                    ? isTr ? 'Kontrol ediliyor' : 'Checking'
                     : progress
                       ? isTr
-                        ? `Gönderilen ${progress.sent} · Başarısız ${progress.failed} · Atlanan ${progress.skipped} · Toplam ${progress.total}`
-                        : `Sent ${progress.sent} · Failed ${progress.failed} · Skipped ${progress.skipped} · Total ${progress.total}`
-                      : isTr ? 'Sıraya alındı…' : 'Queued…'}
+                        ? `Gönderilen ${progress.sent}, başarısız ${progress.failed}, atlanan ${progress.skipped}, toplam ${progress.total}`
+                        : `Sent ${progress.sent}, failed ${progress.failed}, skipped ${progress.skipped}, total ${progress.total}`
+                      : isTr ? 'Sıraya alındı' : 'Queued'}
               </span>
               <span className="tabular-nums">%{percent}</span>
             </div>
@@ -355,7 +355,7 @@ export function BulkReplyDialog({
             {phase === 'sending' && (
               <p className="mt-2 text-[12px] text-[#737373]">
                 {isTr
-                  ? "Yanıtlar Google'ın sınırlarına uygun şekilde sırayla gönderiliyor. Bu pencereyi kapatsan da gönderim sürer."
+                  ? "Yanıtlar Google'ın sınırlarına uygun şekilde sırayla gönderiliyor. Bu pencereyi kapatsanız da gönderim sürer."
                   : "Replies are sent one by one within Google's limits. Sending continues even if you close this window."}
               </p>
             )}
@@ -364,7 +364,7 @@ export function BulkReplyDialog({
                 {progress.status === 'paused' ? (
                   <AlertBanner kind="warn">
                     {isTr
-                      ? 'Gönderim durakladı (Google bağlantısı ya da günlük sınır). Kalanlar sonra otomatik gönderilir; bağlantı koptuysa yeniden bağlayıp "Tekrar dene"ye bas.'
+                      ? 'Gönderim durakladı (Google bağlantısı ya da günlük sınır). Kalanlar sonra otomatik gönderilir; bağlantı koptuysa yeniden bağlayıp "Tekrar dene"ye basın.'
                       : 'Sending paused (Google connection or daily limit). The rest is sent automatically later; if the connection broke, reconnect and press "Retry".'}
                   </AlertBanner>
                 ) : (
@@ -389,7 +389,7 @@ export function BulkReplyDialog({
           <>
             <p className="text-[13px] text-[#525252]">
               {isTr
-                ? 'Her taslağı oku, gerekirse düzenle ya da listeden çıkar. 1-3 yıldızlı yorumlar burada yer almaz; onları tek tek yanıtla.'
+                ? 'Her taslağı okuyun, gerekirse düzenleyin ya da listeden çıkarın. 1-3 yıldızlı yorumlar burada yer almaz; onları tek tek yanıtlayın.'
                 : 'Read each draft, edit or remove it. 1–3 star reviews are not included; answer those one by one.'}
             </p>
             <ul className="space-y-2">
@@ -413,7 +413,7 @@ export function BulkReplyDialog({
         {phase === 'drafting' && items.length === 0 && (
           <div className="flex items-center gap-2 text-[13px] text-[#737373]">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'İlk taslaklar yazılıyor…' : 'Writing the first drafts…'}
+            {isTr ? 'İlk taslaklar yazılıyor' : 'Writing the first drafts'}
           </div>
         )}
       </div>

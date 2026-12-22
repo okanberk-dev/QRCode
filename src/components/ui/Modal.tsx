@@ -31,8 +31,8 @@ interface ModalProps {
 }
 
 const DEFAULT_CLOSE_CONFIRM: ModalCloseConfirmCopy = {
-  title: "Çıkmak istediğine emin misin?",
-  body: "Girdiğin bilgiler kaydedilmeden kapanacak.",
+  title: "Çıkmak istediğinizden emin misiniz?",
+  body: "Girdiğiniz bilgiler kaydedilmeden kapanacak.",
   confirm: "Kapat",
   cancel: "Vazgeç",
 };

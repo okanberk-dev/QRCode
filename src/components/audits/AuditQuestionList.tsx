@@ -280,7 +280,7 @@ const QuestionRow = memo(function QuestionRow({
                 />
                 {yesNoIdx === -1 && (
                   <span className="text-[12px] text-[#737373]">
-                    {isTr ? 'Seçilmedi · puana katılmaz' : 'Not set · not scored'}
+                    {isTr ? 'Seçilmedi, puana katılmaz' : 'Not set, not scored'}
                   </span>
                 )}
               </div>
@@ -293,7 +293,7 @@ const QuestionRow = memo(function QuestionRow({
             )}
             {(q.type === 'single' || q.type === 'multi') && filledOptions.length >= 2 && !hasCorrect && (
               <span className="text-[12px] text-[#737373]">
-                {isTr ? 'Doğru cevap yok · puana katılmaz' : 'No correct answer · not scored'}
+                {isTr ? 'Doğru cevap yok, puana katılmaz' : 'No correct answer, not scored'}
               </span>
             )}
 
@@ -366,7 +366,7 @@ const QuestionRow = memo(function QuestionRow({
           {(error || choiceNeedsOptions) && (
             <p className="mt-1.5 px-2 text-[12px] font-medium text-[#B91C1C]" role="alert">
               {error ??
-                (isTr ? 'En az 2 seçenek yaz. "Detay"dan ekleyebilirsin.' : 'Write at least 2 options. Add them under "Details".')}
+                (isTr ? 'En az 2 seçenek yazın. "Detay"dan ekleyebilirsiniz.' : 'Write at least 2 options. Add them under "Details".')}
             </p>
           )}
         </div>
@@ -542,11 +542,11 @@ export default function AuditQuestionList({
             placeholder={
               kind === 'quiz'
                 ? isTr
-                  ? "Soru yaz ve Enter'a bas…"
-                  : 'Type a question and press Enter…'
+                  ? "Soru yazın ve Enter'a basın"
+                  : 'Type a question and press Enter'
                 : isTr
-                  ? "Madde yaz ve Enter'a bas…"
-                  : 'Type an item and press Enter…'
+                  ? "Madde yazın ve Enter'a basın"
+                  : 'Type an item and press Enter'
             }
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -579,7 +579,7 @@ export default function AuditQuestionList({
         {atMax && (
           <p className="text-[12px] text-[#92400E]">
             {isTr
-              ? `En fazla ${max} ${noun.toLocaleLowerCase('tr-TR')} ekleyebilirsin.`
+              ? `En fazla ${max} ${noun.toLocaleLowerCase('tr-TR')} ekleyebilirsiniz.`
               : `You can add up to ${max} ${noun.toLowerCase()}s.`}
           </p>
         )}
@@ -589,10 +589,10 @@ export default function AuditQuestionList({
         <p className="rounded-[16px] border border-dashed border-pn-line-strong px-4 py-6 text-center text-[14px] text-[#737373]">
           {kind === 'quiz'
             ? isTr
-              ? 'Henüz soru yok. Yukarıya ilk soruyu yazıp Enter\'a bas.'
+              ? 'Henüz soru yok. Yukarıya ilk soruyu yazıp Enter\'a basın.'
               : 'No questions yet. Type the first one above and press Enter.'
             : isTr
-              ? 'Henüz madde yok. Yukarıya ilk maddeyi yazıp Enter\'a bas.'
+              ? 'Henüz madde yok. Yukarıya ilk maddeyi yazıp Enter\'a basın.'
               : 'No items yet. Type the first one above and press Enter.'}
         </p>
       ) : (
@@ -605,7 +605,7 @@ export default function AuditQuestionList({
             announcements: dndAnnouncements,
             screenReaderInstructions: {
               draggable: isTr
-                ? 'Sıralamak için boşluk tuşuna bas, ok tuşlarıyla taşı, bırakmak için tekrar boşluk tuşuna bas.'
+                ? 'Sıralamak için boşluk tuşuna basın, ok tuşlarıyla taşıyın, bırakmak için tekrar boşluk tuşuna basın.'
                 : 'To reorder, press space, move with the arrow keys, and press space again to drop.',
             },
           }}

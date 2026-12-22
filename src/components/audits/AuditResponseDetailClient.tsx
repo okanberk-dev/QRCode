@@ -2,8 +2,9 @@
 
 // Denetim Merkezi — yanıt incelemesi (spec §3.7).
 //
-// Sunucudan gelir (tek başına dönen yükleniyor simgesi yok). Madde madde cevap,
-// uygun/sorunlu rozeti ve inceleme notu ana ekrandadır. 0-100 "manuel puan"
+// Sunucudan gelir (tek başına dönen yükleniyor simgesi yok). Tek kart: üstte puan
+// ve kaç maddenin sorunlu olduğu, altında madde madde cevap. Rozet yalnız sorunlu
+// maddede vardır; uygun cevap da yalnız orada yazılır. 0-100 "manuel puan"
 // girişleri bir uzman aracıdır: kapalı bir bölümün içinde durur.
 //
 // KRİTİK (spec §6.6): yalnız not kaydedilince `overrides` GÖNDERİLMEZ → sunucu
@@ -11,13 +12,11 @@
 // (ve yalnız değişenler gönderilerek) güncellenir.
 
 import { useId, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Check, Loader2, Save, X } from 'lucide-react';
+import { Check, Loader2, Save } from 'lucide-react';
 import { AlertBanner, Badge, PageHeader } from '@/components/ui';
 import type { Locale } from '@/lib/translations';
 import type { AuditResponseDetail } from '@/lib/audits/queries';
 import { formatFullDateTimeInTimeZone } from '@/lib/timezone';
-import { humanQuestionType } from '@/lib/audits/kind';
 import { countIssues, isEmptyAnswerValue, isIssueAnswer } from '@/lib/audits/misses';
 import { hasUsableCorrectAnswer } from '@/lib/audits/score';
 import type { AuditQuestionType } from '@/lib/audits/types';
@@ -189,20 +188,22 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:px-7 lg:py-8">
-      <div>
-        <Link
-          href={`${base}/${template.id}/results`}
-          className="inline-flex min-h-11 items-center gap-1 text-[13px] text-[#737373] hover:text-pn-ink sm:min-h-0 sm:text-[12px]"
-        >
-          <ArrowLeft size={13} aria-hidden="true" /> {isTr ? 'Sonuçlara dön' : 'Back to results'}
-        </Link>
-      </div>
-
+    <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
-        eyebrow={isTr ? 'YANIT İNCELEMESİ' : 'RESPONSE REVIEW'}
-        title={detail.respondentName || (isTr ? 'Anonim' : 'Anonymous')}
-        description={metaParts.length > 0 ? metaParts.join(' · ') : undefined}
+        trail={[
+          { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: base },
+          { label: template.title, href: `${base}/${template.id}` },
+          { label: isTr ? 'Sonuçlar' : 'Results', href: `${base}/${template.id}/results` },
+        ]}
+        title={detail.respondentName || (isTr ? 'İsimsiz' : 'No name')}
+        badge={
+          hasPassMark && passed !== null ? (
+            <Badge kind={passed ? 'ok' : 'danger'} dot={false}>
+              {passed ? passLabel : failLabel}
+            </Badge>
+          ) : undefined
+        }
+        description={metaParts.length > 0 ? metaParts.join(', ') : undefined}
       />
 
       {error && (
@@ -216,59 +217,39 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
         </AlertBanner>
       )}
 
-      {/* Özet */}
-      <div className={`grid gap-3 ${hasPassMark ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
-        <div className={`bz-card p-3 ${hasPassMark ? 'col-span-2 sm:col-span-1' : ''}`}>
-          <div className="text-[13px] font-medium text-[#525252]">{isTr ? 'Puan' : 'Score'}</div>
-          {score !== null ? (
-            <div className="bz-h-tight mt-1 text-[28px]">
-              {score}
-              <span className="text-[16px] text-[#A3A3A3]">/100</span>
-            </div>
-          ) : (
-            <div className="mt-2 text-[15px] font-medium text-[#525252]">
-              {isTr ? 'Puanlanmıyor' : 'Not scored'}
-            </div>
-          )}
-          {issueCount > 0 && (
-            <div className="mt-1 text-[12px] text-[#991B1B]">
-              {isTr ? `${issueCount} madde sorunlu` : `${issueCount} item${issueCount === 1 ? '' : 's'} flagged`}
-            </div>
-          )}
-        </div>
-        {hasPassMark && (
-          <div className="bz-card p-3">
-            <div className="text-[13px] font-medium text-[#525252]">{isTr ? 'Sonuç' : 'Outcome'}</div>
-            <div className="mt-2">
-              {passed === true ? (
-                <Badge kind="ok">{passLabel}</Badge>
-              ) : passed === false ? (
-                <Badge kind="danger">{failLabel}</Badge>
-              ) : (
-                <span className="text-[#A3A3A3]">—</span>
+      {/* Puan + madde madde cevaplar, tek kart */}
+      <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-answers`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div className="min-w-0">
+            <h2 id={`${idBase}-answers`} className="pn-card-title">
+              {isTr ? 'Cevaplar' : 'Answers'}
+            </h2>
+            <p className={`mt-1 text-[14px] ${issueCount > 0 ? 'text-[#B42318]' : 'text-[#737373]'}`}>
+              {issueCount > 0
+                ? isTr
+                  ? `${template.questions.length} maddenin ${issueCount} tanesi sorunlu`
+                  : `${issueCount} of ${template.questions.length} items need attention`
+                : isTr
+                  ? 'Sorunlu madde yok'
+                  : 'No item needs attention'}
+              {hasPassMark && (
+                <span className="text-[#737373]">
+                  {isTr ? `, geçme puanı ${template.passingScore}` : `, pass mark ${template.passingScore}`}
+                </span>
               )}
-              <span className="tabular-nums ml-2 text-[12px] text-[#737373]">≥{template.passingScore}</span>
-            </div>
+            </p>
           </div>
-        )}
-        <div className="bz-card p-3">
-          <div className="text-[13px] font-medium text-[#525252]">{isTr ? 'İnceleme' : 'Review'}</div>
-          <div className="mt-2 text-[13px] text-pn-ink">
-            {reviewedAt
-              ? formatResponseStamp(reviewedAt, ui)
-              : isTr
-                ? 'Henüz yok'
-                : 'Not yet'}
-          </div>
+          {score !== null ? (
+            <p className="pn-num text-[40px] leading-none text-pn-ink">
+              {score}
+              <span className="text-[18px] text-[#9A9A9A]">/100</span>
+            </p>
+          ) : (
+            <p className="text-[14px] text-[#737373]">{isTr ? 'Puanlanmıyor' : 'Not scored'}</p>
+          )}
         </div>
-      </div>
 
-      {/* Madde madde */}
-      <section className="space-y-2" aria-labelledby={`${idBase}-answers`}>
-        <h2 id={`${idBase}-answers`} className="bz-h-tight text-[16px]">
-          {isTr ? 'Cevaplar' : 'Answers'}
-        </h2>
-        <ol className="space-y-2">
+        <ol className="pn-list mt-4 border-t border-pn-line">
           {template.questions.map((q, i) => {
             const answer = answerByQid.get(q.id);
             const value = answer?.value ?? null;
@@ -277,90 +258,74 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             const isChoiceType = q.type === 'single' || q.type === 'multi' || q.type === 'text';
             const photo =
               q.type === 'file' && typeof value === 'string' && value.startsWith('data:image/') ? value : null;
-            const showExpected = q.type !== 'scale' && hasUsableCorrectAnswer({ type: q.type, correctAnswer: q.correctAnswer });
-            const verdictBadge =
-              verdict === null ? null : verdict ? (
-                <Badge kind="danger" dot={false} className="shrink-0">
-                  <X size={10} aria-hidden="true" />
-                  {isChoiceType ? (isTr ? 'Yanlış' : 'Wrong') : isTr ? 'Sorunlu' : 'Needs attention'}
-                </Badge>
-              ) : (
-                <Badge kind="ok" dot={false} className="shrink-0">
-                  <Check size={10} aria-hidden="true" />
-                  {isChoiceType ? (isTr ? 'Doğru' : 'Correct') : isTr ? 'Uygun' : 'OK'}
-                </Badge>
-              );
+            const showExpected =
+              verdict === true &&
+              q.type !== 'scale' &&
+              hasUsableCorrectAnswer({ type: q.type, correctAnswer: q.correctAnswer });
             return (
-              <li key={q.id} className="bz-card p-3 sm:p-4">
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="tabular-nums mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-pn-canvas px-1.5 text-[12px] text-[#525252]"
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 break-words text-[14px] font-medium leading-snug text-pn-ink">
-                        <span className="sr-only">{`${i + 1}. `}</span>
-                        {q.prompt}
-                      </p>
-                      {verdictBadge}
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-[#737373]">
-                      {humanQuestionType(q.type, ui)}
-                      {!q.isRequired && ` · ${isTr ? 'Zorunlu değil' : 'Optional'}`}
-                    </p>
-
-                    <div className="mt-2 flex flex-wrap items-start gap-x-6 gap-y-2 text-[13px]">
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-medium text-[#525252]">{isTr ? 'Cevap' : 'Answer'}</div>
-                        {!answer ? (
-                          <div className="italic text-[#A3A3A3]">
-                            {isTr ? 'Madde sonradan eklendi' : 'Item added later'}
-                          </div>
-                        ) : photo ? (
-                          <button
-                            type="button"
-                            onClick={() => openPhotoInNewTab(photo)}
-                            className="inline-block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
-                          >
-                            <img
-                              src={photo}
-                              alt={isTr ? 'Yüklenen fotoğraf (büyütmek için aç)' : 'Uploaded photo (open to enlarge)'}
-                              loading="lazy"
-                              decoding="async"
-                              className="mt-1 max-h-[200px] w-auto rounded-[14px] border border-pn-line object-contain"
-                            />
-                          </button>
-                        ) : empty ? (
-                          <div className="italic text-[#A3A3A3]">
-                            {q.type === 'file'
-                              ? isTr
-                                ? 'Fotoğraf eklenmedi'
-                                : 'No photo added'
-                              : isTr
-                                ? 'Boş bırakıldı'
-                                : 'Left blank'}
-                          </div>
-                        ) : (
-                          <div className="whitespace-pre-wrap break-words text-pn-ink">
-                            {formatValue(value, q.type)}
-                          </div>
-                        )}
-                      </div>
-                      {showExpected && (
-                        <div className="min-w-0">
-                          <div className="text-[13px] font-medium text-[#525252]">
-                            {expectedAnswerLabel(template.kind, ui)}
-                          </div>
-                          <div className="break-words text-[#525252]">{formatExpected(q.correctAnswer)}</div>
-                        </div>
-                      )}
-                    </div>
-
+              <li key={q.id} className="pn-list-row !items-start">
+                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-[14px] leading-snug text-[#525252]">
+                    <span className="sr-only">{`${i + 1}. `}</span>
+                    {q.prompt}
+                  </p>
+                  <div className="mt-1 text-[15px] leading-snug">
+                    {!answer ? (
+                      <span className="text-[#9A9A9A]">
+                        {isTr ? 'Madde sonradan eklendi' : 'Item added later'}
+                      </span>
+                    ) : photo ? (
+                      <button
+                        type="button"
+                        onClick={() => openPhotoInNewTab(photo)}
+                        className="mt-1 inline-block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                      >
+                        <img
+                          src={photo}
+                          alt={isTr ? 'Yüklenen fotoğraf (büyütmek için açın)' : 'Uploaded photo (open to enlarge)'}
+                          loading="lazy"
+                          decoding="async"
+                          className="max-h-[200px] w-auto rounded-[14px] border border-pn-line object-contain"
+                        />
+                      </button>
+                    ) : empty ? (
+                      <span className="text-[#9A9A9A]">
+                        {q.type === 'file'
+                          ? isTr
+                            ? 'Fotoğraf eklenmedi'
+                            : 'No photo added'
+                          : isTr
+                            ? 'Boş bırakıldı'
+                            : 'Left blank'}
+                      </span>
+                    ) : (
+                      <span className="whitespace-pre-wrap break-words font-medium text-pn-ink">
+                        {formatValue(value, q.type)}
+                      </span>
+                    )}
                   </div>
+                  {showExpected && (
+                    <p className="mt-1 break-words text-[13px] text-[#737373]">
+                      {expectedAnswerLabel(template.kind, ui)}: {formatExpected(q.correctAnswer)}
+                    </p>
+                  )}
                 </div>
+                {verdict === true && (
+                  <Badge kind="danger" dot={false} className="shrink-0">
+                    {isChoiceType ? (isTr ? 'Yanlış' : 'Wrong') : isTr ? 'Sorunlu' : 'Needs attention'}
+                  </Badge>
+                )}
+                {verdict === false && (
+                  <Check
+                    size={18}
+                    className="mt-0.5 shrink-0 text-[#23863A]"
+                    role="img"
+                    aria-label={isChoiceType ? (isTr ? 'Doğru' : 'Correct') : isTr ? 'Uygun' : 'OK'}
+                  />
+                )}
               </li>
             );
           })}
@@ -369,28 +334,36 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
 
       {/* İnceleme notu */}
       {canWrite ? (
-        <section className="bz-card space-y-3 p-4 sm:p-5">
+        <section className="bz-card space-y-3 p-5 sm:p-6">
           <div>
-            <label htmlFor={`${idBase}-note`} className="block text-[13px] font-medium text-pn-ink">
-              {isTr
-                ? 'Bu yanıt için notun (yalnızca sen ve ekibin görür)'
-                : 'Your note on this response (only you and your team can see it)'}
+            <label htmlFor={`${idBase}-note`} className="pn-card-title block">
+              {isTr ? 'Notunuz' : 'Your note'}
             </label>
+            <p id={`${idBase}-note-hint`} className="mt-1 text-[13px] text-[#737373]">
+              {isTr
+                ? 'Yalnızca siz ve ekibiniz görür. Not kaydetmek puanı değiştirmez.'
+                : 'Only you and your team see it. Saving a note does not change the score.'}
+            </p>
             <textarea
               id={`${idBase}-note`}
-              className="bz-input mt-2 min-h-[88px]"
+              aria-describedby={`${idBase}-note-hint`}
+              className="bz-input mt-3 min-h-[88px]"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={2000}
             />
           </div>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[12px] text-[#737373]">
-              {isTr ? 'Notu kaydetmek puanı değiştirmez.' : 'Saving a note does not change the score.'}
+            <p className="text-[13px] text-[#737373]">
+              {reviewedAt
+                ? isTr
+                  ? `Son inceleme: ${formatResponseStamp(reviewedAt, ui)}`
+                  : `Last reviewed: ${formatResponseStamp(reviewedAt, ui)}`
+                : ''}
             </p>
             <button
               type="button"
-              className="bz-btn-primary min-h-11 shrink-0 sm:min-h-0"
+              className="bz-btn-primary min-h-11 shrink-0 sm:min-h-10"
               onClick={saveNote}
               disabled={savingNote || !noteDirty}
             >
@@ -405,10 +378,8 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
         </section>
       ) : (
         savedNoteRef.current.trim() && (
-          <section className="bz-card p-4 sm:p-5">
-            <div className="text-[13px] font-medium text-pn-ink">
-              {isTr ? 'İnceleme notu' : 'Review note'}
-            </div>
+          <section className="bz-card p-5 sm:p-6">
+            <h2 className="pn-card-title">{isTr ? 'İnceleme notu' : 'Review note'}</h2>
             <p className="mt-2 whitespace-pre-wrap break-words text-[14px] text-pn-ink">
               {savedNoteRef.current}
             </p>
@@ -418,7 +389,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
 
       {/* Puanı elle düzelt (uzman aracı: kapalı) */}
       {canWrite && answers.length > 0 && (
-        <section className="bz-card px-4 py-1 sm:px-5">
+        <section className="bz-card px-5 py-2 sm:px-6">
           <Disclosure
             open={manualOpen}
             onToggle={() => setManualOpen((v) => !v)}
@@ -427,37 +398,42 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             {isTr ? 'Puanı elle düzelt' : 'Adjust score manually'}
           </Disclosure>
           {manualOpen && (
-            <div id={`${idBase}-manual`} className="space-y-3 pb-4 pt-2">
+            <div id={`${idBase}-manual`} className="space-y-3 pb-4 pt-1">
               <p className="text-[13px] leading-relaxed text-[#525252]">
                 {isTr
-                  ? 'Bir maddeye 0-100 arası kendi puanını yazabilirsin. Boş bırakırsan otomatik puan kullanılır. Kaydedince toplam puan yeniden hesaplanır.'
+                  ? 'Bir maddeye 0-100 arası kendi puanınızı yazabilirsiniz. Boş bırakırsanız otomatik puan kullanılır. Kaydedince toplam puan yeniden hesaplanır.'
                   : 'Write your own 0-100 score for an item. Leave it empty to use the automatic score. The total score is recalculated when you save.'}
               </p>
-              <ul className="divide-y divide-pn-line">
+              <ul className="pn-list">
                 {template.questions.map((q, i) => {
                   const answer = answerByQid.get(q.id);
                   if (!answer) return null;
                   const inputId = `${idBase}-m-${q.id}`;
                   return (
-                    <li key={q.id} className="flex items-center gap-3 py-2.5">
-                      <label htmlFor={inputId} className="min-w-0 flex-1 text-[13px] text-pn-ink">
-                        <span className="tabular-nums mr-1.5 text-[12px] text-[#737373]">{i + 1}.</span>
+                    <li key={q.id} className="pn-list-row">
+                      <label htmlFor={inputId} className="min-w-0 flex-1 text-[14px] text-pn-ink">
+                        <span className="mr-1.5 text-[#9A9A9A]">{i + 1}.</span>
                         <span className="break-words">{q.prompt}</span>
-                        <span className="mt-0.5 block text-[12px] text-[#737373]">
-                          {isTr ? 'Otomatik' : 'Automatic'}:{' '}
-                          <span className="bz-mono">{answer.autoScore !== null ? answer.autoScore : '—'}</span>
+                        <span className="mt-0.5 block text-[13px] text-[#737373]">
+                          {answer.autoScore !== null
+                            ? isTr
+                              ? `Otomatik puan ${answer.autoScore}`
+                              : `Automatic score ${answer.autoScore}`
+                            : isTr
+                              ? 'Otomatik puanı yok'
+                              : 'No automatic score'}
                         </span>
                       </label>
                       <input
                         id={inputId}
-                        className="bz-input w-20 shrink-0 text-center"
+                        className="bz-input !w-24 shrink-0 text-center"
                         type="number"
                         inputMode="numeric"
                         min={0}
                         max={100}
                         value={manual[q.id] ?? ''}
                         onChange={(e) => setManual((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                        placeholder="—"
+                        placeholder="0-100"
                       />
                     </li>
                   );
@@ -466,7 +442,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className="bz-btn-primary min-h-11 sm:min-h-0"
+                  className="bz-btn-primary min-h-11 sm:min-h-10"
                   onClick={saveScore}
                   disabled={savingScore || changedCount === 0}
                 >

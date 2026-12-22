@@ -5,7 +5,7 @@ import { createSerialQueue, type SerialQueue } from '../menu-queue';
 
 /**
  * Per-key serial write queue for the page (spec §5.3) plus the number of
- * requests queued or in flight (`pending`: SaveIndicator "Kaydediliyor…" and
+ * requests queued or in flight (`pending`: SaveIndicator "Kaydediliyor" and
  * the leave guard).
  */
 export function useSerialQueue(): { enqueue: SerialQueue; pending: number } {

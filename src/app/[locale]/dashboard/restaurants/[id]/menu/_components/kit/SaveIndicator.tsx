@@ -6,8 +6,8 @@ import { useMenuCopy } from './useMenuCopy';
 
 /**
  * Where the builder's saves stand (spec §5.5, G4). Inline edits are silent —
- * this line is their feedback: "● Canlı" / "Taslak" at rest, "Kaydediliyor…"
- * while requests are in flight, "Kaydedildi · canlı" for 2.5 s after the last
+ * this line is their feedback: "● Canlı" / "Taslak" at rest, "Kaydediliyor"
+ * while requests are in flight, "Kaydedildi, canlı" for 2.5 s after the last
  * success, "Kaydedilemedi" (+ a button to the failed row), "Çevrimdışı".
  * Priority: offline > error > saving > saved > idle.
  *

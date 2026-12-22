@@ -1,14 +1,14 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowLeft, Check, Flag, Loader2, Mail, MailX, MessageSquare, QrCode, Sparkles, UserPlus } from 'lucide-react';
+import { ArrowLeft, Check, Flag, Loader2, Mail, MailX, MessageSquare, Sparkles, UserPlus } from 'lucide-react';
 import { hasReplyChannel } from '@/lib/feedback-metrics';
-import { PlatformChip } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import { FeedbackOrigin } from '@/components/dashboard/feedbacks/FeedbackOrigin';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone, SentReply } from './types';
-import { formatDateTime, formatStamp, platformIconId, platformLabel, timeAgoLabel } from './utils';
+import { formatDateTime, formatStamp, platformLabel, timeAgoLabel } from './utils';
 import {
   ADMIN_REPLY_TEXTAREA_ID,
   AdminPulseAiCard,
@@ -93,8 +93,6 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
     if (dockRef.current) dockRef.current.scrollTop = 0;
   }, [active.id]);
   const titleId = `feedback-detail-title-${active.id}`;
-  const pLabel = platformLabel(active.platform, isTr);
-  const iconId = platformIconId(active.platform);
   const isFlagged = active.isFlagged === true;
   const isAssigned = active.isAssigned === true;
   const isHigh = active.rating >= 4;
@@ -209,35 +207,13 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                 >
                   {active.customerName || (isTr ? 'İsimsiz' : 'Unnamed')}
                 </h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#737373]">
-                  <span className="inline-flex items-center gap-1.5">
-                    {iconId ? (
-                      <span aria-hidden="true" className="inline-flex">
-                        <PlatformChip id={iconId} size={16} />
-                      </span>
-                    ) : (
-                      <QrCode size={14} strokeWidth={2} aria-hidden="true" />
-                    )}
-                    {pLabel}
-                  </span>
-                  {active.restaurant?.name && (
-                    <>
-                      <span aria-hidden="true" className="text-[#D4D4D4]">
-                        ·
-                      </span>
-                      <span className="min-w-0 break-words">{active.restaurant.name}</span>
-                    </>
-                  )}
-                  <span aria-hidden="true" className="text-[#D4D4D4]">
-                    ·
-                  </span>
-                  <time dateTime={active.createdAt} title={formatDateTime(active.createdAt, isTr)}>
-                    {timeAgoLabel(active.createdAt, isTr)}
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#525252]">
+                  {active.restaurant?.name && <span className="min-w-0 break-words">{active.restaurant.name}</span>}
+                  <FeedbackOrigin tableNumber={active.tableNumber} isTr={isTr} iconSize={15} />
+                  {/* §46 — exact stamp in the business time zone. */}
+                  <time dateTime={active.createdAt} title={timeAgoLabel(active.createdAt, isTr)}>
+                    {formatDateTime(active.createdAt, isTr)}
                   </time>
-                </p>
-                {/* §38.237 / §46 — exact stamp in the business timezone. */}
-                <p className="mt-0.5 text-[13px] tabular-nums text-[#9A9A9A]">
-                  <time dateTime={active.createdAt}>{formatDateTime(active.createdAt, isTr)}</time>
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <FeedbackStatusChips feedback={active} isTr={isTr} showAssigned />
@@ -380,8 +356,8 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                 </strong>
                 {active.platform
                   ? isTr
-                    ? `Yüksek puanlı geri bildirim; müşteriye ${pLabel} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.`
-                    : `High-rated feedback; the customer was shown the ${pLabel} review page. You can still flag or assign it to follow up.`
+                    ? `Yüksek puanlı geri bildirim; müşteriye ${platformLabel(active.platform, isTr)} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.`
+                    : `High-rated feedback; the customer was shown the ${platformLabel(active.platform, isTr)} review page. You can still flag or assign it to follow up.`
                   : isTr
                     ? 'Yüksek puanlı bir QR geri bildirimi. Takip etmek isterseniz işaretleyebilir veya atayabilirsiniz.'
                     : 'This is high-rated QR feedback. You can still flag or assign it to follow up.'}

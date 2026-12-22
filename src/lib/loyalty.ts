@@ -377,9 +377,9 @@ export function unitLabel(kind: LoyaltyKind, count: number, locale: 'tr' | 'en')
   return kind === 'stamps' ? 'damga' : 'puan';
 }
 
-/** "9 damga → Ücretsiz kahve" */
+/** "9 damga: Ücretsiz kahve" */
 export function rewardRuleLine(kind: LoyaltyKind, reward: Pick<LoyaltyRewardLike, 'title' | 'cost'>, locale: 'tr' | 'en'): string {
-  return `${reward.cost} ${unitLabel(kind, reward.cost, locale)} → ${reward.title}`;
+  return `${reward.cost} ${unitLabel(kind, reward.cost, locale)}: ${reward.title}`;
 }
 
 /** How a visit earns, in one sentence. */

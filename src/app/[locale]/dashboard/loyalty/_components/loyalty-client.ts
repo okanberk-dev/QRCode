@@ -203,7 +203,7 @@ export function eventLabel(e: Pick<EventDto, 'type' | 'rewardTitle' | 'note'>, u
     case 'join':
       return tr ? 'Karta katıldı' : 'Joined';
     case 'earn':
-      return tr ? `Ziyaret · ${unit} eklendi` : `Visit · ${unit} added`;
+      return tr ? `Ziyaret: ${unit} eklendi` : `Visit: ${unit} added`;
     case 'redeem':
       return tr ? `Ödül verildi: ${e.rewardTitle ?? ''}` : `Reward given: ${e.rewardTitle ?? ''}`;
     case 'birthday':

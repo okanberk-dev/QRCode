@@ -17,6 +17,7 @@ import {
   QR_PLATFORM_LABELS as PLATFORM_LABELS,
   QR_PLATFORM_TO_CHIP as PLATFORM_TO_CHIP,
   downloadQrPng,
+  qrCodeName,
   qrDownloadErrorMessage,
   qrPlatformFilterOptions,
 } from '@/components/panel/qr/qr-shared';
@@ -224,11 +225,8 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
     return filteredItems.map((it) => {
       const rest = restaurantById.get(it.restaurantId);
       const restName = rest?.name || (isTr ? 'İşletme' : 'Business');
-      const label = it.tableNumber
-        ? `${restName} · ${isTr ? 'Masa' : 'Table'} ${it.tableNumber}`
-        : it.platform
-          ? `${restName} · ${PLATFORM_LABELS[it.platform] || it.platform}`
-          : restName;
+      // The label as the owner typed it: "Masa" only before a bare number.
+      const label = it.tableNumber || it.platform ? `${restName} · ${qrCodeName(it, isTr ? 'tr' : 'en')}` : restName;
       return {
         id: it.id,
         name: label,
@@ -453,7 +451,7 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-4">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} actions={headerActions} />
 
       {pageError && (

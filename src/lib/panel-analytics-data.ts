@@ -1,19 +1,13 @@
-import { PLATFORMS, type PlatformId } from '@/components/ui';
 import type { KpiSpec } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
-import type { ChannelMiniRow } from '@/components/dashboard/analytics/ChannelDistributionMini';
 import type { ThemeMention } from '@/components/dashboard/analytics/TopMentionsPolarity';
-import { buildPlatformDailyTrend } from '@/lib/analytics-platform-trend';
 import { calculateNPS, satisfactionDisplay } from '@/lib/analytics-nps';
-import { describeChange, metricInfo, metricLabel } from '@/lib/feedback-metrics';
+import { buildBusyHours, type BusyHours } from '@/lib/busy-hours';
+import { describeChange, describeRatingChange, metricInfo, metricLabel } from '@/lib/feedback-metrics';
+import { platformOpens, starBreakdown } from '@/lib/home-overview';
+import { analyticsPeriod } from '@/lib/period-window';
 import { prisma } from '@/lib/prisma';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
-
-const RANGE_DAYS: Record<string, number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
-  '1y': 365,
-};
+import { buildVolumeSeries, type VolumePoint } from '@/lib/volume-series';
 
 const STOPWORDS = new Set([
   'ama',
@@ -51,11 +45,11 @@ export interface PanelAnalyticsRestaurant {
 
 export interface PanelAnalyticsData {
   kpis: KpiSpec[];
-  platformTrendPoints: ReturnType<typeof buildPlatformDailyTrend>;
-  channels: ChannelMiniRow[];
-  sentiment: { pos: number; neu: number; neg: number; total: number };
+  volumePoints: VolumePoint[];
+  platforms: ReturnType<typeof platformOpens>;
+  stars: ReturnType<typeof starBreakdown>;
   themes: ThemeMention[];
-  heatmapCells: Array<{ day: number; hour: number; count: number }>;
+  busy: BusyHours;
   insight: { trend: string; win: string; risk: string };
   reviewsCount: number;
   windowDays: number;
@@ -69,50 +63,6 @@ function responseLabel(hours: number | null, isTr: boolean) {
   return minutes > 0
     ? `${whole}${isTr ? 'sa' : 'h'} ${minutes}${isTr ? 'dk' : 'm'}`
     : `${whole}${isTr ? 'sa' : 'h'}`;
-}
-
-const WEEKDAY_INDEX: Record<string, number> = {
-  Mon: 0,
-  Tue: 1,
-  Wed: 2,
-  Thu: 3,
-  Fri: 4,
-  Sat: 5,
-  Sun: 6,
-};
-
-/**
- * Day-of-week (Mon=0..Sun=6) + hour (0-23) in the display timezone
- * (CLAUDE.md §46). `Date#getDay/getHours` use the server TZ (UTC on Vercel),
- * which put a 08:46 Istanbul review into the 05:00 cell.
- */
-function makeDayHourResolver(timeZone: string) {
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  });
-  return (date: Date): { day: number; hour: number } => {
-    let day = 0;
-    let hour = 0;
-    for (const part of fmt.formatToParts(date)) {
-      if (part.type === 'weekday') day = WEEKDAY_INDEX[part.value] ?? 0;
-      else if (part.type === 'hour') hour = Number(part.value) % 24;
-    }
-    return { day, hour };
-  };
-}
-
-/** Calendar day key (YYYY-MM-DD) in the display timezone. */
-function makeDayKeyResolver(timeZone: string) {
-  const fmt = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return (date: Date) => fmt.format(date);
 }
 
 function trendSentence(
@@ -166,20 +116,19 @@ export async function buildPanelAnalyticsData({
 }): Promise<PanelAnalyticsData> {
   const isTr = locale === 'tr';
   const restaurantIds = restaurants.map((restaurant) => restaurant.id);
-  const windowDays = RANGE_DAYS[rangeKey] ?? RANGE_DAYS['30d'];
   const now = Date.now();
-  const windowStart = new Date(now - windowDays * 24 * 60 * 60 * 1000);
-  const windowEnd = new Date(now);
-  const prevWindowStart = new Date(now - windowDays * 2 * 24 * 60 * 60 * 1000);
+  const timeZone = resolveDisplayTimeZone();
+  const period = analyticsPeriod({ range: rangeKey }, new Date(now), timeZone);
+  const windowDays = period.days;
 
   if (restaurantIds.length === 0) {
     return {
       kpis: [],
-      platformTrendPoints: buildPlatformDailyTrend([], { windowDays, locale, now: new Date(now) }),
-      channels: [],
-      sentiment: { pos: 0, neu: 0, neg: 0, total: 0 },
+      volumePoints: buildVolumeSeries([], { windowDays, end: period.end, timeZone, locale }),
+      platforms: platformOpens([]),
+      stars: starBreakdown([]),
       themes: [],
-      heatmapCells: [],
+      busy: buildBusyHours([], timeZone),
       insight: { trend: '', win: '', risk: '' },
       reviewsCount: 0,
       windowDays,
@@ -191,9 +140,9 @@ export async function buildPanelAnalyticsData({
     ...(platformFilter ? { platform: platformFilter } : {}),
   } as const;
 
-  const [feedbacksWindow, feedbacksPrevWindow] = await prisma.$transaction([
+  const [feedbacksWindow, prevAggregate] = await prisma.$transaction([
     prisma.feedback.findMany({
-      where: { ...baseWhere, createdAt: { gte: windowStart, lte: windowEnd } },
+      where: { ...baseWhere, createdAt: { gte: period.start, lte: period.end } },
       select: {
         id: true,
         restaurantId: true,
@@ -201,9 +150,8 @@ export async function buildPanelAnalyticsData({
         platform: true,
         comment: true,
         createdAt: true,
-        email: true,
-        phone: true,
-        hasKvkkConsent: true,
+        redirected: true,
+        tableNumber: true,
         replies: {
           select: { createdAt: true },
           orderBy: { createdAt: 'asc' },
@@ -211,10 +159,13 @@ export async function buildPanelAnalyticsData({
         },
       },
     }),
-    prisma.feedback.count({
-      where: { ...baseWhere, createdAt: { gte: prevWindowStart, lt: windowStart } },
+    prisma.feedback.aggregate({
+      where: { ...baseWhere, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
+      _count: { _all: true },
+      _avg: { rating: true },
     }),
   ]);
+  const feedbacksPrevWindow = prevAggregate._count._all;
 
   const reviewsCount = feedbacksWindow.length;
   const avgRatingNow =
@@ -238,31 +189,6 @@ export async function buildPanelAnalyticsData({
   }
   const avgResponseHours = responseCount > 0 ? totalResponseMs / responseCount / 3600000 : null;
 
-  const contactCounts = new Map<string, number>();
-  for (const feedback of feedbacksWindow) {
-    if (feedback.hasKvkkConsent !== true) continue;
-    const key = (feedback.email && feedback.email.toLowerCase()) || feedback.phone;
-    if (!key) continue;
-    contactCounts.set(key, (contactCounts.get(key) ?? 0) + 1);
-  }
-  const totalUniqueCustomers = contactCounts.size;
-  const returningCustomers = Array.from(contactCounts.values()).filter((count) => count >= 2).length;
-  const returnRate =
-    totalUniqueCustomers > 0 ? Math.round((returningCustomers / totalUniqueCustomers) * 100) : null;
-
-  // Day buckets in the display timezone (§46) — not the server's midnight.
-  const displayTimeZone = resolveDisplayTimeZone();
-  const dayKeyOf = makeDayKeyResolver(displayTimeZone);
-  const reviewsPerDay = new Map<string, number>();
-  for (const feedback of feedbacksWindow) {
-    const key = dayKeyOf(feedback.createdAt);
-    reviewsPerDay.set(key, (reviewsPerDay.get(key) ?? 0) + 1);
-  }
-  const sparkReviews = Array.from({ length: windowDays }, (_, index) => {
-    const day = new Date(now - (windowDays - 1 - index) * 24 * 60 * 60 * 1000);
-    return reviewsPerDay.get(dayKeyOf(day)) ?? 0;
-  });
-
   const targetRatings = restaurants
     .map((restaurant) => restaurant.targetRating)
     .filter((rating): rating is number => typeof rating === 'number');
@@ -274,99 +200,56 @@ export async function buildPanelAnalyticsData({
   // Same card language as the owner analytics page (§58): sentence-case
   // labels, Turkish decimals, a trend only where it is the card's own series.
   const dec = (v: number, digits: number) => (isTr ? v.toFixed(digits).replace('.', ',') : v.toFixed(digits));
-  const ratingGap = avgRatingNow - resolvedTargetRating;
+  const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const satisfaction = satisfactionDisplay(npsResult, isTr);
+  const prevAverage = prevAggregate._avg.rating;
   const kpis: KpiSpec[] = [
     {
-      label: isTr ? 'Toplam yorum' : 'Total reviews',
-      value: reviewsCount.toLocaleString(isTr ? 'tr-TR' : 'en-US'),
-      change: feedbacksPrevWindow === 0 ? null : describeChange(reviewsCount, feedbacksPrevWindow, { isTr }),
-      subtitle:
-        feedbacksPrevWindow === 0
+      label: metricLabel('ratings', isTr),
+      info: metricInfo('ratings', isTr),
+      value: fmt(reviewsCount),
+      change: feedbacksPrevWindow > 0 ? describeChange(reviewsCount, feedbacksPrevWindow, { isTr }) : null,
+      changeNote:
+        feedbacksPrevWindow > 0
           ? isTr
-            ? 'önceki dönemde yorum yok'
-            : 'none in previous period'
+            ? `önceki dönemde ${fmt(feedbacksPrevWindow)}`
+            : `${fmt(feedbacksPrevWindow)} in the period before`
           : isTr
-            ? `önceki dönemde ${feedbacksPrevWindow.toLocaleString('tr-TR')}`
-            : `${feedbacksPrevWindow.toLocaleString('en-US')} in previous period`,
-      sparkline: sparkReviews,
-      sparklineColor: '#111110',
+            ? 'Önceki dönemde puan yok'
+            : 'No ratings in the period before',
     },
     {
-      label: isTr ? 'Ortalama puan' : 'Average rating',
+      label: metricLabel('avgRating', isTr),
+      info: metricInfo('avgRating', isTr),
       value: avgRatingNow > 0 ? dec(avgRatingNow, 2) : '—',
-      delta: avgRatingNow > 0 ? `${ratingGap >= 0 ? '+' : '−'}${dec(Math.abs(ratingGap), 2)}` : null,
-      deltaKind: ratingGap >= 0 ? 'up' : 'down',
-      subtitle: isTr ? `hedef ${dec(resolvedTargetRating, 1)} · fark hedefe göre` : `target ${dec(resolvedTargetRating, 1)} · gap to target`,
-    },
-    {
-      label: isTr ? 'Yanıt süresi' : 'Reply time',
-      value: responseLabel(avgResponseHours, isTr),
-      subtitle:
-        reviewsCount > 0
-          ? isTr
-            ? `ortalama · ${repliedCount}/${reviewsCount} yanıtlandı`
-            : `average · ${repliedCount}/${reviewsCount} replied`
-          : isTr
-            ? 'henüz yanıt yok'
-            : 'no replies yet',
+      change: describeRatingChange(avgRatingNow || null, prevAverage ?? null, isTr),
+      changeNote: prevAverage
+        ? isTr
+          ? `önceki dönemde ${dec(prevAverage, 2)}`
+          : `${dec(prevAverage, 2)} in the period before`
+        : undefined,
+      subtitle: isTr ? `İşletmelerin hedef ortalaması ${dec(resolvedTargetRating, 1)}` : `Average target ${dec(resolvedTargetRating, 1)}`,
     },
     {
       // "NPS" in plain words (2026-11-28, lib/analytics-nps.ts satisfactionDisplay).
       label: metricLabel('satisfaction', isTr),
       info: metricInfo('satisfaction', isTr),
       value: satisfaction?.value ?? '—',
-      subtitle: satisfaction?.subtitle ?? (isTr ? 'yeterli veri yok' : 'not enough data'),
+      subtitle: satisfaction?.subtitle ?? (isTr ? 'Bu dönemde puan yok' : 'No ratings in this period'),
     },
     {
-      label: isTr ? 'Tekrar gelen' : 'Returning',
-      value: returnRate !== null ? (isTr ? `%${returnRate}` : `${returnRate}%`) : '—',
+      label: isTr ? 'Yanıt süresi' : 'Reply time',
+      value: responseLabel(avgResponseHours, isTr),
       subtitle:
-        totalUniqueCustomers > 0
+        repliedCount > 0
           ? isTr
-            ? `${totalUniqueCustomers} müşteriden ${returningCustomers} kişi`
-            : `${returningCustomers} of ${totalUniqueCustomers}`
+            ? `${fmt(repliedCount)} yanıtın ortalaması`
+            : `Average of ${fmt(repliedCount)} replies`
           : isTr
-            ? 'KVKK onaylı veri yok'
-            : 'no consented data',
+            ? 'Bu dönemde yanıt yok'
+            : 'No replies in this period',
     },
   ];
-
-  const platformTrendPoints = buildPlatformDailyTrend(
-    feedbacksWindow.map((feedback) => ({
-      rating: feedback.rating,
-      platform: feedback.platform,
-      createdAt: feedback.createdAt,
-    })),
-    { windowDays, locale, now: new Date(now) },
-  );
-
-  const channelMap = new Map<string, ChannelMiniRow>();
-  for (const feedback of feedbacksWindow) {
-    const platform = feedback.platform || 'buaze_qr';
-    const platformMeta = PLATFORMS[platform as PlatformId];
-    const current = channelMap.get(platform) ?? {
-      platform,
-      label: platform === 'buaze_qr' ? 'Buaze QR' : platformMeta?.label ?? platform,
-      count: 0,
-      color: platform === 'buaze_qr' ? '#0A0A0A' : platformMeta?.color ?? '#737373',
-    };
-    current.count += 1;
-    channelMap.set(platform, current);
-  }
-  const channels = Array.from(channelMap.values()).sort((a, b) => b.count - a.count).slice(0, 5);
-
-  const ratingBuckets = { pos: 0, neu: 0, neg: 0 };
-  for (const feedback of feedbacksWindow) {
-    const rating = feedback.rating ?? 0;
-    if (rating === 5) ratingBuckets.pos += 1;
-    else if (rating === 3 || rating === 4) ratingBuckets.neu += 1;
-    else if (rating >= 1 && rating <= 2) ratingBuckets.neg += 1;
-  }
-  const sentimentTotal = ratingBuckets.pos + ratingBuckets.neu + ratingBuckets.neg;
-  const sentimentPos = sentimentTotal > 0 ? Math.round((ratingBuckets.pos / sentimentTotal) * 100) : 0;
-  const sentimentNeu = sentimentTotal > 0 ? Math.round((ratingBuckets.neu / sentimentTotal) * 100) : 0;
-  const sentimentNeg = sentimentTotal > 0 ? Math.max(0, 100 - sentimentPos - sentimentNeu) : 0;
 
   const themeMap = new Map<string, { count: number; pos: number; neu: number; neg: number }>();
   for (const feedback of feedbacksWindow) {
@@ -380,7 +263,9 @@ export async function buildPanelAnalyticsData({
       themeMap.set(token, current);
     }
   }
+  // Word counts, not topics: a word used once says nothing.
   const themes = Array.from(themeMap.entries())
+    .filter(([, value]) => value.count >= 2)
     .map(([theme, value]) => ({
       theme,
       count: value.count,
@@ -391,25 +276,13 @@ export async function buildPanelAnalyticsData({
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  const heatmapMatrix: number[][] = Array.from({ length: 7 }, () => Array(24).fill(0));
-  const dayHourOf = makeDayHourResolver(displayTimeZone);
-  for (const feedback of feedbacksWindow) {
-    const { day, hour } = dayHourOf(feedback.createdAt);
-    heatmapMatrix[day][hour] += 1;
-  }
-  const heatmapCells: Array<{ day: number; hour: number; count: number }> = [];
-  for (let day = 0; day < 7; day += 1) {
-    for (let hour = 0; hour < 24; hour += 1) {
-      heatmapCells.push({ day, hour, count: heatmapMatrix[day][hour] });
-    }
-  }
-
   const lowRatedCount = feedbacksWindow.filter((feedback) => (feedback.rating ?? 0) <= 2).length;
   const topTheme = themes[0]?.theme ?? null;
+  const fiveStars = feedbacksWindow.filter((feedback) => feedback.rating === 5).length;
   const insight = {
     trend: trendSentence(reviewsCount, feedbacksPrevWindow, windowDays, isTr),
     win:
-      topTheme && sentimentPos >= 50
+      topTheme && fiveStars * 2 >= reviewsCount
         ? isTr
           ? `Pozitif sinyal güçlü: ${topTheme} konusu öne çıkıyor.`
           : `Positive signal is strong: ${topTheme} is the leading topic.`
@@ -424,11 +297,11 @@ export async function buildPanelAnalyticsData({
 
   return {
     kpis,
-    platformTrendPoints,
-    channels,
-    sentiment: { pos: sentimentPos, neu: sentimentNeu, neg: sentimentNeg, total: sentimentTotal },
+    volumePoints: buildVolumeSeries(feedbacksWindow, { windowDays, end: period.end, timeZone, locale }),
+    platforms: platformOpens(feedbacksWindow),
+    stars: starBreakdown(feedbacksWindow),
     themes,
-    heatmapCells,
+    busy: buildBusyHours(feedbacksWindow.map((feedback) => feedback.createdAt), timeZone),
     insight,
     reviewsCount,
     windowDays,

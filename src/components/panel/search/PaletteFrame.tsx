@@ -11,7 +11,8 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDown, ArrowUp, CornerDownLeft, Loader2, Search as SearchIcon, SearchX, X } from 'lucide-react';
-import { businessAvatarColor, findMatch, initialOf, readableOn } from './search-utils';
+import { avatarInk } from '@/lib/avatar-ink';
+import { businessAvatarColor, findMatch, initialOf } from './search-utils';
 
 export function paletteOptionId(listId: string, index: number): string {
   return `${listId}-opt-${index}`;
@@ -360,7 +361,7 @@ export function PaletteAvatar({ name, color }: { name: string | null | undefined
       <span
         aria-hidden="true"
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium transition-shadow duration-200 group-aria-selected:shadow-[0_0_0_2px_#FFFFFF,0_0_0_4px_var(--color-pn-accent)]"
-        style={{ backgroundColor: fill, color: readableOn(fill) }}
+        style={{ backgroundColor: fill, color: avatarInk(fill) }}
       >
         {initialOf(name)}
       </span>

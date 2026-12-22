@@ -119,7 +119,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pn-canvas text-pn-ink">
             <Loader2 size={17} className="animate-spin" />
           </span>
-          {isTr ? 'Sağlık skoru hesaplanıyor…' : 'Calculating health score…'}
+          {isTr ? 'Sağlık skoru hesaplanıyor' : 'Calculating health score'}
         </div>
       </div>
     );
@@ -136,7 +136,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
         />
         <p className="mt-4 max-w-md rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-relaxed text-[#525252]">
           {isTr
-            ? 'Google bağlantın ve geri bildirimler birikmeye başladıkça sağlık skorun burada görünür. İlk kapsamlı aylık raporun ayın başında e-postanıza gelecek.'
+            ? 'Google bağlantınız ve geri bildirimler birikmeye başladıkça sağlık skorunuz burada görünür. İlk kapsamlı aylık raporunuz ayın başında e-postanıza gelecek.'
             : 'Once your Google connection and feedback start accumulating, your health score will appear here. Your first monthly report arrives via email at the start of the month.'}
         </p>
       </div>
@@ -271,7 +271,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
             month: 'short',
             year: 'numeric',
           })}
-          ){' · '}
+          ){', '}
           {isTr ? 'her ay otomatik rapor' : 'automated monthly report'}
         </p>
       )}

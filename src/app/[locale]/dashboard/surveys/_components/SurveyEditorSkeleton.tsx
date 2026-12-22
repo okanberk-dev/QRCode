@@ -1,7 +1,7 @@
 // Surveys editor skeleton — shared by `new/loading.tsx` and `[id]/edit/loading.tsx`.
 //
 // The wrapper matches SurveyEditorClient exactly (`mx-auto max-w-[1280px]
-// space-y-5 px-4 py-6 sm:px-7 lg:py-8`), so the swap has no layout shift
+// space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4`), so the swap has no layout shift
 // (CLAUDE.md §40.10): back link row, header (eyebrow · title · description ·
 // read-only business line), then the form column and — from `lg` — the phone
 // preview column.

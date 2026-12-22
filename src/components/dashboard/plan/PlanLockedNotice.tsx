@@ -12,12 +12,11 @@ import { lockedBuyRoute, wantsLockedBuyRoute } from './module-notes';
 /**
  * Notice for a plan module that is off for a business (CLAUDE.md §5.2). It
  * names a plan and price only when a plan really turns the module on
- * (src/lib/plan-upsell.ts). An owner who pays for a package by card is first
- * offered the module alone as an add-on ("Bu modülü ekleyin · ₺249/ay"), with
- * the plans as the second button. An owner without an active package (free
- * plan, ended trial or period, no subscription) gets the buy route from
- * /api/billing/modules first when there is one (a plan, or a plan plus this
- * module; the label carries the price), with the plans second. Otherwise it
+ * (src/lib/plan-upsell.ts). An owner who can buy the module by card goes to
+ * the Modüller page with it already picked (`?add=`): the page shows the
+ * whole payment, extra businesses included, before the checkout. When the
+ * module is not in that basket, the buy route from /api/billing/modules is
+ * offered directly (its label carries the price). Otherwise it
  * offers a meeting when only the contact-sales plan (Franchise) has the module,
  * asks the owner to write to us, a team member to ask the owner, and shows
  * nothing to viewers. The screen around it stays read-only; this only
@@ -53,6 +52,14 @@ interface Copy {
   action: { label: string; href: string; nofollow?: boolean } | null;
   /** Quieter second action (e.g. the plans when the add-on is the main one). */
   secondary?: { label: string; href: string } | null;
+}
+
+/** The Modüller page with this module picked: one place that shows what the payment adds up to. */
+function addModuleAction(module: LockedModule, locale: 'tr' | 'en'): NonNullable<Copy['action']> {
+  return {
+    label: locale === 'tr' ? 'Modülü ekle' : 'Add module',
+    href: `/${locale}/dashboard/modules?add=${module}`,
+  };
 }
 
 function noticeCopy(
@@ -98,22 +105,18 @@ function noticeCopy(
           : ` Or move to the ${lock.planName} plan, which includes ${them}${lock.planPrice ? ` (${lock.planPrice}${per})` : ''}.`
         : '';
       const body = tr
-        ? `${label} paketinizde yok. Bu modülü hesabınıza aylık ${lock.price} ile ekleyebilirsiniz; tüm işletmelerinizde açılır. Ödeme sayfasında paketiniz ile varsa ek işletmeleriniz ve diğer ek modülleriniz bu modülle birlikte yeni bir dönem için ücretlendirilir; bu dönemde kullanmadığınız günler yeni döneme eklenir.${alternative}`
-        : `${label} ${plural ? 'are not' : 'is not'} in your plan. Add ${them} to your account for ${lock.price}${per}; ${
+        ? `${label} paketinizde yok. Aylık ${lock.price} ile ekleyebilirsiniz; bütün işletmelerinizde açılır. Toplam tutarı ödemeden önce görürsünüz.${alternative}`
+        : `${label} ${plural ? 'are not' : 'is not'} in your plan. Add ${them} for ${lock.price}${per}; ${
             plural ? 'they turn' : 'it turns'
-          } on for all your businesses. On the payment page your plan and any extra businesses and other add-ons are charged together with this module for a new period; the days you have not used in this one carry over.${alternative}`;
+          } on for all your businesses. You see the total before you pay.${alternative}`;
       return {
         title,
         body,
-        action: {
-          label: tr ? `Bu modülü ekleyin · ${lock.price}${per}` : `Add this module · ${lock.price}${per}`,
-          href: lock.href,
-          nofollow: true,
-        },
-        secondary: {
-          label: tr ? 'Paketleri görün' : 'See plans',
-          href: `/${locale}/dashboard/account?section=billing`,
-        },
+        action: addModuleAction(module, locale),
+        // The bigger plan stays one click away when the text names one.
+        secondary: lock.planName
+          ? { label: tr ? 'Paketleri gör' : 'See plans', href: `/${locale}/dashboard/account?section=billing` }
+          : null,
       };
     }
     case 'upgrade': {
@@ -129,7 +132,7 @@ function noticeCopy(
         title,
         body,
         action: {
-          label: tr ? 'Paketleri görün' : 'See plans',
+          label: tr ? 'Paketleri gör' : 'See plans',
           href: `/${locale}/dashboard/account?section=billing`,
         },
       };
@@ -181,9 +184,10 @@ function withBuyRoute(
   locale: 'tr' | 'en',
   businessName?: string,
   lockedNote?: string | null,
+  inBasket = false,
 ): Copy {
   const tr = locale === 'tr';
-  const plans = { label: tr ? 'Paketleri görün' : 'See plans', href: `/${locale}/dashboard/account?section=billing` };
+  const plans = { label: tr ? 'Paketleri gör' : 'See plans', href: `/${locale}/dashboard/account?section=billing` };
   let body = copy.body;
   if (lockedNote) {
     // The overview's note names both ways (the plans that include the module
@@ -201,6 +205,7 @@ function withBuyRoute(
           name ? `for ${name}` : 'for this business'
         } right away.`;
   }
+  if (inBasket) return { ...copy, body, action: addModuleAction(module, locale), secondary: null };
   return {
     ...copy,
     body,
@@ -263,8 +268,12 @@ function NoticeWithBuyRoute(
   const buy = lockedBuyRoute({ module, lockKind: lock.kind, isTrial, planStatus, overview: data });
   const row = data?.rows.find((r) => r.key === module);
   const lockedNote = row?.status === 'locked' ? row.note : null;
+  const inBasket = data?.basket?.items.some((i) => i.key === module) ?? false;
   return (
-    <NoticeView {...props} copy={buy ? withBuyRoute(copy, buy, lock, module, locale, businessName, lockedNote) : copy} />
+    <NoticeView
+      {...props}
+      copy={buy ? withBuyRoute(copy, buy, lock, module, locale, businessName, lockedNote, inBasket) : copy}
+    />
   );
 }
 

@@ -116,7 +116,7 @@ export function InboxAnalysis({
           ) : !stats ? (
             <div className="flex items-center gap-2 text-[13px] text-[#737373]">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              {isTr ? 'Hesaplanıyor…' : 'Calculating…'}
+              {isTr ? 'Hesaplanıyor' : 'Calculating'}
             </div>
           ) : (
             <>
@@ -153,7 +153,7 @@ export function InboxAnalysis({
                         {c.text}
                         {c.arrow ? (isTr ? (c.tone === 'good' ? ' daha hızlı' : ' daha yavaş') : c.tone === 'good' ? ' faster' : ' slower') : ''}
                         <span className="text-[#737373] font-normal">
-                          {' · '}
+                          {', '}
                           {isTr ? 'önceki 30 gün' : 'previous 30 days'}: {formatDuration(rt.previousHours * 3600_000, isTr)}
                         </span>
                       </p>
@@ -169,8 +169,8 @@ export function InboxAnalysis({
                     {isTr ? 'Son 30 günde gelen yorumlar' : 'Reviews from the last 30 days'}
                     {rt && rt.backlogReplies > 0
                       ? isTr
-                        ? ` · eski yorumlara ${rt.backlogReplies} toplu yanıt ayrı sayıldı`
-                        : ` · ${rt.backlogReplies} replies to older reviews counted apart`
+                        ? `. Eski yorumlara verilen ${rt.backlogReplies} toplu yanıt ayrı sayıldı.`
+                        : `. ${rt.backlogReplies} replies to older reviews counted apart.`
                       : ''}
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export function InboxAnalysis({
                   <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'Yeni yorumlar' : 'New reviews'}</p>
                   <p className="mt-2 text-[28px] font-medium tabular-nums text-pn-ink">{stats.newLast30}</p>
                   <p className="mt-1 text-[12px] text-[#737373]">
-                    {isTr ? `Son 30 gün · önceki 30 gün: ${stats.newPrev30}` : `Last 30 days · previous 30 days: ${stats.newPrev30}`}
+                    {isTr ? `Son 30 gün. Önceki 30 gün: ${stats.newPrev30}` : `Last 30 days. Previous 30 days: ${stats.newPrev30}`}
                   </p>
                   <p className="mt-0.5 text-[12px] text-[#9A9A9A]">
                     {isTr ? `Yanıt oranı: %${stats.replyRate ?? 0}` : `Reply rate: ${stats.replyRate ?? 0}%`}

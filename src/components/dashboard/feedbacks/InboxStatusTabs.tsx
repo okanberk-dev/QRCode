@@ -126,7 +126,7 @@ export function InboxStatusTabs({
             <span>{tab.label}</span>
             {showCount && (
               <span
-                className={`min-w-[22px] rounded-full px-1.5 text-center text-[12px] font-medium leading-[22px] tabular-nums ${countTone}`}
+                className={`min-w-[22px] rounded-full px-1.5 text-center text-[12px] font-medium leading-[22px] ${countTone}`}
               >
                 {tab.count}
               </span>

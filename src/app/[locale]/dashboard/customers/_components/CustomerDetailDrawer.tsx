@@ -330,7 +330,7 @@ export function CustomerDetailDrawer({ locale }: CustomerDetailDrawerProps) {
           {loading && (
             <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-[#737373]">
               <Loader2 size={16} className="animate-spin" />
-              {isTr ? 'Yükleniyor…' : 'Loading…'}
+              {isTr ? 'Yükleniyor' : 'Loading'}
             </div>
           )}
 
@@ -420,7 +420,7 @@ export function CustomerDetailDrawer({ locale }: CustomerDetailDrawerProps) {
                   meta satırı paterni. */}
               <div className="flex flex-wrap items-center gap-2 text-[12px]">
                 <span className="text-[#737373]">
-                  {isTr ? 'Son konu' : 'Last topic'}
+                  {isTr ? 'Son konu:' : 'Last topic:'}
                 </span>
                 <span className="text-[#262626] font-medium">
                   {computeLastTopic(
@@ -433,9 +433,8 @@ export function CustomerDetailDrawer({ locale }: CustomerDetailDrawerProps) {
                     locale,
                   )}
                 </span>
-                <span className="text-[#A3A3A3]" aria-hidden="true">·</span>
                 <span className="text-[#737373]">
-                  {isTr ? 'Kanal' : 'Channel'}
+                  {isTr ? 'Kanal:' : 'Channel:'}
                 </span>
                 <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[#525252]">
                   {computeLastChannel(data.stats.lastPlatform ?? null, locale)}
@@ -523,13 +522,8 @@ export function CustomerDetailDrawer({ locale }: CustomerDetailDrawerProps) {
                           </p>
                         )}
                         <div className="mt-2 flex items-center gap-2 text-[12px] text-[#737373]">
-                          <span>{platformLabel}</span>
-                          {fb.branch && (
-                            <>
-                              <span>·</span>
-                              <span className="truncate">{fb.branch}</span>
-                            </>
-                          )}
+                          <span>{platformLabel}{fb.branch ? ',' : ''}</span>
+                          {fb.branch && <span className="truncate">{fb.branch}</span>}
                         </div>
                       </li>
                     );

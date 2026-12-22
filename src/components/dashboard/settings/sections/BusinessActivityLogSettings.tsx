@@ -50,10 +50,10 @@ function entryTitle(action: string, isTr: boolean): string {
 
 /** The API builds actor labels in Turkish ("Sen", "admin (Yönetici)"). */
 function actorText(entry: AuditEntry, isTr: boolean): string {
-  if (entry.actorSource === 'user') return isTr ? 'Sen' : 'You';
+  if (entry.actorSource === 'user') return isTr ? 'siz' : 'you';
   const match = /^(.*) \(Yönetici\)$/.exec(entry.actorLabel);
   const base = isTr ? 'Buaze yöneticisi' : 'Buaze admin';
-  return match ? `${base} · ${match[1]}` : base;
+  return match ? `${base} (${match[1]})` : base;
 }
 
 /** Plain-language summary of a row's payload (no raw JSON / field codes). */
@@ -90,7 +90,7 @@ function detailLines(
   if (p.impersonation && typeof p.impersonation === 'object') {
     lines.push(
       isTr
-        ? 'Bir Buaze yöneticisi senin hesabın üzerinden yaptı.'
+        ? 'Bir Buaze yöneticisi sizin hesabınız üzerinden yaptı.'
         : 'A Buaze admin made this while viewing your account.',
     );
   }
@@ -178,7 +178,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
           title={isTr ? 'Henüz hesap aktivitesi yok' : 'No account activity yet'}
           body={
             isTr
-              ? 'Hesabını oluşturduğundan bu yana kayıtlı bir işlem yok. Şifre değişikliği, profil güncellemesi ve yönetici işlemleri burada listelenir.'
+              ? 'Hesabınızı oluşturduğunuzdan bu yana kayıtlı bir işlem yok. Şifre değişikliği, profil güncellemesi ve yönetici işlemleri burada listelenir.'
               : 'Nothing recorded since your account was created. Password changes, profile updates and admin actions appear here.'
           }
         />
@@ -205,7 +205,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
                         <Clock size={11} strokeWidth={2} />
                         {relativeTime(entry.createdAt, isTr)}
                       </span>
-                      <span className="mx-1.5 text-[#A3A3A3]">·</span>
+                      {', '}
                       {actorText(entry, isTr)}
                     </p>
                   </div>

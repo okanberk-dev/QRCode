@@ -45,6 +45,7 @@ const WA_DOMAIN_REGEX = /(?:wa\.me|api\.whatsapp\.com|whatsapp\.com)\/(?:send\?p
  *
  *  - `+90 555 111 22 33` / `+1 (415) 555-2671`  → strips spaces/dashes/parens
  *  - `905551112233` / `15554441234`              → bare digit strings
+ *  - `0555 111 22 33` / `555 111 22 33`          → Turkish mobile, `90` added
  *  - `https://wa.me/905551112233`                → wa.me URL
  *  - `https://api.whatsapp.com/send?phone=...`   → api URL
  *  - `https://whatsapp.com/+1...`                → web URL
@@ -70,10 +71,27 @@ export function normalizeWhatsAppUrl(input: string): NormalizeWhatsAppResult {
   // before stripping, so "abc1234" doesn't sneak through as 1234.
   const cleaned = trimmed.replace(/[\s\-().]/g, '');
   if (!/^\+?\d+$/.test(cleaned)) return { ok: false, reason: 'INVALID' };
-  const digitsOnly = cleaned.replace(/^\+/, '');
+  let digitsOnly = cleaned.replace(/^\+/, '');
+  // Written the way it is said in Turkey: "0555 111 22 33" or "555 111 22 33".
+  // wa.me needs the country code; no country code starts with 0.
+  if (!cleaned.startsWith('+') && /^0?5\d{9}$/.test(digitsOnly)) {
+    digitsOnly = `90${digitsOnly.replace(/^0/, '')}`;
+  }
+  if (digitsOnly.startsWith('0')) return { ok: false, reason: 'INVALID' };
   if (digitsOnly.length < 8) return { ok: false, reason: 'TOO_SHORT' };
   if (digitsOnly.length > 15) return { ok: false, reason: 'INVALID' };
   return { ok: true, url: `https://wa.me/${digitsOnly}`, e164: digitsOnly };
+}
+
+/**
+ * A saved wa.me link written as a phone number: "+90 555 111 22 33". Falls
+ * back to what is stored when it is not a WhatsApp link we understand.
+ */
+export function formatWhatsAppNumber(stored: string): string {
+  const number = normalizeWhatsAppUrl(stored);
+  if (!number.ok) return stored;
+  const turkish = /^90(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(number.e164);
+  return turkish ? `+90 ${turkish.slice(1).join(' ')}` : `+${number.e164}`;
 }
 
 interface BuildMessageArgs {

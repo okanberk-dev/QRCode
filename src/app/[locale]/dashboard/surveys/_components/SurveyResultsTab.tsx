@@ -163,7 +163,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
           title={isTr ? 'Sonuçlar yüklenemedi' : "Couldn't load the results"}
           body={
             isTr
-              ? 'Bağlantını kontrol edip tekrar dene.'
+              ? 'Bağlantınızı kontrol edip tekrar deneyin.'
               : 'Check your connection and try again.'
           }
           retryLabel={isTr ? 'Tekrar dene' : 'Try again'}
@@ -274,8 +274,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   icon={<ThumbsUp size={14} />}
                   delta={
                     isTr
-                      ? `%${summary.nps.promoterPct} tavsiye eder · %${summary.nps.detractorPct} tavsiye etmez`
-                      : `${summary.nps.promoterPct}% would recommend · ${summary.nps.detractorPct}% would not`
+                      ? `%${summary.nps.promoterPct} tavsiye eder, %${summary.nps.detractorPct} tavsiye etmez`
+                      : `${summary.nps.promoterPct}% would recommend, ${summary.nps.detractorPct}% would not`
                   }
                   deltaKind="neutral"
                 />
@@ -287,8 +287,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   icon={<UserRound size={14} />}
                   delta={
                     isTr
-                      ? 'E-posta veya telefon · listesi CSV dosyasında'
-                      : 'Email or phone · listed in the CSV file'
+                      ? 'E-posta veya telefon, listesi CSV dosyasında'
+                      : 'Email or phone, listed in the CSV file'
                   }
                   deltaKind="neutral"
                 />
@@ -298,8 +298,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
             {summary.nps && (
               <p className="text-xs leading-relaxed text-[#737373]">
                 {isTr
-                  ? 'Tavsiye skoru: müşterilerin seni tavsiye etme isteği. Destekçi oranı eksi eleştirmen oranıdır; −100 ile +100 arasındadır.'
-                  : 'Recommend score: how willing customers are to recommend you — promoter % minus detractor %. It ranges from −100 to +100.'}
+                  ? 'Tavsiye skoru: müşterilerin sizi tavsiye etme isteği. Tavsiye edenlerin oranından tavsiye etmeyenlerin oranı çıkarılarak hesaplanır; −100 ile +100 arasındadır.'
+                  : 'Recommend score: how willing customers are to recommend you. It is promoter % minus detractor % and ranges from −100 to +100.'}
               </p>
             )}
 

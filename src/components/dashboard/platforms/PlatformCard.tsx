@@ -73,14 +73,4 @@ export function PlatformCard({
   );
 }
 
-/** Grey breakdown-row list (8px apart). */
-export const PLATFORM_ROW_LIST = 'space-y-2';
-
-/**
- * Round 40px control that reads on both row colours: white on the grey rows
- * (desktop / tablet) and grey on the white rows phones get (pano.css <640).
- */
-export const ROW_CIRCLE =
-  'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-[background-color,color,transform] duration-200 max-sm:bg-[#F6F6F6]';
-
 export default PlatformCard;

@@ -611,7 +611,7 @@ export function SetupWizard({
                               className="inline-flex h-7 items-center gap-1 rounded-full bg-pn-accent-soft px-2.5 text-[12px] font-medium text-pn-ink"
                             >
                               {it.name}
-                              <span className="text-[#525252]">· {money(it.priceCents)}</span>
+                              <span className="text-[#525252]">{money(it.priceCents)}</span>
                             </li>
                           ))}
                         </ul>

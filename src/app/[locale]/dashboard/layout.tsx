@@ -146,13 +146,13 @@ export default async function DashboardLayout({
               owner navigation (docs/design/DASHBOARD_DESIGN.md §5.1), black. */}
           <div className="mx-2 mt-2 flex h-14 items-center justify-between gap-3 rounded-[24px] bg-[#000000] px-5 text-white">
             <p className="min-w-0 truncate text-[13px] text-white/70 sm:text-[14px]">
-              {locale === 'en' ? 'Admin view' : 'Admin görünümü'} · {typeof adminPayload.username === 'string' ? adminPayload.username : 'superadmin'}
+              {locale === 'en' ? 'Admin view' : 'Admin görünümü'}: {typeof adminPayload.username === 'string' ? adminPayload.username : 'superadmin'}
             </p>
             <Link
               href="/admin/restaurants"
               className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[14px] font-medium text-pn-accent transition-colors hover:bg-pn-accent-soft"
             >
-              {locale === 'en' ? '← Admin panel' : '← Admin paneli'}
+              {locale === 'en' ? 'Back to admin panel' : 'Admin paneline dön'}
             </Link>
           </div>
           <QueryProvider>{children}</QueryProvider>

@@ -232,7 +232,7 @@ export function getSurveyPublicBaseUrl(
 
 // ── Coupon ──────────────────────────────────────────────────────────────────
 
-export const COUPON_LABEL_REQUIRED_MESSAGE = 'Kupon koduna bir açıklama ekle.';
+export const COUPON_LABEL_REQUIRED_MESSAGE = 'Kupon koduna bir açıklama ekleyin.';
 
 /**
  * A bare code reads like an unconditional offer, so a code needs a description
@@ -388,7 +388,7 @@ export interface QuestionPlanSuccess {
 export type QuestionPlan = QuestionPlanSuccess | QuestionPlanFailure;
 
 export const STALE_SURVEY_MESSAGE =
-  'Bu anket başka bir yerde değiştirilmiş. Sayfayı yenileyip tekrar dene.';
+  'Bu anket başka bir yerde değiştirilmiş. Sayfayı yenileyip tekrar deneyin.';
 export const QUESTION_TYPE_LOCKED_MESSAGE = 'Yanıtı olan sorunun tipi değiştirilemez.';
 export const OPTION_LOCKED_MESSAGE = 'Yanıt almış bir seçenek değiştirilemez veya silinemez.';
 export const OPTIONS_DUPLICATE_MESSAGE = 'Seçenekler birbirinden farklı olmalı (2–6 seçenek).';

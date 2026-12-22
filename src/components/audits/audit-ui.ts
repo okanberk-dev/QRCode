@@ -233,12 +233,12 @@ export function lastResponseLine(
   return locale === 'tr' ? `Son yanıt: ${stamp}` : `Last response: ${stamp}`;
 }
 
-/** "6 madde · 2 yanıt". */
+/** "6 madde, 2 yanıt". */
 export function metaLine(items: number, responses: number, locale: UiLocale): string {
-  return `${itemsCount(items, locale)} · ${responsesCount(responses, locale)}`;
+  return `${itemsCount(items, locale)}, ${responsesCount(responses, locale)}`;
 }
 
-/** Detay özeti: "6 madde · 2 yanıt · son yanıt 11 Eki 23:18". */
+/** Detay özeti: "6 madde, 2 yanıt, son yanıt 11 Eki 23:18". */
 export function summaryLine(
   items: number,
   responses: number,
@@ -250,7 +250,7 @@ export function summaryLine(
   const stamp = formatResponseStamp(lastIso, locale, now);
   if (!stamp) return base;
   const label = locale === 'tr' ? 'son yanıt' : 'last response';
-  return `${base} · ${label} ${stamp.charAt(0).toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')}${stamp.slice(1)}`;
+  return `${base}, ${label} ${stamp.charAt(0).toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')}${stamp.slice(1)}`;
 }
 
 // ─── Hızlı madde ekleme ─────────────────────────────────────────────────
@@ -288,7 +288,7 @@ export function optionsPreview(options: readonly string[] | null | undefined): s
   return (options ?? [])
     .map((o) => o.trim())
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
 }
 
 // ─── Onay metinleri (dürüst; spec §3.0 / §3.2) ──────────────────────────
@@ -323,7 +323,7 @@ export function pauseConfirmCopy(locale: UiLocale): ConfirmCopy {
   return locale === 'tr'
     ? {
         title: 'Denetimi duraklat',
-        body: 'Duraklatınca paylaştığın linkler açılmaz. İstediğin zaman yeniden başlatabilirsin.',
+        body: 'Duraklatınca paylaştığınız linkler açılmaz. İstediğiniz zaman yeniden başlatabilirsiniz.',
         confirm: 'Duraklat',
       }
     : {
@@ -338,7 +338,7 @@ export function restoreConfirmCopy(locale: UiLocale): ConfirmCopy {
   return locale === 'tr'
     ? {
         title: 'Hazır şablona geri dön',
-        body: "Sorular hazır şablonun son haline döner ve denetim duraklatılır; hazır olunca 'Yeniden başlat'a bas. Linkler o zamana kadar açılmaz.",
+        body: "Sorular hazır şablonun son haline döner ve denetim duraklatılır; hazır olunca 'Yeniden başlat'a basın. Linkler o zamana kadar açılmaz.",
         confirm: 'Geri dön',
       }
     : {

@@ -26,7 +26,7 @@ export function ChipGroupField<K extends string>({
     <fieldset disabled={disabled} className="min-w-0">
       <legend className="mb-1.5 text-[12px] font-medium text-pn-ink">
         {legend}
-        {countLabel && <span className="ml-1.5 font-normal text-[#737373]">· {countLabel}</span>}
+        {countLabel && <span className="ml-1.5 font-normal text-[#737373]">({countLabel})</span>}
       </legend>
       {hint && <p className="mb-2 text-[12px] leading-relaxed text-[#737373]">{hint}</p>}
       <div className="space-y-2.5">

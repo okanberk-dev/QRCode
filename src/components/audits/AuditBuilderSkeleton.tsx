@@ -2,7 +2,7 @@
 //
 // `new/loading.tsx` ve `[id]/edit/loading.tsx` aynı iskeleti paylaşır. Sarmalayıcı
 // gerçek sayfayla birebir aynıdır (`max-w-[920px] space-y-4 sm:space-y-5 px-4
-// sm:px-7 py-6 lg:py-8`, CLAUDE.md §40.10 CLS=0): geri bağlantısı + başlık + adım
+// sm:px-7 py-6 lg:pb-8 lg:pt-4`, CLAUDE.md §40.10 CLS=0): geri bağlantısı + başlık + adım
 // göstergesi + açılış adımı (beyaz adım kartı) + eylem çubuğu.
 //
 // Açılış adımı sayfayla aynıdır: oluşturma 1. adımda ("Başla": tür + ad + dil
@@ -105,7 +105,7 @@ function ItemsStep() {
 
 export default function AuditBuilderSkeleton({ withKindPicker = false, step = 0 }: Props) {
   return (
-    <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:py-8" aria-busy="true">
+    <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:pb-8 lg:pt-4" aria-busy="true">
       <div className="flex min-h-11 items-center sm:min-h-8">
         <SkBox className="h-3.5 w-32" />
       </div>

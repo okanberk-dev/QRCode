@@ -2,10 +2,11 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownToLine, Loader2, Mail, RotateCw, Send, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, Loader2, Mail, RotateCw, Send, Sparkles, TriangleAlert } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
 import { ReplyTemplatesMenu } from '@/components/reply/ReplyTemplatesMenu';
+import { ReplyToneSelect } from '@/components/reply/ReplyToneSelect';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone } from './types';
 
 /** API limit for a reply body (`/api/feedback/[id]/reply` → 413 body_too_long). */
@@ -73,41 +74,12 @@ export function PulseAiSuggestionCard({
   // §48 — an AI draft goes through the same gate as a typed reply.
   const suggestionRisk = useReplyRisk(hasSuggestion ? aiSuggestion : '');
 
-  const toneSelect = (
-    <select
-      value={aiTone}
-      onChange={(e) => {
-        const next = e.target.value as AiTone;
-        setAiTone(next);
-        // Tone change auto-regenerates an existing draft (no extra click).
-        if (aiSuggestion && !aiRegenerating && !aiLoading) {
-          onRegenerateAi(next);
-        }
-      }}
-      disabled={aiLoading || aiRegenerating}
-      aria-label={isTr ? 'Pulse AI yanıt tonu' : 'Pulse AI reply tone'}
-      title={
-        isTr ? 'Tonu değiştirince taslak otomatik yenilenir' : 'Changing tone auto-regenerates the draft'
-      }
-      /* Native select as a white pill on the light green AI panel. 16px + 44px
-         on mobile (iOS zoom, touch target), 40px from sm. */
-      className="min-h-[44px] w-full cursor-pointer rounded-full border-0 bg-white px-4 py-2 text-[16px] font-medium text-pn-ink outline-none transition-colors duration-200 hover:bg-[#F6F6F6] focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 sm:min-h-10 sm:w-auto sm:py-0 sm:text-[13px]"
-    >
-      <option value="warm" className="text-pn-ink">
-        {isTr ? 'Ton: Samimi' : 'Tone: Warm'}
-      </option>
-      <option value="formal" className="text-pn-ink">
-        {isTr ? 'Ton: Resmi' : 'Tone: Formal'}
-      </option>
-      <option value="apologetic" className="text-pn-ink">
-        {isTr ? 'Ton: Özür' : 'Tone: Apologetic'}
-      </option>
-    </select>
-  );
+  // A saved draft being read, or a first draft being written: lines of text to
+  // come. With a draft on screen, "Yeniden öner" keeps it until the new one is in.
+  const waiting = aiLoading || (aiRegenerating && !aiSuggestion);
 
   return (
-    // Fintora calm AI panel: light green surface, a small black sparkle circle,
-    // ink text — no dark fill, no gradient, no glow.
+    // Calm AI panel: light lime surface, a small black sparkle circle, ink text.
     <div className="mt-5 rounded-[20px] bg-pn-accent-soft p-4 text-pn-ink sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -119,18 +91,13 @@ export function PulseAiSuggestionCard({
         <span className="text-[14px] font-medium text-pn-ink">
           {isTr ? 'Pulse AI önerisi' : 'Pulse AI suggestion'}
         </span>
-        {aiLoading ? (
+        {aiRegenerating ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
             <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'Hazırlanıyor' : 'Working'}
+            {isTr ? 'Yazılıyor' : 'Writing'}
           </span>
         ) : (
           <>
-            {aiSource === 'openai' && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-accent">
-                AI
-              </span>
-            )}
             {isTemplate && (
               <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
                 {isTr ? 'Şablon' : 'Template'}
@@ -138,7 +105,7 @@ export function PulseAiSuggestionCard({
             )}
             {aiFromBackground && (
               <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#23863A]">
-                {isTr ? 'Hazır' : 'Ready'}
+                {isTr ? 'Kayıtlı taslak' : 'Saved draft'}
               </span>
             )}
           </>
@@ -153,7 +120,7 @@ export function PulseAiSuggestionCard({
             ? 'Pulse AI bu işletmede kapalı. Nasıl açılacağını Modüller sayfasında görebilirsiniz.'
             : "Pulse AI is off for this business. The Modules page shows how to turn it on."}
         </p>
-      ) : aiLoading ? (
+      ) : waiting ? (
         <div className="mt-3 space-y-2" aria-hidden="true">
           <div className="h-3 w-full animate-pulse rounded-full bg-white" />
           <div className="h-3 w-[88%] animate-pulse rounded-full bg-white" />
@@ -161,98 +128,80 @@ export function PulseAiSuggestionCard({
         </div>
       ) : (
         <p className="mt-3 whitespace-pre-line break-words text-[14px] leading-[1.65] text-[#262626]">
-          {aiSuggestion
-            ? aiSuggestion
-            : isTr
-              ? 'Bu yorum için henüz taslak yok. "Taslak oluştur" dediğinizde Pulse AI bir yanıt önerir; siz göndermeden hiçbir şey gitmez.'
-              : 'No draft for this review yet. "Generate draft" asks Pulse AI for a reply; nothing is sent until you send it.'}
+          {aiSuggestion}
         </p>
       )}
 
-      {!aiDisabledByAdmin && !aiLoading && isTemplate && aiSuggestion && (
-        <p className="mt-3 inline-flex items-start gap-2 text-[13px] leading-[1.5] text-[#8A5A00]">
-          <span aria-hidden="true" className="mt-0.5">
-            ⚠
-          </span>
+      {!aiDisabledByAdmin && !waiting && isTemplate && (
+        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-[#8A5A00]">
+          <TriangleAlert size={15} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             {isTr
-              ? 'AI servisi şu an pasif; bu bir hazır şablon taslaktır. "Yeniden öner" ile tekrar deneyebilirsiniz.'
-              : 'AI service is currently unavailable; this is a generic template. Click "Regenerate" to retry.'}
+              ? 'AI şu an yanıt vermiyor; bu metin hazır bir şablon. "Yeniden öner" ile tekrar deneyebilirsiniz.'
+              : 'AI is not responding right now; this is a ready-made template. Use "Regenerate" to try again.'}
           </span>
         </p>
       )}
 
-      {!aiDisabledByAdmin && (
+      {!aiDisabledByAdmin && hasSuggestion && (
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          {hasSuggestion ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  onCopyAiToDraft();
-                  focusReplyTextarea();
-                }}
-                className="bz-btn-primary w-full sm:min-h-10 sm:w-auto sm:px-5 sm:text-[13px]"
-              >
-                <ArrowDownToLine size={15} strokeWidth={2} aria-hidden="true" />
-                {isTr ? 'Yanıta aktar' : 'Copy to reply'}
-              </button>
-              <button
-                type="button"
-                onClick={onUseAiAndSend}
-                disabled={sendingReply || !confirmResponsibility || suggestionRisk.blocked}
-                className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
-                title={
-                  !confirmResponsibility
-                    ? isTr
-                      ? 'Göndermeden önce sorumluluk onayını işaretleyin'
-                      : 'Confirm the responsibility checkbox before sending'
-                    : isTr
-                      ? 'AI taslağını doğrudan gönder'
-                      : 'Send the AI draft directly'
-                }
-              >
-                {sendingReply ? (
-                  <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Send size={14} strokeWidth={2} aria-hidden="true" />
-                )}
-                {isTr ? 'Olduğu gibi gönder' : 'Send as is'}
-              </button>
-              <button
-                type="button"
-                onClick={() => onRegenerateAi()}
-                disabled={aiRegenerating}
-                className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
-              >
-                <RotateCw
-                  size={14}
-                  strokeWidth={2}
-                  className={aiRegenerating ? 'animate-spin' : ''}
-                  aria-hidden="true"
-                />
-                {isTr ? 'Yeniden öner' : 'Regenerate'}
-              </button>
-              {toneSelect}
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={() => onRegenerateAi()}
-                disabled={aiLoading || aiRegenerating}
-                className="bz-btn-primary w-full sm:min-h-10 sm:w-auto sm:px-5 sm:text-[13px]"
-              >
-                {aiRegenerating ? (
-                  <Loader2 size={15} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles size={15} strokeWidth={2} aria-hidden="true" />
-                )}
-                {isTr ? 'Taslak oluştur' : 'Generate draft'}
-              </button>
-              {toneSelect}
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              onCopyAiToDraft();
+              focusReplyTextarea();
+            }}
+            className="bz-btn-primary w-full sm:min-h-10 sm:w-auto sm:px-5 sm:text-[13px]"
+          >
+            <ArrowDownToLine size={15} strokeWidth={2} aria-hidden="true" />
+            {isTr ? 'Yanıta aktar' : 'Copy to reply'}
+          </button>
+          <button
+            type="button"
+            onClick={onUseAiAndSend}
+            disabled={sendingReply || !confirmResponsibility || suggestionRisk.blocked}
+            className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
+            title={
+              !confirmResponsibility
+                ? isTr
+                  ? 'Göndermeden önce sorumluluk onayını işaretleyin'
+                  : 'Confirm the responsibility checkbox before sending'
+                : isTr
+                  ? 'AI taslağını doğrudan gönder'
+                  : 'Send the AI draft directly'
+            }
+          >
+            {sendingReply ? (
+              <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Send size={14} strokeWidth={2} aria-hidden="true" />
+            )}
+            {isTr ? 'Olduğu gibi gönder' : 'Send as is'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onRegenerateAi()}
+            disabled={aiRegenerating}
+            className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
+          >
+            <RotateCw
+              size={14}
+              strokeWidth={2}
+              className={aiRegenerating ? 'animate-spin' : ''}
+              aria-hidden="true"
+            />
+            {isTr ? 'Yeniden öner' : 'Regenerate'}
+          </button>
+          <ReplyToneSelect
+            value={aiTone}
+            onChange={(next) => {
+              setAiTone(next);
+              // A new tone rewrites the draft on screen (no extra click).
+              if (!aiRegenerating) onRegenerateAi(next);
+            }}
+            disabled={aiRegenerating}
+            isTr={isTr}
+          />
         </div>
       )}
       {!aiDisabledByAdmin && hasSuggestion && suggestionRisk.blocked && (
@@ -450,7 +399,7 @@ export function ReplyComposerCard({
           <Mail size={14} className="mt-0.5 shrink-0 text-[#737373]" aria-hidden="true" />
           <span className="min-w-0 break-words">
             {isTr ? 'Müşteriye e-posta gönder' : 'Email the customer'}
-            <span className="ml-1 text-[#737373]">· {active.customerEmail}</span>
+            <span className="ml-1 text-[#737373]">({active.customerEmail})</span>
           </span>
         </label>
       </div>
@@ -527,16 +476,16 @@ export function ReplyComposerCard({
                   : 'Write a reply first'
                 : risk.blocked
                   ? isTr
-                    ? 'Bu yanıt gönderilemez — kırmızı uyarıya bakın'
-                    : "This reply can't be sent — see the red warning"
+                    ? 'Bu yanıt gönderilemez, kırmızı uyarıya bakın'
+                    : "This reply can't be sent, see the red warning"
                 : !confirmResponsibility
                   ? isTr
                     ? 'Göndermeden önce sorumluluk onayını işaretleyin'
                     : 'Confirm the responsibility checkbox before sending'
                   : sendingReply
                     ? isTr
-                      ? 'Gönderiliyor…'
-                      : 'Sending…'
+                      ? 'Gönderiliyor'
+                      : 'Sending'
                     : undefined
             }
             className="bz-btn-primary sm:min-h-10 sm:px-5"

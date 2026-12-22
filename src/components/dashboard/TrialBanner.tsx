@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CalendarClock, Crown, Sparkles, X } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { renewalDaysLeft } from '@/lib/billing/owner-plan-view';
@@ -77,6 +78,7 @@ export default function TrialBanner({
   const isTrial = plan === 'trial';
   const isFree = plan === 'free';
   const kind = isTrial ? 'trial' : isFree ? 'free' : 'renewal';
+  const onModulesPage = usePathname()?.endsWith('/dashboard/modules') ?? false;
   const todayKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
   const storageKey = `bz_${kind}_banner_dismissed_${todayKey}`;
 
@@ -142,7 +144,8 @@ export default function TrialBanner({
   );
 
   if (isFree) {
-    if (dismissed) return null;
+    // The Modüller page is what the banner points to.
+    if (dismissed || onModulesPage) return null;
     const copy = freePlanBannerCopy(modulesOn, isTr ? 'tr' : 'en');
     return (
       <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">

@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { readableOn } from '@/lib/audits/kind';
+import { avatarInk } from '@/lib/avatar-ink';
 import Link from 'next/link';
 import { Building2, Check, ChevronDown, ChevronsUpDown, Plus, Search, Store } from 'lucide-react';
 import {
@@ -85,14 +85,14 @@ function BusinessChip({
   size?: number;
   locale: 'tr' | 'en';
 }) {
-  // The business colour is owner data; the initial picks ink or white,
-  // whichever reads better on it (white on the black fallback).
+  // The business colour is owner data; the initial is white wherever white
+  // reads on it, ink on light colours (lib/avatar-ink.ts).
   const fill = business?.primaryColor || '#111110';
   return (
     <span
       aria-hidden="true"
       className="flex shrink-0 items-center justify-center rounded-full text-[12px] font-medium"
-      style={{ width: size, height: size, background: fill, color: readableOn(fill) }}
+      style={{ width: size, height: size, background: fill, color: avatarInk(fill) }}
     >
       {business ? initialOf(business.name, locale) : <Building2 size={14} strokeWidth={2} />}
     </span>
@@ -303,7 +303,7 @@ export function BusinessSwitcher({
         : null,
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join(', ');
     return (
       <div
         key={business.id}
@@ -351,7 +351,7 @@ export function BusinessSwitcher({
               aria-label={isTr ? 'İşletme ara' : 'Search businesses'}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={isTr ? 'İşletme ara…' : 'Search businesses…'}
+              placeholder={isTr ? 'İşletme ara' : 'Search businesses'}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"

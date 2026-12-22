@@ -392,8 +392,8 @@ export function ItemPanel({
 
   const meta = (
     <p className="truncate text-[12px] text-[#737373]">
-      {categoryName ? `${categoryName} · ` : ''}
       {isPublished ? copy.item.liveMenu : copy.item.draftMenu}
+      {categoryName ? `, ${categoryName}` : ''}
     </p>
   );
 

@@ -1,13 +1,13 @@
 'use client';
 
-// Owner "İşletmelerim" — franchise management table (§49).
+// Owner "İşletmeler" — every branch side by side (§49).
 //
-// One row per business with the numbers an owner of several branches checks
-// every day: reviews and average rating over 30 days, low ratings still
-// waiting, review-platform link health and the newest review. "Panele geç"
-// makes the business the active one and opens its dashboard; the row menu
-// reaches settings, platforms, menu, QR and the public page. A "Dikkat"
-// tab lists only the active businesses that need a look.
+// One row per business: its last 30 days as daily bars on a shared scale,
+// average rating, unread low ratings, review-page links and the newest
+// rating. "Panele geç" makes the business the active one and opens its
+// dashboard; the row menu reaches settings, platforms, menu, QR and the
+// customer page. A status is written only when a business is paused; the
+// filter tabs and the search come with longer lists.
 //
 // The page is scope-blind (§22): every business the user owns or manages is
 // listed; the shell's active business does not filter this list.
@@ -16,12 +16,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   ExternalLink,
-  MessageSquareText,
   MoreHorizontal,
   Pause,
   Play,
@@ -34,7 +32,8 @@ import {
   Store,
   UtensilsCrossed,
 } from 'lucide-react';
-import CopyUrlButton from '@/components/dashboard/CopyUrlButton';
+import { DailyBars } from '@/components/charts/DailyBars';
+import { AnalyticsKpiGrid, type KpiSpec } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
 import {
   AlertBanner,
   Badge,
@@ -43,7 +42,6 @@ import {
   PulseMenu,
   PulseMenuDivider,
   PulseMenuItem,
-  StatCard,
   Tabs,
   type TabItem,
 } from '@/components/ui';
@@ -52,17 +50,16 @@ import {
   restaurantSaveErrorMessage,
   suspendedByAdminMessage,
 } from '@/components/dashboard/settings/restaurant-status';
-import { PlatformStateIcon } from '@/components/dashboard/platforms/PlatformStatusPill';
 import { ACTIVE_BUSINESS_STORAGE_KEY } from '@/lib/active-business';
-import { readableOn } from '@/lib/audits/kind';
+import { avatarInk } from '@/lib/avatar-ink';
 import {
   attentionReasons,
   portfolioTotals,
   sortPortfolioRows,
-  type AttentionReason,
   type PortfolioRow,
   type PortfolioSortKey,
 } from '@/lib/business-overview';
+import { describeChange, describeRatingChange, metricInfo } from '@/lib/feedback-metrics';
 import {
   parseRecentBusinesses,
   pushRecentBusiness,
@@ -86,6 +83,9 @@ interface Restaurant {
   _count: { feedbacks: number };
   reviews30d: number;
   avgRating30d: number | null;
+  prev30d: { reviews: number; avg: number | null };
+  /** Ratings per day over the last 30 days, oldest first. */
+  daily: number[];
   /** Low ratings (≤3) nobody has opened yet — notification bell definition. */
   lowUnread: number;
   lastFeedbackAt: string | null;
@@ -96,7 +96,7 @@ interface RestaurantsClientProps {
   locale: Locale;
   initialRestaurants: Restaurant[];
   initialNotificationEmail: string;
-  /** Server render time — relative "2 sa önce" text hydrates identically. */
+  /** Server render time — relative "2 saat önce" text hydrates identically. */
   serverNow: number;
   /**
    * §22 franchise — `team_member` (area manager) sees the locations assigned
@@ -109,13 +109,8 @@ interface RestaurantsClientProps {
 
 type StatusFilter = 'active' | 'attention' | 'all' | 'passive';
 
-const REASON_COPY: Record<AttentionReason, { tr: string; en: string; kind: 'danger' | 'warn' | 'off' | 'info' }> = {
-  paused: { tr: 'Devre dışı', en: 'Disabled', kind: 'off' },
-  platform_issue: { tr: 'Platform linki sorunlu', en: 'Platform link issue', kind: 'danger' },
-  no_platform: { tr: 'Yorum platformu yok', en: 'No review platform', kind: 'warn' },
-  unread: { tr: 'Bekleyen düşük puan', en: 'Low ratings waiting', kind: 'warn' },
-  quiet: { tr: '30 gündür yorum yok', en: 'No reviews in 30 days', kind: 'info' },
-};
+/** Filter tabs and search from this many businesses on. */
+const LONG_LIST = 6;
 
 function toPortfolioRow(restaurant: Restaurant): PortfolioRow {
   return {
@@ -127,6 +122,8 @@ function toPortfolioRow(restaurant: Restaurant): PortfolioRow {
     reviewsTotal: restaurant._count.feedbacks,
     reviews30d: restaurant.reviews30d,
     avgRating30d: restaurant.avgRating30d,
+    prev30d: restaurant.prev30d,
+    daily: restaurant.daily,
     unread: restaurant.lowUnread,
     lastFeedbackAt: restaurant.lastFeedbackAt,
     platforms: restaurant.platforms,
@@ -158,63 +155,62 @@ export default function RestaurantsClient({
 
   const copy = isTr
     ? {
-        eyebrow: isTeamMember ? 'YÖNETTİĞİN LOKASYONLAR' : 'İŞLETMELER',
-        title: isTeamMember ? 'Yönettiğin lokasyonlar' : 'İşletmelerim',
+        title: 'İşletmeler',
         subtitle: isTeamMember
-          ? 'Sahibin sana atadığı lokasyonlar. Erişimin bu listeyle sınırlıdır.'
-          : 'Tüm şubelerini tek tabloda izle; bir işletmeye geçmek için "Panele geç"e bas.',
-        add: 'Yeni İşletme',
-        emptyTitle: isTeamMember ? 'Henüz lokasyon atanmamış' : 'Henüz işletme yok',
+          ? 'Size açılan işletmelerin son 30 günü.'
+          : 'Bütün işletmelerinizin son 30 günü yan yana.',
+        add: 'İşletme ekle',
+        emptyTitle: isTeamMember ? 'Size açılmış bir işletme yok' : 'Henüz işletmeniz yok',
         emptyText: isTeamMember
-          ? 'İşletme sahibinden bir lokasyon yetkisi bekliyorsun. Atama yapıldığında burada görünür.'
-          : 'İlk işletmenizi ekleyerek QR ve yorum toplamaya başlayın.',
-        search: isTeamMember ? 'Lokasyon ara' : 'İşletme ara',
+          ? 'İşletme sahibi size bir işletme açınca burada görünür.'
+          : 'İlk işletmenizi ekleyin, QR kodunuz hemen hazır olsun.',
+        search: 'İşletme ara',
         active: 'Aktif',
-        attention: 'Dikkat',
-        all: 'Tümü',
+        attention: 'İlgi bekleyen',
+        all: 'Hepsi',
         inactive: 'Devre dışı',
         inactiveEmptyTitle: 'Devre dışı işletme yok',
-        inactiveEmptyText: 'Pasife alınan işletmeler burada görünür. Aktifleştirme işlemini bu listeden yapabilirsin.',
-        attentionEmptyTitle: 'Her şey yolunda',
-        attentionEmptyText: 'Aktif işletmelerinde sorunlu link, bekleyen düşük puan ya da sessiz kalan şube yok.',
-        activate: 'Aktifleştir',
+        inactiveEmptyText: 'Devre dışı bıraktığınız işletmeler burada durur ve buradan yeniden açılır.',
+        attentionEmptyTitle: 'İlgi bekleyen işletme yok',
+        attentionEmptyText: 'Linkler çalışıyor, okunmamış düşük puan yok ve bütün işletmelere puan geliyor.',
+        activate: 'Yeniden aç',
         deactivate: 'Devre dışı bırak',
-        activeStatus: 'Aktif',
         inactiveStatus: 'Devre dışı',
-        pausedByAdmin: 'Buaze tarafından duraklatıldı',
+        pausedByAdmin: 'Buaze tarafından durduruldu',
         open: 'Panele geç',
       }
     : {
-        eyebrow: isTeamMember ? 'LOCATIONS YOU MANAGE' : 'BUSINESSES',
-        title: isTeamMember ? 'Locations you manage' : 'My businesses',
+        title: 'Businesses',
         subtitle: isTeamMember
-          ? 'Locations assigned to you by the owner. Your access is scoped to this list.'
-          : 'Watch every branch in one table; press "Open dashboard" to switch to a business.',
-        add: 'New Business',
-        emptyTitle: isTeamMember ? 'No locations assigned yet' : 'No business yet',
+          ? 'The last 30 days of the businesses opened to you.'
+          : 'The last 30 days of all your businesses, side by side.',
+        add: 'Add business',
+        emptyTitle: isTeamMember ? 'No business opened to you yet' : 'No business yet',
         emptyText: isTeamMember
-          ? 'Waiting for the owner to grant access to a location. Assignments appear here.'
-          : 'Create your first business to start collecting feedback.',
-        search: isTeamMember ? 'Search locations' : 'Search businesses',
+          ? 'It appears here once the owner opens one to you.'
+          : 'Add your first business and its QR code is ready at once.',
+        search: 'Search businesses',
         active: 'Active',
-        attention: 'Needs a look',
+        attention: 'Need a look',
         all: 'All',
         inactive: 'Disabled',
         inactiveEmptyTitle: 'No disabled business',
-        inactiveEmptyText: 'Disabled businesses appear here. You can reactivate them from this list.',
-        attentionEmptyTitle: 'All good',
-        attentionEmptyText: 'No broken links, waiting low ratings or quiet branches among your active businesses.',
-        activate: 'Reactivate',
+        inactiveEmptyText: 'Businesses you disable stay here and can be reopened from here.',
+        attentionEmptyTitle: 'Nothing needs a look',
+        attentionEmptyText: 'Links work, no unread low ratings, and every business is getting ratings.',
+        activate: 'Reopen',
         deactivate: 'Disable',
-        activeStatus: 'Active',
         inactiveStatus: 'Disabled',
-        pausedByAdmin: 'Paused by Buaze',
+        pausedByAdmin: 'Stopped by Buaze',
         open: 'Open dashboard',
       };
 
   const rows = useMemo(() => restaurants.map(toPortfolioRow), [restaurants]);
   const totals = useMemo(() => portfolioTotals(rows), [rows]);
   const byId = useMemo(() => new Map(restaurants.map((r) => [r.id, r])), [restaurants]);
+
+  // A short list with nothing paused needs neither tabs nor a search box.
+  const showTools = rows.length >= LONG_LIST || totals.active < totals.businesses;
 
   const statusFiltered = rows.filter((row) => {
     if (statusFilter === 'all') return true;
@@ -261,21 +257,21 @@ export default function RestaurantsClient({
         }
         setNotice({
           kind: 'danger',
-          text: restaurantSaveErrorMessage(data, locale, isTr ? 'Durum güncellenemedi.' : 'Status could not be updated.'),
+          text: restaurantSaveErrorMessage(data, locale, isTr ? 'Durum değiştirilemedi.' : 'The status could not be changed.'),
         });
         return;
       }
       setNotice({
         kind: 'success',
         text: !currentStatus
-          ? isTr ? 'İşletme tekrar aktifleştirildi.' : 'Location reactivated.'
-          : isTr ? 'İşletme devre dışı bırakıldı.' : 'Location disabled.',
+          ? isTr ? 'İşletme yeniden açıldı.' : 'The business is open again.'
+          : isTr ? 'İşletme devre dışı bırakıldı.' : 'The business is disabled.',
       });
       setRestaurants((prev) => prev.map((r) => (r.id === id ? { ...r, isActive: !currentStatus } : r)));
       router.refresh();
     } catch (error) {
       console.error(error);
-      setNotice({ kind: 'danger', text: isTr ? 'Bağlantı hatası oluştu.' : 'Connection error.' });
+      setNotice({ kind: 'danger', text: isTr ? 'Bağlantı kurulamadı. Tekrar deneyin.' : 'No connection. Try again.' });
     } finally {
       setActionLoadingId(null);
     }
@@ -295,9 +291,6 @@ export default function RestaurantsClient({
   };
 
   const newBusinessHref = `/${locale}/dashboard/restaurants/new`;
-  const envAppUrl = (process.env.NEXT_PUBLIC_APP_URL || '').trim().replace(/\/+$/, '');
-  const publicBase =
-    envAppUrl && !/localhost|127\.0\.0\.1/i.test(envAppUrl) ? envAppUrl : 'https://www.buaze.com';
   const attentionCount = totals.needsAttention;
   const statusTabs: TabItem[] = [
     { id: 'active', label: copy.active, count: totals.active },
@@ -320,47 +313,117 @@ export default function RestaurantsClient({
         ? copy.attentionEmptyText
         : copy.emptyText;
 
+  const oneDecimal = (value: number) =>
+    value.toLocaleString(collatorLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const maxDay = Math.max(1, ...rows.flatMap((row) => row.daily ?? []));
+  const compared = isTr ? 'önceki 30 güne göre' : 'vs the 30 days before';
+  const kpis: KpiSpec[] = [
+    {
+      label: isTr ? 'Puan' : 'Ratings',
+      value: number(totals.reviews30d),
+      info: metricInfo('ratings', isTr),
+      change: totals.prevReviews30d > 0 ? describeChange(totals.reviews30d, totals.prevReviews30d, { isTr }) : null,
+      changeNote: totals.prevReviews30d > 0 ? compared : isTr ? 'son 30 günde' : 'in the last 30 days',
+    },
+    {
+      label: isTr ? 'Ortalama puan' : 'Average rating',
+      value: totals.avgRating30d === null ? '—' : oneDecimal(totals.avgRating30d),
+      change: describeRatingChange(totals.avgRating30d, totals.prevAvgRating30d, isTr),
+      changeNote: totals.prevAvgRating30d !== null ? compared : isTr ? 'bütün işletmelerde' : 'across all businesses',
+    },
+    {
+      label: isTr ? 'Okunmamış düşük puan' : 'Unread low ratings',
+      value: number(totals.unread),
+      changeNote: isTr ? '1-3 yıldız, henüz açılmadı' : '1-3 stars, not opened yet',
+    },
+    {
+      label: isTr ? 'İlgi bekleyen işletme' : 'Businesses to look at',
+      value: number(attentionCount),
+      info: isTr
+        ? 'Yorum linki bozuk ya da eksik olan, okunmamış düşük puanı bulunan veya 30 gündür puan gelmeyen işletmeler.'
+        : 'Businesses with a broken or missing review link, an unread low rating, or no rating for 30 days.',
+      changeNote: isTr ? `${number(totals.active)} aktif işletmeden` : `of ${number(totals.active)} active`,
+    },
+  ];
+
   const rating = (value: number | null) =>
     value === null ? (
-      <span className="text-[#A3A3A3]">—</span>
+      <span className="text-[#737373]">—</span>
     ) : (
-      <span className="inline-flex items-center gap-1 tabular-nums">
-        <Star size={12} strokeWidth={0} className="fill-[#F5B400]" aria-hidden="true" />
-        {value.toLocaleString(collatorLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+      <span className="inline-flex items-center gap-1.5 font-medium text-pn-ink">
+        <Star size={14} strokeWidth={0} className="fill-current" aria-hidden="true" />
+        {oneDecimal(value)}
       </span>
     );
 
+  /** Bars of the last 30 days and their total; words when there is nothing. */
+  const activity = (row: PortfolioRow, className: string) => {
+    const daily = row.daily ?? [];
+    if (row.reviews30d === 0) {
+      return (
+        <span className="text-[13px] text-[#737373]">
+          {row.reviewsTotal === 0
+            ? isTr
+              ? 'Henüz puan gelmedi'
+              : 'No ratings yet'
+            : isTr
+              ? '30 gündür puan gelmiyor'
+              : 'No ratings for 30 days'}
+        </span>
+      );
+    }
+    const best = Math.max(...daily);
+    return (
+      <span className="flex items-center gap-3">
+        <DailyBars
+          values={daily}
+          max={maxDay}
+          className={className}
+          label={
+            isTr
+              ? `${row.name}: son 30 günde ${number(row.reviews30d)} puan, en yoğun gün ${number(best)}`
+              : `${row.name}: ${number(row.reviews30d)} ratings in the last 30 days, ${number(best)} on the busiest day`
+          }
+        />
+        <span className="text-[15px] font-medium text-pn-ink">{number(row.reviews30d)}</span>
+      </span>
+    );
+  };
+
+  const lowCell = (row: PortfolioRow) =>
+    row.unread > 0 ? (
+      <Link
+        href={`/${locale}/dashboard/feedbacks?restaurantId=${encodeURIComponent(row.id)}`}
+        className="inline-flex min-h-[32px] items-center whitespace-nowrap rounded-full bg-[#FDECEC] px-3 text-[13px] font-medium text-[#C4271B] transition-colors hover:bg-[#FAD9D7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+      >
+        {isTr ? `${number(row.unread)} okunmamış` : `${number(row.unread)} unread`}
+      </Link>
+    ) : (
+      <span className="text-[13px] text-[#737373]">{isTr ? 'Yok' : 'None'}</span>
+    );
+
   const platformCell = (row: PortfolioRow) => {
-    const { connected, issue, missing } = row.platforms;
-    const href = `/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(row.id)}`;
+    const { connected, issue } = row.platforms;
+    const tone = issue > 0 ? 'text-[#C4271B]' : connected > 0 ? 'text-[#525252]' : 'text-pn-ink';
+    const text =
+      issue > 0
+        ? isTr
+          ? `${issue} link düzeltilmeli`
+          : `${issue} to fix`
+        : connected > 0
+          ? isTr
+            ? `${connected} bağlı`
+            : `${connected} connected`
+          : isTr
+            ? 'Bağla'
+            : 'Connect';
     return (
       <Link
-        href={href}
-        className="inline-flex items-center gap-2.5 rounded-full px-1 py-0.5 text-[13px] text-[#525252] transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
-        aria-label={
-          isTr
-            ? `${row.name} platform linkleri: ${connected} bağlı, ${issue} sorunlu, ${missing} eksik`
-            : `${row.name} platform links: ${connected} connected, ${issue} need attention, ${missing} not added`
-        }
+        href={`/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(row.id)}`}
+        aria-label={isTr ? `${row.name}, platform bağlantıları: ${text}` : `${row.name}, platform links: ${text}`}
+        className={`whitespace-nowrap rounded-[8px] text-[13px] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${tone} ${issue > 0 || connected === 0 ? 'font-medium' : ''}`}
       >
-        <span className={`inline-flex items-center gap-1 tabular-nums ${connected > 0 ? 'text-[#15803D]' : 'text-[#737373]'}`}>
-          <PlatformStateIcon state="connected" size={12} />
-          {connected}
-        </span>
-        {issue > 0 && (
-          <span className="inline-flex items-center gap-1 tabular-nums text-[#991B1B]">
-            <PlatformStateIcon state="issue" size={12} />
-            {issue}
-          </span>
-        )}
-        {/* "Not added" only matters while nothing works yet — a restaurant
-            rarely needs every in-sector platform. */}
-        {missing > 0 && connected === 0 && issue === 0 && (
-          <span className="inline-flex items-center gap-1 tabular-nums text-[#737373]">
-            <PlatformStateIcon state="missing" size={12} />
-            {missing}
-          </span>
-        )}
+        {text}
       </Link>
     );
   };
@@ -368,25 +431,9 @@ export default function RestaurantsClient({
   const statusBadge = (restaurant: Restaurant) =>
     restaurant.suspendedByAdmin ? (
       <Badge kind="danger">{copy.pausedByAdmin}</Badge>
-    ) : restaurant.isActive ? (
-      <Badge kind="ok">{copy.activeStatus}</Badge>
-    ) : (
+    ) : restaurant.isActive ? null : (
       <Badge kind="off">{copy.inactiveStatus}</Badge>
     );
-
-  const reasonsLine = (row: PortfolioRow) => {
-    const reasons = attentionReasons(row).filter((reason) => reason !== 'paused');
-    if (reasons.length === 0) return null;
-    return (
-      <span className="mt-1 flex flex-wrap gap-1">
-        {reasons.map((reason) => (
-          <Badge key={reason} kind={REASON_COPY[reason].kind} dot={false} className="!h-5 !px-1.5 !text-[12px]">
-            {isTr ? REASON_COPY[reason].tr : REASON_COPY[reason].en}
-          </Badge>
-        ))}
-      </span>
-    );
-  };
 
   const rowMenu = (restaurant: Restaurant) => {
     const suspended = restaurant.suspendedByAdmin === true;
@@ -419,7 +466,7 @@ export default function RestaurantsClient({
           {isTr ? 'Müşteri sayfasını aç' : 'Open customer page'}
         </PulseMenuItem>
         <PulseMenuItem icon={<Store size={14} />} onSelect={() => router.push(`/${locale}/dashboard/restaurants/${restaurant.id}`)}>
-          {isTr ? 'İşletme detayı' : 'Business details'}
+          {isTr ? 'İşletme sayfası' : 'Business page'}
         </PulseMenuItem>
         {canMutate && (
           <>
@@ -459,53 +506,63 @@ export default function RestaurantsClient({
     );
   };
 
-  const nameCell = (restaurant: Restaurant, row: PortfolioRow) => (
-    <div className="flex min-w-0 items-start gap-3">
+  const nameCell = (restaurant: Restaurant) => (
+    <div className="flex min-w-0 items-center gap-3">
       <span
         aria-hidden="true"
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[14px] text-[12px] font-medium"
-        style={{ background: restaurant.primaryColor || '#111110', color: readableOn(restaurant.primaryColor || '#111110') }}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[14px] font-medium"
+        style={{ background: restaurant.primaryColor || '#111110', color: avatarInk(restaurant.primaryColor || '#111110') }}
       >
         {restaurant.name.trim().charAt(0).toLocaleUpperCase(collatorLocale)}
       </span>
       <div className="min-w-0">
-        <Link
-          href={`/${locale}/dashboard/restaurants/${restaurant.id}`}
-          className="block truncate text-[14px] font-medium text-pn-ink hover:underline underline-offset-2"
-        >
-          {restaurant.name}
-        </Link>
-        <span className="flex min-w-0 items-center gap-1 text-[12px] text-[#737373]">
-          <span className="truncate">{categoryLabel(restaurant.category)}</span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate tabular-nums text-[12px]">/r/{restaurant.slug}</span>
-          <CopyUrlButton url={`${publicBase}/r/${restaurant.slug}`} locale={locale} className="!h-6 !w-6 shrink-0" />
+        <span className="flex min-w-0 items-center gap-2">
+          <Link
+            href={`/${locale}/dashboard/restaurants/${restaurant.id}`}
+            className="block truncate rounded-[6px] text-[15px] font-medium text-pn-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+          >
+            {restaurant.name}
+          </Link>
+          {statusBadge(restaurant)}
         </span>
-        {reasonsLine(row)}
+        <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{categoryLabel(restaurant.category)}</span>
       </div>
     </div>
   );
 
+  const openButton = (row: PortfolioRow, className = '') => (
+    <button
+      type="button"
+      onClick={() => openDashboard(row.id)}
+      disabled={!row.isActive}
+      title={!row.isActive ? copy.inactiveStatus : undefined}
+      className={`bz-btn-ghost inline-flex min-h-[40px] items-center justify-center whitespace-nowrap text-[14px] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    >
+      {copy.open}
+    </button>
+  );
+
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-2.5 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
-        eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.subtitle}
+        description={rows.length > 0 ? copy.subtitle : undefined}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            {rows.length > 1 && (
-              <Link href={`/${locale}/dashboard/restaurants/report`} className="bz-btn-ghost">
-                {isTr ? 'Şube raporu' : 'Branch report'}
-              </Link>
-            )}
-            {!isTeamMember && (
-              <Link href={newBusinessHref} className="bz-btn-primary">
-                <Plus size={14} strokeWidth={2} />
-                {copy.add}
-              </Link>
-            )}
-          </div>
+          rows.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {rows.length > 1 && (
+                <Link href={`/${locale}/dashboard/restaurants/report`} className="bz-btn-ghost inline-flex min-h-[44px] items-center">
+                  {isTr ? 'Şube raporu' : 'Branch report'}
+                </Link>
+              )}
+              {!isTeamMember && (
+                <Link href={newBusinessHref} className="bz-btn-primary inline-flex min-h-[44px] items-center gap-1.5">
+                  <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                  {copy.add}
+                </Link>
+              )}
+            </div>
+          ) : undefined
         }
       />
 
@@ -515,54 +572,32 @@ export default function RestaurantsClient({
         </AlertBanner>
       )}
 
-      {rows.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
-            label={isTr ? 'Aktif işletme' : 'Active businesses'}
-            value={`${number(totals.active)}/${number(totals.businesses)}`}
-            icon={<Store size={14} />}
+      {/* One business has these numbers on its own dashboard. */}
+      {rows.length > 1 && <AnalyticsKpiGrid kpis={kpis} isTr={isTr} />}
+
+      {showTools && (
+        <div className="flex flex-col gap-3 py-2 lg:flex-row lg:items-center lg:justify-between">
+          <Tabs
+            items={statusTabs}
+            active={statusFilter}
+            onChange={(id) => setStatusFilter(id as StatusFilter)}
+            ariaLabel={isTr ? 'İşletme filtresi' : 'Business filter'}
+            className="overflow-x-auto no-scrollbar"
           />
-          <StatCard
-            label={isTr ? 'Yorum · 30 gün' : 'Reviews · 30 days'}
-            value={number(totals.reviews30d)}
-            icon={<MessageSquareText size={14} />}
-          />
-          <StatCard
-            label={isTr ? 'Ortalama puan · 30 gün' : 'Avg rating · 30 days'}
-            value={totals.avgRating30d === null ? '—' : totals.avgRating30d.toLocaleString(collatorLocale, { minimumFractionDigits: 1 })}
-            icon={<Star size={14} />}
-          />
-          <StatCard
-            label={isTr ? 'Dikkat gereken' : 'Need a look'}
-            value={number(attentionCount)}
-            delta={totals.unread > 0 ? (isTr ? `${number(totals.unread)} bekleyen düşük puan` : `${number(totals.unread)} low ratings waiting`) : undefined}
-            deltaKind="neutral"
-            icon={<AlertTriangle size={14} />}
-          />
+          <div className="relative w-full lg:max-w-xs">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder={copy.search}
+              aria-label={copy.search}
+              className="bz-input"
+              style={{ paddingLeft: 42 }}
+            />
+          </div>
         </div>
       )}
-
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Tabs
-          items={statusTabs}
-          active={statusFilter}
-          onChange={(id) => setStatusFilter(id as StatusFilter)}
-          ariaLabel={isTr ? 'İşletme filtresi' : 'Business filter'}
-          className="overflow-x-auto no-scrollbar"
-        />
-        <div className="relative w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder={copy.search}
-            aria-label={copy.search}
-            className="bz-input"
-            style={{ paddingLeft: 36 }}
-          />
-        </div>
-      </div>
 
       {statusFiltered.length === 0 ? (
         <div className="bz-card">
@@ -572,8 +607,8 @@ export default function RestaurantsClient({
             body={emptyText}
             action={
               statusFilter !== 'passive' && statusFilter !== 'attention' && !isTeamMember ? (
-                <Link href={newBusinessHref} className="bz-btn-primary">
-                  <Plus size={14} strokeWidth={2} />
+                <Link href={newBusinessHref} className="bz-btn-primary inline-flex min-h-[44px] items-center gap-1.5">
+                  <Plus size={16} strokeWidth={2} aria-hidden="true" />
                   {copy.add}
                 </Link>
               ) : undefined
@@ -584,8 +619,8 @@ export default function RestaurantsClient({
         <div className="bz-card">
           <EmptyState
             icon={<Search size={22} />}
-            title={isTr ? 'Sonuç bulunamadı' : 'No results'}
-            body={isTr ? 'Arama kriterlerini değiştirerek tekrar dene.' : 'Try changing the search term.'}
+            title={isTr ? 'Bu adla işletme bulunamadı' : 'No business with that name'}
+            body={isTr ? 'Aramayı kısaltıp tekrar deneyin.' : 'Try a shorter search.'}
           />
         </div>
       ) : (
@@ -596,12 +631,13 @@ export default function RestaurantsClient({
               <thead>
                 <tr>
                   {sortHeader('name', isTr ? 'İşletme' : 'Business')}
-                  <th scope="col">{isTr ? 'Durum' : 'Status'}</th>
-                  {sortHeader('reviews30d', isTr ? 'Yorum (30g)' : 'Reviews (30d)', 'right')}
-                  {sortHeader('rating', isTr ? 'Puan (30g)' : 'Rating (30d)', 'right')}
-                  {sortHeader('unread', isTr ? 'Bekleyen' : 'Waiting', 'right')}
-                  <th scope="col">{isTr ? 'Platformlar' : 'Platforms'}</th>
-                  <th scope="col">{isTr ? 'Son yorum' : 'Last review'}</th>
+                  {sortHeader('reviews30d', isTr ? 'Son 30 günün puanları' : 'Ratings, last 30 days')}
+                  {sortHeader('rating', isTr ? 'Ortalama' : 'Average')}
+                  {sortHeader('unread', isTr ? 'Düşük puan' : 'Low ratings')}
+                  <th scope="col">{isTr ? 'Yorum sayfaları' : 'Review pages'}</th>
+                  <th scope="col" className="hidden xl:table-cell">
+                    {isTr ? 'Son puan' : 'Last rating'}
+                  </th>
                   <th scope="col" className="text-right">
                     <span className="sr-only">{isTr ? 'İşlemler' : 'Actions'}</span>
                   </th>
@@ -612,43 +648,18 @@ export default function RestaurantsClient({
                   const restaurant = byId.get(row.id);
                   if (!restaurant) return null;
                   return (
-                    <tr key={row.id} className={!row.isActive ? 'bg-[#FCFCFC] text-[#737373]' : undefined}>
-                      <td className="max-w-[340px]">{nameCell(restaurant, row)}</td>
-                      <td>{statusBadge(restaurant)}</td>
-                      <td className="text-right tabular-nums">
-                        <span className="font-medium text-pn-ink">{number(row.reviews30d)}</span>
-                        <span className="block text-[12px] text-[#A3A3A3]">
-                          {isTr ? `toplam ${number(row.reviewsTotal)}` : `${number(row.reviewsTotal)} total`}
-                        </span>
-                      </td>
-                      <td className="text-right">{rating(row.avgRating30d)}</td>
-                      <td className="text-right tabular-nums">
-                        {row.unread > 0 ? (
-                          <Link
-                            href={`/${locale}/dashboard/feedbacks?restaurantId=${encodeURIComponent(row.id)}`}
-                            className="font-medium text-[#B45309] hover:underline underline-offset-2"
-                          >
-                            {number(row.unread)}
-                          </Link>
-                        ) : (
-                          <span className="text-[#A3A3A3]">0</span>
-                        )}
-                      </td>
+                    <tr key={row.id} className={!row.isActive ? 'text-[#737373]' : undefined}>
+                      <td className="max-w-[300px]">{nameCell(restaurant)}</td>
+                      <td>{activity(row, 'w-[120px]')}</td>
+                      <td>{rating(row.avgRating30d)}</td>
+                      <td>{lowCell(row)}</td>
                       <td>{platformCell(row)}</td>
-                      <td className="whitespace-nowrap text-[13px] text-[#525252]">
+                      <td className="hidden whitespace-nowrap text-[13px] text-[#525252] xl:table-cell">
                         {row.lastFeedbackAt ? formatRelativeTime(row.lastFeedbackAt, locale, nowMs) : '—'}
                       </td>
-                      <td className="text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openDashboard(row.id)}
-                            disabled={!row.isActive}
-                            title={!row.isActive ? copy.inactiveStatus : undefined}
-                            className="bz-btn-ghost bz-btn-sm whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {copy.open}
-                          </button>
+                      <td>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {openButton(row)}
                           {rowMenu(restaurant)}
                         </div>
                       </td>
@@ -660,57 +671,38 @@ export default function RestaurantsClient({
           </div>
 
           {/* Mobile / tablet cards. */}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden" role="list">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:hidden" role="list">
             {visible.map((row) => {
               const restaurant = byId.get(row.id);
               if (!restaurant) return null;
               return (
-                <li key={row.id} className={`bz-card p-4 ${!row.isActive ? 'bg-[#FCFCFC]' : ''}`}>
-                  <div className="flex items-start justify-between gap-2">
-                    {nameCell(restaurant, row)}
+                <li key={row.id} className="bz-card flex flex-col p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    {nameCell(restaurant)}
                     {rowMenu(restaurant)}
                   </div>
-                  <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-pn-line pt-3 text-[12px]">
-                    <div>
-                      <dt className="text-[#737373]">{isTr ? 'Yorum (30g)' : 'Reviews (30d)'}</dt>
-                      <dd className="mt-0.5 font-medium tabular-nums text-pn-ink">{number(row.reviews30d)}</dd>
+                  <div className="mt-4 flex min-h-[32px] items-center">{activity(row, 'w-[180px]')}</div>
+                  <dl className="mt-4 space-y-2.5 border-t border-pn-line pt-4 text-[14px]">
+                    <div className="flex min-h-[32px] items-center justify-between gap-3">
+                      <dt className="text-[#737373]">{isTr ? 'Ortalama puan' : 'Average rating'}</dt>
+                      <dd>{rating(row.avgRating30d)}</dd>
                     </div>
-                    <div>
-                      <dt className="text-[#737373]">{isTr ? 'Puan' : 'Rating'}</dt>
-                      <dd className="mt-0.5 font-medium text-pn-ink">{rating(row.avgRating30d)}</dd>
+                    <div className="flex min-h-[32px] items-center justify-between gap-3">
+                      <dt className="text-[#737373]">{isTr ? 'Düşük puan' : 'Low ratings'}</dt>
+                      <dd>{lowCell(row)}</dd>
                     </div>
-                    <div>
-                      <dt className="text-[#737373]">{isTr ? 'Bekleyen' : 'Waiting'}</dt>
-                      <dd className={`mt-0.5 font-medium tabular-nums ${row.unread > 0 ? 'text-[#B45309]' : 'text-pn-ink'}`}>
-                        {number(row.unread)}
-                      </dd>
+                    <div className="flex min-h-[32px] items-center justify-between gap-3">
+                      <dt className="text-[#737373]">{isTr ? 'Yorum sayfaları' : 'Review pages'}</dt>
+                      <dd>{platformCell(row)}</dd>
                     </div>
                   </dl>
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      {statusBadge(restaurant)}
-                      {platformCell(row)}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openDashboard(row.id)}
-                      disabled={!row.isActive}
-                      className="bz-btn-primary bz-btn-sm shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copy.open}
-                    </button>
-                  </div>
+                  {openButton(row, 'mt-4 min-h-[44px] w-full')}
                 </li>
               );
             })}
           </ul>
-          {statusFilter === 'passive' && canMutate && (
-            <p className="text-[12px] text-[#737373]">
-              {isTr
-                ? 'Bir işletmeyi yeniden açmak için satırdaki ••• menüsünden "Aktifleştir"i seç.'
-                : 'To reopen a business, choose "Reactivate" from the row ••• menu.'}
-              {visible.some((row) => byId.get(row.id)?.suspendedByAdmin) ? ` ${suspendedByAdminMessage(locale)}` : ''}
-            </p>
+          {statusFilter === 'passive' && visible.some((row) => byId.get(row.id)?.suspendedByAdmin) && (
+            <p className="px-1 text-[13px] leading-[1.5] text-[#737373]">{suspendedByAdminMessage(locale)}</p>
           )}
         </>
       )}

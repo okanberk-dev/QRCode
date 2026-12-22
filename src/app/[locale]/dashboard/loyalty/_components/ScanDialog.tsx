@@ -177,7 +177,7 @@ export default function ScanDialog({
             {!ready && !found && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
                 <Loader2 size={22} className="animate-spin" aria-hidden="true" />
-                <p className="text-[13px] opacity-80">{tr ? 'Kamera açılıyor…' : 'Opening the camera…'}</p>
+                <p className="text-[13px] opacity-80">{tr ? 'Kamera açılıyor' : 'Opening the camera'}</p>
               </div>
             )}
 

@@ -250,7 +250,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
                     <span className="block truncate text-[14px] font-medium text-pn-ink">{m.name || (tr ? 'İsimsiz üye' : 'Unnamed')}</span>
                     <span className="text-[12px] text-[#737373]">
                       {formatMemberCode(m.code)}
-                      {m.phoneMasked ? ` · ${m.phoneMasked}` : ''}
+                      {m.phoneMasked ? `, ${m.phoneMasked}` : ''}
                     </span>
                   </span>
                   <span className="shrink-0 text-[13px] font-medium tabular-nums">{m.balance}</span>

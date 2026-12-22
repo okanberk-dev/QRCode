@@ -2,15 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  ExternalLink,
-  Loader2,
-  MapPin,
-  MessageSquareText,
-  RefreshCw,
-} from "lucide-react";
+import { CheckCircle2, ChevronRight, ExternalLink, Loader2, MapPin, RefreshCw } from "lucide-react";
 import { AlertBanner } from "@/components/ui";
 import { GoogleConnectFlashBanner } from "@/components/dashboard/google/GoogleConnectFlashBanner";
 import { PlacesBusinessPicker } from "@/components/dashboard/google/PlacesBusinessPicker";
@@ -18,6 +10,7 @@ import { ownerBodyMessage, type PlacesPickerRestaurant } from "@/components/dash
 import { ownerGoogleMessage } from "@/lib/google-owner-copy";
 import { resolveRestaurantPlaceId } from "@/lib/google-places";
 import { PlatformCard } from "@/components/dashboard/platforms/PlatformCard";
+import { formatRelativeTime } from "@/lib/platform-link-status";
 
 interface RestaurantData {
   id: string;
@@ -56,26 +49,6 @@ interface GoogleStatus {
   syncedAt: string | null;
 }
 
-// Locations endpoint'inin döndürdüğü cache metadata. Backend
-// "source: cache | google | empty" + cacheAgeSeconds + warning ile
-// nereden geldiğini bildirir; UI bu bilgiye göre rozet (cached) ve
-// auto-retry davranışı uygular (CLAUDE.md §5.1 quota strategy).
-type LocationSource = 'cache' | 'google' | 'empty';
-
-function formatRelativeTime(syncedAt: string | null, isTr: boolean): string | null {
-  if (!syncedAt) return null;
-  const ts = Date.parse(syncedAt);
-  if (!Number.isFinite(ts)) return null;
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 60) return isTr ? 'az önce' : 'just now';
-  const min = Math.floor(diffSec / 60);
-  if (min < 60) return isTr ? `${min} dk önce` : `${min} min ago`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return isTr ? `${hr} sa önce` : `${hr} h ago`;
-  const days = Math.floor(hr / 24);
-  return isTr ? `${days} gün önce` : `${days}d ago`;
-}
-
 interface GoogleLocation {
   accountName: string;
   accountId: string;
@@ -108,10 +81,6 @@ export function GoogleBusinessIntegrationPanel({
   // §38.238 — Google Cloud kotası 0 (API provision edilmemiş). Geçici
   // rate-limit'ten ayrı tutulur: kalıcı, owner tarafında yapılacak bir şey yok.
   const [apiNotProvisioned, setApiNotProvisioned] = useState(false);
-  // Backend cache mı yoksa fresh Google API mı? Owner'a sync rozet ile
-  // göster (CLAUDE.md §5.1 quota strategy — kullanıcı kaybolan kontrol
-  // hissini "Son sync: 2 dk önce" rozetiyle geri kazansın).
-  const [locationsSource, setLocationsSource] = useState<LocationSource | null>(null);
   // Auto-retry guard: backend "X saniye sonra" diyince countdown 0'a
   // gelince tek seferlik otomatik refresh tetiklensin. Sonsuz loop'tan
   // korunmak için tek-seferlik flag tutulur.
@@ -169,9 +138,17 @@ export function GoogleBusinessIntegrationPanel({
     ],
   );
   const linked = resolveRestaurantPlaceId(pickerRestaurant) !== null;
+  // A chosen listing is one line; the search opens again only on request.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => setSearchOpen(false), [restaurant.id]);
 
   const selectedLocation = status?.selectedLocation ?? null;
   const reviewManagementEnabled = status?.googleReviewManagementEnabled === true;
+  // Replying needs the Google account and is not open for every business. The
+  // owner sees that half only when there is something to do in it; the admin
+  // hub (no `profileHref`) also shows why it is closed.
+  const adminView = profileHref === null;
+  const showReplies = status !== null && (adminView || (reviewManagementEnabled && status.oauthConfigured));
 
   const loadStatus = async () => {
     try {
@@ -250,7 +227,6 @@ export function GoogleBusinessIntegrationPanel({
         const notProvisioned = data.warning === 'GOOGLE_API_NOT_PROVISIONED';
         setApiNotProvisioned(notProvisioned);
         setLocations(data.locations ?? []);
-        setLocationsSource(data.source ?? null);
         // Mapped by the machine `warning`: the route's own `message` is never shown.
         setLocationsNotice(ownerGoogleMessage(data.warning, locale));
         const retryAfter = notProvisioned
@@ -288,7 +264,6 @@ export function GoogleBusinessIntegrationPanel({
         return;
       }
       setLocations(data.locations ?? []);
-      setLocationsSource(data.source ?? null);
       setStatus((prev) => ({
         googleReviewManagementEnabled: prev?.googleReviewManagementEnabled ?? true,
         placesConfigured: prev?.placesConfigured ?? true,
@@ -365,12 +340,13 @@ export function GoogleBusinessIntegrationPanel({
   return (
     <PlatformCard
       titleId={`google-business-${restaurant.id}`}
-      icon={<MessageSquareText size={18} />}
-      title={isTr ? "Google işletme bağlantısı" : "Google Business connection"}
+      title={isTr ? "Google'daki işletmeniz" : "Your business on Google"}
       description={
-        isTr
-          ? "İşletmeyi Google'da bul, yorum linkini otomatik üret ve Google İşletme Profili bağlıysa gelen Google yorumlarını yönet."
-          : "Find the business on Google, generate the review link, and manage Google reviews when Business Profile is connected."
+        linked
+          ? undefined
+          : isTr
+            ? "Adıyla arayıp seçin; yorum yazma linki kendiliğinden bağlanır."
+            : "Search by name and pick it; the review link is connected for you."
       }
     >
       <div className="space-y-5">
@@ -378,7 +354,35 @@ export function GoogleBusinessIntegrationPanel({
             returnTo'su; callback success/failure'i burada da görünür. */}
         <GoogleConnectFlashBanner locale={locale} />
 
-        <div>
+        {linked && !searchOpen ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex min-w-0 items-start gap-2.5 text-[14px] leading-[1.55] text-[#525252]">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#23863A]" aria-hidden="true" />
+              <span>
+                {isTr
+                  ? "Google kaydınız seçili. Yüksek puan veren müşteriye bu kaydın yorum yazma sayfası açılır."
+                  : "Your Google listing is selected. After a high rating its review page opens for the customer."}
+              </span>
+            </p>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+              {profileHref && (
+                <Link
+                  href={profileHref}
+                  className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
+                >
+                  {isTr ? "Puanını gör" : "See its rating"}
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
+              >
+                {isTr ? "Başka kayıt seç" : "Pick another"}
+              </button>
+            </div>
+          </div>
+        ) : (
           <PlacesBusinessPicker
             restaurant={pickerRestaurant}
             restaurants={[pickerRestaurant]}
@@ -387,35 +391,29 @@ export function GoogleBusinessIntegrationPanel({
             // Settings / platform / admin pages never start a billed search on
             // their own — only the Google Reviews page does.
             autoSearch={false}
-            onSelected={(placeId, _name, result) =>
+            autoFocus={searchOpen}
+            onSelected={(placeId, _name, result) => {
+              setSearchOpen(false);
               onGoogleLinkSelected({
                 googlePlaceId: result.restaurant?.googlePlaceId ?? placeId,
                 googleReviewUrl: result.restaurant?.googleReviewUrl ?? null,
                 googleEnabled: true,
-              })
-            }
+              });
+            }}
           />
-          {profileHref && linked && (
-            <Link
-              href={profileHref}
-              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[14px] font-medium text-pn-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-            >
-              {isTr ? "Puanını ve profil eksiklerini gör" : "See your rating and profile gaps"}
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-          )}
-        </div>
+        )}
 
+        {showReplies && (
         <div className="border-t border-pn-line pt-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <div className="text-[16px] font-medium leading-6 text-pn-ink">
-                {isTr ? "Google İşletme Profili yorumları" : "Google Business Profile reviews"}
-              </div>
+              <h3 className="text-[16px] font-medium leading-6 text-pn-ink">
+                {isTr ? "Google yorumlarını yanıtlama" : "Replying to Google reviews"}
+              </h3>
               <p className="mt-1 max-w-[680px] text-[13px] leading-relaxed text-[#737373]">
                 {isTr
-                  ? "Yorumları çekmek ve cevap yazmak için işletmenin Google hesabıyla bağlanması gerekir. Hesap, ilgili Google İşletme Profili konumunda sahip veya yönetici olmalı."
-                  : "Fetching and replying to reviews requires connecting the business Google account. The account must be an owner or manager of the selected Business Profile location."}
+                  ? "Yorumları buradan okuyup yanıtlamak için işletmenin Google hesabıyla bağlanın. Hesap, Google İşletme Profili'nin sahibi ya da yöneticisi olmalı."
+                  : "Connect the business's Google account to read and answer reviews here. It must be an owner or manager of the Google Business Profile."}
               </p>
             </div>
             {reviewManagementEnabled && status?.connected ? (
@@ -426,12 +424,12 @@ export function GoogleBusinessIntegrationPanel({
             ) : null}
           </div>
 
-          {status && !reviewManagementEnabled && (
+          {!reviewManagementEnabled && (
             <div className="mt-4">
               <AlertBanner kind="warn">
                 {isTr
-                  ? `${ownerGoogleMessage("reply_plan_off", locale)} İşletmeni Google'da bulma ve yorum linki çalışmaya devam eder; yorumları okuma, Pulse AI ile yanıt hazırlama ve Google'a yanıt gönderme açılana kadar pasif kalır.`
-                  : `${ownerGoogleMessage("reply_plan_off", locale)} Finding your business on Google and the review link keep working; reading reviews, Pulse AI drafts and sending replies to Google stay inactive until it is enabled.`}
+                  ? `${ownerGoogleMessage("reply_plan_off", locale)} Yorum linki çalışmaya devam eder.`
+                  : `${ownerGoogleMessage("reply_plan_off", locale)} The review link keeps working.`}
               </AlertBanner>
             </div>
           )}
@@ -489,13 +487,13 @@ export function GoogleBusinessIntegrationPanel({
                     disabled={locationsLoading || (locationsRetryAfter !== null && locationsRetryAfter > 0)}
                     title={
                       status?.syncedAt
-                        ? `${isTr ? 'Son senkron' : 'Last sync'}: ${formatRelativeTime(status.syncedAt, isTr)}`
+                        ? `${isTr ? 'Son senkron' : 'Last sync'}: ${formatRelativeTime(status.syncedAt, locale, Date.now())}`
                         : undefined
                     }
                   >
                     {locationsLoading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
                     {locationsRetryAfter !== null && locationsRetryAfter > 0
-                      ? `${locationsRetryAfter}s`
+                      ? isTr ? `${locationsRetryAfter} sn` : `${locationsRetryAfter}s`
                       : isTr
                         ? "Konumları yenile"
                         : "Refresh locations"}
@@ -530,20 +528,15 @@ export function GoogleBusinessIntegrationPanel({
                     {apiNotProvisioned
                       ? ownerGoogleMessage('reply_connected_not_provisioned', locale)
                       : isTr
-                        ? 'Bu Google hesabında yönettiğin bir İşletme Profili görünmüyor. İşletmen farklı bir Google hesabında olabilir; o hesapla bağlanmayı dene.'
-                        : "We can't see a Business Profile you manage on this Google account. Your business may live on a different Google account; try connecting with that one."}
+                        ? 'Bu Google hesabında yönettiğiniz bir İşletme Profili görünmüyor. İşletmeniz başka bir Google hesabındaysa o hesapla bağlanın.'
+                        : "This Google account does not manage a Business Profile we can see. If your business is on another Google account, connect with that one."}
                   </p>
                 </div>
               )}
 
               {locations.length > 0 && status?.syncedAt && (
                 <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#737373]">
-                  {isTr ? 'Son senkron' : 'Last sync'}: {formatRelativeTime(status.syncedAt, isTr)}
-                  {locationsSource === 'cache' && (
-                    <span className="inline-flex h-6 items-center rounded-full bg-pn-canvas px-2.5 text-[12px] font-medium text-[#525252]">
-                      {isTr ? 'Önbellek' : 'Cached'}
-                    </span>
-                  )}
+                  {isTr ? 'Son senkron' : 'Last sync'}: {formatRelativeTime(status.syncedAt, locale, Date.now())}
                 </div>
               )}
 
@@ -572,7 +565,7 @@ export function GoogleBusinessIntegrationPanel({
                         aria-hidden="true"
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
                       >
-                        <ArrowUpRight size={17} />
+                        <ChevronRight size={17} />
                       </span>
                     </button>
                   ))}
@@ -583,21 +576,21 @@ export function GoogleBusinessIntegrationPanel({
                 <div className="flex flex-col gap-3 rounded-[18px] bg-pn-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-[600px] text-[13px] leading-[1.55] text-[#000000]">
                     {isTr
-                      ? "Google Business Profile hesabınızdaki yorumları okumak, AI ile yanıt taslağı oluşturmak ve doğrudan Google üzerinden yanıtlamak için yeni Google Yorumları sayfasına gidebilirsiniz."
-                      : "You can go to the new Google Reviews page to read reviews, generate AI reply drafts, and publish replies directly to Google."}
+                      ? "Konumunuz bağlı. Google yorumlarını Yorumlar sayfasından okuyup yanıtlarsınız."
+                      : "Your location is connected. Read and answer Google reviews on the Reviews page."}
                   </p>
                   <a
                     href={`/${locale}/dashboard/google-reviews?restaurantId=${restaurant.id}`}
                     className="bz-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 text-[14px]"
                   >
-                    <ExternalLink size={15} />
-                    {isTr ? "Google Yorumlarına Git" : "Go to Google Reviews"}
+                    {isTr ? "Google yorumlarını aç" : "Open Google reviews"}
                   </a>
                 </div>
               )}
             </div>
           )}
         </div>
+        )}
       </div>
     </PlatformCard>
   );

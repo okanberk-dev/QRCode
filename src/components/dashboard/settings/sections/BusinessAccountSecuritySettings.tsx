@@ -215,8 +215,8 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
         // account-deletion flow).
         setPwSuccess(
           isTr
-            ? "Şifren güncellendi. Güvenlik için tüm oturumlar kapatıldı — girişe yönlendiriliyorsun."
-            : "Your password was updated. All sessions were signed out for security — redirecting you to sign in.",
+            ? "Şifreniz güncellendi. Güvenlik için tüm oturumlar kapatıldı, giriş sayfasına yönlendiriliyorsunuz."
+            : "Your password was updated. All sessions were signed out for security. Redirecting you to sign in.",
         );
         setCurrentPassword("");
         setNewPassword("");
@@ -240,7 +240,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
         title={isTr ? "Şifre değiştir" : "Change password"}
         description={
           isTr
-            ? "Mevcut şifren ile yeni şifreni doğrula. Yeni şifre en az 8 karakter olmalı."
+            ? "Yeni şifrenizi mevcut şifrenizle doğrulayın. Yeni şifre en az 8 karakter olmalı."
             : "Confirm your current password to set a new one (min. 8 characters)."
         }
       >
@@ -311,10 +311,10 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
         description={
           sessionsSummary && sessionsSummary.count > 0
             ? isTr
-              ? `${sessionsSummary.count} cihaz · ${sessionsSummary.devices.join(", ")}`
-              : `${sessionsSummary.count} devices · ${sessionsSummary.devices.join(", ")}`
+              ? `${sessionsSummary.count} cihaz: ${sessionsSummary.devices.join(", ")}`
+              : `${sessionsSummary.count} devices: ${sessionsSummary.devices.join(", ")}`
             : isTr
-              ? "Hesabına bağlı tüm oturumları görüntüle ve gerekirse sonlandır."
+              ? "Hesabınıza bağlı tüm oturumları görüntüleyin ve gerekirse sonlandırın."
               : "View all sessions linked to your account, revoke if needed."
         }
       >
@@ -379,7 +379,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-[13px] font-medium text-pn-ink">
-                          {ua.device} · {ua.browser}
+                          {ua.device}, {ua.browser}
                         </span>
                         {s.isCurrent && (
                           <span className="text-[13px] font-medium inline-flex items-center gap-1 rounded-full border border-pn-accent bg-pn-accent-soft px-1.5 py-0.5 text-[12px] text-pn-ink">
@@ -389,7 +389,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
                         )}
                       </div>
                       <div className="tabular-nums text-[12px] text-[#737373] tabular-nums mt-0.5">
-                        {s.ipAddress ?? '—'} · {relativeTime(s.lastSeenAt, isTr)}
+                        {relativeTime(s.lastSeenAt, isTr)}, IP: {s.ipAddress ?? '—'}
                       </div>
                     </div>
                     {!s.isCurrent && (

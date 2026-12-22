@@ -32,7 +32,8 @@ test('buildPendingTasks: platform task only when Google sync failing', () => {
   assert.equal(tasks.length, 1);
   assert.equal(tasks[0].type, 'platform');
   assert.equal(tasks[0].severity, 'medium');
-  assert.match(tasks[0].title, /Google bağlantı sorunu/);
+  assert.match(tasks[0].title, /Google yorum bağlantısı açılmıyor/);
+  assert.match(tasks[0].meta ?? '', /^Son kontrol /);
 });
 
 test('buildPendingTasks: reminder task only when churned > 0', () => {
@@ -79,7 +80,7 @@ test('buildPendingTasks: locale EN', () => {
     isTr: false,
   });
   assert.match(tasks[0].title, /5 reviews awaiting reply/);
-  assert.match(tasks[1].title, /Google connection problem/);
+  assert.match(tasks[1].title, /Google review link does not open/);
   assert.match(tasks[2].title, /3 customers haven't returned/);
 });
 
@@ -100,6 +101,7 @@ test('buildPendingTasks: href format type-prefixed', () => {
     churnedCustomers: { count: 1 },
   });
   assert.match(tasks[0].href, /\/dashboard\/feedbacks/);
-  assert.match(tasks[1].href, /\/dashboard\/google-reviews/);
+  // The failing check is about the review link: fixed on the Google platform page.
+  assert.equal(tasks[1].href, '/tr/dashboard/platforms/google');
   assert.match(tasks[2].href, /\/dashboard\/customers/);
 });

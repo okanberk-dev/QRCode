@@ -81,7 +81,7 @@ export function PanelPushCard({ locale }: { locale: Locale }) {
             {tr ? 'Telefon ve tarayıcı bildirimleri' : 'Phone and browser notifications'}
           </h3>
           <p className={`mt-1 text-[13px] leading-[1.55] ${state === 'error' ? 'text-[#D92D20]' : 'text-[#525252]'}`}>
-            {state === 'checking' ? (tr ? 'Kontrol ediliyor…' : 'Checking…') : stateText(state, tr)}
+            {state === 'checking' ? (tr ? 'Kontrol ediliyor' : 'Checking') : stateText(state, tr)}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -220,7 +220,7 @@ export function PanelPushPrompt({ locale, className = '' }: { locale: Locale; cl
       ) : (
         <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-[#737373]">
           <Share size={13} aria-hidden="true" />
-          {tr ? 'Paylaş → Ana Ekrana Ekle' : 'Share → Add to Home Screen'}
+          {tr ? 'Önce Paylaş, sonra Ana Ekrana Ekle' : 'Share, then Add to Home Screen'}
         </p>
       )}
     </section>

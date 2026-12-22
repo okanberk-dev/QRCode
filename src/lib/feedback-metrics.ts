@@ -304,9 +304,9 @@ export function combinedReplyRate(parts: Array<{ replied: number; total: number 
   return (replied / total) * 100;
 }
 
-/** "%0 olumlu · %100 olumsuz" style text for topic sentiment. */
+/** "%0 olumlu, %100 olumsuz" style text for topic sentiment. */
 export function topicSentimentText(pos: number, neg: number, isTr: boolean): string {
-  return isTr ? `%${pos} olumlu · %${neg} olumsuz` : `${pos}% positive · ${neg}% negative`;
+  return isTr ? `%${pos} olumlu, %${neg} olumsuz` : `${pos}% positive, ${neg}% negative`;
 }
 
 /** Topics mentioned fewer times than this are shown faded as "az veri". */

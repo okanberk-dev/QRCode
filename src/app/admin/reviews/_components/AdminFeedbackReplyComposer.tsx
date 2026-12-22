@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Loader2, Mail, RotateCw, Send, Sparkles } from 'lucide-react';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
+import { ReplyToneSelect } from '@/components/reply/ReplyToneSelect';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone } from './types';
 
 /** API limit for a reply body (`/api/feedback/[id]/reply` → body_too_long). */
@@ -112,25 +113,7 @@ export function AdminPulseAiCard({
               ? 'Taslak oluştur'
               : 'Generate draft'}
         </button>
-        <select
-          value={aiTone}
-          onChange={(e) => setAiTone(e.target.value as AiTone)}
-          disabled={suggesting}
-          aria-label={isTr ? 'Pulse AI yanıt tonu' : 'Pulse AI reply tone'}
-          /* Native select as a white pill on the light green AI panel (owner
-             parity). 16px + 44px on mobile (iOS zoom, touch target). */
-          className="min-h-[44px] w-full cursor-pointer rounded-full border-0 bg-white px-4 py-2 text-[16px] font-medium text-pn-ink outline-none transition-colors duration-200 hover:bg-[#F6F6F6] focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 sm:min-h-10 sm:w-auto sm:py-0 sm:text-[13px]"
-        >
-          <option value="warm" className="text-pn-ink">
-            {isTr ? 'Ton: Samimi' : 'Tone: Warm'}
-          </option>
-          <option value="formal" className="text-pn-ink">
-            {isTr ? 'Ton: Resmi' : 'Tone: Formal'}
-          </option>
-          <option value="apologetic" className="text-pn-ink">
-            {isTr ? 'Ton: Özür' : 'Tone: Apologetic'}
-          </option>
-        </select>
+        <ReplyToneSelect value={aiTone} onChange={setAiTone} disabled={suggesting} isTr={isTr} />
       </div>
     </div>
   );

@@ -77,12 +77,12 @@ export const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'hotel',
     tr: {
-      label: 'Otel · Oda Servisi',
+      label: 'Otel Oda Servisi',
       hint: '24 saat oda menüsü',
       categories: ['Kahvaltı', 'Sandviçler', 'Ana Yemekler', 'Tatlılar', 'İçecekler', 'Gece Menüsü'],
     },
     en: {
-      label: 'Hotel · Room Service',
+      label: 'Hotel Room Service',
       hint: '24-hour in-room menu',
       categories: ['Breakfast', 'Sandwiches', 'Mains', 'Desserts', 'Beverages', 'Late Night'],
     },

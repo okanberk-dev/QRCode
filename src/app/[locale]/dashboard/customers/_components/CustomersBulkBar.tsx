@@ -167,7 +167,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
     askConfirm({
       title: isTr ? 'Müşteri arşivle' : 'Archive customers',
       body: isTr
-        ? `${count} müşteri arşivlenecek ve listeden gizlenecek. "Arşiv" düğmesiyle yeniden görebilirsin.`
+        ? `${count} müşteri arşivlenecek ve listeden gizlenecek. "Arşiv" düğmesiyle yeniden görebilirsiniz.`
         : `Archive ${count} customer${count === 1 ? '' : 's'}? They'll be hidden from the list; use the "Archived" button to see them again.`,
       confirmLabel: isTr ? 'Arşivle' : 'Archive',
       variant: 'default',
@@ -224,8 +224,8 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
       setNotice({
         tone: 'success',
         text: isTr
-          ? `${body.processed ?? 0} müşteri segmenti güncellendi.`
-          : `${body.processed ?? 0} customer segment${body.processed === 1 ? '' : 's'} updated.`,
+          ? `${body.processed ?? 0} müşterinin grubu güncellendi.`
+          : `${body.processed ?? 0} customer${body.processed === 1 ? '' : 's'} moved to the new group.`,
       });
       clearSelection();
       router.refresh();
@@ -243,7 +243,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
       {count > 0 && (
         <PanelSelectionBar
           count={count}
-          label={isTr ? 'MÜŞTERİ SEÇİLDİ' : 'CUSTOMERS SELECTED'}
+          label={isTr ? 'müşteri seçildi' : 'customers selected'}
           countLocale={isTr ? 'tr-TR' : 'en-US'}
           ariaLabel={isTr ? 'Toplu müşteri işlemleri' : 'Bulk customer actions'}
           clearLabel={isTr ? 'Seçimi temizle' : 'Clear selection'}
@@ -344,8 +344,8 @@ function SegmentPickerModal({
       <div className="space-y-3">
         <p className="text-[13px] text-[#525252]">
           {isTr
-            ? `${count} müşteri için manuel segment ataması yapılır. Otomatik segment yerine bu değer gösterilir.`
-            : `Manual segment for ${count} customer${count === 1 ? '' : 's'}. Replaces the auto-derived segment.`}
+            ? `Seçtiğiniz ${count} müşteri bu gruba alınır. Bizim önerdiğimiz grup yerine sizin seçiminiz görünür.`
+            : `The ${count} ${count === 1 ? 'customer' : 'customers'} you selected ${count === 1 ? 'moves' : 'move'} to this group. Your choice is shown instead of the suggested one.`}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {SEGMENT_OPTIONS.map((opt) => (

@@ -154,9 +154,8 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
   const scopedIds = await getScopedRestaurantIds(actor);
   if (scopedIds === null || scopedIds.length === 0) {
     return (
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8 space-y-6">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-6">
         <PageHeader
-          titleScale="compact"
           title={isTr ? 'Müşteriler' : 'Customers'}
           description={
             isTr
@@ -167,10 +166,10 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
         <div className="bz-card p-10">
           <EmptyState
             icon={<Users size={22} strokeWidth={1.5} />}
-            title={isTr ? 'Henüz işletmen yok' : 'No business yet'}
+            title={isTr ? 'Henüz işletmeniz yok' : 'No business yet'}
             body={
               isTr
-                ? 'Önce bir işletme ekle, müşteriler buraya yorum bıraktıkça otomatik görünür.'
+                ? 'Önce bir işletme ekleyin; müşteriler yorum bıraktıkça burada otomatik görünür.'
                 : 'Add a business first; customers appear here as reviews come in.'
             }
             action={
@@ -478,15 +477,14 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
   const showBusinessName = !restaurantIdParam;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8 space-y-6">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-6">
       <PageHeader
         /* §38.66 — dense list page: compact title. §49 — no eyebrow (the
            topbar breadcrumb already says where we are). */
-        titleScale="compact"
         title={isTr ? 'Müşteriler' : 'Customers'}
         description={
           isTr
-            ? 'Yorum bırakan müşterilerle e-posta veya telefonla iletişime geç.'
+            ? 'Yorum bırakan müşterilerle e-posta veya telefonla iletişime geçin.'
             : 'Reach customers who left a review by email or phone.'
         }
         actions={
@@ -510,7 +508,7 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
       {truncated && !errored && (
         <AlertBanner kind="warn">
           {isTr
-            ? `Çok fazla müşteri var; yalnızca ilk ${MAX_AGGREGATE_ROWS.toLocaleString('tr-TR')} kayıt gösteriliyor. Daha kısa bir dönem seçebilirsin.`
+            ? `Çok fazla müşteri var; yalnızca ilk ${MAX_AGGREGATE_ROWS.toLocaleString('tr-TR')} kayıt gösteriliyor. Daha kısa bir dönem seçebilirsiniz.`
             : `Too many customers; showing the first ${MAX_AGGREGATE_ROWS.toLocaleString('en-US')} records. Pick a shorter period to narrow it down.`}
         </AlertBanner>
       )}
@@ -582,8 +580,8 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
           delta={
             atRiskCount > 0
               ? isTr
-                ? `${riskCount} risk · ${churnedCount} kayıp`
-                : `${riskCount} at risk · ${churnedCount} churned`
+                ? `${riskCount} risk, ${churnedCount} kayıp`
+                : `${riskCount} at risk, ${churnedCount} churned`
               : null
           }
           deltaKind="neutral"
@@ -612,7 +610,7 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
             body={
               hasFilter
                 ? isTr
-                  ? 'Dönemi genişletmeyi ya da filtreleri temizlemeyi dene.'
+                  ? 'Dönemi genişletmeyi ya da filtreleri temizlemeyi deneyin.'
                   : 'Try a longer period or clear the filters.'
                 : isTr
                   ? 'İletişim bilgisi bırakarak yorum yapan müşteriler burada görünür.'
@@ -719,7 +717,7 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
                               <div className="text-[12px] text-[#737373] truncate">
                                 {[showBusinessName ? r.restaurant_name : null, r.branch]
                                   .filter(Boolean)
-                                  .join(' · ')}
+                                  .join(', ')}
                               </div>
                             )}
                           </div>
@@ -783,7 +781,7 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
               const displayName = r.name || (isTr ? 'Anonim' : 'Anonymous');
               const subline = [r.email || r.phone, showBusinessName ? r.restaurant_name : null, r.branch]
                 .filter(Boolean)
-                .join(' · ');
+                .join(', ');
               return (
                 <div
                   key={detailKey}
@@ -829,9 +827,9 @@ export default async function OwnerCustomersPage({ params, searchParams }: PageP
                       </div>
                       <div className="mt-2 text-[12px] text-[#737373]">
                         {r.feedback_count} {isTr ? 'yorum' : r.feedback_count === 1 ? 'review' : 'reviews'}
-                        {' · '}
+                        {', '}
                         {r.last_channel}
-                        {' · '}
+                        {', '}
                         {fmtDate(r.last_at)}
                       </div>
                     </div>

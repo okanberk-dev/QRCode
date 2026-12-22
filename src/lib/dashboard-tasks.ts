@@ -77,21 +77,21 @@ const COPY = {
     replyTitle: (n: number) => `${n} geri bildirim yanıtsız`,
     replyMeta: (when: string) => `en eski ${when}`,
     replyMetaNoTime: 'Yanıt bekliyor',
-    platformTitle: 'Google bağlantı sorunu',
-    platformMeta: (when: string) => when,
-    platformMetaNow: 'az önce',
-    reminderTitle: (n: number) => `${n} müşteri 30 gündür geri gelmedi`,
-    reminderMeta: 'Geri kazanma fırsatı',
+    platformTitle: 'Google yorum bağlantısı açılmıyor',
+    platformMeta: (when: string) => `Son kontrol ${when}`,
+    platformMetaNow: 'Son kontrol az önce',
+    reminderTitle: (n: number) => `${n} müşteri 30 gündür gelmedi`,
+    reminderMeta: 'Daha önce en az iki kez puan verdiler',
   },
   en: {
     replyTitle: (n: number) => `${n} reviews awaiting reply`,
     replyMeta: (when: string) => `oldest ${when}`,
     replyMetaNoTime: 'Reply pending',
-    platformTitle: 'Google connection problem',
-    platformMeta: (when: string) => when,
-    platformMetaNow: 'just now',
+    platformTitle: 'Google review link does not open',
+    platformMeta: (when: string) => `Last checked ${when}`,
+    platformMetaNow: 'Last checked just now',
     reminderTitle: (n: number) => `${n} customers haven't returned in 30 days`,
-    reminderMeta: 'Win-back opportunity',
+    reminderMeta: 'They rated you at least twice before',
   },
 } as const;
 
@@ -99,16 +99,16 @@ const COPY = {
 // Helper saf kalır — formatDistanceToNowStrict çağrısı caller-side yapılabilir,
 // ama test'te deterministik olsun diye burada inline. Locale-aware kısa format.
 
-function formatRelative(date: Date | null, now: Date, isTr: boolean): string {
+export function formatRelative(date: Date | null, now: Date, isTr: boolean): string {
   if (!date) return isTr ? 'bilinmiyor' : 'unknown';
   const diffMs = now.getTime() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return isTr ? 'az önce' : 'just now';
-  if (diffMin < 60) return isTr ? `${diffMin} dk önce` : `${diffMin}m ago`;
+  if (diffMin < 60) return isTr ? `${diffMin} dakika önce` : `${diffMin} min ago`;
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return isTr ? `${diffH} sa önce` : `${diffH}h ago`;
+  if (diffH < 24) return isTr ? `${diffH} saat önce` : `${diffH} ${diffH === 1 ? 'hour' : 'hours'} ago`;
   const diffD = Math.floor(diffH / 24);
-  return isTr ? `${diffD} gün önce` : `${diffD}d ago`;
+  return isTr ? `${diffD} gün önce` : `${diffD} ${diffD === 1 ? 'day' : 'days'} ago`;
 }
 
 // ---- Public helper ----
@@ -158,7 +158,9 @@ export function buildPendingTasks({
       severity: 'medium',
       title: c.platformTitle,
       meta: checkedRel ? c.platformMeta(checkedRel) : c.platformMetaNow,
-      href: `${lp}/dashboard/google-reviews`,
+      // The link itself is fixed on its platform page (this check is about
+      // the review link, not the Google account connection).
+      href: `${lp}/dashboard/platforms/google`,
     });
   }
 

@@ -91,15 +91,15 @@ type ReplyIntro = 'full' | 'connect' | 'info';
 
 const REPLY_INTRO: Record<ReplyIntro, { tr: string; en: string }> = {
   full: {
-    tr: 'Tüm Google yorumlarını burada oku ve Pulse AI taslağıyla yanıtla.',
+    tr: 'Tüm Google yorumlarınızı burada okuyun ve Pulse AI taslağıyla yanıtlayın.',
     en: 'Read all your Google reviews here and reply with a Pulse AI draft.',
   },
   connect: {
-    tr: 'Google İşletme Profili hesabını bağlarsan tüm yorumlarını burada okuyup Pulse AI taslağıyla yanıtlayabilirsin.',
+    tr: 'Google İşletme Profili hesabınızı bağlarsanız tüm yorumlarınızı burada okuyup Pulse AI taslağıyla yanıtlayabilirsiniz.',
     en: 'Connect your Google Business Profile account to read all your reviews here and reply with a Pulse AI draft.',
   },
   info: {
-    tr: 'Google yorumlarını burada okuyup Pulse AI taslağıyla yanıtlamanı sağlar.',
+    tr: 'Google yorumlarınızı burada okuyup Pulse AI taslağıyla yanıtlamanızı sağlar.',
     en: 'Lets you read your Google reviews here and reply with a Pulse AI draft.',
   },
 };
@@ -122,7 +122,7 @@ function ReplySection({
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="google-reply-title" className="pn-card-title text-pn-ink">
-            {isTr ? "Yorumlara Google'dan yanıt ver" : 'Reply to reviews on Google'}
+            {isTr ? "Yorumlara Google'dan yanıt verin" : 'Reply to reviews on Google'}
           </h2>
           <Badge kind="ghost" dot={false}>
             {isTr ? 'İsteğe bağlı' : 'Optional'}
@@ -465,7 +465,7 @@ export function GoogleReplySection({
           ownerBodyMessageOr(
             data,
             locale,
-            isTr ? 'Konum kaydedilemedi. Biraz sonra tekrar dene.' : "Couldn't save the location. Please try again shortly.",
+            isTr ? 'Konum kaydedilemedi. Biraz sonra tekrar deneyin.' : "Couldn't save the location. Please try again shortly.",
           ),
         );
         return;
@@ -573,7 +573,7 @@ export function GoogleReplySection({
     askConfirm({
       title: isTr ? 'Google bağlantısı kesilsin mi?' : 'Disconnect Google?',
       body: isTr
-        ? 'Google hesap bağlantısı kesilecek. Yorumları burada görmek için yeniden bağlaman gerekir.'
+        ? 'Google hesap bağlantısı kesilecek. Yorumları burada görmek için yeniden bağlamanız gerekir.'
         : 'Your Google account will be disconnected. Connect again to see your reviews here.',
       confirmLabel: isTr ? 'Bağlantıyı kes' : 'Disconnect',
       cancelLabel: isTr ? 'Vazgeç' : 'Cancel',
@@ -588,7 +588,7 @@ export function GoogleReplySection({
         } catch {
           /* falls through to the message below */
         }
-        setReviewsError(isTr ? 'Bağlantı kesilemedi. Tekrar dene.' : "Couldn't disconnect. Please try again.");
+        setReviewsError(isTr ? 'Bağlantı kesilemedi. Tekrar deneyin.' : "Couldn't disconnect. Please try again.");
       },
     });
 
@@ -745,7 +745,7 @@ export function GoogleReplySection({
                     </p>
                     <ul className="grid gap-2 text-[13px] text-[#525252] sm:grid-cols-3">
                       {(isTr
-                        ? ['Tüm Google yorumların tek listede', 'Yorumun dilinde AI taslağı', '4-5★ yorumlara onaylı toplu yanıt']
+                        ? ['Tüm Google yorumlarınız tek listede', 'Yorumun dilinde AI taslağı', '4-5★ yorumlara onaylı toplu yanıt']
                         : ['Every Google review in one list', 'AI drafts in the review language', 'Approved bulk replies for 4–5★']
                       ).map((t) => (
                         <li key={t} className="flex items-start gap-2">
@@ -903,7 +903,7 @@ export function GoogleReplySection({
             <div className="py-8 text-center">
               <Loader2 size={24} className="animate-spin text-[#A3A3A3] mx-auto" />
               <p className="text-[13px] text-[#737373] mt-2">
-                {isTr ? 'Konumlar yükleniyor…' : 'Loading locations…'}
+                {isTr ? 'Konumlar yükleniyor' : 'Loading locations'}
               </p>
             </div>
           ) : !loadingLocations && !locationError && accountsLoaded && inlineAccounts.length === 0 && inlineLocationsSource !== 'empty' && (locationRetryAfter === null || locationRetryAfter === 0) ? (
@@ -1004,7 +1004,7 @@ export function GoogleReplySection({
                         <CheckCircle2 size={13} />
                       )}
                       {hasAttemptedSameAccount
-                        ? (isTr ? 'Denendi — İşletme Profili yok' : 'Tried — no Business Profile')
+                        ? (isTr ? 'Denendi, İşletme Profili yok' : 'Tried, no Business Profile')
                         : (isTr ? 'Bu hesapla devam et' : 'Continue with this account')}
                     </button>
                     <a

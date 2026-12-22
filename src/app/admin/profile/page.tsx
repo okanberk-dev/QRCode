@@ -163,7 +163,7 @@ export default function AdminProfilePage() {
   if (loading) return <ProfileSkeleton />;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8 space-y-5">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-5">
       <PageHeader eyebrow="PROFİL" title="Profilim" />
 
       {/* Kurtarma e-postası eksik uyarısı — şifremi unuttum akışı bunsuz

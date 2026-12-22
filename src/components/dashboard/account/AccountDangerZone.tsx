@@ -50,7 +50,7 @@ export function AccountDangerZone({
     // a 30-day mail-driven undo path. Keeps the component free of modal
     // primitive plumbing.
     const promptLine = isTr
-      ? `Hesabını silmek istediğinden emin misin? Onaylamak için aşağıya hesap e-postanı yaz:\n\n${accountEmail}`
+      ? `Hesabınızı silmek istediğinizden emin misiniz? Onaylamak için aşağıya hesap e-postanızı yazın:\n\n${accountEmail}`
       : `Are you sure you want to delete your account? Type your account email below to confirm:\n\n${accountEmail}`;
     const typed = window.prompt(promptLine, "");
     if (typed == null) return;
@@ -73,7 +73,7 @@ export function AccountDangerZone({
         setNotice({
           kind: "success",
           text: isTr
-            ? "Hesap silme planlandı. Onay e-postası gelen kutuna gönderildi. 30 gün içinde istediğin zaman vazgeçebilirsin."
+            ? "Hesap silme planlandı. Onay e-postası gelen kutunuza gönderildi. 30 gün içinde istediğiniz zaman vazgeçebilirsiniz."
             : "Account deletion scheduled. A confirmation mail is on its way. You can cancel anytime in the next 30 days.",
         });
         // CLAUDE.md §37.2.A — every session was revoked server-side. The
@@ -96,7 +96,7 @@ export function AccountDangerZone({
     } catch {
       setNotice({
         kind: "danger",
-        text: isTr ? "Ağ hatası — tekrar dene." : "Network error — please retry.",
+        text: isTr ? "Ağ hatası, tekrar deneyin." : "Network error, please retry.",
       });
     } finally {
       setBusy(false);
@@ -113,7 +113,7 @@ export function AccountDangerZone({
         setNotice({
           kind: "success",
           text: isTr
-            ? "Hesap silme iptal edildi. Bilgilendirme e-postası gelen kutuna gönderildi."
+            ? "Hesap silme iptal edildi. Bilgilendirme e-postası gelen kutunuza gönderildi."
             : "Account deletion canceled. A confirmation mail is on its way.",
         });
       } else {
@@ -125,7 +125,7 @@ export function AccountDangerZone({
     } catch {
       setNotice({
         kind: "danger",
-        text: isTr ? "Ağ hatası — tekrar dene." : "Network error — please retry.",
+        text: isTr ? "Ağ hatası, tekrar deneyin." : "Network error, please retry.",
       });
     } finally {
       setBusy(false);
@@ -148,12 +148,12 @@ export function AccountDangerZone({
             </span>
             <div className="min-w-0">
               <p className="bz-h-tight text-[16px] font-medium text-pn-ink">
-                {isTr ? "Tehlikeli bölge — Hesabı sil" : "Danger zone — Delete account"}
+                {isTr ? "Tehlikeli bölge: hesabı sil" : "Danger zone: delete account"}
               </p>
               <p className="mt-1 max-w-[520px] text-[13px] leading-[1.55] text-[#525252]">
                 {isTr
-                  ? "Hesabını silmek tüm işletme, yorum, QR, abonelik ve oturum geçmişini kalıcı olarak kaldırır. Yasal zorunluluk gereği mali kayıtlar anonimleştirilerek 10 yıl saklanır. Silme işlemi 30 günlük bekleme süresinin sonunda yapılır; bu süre içinde istediğin an vazgeçebilirsin."
-                  : "Deleting your account permanently removes all businesses, reviews, QR codes, subscription and session history. Financial records are kept anonymised for 10 years as required by law. The deletion runs at the end of a 30-day waiting period — you can cancel at any time before then."}
+                  ? "Hesabınızı silmek tüm işletme, yorum, QR, abonelik ve oturum geçmişini kalıcı olarak kaldırır. Yasal zorunluluk gereği mali kayıtlar anonimleştirilerek 10 yıl saklanır. Silme işlemi 30 günlük bekleme süresinin sonunda yapılır; bu süre içinde istediğiniz an vazgeçebilirsiniz."
+                  : "Deleting your account permanently removes all businesses, reviews, QR codes, subscription and session history. Financial records are kept anonymised for 10 years as required by law. The deletion runs at the end of a 30-day waiting period; you can cancel at any time before then."}
               </p>
             </div>
           </div>
@@ -188,7 +188,7 @@ export function AccountDangerZone({
             </p>
             <p className="mt-2 text-[13px] text-pn-ink">
               {isTr
-                ? `Hesabın ${new Date(scheduled).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: resolveDisplayTimeZone() })} tarihinde silinecek (${formatDaysRemaining(new Date(scheduled))} gün kaldı).`
+                ? `Hesabınız ${new Date(scheduled).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: resolveDisplayTimeZone() })} tarihinde silinecek (${formatDaysRemaining(new Date(scheduled))} gün kaldı).`
                 : `Your account will be deleted on ${new Date(scheduled).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: resolveDisplayTimeZone() })} (${formatDaysRemaining(new Date(scheduled))} days remaining).`}
             </p>
           </div>

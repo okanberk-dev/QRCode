@@ -180,19 +180,19 @@ export function neighbourAfter(items: InboxReview[], reviewId: string): string |
 
 const ERROR_COPY: Record<string, { tr: string; en: string }> = {
   GOOGLE_REAUTH_REQUIRED: {
-    tr: 'Google bağlantısı yenilenmeli. "Yeniden bağla" ile tekrar izin ver.',
+    tr: 'Google bağlantısı yenilenmeli. "Yeniden bağla" ile tekrar izin verin.',
     en: 'The Google connection needs renewing. Use "Reconnect" to allow access again.',
   },
   GOOGLE_RATE_LIMITED: {
-    tr: 'Google şu an yoğun. Biraz sonra tekrar dene.',
+    tr: 'Google şu an yoğun. Biraz sonra tekrar deneyin.',
     en: 'Google is busy right now. Try again shortly.',
   },
   GOOGLE_SERVER_ERROR: {
-    tr: 'Google yanıt vermedi. Biraz sonra tekrar dene.',
+    tr: 'Google yanıt vermedi. Biraz sonra tekrar deneyin.',
     en: "Google didn't respond. Try again shortly.",
   },
   GOOGLE_NETWORK_ERROR: {
-    tr: "Google'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+    tr: "Google'a ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     en: "Couldn't reach Google. Check your connection and try again.",
   },
   GOOGLE_NOT_CONNECTED: { tr: 'Google hesabı bağlı değil.', en: 'Google account is not connected.' },
@@ -212,7 +212,7 @@ const ERROR_COPY: Record<string, { tr: string; en: string }> = {
   ALREADY_REPLIED: { tr: 'Bu yorum zaten yanıtlanmış.', en: 'This review already has a reply.' },
   ALREADY_QUEUED: { tr: 'Bu yorum zaten gönderim sırasında.', en: 'This review is already being sent.' },
   LOW_RATING_NOT_ALLOWED: {
-    tr: '1-3 yıldızlı yorumlar toplu gönderilemez; tek tek yanıtla.',
+    tr: '1-3 yıldızlı yorumlar toplu gönderilemez; tek tek yanıtlayın.',
     en: '1–3 star reviews cannot be sent in bulk; reply one by one.',
   },
   REVIEW_NOT_FOUND: { tr: 'Yorum Google’da bulunamadı.', en: 'Review not found on Google.' },
@@ -221,9 +221,9 @@ const ERROR_COPY: Record<string, { tr: string; en: string }> = {
     en: 'Daily Google send limit reached; the rest will be sent later.',
   },
   QUOTA_MINUTE: { tr: 'Google sınırı nedeniyle bekliyor.', en: 'Waiting for the Google limit.' },
-  RATE_LIMITED: { tr: 'Çok sık denendi. Biraz bekleyip tekrar dene.', en: 'Too many attempts. Wait a bit and try again.' },
+  RATE_LIMITED: { tr: 'Çok sık denendi. Biraz bekleyip tekrar deneyin.', en: 'Too many attempts. Wait a bit and try again.' },
   SYNC_THROTTLED: {
-    tr: 'Yorumlar az önce yenilendi. Birkaç dakika sonra tekrar dene.',
+    tr: 'Yorumlar az önce yenilendi. Birkaç dakika sonra tekrar deneyin.',
     en: 'Reviews were just refreshed. Try again in a few minutes.',
   },
   GOOGLE_REVIEW_MANAGEMENT_DISABLED: {
@@ -236,7 +236,7 @@ const ERROR_COPY: Record<string, { tr: string; en: string }> = {
 export function inboxErrorMessage(code: string | null | undefined, locale: 'tr' | 'en'): string {
   const entry = code ? ERROR_COPY[code] : undefined;
   if (entry) return entry[locale];
-  return locale === 'tr' ? 'İşlem tamamlanamadı. Tekrar dene.' : "That didn't work. Please try again.";
+  return locale === 'tr' ? 'İşlem tamamlanamadı. Tekrar deneyin.' : "That didn't work. Please try again.";
 }
 
 /** Machine code of an API error body (`code` or `error`). */

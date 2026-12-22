@@ -204,6 +204,14 @@
   }
   :root:has(.bz-panel) .bz-btn-icon-on-dark:hover { background: rgba(255, 255, 255, 0.22); color: #FFF; }
 
+  /* On a grey row inside a card a secondary button is white again. */
+  :root:has(.bz-panel) .bz-card .pn-row :is(.bz-btn, .bz-btn-ghost, .bz-btn-icon) { background: #FFF; }
+
+  /* The phone canvas is white, so a secondary button that sits straight on
+     it (page headers) is grey there; inside the grey cards it turns white. */
+  @media (max-width: 639.98px) {
+    :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost, .bz-btn-icon, .bz-btn-icon-lg) { background: #F1F1F1; }
+  }
 
   /* Badges — 24px pills. */
   :root:has(.bz-panel) .bz-badge {
@@ -223,7 +231,7 @@
   :root:has(.bz-panel) .bz-badge--ok { background: #E7F6EA; color: var(--pn-positive); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--danger { background: #FDECEC; color: #D92D20; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--warn { background: #FFF4D6; color: #8A5A00; border-color: transparent; }
-  :root:has(.bz-panel) .bz-badge--info { background: #EAF1FE; color: #1D4ED8; border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--info { background: var(--color-pn-accent-soft); color: #3F4F00; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--dark .dot { background: var(--pn-green); }
 
   /* Inputs — 46px, pill single-line fields, 16px textareas. */
@@ -442,6 +450,8 @@
     transition: background-color 200ms var(--pn-ease);
   }
   a.pn-row:hover, button.pn-row:hover { background: #EDEDED; }
+  /* Quiet circle: white on the grey row (light grey on phones, where the
+     row is white). Black is kept for the one row that needs attention. */
   .pn-row-icon {
     display: inline-flex;
     align-items: center;
@@ -450,11 +460,41 @@
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    background: var(--color-pn-accent);
-    color: #FFF;
+    background: var(--pn-row-icon-bg, #FFF);
+    color: var(--color-pn-ink);
     font-size: 12px;
     font-weight: 500;
   }
+  .pn-row-icon--strong { background: var(--color-pn-accent); color: #FFF; }
+
+  /* Plain list inside a card: hairline between rows, no fill of its own.
+     For real lists (reviews, points, platforms); .pn-row stays for one to
+     three standalone rows. */
+  .pn-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .pn-list > :is(li, [role="row"]) + :is(li, [role="row"]) { border-top: 1px solid var(--color-pn-line); }
+  .pn-list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 12px 0;
+    color: var(--color-pn-ink);
+    outline: none;
+  }
+  /* A linked row lights up as a rounded strip that reaches 12px past the
+     text on both sides, so the list itself keeps the card's margins. */
+  a.pn-list-row, button.pn-list-row {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    border-radius: 16px;
+    transition: background-color 180ms var(--pn-ease);
+  }
+  a.pn-list-row:hover, button.pn-list-row:hover { background: var(--pn-list-hover, #F6F6F6); }
+  .pn-list-row:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+
+  /* Slim share bar under a list row. */
+  .pn-share { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--pn-share-track, #EFEFEF); }
+  .pn-share > span { display: block; height: 100%; border-radius: 999px; background: var(--color-pn-ink); }
 
   /* Card title (20px / 500) and section header row. */
   .pn-card-title {
@@ -471,7 +511,9 @@
     font-family: var(--font-heading);
     font-weight: 500;
     letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
+    /* Display figures: the font's tabular "1" has a wide slab foot that
+       reads as another typeface at this size. Tables keep tabular. */
+    font-variant-numeric: proportional-nums;
   }
   .pn-num-frac,
   .pn-num-affix { color: var(--pn-text-3); }
@@ -498,7 +540,6 @@
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
   .pn-change--up { background: #E6F7EA; color: var(--pn-positive); }
   .pn-change--down { background: #FDECEC; color: var(--pn-negative); }
@@ -554,7 +595,21 @@
     gap: 16px;
     flex-shrink: 0;
     height: 80px;
-    padding: 0 20px 0 16px;
+    padding: 0 28px;
+  }
+  /* The page under the bar scrolls in its own column and keeps room for a
+     classic scrollbar (Windows, mouse on a Mac). An empty box with the same
+     gutter is exactly that wide (0 with overlay scrollbars), so the bar's
+     right edge lines up with the cards on every system. */
+  .pn-topbar::after {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    height: 1px;
+    margin-left: -16px;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    visibility: hidden;
   }
   .pn-brand {
     display: inline-flex;
@@ -782,7 +837,6 @@
     font-weight: 500;
     line-height: 18px;
     text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   /* Account card at the foot: avatar + name over a grey line, then help and
      the fold switch as small round buttons. */
@@ -901,11 +955,12 @@
 
   /* ── Breadcrumb over the page title (reference "Home Page → Dashboard") */
   .pn-crumbs {
-    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 4px 10px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
     font-size: 14px;
     color: var(--pn-text-3);
   }
@@ -913,12 +968,30 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    max-width: 32ch;
+    min-height: 24px;
     border-radius: 999px;
     outline: none;
   }
+  a.pn-crumb { color: var(--pn-text-2); transition: color 180ms var(--pn-ease); }
   a.pn-crumb:hover { color: var(--color-pn-ink); }
   a.pn-crumb:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
-  .pn-crumb[aria-current="page"] { color: var(--pn-text-2); }
+  /* Phones: one "‹ parent" link with a full touch target. */
+  .pn-crumb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin: -8px 0 0 -6px;
+    padding-right: 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pn-text-2);
+    outline: none;
+  }
+  .pn-crumb-back:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  @media (min-width: 640px) { .pn-crumb-back { display: none; } }
   .pn-avatar-btn {
     display: inline-flex;
     align-items: center;
@@ -1107,6 +1180,13 @@
 :root:has(.bz-panel) .tabular-nums:is(.text-\[22px\], .text-\[24px\], .text-\[26px\], .text-\[28px\], .text-\[30px\], .text-\[32px\], .text-\[34px\], .text-\[36px\], .text-\[40px\], .text-\[44px\], .text-\[48px\]) {
   font-weight: 500;
   letter-spacing: -0.025em;
+  font-variant-numeric: proportional-nums;
+}
+
+/* From lg up the page column scrolls, never the document: the gutter that
+   globals.css reserves on <html> would be a second, empty strip. */
+@media (min-width: 1024px) {
+  html:has(.bz-panel) { scrollbar-gutter: auto; }
 }
 
 /* Tight grid (§4.1): 10px between cards wherever cards sit side by side or
@@ -1188,7 +1268,6 @@
   background: rgba(0, 0, 0, 0.07);
   font-size: 12px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 [aria-selected="true"] > .pn-tab-count { background: rgba(255, 255, 255, 0.2); }
 
@@ -1196,7 +1275,8 @@
    grid, axis lines off. */
 :root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #9A9A9A; font-size: 12px; font-family: var(--font-body); }
 :root:has(.bz-panel) .recharts-cartesian-axis-line { display: none; }
-:root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #ECECF0; stroke-dasharray: 3 5; }
+/* Solid: a dashed line means a target or a limit. */
+:root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #F0F0F0; stroke-dasharray: none; }
 :root:has(.bz-panel) .recharts-default-tooltip {
   border: 0 !important;
   border-radius: 16px !important;
@@ -1219,7 +1299,12 @@
  * so it still reads on a grey card. Menus and dialogs open as bottom sheets
  * with a grab handle. */
 @media (max-width: 639.98px) {
-  :root:has(.bz-panel) { --color-pn-canvas: #FFFFFF; }
+  :root:has(.bz-panel) {
+    --color-pn-canvas: #FFFFFF;
+    --pn-row-icon-bg: #F1F1F1;
+    --pn-list-hover: #FFFFFF;
+    --pn-share-track: #E6E6E6;
+  }
   :root:has(.bz-panel) .bz-card { background: #F6F6F6; border-radius: 24px; }
   /* White sheets (menus, dialogs) keep grey secondary buttons; grey cards
      get white ones; a white card nested in a grey card goes back to grey. */
@@ -1227,7 +1312,8 @@
   :root:has(.bz-panel) .bz-card .bz-card { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card .pn-row { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #FFFFFF; }
-  :root:has(.bz-panel) .bz-card .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row) { background: #F6F6F6; }
+  :root:has(.bz-panel) .bz-card .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row),
+  :root:has(.bz-panel) .bz-card .pn-row :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-table tbody tr:hover td { background: transparent; }
   .pn-mobilebar-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pn-mobilebar { padding: 0 2px 0 10px; }

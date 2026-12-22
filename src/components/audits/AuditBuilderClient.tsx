@@ -251,7 +251,7 @@ export default function AuditBuilderClient({
       askConfirm({
         title: isTr ? 'Kaydedilmemiş değişiklikler var' : 'You have unsaved changes',
         body: isTr
-          ? 'Sayfadan ayrılırsan yaptığın değişiklikler kaybolur.'
+          ? 'Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolur.'
           : 'If you leave this page, your changes will be lost.',
         variant: 'danger',
         confirmLabel: isTr ? 'Ayrıl' : 'Leave',
@@ -422,7 +422,7 @@ export default function AuditBuilderClient({
       const id = isEdit ? edit.id : json.data?.id;
       if (!id) {
         setServerError({
-          title: isTr ? 'Kaydedildi ama denetim açılamadı. Listeden bak.' : 'Saved, but the audit could not be opened. Check the list.',
+          title: isTr ? 'Kaydedildi ama denetim açılamadı. Listeden bakın.' : 'Saved, but the audit could not be opened. Check the list.',
           details: [],
           code: null,
         });
@@ -447,16 +447,13 @@ export default function AuditBuilderClient({
   }
 
   // ─── Görünüm ──────────────────────────────────────────────────────────
-  const eyebrow = (activeRestaurant?.name ?? (isTr ? 'DENETİM MERKEZİ' : 'AUDIT CENTER')).toLocaleUpperCase(
-    isTr ? 'tr-TR' : 'en-US',
-  );
   const pageTitle = isEdit ? (isTr ? 'Denetimi düzenle' : 'Edit audit') : isTr ? 'Yeni denetim' : 'New audit';
   const pageDescription = isEdit
     ? isTr
-      ? 'Adımlar arasında serbestçe gezin; istediğin anda kaydet.'
+      ? 'Adımlar arasında serbestçe gezinin; istediğiniz anda kaydedin.'
       : 'Move freely between the steps; save whenever you like.'
     : isTr
-      ? 'Üç kısa adım: başla, maddeleri yaz, yayınla. Link ekibinle paylaşılmaya hazır olur.'
+      ? 'Üç kısa adım: başlayın, maddeleri yazın, yayınlayın. Link ekibinizle paylaşılmaya hazır olur.'
       : 'Three short steps: start, write the items, publish. The link is ready to share with your team.';
 
   const heading = itemsHeading(kind, locale);
@@ -512,18 +509,16 @@ export default function AuditBuilderClient({
   });
 
   return (
-    <div ref={topRef} className="mx-auto max-w-[920px] scroll-mt-24 space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:py-8">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-[#737373] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:min-h-8"
-        >
-          <ArrowLeft size={13} aria-hidden="true" />{' '}
-          {isEdit ? (isTr ? 'Denetime dön' : 'Back to audit') : isTr ? 'Denetim Merkezi' : 'Audit Center'}
-        </Link>
-      </div>
-
-      <PageHeader eyebrow={eyebrow} title={pageTitle} description={pageDescription} />
+    <div ref={topRef} className="mx-auto max-w-[920px] scroll-mt-24 space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:pb-8 lg:pt-4">
+      <PageHeader
+        trail={[
+          { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: `${base}${businessQuery}` },
+          ...(isEdit ? [{ label: edit.title, href: backHref }] : []),
+        ]}
+        crumb={isEdit ? (isTr ? 'Düzenle' : 'Edit') : undefined}
+        title={pageTitle}
+        description={pageDescription}
+      />
 
       <WizardSteps
         steps={steps}
@@ -538,7 +533,7 @@ export default function AuditBuilderClient({
       {forkMissing && (
         <AlertBanner kind="warn">
           {isTr
-            ? 'Bu hazır şablon artık yok. Sıfırdan başlayabilirsin.'
+            ? 'Bu hazır şablon artık yok. Sıfırdan başlayabilirsiniz.'
             : 'This ready-made template no longer exists. You can start from scratch.'}
         </AlertBanner>
       )}
@@ -590,25 +585,25 @@ export default function AuditBuilderClient({
                 : 'Name and language'
               : fork
                 ? isTr
-                  ? 'Şablonu kendine göre adlandır'
+                  ? 'Şablonu kendinize göre adlandırın'
                   : 'Name your copy'
                 : isTr
-                  ? 'Nasıl başlamak istersin?'
+                  ? 'Nasıl başlamak istersiniz?'
                   : 'How do you want to start?',
             isEdit
               ? isTr
-                ? 'Ekibin listede bu adı görür.'
+                ? 'Ekibiniz listede bu adı görür.'
                 : 'Your team sees this name in the list.'
               : fork
                 ? isTr
-                  ? `"${fork.title}" hazır şablonundan kopyalandı. Maddeleri sonraki adımda değiştirebilirsin.`
+                  ? `"${fork.title}" hazır şablonundan kopyalandı. Maddeleri sonraki adımda değiştirebilirsiniz.`
                   : `Copied from the "${fork.title}" ready-made template. You can change the items in the next step.`
                 : suggestions.length > 0
                   ? isTr
-                    ? 'Sıfırdan bir tür seç ya da hazır bir şablonla saniyeler içinde başla.'
+                    ? 'Sıfırdan bir tür seçin ya da hazır bir şablonla saniyeler içinde başlayın.'
                     : 'Pick a type to start from scratch, or start in seconds with a ready-made template.'
                   : isTr
-                    ? 'Kontrol listesi ya da test seç, adını yaz.'
+                    ? 'Kontrol listesi ya da test seçin, adını yazın.'
                     : 'Pick a checklist or a test and give it a name.',
           )}
         >
@@ -666,8 +661,8 @@ export default function AuditBuilderClient({
         {showKindPicker && suggestions.length > 0 && (
           <WizardPanel
             as="div"
-            title={isTr ? 'Ya da hazır şablonla başla' : 'Or start from a ready-made template'}
-            description={isTr ? 'Maddeler hazır gelir; sonraki adımda değiştirebilirsin.' : 'The items come ready; you can change them in the next step.'}
+            title={isTr ? 'Ya da hazır şablonla başlayın' : 'Or start from a ready-made template'}
+            description={isTr ? 'Maddeler hazır gelir; sonraki adımda değiştirebilirsiniz.' : 'The items come ready; you can change them in the next step.'}
             actions={
               <Link
                 href={allTemplatesHref}
@@ -698,7 +693,7 @@ export default function AuditBuilderClient({
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-medium text-pn-ink">{tpl.title}</span>
                         <span className="mt-0.5 block text-[13px] text-[#737373]">
-                          {kindLabel(tpl.kind, locale)} · {itemsCount(tpl.itemCount, locale)}
+                          {kindLabel(tpl.kind, locale)}, {itemsCount(tpl.itemCount, locale)}
                         </span>
                       </span>
                       <span
@@ -725,22 +720,22 @@ export default function AuditBuilderClient({
             1,
             kind === 'quiz'
               ? isTr
-                ? 'Soruları ekle'
+                ? 'Soruları ekleyin'
                 : 'Add the questions'
               : isTr
-                ? 'Maddeleri ekle'
+                ? 'Maddeleri ekleyin'
                 : 'Add the items',
             kind === 'quiz'
               ? isTr
-                ? 'Soruyu yaz, Enter’a bas. Seçenekleri ve doğru cevabı "Detay"dan belirle.'
+                ? 'Soruyu yazın, Enter’a basın. Seçenekleri ve doğru cevabı "Detay"dan belirleyin.'
                 : 'Type a question and press Enter. Set options and the right answer under "Details".'
               : isTr
-                ? 'Her madde için bir cümle yaz, Enter’a bas. Sırayı sürükleyerek değiştirebilirsin.'
+                ? 'Her madde için bir cümle yazın, Enter’a basın. Sırayı sürükleyerek değiştirebilirsiniz.'
                 : 'Write one sentence per item and press Enter. Drag to reorder.',
           )}
           actions={
             <Badge kind={kindBadgeKind(kind)} dot={false}>
-              {kindLabel(kind, locale)} · {itemsCount(filledQuestions, locale)}
+              {kindLabel(kind, locale)}, {itemsCount(filledQuestions, locale)}
             </Badge>
           }
         >
@@ -771,13 +766,13 @@ export default function AuditBuilderClient({
           as="div"
           {...stepHeading(
             2,
-            isEdit ? (isTr ? 'Son ayarlar' : 'Final settings') : isTr ? 'Kontrol et ve yayınla' : 'Review and publish',
+            isEdit ? (isTr ? 'Son ayarlar' : 'Final settings') : isTr ? 'Kontrol edin ve yayınlayın' : 'Review and publish',
             isEdit
               ? isTr
                 ? 'Açıklama, geçme puanı ve ek ayarlar.'
                 : 'Description, pass mark and extra settings.'
               : isTr
-                ? 'Yayınlayınca bir link oluşur; ekibin telefondan açıp doldurur. Taslak olarak saklayıp sonra da yayınlayabilirsin.'
+                ? 'Yayınlayınca bir link oluşur; ekibiniz telefondan açıp doldurur. Taslak olarak saklayıp sonra da yayınlayabilirsiniz.'
                 : 'Publishing creates a link your team opens on their phone. You can also save a draft and publish later.',
           )}
         >
@@ -785,13 +780,13 @@ export default function AuditBuilderClient({
             <WizardSummaryRow
               icon={<ClipboardList size={16} aria-hidden="true" />}
               label={isTr ? 'Ad' : 'Name'}
-              value={title.trim() || (isTr ? '— (yazılmadı)' : '— (missing)')}
+              value={title.trim() || (isTr ? 'Yazılmadı' : 'Missing')}
               action={<SummaryEdit label={isTr ? 'Adı düzenle' : 'Edit name'} onEdit={() => goTo(0)} />}
             />
             <WizardSummaryRow
               icon={<ListChecks size={16} aria-hidden="true" />}
               label={heading}
-              value={`${kindLabel(kind, locale)} · ${itemsCount(filledQuestions, locale)}`}
+              value={`${kindLabel(kind, locale)}, ${itemsCount(filledQuestions, locale)}`}
               action={<SummaryEdit label={isTr ? 'Maddeleri düzenle' : 'Edit items'} onEdit={() => goTo(1)} />}
             />
             <WizardSummaryRow
@@ -837,7 +832,7 @@ export default function AuditBuilderClient({
               hint={
                 <>
                   {isTr
-                    ? "Örn. 80 yazarsan 80 ve üzeri alanlar 'geçti' sayılır. Boş bırakırsan yalnız puan gösterilir."
+                    ? "Örn. 80 yazarsanız 80 ve üzeri alanlar 'geçti' sayılır. Boş bırakırsanız yalnız puan gösterilir."
                     : 'e.g. 80 means 80+ counts as passed. Leave empty to show only the score.'}
                   {hasResponses && (
                     <>
@@ -890,7 +885,7 @@ export default function AuditBuilderClient({
                         : "Each item's weight in the score counts (in the item's 'Details')."
                       : scoringMode === 'pass_fail'
                         ? isTr
-                          ? 'Geçme puanına ulaşanlar geçti sayılır. Geçme puanını yukarıya yaz.'
+                          ? 'Geçme puanına ulaşanlar geçti sayılır. Geçme puanını yukarıya yazın.'
                           : 'Those who reach the pass mark count as passed. Enter it above.'
                         : isTr
                           ? 'Tüm maddeler eşit sayılır.'
@@ -956,7 +951,7 @@ export default function AuditBuilderClient({
             ) : (
               <Save size={15} aria-hidden="true" />
             )}
-            {saving === 'save' ? (isTr ? 'Kaydediliyor…' : 'Saving…') : isTr ? 'Kaydet' : 'Save'}
+            {saving === 'save' ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Kaydet' : 'Save'}
           </button>
         )}
 
@@ -984,8 +979,8 @@ export default function AuditBuilderClient({
                 {saving === 'draft' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
                 {saving === 'draft'
                   ? isTr
-                    ? 'Kaydediliyor…'
-                    : 'Saving…'
+                    ? 'Kaydediliyor'
+                    : 'Saving'
                   : isTr
                     ? 'Taslak olarak kaydet'
                     : 'Save as draft'}
@@ -1004,8 +999,8 @@ export default function AuditBuilderClient({
                 )}
                 {saving === 'publish'
                   ? isTr
-                    ? 'Yayınlanıyor…'
-                    : 'Publishing…'
+                    ? 'Yayınlanıyor'
+                    : 'Publishing'
                   : isTr
                     ? 'Yayınla ve linki al'
                     : 'Publish and get link'}
@@ -1077,7 +1072,7 @@ function KindPicker({
   return (
     <div>
       <p id={legendId} className="mb-2 text-[14px] font-medium text-pn-ink">
-        {isTr ? 'Sıfırdan başla' : 'Start from scratch'}
+        {isTr ? 'Sıfırdan başlayın' : 'Start from scratch'}
       </p>
       <div role="radiogroup" aria-labelledby={legendId} className="grid gap-2 sm:grid-cols-2">
         {options.map((o) => {

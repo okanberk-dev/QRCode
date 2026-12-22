@@ -11,6 +11,8 @@ import { resolveActiveRestaurantId } from '@/lib/active-business';
 import { PLATFORM_LINKS_LABEL } from '@/lib/platform-management';
 import { latestChecksForRestaurants } from '@/lib/platform-link-test';
 import { isExternalReviewProvider } from '@/lib/restaurant-features';
+import { lastDaysWindow } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 import type { LatestCheckLite } from '@/lib/platform-link-status';
 import PlatformsClient, { type PlatformsRestaurant } from './_components/PlatformsClient';
 
@@ -20,7 +22,7 @@ export const dynamic = 'force-dynamic';
 // of the sticky topbar and the mobile bottom nav (WCAG 2.4.11 focus not
 // obscured) — browsers honour scroll-margin when scrolling focus into view.
 const PAGE_WRAPPER =
-  'mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-7 py-6 lg:py-8 ' +
+  'mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 ' +
   '[&_:is(a,button,input,summary)]:scroll-mt-24 ' +
   '[&_:is(a,button,input,summary)]:scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+16px)]';
 
@@ -59,10 +61,11 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
     email: payload.email,
   });
   const since = new Date(Date.now() - CHECK_WINDOW_MS);
+  const period = lastDaysWindow(30, new Date(), resolveDisplayTimeZone());
   // One connection, one snapshot (CLAUDE.md §40.1 — pooler connection_limit=1).
   // Checks are loaded for EVERY scoped business so switching business on the
   // page is instant and never shows another business's numbers.
-  const [restaurantRows, checkRows] = await prisma.$transaction([
+  const [restaurantRows, checkRows, openRows] = await prisma.$transaction([
     prisma.restaurant.findMany({
       where: { id: { in: scopedIds } },
       select: {
@@ -100,6 +103,17 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
       orderBy: { createdAt: 'asc' },
     }),
     latestChecksForRestaurants(scopedIds, since),
+    // Customers who went on to a review page, per platform (§58: redirected).
+    prisma.feedback.groupBy({
+      by: ['restaurantId', 'platform'],
+      where: {
+        restaurantId: { in: scopedIds },
+        redirected: true,
+        createdAt: { gte: period.start, lte: period.end },
+      },
+      orderBy: { restaurantId: 'asc' },
+      _count: { _all: true },
+    }),
   ]);
   // The shell's business switcher only offers active businesses: a paused
   // business can never be the active scope (the shell puts the URL back to
@@ -121,21 +135,21 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
           title={title}
           description={
             isTr
-              ? 'Her platformdan gelen yorumu tek panelde topla. Önce bir işletme ekle.'
-              : 'Collect reviews from every platform in one panel. Add a business first.'
+              ? 'Yorum sayfalarınızı bağlamak için önce işletmenizi ekleyin.'
+              : 'Add your business first, then connect its review pages.'
           }
         />
         <div className="bz-card p-10">
           <EmptyState
             icon={<Plug size={22} strokeWidth={1.5} />}
-            title={isTr ? 'Henüz işletmen yok' : 'No business yet'}
+            title={isTr ? 'Henüz işletmeniz yok' : 'No business yet'}
             body={
               isTr
-                ? 'İlk restoranını ekledikten sonra platform bağlantılarını yönetebilirsin.'
-                : 'Add your first restaurant to start managing platform links.'
+                ? 'İşletmenizi ekleyince Google ve diğer yorum sayfalarınızı buradan bağlarsınız.'
+                : 'Once your business is added you connect Google and your other review pages here.'
             }
             action={
-              <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary">
+              <Link href={`/${locale}/dashboard/restaurants/new`} className="bz-btn-primary">
                 {isTr ? 'İşletme ekle' : 'Add business'}
               </Link>
             }
@@ -161,6 +175,15 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
     };
   }
 
+  const opensByRestaurant: Record<string, Record<string, number>> = {};
+  for (const row of openRows) {
+    const provider = (row.platform ?? '').trim().toLowerCase();
+    const count = typeof row._count === 'object' ? row._count._all ?? 0 : 0;
+    if (!row.restaurantId || !provider || count === 0) continue;
+    const mine = (opensByRestaurant[row.restaurantId] ??= {});
+    mine[provider] = (mine[provider] ?? 0) + count;
+  }
+
   // Server-side pick is query-only (localStorage is not visible here); the
   // client resolves the remembered business after mount and renders a
   // skeleton until then instead of the first business's data.
@@ -177,6 +200,7 @@ export default async function OwnerPlatformsPage({ params, searchParams }: PageP
         locale={locale}
         restaurants={restaurants.map<PlatformsRestaurant>((restaurant) => ({ ...restaurant }))}
         checksByRestaurant={checksByRestaurant}
+        opensByRestaurant={opensByRestaurant}
         initialRestaurantId={initialRestaurantId}
         serverNow={Date.now()}
         hiddenPausedCount={hiddenPausedCount}

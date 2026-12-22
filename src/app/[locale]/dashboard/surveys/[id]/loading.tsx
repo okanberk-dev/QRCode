@@ -3,13 +3,13 @@ import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 /**
  * Survey detail — back link + header (title · status/business line ·
  * description, "Edit" + "More" on the right) + tab strip + the two Share cards.
- * Wrapper (`mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8`) and the block
+ * Wrapper (`mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4`) and the block
  * spacing match SurveyDetailClient so the swap has no layout shift
  * (CLAUDE.md §40.10).
  */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <div className="mb-3 flex h-11 items-center sm:h-9">
         <SkBox className="h-3 w-24" />
       </div>

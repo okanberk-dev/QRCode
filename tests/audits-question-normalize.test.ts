@@ -213,13 +213,13 @@ describe('checkQuestionForSave — friendly pre-Zod errors', () => {
     }
   });
 
-  it('single / multi need at least 2 NON-BLANK options → "En az 2 seçenek yaz."', () => {
+  it('single / multi need at least 2 NON-BLANK options → "En az 2 seçenek yazın."', () => {
     for (const type of ['single', 'multi'] as const) {
       const r = checkQuestionForSave({ type, prompt: 'q', options: ['Tek', '', ' '] }, 'tr');
       assert.equal(r.ok, false);
       if (!r.ok) {
         assert.equal(r.field, 'options');
-        assert.equal(r.message, 'En az 2 seçenek yaz.');
+        assert.equal(r.message, 'En az 2 seçenek yazın.');
       }
     }
     const en = checkQuestionForSave({ type: 'single', prompt: 'q', options: ['One'] }, 'en');

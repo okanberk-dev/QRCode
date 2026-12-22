@@ -109,7 +109,8 @@ const MAX_COMMENTS_TO_SEND = 80; // ~500-700 token; gpt-4o-mini'de hızlı
 // Owner panelin uzun süredir AI'ı tetikleyemediği şikayeti — eski 8 eşiği
 // çoğu küçük restoranda hiç tetiklenmiyordu. 4 yoruma indirildi (Buaze
 // kohortunda restoran başına ortalama yorum hacmi düşük).
-const MIN_COMMENTS_FOR_AI = 4;
+/** Written comments the topic list needs; the panel names this number. */
+export const MIN_COMMENTS = 4;
 
 // Cache key version prefix — §38.58 `a/` bundle parity (3-segment sentiment:
 // pos/neu/neg) için v2 → v3 bump. Eski v2 cache entry'lerinde sadece
@@ -294,7 +295,7 @@ async function computeThemes(
   workspaceId?: string,
 ): Promise<ThemesResult> {
   // Yetersiz veri veya OpenAI key yoksa empty fallback
-  if (comments.length < MIN_COMMENTS_FOR_AI || !hasOpenAIKey()) {
+  if (comments.length < MIN_COMMENTS || !hasOpenAIKey()) {
     return emptyResult('fallback');
   }
 

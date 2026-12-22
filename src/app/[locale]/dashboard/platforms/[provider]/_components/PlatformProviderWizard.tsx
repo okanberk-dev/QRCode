@@ -2,13 +2,11 @@
 
 // Owner `/dashboard/platforms/[provider]` — one platform, one business.
 //
-// Layout: single back link → header (platform name, "<business> için …"
-// line and the only status pill on the page; the business is picked with
-// the shell's business switcher, the page follows `?restaurantId`) →
-// [Google search panel] → Link card (labelled field, "show to customers"
-// switch row, Kaydet + Kontrol et + a "Diğer" menu with Linki aç / Linki
-// temizle, polite live region) → [WhatsApp review card] → customer routing
-// summary (business-level pickers live on the overview).
+// Breadcrumb + platform name with its status → [Google: find the business by
+// name] → the link itself (field, how to find it while there is none, "show
+// to customers", save; a saved link is checked right away) → [WhatsApp
+// button for low ratings] → the routing rule in one sentence. The business is
+// picked with the shell's switcher, the page follows `?restaurantId`.
 //
 // The sticky UnsavedChangesBar is intentionally not used here: at 390px it
 // covered the URL input being typed into (WCAG 2.4.11). Dirty edits are
@@ -20,29 +18,25 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   ExternalLink,
-  Link2,
   Loader2,
-  MessageCircle,
   MoreHorizontal,
   RefreshCw,
   Star,
   Trash2,
-  Wand2,
   XCircle,
 } from 'lucide-react';
 import { AlertBanner, APSwitch, Field, PageHeader, PulseMenu, PulseMenuItem } from '@/components/ui';
 import { PlatformCard } from '@/components/dashboard/platforms/PlatformCard';
 import { ApplyLinkToBusinesses } from '@/components/dashboard/platforms/ApplyLinkToBusinesses';
 import { GoogleBusinessIntegrationPanel } from '@/components/dashboard/settings/sections/GoogleBusinessIntegrationPanel';
-import { WhatsAppReviewWizard } from '@/components/dashboard/settings/WhatsAppReviewWizard';
+import { WhatsAppReviewCard } from '@/components/dashboard/platforms/WhatsAppReviewCard';
 import { PlatformLogo } from '@/components/dashboard/platforms/PlatformLogo';
 import { PlatformStatusPill } from '@/components/dashboard/platforms/PlatformStatusPill';
 import { PlatformProviderSkeleton } from '@/components/dashboard/platforms/PlatformSkeletons';
 import { useFocusClearance } from '@/components/dashboard/platforms/useFocusClearance';
-import { normalizeWhatsAppUrl, WHATSAPP_BRAND_GREEN } from '@/lib/whatsapp';
+import { formatWhatsAppNumber, normalizeWhatsAppUrl } from '@/lib/whatsapp';
 import {
   ACTIVE_BUSINESS_STORAGE_KEY,
   resolveActiveRestaurantId,
@@ -50,7 +44,6 @@ import {
 } from '@/lib/active-business';
 import { checkProviderUrl, describeDomainError, type DomainCheckResult } from '@/lib/integration-domains';
 import {
-  getManageablePlatformByProvider,
   PLATFORM_LINKS_LABEL,
   type ManageablePlatformDef,
   type PlatformEnabledField,
@@ -59,7 +52,7 @@ import {
 import {
   computePlatformLinkStatus,
   formatRelativeTime,
-  redirectThresholdLabel,
+  describeRouting,
   type LatestCheckLite,
 } from '@/lib/platform-link-status';
 import { localizeCheckError } from '@/lib/platform-link-messages';
@@ -132,8 +125,8 @@ function CheckResultLine({
       <div className={RESULT_OK}>
         <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
         <span>
-          <strong className="font-medium">{isTr ? 'Link çalışıyor' : 'Link works'}</strong>
-          <span className="ml-1">· {isTr ? `son kontrol ${relative}` : `checked ${relative}`}</span>
+          <strong className="font-medium">{isTr ? 'Link çalışıyor.' : 'The link works.'}</strong>{' '}
+          {isTr ? `Son kontrol: ${relative}.` : `Last check: ${relative}.`}
         </span>
       </div>
     );
@@ -143,14 +136,14 @@ function CheckResultLine({
       <XCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div>
-          <strong className="font-medium">{isTr ? 'Son kontrol başarısız' : 'Last check failed'}</strong>
-          <span className="ml-1">· {relative}</span>
+          <strong className="font-medium">{isTr ? 'Link son kontrolde açılmadı.' : 'The link did not open at the last check.'}</strong>{' '}
+          {isTr ? `Son kontrol: ${relative}.` : `Last check: ${relative}.`}
         </div>
         {check.error && <div className="mt-0.5 break-words text-[13px] text-[#8A2018]">{localizeCheckError(check.error, locale)}</div>}
         <div className="mt-1 text-[13px] text-[#8A2018]">
           {isTr
-            ? 'Bazı platformlar otomatik kontrolü engelleyebilir; link tarayıcıda yine de açılabilir.'
-            : 'Some platforms block automated checks; the link may still open in a browser.'}
+            ? 'Bazı platformlar otomatik kontrolü engeller; link tarayıcınızda yine de açılabilir.'
+            : 'Some platforms block automated checks; the link may still open in your browser.'}
         </div>
       </div>
     </div>
@@ -174,11 +167,14 @@ export default function PlatformProviderWizard({
   const selectedRestaurant =
     restaurantRows.find((restaurant) => restaurant.id === selectedRestaurantId) ?? restaurantRows[0] ?? null;
   const selectedRestaurantRowId = selectedRestaurant?.id ?? null;
+  const isWhatsApp = platform.slug === 'whatsapp';
   const currentUrl = selectedRestaurant ? selectedRestaurant[platform.urlField] ?? '' : '';
+  // What the field shows for it: a phone number for WhatsApp, else the link.
+  const savedText = isWhatsApp ? formatWhatsAppNumber(currentUrl) : currentUrl;
   const currentEnabled =
     selectedRestaurant && platform.enabledField ? Boolean(selectedRestaurant[platform.enabledField]) : true;
 
-  const [url, setUrl] = useState(currentUrl);
+  const [url, setUrl] = useState(savedText);
   const [enabled, setEnabled] = useState(currentEnabled);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -196,8 +192,6 @@ export default function PlatformProviderWizard({
   const [defaultSaving, setDefaultSaving] = useState(false);
   const [routingMessage, setRoutingMessage] = useState('');
   const [routingError, setRoutingError] = useState(false);
-  // Stage 97 — WhatsApp review opt-in wizard.
-  const [whatsappWizardOpen, setWhatsappWizardOpen] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const changeLinkRef = useRef<HTMLAnchorElement | null>(null);
@@ -286,7 +280,8 @@ export default function PlatformProviderWizard({
   useEffect(() => {
     const row = restaurantRows.find((restaurant) => restaurant.id === selectedRestaurantRowId);
     if (!row) return;
-    setUrl(row[platform.urlField] ?? '');
+    const link = row[platform.urlField] ?? '';
+    setUrl(isWhatsApp ? formatWhatsAppNumber(link) : link);
     setEnabled(platform.enabledField ? Boolean(row[platform.enabledField]) : true);
     setError(null);
     setSuccess(null);
@@ -296,7 +291,7 @@ export default function PlatformProviderWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform.enabledField, platform.urlField, selectedRestaurantRowId]);
 
-  const dirty = url !== currentUrl || enabled !== currentEnabled;
+  const dirty = url !== savedText || enabled !== currentEnabled;
   dirtyRef.current = dirty;
   const gated = selectedRestaurant?.externalPlatformsEnabled === false && platform.externalReview === true;
 
@@ -311,12 +306,38 @@ export default function PlatformProviderWizard({
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
+  // WhatsApp takes a plain phone number; the link is made from it on save.
+  const linkFor = useCallback(
+    (typed: string) => {
+      const trimmed = typed.trim();
+      if (!isWhatsApp || !trimmed) return trimmed;
+      const number = normalizeWhatsAppUrl(trimmed);
+      return number.ok ? number.url : trimmed;
+    },
+    [isWhatsApp],
+  );
+
   const quality = useMemo<{ result: DomainCheckResult; message: string } | null>(() => {
     if (!url.trim()) return null;
+    if (isWhatsApp) {
+      const number = normalizeWhatsAppUrl(url);
+      if (number.ok) return null;
+      return {
+        result: { ok: false, severity: 'error', reason: 'invalid_url' } as DomainCheckResult,
+        message:
+          number.reason === 'TOO_SHORT'
+            ? isTr
+              ? 'Numara eksik görünüyor.'
+              : 'The number looks too short.'
+            : isTr
+              ? 'Numarayı ülke koduyla yazın, örneğin +90 555 111 22 33.'
+              : 'Write the number with its country code, for example +1 415 555 2671.',
+      };
+    }
     const result = checkProviderUrl(platform.provider, url);
     if (result.ok) return null;
     return { result, message: describeDomainError(platform.provider, result, locale) };
-  }, [locale, platform.provider, url]);
+  }, [isTr, isWhatsApp, locale, platform.provider, url]);
 
   const hardError = quality?.result.severity === 'error' ? quality.message : null;
   const warning = quality?.result.severity === 'warning' ? quality.message : null;
@@ -356,7 +377,7 @@ export default function PlatformProviderWizard({
     // submitted so a newer edit is not overwritten when the save resolves.
     const submittedUrl = url;
     const payload: Record<string, string | boolean | null> = {
-      [platform.urlField]: url.trim() || null,
+      [platform.urlField]: linkFor(url) || null,
     };
     if (platform.enabledField) payload[platform.enabledField] = enabled;
     try {
@@ -392,8 +413,11 @@ export default function PlatformProviderWizard({
         setFreshCheck(false);
       }
       updateSelectedRestaurant(nextPatch);
-      setUrl((latest) => (latest === submittedUrl ? savedUrl : latest));
-      setSuccess(isTr ? 'Link kaydedildi.' : 'Link saved.');
+      setUrl((latest) => (latest === submittedUrl ? (isWhatsApp ? formatWhatsAppNumber(savedUrl) : savedUrl) : latest));
+      setSuccess(savedUrl ? (isTr ? 'Kaydedildi.' : 'Saved.') : isTr ? 'Link kaldırıldı.' : 'Link removed.');
+      // A new link is checked at once, so a typo shows up here and not when a
+      // customer opens it.
+      if (savedUrl && savedUrl.trim() !== currentUrl.trim()) void checkLink(selectedRestaurant.id, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : isTr ? 'Kaydedilemedi.' : 'Could not save.');
     } finally {
@@ -402,7 +426,7 @@ export default function PlatformProviderWizard({
   };
 
   const handleReset = () => {
-    setUrl(currentUrl);
+    setUrl(savedText);
     setEnabled(currentEnabled);
     setError(null);
     setSuccess(null);
@@ -410,12 +434,8 @@ export default function PlatformProviderWizard({
     window.requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  const runTest = async () => {
-    if (!selectedRestaurant || testing || dirty || gated || !currentUrl) return;
-    const testedRestaurantId = selectedRestaurant.id;
+  const checkLink = async (testedRestaurantId: string, afterSave = false) => {
     setTesting(true);
-    setError(null);
-    setSuccess(null);
     try {
       const response = await fetch(
         `/api/restaurants/${testedRestaurantId}/integrations/${platform.provider}/test?locale=${locale}`,
@@ -424,11 +444,12 @@ export default function PlatformProviderWizard({
       const data = await response.json().catch(() => ({}));
       if (response.status === 429) {
         // Throttled — NOT a broken link; never write a fake failed check.
+        if (afterSave) return;
         const retryAfter = Number(response.headers.get('Retry-After') || '0');
         setError(
           isTr
-            ? `Çok sık kontrol edildi. ${retryAfter > 0 ? `${retryAfter} sn sonra` : 'Biraz sonra'} tekrar deneyin.`
-            : `Too many checks. Try again ${retryAfter > 0 ? `in ${retryAfter}s` : 'shortly'}.`,
+            ? `Çok sık kontrol edildi. ${retryAfter > 0 ? `${retryAfter} saniye sonra` : 'Biraz sonra'} tekrar deneyin.`
+            : `Too many checks. Try again ${retryAfter > 0 ? `in ${retryAfter} seconds` : 'shortly'}.`,
         );
         return;
       }
@@ -447,10 +468,19 @@ export default function PlatformProviderWizard({
       setNowMs(Date.now());
       setFreshCheck(true);
     } catch (err) {
+      // The link itself is saved; the daily check runs anyway.
+      if (afterSave) return;
       setError(err instanceof Error && err.message ? err.message : isTr ? 'Kontrol yapılamadı.' : 'Could not run the check.');
     } finally {
       setTesting(false);
     }
+  };
+
+  const runTest = () => {
+    if (!selectedRestaurant || testing || dirty || gated || !currentUrl) return;
+    setError(null);
+    setSuccess(null);
+    void checkLink(selectedRestaurant.id);
   };
 
   const makeDefault = async () => {
@@ -488,80 +518,76 @@ export default function PlatformProviderWizard({
 
   const linksLabel = isTr ? PLATFORM_LINKS_LABEL.tr : PLATFORM_LINKS_LABEL.en;
   const overviewHref = `/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(selectedRestaurant.id)}`;
-  const isWhatsApp = platform.slug === 'whatsapp';
   const isReview = platform.category === 'review';
   const trimmedUrl = url.trim();
   const fieldId = `platform-url-${platform.slug}`;
   const warningId = `${fieldId}-warn`;
-  const defaultProvider = selectedRestaurant.defaultRedirectPlatform;
-  const defaultPlatform = defaultProvider ? getManageablePlatformByProvider(defaultProvider) : null;
-  // A stored default whose link is missing / off / admin-locked is skipped by
-  // the public resolver — say so instead of implying it is still in use.
-  const defaultUnusable = defaultPlatform
-    ? ['missing', 'off', 'locked'].includes(computePlatformLinkStatus(defaultPlatform, selectedRestaurant, checks).state)
-    : false;
-  const defaultName = defaultProvider
-    ? `${defaultPlatform?.name ?? defaultProvider}${
-        defaultUnusable ? (isTr ? ' (şu an kullanılamıyor — otomatik seçiliyor)' : ' (unavailable — picking automatically)') : ''
-      }`
-    : isTr
-      ? 'Otomatik'
-      : 'Automatic';
   const canMakeDefault = isReview && savedStatus.state === 'connected' && !savedStatus.isDefault;
 
-  const cardDescription = isWhatsApp
-    ? isTr
-      ? 'Müşterilerin size WhatsApp’tan yazacağı adres.'
-      : 'Where customers message you on WhatsApp.'
-    : isReview
-      ? isTr
-        ? 'Müşterilerin yorum bırakacağı sayfanın adresi.'
-        : 'The page where customers leave a review.'
-      : isTr
-        ? 'Müşteri sayfanızda gösterilecek profil adresi.'
-        : 'The profile address shown on your customer page.';
-
+  const isGoogle = platform.slug === 'google';
   const fieldLabel = isWhatsApp
     ? isTr
-      ? 'WhatsApp linki'
-      : 'WhatsApp link'
-    : isTr
-      ? `${platform.name} sayfa linki`
-      : `${platform.name} page link`;
+      ? 'WhatsApp numaranız'
+      : 'Your WhatsApp number'
+    : isGoogle
+      ? isTr
+        ? 'Google yorum linki'
+        : 'Google review link'
+      : isTr
+        ? `${platform.name} linkiniz`
+        : `Your ${platform.name} link`;
 
   const fieldHint = isWhatsApp
     ? isTr
-      ? `Numaranızı wa.me linki olarak yapıştırın. Örnek: ${platform.placeholder}`
-      : `Paste your number as a wa.me link. Example: ${platform.placeholder}`
-    : isTr
-      ? `İşletmenizin ${platform.name} sayfasını açın, adres çubuğundaki linki kopyalayıp buraya yapıştırın. Örnek: ${platform.placeholder}`
-      : `Open your business page on ${platform.name}, copy the address bar link and paste it here. Example: ${platform.placeholder}`;
+      ? 'Müşteri sayfanızdaki WhatsApp simgesi bu numarayı açar.'
+      : 'The WhatsApp icon on your customer page opens this number.'
+    : isGoogle
+      ? isTr
+        ? 'İşletmenizi yukarıdan seçince bu alan kendiliğinden dolar.'
+        : 'Filled in for you when you pick your business above.'
+      : isReview
+        ? isTr
+          ? 'Yüksek puan veren müşterinin yorum bırakacağı sayfa.'
+          : 'The page where a customer with a high rating leaves a review.'
+        : isTr
+          ? 'Müşteri sayfanızda simge olarak görünür.'
+          : 'Shown as an icon on your customer page.';
+
+  // A real sequence, shown only while there is no link yet.
+  const steps =
+    currentUrl || gated || isGoogle || isWhatsApp
+      ? null
+      : isReview
+        ? isTr
+          ? [
+              `${platform.name} uygulamasında ya da sitesinde işletmenizin sayfasını açın.`,
+              'Paylaş düğmesinden linki kopyalayın. Bilgisayarda adres çubuğundaki adresi alın.',
+              'Buraya yapıştırıp kaydedin. Çalıştığını hemen kontrol ederiz.',
+            ]
+          : [
+              `Open your business page in the ${platform.name} app or website.`,
+              'Copy the link with the share button. On a computer, take the address bar.',
+              'Paste it here and save. We check right away that it works.',
+            ]
+        : isTr
+          ? [`${platform.name} profilinizi açın.`, 'Profil linkini kopyalayın.', 'Buraya yapıştırıp kaydedin.']
+          : [`Open your ${platform.name} profile.`, 'Copy the profile link.', 'Paste it here and save.'];
 
   return (
     <>
       <div>
-        <Link
-          href={overviewHref}
-          onClick={guardLeave}
-          className={`mb-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full text-[14px] font-medium text-[#737373] transition-colors hover:text-pn-ink sm:min-h-[32px] ${FOCUS_RING}`}
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          {linksLabel}
-        </Link>
         <PageHeader
-          titleScale="compact"
+          trail={[{ label: linksLabel, href: overviewHref }]}
+          onTrailNavigate={guardLeave}
+          crumb={platform.name}
           title={
             <span className="inline-flex min-w-0 items-center gap-3">
-              <PlatformLogo platform={platform} size={44} shape="circle" className="ring-1 ring-pn-line" />
+              <PlatformLogo platform={platform} size={40} />
               <span className="min-w-0 break-words">{platform.name}</span>
             </span>
           }
-          description={
-            isTr
-              ? `${selectedRestaurant.name} için ${platform.name} linki`
-              : `${platform.name} link for ${selectedRestaurant.name}`
-          }
-          actions={<PlatformStatusPill state={savedStatus.state} locale={locale} />}
+          badge={<PlatformStatusPill state={savedStatus.state} locale={locale} />}
+          description={selectedRestaurant.name}
         />
       </div>
 
@@ -608,7 +634,9 @@ export default function PlatformProviderWizard({
         />
       )}
 
-      <PlatformCard icon={<Link2 size={18} aria-hidden="true" />} title="Link" description={cardDescription}>
+      <PlatformCard as="div">
+        <div className={steps ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10' : undefined}>
+        <div className="min-w-0">
         <div className="space-y-4">
           {error && (
             <AlertBanner kind="danger" onDismiss={() => setError(null)}>
@@ -621,9 +649,9 @@ export default function PlatformProviderWizard({
               ref={inputRef}
               id={fieldId}
               aria-describedby={warning ? warningId : undefined}
-              className="bz-input tabular-nums w-full text-[16px] sm:text-[14px]"
-              type="url"
-              inputMode="url"
+              className="bz-input w-full text-[16px] sm:text-[14px]"
+              type={isWhatsApp ? 'tel' : 'url'}
+              inputMode={isWhatsApp ? 'tel' : 'url'}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
@@ -640,7 +668,7 @@ export default function PlatformProviderWizard({
                   void handleSave();
                 }
               }}
-              placeholder={platform.placeholder}
+              placeholder={isWhatsApp ? '+90 555 111 22 33' : platform.placeholder}
               disabled={gated}
             />
           </Field>
@@ -655,7 +683,7 @@ export default function PlatformProviderWizard({
             </div>
           )}
 
-          {platform.enabledField && (
+          {platform.enabledField && trimmedUrl && (
             <div className="rounded-[18px] bg-pn-canvas px-4 py-2.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pn-accent has-[:focus-visible]:ring-offset-2">
               <APSwitch
                 size="lg"
@@ -663,19 +691,12 @@ export default function PlatformProviderWizard({
                 label={isTr ? 'Müşterilere göster' : 'Show to customers'}
                 sublabel={
                   <span className="text-[#666666]">
-                    {!trimmedUrl
-                      ? isTr
-                        ? 'Link ekledikten sonra açabilirsiniz.'
-                        : 'Available once a link is added.'
-                      : isTr
-                        ? 'Kapalıyken link kayıtlı kalır ama müşterilere önerilmez.'
-                        : 'When off, the link stays saved but is not offered to customers.'}
+                    {isTr
+                      ? 'Kapalıyken link kayıtlı kalır, müşterilere önerilmez.'
+                      : 'When off, the link stays saved but is not offered to customers.'}
                   </span>
                 }
-                // UI only: an empty link reads as off; the saved flag is untouched
-                // unless the owner toggles it.
-                checked={enabled && Boolean(trimmedUrl)}
-                disabled={!trimmedUrl}
+                checked={enabled}
                 locked={gated}
                 onChange={(next) => {
                   setEnabled(next);
@@ -686,14 +707,14 @@ export default function PlatformProviderWizard({
           )}
 
           <div className="space-y-2">
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={handleSave}
                 // aria-disabled keeps focus on the button after a save (a
                 // disabled focused button would drop focus to <body>).
                 aria-disabled={saveBlocked || undefined}
-                className={`bz-btn-primary ${BUTTON_ROW_ITEM}`}
+                className={`bz-btn-primary col-span-2 ${BUTTON_ROW_ITEM}`}
                 // `.bz-btn-primary` is unlayered CSS, so Tailwind `aria-disabled:`
                 // utilities can't override it — mirror its :disabled look inline.
                 style={
@@ -703,39 +724,31 @@ export default function PlatformProviderWizard({
                 }
               >
                 {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-                {saving ? (isTr ? 'Kaydediliyor…' : 'Saving…') : isTr ? 'Kaydet' : 'Save'}
+                {saving ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Kaydet' : 'Save'}
               </button>
               {dirty && (
-                <button type="button" onClick={handleReset} className={`bz-btn-ghost ${BUTTON_ROW_ITEM}`}>
+                <button type="button" onClick={handleReset} className={`bz-btn-ghost col-span-2 ${BUTTON_ROW_ITEM}`}>
                   {isTr ? 'Vazgeç' : 'Discard'}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={runTest}
-                disabled={!currentUrl || dirty || gated}
-                aria-disabled={testing || undefined}
-                aria-busy={testing || undefined}
-                title={
-                  dirty
-                    ? isTr
-                      ? 'Önce kaydedin'
-                      : 'Save first'
-                    : !currentUrl
-                      ? isTr
-                        ? 'Önce bir link kaydedin'
-                        : 'Save a link first'
-                      : undefined
-                }
-                className={`bz-btn-ghost ${BUTTON_ROW_ITEM} disabled:cursor-not-allowed disabled:opacity-50`}
-              >
-                {testing ? (
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <RefreshCw size={14} aria-hidden="true" />
-                )}
-                {testing ? (isTr ? 'Kontrol ediliyor…' : 'Checking…') : isTr ? 'Kontrol et' : 'Check link'}
-              </button>
+              {currentUrl && (
+                <button
+                  type="button"
+                  onClick={runTest}
+                  disabled={dirty || gated}
+                  aria-disabled={testing || undefined}
+                  aria-busy={testing || undefined}
+                  title={dirty ? (isTr ? 'Önce kaydedin' : 'Save first') : undefined}
+                  className={`bz-btn-ghost ${BUTTON_ROW_ITEM} disabled:cursor-not-allowed disabled:opacity-50`}
+                >
+                  {testing ? (
+                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <RefreshCw size={14} aria-hidden="true" />
+                  )}
+                  {testing ? (isTr ? 'Kontrol ediliyor' : 'Checking') : isTr ? 'Kontrol et' : 'Check link'}
+                </button>
+              )}
               {(currentUrl || (url && !gated)) && (
                 <PulseMenu
                   align="start"
@@ -786,16 +799,12 @@ export default function PlatformProviderWizard({
                 </PulseMenu>
               )}
             </div>
-            {dirty && currentUrl && !gated && (
-              <p className="px-1 text-[13px] text-[#737373]">
-                {isTr ? 'Kontrol etmek için önce kaydedin.' : 'Save before checking.'}
-              </p>
-            )}
           </div>
+        </div>
 
           {/* Polite live region: save confirmation + results of a check the
               owner just ran. Always mounted so changes are announced. */}
-          <div role="status" aria-live="polite" aria-atomic="true" className="space-y-2">
+          <div role="status" aria-live="polite" aria-atomic="true" className="space-y-2 [&:not(:empty)]:mt-4">
             {success && !dirty && (
               <div className={`${RESULT_OK} font-medium`}>
                 <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
@@ -807,12 +816,48 @@ export default function PlatformProviderWizard({
             )}
           </div>
           {/* A leftover check for a link that has since been cleared reads as
-              "failed" next to an "Eksik" pill — only show it for a saved URL. */}
+              "failed" next to an "Eklenmedi" pill — only show it for a saved URL. */}
           {!freshCheck && lastCheck && currentUrl && !dirty && !gated && (
-            <CheckResultLine check={lastCheck} locale={locale} nowMs={nowMs} />
+            <div className="mt-4">
+              <CheckResultLine check={lastCheck} locale={locale} nowMs={nowMs} />
+            </div>
           )}
         </div>
+        {steps && (
+          <section aria-labelledby="pl-steps-title" className="min-w-0">
+            <h2 id="pl-steps-title" className="text-[14px] font-medium leading-[1.3] text-pn-ink">
+              {isTr ? 'Linki nasıl bulurum?' : 'Where do I find the link?'}
+            </h2>
+            <ol className="mt-3 space-y-3">
+              {steps.map((step, index) => (
+                <li key={step} className="flex gap-3 text-[14px] leading-[1.5] text-[#525252]">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-[13px] font-medium text-pn-ink"
+                  >
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        </div>
       </PlatformCard>
+
+      {isWhatsApp && (
+        <WhatsAppReviewCard
+          key={selectedRestaurant.id}
+          restaurantId={selectedRestaurant.id}
+          restaurantName={selectedRestaurant.name}
+          hasNumber={normalizeWhatsAppUrl(selectedRestaurant.whatsappUrl ?? '').ok}
+          initialEnabled={selectedRestaurant.whatsappReviewEnabled === true}
+          initialMessage={selectedRestaurant.whatsappReviewMessage ?? null}
+          locale={locale}
+          onSaved={updateSelectedRestaurant}
+        />
+      )}
 
       {/* §49 franchise — copy a saved contact-channel link (Instagram,
           Facebook, WhatsApp) to the other businesses. Not for review
@@ -849,106 +894,11 @@ export default function PlatformProviderWizard({
         />
       )}
 
-      {/* Stage 97 — WhatsApp review opt-in marker + wizard CTA (unchanged
-          behaviour). Gated until the saved URL normalises cleanly. */}
-      {isWhatsApp &&
-        (() => {
-          const persistedUrl = selectedRestaurant.whatsappUrl ?? '';
-          const normalized = normalizeWhatsAppUrl(persistedUrl);
-          const hasValidUrl = normalized.ok;
-          const reviewEnabled = selectedRestaurant.whatsappReviewEnabled === true;
-          const wizardDisabled = !hasValidUrl || dirty;
-          const wizardDisabledReason = !hasValidUrl
-            ? isTr
-              ? 'Önce geçerli bir WhatsApp numarası kaydet.'
-              : 'Save a valid WhatsApp number first.'
-            : dirty
-              ? isTr
-                ? 'Önce yukarıdaki değişiklikleri kaydet.'
-                : 'Save the pending changes first.'
-              : undefined;
-          return (
-            <PlatformCard
-              icon={<MessageCircle size={18} style={{ color: WHATSAPP_BRAND_GREEN }} />}
-              title={isTr ? 'Değerlendirme sayfasında WhatsApp' : 'WhatsApp on review page'}
-              description={
-                isTr
-                  ? '1–3 yıldız veren müşteriler değerlendirme sayfası sonunda WhatsApp hattınızı görür. Otomatik mesaj gönderilmez — müşteri butona tıklayınca uygulama kendi mesajıyla açılır.'
-                  : 'Customers who rate 1–3★ see your WhatsApp line at the end of the review page. No auto-send — WhatsApp only opens when the customer taps.'
-              }
-              actions={
-                <span
-                  className={`inline-flex h-7 items-center gap-1.5 self-start whitespace-nowrap rounded-full px-3 text-[12px] font-medium ${
-                    hasValidUrl
-                      ? reviewEnabled
-                        ? 'bg-[#E6F7EA] text-[#1F7A35]'
-                        : 'bg-white text-[#525252] shadow-[inset_0_0_0_1px_#E6E6E6]'
-                      : 'bg-[#FFF6DB] text-[#7A4F00]'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`inline-block h-1.5 w-1.5 rounded-full ${
-                      hasValidUrl ? (reviewEnabled ? 'bg-[#23863A]' : 'bg-[#A3A3A3]') : 'bg-[#F59E0B]'
-                    }`}
-                  />
-                  {hasValidUrl
-                    ? reviewEnabled
-                      ? isTr
-                        ? 'Aktif'
-                        : 'Active'
-                      : isTr
-                        ? 'Pasif'
-                        : 'Off'
-                    : isTr
-                      ? 'Numara gerekli'
-                      : 'Number required'}
-                </span>
-              }
-            >
-              <div className="flex flex-col gap-3 rounded-[18px] bg-pn-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[14px] leading-[1.55] text-[#525252]">
-                  {hasValidUrl
-                    ? reviewEnabled
-                      ? isTr
-                        ? 'Müşteri 1–3 yıldız verirse WhatsApp butonu görünür. Mesaj şablonunu sihirbazdan düzenleyebilirsin.'
-                        : 'Customers giving 1–3★ see the WhatsApp button. Open the wizard to tweak the message template.'
-                      : isTr
-                        ? 'Bu özellik şu an pasif. Sihirbazı açıp etkinleştirebilirsin.'
-                        : 'Currently off. Open the wizard to enable.'
-                    : isTr
-                      ? 'Üstte geçerli bir numara veya wa.me linki kaydet, sonra sihirbazı aç.'
-                      : 'Save a valid number or wa.me link above, then open the wizard.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setWhatsappWizardOpen(true)}
-                  disabled={wizardDisabled}
-                  title={wizardDisabledReason}
-                  className={`bz-btn-primary inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 text-[14px] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${FOCUS_RING}`}
-                >
-                  <Wand2 size={15} aria-hidden="true" />
-                  {isTr ? 'Sihirbazı aç' : 'Open wizard'}
-                </button>
-              </div>
-            </PlatformCard>
-          );
-        })()}
-
       {/* Business-level routing lives on the overview (#yonlendirme); the
           provider page only summarises it and offers "make default". */}
-      {isReview && (
-        <PlatformCard icon={<Star size={18} aria-hidden="true" />} title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}>
-          <p className="rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-[1.6] text-[#525252]">
-            {isTr ? 'Platform önerilen puan: ' : 'Suggested from: '}
-            <strong className="font-medium text-pn-ink">
-              {redirectThresholdLabel(selectedRestaurant.redirectMinRating, locale)}
-            </strong>
-            <span aria-hidden="true"> · </span>
-            <span className="sr-only">, </span>
-            {isTr ? 'Varsayılan platform: ' : 'Default platform: '}
-            <strong className="font-medium text-pn-ink">{defaultName}</strong>
-          </p>
+      {isReview && currentUrl && (
+        <PlatformCard titleId="pl-routing-title" title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}>
+          <p className="text-[14px] leading-[1.6] text-[#525252]">{describeRouting(selectedRestaurant, checks, locale)}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {canMakeDefault && (
               <button
@@ -984,27 +934,6 @@ export default function PlatformProviderWizard({
             {routingMessage}
           </p>
         </PlatformCard>
-      )}
-
-      {whatsappWizardOpen && isWhatsApp && (
-        <WhatsAppReviewWizard
-          restaurantId={selectedRestaurant.id}
-          initialWhatsappUrl={selectedRestaurant.whatsappUrl ?? ''}
-          initialMessage={selectedRestaurant.whatsappReviewMessage ?? null}
-          initialEnabled={selectedRestaurant.whatsappReviewEnabled === true}
-          restaurantName={selectedRestaurant.name}
-          locale={locale}
-          onClose={() => setWhatsappWizardOpen(false)}
-          onSaved={(partial) => {
-            updateSelectedRestaurant({
-              whatsappUrl: partial.whatsappUrl,
-              whatsappReviewEnabled: partial.whatsappReviewEnabled,
-              whatsappReviewMessage: partial.whatsappReviewMessage,
-            });
-            setUrl(partial.whatsappUrl ?? '');
-            setSuccess(isTr ? 'WhatsApp ayarları güncellendi.' : 'WhatsApp settings updated.');
-          }}
-        />
       )}
     </>
   );

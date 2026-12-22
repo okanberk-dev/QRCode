@@ -125,11 +125,11 @@ export function FeedbackList({
           <AlertBanner kind="warn">
             {isTr
               ? degraded.joinFilters
-                ? 'Filtreler (yanıt / işaret) şu an pasif — DB senkronizasyonu bekleniyor.'
-                : `${degraded.joins ? 'Yanıt/işaret durumu' : 'Tag filtreleri'} şu an pasif — DB senkronizasyonu bekleniyor.`
+                ? 'Yanıt ve işaret filtreleri şu an kullanılamıyor, veritabanı güncellemesi bekleniyor.'
+                : `${degraded.joins ? 'Yanıt ve işaret durumu' : 'Etiket filtreleri'} şu an kullanılamıyor, veritabanı güncellemesi bekleniyor.`
               : degraded.joinFilters
-                ? 'Filters (reply / flag) temporarily unavailable — DB sync pending.'
-                : `${degraded.joins ? 'Reply/flag status' : 'Tag filters'} temporarily unavailable — DB sync pending.`}
+                ? 'Filters (reply / flag) temporarily unavailable, database update pending.'
+                : `${degraded.joins ? 'Reply/flag status' : 'Tag filters'} temporarily unavailable, database update pending.`}
           </AlertBanner>
         </div>
       )}
@@ -137,7 +137,7 @@ export function FeedbackList({
       {loading ? (
         <div className="space-y-2">
           <span className="sr-only" role="status">
-            {isTr ? 'Yorumlar yükleniyor…' : 'Loading reviews…'}
+            {isTr ? 'Yorumlar yükleniyor' : 'Loading reviews'}
           </span>
           {Array.from({ length: 6 }).map((_, i) => (
             <FeedbackListSkeletonRow key={i} />
@@ -166,11 +166,11 @@ export function FeedbackList({
                 body={
                   hasMore
                     ? isTr
-                      ? 'Bu sayfada eşleşme yok. Aşağıdan daha fazla yorum yükleyip tekrar dene.'
-                      : 'No match on this page. Load more reviews below and try again.'
+                      ? 'Yüklenen yorumlarda eşleşme yok. Aşağıdan daha fazla yorum yükleyebilirsiniz.'
+                      : 'No match in the loaded reviews. You can load more below.'
                     : hasActiveFilter
                       ? isTr
-                        ? 'Filtreleri değiştirip tekrar dene.'
+                        ? 'Filtreleri değiştirip tekrar deneyin.'
                         : 'Try adjusting filters.'
                       : isTr
                         ? 'Yeni yorumlar geldikçe burada görünecek.'
@@ -207,8 +207,7 @@ export function FeedbackList({
               ))}
             </ul>
           )}
-          {/* "Daha fazla göster" — backend paginate eder; ilk 20 yorum first
-              paint için yüklenir, kullanıcı talep ettikçe +20. */}
+          {/* "Daha fazla göster" — only for inboxes over one page (100). */}
           {hasMore && (
             <div className="flex flex-col items-center gap-2 px-3 py-4">
               <button
@@ -220,7 +219,7 @@ export function FeedbackList({
                 {loadingMore ? (
                   <>
                     <Loader2 size={12} className="animate-spin" strokeWidth={2.2} />
-                    <span>{isTr ? 'Yükleniyor…' : 'Loading…'}</span>
+                    <span>{isTr ? 'Yükleniyor' : 'Loading'}</span>
                   </>
                 ) : (
                   <span>{isTr ? 'Daha fazla göster' : 'Show more'}</span>
@@ -229,7 +228,7 @@ export function FeedbackList({
               {loadMoreError && (
                 <p role="alert" className="text-[12px] text-[#D92D20]">
                   {isTr
-                    ? 'Sonraki sayfa yüklenemedi. Tekrar dene.'
+                    ? 'Sonraki sayfa yüklenemedi. Tekrar deneyin.'
                     : 'Could not load the next page. Try again.'}
                 </p>
               )}

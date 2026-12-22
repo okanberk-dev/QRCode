@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Plug } from 'lucide-react';
+import { Plug } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
 import { verifyJwt, isAdminRole } from '@/lib/auth';
@@ -28,7 +28,7 @@ export const dynamic = 'force-dynamic';
 // of the sticky topbar and the mobile bottom nav (WCAG 2.4.11 focus not
 // obscured) — browsers honour scroll-margin when scrolling focus into view.
 const PAGE_WRAPPER =
-  'mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-7 py-6 lg:py-8 ' +
+  'mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 ' +
   '[&_:is(a,button,input,summary)]:scroll-mt-24 ' +
   '[&_:is(a,button,input,summary)]:scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+16px)]';
 
@@ -193,15 +193,8 @@ export default async function PlatformProviderPage({ params, searchParams }: Pag
     return (
       <div className={PAGE_WRAPPER} data-focus-clearance>
         <div>
-          <Link
-            href={`/${locale}/dashboard/platforms`}
-            className="tabular-nums mb-3 inline-flex min-h-[44px] items-center sm:min-h-[32px] gap-1 rounded text-[12px] text-[#737373] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-ink focus-visible:ring-offset-2"
-          >
-            <ArrowLeft size={12} aria-hidden="true" />
-            {linksLabel}
-          </Link>
           <PageHeader
-            titleScale="compact"
+            trail={[{ label: linksLabel, href: `/${locale}/dashboard/platforms` }]}
             title={platform.name}
             description={
               isTr
@@ -213,10 +206,10 @@ export default async function PlatformProviderPage({ params, searchParams }: Pag
         <div className="bz-card p-10">
           <EmptyState
             icon={<Plug size={22} strokeWidth={1.5} />}
-            title={isTr ? 'Henüz işletmen yok' : 'No business yet'}
+            title={isTr ? 'Henüz işletmeniz yok' : 'No business yet'}
             body={
               isTr
-                ? 'İlk işletmeni ekledikten sonra platform bağlantılarını yönetebilirsin.'
+                ? 'İlk işletmenizi ekledikten sonra platform bağlantılarını yönetebilirsiniz.'
                 : 'Add your first business to start managing platform links.'
             }
             action={

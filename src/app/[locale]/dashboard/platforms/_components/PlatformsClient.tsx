@@ -1,15 +1,15 @@
 'use client';
 
-// Owner `/dashboard/platforms` — simplified platform links overview.
+// Owner `/dashboard/platforms`: where customers go after a rating.
 //
-// One business at a time — the business is picked with the shell's business
-// switcher (sidebar / mobile top bar) and the page follows `?restaurantId`;
-// the PlatformBusinessContext card only names it. One list of review
-// platforms with a single action per row, the business-level customer
-// routing pickers in one place, and the contact channels. All data for every
-// scoped business is in props, so following a switch never needs a server
-// round trip and never shows another business's numbers. Franchise owners
-// also get the "Tüm işletmeler" matrix (?view=all) on the same tab row.
+// Left: the connected review platforms (does the link work, how many
+// customers went on to it in the last 30 days) and the ones that can still
+// be added, as small logo tiles. Right: the routing rule and the contact
+// links of the customer page. The business is picked with the shell's
+// switcher and the page follows `?restaurantId`; the first tab carries its
+// name. All scoped businesses are in props, so following a switch never
+// needs a server round trip and never shows another business's numbers.
+// Franchise owners also get the "Tüm işletmeler" matrix (?view=all).
 //
 // Hydration: nothing reads localStorage during render. When the URL has no
 // ?restaurantId and the owner has more than one business, a skeleton renders
@@ -17,24 +17,18 @@
 // active-business effect and this page then agree on the same id).
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  CircleDashed,
-  Clock,
-  Download,
-  Loader2,
-  RefreshCw,
-} from 'lucide-react';
-import { AlertBanner, PageHeader, StatCard, Tabs } from '@/components/ui';
+import { Loader2, Plug, RefreshCw } from 'lucide-react';
+import { AlertBanner, EmptyState, PageHeader, Tabs } from '@/components/ui';
 import { PlatformsPortfolio } from '@/components/dashboard/platforms/PlatformsPortfolio';
 import DefaultRedirectPicker from '@/components/dashboard/DefaultRedirectPicker';
 import RedirectThresholdPicker from '@/components/dashboard/RedirectThresholdPicker';
-import { PlatformBusinessContext } from '@/components/dashboard/platforms/PlatformBusinessContext';
-import { PlatformCard, PLATFORM_ROW_LIST } from '@/components/dashboard/platforms/PlatformCard';
-import { PlatformLinkRow } from '@/components/dashboard/platforms/PlatformLinkRow';
+import { AddPlatformTiles } from '@/components/dashboard/platforms/AddPlatformTiles';
+import { ConnectedPlatformRow } from '@/components/dashboard/platforms/ConnectedPlatformRow';
+import { ContactChannels } from '@/components/dashboard/platforms/ContactChannels';
+import { PlatformCard } from '@/components/dashboard/platforms/PlatformCard';
+import { platformPageHref } from '@/components/dashboard/platforms/platform-href';
 import { useFocusClearance } from '@/components/dashboard/platforms/useFocusClearance';
 import { PlatformsOverviewBodySkeleton } from '@/components/dashboard/platforms/PlatformSkeletons';
 import {
@@ -51,7 +45,7 @@ import {
   computePlatformLinkStatuses,
   countTestableLinks,
   defaultPickerPlatformIds,
-  formatRelativeTime,
+  describeLinkSummary,
   isPlatformLinkVisible,
   sortPlatformLinkStatuses,
   summarizePlatformLinks,
@@ -73,6 +67,8 @@ interface PlatformsClientProps {
   locale: 'tr' | 'en';
   restaurants: PlatformsRestaurant[];
   checksByRestaurant: Record<string, Record<string, LatestCheckLite>>;
+  /** Customers sent to each platform in the last 30 days: business → provider → count. */
+  opensByRestaurant: Record<string, Record<string, number>>;
   initialRestaurantId: string;
   /** Server render time — first client render uses the same reference so
    *  "son kontrol 2 sa önce" text hydrates identically. */
@@ -104,6 +100,7 @@ export default function PlatformsClient({
   locale,
   restaurants,
   checksByRestaurant,
+  opensByRestaurant,
   initialRestaurantId,
   serverNow,
   hiddenPausedCount = 0,
@@ -182,21 +179,23 @@ export default function PlatformsClient({
     [restaurant, restaurantChecks],
   );
   const reviewStatuses = statuses.filter((status) => status.platform.category === 'review');
-  const reviewVisible = sortPlatformLinkStatuses(reviewStatuses.filter(isPlatformLinkVisible), restaurant.category);
-  const reviewOther = sortPlatformLinkStatuses(
-    reviewStatuses.filter((status) => !isPlatformLinkVisible(status)),
+  // With a saved link (or switched off with one): a row. Without: a tile.
+  const linked = sortPlatformLinkStatuses(
+    reviewStatuses.filter((status) => status.url !== null),
+    restaurant.category,
+  );
+  const addable = sortPlatformLinkStatuses(
+    reviewStatuses.filter((status) => status.url === null && isPlatformLinkVisible(status)),
+    restaurant.category,
+  );
+  const addableOther = sortPlatformLinkStatuses(
+    reviewStatuses.filter((status) => status.url === null && !isPlatformLinkVisible(status)),
     restaurant.category,
   );
   const contactStatuses = statuses.filter((status) => status.platform.category !== 'review');
-  const summary = summarizePlatformLinks(reviewVisible);
   const testableCount = countTestableLinks(statuses);
   const pickerIds = useMemo(() => defaultPickerPlatformIds(restaurant), [restaurant]);
-  // Newest check among the links on this page (stat card "Son kontrol").
-  const latestCheckedAt = statuses.reduce<string | null>((latest, status) => {
-    const at = status.lastCheck?.checkedAt;
-    if (!at || !Number.isFinite(Date.parse(at))) return latest;
-    return !latest || Date.parse(at) > Date.parse(latest) ? at : latest;
-  }, null);
+  const opens = opensByRestaurant[restaurant.id] ?? {};
 
   const updateRow = useCallback((id: string, patch: Partial<PlatformsRestaurant>) => {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
@@ -214,7 +213,7 @@ export default function PlatformsClient({
   const openBusinessFromPortfolio = (id: string) => {
     selectRestaurant(id);
     changeView('business');
-    window.requestAnimationFrame(() => document.getElementById('pb-ctx')?.scrollIntoView({ block: 'start' }));
+    window.requestAnimationFrame(() => document.getElementById('pl-linked')?.scrollIntoView({ block: 'start' }));
   };
 
   const selectRestaurant = (id: string) => {
@@ -246,8 +245,8 @@ export default function PlatformsClient({
         const retryAfter = Number(response.headers.get('Retry-After') || '0');
         setRetestNotice(
           isTr
-            ? `Çok sık denendi. ${retryAfter > 0 ? `${retryAfter} sn sonra` : 'Biraz sonra'} tekrar deneyin.`
-            : `Too many checks. Try again ${retryAfter > 0 ? `in ${retryAfter}s` : 'shortly'}.`,
+            ? `Çok sık denendi. ${retryAfter > 0 ? `${retryAfter} saniye sonra` : 'Biraz sonra'} tekrar deneyin.`
+            : `Too many checks. Try again ${retryAfter > 0 ? `in ${retryAfter} seconds` : 'shortly'}.`,
         );
         return;
       }
@@ -272,9 +271,13 @@ export default function PlatformsClient({
       const okCount = results.filter((result) => result.ok).length;
       const failCount = results.length - okCount;
       setRetestNotice(
-        isTr
-          ? `${results.length} link kontrol edildi: ${okCount} çalışıyor, ${failCount} sorunlu.`
-          : `${results.length} links checked: ${okCount} working, ${failCount} need attention.`,
+        failCount === 0
+          ? isTr
+            ? `${okCount} link kontrol edildi, hepsi çalışıyor.`
+            : `${okCount} ${okCount === 1 ? 'link' : 'links'} checked, all working.`
+          : isTr
+            ? `${results.length} link kontrol edildi: ${okCount} çalışıyor, ${failCount} açılmadı.`
+            : `${results.length} links checked: ${okCount} working, ${failCount} did not open.`,
       );
       router.refresh();
     } catch (err) {
@@ -291,14 +294,13 @@ export default function PlatformsClient({
   };
 
   const title = isTr ? PLATFORM_LINKS_LABEL.tr : PLATFORM_LINKS_LABEL.en;
-  // No eyebrow: it only repeated the title and the breadcrumb.
   const header = (
     <PageHeader
       title={title}
       description={
         isTr
-          ? 'Yüksek puan veren müşterilerinize önerilen yorum platformu linkleri. Her işletme için ayrı ayarlanır.'
-          : 'Review-platform links offered to your happy customers. Set separately for each business.'
+          ? 'Yüksek puan veren müşterilerinizin geçtiği yorum sayfaları ve müşteri sayfanızdaki iletişim linkleri.'
+          : 'The review pages customers go on to after a high rating, and the contact links on your customer page.'
       }
     />
   );
@@ -322,7 +324,7 @@ export default function PlatformsClient({
     rows.length > 1 ? (
       <Tabs
         items={[
-          { id: 'business', label: isTr ? 'Bu işletme' : 'This business' },
+          { id: 'business', label: <span className="max-w-[200px] truncate">{restaurant.name}</span> },
           { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses', count: rows.length },
         ]}
         active={view}
@@ -331,65 +333,26 @@ export default function PlatformsClient({
       />
     ) : null;
 
-  const statCards = [
-    {
-      key: 'connected',
-      label: isTr ? 'Bağlı' : 'Connected',
-      value: summary.connected,
-      icon: <CheckCircle2 size={17} aria-hidden="true" />,
-    },
-    {
-      key: 'issue',
-      label: isTr ? 'Sorunlu' : 'Need attention',
-      value: summary.issue,
-      icon: <AlertTriangle size={17} aria-hidden="true" />,
-    },
-    {
-      key: 'missing',
-      label: isTr ? 'Eksik' : 'Not added',
-      value: summary.missing,
-      icon: <CircleDashed size={17} aria-hidden="true" />,
-    },
-    {
-      key: 'checked',
-      label: isTr ? 'Son kontrol' : 'Last check',
-      value: latestCheckedAt ? formatRelativeTime(latestCheckedAt, locale, nowMs) : '—',
-      icon: <Clock size={17} aria-hidden="true" />,
-    },
-  ];
-
   const retestButton = (
     <button
       type="button"
       onClick={runRetestAll}
       // Not `disabled` while running: disabling the focused button
       // would drop keyboard focus to <body>. The handler guards re-entry.
-      disabled={testableCount === 0}
       aria-disabled={retesting || undefined}
       aria-busy={retesting || undefined}
-      title={
-        testableCount === 0
-          ? isTr
-            ? 'Kontrol edilecek aktif link yok.'
-            : 'No active links to check.'
-          : undefined
-      }
-      className={`bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[14px] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${FOCUS_RING}`}
+      className={`bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-2 text-[14px] sm:w-auto ${FOCUS_RING}`}
     >
       {retesting ? (
         <Loader2 size={15} className="animate-spin" aria-hidden="true" />
       ) : (
         <RefreshCw size={15} aria-hidden="true" />
       )}
-      {retesting
-        ? isTr
-          ? 'Kontrol ediliyor…'
-          : 'Checking…'
-        : isTr
-          ? 'Tümünü kontrol et'
-          : 'Check all'}
+      {retesting ? (isTr ? 'Kontrol ediliyor' : 'Checking') : isTr ? 'Tümünü kontrol et' : 'Check all'}
     </button>
   );
+
+  const tiles = (list: typeof addable) => <AddPlatformTiles statuses={list} locale={locale} restaurantId={restaurant.id} />;
 
   return (
     <>
@@ -409,189 +372,169 @@ export default function PlatformsClient({
           }}
         />
       ) : (
-      <>
-      {viewTabs}
+        <>
+          {viewTabs}
 
-      {/* Fintora stack: every card 10px apart. */}
-      <div className="space-y-2.5">
-        <PlatformBusinessContext locale={locale} restaurant={restaurant} />
+          <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid min-w-0 gap-2.5">
+              {restaurant.externalPlatformsEnabled === false && (
+                <PlanLockedNotice
+                  module="externalPlatforms"
+                  locale={locale}
+                  variant="inline"
+                  surface="white"
+                  businessName={restaurant.name}
+                  note={isTr ? 'Kayıtlı linkler korunur.' : 'Saved links are kept.'}
+                />
+              )}
 
-        {/* Summary — only counts the page already has (review links + newest check). */}
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {statCards.map((card) => (
-            <StatCard key={card.key} label={card.label} value={card.value} icon={card.icon} isTr={isTr} />
-          ))}
-        </div>
-
-        {restaurant.externalPlatformsEnabled === false && (
-          <PlanLockedNotice
-            module="externalPlatforms"
-            locale={locale}
-            variant="inline"
-            surface="white"
-            businessName={restaurant.name}
-            note={isTr ? 'Kayıtlı linkler korunur.' : 'Saved links are kept.'}
-          />
-        )}
-
-        {/* ── Review platforms ─────────────────────────────────────────── */}
-        <PlatformCard
-          titleId="pl-review-title"
-          title={isTr ? 'Yorum platformları' : 'Review platforms'}
-          description={
-            isTr
-              ? 'Puanı eşiği geçen müşteriye bu platformlardan biri önerilir.'
-              : 'Customers above your rating threshold are offered one of these.'
-          }
-          actions={retestButton}
-        >
-          {/* Always mounted (live regions must exist before their text changes). */}
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-[13px] leading-[1.5] text-[#525252] [&:not(:empty)]:-mt-1 [&:not(:empty)]:mb-3"
-          >
-            {retestNotice}
-          </p>
-          {retestError && (
-            <div className="mb-3">
-              <AlertBanner kind="danger" onDismiss={() => setRetestError(null)}>
-                {retestError}
-              </AlertBanner>
-            </div>
-          )}
-
-          <ul role="list" className={PLATFORM_ROW_LIST}>
-            {reviewVisible.map((status) => (
-              <PlatformLinkRow
-                key={status.platform.slug}
-                status={status}
-                locale={locale}
-                restaurantId={restaurant.id}
-                nowMs={nowMs}
-              />
-            ))}
-          </ul>
-
-          {reviewOther.length > 0 && (
-            <details className="group mt-2">
-              <summary
-                className={`flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 rounded-[16px] px-3 text-[14px] font-medium text-pn-ink transition-colors hover:bg-pn-canvas [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}
-              >
-                <span>
-                  {isTr ? 'Diğer platformlar' : 'Other platforms'}{' '}
-                  <span className="tabular-nums text-[#737373]">({reviewOther.length})</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
+              {/* ── Connected review platforms ─────────────────────────── */}
+              <div id="pl-linked" className="scroll-mt-24">
+                <PlatformCard
+                  titleId="pl-review-title"
+                  title={isTr ? 'Bağlı platformlar' : 'Connected platforms'}
+                  description={linked.length > 0 ? describeLinkSummary(summarizePlatformLinks(linked), locale) : undefined}
+                  actions={testableCount > 0 ? retestButton : undefined}
                 >
-                  <ChevronDown size={16} className="transition-transform duration-200 group-open:rotate-180" />
-                </span>
-              </summary>
-              <p className="mb-3 mt-1 px-3 text-[13px] leading-[1.5] text-[#737373]">
-                {isTr
-                  ? 'Bu platformlar sektörünüz için tipik değil; yine de link ekleyebilirsiniz.'
-                  : 'These are not typical for your sector, but you can still add a link.'}
-              </p>
-              <ul role="list" className={PLATFORM_ROW_LIST}>
-                {reviewOther.map((status) => (
-                  <PlatformLinkRow
-                    key={status.platform.slug}
-                    status={status}
-                    locale={locale}
-                    restaurantId={restaurant.id}
-                    nowMs={nowMs}
-                  />
-                ))}
-              </ul>
-            </details>
-          )}
+                  {/* Always mounted (live regions must exist before their text changes). */}
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-[13px] leading-[1.5] text-[#525252] [&:not(:empty)]:-mt-1 [&:not(:empty)]:mb-2"
+                  >
+                    {retestNotice}
+                  </p>
+                  {retestError && (
+                    <div className="mb-3">
+                      <AlertBanner kind="danger" onDismiss={() => setRetestError(null)}>
+                        {retestError}
+                      </AlertBanner>
+                    </div>
+                  )}
 
-          <div className="mt-4 flex flex-col gap-3 border-t border-pn-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[13px] leading-[1.55] text-[#737373]">
-              {isTr
-                ? 'Bazı platformlar otomatik kontrolü engelleyebilir; "Sorunlu" görünen bir link tarayıcıda yine de açılabilir.'
-                : 'Some platforms block automated checks; a link marked "Needs attention" may still open in a browser.'}
-            </p>
-            <a
-              href={exportHref}
-              download
-              className={`bz-btn-ghost inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 text-[13px] ${FOCUS_RING}`}
-            >
-              <Download size={14} aria-hidden="true" />
-              {isTr ? 'Kontrol geçmişini indir (CSV)' : 'Download check history (CSV)'}
-            </a>
-          </div>
-        </PlatformCard>
+                  {linked.length > 0 ? (
+                    <ul className="pn-list -mt-2">
+                      {linked.map((status) => (
+                        <ConnectedPlatformRow
+                          key={status.platform.slug}
+                          status={status}
+                          opens={opens[status.platform.provider] ?? 0}
+                          locale={locale}
+                          restaurantId={restaurant.id}
+                          nowMs={nowMs}
+                        />
+                      ))}
+                    </ul>
+                  ) : (
+                    <EmptyState
+                      icon={<Plug size={20} />}
+                      title={isTr ? 'Henüz bağlı bir platform yok' : 'No platform connected yet'}
+                      body={
+                        isTr
+                          ? 'Google ile başlayın: işletmenizi adıyla bulun, yorum sayfanız bağlansın.'
+                          : 'Start with Google: find your business by name and its review page is connected.'
+                      }
+                      action={
+                        <Link
+                          href={platformPageHref(locale, 'google', restaurant.id)}
+                          className={`bz-btn-primary inline-flex min-h-[44px] items-center justify-center ${FOCUS_RING}`}
+                        >
+                          {isTr ? "Google'ı bağla" : 'Connect Google'}
+                        </Link>
+                      }
+                    />
+                  )}
 
-        {/* ── Customer routing (business-level) ────────────────────────── */}
-        <div id="yonlendirme" className="scroll-mt-24">
-          <PlatformCard
-            titleId="pl-routing-title"
-            title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}
-            description={
-              isTr
-                ? 'Bu ayarlar işletmenin tüm yorum platformları için geçerlidir.'
-                : 'These settings apply to all review platforms of this business.'
-            }
-          >
-            <div className="space-y-5">
-              <div className="space-y-3">
-                <h3 id="pl-threshold-label" className="text-[14px] font-medium text-pn-ink">
-                  {isTr ? 'Hangi puandan itibaren platform önerilsin?' : 'From which rating should a platform be suggested?'}
-                </h3>
-                <RedirectThresholdPicker
-                  key={`threshold-${restaurant.id}`}
-                  restaurantId={restaurant.id}
-                  initialValue={restaurant.redirectMinRating}
-                  locale={locale}
-                  labelId="pl-threshold-label"
-                  onSaved={(next) => updateRow(restaurant.id, { redirectMinRating: next })}
-                />
+                  {linked.length > 0 && (
+                    <p className="mt-2 border-t border-pn-line pt-4 text-[13px] leading-[1.55] text-[#737373]">
+                      {isTr
+                        ? 'Linkler her gün kendiliğinden kontrol edilir. Bazı platformlar bu kontrolü engeller; açılmadı görünen bir link tarayıcınızda yine de açılabilir. '
+                        : 'Links are checked automatically every day. Some platforms block this check, so a link marked as not opening may still work in your browser. '}
+                      <a
+                        href={exportHref}
+                        download
+                        className={`rounded-[6px] font-medium text-pn-ink underline decoration-[#C4C4C4] underline-offset-[3px] hover:decoration-pn-ink ${FOCUS_RING}`}
+                      >
+                        {isTr ? 'Kontrol geçmişini indir' : 'Download the check history'}
+                      </a>
+                    </p>
+                  )}
+                </PlatformCard>
               </div>
-              <div className="space-y-3 border-t border-pn-line pt-5">
-                <h3 id="pl-default-label" className="text-[14px] font-medium text-pn-ink">
-                  {isTr ? 'Varsayılan platform' : 'Default platform'}
-                </h3>
-                <DefaultRedirectPicker
-                  key={`default-${restaurant.id}`}
-                  restaurantId={restaurant.id}
-                  enabledPlatforms={pickerIds}
-                  initialValue={restaurant.defaultRedirectPlatform}
-                  locale={locale}
-                  labelId="pl-default-label"
-                  onSaved={(next) => updateRow(restaurant.id, { defaultRedirectPlatform: next })}
-                />
-              </div>
+
+              {/* ── Platforms that can be added ─────────────────────────── */}
+              {addable.length + addableOther.length > 0 && (
+                <PlatformCard
+                  titleId="pl-add-title"
+                  title={isTr ? 'Ekleyebileceğiniz platformlar' : 'Platforms you can add'}
+                  description={
+                    isTr
+                      ? 'Yalnız işletmenizin sayfası olanları ekleyin.'
+                      : 'Add only the ones where your business has a page.'
+                  }
+                >
+                  {addable.length > 0 && tiles(addable)}
+                  {addableOther.length > 0 && (
+                    <details className={`group/other ${addable.length > 0 ? 'mt-3' : ''}`}>
+                      <summary
+                        className={`inline-flex min-h-[44px] cursor-pointer list-none items-center rounded-full text-[14px] font-medium text-pn-ink underline decoration-[#C4C4C4] underline-offset-[4px] hover:decoration-pn-ink group-open/other:mb-2 [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}
+                      >
+                        <span className="group-open/other:hidden">
+                          {isTr ? `${addableOther.length} platform daha` : `${addableOther.length} more`}
+                        </span>
+                        <span className="hidden group-open/other:inline">{isTr ? 'Daha az' : 'Fewer'}</span>
+                      </summary>
+                      {tiles(addableOther)}
+                    </details>
+                  )}
+                </PlatformCard>
+              )}
             </div>
-          </PlatformCard>
-        </div>
 
-        {/* ── Contact channels ─────────────────────────────────────────── */}
-        <PlatformCard
-          titleId="pl-contact-title"
-          title={isTr ? 'İletişim kanalları' : 'Contact channels'}
-          description={
-            isTr
-              ? 'Müşteri sayfanızda gösterilen sosyal medya ve mesaj linkleri.'
-              : 'Social and messaging links shown on your customer page.'
-          }
-        >
-          <ul role="list" className={PLATFORM_ROW_LIST}>
-            {contactStatuses.map((status) => (
-              <PlatformLinkRow
-                key={status.platform.slug}
-                status={status}
-                locale={locale}
-                restaurantId={restaurant.id}
-                nowMs={nowMs}
-              />
-            ))}
-          </ul>
-        </PlatformCard>
-      </div>
-      </>
+            <div className="grid min-w-0 gap-2.5">
+              {/* ── Customer routing (business-level) ───────────────────── */}
+              <div id="yonlendirme" className="scroll-mt-24">
+                <PlatformCard
+                  titleId="pl-routing-title"
+                  title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}
+                >
+                  <h3 id="pl-threshold-label" className="mb-2.5 text-[14px] font-medium text-pn-ink">
+                    {isTr ? 'Yorum sayfası kime açılsın?' : 'Who gets the review page?'}
+                  </h3>
+                  <RedirectThresholdPicker
+                    key={`threshold-${restaurant.id}`}
+                    restaurantId={restaurant.id}
+                    initialValue={restaurant.redirectMinRating}
+                    locale={locale}
+                    labelId="pl-threshold-label"
+                    onSaved={(next) => updateRow(restaurant.id, { redirectMinRating: next })}
+                  />
+                  <h3 id="pl-default-label" className="mb-2.5 mt-6 text-[14px] font-medium text-pn-ink">
+                    {isTr ? 'Hangi platform açılsın?' : 'Which platform opens?'}
+                  </h3>
+                  <DefaultRedirectPicker
+                    key={`default-${restaurant.id}`}
+                    restaurantId={restaurant.id}
+                    enabledPlatforms={pickerIds}
+                    initialValue={restaurant.defaultRedirectPlatform}
+                    locale={locale}
+                    labelId="pl-default-label"
+                    onSaved={(next) => updateRow(restaurant.id, { defaultRedirectPlatform: next })}
+                  />
+                </PlatformCard>
+              </div>
+
+              {/* ── Contact channels ───────────────────────────────────── */}
+              <PlatformCard
+                titleId="pl-contact-title"
+                title={isTr ? 'İletişim linkleri' : 'Contact links'}
+                description={isTr ? 'Müşteri sayfanızda görünür.' : 'Shown on your customer page.'}
+              >
+                <ContactChannels statuses={contactStatuses} locale={locale} restaurantId={restaurant.id} nowMs={nowMs} />
+              </PlatformCard>
+            </div>
+          </div>
+        </>
       )}
     </>
   );

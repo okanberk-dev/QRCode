@@ -449,15 +449,11 @@ export function BusinessUsersRolesSettings({
                       </Badge>
                     </div>
                     <div className="text-[12px] text-[#737373] mt-0.5 flex items-center gap-2 flex-wrap">
-                      <span className="bz-mono break-all">{m.email}</span>
-                      <span>·</span>
-                      <span>{locLabel}</span>
-                      {m.lastSeenAt && (
-                        <>
-                          <span>·</span>
-                          <span>{t.lastSeen(formatRelative(m.lastSeenAt, locale))}</span>
-                        </>
-                      )}
+                      <span className="bz-mono break-all">{m.email},</span>
+                      <span>
+                        {locLabel}
+                        {m.lastSeenAt && <>, {t.lastSeen(formatRelative(m.lastSeenAt, locale))}</>}
+                      </span>
                     </div>
                   </div>
                   {canManageTeam && (
@@ -676,28 +672,28 @@ const COPY = {
     genericError: "Bir hata oluştu.",
     updateFailed: "Güncellenemedi.",
     updated: (email: string) => `${email} güncellendi.`,
-    resendTitle: "Daveti yenile?",
+    resendTitle: "Davet yenilensin mi?",
     resendBody: (email: string) =>
       `${email} adresine yeni bir davet bağlantısı gönderilir. 1 saat içinde yeniden yapılamaz.`,
     resendConfirm: "Yenile",
     resendAria: "Daveti yenile",
-    tooSoon: (min: number) => `Çok erken — ${min} dk sonra tekrar dene.`,
+    tooSoon: (min: number) => `Çok erken, ${min} dk sonra tekrar deneyin.`,
     resendFailed: "Davet yenilenemedi.",
     resent: (email: string) => `${email} adresine yeni davet gönderildi.`,
-    removeTitle: "Üyeyi kaldır?",
+    removeTitle: "Üye kaldırılsın mı?",
     removeBody: (email: string) => `${email} bu çalışma alanına artık erişemeyecek.`,
     removeConfirm: "Kaldır",
     removeFailed: "Üye kaldırılamadı.",
     removed: (email: string) => `${email} kaldırıldı.`,
     cardTitle: "Ekip üyeleri",
-    cardDesc: "Çalışma alanına kullanıcı davet et, rol ve konum erişimini yönet.",
+    cardDesc: "Çalışma alanınıza kullanıcı davet edin, rol ve konum erişimini yönetin.",
     invite: "Üye davet et",
     online: "çevrimiçi",
-    loading: "Yükleniyor…",
-    empty: "Henüz ek üye yok. \"Üye davet et\" ile başla.",
-    allLocations: "Tüm konumlar",
+    loading: "Yükleniyor",
+    empty: "Henüz ek üye yok. \"Üye davet et\" ile başlayın.",
+    allLocations: "tüm konumlar",
     someLocations: (n: number, total: number) => `${n} / ${total} konum`,
-    lastSeen: (rel: string) => `Son: ${rel}`,
+    lastSeen: (rel: string) => `son görülme ${rel}`,
     edit: "Düzenle",
     inviteTitle: "Yeni üye davet et",
     email: "E-posta",
@@ -706,23 +702,23 @@ const COPY = {
     inviteRoleAria: "Davet edilecek üye rolü",
     memberRoleAria: "Üye rolü",
     locationAccess: "Konum erişimi",
-    locationHint: "Boş bırakırsan tüm konumlara erişir. Belirli konumlar seç:",
+    locationHint: "Boş bırakırsanız tüm konumlara erişir; dilerseniz belirli konumları seçin:",
     noBusiness: "Henüz işletme yok.",
     cancel: "İptal",
     sendInvite: "Daveti gönder",
     editTitle: "Üyeyi düzenle",
     save: "Kaydet",
     errors: {
-      validation_error: "Geçerli bir e-posta adresi gir.",
-      invalid_json: "İstek okunamadı. Lütfen tekrar dene.",
+      validation_error: "Geçerli bir e-posta adresi girin.",
+      invalid_json: "İstek okunamadı. Lütfen tekrar deneyin.",
       invalid_role: "Geçersiz rol seçimi.",
       invalid_locations: "Seçilen işletmeler bulunamadı.",
       invalid_status: "Bu üyenin durumu değiştirilemez.",
-      already_active: "Bu kişi zaten ekibinde aktif.",
+      already_active: "Bu kişi zaten ekibinizde aktif.",
       cooldown: "Bu adrese son 1 saat içinde davet gönderildi.",
-      rate_limited: "Çok fazla davet gönderildi. Lütfen daha sonra tekrar dene.",
-      forbidden: "Bu işlem için yetkin yok. Ekibi yalnızca hesap sahibi yönetebilir.",
-      unauthorized: "Oturumun sona ermiş. Lütfen tekrar giriş yap.",
+      rate_limited: "Çok fazla davet gönderildi. Lütfen daha sonra tekrar deneyin.",
+      forbidden: "Bu işlem için yetkiniz yok. Ekibi yalnızca hesap sahibi yönetebilir.",
+      unauthorized: "Oturumunuz sona ermiş. Lütfen tekrar giriş yapın.",
       not_found: "Üye bulunamadı.",
     } as Record<string, string>,
   },
@@ -739,7 +735,7 @@ const COPY = {
       `A new invite link is sent to ${email}. You can't resend again within 1 hour.`,
     resendConfirm: "Resend",
     resendAria: "Resend invite",
-    tooSoon: (min: number) => `Too soon — try again in ${min} min.`,
+    tooSoon: (min: number) => `Too soon, try again in ${min} min.`,
     resendFailed: "Could not resend the invite.",
     resent: (email: string) => `New invite sent to ${email}.`,
     removeTitle: "Remove member?",
@@ -751,11 +747,11 @@ const COPY = {
     cardDesc: "Invite people to your workspace and manage their role and location access.",
     invite: "Invite member",
     online: "online",
-    loading: "Loading…",
+    loading: "Loading",
     empty: "No other members yet. Start with \"Invite member\".",
-    allLocations: "All locations",
+    allLocations: "all locations",
     someLocations: (n: number, total: number) => `${n} / ${total} locations`,
-    lastSeen: (rel: string) => `Last seen: ${rel}`,
+    lastSeen: (rel: string) => `last seen ${rel}`,
     edit: "Edit",
     inviteTitle: "Invite a new member",
     email: "Email",

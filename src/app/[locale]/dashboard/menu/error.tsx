@@ -35,7 +35,7 @@ export default function DashboardMenuError({
             </h1>
             <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">
               {isTr
-                ? 'Bir şeyler ters gitti. Sayfayı tekrar deneyebilir veya işletme listesine dönebilirsin.'
+                ? 'Bir şeyler ters gitti. Sayfayı tekrar deneyebilir veya işletme listesine dönebilirsiniz.'
                 : 'Something went wrong. Try again or go back to your locations.'}
             </p>
             {error.digest && (

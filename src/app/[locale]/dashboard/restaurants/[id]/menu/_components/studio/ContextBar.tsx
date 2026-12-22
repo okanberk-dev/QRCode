@@ -50,7 +50,7 @@ export function ContextBar({
           <p role="status" className="font-medium text-pn-ink">
             {copy.selection.count(selection.count)}
             {selection.outsideFilter > 0 && (
-              <span className="font-normal text-[#737373]"> · {copy.selection.outsideFilter(selection.outsideFilter)}</span>
+              <span className="font-normal text-[#737373]">, {copy.selection.outsideFilter(selection.outsideFilter)}</span>
             )}
           </p>
           <button type="button" onClick={selection.onSelectVisible} disabled={selection.allVisibleSelected || selection.visible === 0} className={link}>

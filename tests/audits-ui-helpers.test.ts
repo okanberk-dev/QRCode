@@ -62,8 +62,8 @@ describe('labels and counts', () => {
   });
 
   it('meta line joins items and responses', () => {
-    assert.equal(metaLine(6, 2, 'tr'), '6 madde · 2 yanıt');
-    assert.equal(metaLine(1, 1, 'en'), '1 item · 1 response');
+    assert.equal(metaLine(6, 2, 'tr'), '6 madde, 2 yanıt');
+    assert.equal(metaLine(1, 1, 'en'), '1 item, 1 response');
   });
 
   it('status chip kinds (spec §3.0): live ok, paused warn, rest ghost', () => {
@@ -111,8 +111,8 @@ describe('response timestamps (display timezone, §46)', () => {
   });
 
   it('summary line lower-cases the stamp and drops the part when there is no response', () => {
-    assert.equal(summaryLine(6, 0, null, 'tr', now), '6 madde · 0 yanıt');
-    assert.equal(summaryLine(6, 2, '2026-10-11T11:32:00Z', 'tr', now), '6 madde · 2 yanıt · son yanıt bugün 14:32');
+    assert.equal(summaryLine(6, 0, null, 'tr', now), '6 madde, 0 yanıt');
+    assert.equal(summaryLine(6, 2, '2026-10-11T11:32:00Z', 'tr', now), '6 madde, 2 yanıt, son yanıt bugün 14:32');
   });
 });
 
@@ -289,7 +289,7 @@ describe('quick add', () => {
   });
 
   it('options preview skips blanks', () => {
-    assert.equal(optionsPreview(['A', ' ', 'B', '']), 'A · B');
+    assert.equal(optionsPreview(['A', ' ', 'B', '']), 'A, B');
     assert.equal(optionsPreview(null), '');
     assert.equal(optionsPreview(undefined), '');
   });

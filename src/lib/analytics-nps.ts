@@ -91,13 +91,17 @@ export function calculateNPS(feedbacks: NpsInput[]): NpsResult {
  */
 export function satisfactionDisplay(result: NpsResult, isTr: boolean): { value: string; subtitle: string } | null {
   if (result.total <= 0) return null;
-  const s = result.npsScore;
-  const value = `${s > 0 ? '+' : s < 0 ? '−' : ''}${Math.abs(s)}`;
+  const value = formatSatisfaction(result.npsScore);
   const happy = Math.round((result.promoters / result.total) * 100);
   const unhappy = Math.round((result.detractors / result.total) * 100);
   // Star bands are in the card's ⓘ; the line stays short enough for one row.
   const subtitle = isTr
-    ? `%${happy}\u00a0memnun · %${unhappy}\u00a0memnun\u00a0değil`
-    : `${happy}%\u00a0happy · ${unhappy}%\u00a0unhappy`;
+    ? `%${happy}\u00a0memnun, %${unhappy}\u00a0memnun\u00a0değil`
+    : `${happy}%\u00a0happy, ${unhappy}%\u00a0unhappy`;
   return { value, subtitle };
+}
+
+/** Signed number the panel prints ("+31", "−12", "0"). */
+export function formatSatisfaction(score: number): string {
+  return `${score > 0 ? '+' : score < 0 ? '−' : ''}${Math.abs(score)}`;
 }

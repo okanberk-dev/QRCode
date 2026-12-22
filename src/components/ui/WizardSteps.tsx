@@ -7,9 +7,9 @@
 //                     label); the current step is a black pill with a white
 //                     number circle, finished steps carry a black check,
 //                     upcoming steps are quiet white pills. On phones it folds
-//                     into "Adım 2 / 3 · Maddeler" with a thin segmented
-//                     progress bar (hatched remainder); the segments stay
-//                     tappable where `canSelect` allows.
+//                     into the step's name with "Adım 2 / 3" on the right and a
+//                     thin segmented progress bar (hatched remainder); the
+//                     segments stay tappable where `canSelect` allows.
 //   • WizardPanel   — the white step card: 20px title, one grey help line.
 //   • WizardChoice  — a choice row (grey, 16px corners, icon circle, title +
 //                     grey sub); the chosen one turns light green with a black
@@ -80,12 +80,9 @@ export function WizardSteps({
     <nav aria-label={ariaLabel} className={`min-w-0 ${className}`}>
       {/* Phones: one line + segmented progress. */}
       <div className="sm:hidden">
-        <p className="flex min-w-0 items-baseline gap-1.5 text-[14px] leading-5">
-          <span className="shrink-0 font-medium tabular-nums text-pn-accent">{counter}</span>
-          <span aria-hidden="true" className="text-[#9A9A9A]">
-            ·
-          </span>
+        <p className="flex min-w-0 items-baseline justify-between gap-3 text-[14px] leading-5">
           <span className="min-w-0 truncate font-medium text-pn-ink">{steps[current]?.label}</span>
+          <span className="shrink-0 tabular-nums text-[13px] text-[#737373]">{counter}</span>
         </p>
         <ol className="mt-2.5 flex gap-1.5">
           {steps.map((step, i) => {
@@ -371,7 +368,8 @@ export function WizardSummaryRow({
       {icon && (
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
+          // Quiet circle: black stays for the current step and the main action.
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink"
         >
           {icon}
         </span>

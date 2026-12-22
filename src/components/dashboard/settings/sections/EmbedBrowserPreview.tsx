@@ -126,7 +126,7 @@ export default function EmbedBrowserPreview({
             <iframe
               key={`${theme}-${variant}-${device}`}
               src={embedSrc}
-              title="Buaze widget preview"
+              title={isTr ? 'Yorum kutusu önizlemesi' : 'Review box preview'}
               width="100%"
               height={iframeHeight}
               frameBorder="0"
@@ -136,8 +136,8 @@ export default function EmbedBrowserPreview({
             {/* Mock content devam */}
             <p className="mt-4 text-[12px] leading-[1.55] text-[#525252]">
               {isTr
-                ? 'İletişim · Çalışma saatleri · Konum · Sosyal medya bağlantılarımız'
-                : 'Contact · Hours · Location · Social media links'}
+                ? 'İletişim, çalışma saatleri, konum ve sosyal medya bağlantılarımız'
+                : 'Contact, hours, location and social media links'}
             </p>
           </div>
         </div>

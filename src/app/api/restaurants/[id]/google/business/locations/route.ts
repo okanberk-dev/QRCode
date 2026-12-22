@@ -152,13 +152,13 @@ async function handleGET(
         warning: 'CLIENT_THROTTLED',
         retryAfterSeconds: rl.retryAfterSeconds,
         message: isTr
-          ? `Çok sık yenilendi. ${rl.retryAfterSeconds} saniye sonra tekrar dene. Son alınan bilgiler gösteriliyor.`
+          ? `Çok sık yenilendi. ${rl.retryAfterSeconds} saniye sonra tekrar deneyin. Son alınan bilgiler gösteriliyor.`
           : `Refreshed too often. Try again in ${rl.retryAfterSeconds}s. Showing the last synced data.`,
       });
     }
     return ApiErrors.tooManyRequests(
       isTr
-        ? `Çok sık yenilendi. ${rl.retryAfterSeconds} saniye sonra tekrar dene.`
+        ? `Çok sık yenilendi. ${rl.retryAfterSeconds} saniye sonra tekrar deneyin.`
         : `Refreshed too often. Try again in ${rl.retryAfterSeconds}s.`,
       'CLIENT_THROTTLED',
       rl.retryAfterSeconds,
@@ -266,8 +266,8 @@ async function handleGET(
               ? googleFailureMessage('GOOGLE_API_NOT_PROVISIONED', locale)
               : isTr
               ? (hasCache
-                ? 'Google şu an yoğun. Son alınan bilgiler gösteriliyor; birkaç dakika sonra “Yenile”yi dene.'
-                : 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.')
+                ? 'Google şu an yoğun. Son alınan bilgiler gösteriliyor; birkaç dakika sonra “Yenile”yi deneyin.'
+                : 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.')
               : (hasCache
                 ? 'Google is busy right now. Showing the last synced data; try “Refresh” in a few minutes.'
                 : 'Google is busy right now. Please try again in a few minutes.'),

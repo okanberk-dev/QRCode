@@ -87,7 +87,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
         title={isTr ? "Yasal metinler" : "Legal documents"}
         description={
           isTr
-            ? "Aşağıdaki sözleşme ve onay metinleri Buaze tarafından merkezi yönetilir; tüm işletmelerinde aynı sürüm geçerlidir. Okumak için karta tıkla (yeni sekmede açılır)."
+            ? "Aşağıdaki sözleşme ve onay metinleri Buaze tarafından merkezi yönetilir; tüm işletmelerinizde aynı sürüm geçerlidir. Okumak için karta tıklayın (yeni sekmede açılır)."
             : "These documents are managed centrally by Buaze; the same version applies to all your businesses. Click a card to read it (opens in a new tab)."
         }
       >
@@ -125,7 +125,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
                   )}
                   {d.effectiveAt && (
                     <span className="hidden sm:inline">
-                      · {new Date(d.effectiveAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", { timeZone: resolveDisplayTimeZone() })}
+                      {new Date(d.effectiveAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", { timeZone: resolveDisplayTimeZone() })}
                     </span>
                   )}
                 </div>
@@ -187,7 +187,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
           {SUPPORT_EMAIL}
           <ExternalLink size={11} strokeWidth={2} />
         </a>
-        {isTr ? " adresine yazabilirsin." : "."}
+        {isTr ? " adresine yazabilirsiniz." : "."}
       </p>
     </div>
   );

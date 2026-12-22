@@ -16,7 +16,7 @@ test('nothing on: Google only, the first modules by name, the rest as "other mod
 
 test('a module already on is never offered', () => {
   const o = freePlanBannerCopy(['menu', 'pulseAi', 'aiAnalytics'], 'tr');
-  assert.equal(o.detail, 'Sadakat kartını, diğer platformları ve anketleri tek tek ekleyebilirsiniz.');
+  assert.equal(o.detail, 'Sadakat kartını, Google dışı platformları ve anketleri tek tek ekleyebilirsiniz.');
   assert.doesNotMatch(o.detail ?? '', /Menü|Pulse/);
 });
 

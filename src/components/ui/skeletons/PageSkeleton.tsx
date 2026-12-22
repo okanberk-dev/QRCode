@@ -37,28 +37,20 @@ export function SkBox({ className = '' }: BoxProps) {
   );
 }
 
-/**
- * Standard `<PageHeader>` skeleton — eyebrow chip + h1 + description +
- * optional actions slot. Mirrors the spacing the real PageHeader
- * primitive produces.
- */
+/** `<PageHeader>` placeholder: title, one description line, optional actions. */
 export function SkPageHeader({
   withActions = false,
   withDescription = true,
-  withEyebrow = true,
   titleWidth = 'w-64',
 }: {
   withActions?: boolean;
   withDescription?: boolean;
-  /** `false` for pages whose PageHeader has no eyebrow line. */
-  withEyebrow?: boolean;
   titleWidth?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="space-y-3 min-w-0 flex-1">
-        {withEyebrow && <SkBox className="h-3 w-24" />}
-        <SkBox className={`h-9 ${titleWidth} max-w-full`} />
+    <div className="mb-5 flex items-start justify-between gap-4 lg:mb-6">
+      <div className="min-w-0 flex-1 space-y-3">
+        <SkBox className={`h-8 ${titleWidth} max-w-full`} />
         {withDescription && (
           <SkBox className="h-4 w-80 max-w-full" />
         )}
@@ -262,6 +254,8 @@ export function SkTabStrip({ count = 5 }: { count?: number }) {
  */
 // Literal class map — Tailwind v4 scanner dinamik `space-y-${n}` göremez.
 const SHELL_SPACE_CLASS = {
+  0: '',
+  2.5: 'space-y-2.5',
   3: 'space-y-3',
   3.5: 'space-y-3.5',
   4: 'space-y-4',
@@ -281,7 +275,7 @@ export function SkPageShell({
 }) {
   return (
     <div
-      className={`mx-auto w-full px-4 sm:px-7 py-6 lg:py-8 ${SHELL_SPACE_CLASS[space]}`}
+      className={`mx-auto w-full px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 ${SHELL_SPACE_CLASS[space]}`}
       style={{ maxWidth: `${max}px` }}
     >
       {children}

@@ -5,7 +5,9 @@ import { verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
 import { latestChecksForRestaurants } from '@/lib/platform-link-test';
+import { lastDaysWindow } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { describeRatingChange, HAS_EMAIL, type ChangeText } from '@/lib/feedback-metrics';
 import { PageHeader } from '@/components/ui';
 import PrintButton from './PrintButton';
 
@@ -22,7 +24,9 @@ interface Row {
   avg: number | null;
   prevAvg: number | null;
   low: number;
-  lowReplied: number;
+  /** Low ratings whose customer left an e-mail (only those can be answered). */
+  answerable: number;
+  replied: number;
   scans: number;
   redirects: number;
   brokenLinks: number;
@@ -40,8 +44,8 @@ function countMap(rows: Array<{ restaurantId: string | null; _count: unknown }>)
 /**
  * Franchise report (Stage 176): every business of the workspace side by side
  * for a period, printable as a PDF from the browser. Same numbers as the
- * inbox and the analytics page: low rating = 1–3★, reply rate = low ratings
- * with at least one reply.
+ * inbox and the analytics page (§58): low rating = 1–3★; answered = of the
+ * low ratings whose customer left an e-mail, those with at least one reply.
  */
 export default async function FranchiseReportPage({
   params,
@@ -68,11 +72,10 @@ export default async function FranchiseReportPage({
   });
 
   const now = Date.now();
-  const start = new Date(now - days * DAY_MS);
-  const prevStart = new Date(now - 2 * days * DAY_MS);
+  const { start, prevStart, prevEnd } = lastDaysWindow(days, new Date(now), resolveDisplayTimeZone());
   const where = { restaurantId: { in: ids } };
 
-  const [restaurants, current, previous, low, lowReplied, scans, redirects] =
+  const [restaurants, current, previous, low, answerable, replied, scans, redirects] =
     ids.length > 0
       ? await prisma.$transaction([
           prisma.restaurant.findMany({
@@ -89,7 +92,7 @@ export default async function FranchiseReportPage({
           }),
           prisma.feedback.groupBy({
             by: ['restaurantId'],
-            where: { ...where, createdAt: { gte: prevStart, lt: start } },
+            where: { ...where, createdAt: { gte: prevStart, lte: prevEnd } },
             _avg: { rating: true },
             orderBy: { restaurantId: 'asc' },
           }),
@@ -101,7 +104,20 @@ export default async function FranchiseReportPage({
           }),
           prisma.feedback.groupBy({
             by: ['restaurantId'],
-            where: { ...where, createdAt: { gte: start }, rating: { lte: 3 }, replies: { some: {} } },
+            where: { ...where, createdAt: { gte: start }, rating: { lte: 3 }, redirected: false, ...HAS_EMAIL },
+            _count: { _all: true },
+            orderBy: { restaurantId: 'asc' },
+          }),
+          prisma.feedback.groupBy({
+            by: ['restaurantId'],
+            where: {
+              ...where,
+              createdAt: { gte: start },
+              rating: { lte: 3 },
+              redirected: false,
+              ...HAS_EMAIL,
+              replies: { some: {} },
+            },
             _count: { _all: true },
             orderBy: { restaurantId: 'asc' },
           }),
@@ -118,13 +134,14 @@ export default async function FranchiseReportPage({
             orderBy: { restaurantId: 'asc' },
           }),
         ])
-      : [[], [], [], [], [], [], []];
+      : [[], [], [], [], [], [], [], []];
   const checks = ids.length > 0 ? await latestChecksForRestaurants(ids, new Date(now - 90 * DAY_MS)) : [];
 
   const currentById = new Map(current.map((r) => [r.restaurantId as string, r]));
   const prevById = new Map(previous.map((r) => [r.restaurantId as string, r._avg?.rating ?? null]));
   const lowById = countMap(low);
-  const lowRepliedById = countMap(lowReplied);
+  const answerableById = countMap(answerable);
+  const repliedById = countMap(replied);
   const scansById = countMap(scans);
   const redirectsById = countMap(redirects);
   const brokenById = new Map<string, number>();
@@ -141,7 +158,8 @@ export default async function FranchiseReportPage({
       avg: cur?._avg?.rating ?? null,
       prevAvg: prevById.get(r.id) ?? null,
       low: lowById.get(r.id) ?? 0,
-      lowReplied: lowRepliedById.get(r.id) ?? 0,
+      answerable: answerableById.get(r.id) ?? 0,
+      replied: repliedById.get(r.id) ?? 0,
       scans: scansById.get(r.id) ?? 0,
       redirects: redirectsById.get(r.id) ?? 0,
       brokenLinks: brokenById.get(r.id) ?? 0,
@@ -152,149 +170,147 @@ export default async function FranchiseReportPage({
       reviews: t.reviews + r.reviews,
       ratingSum: t.ratingSum + (r.avg ?? 0) * r.reviews,
       low: t.low + r.low,
-      lowReplied: t.lowReplied + r.lowReplied,
+      answerable: t.answerable + r.answerable,
+      replied: t.replied + r.replied,
       scans: t.scans + r.scans,
       redirects: t.redirects + r.redirects,
       brokenLinks: t.brokenLinks + r.brokenLinks,
     }),
-    { reviews: 0, ratingSum: 0, low: 0, lowReplied: 0, scans: 0, redirects: 0, brokenLinks: 0 },
+    { reviews: 0, ratingSum: 0, low: 0, answerable: 0, replied: 0, scans: 0, redirects: 0, brokenLinks: 0 },
   );
 
   const nf = new Intl.NumberFormat(isTr ? 'tr-TR' : 'en-US');
   const fmtAvg = (v: number | null) => (v == null ? '—' : v.toFixed(1).replace('.', isTr ? ',' : '.'));
-  const pct = (part: number, whole: number) => (whole > 0 ? `%${Math.round((part / whole) * 100)}` : '—');
-  const delta = (cur: number | null, prev: number | null) => {
-    if (cur == null || prev == null) return null;
-    const d = Math.round((cur - prev) * 10) / 10;
-    if (d === 0) return null;
-    return { text: `${d > 0 ? '+' : ''}${d.toFixed(1)}`, up: d > 0 };
-  };
-  const generated = new Intl.DateTimeFormat(isTr ? 'tr-TR' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+  const answered = (part: number, whole: number) => (whole > 0 ? `${nf.format(part)}/${nf.format(whole)}` : '—');
+  const dateFmt = new Intl.DateTimeFormat(isTr ? 'tr-TR' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
     timeZone: resolveDisplayTimeZone(),
-  }).format(new Date(now));
+  });
+  const range = `${dateFmt.format(start)} - ${dateFmt.format(new Date(now))}`;
 
   const t = isTr
     ? {
-        eyebrow: 'RAPOR',
         title: 'Şube raporu',
-        description: `Tüm işletmeleriniz son ${days} günde yan yana. Önceki ${days} günle puan farkı gösterilir.`,
+        description: `${range}. Ortalamanın yanındaki değişim önceki ${days} güne göredir.`,
         print: 'PDF olarak indir',
-        back: 'İşletmeler',
+        businesses: 'İşletmeler',
         period: 'Dönem',
         days: (d: number) => `${d} gün`,
-        cols: ['Şube', 'Yorum', 'Ort. puan', 'Düşük puan (1–3★)', 'Düşüklere yanıt', 'QR okutma', 'Platforma yönlendirme', 'Sorunlu link'],
+        cols: ['Şube', 'Puan', 'Ortalama', 'Düşük puan', 'Yanıtlanan', 'QR okutma', 'Yorum sayfasına geçen', 'Bozuk link'],
         total: 'Toplam',
-        paused: 'Duraklatıldı',
-        empty: 'Henüz işletme yok.',
-        generated: `Oluşturuldu: ${generated}`,
+        paused: 'Devre dışı',
+        empty: 'Henüz işletmeniz yok.',
+        note: 'Düşük puan 1-3 yıldızdır. Yanıtlanan sütunu, e-posta bırakan düşük puanlı müşterilerden kaçına yanıt yazdığınızı gösterir.',
       }
     : {
-        eyebrow: 'REPORT',
         title: 'Branch report',
-        description: `All your businesses for the last ${days} days. Rating change is against the previous ${days} days.`,
+        description: `${range}. The change next to the average is against the previous ${days} days.`,
         print: 'Download as PDF',
-        back: 'Businesses',
+        businesses: 'Businesses',
         period: 'Period',
         days: (d: number) => `${d} days`,
-        cols: ['Branch', 'Reviews', 'Avg rating', 'Low rating (1–3★)', 'Low ratings replied', 'QR scans', 'Platform redirects', 'Broken links'],
+        cols: ['Branch', 'Ratings', 'Average', 'Low ratings', 'Answered', 'QR scans', 'Went to a review page', 'Broken links'],
         total: 'Total',
-        paused: 'Paused',
+        paused: 'Disabled',
         empty: 'No businesses yet.',
-        generated: `Generated: ${generated}`,
+        note: 'Low ratings are 1-3 stars. Answered shows how many of the low-rating customers who left an e-mail you replied to.',
       };
 
+  const change = (value: ChangeText | null) =>
+    value && value.arrow ? (
+      <span className={`ml-2 text-[13px] ${value.tone === 'good' ? 'text-[#1F7A35]' : 'text-[#C4271B]'}`}>
+        {value.arrow === '↑' ? '+' : '-'}
+        {value.text}
+      </span>
+    ) : null;
+
   return (
-    <div className="bz-print-area mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-7 lg:py-8">
+    <div className="bz-print-area mx-auto max-w-[1440px] space-y-2.5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
-        eyebrow={t.eyebrow}
+        trail={[{ label: t.businesses, href: `/${locale}/dashboard/restaurants` }]}
         title={t.title}
         description={t.description}
         actions={
           <div className="bz-print-hide flex flex-wrap items-center gap-2">
-            <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-ghost">
-              {t.back}
-            </Link>
+            <nav className="flex flex-wrap items-center gap-2" aria-label={t.period}>
+              {PERIODS.map((d) => (
+                <Link
+                  key={d}
+                  href={`/${locale}/dashboard/restaurants/report?days=${d}`}
+                  aria-current={d === days ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
+                    d === days ? 'bg-pn-accent text-white' : 'bg-white text-pn-ink hover:bg-[#EDEDED]'
+                  }`}
+                >
+                  {t.days(d)}
+                </Link>
+              ))}
+            </nav>
             <PrintButton label={t.print} />
           </div>
         }
       />
 
-      <nav className="bz-print-hide flex flex-wrap items-center gap-2" aria-label={t.period}>
-        {PERIODS.map((d) => (
-          <Link
-            key={d}
-            href={`/${locale}/dashboard/restaurants/report?days=${d}`}
-            aria-current={d === days ? 'page' : undefined}
-            className={`rounded-full border px-3 py-1.5 text-[12px] font-medium ${
-              d === days ? 'border-pn-accent bg-pn-accent text-white' : 'border-pn-line bg-white text-[#525252]'
-            }`}
-          >
-            {t.days(d)}
-          </Link>
-        ))}
-      </nav>
-
       {rows.length === 0 ? (
-        <p className="bz-card p-6 text-[13px] text-[#737373]">{t.empty}</p>
+        <p className="bz-card p-6 text-[14px] text-[#737373]">{t.empty}</p>
       ) : (
         <div className="bz-card overflow-x-auto">
-          <table className="bz-table w-full min-w-[860px]">
+          <table className="bz-table w-full min-w-[900px]">
             <thead>
               <tr>
                 {t.cols.map((c, i) => (
-                  <th key={c} className={i === 0 ? '' : 'text-right'}>
+                  <th key={c} scope="col" className={i === 0 ? '' : 'text-right'}>
                     {c}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => {
-                const d = delta(r.avg, r.prevAvg);
-                return (
-                  <tr key={r.id}>
-                    <td className="font-medium text-pn-ink">
-                      {r.name}
-                      {!r.isActive && <span className="ml-2 text-[12px] text-[#737373]">· {t.paused}</span>}
-                    </td>
-                    <td className="text-right tabular-nums">{nf.format(r.reviews)}</td>
-                    <td className="text-right tabular-nums">
-                      {fmtAvg(r.avg)}
-                      {d && (
-                        <span className={`ml-1.5 text-[12px] ${d.up ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>{d.text}</span>
-                      )}
-                    </td>
-                    <td className="text-right tabular-nums">{nf.format(r.low)}</td>
-                    <td className="text-right tabular-nums">{pct(r.lowReplied, r.low)}</td>
-                    <td className="text-right tabular-nums">{nf.format(r.scans)}</td>
-                    <td className="text-right tabular-nums">{nf.format(r.redirects)}</td>
-                    <td className={`text-right tabular-nums ${r.brokenLinks > 0 ? 'font-medium text-[#B91C1C]' : ''}`}>
-                      {nf.format(r.brokenLinks)}
-                    </td>
-                  </tr>
-                );
-              })}
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row" className="text-left font-medium text-pn-ink">
+                    {r.name}
+                    {!r.isActive && <span className="ml-2 text-[13px] font-normal text-[#737373]">({t.paused})</span>}
+                  </th>
+                  <td className="text-right tabular-nums">{nf.format(r.reviews)}</td>
+                  <td className="whitespace-nowrap text-right tabular-nums">
+                    {fmtAvg(r.avg)}
+                    {change(describeRatingChange(r.avg, r.prevAvg, isTr))}
+                  </td>
+                  <td className="text-right tabular-nums">{nf.format(r.low)}</td>
+                  <td className="text-right tabular-nums">{answered(r.replied, r.answerable)}</td>
+                  <td className="text-right tabular-nums">{nf.format(r.scans)}</td>
+                  <td className="text-right tabular-nums">{nf.format(r.redirects)}</td>
+                  <td className={`text-right tabular-nums ${r.brokenLinks > 0 ? 'font-medium text-[#C4271B]' : ''}`}>
+                    {nf.format(r.brokenLinks)}
+                  </td>
+                </tr>
+              ))}
             </tbody>
-            <tfoot>
-              <tr className="font-medium">
-                <td>{t.total}</td>
-                <td className="text-right tabular-nums">{nf.format(totals.reviews)}</td>
-                <td className="text-right tabular-nums">
-                  {fmtAvg(totals.reviews > 0 ? totals.ratingSum / totals.reviews : null)}
-                </td>
-                <td className="text-right tabular-nums">{nf.format(totals.low)}</td>
-                <td className="text-right tabular-nums">{pct(totals.lowReplied, totals.low)}</td>
-                <td className="text-right tabular-nums">{nf.format(totals.scans)}</td>
-                <td className="text-right tabular-nums">{nf.format(totals.redirects)}</td>
-                <td className="text-right tabular-nums">{nf.format(totals.brokenLinks)}</td>
-              </tr>
-            </tfoot>
+            {rows.length > 1 && (
+              <tfoot>
+                <tr className="font-medium text-pn-ink">
+                  <th scope="row" className="text-left font-medium">
+                    {t.total}
+                  </th>
+                  <td className="text-right tabular-nums">{nf.format(totals.reviews)}</td>
+                  <td className="text-right tabular-nums">
+                    {fmtAvg(totals.reviews > 0 ? totals.ratingSum / totals.reviews : null)}
+                  </td>
+                  <td className="text-right tabular-nums">{nf.format(totals.low)}</td>
+                  <td className="text-right tabular-nums">{answered(totals.replied, totals.answerable)}</td>
+                  <td className="text-right tabular-nums">{nf.format(totals.scans)}</td>
+                  <td className="text-right tabular-nums">{nf.format(totals.redirects)}</td>
+                  <td className="text-right tabular-nums">{nf.format(totals.brokenLinks)}</td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       )}
-      <p className="text-[12px] text-[#737373]">{t.generated}</p>
+      <p className="px-1 text-[13px] leading-[1.55] text-[#737373]">{t.note}</p>
     </div>
   );
 }

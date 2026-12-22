@@ -11,7 +11,7 @@ interface ErrorStateProps {
 
 export function ErrorState({
   title = "Bir şeyler yanlış gitti",
-  body = "Veriler yüklenirken bir hata oluştu. Lütfen tekrar dene.",
+  body = "Veriler yüklenirken bir hata oluştu. Lütfen tekrar deneyin.",
   onRetry,
   retryLabel = "Tekrar dene",
   className = "",

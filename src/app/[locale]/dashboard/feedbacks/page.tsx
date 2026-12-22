@@ -3,12 +3,11 @@
 import { ReviewSourceSwitch } from '@/components/dashboard/feedbacks/ReviewSourceSwitch';
 import { useInboxWheelForward } from '@/components/dashboard/feedbacks/inbox-wheel';
 import { hasReplyChannel, needsReply } from '@/lib/feedback-metrics';
-import { PanelBreadcrumb } from '@/components/panel/pano/PanelBreadcrumb';
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, use, type ReactNode, useLayoutEffect } from 'react';
 import { replyErrorMessage } from '@/components/reply/reply-errors';
 import { useSearchParams, usePathname } from 'next/navigation';
 import { Download, Inbox, Loader2, Sparkles, X } from 'lucide-react';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, PAGE_TITLE_CLASS } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { Locale } from '@/lib/translations';
 import { useUrlFilter } from '@/hooks/useUrlFilter';
@@ -16,7 +15,6 @@ import { getOwnerShellActiveRestaurantId } from '@/components/dashboard/UserDash
 import {
   InboxToolbar,
   ratingFilterOptions,
-  type InboxToggle,
 } from '@/components/dashboard/feedbacks/InboxToolbar';
 import type { InboxTab } from '@/components/dashboard/feedbacks/InboxStatusTabs';
 
@@ -27,6 +25,7 @@ import type {
   DegradedMeta,
   FeedbackRow,
   HasReplyFilter,
+  InboxCounts,
   PlatformFilter,
   ReplyTone,
   SentReply,
@@ -129,11 +128,12 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(focusId ?? idParam);
   const [searchTerm, setSearchTerm] = useState('');
-  // < md filter sheet (md+ shows every filter inline in the toolbar).
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Pagination — "Daha fazla göster" (20 per page).
-  const PAGE_SIZE = 20;
+  // Pagination — "Daha fazla göster". The status tabs filter the loaded rows,
+  // so one page is the most the API gives (100): almost every inbox is whole
+  // after the first load and its tabs and counts are complete.
+  const PAGE_SIZE = 100;
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -213,6 +213,32 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   // could land last and show — and bulk-draft — another business's reviews.
   // ============================================================
   const listReqRef = useRef(0);
+
+  // Whole-inbox numbers for inboxes longer than one page (see useServerCounts).
+  const [serverCounts, setServerCounts] = useState<InboxCounts | null>(null);
+  const countsReqRef = useRef(0);
+  const refreshServerCounts = useCallback(async () => {
+    const req = ++countsReqRef.current;
+    const scope = listScopeRef.current;
+    let next: InboxCounts | null = null;
+    try {
+      const res = await fetch(
+        `/api/feedback/counts${scope ? `?restaurantId=${encodeURIComponent(scope)}` : ''}`,
+        { cache: 'no-store' },
+      );
+      if (res.ok) next = await res.json();
+    } catch {
+      /* no numbers rather than wrong ones */
+    }
+    if (req === countsReqRef.current) setServerCounts(next);
+  }, []);
+  // After a change the server has saved (read, pending, reply).
+  const serverCountsShownRef = useRef(false);
+  serverCountsShownRef.current = serverCounts !== null;
+  const syncServerCounts = useCallback(() => {
+    if (serverCountsShownRef.current) void refreshServerCounts();
+  }, [refreshServerCounts]);
+
   const prevScopeRef = useRef<string | null | undefined>(undefined);
   // Business the list is loaded for. Without ?restaurantId in the URL this is
   // the business the owner shell has already resolved — the shell only adds
@@ -403,35 +429,33 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     [feedbacks],
   );
 
-  // Week summary (header). Computed from the loaded rows, so it is only
-  // claimed when those rows cover the window (newest-first ordering): either
-  // everything is loaded, or the oldest loaded row predates the window.
+  // An inbox longer than one page: the loaded rows cannot count it, the
+  // server does (whole inbox of the business, so only without a filter).
   const serverFiltered =
     rating !== 'all' || platform !== 'all' || hasReply !== 'all' || flagged || redirects || days !== 'all';
+  const useServerCounts = hasMore && !serverFiltered;
+  useEffect(() => {
+    if (useServerCounts) {
+      void refreshServerCounts();
+    } else {
+      countsReqRef.current += 1;
+      setServerCounts(null);
+    }
+  }, [useServerCounts, refreshServerCounts]);
+
+  // Week summary (header): how much came in and how much of the inbox waits
+  // for a reply. No average here: this list holds only private feedback, so
+  // its average is low by design and read like the business's rating (that
+  // number is on the panel home, over every rating).
   const weekStats = useMemo(() => {
-    const now = Date.now();
-    const sevenDaysAgo = now - 7 * 86400000;
-    const fourteenDaysAgo = now - 14 * 86400000;
-    const oldestLoaded = feedbacks.length
-      ? Math.min(...feedbacks.map((r) => new Date(r.createdAt).getTime()))
-      : now;
-    const coversWeek = !hasMore || oldestLoaded < sevenDaysAgo;
-    const coversPrevWeek = !hasMore || oldestLoaded < fourteenDaysAgo;
-    const last7 = feedbacks.filter((r) => new Date(r.createdAt).getTime() >= sevenDaysAgo);
-    const prev7 = feedbacks.filter((r) => {
-      const t = new Date(r.createdAt).getTime();
-      return t >= fourteenDaysAgo && t < sevenDaysAgo;
-    });
-    const avgOf = (rows: FeedbackRow[]) =>
-      rows.length === 0 ? 0 : rows.reduce((sum, r) => sum + r.rating, 0) / rows.length;
-    const last7Avg = avgOf(last7);
-    const prev7Avg = avgOf(prev7);
-    const delta =
-      coversPrevWeek && last7Avg > 0 && prev7Avg > 0
-        ? Math.round((last7Avg - prev7Avg) * 100) / 100
-        : null;
-    return { count: last7.length, avg: last7Avg, delta, exact: coversWeek };
-  }, [feedbacks, hasMore]);
+    const sevenDaysAgo = Date.now() - 7 * 86400000;
+    const times = feedbacks.map((r) => new Date(r.createdAt).getTime());
+    return {
+      count: times.filter((t) => t >= sevenDaysAgo).length,
+      exact: !hasMore || (times.length > 0 && Math.min(...times) < sevenDaysAgo),
+      waiting: hasMore ? serverCounts?.new ?? null : feedbacks.filter(needsReply).length,
+    };
+  }, [feedbacks, hasMore, serverCounts]);
 
   const activeFeedbackId = active?.id ?? null;
   const activeCustomerEmail = active?.customerEmail ?? null;
@@ -472,6 +496,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
           body: JSON.stringify({ isRead: true }),
         });
         if (!res.ok) throw new Error('mark_read_failed');
+        syncServerCounts();
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('buaze:feedback-read'));
         }
@@ -483,7 +508,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         );
       }
     },
-    [feedbacks],
+    [feedbacks, syncServerCounts],
   );
 
   // ============================================================
@@ -571,6 +596,11 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     };
   }, [activeFeedbackId]);
 
+  // Read through a ref: writing a draft flips the row's flag, and that must
+  // not re-run the effect below over the draft on screen.
+  const activeMayHaveDraftRef = useRef(false);
+  activeMayHaveDraftRef.current = active?.hasPendingAiDraft === true || degraded?.aiDraft === true;
+
   // ============================================================
   // AI draft: show a draft that was already saved (no AI call). A new draft
   // is written only on request ("Taslak oluştur / Yeniden öner"), so opening
@@ -595,7 +625,9 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       setAiLoading(false);
       return;
     }
-    if (!activeAutoDraftEnabled) {
+    // The row says whether a draft is saved; without one there is nothing to
+    // read and no card to flash.
+    if (!activeAutoDraftEnabled || !activeMayHaveDraftRef.current) {
       setAiLoading(false);
       return;
     }
@@ -684,6 +716,13 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         if (typeof data?.suggestion === 'string') {
           setAiSuggestion(data.suggestion);
           drafted = data.suggestion;
+          // The API saves an AI draft (not a template), so coming back to
+          // this review finds it.
+          if (data.source === 'openai') {
+            setFeedbacks((list) =>
+              list.map((r) => (r.id === targetId ? { ...r, hasPendingAiDraft: true } : r)),
+            );
+          }
         }
         if (typeof data?.source === 'string') setAiSource(data.source);
         if (data?.tone === 'warm' || data?.tone === 'formal' || data?.tone === 'apologetic') {
@@ -761,6 +800,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
             r.id === targetId ? { ...r, isReplied: true, hasPendingAiDraft: false } : r,
           ),
         );
+        syncServerCounts();
         const newReply: SentReply = {
           // The API returns { reply: { id, ... } }; using its id keeps the
           // optimistic row and the refetched thread from showing twice.
@@ -890,6 +930,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         body: JSON.stringify({ isPending: newValue }),
       });
       if (!res.ok) throw new Error('PATCH failed');
+      syncServerCounts();
     } catch {
       setFeedbacks((prev) =>
         prev.map((r) => (r.id === targetId ? { ...r, isPending: !newValue } : r)),
@@ -1048,13 +1089,13 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       );
       setBulkNotice({
         msg: isTr
-          ? `${processed} taslak hazırlandı${skipped > 0 ? ` · ${skipped} atlandı` : ''}. Hiçbiri gönderilmedi; listede her birini açıp onaylayabilirsin.`
-          : `${processed} drafts prepared${skipped > 0 ? ` · ${skipped} skipped` : ''}. Nothing was sent; open each one in the list to approve it.`,
+          ? `${processed} taslak hazırlandı${skipped > 0 ? `, ${skipped} atlandı` : ''}. Hiçbiri gönderilmedi; listede her birini açıp onaylayabilirsiniz.`
+          : `${processed} drafts prepared${skipped > 0 ? `, ${skipped} skipped` : ''}. Nothing was sent; open each one in the list to approve it.`,
         tone: 'success',
       });
     } catch {
       setBulkNotice({
-        msg: isTr ? 'Bağlantı hatası. Tekrar dene.' : 'Network error. Try again.',
+        msg: isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Network error. Try again.',
         tone: 'error',
       });
     } finally {
@@ -1104,21 +1145,25 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
     return `/api/feedback/export?${q.toString()}`;
   }, [days, scopedRestaurantId, platform, rating, locale]);
 
-  // Status tabs. Counts are shown only when exact: "Tümü" from the server
-  // total, the others only once every row is loaded — never a 0 placeholder.
-  const countsExact = !loading && !listError && !hasMore;
+  // Status tabs. A number is shown only when it is exact: "Tümü" is the
+  // server's total, the others are counted from the rows once every row is
+  // loaded, or by the server for a longer inbox — never a 0 placeholder.
+  const tabCount = (local: number, server: number | undefined): number | null => {
+    if (loading || listError) return null;
+    return hasMore ? server ?? null : local;
+  };
   const statusTabs: InboxTab[] = [
     { id: 'all', label: isTr ? 'Tümü' : 'All', count: loading || listError ? null : total },
-    { id: 'unread', label: isTr ? 'Okunmamış' : 'Unread', count: countsExact ? counts.unread : null },
+    { id: 'unread', label: isTr ? 'Okunmamış' : 'Unread', count: tabCount(counts.unread, serverCounts?.unread) },
     {
       id: 'low',
       label: isTr ? 'Düşük puan' : 'Low rating',
-      count: countsExact ? counts.low : null,
+      count: tabCount(counts.low, serverCounts?.attention),
       title: isTr ? '1–3 yıldız' : '1–3 stars',
       tone: 'danger',
     },
-    { id: 'replied', label: isTr ? 'Yanıtlandı' : 'Replied', count: countsExact ? counts.replied : null },
-    { id: 'pending', label: isTr ? 'Beklemede' : 'Pending', count: countsExact ? counts.pending : null },
+    { id: 'replied', label: isTr ? 'Yanıtlandı' : 'Replied', count: tabCount(counts.replied, serverCounts?.replied) },
+    { id: 'pending', label: isTr ? 'Beklemede' : 'Pending', count: tabCount(counts.pending, serverCounts?.pending) },
   ];
 
   // "Yanıtlandı" (tab) and "Yanıtsızlar" (filter) exclude each other —
@@ -1134,43 +1179,11 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       on && tab === 'replied' ? { hasReply: 'pending', tab: 'all' } : { hasReply: on ? 'pending' : 'all' },
     );
 
-  // md+ inline on/off filters (server-side). No icons and plural / "only"
-  // wording, so they read as filters and not as the detail pane's "İşaretle"
-  // action. Same labels in the mobile filter sheet.
-  const stateToggles: InboxToggle[] = [
-    {
-      id: 'no-reply',
-      label: isTr ? 'Yanıtsızlar' : 'Unreplied',
-      title: isTr ? 'Yalnız yanıtı olmayan yorumlar' : 'Only reviews without a reply',
-      pressed: hasReply === 'pending',
-      onToggle: () => setUnrepliedOnly(hasReply !== 'pending'),
-    },
-    {
-      id: 'flagged',
-      label: isTr ? 'Yalnız işaretliler' : 'Flagged only',
-      title: isTr ? 'Yalnız işaretli yorumlar' : 'Only flagged reviews',
-      pressed: flagged,
-      onToggle: () => writeFilters({ flagged: !flagged }),
-    },
-    {
-      id: 'redirects',
-      label: isTr ? 'Yönlendirmeler' : 'Redirects',
-      title: isTr
-        ? 'Yüksek puanla platforma yönlendirilen müşteriler (metin yok)'
-        : 'Customers sent to a platform with a high rating (no text)',
-      pressed: redirects,
-      onToggle: () => writeFilters({ redirects: !redirects }),
-    },
-  ];
-
   // The "Düşük puan" tab already covers 1–3 ★, so the rating select drops
   // its "1–3 ★ düşük" option — unless a ?rating=low link selected it.
   const ratingOptions = ratingFilterOptions(isTr).filter(
     (o) => o.value !== 'low' || rating === 'low',
   );
-
-  const fmtAvg = (n: number) =>
-    n.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   // Header summary line.
   let summary: ReactNode = null;
@@ -1181,52 +1194,29 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   } else if (serverFiltered) {
     summary = isTr ? (
       <>
-        Filtreye uyan <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} yorum</strong>
+        Filtreye uyan <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} geri bildirim</strong>
       </>
     ) : (
       <>
-        <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} reviews</strong> match the filters
-      </>
-    );
-  } else if (weekStats.count === 0) {
-    summary = isTr ? 'Bu hafta henüz yorum yok' : 'No reviews yet this week';
-  } else if (!weekStats.exact) {
-    summary = isTr ? (
-      <>
-        Bu hafta <strong className="font-medium text-pn-ink">{weekStats.count}+ yorum</strong>
-      </>
-    ) : (
-      <>
-        This week <strong className="font-medium text-pn-ink">{weekStats.count}+ reviews</strong>
+        <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} pieces of feedback</strong> match the filters
       </>
     );
   } else {
-    const showDelta = weekStats.delta !== null && Math.abs(weekStats.delta) >= 0.05;
-    const deltaChip = showDelta ? (
-      <span
-        className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${
-          (weekStats.delta ?? 0) > 0 ? 'bg-[#E6F7EA] text-[#23863A]' : 'bg-[#FDECEC] text-[#D92D20]'
-        }`}
-        title={isTr ? 'Önceki 7 güne göre' : 'Compared with the previous 7 days'}
-      >
-        {(weekStats.delta ?? 0) > 0 ? '↑' : '↓'} {fmtAvg(Math.abs(weekStats.delta ?? 0))}
-      </span>
-    ) : null;
-    summary = isTr ? (
-      <>
-        Bu hafta <strong className="font-medium text-pn-ink">{weekStats.count} yorum</strong>
-        <span aria-hidden="true">·</span>
-        ortalama <strong className="font-medium text-pn-ink">{fmtAvg(weekStats.avg)} ★</strong>
-        {deltaChip}
-      </>
-    ) : (
-      <>
-        This week <strong className="font-medium text-pn-ink">{weekStats.count} reviews</strong>
-        <span aria-hidden="true">·</span>
-        <strong className="font-medium text-pn-ink">{fmtAvg(weekStats.avg)} ★</strong> average
-        {deltaChip}
-      </>
-    );
+    const week = `${weekStats.count}${weekStats.exact ? '' : '+'}`;
+    const waiting = weekStats.waiting ?? 0;
+    summary = isTr
+      ? [
+          weekStats.count === 0 ? 'Bu hafta yeni geri bildirim yok.' : `Bu hafta ${week} geri bildirim geldi.`,
+          waiting > 0 ? `${waiting} tanesi yanıtınızı bekliyor.` : null,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : [
+          weekStats.count === 0 ? 'No new feedback this week.' : `${week} pieces of feedback this week.`,
+          waiting > 0 ? `${waiting} waiting for your reply.` : null,
+        ]
+          .filter(Boolean)
+          .join(' ');
   }
 
   // List highlight only where the detail is visible next to it (§0.4).
@@ -1255,14 +1245,11 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       <div
         className={`px-4 pb-2 pt-5 sm:px-7 lg:pb-1 lg:pt-5 ${isMobileDetailView ? 'hidden lg:block' : ''}`}
       >
-        {/* Fintora page header: folder breadcrumb, title, actions on the
-            same line. The review source switch leads the toolbar below. */}
-        <div className="hidden sm:block">
-          <PanelBreadcrumb current={isTr ? 'Yorumlar' : 'Reviews'} />
-        </div>
+        {/* Title and actions on one line. The review source switch leads
+            the toolbar below. */}
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between lg:items-center">
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-4">
-            <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink sm:text-[32px] lg:shrink-0 lg:text-[30px]">
+            <h1 className={`${PAGE_TITLE_CLASS} lg:shrink-0`}>
               {isTr ? 'Yorumlar' : 'Reviews'}
             </h1>
             <div className="mt-1.5 flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#737373] lg:mt-0">
@@ -1325,15 +1312,6 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         listId="feedback-list"
         search={searchTerm}
         onSearchChange={setSearchTerm}
-        platform={String(platform)}
-        onPlatformChange={(v) => writeFilters({ platform: v as PlatformFilter })}
-        rating={String(rating)}
-        onRatingChange={(v) => writeFilters({ rating: v })}
-        days={String(days)}
-        onDaysChange={(v) => writeFilters({ days: v })}
-        ratingOptions={ratingOptions}
-        toggles={stateToggles}
-        filtersMode="button"
         leading={
           <ReviewSourceSwitch
             locale={locale === 'en' ? 'en' : 'tr'}
@@ -1355,7 +1333,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-2.5 lg:overflow-hidden lg:px-7 lg:pb-6 xl:grid-cols-[420px_minmax(0,1fr)] 2xl:grid-cols-[480px_minmax(0,1fr)]">
         <aside
           ref={listPaneRef}
-          className={`min-h-0 px-2 pb-4 sm:mx-6 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-y-auto ${
+          className={`min-h-0 px-2 pb-4 sm:mx-7 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-y-auto ${
             isMobileDetailView ? 'hidden lg:block' : ''
           }`}
         >
@@ -1384,7 +1362,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
 
         <div
           ref={detailPaneRef}
-          className={`min-w-0 flex-col bg-white sm:mx-6 sm:mb-6 sm:rounded-[28px] lg:m-0 lg:flex lg:min-h-0 lg:overflow-hidden ${isMobileDetailView ? 'flex' : 'hidden'}`}
+          className={`min-w-0 flex-col bg-white sm:mx-7 sm:mb-6 sm:rounded-[28px] lg:m-0 lg:flex lg:min-h-0 lg:overflow-hidden ${isMobileDetailView ? 'flex' : 'hidden'}`}
         >
           {active ? (
             <FeedbackDetail
@@ -1442,7 +1420,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
             <div className="flex flex-1 items-center justify-center px-4 py-10">
               <EmptyState
                 icon={<Inbox size={22} strokeWidth={1.5} />}
-                title={isTr ? 'Bir yorum seç' : 'Select a review'}
+                title={isTr ? 'Bir yorum seçin' : 'Select a review'}
                 body={
                   isTr
                     ? 'Soldaki listeden bir yorum seçince detaylar burada görünecek.'

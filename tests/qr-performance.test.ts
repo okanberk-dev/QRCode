@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  attachQrStats,
   buildQrPerformance,
   formatQrPercent,
   normalizeQrLabel,
   parseQrPerformanceDays,
   qrInsightText,
   qrPointLabel,
+  sumQrTotals,
 } from '../src/lib/qr-performance';
 
 const empty = { scans: [], ratings: [], redirects: [], lows: [], createdLabels: [] };
@@ -126,4 +128,64 @@ test('copy: numeric labels read as tables, the unlabelled bucket is named', () =
   assert.equal(formatQrPercent(0.256, 'tr'), '%26');
   assert.equal(formatQrPercent(0.256, 'en'), '26%');
   assert.equal(formatQrPercent(null, 'tr'), '—');
+});
+
+const code = (id: string, tableNumber: string | null, createdAt = '2026-12-01T10:00:00.000Z', restaurantId = 'r1') => ({
+  id,
+  restaurantId,
+  tableNumber,
+  createdAt,
+});
+
+test('attachQrStats: each code gets its label numbers, most scanned first', () => {
+  const report = buildQrPerformance({
+    ...empty,
+    scans: [
+      { label: 'Teras', count: 5, lastAt: null },
+      { label: '4', count: 12, lastAt: null },
+    ],
+    ratings: [{ label: '4', count: 6, avg: 4.5 }],
+  });
+  const { rows, rest } = attachQrStats([code('a', ' Teras '), code('b', '4'), code('c', 'Bar')], { r1: report });
+  assert.deepEqual(rows.map((r) => r.item.id), ['b', 'a', 'c']);
+  assert.equal(rows[0].stats?.ratings, 6);
+  assert.equal(rows[2].stats, null);
+  assert.deepEqual(rest, []);
+});
+
+test('attachQrStats: two codes with one label are counted once, next to each other', () => {
+  const report = buildQrPerformance({
+    ...empty,
+    scans: [
+      { label: 'Kasa', count: 7, lastAt: null },
+      { label: 'Bar', count: 7, lastAt: null },
+    ],
+  });
+  const { rows } = attachQrStats(
+    [
+      code('old', 'Kasa', '2026-10-01T00:00:00.000Z'),
+      code('bar', 'Bar', '2026-11-01T00:00:00.000Z'),
+      code('new', 'Kasa', '2026-12-01T00:00:00.000Z'),
+    ],
+    { r1: report },
+  );
+  assert.deepEqual(rows.map((r) => [r.item.id, r.countedAbove]), [['bar', false], ['new', false], ['old', true]]);
+});
+
+test('attachQrStats: numbers without a saved code are kept, other businesses never mix', () => {
+  const one = buildQrPerformance({ ...empty, scans: [{ label: 'Kasa', count: 3, lastAt: null }, { label: null, count: 2, lastAt: null }] });
+  const two = buildQrPerformance({ ...empty, scans: [{ label: 'Kasa', count: 9, lastAt: null }], createdLabels: ['Bos'] });
+  const { rows, rest } = attachQrStats([code('a', 'Kasa')], { r1: one, r2: two, r3: undefined });
+  assert.equal(rows[0].stats?.scans, 3);
+  assert.deepEqual(rest.map((r) => [r.restaurantId, r.stats.label, r.stats.scans]), [['r1', null, 2], ['r2', 'Kasa', 9]]);
+});
+
+test('sumQrTotals: weighted average and one overall rating rate', () => {
+  const a = buildQrPerformance({ ...empty, scans: [{ label: 'x', count: 10, lastAt: null }], ratings: [{ label: 'x', count: 5, avg: 5 }] });
+  const b = buildQrPerformance({ ...empty, scans: [{ label: 'y', count: 30, lastAt: null }], ratings: [{ label: 'y', count: 15, avg: 3 }] });
+  const t = sumQrTotals([a.totals, b.totals]);
+  assert.equal(t.scans, 40);
+  assert.equal(t.avgRating, 3.5);
+  assert.equal(t.conversion, 0.5);
+  assert.equal(sumQrTotals([]).conversion, null);
 });

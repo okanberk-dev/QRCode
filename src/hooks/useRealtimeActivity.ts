@@ -48,9 +48,6 @@ export interface UseRealtimeActivityResult {
   status: RealtimeStatus;
   /** En son eklenen event id'leri (slide-in animasyonu için). */
   newEventIds: Set<string>;
-  /** Toast'ı dismiss etmek için event sayacı. */
-  pendingToastCount: number;
-  acknowledgeToast: () => void;
 }
 
 export function useRealtimeActivity({
@@ -66,7 +63,6 @@ export function useRealtimeActivity({
   const scopeKey = restaurantIds ? [...restaurantIds].sort().join(',') : '';
   const [status, setStatus] = useState<RealtimeStatus>('idle');
   const [newEventIds, setNewEventIds] = useState<Set<string>>(new Set());
-  const [pendingToastCount, setPendingToastCount] = useState(0);
 
   // Mutable refs (timers, queued events, channel handle) — re-render
   // tetiklemez, cleanup'ta dispose edilir.
@@ -74,10 +70,6 @@ export function useRealtimeActivity({
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const newIdsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
-
-  const acknowledgeToast = useCallback(() => {
-    setPendingToastCount(0);
-  }, []);
 
   const flushPending = useCallback(() => {
     if (!isMountedRef.current) return;
@@ -94,7 +86,6 @@ export function useRealtimeActivity({
       for (const id of queuedIds) next.add(id);
       return next;
     });
-    setPendingToastCount((c) => c + queued.length);
     if (newIdsTimerRef.current) clearTimeout(newIdsTimerRef.current);
     newIdsTimerRef.current = setTimeout(() => {
       if (!isMountedRef.current) return;
@@ -173,7 +164,5 @@ export function useRealtimeActivity({
     events,
     status,
     newEventIds,
-    pendingToastCount,
-    acknowledgeToast,
   };
 }

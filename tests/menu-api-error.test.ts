@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 
 import { mapMenuApiError } from '../src/lib/menu-api-error';
 
-const GENERIC_TR = 'Bir şey ters gitti. Tekrar dene.';
+const GENERIC_TR = 'Bir şey ters gitti. Tekrar deneyin.';
 const GENERIC_EN = 'Something went wrong. Try again.';
 
 test('mapMenuApiError: forbidden_role (arrives as { error } with a 403)', () => {
   assert.equal(
     mapMenuApiError({ status: 403, error: 'forbidden_role' }, true),
-    'Bu işlem için yetkin yok (yalnızca görüntüleme).',
+    'Bu işlem için yetkiniz yok (yalnızca görüntüleme).',
   );
   assert.equal(
     mapMenuApiError({ status: 403, error: 'forbidden_role' }, false),
@@ -27,7 +27,7 @@ test('mapMenuApiError: MENU_MODULE_DISABLED', () => {
 
 test('mapMenuApiError: MENU_EMPTY', () => {
   const input = { status: 409, code: 'MENU_EMPTY' };
-  assert.equal(mapMenuApiError(input, true), 'Yayına almak için en az bir ürün ekle.');
+  assert.equal(mapMenuApiError(input, true), 'Yayına almak için en az bir ürün ekleyin.');
   assert.equal(mapMenuApiError(input, false), 'Add at least one item to publish.');
 });
 
@@ -35,7 +35,7 @@ test('mapMenuApiError: CATEGORY_NOT_EMPTY', () => {
   const input = { status: 409, code: 'CATEGORY_NOT_EMPTY', error: 'Kategoride aktif ürünler var. Önce taşıyın veya silin.' };
   assert.equal(
     mapMenuApiError(input, true),
-    'Bu kategoride ürün var. Kategoriyi ürünleriyle birlikte silebilir ya da önce ürünleri başka kategoriye taşıyabilirsin.',
+    'Bu kategoride ürün var. Kategoriyi ürünleriyle birlikte silebilir ya da önce ürünleri başka kategoriye taşıyabilirsiniz.',
   );
   assert.equal(
     mapMenuApiError(input, false),
@@ -44,7 +44,7 @@ test('mapMenuApiError: CATEGORY_NOT_EMPTY', () => {
 });
 
 test('mapMenuApiError: IMAGE_TOO_LARGE (code, and a bare 413)', () => {
-  const tr = 'Fotoğraf çok büyük. Daha küçük bir fotoğraf dene.';
+  const tr = 'Fotoğraf çok büyük. Daha küçük bir fotoğraf deneyin.';
   const en = 'The photo is too large. Try a smaller one.';
   assert.equal(mapMenuApiError({ status: 413, code: 'IMAGE_TOO_LARGE' }, true), tr);
   assert.equal(mapMenuApiError({ status: 413, code: 'IMAGE_TOO_LARGE' }, false), en);
@@ -54,27 +54,27 @@ test('mapMenuApiError: IMAGE_TOO_LARGE (code, and a bare 413)', () => {
 
 test('mapMenuApiError: IMAGE_UNPROCESSABLE', () => {
   const input = { status: 400, code: 'IMAGE_UNPROCESSABLE', error: 'Görsel işlenemedi' };
-  assert.equal(mapMenuApiError(input, true), 'Bu fotoğraf işlenemedi. Başka bir fotoğraf dene.');
+  assert.equal(mapMenuApiError(input, true), 'Bu fotoğraf işlenemedi. Başka bir fotoğraf deneyin.');
   assert.equal(mapMenuApiError(input, false), "This photo couldn't be processed. Try another.");
 });
 
 test('mapMenuApiError: 429', () => {
-  assert.equal(mapMenuApiError({ status: 429, error: 'Çok fazla yükleme.' }, true), 'Çok fazla istek. Birazdan tekrar dene.');
+  assert.equal(mapMenuApiError({ status: 429, error: 'Çok fazla yükleme.' }, true), 'Çok fazla istek. Birazdan tekrar deneyin.');
   assert.equal(mapMenuApiError({ status: 429 }, false), 'Too many requests. Try again shortly.');
 });
 
 test('mapMenuApiError: network failures (a rejected fetch is a TypeError)', () => {
-  assert.equal(mapMenuApiError(new TypeError('Failed to fetch'), true), 'Bağlantı sorunu. Tekrar dene.');
+  assert.equal(mapMenuApiError(new TypeError('Failed to fetch'), true), 'Bağlantı sorunu. Tekrar deneyin.');
   assert.equal(mapMenuApiError(new TypeError('anything'), false), 'Connection problem. Try again.');
   assert.equal(mapMenuApiError(new Error('NetworkError when attempting to fetch resource.'), false), 'Connection problem. Try again.');
-  assert.equal(mapMenuApiError({ status: 0 }, true), 'Bağlantı sorunu. Tekrar dene.');
-  assert.equal(mapMenuApiError({ name: 'TypeError', message: 'Load failed' }, true), 'Bağlantı sorunu. Tekrar dene.');
+  assert.equal(mapMenuApiError({ status: 0 }, true), 'Bağlantı sorunu. Tekrar deneyin.');
+  assert.equal(mapMenuApiError({ name: 'TypeError', message: 'Load failed' }, true), 'Bağlantı sorunu. Tekrar deneyin.');
 });
 
 test('mapMenuApiError: an Error whose message is exactly a known token still resolves', () => {
   assert.equal(
     mapMenuApiError(new Error('forbidden_role'), true),
-    'Bu işlem için yetkin yok (yalnızca görüntüleme).',
+    'Bu işlem için yetkiniz yok (yalnızca görüntüleme).',
   );
   assert.equal(mapMenuApiError(new Error('MENU_EMPTY'), false), 'Add at least one item to publish.');
 });
@@ -150,7 +150,7 @@ test('mapMenuApiError: RESTORE_EXPIRED (410 from the restore endpoint, or a skip
 test('mapMenuApiError: CATEGORY_DELETED (a skipped code of an item restore)', () => {
   assert.equal(
     mapMenuApiError({ status: 200, code: 'CATEGORY_DELETED' }, true),
-    'Ürünün kategorisi silinmiş. Önce kategoriyi geri al.',
+    'Ürünün kategorisi silinmiş. Önce kategoriyi geri alın.',
   );
   assert.equal(
     mapMenuApiError({ code: 'CATEGORY_DELETED' }, false),
@@ -160,6 +160,6 @@ test('mapMenuApiError: CATEGORY_DELETED (a skipped code of an item restore)', ()
 
 test('mapMenuApiError: DESIGN_CONFLICT (theme PATCH 409)', () => {
   const input = { status: 409, error: 'DESIGN_CONFLICT' };
-  assert.equal(mapMenuApiError(input, true), 'Görünüm başka bir yerden değişti. Sayfayı yenileyip tekrar dene.');
+  assert.equal(mapMenuApiError(input, true), 'Görünüm başka bir yerden değişti. Sayfayı yenileyip tekrar deneyin.');
   assert.equal(mapMenuApiError(input, false), 'The design was changed somewhere else. Refresh the page and try again.');
 });
