@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ScanLine } from 'lucide-react';
 import type { DoorDay, DoorPerson, DoorLocale } from '@/lib/attendance-door-view';
+import { readPhonePosition, type PhonePosition } from '@/lib/geo-client';
 import { haptic, playSound, unlockAudio } from '@/lib/loyalty-sound';
 import { distanceText, doorCopy, type DoorCopy } from '../_lib/copy';
 
@@ -31,7 +32,10 @@ interface Props {
   via: 'qr' | 'nfc';
   problem: DoorProblem | null;
   person: DoorPerson | null;
+  /** The phone has to show that it is at the door. */
   geoCheck: boolean;
+  /** Set when the owner or a manager is the one trying the code. */
+  manager: { placeSaved: boolean; placeHref: string; panelHref: string } | null;
 }
 
 type Done = { kind: 'in' | 'out'; at: string; day: string };
@@ -99,11 +103,11 @@ export default function DoorView(props: Props) {
     if (!pass || busy) return;
     unlockAudio();
     setFailure(null);
-    let place: { lat: number; lng: number; accuracy: number } | null = null;
+    let place: PhonePosition | null = null;
     let placeUnavailable = false;
     if (geoCheck) {
       setBusy('locating');
-      const found = await askPlace();
+      const found = await readPhonePosition();
       if (found === 'refused') {
         setBusy(null);
         setFailure({ code: 'PLACE_REQUIRED', text: errorText('PLACE_REQUIRED') });
@@ -145,11 +149,12 @@ export default function DoorView(props: Props) {
   const alert = failure && !askNumber && (
     <div ref={alertRef} tabIndex={-1} role="alert" className="ms-alert outline-none">
       <p className="font-medium">{failure.text}</p>
-      {failure.code === 'PLACE_REQUIRED' && (
-        <div className="mt-2 text-[14px]">
-          <p>{t.placeHelpIphone}</p>
-          <p className="mt-1">{t.placeHelpAndroid}</p>
-        </div>
+      {t.placeHelp[failure.code] && (
+        <ul className="mt-2 grid gap-1 text-[14px]">
+          {t.placeHelp[failure.code].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -170,6 +175,8 @@ export default function DoorView(props: Props) {
             {person && !askNumber && <span className="block">{person.plan ? t.shift(person.plan) : t.noShift}</span>}
           </p>
         </div>
+
+        {props.manager && canScan && !done && <ManagerStrip t={t} manager={props.manager} />}
 
         {askNumber ? (
           <NumberStep
@@ -248,20 +255,30 @@ export default function DoorView(props: Props) {
   );
 }
 
-function busyLabel(t: DoorCopy, busy: null | 'saving' | 'locating'): string {
-  return busy === 'locating' ? t.locating : t.saving;
+/** The owner tries the code with their own phone: it works, and the door's place can be saved here. */
+function ManagerStrip({ t, manager }: { t: DoorCopy; manager: NonNullable<Props['manager']> }) {
+  return (
+    <section className="mb-3 rounded-[28px] bg-[var(--ms-ink)] p-5 text-white">
+      <h2 className="text-[18px] leading-[1.25]">{t.managerTitle}</h2>
+      <p className="mt-1.5 text-[14px] leading-[1.5] text-white/70">{manager.placeSaved ? t.managerLead : t.managerLeadNoPlace}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+        <a
+          className={manager.placeSaved ? 'ms-link !text-white/80' : 'ms-button !min-h-[48px] !w-auto px-6 !text-[16px]'}
+          data-kind="in"
+          href={manager.placeHref}
+        >
+          {manager.placeSaved ? t.managerPlaceAgain : t.managerPlace}
+        </a>
+        <a className="ms-link !text-white/80" href={manager.panelHref}>
+          {t.managerPanel}
+        </a>
+      </div>
+    </section>
+  );
 }
 
-/** The phone's position once, or why there is none. */
-function askPlace(): Promise<{ lat: number; lng: number; accuracy: number } | 'refused' | 'unavailable'> {
-  if (!('geolocation' in navigator)) return Promise.resolve('unavailable');
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => resolve({ lat: coords.latitude, lng: coords.longitude, accuracy: Math.max(0, coords.accuracy) }),
-      (err) => resolve(err.code === err.PERMISSION_DENIED ? 'refused' : 'unavailable'),
-      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
-    );
-  });
+function busyLabel(t: DoorCopy, busy: null | 'saving' | 'locating'): string {
+  return busy === 'locating' ? t.locating : t.saving;
 }
 
 function LanguageLink({ locale, label, pass, via }: { locale: DoorLocale; label: string; pass: string | null; via: 'qr' | 'nfc' }) {

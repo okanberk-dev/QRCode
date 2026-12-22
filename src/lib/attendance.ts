@@ -557,21 +557,23 @@ export function distanceMeters(a: GeoPoint, b: GeoPoint): number {
   return Math.round(2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h))));
 }
 
-/** A phone may be off by this much before we call its position unclear. */
+/** A phone that is off by more than this cannot prove that it is at the door. */
 export const GEO_MAX_ACCURACY_M = 250;
+/** The position of the door itself has to be better than that. */
+export const PLACE_MAX_ACCURACY_M = 100;
 
 export type GeoVerdict = { ok: true; meters: number } | { ok: false; reason: 'TOO_FAR' | 'UNCLEAR'; meters: number };
 
 /**
  * Is the phone at the business? The phone's own error margin counts in the
- * person's favour, but only up to a limit: a position that is off by
- * kilometres must not open the door.
+ * person's favour, up to 100 m. With "approximate location" a phone only
+ * names the district: that proves nothing, wherever its centre falls.
  */
 export function checkDistance(phone: GeoPoint & { accuracy: number }, place: GeoPoint, radius: number): GeoVerdict {
   const meters = distanceMeters(phone, place);
+  if (phone.accuracy > GEO_MAX_ACCURACY_M) return { ok: false, reason: 'UNCLEAR', meters };
   const margin = Math.min(Math.max(0, phone.accuracy), 100);
-  if (meters - margin <= radius) return { ok: true, meters };
-  return { ok: false, reason: phone.accuracy > GEO_MAX_ACCURACY_M ? 'UNCLEAR' : 'TOO_FAR', meters };
+  return meters - margin <= radius ? { ok: true, meters } : { ok: false, reason: 'TOO_FAR', meters };
 }
 
 // ─── staff list ───────────────────────────────────────────────────────────

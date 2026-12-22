@@ -321,6 +321,10 @@ describe('the door', () => {
     const vague = checkDistance({ ...far, accuracy: 3000 }, place, 150);
     assert.equal(vague.ok, false);
     assert.equal(!vague.ok && vague.reason, 'UNCLEAR');
+    // "Approximate location" whose centre happens to fall on the door proves nothing.
+    assert.deepEqual(checkDistance({ ...place, accuracy: 3000 }, place, 150), { ok: false, reason: 'UNCLEAR', meters: 0 });
+    // A weak signal indoors still counts in the person's favour, up to 100 m.
+    assert.equal(checkDistance({ lat: 41.0369 + 0.00215, lng: 28.985, accuracy: 220 }, place, 150).ok, true);
   });
 });
 

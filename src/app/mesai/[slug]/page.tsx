@@ -7,11 +7,12 @@ import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { clockAt } from '@/lib/attendance';
-import { DOOR_PASS_MS, doorPassLeft, issueDoorPass, phoneCookieName } from '@/lib/attendance-door';
+import { DOOR_PASS_MS, doorPassLeft, issueDoorPass, issuePlacePass, phoneCookieName } from '@/lib/attendance-door';
+import { placeToCheck } from '@/lib/attendance-server';
 import { pickPublicLocale } from '@/lib/public-locale';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { doorCopy } from '../_lib/copy';
-import { findKnownPhone, loadDoor, loadDoorPerson, readDoorCode } from '../_lib/door';
+import { findDoorManager, findKnownPhone, loadDoor, loadDoorPerson, readDoorCode } from '../_lib/door';
 import DoorView, { type DoorProblem } from './DoorView';
 
 export const dynamic = 'force-dynamic';
@@ -43,7 +44,10 @@ export default async function StaffDoorPage({ params, searchParams }: PageProps)
   const pass = door.open && verdict === 'ok' ? (keptMs > 0 ? kept! : issueDoorPass(door.business.id, now)) : null;
   const problem: DoorProblem | null = !door.open ? 'closed' : verdict === 'ok' ? null : verdict;
 
-  const phone = await findKnownPhone(door, (await cookies()).get(phoneCookieName(slug))?.value);
+  const [phone, manager] = await Promise.all([
+    findKnownPhone(door, (await cookies()).get(phoneCookieName(slug))?.value),
+    pass ? findDoorManager(door) : null,
+  ]);
   const person = phone ? await loadDoorPerson(door, phone.staff, now, locale) : null;
 
   return (
@@ -65,7 +69,16 @@ export default async function StaffDoorPage({ params, searchParams }: PageProps)
       passMs={keptMs > 0 ? keptMs : DOOR_PASS_MS}
       problem={problem}
       person={person}
-      geoCheck={door.settings.geoCheck}
+      geoCheck={placeToCheck(door.settings) !== null}
+      manager={
+        manager
+          ? {
+              placeSaved: door.settings.place !== null,
+              placeHref: `/mesai/${door.business.slug}/konum?s=${issuePlacePass(door.business.id, manager, now)}`,
+              panelHref: manager.source === 'admin' ? `/admin/restaurants/${door.business.id}` : `/${locale}/dashboard/attendance?restaurantId=${door.business.id}`,
+            }
+          : null
+      }
     />
   );
 }

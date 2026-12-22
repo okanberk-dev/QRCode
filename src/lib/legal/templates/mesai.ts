@@ -30,10 +30,10 @@ Mesai takibinin yazılımı, İşletme adına veri işleyen sıfatıyla {{COMPAN
 - **Kimlik:** ad, soyad, görev ve personel numaranız
 - **İletişim:** (İşletme eklediyse) cep telefonu numaranız
 - **Çalışma kaydı:** giriş ve çıkış saatleri, planlanan mesai, çalışma süresi, geç kalma ve erken çıkış, izinli ya da raporlu olduğunuz günler, yöneticinin düzelttiği saatler ve yazdığı not
-- **Telefon:** sizi bir sonraki okutmada tanımak için telefonunuza bırakılan rastgele bir çerez; aynı telefonun aynı gün iki kişi için kullanılıp kullanılmadığı
-- **Uzaklık:** yalnız İşletme konum kontrolünü açtıysa, giriş ya da çıkış anında telefonunuzun işletmeye metre cinsinden uzaklığı
+- **Telefon:** sizi bir sonraki okutmada tanımak için telefonunuza bırakılan rastgele bir çerez; yeni bir telefondan okutup okutmadığınız ve aynı telefonun aynı gün iki kişi için kullanılıp kullanılmadığı
+- **Uzaklık:** İşletme konum kontrolü kullanıyorsa, giriş ya da çıkış anında telefonunuzun kapıya metre cinsinden uzaklığı
 
-**Parmak izi, yüz ya da başka bir biyometrik veri alınmaz.** Konumunuz sürekli izlenmez; giriş ya da çıkış anında bir kez sorulur ve konumun kendisi kaydedilmez.
+**Parmak izi, yüz ya da başka bir biyometrik veri alınmaz.** Konumunuz izlenmez: yalnız "Giriş yap" ya da "Çıkış yap" düğmesine dokunduğunuzda bir kez okunur, kapının konumuyla karşılaştırılır ve kaydedilmez; yalnız aradaki uzaklık yazılır.
 
 ## 3. İşleme amaçları ve hukuki sebepler
 
@@ -45,7 +45,7 @@ Mesai takibinin yazılımı, İşletme adına veri işleyen sıfatıyla {{COMPAN
 
 ## 4. Toplama yöntemi
 
-Kayıtlar, kapıdaki QR kodu telefonunuzla okuttuğunuzda, kapıdaki ekrana personel numaranızı yazdığınızda ya da yöneticiniz panelden saat eklediğinde elektronik ortamda oluşur.
+Kayıtlar, kapıdaki QR kodu telefonunuzla okuttuğunuzda ya da telefonunuzu kapıdaki NFC etiketine yaklaştırdığınızda, kapıdaki ekrana personel numaranızı yazdığınızda ya da yöneticiniz panelden saat eklediğinde elektronik ortamda oluşur.
 
 ## 5. Aktarım
 
@@ -77,10 +77,10 @@ Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Bu
 - **Identity:** your first and last name, job and staff number
 - **Contact:** your mobile number, if the Business added it
 - **Work records:** the times you arrive and leave, planned hours, time worked, late arrivals and early departures, days off and sick days, times corrected by a manager and their note
-- **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether one phone was used for two people on the same day
-- **Distance:** only if the Business turned the location check on, how many metres your phone was from the business when you checked in or out
+- **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether you scanned with a new phone and whether one phone was used for two people on the same day
+- **Distance:** if the Business uses the location check, how many metres your phone was from the door when you checked in or out
 
-**No fingerprint, face or other biometric data is taken.** Your location is not tracked; it is asked for once when you check in or out, and the position itself is not stored.
+**No fingerprint, face or other biometric data is taken.** Your location is not tracked: it is read once, only when you tap "Check in" or "Check out", compared with the place of the door and not stored; only the distance between them is noted.
 
 ## 3. Purposes and legal grounds
 
@@ -92,7 +92,7 @@ Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Bu
 
 ## 4. How it is collected
 
-A record is made electronically when you scan the QR code at the door with your phone, type your staff number on the screen at the door, or when a manager adds a time in the panel.
+A record is made electronically when you scan the QR code at the door with your phone or hold your phone to the NFC tag at the door, type your staff number on the screen at the door, or when a manager adds a time in the panel.
 
 ## 5. Transfers
 

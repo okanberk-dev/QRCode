@@ -3096,10 +3096,18 @@ model AttendanceSettings {
   screenKey    String     @map("screen_key")
   /// The door screen takes a staff number from people without a phone.
   keypad       Boolean    @default(true)
-  /// Ask the phone for its position; only the distance is stored.
-  geoCheck     Boolean    @default(false) @map("geo_check")
+  /// The code never changes, so a photo of it could be scanned from home:
+  /// the phone has to be at the door. Only the distance is stored.
+  geoCheck     Boolean    @default(true) @map("geo_check")
+  /// A phone that cannot say precisely where it is: refused (true), or
+  /// recorded and pointed out in the report (false).
+  geoStrict    Boolean    @default(true) @map("geo_strict")
+  /// Where the door is, read at the door by the owner's phone. NULL = no
+  /// position to compare with yet, so nothing is checked.
   latitude     Float?
   longitude    Float?
+  placeAccuracy Int?      @map("place_accuracy")
+  placeSetAt   DateTime?  @map("place_set_at")
   radiusMeters Int        @default(150) @map("radius_meters")
   /// Minutes after the planned start that do not count as late.
   graceMinutes Int        @default(5) @map("grace_minutes")

@@ -20,6 +20,7 @@ describe('staff hours (database)', { skip }, () => {
   let prisma: import('@prisma/client').PrismaClient;
   let srv: typeof import('../src/lib/attendance-server');
   let door: typeof import('../src/lib/attendance-door');
+  let view: typeof import('../src/lib/attendance-door-view');
   let restaurantId = '';
   let otherId = '';
   let settings: import('../src/lib/attendance-server').AttendanceSettingsView;
@@ -31,6 +32,7 @@ describe('staff hours (database)', { skip }, () => {
     ({ prisma } = await import('../src/lib/prisma'));
     srv = await import('../src/lib/attendance-server');
     door = await import('../src/lib/attendance-door');
+    view = await import('../src/lib/attendance-door-view');
     const make = (n: string) =>
       prisma.restaurant.create({ data: { name: `Mesai ${n}`, slug: `mesai-${n}-${suffix}` }, select: { id: true } });
     restaurantId = (await make('a')).id;
@@ -70,6 +72,21 @@ describe('staff hours (database)', { skip }, () => {
     // Back to nine o'clock for the rest of the tests.
     settings = await srv.saveAttendanceSettings(restaurantId, { hours: first.hours.hours, graceMinutes: 5 }, at('2026-12-15', '11:00'));
     assert.equal(settings.hours.history.length, 1, 'several changes on one day leave one entry');
+  });
+
+  it('the location check is on from the start and works once the place of the door is saved', async () => {
+    assert.deepEqual([settings.geoCheck, settings.geoStrict, settings.place], [true, true, null]);
+    assert.equal(srv.placeToCheck(settings), null, 'nothing to compare with yet');
+    const saved = await srv.saveDoorPlace(restaurantId, { lat: 41.0369, lng: 28.985, accuracy: 12.4 }, at('2026-12-15', '11:30'));
+    assert.deepEqual(saved.place, { lat: 41.0369, lng: 28.985, accuracy: 12, setAt: at('2026-12-15', '11:30') });
+    assert.deepEqual(srv.placeToCheck(saved), saved.place);
+
+    const off = await srv.saveAttendanceSettings(restaurantId, { geoCheck: false });
+    assert.deepEqual([srv.placeToCheck(off), off.place !== null], [null, true], 'the place is kept while the check is off');
+    // Saving the place again says: check it.
+    settings = await srv.saveDoorPlace(restaurantId, { lat: 41.0369, lng: 28.985, accuracy: 8 });
+    assert.equal(settings.geoCheck, true);
+    await assert.rejects(srv.saveDoorPlace(otherId, { lat: 41, lng: 29, accuracy: 5 }), refuses('NOT_SET_UP'));
   });
 
   it('renewing a key changes only that key', async () => {
@@ -216,6 +233,27 @@ describe('staff hours (database)', { skip }, () => {
     assert.deepEqual(changed.hours.history, [{ until: '2026-12-23', hours: null }]);
     const same = await srv.updateStaff(restaurantId, ayse.id, { hours: evening }, at('2026-12-26', '12:00'));
     assert.equal(same.hours.history.length, 1, 'saving the same hours again changes nothing');
+  });
+
+  it('a person sees their own week: the plan, the stamps and where they stand', async () => {
+    const mehmet = (await srv.loadStaff(restaurantId)).find((s) => s.name === 'Mehmet Kaya')!;
+    const now = at('2026-12-22', '12:00');
+    const week = await srv.loadOwnWeek(settings, mehmet, now);
+    assert.deepEqual([week.state.kind, week.activeDay, week.report.days[0].day, week.report.days.length], ['in', '2026-12-22', '2026-12-21', 7]);
+    const card = view.toDoorPerson({ name: mehmet.name, title: mehmet.title, ...week, locale: 'tr' });
+    assert.deepEqual([card.firstName, card.plan, card.state], ['Mehmet', '09:00 – 18:00', { kind: 'in', since: '08:58', ask: false }]);
+    assert.deepEqual(
+      card.week.slice(0, 3).map((d) => [d.label, d.in, d.out, d.note, d.active]),
+      [
+        ['Pzt', '09:20', '18:00', '20 dk geç', false],
+        ['Sal', '08:58', null, null, true],
+        ['Çar', null, null, '09:00 – 18:00', false],
+      ],
+    );
+    assert.equal(card.activeTotal, '3 sa 2 dk');
+    // Sunday evening: nothing planned, the card still shows the week it belongs to.
+    const sunday = await srv.loadOwnWeek(settings, mehmet, at('2026-12-27', '20:00'));
+    assert.deepEqual([sunday.activeDay, sunday.report.days[6].day], ['2026-12-27', '2026-12-27']);
   });
 
   it('deleting a person deletes their records', async () => {

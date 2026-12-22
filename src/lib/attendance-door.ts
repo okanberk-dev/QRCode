@@ -6,6 +6,8 @@
  * - Screen code: what the tablet at the door shows. It changes every 30
  *   seconds and is worth something for one more window, so a photo of it is
  *   useless a minute later.
+ * - Place pass: the owner takes a link to the door on their own phone and
+ *   saves where the door is; it names who asked for it and lasts 30 minutes.
  * - Door pass: a scan is worth five minutes. The page exchanges the code for
  *   a signed pass, takes the secret out of the address bar and sends the pass
  *   with the tap; leaving the page open does not let anyone check out from
@@ -21,14 +23,17 @@ import { SCREEN_CODE_SECONDS } from '@/lib/attendance';
 
 export const SCREEN_CODE_WINDOW_MS = SCREEN_CODE_SECONDS * 1000;
 export const DOOR_PASS_MS = 5 * 60_000;
+export const PLACE_PASS_MS = 30 * 60_000;
 
-function key(label: 'screen-v1' | 'pass-v1'): Buffer {
+type KeyLabel = 'screen-v1' | 'pass-v1' | 'place-v1';
+
+function key(label: KeyLabel): Buffer {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error('JWT_SECRET is not set');
   return Buffer.from(hkdfSync('sha256', secret, 'buaze-attendance', label, 32));
 }
 
-function mac(label: 'screen-v1' | 'pass-v1', message: string, length: number): string {
+function mac(label: KeyLabel, message: string, length: number): string {
   return createHmac('sha256', key(label)).update(message).digest('base64url').slice(0, length);
 }
 
@@ -87,6 +92,28 @@ export function doorPassLeft(restaurantId: string, pass: unknown, now: Date): nu
 
 export function isDoorPass(restaurantId: string, pass: unknown, now: Date): boolean {
   return doorPassLeft(restaurantId, pass, now) > 0;
+}
+
+// ─── place pass ───────────────────────────────────────────────────────────
+
+/** Who asked for the link, for the activity log. */
+export interface PlacePassHolder {
+  id: string;
+  source: 'admin' | 'user';
+}
+
+export function issuePlacePass(restaurantId: string, holder: PlacePassHolder, now: Date): string {
+  const body = `${(now.getTime() + PLACE_PASS_MS).toString(36)}.${holder.source === 'admin' ? 'a' : 'u'}${holder.id}`;
+  return `${body}.${mac('place-v1', `${restaurantId}:${body}`, 32)}`;
+}
+
+export function readPlacePass(restaurantId: string, pass: unknown, now: Date): PlacePassHolder | null {
+  if (typeof pass !== 'string') return null;
+  const m = /^(([0-9a-z]{6,12})\.([au])([A-Za-z0-9_-]{1,64}))\.([A-Za-z0-9_-]{32})$/.exec(pass);
+  if (!m || !sameSecret(mac('place-v1', `${restaurantId}:${m[1]}`, 32), m[5])) return null;
+  const left = parseInt(m[2], 36) - now.getTime();
+  if (left <= 0 || left > PLACE_PASS_MS) return null;
+  return { id: m[4], source: m[3] === 'a' ? 'admin' : 'user' };
 }
 
 // ─── remembered phone ─────────────────────────────────────────────────────

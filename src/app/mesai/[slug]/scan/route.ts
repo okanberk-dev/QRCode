@@ -1,12 +1,13 @@
 // The tap on "Giriş yap" / "Çıkış yap" (CLAUDE.md §68). The time is the
-// server's; the phone only says who (cookie) and, when the owner asks for
-// it, where it is. The position is compared here and only the distance is kept.
+// server's; the phone only says who (cookie) and where it is: the printed
+// code never changes, so a photo of it must be worth nothing at home. The
+// position is compared here and only the distance is kept.
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
 import { checkDistance, clockAt } from '@/lib/attendance';
-import { recordScan } from '@/lib/attendance-server';
+import { placeToCheck, recordScan } from '@/lib/attendance-server';
 import { isDoorPass, phoneCookieName } from '@/lib/attendance-door';
 import { doorError, findKnownPhone, loadDoorPerson, openDoorRequest, refuse } from '../../_lib/door';
 
@@ -51,14 +52,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
 
     let distance: number | null = null;
     let unclearPlace = false;
-    if (door.settings.geoCheck && door.settings.place) {
-      if (place) {
-        const verdict = checkDistance(place, door.settings.place, door.settings.radiusMeters);
-        if (!verdict.ok && verdict.reason === 'TOO_FAR') return refuse('TOO_FAR', 403, { meters: verdict.meters });
-        distance = verdict.ok ? verdict.meters : null;
-        unclearPlace = !verdict.ok;
-      } else if (placeUnavailable) unclearPlace = true;
-      else return refuse('PLACE_REQUIRED', 403);
+    const doorPlace = placeToCheck(door.settings);
+    if (doorPlace) {
+      if (!place && !placeUnavailable) return refuse('PLACE_REQUIRED', 403);
+      const verdict = place ? checkDistance(place, doorPlace, door.settings.radiusMeters) : null;
+      if (verdict?.ok) distance = verdict.meters;
+      else if (verdict?.reason === 'TOO_FAR') return refuse('TOO_FAR', 403, { meters: verdict.meters });
+      else if (door.settings.geoStrict) return refuse(place ? 'PLACE_UNCLEAR' : 'PLACE_UNAVAILABLE', 403);
+      else unclearPlace = true;
     }
 
     const result = await recordScan({

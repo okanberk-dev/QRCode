@@ -2,6 +2,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DOOR_PASS_MS,
+  PLACE_PASS_MS,
   SCREEN_CODE_WINDOW_MS,
   currentScreenCode,
   doorPassLeft,
@@ -9,12 +10,14 @@ import {
   isDoorPass,
   isScreenCode,
   issueDoorPass,
+  issuePlacePass,
   newDoorKey,
   newPhoneToken,
   phoneCookieName,
   phoneCookiePath,
   phoneTokenHash,
   readPhoneToken,
+  readPlacePass,
   sameSecret,
 } from '../src/lib/attendance-door';
 
@@ -73,6 +76,26 @@ describe('door pass', () => {
     const later = (NOW.getTime() + 60 * 60_000).toString(36);
     assert.ok(!isDoorPass('r1', `${later}.${sig}`, NOW));
     for (const bad of [null, '', 'a.b', `${later}.${'A'.repeat(32)}`]) assert.ok(!isDoorPass('r1', bad, NOW));
+  });
+});
+
+describe('place pass', () => {
+  it('names who asked for it and lasts half an hour, for one business', () => {
+    const pass = issuePlacePass('r1', { id: 'cmx123', source: 'user' }, NOW);
+    assert.deepEqual(readPlacePass('r1', pass, NOW), { id: 'cmx123', source: 'user' });
+    assert.deepEqual(readPlacePass('r1', issuePlacePass('r1', { id: 'adm9', source: 'admin' }, NOW), NOW), { id: 'adm9', source: 'admin' });
+    assert.ok(readPlacePass('r1', pass, after(PLACE_PASS_MS - 1)));
+    assert.equal(readPlacePass('r1', pass, after(PLACE_PASS_MS)), null);
+    assert.equal(readPlacePass('r2', pass, NOW), null);
+  });
+
+  it('cannot be passed on as someone else, nor stand in for a door pass', () => {
+    const pass = issuePlacePass('r1', { id: 'cmx123', source: 'user' }, NOW);
+    assert.equal(readPlacePass('r1', pass.replace('.ucmx123.', '.acmx123.'), NOW), null);
+    assert.equal(readPlacePass('r1', pass.replace('cmx123', 'cmx124'), NOW), null);
+    assert.equal(readPlacePass('r1', issueDoorPass('r1', NOW), NOW), null);
+    assert.ok(!isDoorPass('r1', pass, NOW));
+    for (const bad of [null, undefined, '', 'a.b.c']) assert.equal(readPlacePass('r1', bad, NOW), null);
   });
 });
 

@@ -5,13 +5,18 @@
  * addresses and nowhere else.
  */
 import { cache } from 'react';
-import { NextResponse, type NextRequest } from 'next/server';
+import { headers } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
+import { getPanelActorFromRequest, type PanelActor } from '@/lib/auth';
+import { hasPanelCookie } from '@/lib/panel-cookie';
 import { prisma } from '@/lib/prisma';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { isCrossSiteRequest } from '@/lib/request-origin';
+import { SITE_URL } from '@/lib/site';
 import {
   ATTENDANCE_SETTINGS_SELECT,
   AttendanceError,
+  canManageAttendance,
   findPhone,
   loadOwnWeek,
   toSettingsView,
@@ -33,6 +38,7 @@ import { toDoorPerson, type DoorLocale, type DoorPerson } from '@/lib/attendance
 
 export interface Door {
   business: { id: string; slug: string; name: string };
+  ownerId: string | null;
   settings: AttendanceSettingsView;
   /** False while the module is off, the business is paused or the owner stopped scans. */
   open: boolean;
@@ -46,6 +52,7 @@ export const loadDoor = cache(async (slug: string): Promise<Door | null> => {
       id: true,
       slug: true,
       name: true,
+      userId: true,
       isActive: true,
       attendanceEnabled: true,
       attendanceSettings: { select: ATTENDANCE_SETTINGS_SELECT },
@@ -55,6 +62,7 @@ export const loadDoor = cache(async (slug: string): Promise<Door | null> => {
   const settings = toSettingsView(row.attendanceSettings);
   return {
     business: { id: row.id, slug: row.slug, name: row.name },
+    ownerId: row.userId,
     settings,
     open: row.isActive && row.attendanceEnabled && settings.isActive,
   };
@@ -75,6 +83,18 @@ export function readDoorCode(door: Door, code: { k?: string; t?: string }, now: 
   if (code.k === undefined) return 'none';
   if (!isDoorKey(code.k) || !sameSecret(code.k, settings.doorKey)) return 'old';
   return settings.doorMode === 'screen' ? 'screen' : 'ok';
+}
+
+/**
+ * The owner (or a manager) trying the code with their own phone, signed in to
+ * the panel in the same browser. Staff pay nothing for the question: without
+ * a panel cookie it ends at once.
+ */
+export async function findDoorManager(door: Door): Promise<PanelActor | null> {
+  const head = await headers();
+  if (!hasPanelCookie(head.get('cookie'))) return null;
+  const actor = await getPanelActorFromRequest(new NextRequest(`${SITE_URL}/mesai/${door.business.slug}`, { headers: new Headers(head) }));
+  return actor && (await canManageAttendance(actor, door.business.id)) ? actor : null;
 }
 
 export async function findKnownPhone(door: Door, cookieValue: string | undefined): Promise<KnownPhone | null> {

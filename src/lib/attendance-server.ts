@@ -103,8 +103,11 @@ export const ATTENDANCE_SETTINGS_SELECT = {
   screenKey: true,
   keypad: true,
   geoCheck: true,
+  geoStrict: true,
   latitude: true,
   longitude: true,
+  placeAccuracy: true,
+  placeSetAt: true,
   radiusMeters: true,
   graceMinutes: true,
   hours: true,
@@ -117,6 +120,14 @@ type SettingsRow = Prisma.AttendanceSettingsGetPayload<{ select: typeof ATTENDAN
 
 export type DoorMode = 'print' | 'screen';
 
+/** Where the door is, as the owner's phone read it. */
+export interface DoorPlace {
+  lat: number;
+  lng: number;
+  accuracy: number | null;
+  setAt: Date | null;
+}
+
 export interface AttendanceSettingsView {
   restaurantId: string;
   isActive: boolean;
@@ -124,8 +135,11 @@ export interface AttendanceSettingsView {
   doorMode: DoorMode;
   screenKey: string;
   keypad: boolean;
+  /** Staff have to be at the door; needs `place` to work (see placeToCheck). */
   geoCheck: boolean;
-  place: { lat: number; lng: number } | null;
+  /** Refuse a phone that cannot say precisely where it is. */
+  geoStrict: boolean;
+  place: DoorPlace | null;
   radiusMeters: number;
   graceMinutes: number;
   hours: HoursSource & { hours: WeekHours };
@@ -134,7 +148,6 @@ export interface AttendanceSettingsView {
 }
 
 export function toSettingsView(row: SettingsRow): AttendanceSettingsView {
-  const place = row.latitude != null && row.longitude != null ? { lat: row.latitude, lng: row.longitude } : null;
   return {
     restaurantId: row.restaurantId,
     isActive: row.isActive,
@@ -142,15 +155,23 @@ export function toSettingsView(row: SettingsRow): AttendanceSettingsView {
     doorMode: row.doorMode === 'screen' ? 'screen' : 'print',
     screenKey: row.screenKey,
     keypad: row.keypad,
-    // Without a place there is nothing to compare with.
-    geoCheck: row.geoCheck && place !== null,
-    place,
+    geoCheck: row.geoCheck,
+    geoStrict: row.geoStrict,
+    place:
+      row.latitude != null && row.longitude != null
+        ? { lat: row.latitude, lng: row.longitude, accuracy: row.placeAccuracy, setAt: row.placeSetAt }
+        : null,
     radiusMeters: row.radiusMeters,
     graceMinutes: row.graceMinutes,
     hours: { hours: readWeekHours(row.hours) ?? DEFAULT_WEEK_HOURS, history: readHoursHistory(row.hoursHistory) },
     weeklyReport: row.weeklyReport,
     createdAt: row.createdAt,
   };
+}
+
+/** The position a phone is compared with now; null while the check is off or the door's place is not known yet. */
+export function placeToCheck(settings: Pick<AttendanceSettingsView, 'geoCheck' | 'place'>): DoorPlace | null {
+  return settings.geoCheck ? settings.place : null;
 }
 
 export async function loadAttendanceSettings(restaurantId: string): Promise<AttendanceSettingsView | null> {
@@ -171,7 +192,7 @@ export interface SettingsPatch {
   doorMode?: DoorMode;
   keypad?: boolean;
   geoCheck?: boolean;
-  place?: { lat: number; lng: number } | null;
+  geoStrict?: boolean;
   radiusMeters?: number;
 }
 
@@ -187,7 +208,7 @@ export async function saveAttendanceSettings(restaurantId: string, patch: Settin
       ...(patch.doorMode !== undefined ? { doorMode: patch.doorMode } : {}),
       ...(patch.keypad !== undefined ? { keypad: patch.keypad } : {}),
       ...(patch.geoCheck !== undefined ? { geoCheck: patch.geoCheck } : {}),
-      ...(patch.place !== undefined ? { latitude: patch.place?.lat ?? null, longitude: patch.place?.lng ?? null } : {}),
+      ...(patch.geoStrict !== undefined ? { geoStrict: patch.geoStrict } : {}),
       ...(patch.radiusMeters !== undefined ? { radiusMeters: patch.radiusMeters } : {}),
     };
     if (!existing) {
@@ -217,6 +238,21 @@ export async function saveAttendanceSettings(restaurantId: string, patch: Settin
   return toSettingsView(row);
 }
 
+/** Saves where the door is. Whoever saves it wants it checked, so the check is on from here. */
+export async function saveDoorPlace(
+  restaurantId: string,
+  place: { lat: number; lng: number; accuracy: number },
+  now: Date = new Date(),
+): Promise<AttendanceSettingsView> {
+  const { count } = await prisma.attendanceSettings.updateMany({
+    where: { restaurantId },
+    data: { latitude: place.lat, longitude: place.lng, placeAccuracy: Math.round(place.accuracy), placeSetAt: now, geoCheck: true },
+  });
+  const settings = count > 0 ? await loadAttendanceSettings(restaurantId) : null;
+  if (!settings) throw new AttendanceError('NOT_SET_UP');
+  return settings;
+}
+
 /** New secret for the printed code or the door screen: the old one stops working at once. */
 export async function renewDoorKey(restaurantId: string, which: 'door' | 'screen'): Promise<AttendanceSettingsView> {
   const { count } = await prisma.attendanceSettings.updateMany({
@@ -231,6 +267,11 @@ export async function renewDoorKey(restaurantId: string, which: 'door' | 'screen
 /** What the printed code opens; an NFC tag at the door carries the same address and says so. */
 export function doorUrl(slug: string, doorKey: string, via: 'qr' | 'nfc' = 'qr'): string {
   return `${SITE_URL}/mesai/${slug}?k=${doorKey}${via === 'nfc' ? '&via=nfc' : ''}`;
+}
+
+/** What the owner opens on their phone to save where the door is. */
+export function placeUrl(slug: string, placePass: string): string {
+  return `${SITE_URL}/mesai/${slug}/konum?s=${placePass}`;
 }
 
 /** What the tablet at the door opens. */
