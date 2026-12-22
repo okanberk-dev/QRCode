@@ -67,6 +67,8 @@ export function buildSolutionSchema({ locale, slug, industryLabel, serviceName, 
     crumbs: [{ name: isTr ? 'Çözümler' : 'Solutions', path: '/solutions' }, { name: industryLabel }],
     faqs,
     mainEntityId: `${url}#service`,
+    // The lead under the H1 answers "how do I collect reviews here" on its own.
+    extra: { speakable: { '@type': 'SpeakableSpecification', cssSelector: ['#solution-title', '.rt-bleed__text .rt-t-lead'] } },
     nodes: [
       {
         '@type': 'Service',

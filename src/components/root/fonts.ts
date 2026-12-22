@@ -35,15 +35,29 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 });
 
-// Turkish ğ / ş / İ live in latin-ext; with 'latin' alone they fell back to
-// the system font on every page.
+// Turkish Ğ ğ İ Ş ş (and ₺) are not in Inter's latin file. They come from our
+// own 3.4 KB cut of Inter (src/fonts/inter-turkish) instead of Google's 85 KB
+// latin-ext file, which every page used to preload for six characters. The
+// family stands first in --font-inter (globals.css) and answers only for
+// these code points; names in other languages still load latin-ext on demand.
+const interTurkish = localFont({
+  src: '../../fonts/inter-turkish/InterTurkish.woff2',
+  weight: '100 900',
+  display: 'swap',
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+011E-011F, U+0130, U+015E-015F, U+20BA' }],
+  variable: '--font-inter-turkish',
+});
+
+// `subsets` only names the file to preload; every other script stays
+// available through its unicode-range.
 // Inter 900 has no callsite (CSS Performance §38.60); 800 stays for the menu
 // splash and decorative numbers.
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-inter-base',
 });
 
 // Mono is only used for small eyebrows / numbers — never the LCP text — so
@@ -67,5 +81,6 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
 });
 
-export const rootFontClassName = `${clashDisplay.variable} ${spaceGrotesk.variable} ${inter.variable} ${jetBrainsMono.variable} ${jakarta.variable}`;
-export const rootBodyFontClassName = inter.className;
+export const rootFontClassName = `${clashDisplay.variable} ${spaceGrotesk.variable} ${interTurkish.variable} ${inter.variable} ${jetBrainsMono.variable} ${jakarta.variable}`;
+/** Body text: --font-body, i.e. both Inter files (globals.css). */
+export const rootBodyFontClassName = 'font-body';

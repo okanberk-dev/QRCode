@@ -21,7 +21,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Paket siparişte QR ile geri bildirim üç adımda',
+      title: 'Paket siparişte QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Her platform için ayrı kart hazırlayın',
@@ -168,7 +168,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'When customers open their order, they scan the QR code on the card in the bag and rate it. At or above your threshold, your chosen platform’s review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'QR feedback for delivery orders in three steps',
+      title: 'How do you collect feedback on delivery orders with a QR code?',
       steps: [
         {
           title: 'Make a separate card for each platform',

@@ -21,7 +21,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Mağazada QR ile geri bildirim akışı',
+      title: 'Mağazada QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Kasalar ve alanlar için QR hazırlayın',
@@ -177,7 +177,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. At or above your threshold, your Google review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'How QR feedback works in a store',
+      title: 'How do you collect feedback with a QR code in a store?',
       steps: [
         {
           title: 'Prepare QR codes for checkouts and areas',

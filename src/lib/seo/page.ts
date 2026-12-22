@@ -35,6 +35,8 @@ export function ogImage(locale: PageLocale, path: string): { url: string; width:
   return { url: own ? `/images/og/${locale}/${key}.jpg` : `/images/open-graph-${locale}.png`, width: 1200, height: 630 };
 }
 
+const MAX_TITLE_WITH_BRAND = 52;
+
 export function buildPageMetadata({
   locale,
   path,
@@ -44,7 +46,11 @@ export function buildPageMetadata({
 }: {
   locale: PageLocale;
   path: string;
-  /** ≤ 52 characters: the layout template appends " | Buaze". */
+  /**
+   * ≤ 52 characters: the layout template appends " | Buaze". A longer title
+   * keeps its own words and goes out without the suffix, so search results do
+   * not cut it.
+   */
   title: string;
   /** 120–160 characters. */
   description: string;
@@ -52,7 +58,7 @@ export function buildPageMetadata({
   absoluteTitle?: boolean;
 }): Metadata {
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: absoluteTitle || title.length > MAX_TITLE_WITH_BRAND ? { absolute: title } : title,
     description,
     alternates: {
       canonical: `/${locale}${path}`,

@@ -65,6 +65,38 @@ export type BodyInput = {
 /** Date of the last full content review (shown as "Güncelleme"). */
 export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
 
+/**
+ * Articles whose text changed after that review, with the day of the change.
+ * Change the date together with the text: readers, the sitemap and the
+ * structured data all show it.
+ */
+export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
+  'quick-start': '2026-12-22',
+  'dashboard-tour': '2026-12-02',
+  'common-onboarding-pitfalls': '2026-12-01',
+  'menu-from-photo': '2026-12-20',
+  'qr-placement-guide': '2026-12-22',
+  'bulk-qr-generation': '2026-12-22',
+  'qr-print-materials': '2026-12-20',
+  'qr-print-kit': '2026-12-20',
+  'qr-point-report': '2026-12-20',
+  'handle-negative-feedback': '2026-11-29',
+  'reply-workflow-ai': '2026-11-29',
+  'notification-emails': '2026-12-20',
+  'phone-notifications': '2026-12-20',
+  'google-review-link': '2026-12-14',
+  'delivery-platform-links': '2026-11-30',
+  'tripadvisor-foursquare': '2026-11-30',
+  'nearby-business-comparison': '2026-12-20',
+  'role-permissions': '2026-12-01',
+  'plans-trial-upgrade': '2026-12-14',
+  'invoices-cancelation': '2026-12-14',
+  'annual-vs-monthly-plans': '2026-12-02',
+  'kvkk-consent-data': '2026-11-29',
+  'security-best-practices': '2026-11-29',
+  'incident-response-basics': '2026-11-29',
+};
+
 /* ------------------------------------------------------------------ */
 /* Inline markup                                                        */
 /* ------------------------------------------------------------------ */
@@ -189,7 +221,7 @@ function build(locale: Locale, category: string, order: number, slug: string, a:
     searchTags: a.tags.map((tag) => tag.toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')),
     isPublished: true,
     order,
-    updatedAt: HELP_CONTENT_UPDATED_AT,
+    updatedAt: HELP_ARTICLE_UPDATED[slug] ? new Date(`${HELP_ARTICLE_UPDATED[slug]}T09:00:00.000Z`) : HELP_CONTENT_UPDATED_AT,
   };
 }
 
@@ -225,19 +257,19 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Hesabınızı açın',
             paragraphs: [
-              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından açılan kurulum sihirbazı işletmenizin adını, sektörünü, konumunu ve kullandığınız yorum platformlarını sorar; sihirbazı tamamladığınızda ilk işletmeniz oluşturulur. **Sonra tamamla** ile sihirbazı geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
+              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından üç adımlık kurulum açılır: işletmenizi Google’da adıyla arayıp seçersiniz, sektörünüzü onaylarsınız ve ilk QR kodunuz hazır gelir. Kodu o ekranda A5 PDF ya da PNG olarak indirirsiniz; aynı dosyalar e-postanıza da gönderilir. İşletmeniz Google’da yoksa adını ve şehrini yazmanız yeterlidir. **Sonra tamamla** ile kurulumu geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
             ],
           },
           {
             title: '2. Yorum bağlantılarınızı ekleyin',
             paragraphs: [
-              'Panelde **Platform bağlantıları** sayfasını açın ve Google satırındaki **Bağla** düğmesine basın. İşletmenizi adıyla arayıp listeden seçmeniz yeterlidir; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
+              'Kurulumda işletmenizi Google’dan seçtiyseniz Google yorum bağlantınız hazırdır. Seçmediyseniz panelde **Platform bağlantıları** sayfasını açın, Google satırındaki **Bağla** düğmesine basın ve işletmenizi adıyla arayıp seçin; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Google dışındaki platformlar deneme süresince açıktır, sonrasında modül olarak eklenir. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
             ],
           },
           {
             title: '3. QR kodunuzu oluşturun',
             paragraphs: [
-              '**QR** sayfasında **Yeni QR oluştur** düğmesine basın. Sihirbazda işletmeyi seçer, isterseniz masa etiketi eklersiniz; yüksek puanların varsayılan platforma mı yoksa sizin seçtiğiniz bir platforma mı gideceğini belirler, rengi seçip önizlersiniz. Hazır QR kodunu PNG olarak indirebilir ya da PDF olarak yazdırabilirsiniz.',
+              'Kurulumda gelen ilk QR kodu bütün işletme için geçerlidir. Masaya ya da platforma özel bir kod isterseniz **QR** sayfasında **Yeni QR oluştur** düğmesine basın. Sihirbazda işletmeyi seçer, isterseniz masa etiketi eklersiniz; yüksek puanların varsayılan platforma mı yoksa sizin seçtiğiniz bir platforma mı gideceğini belirler, rengi seçip önizlersiniz. Hazır QR kodunu PNG olarak indirebilir ya da PDF olarak yazdırabilirsiniz; masa kartı ve çıkartma için [baskı kitini](/tr/help/qr-print-kit) kullanın.',
             ],
           },
           {
@@ -287,19 +319,19 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Create your account',
             paragraphs: [
-              'Signing up starts a 14-day free trial; no credit card is required. A setup wizard then asks for your business name, sector, location and the review platforms you use; your first business is created when you complete it. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
+              'Signing up starts a 14-day free trial; no credit card is required. A three-step setup then opens: you search for your business on Google and pick it, confirm your sector, and your first QR code is ready. You download the code on that screen as an A5 PDF or a PNG; the same files are sent to your e-mail. If your business is not on Google, type its name and city. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
             ],
           },
           {
             title: '2. Add your review links',
             paragraphs: [
-              'Open the **Platform links** page in the panel and press **Add link** on the Google row. Search for your business by name and pick it from the list; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. See [Adding your Google review link](/en/help/google-review-link).',
+              'If you picked your business from Google during setup, your Google review link is ready. If not, open the **Platform links** page in the panel, press **Add link** on the Google row, search for your business by name and pick it; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. Platforms other than Google are open during the trial and are added as a module afterwards. See [Adding your Google review link](/en/help/google-review-link).',
             ],
           },
           {
             title: '3. Create your QR code',
             paragraphs: [
-              'On the **QR** page, press **Create QR code**. In the wizard you choose the business, optionally add a table label, decide whether high ratings go to your default platform or to a platform you pick, then choose the colours and preview. Download the finished QR code as a PNG or print it to PDF.',
+              'The first QR code from the setup works for the whole business. For a code of its own for a table or a platform, press **Create QR code** on the **QR** page. In the wizard you choose the business, optionally add a table label, decide whether high ratings go to your default platform or to a platform you pick, then choose the colours and preview. Download the finished QR code as a PNG or print it to PDF; for table cards and stickers use the [print kit](/en/help/qr-print-kit).',
             ],
           },
           {
@@ -993,7 +1025,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Buaze baskıya hazır QR kartı veya çerçeve sunuyor mu?',
-            a: 'Hayır. Buaze QR kodunu seçtiğiniz renklerle, sade biçimde üretir; PNG olarak indirebilir veya PDF olarak yazdırabilirsiniz. Kart, çerçeve ya da masa standı tasarımını kendiniz hazırlarsınız.',
+            a: 'Evet. QR kartındaki **Masa kartı ve çıkartma** düğmesi baskı kitini açar: masa üçgeni, A6 masa kartı, 6 cm çıkartma ve adisyon kabı kartı A4’e dizilir, siz yazdırıp kesersiniz. Plastik stant ya da çerçeve satılmaz. Ayrıntılar: [Masa kartı, çıkartma ve Wi-Fi QR’ı yazdırmak](/tr/help/qr-print-kit).',
           },
           {
             q: 'QR kodunun yanına yorum karşılığı indirim yazabilir miyim?',
@@ -1054,7 +1086,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Does Buaze offer print-ready QR cards or frames?',
-            a: 'No. Buaze generates a plain QR code in the colours you choose, which you can download as a PNG or print to PDF. You design the card, frame or table stand yourself.',
+            a: 'Yes. The **Table cards and stickers** button on a QR card opens the print kit: table tents, A6 table cards, 6 cm stickers and check presenter cards are laid out on A4 for you to print and cut. Buaze does not sell plastic stands or frames. See [Printing table cards, stickers and a Wi-Fi QR](/en/help/qr-print-kit).',
           },
           {
             q: 'Can I offer a discount for reviews next to the QR code?',
@@ -1202,7 +1234,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'QR kodlarını oluşturma',
             paragraphs: [
-              'Listedeki her masa için **QR** sayfasında **Yeni QR oluştur** ile bir QR kodu hazırlayın ve masa etiketini girin. Oluşturduğunuz QR kodları sayfada listelenir; her birini PNG olarak indirebilir veya PDF olarak yazdırabilirsiniz. Panelde toplu üretim veya toplu indirme yoktur.',
+              'Listedeki her masa için **QR** sayfasında **Yeni QR oluştur** ile bir QR kodu hazırlayın ve masa etiketini girin. Oluşturduğunuz QR kodları sayfada listelenir; her birini PNG olarak indirebilir ya da [baskı kitiyle](/tr/help/qr-print-kit) masa kartı ve çıkartma olarak yazdırabilirsiniz. Panelde toplu üretim veya toplu indirme yoktur.',
             ],
           },
           {
@@ -1255,7 +1287,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Creating the QR codes',
             paragraphs: [
-              'For each table on the list, press **Create QR code** on the **QR** page and enter the table label. The QR codes you create are listed on the page; download each one as a PNG or print it to PDF. The panel has no bulk generation or bulk download.',
+              'For each table on the list, press **Create QR code** on the **QR** page and enter the table label. The QR codes you create are listed on the page; download each one as a PNG or print it as table cards and stickers with the [print kit](/en/help/qr-print-kit). The panel has no bulk generation or bulk download.',
             ],
           },
           {

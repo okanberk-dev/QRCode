@@ -21,7 +21,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Misafir hesabı beklerken masadaki QR kodu okutur ve puan verir. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı da aynı ekranda görünür.',
     flow: {
-      title: 'Restoranda QR ile geri bildirim nasıl işler',
+      title: 'Restoranda QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Masalara etiketli QR koyun',
@@ -181,7 +181,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'While they wait for the bill, guests scan the QR code on the table and give a rating. At or above your threshold, your Google review page opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'How QR feedback works in a restaurant',
+      title: 'How do you collect reviews with a QR code in a restaurant?',
       steps: [
         {
           title: 'Put labelled QR codes on your tables',

@@ -21,7 +21,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Müşteri işlemi bittikten sonra ayna kenarındaki ya da kasadaki QR kodu okutur ve hizmeti puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Salonda QR ile geri bildirim akışı',
+      title: 'Salonda QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Koltuklar ve kasa için QR hazırlayın',
@@ -173,7 +173,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'When the treatment is done, clients scan the QR code by the mirror or at the front desk and rate the service. At or above your threshold, your Google review page opens; below it, the client can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'How QR feedback works in a salon',
+      title: 'How do you collect reviews with a QR code in a salon?',
       steps: [
         {
           title: 'Prepare QR codes for chairs and the desk',

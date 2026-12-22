@@ -383,7 +383,7 @@
 }
 .bf-qf__biz > div > span {
   font-size: 11px;
-  color: #737373;
+  color: #686868;
 }
 .bf-qf__ask {
   margin: 26px 0 14px;
@@ -460,7 +460,17 @@
   background: #c6f24e;
   color: #0a0a0a;
 }
-.bf-qf__b h4 {
+/* Drawn headings of the sample screens: plain boxes, so the picture adds
+   nothing to the page's own heading outline. */
+.bf-h4,
+.bf-h5 {
+  font-family: var(--rt-font-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.bf-qf__b .bf-h4 {
   margin-top: 18px;
   font-family: var(--font-heading);
   font-size: 22px;
@@ -517,7 +527,7 @@
   67%, 95% { opacity: 1; transform: none; }
   98%, 100% { opacity: 0; transform: translateY(14px); }
 }
-.bf-qf__c h4 {
+.bf-qf__c .bf-h4 {
   margin-top: 16px;
   font-family: var(--font-heading);
   font-size: 19px;
@@ -728,7 +738,7 @@
 .bf-ri__item p {
   margin-top: 1px;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -776,7 +786,7 @@
 }
 .bf-ri__meta > div > span {
   font-size: 11px;
-  color: #737373;
+  color: #686868;
 }
 .bf-ri__comment {
   margin-top: 12px;
@@ -964,7 +974,7 @@
 .bf-ri__hint {
   margin-top: 10px;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 
 /* ─── 3 · Google profile ────────────────────────────────────────────────── */
@@ -996,7 +1006,7 @@
   font-size: 13px;
 }
 .bf-gp__search > svg {
-  color: #737373;
+  color: #686868;
   flex: none;
 }
 .bf-gp__typed {
@@ -1051,7 +1061,7 @@
   animation-name: bf-gp-opt;
 }
 .bf-gp__opt span {
-  color: #737373;
+  color: #686868;
 }
 @keyframes bf-gp-opt {
   0%, 19% { background: #ffffff; }
@@ -1179,7 +1189,7 @@
 }
 .bf-gp__attr {
   font-size: 10px;
-  color: #737373;
+  color: #686868;
 }
 
 /* ─── 4 · Platform links ────────────────────────────────────────────────── */
@@ -1234,7 +1244,7 @@
   box-shadow: inset 0 0 0 1px #ededed;
   font-size: 11px;
   line-height: 1.4;
-  color: #737373;
+  color: #686868;
 }
 .bf-pl__more b {
   display: block;
@@ -1275,7 +1285,7 @@
   display: block;
   font-family: var(--font-mono);
   font-size: 10px;
-  color: #737373;
+  color: #686868;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1290,7 +1300,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #737373;
+  color: #686868;
   animation-name: bf-pl-spin-show;
   animation-delay: calc(var(--i) * 0.8s);
 }
@@ -1352,7 +1362,7 @@
 .bf-pl__note {
   margin-top: 10px;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 
 /* ─── 5 · Loyalty card ──────────────────────────────────────────────────── */
@@ -1459,7 +1469,7 @@
 }
 .bf-lc__sheet > span:not(.bf-btn) {
   font-size: 11px;
-  color: #737373;
+  color: #686868;
 }
 .bf-lc__sheet .bf-btn {
   width: 100%;
@@ -1705,7 +1715,7 @@
   overflow: hidden;
   padding-top: 12px;
 }
-.bf-qm__sec h5 {
+.bf-qm__sec .bf-h5 {
   font-family: var(--font-heading);
   font-size: 13px;
   font-weight: 500;
@@ -1791,14 +1801,14 @@
 .bf-qm__srow > div > span {
   display: block;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-qm__srow > div > .bf-swap {
   display: grid;
 }
 .bf-qm__srow .bf-swap > span {
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-switch {
   position: relative;
@@ -2020,9 +2030,9 @@
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: #737373;
+  color: #686868;
 }
-.bf-sv__q h4 {
+.bf-sv__q .bf-h4 {
   margin: 8px 0 16px;
   font-family: var(--font-heading);
   font-size: 18px;
@@ -2158,12 +2168,12 @@
   display: flex;
   flex-direction: column;
 }
-.bf-sv__thanks h4 {
+.bf-sv__thanks .bf-h4 {
   margin: 14px 0 4px;
 }
 .bf-sv__thanks p {
   font-size: 11.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-sv__types {
   flex: none;
@@ -2235,7 +2245,7 @@
 }
 .bf-rs__col span {
   font-size: 10px;
-  color: #737373;
+  color: #686868;
 }
 @keyframes bf-rs-grow {
   0%, 3% { transform: scaleY(0); }
@@ -2348,7 +2358,7 @@
 .bf-au__head span {
   display: block;
   font-size: 10px;
-  color: #737373;
+  color: #686868;
 }
 .bf-au__head b {
   display: block;
@@ -2644,7 +2654,7 @@
 .bf-an__kpi small {
   display: block;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-an__kpi b {
   display: block;
@@ -2762,7 +2772,7 @@
   padding-bottom: 0;
   background: none;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
   animation: none;
 }
 @keyframes bf-br-row {
@@ -2851,7 +2861,7 @@
 .bf-qr__stat small {
   display: block;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-qr__stat b {
   display: block;
@@ -2897,7 +2907,7 @@
   padding-bottom: 0;
   background: none;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
   animation: none;
 }
 .bf-qr__row--idle {
@@ -3019,7 +3029,7 @@
   align-items: center;
   gap: 6px;
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-pa__note-head b {
   font-weight: 600;
@@ -3085,7 +3095,7 @@
 }
 .bf-pa__crumb {
   font-size: 10.5px;
-  color: #737373;
+  color: #686868;
 }
 .bf-pa__card {
   display: grid;
@@ -3117,7 +3127,7 @@
   min-width: 0;
   font-size: 10.5px;
   line-height: 1.35;
-  color: #737373;
+  color: #686868;
 }
 .bf-pa__meta {
   overflow: hidden;

@@ -41,7 +41,7 @@ const PATH = '/pricing';
 
 const META = {
   tr: {
-    title: 'Fiyatlandırma: ücretsiz Genel paket ve modül fiyatları',
+    title: 'Fiyatlandırma: ücretsiz Genel paket ve modüller',
     description:
       'Buaze’de 14 gün tüm modüller açık, sonra ücretsiz Genel paket. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek ekleyin; KDV dahil fiyatlar.',
   },

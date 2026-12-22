@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
+import { loadSentry } from './sentry-loader';
 
 export function isTransientNetworkError(error: Error) {
   const signature = `${error.name} ${error.message}`.toLowerCase();
@@ -12,9 +12,8 @@ export function isTransientNetworkError(error: Error) {
 
 export function reportBoundaryError(boundary: string, error: Error & { digest?: string }) {
   console.error(`[${boundary}]`, error);
-  Sentry.captureException(error, {
-    tags: { boundary },
-    extra: { digest: error.digest },
+  void loadSentry().then((sentry) => {
+    sentry?.captureException(error, { tags: { boundary }, extra: { digest: error.digest } });
   });
 }
 

@@ -21,13 +21,3 @@ export function displayBlogAuthor(raw: string | null | undefined, locale: 'tr' |
 export function isTeamAuthor(name: string): boolean {
   return /buaze|ekib|team|içerik|content/i.test(name);
 }
-
-export function authorInitials(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toLocaleUpperCase('tr-TR');
-}

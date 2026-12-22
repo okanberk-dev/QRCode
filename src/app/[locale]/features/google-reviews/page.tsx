@@ -29,7 +29,7 @@ const META = {
       'İşletmenizi adıyla arayın; Google puanınızı, yorum sayınızı ve Google işletme sağlığı skorunu görün. Google yorum bağlantınız ve QR kodunuz hazır olur.',
   },
   en: {
-    title: 'Google reviews: profile health and Google review link',
+    title: 'Google reviews: profile health and review link',
     description:
       'Search for your business by name to see your Google rating, review count and Google profile health score. Your Google review link and QR code are ready.',
   },

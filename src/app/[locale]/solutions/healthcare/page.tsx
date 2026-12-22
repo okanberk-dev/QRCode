@@ -23,7 +23,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta önce size yazabilir ve herkese açık yorum bağlantısını aynı ekranda görür.',
     flow: {
-      title: 'Klinikte QR ile geri bildirim akışı',
+      title: 'Klinikte QR kodla hasta geri bildirimi nasıl alınır?',
       steps: [
         {
           title: 'Bölümler için QR oluşturun',
@@ -179,7 +179,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient can write to you first and sees the public review link on the same screen.',
     flow: {
-      title: 'How QR feedback works in a clinic',
+      title: 'How do you collect patient feedback with a QR code in a clinic?',
       steps: [
         {
           title: 'Create QR codes for each department',

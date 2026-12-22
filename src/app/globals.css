@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Class names are collected from src/ only: the docs, CLAUDE.md and the
+   design references in the repository also contain Tailwind classes. */
+@import "tailwindcss" source("../");
 
 @theme {
   /* ── Buaze Brand Palette (2026-04 Pulse) ── */
@@ -66,6 +68,8 @@
 }
 
 :root {
+  /* Inter: our six-letter Turkish cut first, then Google's files (fonts.ts). */
+  --font-inter: var(--font-inter-turkish), var(--font-inter-base);
   background-color: var(--color-background);
   color: var(--color-text-main);
   font-family: var(--font-body);

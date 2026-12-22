@@ -85,7 +85,7 @@ describe('billing pages boundary', () => {
     assert.match(mw, /res\.headers\.set\('Referrer-Policy', BILLING_PAGE_REFERRER_POLICY\)/);
     assert.match(read('src/app/billing/[locale]/layout.tsx'), /referrer: BILLING_PAGE_REFERRER_POLICY/);
     // Session Replay never records the billing pages; robots keep them out of search.
-    assert.match(read('instrumentation-client.ts'), /startsWith\('\/billing\/'\)/);
+    assert.match(read('src/lib/sentry-browser.ts'), /startsWith\('\/billing\/'\)/);
     assert.match(read('src/app/robots.ts'), /'\/billing\/'/);
   });
 

@@ -206,7 +206,7 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
           <span className="bf-qf__check">
             <Check size={30} strokeWidth={3} />
           </span>
-          <h4>{tr ? 'Teşekkürler!' : 'Thank you!'}</h4>
+          <div className="bf-h4">{tr ? 'Teşekkürler!' : 'Thank you!'}</div>
           <p>{tr ? 'Google yorum sayfanız açılıyor…' : 'Opening the Google review page…'}</p>
           <span className="bf-qf__bar">
             <i />
@@ -225,7 +225,7 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
               <span>{tr ? 'Size özel geri bildirim' : 'Private feedback'}</span>
             </div>
           </div>
-          <h4>{tr ? 'Üzgünüz. Ne oldu?' : "We're sorry. What happened?"}</h4>
+          <div className="bf-h4">{tr ? 'Üzgünüz. Ne oldu?' : "We're sorry. What happened?"}</div>
           <div className="bf-qf__field">
             <span className="bf-qf__t1 bf-a">{biz.complaint[0]}</span>
             <span className="bf-qf__t2 bf-a">{biz.complaint[1]}</span>
@@ -622,7 +622,7 @@ export function QrMenuScene({ tr }: SceneProps) {
             <div className="bf-qm__list bf-a">
               {sections.map((s) => (
                 <div key={s.title} className="bf-qm__sec">
-                  <h5>{s.title}</h5>
+                  <div className="bf-h5">{s.title}</div>
                   {s.items.map(([name, price, tags], j) => (
                     <div key={name as string} className="bf-qm__item">
                       <b>{name as string}</b>
@@ -765,13 +765,13 @@ export function SurveyScene({ tr }: SceneProps) {
           <div className="bf-sv__stack">
             <div className="bf-sv__q bf-a" style={vars({ '--i': 0 })}>
               <span className="bf-sv__num">1 / 4</span>
-              <h4>{tr ? 'Yemeğin lezzetini nasıl değerlendirirsiniz?' : 'How would you rate the taste of your meal?'}</h4>
+              <div className="bf-h4">{tr ? 'Yemeğin lezzetini nasıl değerlendirirsiniz?' : 'How would you rate the taste of your meal?'}</div>
               <StarRow fillClass="bf-sv__fill bf-a" />
               <span className="bf-btn">{next}</span>
             </div>
             <div className="bf-sv__q bf-a" style={vars({ '--i': 1 })}>
               <span className="bf-sv__num">2 / 4</span>
-              <h4>{tr ? 'Bizi bir arkadaşınıza önerme olasılığınız nedir?' : 'How likely are you to recommend us to a friend?'}</h4>
+              <div className="bf-h4">{tr ? 'Bizi bir arkadaşınıza önerme olasılığınız nedir?' : 'How likely are you to recommend us to a friend?'}</div>
               <div className="bf-sv__nps">
                 {Array.from({ length: 11 }, (_, n) => (
                   <span key={n} className={n === 9 ? 'bf-sv__pick bf-a' : undefined}>
@@ -787,7 +787,7 @@ export function SurveyScene({ tr }: SceneProps) {
             </div>
             <div className="bf-sv__q bf-a" style={vars({ '--i': 2 })}>
               <span className="bf-sv__num">3 / 4</span>
-              <h4>{tr ? 'Hangi öğün için geldiniz?' : 'Which meal did you come for?'}</h4>
+              <div className="bf-h4">{tr ? 'Hangi öğün için geldiniz?' : 'Which meal did you come for?'}</div>
               {(tr ? ['Kahvaltı', 'Öğle yemeği', 'Akşam yemeği'] : ['Breakfast', 'Lunch', 'Dinner']).map((o, j) => (
                 <span key={o} className={`bf-sv__opt${j === 2 ? ' bf-sv__opt--pick bf-a' : ''}`}>
                   <i />
@@ -798,7 +798,7 @@ export function SurveyScene({ tr }: SceneProps) {
             </div>
             <div className="bf-sv__q bf-a" style={vars({ '--i': 3 })}>
               <span className="bf-sv__num">4 / 4</span>
-              <h4>{tr ? 'Neyi daha iyi yapabilirdik?' : 'What could we have done better?'}</h4>
+              <div className="bf-h4">{tr ? 'Neyi daha iyi yapabilirdik?' : 'What could we have done better?'}</div>
               <div className="bf-sv__area">
                 <span className="bf-sv__w1 bf-a">{tr ? 'Tatlı menüsü biraz daha' : 'The dessert menu could'}</span>
                 <span className="bf-sv__w2 bf-a">{tr ? 'çeşitli olabilir.' : 'have more choice.'}</span>
@@ -809,7 +809,7 @@ export function SurveyScene({ tr }: SceneProps) {
               <span className="bf-qf__check">
                 <Check size={30} strokeWidth={3} />
               </span>
-              <h4>{tr ? 'Teşekkürler!' : 'Thank you!'}</h4>
+              <div className="bf-h4">{tr ? 'Teşekkürler!' : 'Thank you!'}</div>
               <p>{tr ? 'Yanıtlarınız işletmeye iletildi.' : 'Your answers were sent to the business.'}</p>
             </div>
           </div>

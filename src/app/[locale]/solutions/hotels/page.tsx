@@ -23,7 +23,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'Oda, restoran ve resepsiyondaki QR kodlarla misafir görüşünü konaklama sırasında iletir. Eşik ve üzerindeki puanlarda Google veya Tripadvisor gibi seçtiğiniz platformun yorum sayfası açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Otelde QR ile geri bildirim nasıl işler',
+      title: 'Otelde QR kodla misafir yorumu nasıl toplanır?',
       steps: [
         {
           title: 'Her alan için QR oluşturun',
@@ -170,7 +170,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     lead:
       'With QR codes in rooms, the restaurant and reception, guests share their views during their stay. At or above your threshold, the review page of your chosen platform, such as Google or Tripadvisor, opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'How QR feedback works in a hotel',
+      title: 'How do you collect guest feedback with a QR code in a hotel?',
       steps: [
         {
           title: 'Create a QR code for each area',

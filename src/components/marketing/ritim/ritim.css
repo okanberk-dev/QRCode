@@ -37,8 +37,6 @@
 
   /* ---------- DESTEK RENKLERİ ---------- */
   --rt-lime:   #c6f24e;      /* "YENİ" rozeti */
-  --rt-sky:    #9fc5f0;      /* "ÖNE ÇIKAN" rozeti */
-  --rt-sun:    #fed850;      /* vurgu sarısı */
   --rt-success:#38a169;
   --rt-danger: #e53e3e;
 
@@ -181,10 +179,7 @@ main [id] { scroll-margin-top: 96px; }
 
 .rt-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rt-sp-8); margin-bottom: var(--rt-sp-12); }
 .rt-section-head__text { max-width: 872px; display: grid; gap: var(--rt-sp-4); }
-.rt-section-head--center { flex-direction: column; align-items: center; text-align: center; }
-.rt-section-head--center .rt-section-head__text { margin-inline: auto; }
 .rt-sheet { background: var(--rt-white); border-radius: 0 0 var(--rt-r-xl) var(--rt-r-xl); position: relative; z-index: 1; }
-.rt-sheet--cream { background: var(--rt-cream); }
 
 /* ---------- 3. TİPOGRAFİ ---------- */
 .rt-t-display, .rt-t-h1, .rt-t-h2, .rt-t-h3, .rt-t-h5 { font-family: var(--rt-font-display); font-weight: 500; }
@@ -247,10 +242,6 @@ main [id] { scroll-margin-top: 96px; }
 .rt-segmented--sm { gap: 4px; padding: 5px; background: #fff; }
 .rt-segmented--sm button { padding: 9px 18px; font-size: 15px; }
 /* Rozetler */
-.rt-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--rt-r-pill); font-family: var(--rt-font-ui); font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--rt-ink-900); background: var(--rt-lime); }
-.rt-badge--sky { background: var(--rt-sky); }
-.rt-badge--sun { background: var(--rt-sun); }
-.rt-badge--brand { background: var(--rt-brand-50); color: var(--rt-brand-700); }
 /* Onay listesi */
 .rt-checklist { display: grid; gap: var(--rt-sp-4); }
 .rt-checklist li { display: flex; gap: 12px; align-items: flex-start; }
@@ -826,7 +817,6 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-capture input { height: 58px; padding-right: 24px; }
   .rt-capture .rt-btn { position: static; width: 100%; margin-top: 12px; min-height: 56px; }
   .rt-section-head { flex-direction: column; align-items: flex-start; margin-bottom: 36px; gap: 24px; }
-  .rt-section-head--center { align-items: center; }
   .rt-segmented { gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .rt-segmented::-webkit-scrollbar { display: none; }
   .rt-segmented button { padding: 10px 18px; white-space: nowrap; }
@@ -933,22 +923,3 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-legal h3 { font-size: 19px; line-height: 26px; margin-top: 28px; }
   @media (max-width: 767px) { .rt-prose { font-size: 17px; line-height: 28px; } .rt-prose h2 { font-size: 25px; line-height: 31px; margin-top: 44px; } }
 }
-
-/* ---------- ESKİ PULSE SINIFLARI ----------
-   Paket tokenları Pulse değerlerinde olduğu için eski sayfa kodundaki
-   #0A0A0A / #C6F24E / #FAFAFA sınıfları olduğu gibi çizilir. Kartlar ve
-   inputlar paket köşesini alır; soluk #FAFAFA zemin taş zemine eşlenir. */
-:root:has(.rt-header) .bz-card { border-radius: var(--rt-r-lg); border-color: var(--rt-line); }
-:root:has(.rt-header) .bz-input { border-radius: var(--rt-r-input); border-color: var(--rt-line-2); font-family: var(--rt-font-ui); }
-:root:has(.rt-header) main .bg-\[\#FAFAFA\] { background-color: var(--rt-cream); }
-:root:has(.rt-header) main .pulse-eyebrow { font-family: var(--rt-font-ui); font-size: 15px; line-height: 22px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-
-/* Eski 1200 px konteynerler paketin 1320 px konteynerine genişler */
-:root:has(.rt-header) main :is(.max-w-\[1200px\], .max-w-\[1100px\]).mx-auto { max-width: var(--rt-container); }
-/* Eski koyu / lime hap düğmeler: Pulse'ta oldukları gibi kalır (koyu = grafit
-   + beyaz, lime = lime + grafit); yalnız lime hover tonu eklenir. */
-:root:has(.rt-header) main .bg-\[\#C6F24E\].rounded-full:is(a, button):not(.rt-btn) { color: var(--rt-ink-900); }
-:root:has(.rt-header) main .bg-\[\#C6F24E\].rounded-full:is(a, button):not(.rt-btn):hover { background-color: var(--rt-brand-hover); }
-:root:has(.rt-header) main :is(.border-\[\#D4D4D4\], .border-\[\#0A0A0A\]).rounded-full:is(a, button):not(.rt-btn) { border-color: var(--rt-brand-700); color: var(--rt-brand-700); background-color: #fff; }
-:root:has(.rt-header) main :is(.border-\[\#D4D4D4\], .border-\[\#0A0A0A\]).rounded-full:is(a, button):not(.rt-btn):hover { background-color: var(--rt-brand-50); }
-:root:has(.rt-header) main .rounded-\[20px\] { border-radius: var(--rt-r-md); }

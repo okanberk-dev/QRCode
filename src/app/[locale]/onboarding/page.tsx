@@ -13,10 +13,7 @@ import { useCallback, useEffect, useRef, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
-  Compass,
   Download,
   FileText,
   Loader2,
@@ -24,9 +21,8 @@ import {
   MapPin,
   QrCode,
   Search,
-  Store,
 } from 'lucide-react';
-import BuazeLogo from '@/components/marketing/BuazeLogo';
+import { AuthLogo, FIELD, LABEL, TEXT_LINK } from '@/components/auth/auth-ui';
 import type { Locale } from '@/lib/translations';
 import { AlertBanner, PlatformChip } from '@/components/ui';
 import { SECTORS, getSectorById } from '@/lib/sectors';
@@ -65,10 +61,10 @@ const INITIAL: OnboardingState = {
   placeId: null,
 };
 
-const STEPS: { id: StepId; label: { tr: string; en: string }; icon: React.ComponentType<{ size?: number }> }[] = [
-  { id: 'business', label: { tr: 'İşletme', en: 'Business' }, icon: Store },
-  { id: 'sector', label: { tr: 'Sektör', en: 'Sector' }, icon: Compass },
-  { id: 'qr', label: { tr: 'İlk QR', en: 'First QR' }, icon: QrCode },
+const STEPS: { id: StepId; label: { tr: string; en: string } }[] = [
+  { id: 'business', label: { tr: 'İşletme', en: 'Business' } },
+  { id: 'sector', label: { tr: 'Sektör', en: 'Sector' } },
+  { id: 'qr', label: { tr: 'İlk QR', en: 'First QR' } },
 ];
 
 /** Keys of the saved draft this version understands (older drafts carry more). */
@@ -284,77 +280,44 @@ export default function OnboardingPage({ params }: Props) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFA]">
-      <header className="sticky top-0 z-20 border-b border-[#EDEDED] bg-white px-4 py-4 sm:px-10">
-        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between">
-          <Link href={`/${locale}`} className="flex items-center gap-2.5">
-            <BuazeLogo size={32} />
-            <span
-              className="text-[18px] font-medium tracking-[-0.03em] text-[#0A0A0A]"
-              style={{ fontFamily: 'var(--font-heading)' }}
-            >
-              buaze<span className="text-[#C6F24E]">.</span>
-            </span>
-          </Link>
-          <button
-            onClick={skipLater}
-            disabled={saving}
-            className="min-h-[44px] text-[13px] font-semibold text-[#0A0A0A] transition-opacity hover:opacity-70 disabled:opacity-50"
-          >
-            {step === 'qr' ? (isTr ? 'Panele geç' : 'Go to panel') : isTr ? 'Sonra tamamla' : 'Finish later'}
-          </button>
-        </div>
+    <div className="flex min-h-dvh flex-col bg-white">
+      <header className="mx-auto flex w-full max-w-[920px] items-center justify-between gap-4 px-5 py-6 sm:px-10">
+        <AuthLogo locale={locale} />
+        <button
+          onClick={skipLater}
+          disabled={saving}
+          className={`min-h-[44px] text-[16px] disabled:opacity-50 ${TEXT_LINK}`}
+        >
+          {step === 'qr' ? (isTr ? 'Panele geç' : 'Go to panel') : isTr ? 'Sonra tamamla' : 'Finish later'}
+        </button>
       </header>
 
       <main className="flex flex-1 flex-col">
-        <section className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-8 sm:px-10 sm:py-12">
-          <div className="mb-6">
-            <p className="pulse-eyebrow text-[#737373]">
-              {isTr ? 'ADIM' : 'STEP'} {currentIdx + 1} / {STEPS.length}
-            </p>
-            <h1
-              className="mt-2 text-[32px] font-medium leading-[1.08] tracking-[-0.035em] text-[#0A0A0A] sm:text-[44px]"
-              style={{ fontFamily: 'var(--font-heading)' }}
-            >
-              {titles[step][isTr ? 'tr' : 'en']}
-            </h1>
-            <p className="mt-2 max-w-[560px] text-[14px] text-[#737373]">{leads[step][isTr ? 'tr' : 'en']}</p>
-          </div>
-
-          <ol className="mb-6 flex items-start" aria-label={isTr ? 'Kurulum adımları' : 'Setup steps'}>
+        <section className="mx-auto w-full max-w-[920px] flex-1 px-5 pb-16 pt-6 sm:px-10 sm:pt-10">
+          <ol className="grid grid-cols-3 gap-2 sm:gap-3" aria-label={isTr ? 'Kurulum adımları' : 'Setup steps'}>
             {STEPS.map((s, i) => {
               const done = i < currentIdx;
               const active = i === currentIdx;
               return (
-                <li key={s.id} className="flex min-w-0 flex-1 items-start" aria-current={active ? 'step' : undefined}>
-                  <div className="flex min-w-0 flex-col items-center gap-2">
-                    <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-full text-[15px] font-semibold transition-all ${
-                        done
-                          ? 'bg-[#C6F24E] text-[#0A0A0A]'
-                          : active
-                            ? 'bg-[#0A0A0A] text-[#C6F24E] ring-[6px] ring-[#C6F24E]/25'
-                            : 'border-2 border-[#EDEDED] bg-[#F5F5F5] text-[#A3A3A3]'
-                      }`}
-                      style={{ fontFamily: 'var(--font-heading)' }}
-                    >
-                      {done ? <Check size={16} strokeWidth={2.5} /> : i + 1}
-                    </div>
-                    <span
-                      className={`pulse-eyebrow hidden whitespace-nowrap sm:inline ${active ? 'text-[#0A0A0A]' : done ? 'text-[#16A34A]' : 'text-[#A3A3A3]'}`}
-                    >
-                      {s.label[isTr ? 'tr' : 'en']}
-                    </span>
-                  </div>
-                  {i < STEPS.length - 1 && (
-                    <div className={`mt-[18px] h-0.5 flex-1 ${done ? 'bg-[#C6F24E]' : 'bg-[#EDEDED]'}`} />
-                  )}
+                <li key={s.id} aria-current={active ? 'step' : undefined}>
+                  <span
+                    aria-hidden="true"
+                    className={`block h-1 rounded-full ${active ? 'bg-[#0A0A0A]' : done ? 'bg-[#C6F24E]' : 'bg-[#E5E5E3]'}`}
+                  />
+                  <span className={`mt-3 block text-[15px] leading-[1.4] ${active ? 'font-medium text-[#0A0A0A]' : 'text-[#737373]'}`}>
+                    {i + 1}. {s.label[isTr ? 'tr' : 'en']}
+                  </span>
                 </li>
               );
             })}
           </ol>
 
-          <div className="rounded-3xl border border-[#EDEDED] bg-white p-5 shadow-[0_8px_24px_rgba(10,10,10,0.04)] sm:p-8">
+          <h1 className="mt-10 text-[36px] font-medium leading-[1.1] tracking-[-0.025em] text-[#0A0A0A] sm:mt-14 sm:text-[44px]">
+            {titles[step][isTr ? 'tr' : 'en']}
+          </h1>
+          <p className="mb-8 mt-4 max-w-[620px] text-[17px] leading-[1.6] text-[#525252]">{leads[step][isTr ? 'tr' : 'en']}</p>
+
+          <div className="rounded-[28px] bg-[#F5F5F3] p-5 sm:p-8">
             {step === 'business' && (
               <BusinessStep
                 isTr={isTr}
@@ -373,7 +336,7 @@ export default function OnboardingPage({ params }: Props) {
               <QrStep isTr={isTr} locale={locale} result={completeResult} />
             )}
             {stepError ? (
-              <p role="alert" className="mt-4 text-[14px] text-[#B91C1C]">
+              <p role="alert" className="mt-4 text-[15px] text-[#B91C1C]">
                 {stepError}
               </p>
             ) : null}
@@ -385,7 +348,7 @@ export default function OnboardingPage({ params }: Props) {
           </div>
 
           <div className="mt-6 flex items-center justify-between gap-3">
-            {step === 'qr' ? (
+            {step === 'qr' || currentIdx === 0 ? (
               <span />
             ) : (
               <button
@@ -393,27 +356,26 @@ export default function OnboardingPage({ params }: Props) {
                   setStepError(null);
                   if (currentIdx > 0) setStep(STEPS[currentIdx - 1].id);
                 }}
-                disabled={currentIdx === 0 || saving}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#E5E5E5] px-5 py-2.5 text-[13px] font-medium text-[#525252] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-40"
+                disabled={saving}
+                className="inline-flex min-h-[54px] items-center rounded-full border border-[#D4D4D4] px-7 text-[16px] font-semibold text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
               >
-                <ArrowLeft size={14} /> {isTr ? 'Geri' : 'Back'}
+                {isTr ? 'Geri' : 'Back'}
               </button>
             )}
             {step === 'qr' ? (
               <button
                 onClick={goAfterOnboarding}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0A0A0A] px-6 py-3 text-[14px] font-semibold text-white hover:bg-[#1A1A1A]"
+                className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-8 text-[16px] font-semibold text-white transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
               >
                 {isTr ? 'Paneli aç' : 'Open the panel'}
-                <ArrowRight size={14} />
               </button>
             ) : (
               <button
                 onClick={goNext}
                 disabled={saving || !loaded}
-                className="pulse-btn-dark inline-flex min-h-[44px] items-center gap-1.5 rounded-full disabled:opacity-50"
+                className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-8 text-[16px] font-semibold text-white transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 disabled:opacity-60"
               >
-                {saving && <Loader2 size={13} className="animate-spin" />}
+                {saving && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                 {step === 'sector'
                   ? saving
                     ? isTr
@@ -425,7 +387,6 @@ export default function OnboardingPage({ params }: Props) {
                   : isTr
                     ? 'Devam'
                     : 'Continue'}
-                {!saving && <ArrowRight size={13} />}
               </button>
             )}
           </div>
@@ -542,19 +503,19 @@ function BusinessStep({
   if (data.placeId) {
     return (
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-2xl border border-[#0A0A0A] bg-[#F7FDE8] p-4 sm:p-5">
+        <div className="flex items-start gap-4 rounded-[20px] bg-white p-5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]">
             <Check size={16} strokeWidth={3} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-semibold text-[#0A0A0A]">{data.bizName}</p>
+            <p className="text-[18px] font-medium text-[#0A0A0A]">{data.bizName}</p>
             {data.address ? (
-              <p className="mt-0.5 flex items-start gap-1 text-[13px] text-[#525252]">
-                <MapPin size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="mt-1 flex items-start gap-1.5 text-[15px] text-[#525252]">
+                <MapPin size={16} className="mt-1 shrink-0" aria-hidden="true" />
                 {data.address}
               </p>
             ) : null}
-            <p className="mt-2 text-[13px] font-medium text-[#3F6212]">
+            <p className="mt-2 text-[15px] font-medium text-[#3F6212]">
               {isTr ? 'Google yorum bağlantınız hazır.' : 'Your Google review link is ready.'}
             </p>
           </div>
@@ -564,7 +525,7 @@ function BusinessStep({
               update('placeId', null);
               setQuery(data.bizName);
             }}
-            className="min-h-[44px] shrink-0 text-[13px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4"
+            className={`min-h-[44px] shrink-0 text-[16px] ${TEXT_LINK}`}
           >
             {isTr ? 'Değiştir' : 'Change'}
           </button>
@@ -584,7 +545,7 @@ function BusinessStep({
     return (
       <div className="space-y-4">
         {state === 'unavailable' ? (
-          <p className="text-[13px] text-[#525252]">
+          <p className="text-[16px] leading-[1.6] text-[#525252]">
             {isTr ? 'Google araması şu an kapalı. İşletmenizin adını yazın.' : 'Google search is off right now. Type your business name.'}
           </p>
         ) : null}
@@ -610,9 +571,8 @@ function BusinessStep({
           <button
             type="button"
             onClick={() => setManual(false)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4"
+            className={`inline-flex min-h-[44px] items-center text-[16px] ${TEXT_LINK}`}
           >
-            <Search size={14} aria-hidden="true" />
             {isTr ? 'Google’da arayın' : 'Search on Google'}
           </button>
         ) : null}
@@ -630,12 +590,12 @@ function BusinessStep({
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
         <label className="block min-w-0 flex-1">
-          <span className="pulse-eyebrow text-[#737373]">{isTr ? 'İşletme adı ve semt' : 'Business name and area'}</span>
+          <span className={LABEL}>{isTr ? 'İşletme adı ve semt' : 'Business name and area'}</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isTr ? 'örn. Moda Kahvecisi Kadıköy' : 'e.g. Moda Coffee Kadıköy'}
-            className={`${inputCls} mt-1`}
+            className={inputCls}
             maxLength={180}
             enterKeyHint="search"
             autoComplete="organization"
@@ -644,15 +604,15 @@ function BusinessStep({
         <button
           type="submit"
           disabled={state === 'searching'}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#0A0A0A] px-5 text-[14px] font-semibold text-white hover:bg-[#1A1A1A] disabled:opacity-60"
+          className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-8 text-[16px] font-semibold text-white transition-colors hover:bg-[#262626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 disabled:opacity-60"
         >
-          {state === 'searching' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+          {state === 'searching' ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
           {isTr ? 'Google’da ara' : 'Search Google'}
         </button>
       </form>
 
       <div aria-live="polite">
-        {error ? <p className="text-[14px] text-[#B91C1C]">{error}</p> : null}
+        {error ? <p className="text-[15px] text-[#B91C1C]">{error}</p> : null}
         {results.length > 0 ? (
           <ul className="mt-2 space-y-2">
             {results.map((place) => (
@@ -660,20 +620,20 @@ function BusinessStep({
                 <button
                   type="button"
                   onClick={() => onSelect(place)}
-                  className="flex w-full items-center gap-3 rounded-xl border border-[#EDEDED] bg-white px-4 py-3 text-left transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E]"
+                  className="flex w-full items-center gap-4 rounded-[20px] border border-transparent bg-white px-5 py-4 text-left transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-[#0A0A0A]">{place.displayName}</span>
+                    <span className="block truncate text-[17px] font-medium text-[#0A0A0A]">{place.displayName}</span>
                     {place.formattedAddress ? (
-                      <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{place.formattedAddress}</span>
+                      <span className="mt-0.5 block truncate text-[15px] text-[#525252]">{place.formattedAddress}</span>
                     ) : null}
                     {place.category ? (
-                      <span className="mt-1 inline-block rounded-full bg-[#F2F2F2] px-2 py-0.5 text-[12px] text-[#525252]">
+                      <span className="mt-0.5 block text-[14px] text-[#737373]">
                         {place.category}
                       </span>
                     ) : null}
                   </span>
-                  <span className="shrink-0 text-[13px] font-semibold text-[#0A0A0A]">
+                  <span className="shrink-0 text-[15px] font-medium text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4">
                     {isTr ? 'Bu benim işletmem' : 'This is mine'}
                   </span>
                 </button>
@@ -689,7 +649,7 @@ function BusinessStep({
           setManual(true);
           if (!data.bizName && query.trim()) update('bizName', query.trim().slice(0, 200));
         }}
-        className="inline-flex min-h-[44px] items-center text-[13px] font-semibold text-[#525252] underline decoration-[#D4D4D4] underline-offset-4 hover:text-[#0A0A0A]"
+        className={`inline-flex min-h-[44px] items-center text-left text-[16px] ${TEXT_LINK}`}
       >
         {isTr ? 'İşletmem Google’da yok ya da listede çıkmıyor' : 'My business isn’t on Google or doesn’t show up'}
       </button>
@@ -714,7 +674,7 @@ function SectorStep({
   return (
     <div className="space-y-4">
       {guessed && data.sector ? (
-        <p className="text-[13px] text-[#525252]">
+        <p className="text-[16px] leading-[1.6] text-[#525252]">
           {isTr ? 'Google’daki kategorinize göre seçtik; değiştirebilirsiniz.' : 'We picked this from your Google category; you can change it.'}
         </p>
       ) : null}
@@ -728,15 +688,15 @@ function SectorStep({
               role="radio"
               aria-checked={selected}
               onClick={() => update('sector', s.id)}
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
-                selected ? 'border-[#0A0A0A] bg-[#EAF9B8]' : 'border-[#EDEDED] bg-white hover:border-[#0A0A0A]'
+              className={`flex items-start gap-3 rounded-[20px] border bg-white p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] ${
+                selected ? 'border-[#0A0A0A]' : 'border-transparent hover:border-[#A3A3A3]'
               }`}
             >
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-semibold text-[#0A0A0A]" style={{ fontFamily: 'var(--font-space-grotesk)' }}>
+                <p className="text-[17px] font-medium text-[#0A0A0A]">
                   {s.display[isTr ? 'tr' : 'en']}
                 </p>
-                <p className="mt-0.5 text-[12px] text-[#737373]">{s.sub[isTr ? 'tr' : 'en']}</p>
+                <p className="mt-1 text-[14px] leading-[1.5] text-[#525252]">{s.sub[isTr ? 'tr' : 'en']}</p>
               </div>
               {selected && (
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]">
@@ -749,8 +709,8 @@ function SectorStep({
       </div>
 
       <div aria-live="polite">
-        <span className="pulse-eyebrow block text-[#737373]">{isTr ? 'Bu sektörde görünecek' : 'Visible in this sector'}</span>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
+        <span className={LABEL}>{isTr ? 'Bu sektörde önerilen yorum platformları' : 'Review platforms suggested for this sector'}</span>
+        <div className="flex flex-wrap gap-2">
           {Array.from(allowedPlatforms).map((platform) => (
             <PlatformChip key={platform} id={platform} size={20} withLabel />
           ))}
@@ -781,14 +741,14 @@ function QrStep({ isTr, locale, result }: { isTr: boolean; locale: Locale; resul
     <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
       <ConfettiBurst />
       <div className="order-2 space-y-4 sm:order-1">
-        <p className="text-[15px] leading-[1.6] text-[#333333]">
+        <p className="text-[16px] leading-[1.65] text-[#404040]">
           {isTr
             ? 'Müşteriniz kodu okutup puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.'
             : 'Your customer scans the code and rates. At or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen.'}
         </p>
 
         {business.googleLinked ? (
-          <p className="flex items-center gap-2 text-[14px] font-medium text-[#3F6212]">
+          <p className="flex items-center gap-2 text-[16px] font-medium text-[#3F6212]">
             <Check size={16} strokeWidth={3} aria-hidden="true" />
             {isTr ? 'Google yorum sayfanız bağlandı.' : 'Your Google review page is linked.'}
           </p>
@@ -805,8 +765,8 @@ function QrStep({ isTr, locale, result }: { isTr: boolean; locale: Locale; resul
         )}
 
         {emailLine ? (
-          <p className="flex items-start gap-2 text-[14px] text-[#525252]">
-            <Mail size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="flex items-start gap-2 text-[16px] leading-[1.6] text-[#525252]">
+            <Mail size={18} className="mt-1 shrink-0" aria-hidden="true" />
             {emailLine}
           </p>
         ) : null}
@@ -815,21 +775,21 @@ function QrStep({ isTr, locale, result }: { isTr: boolean; locale: Locale; resul
           <a
             href={`${base}/pdf?locale=${locale}`}
             download
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#C6F24E] px-5 text-[14px] font-semibold text-[#0A0A0A] hover:bg-[#A8D62E]"
+            className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[#C6F24E] px-6 text-[16px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#A8D62E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
           >
-            <FileText size={15} aria-hidden="true" />
+            <FileText size={18} aria-hidden="true" />
             {isTr ? 'PDF indir (A5)' : 'Download PDF (A5)'}
           </a>
           <a
             href={`${base}?format=png&width=1200`}
             download
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-5 text-[14px] font-semibold text-[#0A0A0A] hover:border-[#0A0A0A]"
+            className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full border border-[#D4D4D4] bg-white px-6 text-[16px] font-semibold text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
           >
-            <Download size={15} aria-hidden="true" />
+            <Download size={18} aria-hidden="true" />
             {isTr ? 'PNG indir' : 'Download PNG'}
           </a>
         </div>
-        <p className="text-[13px] text-[#737373]">
+        <p className="text-[15px] leading-[1.6] text-[#737373]">
           {isTr
             ? 'Masa ya da şube için ayrı QR kodlarını paneldeki QR kodları sayfasından oluşturabilirsiniz.'
             : 'You can create separate QR codes for tables or branches on the QR codes page in the panel.'}
@@ -920,13 +880,13 @@ function ConfettiBurst() {
 }
 
 // ─── Shared bits ─────────────────────────────────────────────
-const inputCls = 'bz-input';
+const inputCls = FIELD;
 
 function FormRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="pulse-eyebrow text-[#737373]">{label}</span>
-      <div className="mt-1">{children}</div>
+      <span className={LABEL}>{label}</span>
+      {children}
     </label>
   );
 }
