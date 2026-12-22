@@ -54,6 +54,7 @@ export const SITE_IMAGES = {
   'yorum-telefon': {
     w: 1600,
     h: 1200,
+    en: true,
     alt: {
       tr: 'Kahve fincanı ve kalemin yanında, Buaze geri bildirim kutusu açık bir telefon',
       en: 'A phone showing the Buaze feedback inbox next to a coffee cup and a pen',
@@ -104,6 +105,7 @@ export const SITE_IMAGES = {
   'qr-menu': {
     w: 1600,
     h: 1200,
+    en: true,
     alt: {
       tr: 'Kruvasan ve sütlü kahvenin arasında, dijital QR menü açık bir telefon',
       en: 'A phone showing a digital QR menu between a croissant and a flat white',
@@ -121,6 +123,7 @@ export const SITE_IMAGES = {
   'anket-telefon': {
     w: 1600,
     h: 1200,
+    en: true,
     alt: {
       tr: 'Saksı çiçeği ve kahvenin arasında, kısa müşteri anketi açık bir telefon',
       en: 'A phone showing a short customer survey between a plant and a coffee',

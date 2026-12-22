@@ -102,6 +102,8 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 // Any marketing page brings the site's fonts; its markup is then replaced.
 await page.goto(`${base}/tr/kvkk`, { waitUntil: 'load' });
+// The site reserves a scrollbar lane; in a picture it would be a white strip.
+await page.addStyleTag({ content: 'html{scrollbar-gutter:auto!important;overflow:hidden!important}' });
 await page.waitForTimeout(500);
 
 const done = new Set(only ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : []);

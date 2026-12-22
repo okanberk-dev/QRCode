@@ -11,48 +11,26 @@
 @layer theme, base, components, utilities;
 
 :root {
-  /* Pulse (CLAUDE.md §11): grafit dolgu, lime vurgu, beyaz zemin. */
-  --rt-brand-300: #c6f24e;   /* lime: koyu zeminde vurgu, seçim */
-  --rt-brand-500: #0a0a0a;   /* grafit: ikon, seçili segment, odak, çerçeve */
-  --rt-brand-600: #c6f24e;   /* lime: birincil buton zemini (yazı grafit) */
-  --rt-brand-700: #0a0a0a;   /* grafit: link, çerçeveli buton, koyu kart */
-  --rt-brand-800: #1a1a1a;   /* grafit (koyu panel, kapanış örtüsü) */
-  --rt-brand-950: #0a0a0a;   /* footer çerçevesi */
-  --rt-brand-50:  #eaf9b8;   /* lime soft: rozet / ikon kutusu zemini */
-  --rt-brand-hover: #a8d62e; /* lime hover */
-
-  /* ---------- NÖTRLER (sıcak gri / krem) ---------- */
-  --rt-ink-900: #0a0a0a;     /* ana metin, koyu başlık */
-  --rt-ink-700: #525252;     /* ikincil metin, açıklama */
+  /* Renk: grafit dolgu, lime vurgu, beyaz ve taş zemin (Pulse, CLAUDE.md §11). */
+  --rt-brand-300: #c6f24e;   /* lime: altı çizili bağlantı, koyu zeminde vurgu, seçim */
+  --rt-brand-500: #0a0a0a;   /* grafit: ikon, seçili öğe, odak halkası */
+  --rt-brand-600: #c6f24e;   /* lime: birincil düğme zemini (yazı grafit) */
+  --rt-brand-700: #0a0a0a;   /* grafit: bağlantı, çerçeveli düğme */
+  --rt-brand-950: #0a0a0a;   /* alt bilgi ve kapanış paneli */
+  --rt-brand-50:  #eaf9b8;   /* açık lime: küçük işaretler */
+  --rt-brand-hover: #a8d62e; /* birincil düğmenin üstüne gelince */
+  --rt-ink-900: #0a0a0a;     /* metin, başlık */
+  --rt-ink-700: #525252;     /* açıklama */
   --rt-ink-500: #6b6b6b;     /* soluk metin (taş zeminde de ≥ 4,5:1) */
-  --rt-ink-300: #d4d4d4;     /* pasif metin (sticky liste) */
   --rt-line:    #e4e4e0;     /* ince çizgi: liste ve bölüm ayracı */
   --rt-line-2:  #dcdcd8;     /* form çerçevesi */
-  --rt-line-3:  #c0c0c0;     /* hero e-posta input çerçevesi */
-  --rt-cream:   #f5f5f3;     /* taş zemin (görsel setinin maket zemini, §62) */
+  --rt-line-3:  #c0c0c0;     /* hero e-posta alanının çerçevesi */
+  --rt-cream:   #f5f5f3;     /* taş: görsel setindeki maket zeminiyle aynı */
   --rt-cream-2: #f0f0ed;     /* duyuru şeridi */
-  --rt-cream-3: #f5f5f3;     /* yumuşak yüzey */
   --rt-white:   #ffffff;
-  --rt-black:   #000000;
+  --rt-danger:  #e53e3e;
 
-  /* ---------- DESTEK RENKLERİ ---------- */
-  --rt-lime:   #c6f24e;      /* "YENİ" rozeti */
-  --rt-success:#38a169;
-  --rt-danger: #e53e3e;
-
-  /* ---------- GRADYANLAR ---------- */
-  --rt-grad-brand: linear-gradient(130deg, #262626 0%, #0a0a0a 100%);
-  --rt-grad-brand-btn: linear-gradient(90deg, #1a1a1a 0%, #0a0a0a 100%);
-  --rt-grad-dark-card: linear-gradient(180deg, #0a0a0a 0%, #262626 100%);
-  --rt-grad-plan-card: linear-gradient(0deg, #fafafa -10.4%, #ffffff 98.48%);
-  --rt-grad-ai: linear-gradient(125deg, #0a0a0a 0%, #3a3a3a 48%, #c6f24e 100%);
-  --rt-scrim-bottom: linear-gradient(180deg, rgba(0,0,0,0) 66%, rgba(0,0,0,.72) 92%);
-  --rt-scrim-left: linear-gradient(270deg, rgba(0,0,0,0) 39.5%, rgba(0,0,0,.7) 63%);
-  --rt-scrim-card: linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,0) 55%);
-
-  /* Yazı tipleri aşağıdaki ikinci :root bloğunda (Pulse: Clash Display + Inter + JetBrains Mono). */
-
-  /* Ölçek (masaüstü) — boyut / satır yüksekliği. Başlıklar Clash Display 500. */
+  /* Yazı ölçeği (masaüstü): boyut / satır yüksekliği. Yazı tipleri ikinci :root bloğunda. */
   --rt-fs-display-xl: 84px;   --rt-lh-display-xl: 82px;    /* ana sayfa h1 */
   --rt-fs-display:    72px;   --rt-lh-display:    72px;    /* kapanış başlığı */
   --rt-fs-h1:         54px;   --rt-lh-h1:         57px;    /* sayfa ve bölüm başlığı */
@@ -66,15 +44,9 @@
   --rt-fs-body:       16px;   --rt-lh-body:       25px;
   --rt-fs-nav:        15px;   --rt-lh-nav:        15px;
   --rt-fs-sm:         14px;   --rt-lh-sm:         21px;
-  --rt-fs-xs:         13px;   --rt-lh-xs:         19px;
-  --rt-fs-2xs:        12px;   --rt-lh-2xs:        18px;    /* dipnot */
 
-  /* ---------- BOŞLUK (4px tabanlı) ---------- */
-  --rt-sp-1: 4px;  --rt-sp-2: 8px;  --rt-sp-3: 12px; --rt-sp-4: 16px; --rt-sp-5: 20px; --rt-sp-6: 24px;
-  --rt-sp-8: 32px; --rt-sp-10: 40px; --rt-sp-12: 48px; --rt-sp-16: 64px; --rt-sp-20: 80px; --rt-sp-24: 96px;
-  --rt-sp-36: 144px; --rt-sp-40: 160px;
-
-  /* ---------- YERLEŞİM ---------- */
+  /* Boşluk ve yerleşim */
+  --rt-sp-3: 12px; --rt-sp-4: 16px; --rt-sp-8: 32px; --rt-sp-12: 48px;
   --rt-container: 1320px;      /* max genişlik (padding dahil) */
   --rt-gutter: 32px;           /* masaüstü yan boşluk → içerik 1256px */
   --rt-gutter-sm: 16px;        /* mobil yan boşluk */
@@ -82,29 +54,19 @@
   --rt-promo-h: 40px;
   --rt-section-gap: 136px;     /* bölümler arası (mobil 80px) */
 
-  /* ---------- KÖŞE YARIÇAPI ---------- */
+  /* Köşe */
   --rt-r-pill: 100px;   /* butonlar, inputlar, segment kontrol */
-  --rt-r-chip: 72px;    /* segment hapları */
   --rt-r-xl:   32px;    /* büyük paneller, hero altı, footer kartı */
   --rt-r-lg:   28px;    /* görseller, plan kartları */
   --rt-r-md:   20px;    /* ürün kartları, koyu kartlar */
-  --rt-r-sm:   16px;    /* menü kartları, küçük kartlar, tablo iç yüzeyi */
-  --rt-r-xs:   12px;
-  --rt-r-2xs:  8px;
-  --rt-r-input:6px;     /* demo formu inputları */
 
-  /* ---------- GÖLGE ---------- */
-  --rt-sh-soft:  0 4px 12px 0 rgba(0,0,0,.04);
+  /* Gölge: yalnız açılan paneller */
   --rt-sh-lg:    0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
-  --rt-sh-panel: 0 12px 17px 2px rgba(0,0,0,.06), 0 7px 8px -4px rgba(0,0,0,.09);
-  --rt-sh-float: 0 98px 39px 0 rgba(0,0,0,.01), 0 55px 33px 0 rgba(0,0,0,.05), 0 24px 24px 0 rgba(0,0,0,.09), 0 6px 13px 0 rgba(0,0,0,.1);
-  --rt-sh-btn-inset: none;
 
-  /* ---------- HAREKET ---------- */
+  /* Hareket */
   --rt-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --rt-dur-fast: 200ms;
   --rt-dur: 300ms;
-  --rt-dur-reveal: 700ms;
 }
 
 @media (max-width: 1279px) {
@@ -140,7 +102,7 @@
   --rt-font-ui: var(--font-inter), "Inter", system-ui, sans-serif;
   --rt-font-display: var(--font-clash-display), var(--font-inter), system-ui, sans-serif;
   --rt-font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --rt-font-script: var(--rt-font-display);
+
 }
 
 /* ---------- TABAN (yalnız pazarlama sayfaları) ----------
@@ -172,14 +134,12 @@
 
 @layer components {
 .rt-container { width: 100%; max-width: var(--rt-container); margin-inline: auto; padding-inline: var(--rt-gutter); }
-.rt-container--narrow { max-width: 1064px; }
 .rt-section { margin-bottom: var(--rt-section-gap); }
 /* Anchor targets (#features, #nasil-calisir…) land below the sticky header. */
 main [id] { scroll-margin-top: 96px; }
 
 .rt-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--rt-sp-8); margin-bottom: var(--rt-sp-12); }
 .rt-section-head__text { max-width: 872px; display: grid; gap: var(--rt-sp-4); }
-.rt-sheet { background: var(--rt-white); border-radius: 0 0 var(--rt-r-xl) var(--rt-r-xl); position: relative; z-index: 1; }
 
 /* ---------- 3. TİPOGRAFİ ---------- */
 .rt-t-display, .rt-t-h1, .rt-t-h2, .rt-t-h3, .rt-t-h5 { font-family: var(--rt-font-display); font-weight: 500; }
@@ -199,13 +159,12 @@ main [id] { scroll-margin-top: 96px; }
 
 .rt-t-muted { color: var(--rt-ink-700); }
 
-.rt-eyebrow { font-family: var(--rt-font-ui); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--rt-ink-500); }
 .rt-link { color: var(--rt-ink-900); text-decoration: underline; text-decoration-color: var(--rt-brand-300); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .rt-link:hover { text-decoration-color: var(--rt-ink-900); }
 .rt-link-arrow { display: inline-block; width: fit-content; color: var(--rt-ink-900); font-size: 16px; line-height: 24px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--rt-brand-300); text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color var(--rt-dur-fast) var(--rt-ease); }
 .rt-link-arrow:hover { text-decoration-color: var(--rt-ink-900); }
 .rt-link-arrow > svg { display: none; }
-:root { --rt-icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+:root { 
   --rt-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --rt-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   --rt-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v8M8 12h8'/%3E%3C/svg%3E");
@@ -226,8 +185,6 @@ main [id] { scroll-margin-top: 96px; }
 .rt-btn--solid:hover { background: #1a1a1a; }
 .rt-btn--outline { background: #fff; color: var(--rt-brand-700); border-color: var(--rt-brand-700); }
 .rt-btn--outline:hover { background: var(--rt-brand-50); }
-.rt-btn--white { background: #fff; color: var(--rt-brand-700); border-color: #fff; }
-.rt-btn--white:hover { background: var(--rt-brand-50); }
 .rt-btn--ghost-white { color: #fff; border-color: #fff; }
 .rt-btn--ghost-white:hover { background: rgba(255,255,255,.12); }
 
@@ -348,8 +305,6 @@ main [id] { scroll-margin-top: 96px; }
 .rt-bleed__media { grid-column: 4; position: relative; margin: 0; height: clamp(420px, 44vw, 640px); border-radius: var(--rt-r-xl) 0 0 var(--rt-r-xl); overflow: hidden; background: var(--rt-cream); }
 .rt-bleed__media img { width: 100%; height: 100%; object-fit: cover; }
 /* Yan sütunda canlı bileşen (ör. platform yörüngesi) */
-.rt-split-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding-block: 56px 72px; }
-.rt-split-hero__text { display: grid; gap: 22px; justify-items: start; }
 
 /* ---------- 7. GÖRSEL + YAZI ---------- */
 .rt-photo { position: relative; margin: 0; border-radius: var(--rt-r-lg); overflow: hidden; background: var(--rt-cream); }
@@ -461,7 +416,7 @@ main [id] { scroll-margin-top: 96px; }
 .rt-phone__bar { display: flex; justify-content: space-between; padding: 15px 28px 0; font-size: 14px; line-height: 18px; font-weight: 600; color: #fff; }
 .rt-phone__biz { display: flex; align-items: center; gap: 12px; padding: 20px 22px 20px; color: #fff; font-size: 16px; line-height: 20px; font-weight: 600; }
 .rt-phone__biz small { display: block; font-size: 13px; line-height: 17px; font-weight: 400; color: #bdbdbd; }
-.rt-phone__mono { width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #0a0a0a; display: grid; place-items: center; font-family: var(--rt-font-display); font-size: 19px; }
+.rt-phone__mono { font-weight: 500; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #0a0a0a; display: grid; place-items: center; font-family: var(--rt-font-display); font-size: 19px; }
 .rt-phone__sheet { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 26px 26px 0 0; padding: 26px 22px 22px; }
 .rt-phone__sheet h3 { font-family: var(--rt-font-ui); font-weight: 700; font-size: 23px; line-height: 28px; letter-spacing: -0.02em; }
 .rt-phone__sheet p { font-size: 14px; line-height: 21px; color: var(--rt-ink-700); }
@@ -782,7 +737,7 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-nav__burger { display: grid; }
   .rt-mega { display: none; }
   .rt-result { position: static; }
-  .rt-vs, .rt-tool, .rt-tool--narrow, .rt-tool--form, .rt-split-hero, .rt-duo, .rt-duo--flip, .rt-duo--even, .rt-faq, .rt-answer, .rt-cta-panel, .rt-try, .rt-banner, .rt-sticky-feature__inner { grid-template-columns: minmax(0, 1fr); }
+  .rt-vs, .rt-tool, .rt-tool--narrow, .rt-tool--form, .rt-duo, .rt-duo--flip, .rt-duo--even, .rt-faq, .rt-answer, .rt-cta-panel, .rt-try, .rt-banner, .rt-sticky-feature__inner { grid-template-columns: minmax(0, 1fr); }
   .rt-duo--flip > .rt-photo, .rt-duo--flip > figure, .rt-duo--swap > .rt-photo { order: -1; }
   .rt-cards--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rt-cards--2 { gap: 56px 24px; }

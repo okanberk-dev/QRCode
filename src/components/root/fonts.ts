@@ -14,13 +14,25 @@ import localFont from 'next/font/local';
 // - public restaurant menus and the QR generator's downloadable images keep
 //   Space Grotesk (--font-menu-heading / --font-space-grotesk), never this.
 const clashDisplay = localFont({
+  src: '../../fonts/clash-display/ClashDisplay-Medium.woff2',
+  weight: '500',
+  style: 'normal',
+  display: 'swap',
+  variable: '--font-clash-display',
+});
+
+// Semibold and bold of the same family (the family name of the const above).
+// Headings are medium everywhere on the public site, so these two files are
+// not preloaded; a page that sets 600 or 700 still gets the real weight.
+const clashDisplayBold = localFont({
   src: [
-    { path: '../../fonts/clash-display/ClashDisplay-Medium.woff2', weight: '500', style: 'normal' },
     { path: '../../fonts/clash-display/ClashDisplay-Semibold.woff2', weight: '600', style: 'normal' },
     { path: '../../fonts/clash-display/ClashDisplay-Bold.woff2', weight: '700', style: 'normal' },
   ],
   display: 'swap',
-  variable: '--font-clash-display',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'font-family', value: 'clashDisplay' }],
 });
 
 // Only the public menu themes, the menu splash and the QR generator's canvas
@@ -82,5 +94,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const rootFontClassName = `${clashDisplay.variable} ${spaceGrotesk.variable} ${interTurkish.variable} ${inter.variable} ${jetBrainsMono.variable} ${jakarta.variable}`;
+/** Keeps the semibold and bold faces in the stylesheet. */
+export const clashDisplayBoldFamily = clashDisplayBold.style.fontFamily;
 /** Body text: --font-body, i.e. both Inter files (globals.css). */
 export const rootBodyFontClassName = 'font-body';
