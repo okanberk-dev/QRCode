@@ -469,8 +469,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
   // Business category label. `Restaurant.category` holds the Turkish label
   // ("Restoran"); English pages show the sector's English name.
-  const categoryLabel = (category: string) =>
-    locale === 'en' ? getSectorByLabel(category)?.display.en ?? category : category;
+  // "Restoran" and "Restoran & Kafe" are one sector: show its one name.
+  const categoryLabel = (category: string) => getSectorByLabel(category)?.display[locale] ?? category;
 
   const displayName = user.name?.trim() || user.email.split('@')[0];
   const initial = displayName.charAt(0).toUpperCase();

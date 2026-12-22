@@ -49,9 +49,9 @@ const COPY = {
     removeFailed: "Kapak görseli kaldırılamadı.",
     coverUpdated: "Kapak görseli güncellendi.",
     coverRemoved: "Kapak görseli kaldırıldı.",
-    completionTitle: "Marka profil tamamlanma",
+    completionTitle: "Marka profili",
     loading: "Yükleniyor",
-    complete: "Mükemmel! Tüm marka alanları dolu.",
+    complete: "Bütün marka alanları dolu.",
     progress: (filled: number, total: number) =>
       `${filled} / ${total} alan dolu. Profili tamamlayın, müşterileriniz daha güvenli hissetsin.`,
     missing: "Eksik:",
@@ -74,9 +74,9 @@ const COPY = {
     removeFailed: "Couldn't remove the cover image.",
     coverUpdated: "Cover image updated.",
     coverRemoved: "Cover image removed.",
-    completionTitle: "Brand profile completion",
+    completionTitle: "Brand profile",
     loading: "Loading",
-    complete: "Great! Every brand field is filled in.",
+    complete: "Every brand field is filled in.",
     progress: (filled: number, total: number) =>
       `${filled} / ${total} fields filled. Complete your profile so customers feel more confident.`,
     missing: "Missing:",

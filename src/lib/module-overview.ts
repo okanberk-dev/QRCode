@@ -445,11 +445,11 @@ function gatedNote(includedIn: readonly string[], locale: Locale): string {
   return includedIn.length > 0 ? `In ${enPlans(includedIn)}, once Google opens access.` : 'Once Google opens access.';
 }
 
-/** "Görüşme planlayın" — the contact-sales plan (Franchise) has no price, a meeting instead. */
+/** The contact-sales plan (Franchise) has no price: a meeting instead. */
 function meetingCta(locale: Locale): ModuleOverviewCta {
   return {
     kind: 'contact',
-    label: locale === 'tr' ? 'Görüşme planlayın' : 'Book a meeting',
+    label: locale === 'tr' ? 'Görüşme planla' : 'Book a meeting',
     href: `/${locale}${FRANCHISE_CONTACT_PATH}`,
   };
 }

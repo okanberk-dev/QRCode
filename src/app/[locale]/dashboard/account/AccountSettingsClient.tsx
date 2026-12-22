@@ -374,8 +374,8 @@ export default function AccountSettingsClient({
         title={sectionTitle("ai")}
         description={
           isTr
-            ? "Yorumlara otomatik yanıt taslağı ve varsayılan ton, her işletme için ayrı."
-            : "Automatic reply drafts for reviews and the default tone, per business."
+            ? "Yanıt taslaklarının varsayılan tonu, her işletme için ayrı."
+            : "The default tone of reply drafts, per business."
         }
       >
         <BusinessPulseAiSettings restaurants={restaurants} locale={locale} />

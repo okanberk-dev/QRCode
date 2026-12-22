@@ -974,7 +974,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
       {selectedIds.size > 0 && (
         <PanelSelectionBar
           count={selectedIds.size}
-          label="İŞLETME SEÇİLDİ"
+          label="işletme seçildi"
           ariaLabel="Toplu işlem araç çubuğu"
           clearLabel="Seçimi temizle"
           onClear={() => setSelectedIds(new Set())}

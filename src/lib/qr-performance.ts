@@ -2,7 +2,7 @@
 // and how many of them gave a rating. Pure and client-safe; the route
 // (`/api/restaurants/[id]/qr/performance`) feeds it the grouped counts.
 //
-// A "point" is the QR label the owner typed in the QR wizard (a table, the
+// A "point" is the QR label the owner gave the code (a table, the
 // counter, a takeaway bag…). QR codes without a label, the business's
 // review link and the website widget share one bucket (`label: null`).
 //
@@ -223,6 +223,12 @@ function qrInsights(rows: QrPointRow[]): QrInsight[] {
 
 // ─── the QR page's one list: codes + their numbers ───────────────────────
 
+/** General code first, then labels the way people count them (2 before 10). */
+export function compareQrLabels(a: string | null, b: string | null): number {
+  if (a === null || b === null) return (a === null ? 0 : 1) - (b === null ? 0 : 1);
+  return a.localeCompare(b, 'tr', { numeric: true });
+}
+
 /** The fields of a saved QR code the list needs. */
 export interface QrListItem {
   restaurantId: string;
@@ -265,7 +271,8 @@ export function attachQrStats<T extends QrListItem>(
       if (byNumbers !== 0) return byNumbers;
       // Same numbers: codes of one label stay together, otherwise newest first.
       if (a.k !== b.k && ((sa?.scans ?? 0) > 0 || (sa?.ratings ?? 0) > 0)) return a.k < b.k ? -1 : 1;
-      return b.item.createdAt.localeCompare(a.item.createdAt);
+      // A row of tables made in one go shares its time: Masa 2 before Masa 10.
+      return b.item.createdAt.localeCompare(a.item.createdAt) || compareQrLabels(a.item.tableNumber, b.item.tableNumber);
     });
   const seen = new Set<string>();
   const rows = sorted.map(({ item, k }) => {

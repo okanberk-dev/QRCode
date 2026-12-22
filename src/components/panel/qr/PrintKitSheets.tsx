@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import {
   A4,
   PRINT_KIT_FORMATS,
+  kitSheets,
   sheetMargins,
   type PrintKitFormat,
   type PrintKitLocale,
@@ -20,6 +21,8 @@ export interface KitQr {
 export interface KitCardData {
   locale: PrintKitLocale;
   businessName: string;
+  /** The code's label ("Masa 4"); null leaves it off the card. */
+  label: string | null;
   headline: string;
   subline: string;
   /** Thin brand strip colour (the business colour, or ink). */
@@ -79,6 +82,31 @@ function extrasFor(data: KitCardData) {
   return out;
 }
 
+/** "Örnek Kafe | Masa 4": the business, and which code this card carries. */
+function BusinessLine({ data, size, center = false }: { data: KitCardData; size: string; center?: boolean }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        justifyContent: center ? 'center' : 'flex-start',
+        columnGap: '2mm',
+        fontSize: size,
+        lineHeight: 1.25,
+        color: MUTED,
+      }}
+    >
+      <span style={{ fontWeight: 500, overflowWrap: 'anywhere', minWidth: 0 }}>{data.businessName}</span>
+      {data.label && (
+        <span style={{ fontWeight: 600, color: INK, borderLeft: '0.3mm solid #BDBDBD', paddingLeft: '2mm', whiteSpace: 'nowrap' }}>
+          {data.label}
+        </span>
+      )}
+    </div>
+  );
+}
+
 const cellBase: CSSProperties = {
   boxSizing: 'border-box',
   position: 'relative',
@@ -97,7 +125,7 @@ function TentFace({ data }: { data: KitCardData }) {
       <div style={{ position: 'absolute', left: 0, top: 0, right: 0, height: '3mm', background: data.accent }} />
       <div style={{ display: 'flex', height: '100%', gap: '10mm' }}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: '13pt', fontWeight: 500, color: MUTED, overflowWrap: 'anywhere' }}>{data.businessName}</div>
+          <BusinessLine data={data} size="13pt" />
           <div style={{ fontSize: '28pt', fontWeight: 600, lineHeight: 1.08, marginTop: '4mm', overflowWrap: 'anywhere' }}>
             {data.headline}
           </div>
@@ -139,7 +167,7 @@ function StandCard({ data }: { data: KitCardData }) {
       }}
     >
       <div style={{ position: 'absolute', left: 0, top: 0, right: 0, height: '2.5mm', background: data.accent }} />
-      <div style={{ fontSize: '9.5pt', fontWeight: 500, color: MUTED, overflowWrap: 'anywhere' }}>{data.businessName}</div>
+      <BusinessLine data={data} size="9.5pt" center />
       <div style={{ fontSize: '17pt', fontWeight: 600, lineHeight: 1.12, marginTop: '2mm', overflowWrap: 'anywhere' }}>
         {data.headline}
       </div>
@@ -199,8 +227,8 @@ function Sticker({ data }: { data: KitCardData }) {
       <div style={{ marginTop: '2mm' }}>
         <QrSvg qr={data.rating} mm={38} label={tr ? 'Puan verme QR kodu' : 'Rating QR code'} />
       </div>
-      <div style={{ fontSize: '6.5pt', color: MUTED, marginTop: '1.5mm', overflowWrap: 'anywhere', lineHeight: 1.2 }}>
-        {data.businessName}
+      <div style={{ marginTop: '1.5mm' }}>
+        <BusinessLine data={data} size="6.5pt" center />
       </div>
     </div>
   );
@@ -213,7 +241,7 @@ function CheckCard({ data }: { data: KitCardData }) {
     <div style={{ ...cellBase, width: '85mm', height: '55mm', padding: '6mm', display: 'flex', alignItems: 'center', gap: '4mm' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '2mm', background: data.accent }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: '7.5pt', fontWeight: 500, color: MUTED, overflowWrap: 'anywhere' }}>{data.businessName}</div>
+        <BusinessLine data={data} size="7.5pt" />
         <div style={{ fontSize: '12.5pt', fontWeight: 600, lineHeight: 1.12, marginTop: '1.5mm', overflowWrap: 'anywhere' }}>
           {data.headline}
         </div>
@@ -237,22 +265,35 @@ export function KitCard({ format, data }: { format: PrintKitFormat; data: KitCar
   }
 }
 
+/** Every sheet of the job, one page each. */
+export function KitPrintout({ format, cards }: { format: PrintKitFormat; cards: KitCardData[] }) {
+  const sheets = kitSheets(format, cards.length);
+  return (
+    <>
+      {sheets.map((cells, i) => (
+        <KitSheet key={i} format={format} cards={cells.map((c) => cards[c])} last={i === sheets.length - 1} />
+      ))}
+    </>
+  );
+}
+
 /**
- * The printable A4 sheet: cells on a grid with light cut lines; the table
- * tent's upper face is upside down so both faces read right once folded.
+ * One A4 sheet: cells on a grid with light cut lines; the table tent's upper
+ * face is upside down so both faces read right once folded.
  */
-export function KitSheet({ format, data }: { format: PrintKitFormat; data: KitCardData }) {
+function KitSheet({ format, cards, last }: { format: PrintKitFormat; cards: KitCardData[]; last: boolean }) {
   const spec = PRINT_KIT_FORMATS[format];
   const margin = sheetMargins(format);
   const sheet: CSSProperties = {
     width: `${A4.w}mm`,
-    // A hair under A4 and no forced break: one sheet must print as one page
-    // (rounding at 297 mm with a 0 margin can spill a blank second page).
+    // A hair under A4, and no break after the last sheet: rounding at 297 mm
+    // with a 0 margin can spill a blank extra page.
     height: `${A4.h - 0.5}mm`,
     boxSizing: 'border-box',
     background: '#FFFFFF',
     position: 'relative',
     breakInside: 'avoid',
+    breakAfter: last ? 'auto' : 'page',
     overflow: 'hidden',
   };
 
@@ -260,9 +301,9 @@ export function KitSheet({ format, data }: { format: PrintKitFormat; data: KitCa
     return (
       <div className="bz-kit-sheet" style={sheet}>
         <div style={{ transform: 'rotate(180deg)' }}>
-          <TentFace data={data} />
+          <TentFace data={cards[0]} />
         </div>
-        <TentFace data={data} />
+        <TentFace data={cards[0]} />
         <div
           style={{
             position: 'absolute',
@@ -276,7 +317,6 @@ export function KitSheet({ format, data }: { format: PrintKitFormat; data: KitCa
     );
   }
 
-  const cells = Array.from({ length: spec.perSheet });
   return (
     <div className="bz-kit-sheet" style={{ ...sheet, padding: `${margin.y}mm ${margin.x}mm` }}>
       <div
@@ -286,7 +326,7 @@ export function KitSheet({ format, data }: { format: PrintKitFormat; data: KitCa
           gridAutoRows: `${spec.cellH}mm`,
         }}
       >
-        {cells.map((_, i) => (
+        {cards.map((data, i) => (
           <div key={i} style={{ position: 'relative' }}>
             <KitCard format={format} data={data} />
             {/* Cut line: a border overlay (outlines do not print reliably). */}

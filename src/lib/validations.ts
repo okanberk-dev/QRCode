@@ -1,3 +1,5 @@
+import { isValidQrLabel } from '@/lib/qr-labels';
+
 export function isValidRating(rating: unknown): boolean {
   if (typeof rating === 'string') {
     rating = parseInt(rating, 10);
@@ -23,14 +25,12 @@ export function sanitizeText(text: string | null | undefined, maxLength = 1000):
 }
 
 /**
- * Validate a table / location identifier used in QR URLs.
- * Rules: 1-20 chars, alphanumeric + `-_` only. Empty/null is allowed (general QR).
+ * Validate a table / location identifier used in QR URLs (rules in
+ * src/lib/qr-labels.ts). Empty/null is allowed (general QR).
  */
 export function isValidTableIdentifier(value: unknown): value is string {
   if (value === null || value === undefined || value === '') return true;
-  if (typeof value !== 'string') return false;
-  if (value.length > 20) return false;
-  return /^[A-Za-z0-9_-]+$/.test(value);
+  return isValidQrLabel(value);
 }
 
 /**

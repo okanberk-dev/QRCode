@@ -2,30 +2,13 @@ import { cookies } from 'next/headers';
 import { verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
+import { QR_BUSINESS_SELECT, type QrBusiness } from '@/lib/qr-business';
 import { dedupeQrRows } from '@/lib/qr-signature';
 import QrClient, { type QrHistoryItem } from './QrClient';
 
 export const dynamic = 'force-dynamic';
 
-interface Restaurant {
-  id: string;
-  slug: string;
-  name: string;
-  isActive?: boolean;
-  primaryColor?: string | null;
-  category?: string | null;
-  googlePlaceId?: string | null;
-  yemekSepetiUrl?: string | null;
-  getirYemekUrl?: string | null;
-  trendyolYemekUrl?: string | null;
-  tripAdvisorUrl?: string | null;
-  airbnbUrl?: string | null;
-  bookingUrl?: string | null;
-  yandexUrl?: string | null;
-  externalPlatformsEnabled?: boolean;
-  menuEnabled?: boolean;
-  menuPublished?: boolean;
-}
+type Restaurant = QrBusiness & { menuEnabled?: boolean; menuPublished?: boolean };
 
 /**
  * Upper bound for the server-rendered QR history (all scoped businesses in
@@ -63,25 +46,7 @@ export default async function DashboardQrPage() {
         });
         initialRestaurants = await prisma.restaurant.findMany({
           where: { id: { in: scopedIds } },
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            isActive: true,
-            primaryColor: true,
-            category: true,
-            googlePlaceId: true,
-            yemekSepetiUrl: true,
-            getirYemekUrl: true,
-            trendyolYemekUrl: true,
-            tripAdvisorUrl: true,
-            airbnbUrl: true,
-            bookingUrl: true,
-            yandexUrl: true,
-            externalPlatformsEnabled: true,
-            menuEnabled: true,
-            menuPublished: true,
-          },
+          select: { ...QR_BUSINESS_SELECT, menuEnabled: true, menuPublished: true },
           orderBy: { createdAt: 'asc' },
           take: 50,
         });
@@ -118,7 +83,6 @@ export default async function DashboardQrPage() {
             type: true,
             darkColor: true,
             lightColor: true,
-            templateId: true,
             createdAt: true,
           },
         });

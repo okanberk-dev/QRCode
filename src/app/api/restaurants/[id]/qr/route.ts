@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
 import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
-import { canAccessRestaurant, canWriteRestaurant } from '@/lib/panel-access';
+import { canAccessRestaurant } from '@/lib/panel-access';
 import { isValidTableIdentifier, isValidHexColor } from '@/lib/validations';
 import { rateLimit, maybeSweep } from '@/lib/rate-limit';
 import { isExternalReviewProvider } from '@/lib/restaurant-features';
+import { REVIEW_PROVIDERS } from '@/lib/platform-redirect-resolver';
 import { renderAestheticQrSvg } from '@/lib/qr-aesthetic';
+import { qrAppUrl, reviewQrUrl } from '@/lib/qr-link';
 import { composePremiumQrPng } from '@/lib/qr-premium-png';
-import { isValidTemplateId } from '@/components/panel/qr/templates/registry';
+import { safeQrFileName } from '@/components/panel/qr/qr-shared';
 // Plain `qrcode` kept for `?style=plain` opt-out + sharp composite
 // fallback path (premium PNG render failure → mono QR rather than 500).
 import QRCode from 'qrcode';
@@ -20,75 +22,10 @@ const MIN_WIDTH = 200;
 const MAX_WIDTH = 2000;
 const DEFAULT_WIDTH = 800;
 
-async function rememberFeedbackQr(params: {
-  restaurantId: string;
-  qrUrl: string;
-  tableNumber: string | null;
-  platform: string | null;
-  // Stage 96 — persist owner-chosen colour pair so subsequent downloads
-  // (lazy SVG re-fetch / explicit PNG / SVG download) honour the same
-  // pair. NULL → platform defaults (black/white).
-  darkColor: string | null;
-  lightColor: string | null;
-  // Wave A — print/share template (`classic`, …). NULL when caller didn't
-  // pass `?template=` (legacy wizard path / programmatic regeneration).
-  templateId: string | null;
-}) {
-  try {
-    await prisma.$transaction(async (tx) => {
-      const existing = await tx.qrGeneration.findFirst({
-        where: {
-          restaurantId: params.restaurantId,
-          type: 'feedback',
-          tableNumber: params.tableNumber,
-          platform: params.platform,
-        },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true },
-      });
-
-      if (existing) {
-        // Aynı QR yeniden oluşturulduğunda createdAt'i de yenile — owner
-        // panelinde "yeni QR" listesinin en üstüne taşınır. Distinct count
-        // semantiği değişmez (CLAUDE.md §34.5'teki tek-row kuralı korunur),
-        // sadece "freshly-touched" görüntüsü. Renk override edilir — owner
-        // yeni renkle aynı slot'u yeniden ürettiğinde history'de güncel
-        // renk görünür. Template aynı kurala uyar — explicit pass varsa
-        // güncellenir, null pass mevcut kaydı silmez.
-        await tx.qrGeneration.update({
-          where: { id: existing.id },
-          data: {
-            qrUrl: params.qrUrl,
-            createdAt: new Date(),
-            darkColor: params.darkColor,
-            lightColor: params.lightColor,
-            ...(params.templateId ? { templateId: params.templateId } : {}),
-          },
-        });
-        return;
-      }
-
-      await tx.qrGeneration.create({
-        data: {
-          restaurantId: params.restaurantId,
-          qrUrl: params.qrUrl,
-          tableNumber: params.tableNumber,
-          platform: params.platform,
-          type: 'feedback',
-          darkColor: params.darkColor,
-          lightColor: params.lightColor,
-          templateId: params.templateId,
-        },
-      });
-    });
-  } catch (trackError) {
-    const code = (trackError as { code?: string })?.code;
-    if (code !== 'P2021' && code !== 'P2022') {
-      console.warn('[QR] Generation tracking skipped:', (trackError as Error).message);
-    }
-  }
-}
-
+/**
+ * GET /api/restaurants/[id]/qr: draws the image of a code (PNG or SVG).
+ * It never writes: codes are saved by POST …/qr/history.
+ */
 async function handleGET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -131,16 +68,7 @@ async function handleGET(
     const format = (searchParams.get('format') || 'svg').toLowerCase();
     const platform = searchParams.get('platform') || '';
 
-    // Whitelist mirrors `/r/[slug]` `platformUrls` map + restaurant PUT
-    // `ALLOWED_DEFAULT_PLATFORMS`. Konaklama / catch-all sectors need
-    // tripadvisor + airbnb + booking + yandex so their QRs honour
-    // `?platform=` correctly.
-    const validPlatforms = [
-      'google', 'yemeksepeti', 'getir', 'trendyol_go',
-      'tripadvisor', 'airbnb', 'booking', 'yandex',
-      'yelp', 'foursquare',
-    ];
-    const sanitizedPlatform = platform && validPlatforms.includes(platform) ? platform : '';
+    const sanitizedPlatform = (REVIEW_PROVIDERS as readonly string[]).includes(platform) ? platform : '';
 
     if (format !== 'svg' && format !== 'png') {
       return NextResponse.json({ error: 'Geçersiz format' }, { status: 400 });
@@ -150,7 +78,7 @@ async function handleGET(
     // characters that would break URL parsing / bloat the DB.
     if (!isValidTableIdentifier(table)) {
       return NextResponse.json(
-        { error: 'Geçersiz masa numarası (yalnızca harf, rakam, tire ve alt çizgi, maks. 20 karakter)' },
+        { error: 'Geçersiz etiket: harf, rakam, boşluk, tire ve alt çizgi, en çok 20 karakter.' },
         { status: 400 }
       );
     }
@@ -161,12 +89,6 @@ async function handleGET(
     const dark = darkRaw && isValidHexColor(darkRaw) ? darkRaw : DEFAULT_DARK;
     const light = lightRaw && isValidHexColor(lightRaw) ? lightRaw : DEFAULT_LIGHT;
 
-    // Wave A — print/share template id. Whitelist via registry so unknown
-    // strings don't poison `qr_generations.template_id`. Empty/invalid →
-    // NULL (legacy path; owner gets the classic preview on QRCard).
-    const templateRaw = searchParams.get('template');
-    const persistTemplate = isValidTemplateId(templateRaw) ? templateRaw : null;
-
     const widthRaw = searchParams.get('width');
     let width = DEFAULT_WIDTH;
     if (widthRaw) {
@@ -176,8 +98,7 @@ async function handleGET(
       }
     }
 
-    // Per-user generation rate limit. Covers both legitimate admins and
-    // compromised credentials that would otherwise flood QrGeneration rows.
+    // Per-user limit: drawing an image costs CPU.
     const rl = await rateLimit(`qr:gen:${actor.id}`, 120, 60 * 1000);
     if (!rl.allowed) {
       return NextResponse.json(
@@ -217,49 +138,9 @@ async function handleGET(
       );
     }
 
-    const envAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    const normalizedEnvUrl = envAppUrl?.replace(/\/+$/, '');
-    const hasLocalhostEnv = normalizedEnvUrl
-      ? /localhost|127\.0\.0\.1/i.test(normalizedEnvUrl)
-      : false;
-    const appUrl = (!hasLocalhostEnv && normalizedEnvUrl)
-      ? normalizedEnvUrl
-      : 'https://www.buaze.com';
-
-    let qrUrl = `${appUrl}/r/${restaurant.slug}?source=qr`;
-    if (table) {
-      qrUrl += `&table=${encodeURIComponent(table)}`;
-    }
-    if (sanitizedPlatform) {
-      qrUrl += `&platform=${sanitizedPlatform}`;
-    }
-
-    // Canonical QR history: one row per restaurant + platform + table
-    // signature. Re-rendering/downloading the same QR updates the existing
-    // record instead of growing the panel list indefinitely.
-    //
-    // Stage 96 — colour persistence. We only store a colour pair when the
-    // owner explicitly passed BOTH `dark` and `light` query params (i.e.
-    // they used the picker, not the default download). Solo override of a
-    // single field would be ambiguous — we don't want a stale "remembered"
-    // light/dark to leak into an otherwise default flow.
-    const persistColors = !!(darkRaw && lightRaw);
-    // Persisting a QrGeneration row is a write — viewers still get the image
-    // (QRCard previews / downloads) but don't mutate history. Only the
-    // create wizard asks for it (`save=1`): card thumbnails, lazy previews
-    // and downloads used to rewrite `createdAt` on every view, which
-    // reshuffled the QR list each time the page was opened.
-    const saveToHistory = searchParams.get('save') === '1';
-    const canWrite = saveToHistory && (await canWriteRestaurant(actor, restaurant.id));
-    if (canWrite) await rememberFeedbackQr({
-      restaurantId: restaurant.id,
-      qrUrl,
-      tableNumber: table || null,
-      platform: sanitizedPlatform || null,
-      darkColor: persistColors ? dark : null,
-      lightColor: persistColors ? light : null,
-      templateId: persistTemplate,
-    });
+    const qrUrl = reviewQrUrl(qrAppUrl(), restaurant.slug, { table, platform: sanitizedPlatform });
+    // ASCII only: a header cannot carry "Bahçe 4".
+    const fileStem = `qr-${restaurant.slug}${table ? `-${safeQrFileName(table)}` : ''}`;
 
     // Aesthetic Buaze QR — rounded modules + unified finder eyes. Used
     // for both the inline SVG response (premium PDF template embeds this)
@@ -321,7 +202,7 @@ async function handleGET(
           headers: {
             'Content-Type': 'image/png',
             'Content-Length': String(pngBuffer.length),
-            'Content-Disposition': `attachment; filename="qr-${restaurant.slug}${table ? `-masa-${table}` : ''}.png"`,
+            'Content-Disposition': `attachment; filename="${fileStem}.png"`,
             'Cache-Control': 'no-store',
           },
         });
@@ -356,7 +237,7 @@ async function handleGET(
           headers: {
             'Content-Type': 'image/png',
             'Content-Length': String(fallback.length),
-            'Content-Disposition': `attachment; filename="qr-${restaurant.slug}${table ? `-masa-${table}` : ''}.png"`,
+            'Content-Disposition': `attachment; filename="${fileStem}.png"`,
             'Cache-Control': 'no-store',
           },
         });
@@ -407,7 +288,7 @@ async function handleGET(
       status: 200,
       headers: {
         'Content-Type': 'image/svg+xml',
-        'Content-Disposition': `inline; filename="qr-${restaurant.slug}${table ? `-masa-${table}` : ''}.svg"`,
+        'Content-Disposition': `inline; filename="${fileStem}.svg"`,
         'Cache-Control': 'no-store',
       },
     });

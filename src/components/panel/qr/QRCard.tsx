@@ -46,13 +46,6 @@ export interface QRCardItem {
   darkColor?: string | null;
   /** Owner-chosen background hex (e.g. `#FFFFFF`). Paired with `darkColor`. */
   lightColor?: string | null;
-  /** Wave A — print/share template id picked in the wizard. Persisted only
-   *  for backward-compat with legacy rows; root-cause fix (2026-05-14)
-   *  retired the client-side template renderer + html-to-image pipeline.
-   *  Field kept on the type so callers (admin + owner pages) still compile
-   *  without churn while the server-side composer always uses the Pulse
-   *  Lime classic frame. */
-  templateId?: string | null;
 }
 
 interface QRCardProps {

@@ -155,7 +155,7 @@ export default function CheckoutReviewClient({
       : t('review.businesses', { count: totalBusinesses })
     : null;
   const extrasLine = model.extraBusinesses > 0 ? t('inter.extras', { count: model.extraBusinesses }) : null;
-  const meta = [businesses, extrasLine, ...plan.features].filter(Boolean).join(' · ');
+  const meta = [businesses, extrasLine, ...plan.features].filter(Boolean).join(', ');
   const periodLine = [
     t('review.period', {
       from: formatIstanbulDate(model.period.from, locale),
@@ -192,7 +192,7 @@ export default function CheckoutReviewClient({
     <p className={`text-[11.5px] leading-[1.6] ${onDark ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
       {(['mesafeli-hizmet-sozlesmesi', 'iade-iptal-politikasi'] as const).map((slug, i) => (
         <span key={slug}>
-          {i > 0 ? ' · ' : ''}
+          {i > 0 ? (locale === 'tr' ? ' ve ' : ' and ') : ''}
           <a
             href={`/${locale}/${slug}`}
             target="_blank"
@@ -394,7 +394,7 @@ export default function CheckoutReviewClient({
                 <p className="pulse-eyebrow text-[#A3A3A3]">{t('review.dueToday')}</p>
                 <p className="bz-mono mt-2 text-[32px] font-semibold leading-none tracking-[-0.02em] text-[#C6F24E]">{amount}</p>
                 <p className="mt-2 text-[12px] text-[#A3A3A3]">
-                  {t(model.cycle === 'yearly' ? 'review.yearly' : 'review.monthly')} · {t('review.vatIncluded')}
+                  {t(model.cycle === 'yearly' ? 'review.yearly' : 'review.monthly')}, {t('review.vatIncluded')}
                 </p>
                 <p className="mt-5 text-[12px] leading-[1.55] text-[#D4D4D4]">{t('review.obligation', { amount })}</p>
                 <div className="mt-3">{payButton('pay-desktop', true)}</div>

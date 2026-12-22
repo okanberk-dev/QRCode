@@ -26,6 +26,7 @@ export function QrGlyph({
   dark,
   light,
   label,
+  exact = false,
   className = '',
 }: {
   url: string;
@@ -33,6 +34,8 @@ export function QrGlyph({
   light?: string | null;
   /** Spoken name; leave out when the name stands next to it. */
   label?: string;
+  /** Draw the colours as picked, even when they are too close to scan. */
+  exact?: boolean;
   className?: string;
 }) {
   const [shape, setShape] = useState<{ d: string; size: number } | null>(null);
@@ -51,7 +54,7 @@ export function QrGlyph({
   }, [url]);
 
   const bg = normaliseHex(light ?? '') ?? '#FFFFFF';
-  const fg = ensureScannableDark(dark ?? '#111110', bg).color;
+  const fg = exact ? normaliseHex(dark ?? '') ?? '#111110' : ensureScannableDark(dark ?? '#111110', bg).color;
   if (!shape) return <span aria-hidden="true" className={`block aspect-square bg-[#EDEDED] ${className}`} />;
   return (
     <svg

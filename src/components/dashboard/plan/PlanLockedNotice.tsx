@@ -144,7 +144,7 @@ function noticeCopy(
         body: tr
           ? `${label} ${lock.planName} paketinde var. Bu paketin fiyatını şube sayınıza göre görüşmede birlikte belirleriz.`
           : `${label} ${be} included in the ${lock.planName} plan. We agree its price with you in a meeting, based on your branches.`,
-        action: { label: tr ? 'Görüşme planlayın' : 'Book a meeting', href: `/${locale}${FRANCHISE_CONTACT_PATH}` },
+        action: { label: tr ? 'Görüşme planla' : 'Book a meeting', href: `/${locale}${FRANCHISE_CONTACT_PATH}` },
       };
     case 'contact': {
       const subject = encodeURIComponent(tr ? `Modül talebi: ${label}` : `Module request: ${label}`);

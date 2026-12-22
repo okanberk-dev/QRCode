@@ -144,8 +144,8 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
         title={isTr ? "Müşteri akışı" : "Customer flow"}
         description={
           isTr
-            ? "Yorum formunu dolduran müşteriden KVKK aydınlatma metni ve açık rıza onayı alınır. Pazarlama izni isteğe bağlıdır. Her onay, metnin sürüm numarasıyla birlikte kaydedilir."
-            : "Customers who fill in the review form accept the KVKK privacy notice and explicit consent. Marketing consent is optional. Each consent is recorded together with the document version."
+            ? "Düşük puan formunu dolduran müşteriden KVKK aydınlatma metni ve açık rıza onayı alınır. Her onay, metnin sürüm numarasıyla birlikte kaydedilir."
+            : "Customers who fill in the low-rating form accept the KVKK privacy notice and explicit consent. Each consent is recorded together with the document version."
         }
       >
         <ul className="space-y-2 text-[13px] leading-[1.6] text-[#525252]">
@@ -161,8 +161,8 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
             <span className="text-[#A3A3A3]">·</span>
             <span>
               {isTr
-                ? "Pazarlama izni kutusu boş gelir; yalnızca müşteri kendisi işaretlerse izin verilmiş olur (Elektronik Ticaret Kanunu ve İYS'ye uygun)."
-                : "The marketing consent box starts unticked; consent is given only if the customer ticks it (in line with Turkish e-commerce law and IYS)."}
+                ? "Bu formda kampanya izni istenmez. Bıraktığı e-postayı yalnız yanıt vermek için kullanın."
+                : "The form does not ask for marketing consent. Use the e-mail address only to reply."}
             </span>
           </li>
           <li className="flex gap-2">
@@ -178,8 +178,8 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
 
       <p className="px-1 text-[12px] leading-[1.55] text-[#737373]">
         {isTr
-          ? "Metinler Buaze ekibi tarafından sürdürülür ve hukuk danışmanı onayıyla yayına alınır. Yasal güncelleme talepleri için "
-          : "Documents are maintained by the Buaze team and published after legal review. For legal update requests, contact us at "}
+          ? "Metinleri Buaze ekibi günceller. Düzeltme isteğiniz varsa "
+          : "The Buaze team maintains these documents. If something needs correcting, write to "}
         <a
           href={`mailto:${SUPPORT_EMAIL}`}
           className="inline-flex items-center gap-1 text-pn-ink underline"

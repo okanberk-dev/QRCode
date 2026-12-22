@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Info, Loader2, Printer } from 'lucide-react';
+import { Check, Info, Loader2, Plus, Printer } from 'lucide-react';
 import { APSwitch, Field, Modal, PulseSelect } from '@/components/ui';
 import { ensureScannableDark, normaliseHex } from '@/lib/qr-colors';
 import { SITE_URL } from '@/lib/site';
@@ -12,6 +12,8 @@ import {
   PRINT_KIT_HEADLINE_MAX,
   PRINT_KIT_SUBLINE_MAX,
   clampText,
+  defaultHeadline,
+  kitSheets,
   printKitStorageKey,
   printKitWordingIssue,
   qrMatrixPath,
@@ -23,9 +25,12 @@ import {
   type QrMatrix,
   type WifiSecurity,
 } from '@/lib/print-kit';
-import { KitCard, KitSheet, type KitCardData, type KitQr } from './PrintKitSheets';
+import { KitCard, KitPrintout, type KitCardData, type KitQr } from './PrintKitSheets';
 
 export interface PrintKitTarget {
+  id: string;
+  /** What the code is called ("Masa 4"); null for the general code. */
+  label: string | null;
   qrUrl: string;
   darkColor?: string | null;
   lightColor?: string | null;
@@ -41,7 +46,8 @@ export interface PrintKitRestaurant {
 }
 
 interface PrintKitDialogProps {
-  target: PrintKitTarget;
+  /** One code fills a sheet with copies; several are printed once each. */
+  targets: PrintKitTarget[];
   restaurant: PrintKitRestaurant;
   locale: 'tr' | 'en';
   onClose: () => void;
@@ -66,6 +72,14 @@ const PRINT_CSS = `
   #${PRINT_HOST_ID} * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
+function drawQr(lib: QrModule, text: string): { d: string; size: number } | null {
+  try {
+    return qrMatrixPath(lib.create(text, { errorCorrectionLevel: 'M' }).modules);
+  } catch {
+    return null;
+  }
+}
+
 function loadSaved(restaurantId: string, locale: 'tr' | 'en'): PrintKitSaved {
   try {
     return readPrintKit(window.localStorage.getItem(printKitStorageKey(restaurantId)), locale);
@@ -74,15 +88,36 @@ function loadSaved(restaurantId: string, locale: 'tr' | 'en'): PrintKitSaved {
   }
 }
 
+/** "20 kart, 5 A4 sayfa. Kesim çizgileri var." */
+function sheetLine(format: PrintKitSaved['format'], count: number, sheets: number, tr: boolean): string {
+  if (count === 0) return '';
+  const { perSheet } = PRINT_KIT_FORMATS[format];
+  if (format === 'table_tent') {
+    const fold = tr
+      ? 'A4 kâğıdın iki yarısına aynı yüz basılır; ortadan katlayıp masaya koyun.'
+      : 'Both halves of the A4 sheet get the same face; fold it in the middle.';
+    if (count === 1) return fold;
+    return tr ? `${count} masa için ${sheets} A4 sayfa. ${fold}` : `${sheets} A4 sheets for ${count} tables. ${fold}`;
+  }
+  if (count === 1) {
+    return tr ? `Bir A4 sayfada ${perSheet} adet, kesim çizgileriyle.` : `${perSheet} per A4 sheet, with cut lines.`;
+  }
+  return tr
+    ? `Her koddan bir adet, toplam ${sheets} A4 sayfa, kesim çizgileriyle.`
+    : `One of each code, ${sheets} A4 ${sheets === 1 ? 'sheet' : 'sheets'} in total, with cut lines.`;
+}
+
 /**
- * "Masa kartı ve çıkartma": prints the owner's QR on a table tent, A6 table
- * cards, stickers or check-presenter cards, optionally with a menu QR and a
- * Wi-Fi QR next to it. Everything is drawn in the browser (vector QR, the
- * panel font) and printed with the browser's dialog, which can also save a
- * PDF. Settings, the Wi-Fi password included, stay in this browser only.
+ * Prints the owner's codes on table tents, A6 table cards, stickers or
+ * check-presenter cards, optionally with a menu QR and a Wi-Fi QR next to
+ * them. Everything is drawn in the browser (vector QR, the panel font) and
+ * printed with the browser's dialog, which can also save a PDF. Settings,
+ * the Wi-Fi password included, stay in this browser only.
  */
-export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted }: PrintKitDialogProps) {
+export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted }: PrintKitDialogProps) {
   const tr = locale === 'tr';
+  const many = targets.length > 1;
+  const [skipped, setSkipped] = useState<ReadonlySet<string>>(() => new Set());
   const [kit, setKit] = useState<PrintKitSaved>(() => loadSaved(restaurant.id, locale));
   const [qrLib, setQrLib] = useState<QrModule | null>(null);
   const [libError, setLibError] = useState(false);
@@ -115,45 +150,51 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
   }, [kit, restaurant.id]);
 
   const spec = PRINT_KIT_FORMATS[kit.format];
-  const light = normaliseHex(target.lightColor ?? '') ?? '#FFFFFF';
-  const dark = ensureScannableDark(target.darkColor ?? INK, light).color;
+  const picked = useMemo(() => targets.filter((t) => !skipped.has(t.id)), [targets, skipped]);
+  const hasLabels = targets.some((t) => t.label);
   const accent = normaliseHex(restaurant.primaryColor ?? '') ?? INK;
   const menuUrl = restaurant.menuAvailable ? `${SITE_URL}/menu/${restaurant.slug}?source=qr` : null;
   const wifiIssue = kit.includeWifi && spec.extras ? validateWifi(kit.wifi) : null;
   const wordingIssue = printKitWordingIssue(`${kit.headline} ${kit.subline}`);
 
-  const data: KitCardData | null = useMemo(() => {
+  // The code shapes, apart from the wording: typing a headline must not
+  // redraw sixty codes.
+  const codes = useMemo(() => {
     if (!qrLib) return null;
-    const make = (text: string): KitQr | null => {
-      try {
-        const { d, size } = qrMatrixPath(qrLib.create(text, { errorCorrectionLevel: 'M' }).modules);
-        return { d, size, dark, light };
-      } catch {
-        return null;
-      }
-    };
-    const rating = make(target.qrUrl);
-    if (!rating) return null;
-    const menu = spec.extras && kit.includeMenu && menuUrl ? make(menuUrl) : null;
-    const wifiQr =
-      spec.extras && kit.includeWifi && !validateWifi(kit.wifi) ? make(wifiQrPayload({ ...kit.wifi, ssid: kit.wifi.ssid.trim() })) : null;
-    return {
-      locale,
-      businessName: restaurant.name,
-      headline: kit.headline.trim() || (tr ? 'Deneyiminizi puanlayın' : 'Rate your visit'),
-      subline: kit.subline.trim(),
-      accent,
-      rating,
-      menu,
-      wifi: wifiQr
-        ? {
-            qr: wifiQr,
-            ssid: kit.wifi.ssid.trim(),
-            password: kit.showWifiPassword && kit.wifi.security !== 'nopass' ? kit.wifi.password : null,
-          }
-        : null,
-    };
-  }, [qrLib, target.qrUrl, dark, light, spec.extras, kit, menuUrl, locale, restaurant.name, accent, tr]);
+    return picked.flatMap((t) => {
+      const light = normaliseHex(t.lightColor ?? '') ?? '#FFFFFF';
+      const dark = ensureScannableDark(t.darkColor ?? INK, light).color;
+      const shape = drawQr(qrLib, t.qrUrl);
+      return shape ? [{ label: t.label, rating: { ...shape, dark, light } as KitQr }] : [];
+    });
+  }, [qrLib, picked]);
+  const wifiPayload =
+    spec.extras && kit.includeWifi && !wifiIssue ? wifiQrPayload({ ...kit.wifi, ssid: kit.wifi.ssid.trim() }) : null;
+  const wifiShape = useMemo(() => (qrLib && wifiPayload ? drawQr(qrLib, wifiPayload) : null), [qrLib, wifiPayload]);
+  const showMenu = spec.extras && kit.includeMenu;
+  const menuShape = useMemo(() => (qrLib && menuUrl && showMenu ? drawQr(qrLib, menuUrl) : null), [qrLib, menuUrl, showMenu]);
+
+  const cards: KitCardData[] | null = codes
+    ? codes.map(({ label, rating }) => ({
+        locale,
+        businessName: restaurant.name,
+        label: kit.showLabel ? label : null,
+        headline: kit.headline.trim() || defaultHeadline(locale),
+        subline: kit.subline.trim(),
+        accent,
+        rating,
+        menu: menuShape ? { ...menuShape, dark: rating.dark, light: rating.light } : null,
+        wifi: wifiShape
+          ? {
+              qr: { ...wifiShape, dark: rating.dark, light: rating.light },
+              ssid: kit.wifi.ssid.trim(),
+              password: kit.showWifiPassword && kit.wifi.security !== 'nopass' ? kit.wifi.password : null,
+            }
+          : null,
+      }))
+    : null;
+  const data = cards?.[0] ?? null;
+  const sheetCount = kitSheets(kit.format, picked.length).length;
 
   // Print: render the sheet into a body-level host, hide everything else
   // for print, open the dialog, clean up afterwards.
@@ -222,7 +263,15 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
 
   return (
     <Modal
-      title={tr ? 'Masa kartı ve çıkartma' : 'Table cards and stickers'}
+      title={
+        many
+          ? tr
+            ? `${targets.length} kodu yazdır`
+            : `Print ${targets.length} codes`
+          : tr
+            ? 'Masa kartı ve çıkartma'
+            : 'Table cards and stickers'
+      }
       onClose={onClose}
       size={940}
       footer={
@@ -251,8 +300,49 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
     >
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
         <div className="min-w-0 space-y-5">
+          {many && (
+            <fieldset>
+              <legend className="mb-2 flex w-full items-baseline justify-between gap-3 text-[14px] font-medium text-pn-ink">
+                {tr ? 'Basılacak kodlar' : 'Codes to print'}
+                <button
+                  type="button"
+                  onClick={() => setSkipped(skipped.size > 0 ? new Set() : new Set(targets.map((t) => t.id)))}
+                  className="rounded-full text-[13px] font-normal text-[#525252] underline underline-offset-2 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                >
+                  {skipped.size > 0 ? (tr ? 'Hepsini seç' : 'Select all') : tr ? 'Seçimi kaldır' : 'Clear selection'}
+                </button>
+              </legend>
+              <div className="flex max-h-[132px] flex-wrap gap-1.5 overflow-y-auto overscroll-contain p-0.5">
+                {targets.map((t) => {
+                  const on = !skipped.has(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setSkipped((prev) => {
+                          const next = new Set(prev);
+                          if (on) next.add(t.id);
+                          else next.delete(t.id);
+                          return next;
+                        })
+                      }
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:min-h-[44px] ${
+                        on ? 'bg-pn-accent-soft font-medium text-pn-ink' : 'bg-[#F6F6F6] text-[#737373] hover:text-pn-ink'
+                      }`}
+                    >
+                      {on ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+                      {t.label ?? (tr ? 'Genel kod' : 'General code')}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
           <fieldset>
-            <legend className="mb-2 text-[13px] font-medium text-pn-ink">{tr ? 'Ne basılacak?' : 'What to print'}</legend>
+            <legend className="mb-2 text-[14px] font-medium text-pn-ink">{tr ? 'Ne basılacak?' : 'What to print'}</legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PRINT_KIT_FORMAT_ORDER.map((id) => {
                 const f = PRINT_KIT_FORMATS[id];
@@ -263,13 +353,13 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
                     type="button"
                     aria-pressed={selected}
                     onClick={() => update({ format: id })}
-                    className={`rounded-2xl p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                      selected ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-pn-canvas hover:bg-[#EFEFEF]'
+                    className={`flex flex-col justify-start rounded-[18px] p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
+                      selected ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-[#F6F6F6] hover:bg-[#EFEFEF]'
                     }`}
                   >
                     <span className="block text-[14px] font-medium text-pn-ink">{f.label[locale]}</span>
-                    <span className="mt-0.5 block text-[12px] text-[#525252]">{f.size[locale]}</span>
-                    <span className="mt-1 block text-[12px] leading-[1.45] text-[#737373]">{f.use[locale]}</span>
+                    <span className="mt-0.5 block text-[13px] text-[#525252]">{f.size[locale]}</span>
+                    <span className="mt-1 block text-[13px] leading-[1.45] text-[#737373]">{f.use[locale]}</span>
                   </button>
                 );
               })}
@@ -300,8 +390,18 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
             </p>
           )}
 
+          {hasLabels && (
+            <APSwitch
+              size="sm"
+              checked={kit.showLabel}
+              onChange={(v) => update({ showLabel: v })}
+              label={tr ? 'Etiketi kartta yaz' : 'Print the label on the card'}
+              sublabel={tr ? 'Hangi kartın hangi masaya gideceğini gösterir.' : 'Shows which card belongs to which table.'}
+            />
+          )}
+
           {spec.extras ? (
-            <div className="space-y-3 rounded-2xl bg-pn-canvas p-4">
+            <div className="space-y-3 rounded-2xl bg-[#F6F6F6] p-4">
               {restaurant.menuAvailable ? (
                 <APSwitch
                   size="sm"
@@ -387,7 +487,7 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
               )}
             </div>
           ) : (
-            <p className="rounded-2xl bg-pn-canvas px-4 py-3 text-[12.5px] leading-[1.5] text-[#525252]">
+            <p className="rounded-2xl bg-[#F6F6F6] px-4 py-3 text-[12.5px] leading-[1.5] text-[#525252]">
               {tr
                 ? 'Bu boyutta yalnız puan QR’ı basılır. Menü ve Wi-Fi için masa üçgeni ya da masa kartını seçin.'
                 : 'This size prints the rating QR only. Choose the table tent or the table card for menu and Wi-Fi.'}
@@ -396,8 +496,8 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
         </div>
 
         <div className="min-w-0">
-          <p className="mb-2 text-[13px] font-medium text-pn-ink">{tr ? 'Önizleme' : 'Preview'}</p>
-          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] bg-pn-canvas p-4">
+          <p className="mb-2 text-[14px] font-medium text-pn-ink">{tr ? 'Önizleme' : 'Preview'}</p>
+          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] bg-[#F6F6F6] p-4">
             {data ? (
               <div
                 style={{ width: previewW, height: previewH }}
@@ -409,18 +509,14 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
               </div>
             ) : libError ? (
               <p className="text-[13px] text-[#D92D20]">{tr ? 'Önizleme hazırlanamadı.' : 'The preview could not be prepared.'}</p>
+            ) : codes ? (
+              <p className="text-[14px] text-[#737373]">{tr ? 'Basılacak kodları seçin.' : 'Choose the codes to print.'}</p>
             ) : (
               <Loader2 size={20} className="animate-spin text-[#9A9A9A]" aria-label={tr ? 'Hazırlanıyor' : 'Preparing'} />
             )}
           </div>
-          <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">
-            {kit.format === 'table_tent'
-              ? tr
-                ? 'A4 kâğıdın iki yarısına aynı yüz basılır; ortadan katlayıp masaya koyun.'
-                : 'Both halves of the A4 sheet get the same face; fold it in the middle.'
-              : tr
-                ? `Bir A4 sayfada ${spec.perSheet} adet, kesim çizgileriyle.`
-                : `${spec.perSheet} per A4 sheet, with cut lines.`}
+          <p className="mt-2 text-[13px] leading-[1.5] text-[#737373]">
+            {sheetLine(kit.format, picked.length, sheetCount, tr)}
             <span className="sm:hidden">
               {tr
                 ? ' Yazdırırken kâğıt A4, ölçek %100 olsun; “PDF olarak kaydet” ile dosya da alabilirsiniz.'
@@ -430,7 +526,7 @@ export function PrintKitDialog({ target, restaurant, locale, onClose, onPrinted 
         </div>
       </div>
 
-      {printHost && data && createPortal(<KitSheet format={kit.format} data={data} />, printHost)}
+      {printHost && cards && cards.length > 0 && createPortal(<KitPrintout format={kit.format} cards={cards} />, printHost)}
     </Modal>
   );
 }

@@ -11,18 +11,14 @@ import { prisma } from '@/lib/prisma';
 import { composePremiumQrPng } from '@/lib/qr-premium-png';
 import { sendResendEmail } from '@/lib/email-internal';
 import { renderFirstQrReady } from '@/lib/email/templates/first-qr-ready';
+import { qrAppUrl, reviewQrUrl } from '@/lib/qr-link';
 import { renderQrPrintPdf } from './qr-print-pdf';
 
-/** Public app origin of QR links; the same rule as GET /api/restaurants/[id]/qr. */
-export function qrAppUrl(env: Record<string, string | undefined> = process.env): string {
-  const normalized = env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '');
-  if (normalized && !/localhost|127\.0\.0\.1/i.test(normalized)) return normalized;
-  return 'https://www.buaze.com';
-}
+export { qrAppUrl };
 
 /** The default feedback QR link of a business (no table label, no platform). */
 export function defaultQrUrl(slug: string, appUrl: string = qrAppUrl()): string {
-  return `${appUrl}/r/${slug}?source=qr`;
+  return reviewQrUrl(appUrl, slug);
 }
 
 /** "buaze.com/r/slug" line printed under the QR on the card. */

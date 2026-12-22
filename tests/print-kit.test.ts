@@ -6,6 +6,7 @@ import {
   PRINT_KIT_FORMATS,
   PRINT_KIT_FORMAT_ORDER,
   escapeWifiValue,
+  kitSheets,
   printKitWordingIssue,
   qrMatrixPath,
   readPrintKit,
@@ -22,6 +23,19 @@ test('every format fits on an A4 sheet', () => {
     const m = sheetMargins(id);
     assert.ok(m.x >= 0 && m.y >= 0);
     if (id !== 'table_tent') assert.equal(f.perSheet, f.cols * f.rows);
+  }
+});
+
+test('one code fills its sheet, several are printed once each', () => {
+  assert.deepEqual(kitSheets('stand_card', 1), [[0, 0, 0, 0]]);
+  assert.deepEqual(kitSheets('table_tent', 1), [[0]]);
+  assert.deepEqual(kitSheets('stand_card', 6), [[0, 1, 2, 3], [4, 5]]);
+  assert.deepEqual(kitSheets('table_tent', 3), [[0], [1], [2]]);
+  assert.equal(kitSheets('sticker', 60).length, 5);
+  assert.deepEqual(kitSheets('check_card', 0), []);
+  for (const id of PRINT_KIT_FORMAT_ORDER) {
+    const flat = kitSheets(id, 23).flat();
+    assert.deepEqual(flat, Array.from({ length: 23 }, (_, i) => i), `${id}: every code exactly once`);
   }
 });
 

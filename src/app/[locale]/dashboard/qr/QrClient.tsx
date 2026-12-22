@@ -15,7 +15,7 @@ import {
   PulseSelect,
   Tabs,
 } from '@/components/ui';
-import { CreateQRWizard, type QRGenerationResult } from '@/components/panel/qr/CreateQRWizard';
+import { CreateQrDialog, type SavedQr } from '@/components/panel/qr/CreateQrDialog';
 import { PrintKitDialog } from '@/components/panel/qr/PrintKitDialog';
 import { QrDetailDialog } from '@/components/panel/qr/QrDetailDialog';
 import { QrPointsCard } from '@/components/panel/qr/QrPointsCard';
@@ -28,29 +28,12 @@ import {
 } from '@/components/panel/qr/qr-shared';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { copyToClipboard } from '@/lib/clipboard';
-import type { QrPerformanceDays, QrPointRow } from '@/lib/qr-performance';
+import type { QrBusiness } from '@/lib/qr-business';
+import { compareQrLabels, type QrPerformanceDays, type QrPointRow } from '@/lib/qr-performance';
 import { dedupeQrRows } from '@/lib/qr-signature';
 import { QrPointsSkeleton } from './_components/QrPointsSkeleton';
 
-interface Restaurant {
-  id: string;
-  slug: string;
-  name: string;
-  isActive?: boolean;
-  /** Workspace brand colour — wizard offers it as a "Marka" preset. */
-  primaryColor?: string | null;
-  // Forwarded to <CreateQRWizard> so the platform grid can be filtered to
-  // (sector ∩ configured URLs) instead of the legacy hardcoded 4.
-  category?: string | null;
-  googlePlaceId?: string | null;
-  yemekSepetiUrl?: string | null;
-  getirYemekUrl?: string | null;
-  trendyolYemekUrl?: string | null;
-  tripAdvisorUrl?: string | null;
-  airbnbUrl?: string | null;
-  bookingUrl?: string | null;
-  yandexUrl?: string | null;
-  externalPlatformsEnabled?: boolean;
+interface Restaurant extends QrBusiness {
   /** Public menu on + published: the print kit can add a menu QR. */
   menuEnabled?: boolean;
   menuPublished?: boolean;
@@ -63,12 +46,9 @@ export interface QrHistoryItem {
   platform: string | null;
   serviceType?: string | null;
   type?: string | null;
-  // Stage 96 — owner-chosen colour pair (NULL when classic default).
-  // Used to re-render previews + downloads with the original palette.
+  /** Colours picked for the code; null in the default black and white. */
   darkColor?: string | null;
   lightColor?: string | null;
-  /** Wave A — print/share template id selected at QR creation time. */
-  templateId?: string | null;
   createdAt: string;
   restaurantId: string;
 }
@@ -117,9 +97,9 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const locale = params.locale === 'en' ? 'en' : 'tr';
   const isTr = locale === 'tr';
   const preselected = searchParams.get('restaurantId') || searchParams.get('restaurant') || '';
-  const autoOpenWizard = searchParams.get('new') === '1';
+  const autoOpenCreate = searchParams.get('new') === '1';
   // `?kit=1` (setup checklist "Yazdır") opens the print kit for this
-  // business's QR code — or the QR wizard when it has none yet.
+  // business's QR code, or the create dialog when it has none yet.
   const autoOpenKit = searchParams.get('kit') === '1';
 
   // §40.10 server-hydration — undefined → client fetch (admin session).
@@ -145,7 +125,8 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const [notice, setNotice] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<QrHistoryItem | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [printTarget, setPrintTarget] = useState<QrHistoryItem | null>(null);
+  /** Codes in the print kit; all of one business. */
+  const [printing, setPrinting] = useState<QrHistoryItem[]>([]);
   const [detail, setDetail] = useState<{ item: QrHistoryItem; stats: QrPointRow | null } | null>(null);
 
   // The page follows the shell's business switcher (?restaurantId + the
@@ -309,19 +290,21 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const reportIds = useMemo(() => scopeIds.filter((id) => (histories[id]?.rows.length ?? 0) > 0), [scopeIds, histories]);
   const performance = useQrPerformance(reportIds, days, !pending);
 
-  // Wizard target: the active business (the switcher picks it). The
-  // all-businesses view keeps the wizard's business picker, as does a paused
+  // A new code goes to the active business (the switcher picks it). The
+  // all-businesses view keeps the dialog's business picker, as does a paused
   // active business (paused businesses cannot get new QR codes).
   const activeRestaurants = useMemo(
     () => restaurants.filter((r) => r.isActive !== false),
     [restaurants],
   );
-  const wizardRestaurants =
+  const dialogBusinesses =
     effectiveScope === 'business' && activeRestaurant && activeRestaurant.isActive !== false
       ? [activeRestaurant]
       : activeRestaurants;
-  const wizardDefaultId =
-    activeId && wizardRestaurants.some((r) => r.id === activeId) ? activeId : undefined;
+  const dialogDefaultId =
+    activeId && dialogBusinesses.some((r) => r.id === activeId) ? activeId : undefined;
+  const existingCodes = useMemo(() => Object.values(histories).flatMap((h) => h.rows), [histories]);
+  const printBusiness = printing.length > 0 ? restaurantById.get(printing[0].restaurantId) ?? null : null;
   const canCreate = restaurantsLoaded && activeRestaurants.length > 0;
   // Every business is paused — new QR codes cannot be created, so say why
   // instead of leaving a disabled button with no reason.
@@ -334,10 +317,10 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
       ? 'Your businesses are paused. Reactivate one to create new QR codes.'
       : 'Your business is paused. Reactivate it to create new QR codes.';
 
-  // Auto-open the wizard when sidebar/CTA passes `?new=1`. Strip the flag
-  // after consuming so a refresh doesn't re-open the modal.
+  // `?new=1` (top bar, setup list) opens the dialog; the flag is dropped so
+  // a refresh does not open it again.
   useEffect(() => {
-    if (!autoOpenWizard) return;
+    if (!autoOpenCreate) return;
     if (!restaurantsLoaded || !selectionReady) return;
     if (activeRestaurants.length === 0) return;
     setShowCreate(true);
@@ -346,7 +329,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [
-    autoOpenWizard,
+    autoOpenCreate,
     restaurantsLoaded,
     selectionReady,
     activeRestaurants.length,
@@ -361,7 +344,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
     if (!history || history.status === 'loading') return;
     const rows = history.rows;
     const pick = rows.find((r) => !r.tableNumber && !r.platform) ?? rows[0] ?? null;
-    if (pick) setPrintTarget(pick);
+    if (pick) setPrinting([pick]);
     else if (activeRestaurants.length > 0) setShowCreate(true);
     const next = new URLSearchParams(searchParams.toString());
     next.delete('kit');
@@ -379,39 +362,15 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
     }).catch(() => undefined);
   }, []);
 
-  const handleCreated = (result: QRGenerationResult) => {
-    const newItem: QrHistoryItem = {
-      id: `local_${Date.now()}`,
-      qrUrl: result.qrUrl,
-      tableNumber: result.tableNumber,
-      platform: result.platform,
-      serviceType: null,
-      type: 'feedback',
-      darkColor: result.darkColor,
-      lightColor: result.lightColor,
-      templateId: result.templateId,
-      createdAt: result.createdAt,
-      restaurantId: result.restaurantId,
-    };
+  const handleSaved = (restaurantId: string, rows: SavedQr[]) => {
+    const ids = new Set(rows.map((r) => r.id));
     setHistories((prev) => ({
       ...prev,
-      [result.restaurantId]: {
-        status: prev[result.restaurantId]?.status ?? 'ok',
-        rows: dedupeQrRows([newItem, ...(prev[result.restaurantId]?.rows ?? [])]),
+      [restaurantId]: {
+        status: prev[restaurantId]?.status ?? 'ok',
+        rows: dedupeQrRows([...rows, ...(prev[restaurantId]?.rows ?? []).filter((r) => !ids.has(r.id))]),
       },
     }));
-    const visible = effectiveScope === 'all' || result.restaurantId === activeId;
-    setNotice(
-      visible
-        ? isTr
-          ? 'QR kodu oluşturuldu.'
-          : 'QR code created.'
-        : isTr
-          ? `QR kodu ${result.restaurantName} için oluşturuldu.`
-          : `QR code created for ${result.restaurantName}.`,
-    );
-    // Refresh that business from the API to get the saved id.
-    window.setTimeout(() => loadHistory(result.restaurantId), 400);
   };
 
   const retryFailed = () => {
@@ -473,7 +432,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
 
   const menuItems = (item: QrHistoryItem) => (
     <>
-      <PulseMenuItem icon={<Printer size={15} />} onSelect={() => setPrintTarget(item)}>
+      <PulseMenuItem icon={<Printer size={15} />} onSelect={() => setPrinting([item])}>
         {isTr ? 'Masa kartı ve çıkartma' : 'Table cards and stickers'}
       </PulseMenuItem>
       <PulseMenuItem icon={<Download size={15} />} onSelect={() => void downloadPng(item)}>
@@ -492,6 +451,10 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
     </>
   );
 
+  // "Hepsini yazdır" needs one business: the kit carries its name and menu.
+  const printable =
+    effectiveScope === 'business' ? [...items].sort((a, b) => compareQrLabels(a.tableNumber, b.tableNumber)) : [];
+
   const showSkeleton = pending && items.length === 0;
   const loadFailed = !pending && items.length === 0 && failedIds.length > 0;
 
@@ -505,16 +468,27 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
             : 'See how many ratings each code brings and print your table cards here.'
         }
         actions={
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            disabled={!canCreate}
-            title={allPaused ? pausedText : undefined}
-            className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Plus size={16} aria-hidden="true" />
-            {isTr ? 'QR oluştur' : 'Create QR code'}
-          </button>
+          // The empty page has its own button in the middle.
+          items.length > 0 && (
+            <>
+              {printable.length > 1 && (
+                <button type="button" onClick={() => setPrinting(printable)} className="bz-btn">
+                  <Printer size={16} aria-hidden="true" />
+                  {isTr ? 'Hepsini yazdır' : 'Print all'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowCreate(true)}
+                disabled={!canCreate}
+                title={allPaused ? pausedText : undefined}
+                className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Plus size={16} aria-hidden="true" />
+                {isTr ? 'QR oluştur' : 'Create QR code'}
+              </button>
+            </>
+          )
         }
       />
 
@@ -564,7 +538,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           {multi && (
             <Tabs
               items={[
-                { id: 'business', label: isTr ? 'Bu işletme' : 'This business' },
+                { id: 'business', label: activeRestaurant?.name ?? (isTr ? 'Bu işletme' : 'This business') },
                 { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses', count: restaurants.length },
               ]}
               active={effectiveScope}
@@ -626,7 +600,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
         />
       )}
 
-      {/* No QR codes yet — "Yeni QR oluştur" sits in the header. */}
+      {/* No QR codes yet: the one button that matters. */}
       {!pending && !loadFailed && restaurants.length > 0 && items.length === 0 && (
         <EmptyState
           icon={<QrCode size={28} />}
@@ -643,8 +617,8 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
             allPaused
               ? pausedText
               : isTr
-                ? 'Bir dakikada hazır: etiketini yazın (Masa 1, Kasa), yazdırın, masaya koyun. Okutan müşteri puan verir.'
-                : 'Ready in a minute: give it a label (Table 1, Counter), print it and put it out. Customers who scan it rate you.'
+                ? 'Masalarınızın kodlarını tek seferde oluşturun, masa kartı olarak yazdırın. Okutan müşteri puan verir.'
+                : 'Create the codes of all your tables at once and print them as table cards. Customers who scan one rate you.'
           }
           action={
             allPaused ? (
@@ -671,7 +645,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           businessName={effectiveScope === 'all' ? nameOfBusiness : undefined}
           locale={locale}
           onOpen={(item, stats) => setDetail({ item, stats })}
-          onPrint={setPrintTarget}
+          onPrint={(item) => setPrinting([item])}
           menuItems={menuItems}
         />
       )}
@@ -685,56 +659,49 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           locale={locale}
           onClose={() => setDetail(null)}
           onPrint={() => {
-            setPrintTarget(detail.item);
+            setPrinting([detail.item]);
             setDetail(null);
           }}
         />
       )}
 
       {showCreate && (
-        <CreateQRWizard
-          restaurants={wizardRestaurants.map((r) => ({
-            id: r.id,
-            name: r.name,
-            slug: r.slug,
-            primaryColor: r.primaryColor ?? null,
-            category: r.category ?? null,
-            googlePlaceId: r.googlePlaceId ?? null,
-            yemekSepetiUrl: r.yemekSepetiUrl ?? null,
-            getirYemekUrl: r.getirYemekUrl ?? null,
-            trendyolYemekUrl: r.trendyolYemekUrl ?? null,
-            tripAdvisorUrl: r.tripAdvisorUrl ?? null,
-            airbnbUrl: r.airbnbUrl ?? null,
-            bookingUrl: r.bookingUrl ?? null,
-            yandexUrl: r.yandexUrl ?? null,
-            externalPlatformsEnabled: r.externalPlatformsEnabled ?? true,
-          }))}
-          defaultRestaurantId={wizardDefaultId}
+        <CreateQrDialog
+          restaurants={dialogBusinesses}
+          defaultRestaurantId={dialogDefaultId}
           locale={locale}
-          panelBase={`/${locale}/dashboard`}
+          existing={existingCodes}
+          platformsHref={(id) => `/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(id)}`}
           onClose={() => setShowCreate(false)}
-          onCreated={handleCreated}
+          onSaved={handleSaved}
+          onPrint={(_, rows) => {
+            setShowCreate(false);
+            setPrinting(rows);
+          }}
         />
       )}
 
-      {printTarget && restaurantById.get(printTarget.restaurantId) && (() => {
-        const r = restaurantById.get(printTarget.restaurantId)!;
-        return (
-          <PrintKitDialog
-            target={printTarget}
-            restaurant={{
-              id: r.id,
-              name: r.name,
-              slug: r.slug,
-              primaryColor: r.primaryColor ?? null,
-              menuAvailable: r.menuEnabled === true && r.menuPublished === true,
-            }}
-            locale={locale}
-            onClose={() => setPrintTarget(null)}
-            onPrinted={() => markPrinted(r.id)}
-          />
-        );
-      })()}
+      {printBusiness && (
+        <PrintKitDialog
+          targets={printing.map((it) => ({
+            id: it.id,
+            label: it.tableNumber || it.platform ? qrCodeName(it, locale) : null,
+            qrUrl: it.qrUrl,
+            darkColor: it.darkColor,
+            lightColor: it.lightColor,
+          }))}
+          restaurant={{
+            id: printBusiness.id,
+            name: printBusiness.name,
+            slug: printBusiness.slug,
+            primaryColor: printBusiness.primaryColor ?? null,
+            menuAvailable: printBusiness.menuEnabled === true && printBusiness.menuPublished === true,
+          }}
+          locale={locale}
+          onClose={() => setPrinting([])}
+          onPrinted={() => markPrinted(printBusiness.id)}
+        />
+      )}
 
       <ConfirmDialog
         open={!!pendingDelete}

@@ -1097,7 +1097,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
       {selectedIds.size > 0 && !showMailModal && (
         <PanelSelectionBar
           count={selectedIds.size}
-          label="SAHİP SEÇİLDİ"
+          label="sahip seçildi"
           ariaLabel="Toplu mail araç çubuğu"
           clearLabel="Seçimi temizle"
           onClear={() => setSelectedIds(new Set())}

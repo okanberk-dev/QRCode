@@ -418,8 +418,7 @@ export function BusinessGeneralSettings({
         </div>
       </SettingsCard>
 
-      {/* Phase 8c+ §38.26 — Owner-tanımlı hedef puan. Analytics 14-haftalık
-          trend chart'ında dashed line + delta to target hint için. */}
+      {/* Goal line of the rating chart on the analytics page. */}
       <SettingsCard
         icon={<Pin size={18} />}
         title={t.targetTitle}
@@ -497,11 +496,11 @@ const COPY = {
     placeId: "Google Maps / Place ID",
     placeIdHint: "Google profil URL'i veya yer (place) kimliği.",
     placeIdPlaceholder: "ChIJ... veya https://maps.app.goo.gl/...",
-    targetTitle: "Performans hedefi",
+    targetTitle: "Puan hedefi",
     targetDesc:
-      "Analitik sayfasındaki 14 haftalık trend grafiğinde hedef puan çizgisi olarak görünür. Ayarlamazsanız 4.0 endüstri ortalaması kullanılır.",
+      "Analitik sayfasındaki puan grafiğinde hedef çizgisi olarak görünür.",
     targetLabel: "Hedef ortalama puan",
-    targetHint: "1.0 – 5.0 arası (örn. 4.5). Boş bırakırsanız 4.0 kullanılır.",
+    targetHint: "1 ile 5 arası, örneğin 4,5. Boş bırakırsanız 4,0 kullanılır.",
   },
   en: {
     nameRequired: "Business name is required.",
@@ -539,11 +538,11 @@ const COPY = {
     placeId: "Google Maps / Place ID",
     placeIdHint: "Google profile URL or place ID.",
     placeIdPlaceholder: "ChIJ... or https://maps.app.goo.gl/...",
-    targetTitle: "Performance target",
+    targetTitle: "Rating goal",
     targetDesc:
-      "Shown as the target line on the 14-week Analytics trend chart. If unset, the 4.0 industry average is used.",
+      "Shown as the goal line on the rating chart of the Analytics page.",
     targetLabel: "Target average rating",
-    targetHint: "Between 1.0 and 5.0 (e.g. 4.5). Leave empty for the 4.0 fallback.",
+    targetHint: "Between 1 and 5, for example 4.5. Left empty, 4.0 is used.",
   },
 };
 

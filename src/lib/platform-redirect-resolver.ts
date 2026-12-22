@@ -171,6 +171,26 @@ function isUsable(
   return { url };
 }
 
+/** Every review provider, in the order lists show them. */
+export const REVIEW_PROVIDERS = [
+  'google',
+  'yemeksepeti',
+  'getir',
+  'trendyol_go',
+  'tripadvisor',
+  'airbnb',
+  'booking',
+  'yandex',
+  'yelp',
+  'foursquare',
+] as const satisfies readonly RedirectProvider[];
+
+/** Review pages a QR code can be pinned to: link saved, switched on, allowed for the business. */
+export function usableReviewProviders(restaurant: ResolveRestaurantInput): RedirectProvider[] {
+  const now = new Date();
+  return REVIEW_PROVIDERS.filter((provider) => isUsable(provider, restaurant, undefined, 24, now) !== null);
+}
+
 /**
  * Belirli bir public review akışı için en uygun redirect platformunu seçer.
  * Saf fonksiyon — DB çağrısı yok, deterministik. `latestChecks` boş ise
@@ -233,19 +253,7 @@ export function resolveBestRedirectPlatform(opts: ResolveOptions): ResolveOutput
   // 4. Any active — sektör listesinde yoksa bile (restoran kategorisi
   //    dışındaki platformlar). Owner specific bir platform doldurmuş ama
   //    sector whitelist dışındaysa onu bile kullan, hiç yönlendirememekten iyi.
-  const allProviders: RedirectProvider[] = [
-    'google',
-    'yemeksepeti',
-    'getir',
-    'trendyol_go',
-    'tripadvisor',
-    'airbnb',
-    'booking',
-    'yandex',
-    'yelp',
-    'foursquare',
-  ];
-  for (const provider of allProviders) {
+  for (const provider of REVIEW_PROVIDERS) {
     if (triedProviders.has(provider)) continue;
     const usable = isUsable(provider, restaurant, latestChecks, brokenWindowHours, now);
     if (usable) {

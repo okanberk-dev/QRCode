@@ -1306,9 +1306,14 @@
     --pn-share-track: #E6E6E6;
   }
   :root:has(.bz-panel) .bz-card { background: #F6F6F6; border-radius: 24px; }
+  /* Dialogs and menus stay white here, so what sits on them is grey as on
+     the desktop: without this every grey tile in a sheet turned invisible. */
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) { --color-pn-canvas: #F6F6F6; }
+  :root:has(.bz-panel) [role="dialog"] .bz-card { --color-pn-canvas: #FFFFFF; }
   /* White sheets (menus, dialogs) keep grey secondary buttons; grey cards
      get white ones; a white card nested in a grey card goes back to grey. */
-  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .bz-tab) { background: #F6F6F6; }
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) .bz-tab:not([aria-selected="true"]) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-card .bz-card { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card .pn-row { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #FFFFFF; }
