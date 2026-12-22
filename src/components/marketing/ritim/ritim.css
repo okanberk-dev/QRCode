@@ -401,6 +401,14 @@ main [id] { scroll-margin-top: 96px; }
 .rt-rows h3, .rt-rows dt { font-family: var(--rt-font-display); font-weight: 500; font-size: 19px; line-height: 26px; color: var(--rt-ink-900); }
 .rt-rows p, .rt-rows dd { font-size: 16px; line-height: 26px; color: var(--rt-ink-700); }
 .rt-rows--stack > li, .rt-rows--stack > div { grid-template-columns: 1fr; }
+/* Sözlük: terim, tanım ve ilgili sayfa. Bağlantıyla gelinen terim çizgiyle işaretlenir. */
+.rt-terms { border-bottom: 1px solid var(--rt-line); }
+.rt-terms > div { border-top: 1px solid var(--rt-line); padding: 26px 0 28px; scroll-margin-top: 112px; }
+.rt-terms > :first-child { border-top-color: var(--rt-ink-900); }
+.rt-terms dfn { font-family: var(--rt-font-display); font-style: normal; font-weight: 500; font-size: 22px; line-height: 30px; letter-spacing: -0.012em; color: var(--rt-ink-900); }
+.rt-terms > div:target dfn { text-decoration: underline; text-decoration-color: var(--rt-brand-300); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.rt-terms dd p { margin-top: 10px; max-width: 68ch; font-size: 17px; line-height: 28px; color: var(--rt-ink-700); text-wrap: pretty; }
+.rt-terms dd .rt-link-arrow { margin-top: 12px; }
 /* Sıralı adımlar: numara + metin */
 .rt-ol { display: grid; width: 100%; counter-reset: rt-ol; }
 .rt-ol > li { counter-increment: rt-ol; display: grid; grid-template-columns: 36px 1fr; gap: 12px; border-top: 1px solid var(--rt-line); padding: 16px 0; font-size: 18px; line-height: 28px; }

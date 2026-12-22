@@ -118,6 +118,7 @@ export default async function MarketingFooter({ locale, newsletter = true }: Mar
         { label: 'Blog', href: `${base}/blog` },
         { label: isTr ? 'Yardım merkezi' : 'Help center', href: `${base}/help` },
         { label: isTr ? 'SSS' : 'FAQ', href: `${base}/faq` },
+        { label: isTr ? 'Sözlük' : 'Glossary', href: `${base}/glossary` },
       ],
     },
     {

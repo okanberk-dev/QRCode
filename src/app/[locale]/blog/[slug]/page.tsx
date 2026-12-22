@@ -84,7 +84,11 @@ export async function generateMetadata(
     alternates: {
       canonical: `${SITE_URL}/${lang}/blog/${slug}`,
       languages,
-      types: { 'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml` },
+      types: {
+        'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml`,
+        // Plain copy for AI systems (src/app/md).
+        'text/markdown': `${SITE_URL}/${lang}/blog/${slug}.md`,
+      },
     },
     robots: {
       index: true,

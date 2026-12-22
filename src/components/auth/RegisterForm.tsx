@@ -15,6 +15,7 @@ import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
 import { readNextParam, withNext } from '@/lib/safe-next';
 import { signupTouchForRegister } from '@/lib/signup-source';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 import { BUTTON_DARK, BUTTON_LINE, CHECKBOX, FIELD, GoogleIcon, LABEL, OrDivider, TEXT_LINK } from './auth-ui';
 
 /** One consent line: the tick box and its sentence. */
@@ -482,6 +483,9 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
             ? (isTr ? 'Hesabı oluştur ve katıl' : 'Create account and join')
             : (isTr ? '14 gün ücretsiz deneyin' : 'Start your 14-day free trial')}
       </button>
+      {inviteToken ? null : (
+        <p className="-mt-2 text-[15px] leading-[1.5] text-[#525252]">{TRIAL_FACTS[locale].slice(1).join('. ')}.</p>
+      )}
 
       <p className="text-[16px] leading-[1.6] text-[#525252]">
         {isTr ? 'Hesabınız var mı?' : 'Already have an account?'}{' '}

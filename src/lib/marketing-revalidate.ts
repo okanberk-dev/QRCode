@@ -39,6 +39,9 @@ export function revalidateBlog(slug?: string): void {
     revalidatePath('/en/blog');
     revalidatePath('/tr/blog/rss.xml');
     revalidatePath('/en/blog/rss.xml');
+    revalidatePath('/llms-full.txt');
+    revalidatePath('/tr/llms-full.txt');
+    revalidatePath('/md/[locale]/[section]/[slug]', 'page');
     if (slug) {
       revalidatePath(`/tr/blog/${slug}`);
       revalidatePath(`/en/blog/${slug}`);
@@ -114,6 +117,8 @@ export function revalidatePricing(): void {
     revalidatePath('/[locale]/compare', 'page');
     // /llms.txt prints plan, extra-business and module prices.
     revalidatePath('/llms.txt');
+    revalidatePath('/llms-full.txt');
+    revalidatePath('/tr/llms-full.txt');
   } catch (error) {
     console.error('[revalidatePricing]', error);
   }

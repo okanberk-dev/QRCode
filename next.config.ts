@@ -148,8 +148,18 @@ const nextConfig: NextConfig = {
       ? [{ source: '/:path((?!api/health|api/maintenance|_next/).*)', destination: '/api/maintenance' }]
       : [];
 
+    // Markdown copies of articles for AI systems: /tr/blog/<slug>.md →
+    // src/app/md (a route segment cannot match part of a path segment).
+    const markdownCopies = [
+      { source: '/:locale(tr|en)/:section(blog|help)/:slug([a-z0-9-]+).md', destination: '/md/:locale/:section/:slug' },
+    ];
+
     // §56 — Google reviews widget: query options → cached (ISR) path variant.
-    return { beforeFiles: [...maintenance, ...embedGoogleRewrites()], afterFiles: firebaseProxy, fallback: [] };
+    return {
+      beforeFiles: [...maintenance, ...embedGoogleRewrites(), ...markdownCopies],
+      afterFiles: firebaseProxy,
+      fallback: [],
+    };
   },
 
   // 301 redirects to preserve link equity when public-facing slugs are renamed.

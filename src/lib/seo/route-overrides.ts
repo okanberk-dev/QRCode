@@ -39,6 +39,8 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
   contact: { priority: 0.8, changefreq: 'monthly' },
   press: { priority: 0.7, changefreq: 'monthly' },
   faq: { priority: 0.8, changefreq: 'monthly' },
+  // Short definitions for "… nedir" questions (DefinedTermSet).
+  glossary: { priority: 0.7, changefreq: 'monthly' },
   'how-it-works': { priority: 0.8, changefreq: 'monthly' },
   features: { priority: 0.85, changefreq: 'monthly' },
   'features/pulse-ai': { priority: 0.8, changefreq: 'monthly' },

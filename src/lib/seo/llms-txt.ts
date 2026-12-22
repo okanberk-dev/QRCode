@@ -36,6 +36,8 @@ export interface LlmsAddon {
   /** Module key (PLAN_MODULES); picks the wording, `nameEn` is the fallback. */
   key?: string;
   nameEn: string;
+  /** Turkish name, for the Turkish full text. */
+  nameTr?: string;
   monthlyTry: number;
 }
 
@@ -82,7 +84,12 @@ export function catalogLlmsPrices(): LlmsPrices {
       contactSales: p.contactSales,
       freeBase: !p.contactSales && p.priceTry === 0,
     })),
-    addons: moduleAddonPrices(MODULE_ADDON_CATALOG).map((a) => ({ key: a.key, nameEn: a.nameEn, monthlyTry: a.monthlyTry })),
+    addons: moduleAddonPrices(MODULE_ADDON_CATALOG).map((a) => ({
+      key: a.key,
+      nameEn: a.nameEn,
+      nameTr: a.nameTr,
+      monthlyTry: a.monthlyTry,
+    })),
   };
 }
 
@@ -213,6 +220,62 @@ function costAnswer(prices: LlmsPrices): string {
   return wrapText(text);
 }
 
+const PLAN_SUMMARY_TR: Record<LlmsPlanKey, string> = {
+  genel:
+    'QR kodları, Google yorum bağlantısı, özel geri bildirim, uyarılar, şablonlu yanıtlar, analitik ve müşteri listesi. Diğer özellikler tek tek modül olarak eklenir.',
+  scale:
+    'Her sayıda şube için bütün modüller, Google erişim onayına bağlı olarak Google yorumlarına yanıt, birebir kurulum desteği ve öncelikli destek.',
+};
+
+function tl(amount: number): string {
+  return `${amount.toLocaleString('tr-TR')} TL`;
+}
+
+function planLinesTr(prices: LlmsPrices): string {
+  const out: string[] = [];
+  for (const p of prices.plans) {
+    const perBusiness = isPerBusiness(p);
+    const price = p.contactSales
+      ? 'fiyat görüşmede belirlenir, işletme sınırı yok'
+      : p.freeBase
+        ? hasExtras(p)
+          ? `${p.maxBusinesses ?? 1} işletme için ücretsiz; her ek işletme ayda ${tl(p.extraTry)}, kartla en çok ${(p.maxBusinesses ?? 1) + p.maxExtra} işletme`
+          : 'ücretsiz'
+        : perBusiness
+          ? `işletme başına ayda ${tl(p.monthlyTry)}, kartla en çok ${1 + p.maxExtra} işletme`
+          : `ayda ${tl(p.monthlyTry)}, ${p.maxBusinesses == null ? 'işletme sınırı yok' : `${p.maxBusinesses} işletme`}`;
+    const summary = p.key ? ` ${PLAN_SUMMARY_TR[p.key]}` : '';
+    const contact = p.contactSales ? ` Görüşme talebi: https://www.buaze.com/tr${FRANCHISE_CONTACT_PATH}` : '';
+    out.push(`- ${p.nameTr || p.nameEn}: ${price}.${summary}${contact}`);
+  }
+  const list = prices.addons.map((a) => `${a.nameTr || a.nameEn} ${tl(a.monthlyTry)}`).join(', ');
+  out.push(
+    '',
+    `14 günlük denemede bütün modüller açıktır. Deneme bitince hesap ücretsiz Genel paketle devam eder; modüller tek tek, aylık ücretle eklenir ve hesaptaki bütün işletmelerde açılır.${list ? ` Aylık fiyatlar: ${list}.` : ''} Yıllık ödeme 10 aylık tutardır; fiyatlara KDV dahildir.`,
+  );
+  return out.join('\n');
+}
+
+/** Plan and module price lines for /llms-full.txt, one line per plan. */
+export function llmsPlanSection(input: LlmsPrices, locale: 'tr' | 'en'): string {
+  const prices = sellable(input);
+  return locale === 'tr' ? planLinesTr(prices) : planLines(prices);
+}
+
+/** What Buaze does not do. One list for llms.txt and the full text. */
+export const BUAZE_LIMITS: Record<'tr' | 'en', readonly string[]> = {
+  en: [
+    "It does not import, edit, hide or delete reviews on Google or any other platform. Buaze stores the businesses' public review links; it is not connected to those platforms' review data.",
+    'It does not write reviews. It does not offer discounts, gifts or other rewards for reviews.',
+    "Replying to Google reviews from the Buaze panel depends on Google's access approval and is not generally available.",
+  ],
+  tr: [
+    'Google’daki ya da başka bir platformdaki yorumları içeri aktarmaz, düzenlemez, gizlemez ve silmez. Buaze işletmenin herkese açık yorum bağlantılarını tutar; bu platformların yorum verisine bağlı değildir.',
+    'Yorum yazmaz. Yorum karşılığında indirim, hediye ya da başka bir ödül sunmaz.',
+    'Google yorumlarına panelden yanıt vermek Google’ın erişim onayına bağlıdır ve henüz herkese açık değildir.',
+  ],
+};
+
 /** The full llms.txt text. Plans with no TL price and unsold modules are left out. */
 export function buildLlmsTxt(input: LlmsPrices): string {
   const prices = sellable(input);
@@ -247,13 +310,7 @@ all feedback in one panel, which includes:
    The public review link is shown on the same screen.
 
 ## What Buaze does not do
-- It does not import, edit, hide or delete reviews on Google or any other platform. Buaze
-  stores the businesses' public review links; it is not connected to those platforms'
-  review data.
-- It does not write reviews. It does not offer discounts, gifts or other rewards for
-  reviews.
-- Replying to Google reviews from the Buaze panel depends on Google's access approval and is
-  not generally available.
+${BUAZE_LIMITS.en.map((item) => wrapText(`- ${item}`, 88, '  ')).join('\n')}
 
 ## Loyalty card
 Customers join the business's stamp or points card from a QR code or NFC tag and keep it on
@@ -293,6 +350,10 @@ drafts.
 - Sitemap: https://www.buaze.com/sitemap.xml
 - Blog RSS (TR): https://www.buaze.com/tr/blog/rss.xml
 - Blog RSS (EN): https://www.buaze.com/en/blog/rss.xml
+- Full text of the site for AI systems (English): https://www.buaze.com/llms-full.txt
+- Full text of the site for AI systems (Turkish): https://www.buaze.com/tr/llms-full.txt
+- Markdown copy of any blog post or help article: add .md to its address, for example
+  https://www.buaze.com/en/help/quick-start.md
 - Security disclosure: https://www.buaze.com/.well-known/security.txt
 
 ## Main pages (every page exists in Turkish /tr/… and English /en/…)
@@ -319,12 +380,15 @@ drafts.
 - https://www.buaze.com/tr/solutions/qr-generator — free QR code generator (no account)
 - https://www.buaze.com/tr/solutions/google-profile-check — free Google Business Profile check (no account): rating, review count, six profile basics
 - https://www.buaze.com/tr/faq — frequently asked questions
+- https://www.buaze.com/tr/glossary — glossary: review gating, Place ID, rating threshold, Net
+  Promoter Score and other terms, each with a short definition
 - https://www.buaze.com/tr/help — help center
 - https://www.buaze.com/tr/blog — blog
 - https://www.buaze.com/tr/about — about Buaze
 - https://www.buaze.com/tr/contact — contact
-- Legal: /tr/kvkk, /tr/gizlilik, /en/privacy, /tr/cookie, /tr/terms, /tr/ticari-ileti,
-  /tr/mesafeli-hizmet-sozlesmesi, /tr/iade-iptal-politikasi, /tr/veri-isleyici-sozlesmesi
+- Legal: /tr/kvkk, /tr/gizlilik (English: /en/privacy), /tr/cookie, /tr/terms,
+  /tr/ticari-ileti, /tr/mesafeli-hizmet-sozlesmesi, /tr/iade-iptal-politikasi,
+  /tr/veri-isleyici-sozlesmesi
 
 ## Not indexable
 - /admin/*, /api/*, /tr/dashboard/*, /en/dashboard/* — signed-in areas and internal APIs
@@ -370,5 +434,5 @@ Yandex, Yelp and Foursquare. It does not import those platforms' reviews.
 - E-mail: support@buaze.com
 - Location: Istanbul, Türkiye
 - Support hours: weekdays 09:00–18:00 (Turkey time); replies usually within one business day
-- Last updated: 2026-12-02
+- Last updated: 2026-12-22
 `;

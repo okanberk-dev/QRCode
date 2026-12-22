@@ -62,8 +62,12 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       modifiedTime: article.updatedAt.toISOString(),
       images: [{ ...ogImage(lang, `/help/category/${article.category}`), alt: article.title }],
     },
-    // Only advertise the other language when that guide really exists.
-    ...(hasOther ? {} : { alternates: { canonical: `/${lang}/help/${slug}` } }),
+    alternates: {
+      // Only advertise the other language when that guide really exists.
+      ...(hasOther ? meta.alternates : { canonical: `/${lang}/help/${slug}` }),
+      // Plain copy for AI systems (src/app/md).
+      types: { 'text/markdown': `/${lang}/help/${slug}.md` },
+    },
   };
 }
 
