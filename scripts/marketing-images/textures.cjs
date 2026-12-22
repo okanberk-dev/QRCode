@@ -1,4 +1,5 @@
-const { chromium } = require('playwright'); const QR = require('/workspace/QRCode/node_modules/qrcode'); const fs = require('fs');
+const REPO = process.env.REPO || require('path').resolve(__dirname, '../..');
+const { chromium } = require('playwright'); const QR = require(REPO + '/node_modules/qrcode'); const fs = require('fs');
 const EN = process.env.IMG_LANG === 'en'; const out = __dirname + (EN ? '/tex-en' : '/tex'); fs.mkdirSync(out, { recursive: true });
 const qr = (dark = '#0A0A0A', light = '#0000') => QR.toString('Örnek QR kart. Kendi kartınızı Buaze panelinden oluşturursunuz.', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark, light: light === '#0000' ? '#ffffff00' : light } });
 const LOGO = (fg, ac) => `<svg viewBox="0 0 64 64" fill="none"><path d="M10 14 Q10 8 16 8 L48 8 Q54 8 54 14 L54 36 Q54 42 48 42 L30 42 L22 52 L22 42 L16 42 Q10 42 10 36 Z" stroke="${fg}" stroke-width="3.4" stroke-linejoin="round"/><path d="M15 26 L22 26 L25 18 L30 34 L34 22 L38 28 L49 28" stroke="${fg}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="10" r="5" fill="${ac}"/></svg>`;

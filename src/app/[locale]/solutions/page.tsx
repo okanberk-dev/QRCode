@@ -10,7 +10,7 @@ import {
 } from '@/components/marketing/FeaturePageLayout';
 import { LinkCards, PhotoHero, PulseSteps, SitePhoto } from '@/components/marketing/ritim/blocks';
 import { SECTOR_IMAGE } from '@/components/marketing/ritim/media';
-import { TRIAL_FACTS } from '@/lib/company-constants';
+import { trialFactsLine } from '@/lib/company-constants';
 import { SECTOR_COUNT } from '@/lib/related-solutions';
 import { SECTOR_PLATFORMS } from '@/lib/sector-platforms';
 import { buildPageGraph, buildPageMetadata, itemListNode, pageUrl } from '@/lib/seo/page';
@@ -280,7 +280,7 @@ export default async function SolutionsHubPage({ params }: { params: Promise<{ l
             {copy.secondary}
           </a>
         </div>
-        <p className="rt-t-sm rt-t-muted">{TRIAL_FACTS[locale].join(' · ')}</p>
+        <p className="rt-t-sm rt-t-muted">{trialFactsLine(locale)}</p>
       </PhotoHero>
 
       {/* Every sector page (RELATED_SOLUTIONS_LIST) */}

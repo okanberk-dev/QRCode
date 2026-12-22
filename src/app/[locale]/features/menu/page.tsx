@@ -115,7 +115,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       facts: {
         title: 'QR Menü bir bakışta',
         items: [
-          { value: '4 foto / PDF', label: 'Fotoğraftan kurulum' },
+          { value: '4', label: 'Fotoğraftan kurulumda tek seferde okunan en çok kare (ya da 8 sayfalık PDF)' },
           { value: '12', label: 'Ürün rozeti' },
           { value: '12', label: 'Alerjen etiketi' },
           { value: 'PNG + SVG', label: 'Menü QR kodu biçimleri' },
@@ -243,7 +243,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     facts: {
       title: 'QR Menu at a glance',
       items: [
-        { value: '4 photos / PDF', label: 'Set up from a photo' },
+        { value: '4', label: 'Photos read at once when you set up from a photo (or an 8-page PDF)' },
         { value: '12', label: 'Item badges' },
         { value: '12', label: 'Allergen labels' },
         { value: 'PNG + SVG', label: 'Menu QR code formats' },

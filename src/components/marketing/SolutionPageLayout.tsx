@@ -10,6 +10,7 @@ import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildSolutionSchema } from '@/lib/solution-schema';
 import RelatedGuides from '@/components/marketing/RelatedGuides';
 import { SECTOR_GUIDES } from '@/lib/related-guides';
+import { trialFactsLine } from '@/lib/company-constants';
 import { getRelatedSolutions, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SECTOR_PLATFORMS, type SectorKey } from '@/lib/sector-platforms';
 import { templatesForSector, type SurveyTemplateId } from '@/lib/survey-templates';
@@ -135,7 +136,6 @@ const SURVEY_TEMPLATE_BLURB: Record<SurveyTemplateId, { tr: string; en: string }
 const SHARED = {
   tr: {
     solutions: 'Çözümler',
-    facts: '14 gün ücretsiz · Kredi kartı gerekmez · Otomatik çekim yok',
     primary: 'Ücretsiz deneyin',
     secondary: 'Nasıl çalıştığını görün',
     platformsListLabel: 'Bu sektörde panelin gösterdiği yorum platformları',
@@ -174,7 +174,6 @@ const SHARED = {
   },
   en: {
     solutions: 'Solutions',
-    facts: '14 days free · No credit card · No automatic charge',
     primary: 'Start free trial',
     secondary: 'See how it works',
     platformsListLabel: 'Review platforms the panel shows for this industry',
@@ -263,7 +262,7 @@ export default function SolutionPageLayout({ locale, slug, sector, content, scen
               {shared.secondary}
             </a>
           </div>
-          <p className="rt-t-sm rt-t-muted">{shared.facts}</p>
+          <p className="rt-t-sm rt-t-muted">{trialFactsLine(locale)}</p>
         </PhotoHero>
 
         {/* 2 · How it works */}

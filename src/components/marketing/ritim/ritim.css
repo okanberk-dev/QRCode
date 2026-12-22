@@ -512,6 +512,7 @@ main [id] { scroll-margin-top: 96px; }
 .rt-hint { font-size: 14px; line-height: 21px; color: var(--rt-ink-500); }
 .rt-input { width: 100%; min-height: 52px; padding: 13px 18px; border-radius: 14px; border: 1px solid var(--rt-line-2); background: #fff; font-family: var(--rt-font-ui); font-size: 16px; line-height: 24px; color: var(--rt-ink-900); transition: border-color var(--rt-dur-fast) var(--rt-ease), box-shadow var(--rt-dur-fast) var(--rt-ease); }
 .rt-input::placeholder { color: #8a8a8a; }
+select.rt-input { appearance: none; padding-right: 46px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 18px; }
 .rt-input:hover { border-color: var(--rt-line-3); }
 .rt-input:focus { outline: none; border-color: var(--rt-ink-900); box-shadow: 0 0 0 3px var(--rt-brand-300); }
 .rt-input[aria-invalid="true"] { border-color: #dc2626; }
@@ -772,7 +773,7 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-capture input { height: 58px; padding-right: 24px; }
   .rt-capture .rt-btn { position: static; width: 100%; margin-top: 12px; min-height: 56px; }
   .rt-section-head { flex-direction: column; align-items: flex-start; margin-bottom: 36px; gap: 24px; }
-  .rt-segmented { gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .rt-segmented { position: relative; gap: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .rt-segmented::-webkit-scrollbar { display: none; }
   .rt-segmented button { padding: 10px 18px; white-space: nowrap; }
   .rt-page-head { padding-block: 36px 32px; }
@@ -793,7 +794,8 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-bleed { padding-top: 12px; }
   .rt-bleed__media { grid-column: 1 / 4; height: auto; aspect-ratio: 5 / 4; border-radius: 0; }
   /* Telefonda kartlar tek sırada kaydırılır, dört uzun kart alt alta gelmez. */
-  .rt-cards, .rt-cards--2, .rt-cards--3 { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--rt-gutter); margin-inline: calc(-1 * var(--rt-gutter)); padding: 0 var(--rt-gutter) 4px; scrollbar-width: none; }
+  /* relative: gizli (sr-only) yazılar da kayan satırın içinde kalsın, sayfayı genişletmesin */
+  .rt-cards, .rt-cards--2, .rt-cards--3 { position: relative; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--rt-gutter); margin-inline: calc(-1 * var(--rt-gutter)); padding: 0 var(--rt-gutter) 4px; scrollbar-width: none; }
   .rt-cards::-webkit-scrollbar { display: none; }
   .rt-cards > * { scroll-snap-align: start; }
   .rt-cards--stack { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-auto-columns: auto; gap: 40px; overflow: visible; margin-inline: 0; padding: 0; }

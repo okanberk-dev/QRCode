@@ -55,12 +55,12 @@ const COPY = {
     monthly: 'Aylık',
     yearly: 'Yıllık',
     perMonth: '/ay',
-    vatIncluded: ' · KDV dahil',
+    vatIncluded: ', KDV dahil',
     free: 'Ücretsiz',
     recommended: 'Çoğu işletme için',
     trial: '14 gün ücretsiz deneyin',
     subscribe: 'Kartla öde',
-    continuePlan: (price: string) => `Bu paketle devam et · ${price}`,
+    continuePlan: (price: string) => `Bu paketle devam et, ${price}`,
     yearlyContact: 'Yıllık ödeme için bize yazın',
     contactFallback: 'Bize yazın',
     toPanel: 'Panele dönün',
@@ -81,7 +81,7 @@ const COPY = {
       '14 günlük denemede bu modüller de açıktır. Deneme bitince bu pakette olmayanı seçip paketle birlikte ödersiniz.',
     addonsHintTrialOwner:
       'Denemenizde bu modüller de açık. Deneme sırasında ödeme yaparsanız modüllerin hepsi deneme sonuna kadar açık kalır; paketiniz ve seçtiğiniz ek modüller deneme bitince başlar.',
-    addonChip: (name: string, price: string) => `${name} · ${price}/ay`,
+    addonChip: (name: string, price: string) => `${name}, ${price}/ay`,
     freeBaseIncluded: (price: string, max: number) => `1 işletme ücretsiz. Ek işletme: ${price}/ay (en çok +${max}).`,
     freeBasePick: 'Modül ya da işletme seçin',
     freeBasePickNote: 'Genel paket ücretsizdir; yalnız seçtiğiniz modüller ve ek işletmeler ödenir.',
@@ -119,12 +119,12 @@ const COPY = {
     monthly: 'Monthly',
     yearly: 'Yearly',
     perMonth: '/mo',
-    vatIncluded: ' · VAT included',
+    vatIncluded: ', VAT included',
     free: 'Free',
     recommended: 'For most businesses',
     trial: 'Start 14-day free trial',
     subscribe: 'Pay by card',
-    continuePlan: (price: string) => `Continue with this plan · ${price}`,
+    continuePlan: (price: string) => `Continue with this plan, ${price}`,
     yearlyContact: 'Contact us for yearly billing',
     contactFallback: 'Contact us',
     toPanel: 'Back to your panel',
@@ -147,7 +147,7 @@ const COPY = {
       'These modules are also on during the 14-day trial. After it, pick the ones this plan does not include and pay for them with the plan.',
     addonsHintTrialOwner:
       'These modules are on in your trial. If you pay during the trial, every module stays on until the trial ends; your plan and the add-ons you pick start when it ends.',
-    addonChip: (name: string, price: string) => `${name} · ${price}/mo`,
+    addonChip: (name: string, price: string) => `${name}, ${price}/mo`,
     freeBaseIncluded: (price: string, max: number) => `1 business free. Extra business: ${price}/mo (up to +${max}).`,
     freeBasePick: 'Pick a module or a business',
     freeBasePickNote: 'The General plan is free; you pay only for the modules and extra businesses you pick.',
@@ -556,7 +556,7 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                   </p>
                   {billing === 'monthly' && hasMonthlyDiscount ? (
                     <p className="rt-hint mt-3">
-                      {p.discount.label ? `${p.discount.label} · ` : ''}
+                      {p.discount.label ? `${p.discount.label}, ` : ''}
                       {copy.listPrice}:{' '}
                       <span className="line-through">
                         {fmt(listMonthly(p))}
@@ -735,7 +735,7 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                       {checkoutReady ? (
                         <>
                           <a href={checkoutHref} rel="nofollow" className="rt-btn rt-btn--block rt-btn--outline">
-                            {copy.subscribe} · {formatTry(checkoutTry as number, locale)}
+                            {copy.subscribe}, {formatTry(checkoutTry as number, locale)}
                           </a>
                           {preInfo}
                         </>

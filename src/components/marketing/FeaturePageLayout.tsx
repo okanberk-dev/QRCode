@@ -8,7 +8,7 @@ import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
-import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
+import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS, trialFactsLine } from '@/lib/company-constants';
 import { getActivePlans } from '@/lib/subscription-plans';
 import { SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { moduleAddonPrices } from '@/lib/module-addons';
@@ -443,7 +443,7 @@ export default function FeaturePageLayout({
             {copy.secondary.label}
           </Link>
         </div>
-        <p className="rt-t-sm rt-t-muted">{shared.ctaFacts.join(' · ')}</p>
+        <p className="rt-t-sm rt-t-muted">{trialFactsLine(locale)}</p>
       </PhotoHero>
 
       {/* 2 · Definition */}

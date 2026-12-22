@@ -201,6 +201,25 @@ export default async function LocaleLayout({
       address: company.postalAddress,
       areaServed: 'TR',
       foundingDate: '2026',
+      // The subjects the site actually covers (feature pages, glossary).
+      knowsAbout:
+        locale === 'tr'
+          ? [
+              'QR kodla müşteri geri bildirimi',
+              'Google yorum yönetimi',
+              'Online itibar yönetimi',
+              'QR menü',
+              'Dijital sadakat kartı',
+              'Müşteri memnuniyeti anketi',
+            ]
+          : [
+              'QR code customer feedback',
+              'Google review management',
+              'Online reputation management',
+              'QR code menus',
+              'Digital loyalty cards',
+              'Customer satisfaction surveys',
+            ],
     },
     {
       '@context': 'https://schema.org',

@@ -205,9 +205,9 @@ def sektor_paket():
 # ================= PAGES
 @sc
 def esit_baglanti():
-    world('studio_small_09',.12,.50); table(board(),4,4,r=.01)
+    world('studio_small_09',.12,.24); sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80)
     for i in range(5): x=(i-2)*.098; e=stand(card('esit-%d'%(i+1),w=.082,ratio=1200/900,t=.0018,r=.005),ink(.45),w=.070,d=.030,h=.014,lean=9); put(e,(x,.016*abs(i-2)**1.5*.35,0),(0,0,-(i-2)*4))
-    area((-1.0,-.75,.9),(0,0,.05),.16,30,(1,.97,.92)); area((1.0,.0,.9),(0,0,0),.8,3,(.88,.94,1)); cam((-.07,-.84,.262),(.0,0,.050),58,5.6,focus=(0,0,.05)); return dict(size=W43)
+    area((-1.0,-.75,.9),(0,0,.05),.16,34,(1,.97,.92)); area((1.0,.0,.9),(0,0,0),.8,3,(.88,.94,1)); cam((-.07,-.98,.235),(.0,0,.062),56,5.6,focus=(0,0,.05)); return dict(size=W43)
 @sc
 def dort_yontem():
     world('white_studio_05',.80,.50); table(oak(.8,.98,90),3,3,r=.01); curl('form',.148,1754/1240,(-.150,.018,.0002),-7,amp=.004); curl('paper-lines',.205,1240/1754,(.012,.066,.0004),5,amp=.003); flat('sticker',.070,1,(.012,-.062,0),-8,r=.006); phone_flat('home',(.148,-.008,0),8,es=.92); put(pen(M('bl',lambda:mat('bl',(.02,.05,.25,1),.3)),white(),.14),(-.120,-.070,.0044),(0,0,38))
@@ -224,7 +224,7 @@ def hakkimizda():
     area((-.7,-.6,.8),(0,0,.05),.22,14,(1,.99,.96)); area((.8,-.2,.5),(0,0,.05),.5,4); cam((-.05,-.52,.150),(.0,0,.046),70,4,focus=(0,0,.05)); return dict(size=W43)
 @sc
 def olumsuz_yorum():
-    world('studio_small_09',.12,.45); table(board(),4,4,r=.01)
+    world('studio_small_09',.12,.45); sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80)
     def bub(m,w,h,t,stars,sm,flip=1):
         r=min(w,h)*.26; pts=rr(w,h,r,14); tail=[(flip*-w*.16,-h/2),(flip*-w*.33,-h/2-h*.20),(flip*-w*.33,-h/2)]; q=[]; done=False
         for i,p in enumerate(pts):
@@ -265,14 +265,14 @@ def bos_stand():
     spot((-.35,-.50,.85),(.0,0,.02),power=20,ang=22,blend=.9,col=(1,.93,.84),rad=.05); area((.8,.40,.45),(0,0,.05),.35,6,(1,.80,.58)); cam((.05,-.46,.170),(.0,0,.032),52,2.0,focus=(0,-.02,.02)); return dict(size=W43)
 @sc
 def zarf():
-    world('studio_small_09',.12,.50); w=sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80); W,H,T=.158,.106,.007; k=mat('envm',(.012,.012,.0125,1),.5,coat=.15,bump=.15,bscale=900); b=slab('env',W,H,T,.004,k,bevel=.0022,seg=5); f=slab('flap',W,H,.0030,.002,k,bevel=.0013,seg=4,pts=[(-W/2+.003,H/2-.002),(-.012,-.010),(-.006,-.0145),(.006,-.0145),(.012,-.010),(W/2-.003,H/2-.002)]); f.location=(0,0,T-.0003); se=put(lathe('seal',[(0,0),(.0135,0),(.0156,.0012),(.0152,.0036),(.0132,.0046),(.0108,.0036),(0,.0036)],lime(.35,.4),64,2),(0,-.008,T+.0022))
+    world('studio_small_09',.12,.24); w=sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80); W,H,T=.158,.106,.007; k=mat('envm',(.0065,.0065,.0068,1),.46,coat=.10,bump=.12,bscale=900); b=slab('env',W,H,T,.004,k,bevel=.0022,seg=5); f=slab('flap',W,H,.0030,.002,k,bevel=.0013,seg=4,pts=[(-W/2+.003,H/2-.002),(-.012,-.010),(-.006,-.0145),(.006,-.0145),(.012,-.010),(W/2-.003,H/2-.002)]); f.location=(0,0,T-.0003); se=put(lathe('seal',[(0,0),(.0135,0),(.0156,.0012),(.0152,.0036),(.0132,.0046),(.0108,.0036),(0,.0036)],lime(.35,.4),64,2),(0,-.008,T+.0022))
     st=[]; 
     for j in range(10): a=math.radians(90+36*j); q=.0068 if j%2==0 else .0030; st.append((q*math.cos(a),q*math.sin(a)))
     sr=put(slab('sr',.01,.01,.0014,.001,ink(.4),bevel=.0004,pts=st),(0,-.008,T+.0054)); e=empty('zr',kids=[b,f,se,sr]); e.rotation_euler=(math.radians(64),0,math.radians(-18)); e.location=(0,.0,.0490)
-    area((-.9,-.6,.8),(0,0,.04),.13,24,(1,.97,.92)); area((.5,-.5,.5),(0,0,.05),.3,5); area((.9,.2,.7),(0,0,.04),.7,4); cam((-.02,-.50,.16),(.0,0,.046),64,4,focus=(0,-.02,.05)); return dict(size=W43)
+    area((-.9,-.35,.8),(0,0,.04),.13,15,(1,.97,.92)); area((.9,.35,.7),(0,0,.04),.7,3.2,(.9,.95,1)); cam((-.02,-.50,.16),(.0,0,.046),64,4,focus=(0,-.02,.05)); return dict(size=W43)
 @sc
 def zaman():
-    world('studio_small_09',.12,.48); table(board(),4,4,r=.01); R0=.062; b=lathe('ck',[(0,-.014),(R0-.003,-.014),(R0,-.011),(R0,.011),(R0-.003,.014),(R0-.0065,.014),(R0-.0065,.010),(0,.010)],ink(.38),128,2); fc=lathe('cf',[(0,.0102),(R0-.0068,.0102)],white(.6),96,0); ks=[b,fc]
+    world('studio_small_09',.12,.48); sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80); R0=.062; b=lathe('ck',[(0,-.014),(R0-.003,-.014),(R0,-.011),(R0,.011),(R0-.003,.014),(R0-.0065,.014),(R0-.0065,.010),(0,.010)],ink(.38),128,2); fc=lathe('cf',[(0,.0102),(R0-.0068,.0102)],white(.6),96,0); ks=[b,fc]
     n=40; a0,a1=90,90-138; pts=[(0,0)]+[((R0-.011)*math.cos(math.radians(a0+(a1-a0)*i/n)),(R0-.011)*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]; ks.append(put(slab('wd',.1,.1,.0012,.001,lime(.45),bevel=.0003,pts=pts[::-1]),(0,0,.0103)))
     for i in range(12): a=math.radians(30*i); ks.append(put(slab('tk',.0016 if i%3 else .0028,.0068,.0008,.0006,ink(.4),bevel=.0002),((R0-.0115)*math.sin(a),(R0-.0115)*math.cos(a),.0113),(0,0,-30*i)))
     for L,wd,a,z in ((.034,.0036,0,.0122),(.045,.0026,138,.0134)): h=slab('hn',wd,L,.0011,wd*.4,ink(.4),bevel=.0003); q=empty('hq',kids=[h]); h.location=(0,L/2-.005,0); q.rotation_euler=(0,0,math.radians(-a)); q.location=(0,0,z); ks.append(q)

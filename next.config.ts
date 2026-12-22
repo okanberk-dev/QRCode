@@ -31,7 +31,7 @@ function isMaintenanceBuild(): boolean {
 // (including crawlers without the header) -> /tr/... (TR is the primary locale, x-default).
 // Only an explicit allow-list: /api, /admin, /dashboard, /r, /menu, /s, /embed stay untouched.
 const LOCALE_LESS_SEGMENTS = [
-  'about', 'blog', 'careers', 'compare', 'contact', 'cookie', 'faq', 'features',
+  'about', 'blog', 'careers', 'compare', 'contact', 'cookie', 'faq', 'features', 'glossary',
   'google-compliance', 'help', 'how-it-works', 'integrations', 'press', 'pricing', 'roi',
   'solutions', 'vs', 'kvkk', 'terms', 'ticari-ileti', 'kullanim-sozlesmesi',
   'mesafeli-hizmet-sozlesmesi', 'iade-iptal-politikasi', 'veri-isleyici-sozlesmesi',
@@ -42,6 +42,12 @@ const LOCALE_LESS_ALIASES: Record<string, [string, string]> = {
   iletisim: ['contact', 'contact'],
   fiyatlandirma: ['pricing', 'pricing'],
   hakkimizda: ['about', 'about'],
+  ozellikler: ['features', 'features'],
+  cozumler: ['solutions', 'solutions'],
+  'nasil-calisir': ['how-it-works', 'how-it-works'],
+  yardim: ['help', 'help'],
+  sozluk: ['glossary', 'glossary'],
+  sss: ['faq', 'faq'],
   gizlilik: ['gizlilik', 'privacy'],
   privacy: ['gizlilik', 'privacy'],
 };

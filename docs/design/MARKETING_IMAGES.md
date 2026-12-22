@@ -1,69 +1,84 @@
 # Pazarlama sitesi görselleri
 
-Tüm fotoğraflar **Unsplash** ücretsiz stok görselleridir (çoğu tasarım paketi
-`ritim-pos-paketi` ile geldi; `qr-telefon`, `musteri-telefon`, `menu-telefon`
-2026-11-28'de eklendi). Unsplash Lisansı ticari kullanıma izin verir,
-atıf zorunlu değildir; görselleri olduğu gibi satmak ya da benzer bir stok
-hizmeti kurmak yasaktır: https://unsplash.com/license
+Sitede stok fotoğraf yok. Görseller Buaze'nin kendi kartlarını ve ekranlarını
+gösterir: baskı kitinden çıkan QR kartı, müşterinin gördüğü puan ekranı, panel,
+sadakat kartı. Hepsi örnek veriyle ("Örnek Kafe") ve aynı ışık anlayışıyla
+Blender'da çizildi. Üretim betikleri: `scripts/marketing-images/` (README orada).
 
-Referans sitenin (Toast) fotoğrafları, logoları ve videoları **kullanılmamıştır**.
+2026-12-22'ye kadar kullanılan 45 Unsplash fotoğrafı kaldırıldı: aynı kareler
+başka sitelerde de vardı ve hiçbiri ürünü göstermiyordu. Git geçmişinde duruyorlar.
 
-## Değiştirme
+## Kurallar
 
-1. Yeni görseli `public/images/site/` altına **aynı dosya adıyla** kaydedin; tüm sayfalarda değişir.
-2. JPG, genişlik en fazla 2000 px, kalite %70–80. Sayfa `next/image` ile boyutlandırıp WebP/AVIF'e çevirir.
-3. Görselde başka bir markanın logosu, tabelası ya da cihaz logosu görünmemeli.
-4. Video eklemek için `src/components/marketing/ritim/media.ts` → `SITE_VIDEOS` (bkz. `MARKETING_DESIGN.md` §8).
+1. Görsel ürünü ya da ürünün kullanıldığı anı gösterir; dekor için görsel eklenmez.
+2. İşletme ve kişi adları örnek olduğu belli adlardır ("Örnek Kafe", "Sample Café"). Başka bir firmanın logosu, tabelası, ambalajı görünmez.
+3. QR'ların içeriği "örnek kart" metnidir; okutulunca bir siteye gitmez.
+4. Üstünde okunur yazı olan görselin İngilizcesi de olur (`public/images/site/en/`, kayıtta `en: true`).
+5. Her görselin alt metni `src/components/marketing/ritim/media.ts`'te bir kez yazılır; sayfa, site haritası ve yapılandırılmış veri aynı metni kullanır.
+6. JPG, kalite 82; sayfada `next/image` / `SitePhoto` ile boyutlandırılır.
 
-## Liste
+## Kayıt ve kullanım
 
-| Dosya | Boyut | Kaynak |
-|---|---|---|
-| `ai-panel.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1551288049-bebda4e38f71) |
-| `bar.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1514933651103-005eec06c04b) |
-| `burger.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1571091718767-18b5b1457add) |
-| `destek-ekip.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1600880292203-757bb62b4baf) |
-| `dograma.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1551218808-94e220e084d2) |
-| `donanim-tablet.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1556740758-90de374c12ad) |
-| `entegrasyon.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1460925895917-afdab827c52f) |
-| `fine-dining.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1414235077428-338989a2e8c0) |
-| `grup-yemek.jpg` | 1200×1200 | [Unsplash](https://images.unsplash.com/photo-1528605248644-14dd04022da1) |
-| `hero-sef.jpg` | 2000×1083 | [Unsplash](https://images.unsplash.com/photo-1577219491135-ce391730fb2c) |
-| `kafe-bahce.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1600093463592-8e36ae95ef56) |
-| `kafe-ic.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1521017432531-fbd92d768814) |
-| `kafe-sayac.jpg` | 1400×1000 | [Unsplash](https://images.unsplash.com/photo-1453614512568-c4024d13c247) |
-| `kafe.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1554118811-1e0d58224f24) |
-| `kahvalti.jpg` | 1200×1200 | [Unsplash](https://images.unsplash.com/photo-1424847651672-bf20a4b0982b) |
-| `kahve-tost.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1495474472287-4d71bcdd2085) |
-| `kahve.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1509042239860-f550ce710b93) |
-| `market.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1580913428735-bd3c269d6a82) |
-| `masa-ustten.jpg` | 1200×1200 | [Unsplash](https://images.unsplash.com/photo-1466978913421-dad2ebd01d17) |
-| `menu-telefon.jpg` | 1600×2399 | [Unsplash](https://images.unsplash.com/photo-1601972599720-36938d4ecd31) |
-| `misafirler.jpg` | 1800×1200 | [Unsplash](https://images.unsplash.com/photo-1592861956120-e524fc739696) |
-| `musteri-telefon.jpg` | 1600×1067 | [Unsplash](https://images.unsplash.com/photo-1512428559087-560fa5ceab42) |
-| `mutfak-ekip.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1428515613728-6b4607e44363) |
-| `mutfak-pisirme.jpg` | 1400×1000 | [Unsplash](https://images.unsplash.com/photo-1556910103-1c02745aae4d) |
-| `odeme-kart.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1563013544-824ae1b704d3) |
-| `online-siparis.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1563986768609-322da13575f3) |
-| `pazarlama-misafir.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1533777857889-4be7c70b33f7) |
-| `pizza.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1574071318508-1cdbab80d002) |
-| `pos-kasa.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1556740738-b6a63e27c4df) |
-| `qr-telefon.jpg` | 1600×1067 | [Unsplash](https://images.unsplash.com/photo-1595079676339-1534801ad6cf) |
-| `restoran-aksam.jpg` | 2000×1167 | [Unsplash](https://images.unsplash.com/photo-1590846406792-0adc7f938f1d) |
-| `restoran-aydinlik.jpg` | 2000×1200 | [Unsplash](https://images.unsplash.com/photo-1555396273-367ea4eb4db5) |
-| `restoran-ic.jpg` | 2000×1167 | [Unsplash](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4) |
-| `restoran-masalar.jpg` | 1400×1100 | [Unsplash](https://images.unsplash.com/photo-1552566626-52f8b828add9) |
-| `restoran-yesil.jpg` | 1400×1100 | [Unsplash](https://images.unsplash.com/photo-1537047902294-62a40c20a6ae) |
-| `sef-alev.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf) |
-| `sef-portre.jpg` | 1200×1400 | [Unsplash](https://images.unsplash.com/photo-1581299894007-aaa50297cf16) |
-| `sushi.jpg` | 800×950 | [Unsplash](https://images.unsplash.com/photo-1579871494447-9811cf80d66c) |
-| `tabak-et.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1600891964092-4316c288032e) |
-| `tako.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1611250188496-e966043a0629) |
-| `yemek-flatlay.jpg` | 1200×900 | [Unsplash](https://images.unsplash.com/photo-1504674900247-0877df9cc836) |
-| `yemek-tabak.jpg` | 1000×800 | [Unsplash](https://images.unsplash.com/photo-1573225342350-16731dd9bf3d) |
-| `otel-lobi.jpg` | 1600×1067 | [Unsplash](https://images.unsplash.com/photo-1782890790046-2aefb0b503cb) (Maverick Frame) — otel sektör sayfası |
-| `klinik.jpg` | 1600×1200 | [Unsplash](https://images.unsplash.com/photo-1777355340892-6b580febd693) (Harold Hisona) — sağlık sektör sayfası |
-| `kuafor.jpg` | 1600×1068 | [Unsplash](https://images.unsplash.com/photo-1562322140-8baeececf3df) — güzellik salonu sektör sayfası |
+Kayıt: `SITE_IMAGES` (`media.ts`). Özellik ve sektör sayfalarının görselleri
+`FEATURE_IMAGE` ve `SECTOR_IMAGE`'dan gelir.
+
+| Dosya | Boyut | Ne gösterir | Nerede |
+|---|---|---|---|
+| `masa-karti-kafe.jpg` + EN | 2400×1500 | Akşam restoranında ahşap masanın üzerinde QR kodlu puan kartı ve yanında yıldız verme ekranı açık bir telefon | Basın sayfası, paylaşım görseli |
+| `masa-karti-kafe-dikey.jpg` + EN | 1200×1800 | Restoran masasında QR kodlu puan kartı ve yıldız verme ekranı açık telefon | Ana sayfa hero, "Nasıl çalışır" 1. adım, Özellikler sayfası |
+| `kapanis.jpg` + EN | 2400×1200 | Boşalmış restoranda masanın üzerinde duran siyah QR puan kartı | Ana sayfa kapanış paneli |
+| `qr-seti.jpg` + EN | 1600×1200 | Buaze baskı kitinden çıkan QR kodlu masa üçgeni, masa kartı, çıkartmalar ve adisyon kartı | QR kodları özelliği, Nasıl çalışır, ücretsiz QR oluşturucu |
+| `yorum-telefon.jpg` + EN | 1600×1200 | Kahve fincanı ve kalemin yanında, Buaze geri bildirim kutusu açık bir telefon | Yorum yönetimi özelliği, "Nasıl çalışır" adımı |
+| `bildirim-telefon.jpg` + EN | 1600×1200 | Kilit ekranında iki yıldızlık geri bildirim bildirimi görünen telefon | "Nasıl çalışır" adımı (düşük puan bildirimi) |
+| `google-profil.jpg` | 1600×1200 | Beyaz sokak maketinde limon yeşili konum iğnesiyle işaretlenmiş siyah dükkân | Google yorumları özelliği |
+| `google-profil-2.jpg` | 1600×1200 | Sokak maketinde önden görünen siyah dükkân ve üzerindeki konum iğnesi | Ücretsiz Google profil analizi |
+| `pulse-ai-taslak.jpg` + EN | 1600×1200 | Güneş alan masada, üzerinde kalem ve not kâğıdı duran basılı yanıt taslağı | Pulse AI özelliği, sözlük paylaşım görseli |
+| `analitik-bloklar.jpg` | 1600×1200 | Siyah ve limon yeşili bloklardan yapılmış, yükselen çizgili sütun grafik | Analitik özelliği, fiyat paylaşım görseli |
+| `qr-menu.jpg` + EN | 1600×1200 | Kruvasan ve sütlü kahvenin arasında, dijital QR menü açık bir telefon | Dijital QR menü özelliği |
+| `sadakat-karti.jpg` + EN | 1600×1200 | Kafe tezgâhında damgaları dolan dijital sadakat kartı açık bir telefon, QR kart ve NFC etiketi | Sadakat kartı özelliği |
+| `anket-telefon.jpg` + EN | 1600×1200 | Saksı çiçeği ve kahvenin arasında, kısa müşteri anketi açık bir telefon | Anket özelliği |
+| `denetim-listesi.jpg` + EN | 1600×1200 | Paslanmaz tezgâhta, maddeleri işaretlenmiş günlük açılış kontrol listesi | Denetim Merkezi özelliği |
+| `subeler-maket.jpg` | 1600×1200 | Limon yeşili tenteli üç şube maketi ve önlerinden geçen nabız çizgisi | Çok şubeli işletmeler özelliği |
+| `sektor-restoran.jpg` + EN | 1600×1200 | Restoran masasında tabak, su bardağı ve limonların yanında QR kodlu puan kartı | Restoranlar ve kafeler |
+| `sektor-otel.jpg` + EN | 1600×1200 | Otel odasında, oda kartı ve vazonun yanında “Konaklamanızı puanlayın” yazan QR kart | Oteller |
+| `sektor-klinik.jpg` + EN | 1600×1200 | Klinik danışma bankosunda saksı ve gözlüğün yanında beyaz QR puan kartı | Sağlık klinikleri |
+| `sektor-kuafor.jpg` + EN | 1600×1200 | Kuaför tezgâhında bakım şişelerinin yanında siyah QR puan kartı, arkada berber koltuğu | Güzellik salonları |
+| `sektor-magaza.jpg` + EN | 1600×1200 | Mağaza kasasında ödeme cihazı ve alışveriş çantasının yanında QR puan kartı | Perakende mağazalar |
+| `sektor-paket.jpg` + EN | 1600×1200 | Üzerinde “Siparişinizi puanlayın” QR çıkartması olan paket servis çantası | Paket servis |
+| `esit-baglanti.jpg` + EN | 1600×1200 | Bir yıldızdan beş yıldıza beş kart; hepsinde aynı “Herkese açık yorum yaz” düğmesi var | Google uyumu sayfası (her puanda aynı bağlantı) |
+| `dort-yontem.jpg` + EN | 1600×1200 | Ahşap masada kâğıt anket formu, basılı tablo, QR çıkartması ve Buaze paneli açık telefon | Karşılaştırma sayfası (kâğıt form, tablo, tek QR, Buaze) |
+| `adisyon-kabi.jpg` + EN | 1600×1200 | Adisyon kabında fişin üzerinde duran QR kodlu “Yemeğiniz nasıldı?” kartı | "Nasıl çalışır" adımı, Çözümler sayfası |
+| `hakkimizda.jpg` | 1600×1200 | Limon yeşili zeminde üç boyutlu Buaze logosu: içinde nabız çizgisi olan yorum balonu | Hakkımızda |
+| `olumsuz-yorum.jpg` | 1600×1200 | İki yıldızlı siyah ve beş yıldızlı limon yeşili iki yorum balonu | Blog kapağı |
+| `yorum-linki.jpg` | 1600×1200 | Ortasında tek bir limon yeşili halka olan siyah zincir | Blog kapağı ve blog paylaşım görseli |
+| `cok-platform.jpg` | 1600×1200 | On küçük kutuya ince kablolarla bağlanan limon yeşili Buaze kutusu | Platform bağlantıları, Entegrasyonlar |
+| `bos-stand.jpg` | 1600×1200 | Masada içinde kart olmayan ahşap kart standı | 404 ve hata sayfaları |
+| `zarf.jpg` | 1600×1200 | Limon yeşili mühürlü siyah zarf | İletişim |
+| `zaman.jpg` | 1600×1200 | Bir dilimi limon yeşiliyle işaretlenmiş siyah masa saati ve yanında üç blok | Zaman kazancı hesaplayıcı (ROI) |
+
+Yeni bir görsel eklemek: `scenes.py`'ye sahne → `render.sh <ad>` → `SITE_IMAGES`'a
+kayıt → `node scripts/generate-page-facts.mjs`.
+
+## Paylaşım görselleri
+
+`public/images/og/{tr,en}/<sayfa>.jpg` (1200×630): solda sayfanın kendi başlığı,
+sağda görseli. `node scripts/generate-og-images.mjs <çalışan site>` sayfaların
+H1'ini okuyup hepsini yeniden üretir; başlık ya da görsel değişince çalıştırın.
+Hangi sayfada özel görsel olduğu `src/lib/seo/og-images.generated.json`'da durur;
+olmayan sayfa (hukuki metinler) site genelindeki görseli kullanır. Blog yazıları
+kapak fotoğrafını paylaşır.
+
+## 3B kaynaklar (Poly Haven, CC0)
+
+Model, ışık ve dokular [Poly Haven](https://polyhaven.com/license) kütüphanesinden,
+CC0 lisansıyla (atıf gerekmez, ticari kullanım serbest).
+
+- Işık (HDRI): brown_photostudio_02, comfy_cafe, decor_shop, hospital_room, hotel_room, kiara_interior, photo_studio_loft_hall, relax_inn_seaview_suite, studio_small_09, warm_bar, warm_restaurant, warm_restaurant_night, white_studio_05
+- Model: BarberShopChair_01, clipboard, croissant, food_lime_01, lemon, potted_plant_04, round_spectacles, wooden_bowl_01, wooden_cutting_board
+- Doku: black_oak_veneer, brown_leather, smoked_walnut_veneer, terrazzo_tiles, walnut_veneer, white_oak_veneer, white_plaster_02
+
+Kart standı, telefon, fincan, tabak, kalem, POS cihazı, poşet, bina maketi ve
+zincir betiklerde bizim çizdiğimiz parçalardır.
 
 ## Platform logoları (`public/platforms/*.svg`)
 

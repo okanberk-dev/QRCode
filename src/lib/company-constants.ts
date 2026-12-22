@@ -30,7 +30,9 @@ export const TRIAL_FACTS = {
   en: ['14-day free trial', 'No credit card required', 'No automatic charge'],
 } as const;
 
-/** One-line version of TRIAL_FACTS for CTA captions. */
+/** TRIAL_FACTS as one sentence for the line under a sign-up button. */
 export function trialFactsLine(locale: 'tr' | 'en'): string {
-  return TRIAL_FACTS[locale].join(' · ');
+  return TRIAL_FACTS[locale]
+    .map((fact, i) => (i === 0 ? fact : fact.charAt(0).toLocaleLowerCase(locale) + fact.slice(1)))
+    .join(', ');
 }
