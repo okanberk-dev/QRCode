@@ -7,8 +7,10 @@ import {
   dayForScan,
   distanceMeters,
   doorState,
+  readShiftFlags,
   durationText,
   historyAfterChange,
+  historyAfterReturn,
   hoursOn,
   isDayKey,
   isEasyCode,
@@ -20,6 +22,7 @@ import {
   periodRange,
   readHoursHistory,
   readWeekHours,
+  sharedPhones,
   shortStaffName,
   weekHoursJson,
   weekStartOf,
@@ -215,6 +218,18 @@ describe('the report', () => {
     assert.deepEqual(r.days.map((d) => d.state), ['off', 'off', 'absent', 'absent', 'off', 'off', 'off']);
   });
 
+  test('someone who comes back is not absent for the time they were away', () => {
+    const own: WeekHours = [{ start: 600, end: 960 }, ...Array.from({ length: 6 }, () => null)];
+    const source: HoursSource = { hours: own, history: [] };
+    const history = historyAfterReturn(source, '2026-12-08', '2026-12-22');
+    const back: HoursSource = { hours: own, history };
+    assert.deepEqual(hoursOn('2026-12-07', back, plain(DAY)), { start: 600, end: 960 }, 'before leaving: own hours');
+    assert.equal(hoursOn('2026-12-14', back, plain(DAY)), null, 'away: nothing expected, not the business hours');
+    assert.deepEqual(hoursOn('2026-12-28', back, plain(DAY)), { start: 600, end: 960 });
+    // Back the next day: nothing to remember.
+    assert.deepEqual(historyAfterReturn(source, '2026-12-21', '2026-12-22'), []);
+  });
+
   test('a night shift is one day, late at 17:20', () => {
     const [r] = report({
       staff: [{ id: 'a', startedOn: '2026-12-01', endedOn: null, hours: plain(NIGHT) }],
@@ -260,6 +275,32 @@ describe('the door', () => {
     assert.deepEqual(doorState(open, at('2026-12-21', '22:00')), { kind: 'in', since: open.inAt, ask: true });
     assert.deepEqual(doorState(open, at('2026-12-22', '08:55')), { kind: 'out' });
     assert.deepEqual(doorState({ ...open, outAt: at('2026-12-21', '18:00') }, at('2026-12-21', '18:01')), { kind: 'out' });
+  });
+
+  test('coming in again closes the question of the forgotten way out', () => {
+    // Sunday 20:00 without a way out, back on Monday 08:55: Sunday is "missing", not "inside".
+    const sunday = { ...shift('a', '2026-12-20', at('2026-12-20', '20:00'), null), flags: ['no_out'] };
+    const monday = shift('a', '2026-12-21', at('2026-12-21', '08:55'), null);
+    assert.deepEqual(doorState(sunday, at('2026-12-21', '08:56')), { kind: 'out' });
+    const [r] = report({ from: '2026-12-20', to: '2026-12-21', shifts: [sunday, monday], now: at('2026-12-21', '09:00') });
+    assert.deepEqual(r.days.map((d) => d.state), ['missing_out', 'inside']);
+    assert.deepEqual(readShiftFlags(['no_out', 'x', 'new_phone']), ['new_phone', 'no_out']);
+  });
+
+  test('one phone used for two people on one day is pointed out, on both of them', () => {
+    const scan = (staffId: string, day: string, inDeviceId: string | null, outDeviceId: string | null) => ({ staffId, day, inDeviceId, outDeviceId });
+    const shared = sharedPhones([
+      scan('a', '2026-12-21', 'p1', 'p1'),
+      scan('b', '2026-12-21', 'p2', 'p1'),
+      scan('c', '2026-12-21', 'p3', null),
+      // The same phone another day is a new owner, not a shared phone.
+      scan('c', '2026-12-22', 'p1', 'p1'),
+      scan('d', '2026-12-22', null, null),
+    ]);
+    assert.deepEqual([...shared.entries()].sort(), [
+      ['a|2026-12-21', ['b']],
+      ['b|2026-12-21', ['a']],
+    ]);
   });
 
   test('distance: the error margin helps a little, a vague position does not open the door', () => {

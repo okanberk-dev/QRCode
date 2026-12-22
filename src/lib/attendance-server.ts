@@ -1,0 +1,753 @@
+/**
+ * Staff hours — database operations (CLAUDE.md §68). Rules live in
+ * `attendance.ts`, door secrets in `attendance-door.ts`.
+ *
+ * A scan locks the person's row first: two taps at the same moment (or the
+ * phone and the door screen) are handled one after the other, and a tap that
+ * is repeated because the answer got lost gives the same answer instead of a
+ * second record.
+ */
+import { randomInt } from 'node:crypto';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import type { PanelActor } from '@/lib/auth';
+import { canWriteRestaurant, getTeamMemberRole } from '@/lib/panel-access';
+import { dayKeyInZone, zonedDayStart } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { SITE_URL } from '@/lib/site';
+import {
+  ATTENDANCE_LIMITS,
+  DEFAULT_WEEK_HOURS,
+  buildReport,
+  dayForScan,
+  doorState,
+  historyAfterChange,
+  historyAfterReturn,
+  hoursOn,
+  newStaffCode,
+  readHoursHistory,
+  readShiftFlags,
+  readWeekHours,
+  sameWeekHours,
+  sharedPhones,
+  weekHoursJson,
+  weekStartOf,
+  type DoorState,
+  type HoursSource,
+  type HoursVersion,
+  type LeaveKind,
+  type ShiftFlag,
+  type StaffLine,
+  type StaffReport,
+  type WeekHours,
+} from '@/lib/attendance';
+import { newDoorKey } from '@/lib/attendance-door';
+
+export type AttendanceErrorCode =
+  | 'NOT_SET_UP'
+  | 'STAFF_GONE'
+  | 'ALREADY_IN'
+  | 'NOT_IN'
+  | 'CODE_TAKEN'
+  | 'TOO_MANY_STAFF'
+  | 'OVERLAP'
+  | 'IN_FUTURE'
+  | 'BAD_TIMES'
+  | 'ALREADY_OPEN'
+  | 'NOT_FOUND';
+
+const STATUS: Record<AttendanceErrorCode, number> = {
+  NOT_SET_UP: 409,
+  STAFF_GONE: 404,
+  ALREADY_IN: 409,
+  NOT_IN: 409,
+  CODE_TAKEN: 409,
+  TOO_MANY_STAFF: 400,
+  OVERLAP: 409,
+  IN_FUTURE: 400,
+  BAD_TIMES: 400,
+  ALREADY_OPEN: 409,
+  NOT_FOUND: 404,
+};
+
+export class AttendanceError extends Error {
+  readonly status: number;
+  constructor(readonly code: AttendanceErrorCode, readonly data: Record<string, unknown> = {}) {
+    super(code);
+    this.name = 'AttendanceError';
+    this.status = STATUS[code];
+  }
+}
+
+// ─── access ───────────────────────────────────────────────────────────────
+
+/**
+ * Colleagues' hours are personal data: only the owner, team owners /
+ * managers and admins see this module. Team members with the `staff` or
+ * `viewer` role see their own hours on their phone, like everyone else.
+ */
+export async function canManageAttendance(actor: PanelActor, restaurantId: string): Promise<boolean> {
+  if (!(await canWriteRestaurant(actor, restaurantId))) return false;
+  if (actor.role !== 'team_member') return true;
+  const role = await getTeamMemberRole(actor);
+  return role === 'owner' || role === 'manager';
+}
+
+// ─── settings ─────────────────────────────────────────────────────────────
+
+export const ATTENDANCE_SETTINGS_SELECT = {
+  restaurantId: true,
+  isActive: true,
+  doorKey: true,
+  doorMode: true,
+  screenKey: true,
+  keypad: true,
+  geoCheck: true,
+  latitude: true,
+  longitude: true,
+  radiusMeters: true,
+  graceMinutes: true,
+  hours: true,
+  hoursHistory: true,
+  weeklyReport: true,
+  createdAt: true,
+} satisfies Prisma.AttendanceSettingsSelect;
+
+type SettingsRow = Prisma.AttendanceSettingsGetPayload<{ select: typeof ATTENDANCE_SETTINGS_SELECT }>;
+
+export type DoorMode = 'print' | 'screen';
+
+export interface AttendanceSettingsView {
+  restaurantId: string;
+  isActive: boolean;
+  doorKey: string;
+  doorMode: DoorMode;
+  screenKey: string;
+  keypad: boolean;
+  geoCheck: boolean;
+  place: { lat: number; lng: number } | null;
+  radiusMeters: number;
+  graceMinutes: number;
+  hours: HoursSource & { hours: WeekHours };
+  weeklyReport: boolean;
+  createdAt: Date;
+}
+
+export function toSettingsView(row: SettingsRow): AttendanceSettingsView {
+  const place = row.latitude != null && row.longitude != null ? { lat: row.latitude, lng: row.longitude } : null;
+  return {
+    restaurantId: row.restaurantId,
+    isActive: row.isActive,
+    doorKey: row.doorKey,
+    doorMode: row.doorMode === 'screen' ? 'screen' : 'print',
+    screenKey: row.screenKey,
+    keypad: row.keypad,
+    // Without a place there is nothing to compare with.
+    geoCheck: row.geoCheck && place !== null,
+    place,
+    radiusMeters: row.radiusMeters,
+    graceMinutes: row.graceMinutes,
+    hours: { hours: readWeekHours(row.hours) ?? DEFAULT_WEEK_HOURS, history: readHoursHistory(row.hoursHistory) },
+    weeklyReport: row.weeklyReport,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function loadAttendanceSettings(restaurantId: string): Promise<AttendanceSettingsView | null> {
+  const row = await prisma.attendanceSettings.findUnique({ where: { restaurantId }, select: ATTENDANCE_SETTINGS_SELECT });
+  return row ? toSettingsView(row) : null;
+}
+
+const historyJson = (history: readonly HoursVersion[]): Prisma.InputJsonValue =>
+  history.map((entry) => ({ until: entry.until, hours: entry.hours ? weekHoursJson(entry.hours) : null })) as Prisma.InputJsonValue;
+
+const weekJson = (hours: WeekHours): Prisma.InputJsonValue => weekHoursJson(hours) as Prisma.InputJsonValue;
+
+export interface SettingsPatch {
+  hours?: WeekHours;
+  graceMinutes?: number;
+  weeklyReport?: boolean;
+  isActive?: boolean;
+  doorMode?: DoorMode;
+  keypad?: boolean;
+  geoCheck?: boolean;
+  place?: { lat: number; lng: number } | null;
+  radiusMeters?: number;
+}
+
+/** Creates the settings on the first save (the setup wizard), else changes only what was sent. */
+export async function saveAttendanceSettings(restaurantId: string, patch: SettingsPatch, now: Date = new Date()): Promise<AttendanceSettingsView> {
+  const today = dayKeyInZone(now, resolveDisplayTimeZone());
+  const row = await prisma.$transaction(async (tx) => {
+    const existing = await tx.attendanceSettings.findUnique({ where: { restaurantId }, select: ATTENDANCE_SETTINGS_SELECT });
+    const data = {
+      ...(patch.graceMinutes !== undefined ? { graceMinutes: patch.graceMinutes } : {}),
+      ...(patch.weeklyReport !== undefined ? { weeklyReport: patch.weeklyReport } : {}),
+      ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
+      ...(patch.doorMode !== undefined ? { doorMode: patch.doorMode } : {}),
+      ...(patch.keypad !== undefined ? { keypad: patch.keypad } : {}),
+      ...(patch.geoCheck !== undefined ? { geoCheck: patch.geoCheck } : {}),
+      ...(patch.place !== undefined ? { latitude: patch.place?.lat ?? null, longitude: patch.place?.lng ?? null } : {}),
+      ...(patch.radiusMeters !== undefined ? { radiusMeters: patch.radiusMeters } : {}),
+    };
+    if (!existing) {
+      return tx.attendanceSettings.create({
+        data: {
+          restaurantId,
+          doorKey: newDoorKey(),
+          screenKey: newDoorKey(),
+          hours: weekJson(patch.hours ?? DEFAULT_WEEK_HOURS),
+          ...data,
+        },
+        select: ATTENDANCE_SETTINGS_SELECT,
+      });
+    }
+    const current = toSettingsView(existing);
+    const hours =
+      patch.hours && !sameWeekHours(patch.hours, current.hours.hours)
+        ? {
+            hours: weekJson(patch.hours),
+            hoursHistory: historyJson(
+              historyAfterChange(current.hours, today, dayKeyInZone(current.createdAt, resolveDisplayTimeZone())),
+            ),
+          }
+        : {};
+    return tx.attendanceSettings.update({ where: { restaurantId }, data: { ...data, ...hours }, select: ATTENDANCE_SETTINGS_SELECT });
+  });
+  return toSettingsView(row);
+}
+
+/** New secret for the printed code or the door screen: the old one stops working at once. */
+export async function renewDoorKey(restaurantId: string, which: 'door' | 'screen'): Promise<AttendanceSettingsView> {
+  const { count } = await prisma.attendanceSettings.updateMany({
+    where: { restaurantId },
+    data: which === 'door' ? { doorKey: newDoorKey() } : { screenKey: newDoorKey() },
+  });
+  const settings = count > 0 ? await loadAttendanceSettings(restaurantId) : null;
+  if (!settings) throw new AttendanceError('NOT_SET_UP');
+  return settings;
+}
+
+/** What the printed code opens. */
+export function doorUrl(slug: string, doorKey: string): string {
+  return `${SITE_URL}/mesai/${slug}?k=${doorKey}`;
+}
+
+/** What the tablet at the door opens. */
+export function screenUrl(slug: string, screenKey: string): string {
+  return `${SITE_URL}/mesai/${slug}/ekran?k=${screenKey}`;
+}
+
+// ─── staff ────────────────────────────────────────────────────────────────
+
+export const STAFF_SELECT = {
+  id: true,
+  name: true,
+  title: true,
+  phone: true,
+  code: true,
+  hours: true,
+  hoursHistory: true,
+  startedOn: true,
+  endedOn: true,
+  archivedAt: true,
+  createdAt: true,
+} satisfies Prisma.StaffMemberSelect;
+
+type StaffRow = Prisma.StaffMemberGetPayload<{ select: typeof STAFF_SELECT }>;
+
+export interface StaffView {
+  id: string;
+  name: string;
+  title: string | null;
+  phone: string | null;
+  code: string;
+  hours: HoursSource;
+  startedOn: string;
+  endedOn: string | null;
+  archived: boolean;
+}
+
+export function toStaffView(row: StaffRow): StaffView {
+  return {
+    id: row.id,
+    name: row.name,
+    title: row.title,
+    phone: row.phone,
+    code: row.code,
+    hours: { hours: readWeekHours(row.hours), history: readHoursHistory(row.hoursHistory) },
+    startedOn: row.startedOn,
+    endedOn: row.endedOn,
+    archived: row.archivedAt !== null,
+  };
+}
+
+export async function loadStaff(restaurantId: string): Promise<StaffView[]> {
+  const rows = await prisma.staffMember.findMany({ where: { restaurantId }, select: STAFF_SELECT, orderBy: { createdAt: 'asc' } });
+  return sortStaff(rows.map(toStaffView));
+}
+
+const BY_NAME = new Intl.Collator('tr', { sensitivity: 'base' });
+
+/** People who work here by name, then the ones who left. */
+export function sortStaff(staff: StaffView[]): StaffView[] {
+  return [...staff].sort((a, b) => Number(a.archived) - Number(b.archived) || BY_NAME.compare(a.name, b.name));
+}
+
+const random = () => randomInt(0, 1_000_000_000) / 1_000_000_000;
+
+export interface NewStaff extends StaffLine {
+  phone?: string | null;
+}
+
+/** Adds people and gives each one a free number. */
+export async function addStaff(restaurantId: string, people: readonly NewStaff[], now: Date = new Date()): Promise<StaffView[]> {
+  const startedOn = dayKeyInZone(now, resolveDisplayTimeZone());
+  const rows = await prisma.$transaction(async (tx) => {
+    // The settings row is the business's lock: two managers adding people at once get different numbers.
+    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "attendance_settings" WHERE "restaurant_id" = ${restaurantId} FOR UPDATE`;
+    if (locked.length === 0) throw new AttendanceError('NOT_SET_UP');
+    const existing = await tx.staffMember.findMany({ where: { restaurantId }, select: { code: true, archivedAt: true } });
+    if (existing.filter((s) => s.archivedAt === null).length + people.length > ATTENDANCE_LIMITS.staffMax) {
+      throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
+    }
+    const taken = new Set(existing.map((s) => s.code));
+    const created: StaffRow[] = [];
+    for (const person of people) {
+      const code = newStaffCode(taken, random);
+      taken.add(code);
+      created.push(
+        await tx.staffMember.create({
+          data: { restaurantId, name: person.name, title: person.title, phone: person.phone ?? null, code, startedOn },
+          select: STAFF_SELECT,
+        }),
+      );
+    }
+    return created;
+  });
+  return rows.map(toStaffView);
+}
+
+export interface StaffPatch {
+  name?: string;
+  title?: string | null;
+  phone?: string | null;
+  code?: string;
+  /** Null = the business hours. */
+  hours?: WeekHours | null;
+  archived?: boolean;
+}
+
+export async function updateStaff(restaurantId: string, staffId: string, patch: StaffPatch, now: Date = new Date()): Promise<StaffView> {
+  const today = dayKeyInZone(now, resolveDisplayTimeZone());
+  try {
+    const row = await prisma.$transaction(async (tx) => {
+      const found = await tx.staffMember.findFirst({ where: { id: staffId, restaurantId }, select: STAFF_SELECT });
+      if (!found) throw new AttendanceError('NOT_FOUND');
+      const current = toStaffView(found);
+      let source = current.hours;
+      const data: Prisma.StaffMemberUpdateInput = {
+        ...(patch.name !== undefined ? { name: patch.name } : {}),
+        ...(patch.title !== undefined ? { title: patch.title } : {}),
+        ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+        ...(patch.code !== undefined ? { code: patch.code } : {}),
+      };
+      if (patch.archived === true && !current.archived) {
+        // Their last day is today when they were here today, else yesterday.
+        const here = await tx.staffShift.findFirst({ where: { staffId, day: today }, select: { id: true } });
+        data.archivedAt = now;
+        data.endedOn = here ? today : addDays(today, -1);
+      }
+      if (patch.archived === false && current.archived) {
+        source = { hours: source.hours, history: historyAfterReturn(source, current.endedOn ?? today, today) };
+        data.archivedAt = null;
+        data.endedOn = null;
+        data.hoursHistory = historyJson(source.history);
+      }
+      if (patch.hours !== undefined && !sameWeekHours(patch.hours, source.hours)) {
+        data.hours = patch.hours ? weekJson(patch.hours) : Prisma.DbNull;
+        data.hoursHistory = historyJson(historyAfterChange(source, today, current.startedOn));
+      }
+      // A new number (or leaving) also forgets the phones that knew the old one.
+      if ((patch.code !== undefined && patch.code !== current.code) || data.archivedAt) {
+        await tx.staffDevice.deleteMany({ where: { staffId } });
+      }
+      return tx.staffMember.update({ where: { id: staffId }, data, select: STAFF_SELECT });
+    });
+    return toStaffView(row);
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw new AttendanceError('CODE_TAKEN');
+    throw err;
+  }
+}
+
+function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Deletes the person with every record of theirs. */
+export async function deleteStaff(restaurantId: string, staffId: string): Promise<void> {
+  const { count } = await prisma.staffMember.deleteMany({ where: { id: staffId, restaurantId } });
+  if (count === 0) throw new AttendanceError('NOT_FOUND');
+}
+
+// ─── the report ───────────────────────────────────────────────────────────
+
+export const SHIFT_SELECT = {
+  id: true,
+  staffId: true,
+  day: true,
+  inAt: true,
+  outAt: true,
+  inVia: true,
+  outVia: true,
+  inDeviceId: true,
+  outDeviceId: true,
+  inDistance: true,
+  outDistance: true,
+  flags: true,
+  note: true,
+  editedAt: true,
+} satisfies Prisma.StaffShiftSelect;
+
+type ShiftRow = Prisma.StaffShiftGetPayload<{ select: typeof SHIFT_SELECT }>;
+
+export interface AttendanceReport {
+  from: string;
+  to: string;
+  /** In list order; people who left are included while the period still has days of theirs. */
+  staff: StaffView[];
+  reports: StaffReport<ShiftRow>[];
+  /** `staffId|day` → people who used the same phone that day. */
+  shared: Map<string, string[]>;
+}
+
+export async function loadAttendanceReport(
+  restaurantId: string,
+  settings: AttendanceSettingsView,
+  range: { from: string; to: string },
+  now: Date = new Date(),
+): Promise<AttendanceReport> {
+  const [people, shifts, leaves] = await prisma.$transaction([
+    prisma.staffMember.findMany({
+      where: { restaurantId, startedOn: { lte: range.to }, OR: [{ archivedAt: null }, { endedOn: { gte: range.from } }] },
+      select: STAFF_SELECT,
+    }),
+    prisma.staffShift.findMany({
+      where: { restaurantId, day: { gte: range.from, lte: range.to } },
+      select: SHIFT_SELECT,
+      orderBy: { inAt: 'asc' },
+    }),
+    prisma.staffLeave.findMany({
+      where: { restaurantId, day: { gte: range.from, lte: range.to } },
+      select: { staffId: true, day: true, kind: true },
+    }),
+  ]);
+  const staff = sortStaff(people.map(toStaffView));
+  const known = new Set(staff.map((s) => s.id));
+  const reports = buildReport<ShiftRow>({
+    staff,
+    business: settings.hours,
+    graceMinutes: settings.graceMinutes,
+    shifts: shifts.filter((s) => known.has(s.staffId)),
+    leaves: leaves.map((l) => ({ staffId: l.staffId, day: l.day, kind: l.kind === 'sick' ? ('sick' as const) : ('leave' as const) })),
+    from: range.from,
+    to: range.to,
+    now,
+  });
+  return { ...range, staff, reports, shared: sharedPhones(shifts) };
+}
+
+/** One person's days this week (their own page). */
+export async function loadOwnWeek(settings: AttendanceSettingsView, person: StaffView, now: Date = new Date()): Promise<StaffReport<ShiftRow>> {
+  const today = dayKeyInZone(now, resolveDisplayTimeZone());
+  const from = weekStartOf(today);
+  const [shifts, leaves] = await prisma.$transaction([
+    prisma.staffShift.findMany({
+      where: { staffId: person.id, day: { gte: from, lte: today } },
+      select: SHIFT_SELECT,
+      orderBy: { inAt: 'asc' },
+    }),
+    prisma.staffLeave.findMany({
+      where: { staffId: person.id, day: { gte: from, lte: today } },
+      select: { staffId: true, day: true, kind: true },
+    }),
+  ]);
+  return buildReport<ShiftRow>({
+    staff: [person],
+    business: settings.hours,
+    graceMinutes: settings.graceMinutes,
+    shifts,
+    leaves: leaves.map((l) => ({ ...l, kind: l.kind === 'sick' ? ('sick' as const) : ('leave' as const) })),
+    from,
+    to: today,
+    now,
+  })[0];
+}
+
+// ─── the door ─────────────────────────────────────────────────────────────
+
+/** An answer that got lost: the same tap again within this time changes nothing. */
+const REPEAT_MS = 2 * 60_000;
+
+export async function loadDoorState(staffId: string, now: Date = new Date()): Promise<DoorState> {
+  const open = await prisma.staffShift.findFirst({
+    where: { staffId, outAt: null },
+    orderBy: { inAt: 'desc' },
+    select: { inAt: true, outAt: true, flags: true },
+  });
+  return doorState(open, now);
+}
+
+export interface ScanInput {
+  settings: AttendanceSettingsView;
+  staffId: string;
+  intent: 'in' | 'out';
+  via: 'qr' | 'screen';
+  /** The remembered phone; null on the door screen. */
+  deviceId: string | null;
+  /** Metres to the business when the position was checked. */
+  distance: number | null;
+  /** The position was asked for but the phone could not say it precisely. */
+  unclearPlace: boolean;
+  now?: Date;
+}
+
+export interface ScanResult {
+  kind: 'in' | 'out';
+  at: Date;
+  day: string;
+  /** The tap had already been counted. */
+  repeated: boolean;
+}
+
+export async function recordScan(input: ScanInput): Promise<ScanResult> {
+  const now = input.now ?? new Date();
+  const { settings, staffId, deviceId } = input;
+  return prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "staff_members"
+      WHERE "id" = ${staffId} AND "restaurant_id" = ${settings.restaurantId} AND "archived_at" IS NULL
+      FOR UPDATE`;
+    if (locked.length === 0) throw new AttendanceError('STAFF_GONE');
+    const [person, open, last] = await Promise.all([
+      tx.staffMember.findUniqueOrThrow({ where: { id: staffId }, select: STAFF_SELECT }),
+      tx.staffShift.findFirst({
+        where: { staffId, outAt: null },
+        orderBy: { inAt: 'desc' },
+        select: { id: true, day: true, inAt: true, outAt: true, flags: true },
+      }),
+      tx.staffShift.findFirst({
+        where: { staffId, outAt: { not: null } },
+        orderBy: { outAt: 'desc' },
+        select: { day: true, outAt: true },
+      }),
+    ]);
+    const state = doorState(open, now);
+
+    const flags: ShiftFlag[] = [];
+    if (input.unclearPlace) flags.push('unclear_place');
+    if (deviceId) {
+      const [sameDevice, anyDevice] = await Promise.all([
+        tx.staffShift.findFirst({ where: { staffId, OR: [{ inDeviceId: deviceId }, { outDeviceId: deviceId }] }, select: { id: true } }),
+        tx.staffShift.findFirst({ where: { staffId, OR: [{ inDeviceId: { not: null } }, { outDeviceId: { not: null } }] }, select: { id: true } }),
+      ]);
+      if (anyDevice && !sameDevice) flags.push('new_phone');
+    }
+
+    if (input.intent === 'in') {
+      if (open && state.kind === 'in') {
+        if (now.getTime() - open.inAt.getTime() < REPEAT_MS) return { kind: 'in', at: open.inAt, day: open.day, repeated: true };
+        if (!state.ask) throw new AttendanceError('ALREADY_IN', { since: open.inAt.toISOString() });
+      }
+      // Whatever is still open was never scanned out.
+      if (open) {
+        await tx.staffShift.updateMany({
+          where: { staffId, outAt: null, NOT: { flags: { has: 'no_out' } } },
+          data: { flags: { push: 'no_out' } },
+        });
+      }
+      const source = toStaffView(person).hours;
+      const day = dayForScan(now, (d) => hoursOn(d, source, settings.hours), resolveDisplayTimeZone());
+      await tx.staffShift.create({
+        data: {
+          restaurantId: settings.restaurantId,
+          staffId,
+          day,
+          inAt: now,
+          inVia: input.via,
+          inDeviceId: deviceId,
+          inDistance: input.distance,
+          flags,
+        },
+        select: { id: true },
+      });
+      return { kind: 'in', at: now, day, repeated: false };
+    }
+
+    if (!open || state.kind === 'out') {
+      if (last?.outAt && now.getTime() - last.outAt.getTime() < REPEAT_MS) {
+        return { kind: 'out', at: last.outAt, day: last.day, repeated: true };
+      }
+      throw new AttendanceError('NOT_IN');
+    }
+    await tx.staffShift.update({
+      where: { id: open.id },
+      data: {
+        outAt: now,
+        outVia: input.via,
+        outDeviceId: deviceId,
+        outDistance: input.distance,
+        flags: { set: readShiftFlags([...open.flags, ...flags]) },
+      },
+      select: { id: true },
+    });
+    return { kind: 'out', at: now, day: open.day, repeated: false };
+  });
+}
+
+/** The person with this number, if they work here. */
+export async function findStaffByCode(restaurantId: string, code: string): Promise<StaffView | null> {
+  const row = await prisma.staffMember.findUnique({ where: { restaurantId_code: { restaurantId, code } }, select: STAFF_SELECT });
+  return row && row.archivedAt === null ? toStaffView(row) : null;
+}
+
+export interface KnownPhone {
+  deviceId: string;
+  staff: StaffView;
+}
+
+/** Whose phone this is; null when unknown or the person left. */
+export async function findPhone(restaurantId: string, tokenHash: string): Promise<KnownPhone | null> {
+  const row = await prisma.staffDevice.findUnique({
+    where: { tokenHash },
+    select: { id: true, restaurantId: true, staff: { select: STAFF_SELECT } },
+  });
+  if (!row || row.restaurantId !== restaurantId || row.staff.archivedAt !== null) return null;
+  return { deviceId: row.id, staff: toStaffView(row.staff) };
+}
+
+/** Remembers whose phone it is: a phone that changes hands keeps its row, so the report can tell. */
+export async function rememberPhone(restaurantId: string, staffId: string, tokenHash: string): Promise<string> {
+  const row = await prisma.staffDevice.upsert({
+    where: { tokenHash },
+    create: { restaurantId, staffId, tokenHash },
+    update: { staffId, lastSeenAt: new Date() },
+    select: { id: true },
+  });
+  return row.id;
+}
+
+export async function forgetPhone(tokenHash: string): Promise<void> {
+  await prisma.staffDevice.deleteMany({ where: { tokenHash } });
+}
+
+// ─── corrections by a manager ─────────────────────────────────────────────
+
+export interface ShiftTimes {
+  day: string;
+  /** Minutes after midnight of `day`. */
+  start: number;
+  /** At or before `start` = the next day; null = still here (today only). */
+  end: number | null;
+  note: string | null;
+}
+
+function shiftInstants(times: ShiftTimes): { inAt: Date; outAt: Date | null } {
+  const midnight = zonedDayStart(times.day, resolveDisplayTimeZone()).getTime();
+  const inAt = new Date(midnight + times.start * 60_000);
+  if (times.end === null) return { inAt, outAt: null };
+  if (times.end === times.start) throw new AttendanceError('BAD_TIMES');
+  const end = times.end > times.start ? times.end : times.end + 24 * 60;
+  return { inAt, outAt: new Date(midnight + end * 60_000) };
+}
+
+/** Adds a record (`shiftId` null) or changes its times. Two records of one person never overlap. */
+export async function saveShift(
+  restaurantId: string,
+  staffId: string,
+  shiftId: string | null,
+  times: ShiftTimes,
+  editedBy: string,
+  now: Date = new Date(),
+): Promise<string> {
+  const { inAt, outAt } = shiftInstants(times);
+  if (inAt > now || (outAt && outAt > now)) throw new AttendanceError('IN_FUTURE');
+  // Without a way out the person has to be at work right now.
+  if (outAt === null && doorState({ inAt, outAt: null }, now).kind === 'out') throw new AttendanceError('BAD_TIMES');
+  return prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "staff_members" WHERE "id" = ${staffId} AND "restaurant_id" = ${restaurantId} FOR UPDATE`;
+    if (locked.length === 0) throw new AttendanceError('NOT_FOUND');
+    const others = await tx.staffShift.findMany({
+      where: {
+        staffId,
+        ...(shiftId ? { id: { not: shiftId } } : {}),
+        inAt: { gte: new Date(inAt.getTime() - 2 * 86_400_000), lt: outAt ?? now },
+      },
+      select: { inAt: true, outAt: true, flags: true },
+    });
+    for (const other of others) {
+      // A record without a way out only blocks the time after it while the person is really still in.
+      const state = doorState(other, now);
+      const until = other.outAt ?? (state.kind === 'in' ? now : other.inAt);
+      if (other.inAt < (outAt ?? now) && until > inAt) throw new AttendanceError('OVERLAP');
+    }
+    const data = { day: times.day, inAt, outAt, note: times.note, editedAt: now, editedBy };
+    if (!shiftId) {
+      const row = await tx.staffShift.create({
+        data: { restaurantId, staffId, inVia: 'manual', ...(outAt ? { outVia: 'manual' } : {}), ...data },
+        select: { id: true },
+      });
+      return row.id;
+    }
+    const existing = await tx.staffShift.findFirst({ where: { id: shiftId, staffId, restaurantId }, select: { outAt: true, flags: true, outVia: true } });
+    if (!existing) throw new AttendanceError('NOT_FOUND');
+    await tx.staffShift.update({
+      where: { id: shiftId },
+      data: {
+        ...data,
+        outVia: outAt ? existing.outVia ?? 'manual' : null,
+        // With a way out the record is complete again.
+        flags: { set: readShiftFlags(existing.flags).filter((flag) => flag !== 'no_out' || !outAt) },
+      },
+      select: { id: true },
+    });
+    return shiftId;
+  });
+}
+
+export async function deleteShift(restaurantId: string, shiftId: string): Promise<{ staffId: string; day: string }> {
+  const row = await prisma.staffShift.findFirst({ where: { id: shiftId, restaurantId }, select: { staffId: true, day: true } });
+  if (!row) throw new AttendanceError('NOT_FOUND');
+  await prisma.staffShift.deleteMany({ where: { id: shiftId, restaurantId } });
+  return row;
+}
+
+/** Marks days off (or clears them with `kind` null) for people of this business. */
+export async function setLeave(
+  restaurantId: string,
+  staffIds: readonly string[] | 'everyone',
+  days: readonly string[],
+  kind: LeaveKind | null,
+): Promise<{ people: number; days: number }> {
+  const people = await prisma.staffMember.findMany({
+    where: { restaurantId, archivedAt: null, ...(staffIds === 'everyone' ? {} : { id: { in: [...staffIds] } }) },
+    select: { id: true },
+  });
+  if (people.length === 0) throw new AttendanceError('NOT_FOUND');
+  const ids = people.map((p) => p.id);
+  const clear = prisma.staffLeave.deleteMany({ where: { restaurantId, staffId: { in: ids }, day: { in: [...days] } } });
+  if (!kind) {
+    await clear;
+    return { people: ids.length, days: days.length };
+  }
+  await prisma.$transaction([
+    clear,
+    prisma.staffLeave.createMany({
+      data: ids.flatMap((staffId) => days.map((day) => ({ restaurantId, staffId, day, kind }))),
+      skipDuplicates: true,
+    }),
+  ]);
+  return { people: ids.length, days: days.length };
+}

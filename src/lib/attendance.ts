@@ -123,6 +123,20 @@ export function historyAfterChange(source: HoursSource, today: string, validSinc
   return [...source.history, { until: yesterday, hours: source.hours }].slice(-ATTENDANCE_LIMITS.historyMax);
 }
 
+/**
+ * The history of a person who comes back after leaving: up to their last day
+ * the hours they had, while they were away no working day at all (otherwise
+ * every day in between would read "did not come").
+ */
+export function historyAfterReturn(source: HoursSource, endedOn: string, today: string): HoursVersion[] {
+  const yesterday = shiftDayKey(today, -1);
+  if (endedOn >= yesterday) return source.history;
+  const before = source.history.filter((entry) => entry.until < endedOn);
+  const onLastDay = versionOn(source, endedOn);
+  const away: WeekHours = Array.from({ length: 7 }, () => null);
+  return [...before, { until: endedOn, hours: onLastDay }, { until: yesterday, hours: away }].slice(-ATTENDANCE_LIMITS.historyMax);
+}
+
 function versionOn(source: HoursSource, day: string): WeekHours | null {
   const past = source.history.find((entry) => day <= entry.until);
   return past ? past.hours : source.hours;
@@ -239,6 +253,20 @@ export function periodRange(period: ReportPeriod, day: string): { from: string; 
 
 // ─── the report ───────────────────────────────────────────────────────────
 
+/**
+ * What a record carries besides its times:
+ * - `new_phone`     the person had always used another phone before;
+ * - `unclear_place` the position check was on but the phone could not say
+ *                   where it is precisely enough;
+ * - `no_out`        the person came in again without scanning out first.
+ */
+export const SHIFT_FLAGS = ['new_phone', 'unclear_place', 'no_out'] as const;
+export type ShiftFlag = (typeof SHIFT_FLAGS)[number];
+
+export function readShiftFlags(value: readonly string[] | null | undefined): ShiftFlag[] {
+  return SHIFT_FLAGS.filter((flag) => value?.includes(flag));
+}
+
 export type LeaveKind = 'leave' | 'sick';
 
 export interface ReportStaff {
@@ -256,6 +284,7 @@ export interface ReportShift {
   day: string;
   inAt: Date;
   outAt: Date | null;
+  flags?: readonly string[];
 }
 
 export interface ReportLeave {
@@ -331,9 +360,10 @@ export interface ReportInput<S extends ReportShift = ReportShift> {
   timeZone?: string;
 }
 
-/** An open record nobody can still be at work for. */
-export function isForgotten(shift: Pick<ReportShift, 'inAt' | 'outAt'>, now: Date): boolean {
-  return shift.outAt === null && now.getTime() - shift.inAt.getTime() >= OPEN_FORGOTTEN_MS;
+/** An open record nobody can still be at work for: too old, or followed by a new way in. */
+export function isForgotten(shift: Pick<ReportShift, 'inAt' | 'outAt' | 'flags'>, now: Date): boolean {
+  if (shift.outAt !== null) return false;
+  return (shift.flags?.includes('no_out') ?? false) || now.getTime() - shift.inAt.getTime() >= OPEN_FORGOTTEN_MS;
 }
 
 const wholeMinutes = (from: Date, to: Date): number => Math.max(0, Math.floor((to.getTime() - from.getTime()) / MINUTE));
@@ -467,9 +497,37 @@ export type DoorState =
   /** `ask`: open for so long that it may be a forgotten check-out. */
   | { kind: 'in'; since: Date; ask: boolean };
 
-export function doorState(open: Pick<ReportShift, 'inAt' | 'outAt'> | null, now: Date): DoorState {
+export function doorState(open: Pick<ReportShift, 'inAt' | 'outAt' | 'flags'> | null, now: Date): DoorState {
   if (!open || open.outAt || isForgotten(open, now)) return { kind: 'out' };
   return { kind: 'in', since: open.inAt, ask: now.getTime() - open.inAt.getTime() >= OPEN_NORMAL_MS };
+}
+
+/**
+ * One phone, two people, the same day: `staffId|day` → the other people. It
+ * can be a couple sharing a phone; the report points it out, the owner decides.
+ */
+export function sharedPhones(
+  shifts: readonly { staffId: string; day: string; inDeviceId: string | null; outDeviceId: string | null }[],
+): Map<string, string[]> {
+  const people = new Map<string, Set<string>>();
+  for (const shift of shifts) {
+    for (const device of [shift.inDeviceId, shift.outDeviceId]) {
+      if (!device) continue;
+      const key = `${device}|${shift.day}`;
+      people.set(key, (people.get(key) ?? new Set()).add(shift.staffId));
+    }
+  }
+  const out = new Map<string, string[]>();
+  for (const [key, set] of people) {
+    if (set.size < 2) continue;
+    const day = key.slice(key.lastIndexOf('|') + 1);
+    for (const staffId of set) {
+      const others = new Set([...(out.get(`${staffId}|${day}`) ?? []), ...set]);
+      others.delete(staffId);
+      out.set(`${staffId}|${day}`, [...others]);
+    }
+  }
+  return out;
 }
 
 export interface GeoPoint {
