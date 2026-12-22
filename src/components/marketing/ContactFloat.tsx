@@ -19,8 +19,8 @@ const ContactFloatForm = dynamic(() => import('./ContactFloatForm'), { ssr: fals
  * e-mail; it is not a live chat and never looks like one (no online dot, no
  * unread count, no named operator).
  *
- * Hidden on auth, onboarding, dashboard and /contact (which has the full
- * form) and for signed-in visitors. On phones it waits until the visitor
+ * Hidden on auth, invitation, onboarding, dashboard and /contact (which has
+ * the full form) and for signed-in visitors. On phones it waits until the visitor
  * scrolls half a screen, so it never covers the hero's sign-up button.
  */
 export function ContactFloat({ locale }: { locale: string }) {
@@ -33,6 +33,7 @@ export function ContactFloat({ locale }: { locale: string }) {
     current.startsWith(`${base}/auth`) ||
     current.startsWith(`${base}/onboarding`) ||
     current.startsWith(`${base}/dashboard`) ||
+    current.startsWith(`${base}/accept-invite`) ||
     current === `${base}/contact`;
   // No auth probe on routes where the button never renders (dashboard pages
   // would otherwise hit /api/auth/me on every load for nothing).

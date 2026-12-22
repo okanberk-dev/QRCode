@@ -166,7 +166,15 @@ export default async function LocaleLayout({
           ? "Buaze, işletmeler için QR geri bildirim ve online itibar yazılımı geliştiren bir yazılım şirketidir; Çiçewa dilinde 'buaze' adıyla bilinen Securidaca longipedunculata bitkisiyle ilgisi yoktur."
           : "Buaze is a software company that makes QR feedback and online reputation software for businesses; it is not related to the Securidaca longipedunculata plant, known as 'buaze' in Chichewa.",
       url: siteUrl,
-      logo: s.logoUrl || `${siteUrl}/favicon.svg`,
+      // Raster and square: some consumers of this data cannot read SVG.
+      logo: {
+        '@type': 'ImageObject',
+        '@id': `${siteUrl}/#logo`,
+        url: s.logoUrl || `${siteUrl}/images/buaze-logo-600.png`,
+        ...(s.logoUrl ? {} : { width: 600, height: 600 }),
+        caption: 'Buaze',
+      },
+      image: { '@id': `${siteUrl}/#logo` },
       description: locale === 'tr' ? s.descriptionTr : s.descriptionEn,
       // sameAs disambiguates the Buaze SaaS entity from the Securidaca
       // longipedunculata plant (Chichewa "buaze") in dictionaries. Social

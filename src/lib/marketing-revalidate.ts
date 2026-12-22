@@ -37,6 +37,8 @@ export function revalidateBlog(slug?: string): void {
   try {
     revalidatePath('/tr/blog');
     revalidatePath('/en/blog');
+    revalidatePath('/tr/blog/rss.xml');
+    revalidatePath('/en/blog/rss.xml');
     if (slug) {
       revalidatePath(`/tr/blog/${slug}`);
       revalidatePath(`/en/blog/${slug}`);

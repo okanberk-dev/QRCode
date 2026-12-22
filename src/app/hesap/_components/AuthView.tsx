@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { ACCOUNT_COPY, accountError, accountLegalLinks, customerApi, errorCode, type AccountLocale } from '../account-copy';
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, CHECKBOX, INPUT, LINK, MUTED, NOTICE_ERROR, NOTICE_WARN, SelectBox } from './ui';
+import { BUTTON_DARK, BUTTON_LINE, FIELD, LABEL } from '@/components/auth/auth-ui';
 
 type Mode = 'login' | 'register';
 
@@ -31,8 +32,9 @@ export default function AuthView({
   /** Optional line above the form, e.g. "Kafe Lale kartınızı hesabınıza ekleyin". */
   intro?: string | null;
   /**
-   * Inside another page (the business sign-in page's "Müşteri" tab): no card
-   * background and the title is an h2, because the page has its own h1.
+   * Inside another page (the business sign-in page's "Müşteri" tab): no card,
+   * the title is an h2 because the page has its own h1, and the fields and
+   * buttons are the same as in the business form next to it.
    */
   embedded?: boolean;
 }) {
@@ -216,8 +218,18 @@ export default function AuthView({
     }
   };
 
+  const input = embedded ? FIELD : `${INPUT} w-full`;
+  const primary = embedded ? BUTTON_DARK : `${BTN_PRIMARY} w-full`;
+  const labelClass = embedded ? LABEL : undefined;
+
   const consentBlock = (
-    <div className="space-y-3 rounded-[20px] bg-white p-4 text-[13.5px] leading-snug text-[#404040] sm:bg-[#F6F6F6]">
+    <div
+      className={
+        embedded
+          ? 'space-y-3.5 border-t border-[#E4E4E0] pt-5 text-[15px] leading-[1.55] text-[#525252]'
+          : 'space-y-3 rounded-[20px] bg-white p-4 text-[13.5px] leading-snug text-[#404040] sm:bg-[#F6F6F6]'
+      }
+    >
       <label className="flex cursor-pointer items-start gap-2.5">
         <input type="checkbox" className={CHECKBOX} checked={form.terms} onChange={(e) => set('terms', e.target.checked)} required />
         <span>
@@ -250,11 +262,11 @@ export default function AuthView({
 
   const nameFields = (
     <div className="grid grid-cols-2 gap-3">
-      <Labeled label={c.firstName} id="acc-first">
-        <input id="acc-first" value={form.firstName} onChange={(e) => set('firstName', e.target.value)} className={`${INPUT} w-full`} autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} />
+      <Labeled className={labelClass} label={c.firstName} id="acc-first">
+        <input id="acc-first" value={form.firstName} onChange={(e) => set('firstName', e.target.value)} className={input} autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} />
       </Labeled>
-      <Labeled label={c.lastName} id="acc-last">
-        <input id="acc-last" value={form.lastName} onChange={(e) => set('lastName', e.target.value)} className={`${INPUT} w-full`} autoComplete="family-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} />
+      <Labeled className={labelClass} label={c.lastName} id="acc-last">
+        <input id="acc-last" value={form.lastName} onChange={(e) => set('lastName', e.target.value)} className={input} autoComplete="family-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} />
       </Labeled>
     </div>
   );
@@ -272,12 +284,12 @@ export default function AuthView({
       </button>
       {more && (
         <>
-        <Labeled label={c.phone} id="acc-phone" hint={c.phoneHint}>
-          <input id="acc-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} className={`${INPUT} w-full`} inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" enterKeyHint="next" />
+        <Labeled className={labelClass} label={c.phone} id="acc-phone" hint={c.phoneHint}>
+          <input id="acc-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} className={input} inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" enterKeyHint="next" />
         </Labeled>
-        <Labeled label={c.birthday} id="acc-bday" hint={c.birthdayHint}>
+        <Labeled className={labelClass} label={c.birthday} id="acc-bday" hint={c.birthdayHint}>
           <div className="flex gap-2">
-            <input id="acc-bday" value={form.birthDay} onChange={(e) => set('birthDay', e.target.value.replace(/\D/g, '').slice(0, 2))} className={`${INPUT} w-20 text-center`} inputMode="numeric" placeholder={c.day} aria-label={c.day} />
+            <input id="acc-bday" value={form.birthDay} onChange={(e) => set('birthDay', e.target.value.replace(/\D/g, '').slice(0, 2))} className={embedded ? `${FIELD} !w-24 text-center` : `${INPUT} w-20 text-center`} inputMode="numeric" placeholder={c.day} aria-label={c.day} />
             <SelectBox value={form.birthMonth} onChange={(e) => set('birthMonth', e.target.value)} className="min-w-0 flex-1" aria-label={c.month}>
               <option value="">{c.month}</option>
               {c.months.map((m, i) => (
@@ -294,9 +306,7 @@ export default function AuthView({
   );
 
   const Title = embedded ? 'h2' : 'h1';
-  // Embedded on a white page: phones keep the grey card so the white fields
-  // stay visible; from 640 px the fields are grey on the white page.
-  const shell = embedded ? 'rounded-[24px] bg-[#F6F6F6] p-5 sm:bg-transparent sm:p-0' : CARD;
+  const shell = embedded ? '' : CARD;
 
   if (google) {
     return (
@@ -335,39 +345,43 @@ export default function AuthView({
         type="button"
         onClick={() => void startGoogle()}
         disabled={busy !== null}
-        className={`${embedded ? '' : 'mt-6 '}flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F] transition-colors duration-200 hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 disabled:opacity-60`}
+        className={
+          embedded
+            ? BUTTON_LINE
+            : 'mt-6 flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white text-[15px] font-medium text-[#1F1F1F] transition-colors duration-200 hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 disabled:opacity-60'
+        }
       >
         {busy === 'google' ? <Loader2 size={18} className="animate-spin" /> : <GoogleMark />}
         {busy === 'google' ? c.googleBusy : c.google}
       </button>
       {notice && <p className={`mt-3 ${NOTICE_WARN}`}>{notice}</p>}
 
-      <div className={`my-6 flex items-center gap-3 text-[13px] ${MUTED}`}>
+      <div className={`my-6 flex items-center gap-4 ${embedded ? 'text-[15px]' : 'text-[13px]'} ${MUTED}`}>
         <span className="h-px flex-1 bg-[#E3E3E3]" />
         {c.or}
         <span className="h-px flex-1 bg-[#E3E3E3]" />
       </div>
 
-      <form onSubmit={submit} className="space-y-4" noValidate={false}>
+      <form onSubmit={submit} className={embedded ? 'space-y-5' : 'space-y-4'} noValidate={false}>
         {mode === 'register' && nameFields}
-        <Labeled label={c.email} id="acc-email">
-          <input id="acc-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={`${INPUT} w-full`} autoComplete="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="next" required />
+        <Labeled className={labelClass} label={c.email} id="acc-email">
+          <input id="acc-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={input} autoComplete="email" inputMode="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="next" required />
         </Labeled>
-        <Labeled label={c.password} id="acc-password" hint={mode === 'register' ? c.passwordHint : undefined}>
-          <input id="acc-password" type="password" value={form.password} onChange={(e) => set('password', e.target.value)} className={`${INPUT} w-full`} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'register' ? 8 : undefined} enterKeyHint={mode === 'login' ? 'go' : 'next'} required />
+        <Labeled className={labelClass} label={c.password} id="acc-password" hint={mode === 'register' ? c.passwordHint : undefined}>
+          <input id="acc-password" type="password" value={form.password} onChange={(e) => set('password', e.target.value)} className={input} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={mode === 'register' ? 8 : undefined} enterKeyHint={mode === 'login' ? 'go' : 'next'} required />
         </Labeled>
         {mode === 'register' && extraFields}
         {mode === 'register' && consentBlock}
         {/* Honeypot: hidden from people. */}
         <input type="text" name="website" value={form.website} onChange={(e) => set('website', e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         {error && <ErrorLine text={error} />}
-        <button type="submit" className={`${BTN_PRIMARY} w-full`} disabled={busy !== null}>
+        <button type="submit" className={primary} disabled={busy !== null}>
           {busy === 'form' && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {busy === 'form' ? c.working : mode === 'login' ? c.login : c.register}
         </button>
       </form>
 
-      <div className={`mt-6 flex flex-col gap-3 text-[14px] ${MUTED} sm:flex-row sm:items-center sm:justify-between`}>
+      <div className={`mt-6 flex flex-col gap-3 ${embedded ? 'text-[16px]' : 'text-[14px]'} ${MUTED} sm:flex-row sm:items-center sm:justify-between`}>
         <span>
           {mode === 'login' ? c.toRegister : c.toLogin}{' '}
           <button
@@ -391,10 +405,22 @@ export default function AuthView({
   );
 }
 
-export function Labeled({ label, id, hint, children }: { label: string; id: string; hint?: string; children: React.ReactNode }) {
+export function Labeled({
+  label,
+  id,
+  hint,
+  className = 'mb-1.5 block px-1 text-[14px] font-medium text-[#111110]',
+  children,
+}: {
+  label: string;
+  id: string;
+  hint?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block px-1 text-[14px] font-medium text-[#111110]">
+      <label htmlFor={id} className={className}>
         {label}
       </label>
       {children}

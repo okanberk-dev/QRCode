@@ -2,7 +2,12 @@ import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { HELP_CATEGORIES } from '@/lib/help-categories';
 import { STATIC_HELP_ARTICLES } from '@/lib/help-articles';
+import { siteImage, siteImageBySrc, type SiteImageName } from '@/components/marketing/ritim/media';
+import { LEGAL_PUBLIC_PAGES } from '@/lib/legal/public-pages';
 import { discoverPublicRoutes } from '@/lib/seo/route-discovery';
+import { isRetiredBlogPost } from '@/lib/seo/retired-blog';
+import { pageDate } from '@/lib/seo/page';
+import PAGE_IMAGES from '@/lib/seo/page-images.generated.json';
 import { SITE_URL } from '@/lib/site';
 import { isIndexableMenu } from '@/lib/seo/indexable-menu';
 
@@ -10,18 +15,17 @@ export const revalidate = 3600;
 
 const BASE_URL = SITE_URL;
 
-// Blog URLs that next.config.ts 301-redirects to a newer slug. The old DB rows
-// can still be active, and a redirecting URL in the sitemap shows up in Search
-// Console as "Page with redirect". Keep in sync with the blog redirects in
-// next.config.ts.
-const RETIRED_BLOG_PATHS = new Set([
-  '/tr/blog/why-google-reviews-matter-for-local-business-growth',
-  '/en/blog/why-google-reviews-matter-for-local-business-growth',
-  '/tr/blog/the-power-of-google-reviews-for-hotels',
-  '/tr/blog/handling-negative-customer-reviews',
-  '/tr/blog/how-to-increase-restaurant-reviews',
-  '/tr/blog/digital-reputation-strategies',
-]);
+/** The registry pictures a page shows, as absolute URLs (`<image:image>`). */
+function pageImages(path: string, locale: 'tr' | 'en'): { images?: string[] } {
+  const names = (PAGE_IMAGES as Record<string, string[]>)[path];
+  return names ? { images: names.map((name) => `${BASE_URL}${siteImage(name as SiteImageName, locale).src}`) } : {};
+}
+
+/** Pages whose address differs per language (/tr/gizlilik ↔ /en/privacy). */
+function counterpart(path: string): { tr: string; en: string } | null {
+  const page = LEGAL_PUBLIC_PAGES.find((item) => item.slug.tr !== item.slug.en && Object.values(item.slug).includes(path));
+  return page ? { tr: `${BASE_URL}/tr/${page.slug.tr}`, en: `${BASE_URL}/en/${page.slug.en}` } : null;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemapEntries: MetadataRoute.Sitemap = [];
@@ -29,43 +33,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Marketing routes from src/app/[locale]/, listed at build time by
   // scripts/generate-public-routes.mjs (new pages are picked up on the next
   // build; redirect aliases + auth/dashboard surfaces are skipped).
-  // lastmod is deliberately omitted for static routes: stamping every row with
-  // the regeneration time teaches Google to ignore lastmod entirely. Only rows
-  // with a real content date (blog / help / menu from the DB) carry one.
-  const routes = discoverPublicRoutes();
-  for (const route of routes) {
+  // lastmod is the day the page's content last changed (git, see
+  // scripts/generate-page-facts.mjs), never the time of this regeneration:
+  // stamping every row with "now" teaches Google to ignore lastmod.
+  for (const route of discoverPublicRoutes()) {
     const suffix = route.path ? `/${route.path}` : '';
-    const trUrl = `${BASE_URL}/tr${suffix}`;
-    const enUrl = `${BASE_URL}/en${suffix}`;
-    const locales = route.locales ?? ['tr', 'en'];
-
-    if (locales.length === 1) {
-      // Locale-only slug (e.g. /tr/gizlilik ↔ /en/privacy): no same-path
-      // alternate exists, so emit the single canonical URL without one.
+    const own = { tr: `${BASE_URL}/tr${suffix}`, en: `${BASE_URL}/en${suffix}` };
+    const pair = counterpart(route.path) ?? own;
+    // hreflang on both rows (Google wants the annotation on every URL of the
+    // cluster), x-default → TR (CLAUDE.md §35.12).
+    const alternates = { languages: { ...pair, 'x-default': pair.tr } };
+    const changed = pageDate(route.path);
+    for (const locale of route.locales ?? (['tr', 'en'] as const)) {
       sitemapEntries.push({
-        url: locales[0] === 'tr' ? trUrl : enUrl,
+        url: own[locale],
+        ...(changed ? { lastModified: changed } : {}),
         changeFrequency: route.changefreq,
-        priority: route.priority,
+        priority: locale === 'tr' ? route.priority : Math.max(0, Math.round((route.priority - 0.1) * 10) / 10),
+        alternates,
+        ...pageImages(route.path, locale),
       });
-      continue;
     }
-
-    // hreflang pairs on both rows (Google wants the annotation on every
-    // URL in the cluster), x-default → TR (CLAUDE.md §35.12).
-    const alternates = { languages: { tr: trUrl, en: enUrl, 'x-default': trUrl } };
-    sitemapEntries.push({
-      url: trUrl,
-      changeFrequency: route.changefreq,
-      priority: route.priority,
-      alternates,
-    });
-
-    sitemapEntries.push({
-      url: enUrl,
-      changeFrequency: route.changefreq,
-      priority: Math.max(0, Math.round((route.priority - 0.1) * 10) / 10),
-      alternates,
-    });
   }
 
   // Dynamic blog posts — locale-specific rows. Translated pairs (same
@@ -74,11 +62,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const posts = await prisma.blogPost.findMany({
       where: { isActive: true },
-      select: { slug: true, locale: true, updatedAt: true, translationGroupId: true },
+      select: { slug: true, locale: true, updatedAt: true, translationGroupId: true, coverImage: true },
     });
-    const live = posts.filter(
-      (post) => !RETIRED_BLOG_PATHS.has(`/${post.locale}/blog/${post.slug}`),
-    );
+    const live = posts.filter((post) => !isRetiredBlogPost(post.locale, post.slug));
     const groups = new Map<string, { tr?: string; en?: string }>();
     for (const post of live) {
       if (!post.translationGroupId) continue;
@@ -104,6 +90,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: 'monthly',
         priority: 0.8,
         ...(alternates ? { alternates } : {}),
+        // Our own pictures only: a cover hosted elsewhere is not ours to list.
+        ...(post.coverImage && siteImageBySrc(post.coverImage, post.locale === 'en' ? 'en' : 'tr')
+          ? { images: [`${BASE_URL}${post.coverImage}`] }
+          : {}),
       });
     });
   } catch (error) {

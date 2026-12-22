@@ -23,7 +23,7 @@ export function pageUrl(locale: PageLocale, path = ''): string {
   return `${SITE_URL}/${locale}${path}`;
 }
 
-/** Date of the last content change (scripts/generate-page-dates.mjs, from git). */
+/** Date of the last content change (scripts/generate-page-facts.mjs, from git). */
 export function pageDate(path: string): string | undefined {
   return (PAGE_DATES as Record<string, string>)[path.replace(/^\//, '')];
 }

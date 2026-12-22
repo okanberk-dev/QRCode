@@ -1,0 +1,126 @@
+{
+  "": [
+    "masa-karti-kafe",
+    "masa-karti-kafe-dikey",
+    "qr-seti",
+    "yorum-telefon",
+    "bildirim-telefon",
+    "google-profil",
+    "pulse-ai-taslak",
+    "analitik-bloklar",
+    "qr-menu",
+    "sadakat-karti",
+    "anket-telefon",
+    "denetim-listesi",
+    "subeler-maket",
+    "esit-baglanti",
+    "adisyon-kabi",
+    "cok-platform"
+  ],
+  "about": [
+    "hakkimizda"
+  ],
+  "compare": [
+    "dort-yontem"
+  ],
+  "contact": [
+    "zarf"
+  ],
+  "features": [
+    "masa-karti-kafe-dikey",
+    "qr-seti",
+    "yorum-telefon",
+    "google-profil",
+    "pulse-ai-taslak",
+    "analitik-bloklar",
+    "qr-menu",
+    "sadakat-karti",
+    "anket-telefon",
+    "denetim-listesi",
+    "subeler-maket",
+    "adisyon-kabi",
+    "cok-platform"
+  ],
+  "features/analytics-reports": [
+    "analitik-bloklar"
+  ],
+  "features/audit-center": [
+    "denetim-listesi"
+  ],
+  "features/google-reviews": [
+    "google-profil"
+  ],
+  "features/loyalty": [
+    "sadakat-karti"
+  ],
+  "features/menu": [
+    "qr-menu"
+  ],
+  "features/multi-location": [
+    "subeler-maket"
+  ],
+  "features/pulse-ai": [
+    "pulse-ai-taslak"
+  ],
+  "features/qr-codes": [
+    "qr-seti"
+  ],
+  "features/review-management": [
+    "yorum-telefon"
+  ],
+  "features/surveys": [
+    "anket-telefon"
+  ],
+  "google-compliance": [
+    "esit-baglanti"
+  ],
+  "how-it-works": [
+    "masa-karti-kafe-dikey",
+    "qr-seti",
+    "google-profil",
+    "pulse-ai-taslak"
+  ],
+  "integrations": [
+    "cok-platform"
+  ],
+  "press": [
+    "masa-karti-kafe",
+    "qr-seti",
+    "yorum-telefon",
+    "hakkimizda"
+  ],
+  "pricing": [
+    "qr-seti"
+  ],
+  "roi": [
+    "zaman"
+  ],
+  "solutions": [
+    "qr-seti",
+    "adisyon-kabi"
+  ],
+  "solutions/beauty-salon": [
+    "sektor-kuafor"
+  ],
+  "solutions/delivery": [
+    "sektor-paket"
+  ],
+  "solutions/google-profile-check": [
+    "google-profil-2"
+  ],
+  "solutions/healthcare": [
+    "sektor-klinik"
+  ],
+  "solutions/hotels": [
+    "sektor-otel"
+  ],
+  "solutions/qr-generator": [
+    "qr-seti"
+  ],
+  "solutions/restaurants": [
+    "sektor-restoran"
+  ],
+  "solutions/retail": [
+    "sektor-magaza"
+  ]
+}

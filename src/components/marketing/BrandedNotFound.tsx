@@ -1,11 +1,11 @@
-import Link from 'next/link';
-import BuazeLogo from '@/components/marketing/BuazeLogo';
+import Image from 'next/image';
 import NotFoundContent from '@/components/marketing/NotFoundContent';
 
 /**
- * Branded 404 (dark #0A0A0A, ECG line, lime "404"). Used by
- * app/global-not-found.tsx (unmatched URLs) and the not-found.tsx files of
- * the root segments whose pages call notFound() ([locale], r, embed).
+ * Branded 404: what to do next on the left, an empty card stand on the
+ * right. Used by app/global-not-found.tsx (unmatched URLs) and the
+ * not-found.tsx files of the root segments whose pages call notFound()
+ * ([locale], r, embed).
  *
  * Must stay free of dynamic APIs (headers/cookies/searchParams): not-found
  * boundaries are rendered into every route's tree, so one `headers()` call
@@ -19,43 +19,12 @@ export default function BrandedNotFound({
   detectLocaleOnClient?: boolean;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#0A0A0A] px-6 py-12 text-center text-white font-sans">
-      {/* ECG waveform background (design: horizontal pulse line, 6% opacity) */}
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute left-0 right-0 top-1/2 w-full -translate-y-1/2 opacity-[0.06]"
-        viewBox="0 0 1440 200"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0 100 L200 100 L260 40 L320 160 L380 80 L440 120 L600 100 L700 100 L760 40 L820 160 L880 80 L940 120 L1440 100"
-          fill="none"
-          stroke="#C6F24E"
-          strokeWidth="4"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      <div className="relative z-10 max-w-[520px]">
-        <Link href="/" className="inline-flex items-center gap-2.5">
-          <BuazeLogo size={32} variant="on-dark" />
-          <span
-            className="text-[18px] font-medium tracking-[-0.03em] text-white"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            buaze<span className="text-[#C6F24E]">.</span>
-          </span>
-        </Link>
-
-        <div
-          className="mt-6 text-[120px] font-medium leading-[0.9] tracking-[-0.05em] text-[#C6F24E] sm:text-[160px] lg:text-[180px]"
-          style={{ fontFamily: 'var(--font-heading)' }}
-        >
-          404
+    <div className="grid min-h-dvh bg-white font-sans text-[#0A0A0A] lg:grid-cols-2">
+      <NotFoundContent detectOnClient={detectLocaleOnClient} />
+      <div className="p-3 pt-0 lg:p-4">
+        <div className="relative aspect-[4/3] h-full w-full overflow-hidden rounded-[28px] bg-[#F5F5F3] lg:aspect-auto lg:rounded-[36px]">
+          <Image src="/images/site/bos-stand.jpg" alt="" fill sizes="(max-width: 1023px) 100vw, 50vw" className="object-cover" />
         </div>
-
-        <NotFoundContent detectOnClient={detectLocaleOnClient} />
       </div>
     </div>
   );

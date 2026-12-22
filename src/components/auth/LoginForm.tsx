@@ -5,7 +5,7 @@ import { signupTouchForRegister } from '@/lib/signup-source';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import {
   getRecaptchaToken,
@@ -15,6 +15,7 @@ import {
 } from '@/lib/recaptcha-client';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
+import { BUTTON_DARK, BUTTON_LINE, CHECKBOX, FIELD, GoogleIcon, LABEL, NOTE, OrDivider, TEXT_LINK } from './auth-ui';
 
 interface LoginFormProps {
   locale: Locale;
@@ -29,21 +30,6 @@ interface LoginFormProps {
   };
   /** On the sign-in page: switches to the "Müşteri" tab instead of leaving for /hesap/giris. */
   onCustomerSignIn?: () => void;
-}
-
-/** Same pill field as the customer sign-in form (src/app/hesap/_components/ui.tsx INPUT). */
-const FIELD =
-  'h-12 w-full rounded-full border border-transparent bg-white px-4 text-[16px] text-[#111110] outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#9A9A9A] focus:border-[#111110] focus:bg-white focus:shadow-[0_0_0_4px_rgba(17,17,16,0.14)] disabled:opacity-60 motion-reduce:transition-none sm:bg-[#F6F6F6] sm:text-[15px] sm:focus:bg-white';
-
-function GoogleIcon({ size = 16 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 1 1-3.3-12.9l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.4-.4-3.5Z"/>
-      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 8 3l5.7-5.7A20 20 0 0 0 6.3 14.7Z"/>
-      <path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.5-5.2l-6.2-5.3A12 12 0 0 1 12.7 28l-6.6 5.1A20 20 0 0 0 24 44Z"/>
-      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.5l6.2 5.3A19.4 19.4 0 0 0 44 24c0-1.2-.1-2.4-.4-3.5Z"/>
-    </svg>
-  );
 }
 
 export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProps) {
@@ -347,44 +333,37 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
   // kod prompt'u render et. Geri al butonu form state'i temizler.
   if (challengeToken) {
     return (
-      <form onSubmit={handle2FASubmit} className="flex flex-col gap-3.5">
+      <form onSubmit={handle2FASubmit} className="flex flex-col gap-4">
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
-        <div className="rounded-[10px] border border-[#EDEDED] bg-[#FAFAFA] px-4 py-3 text-[13px] text-[#525252]">
-          {locale === 'tr' ? 'İki adımlı doğrulama aktif.' : 'Two-step verification is active.'}{' '}
+        <p className={NOTE}>
           {locale === 'tr'
-            ? 'Authenticator uygulamandaki 6 haneli kodu (veya yedek kod) gir.'
-            : 'Enter the 6-digit code from your authenticator app (or a backup code).'}
-          {challengeEmail && (
-            <div className="mt-1 bz-mono text-[11px] text-[#737373]">{challengeEmail}</div>
-          )}
+            ? 'İki adımlı doğrulama açık. Kimlik doğrulama uygulamanızdaki 6 haneli kodu ya da bir yedek kodu girin.'
+            : 'Two-step verification is on. Enter the 6-digit code from your authenticator app or a backup code.'}
+          {challengeEmail ? <span className="mt-1 block text-[#0A0A0A]">{challengeEmail}</span> : null}
+        </p>
+        <div>
+          <label htmlFor="login-2fa" className={LABEL}>
+            {locale === 'tr' ? 'Doğrulama kodu' : 'Verification code'}
+          </label>
+          <input
+            id="login-2fa"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            value={twoFactorCode}
+            onChange={(e) => setTwoFactorCode(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 12))}
+            className={`${FIELD} text-center text-[22px] font-medium tabular-nums tracking-[0.2em]`}
+            maxLength={12}
+            required
+          />
         </div>
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          autoFocus
-          value={twoFactorCode}
-          onChange={(e) => setTwoFactorCode(e.target.value.replace(/[^0-9A-Za-z-]/g, '').slice(0, 12))}
-          placeholder="000000"
-          className="bz-input bz-mono"
-          style={{ letterSpacing: '0.3em', textAlign: 'center', fontSize: 18 }}
-          maxLength={12}
-          required
-        />
-        <button
-          type="submit"
-          disabled={loading || twoFactorCode.length < 6}
-          className="bz-btn-primary inline-flex items-center justify-center gap-1.5 w-full min-h-[48px]"
-        >
-          {loading && <Loader2 size={14} className="animate-spin" />}
+        <button type="submit" disabled={loading || twoFactorCode.length < 6} className={BUTTON_DARK}>
+          {loading && <Loader2 size={18} className="animate-spin" aria-hidden />}
           {locale === 'tr' ? 'Doğrula ve giriş yap' : 'Verify and sign in'}
         </button>
-        <button
-          type="button"
-          onClick={cancelTwoFactor}
-          className="text-[12px] text-[#737373] hover:text-[#0A0A0A] transition-colors self-center"
-        >
-          {locale === 'tr' ? '← Şifre adımına dön' : '← Back to password'}
+        <button type="button" onClick={cancelTwoFactor} className={`${TEXT_LINK} min-h-[44px] self-center text-[15px]`}>
+          {locale === 'tr' ? 'Şifre adımına dön' : 'Back to password'}
         </button>
         <RecaptchaNotice locale={locale} />
       </form>
@@ -399,7 +378,7 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         type="button"
         onClick={() => void continueAsCustomer()}
         disabled={choiceBusy !== null}
-        className={`${customerFirst ? 'bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]' : 'border border-[#E5E5E5] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'} inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors disabled:opacity-60`}
+        className={customerFirst ? BUTTON_DARK : BUTTON_LINE}
       >
         {choiceBusy === 'customer' && <Loader2 size={16} className="animate-spin" aria-hidden />}
         {customerFirst ? (tr ? 'Sadakat kartlarıma git' : 'Go to my loyalty cards') : tr ? 'Müşteri olarak devam et' : 'Continue as a customer'}
@@ -410,17 +389,17 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         type="button"
         onClick={() => void openBusinessAccount()}
         disabled={choiceBusy !== null}
-        className={`${customerFirst ? 'border border-[#E5E5E5] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]' : 'bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]'} inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors disabled:opacity-60`}
+        className={customerFirst ? BUTTON_LINE : BUTTON_DARK}
       >
         {choiceBusy === 'business' && <Loader2 size={16} className="animate-spin" aria-hidden />}
         {tr ? 'İşletme hesabı aç (14 gün ücretsiz)' : 'Open a business account (14 days free)'}
       </button>
     );
     return (
-      <div className="flex flex-col gap-3.5" role="region" aria-live="polite">
+      <div className="flex flex-col gap-4" role="region" aria-live="polite">
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
-        <div className="rounded-[14px] border border-[#EDEDED] bg-[#FAFAFA] px-4 py-3.5 text-[13.5px] leading-relaxed text-[#525252]">
-          <p className="text-[15px] font-semibold text-[#0A0A0A]">
+        <div className={NOTE}>
+          <p className="text-[17px] font-semibold text-[#0A0A0A]">
             {customerFirst
               ? tr
                 ? 'Bu Google hesabı bir müşteri hesabı'
@@ -454,16 +433,16 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
           type="button"
           onClick={() => setNoBusiness(null)}
           disabled={choiceBusy !== null}
-          className="self-center text-[12.5px] text-[#737373] transition-colors hover:text-[#0A0A0A]"
+          className={`${TEXT_LINK} min-h-[44px] self-center text-[15px]`}
         >
-          {tr ? '← Giriş ekranına dön' : '← Back to sign in'}
+          {tr ? 'Giriş ekranına dön' : 'Back to sign in'}
         </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && (
         <AlertBanner kind="danger">
           {error}
@@ -479,17 +458,8 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
       )}
       {notice && !error && <AlertBanner kind="lime">{notice}</AlertBanner>}
 
-      <button
-        type="button"
-        onClick={handleGoogleSignIn}
-        disabled={loading}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#747775] bg-white px-4 text-[15px] font-medium text-[#1F1F1F] transition-colors duration-200 hover:bg-[#F8F8F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111110] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {googleStage === 'idle' ? (
-          <GoogleIcon size={18} />
-        ) : (
-          <Loader2 size={16} className="animate-spin text-[#737373]" aria-hidden />
-        )}
+      <button type="button" onClick={handleGoogleSignIn} disabled={loading} className={BUTTON_LINE}>
+        {googleStage === 'idle' ? <GoogleIcon /> : <Loader2 size={18} className="animate-spin text-[#737373]" aria-hidden />}
         <span aria-live="polite">
           {googleStage === 'popup'
             ? (locale === 'tr' ? 'Google penceresinde devam edin…' : 'Continue in the Google window…')
@@ -499,14 +469,10 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         </span>
       </button>
 
-      <div className="my-2 flex items-center gap-3 text-[13px] text-[#6B6B6B]">
-        <span className="h-px flex-1 bg-[#E3E3E3]" />
-        {locale === 'tr' ? 'veya' : 'or'}
-        <span className="h-px flex-1 bg-[#E3E3E3]" />
-      </div>
+      <OrDivider locale={locale} />
 
-      <div className="space-y-2">
-        <label htmlFor="login-email" className="block px-1 text-[14px] font-medium text-[#111110]">
+      <div>
+        <label htmlFor="login-email" className={LABEL}>
           {t.auth_email}
         </label>
         <input
@@ -526,15 +492,12 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
         />
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="login-password" className="block px-1 text-[14px] font-medium text-[#111110]">
+      <div>
+        <div className="flex items-baseline justify-between gap-4">
+          <label htmlFor="login-password" className={LABEL}>
             {t.auth_password}
           </label>
-          <Link
-            href={`/${locale}/auth/forgot-password`}
-            className="rounded-sm px-1 text-[13px] font-medium text-[#525252] underline-offset-4 transition-colors hover:text-[#0A0A0A] hover:underline"
-          >
+          <Link href={`/${locale}/auth/forgot-password`} className={`${TEXT_LINK} text-[15px]`}>
             {locale === 'tr' ? 'Şifremi unuttum' : 'Forgot password?'}
           </Link>
         </div>
@@ -545,65 +508,59 @@ export default function LoginForm({ locale, t, onCustomerSignIn }: LoginFormProp
             required
             autoComplete="current-password"
             enterKeyHint="send"
-            // Pre-fill (`?email=`) durumunda kullanıcı doğrudan şifre yazsın
-            // — email zaten dolu, focus password'e atılır.
+            // With a prefilled e-mail (`?email=`) the password is the only
+            // thing left to type.
             autoFocus={!!prefilledEmail}
             value={form.password}
             onChange={(e) => setForm(prev => ({ ...prev, password: e.target.value }))}
-            className={`${FIELD} pr-12`}
-            placeholder="••••••••••"
+            className={`${FIELD} pr-14`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[#737373] hover:text-[#0A0A0A] transition-colors"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-[#6B6B6B] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+            aria-label={
+              showPassword
+                ? locale === 'tr' ? 'Şifreyi gizle' : 'Hide password'
+                : locale === 'tr' ? 'Şifreyi göster' : 'Show password'
+            }
           >
-            {showPassword ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
+            {showPassword ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
           </button>
         </div>
       </div>
 
-      <label htmlFor="rememberMe" className="flex items-center gap-2 cursor-pointer select-none">
+      <label htmlFor="rememberMe" className="flex min-h-[44px] cursor-pointer select-none items-center gap-3 text-[15px] text-[#525252]">
         <input
           type="checkbox"
           id="rememberMe"
           checked={form.rememberMe}
           onChange={(e) => setForm(prev => ({ ...prev, rememberMe: e.target.checked }))}
-          className="w-4 h-4 rounded border border-[#D4D4D4] focus:ring-2 focus:ring-[#C6F24E] accent-[#0A0A0A]"
+          className={CHECKBOX.replace('mt-0.5 ', '')}
         />
-        <span className="text-[13px] text-[#525252]">
-          {locale === 'tr' ? 'Beni hatırla' : 'Remember me'}
-        </span>
+        {locale === 'tr' ? 'Beni hatırla' : 'Remember me'}
       </label>
 
-      <button
-        type="submit"
-        id="login-submit-btn"
-        disabled={loading}
-        className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors disabled:opacity-70 disabled:cursor-not-allowed mt-2"
-      >
-        {loading ? <Loader2 className="animate-spin" size={18} strokeWidth={2} /> : null}
+      <button type="submit" id="login-submit-btn" disabled={loading} className={BUTTON_DARK}>
+        {loading ? <Loader2 className="animate-spin" size={18} aria-hidden /> : null}
         {loading ? t.auth_login_loading : (locale === 'tr' ? 'Giriş yap' : 'Sign in')}
-        {!loading && <ArrowRight size={18} strokeWidth={2} />}
       </button>
 
-      <RecaptchaNotice locale={locale} className="text-center px-1" />
-
-      <p className="text-center text-[13px] text-[#737373] mt-2">
+      <p className="mt-2 text-[16px] leading-[1.6] text-[#525252]">
         {locale === 'tr' ? 'İşletme hesabınız yok mu?' : 'No business account yet?'}{' '}
-        <Link href={withNext(`/${locale}/auth/register`, nextPath)} className="font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 transition-colors hover:decoration-[#0A0A0A]">
+        <Link href={withNext(`/${locale}/auth/register`, nextPath)} className={TEXT_LINK}>
           {locale === 'tr' ? '14 gün ücretsiz deneyin' : 'Start a 14-day free trial'}
         </Link>
       </p>
       {onCustomerSignIn ? null : (
-        <p className="text-center text-[12.5px] text-[#737373]">
+        <p className="text-[16px] leading-[1.6] text-[#525252]">
           {locale === 'tr' ? 'Sadakat kartı müşterisi misiniz?' : 'Using a loyalty card?'}{' '}
-          <a href={`/hesap/giris${locale === 'en' ? '?lang=en' : ''}`} className="font-medium text-[#0A0A0A] underline underline-offset-2 hover:text-[#525252]">
+          <a href={`/hesap/giris${locale === 'en' ? '?lang=en' : ''}`} className={TEXT_LINK}>
             {locale === 'tr' ? 'Müşteri girişi' : 'Customer sign-in'}
           </a>
         </p>
       )}
+      <RecaptchaNotice locale={locale} />
     </form>
   );
 }

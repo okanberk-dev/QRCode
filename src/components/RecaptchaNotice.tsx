@@ -18,7 +18,7 @@ export default function RecaptchaNotice({ locale = 'tr', className = '', dark = 
     : 'underline decoration-[#737373]/40 decoration-1 underline-offset-2 hover:text-[#0A0A0A] hover:decoration-[#737373]/70';
 
   return (
-    <p className={`text-[11px] leading-snug ${textClass} ${className}`}>
+    <p className={`text-[12px] leading-[1.5] ${textClass} ${className}`}>
       {isTr ? 'Bu site reCAPTCHA ile korunur. Google ' : 'This site is protected by reCAPTCHA and the Google '}
       <Link href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className={linkClass}>
         {isTr ? 'Gizlilik Politikası' : 'Privacy Policy'}

@@ -59,7 +59,15 @@ function localeLessRedirects() {
 }
 
 const nextConfig: NextConfig = {
+  // Do not announce the framework in every response.
+  poweredByHeader: false,
+
   images: {
+    // Resized pictures are kept for a week. The default (one minute) made the
+    // server re-encode the same files all day and browsers re-check them on
+    // every visit. A picture replaced under the same name is refreshed within
+    // the week; give it a new name to switch at once.
+    minimumCacheTTL: 604_800,
     remotePatterns: [
       {
         protocol: 'https',
@@ -515,23 +523,20 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
-      {
-        source: '/favicon.svg',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-      {
-        source: '/apple-touch-icon.svg',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
+      ...['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'].map(
+        (source) => ({
+          source,
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        }),
+      ),
       {
         source: '/site.webmanifest',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+      {
+        // Share pictures, structured-data pictures, platform logos.
+        source: '/:dir(images|platforms)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
         // DB-driven prices (ISR 1 h, revalidated on plan saves): browsers re-check, the CDN keeps it an hour.
