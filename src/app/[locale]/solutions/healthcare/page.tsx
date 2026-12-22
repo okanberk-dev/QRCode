@@ -68,7 +68,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        '“Masa numarası” alanını bölüm etiketi olarak kullanabilirsiniz; harf, rakam ve kısa çizgi yazılır, boşluk ve Türkçe karakter kullanılmaz. Etikete hasta adı, protokol numarası veya başka bir kişisel bilgi yazmayın.',
+        'Etiket alanına bölümün adını yazın (Kayıt, Bekleme salonu); geri bildirimin hangi bölümden geldiğini görürsünüz. Etikete hasta adı, protokol numarası veya başka bir kişisel bilgi yazmayın.',
     },
     uses: {
       title: 'Klinik panelinde işinize yarayanlar',
@@ -115,11 +115,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       ],
       audits: [
         {
-          title: 'Hemşire / asistan davranış quiz',
+          title: 'Hemşire ve asistan davranış testi',
           body: 'Yeni hemşire ve asistan adaylarına iletişim, hasta mahremiyeti ve acil durum soruları.',
         },
         {
-          title: 'Klinik karşılama deneyimi değerlendirme',
+          title: 'Klinik karşılama deneyimi değerlendirmesi',
           body: 'Ön büronun hastayı karşılama, bilgilendirme ve yönlendirme biçimini değerlendirmek için.',
         },
         {
@@ -224,7 +224,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        'You can use the “Table number” field as a department label; it takes letters, numbers and hyphens, without spaces or accented letters. Never put a patient’s name, file number or other personal details in the label.',
+        'Write the name of the department in the label field (Front desk, Waiting area) and you see which one the feedback came from. Never put a patient’s name, file number or other personal details in the label.',
     },
     uses: {
       title: 'Panel features that help a clinic',
@@ -271,7 +271,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       ],
       audits: [
         {
-          title: 'Nurse / assistant conduct quiz',
+          title: 'Nurse and assistant conduct test',
           body: 'Questions on communication, patient privacy and emergencies for new nurse and assistant candidates.',
         },
         {

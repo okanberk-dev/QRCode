@@ -31,8 +31,8 @@ interface ModalProps {
 }
 
 const DEFAULT_CLOSE_CONFIRM: ModalCloseConfirmCopy = {
-  title: "Çıkmak istediğine emin misin?",
-  body: "Girdiğin bilgiler kaydedilmeden kapanacak.",
+  title: "Çıkmak istediğinizden emin misiniz?",
+  body: "Girdiğiniz bilgiler kaydedilmeden kapanacak.",
   confirm: "Kapat",
   cancel: "Vazgeç",
 };
@@ -72,6 +72,8 @@ export function Modal({
   const childFocused = useRef<HTMLElement | null>(null);
   const [confirmingClose, setConfirmingClose] = useState(false);
   const confirmCopy = closeConfirm ?? DEFAULT_CLOSE_CONFIRM;
+  const closeLabel =
+    typeof document !== "undefined" && document.documentElement.lang === "en" ? "Close" : "Kapat";
 
   // Stash onClose in a ref so the mount/unmount effect below can stay
   // dependency-free. Without this, callers passing an inline arrow
@@ -221,17 +223,17 @@ export function Modal({
         {/* Bottom-sheet grab handle on phones (Pano §7). */}
         <span aria-hidden="true" className="mx-auto mt-2.5 block h-1 w-10 shrink-0 rounded-full bg-[#D9D9DE] sm:hidden" />
         {(title || !hideCloseButton) && (
-          <div className="flex shrink-0 items-center justify-between gap-3 px-6 pb-2 pt-4 sm:px-7 sm:pt-6">
+          <div className="flex shrink-0 items-start gap-3 px-6 pb-2 pt-4 sm:px-7 sm:pt-6">
             {title && (
-              <div className="truncate pr-3 text-[22px] font-normal leading-tight tracking-[-0.005em] text-pn-ink">
+              <div className="line-clamp-3 min-w-0 break-words pt-2 text-[22px] font-normal leading-tight tracking-[-0.005em] text-pn-ink">
                 {title}
               </div>
             )}
             {!hideCloseButton && (
               <button
                 type="button"
-                aria-label="Close"
-                className="bz-btn-icon-lg shrink-0"
+                aria-label={closeLabel}
+                className="bz-btn-icon-lg ml-auto shrink-0"
                 onClick={onClose}
               >
                 <X size={16} />

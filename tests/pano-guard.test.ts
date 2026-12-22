@@ -33,8 +33,6 @@ const DATA_DEFAULTS = new Set([
   'src/app/admin/restaurants/[id]/menu/page.tsx',
   'src/app/admin/restaurants/[id]/page.tsx',
   'src/components/dashboard/BrandIdentityCard.tsx',
-  // Official platform brand colours (the Getir chip is purple).
-  'src/components/dashboard/ChannelDistribution.tsx',
   // Compares a stored business colour with the old default brand colour.
   'src/components/panel/search/search-utils.ts',
 ]);

@@ -224,8 +224,8 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-medium text-pn-ink">{m.name || (tr ? 'İsimsiz' : 'Unnamed')}</span>
                     <span className="text-[12px] text-[#737373]">
-                      {access.manage && m.phone ? `${formatPhoneForDisplay(m.phone)} · ` : ''}
-                      {formatMemberCode(m.code)} · {m.visits} {tr ? 'ziyaret' : 'visits'} · {relativeDay(m.lastVisitAt, locale)}
+                      {access.manage && m.phone ? `${formatPhoneForDisplay(m.phone)}, ` : ''}
+                      {formatMemberCode(m.code)}, {m.visits} {tr ? 'ziyaret' : 'visits'}, {tr ? 'son ziyaret' : 'last visit'}: {relativeDay(m.lastVisitAt, locale)}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
@@ -293,8 +293,8 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
             withHistory
           />
           <p className="mt-4 text-[12px] text-[#A3A3A3]">
-            {tr ? 'Katılım' : 'Joined'}: {new Date(open.createdAt).toLocaleDateString(tr ? 'tr-TR' : 'en-GB')} ·{' '}
-            {joinedViaLabel(open.joinedVia, tr)} ·{' '}
+            {tr ? 'Katılım' : 'Joined'}: {new Date(open.createdAt).toLocaleDateString(tr ? 'tr-TR' : 'en-GB')},{' '}
+            {joinedViaLabel(open.joinedVia, tr)},{' '}
             {open.marketingConsent ? (tr ? 'kampanya izni var' : 'marketing consent: yes') : tr ? 'kampanya izni yok' : 'marketing consent: no'}
           </p>
         </Modal>

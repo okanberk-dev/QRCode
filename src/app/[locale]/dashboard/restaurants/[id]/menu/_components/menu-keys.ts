@@ -70,7 +70,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'toggleSoldOut', combos: [{ key: 's' }], scope: 'row', singleKey: true, group: 'rows', label: { tr: 'Satışta ⇄ Tükendi', en: 'Available ⇄ Sold out' } },
   { id: 'toggleHidden', combos: [{ key: 'h' }], scope: 'row', singleKey: true, group: 'rows', label: { tr: 'Gizle ⇄ Göster', en: 'Hide ⇄ Show' } },
   { id: 'select', combos: [{ key: 'x' }], scope: 'row', singleKey: true, group: 'rows', label: { tr: 'Seç / seçimi kaldır', en: 'Select / unselect' } },
-  { id: 'move', combos: [{ key: 'm' }], scope: 'row', singleKey: true, group: 'rows', label: { tr: 'Başka kategoriye taşı…', en: 'Move to category…' } },
+  { id: 'move', combos: [{ key: 'm' }], scope: 'row', singleKey: true, group: 'rows', label: { tr: 'Başka kategoriye taşı', en: 'Move to category' } },
   { id: 'duplicate', combos: [{ key: 'd', mod: true }], scope: 'row', singleKey: false, group: 'rows', label: { tr: 'Kopyasını oluştur', en: 'Duplicate' } },
   { id: 'delete', combos: [{ key: 'Delete' }, { key: 'Backspace' }], scope: 'row', singleKey: false, group: 'rows', label: { tr: 'Sil (geri alınabilir)', en: 'Delete (can be undone)' } },
   { id: 'moveUp', combos: [{ key: 'ArrowUp', alt: true }], scope: 'row', singleKey: false, group: 'rows', label: { tr: 'Yukarı taşı', en: 'Move up' } },

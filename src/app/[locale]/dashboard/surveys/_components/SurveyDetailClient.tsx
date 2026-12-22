@@ -12,7 +12,6 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft,
   Copy,
   Eye,
   EyeOff,
@@ -162,7 +161,7 @@ export default function SurveyDetailClient({
       setNotice(
         publish
           ? isTr
-            ? 'Anket yayında. Linki paylaşabilir ya da QR kodunu indirebilirsin.'
+            ? 'Anket yayında. Linki paylaşabilir ya da QR kodunu indirebilirsiniz.'
             : 'The survey is live. Share the link or download the QR code.'
           : isTr
             ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
@@ -260,18 +259,9 @@ export default function SurveyDetailClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8">
-      <div className="mb-3">
-        <Link
-          href={`/${locale}/dashboard/surveys`}
-          className="inline-flex min-h-11 items-center gap-1 text-[13px] text-[#525252] hover:text-pn-ink sm:min-h-9"
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          {isTr ? 'Anketler' : 'Surveys'}
-        </Link>
-      </div>
-
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
+        trail={[{ label: isTr ? 'Anketler' : 'Surveys', href: `/${locale}/dashboard/surveys` }]}
         title={survey.title}
         description={
           <>
@@ -393,7 +383,7 @@ export default function SurveyDetailClient({
           <AlertBanner kind="lime" onDismiss={dismissCreatedBanner}>
             {survey.isPublished
               ? isTr
-                ? 'Anketin yayında! Linki paylaş ya da QR kodunu indirip bas.'
+                ? 'Anketiniz yayında! Linki paylaşın ya da QR kodunu indirip yazdırın.'
                 : 'Your survey is live! Share the link or download and print the QR code.'
               : isTr
                 ? 'Taslak kaydedildi. Yayınlayınca müşteriler linki açabilir.'

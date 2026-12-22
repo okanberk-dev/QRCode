@@ -7,8 +7,8 @@ import { isTempId } from '../menu-merge';
 import { useStudio } from '../studio/studio-context';
 
 /**
- * "Başka kategoriye taşı…" for one item (row ⋯, `M`) or a selection
- * ("Taşı…"). The items go to the end of the picked category (the server's
+ * "Başka kategoriye taşı" for one item (row ⋯, `M`) or a selection
+ * ("Taşı"). The items go to the end of the picked category (the server's
  * rule), keeping their visual order. The dialog closes first; the move then
  * toasts with "Geri al" and the moved rows flash in their new section.
  */

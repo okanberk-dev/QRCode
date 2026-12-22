@@ -10,7 +10,6 @@ Tüm pazarlama, hukuki, giriş, müşteri hesabı ve hata sayfaları yeni tasar�
 
 - [ ] Google Search Console'da `sitemap.xml`'i bir kez yeniden gönder; Site denetiminde `/tr/glossary` ve birkaç özellik sayfası için dizine ekleme iste (kullanıcı hesabı gerekir).
 - [ ] `buaze.com` → `www.buaze.com` yönlendirmesi iki adımlı ve geçici (302). Coolify / alan adı ayarında tek adımlı 301 yapılırsa eski bağlantıların değeri tam aktarılır. Ayar değişikliği olduğu için dokunulmadı.
-- [ ] Denetim Merkezi için yardım makalesi yok: araç yalnız verisi olan hesaplarda menüde görünüyor (§57). Bayrak açılırsa makale de yazılmalı.
 
 ## Devam eden plan (2026-11-29 oturumu)
 
@@ -33,15 +32,17 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **Ürünü anlatan yeni blog yazıları** (2026-11-30). Üç rehber TR + EN: yapay zekâ ile yorum yanıtı, çok şubeli işletmelerde yorum yönetimi, Google yorum linki (CLAUDE.md §38.289). Denetim kontrol listesi yazılmadı: Denetim Merkezi menüde yalnız verisi olan hesaplara görünüyor (§57).
 - [ ] Açık PR'lar: #748 ve #752 eski depo geçmişinde, kapatılabilir; #781 (Claude review workflow) Anthropic kredisi/anahtarı olmadan çalışmıyor — kullanıcı kararı.
 
+## Owner paneli yenilemesi (2026-12-22, CLAUDE.md §38.310)
+
+- Önerilip yapılmayanlar: yanıtsız düşük puan için ertesi gün hatırlatma, telefona haftalık özet, Google puanı hedefi, garsona özel QR, çok dilli menü, fiyat listesi PDF'i; boş denetim başlarken tek dokunuşla eklenen madde önerileri.
+
 ## İşletme araçları (2026-12-20, CLAUDE.md §66)
 
 - [ ] Panel telefon bildirimlerini gerçek cihazda dene: Android Chrome'da Hesabım → Bildirimler → "Bu cihazda bildirimleri aç" → "Test bildirimi gönder"; iPhone'da önce paneli ana ekrana ekle. Otomasyon tarayıcısı push servisine abone olamadığı için yalnız sunucu tarafı ve arayüz denendi.
 - [ ] Yakındaki işletmeler kartını canlıda bir kez dene (gerçek Places yanıtı; yerelde Google yanıtı taklit edildi). Tür eşleşmesi yoksa kart "karşılaştırma yapılamıyor" der; gerekirse `COMPETITOR_TYPES`'a tür eklenir.
-- Önerilip yapılmayanlar: fiyat listesi PDF'i, çok dilli menü.
 
 ## Bilinen ama bu planın dışında kalanlar
 
-- Anketler ve Denetim Merkezi panel menüsünde yalnız verisi olan hesaplara görünüyor (§57, `FEATURE_SURVEYS` / `FEATURE_AUDITS`), ama pazarlamada (özellik sayfaları, anket blog yazısı) herkese tanıtılıyor. Karar gerekiyor: bayrakları `on` yapmak ya da tanıtımı buna göre değiştirmek.
 - Analitik sayfasındaki AI içgörüleri önbellekten otomatik üretiliyor (AI yalnız istekle kuralının dışında, §15). Ürün kararı bekliyor.
 - Tablo/kolon kaldırma: şemadan çıkmış `subscription_plans.dodo_product_id`, `dodo_webhook_events` ve kampanya modelleri için ayrı DROP migration'ı (onay gerekir).
 - Supabase ve Upstash geri dönüş penceresi bitince (Supabase 2026-12-08, Upstash 2026-12-09) env'ler, `@supabase/supabase-js`, `@upstash/*` paketleri ve `src/lib/legal/subprocessors.ts` `TRANSITION` kaldırılır.

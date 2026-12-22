@@ -1,17 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import {
-  Bell,
-  AlertTriangle,
-  Megaphone,
-  CheckCircle2,
-  ExternalLink,
-  Loader2,
-  Settings,
-} from 'lucide-react';
+import { Bell, Check, Megaphone, Settings } from 'lucide-react';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
+import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
+import { formatRelativeTime } from '@/lib/relative-time';
 
 interface AttentionFeedback {
   id: string;
@@ -42,8 +36,6 @@ interface NotificationBellProps {
   notificationsSettingsHref?: string | null;
   /** Active owner business scope. When present, low-rating feedback notifications are scoped to it. */
   restaurantId?: string | null;
-  /** Optional accent (defaults to lime — Pulse). */
-  iconColor?: string;
 }
 
 // Unread-state storage key. We keep one key per `panelBase` so that admin
@@ -88,22 +80,10 @@ function withSearchParams(href: string, values: Record<string, string | null | u
 }
 
 /**
- * Sağ üstte bell + dropdown. Reuse target: owner DashboardShell + admin
- * AdminTopbar. Two data sources:
- *   1. Server-fetched announcements (passed in, no refetch).
- *   2. Last 5 low-rating feedbacks (`/api/feedback?rating=low&limit=5`)
- *      fetched lazily on first open (the badge count is fetched on mount)
- *      and refreshed in the background while the dropdown is open. Page refresh restarts the cycle from scratch.
- *
- * UX:
- *   • Badge shows count of items newer than `lastViewedAt` (per-panel
- *     localStorage timestamp). Opening the dropdown marks all items
- *     read and clears the badge until something newer arrives.
- *   • Lime pulse dot when there is at least one unread item — gives a
- *     subtle "live" cue without being noisy.
- *   • Click outside / Escape closes.
- *   • Empty state when there's truly nothing.
- *   • "Bildirim ayarları" link bottom-right.
+ * Bell of the top bar (owner + admin): unread low ratings and announcements.
+ * The badge (a dot) counts on load; the list is fetched when the bell opens
+ * and refreshed while it stays open. Opening it marks announcements as seen;
+ * a review becomes read when it is opened or with "Hepsini okundu say".
  */
 export default function NotificationBell({
   locale,
@@ -112,7 +92,6 @@ export default function NotificationBell({
   reviewsHref,
   notificationsSettingsHref,
   restaurantId,
-  iconColor,
 }: NotificationBellProps) {
   const isTr = locale === 'tr';
   const base = panelBase ?? '/admin';
@@ -230,8 +209,8 @@ export default function NotificationBell({
 
   // Stage 80 §38.160 — Inbox'ta row tıklanınca page-level PATCH isRead=true
   // sonrası `buaze:feedback-read` custom event tetiklenir; NotificationBell
-  // 60s polling beklemeden anında refetch eder. Bottom nav badge sync
-  // mevcut `buaze:notification-count` event'i ile (§38.141 Stage 60).
+  // 60s polling beklemeden anında refetch eder. Menülerdeki sayı
+  // `buaze:notification-count` event'i ile eşitlenir (`useLowRatingCount`).
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handler = () => refreshInBackground();
@@ -405,20 +384,20 @@ export default function NotificationBell({
     return annNew + lowUnreadCount;
   }, [announcements, lastViewedAt, lowUnreadCount, totalCount]);
 
-  // Stage 60 §38.141 — Mobile bottom nav badge sync. NotificationBell
-  // unreadCount değiştiğinde global custom event yayınlar; mobile bottom
-  // nav (UserDashboardShell + AdminMobileNav) listener consume eder.
-  // `base` (panelBase) channel filter — owner + admin tab'ları aynı
-  // browser'da clobber etmez. Tek source-of-truth NotificationBell;
-  // mobile nav duplicate fetch yapmaz.
+  // The menus show the unread low ratings beside "Yorumlar"
+  // (`useLowRatingCount`): the bell tells them, so nothing is counted twice.
+  // `base` keeps the owner and admin panels in one browser apart.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     window.dispatchEvent(
       new CustomEvent('buaze:notification-count', {
-        detail: { base, count: unreadCount },
+        detail: { base, count: unreadCount, low: lowUnreadCount },
       }),
     );
-  }, [base, unreadCount]);
+  }, [base, unreadCount, lowUnreadCount]);
+
+  // First load only: a refresh in the background keeps the rows on screen.
+  const showSkeleton = attention.length === 0 && (loading || (lastFetchedAt === 0 && lowUnreadCount > 0));
 
   const handleToggle = () => {
     setOpen((v) => {
@@ -437,8 +416,8 @@ export default function NotificationBell({
         aria-label={
           unreadCount > 0
             ? isTr
-              ? `Bildirimler · ${unreadCount} yeni`
-              : `Notifications · ${unreadCount} new`
+              ? `Bildirimler, ${unreadCount} yeni`
+              : `Notifications, ${unreadCount} new`
             : isTr
               ? 'Bildirimler'
               : 'Notifications'
@@ -447,214 +426,172 @@ export default function NotificationBell({
         aria-expanded={open}
         className="pn-icon-btn"
       >
-        <Bell
-          size={19}
-          className={iconColor ? '' : 'text-pn-ink'}
-          style={iconColor ? { color: iconColor } : undefined}
-        />
+        <Bell size={19} className="text-pn-ink" />
         {/* Pano: a red dot (the count is in the aria-label and the panel). */}
         {unreadCount > 0 && <span aria-hidden className="pn-dot" />}
       </button>
 
       {open && (
         <>
-          {/* Backdrop on mobile so the user understands it's modal-ish.
-              Desktop stays without backdrop — feels like a normal dropdown.
-              §38.158 — z-[45] (was z-40): mobile sticky top bar + bottom
-              nav her ikisi de z-40 olduğu için aynı stacking ortamında
-              ambiguity vardı. Backdrop modal-tier başlangıcı (45) +
-              panel z-50 üstte → temiz hierarchy. */}
-          <div
-            className="fixed inset-0 z-[45] bg-black/10 sm:hidden"
-            onClick={() => setOpen(false)}
-            aria-hidden
-          />
+          {/* Phones: dims the page behind the sheet. z-45 sits above the top
+              bar and the bottom bar (both z-40), below the sheet. */}
+          <div className="fixed inset-0 z-[45] bg-black/20 sm:hidden" onClick={() => setOpen(false)} aria-hidden />
           <div
             ref={panelRef}
             role="dialog"
-            aria-label={isTr ? 'Bildirimler paneli' : 'Notifications panel'}
-            /* §38.65 — Apple soft elevation: heavy `shadow-[0_20px_60px_-20px_rgba(0,0,0,0.25)]`
-               yerine `bz-elev-3` token (0_12px_32px_rgba(10,10,10,0.10)) — daha
-               yumuşak depth, panel chrome ile uyumlu. */
-            // §38.238 — anchored to the bell, the 360px panel ran past the left edge on
-            // phones; body{overflow-x:hidden} then clipped it instead of scrolling, so the
-            // leading icon column of every row was cut off. Below sm it becomes a
-            // viewport-anchored sheet instead of an anchored popover.
-            className="absolute right-0 top-[calc(100%+12px)] z-50 w-[min(92vw,380px)] origin-top-right overflow-hidden rounded-[20px] border border-pn-line bg-white bz-elev-3 animate-slide-in max-sm:fixed max-sm:inset-x-3 max-sm:top-[80px] max-sm:w-auto"
+            aria-label={isTr ? 'Bildirimler' : 'Notifications'}
+            // Below sm it hangs from the window, not from the bell: anchored to
+            // the bell it ran past the left edge and was cut off.
+            className="absolute right-0 top-[calc(100%+12px)] z-50 flex max-h-[min(640px,calc(100dvh-112px))] w-[400px] origin-top-right flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] animate-slide-in max-sm:fixed max-sm:inset-x-3 max-sm:top-[80px] max-sm:w-auto"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-pn-line px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Bell size={14} strokeWidth={2} className="text-pn-ink" />
-                <span
-                  className="text-[14px] font-medium text-pn-ink tracking-[-0.01em]"
-                  style={{ fontFamily: 'var(--font-heading)' }}
-                >
-                  {isTr ? 'Bildirimler' : 'Notifications'}
-                </span>
-                {totalCount > 0 && (
-                  <span className="text-[13px] font-medium text-[#737373]">{totalCount}</span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5">
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => void markAllFeedbackRead()}
-                    disabled={markingAllRead}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-pn-line bg-white px-2.5 text-[12px] font-medium text-pn-ink transition-colors hover:border-pn-accent disabled:opacity-60"
-                  >
-                    {markingAllRead ? (
-                      <Loader2 size={12} className="animate-spin" />
-                    ) : (
-                      <CheckCircle2 size={12} />
-                    )}
-                    {isTr ? 'Tümünü okundu' : 'Mark all read'}
-                  </button>
-                )}
-                {settingsLink ? (
-                  <Link
-                    href={settingsLink}
-                    onClick={() => setOpen(false)}
-                    aria-label={isTr ? 'Bildirim ayarları' : 'Notification settings'}
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-pn-canvas hover:text-pn-ink"
-                  >
-                    <Settings size={13} strokeWidth={2} />
-                  </Link>
-                ) : null}
-              </div>
-            </div>
-
-            {/* Body — scrollable, max-height capped */}
-            <div className="max-h-[60vh] overflow-y-auto">
-              {/* Announcements */}
-              {announcements.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
-                    <span className="text-[13px] font-medium text-pn-accent-ink">
-                      {isTr ? 'DUYURULAR' : 'ANNOUNCEMENTS'}
-                    </span>
-                    {/* The owner announcements archive page had no entry
-                        point at all (not in nav, palette or bell). */}
-                    <Link
-                      href={`${base}/announcements`}
-                      onClick={() => setOpen(false)}
-                      className="text-[12px] font-medium text-[#737373] hover:text-pn-ink hover:underline"
-                    >
-                      {isTr ? 'Tümünü gör' : 'View all'}
-                    </Link>
-                  </div>
-                  <ul className="px-2 pb-1">
-                    {announcements.map((a) => (
-                      <li key={a.id}>
-                        {a.ctaLink ? (
-                          <Link
-                            href={a.ctaLink}
-                            onClick={() => setOpen(false)}
-                            className="block rounded-[20px] px-3 py-2.5 transition-colors hover:bg-pn-canvas"
-                          >
-                            <NotificationItem
-                              icon={<Megaphone size={14} className="text-pn-ink" />}
-                              title={a.title}
-                              message={a.message}
-                              isLink
-                            />
-                          </Link>
-                        ) : (
-                          <div className="block rounded-[20px] px-3 py-2.5">
-                            <NotificationItem
-                              icon={<Megaphone size={14} className="text-pn-ink" />}
-                              title={a.title}
-                              message={a.message}
-                            />
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Attention feedbacks */}
-              {(loading || attention.length > 0) && (
-                <div>
-                  <div className="px-4 pt-3 pb-1.5 flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-[#DC2626]">
-                      {isTr ? 'DİKKAT GEREKEN YORUMLAR' : 'ATTENTION REVIEWS'}
-                    </span>
-                    {loading && <Loader2 size={12} className="animate-spin text-[#737373]" />}
-                  </div>
-                  <ul className="px-2 pb-2">
-                    {attention.map((f) => (
-                      <li key={f.id}>
-                        <Link
-                          href={attentionHref(f.id)}
-                          onClick={() => {
-                            setOpen(false);
-                            void markFeedbackRead(f.id);
-                          }}
-                          className="block rounded-[20px] px-3 py-2.5 transition-colors hover:bg-pn-canvas"
-                        >
-                          <NotificationItem
-                            icon={
-                              <AlertTriangle
-                                size={14}
-                                className={f.rating <= 2 ? 'text-[#DC2626]' : 'text-[#F59E0B]'}
-                              />
-                            }
-                            title={`${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)} · ${
-                              f.name || (isTr ? 'Anonim' : 'Anonymous')
-                            }${f.restaurant?.name ? ` · ${f.restaurant.name}` : ''}`}
-                            message={
-                              f.comment?.trim() ||
-                              (isTr ? 'Yorum bırakılmadı' : 'No comment left')
-                            }
-                            isLink
-                          />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Empty state */}
-              {!loading && announcements.length === 0 && attention.length === 0 && (
-                <div className="px-4 py-10 text-center">
-                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-pn-accent-soft">
-                    <CheckCircle2 size={18} className="text-[#16A34A]" />
-                  </div>
-                  <p className="text-[13px] font-medium text-pn-ink">
-                    {isTr ? 'Yeni bildirim yok' : 'No new notifications'}
-                  </p>
-                  <p className="mt-1 text-[12px] text-[#737373]">
-                    {isTr
-                      ? 'Sistem duyuruları ve dikkat gereken yorumlar burada görünür.'
-                      : 'System announcements and attention reviews appear here.'}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="border-t border-pn-line px-4 py-2.5 flex items-center justify-between gap-2">
-              <Link
-                href={reviewsLink}
-                onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-pn-ink hover:underline"
-              >
-                {isTr ? 'Tüm yorumlar' : 'All reviews'}
-                <ExternalLink size={11} strokeWidth={2} />
-              </Link>
+            <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
+              <h2 className="text-[20px] font-medium text-pn-ink">{isTr ? 'Bildirimler' : 'Notifications'}</h2>
               {settingsLink ? (
                 <Link
                   href={settingsLink}
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center gap-1 text-[13px] font-medium text-[#737373] hover:text-pn-ink transition-colors"
+                  aria-label={isTr ? 'Bildirim ayarları' : 'Notification settings'}
+                  className="bz-btn-icon inline-flex items-center justify-center max-sm:!h-11 max-sm:!w-11"
                 >
-                  {isTr ? 'AYARLAR' : 'SETTINGS'}
+                  <Settings size={16} aria-hidden="true" />
                 </Link>
               ) : null}
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
+              {(showSkeleton || attention.length > 0) && (
+                <section>
+                  <SectionTitle
+                    title={
+                      lowUnreadCount > 0
+                        ? isTr
+                          ? `${lowUnreadCount} okunmamış düşük puan`
+                          : `${lowUnreadCount} unread low ${lowUnreadCount === 1 ? 'rating' : 'ratings'}`
+                        : isTr
+                          ? 'Düşük puanlar'
+                          : 'Low ratings'
+                    }
+                    action={
+                      attention.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void markAllFeedbackRead()}
+                          disabled={markingAllRead}
+                          className={QUIET_LINK}
+                        >
+                          {isTr ? 'Hepsini okundu say' : 'Mark all as read'}
+                        </button>
+                      )
+                    }
+                  />
+                  {showSkeleton ? (
+                    <ul aria-label={isTr ? 'Yükleniyor' : 'Loading'}>
+                      {[0, 1, 2].map((i) => (
+                        <li key={i} className="flex gap-3 px-3 py-3">
+                          <span className="h-10 w-10 shrink-0 rounded-full bg-[#EDEDED]" />
+                          <span className="flex-1 space-y-2 pt-1">
+                            <span className="block h-3.5 w-2/5 rounded bg-[#EDEDED]" />
+                            <span className="block h-3 w-4/5 rounded bg-[#EDEDED]" />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul>
+                      {attention.map((f) => (
+                        <li key={f.id}>
+                          <Link
+                            href={attentionHref(f.id)}
+                            onClick={() => {
+                              setOpen(false);
+                              void markFeedbackRead(f.id);
+                            }}
+                            className={`${ROW} hover:bg-[#F6F6F6]`}
+                          >
+                            <RatingBadge rating={f.rating} isTr={isTr} />
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-baseline justify-between gap-3">
+                                <span className="truncate text-[14px] font-medium text-pn-ink">
+                                  {f.name || (isTr ? 'İsimsiz' : 'No name')}
+                                </span>
+                                <span className="shrink-0 text-[12px] text-[#737373]">
+                                  {formatRelativeTime(f.createdAt, locale, Date.now())}
+                                </span>
+                              </span>
+                              <span className="mt-0.5 line-clamp-2 text-[13px] leading-[1.45] text-[#525252]">
+                                {f.comment?.trim() || (isTr ? 'Yorum yazmadı.' : 'Left no comment.')}
+                              </span>
+                              {/* One business in view: its name would repeat on every row. */}
+                              {!restaurantId && f.restaurant?.name && (
+                                <span className="mt-1 block truncate text-[12px] text-[#737373]">{f.restaurant.name}</span>
+                              )}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+
+              {announcements.length > 0 && (
+                <section>
+                  <SectionTitle
+                    title={isTr ? 'Duyurular' : 'Announcements'}
+                    action={
+                      <Link href={`${base}/announcements`} onClick={() => setOpen(false)} className={QUIET_LINK}>
+                        {isTr ? 'Tümünü gör' : 'View all'}
+                      </Link>
+                    }
+                  />
+                  <ul>
+                    {announcements.map((a) => {
+                      const body = (
+                        <>
+                          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F1F1] text-pn-ink">
+                            <Megaphone size={16} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[14px] font-medium leading-[1.35] text-pn-ink">{a.title}</span>
+                            <span className="mt-0.5 line-clamp-3 text-[13px] leading-[1.45] text-[#525252]">{a.message}</span>
+                          </span>
+                        </>
+                      );
+                      return (
+                        <li key={a.id}>
+                          {a.ctaLink ? (
+                            <Link href={a.ctaLink} onClick={() => setOpen(false)} className={`${ROW} hover:bg-[#F6F6F6]`}>
+                              {body}
+                            </Link>
+                          ) : (
+                            <div className={ROW}>{body}</div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
+              {!showSkeleton && announcements.length === 0 && attention.length === 0 && (
+                <div className="px-6 py-10 text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-pn-accent-soft text-pn-ink">
+                    <Check size={20} aria-hidden="true" />
+                  </span>
+                  <p className="mt-4 text-[16px] font-medium text-pn-ink">{isTr ? 'Yeni bildirim yok' : 'Nothing new'}</p>
+                  <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">
+                    {isTr
+                      ? 'Düşük puanlı yeni bir geri bildirim gelince burada görünür.'
+                      : 'New low ratings show up here.'}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="px-5 pb-5 pt-2">
+              <Link href={reviewsLink} onClick={() => setOpen(false)} className="bz-btn w-full justify-center">
+                {isTr ? 'Bütün yorumları aç' : 'Open all reviews'}
+              </Link>
             </div>
           </div>
         </>
@@ -663,32 +600,16 @@ export default function NotificationBell({
   );
 }
 
-function NotificationItem({
-  icon,
-  title,
-  message,
-  isLink = false,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  message: string;
-  isLink?: boolean;
-}) {
+const ROW =
+  'flex gap-3 rounded-[16px] px-3 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-accent';
+const QUIET_LINK =
+  'rounded-full text-[13px] text-[#525252] underline underline-offset-2 hover:text-pn-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:py-2';
+
+function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex items-start gap-2.5">
-      <span className="shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-pn-canvas">
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p
-          className={`text-[13px] leading-[1.35] tracking-[-0.01em] ${
-            isLink ? 'text-pn-ink font-medium' : 'text-pn-ink font-medium'
-          }`}
-        >
-          {title}
-        </p>
-        <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.4] text-[#525252]">{message}</p>
-      </div>
+    <div className="flex items-center justify-between gap-3 px-3 pb-1 pt-2">
+      <h3 className="text-[13px] font-normal text-[#737373]">{title}</h3>
+      {action}
     </div>
   );
 }

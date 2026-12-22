@@ -17,7 +17,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
  * > 5 MB refused → `POST …/menu/upload` (`{ file, kind }`) → data URL. Known
  * failures keep their own sentence (too large, can't be processed, no
  * permission, too many requests); anything else — a dropped connection
- * included — is the photo-specific "Yüklenemedi. Tekrar dene.".
+ * included — is the photo-specific "Yüklenemedi. Tekrar deneyin.".
  *
  * Object-URL previews and the "only the latest upload writes" sequence guard
  * live with the component that shows the photo (`RowPhoto`, `PhotoField`).

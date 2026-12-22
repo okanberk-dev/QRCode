@@ -287,7 +287,7 @@ export function GoogleReviewsInbox({
             err instanceof InboxLoadError
               ? inboxErrorMessage(err.code, locale)
               : isTr
-                ? 'Yorumlar yüklenemedi. Bağlantını kontrol edip tekrar dene.'
+                ? 'Yorumlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.'
                 : "Couldn't load reviews. Check your connection and try again.",
           );
         }
@@ -323,7 +323,7 @@ export function GoogleReviewsInbox({
         refreshOtherFilters();
       } catch {
         setSyncState('error');
-        setSyncNotice(isTr ? "Google'a ulaşılamadı. Biraz sonra tekrar dene." : "Couldn't reach Google. Try again shortly.");
+        setSyncNotice(isTr ? "Google'a ulaşılamadı. Biraz sonra tekrar deneyin." : "Couldn't reach Google. Try again shortly.");
       }
     },
     [api, isTr, load, locale, onConnectionProblem],
@@ -627,22 +627,19 @@ export function GoogleReviewsInbox({
                 {syncState === 'running' || summary?.syncing ? (
                   <span className="inline-flex items-center gap-1">
                     <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-                    {isTr ? "Google'dan alınıyor…" : 'Syncing from Google…'}
+                    {isTr ? "Google'dan alınıyor" : 'Syncing from Google'}
                   </span>
                 ) : (
                   <>
                     <span>{`${isTr ? 'Son senkron' : 'Last sync'}: ${ago(summary?.fetchedAt ?? null, locale)}`}</span>
                     {canWrite && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <button
-                          type="button"
-                          onClick={() => void syncNow(true)}
-                          className="-my-2 inline-flex min-h-[44px] items-center font-medium text-pn-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover rounded sm:min-h-0 sm:my-0"
-                        >
-                          {isTr ? 'Şimdi senkronla' : 'Sync now'}
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        onClick={() => void syncNow(true)}
+                        className="-my-2 inline-flex min-h-[44px] items-center font-medium text-pn-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover rounded sm:min-h-0 sm:my-0"
+                      >
+                        {isTr ? 'Şimdi senkronla' : 'Sync now'}
+                      </button>
                     )}
                   </>
                 )}
@@ -807,7 +804,7 @@ export function GoogleReviewsInbox({
               ref={searchRef}
               type="search"
               className="bz-input border-0 pl-11 text-[16px] max-sm:bg-[#F6F6F6] sm:text-[14px]"
-              placeholder={isTr ? 'İsim ya da metin ara…' : 'Search name or text…'}
+              placeholder={isTr ? 'İsim ya da metin ara' : 'Search name or text'}
               value={qInput}
               onChange={(e) => setQInput(e.target.value.slice(0, 100))}
               enterKeyHint="search"
@@ -874,7 +871,7 @@ export function GoogleReviewsInbox({
         <div className="flex flex-col gap-2 rounded-[20px] bg-pn-accent-soft p-3 pl-4 sm:flex-row sm:flex-wrap sm:items-center">
           <p className="text-[13px] text-pn-ink sm:flex-1">
             {isTr
-              ? 'Toplu yanıt yalnız yanıtsız 4-5 yıldızlı yorumlar için. 1-3 yıldızlı yorumları tek tek yanıtla.'
+              ? 'Toplu yanıt yalnız yanıtsız 4-5 yıldızlı yorumlar için. 1-3 yıldızlı yorumları tek tek yanıtlayın.'
               : 'Bulk replies are for unanswered 4–5 star reviews only. Answer 1–3 star reviews one by one.'}
           </p>
           <button type="button" onClick={() => void suggestBulk()} className="bz-btn-primary min-h-11 px-5 text-[13px] sm:min-h-10">
@@ -925,7 +922,7 @@ export function GoogleReviewsInbox({
                   ? isTr ? 'Tüm yorumların alınması birkaç saniye sürebilir.' : 'Fetching every review can take a few seconds.'
                   : filter.status === 'unreplied' && !isFilterActive(filter)
                     ? isTr ? 'Yeni yorumlar geldikçe burada görünür.' : 'New reviews show up here as they arrive.'
-                    : isTr ? 'Filtreleri değiştir ya da temizle.' : 'Change or clear the filters.'
+                    : isTr ? 'Filtreleri değiştirin ya da temizleyin.' : 'Change or clear the filters.'
               }
             />
           </div>
@@ -982,8 +979,8 @@ export function GoogleReviewsInbox({
 
       <p className={view === 'inbox' ? 'hidden px-1 text-[12px] text-[#9A9A9A] lg:block' : 'hidden'}>
         {isTr
-          ? 'Kısayollar: J / K yorumlar arasında gez · R yanıtla · / ara · ⌘/Ctrl + Enter gönder · ⌘/Ctrl + Shift + Enter gönder ve sonrakine geç'
-          : 'Shortcuts: J / K move · R reply · / search · ⌘/Ctrl + Enter send · ⌘/Ctrl + Shift + Enter send & next'}
+          ? 'Kısayollar: yorumlar arasında gezinmek için J / K, yanıtlamak için R, aramak için /, göndermek için ⌘/Ctrl + Enter, gönderip sonrakine geçmek için ⌘/Ctrl + Shift + Enter'
+          : 'Shortcuts: J / K move, R reply, / search, ⌘/Ctrl + Enter send, ⌘/Ctrl + Shift + Enter send & next'}
       </p>
 
       <PanelSelectionBar

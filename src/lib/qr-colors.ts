@@ -1,6 +1,6 @@
 // Stage 96 — QR colour palette + WCAG contrast helpers.
 //
-// The owner panel CreateQRWizard lets owners customise the QR scan colours
+// The QR dialog (CreateQrDialog) lets owners customise the QR scan colours
 // (dark = foreground modules, light = background). QR scanners need a
 // **contrast ratio of ≥ 3:1** to read reliably across lighting conditions
 // — below that, scan rate drops sharply, especially on phone cameras with
@@ -13,81 +13,22 @@
 
 export type QrPreset = {
   id: string;
-  /** TR label (UI surface is owner panel — TR primary). */
   labelTr: string;
-  /** EN fallback. */
   labelEn: string;
-  /** Foreground (modules) hex — `#RRGGBB`. */
+  /** Foreground (modules), `#RRGGBB`. */
   dark: string;
-  /** Background hex — `#RRGGBB`. */
+  /** Background, `#RRGGBB`. */
   light: string;
-  /** Optional design intent hint shown under the preset swatch. */
-  hintTr?: string;
-  hintEn?: string;
 };
 
-/**
- * Curated palette — Pulse brand + a handful of scan-safe alternatives.
- *
- * **Disipline**: every preset is pre-validated ≥ 4.5:1 contrast so any
- * pick from this list is safe without manual review. Custom HEX entries
- * go through `scoreContrast` for live UI feedback.
- */
+/** Ready colour pairs; every one clears 4.5:1, so none needs a warning. */
 export const QR_PRESETS: QrPreset[] = [
-  {
-    id: 'classic',
-    labelTr: 'Klasik',
-    labelEn: 'Classic',
-    dark: '#000000',
-    light: '#FFFFFF',
-    hintTr: 'En yüksek okunabilirlik',
-    hintEn: 'Highest scan reliability',
-  },
-  {
-    id: 'pulse',
-    labelTr: 'Pulse',
-    labelEn: 'Pulse',
-    dark: '#0A0A0A',
-    light: '#FFFFFF',
-    hintTr: 'Buaze marka',
-    hintEn: 'Buaze brand',
-  },
-  {
-    id: 'cream',
-    labelTr: 'Krem',
-    labelEn: 'Cream',
-    dark: '#0A0A0A',
-    light: '#FAF7F0',
-    hintTr: 'Sıcak menü estetiği',
-    hintEn: 'Warm menu aesthetic',
-  },
-  {
-    id: 'navy',
-    labelTr: 'Lacivert',
-    labelEn: 'Navy',
-    dark: '#0B2545',
-    light: '#FFFFFF',
-    hintTr: 'Kurumsal',
-    hintEn: 'Corporate',
-  },
-  {
-    id: 'maroon',
-    labelTr: 'Bordo',
-    labelEn: 'Maroon',
-    dark: '#5C1A1B',
-    light: '#FAF3E0',
-    hintTr: 'Şarap & gastronomi',
-    hintEn: 'Wine & fine dining',
-  },
-  {
-    id: 'forest',
-    labelTr: 'Orman',
-    labelEn: 'Forest',
-    dark: '#0F3B2E',
-    light: '#FFFFFF',
-    hintTr: 'Organik / doğal',
-    hintEn: 'Organic / nature',
-  },
+  { id: 'classic', labelTr: 'Siyah', labelEn: 'Black', dark: '#000000', light: '#FFFFFF' },
+  { id: 'cream', labelTr: 'Krem', labelEn: 'Cream', dark: '#0A0A0A', light: '#FAF7F0' },
+  { id: 'navy', labelTr: 'Lacivert', labelEn: 'Navy', dark: '#0B2545', light: '#FFFFFF' },
+  { id: 'petrol', labelTr: 'Petrol', labelEn: 'Petrol', dark: '#0B4F5C', light: '#FFFFFF' },
+  { id: 'forest', labelTr: 'Orman', labelEn: 'Forest', dark: '#0F3B2E', light: '#FFFFFF' },
+  { id: 'maroon', labelTr: 'Bordo', labelEn: 'Maroon', dark: '#5C1A1B', light: '#FAF3E0' },
 ];
 
 export const DEFAULT_QR_PRESET_ID = 'classic';
@@ -172,31 +113,31 @@ export function scoreContrast(dark: string, light: string): ContrastVerdict {
     return {
       ratio,
       level: 'excellent',
-      messageTr: 'Mükemmel — her kamerada güvenli',
-      messageEn: 'Excellent — safe on every camera',
+      messageTr: 'Mükemmel, her kamerada okunur',
+      messageEn: 'Excellent, reads on every camera',
     };
   }
   if (ratio >= 4.5) {
     return {
       ratio,
       level: 'good',
-      messageTr: 'İyi kontrast — tarama güvenli',
-      messageEn: 'Good contrast — safe to scan',
+      messageTr: 'İyi kontrast, rahat okunur',
+      messageEn: 'Good contrast, easy to scan',
     };
   }
   if (ratio >= 3) {
     return {
       ratio,
       level: 'passable',
-      messageTr: 'Sınırda — düşük ışıkta riskli olabilir',
-      messageEn: 'Borderline — may struggle in low light',
+      messageTr: 'Sınırda, loş ışıkta zor okunabilir',
+      messageEn: 'Borderline, may be hard to scan in low light',
     };
   }
   return {
     ratio,
     level: 'risky',
-    messageTr: 'Kontrast yetersiz — taranmayabilir',
-    messageEn: 'Insufficient contrast — may fail to scan',
+    messageTr: 'Kontrast yetersiz, kod okunmayabilir',
+    messageEn: 'Not enough contrast, the code may not scan',
   };
 }
 

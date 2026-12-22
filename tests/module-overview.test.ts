@@ -120,7 +120,7 @@ test('trial: every module on except Google, days left, cheaper route as the butt
   // Google: only in Franchise (contact sales), once Google opens access; a meeting, no price.
   const google = row(o, 'googleReviews');
   assert.equal(google.note, 'Franchise paketinde, Google erişimi açıldığında.');
-  assert.deepEqual(google.cta, { kind: 'contact', label: 'Görüşme planlayın', href: '/tr/contact?konu=franchise' });
+  assert.deepEqual(google.cta, { kind: 'contact', label: 'Görüşme planla', href: '/tr/contact?konu=franchise' });
 });
 
 test('trial with three businesses: per-business prices, Başlangıç × 3 + module beats Büyüme × 3', () => {
@@ -135,7 +135,7 @@ test('trial with three businesses: per-business prices, Başlangıç × 3 + modu
 
 test('more businesses than a card plan covers: Franchise meeting', () => {
   const o = buildModuleOverview(input({ ownedBusinesses: 11 }));
-  assert.deepEqual(row(o, 'loyalty').cta, { kind: 'contact', label: 'Görüşme planlayın', href: '/tr/contact?konu=franchise' });
+  assert.deepEqual(row(o, 'loyalty').cta, { kind: 'contact', label: 'Görüşme planla', href: '/tr/contact?konu=franchise' });
 });
 
 test('trial without a card plan: the button opens the pricing page', () => {

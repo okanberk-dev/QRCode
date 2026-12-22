@@ -350,7 +350,7 @@ export default async function AdminDashboardPage() {
   const publishRate = menusEnabledCount > 0 ? Math.round((menusPublishedCount / menusEnabledCount) * 100) : 0;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-3">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-3">
       <PageHeader
         crumb="Genel bakış"
         title="Panel"

@@ -1142,7 +1142,7 @@ function StudioLoaded({
 
   return (
     <StudioContext.Provider value={studio}>
-      <div className="relative mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-7 lg:py-8">
+      <div className="relative mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         <StudioHeader
           restaurantName={restaurant.name}
           canDesign={canDesign}
@@ -1160,6 +1160,7 @@ function StudioLoaded({
           onExpandAll={empty ? undefined : () => setAllCollapsed(false)}
           onShortcuts={finePointer ? () => setShortcutsOpen(true) : undefined}
           designDisabledReason={!menuEnabled ? copy.header.designLockedReason : isViewer ? copy.header.designViewerReason : null}
+          titleOnly={inSetup && !designOpen}
         />
 
         {/* Hidden while the design panel is docked (≥1024): the panel and its preview take the screen. */}

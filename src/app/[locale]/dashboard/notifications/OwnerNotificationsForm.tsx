@@ -133,7 +133,7 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
       }
     } catch {
       setPrefs(previous);
-      flash('danger', isTr ? 'Ağ hatası — değişiklik geri alındı' : 'Network error — change reverted');
+      flash('danger', isTr ? 'Ağ hatası, değişiklik geri alındı' : 'Network error, change reverted');
     } finally {
       setPendingKey(null);
     }
@@ -148,7 +148,7 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
       key: 'lowRatingEmail',
       label: { tr: 'Düşük puan uyarısı', en: 'Low-rating alert' },
       desc: {
-        tr: '1-3 yıldız bir yorum geldiğinde sana ve bildirim e-posta adresine anında uyarı gönderilir. İtibar yönetimi için kritik.',
+        tr: '1-3 yıldızlı bir yorum geldiğinde size ve bildirim e-posta adresinize anında uyarı gönderilir. İtibar yönetimi için kritik.',
         en: 'Sends an instant email to you and your notification address whenever a 1-3 star review arrives. Critical for reputation work.',
       },
     },
@@ -170,7 +170,7 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
       key: 'receiveTrialReminders',
       label: { tr: 'Deneme süresi hatırlatmaları', en: 'Trial reminders' },
       desc: {
-        tr: 'Deneme bitimine 3 gün ve 1 gün kala bilgilendirme e-postası. Kapatırsan hiçbir hatırlatma gönderilmez.',
+        tr: 'Deneme bitimine 3 gün ve 1 gün kala bilgilendirme e-postası. Kapatırsanız hiçbir hatırlatma gönderilmez.',
         en: 'Heads-up email at 3 days and 1 day before your trial ends. Switch off to silence both reminders.',
       },
     },
@@ -274,8 +274,8 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
           {isTr ? 'İşletmeler' : 'Locations'}
         </Link>
         {isTr
-          ? ' sayfasından ilgili işletmenin Ayarlar → Genel sekmesini aç.'
-          : ', then the business → Settings → General.'}
+          ? ' sayfasından ilgili işletmenin ayarlarını açın ve Genel bilgiler sekmesine gidin.'
+          : ', pick the business and go to General details in its settings.'}
       </p>
     </div>
   );

@@ -123,7 +123,7 @@ describe('rewards and tiers', () => {
     assert.deepEqual(redeemableRewards(200, rewards).map((r) => r.id), ['a']);
     assert.deepEqual(nextReward(200, rewards), { reward: rewards[0], remaining: 200 });
     assert.equal(nextReward(500, rewards), null);
-    assert.equal(rewardRuleLine('stamps', { title: 'Kahve', cost: 9 }, 'tr'), '9 damga → Kahve');
+    assert.equal(rewardRuleLine('stamps', { title: 'Kahve', cost: 9 }, 'tr'), '9 damga: Kahve');
   });
   it('stamp card size = largest active reward, capped at 30', () => {
     assert.equal(stampCardSize([{ title: 'x', cost: 9 }]), 9);

@@ -19,6 +19,7 @@ export interface VolumePoint {
   feedback: number;
   redirects: number;
   total: number;
+  /** Two decimals; the panel prints one. */
   avgRating: number | null;
 }
 
@@ -34,7 +35,14 @@ export const WEEKLY_AFTER_DAYS = 92;
 
 export function buildVolumeSeries(
   rows: VolumeRow[],
-  opts: { windowDays: number; end: Date; timeZone: string; locale: 'tr' | 'en' },
+  opts: {
+    windowDays: number;
+    end: Date;
+    timeZone: string;
+    locale: 'tr' | 'en';
+    /** Days per point; daily, or weekly for long windows, when not given. */
+    step?: number;
+  },
 ): VolumePoint[] {
   const { windowDays, end, timeZone, locale } = opts;
   if (windowDays <= 0) return [];
@@ -60,7 +68,7 @@ export function buildVolumeSeries(
     }
   }
 
-  const step = windowDays > WEEKLY_AFTER_DAYS ? 7 : 1;
+  const step = opts.step ?? (windowDays > WEEKLY_AFTER_DAYS ? 7 : 1);
   const points: VolumePoint[] = [];
   // Weekly buckets end on the last day, so the newest week is complete.
   for (let endIdx = days.length - 1; endIdx >= 0; endIdx -= step) {
@@ -80,15 +88,24 @@ export function buildVolumeSeries(
     const last = days[endIdx].date;
     points.unshift({
       label: shortFmt.format(step === 1 ? last : first),
-      longLabel: step === 1 ? longFmt.format(last) : `${longFmt.format(first)} – ${longFmt.format(last)}`,
+      longLabel: startIdx === endIdx ? longFmt.format(last) : `${longFmt.format(first)} – ${longFmt.format(last)}`,
       isoDate: days[endIdx].key,
       feedback,
       redirects,
       total: feedback + redirects,
-      avgRating: rated > 0 ? Math.round((sum / rated) * 10) / 10 : null,
+      avgRating: rated > 0 ? Math.round((sum / rated) * 100) / 100 : null,
     });
   }
   return points;
+}
+
+/**
+ * Days per point of the average-rating line. A day's average jumps with every
+ * low rating, so only a week is drawn by day; longer periods by week or month.
+ */
+export function ratingTrendStep(windowDays: number): 1 | 7 | 30 {
+  if (windowDays <= 14) return 1;
+  return windowDays <= 120 ? 7 : 30;
 }
 
 /** Busiest bucket, for the "En yoğun gün" hint; null when all zero. */

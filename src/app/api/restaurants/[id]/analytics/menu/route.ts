@@ -10,52 +10,30 @@ import {
   type CategoryStat,
   type ProductStat,
 } from '@/lib/analytics-heuristics';
+import { dayKeyInZone, lastDaysWindow, shiftDayKey, type PeriodWindow } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 const RANGE_PRESETS = { '7d': 7, '30d': 30, '90d': 90 } as const;
-type RangePreset = keyof typeof RANGE_PRESETS | 'all';
 
 // --- Time windows -----------------------------------------------------------
 
-function resolveWindow(rangeParam: string | null): { start: Date | null; end: Date; days: number | null } {
-  const end = new Date();
-  if (rangeParam === 'all') return { start: null, end, days: null };
-  const preset = (rangeParam && Object.hasOwn(RANGE_PRESETS, rangeParam) ? rangeParam : '30d') as Exclude<RangePreset, 'all'>;
-  const days = RANGE_PRESETS[preset];
-  // Align the window to whole UTC days.
-  //
-  // It used to be a rolling `now - days*24h`, which starts mid-day. The trend
-  // query then fetched that partial oldest day, but the bucket loop only emits
-  // the `days` calendar days ending today — so those events were pulled and
-  // silently discarded, and the chart never summed to the KPI cards computed
-  // over the very same window. Anchoring the start to midnight makes the SQL
-  // range and the emitted buckets cover exactly the same N full days, so the
-  // chart reconciles with the totals (and stops sliding as the day advances).
-  const startOfToday = new Date(
-    Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()),
-  );
-  const start = new Date(startOfToday.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
-  return { start, end, days };
-}
-
-function previousWindow(window: { start: Date | null; end: Date; days: number | null }) {
-  if (!window.start || !window.days) return null;
-  const prevEnd = window.start;
-  const prevStart = new Date(prevEnd.getTime() - window.days * 24 * 60 * 60 * 1000);
-  return { start: prevStart, end: prevEnd };
+/**
+ * Whole calendar days in the business's time zone, today included, like every
+ * other report in the panel (src/lib/period-window.ts): the daily chart adds
+ * up to the totals and "last 30 days" means the same thing everywhere.
+ */
+function resolveWindow(rangeParam: string | null, timeZone: string): { period: PeriodWindow | null; end: Date } {
+  const now = new Date();
+  if (rangeParam === 'all') return { period: null, end: now };
+  const preset = rangeParam && Object.hasOwn(RANGE_PRESETS, rangeParam) ? (rangeParam as keyof typeof RANGE_PRESETS) : '30d';
+  const period = lastDaysWindow(RANGE_PRESETS[preset], now, timeZone);
+  return { period, end: period.end };
 }
 
 /** Keep a ratio inside 0..1 (see the note where it is used). */
 function clampRate(rate: number): number {
   if (!Number.isFinite(rate)) return 0;
   return Math.min(1, Math.max(0, rate));
-}
-
-// Relative change against the previous period. With nothing to compare to
-// (previous period had no events) there is no honest percentage — return null
-// so the page shows no delta instead of an invented "+100 %".
-function pctChange(current: number, previous: number): number | null {
-  if (!previous) return null;
-  return (current - previous) / previous;
 }
 
 // --- Handler ---------------------------------------------------------------
@@ -72,14 +50,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const rawSourceType = searchParams.get('sourceType');
   const locale: 'tr' | 'en' = searchParams.get('locale') === 'en' ? 'en' : 'tr';
 
-  const window = resolveWindow(range);
+  const timeZone = resolveDisplayTimeZone();
+  const { period, end } = resolveWindow(range, timeZone);
 
   // Base filter (time + source). Source applies to every event type;
   // category filter is applied separately below because menu_view has
   // no categoryId by design — filtering it here would zero out global views.
   const baseWhere: Prisma.MenuAnalyticsEventWhereInput = {
     restaurantId: id,
-    ...(window.start ? { createdAt: { gte: window.start, lte: window.end } } : {}),
+    ...(period ? { createdAt: { gte: period.start, lte: period.end } } : {}),
     ...(rawSourceType && (ANALYTICS_SOURCE_TYPES as readonly string[]).includes(rawSourceType)
       ? { sourceType: rawSourceType }
       : {}),
@@ -172,21 +151,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // is meaningless to an owner. Cap every ratio at 1.
     const productClickRate = clampRate(totalProductViews > 0 ? totalProductClicks / totalProductViews : 0);
 
-    // Previous-period comparison (same filters, shifted window).
-    const prev = previousWindow(window);
-    let compare: null | {
-      menuViews: number | null;
-      productViews: number | null;
-      categoryClicks: number | null;
+    // The same period just before, with the same filters. The page words the
+    // change itself (describeChange), so the raw counts go out.
+    let previous: null | {
+      menuViews: number;
+      productViews: number;
+      productClicks: number;
       productClickRate: number | null;
     } = null;
-    if (prev) {
+    if (period) {
       const prevBase: Prisma.MenuAnalyticsEventWhereInput = {
-        restaurantId: id,
-        createdAt: { gte: prev.start, lte: prev.end },
-        ...(rawSourceType && (ANALYTICS_SOURCE_TYPES as readonly string[]).includes(rawSourceType)
-          ? { sourceType: rawSourceType }
-          : {}),
+        ...baseWhere,
+        createdAt: { gte: period.prevStart, lte: period.prevEnd },
       };
       const prevScoped: Prisma.MenuAnalyticsEventWhereInput = { ...prevBase, ...(categoryId ? { categoryId } : {}) };
       const [prevMenuViews, prevEvents] = await prisma.$transaction([
@@ -197,27 +173,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       for (const row of prevEvents) prevTotals[row.eventType] = row._count._all;
       const prevViews = prevTotals.menu_product_view ?? 0;
       const prevClicks = prevTotals.menu_product_click ?? 0;
-      const prevCtr = clampRate(prevViews > 0 ? prevClicks / prevViews : 0);
-      compare = {
-        menuViews: pctChange(totalMenuViews, prevMenuViews),
-        productViews: pctChange(totalProductViews, prevViews),
-        categoryClicks: pctChange(totalCategoryClicks, prevTotals.menu_category_click ?? 0),
-        // Change in points, only when the previous period had product views to
-        // form a rate from.
-        productClickRate: prevViews > 0 ? productClickRate - prevCtr : null,
+      previous = {
+        menuViews: prevMenuViews,
+        productViews: prevViews,
+        productClicks: prevClicks,
+        // A rate only when there were views to form it from.
+        productClickRate: prevViews > 0 ? clampRate(prevClicks / prevViews) : null,
       };
     }
 
-    // Trend: daily series (only when the window has a start).
+    // Trend: daily series (only for a period with a start).
     // Respects both categoryId and sourceType filters to stay in sync with the overview.
     let trend: { date: string; menuViews: number; productClicks: number }[] = [];
-    if (window.start) {
-      const raw = await prisma.$queryRaw<{ bucket: Date; event_type: string; cnt: bigint }[]>`
-        SELECT date_trunc('day', "created_at") AS bucket, "event_type", COUNT(*) AS cnt
+    if (period) {
+      const raw = await prisma.$queryRaw<{ day: string; event_type: string; cnt: bigint }[]>`
+        SELECT to_char("created_at" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS "day", "event_type", COUNT(*) AS cnt
         FROM "menu_analytics_events"
         WHERE "restaurant_id" = ${id}
-          AND "created_at" >= ${window.start}
-          AND "created_at" <= ${window.end}
+          AND "created_at" >= (${period.start}::timestamptz AT TIME ZONE 'UTC')
+          AND "created_at" <= (${period.end}::timestamptz AT TIME ZONE 'UTC')
+          AND "event_type" IN ('menu_view', 'menu_product_click')
           AND (
             "event_type" = 'menu_view'
             OR (${categoryId ? Prisma.sql`"category_id" = ${categoryId}` : Prisma.sql`TRUE`})
@@ -225,26 +200,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           AND (${rawSourceType && (ANALYTICS_SOURCE_TYPES as readonly string[]).includes(rawSourceType)
             ? Prisma.sql`"source_type" = ${rawSourceType}`
             : Prisma.sql`TRUE`})
-        GROUP BY bucket, "event_type"
-        ORDER BY bucket ASC
+        GROUP BY 1, 2
       `;
       const byDate = new Map<string, { menuViews: number; productClicks: number }>();
       for (const row of raw) {
-        const iso = new Date(row.bucket).toISOString().slice(0, 10);
-        const cell = byDate.get(iso) ?? { menuViews: 0, productClicks: 0 };
+        const cell = byDate.get(row.day) ?? { menuViews: 0, productClicks: 0 };
         if (row.event_type === 'menu_view') cell.menuViews = Number(row.cnt);
-        else if (row.event_type === 'menu_product_click') cell.productClicks = Number(row.cnt);
-        byDate.set(iso, cell);
+        else cell.productClicks = Number(row.cnt);
+        byDate.set(row.day, cell);
       }
-      const days = window.days ?? 30;
-      const out: { date: string; menuViews: number; productClicks: number }[] = [];
-      for (let i = days - 1; i >= 0; i--) {
-        const d = new Date(window.end.getTime() - i * 86400000);
-        const iso = d.toISOString().slice(0, 10);
-        const cell = byDate.get(iso) ?? { menuViews: 0, productClicks: 0 };
-        out.push({ date: iso, ...cell });
-      }
-      trend = out;
+      const today = dayKeyInZone(period.end, timeZone);
+      trend = Array.from({ length: period.days }, (_, i) => {
+        const date = shiftDayKey(today, i + 1 - period.days);
+        return { date, ...(byDate.get(date) ?? { menuViews: 0, productClicks: 0 }) };
+      });
     }
 
     // Product stats — each menu item gets views + clicks from filtered events.
@@ -297,7 +266,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     return NextResponse.json({
       range: range ?? '30d',
-      window: { start: window.start?.toISOString() ?? null, end: window.end.toISOString() },
+      window: { start: period?.start.toISOString() ?? null, end: end.toISOString() },
       overview: {
         totalMenuViews,
         totalProductViews,
@@ -305,8 +274,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         totalProductClicks,
         totalUpsellClicks,
         productClickRate,
-        compare,
       },
+      previous,
       trend,
       topProducts: topProducts.map((p) => ({
         ...p,

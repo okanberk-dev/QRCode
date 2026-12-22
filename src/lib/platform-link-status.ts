@@ -19,6 +19,7 @@
  *   6. connected / tested_ok | untested.
  */
 import type { PlatformId } from '@/components/ui';
+import { formatRelativeTime } from '@/lib/relative-time';
 import {
   checkProviderUrl,
   describeDomainError,
@@ -189,6 +190,26 @@ export function isPlatformLinkVisible(status: PlatformLinkStatus): boolean {
   return status.inSector || status.url !== null;
 }
 
+/** "3 platform bağlı, 1 tanesi düzeltilmeli." — one sentence, only what applies. */
+export function describeLinkSummary(summary: PlatformLinkSummary, locale: 'tr' | 'en'): string {
+  const { connected, issue, off } = summary;
+  const total = connected + issue;
+  if (locale === 'tr') {
+    const offText = off > 0 ? ` ${off} platform kapalı.` : '';
+    if (total === 0) return offText.trim() || 'Bağlı platform yok.';
+    if (issue === 0) return `${total} platform bağlı.${offText}`;
+    if (total === 1) return `1 platform bağlı, linkinin düzeltilmesi gerekiyor.${offText}`;
+    return `${total} platform bağlı, ${issue === total ? 'hepsinin' : `${issue} tanesinin`} linki düzeltilmeli.${offText}`;
+  }
+  const platforms = (n: number) => `${n} ${n === 1 ? 'platform' : 'platforms'}`;
+  const offText = off > 0 ? ` ${platforms(off)} switched off.` : '';
+  if (total === 0) return offText.trim() || 'No platform connected.';
+  if (issue === 0) return `${platforms(total)} connected.${offText}`;
+  if (total === 1) return `1 platform connected, its link needs fixing.${offText}`;
+  const which = issue === total ? 'all links need' : issue === 1 ? '1 link needs' : `${issue} links need`;
+  return `${platforms(total)} connected, ${which} fixing.${offText}`;
+}
+
 const STATE_ORDER: Record<PlatformLinkState, number> = {
   issue: 0,
   connected: 1,
@@ -248,18 +269,7 @@ export function countTestableLinks(list: PlatformLinkStatus[]): number {
   return list.filter((status) => status.state === 'connected' || status.state === 'issue').length;
 }
 
-export function formatRelativeTime(iso: string, locale: 'tr' | 'en', nowMs: number): string {
-  const ts = Date.parse(iso);
-  if (!Number.isFinite(ts)) return locale === 'tr' ? 'az önce' : 'just now';
-  const diff = nowMs - ts;
-  const mins = Math.floor(diff / 60000);
-  if (diff < 0 || mins < 1) return locale === 'tr' ? 'az önce' : 'just now';
-  if (mins < 60) return locale === 'tr' ? `${mins} dk önce` : `${mins} min ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return locale === 'tr' ? `${hours} sa önce` : `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return locale === 'tr' ? `${days} gün önce` : `${days}d ago`;
-}
+export { formatRelativeTime };
 
 function shortError(error: string | null): string | null {
   if (!error) return null;
@@ -278,14 +288,14 @@ export function describePlatformLinkStatus(
   const rel = status.lastCheck ? formatRelativeTime(status.lastCheck.checkedAt, locale, nowMs) : '';
   switch (status.reason) {
     case 'tested_ok':
-      return isTr ? `Link çalışıyor · son kontrol ${rel}` : `Link works · checked ${rel}`;
+      return isTr ? `Çalışıyor, ${rel} kontrol edildi` : `Works, checked ${rel}`;
     case 'untested':
-      return isTr ? 'Link kayıtlı · henüz kontrol edilmedi' : 'Link saved · not checked yet';
+      return isTr ? 'Kayıtlı, henüz kontrol edilmedi' : 'Saved, not checked yet';
     case 'test_failed': {
       const stored = status.lastCheck?.error ?? null;
       const error = shortError(stored ? localizeCheckError(stored, locale) : null);
-      if (isTr) return error ? `Son kontrol başarısız (${rel}): ${error}` : `Son kontrol başarısız (${rel})`;
-      return error ? `Last check failed (${rel}): ${error}` : `Last check failed (${rel})`;
+      const base = isTr ? `Son kontrolde açılmadı (${rel}).` : `Did not open at the last check (${rel}).`;
+      return error ? `${base} ${error}` : base;
     }
     case 'url_error':
     case 'url_warning':
@@ -297,20 +307,20 @@ export function describePlatformLinkStatus(
     case 'no_url':
       if (status.platform.category !== 'review') {
         return isTr
-          ? 'Müşteri sayfanızda gösterilir — linki ekleyin.'
-          : 'Shown on your customer page — add the link.';
+          ? 'Ekleyince müşteri sayfanızda görünür.'
+          : 'Shown on your customer page once added.';
       }
       return status.inSector
         ? isTr
-          ? 'Müşterileriniz bu platformda yorum bırakabilir — linki ekleyin.'
-          : 'Customers can review you here — add the link.'
+          ? 'Ekleyince müşterileriniz burada da yorum bırakabilir.'
+          : 'Customers can review you here too once added.'
         : isTr
           ? 'Sektörünüz için önerilmiyor.'
           : 'Not typical for your sector.';
     case 'owner_off':
       return isTr
-        ? 'Kapattınız — link kayıtlı ama müşterilere önerilmiyor.'
-        : 'You turned this off — the link is saved but not offered to customers.';
+        ? 'Siz kapattınız. Link kayıtlı, müşterilere önerilmiyor.'
+        : 'You turned this off. The link is saved but not offered to customers.';
     case 'admin_off':
       return isTr
         ? 'Bu platform hesabınızda kapalı. Kayıtlı link korunur.'
@@ -320,19 +330,44 @@ export function describePlatformLinkStatus(
   }
 }
 
-/** Owner-facing threshold label (mirrors RedirectThresholdPicker copy). */
-export function redirectThresholdLabel(value: number | null | undefined, locale: 'tr' | 'en'): string {
-  const n = value === 4 ? 4 : 5;
-  if (locale === 'tr') return n === 5 ? 'Yalnızca 5 yıldız' : '4 ve 5 yıldız';
-  return n === 5 ? '5 stars only' : '4 and 5 stars';
+/**
+ * The routing rule in one or two sentences: which rating opens the review
+ * page, and which platform. A chosen default whose link is missing, off or
+ * locked is skipped by the public resolver, so it says that.
+ */
+export function describeRouting(
+  row: PlatformLinkRow & { redirectMinRating?: number | null },
+  checks: Record<string, LatestCheckLite> | null | undefined,
+  locale: 'tr' | 'en',
+): string {
+  const isTr = locale === 'tr';
+  const both = row.redirectMinRating === 4;
+  const who = isTr
+    ? `Yorum sayfası ${both ? '4 ve 5' : 'yalnız 5'} yıldız verene açılır.`
+    : `The review page opens after ${both ? '4 or 5' : '5'} stars.`;
+  const provider = row.defaultRedirectPlatform ?? null;
+  if (!provider) {
+    return `${who} ${isTr ? 'Hangi platformun açılacağı otomatik seçilir.' : 'The platform is chosen automatically.'}`;
+  }
+  const status = computePlatformLinkStatuses(row, checks, { categories: ['review'] }).find(
+    (item) => item.platform.provider === provider,
+  );
+  const name = status?.platform.name ?? provider;
+  const usable = status?.state === 'connected' || status?.state === 'issue';
+  if (usable) return `${who} ${isTr ? `Önce ${name} açılır.` : `${name} opens first.`}`;
+  return `${who} ${
+    isTr
+      ? `Seçtiğiniz ${name} şu an kullanılamıyor; sıradaki bağlı platform açılır.`
+      : `Your choice, ${name}, cannot be used right now; the next connected platform opens.`
+  }`;
 }
 
 /**
  * Review-link summary shared by the settings "Platform bağlantıları" tab,
- * the business detail strip and the platforms overview context card: the
- * review rows the overview lists (in-sector OR configured — see
- * isPlatformLinkVisible), summarised. Keeping one definition means the three
- * surfaces never show different counts for the same business.
+ * the business detail strip and the businesses table: the review rows that
+ * are in the sector OR configured (see isPlatformLinkVisible), summarised.
+ * Keeping one definition means the surfaces never show different counts for
+ * the same business.
  */
 export function summarizeReviewPlatformLinks(
   row: PlatformLinkRow,

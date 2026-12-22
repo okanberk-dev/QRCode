@@ -136,7 +136,7 @@ export function CategoryHeader({
           />
           <span className="whitespace-nowrap font-body text-[12px] font-normal tracking-normal tabular-nums text-[#737373]">
             {copy.fmt.itemCount(items.length)}
-            {soldOut > 0 ? ` · ${copy.fmt.soldOutCount(soldOut)}` : ''}
+            {soldOut > 0 ? `, ${copy.fmt.soldOutCount(soldOut)}` : ''}
           </span>
         </h3>
         <APSwitch

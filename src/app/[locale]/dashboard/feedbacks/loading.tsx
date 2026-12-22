@@ -51,7 +51,7 @@ export default function Loading() {
 
       {/* Split — same tracks and cards as the page. */}
       <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-2.5 lg:overflow-hidden lg:px-7 lg:pb-6 xl:grid-cols-[420px_minmax(0,1fr)] 2xl:grid-cols-[480px_minmax(0,1fr)]">
-        <div className="min-h-0 space-y-2 px-2 pb-4 sm:mx-6 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-hidden">
+        <div className="min-h-0 space-y-2 px-2 pb-4 sm:mx-7 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-hidden">
           {Array.from({ length: 6 }).map((_, i) => (
             <FeedbackListSkeletonRow key={i} />
           ))}

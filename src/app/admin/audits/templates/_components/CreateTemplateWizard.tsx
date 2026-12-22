@@ -155,7 +155,7 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
       out[q.clientKey] =
         check.field === 'prompt'
           ? 'Soru metni boş olamaz.'
-          : 'En az 2 seçenek yaz. "Detay"dan ekleyebilirsin.';
+          : 'En az 2 seçenek yazın. "Detay"dan ekleyebilirsiniz.';
     }
     return out;
   }, [questions, form.locale]);
@@ -456,23 +456,25 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
                   tone="plain"
                   icon={<Globe size={16} />}
                   label="Sektör ve dil"
-                  value={`${SECTOR_LABEL[form.sector]} · ${form.locale === 'tr' ? 'Türkçe' : 'English'}${
-                    form.categoryId
-                      ? ` · ${filteredCategories.find((c) => c.id === form.categoryId)?.labelTr ?? ''}`
-                      : ''
-                  }`}
+                  value={[
+                    SECTOR_LABEL[form.sector],
+                    form.locale === 'tr' ? 'Türkçe' : 'English',
+                    form.categoryId ? filteredCategories.find((c) => c.id === form.categoryId)?.labelTr : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
                 />
                 <WizardSummaryRow
                   tone="plain"
                   icon={<ListChecks size={16} />}
                   label="Sorular"
-                  value={filledQuestions > 0 ? `${kindLabel(kind, 'tr')} · ${itemsCount(filledQuestions, 'tr')}` : '—'}
+                  value={filledQuestions > 0 ? `${kindLabel(kind, 'tr')}, ${itemsCount(filledQuestions, 'tr', kind)}` : 'Soru yok'}
                 />
                 <WizardSummaryRow
                   tone="plain"
                   icon={<Target size={16} />}
                   label="Mod ve geçme"
-                  value={`${SCORING_LABEL[form.scoringMode]} · ${form.passingScore ? `≥ ${form.passingScore}` : '—'}`}
+                  value={`${SCORING_LABEL[form.scoringMode]}, ${form.passingScore ? `geçme puanı ${form.passingScore}` : 'geçme puanı yok'}`}
                 />
               </div>
             </div>
@@ -524,7 +526,7 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
               onClick={() => goTo((step + 1) as Step)}
               className={`${WIZARD_NEXT_CLASS} max-sm:order-first max-sm:basis-full`}
             >
-              {step === 1 && questions.length === 0 ? 'Sorusuz devam et' : 'Devam'}
+              {step === 1 && questions.length === 0 ? 'Sorusuz devam et' : 'İleri'}
               <ArrowRight size={15} strokeWidth={2} />
             </button>
           ) : (

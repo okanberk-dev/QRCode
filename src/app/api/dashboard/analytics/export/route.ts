@@ -5,37 +5,14 @@ import { getScopedRestaurantIds } from '@/lib/panel-access';
 import { rateLimit } from '@/lib/rate-limit';
 import { PLATFORMS, type PlatformId } from '@/components/ui';
 import { neutralizeCsvFormula } from '@/lib/csv-safe';
+import { analyticsPeriod, dayKeyInZone } from '@/lib/period-window';
 import { withServerTiming } from '@/lib/server-timing';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 
-// §38.50 — Owner-scoped Analytics CSV export. Tasarımdaki "Rapor al" CTA bu
-// endpoint'i çağırır. URL params analytics page ile aynı (range/platform/
-// branch/restaurantId/customStart/customEnd).
-//
-// CLAUDE.md §28 — IDOR (getPanelActorFromRequest + getScopedRestaurantIds)
-// + UTF-8 BOM (Excel TR-safe).
-
-const RANGE_DAYS: Record<string, number> = {
-  '7d': 7,
-  '30d': 30,
-  '90d': 90,
-  '1y': 365,
-};
-
-function parseCustomRange(
-  customStart: string | null,
-  customEnd: string | null,
-): { start: Date; end: Date } | null {
-  if (!customStart || !customEnd) return null;
-  const startMs = Date.parse(customStart);
-  const endMs = Date.parse(customEnd);
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return null;
-  if (endMs <= startMs) return null;
-  const days = Math.round((endMs - startMs) / (24 * 60 * 60 * 1000));
-  if (days < 1 || days > 365) return null;
-  // End date is inclusive, same window as the analytics page: reviews left
-  // on the last day belong in the export too.
-  return { start: new Date(startMs), end: new Date(endMs + 24 * 60 * 60 * 1000 - 1) };
-}
+// Owner analytics "Rapor indir": the ratings behind the page as a CSV, for the
+// same period (lib/period-window.ts) and filters (range / platform / branch /
+// restaurantId / customStart / customEnd). Scoped to the caller's businesses;
+// a UTF-8 BOM keeps Turkish letters right in Excel.
 
 function csvEscape(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
@@ -87,22 +64,19 @@ async function handleGET(req: NextRequest) {
   }
 
   const url = new URL(req.url);
-  const range = url.searchParams.get('range') ?? '30d';
   const platformFilter = url.searchParams.get('platform');
   const branchFilter = url.searchParams.get('branch');
   const restaurantIdFilter = url.searchParams.get('restaurantId');
-  const customStart = url.searchParams.get('customStart');
-  const customEnd = url.searchParams.get('customEnd');
-
-  // Range parse (analytics page ile aynı semantic)
-  const customRange = range === 'custom' ? parseCustomRange(customStart, customEnd) : null;
-  const windowDays = customRange
-    ? Math.round((customRange.end.getTime() - customRange.start.getTime()) / (24 * 60 * 60 * 1000))
-    : RANGE_DAYS[range] ?? 30;
-  const windowStart = customRange
-    ? customRange.start
-    : new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
-  const windowEnd = customRange ? customRange.end : new Date();
+  const timeZone = resolveDisplayTimeZone();
+  const period = analyticsPeriod(
+    {
+      range: url.searchParams.get('range'),
+      customStart: url.searchParams.get('customStart'),
+      customEnd: url.searchParams.get('customEnd'),
+    },
+    new Date(),
+    timeZone,
+  );
 
   // Restaurant scope filter
   const targetIds =
@@ -117,7 +91,7 @@ async function handleGET(req: NextRequest) {
   const feedbacks = await prisma.feedback.findMany({
     where: {
       restaurantId: { in: targetIds },
-      createdAt: { gte: windowStart, lte: windowEnd },
+      createdAt: { gte: period.start, lte: period.end },
       ...(platformFilter && platformFilter !== 'all' ? { platform: platformFilter } : {}),
       ...(branchFilter && branchFilter !== 'all' ? { branch: branchFilter } : {}),
     },
@@ -205,11 +179,8 @@ async function handleGET(req: NextRequest) {
 
   const csv = '﻿' + lines.join('\n') + '\n'; // UTF-8 BOM
 
-  // Filename — range info dahil
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const filename = customRange
-    ? `analytics-${customStart}_${customEnd}.csv`
-    : `analytics-${range}-${dateStr}.csv`;
+  // The file name says which days are in it.
+  const filename = `${isEn ? 'analytics' : 'analitik'}-${dayKeyInZone(period.start, timeZone)}_${dayKeyInZone(period.end, timeZone)}.csv`;
 
   return new NextResponse(csv, {
     status: 200,

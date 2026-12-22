@@ -418,8 +418,7 @@ export function BusinessGeneralSettings({
         </div>
       </SettingsCard>
 
-      {/* Phase 8c+ §38.26 — Owner-tanımlı hedef puan. Analytics 14-haftalık
-          trend chart'ında dashed line + delta to target hint için. */}
+      {/* Goal line of the rating chart on the analytics page. */}
       <SettingsCard
         icon={<Pin size={18} />}
         title={t.targetTitle}
@@ -474,16 +473,16 @@ const COPY = {
     saved: "Kaydedildi. Genel bilgiler güncellendi.",
     saving: "Kaydediliyor",
     identityTitle: "Kimlik",
-    identityDesc: "Müşteri sayfanda ve panelde görünen temel bilgiler.",
+    identityDesc: "Müşteri sayfanızda ve panelde görünen temel bilgiler.",
     name: "İşletme adı",
     slug: "Sayfa adresi",
-    slugHint: (slug: string) => `/r/${slug} — değiştirirsen QR linkleri tazelenir.`,
+    slugHint: (slug: string) => `Sayfanız /r/${slug} adresinde açılır. Değiştirirseniz QR linkleri yenilenir.`,
     sector: "Sektör",
     description: "Kısa açıklama",
-    descHint: (n: number, max: number) => `${n}/${max} karakter — müşteri sayfasında görünür.`,
+    descHint: (n: number, max: number) => `${n}/${max} karakter, müşteri sayfasında görünür.`,
     sectorPlatforms: "Bu sektörde görünecek platformlar:",
     contactTitle: "İletişim ve adres",
-    contactDesc: "Müşterilerin sana ulaşması için kullanılacak bilgiler.",
+    contactDesc: "Müşterilerin size ulaşması için kullanılacak bilgiler.",
     phone: "Telefon",
     notificationEmail: "Bildirim e-postası",
     emailPlaceholder: "bildirim@isletmem.com",
@@ -497,11 +496,11 @@ const COPY = {
     placeId: "Google Maps / Place ID",
     placeIdHint: "Google profil URL'i veya yer (place) kimliği.",
     placeIdPlaceholder: "ChIJ... veya https://maps.app.goo.gl/...",
-    targetTitle: "Performans hedefi",
+    targetTitle: "Puan hedefi",
     targetDesc:
-      "Analitik sayfasındaki 14 haftalık trend grafiğinde hedef puan çizgisi olarak görünür. Ayarlamazsan 4.0 endüstri ortalaması kullanılır.",
+      "Analitik sayfasındaki puan grafiğinde hedef çizgisi olarak görünür.",
     targetLabel: "Hedef ortalama puan",
-    targetHint: "1.0 – 5.0 arası (örn. 4.5). Boş bırakırsan 4.0 kullanılır.",
+    targetHint: "1 ile 5 arası, örneğin 4,5. Boş bırakırsanız 4,0 kullanılır.",
   },
   en: {
     nameRequired: "Business name is required.",
@@ -519,10 +518,10 @@ const COPY = {
     identityDesc: "Core details shown on your customer page and in the panel.",
     name: "Business name",
     slug: "URL slug",
-    slugHint: (slug: string) => `/r/${slug} — changing it refreshes your QR links.`,
+    slugHint: (slug: string) => `Your page opens at /r/${slug}. Changing it refreshes your QR links.`,
     sector: "Sector",
     description: "Short description",
-    descHint: (n: number, max: number) => `${n}/${max} characters — shown on the public page.`,
+    descHint: (n: number, max: number) => `${n}/${max} characters, shown on the public page.`,
     sectorPlatforms: "Platforms shown for this sector:",
     contactTitle: "Contact & address",
     contactDesc: "How customers reach you.",
@@ -539,11 +538,11 @@ const COPY = {
     placeId: "Google Maps / Place ID",
     placeIdHint: "Google profile URL or place ID.",
     placeIdPlaceholder: "ChIJ... or https://maps.app.goo.gl/...",
-    targetTitle: "Performance target",
+    targetTitle: "Rating goal",
     targetDesc:
-      "Shown as the target line on the 14-week Analytics trend chart. If unset, the 4.0 industry average is used.",
+      "Shown as the goal line on the rating chart of the Analytics page.",
     targetLabel: "Target average rating",
-    targetHint: "Between 1.0 and 5.0 (e.g. 4.5). Leave empty for the 4.0 fallback.",
+    targetHint: "Between 1 and 5, for example 4.5. Left empty, 4.0 is used.",
   },
 };
 

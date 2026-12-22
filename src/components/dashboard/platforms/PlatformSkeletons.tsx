@@ -6,22 +6,22 @@ import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
  * they resolve the remembered business (no wrong-business flash).
  * Wrapper (max-w-[1280px] + paddings + space-y-5) comes from the caller.
  * The placeholders use the same `bz-card` boxes as the real cards, so the
- * Pano 10px card stack and the phone colours match the loaded page.
+ * Pano 10px card grid and the phone colours match the loaded page.
  */
 
+/** Breadcrumb line over the title of a platform's own page. */
 export function PlatformBackLinkSkeleton() {
-  // Same box as the real back link (44px tap target below sm, 32px above).
   return (
-    <div className="mb-3 flex h-11 items-center sm:h-8">
+    <div className="mb-3 flex h-8 items-center">
       <SkBox className="h-3 w-40" />
     </div>
   );
 }
 
-/** PageHeader without an eyebrow: title + one description line (mb-5). */
+/** PageHeader: title + one description line. */
 function HeaderSkeleton({ titleWidth }: { titleWidth: string }) {
   return (
-    <div className="mb-5 space-y-3">
+    <div className="mb-5 space-y-3 lg:mb-6">
       <SkBox className={`h-8 ${titleWidth} max-w-full`} />
       <SkBox className="h-4 w-80 max-w-full" />
     </div>
@@ -29,50 +29,38 @@ function HeaderSkeleton({ titleWidth }: { titleWidth: string }) {
 }
 
 /** Card header: title + grey sub line (+ an optional action pill). */
-function CardHeaderSkeleton({ withAction = false }: { withAction?: boolean }) {
+function CardHeaderSkeleton({ withAction = false, withSub = true }: { withAction?: boolean; withSub?: boolean }) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1 space-y-2">
         <SkBox className="h-6 w-48 max-w-full rounded-full" />
-        <SkBox className="h-3 w-80 max-w-full rounded-full" />
+        {withSub && <SkBox className="h-3 w-56 max-w-full rounded-full" />}
       </div>
-      {withAction && <SkBox className="h-11 w-full rounded-full sm:w-40" />}
+      {withAction && <SkBox className="h-11 w-full rounded-full sm:w-44" />}
     </div>
   );
 }
 
-/** Grey breakdown row: logo circle + name/reason + status pill + action circle. */
+/** Connected platform: logo + name/status + customer count + open button. */
 function RowSkeleton() {
   return (
-    <div className="flex items-center gap-3 rounded-[16px] bg-pn-canvas p-3 sm:gap-4">
-      <SkBox className="h-10 w-10 shrink-0 rounded-full" />
+    <div className="flex items-center gap-4 border-t border-pn-line py-3.5 first:border-t-0">
+      <SkBox className="h-10 w-10 shrink-0 rounded-[10px]" />
       <div className="min-w-0 flex-1 space-y-2">
-        <SkBox className="h-4 w-32 max-w-full rounded-full" />
-        <SkBox className="h-3 w-64 max-w-full rounded-full" />
+        <SkBox className="h-4 w-28 max-w-full rounded-full" />
+        <SkBox className="h-3 w-52 max-w-full rounded-full" />
       </div>
-      <SkBox className="hidden h-7 w-20 rounded-full sm:block" />
+      <SkBox className="hidden h-8 w-20 rounded-[10px] sm:block" />
       <SkBox className="h-10 w-10 shrink-0 rounded-full" />
-    </div>
-  );
-}
-
-function StatCardSkeleton() {
-  return (
-    <div className="bz-card p-5 sm:p-6" aria-hidden="true">
-      <div className="flex items-start justify-between gap-2">
-        <SkBox className="h-4 w-20 rounded-full" />
-        <SkBox className="h-10 w-10 rounded-full" />
-      </div>
-      <SkBox className="mt-4 h-[30px] w-14 rounded-full sm:mt-5 sm:h-9" />
     </div>
   );
 }
 
 /**
- * Overview body: [view tabs] + business strip + 4 stat cards + review card +
- * routing card. `withTabs` — the "Bu işletme / Tüm işletmeler" tabs every
- * multi-business owner sees above the cards (without it the content jumped
- * down on load).
+ * Overview body: [view tabs] + connected platforms + addable tiles on the
+ * left, routing + contact links on the right. `withTabs` — the business /
+ * "Tüm işletmeler" tabs every multi-business owner sees above the cards
+ * (without it the content jumped down on load).
  */
 export function PlatformsOverviewBodySkeleton({ withTabs = false }: { withTabs?: boolean } = {}) {
   return (
@@ -83,33 +71,50 @@ export function PlatformsOverviewBodySkeleton({ withTabs = false }: { withTabs?:
           <SkBox className="h-10 w-40 rounded-full" />
         </div>
       )}
-      <div className="space-y-2.5" aria-hidden="true">
-        <div className="bz-card flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
-          <SkBox className="h-12 w-12 shrink-0 rounded-full" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <SkBox className="h-5 w-44 max-w-full rounded-full" />
-            <SkBox className="h-3 w-28 rounded-full" />
-          </div>
-          <SkBox className="h-11 w-11 shrink-0 rounded-full sm:w-44" />
-        </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <StatCardSkeleton key={index} />
-          ))}
-        </div>
-        <div className="bz-card p-5 sm:p-6">
-          <CardHeaderSkeleton withAction />
-          <div className="space-y-2">
-            {Array.from({ length: 6 }).map((_, index) => (
+      <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px]" aria-hidden="true">
+        <div className="grid min-w-0 gap-2.5">
+          <div className="bz-card p-5 sm:p-6">
+            <CardHeaderSkeleton withAction />
+            {Array.from({ length: 2 }).map((_, index) => (
               <RowSkeleton key={index} />
             ))}
+            <div className="mt-2 space-y-2 border-t border-pn-line pt-4">
+              <SkBox className="h-3 w-full rounded-full" />
+              <SkBox className="h-3 w-2/3 rounded-full" />
+            </div>
+          </div>
+          <div className="bz-card p-5 sm:p-6">
+            <CardHeaderSkeleton />
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <SkBox key={index} className="h-[104px] rounded-[18px]" />
+              ))}
+            </div>
           </div>
         </div>
-        <div className="bz-card p-5 sm:p-6">
-          <CardHeaderSkeleton />
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            <SkBox className="h-[76px] rounded-[24px]" />
-            <SkBox className="h-[76px] rounded-[24px]" />
+        <div className="grid min-w-0 gap-2.5">
+          <div className="bz-card p-5 sm:p-6">
+            <CardHeaderSkeleton withSub={false} />
+            <SkBox className="h-4 w-44 rounded-full" />
+            <div className="mt-3 grid gap-2">
+              <SkBox className="h-[52px] rounded-[16px]" />
+              <SkBox className="h-[52px] rounded-[16px]" />
+            </div>
+            <SkBox className="mt-3 h-10 w-full rounded-[10px]" />
+            <SkBox className="mt-6 h-4 w-44 rounded-full" />
+            <div className="mt-3 flex flex-wrap gap-2">
+              <SkBox className="h-11 w-32 rounded-full" />
+              <SkBox className="h-11 w-28 rounded-full" />
+            </div>
+          </div>
+          <div className="bz-card p-5 sm:p-6">
+            <CardHeaderSkeleton />
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div key={index} className="flex h-[60px] items-center gap-3.5 border-t border-pn-line first:border-t-0">
+                <SkBox className="h-[34px] w-[34px] rounded-[10px]" />
+                <SkBox className="h-4 w-24 rounded-full" />
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -117,7 +122,7 @@ export function PlatformsOverviewBodySkeleton({ withTabs = false }: { withTabs?:
   );
 }
 
-/** Overview: header (no back link — the business card links to settings). */
+/** Overview: header + body. */
 export function PlatformsOverviewSkeleton() {
   return (
     <>

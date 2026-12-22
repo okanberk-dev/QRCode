@@ -21,12 +21,8 @@ import {
   groupCatalogBySector,
   itemsCount,
   itemsHeading,
-  kindBadgeKind,
-  lastResponseLine,
   localizeYesNoQuestions,
   matchesAuditQuery,
-  metaLine,
-  optionsPreview,
   parsePassingScoreInput,
   pickDefaultLink,
   questionToDraft,
@@ -34,8 +30,6 @@ import {
   responsesCount,
   shareLinkLabel,
   sortCatalogRows,
-  statusBadgeKind,
-  summaryLine,
   yesNoCorrectIndex,
   QUICK_ADD_TYPES,
   SEARCH_MIN_AUDITS,
@@ -49,6 +43,10 @@ describe('labels and counts', () => {
     assert.equal(itemsCount(6, 'tr'), '6 madde');
     assert.equal(itemsCount(1, 'en'), '1 item');
     assert.equal(itemsCount(6, 'en'), '6 items');
+    // a test has questions, not items
+    assert.equal(itemsCount(6, 'tr', 'quiz'), '6 soru');
+    assert.equal(itemsCount(1, 'en', 'quiz'), '1 question');
+    assert.equal(itemsCount(6, 'en', 'quiz'), '6 questions');
     assert.equal(responsesCount(0, 'tr'), '0 yanıt');
     assert.equal(responsesCount(1, 'en'), '1 response');
     assert.equal(responsesCount(2, 'en'), '2 responses');
@@ -59,20 +57,6 @@ describe('labels and counts', () => {
     assert.equal(itemsHeading('quiz', 'tr'), 'Sorular');
     assert.equal(itemsHeading('checklist', 'en'), 'Items');
     assert.equal(itemsHeading('quiz', 'en'), 'Questions');
-  });
-
-  it('meta line joins items and responses', () => {
-    assert.equal(metaLine(6, 2, 'tr'), '6 madde · 2 yanıt');
-    assert.equal(metaLine(1, 1, 'en'), '1 item · 1 response');
-  });
-
-  it('status chip kinds (spec §3.0): live ok, paused warn, rest ghost', () => {
-    assert.equal(statusBadgeKind('live'), 'ok');
-    assert.equal(statusBadgeKind('paused'), 'warn');
-    assert.equal(statusBadgeKind('draft'), 'ghost');
-    assert.equal(statusBadgeKind('archived'), 'ghost');
-    assert.equal(kindBadgeKind('quiz'), 'info');
-    assert.equal(kindBadgeKind('checklist'), 'ghost');
   });
 });
 
@@ -101,18 +85,6 @@ describe('response timestamps (display timezone, §46)', () => {
     assert.equal(formatResponseStamp(null, 'tr', now), '');
     assert.equal(formatResponseStamp(undefined, 'tr', now), '');
     assert.equal(formatResponseStamp('not a date', 'tr', now), '');
-  });
-
-  it('last-response line is honest when there is none', () => {
-    assert.equal(lastResponseLine(null, 'tr', now), 'Henüz yanıt yok');
-    assert.equal(lastResponseLine(null, 'en', now), 'No responses yet');
-    assert.equal(lastResponseLine('2026-10-11T11:32:00Z', 'tr', now), 'Son yanıt: Bugün 14:32');
-    assert.equal(lastResponseLine('2026-10-11T11:32:00Z', 'en', now), 'Last response: Today 02:32 PM');
-  });
-
-  it('summary line lower-cases the stamp and drops the part when there is no response', () => {
-    assert.equal(summaryLine(6, 0, null, 'tr', now), '6 madde · 0 yanıt');
-    assert.equal(summaryLine(6, 2, '2026-10-11T11:32:00Z', 'tr', now), '6 madde · 2 yanıt · son yanıt bugün 14:32');
   });
 });
 
@@ -286,12 +258,6 @@ describe('quick add', () => {
     assert.equal(expectedAnswerLabel('quiz', 'tr'), 'Doğru cevap');
     assert.equal(expectedAnswerLabel('checklist', 'en'), 'Expected answer');
     assert.equal(expectedAnswerLabel('quiz', 'en'), 'Correct answer');
-  });
-
-  it('options preview skips blanks', () => {
-    assert.equal(optionsPreview(['A', ' ', 'B', '']), 'A · B');
-    assert.equal(optionsPreview(null), '');
-    assert.equal(optionsPreview(undefined), '');
   });
 });
 

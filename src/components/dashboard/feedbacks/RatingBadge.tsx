@@ -7,8 +7,8 @@ import { Star } from 'lucide-react';
  * the tone carries the sentiment and the badge has a spoken label, so the
  * rating is never colour-only.
  *
- * Pano (DASHBOARD_DESIGN.md §5.4): a round tile like the reference's list
- * icons —   4–5 → lime   ·   3 → black   ·   1–2 → red.
+ * Three tones that can be told apart at a glance in a list: 4–5 lime,
+ * 3 grey, 1–2 soft red.
  */
 
 export type RatingBadgeSize = 'md' | 'lg';
@@ -21,9 +21,9 @@ interface RatingBadgeProps {
 }
 
 function toneFor(rating: number): string {
-  if (rating >= 4) return 'bg-pn-accent text-white';
-  if (rating === 3) return 'bg-pn-ink text-white';
-  return 'bg-[#FDECEC] text-[#B42318]';
+  if (rating >= 4) return 'bg-pn-olive text-pn-ink';
+  if (rating === 3) return 'bg-[#E9E9E9] text-pn-ink';
+  return 'bg-[#FDE3E1] text-[#B42318]';
 }
 
 export function RatingBadge({ rating, isTr, size = 'md', className = '' }: RatingBadgeProps) {
@@ -36,7 +36,7 @@ export function RatingBadge({ rating, isTr, size = 'md', className = '' }: Ratin
       aria-label={isTr ? `5 üzerinden ${value} yıldız` : `${value} out of 5 stars`}
       className={`flex shrink-0 flex-col items-center justify-center ${box} ${toneFor(value)} ${className}`}
     >
-      <span aria-hidden="true" className={`${num} font-medium leading-none tabular-nums`}>
+      <span aria-hidden="true" className={`${num} font-medium leading-none`}>
         {value}
       </span>
       <Star

@@ -38,7 +38,7 @@ const COPY = {
     newTab: '(yeni sekmede açılır)',
     source: 'Kaynak',
     sourceName: 'Google Maps',
-    lastCheck: 'Son kontrol',
+    lastCheck: 'son kontrol',
     provider: 'Veri sağlayıcı',
     liveNote: "Bilgiler sayfa açıldığında Google'dan güncel alınır.",
     eyebrow: 'GOOGLE PROFİLİ',
@@ -52,7 +52,7 @@ const COPY = {
     openOnGoogle: "Google'da aç",
     change: 'Doğru işletme değil mi? Değiştir',
     refresh: 'Yenile',
-    refreshing: 'Yenileniyor…',
+    refreshing: 'Yenileniyor',
     refreshWait: (n: number) => `${n} sn sonra`,
     compactPrefix: "Google'da herkese açık puan",
     compactNoRating: 'henüz yok',
@@ -64,7 +64,7 @@ const COPY = {
     stateCritical: 'Dikkat gerekiyor',
     editOnGoogle: "Google'da düzenle",
     ownerNote:
-      "Bu bilgileri Google'da profilin sahibi düzenleyebilir. Henüz sahiplenmediysen profil sayfandaki sahiplenme bağlantısıyla başlayabilirsin.",
+      "Bu bilgileri Google'da profilin sahibi düzenleyebilir. Henüz sahiplenmediyseniz profil sayfanızdaki sahiplenme bağlantısıyla başlayabilirsiniz.",
     openProfile: 'Profilimi aç',
     reviewsTitle: "Google'dan örnek yorumlar",
     reviewsNote:
@@ -74,7 +74,7 @@ const COPY = {
     lowRating: 'Düşük puan',
     viewOnGoogle: "Google'da gör",
     allReviews: "Tüm yorumları Google'da gör",
-    replyLink: "Bu yorumlara Google'dan yanıt vermek ister misin? Yanıt özelliğine git",
+    replyLink: "Bu yorumlara Google'dan yanıt vermek ister misiniz? Yanıt özelliğine git",
     showMore: 'Devamını göster',
     showLess: 'Daha az göster',
     anonymous: 'Google kullanıcısı',
@@ -83,7 +83,7 @@ const COPY = {
     newTab: '(opens in a new tab)',
     source: 'Source',
     sourceName: 'Google Maps',
-    lastCheck: 'Last checked',
+    lastCheck: 'last checked',
     provider: 'Data provider',
     liveNote: 'Details are fetched fresh from Google when the page opens.',
     eyebrow: 'GOOGLE PROFILE',
@@ -97,7 +97,7 @@ const COPY = {
     openOnGoogle: 'Open on Google',
     change: 'Not the right business? Change',
     refresh: 'Refresh',
-    refreshing: 'Refreshing…',
+    refreshing: 'Refreshing',
     refreshWait: (n: number) => `in ${n}s`,
     compactPrefix: 'Public rating on Google',
     compactNoRating: 'none yet',
@@ -306,7 +306,7 @@ export function RatingCard({
       <div className="mt-5 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1 text-[12px] font-normal leading-[1.6] text-white">
           <p>
-            {copy.source}: {copy.sourceName} · {copy.lastCheck} <RelativeTime iso={fetchedAt} locale={locale} />
+            {copy.source}: {copy.sourceName}, {copy.lastCheck} <RelativeTime iso={fetchedAt} locale={locale} />
           </p>
           {profile.attributions.map((a) => (
             <p key={`${a.provider}-${a.providerUri ?? ''}`}>
@@ -335,7 +335,7 @@ export function RatingCard({
           className={`${ON_DARK_PILL} shrink-0 ${disabled ? 'cursor-not-allowed opacity-70 hover:bg-transparent' : ''}`}
         >
           <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
-          {refreshing ? copy.refreshing : refreshWait > 0 ? `${copy.refresh} · ${copy.refreshWait(refreshWait)}` : copy.refresh}
+          {refreshing ? copy.refreshing : refreshWait > 0 ? `${copy.refresh} (${copy.refreshWait(refreshWait)})` : copy.refresh}
         </button>
       </div>
     </section>
@@ -360,7 +360,7 @@ export function RatingStrip({
   const copy = useCopy(locale);
   const mapsHref = profile.mapsUri ?? placeMapsUrl(profile.placeId);
   const rating = profile.rating !== null ? formatRating(profile.rating, locale) : copy.compactNoRating;
-  const count = profile.ratingCount !== null ? ` · ${copy.compactReviews(formatCount(profile.ratingCount, locale))}` : '';
+  const count = profile.ratingCount !== null ? ` (${copy.compactReviews(formatCount(profile.ratingCount, locale))})` : '';
   return (
     <section
       ref={headingRef as RefObject<HTMLElement>}
@@ -369,7 +369,7 @@ export function RatingStrip({
       className={`bz-card flex flex-col gap-1 px-4 py-2 outline-none sm:flex-row sm:items-center sm:justify-between ${className}`}
     >
       <p className="text-[14px] leading-[1.6] text-pn-ink">
-        {`${copy.compactPrefix}: ${rating}${count} · ${copy.source}: ${copy.sourceName}`}
+        {`${copy.compactPrefix}: ${rating}${count}. ${copy.source}: ${copy.sourceName}`}
       </p>
       <ExtLink
         href={mapsHref}

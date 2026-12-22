@@ -77,13 +77,13 @@ export function ReplySettingsDialog({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.settings) {
-        setError(isTr ? 'Ayarlar kaydedilemedi. Alanları kontrol edip tekrar dene.' : 'Settings could not be saved. Check the fields and try again.');
+        setError(isTr ? 'Ayarlar kaydedilemedi. Alanları kontrol edip tekrar deneyin.' : 'Settings could not be saved. Check the fields and try again.');
         return;
       }
       onSaved(data.settings);
       onClose();
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar dene.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
     } finally {
       setSaving(false);
     }
@@ -120,14 +120,14 @@ export function ReplySettingsDialog({
       {!settings ? (
         <div className="flex items-center gap-2 py-6 text-[13px] text-[#737373]">
           <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-          {isTr ? 'Yükleniyor…' : 'Loading…'}
+          {isTr ? 'Yükleniyor' : 'Loading'}
         </div>
       ) : (
         <div className="space-y-4">
           <p className="text-[13px] leading-[1.6] text-[#525252]">
             {isTr
-              ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Otomatik yanıt kapalıyken taslaklar sen göndermeden yayınlanmaz.'
-              : "AI drafts follow these settings and always use the review's language (Russian review → Russian reply). With auto-reply off, nothing is published until you send it."}
+              ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Otomatik yanıt kapalıyken taslaklar siz göndermeden yayınlanmaz.'
+              : "AI drafts follow these settings and always use the review's language (a Russian review gets a Russian reply). With auto-reply off, nothing is published until you send it."}
           </p>
           {error && <AlertBanner kind="warn">{error}</AlertBanner>}
 
@@ -215,7 +215,7 @@ export function ReplySettingsDialog({
 
           <p className="rounded-[16px] bg-pn-accent-soft px-4 py-3 text-[13px] leading-[1.55] text-[#525252]">
             {isTr
-              ? 'Kayıtlı şablonlarda {ad} ve {işletme} kullanabilirsin; şablon seçilince müşterinin adı ve işletme adı yerleşir, metni göndermeden önce düzenleyebilirsin.'
+              ? 'Kayıtlı şablonlarda {ad} ve {işletme} kullanabilirsiniz; şablon seçilince müşterinin adı ve işletme adı yerleşir, metni göndermeden önce düzenleyebilirsiniz.'
               : 'Saved templates can use {ad} (first name) and {işletme} (business name); they are filled in when you pick a template and you can edit before sending.'}
           </p>
         </div>

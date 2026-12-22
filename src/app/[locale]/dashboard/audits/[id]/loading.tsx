@@ -1,58 +1,57 @@
 import { SkBox, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
 
 /**
- * Denetim detayı — geri bağlantısı + başlık + paylaşım kartı + özet + maddeler +
- * son yanıtlar. Sayfa sarmalayıcısı (`max-w-[1280px] space-y-4`) ile birebir aynı
- * (CLS=0, CLAUDE.md §40.10).
+ * Denetim detayı: yol göstergesi + başlık, solda iki kart (yanıtlar, maddeler),
+ * sağda paylaşım kartı (telefonda üstte). Sayfa sarmalayıcısıyla
+ * (`max-w-[1440px] space-y-4`) birebir aynı (CLS=0, CLAUDE.md §40.10).
  */
 export default function Loading() {
   return (
-    <SkPageShell max={1280} space={4}>
-      <div className="flex min-h-11 items-center sm:min-h-[18px]">
-        <SkBox className="h-3 w-32" />
-      </div>
-
-      {/* Başlık: sağda "Sonuçlar" + "Diğer" (mobilde başlığın altında). */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+    <SkPageShell max={1440} space={4}>
+      <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end lg:mb-6">
         <div className="min-w-0 flex-1 space-y-3">
-          <SkBox className="h-8 w-72 max-w-full" />
-          <div className="flex gap-1.5">
-            <SkBox className="h-5 w-24" />
-            <SkBox className="h-5 w-20" />
-          </div>
+          <SkBox className="h-4 w-40" />
+          <SkBox className="h-8 w-80 max-w-full" />
+          <SkBox className="h-4 w-96 max-w-full" />
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <SkBox className="h-11 w-32 sm:h-9 sm:w-28" />
-          <SkBox className="h-11 w-11 sm:h-9 sm:w-20" />
+        <div className="flex items-center gap-2">
+          <SkBox className="h-11 w-28 rounded-full sm:h-9" />
+          <SkBox className="h-11 w-11 rounded-full sm:h-9 sm:w-9" />
         </div>
       </div>
 
-      <div className="bz-card space-y-3 p-4 sm:p-5">
-        <SkBox className="h-5 w-32" />
-        <div className="space-y-3 rounded-[10px] border border-pn-line bg-pn-canvas p-3 sm:p-4">
-          <SkBox className="h-11 w-full" />
-          <SkBox className="h-9 w-2/3" />
+      <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+        <div className="bz-card space-y-4 p-5 sm:p-6 lg:order-2">
+          <SkBox className="h-5 w-32" />
+          <SkBox className="h-3.5 w-full" />
+          <div className="flex gap-2">
+            <SkBox className="h-11 flex-1 rounded-full" />
+            <SkBox className="h-11 w-[124px] rounded-full" />
+          </div>
+          <div className="flex gap-2">
+            <SkBox className="h-11 w-32 rounded-full sm:h-9" />
+            <SkBox className="h-11 w-28 rounded-full sm:h-9" />
+          </div>
+          <SkBox className="h-[92px] w-full" />
         </div>
-      </div>
-
-      <SkBox className="h-4 w-64 max-w-full" />
-
-      <div className="space-y-2">
-        <SkBox className="h-5 w-24" />
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="rounded-[20px] border border-pn-line bg-white px-3 py-3">
-            <SkBox className="h-4 w-2/3" />
-          </div>
-        ))}
-      </div>
-
-      <div className="space-y-2">
-        <SkBox className="h-5 w-32" />
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="rounded-[20px] border border-pn-line bg-white px-3 py-3">
-            <SkBox className="h-4 w-1/2" />
-          </div>
-        ))}
+        <div className="space-y-2.5 lg:order-1">
+          {[0, 1].map((card) => (
+            <div key={card} className="bz-card p-5 sm:p-6">
+              <SkBox className="h-5 w-32" />
+              <SkBox className="mt-2 h-3.5 w-40" />
+              <ul className="pn-list mt-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <li key={i} className="pn-list-row">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <SkBox className="h-4 w-2/3" />
+                      <SkBox className="h-3 w-1/4" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </SkPageShell>
   );

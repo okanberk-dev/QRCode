@@ -94,7 +94,6 @@ function toBool(raw: string | null): boolean {
 function buildFilters(opts: {
   scopedIds: string[] | null;
   restaurantId: string | null;
-  rangeStart: Date | null;
   requireEmail: boolean;
   requirePhone: boolean;
   requireComment: boolean;
@@ -115,9 +114,6 @@ function buildFilters(opts: {
 
   if (opts.restaurantId) {
     parts.push(Prisma.sql`f.restaurant_id = ${opts.restaurantId}`);
-  }
-  if (opts.rangeStart) {
-    parts.push(Prisma.sql`f.created_at >= ${opts.rangeStart}`);
   }
   if (opts.requireEmail) {
     parts.push(Prisma.sql`f.email IS NOT NULL AND f.email <> ''`);
@@ -188,12 +184,19 @@ async function handleGET(req: NextRequest) {
   const filters = buildFilters({
     scopedIds,
     restaurantId,
-    rangeStart,
     requireEmail,
     requirePhone,
     requireComment,
     search: searchParam,
   });
+
+  // The period picks who is listed (last visit inside it); the group, count
+  // and average use everything the person left. Counted inside the period,
+  // "Kayıp" (not back for 90 days) was always empty. Same rule as the owner's
+  // list (src/lib/customer-list.ts).
+  const cameInPeriod = rangeStart
+    ? Prisma.sql`HAVING MAX(f.created_at) >= (${rangeStart}::timestamptz AT TIME ZONE 'UTC')`
+    : Prisma.empty;
 
   try {
     // Phase 8c+ — fetch up to MAX_AGGREGATE_ROWS aggregate rows; JS-side derive
@@ -203,11 +206,16 @@ async function handleGET(req: NextRequest) {
     const [summary, aggregates] = await prisma.$transaction([
       prisma.$queryRaw<SummaryRow[]>(Prisma.sql`
         SELECT
-          COUNT(DISTINCT CONCAT(f.restaurant_id, '|', COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), '')))) AS customers,
-          COUNT(*)::bigint AS feedbacks,
-          AVG(f.rating)::float AS avg_rating
-        FROM feedback f
-        WHERE ${filters}
+          COUNT(*)::bigint AS customers,
+          COALESCE(SUM(c.n), 0)::bigint AS feedbacks,
+          (SUM(c.total)::float / NULLIF(SUM(c.n), 0)) AS avg_rating
+        FROM (
+          SELECT COUNT(*) AS n, SUM(f.rating) AS total
+          FROM feedback f
+          WHERE ${filters}
+          GROUP BY f.restaurant_id, COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), ''))
+          ${cameInPeriod}
+        ) c
       `),
       prisma.$queryRaw<AggregateRow[]>(Prisma.sql`
         SELECT
@@ -230,6 +238,7 @@ async function handleGET(req: NextRequest) {
         LEFT JOIN restaurants r ON r.id = f.restaurant_id
         WHERE ${filters}
         GROUP BY f.restaurant_id, r.name, contact_key
+        ${cameInPeriod}
         ORDER BY MAX(f.created_at) DESC
         LIMIT ${MAX_AGGREGATE_ROWS}
       `),

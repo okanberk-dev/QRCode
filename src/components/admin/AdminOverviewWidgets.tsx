@@ -164,7 +164,7 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
   // Fintora list cards (docs/design/DASHBOARD_DESIGN.md §5.4): title over a
   // grey line, ↗ to the full list, grey 16px rows with a 40px circle.
   return (
-    <div className="grid gap-2.5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
       {/* Recently joined */}
       <section className="bz-card p-5 sm:p-6" aria-label={isTr ? 'Son katılan işletmeler' : 'Recently joined'}>
         <header className="mb-4 flex items-start justify-between gap-3">

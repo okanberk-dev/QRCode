@@ -424,7 +424,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
         <EmptyState
           icon={<ClipboardCheck size={20} />}
@@ -441,7 +441,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
         eyebrow="SUPERADMIN · DENETİM ŞABLONU"
         eyebrowColor="#111110"

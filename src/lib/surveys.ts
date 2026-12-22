@@ -199,17 +199,17 @@ export function estimateSurveySeconds(questionCount: number): number {
 }
 
 /**
- * Coarse, honest wording: `~20 sn`, `~45 sn`, `~1 dk`, then whole minutes.
- * The public intro, the editor summary and the template cards all use this, so
- * an owner never sees "~39 sn" while the customer reads "~45 sn".
+ * Coarse, honest wording: "yaklaşık 20 sn", "yaklaşık 45 sn", "yaklaşık 1 dk",
+ * then whole minutes. The public intro, the editor summary and the template
+ * cards all use this, so an owner never sees another number than the customer.
  */
 export function formatSurveyDuration(seconds: number, locale: 'tr' | 'en'): string {
   const tr = locale === 'tr';
-  if (seconds < 30) return tr ? '~20 sn' : '~20 sec';
-  if (seconds < 60) return tr ? '~45 sn' : '~45 sec';
-  if (seconds < 90) return tr ? '~1 dk' : '~1 min';
+  if (seconds < 30) return tr ? 'yaklaşık 20 sn' : 'about 20 sec';
+  if (seconds < 60) return tr ? 'yaklaşık 45 sn' : 'about 45 sec';
+  if (seconds < 90) return tr ? 'yaklaşık 1 dk' : 'about 1 min';
   const minutes = Math.round(seconds / 60);
-  return tr ? `~${minutes} dk` : `~${minutes} min`;
+  return tr ? `yaklaşık ${minutes} dk` : `about ${minutes} min`;
 }
 
 // ── Public link ─────────────────────────────────────────────────────────────
@@ -232,7 +232,7 @@ export function getSurveyPublicBaseUrl(
 
 // ── Coupon ──────────────────────────────────────────────────────────────────
 
-export const COUPON_LABEL_REQUIRED_MESSAGE = 'Kupon koduna bir açıklama ekle.';
+export const COUPON_LABEL_REQUIRED_MESSAGE = 'Kupon koduna bir açıklama ekleyin.';
 
 /**
  * A bare code reads like an unconditional offer, so a code needs a description
@@ -388,7 +388,7 @@ export interface QuestionPlanSuccess {
 export type QuestionPlan = QuestionPlanSuccess | QuestionPlanFailure;
 
 export const STALE_SURVEY_MESSAGE =
-  'Bu anket başka bir yerde değiştirilmiş. Sayfayı yenileyip tekrar dene.';
+  'Bu anket başka bir yerde değiştirilmiş. Sayfayı yenileyip tekrar deneyin.';
 export const QUESTION_TYPE_LOCKED_MESSAGE = 'Yanıtı olan sorunun tipi değiştirilemez.';
 export const OPTION_LOCKED_MESSAGE = 'Yanıt almış bir seçenek değiştirilemez veya silinemez.';
 export const OPTIONS_DUPLICATE_MESSAGE = 'Seçenekler birbirinden farklı olmalı (2–6 seçenek).';

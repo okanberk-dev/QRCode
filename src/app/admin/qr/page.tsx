@@ -3,6 +3,7 @@ import { verifyAdminTokenForLayout, verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getScopedRestaurantIds } from '@/lib/panel-access';
 import { adminActorFromPayload } from '@/lib/admin-session-row';
+import { QR_BUSINESS_SELECT } from '@/lib/qr-business';
 import { dedupeQrRows } from '@/lib/qr-signature';
 import AdminQrClient, { type QrHistoryItem, type Restaurant } from './AdminQrClient';
 
@@ -46,23 +47,7 @@ export default async function AdminQrPage() {
           // Same order as the paged list the client used to load.
           orderBy: { createdAt: 'desc' },
           take: RESTAURANT_HYDRATION_LIMIT + 1,
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            isActive: true,
-            primaryColor: true,
-            category: true,
-            googlePlaceId: true,
-            yemekSepetiUrl: true,
-            getirYemekUrl: true,
-            trendyolYemekUrl: true,
-            tripAdvisorUrl: true,
-            airbnbUrl: true,
-            bookingUrl: true,
-            yandexUrl: true,
-            externalPlatformsEnabled: true,
-          },
+          select: QR_BUSINESS_SELECT,
         });
         if (rows.length <= RESTAURANT_HYDRATION_LIMIT) {
           initialRestaurants = rows;
@@ -99,7 +84,6 @@ export default async function AdminQrPage() {
             type: true,
             darkColor: true,
             lightColor: true,
-            templateId: true,
             createdAt: true,
           },
         });

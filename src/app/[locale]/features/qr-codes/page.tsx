@@ -4,17 +4,16 @@ import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from 
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
 
-// /features/qr-codes — the feedback QR codes made in the panel. Facts from
-// src/components/panel/qr/CreateQRWizard.tsx (3 steps: target → colour →
-// preview; optional QR name up to 60 characters and table label up to 20;
-// default flow or one platform; contrast warning), QRCard.tsx (PNG download,
-// A5 PDF print, copy link, open the customer page), the public /r/[slug]
-// flow (threshold, TR + EN), the QR point report (QrPerformanceCard: scans,
-// ratings, rating rate per label; 7 / 30 / 90 days), the print kit
-// (PrintKitDialog: table tent, A6 card, 6 cm sticker, check card; optional
-// menu + Wi-Fi QR) and the branch report (QR scan counts). The
-// static generator lives on /solutions/qr-generator; scans of that code are
-// not tracked.
+// /features/qr-codes: the feedback QR codes made in the panel. Facts from
+// src/components/panel/qr/CreateQrDialog.tsx (one code or a row of up to 60
+// table codes, label up to 20 characters, any connected review page, colour
+// with a contrast check), QrDetailDialog.tsx (PNG, A5 PDF, copy link, open
+// the customer page), QrPointsCard.tsx (scans, ratings and rating rate per
+// label over 7 / 30 / 90 days), PrintKitDialog.tsx (table tent, A6 card,
+// 6 cm sticker, check card, one code or all of them, optional menu + Wi-Fi
+// QR), the public /r/[slug] flow (threshold, TR + EN) and the branch report
+// (scan counts). The static generator lives on /solutions/qr-generator;
+// scans of that code are not tracked.
 
 const SLUG = 'qr-codes';
 
@@ -49,7 +48,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   if (locale === 'tr') {
     return {
       title: 'QR kodla yorum toplayın, masaya ve platforma özel',
-      lead: 'Panelde üç adımda QR kod oluşturun: hangi işletme ve masa için olduğunu, rengini ve müşterinin hangi yorum sayfasına gideceğini seçin. PNG olarak indirin ya da A5 PDF olarak yazdırın.',
+      lead: 'Bütün masalarınızın QR kodlarını tek seferde oluşturun, masa kartı olarak yazdırıp yerine koyun. Müşteri okutur ve puan verir; hangi masanın kaç puan getirdiğini panelde görürsünüz.',
       secondary: { href: `${base}/how-it-works`, label: 'Akışı adım adım görün' },
       definition: {
         title: 'Geri bildirim QR kodu nedir?',
@@ -66,7 +65,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Masa ve oda etiketi',
-            body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket düşük puan e-postasında, CSV dosyasında ve QR sayfasındaki raporda görünür; sorunun hangi masada olduğunu buradan bilirsiniz.',
+            body: 'İlk ve son masa numarasını yazın, 60 masaya kadar kod birlikte oluşur; teras, bahçe ve odalar için de aynı yolu kullanın. Etiket yorumun yanında, düşük puan e-postasında ve CSV dosyasında yazar; sorunun hangi masada olduğunu bilirsiniz.',
           },
           {
             title: 'Varsayılan akış ya da tek platform',
@@ -74,7 +73,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Renk ve okunurluk kontrolü',
-            body: 'Kodun koyu ve açık rengini markanıza göre seçin. Kontrast okutmayı zorlaştıracak kadar düşükse sihirbaz sizi uyarır.',
+            body: 'Hazır renklerden, işletme renginizden ya da kendi seçtiğiniz renkten birini kullanın; kod siz seçerken yanda çizilir. Renkler telefonun okuyamayacağı kadar yakınsa kod oluşturulmaz.',
           },
           {
             title: 'İndirme ve paylaşma',
@@ -82,7 +81,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Masa kartı, çıkartma ve Wi-Fi',
-            body: 'Aynı kodu masa üçgeni, A6 masa kartı, 6 cm çıkartma ya da adisyon kabı kartı olarak A4’e dizip yazdırın. İsterseniz yanına menü QR’ı ve misafirin ağa bağlanacağı Wi-Fi QR’ı eklenir; Wi-Fi puan vermeye bağlı değildir.',
+            body: 'Kodların hepsini masa üçgeni, A6 masa kartı, 6 cm çıkartma ya da adisyon kabı kartı olarak A4’e dizip birlikte yazdırın; her kartta masasının adı yazar. İsterseniz yanına menü QR’ı ve misafirin ağa bağlanacağı Wi-Fi QR’ı eklenir; Wi-Fi puan vermeye bağlı değildir.',
           },
           {
             title: 'Hangi QR çalışıyor?',
@@ -94,16 +93,16 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'QR kod nasıl oluşturulur?',
         items: [
           {
-            title: 'Hedefi seçin',
-            body: 'İşletmeyi seçin, isterseniz koda bir ad ve masa etiketi verin. Kodun varsayılan akışı mı yoksa belirli bir platformu mu açacağına karar verin.',
+            title: 'Masaları yazın',
+            body: 'Tek bir kod için etiketini yazın (Masa 4, Kasa) ya da ilk ve son masa numarasını girip hepsini birden oluşturun. İsterseniz yüksek puanda açılacak yorum sayfasını seçin.',
           },
           {
-            title: 'Rengi ayarlayın',
-            body: 'Koyu ve açık rengi seçin; okunurluk düşükse uyarı görürsünüz.',
+            title: 'Rengi seçin',
+            body: 'Kod, siz rengi seçerken yanda çizilir; okunması zor bir renkte uyarı görürsünüz.',
           },
           {
-            title: 'Önizleyip indirin',
-            body: 'Kodun açtığı bağlantıyı kontrol edin, PNG indirin ya da A5 PDF olarak yazdırın.',
+            title: 'Yazdırın',
+            body: 'Masa kartı, masa üçgeni ya da çıkartma seçip kodların hepsini birlikte yazdırın. Matbaa için PDF olarak kaydedebilir ya da kodu PNG indirebilirsiniz.',
           },
           {
             title: 'Yerleştirip izleyin',
@@ -114,8 +113,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       facts: {
         title: 'QR kodları bir bakışta',
         items: [
-          { value: '3 adım', label: 'Hedef, renk ve önizleme' },
-          { value: '8', label: 'Bir koda sabitlenebilen yorum platformu' },
+          { value: '60', label: 'Bir seferde oluşturulan masa kodu' },
+          { value: '10', label: 'Bir koda bağlanabilen yorum platformu' },
           { value: '4 baskı', label: 'Masa üçgeni, masa kartı, çıkartma, adisyon kartı' },
           { value: 'TR + EN', label: 'Müşterinin gördüğü sayfa' },
         ],
@@ -145,11 +144,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Her masa için ayrı QR kod oluşturmalı mıyım?',
-            a: 'Zorunlu değil. Tek bir kod da yeterlidir; masa etiketi kullanırsanız geri bildirimin hangi masadan geldiğini görürsünüz. Etiket en fazla 20 karakter olabilir.',
+            a: 'Zorunlu değil, tek bir kod da çalışır. Ayrı kodlarla geri bildirimin hangi masadan geldiğini görürsünüz ve bütün masaların kodlarını birlikte oluşturduğunuz için ek iş çıkmaz.',
           },
           {
             q: 'QR kodu Google’a sabitleyebilir miyim?',
-            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede sektörünüze uygun ve bağlantısını eklediğiniz platformlar yer alır; Yelp ve Foursquare yalnız varsayılan platform olarak seçilebilir.',
+            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede bağlantısını eklediğiniz bütün platformlar yer alır.',
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
@@ -172,7 +171,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
 
   return {
     title: 'Collect reviews with QR codes, per table and platform',
-    lead: 'Create a QR code in the panel in three steps: pick the business and table, the colours and the review page the customer is sent to. Download it as PNG or print it as an A5 PDF.',
+    lead: 'Create the QR codes of all your tables at once, print them as table cards and put them out. Customers scan and rate you, and the panel shows how many ratings each table brings.',
     secondary: { href: `${base}/how-it-works`, label: 'See the flow step by step' },
     definition: {
       title: 'What is a feedback QR code?',
@@ -189,7 +188,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Table and room labels',
-          body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label shows in the low-rating e-mail, the CSV file and the report on the QR page, so you know which table it came from.',
+          body: 'Enter the first and last table number and the codes of up to 60 tables are made together; terraces, gardens and rooms work the same way. The label shows next to the review, in the low-rating e-mail and in the CSV file, so you know which table it came from.',
         },
         {
           title: 'Default flow or one platform',
@@ -197,7 +196,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Colours with a readability check',
-          body: 'Pick the dark and light colours of the code to match your brand. If the contrast is too low to scan reliably, the wizard warns you.',
+          body: 'Use one of the ready colours, your brand colour or a colour of your own; the code is drawn next to the form as you pick. Colours too close for a phone to read are refused.',
         },
         {
           title: 'Download and share',
@@ -205,7 +204,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Table cards, stickers and Wi-Fi',
-          body: 'Print the same code as a table tent, A6 table cards, 6 cm stickers or check presenter cards laid out on A4. A menu QR and a Wi-Fi QR guests use to join your network can sit next to it; the Wi-Fi is never tied to rating.',
+          body: 'Print all your codes together as table tents, A6 table cards, 6 cm stickers or check presenter cards laid out on A4; every card carries the name of its table. A menu QR and a Wi-Fi QR guests use to join your network can sit next to it; the Wi-Fi is never tied to rating.',
         },
         {
           title: 'Which QR is working?',
@@ -217,16 +216,16 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'How do you make a QR code?',
       items: [
         {
-          title: 'Choose the target',
-          body: 'Pick the business and, if you like, give the code a name and a table label. Decide whether it opens the default flow or one platform.',
+          title: 'Name your tables',
+          body: 'Type the label of a single code (Table 4, Counter), or enter the first and last table number and create them all at once. If you like, choose the review page a high rating opens.',
         },
         {
-          title: 'Set the colours',
-          body: 'Choose the dark and light colours; you get a warning if readability is low.',
+          title: 'Pick the colour',
+          body: 'The code is drawn next to the form as you pick; a colour that is hard to scan gets a warning.',
         },
         {
-          title: 'Preview and download',
-          body: 'Check the link the code opens, then download a PNG or print an A5 PDF.',
+          title: 'Print',
+          body: 'Choose table cards, table tents or stickers and print all the codes together. Save a PDF for a print shop or download a code as PNG.',
         },
         {
           title: 'Place it and follow up',
@@ -237,8 +236,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     facts: {
       title: 'QR codes at a glance',
       items: [
-        { value: '3 steps', label: 'Target, colours and preview' },
-        { value: '8', label: 'Review platforms a code can be pinned to' },
+        { value: '60', label: 'Table codes made in one go' },
+        { value: '10', label: 'Review platforms a code can open' },
         { value: '4 prints', label: 'Table tent, table card, sticker, check card' },
         { value: 'TR + EN', label: 'The page the customer sees' },
       ],
@@ -268,11 +267,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Should I create a separate QR code for every table?',
-          a: 'It is not required. One code is enough; with table labels you also see which table the feedback came from. A label can be up to 20 characters long.',
+          a: 'It is not required; one code works too. With separate codes you see which table the feedback came from, and since the codes of all tables are made together it is no extra work.',
         },
         {
           q: 'Can I pin a QR code to Google?',
-          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms that fit your industry and whose links you added; Yelp and Foursquare can only be your default platform.',
+          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms whose links you added.',
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',

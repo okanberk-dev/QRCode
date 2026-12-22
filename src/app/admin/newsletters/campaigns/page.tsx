@@ -86,7 +86,7 @@ export default function AdminCampaignsPage() {
   const totalPages = data?.meta.totalPages ?? 1;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <div className="rounded-[24px] border border-pn-line bg-white p-5 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">

@@ -2,41 +2,29 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
-import { Modal, PLATFORMS, PulseSelect, type PlatformId } from '@/components/ui';
+import { Modal, PulseSelect } from '@/components/ui';
+import { INBOX_PLATFORM_FILTER_IDS, platformLabel } from '@/components/dashboard/feedbacks/inbox-format';
+import { countDays, MAX_CUSTOM_DAYS, type AnalyticsRange } from '@/lib/period-window';
 import { Calendar, Loader2, RotateCcw } from 'lucide-react';
 
 /**
- * URL-synced filter toolbar for the owner analytics page.
- * State (range/platform/branch/custom) lives in the URL; the server page
- * parses it and runs the queries. This component only renders the controls
- * and writes the URL.
- *
- * §49 — one toolbar: period (7G/30G/90G/1Y + custom range as the last
- * segment), platform and branch as compact selects, reset at the end. The
- * business scope comes from the shell's business switcher (`?restaurantId`),
- * so there is no business picker here; the CSV export lives in the page
- * header.
+ * Filters of the owner analytics page. The state lives in the address; the
+ * server page reads it and runs the queries, this component only draws the
+ * controls and writes the address. The business comes from the shell's
+ * switcher (`?restaurantId`), so there is no business picker here; the CSV
+ * report is in the page header.
  */
+type RangeId = Exclude<AnalyticsRange, 'custom'>;
 
-type RangeId = '7d' | '30d' | '90d' | '1y';
-
-const RANGES: Array<{ id: RangeId; tr: string; en: string; trLong: string; enLong: string }> = [
-  { id: '7d', tr: '7G', en: '7D', trLong: 'Son 7 gün', enLong: 'Last 7 days' },
-  { id: '30d', tr: '30G', en: '30D', trLong: 'Son 30 gün', enLong: 'Last 30 days' },
-  { id: '90d', tr: '90G', en: '90D', trLong: 'Son 90 gün', enLong: 'Last 90 days' },
-  { id: '1y', tr: '1Y', en: '1Y', trLong: 'Son 12 ay', enLong: 'Last 12 months' },
+const RANGES: Array<{ id: RangeId; tr: string; en: string }> = [
+  { id: '7d', tr: '7 gün', en: '7 days' },
+  { id: '30d', tr: '30 gün', en: '30 days' },
+  { id: '90d', tr: '90 gün', en: '90 days' },
+  { id: '1y', tr: '12 ay', en: '12 months' },
 ];
 
-const PLATFORM_OPTIONS: PlatformId[] = [
-  'google',
-  'yemeksepeti',
-  'getir',
-  'trendyol_go',
-  'tripadvisor',
-];
-
-const MAX_CUSTOM_DAYS = 365;
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** The ten review platforms; ratings of the form itself have none. */
+const PLATFORM_OPTIONS = INBOX_PLATFORM_FILTER_IDS.filter((id) => id !== 'buaze_qr');
 
 interface Props {
   isTr: boolean;
@@ -56,18 +44,13 @@ function shortDate(iso: string, isTr: boolean): string {
 
 function customRangeError(start: string, end: string, isTr: boolean): string | null {
   if (!start || !end) return null;
-  const startMs = Date.parse(start);
-  const endMs = Date.parse(end);
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return null;
-  if (endMs <= startMs) {
-    return isTr
-      ? 'Bitiş tarihi başlangıçtan sonra olmalı.'
-      : 'End date must be after the start date.';
+  const days = countDays(start, end);
+  if (Number.isNaN(days)) return null;
+  if (days < 1) {
+    return isTr ? 'Son gün ilk günden önce olamaz.' : 'The last day cannot be before the first day.';
   }
-  if (Math.round((endMs - startMs) / DAY_MS) > MAX_CUSTOM_DAYS) {
-    return isTr
-      ? `En fazla ${MAX_CUSTOM_DAYS} günlük aralık seçebilirsin.`
-      : `Pick a range of ${MAX_CUSTOM_DAYS} days or less.`;
+  if (days > MAX_CUSTOM_DAYS) {
+    return isTr ? 'En fazla bir yıllık aralık seçebilirsiniz.' : 'Pick a range of one year or less.';
   }
   return null;
 }
@@ -158,7 +141,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
       : 'Custom';
 
   const segmentClass = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
+    `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium max-[359px]:px-1 max-[359px]:text-[12px] sm:px-3.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
       active ? 'bg-pn-accent text-white' : 'text-[#737373] hover:bg-pn-canvas hover:text-pn-ink'
     }`;
 
@@ -173,7 +156,9 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
     >
       {/* Period — presets + custom range in one segmented control. */}
       <div
-        className="flex w-full flex-wrap items-center gap-1 rounded-full bg-white p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
+        className={`flex w-full flex-wrap items-center gap-1 bg-white p-1 max-sm:bg-[#F6F6F6] sm:inline-flex sm:w-auto sm:flex-nowrap sm:rounded-full ${
+          customActive ? 'rounded-[26px]' : 'rounded-full'
+        }`}
         role="group"
         aria-label={isTr ? 'Dönem' : 'Period'}
       >
@@ -190,9 +175,9 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                   ['customEnd', null],
                 ]);
               }}
-              className={`${segmentClass(active)} min-w-[44px] flex-1 sm:flex-none`}
+              className={`${segmentClass(active)} min-w-[44px] flex-auto sm:flex-none`}
               aria-pressed={active}
-              title={isTr ? r.trLong : r.enLong}
+              aria-label={isTr ? `Son ${r.tr}` : `Last ${r.en}`}
             >
               {isTr ? r.tr : r.en}
             </button>
@@ -218,8 +203,8 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                 : 'Custom date range'
           }
         >
-          <Calendar size={13} aria-hidden="true" />
-          <span className="tabular-nums">{customLabel}</span>
+          <Calendar size={14} className={customActive ? '' : 'max-sm:hidden'} aria-hidden="true" />
+          <span>{customLabel}</span>
         </button>
       </div>
 
@@ -232,10 +217,10 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
           onChange={(v) => updateMany([['platform', v]])}
           options={[
             { value: 'all', label: isTr ? 'Tüm platformlar' : 'All platforms' },
-            ...PLATFORM_OPTIONS.map((pid) => ({ value: pid, label: PLATFORMS[pid].label })),
+            ...PLATFORM_OPTIONS.map((pid) => ({ value: pid, label: platformLabel(pid, isTr) })),
           ]}
           ariaLabel={isTr ? 'Platform' : 'Platform'}
-          className={`min-w-0 sm:w-[170px] sm:flex-none ${
+          className={`min-w-0 sm:w-[190px] sm:flex-none ${
             showBranches ? 'basis-full sm:basis-auto' : 'flex-1'
           }`}
         />
@@ -261,19 +246,19 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
         {pending ? (
           <span
             aria-hidden="true"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[12px] text-[#737373] sm:h-[34px] sm:min-h-0 sm:min-w-0 sm:px-2"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[13px] text-[#737373] sm:px-3"
           >
-            <Loader2 size={13} className="animate-spin" />
-            <span className="hidden sm:inline">{isTr ? 'Güncelleniyor…' : 'Updating…'}</span>
+            <Loader2 size={15} className="animate-spin" />
+            <span className="hidden sm:inline">{isTr ? 'Güncelleniyor' : 'Updating'}</span>
           </span>
         ) : hasActiveFilter ? (
           <button
             type="button"
             onClick={reset}
-            className="bz-btn-ghost inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[12px] sm:h-[34px] sm:min-h-0 sm:min-w-0 sm:py-0"
+            className="bz-btn min-w-[44px] shrink-0 max-sm:px-0"
             aria-label={isTr ? 'Filtreleri temizle' : 'Reset filters'}
           >
-            <RotateCcw size={13} aria-hidden="true" />
+            <RotateCcw size={15} aria-hidden="true" />
             <span className="hidden sm:inline">{isTr ? 'Temizle' : 'Reset'}</span>
           </button>
         ) : null}
@@ -281,7 +266,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
 
       {/* Always mounted so screen readers hear the change; takes no space. */}
       <span role="status" aria-live="polite" className="sr-only">
-        {pending ? (isTr ? 'Güncelleniyor…' : 'Updating…') : ''}
+        {pending ? (isTr ? 'Güncelleniyor' : 'Updating') : ''}
       </span>
 
       {customOpen && (
@@ -293,7 +278,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
           footer={
             <div className="flex w-full items-center justify-between gap-3">
               {range === 'custom' ? (
-                <button type="button" onClick={clearCustom} className="bz-btn-ghost text-[12px]">
+                <button type="button" onClick={clearCustom} className="bz-btn">
                   {isTr ? 'Temizle' : 'Clear'}
                 </button>
               ) : (
@@ -303,7 +288,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                 <button
                   type="button"
                   onClick={() => setCustomOpen(false)}
-                  className="bz-btn-ghost text-[12px]"
+                  className="bz-btn"
                 >
                   {isTr ? 'Vazgeç' : 'Cancel'}
                 </button>
@@ -311,7 +296,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                   type="button"
                   onClick={applyCustom}
                   disabled={!canApply}
-                  className="bz-btn-primary text-[12px] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isTr ? 'Uygula' : 'Apply'}
                 </button>
@@ -319,15 +304,15 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
             </div>
           }
         >
-          <p className="mb-4 text-[13px] text-[#737373]">
+          <p className="mb-4 text-[14px] text-[#737373]">
             {isTr
-              ? `Başlangıç ve bitiş tarihini seç (en fazla ${MAX_CUSTOM_DAYS} gün).`
-              : `Pick a start and end date (up to ${MAX_CUSTOM_DAYS} days).`}
+              ? 'İlk ve son günü seçin; ikisi de sayılır. En fazla bir yıl.'
+              : 'Pick the first and last day; both are counted. One year at most.'}
           </p>
           <div className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[#525252]">
-                {isTr ? 'Başlangıç' : 'Start'}
+              <span className="text-[13px] font-medium text-[#525252]">
+                {isTr ? 'İlk gün' : 'First day'}
               </span>
               <input
                 type="date"
@@ -338,8 +323,8 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-medium text-[#525252]">
-                {isTr ? 'Bitiş' : 'End'}
+              <span className="text-[13px] font-medium text-[#525252]">
+                {isTr ? 'Son gün' : 'Last day'}
               </span>
               <input
                 type="date"
@@ -354,7 +339,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                 <span
                   id="analytics-custom-range-error"
                   role="alert"
-                  className="text-[12px] text-[#DC2626]"
+                  className="text-[13px] text-[#D92D20]"
                 >
                   {draftError}
                 </span>

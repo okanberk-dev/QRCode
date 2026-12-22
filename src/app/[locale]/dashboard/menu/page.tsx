@@ -62,12 +62,12 @@ export default async function DashboardMenuPage({
   // first business before they can manage a menu.
   if (restaurants.length === 0) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-6">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-6">
         <PageHeader
           title={isTr ? 'Menü' : 'Menu'}
           description={
             isTr
-              ? 'Menü yönetimi için önce bir işletme eklemen gerekiyor.'
+              ? 'Menü yönetimi için önce bir işletme eklemeniz gerekiyor.'
               : 'You need to add a business before you can manage a menu.'
           }
         />
@@ -76,7 +76,7 @@ export default async function DashboardMenuPage({
           title={isTr ? 'Henüz işletme yok' : 'No business yet'}
           body={
             isTr
-              ? 'İşletmeni eklediğinde menü, kategori ve ürünleri tek ekrandan yönetebileceksin.'
+              ? 'İşletmenizi eklediğinizde menü, kategori ve ürünleri tek ekrandan yönetebileceksiniz.'
               : 'Once you add a business, you can manage your menu, categories, and items from a single screen.'
           }
           action={

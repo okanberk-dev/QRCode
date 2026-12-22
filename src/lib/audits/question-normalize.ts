@@ -253,7 +253,7 @@ export type QuestionCheck =
 /**
  * Normalize eder, sonra Zod'dan ÖNCE kullanıcıya dönük iki hatayı yakalar:
  *   - boş madde metni
- *   - single/multi için en az 2 dolu seçenek yok → "En az 2 seçenek yaz."
+ *   - single/multi için en az 2 dolu seçenek yok → "En az 2 seçenek yazın."
  * Geri kalan (uzunluk sınırları vb.) mevcut `AuditQuestionSchema`'ya bırakılır;
  * çağıran normalize edilmiş soruyu o şemadan geçirir.
  */
@@ -274,7 +274,7 @@ export function checkQuestionForSave(
     return {
       ok: false,
       field: 'options',
-      message: isTr ? 'En az 2 seçenek yaz.' : 'Write at least 2 options.',
+      message: isTr ? 'En az 2 seçenek yazın.' : 'Write at least 2 options.',
     };
   }
   return { ok: true, question };

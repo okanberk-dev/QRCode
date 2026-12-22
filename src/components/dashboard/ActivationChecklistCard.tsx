@@ -39,27 +39,27 @@ const STEP_META: Record<
 > = {
   profile: {
     icon: Building2,
-    tr: "İşletme profilini tamamla",
+    tr: "İşletme profilinizi tamamlayın",
     en: "Complete business profile",
   },
   google_link: {
     icon: MapPin,
-    tr: "Google değerlendirme linkini ekle",
+    tr: "Google değerlendirme linkinizi ekleyin",
     en: "Add Google review link",
   },
   qr_downloaded: {
     icon: QrCode,
-    tr: "İlk QR kodunu indir",
+    tr: "İlk QR kodunuzu indirin",
     en: "Download your first QR code",
   },
   qr_printed_shared: {
     icon: Printer,
-    tr: "QR kartını yazdır veya paylaş",
+    tr: "QR kartınızı yazdırın veya paylaşın",
     en: "Print or share your QR card",
   },
   first_feedback: {
     icon: MessageSquareText,
-    tr: "İlk geri bildirimi topla",
+    tr: "İlk geri bildirimi toplayın",
     en: "Collect your first feedback",
   },
 };
@@ -152,7 +152,7 @@ export default function ActivationChecklistCard({
   if (loading && !result) {
     return (
       <div className="bz-card p-5 sm:p-6" aria-busy="true" aria-live="polite" role="status">
-        <span className="sr-only">{isTr ? "Kurulum yükleniyor…" : "Loading setup…"}</span>
+        <span className="sr-only">{isTr ? "Kurulum yükleniyor" : "Loading setup"}</span>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
           <div className="lg:w-[260px] lg:shrink-0">
             <div className="space-y-2">
@@ -220,8 +220,55 @@ export default function ActivationChecklistCard({
   const visibleSteps = showDone ? result.steps : incompleteSteps;
   // Dismiss only after meaningful progress (≥1 step done).
   const canDismiss = result.completedCount >= 1;
-  const stepButtonClass =
-    "inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1 rounded-full bg-pn-accent-soft px-3.5 text-[13px] font-medium text-pn-accent transition-colors duration-200 hover:bg-pn-accent hover:text-white disabled:opacity-50 sm:min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2";
+  const stepButtonClass = "bz-btn bz-btn-sm min-h-[44px] shrink-0 sm:min-h-[38px]";
+
+  // One step to go: a single row, not a progress card.
+  if (incompleteSteps.length === 1) {
+    const only = incompleteSteps[0];
+    const meta = STEP_META[only.step];
+    const Icon = meta.icon;
+    const isPrint = only.step === "qr_printed_shared";
+    return (
+      <section className="bz-card px-5 py-4 sm:px-6" aria-label={isTr ? "Kurulum" : "Setup"}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-olive text-pn-ink">
+            <Icon size={18} />
+          </span>
+          <p className="min-w-0 flex-1 basis-[200px] text-[15px] leading-snug text-pn-ink">
+            <span className="font-medium">{isTr ? meta.tr : meta.en}</span>
+            <span className="block text-[13px] text-[#737373]">
+              {isTr ? "Kurulumda kalan son adım" : "The last setup step"}
+            </span>
+          </p>
+          <div className="flex items-center gap-2 max-sm:w-full">
+            <Link href={ctaHref(only.step, restaurantId, locale)} className="bz-btn-primary bz-btn-sm min-h-[44px] max-sm:flex-1 sm:min-h-[38px]">
+              {isPrint ? (isTr ? "Yazdır" : "Print") : isTr ? "Aç" : "Open"}
+            </Link>
+            {isPrint && (
+              <button type="button" onClick={() => performAction("mark_qr_printed")} disabled={busy !== null} className={`${stepButtonClass} max-sm:flex-1`}>
+                {busy === "mark_qr_printed" ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+                {isTr ? "Bunu yaptım" : "I did this"}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => performAction("dismiss")}
+              disabled={busy !== null}
+              className="bz-btn-icon h-11 w-11 shrink-0 sm:h-10 sm:w-10"
+              aria-label={isTr ? "Kurulum kartını kapat" : "Dismiss setup card"}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        {error && (
+          <p className="mt-3 text-[13px] text-[#B42318]" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+    );
+  }
 
   return (
     <div className="bz-card relative p-5 sm:p-6">
@@ -249,8 +296,8 @@ export default function ActivationChecklistCard({
             </h2>
             <p className="mt-1 text-[13px] text-[#9A9A9A]">
               {isTr
-                ? `${result.completedCount} / ${result.totalCount} adım · ${incompleteSteps.length} adım kaldı`
-                : `${result.completedCount} / ${result.totalCount} steps · ${incompleteSteps.length} left`}
+                ? `${result.totalCount} adımın ${result.completedCount} tanesi tamam`
+                : `${result.completedCount} of ${result.totalCount} steps done`}
             </p>
           </div>
 
@@ -286,7 +333,7 @@ export default function ActivationChecklistCard({
           )}
         </div>
 
-        <ul className={`flex min-w-0 flex-1 flex-col gap-2 ${canDismiss ? "lg:pr-10" : ""}`}>
+        <ul className={`pn-list min-w-0 flex-1 lg:-mt-2 ${canDismiss ? "lg:pr-12" : ""}`}>
           {visibleSteps.map((s) => {
             const meta = STEP_META[s.step];
             const Icon = s.done ? Check : meta.icon;
@@ -296,19 +343,17 @@ export default function ActivationChecklistCard({
 
             return (
               // Two buttons do not fit beside the label on a phone: they go under it.
-              <li key={s.step} className={`pn-row min-h-[60px] py-2.5 ${!s.done && isManualPrint ? "max-sm:flex-wrap max-sm:gap-y-2.5" : ""}`}>
+              <li key={s.step} className={`pn-list-row ${!s.done && isManualPrint ? "max-sm:flex-wrap max-sm:gap-y-2.5" : ""}`}>
                 <div
                   aria-hidden="true"
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                    s.done ? "bg-pn-accent text-white" : "bg-pn-accent-soft text-pn-accent"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pn-ink ${
+                    s.done ? "bg-pn-olive" : "bg-[#F1F1F1] max-sm:bg-white"
                   }`}
                 >
                   <Icon size={17} strokeWidth={s.done ? 2.4 : undefined} />
                 </div>
                 <span
-                  className={`min-w-0 flex-1 text-[14px] ${
-                    s.done ? "text-[#9A9A9A] line-through" : "font-medium text-pn-ink"
-                  }`}
+                  className={`min-w-0 flex-1 text-[15px] ${s.done ? "text-[#737373]" : "font-medium text-pn-ink"}`}
                 >
                   {s.done && <span className="sr-only">{isTr ? "Tamamlandı: " : "Done: "}</span>}
                   {label}

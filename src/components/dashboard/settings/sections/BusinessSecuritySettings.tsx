@@ -192,11 +192,11 @@ const COPY = {
     saved: "İşletme durumu güncellendi.",
     cardTitle: "İşletme durumu",
     cardDesc:
-      "Devre dışıyken müşteri sayfası \"aktif değil\" uyarısı gösterir ve yorum almaz. İstediğin zaman tekrar açabilirsin.",
+      "Devre dışıyken müşteri sayfası \"aktif değil\" uyarısı gösterir ve yorum almaz. İstediğiniz zaman tekrar açabilirsiniz.",
     switchAria: "İşletme aktif",
     stateActive: "İşletme aktif",
     stateDisabled: "İşletme devre dışı",
-    closedHint: "Tatil ya da tadilat için kısa süre kapatacaksan geçici kapalı ayarını kullan.",
+    closedHint: "Tatil ya da tadilat için kısa süre kapatacaksanız geçici kapalı ayarını kullanın.",
     closedHintLink: "Çalışma saatlerine git",
     closedHintPlain: "Bu ayar Çalışma saatleri sekmesinde.",
   },

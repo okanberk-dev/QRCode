@@ -431,16 +431,16 @@ export interface ValidateContext {
 }
 
 const TEXT = {
-  title: { tr: 'Anket başlığını yaz.', en: 'Add a survey title.' },
+  title: { tr: 'Anket başlığını yazın.', en: 'Add a survey title.' },
   noQuestions: { tr: 'En az 1 soru olmalı.', en: 'At least 1 question is required.' },
   tooMany: {
-    tr: `En fazla ${MAX_QUESTIONS_PER_SURVEY} soru ekleyebilirsin.`,
+    tr: `En fazla ${MAX_QUESTIONS_PER_SURVEY} soru ekleyebilirsiniz.`,
     en: `You can add up to ${MAX_QUESTIONS_PER_SURVEY} questions.`,
   },
-  questionText: { tr: 'Soruyu yaz.', en: 'Write the question.' },
-  options: { tr: 'En az 2 seçenek yaz.', en: 'Write at least 2 options.' },
-  duplicate: { tr: 'Aynı seçeneği iki kez yazmışsın.', en: 'You entered the same option twice.' },
-  coupon: { tr: 'Kupon koduna bir açıklama ekle.', en: 'Add a description for the coupon code.' },
+  questionText: { tr: 'Soruyu yazın.', en: 'Write the question.' },
+  options: { tr: 'En az 2 seçenek yazın.', en: 'Write at least 2 options.' },
+  duplicate: { tr: 'Aynı seçeneği iki kez yazmışsınız.', en: 'You entered the same option twice.' },
+  coupon: { tr: 'Kupon koduna bir açıklama ekleyin.', en: 'Add a description for the coupon code.' },
 } as const;
 
 export function validateEditor(form: EditorForm, ctx: ValidateContext): EditorValidation {
@@ -627,7 +627,7 @@ export interface SaveErrorInfo {
 }
 
 const STALE_MESSAGE = {
-  tr: 'Bu anket başka bir yerde değiştirilmiş. Kaydetmek yanıtlı soruları silebileceği için sayfayı yenilemen gerekiyor. Önce yazdığın metinleri kopyalamak isteyebilirsin.',
+  tr: 'Bu anket başka bir yerde değiştirilmiş. Kaydetmek yanıtlı soruları silebileceği için sayfayı yenilemeniz gerekiyor. Önce yazdığınız metinleri kopyalamak isteyebilirsiniz.',
   en: 'This survey was changed somewhere else. Reload the page before saving, so answered questions aren\'t removed. You may want to copy your text first.',
 } as const;
 
@@ -645,7 +645,7 @@ const EN_ERRORS: Record<string, string> = {
 };
 
 const TR_FALLBACKS: Record<string, string> = {
-  validation_error: 'Bazı alanlar geçersiz. Formu kontrol edip tekrar dene.',
+  validation_error: 'Bazı alanlar geçersiz. Formu kontrol edip tekrar deneyin.',
 };
 
 /**
@@ -690,9 +690,9 @@ export function describeSaveError(
   }
   const fallback = TR_FALLBACKS[code];
   if (fallback) return { kind, message: fallback };
-  if (status === 401) return { kind, message: 'Oturumun sona ermiş. Tekrar giriş yap.' };
-  if (status === 403) return { kind, message: 'Bu işlem için yetkin yok.' };
-  if (status === 404) return { kind, message: 'Anket bulunamadı. Sayfayı yenile.' };
-  if (status === 429) return { kind, message: 'Çok fazla istek. Biraz bekleyip tekrar dene.' };
-  return { kind, message: 'Bir şeyler ters gitti. Tekrar dene.' };
+  if (status === 401) return { kind, message: 'Oturumunuz sona ermiş. Tekrar giriş yapın.' };
+  if (status === 403) return { kind, message: 'Bu işlem için yetkiniz yok.' };
+  if (status === 404) return { kind, message: 'Anket bulunamadı. Sayfayı yenileyin.' };
+  if (status === 429) return { kind, message: 'Çok fazla istek. Biraz bekleyip tekrar deneyin.' };
+  return { kind, message: 'Bir şeyler ters gitti. Tekrar deneyin.' };
 }

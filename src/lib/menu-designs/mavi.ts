@@ -88,7 +88,7 @@ function tokens({ accent, options }: { accent: string; options: Readonly<Record<
 export const MAVI: MenuDesignDef = {
   id: 'mavi',
   label: { tr: 'Mavi', en: 'Blue' },
-  vibe: { tr: 'Kafe · Şarap barı · Bistro', en: 'Café · Wine bar · Bistro' },
+  vibe: { tr: 'Kafe, şarap barı, bistro', en: 'Café, wine bar, bistro' },
   summary: {
     tr: 'İki renk: güçlü bir renk ve kâğıt. Adınız büyük italik yazıyla, fotoğraflı kategoriler renkli kartlarda.',
     en: 'Two colours: one strong colour and paper. Your name in large italics, photo-led categories on colour cards.',

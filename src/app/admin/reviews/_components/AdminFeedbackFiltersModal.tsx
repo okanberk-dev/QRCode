@@ -13,11 +13,6 @@ interface AdminFeedbackFiltersModalProps {
   open: boolean;
   onClose: () => void;
   isTr: boolean;
-  /**
-   * md+ "Diğer filtreler": the toolbar already shows the date / rating /
-   * platform selects, so the modal only carries the state toggles.
-   */
-  compact?: boolean;
 
   daysFilter: string;
   setDaysFilter: (v: string) => void;
@@ -45,7 +40,6 @@ export function AdminFeedbackFiltersModal({
   open,
   onClose,
   isTr,
-  compact = false,
   daysFilter,
   setDaysFilter,
   ratingFilter,
@@ -65,7 +59,7 @@ export function AdminFeedbackFiltersModal({
 
   return (
     <Modal
-      title={compact ? (isTr ? 'Diğer filtreler' : 'More filters') : isTr ? 'Filtreler' : 'Filters'}
+      title={isTr ? 'Filtreler' : 'Filters'}
       onClose={onClose}
       size={460}
       footer={
@@ -77,80 +71,76 @@ export function AdminFeedbackFiltersModal({
             </button>
           )}
           <button type="button" onClick={onClose} className="bz-btn-primary">
-            {isTr ? 'Uygula' : 'Apply'}
+            {isTr ? 'Bitti' : 'Done'}
           </button>
         </>
       }
     >
       <div className="space-y-5">
-        {!compact && (
-          <>
-            {/* Date + rating */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <span id="admin-feedback-filter-date-label" className="text-[13px] font-medium text-[#737373]">
-                  {isTr ? 'Tarih' : 'Date'}
-                </span>
-                <PulseSelect
-                  value={daysFilter}
-                  onChange={setDaysFilter}
-                  aria-labelledby="admin-feedback-filter-date-label"
-                  className="w-full"
-                  options={dateFilterOptions(isTr)}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span id="admin-feedback-filter-rating-label" className="text-[13px] font-medium text-[#737373]">
-                  {isTr ? 'Puan' : 'Rating'}
-                </span>
-                <PulseSelect
-                  value={ratingFilter}
-                  onChange={setRatingFilter}
-                  aria-labelledby="admin-feedback-filter-rating-label"
-                  className="w-full"
-                  options={ratingFilterOptions(isTr)}
-                />
-              </div>
-            </div>
+        {/* Date + rating */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <span id="admin-feedback-filter-date-label" className="text-[13px] font-medium text-[#737373]">
+              {isTr ? 'Tarih' : 'Date'}
+            </span>
+            <PulseSelect
+              value={daysFilter}
+              onChange={setDaysFilter}
+              aria-labelledby="admin-feedback-filter-date-label"
+              className="w-full"
+              options={dateFilterOptions(isTr)}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span id="admin-feedback-filter-rating-label" className="text-[13px] font-medium text-[#737373]">
+              {isTr ? 'Puan' : 'Rating'}
+            </span>
+            <PulseSelect
+              value={ratingFilter}
+              onChange={setRatingFilter}
+              aria-labelledby="admin-feedback-filter-rating-label"
+              className="w-full"
+              options={ratingFilterOptions(isTr)}
+            />
+          </div>
+        </div>
 
-            {/* Platform — chip grid with storage ids (incl. Buaze QR, trendyol_go). */}
-            <div className="space-y-1.5">
-              <span className="block text-[13px] font-medium text-[#737373]">Platform</span>
-              <div className="flex flex-wrap gap-1.5">
+        {/* Platform — chip grid with storage ids (incl. Buaze QR, trendyol_go). */}
+        <div className="space-y-1.5">
+          <span className="block text-[13px] font-medium text-[#737373]">Platform</span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPlatformFilter('all')}
+              className={`${platformFilter === 'all' ? 'bz-btn-primary' : 'bz-btn'} bz-btn-sm max-sm:min-h-11`}
+              aria-pressed={platformFilter === 'all'}
+            >
+              {isTr ? 'Tümü' : 'All'}
+            </button>
+            {INBOX_PLATFORM_FILTER_IDS.map((pid) => {
+              const isActive = platformFilter === pid;
+              const iconId = platformIconId(pid);
+              return (
                 <button
+                  key={pid}
                   type="button"
-                  onClick={() => setPlatformFilter('all')}
-                  className={`${platformFilter === 'all' ? 'bz-btn-primary' : 'bz-btn'} bz-btn-sm max-sm:min-h-11`}
-                  aria-pressed={platformFilter === 'all'}
+                  onClick={() => setPlatformFilter(isActive ? 'all' : (pid as PlatformFilter))}
+                  className={`${isActive ? 'bz-btn-lime' : 'bz-btn'} bz-btn-sm max-sm:min-h-11`}
+                  aria-pressed={isActive}
                 >
-                  {isTr ? 'Tümü' : 'All'}
+                  {iconId ? (
+                    <span aria-hidden="true" className="inline-flex">
+                      <PlatformChip id={iconId} size={14} />
+                    </span>
+                  ) : (
+                    <QrCode size={13} strokeWidth={2} aria-hidden="true" />
+                  )}
+                  <span>{platformLabel(pid, isTr)}</span>
                 </button>
-                {INBOX_PLATFORM_FILTER_IDS.map((pid) => {
-                  const isActive = platformFilter === pid;
-                  const iconId = platformIconId(pid);
-                  return (
-                    <button
-                      key={pid}
-                      type="button"
-                      onClick={() => setPlatformFilter(isActive ? 'all' : (pid as PlatformFilter))}
-                      className={`${isActive ? 'bz-btn-lime' : 'bz-btn'} bz-btn-sm max-sm:min-h-11`}
-                      aria-pressed={isActive}
-                    >
-                      {iconId ? (
-                        <span aria-hidden="true" className="inline-flex">
-                          <PlatformChip id={iconId} size={14} />
-                        </span>
-                      ) : (
-                        <QrCode size={13} strokeWidth={2} aria-hidden="true" />
-                      )}
-                      <span>{platformLabel(pid, isTr)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )}
+              );
+            })}
+          </div>
+        </div>
 
         {/* State — reply / flag / assigned to me */}
         <div className="space-y-1.5">

@@ -56,7 +56,7 @@ export function SettingsLayout({
   }));
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       {header && <div className="mb-5 sm:mb-6">{header}</div>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">

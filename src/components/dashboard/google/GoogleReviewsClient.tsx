@@ -150,7 +150,7 @@ export function GoogleReviewsClient({
           // HTTP codes.
           setWorkspaceError(
             isTr
-              ? 'İşletme listesi alınamadı. Biraz sonra tekrar dene.'
+              ? 'İşletme listesi alınamadı. Biraz sonra tekrar deneyin.'
               : "Couldn't load your businesses. Please try again shortly.",
           );
           return;
@@ -167,7 +167,7 @@ export function GoogleReviewsClient({
         });
         setWorkspaceError(
           isTr
-            ? 'İşletme listesi alınamadı. Bağlantını kontrol edip tekrar dene.'
+            ? 'İşletme listesi alınamadı. Bağlantınızı kontrol edip tekrar deneyin.'
             : "Couldn't load your businesses. Check your connection and try again.",
         );
       } finally {
@@ -253,7 +253,7 @@ export function GoogleReviewsClient({
   ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-7 lg:py-8">
+    <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       {/* §38 audit Fix #1 — connect button returnTo bu sayfa, callback
           ?google=connected|state-*|token-* status'lerini yakalar. */}
       <GoogleConnectFlashBanner locale={locale} />
@@ -275,7 +275,7 @@ export function GoogleReviewsClient({
             title={isTr ? 'Yorumlar' : 'Reviews'}
             description={
               isTr
-                ? 'Google puanını, yorumlarını ve profil eksiklerini tek yerde gör.'
+                ? 'Google puanınızı, yorumlarınızı ve profil eksiklerinizi tek yerde görün.'
                 : 'See your Google rating, reviews and profile gaps in one place.'
             }
           />
@@ -312,7 +312,7 @@ export function GoogleReviewsClient({
           title={isTr ? 'Henüz işletme yok' : 'No business yet'}
           body={
             isTr
-              ? 'Google puanını ve yorumlarını görmek için önce bir işletme ekle.'
+              ? 'Google puanınızı ve yorumlarınızı görmek için önce bir işletme ekleyin.'
               : 'Add a business first to see its Google rating and reviews.'
           }
           action={
@@ -332,14 +332,9 @@ export function GoogleReviewsClient({
               <span className="min-w-0 break-words font-medium text-pn-ink">{activeRestaurant.name}</span>
               <Badge kind={STATE_BADGE[activeState]}>{placesOptionStateLabel(activeState, locale)}</Badge>
               {showMatchSummary && (
-                <>
-                  <span aria-hidden="true" className="hidden text-[#A3A3A3] sm:inline">
-                    ·
-                  </span>
-                  <span className="w-full sm:w-auto">
-                    {formatBusinessSummary(matchedCount, restaurants.length, locale)}
-                  </span>
-                </>
+                <span className="w-full sm:w-auto">
+                  {formatBusinessSummary(matchedCount, restaurants.length, locale)}
+                </span>
               )}
             </div>
           )}

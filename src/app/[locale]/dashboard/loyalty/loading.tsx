@@ -6,7 +6,7 @@ import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
  */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:py-8" aria-busy="true">
+    <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4" aria-busy="true">
       <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
         <div className="min-w-0 flex-1 space-y-3">
           <SkBox className="h-8 w-44 max-w-full" />

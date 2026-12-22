@@ -43,10 +43,23 @@ async function initialOverview(locale: 'tr' | 'en'): Promise<ModuleOverview | un
 /**
  * Modüller — the plan modules with their prices: in the package, paid
  * add-ons, on during the trial, or available for a monthly fee
- * (CLAUDE.md §5.2, §15.2). Not business-scoped.
+ * (CLAUDE.md §5.2, §15.2). Not business-scoped. `?add=<module>` (from a
+ * module page) opens with that module picked.
  */
-export default async function ModulesPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  const { locale: rawLocale } = await params;
+export default async function ModulesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ add?: string | string[] }>;
+}) {
+  const [{ locale: rawLocale }, { add }] = await Promise.all([params, searchParams]);
   const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
-  return <ModulesView locale={locale} initialData={await initialOverview(locale)} />;
+  return (
+    <ModulesView
+      locale={locale}
+      initialData={await initialOverview(locale)}
+      preselect={typeof add === 'string' ? add : undefined}
+    />
+  );
 }

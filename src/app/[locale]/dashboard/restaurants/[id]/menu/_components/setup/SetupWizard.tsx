@@ -53,8 +53,8 @@ function PresetGlyph({ id, selected }: { id: StarterPreset['id']; selected: bool
   );
 }
 
-/** Category chips shown on a template card. */
-const CARD_CHIPS = 3;
+/** Category names written out on a template card; the rest is a count. */
+const CARD_NAMES = 3;
 
 function PresetCard({
   preset, isTr, selected, disabled, onPick,
@@ -66,7 +66,10 @@ function PresetCard({
   onPick: () => void;
 }) {
   const localized = preset[isTr ? 'tr' : 'en'];
-  const extra = localized.categories.length - CARD_CHIPS;
+  const names = localized.categories.slice(0, CARD_NAMES).join(', ');
+  const extra = localized.categories.length - CARD_NAMES;
+  const summary =
+    extra > 0 ? (isTr ? `${names} ve ${extra} kategori daha` : `${names} and ${extra} more`) : names;
   return (
     <button
       type="button"
@@ -87,31 +90,14 @@ function PresetCard({
           <WizardCheck selected />
         ) : (
           <span
-            className="hidden h-8 shrink-0 items-center rounded-full bg-pn-accent px-3.5 text-[13px] font-medium text-white transition-colors group-hover:bg-pn-accent-hover @min-[400px]:inline-flex"
+            className="hidden h-9 shrink-0 items-center rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6] @min-[400px]:inline-flex"
             aria-hidden="true"
           >
             {isTr ? 'Kullan' : 'Use'}
           </span>
         )}
       </span>
-      {/* Soft preview: the template's first categories. */}
-      <span className="flex flex-wrap gap-1.5">
-        {localized.categories.slice(0, CARD_CHIPS).map((c) => (
-          <span
-            key={c}
-            className={`inline-flex h-7 items-center rounded-full px-2.5 text-[12px] font-medium text-[#525252] ${
-              selected ? 'bg-white' : 'bg-white max-sm:bg-[#F6F6F6]'
-            }`}
-          >
-            {c}
-          </span>
-        ))}
-        {extra > 0 && (
-          <span className="inline-flex h-7 items-center rounded-full px-2.5 text-[12px] font-medium text-[#737373]">
-            +{extra}
-          </span>
-        )}
-      </span>
+      <span className="block text-[13px] leading-[1.45] text-[#525252]">{summary}</span>
     </button>
   );
 }
@@ -321,7 +307,7 @@ export function SetupWizard({
 
   const heading = (index: Step, title: string, body: string) => (
     <div className="space-y-1">
-      <h3
+      <h2
         ref={(el) => {
           headingRefs.current[index] = el;
         }}
@@ -329,8 +315,8 @@ export function SetupWizard({
         className="outline-none"
       >
         <span className="sr-only">{f.stepOf(index + 1)}: </span>
-        <span className="text-[18px] font-medium leading-6 tracking-[-0.015em] text-pn-ink">{title}</span>
-      </h3>
+        <span className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">{title}</span>
+      </h2>
       <p className="text-[14px] leading-[1.5] text-[#737373]">{body}</p>
     </div>
   );
@@ -353,7 +339,7 @@ export function SetupWizard({
   return (
     <section
       ref={topRef}
-      aria-labelledby="menu-setup-wizard-title"
+      aria-label={s.title}
       className="bz-card @container scroll-mt-[124px] p-5 sm:p-7 lg:scroll-mt-[72px]"
     >
       <div className="space-y-5">
@@ -367,18 +353,6 @@ export function SetupWizard({
             </span>
           </AlertBanner>
         )}
-
-        <div className="flex items-start gap-3">
-          <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white sm:inline-flex" aria-hidden="true">
-            <UtensilsCrossed size={17} strokeWidth={1.8} />
-          </span>
-          <div className="min-w-0">
-            <h2 id="menu-setup-wizard-title">
-              <span className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">{s.title}</span>
-            </h2>
-            <p className="mt-1 max-w-[560px] text-[14px] leading-[1.5] text-[#737373]">{s.body}</p>
-          </div>
-        </div>
 
         <WizardSteps
           steps={steps}
@@ -444,7 +418,7 @@ export function SetupWizard({
                   }}
                   disabled={locked || photo.state.phase === 'reading'}
                 />
-                <span className="text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</span>
+                <span className="text-[13px] leading-snug text-[#737373]">{copy.photoImport.privacy}</span>
               </div>
               <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
               {photoNote && photo.state.phase !== 'reading' && (
@@ -473,9 +447,7 @@ export function SetupWizard({
         <div hidden={step !== 1} className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             {heading(1, s.s1Title, s.s1Body)}
-            <span className="inline-flex h-7 items-center rounded-full bg-pn-accent-soft px-3 text-[12px] font-medium text-pn-accent">
-              {copy.fmt.categoryCount(totals.categories)}
-            </span>
+            <span className="text-[13px] tabular-nums text-[#737373]">{copy.fmt.categoryCount(totals.categories)}</span>
           </div>
           {attempted && (validation.noCategories || validation.tooMany) && (
             <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
@@ -539,7 +511,7 @@ export function SetupWizard({
                       onClick={() => removeCategory(c.key)}
                       disabled={locked}
                       aria-label={`${s.remove}: ${c.name || f.categoryLabel(i + 1)}`}
-                      className="bz-btn-icon h-11 w-9 text-[#B91C1C] disabled:opacity-30 pointer-fine:h-9"
+                      className="bz-btn-icon h-11 w-9 text-[#737373] hover:text-[#B42318] disabled:opacity-30 pointer-fine:h-9"
                     >
                       <Trash2 size={14} strokeWidth={2} />
                     </button>
@@ -611,7 +583,7 @@ export function SetupWizard({
                               className="inline-flex h-7 items-center gap-1 rounded-full bg-pn-accent-soft px-2.5 text-[12px] font-medium text-pn-ink"
                             >
                               {it.name}
-                              <span className="text-[#525252]">· {money(it.priceCents)}</span>
+                              <span className="text-[#525252]">{money(it.priceCents)}</span>
                             </li>
                           ))}
                         </ul>
@@ -649,7 +621,7 @@ export function SetupWizard({
             <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
             {s.back}
           </button>
-          {step < 2 ? (
+          {step === 0 && entry === 'template' && choice === null ? null : step < 2 ? (
             <button
               type="button"
               onClick={() => goTo((step + 1) as Step)}

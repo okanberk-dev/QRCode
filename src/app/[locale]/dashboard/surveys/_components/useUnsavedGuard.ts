@@ -42,9 +42,9 @@ export function useUnsavedGuard(dirty: boolean, locale: GuardLocale): UnsavedGua
   const ask = useCallback(
     (href: string) => {
       askConfirm({
-        title: isTr ? 'Kaydedilmemiş değişikliklerin var. Çıkılsın mı?' : 'You have unsaved changes. Leave?',
+        title: isTr ? 'Kaydedilmemiş değişiklikleriniz var. Çıkılsın mı?' : 'You have unsaved changes. Leave?',
         body: isTr
-          ? 'Kaydetmediğin değişiklikler kaybolacak.'
+          ? 'Kaydetmediğiniz değişiklikler kaybolacak.'
           : "Changes you haven't saved will be lost.",
         variant: 'danger',
         confirmLabel: isTr ? 'Çık' : 'Leave',

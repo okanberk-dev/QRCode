@@ -33,7 +33,7 @@ async function describeFailure(res: Response, isTr: boolean): Promise<string> {
  * the exact address the QR encodes (`X-Menu-Url`, else `SITE_URL/menu/<slug>`,
  * never `window.location.origin`), QR preview as an SVG `<img>`, PNG 1200 /
  * SVG 1200 downloads named `menu-qr-<slug>.<ext>`, the colour-darkened note,
- * the draft warning with "Yayına al". Added: "Paylaş…" where the browser can
+ * the draft warning with "Yayına al". Added: "Paylaş" where the browser can
  * share (`navigator.share`). Viewers may open it and download.
  */
 export function ShareDialog({
@@ -237,7 +237,7 @@ export function ShareDialog({
           <p className="text-[13px] leading-relaxed text-[#737373]">
             {copy.share.shareTip}{' '}
             <Link href={analyticsHref} className="font-medium text-pn-ink underline underline-offset-2">
-              {copy.share.openAnalytics} →
+              {copy.share.openAnalytics}
             </Link>
           </p>
         </div>

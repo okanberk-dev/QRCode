@@ -82,7 +82,7 @@ export interface MenuActions {
     opts: { deleteItems: boolean },
   ): Promise<ActionResult & { code?: string | null; itemCount?: number | null; neighbourId?: string | null }>;
   bulkSetFlags(ids: string[], op: FlagOp): Promise<ActionResult>;
-  /** Drag across categories / "Başka kategoriye taşı…" (one item). `toIndex` = drop position. */
+  /** Drag across categories / "Başka kategoriye taşı" (one item). `toIndex` = drop position. */
   moveItemToCategory(id: string, toCategoryId: string, toIndex?: number): Promise<ActionResult>;
   /** New order of one category (drag, Alt+↑/↓, reorder-mode arrows). Pending rows stay last. */
   reorderItems(categoryId: string, ids: string[]): Promise<ActionResult>;
@@ -93,7 +93,7 @@ export interface MenuActions {
     changes: { id: string; to: number }[],
     onProgress?: (done: number) => void,
   ): Promise<ActionResult & { failedIds: string[]; updated: number; undo?: UndoRun }>;
-  /** Selection → "Taşı…": lands at the end of the target in visual order. */
+  /** Selection → "Taşı": lands at the end of the target in visual order. */
   bulkMove(ids: string[], toCategoryId: string): Promise<ActionResult & { movedIds: string[] }>;
   bulkDelete(ids: string[]): Promise<ActionResult>;
   /** `POST …/items/bulk` (≤30, atomic). The caller toasts. */

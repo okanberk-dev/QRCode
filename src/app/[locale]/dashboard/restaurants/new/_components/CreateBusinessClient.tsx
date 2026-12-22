@@ -1,10 +1,11 @@
 'use client';
 
-// Dedicated "Yeni İşletme" creation page (replaces the old in-list modal).
-// Same 3-step wizard (Identity → Channels → Preview) rendered inline on its
-// own route, plus a Google Places search box in the Channels step so the owner
-// can find their business and auto-fill the Google review link instead of
-// hunting for a Place ID. (CLAUDE.md §42.3 narrow form tier)
+// "İşletme oluştur": three steps on their own route.
+//   1. İşletme  — find it on Google (fills name, address, sector and the
+//                 review link in one tap) or type the name.
+//   2. Linkler  — the other platforms, all optional.
+//   3. Bitir    — alert e-mail, contact details, colour, and a summary.
+// (CLAUDE.md §42.3 narrow form tier)
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -19,15 +20,13 @@ import {
   Flower2,
   Globe,
   GraduationCap,
-  Info,
   Link2,
   Loader2,
+  Mail,
   MapPin,
-  Palette,
   Scale,
   Search,
   ShoppingBag,
-  Sparkles,
   Stethoscope,
   Store,
   UtensilsCrossed,
@@ -38,14 +37,14 @@ import { AlertBanner, PageHeader } from '@/components/ui';
 import {
   WIZARD_BACK_CLASS,
   WIZARD_NEXT_CLASS,
-  WizardChoice,
   WizardFooter,
   WizardPanel,
   WizardSteps,
   WizardSummaryRow,
 } from '@/components/ui/WizardSteps';
 import { getSectorPlatforms } from '@/lib/sector-platforms';
-import { getSectorByLabel, SECTORS } from '@/lib/sectors';
+import { getSectorById, getSectorByLabel, SECTORS } from '@/lib/sectors';
+import { cityFromAddress, guessSectorFromCategory } from '@/lib/onboarding/place-prefill';
 import { ACTIVE_BUSINESS_STORAGE_KEY } from '@/lib/active-business';
 import { isValidBusinessSlug } from '@/lib/create-business-wizard';
 import {
@@ -66,12 +65,12 @@ interface Props {
 type CreateStep = 0 | 1 | 2;
 
 const CREATE_STEPS = [
-  { tr: 'Kimlik', en: 'Identity' },
-  { tr: 'Kanallar', en: 'Channels' },
-  { tr: 'Önizleme', en: 'Preview' },
+  { tr: 'İşletme', en: 'Business' },
+  { tr: 'Linkler', en: 'Links' },
+  { tr: 'Bitir', en: 'Finish' },
 ] as const;
 
-// Icon circle for each sector choice row (visual only).
+// Icon of each sector pill (visual only).
 const SECTOR_ICON: Record<string, LucideIcon> = {
   restoran: UtensilsCrossed,
   paket: Bike,
@@ -87,17 +86,19 @@ const SECTOR_ICON: Record<string, LucideIcon> = {
 
 // Visible field label (sentence case, not a mono eyebrow).
 const FIELD_LABEL_CLASS = 'text-[14px] font-medium text-pn-ink';
+const LOGO_LABEL_CLASS = `${FIELD_LABEL_CLASS} flex items-center gap-2`;
 const FIELD_ERROR_CLASS = 'text-[13px] text-[#B91C1C]';
 
+// `provider` drives the logo; `id` is the key of the sector's platform list.
 const PLATFORM_INPUTS = [
-  { id: 'google', field: 'googlePlaceId', label: 'Google', placeholder: 'https://maps.google.com/... veya Place ID' },
-  { id: 'yandex', field: 'yandexUrl', label: 'Yandex', placeholder: 'https://yandex.com/maps/...' },
-  { id: 'getir', field: 'getirYemekUrl', label: 'Getir Yemek', placeholder: 'https://getir.com/yemek/...' },
-  { id: 'yemeksepeti', field: 'yemekSepetiUrl', label: 'Yemeksepeti', placeholder: 'https://www.yemeksepeti.com/...' },
-  { id: 'trendyol', field: 'trendyolYemekUrl', label: 'Trendyol Yemek', placeholder: 'https://www.trendyol.com/...' },
-  { id: 'tripadvisor', field: 'tripAdvisorUrl', label: 'Tripadvisor', placeholder: 'https://www.tripadvisor.com/...' },
-  { id: 'booking', field: 'bookingUrl', label: 'Booking', placeholder: 'https://www.booking.com/...' },
-  { id: 'airbnb', field: 'airbnbUrl', label: 'Airbnb', placeholder: 'https://www.airbnb.com/...' },
+  { id: 'google', provider: 'google', field: 'googlePlaceId', label: 'Google', placeholder: 'https://maps.google.com/... veya Place ID' },
+  { id: 'yemeksepeti', provider: 'yemeksepeti', field: 'yemekSepetiUrl', label: 'Yemeksepeti', placeholder: 'https://www.yemeksepeti.com/...' },
+  { id: 'getir', provider: 'getir', field: 'getirYemekUrl', label: 'Getir', placeholder: 'https://getir.com/yemek/...' },
+  { id: 'trendyol', provider: 'trendyol_go', field: 'trendyolYemekUrl', label: 'Uber Eats Trendyol Go', placeholder: 'https://tgoyemek.com/...' },
+  { id: 'tripadvisor', provider: 'tripadvisor', field: 'tripAdvisorUrl', label: 'Tripadvisor', placeholder: 'https://www.tripadvisor.com/...' },
+  { id: 'booking', provider: 'booking', field: 'bookingUrl', label: 'Booking', placeholder: 'https://www.booking.com/...' },
+  { id: 'airbnb', provider: 'airbnb', field: 'airbnbUrl', label: 'Airbnb', placeholder: 'https://www.airbnb.com/...' },
+  { id: 'yandex', provider: 'yandex', field: 'yandexUrl', label: 'Yandex', placeholder: 'https://yandex.com/maps/...' },
 ] as const;
 
 function createEmptyForm(notificationEmail: string) {
@@ -180,6 +181,8 @@ interface PlaceResult {
   placeId: string;
   displayName: string;
   formattedAddress: string | null;
+  /** Google's own category ("Kafe"); used once to suggest the sector. */
+  category?: string | null;
 }
 
 function slugify(name: string): string {
@@ -204,12 +207,13 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
   const [formData, setFormData] = useState<CreateFormData>(() => createEmptyForm(initialNotificationEmail));
   const [createStep, setCreateStep] = useState<CreateStep>(0);
   const [isManualSlug, setIsManualSlug] = useState(false);
-  const [showGoogleInfo, setShowGoogleInfo] = useState(false);
+  // A sector the owner tapped themselves is never replaced by a Google guess.
+  const [sectorTouched, setSectorTouched] = useState(false);
   const [createError, setCreateError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CreateFormField, string>>>({});
   const [creating, setCreating] = useState(false);
 
-  // Google Places search (Channels step)
+  // Google Places search (first step)
   const [placeQuery, setPlaceQuery] = useState('');
   const [placesLoading, setPlacesLoading] = useState(false);
   const [placesError, setPlacesError] = useState<string | null>(null);
@@ -225,6 +229,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
     allowedPlatforms.has(input.id as Parameters<typeof allowedPlatforms.has>[0]),
   );
   const googleAllowed = allowedPlatforms.has('google');
+  const googleInput = PLATFORM_INPUTS[0];
   const otherPlatformInputs = platformInputs.filter((input) => input.id !== 'google');
 
   const handleNameChange = (name: string) => {
@@ -254,7 +259,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
     setCreateStep(1);
     setCreateError(
       isTr
-        ? 'Bazı platform bağlantıları hatalı. İşaretli alanları düzelt.'
+        ? 'Bazı platform bağlantıları hatalı. İşaretli alanları düzeltin.'
         : 'Some platform links are invalid. Fix the highlighted fields.',
     );
     return false;
@@ -285,7 +290,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
       setCreateError(
         provider
           ? isTr
-            ? `${PROVIDER_LABELS[provider]} bağlantısı geçersiz. İşaretli alanı düzelt.`
+            ? `${PROVIDER_LABELS[provider]} bağlantısı geçersiz. İşaretli alanı düzeltin.`
             : `The ${PROVIDER_LABELS[provider]} link is invalid. Fix the highlighted field.`
           : isTr ? 'Platform bağlantılarından biri geçersiz.' : 'One of the platform links is invalid.',
       );
@@ -301,10 +306,10 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
       setCreateError(
         label
           ? isTr
-            ? `${label} alanı geçersiz ya da çok uzun. Kontrol edip tekrar dene.`
+            ? `${label} alanı geçersiz ya da çok uzun. Kontrol edip tekrar deneyin.`
             : `${label} is invalid or too long. Check it and try again.`
           : isTr
-            ? 'Bazı alanlar geçersiz. Kontrol edip tekrar dene.'
+            ? 'Bazı alanlar geçersiz. Kontrol edip tekrar deneyin.'
             : 'Some fields are invalid. Check them and try again.',
       );
       return;
@@ -312,14 +317,14 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
 
     if (code === 'INVALID_PRIMARY_COLOR') {
       setCreateStep(2);
-      setCreateError(isTr ? 'Tema rengi geçersiz. Renk seçiciden bir renk seç.' : 'The theme color is invalid. Pick a color.');
+      setCreateError(isTr ? 'Tema rengi geçersiz. Renk seçiciden bir renk seçin.' : 'The theme color is invalid. Pick a color.');
       return;
     }
     if (code === 'INVALID_NOTIFICATION_EMAIL') {
       setCreateStep(2);
       setFieldErrors((prev) => ({
         ...prev,
-        notificationEmail: isTr ? 'Geçerli bir e-posta adresi gir.' : 'Enter a valid email address.',
+        notificationEmail: isTr ? 'Geçerli bir e-posta adresi girin.' : 'Enter a valid email address.',
       }));
       setCreateError(isTr ? 'Bildirim e-postası geçersiz.' : 'The notification email is invalid.');
       return;
@@ -339,19 +344,19 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
       setCreateStep(0);
       setCreateError(
         isTr
-          ? `buaze.com/r/${formData.slug} adresi başka bir işletmede kullanılıyor. Farklı bir sayfa adresi seç.`
+          ? `buaze.com/r/${formData.slug} adresi başka bir işletmede kullanılıyor. Farklı bir sayfa adresi seçin.`
           : `buaze.com/r/${formData.slug} is already taken. Choose a different URL slug.`,
       );
       return;
     }
     if (status === 403) {
       setCreateError(
-        isTr ? 'Bu hesapla yeni işletme oluşturamazsın.' : 'This account cannot create businesses.',
+        isTr ? 'Bu hesapla yeni işletme oluşturamazsınız.' : 'This account cannot create businesses.',
       );
       return;
     }
     setCreateError(
-      isTr ? 'İşletme oluşturulamadı. Tekrar dene.' : 'Could not create the business. Please try again.',
+      isTr ? 'İşletme oluşturulamadı. Tekrar deneyin.' : 'Could not create the business. Please try again.',
     );
   };
 
@@ -372,12 +377,12 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
         if (data?.code === 'GOOGLE_PLACES_NOT_CONFIGURED') {
           setPlacesError(
             isTr
-              ? 'Google arama şu an kullanılamıyor. Aşağıdaki alana Place ID veya yorum linkini elle yapıştırabilirsin.'
-              : 'Google search is unavailable. Paste a Place ID or review link manually below.',
+              ? 'Google araması şu an kullanılamıyor. İşletmenizin adını aşağıya yazıp devam edin; Google linkini sonraki adımda ekleyebilirsiniz.'
+              : 'Google search is unavailable right now. Type your business name below and continue; you can add the Google link in the next step.',
           );
         } else {
           setPlacesError(
-            data?.error || (isTr ? 'Arama başarısız oldu.' : 'Search failed.'),
+            data?.error || (isTr ? 'Arama tamamlanamadı. Tekrar deneyin.' : 'The search did not finish. Try again.'),
           );
         }
         return;
@@ -386,7 +391,9 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
       setPlaceResults(places);
       if (places.length === 0) {
         setPlacesError(
-          isTr ? 'Sonuç bulunamadı. Farklı bir arama dene.' : 'No results. Try a different search.',
+          isTr
+            ? 'Sonuç çıkmadı. Şehri ekleyip yeniden arayın ya da adını aşağıya yazın.'
+            : 'No results. Add the city and search again, or type the name below.',
         );
       }
     } catch {
@@ -398,20 +405,24 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
   }
 
   function selectPlace(place: PlaceResult) {
+    const previous = selectedPlace;
+    const sector = sectorTouched ? undefined : getSectorById(guessSectorFromCategory(place.category));
     setSelectedPlace(place);
     setPlaceResults(null);
     setPlacesError(null);
+    setCreateError('');
     setFormData((prev) => {
       const next = { ...prev, googlePlaceId: place.placeId };
-      // Convenience prefill — only fill empties so we never overwrite the
-      // owner's own input.
-      if (!prev.name.trim() && place.displayName) {
+      // Fill what is empty or came from the listing picked before; the owner's
+      // own typing stays.
+      if (place.displayName && (!prev.name.trim() || prev.name === previous?.displayName)) {
         next.name = place.displayName;
         if (!isManualSlug) next.slug = slugify(place.displayName);
       }
-      if (!prev.address.trim() && place.formattedAddress) {
+      if (place.formattedAddress && (!prev.address.trim() || prev.address === previous?.formattedAddress)) {
         next.address = place.formattedAddress;
       }
+      if (sector) next.category = sector.label;
       return next;
     });
   }
@@ -447,7 +458,11 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
       const response = await fetch('/api/restaurants', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, googleReviewUrl: formData.googlePlaceId }),
+        body: JSON.stringify({
+          ...formData,
+          googleReviewUrl: formData.googlePlaceId,
+          city: cityFromAddress(formData.address) ?? undefined,
+        }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
@@ -474,28 +489,20 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
     setCreateError('');
     setCreateStep((createStep - 1) as CreateStep);
   };
-  const sectorIcon = (id: string) => {
-    const Icon = SECTOR_ICON[id] ?? Store;
-    return <Icon size={18} strokeWidth={1.8} />;
-  };
   const avatarInk = readableInk(formData.primaryColor);
+  const linkedPlatforms = platformInputs
+    .filter((input) => formData[input.field as CreateFormField].trim())
+    .map((input) => input.label);
 
   return (
-    <div className="mx-auto max-w-[920px] px-4 sm:px-7 py-6 lg:py-8">
-      <Link
-        href={`/${locale}/dashboard/restaurants`}
-        className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full text-[13px] font-medium text-[#737373] transition-colors hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:min-h-[32px]"
-      >
-        <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
-        {isTr ? 'İşletmelere dön' : 'Back to businesses'}
-      </Link>
-
+    <div className="mx-auto max-w-[920px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
+        trail={[{ label: isTr ? 'İşletmeler' : 'Businesses', href: `/${locale}/dashboard/restaurants` }]}
         title={isTr ? 'İşletme oluştur' : 'Create a business'}
         description={
           isTr
-            ? 'Üç kısa adım. Bilgilerin hepsini sonradan ayarlardan değiştirebilirsin.'
-            : 'Three short steps. You can change everything later in the settings.'
+            ? 'Üç kısa adım. Hepsini sonradan işletme ayarlarından değiştirebilirsiniz.'
+            : 'Three short steps. You can change everything later in the business settings.'
         }
       />
 
@@ -518,333 +525,322 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
           </AlertBanner>
         )}
 
-        {/* STEP 0 — Identity */}
+        {/* 1. İşletme: Google first, typing as the other way in. */}
         {createStep === 0 && (
           <div className="space-y-2.5">
+            <WizardPanel
+              headingId="cb-google-title"
+              title={isTr ? "Google'da işletmenizi bulun" : 'Find your business on Google'}
+              description={
+                isTr
+                  ? 'Listeden seçince ad, adres, sektör ve Google yorum linki kendiliğinden dolar.'
+                  : 'Pick it from the list and the name, address, sector and Google review link fill in by themselves.'
+              }
+            >
+              {selectedPlace ? (
+                <div className="flex items-center gap-3 rounded-[16px] bg-pn-accent-soft p-3 pr-2 shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white" aria-hidden="true">
+                    <Check size={16} strokeWidth={2.4} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium text-pn-ink">{selectedPlace.displayName}</p>
+                    {selectedPlace.formattedAddress && (
+                      <p className="mt-0.5 truncate text-[13px] text-[#525252]">{selectedPlace.formattedAddress}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearSelectedPlace}
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-[#F6F6F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                    aria-label={isTr ? 'Seçimi kaldır' : 'Remove selection'}
+                  >
+                    <X size={16} strokeWidth={1.8} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <label htmlFor="cb-place-query" className="sr-only">
+                    {isTr ? 'Google’da aranacak işletme adı' : 'Business name to search on Google'}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="cb-place-query"
+                      type="text"
+                      value={placeQuery}
+                      onChange={(event) => setPlaceQuery(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          void runPlacesSearch();
+                        }
+                      }}
+                      placeholder={isTr ? 'İşletme adı ve şehir' : 'Business name and city'}
+                      className="bz-input min-w-0 flex-1 text-[16px] sm:text-[14px]"
+                      enterKeyHint="search"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void runPlacesSearch()}
+                      disabled={placesLoading || placeQuery.trim().length < 2}
+                      aria-busy={placesLoading || undefined}
+                      className="bz-btn min-h-[46px] shrink-0 px-5"
+                    >
+                      {placesLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Search size={15} strokeWidth={2} aria-hidden="true" />
+                      )}
+                      <span className="max-[380px]:sr-only">{isTr ? 'Ara' : 'Search'}</span>
+                    </button>
+                  </div>
+
+                  {placesError && (
+                    <p className="mt-2.5 text-[13px] leading-snug text-[#92400E]" role="status">
+                      {placesError}
+                    </p>
+                  )}
+
+                  {placeResults && placeResults.length > 0 && (
+                    <ul className="mt-3 space-y-2" aria-label={isTr ? 'Arama sonuçları' : 'Search results'}>
+                      {placeResults.map((place) => (
+                        <li key={place.placeId}>
+                          <button
+                            type="button"
+                            onClick={() => selectPlace(place)}
+                            className="group flex min-h-[64px] w-full items-center gap-3 rounded-[16px] bg-pn-canvas p-3 pr-4 text-left transition-colors hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-white"
+                          >
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-[#F6F6F6]" aria-hidden="true">
+                              <MapPin size={16} strokeWidth={1.8} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[14px] font-medium text-pn-ink">{place.displayName}</span>
+                              <span className="mt-0.5 block truncate text-[13px] text-[#737373]">
+                                {[place.category, place.formattedAddress].filter(Boolean).join(', ')}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </WizardPanel>
+
             <WizardPanel
               headingId="cb-identity-title"
               title={isTr ? 'İşletme bilgileri' : 'Business details'}
               description={
-                isTr
-                  ? 'Adı ve müşterilerinin açacağı sayfanın adresi.'
-                  : 'The name and the address of the page your customers open.'
+                selectedPlace
+                  ? isTr
+                    ? "Google'dan doldurduk, dilediğiniz gibi değiştirin."
+                    : 'Filled in from Google; change anything you like.'
+                  : isTr
+                    ? "Google'da yoksa ya da aramak istemiyorsanız adını yazın."
+                    : 'Not on Google, or rather not search? Type the name.'
               }
             >
               <div className="grid grid-cols-1 gap-5">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="cb-name" className={FIELD_LABEL_CLASS}>
-                    {isTr ? 'İşletme adı' : 'Business name'}
-                  </label>
-                  <input
-                    id="cb-name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(event) => handleNameChange(event.target.value)}
-                    className="bz-input text-[16px] sm:text-[14px]"
-                    placeholder={isTr ? 'Örn. Maya Klinik' : 'Ex. Maya Clinic'}
-                    autoCapitalize="words"
-                    enterKeyHint="next"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="cb-slug" className={FIELD_LABEL_CLASS}>
-                    {isTr ? 'Sayfa adresi' : 'URL slug'}
-                  </label>
-                  <div
-                    className={`flex min-h-[46px] items-center gap-1 rounded-full border bg-white pl-[18px] pr-2 transition-[border-color,box-shadow] duration-200 ${
-                      formData.slug && !slugValid
-                        ? 'border-[#FCA5A5]'
-                        : 'border-pn-line focus-within:border-pn-ink focus-within:shadow-[0_0_0_4px_var(--color-pn-accent-soft)]'
-                    }`}
-                  >
-                    <span className="shrink-0 text-[14px] text-[#9A9A9A]" aria-hidden="true">
-                      buaze.com/r/
-                    </span>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor="cb-name" className={FIELD_LABEL_CLASS}>
+                      {isTr ? 'İşletme adı' : 'Business name'}
+                    </label>
                     <input
-                      id="cb-slug"
+                      id="cb-name"
                       type="text"
                       required
-                      value={formData.slug}
-                      onChange={(event) => {
-                        setFormField('slug', event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
-                        setIsManualSlug(true);
-                      }}
-                      // 16px below sm stops iOS Safari zooming into the field.
-                      className="min-w-0 w-full bg-transparent py-3 text-[16px] sm:text-[14px] font-medium text-pn-ink outline-none"
-                      placeholder="maya-klinik"
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      aria-invalid={formData.slug && !slugValid ? true : undefined}
-                      aria-describedby="cb-slug-help"
+                      value={formData.name}
+                      onChange={(event) => handleNameChange(event.target.value)}
+                      className="bz-input text-[16px] sm:text-[14px]"
+                      placeholder={isTr ? 'Örn. Örnek Kafe' : 'Ex. Sample Cafe'}
+                      autoCapitalize="words"
+                      enterKeyHint="next"
                     />
                   </div>
-                  {/* The field already shows "buaze.com/r/<slug>" (its prefix is
-                      aria-hidden), so the address is only read out for screen
-                      readers; the error stays visible under the field. */}
-                  <p
-                    id="cb-slug-help"
-                    className={formData.slug && !slugValid ? FIELD_ERROR_CLASS : 'sr-only'}
-                  >
-                    {formData.slug && !slugValid
-                      ? isTr
-                        ? 'Adres yalnız küçük harf, rakam ve tire içerebilir.'
-                        : 'Use lowercase letters, numbers, and hyphen groups only.'
-                      : isTr
-                        ? `Müşteri sayfan: buaze.com/r/${formData.slug || '…'}`
-                        : `Customer page: buaze.com/r/${formData.slug || '…'}`}
-                  </p>
-                </div>
-              </div>
-            </WizardPanel>
 
-            <WizardPanel
-              headingId="cb-sector-title"
-              title={isTr ? 'Sektör' : 'Sector'}
-              description={
-                isTr
-                  ? 'Önerilen platformlar ve kurulum ipuçları sektöre göre değişir.'
-                  : 'Suggested platforms and setup hints follow the sector.'
-              }
-            >
-              <fieldset>
-                <legend className="sr-only">{isTr ? 'Sektör' : 'Sector'}</legend>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {SECTORS.map((sector) => {
-                    const active = formData.category === sector.label;
-                    return (
-                      <WizardChoice
-                        key={sector.id}
-                        aria-pressed={active}
-                        selected={active}
-                        onClick={() => setFormField('category', sector.label)}
-                        icon={sectorIcon(sector.id)}
-                        title={sector.display[locale]}
-                        description={sector.sub[locale]}
-                      />
-                    );
-                  })}
-                </div>
-              </fieldset>
-            </WizardPanel>
-          </div>
-        )}
-
-        {/* STEP 1 — Channels (with Google Places search) */}
-        {createStep === 1 && (
-          <div className="space-y-2.5">
-            {/* Google Places search panel */}
-            {googleAllowed && (
-              <WizardPanel
-                headingId="cb-google-title"
-                icon={<Search size={17} strokeWidth={1.8} />}
-                title={
-                  <>
-                    {isTr ? "Google'da işletmeni bul" : 'Find your business on Google'}
-                    <span className="ml-2 inline-flex h-6 items-center rounded-full bg-pn-accent-soft px-2.5 align-middle text-[12px] font-medium text-pn-accent">
-                      {isTr ? 'önerilir' : 'recommended'}
-                    </span>
-                  </>
-                }
-                description={
-                  isClinic
-                    ? isTr
-                      ? 'Klinikler için Google ve Yandex gösterilir; yemek sipariş platformları bu kurulumda yer almaz. Hepsi isteğe bağlı.'
-                      : 'Clinics show Google and Yandex; food delivery platforms are left out of this setup. All optional.'
-                    : isTr
-                      ? 'İşletme adını yaz, listeden seç; yorum linkini biz oluştururuz. Hepsi isteğe bağlı.'
-                      : 'Type your name, pick from the list; we build the review link. All optional.'
-                }
-                actions={
-                  <button
-                    type="button"
-                    onClick={() => setShowGoogleInfo((v) => !v)}
-                    className="bz-btn-icon h-11 w-11 shrink-0"
-                    aria-label={isTr ? 'Google araması hakkında ipucu' : 'Tip about Google search'}
-                    aria-expanded={showGoogleInfo}
-                  >
-                    <Info size={16} strokeWidth={1.8} />
-                  </button>
-                }
-              >
-                {showGoogleInfo && (
-                  <ul className="mb-4 list-disc space-y-1 rounded-[18px] bg-pn-canvas py-3 pl-8 pr-4 text-[13px] leading-relaxed text-[#525252]">
-                    <li>{isTr ? 'İşletme adını + şehir yazarsan sonuç daha isabetli olur.' : 'Add the city for more accurate results.'}</li>
-                    <li>{isTr ? 'Bulamazsan Place ID veya yorum linkini elle yapıştırabilirsin.' : 'Not found? Paste the Place ID or review link manually.'}</li>
-                  </ul>
-                )}
-
-                {/* Selected place chip */}
-                {selectedPlace ? (
-                  <div className="flex items-center gap-3 rounded-[16px] bg-pn-accent-soft p-3 pr-2 shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white" aria-hidden="true">
-                      <Check size={16} strokeWidth={2.4} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-pn-ink">{selectedPlace.displayName}</p>
-                      {selectedPlace.formattedAddress && (
-                        <p className="mt-0.5 truncate text-[13px] text-[#737373]">{selectedPlace.formattedAddress}</p>
-                      )}
-                      <p className="mt-0.5 truncate text-[12px] font-medium text-pn-accent">
-                        {isTr ? 'Yorum linki hazır' : 'Review link ready'} · {selectedPlace.placeId}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={clearSelectedPlace}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-[#F6F6F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
-                      aria-label={isTr ? 'Seçimi kaldır' : 'Remove selection'}
-                    >
-                      <X size={16} strokeWidth={1.8} />
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <label htmlFor="cb-place-query" className="sr-only">
-                      {isTr ? 'Google’da aranacak işletme adı' : 'Business name to search on Google'}
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor="cb-slug" className={FIELD_LABEL_CLASS}>
+                      {isTr ? 'Müşteri sayfasının adresi' : 'Customer page address'}
                     </label>
-                    <div className="flex gap-2">
+                    <div
+                      className={`flex min-h-[46px] items-center gap-1 rounded-full border bg-white pl-[18px] pr-2 transition-[border-color,box-shadow] duration-200 ${
+                        formData.slug && !slugValid
+                          ? 'border-[#FCA5A5]'
+                          : 'border-pn-line focus-within:border-pn-ink focus-within:shadow-[0_0_0_4px_var(--color-pn-accent-soft)]'
+                      }`}
+                    >
+                      <span className="shrink-0 text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                        buaze.com/r/
+                      </span>
                       <input
-                        id="cb-place-query"
+                        id="cb-slug"
                         type="text"
-                        value={placeQuery}
-                        onChange={(event) => setPlaceQuery(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault();
-                            void runPlacesSearch();
-                          }
+                        required
+                        value={formData.slug}
+                        onChange={(event) => {
+                          setFormField('slug', event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+                          setIsManualSlug(true);
                         }}
-                        placeholder={isTr ? 'Örn. Maya Klinik İstanbul' : 'Ex. Maya Clinic Istanbul'}
-                        className="bz-input min-w-0 flex-1 text-[16px] sm:text-[14px]"
-                        enterKeyHint="search"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void runPlacesSearch()}
-                        disabled={placesLoading || placeQuery.trim().length < 2}
-                        aria-busy={placesLoading || undefined}
-                        className="bz-btn-primary min-h-[46px] shrink-0 px-5"
-                      >
-                        {placesLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search size={15} strokeWidth={2} aria-hidden="true" />}
-                        <span className="max-[380px]:sr-only">{isTr ? 'Ara' : 'Search'}</span>
-                      </button>
-                    </div>
-
-                    {placesError && (
-                      <p className="mt-2.5 text-[13px] leading-snug text-[#92400E]" role="status">
-                        {placesError}
-                      </p>
-                    )}
-
-                    {placeResults && placeResults.length > 0 && (
-                      <ul className="mt-3 space-y-2" aria-label={isTr ? 'Arama sonuçları' : 'Search results'}>
-                        {placeResults.map((place) => (
-                          <li key={place.placeId}>
-                            <button
-                              type="button"
-                              onClick={() => selectPlace(place)}
-                              className="group flex min-h-[64px] w-full items-center gap-3 rounded-[16px] bg-pn-canvas p-3 pr-4 text-left transition-colors hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-                            >
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]" aria-hidden="true">
-                                <MapPin size={16} strokeWidth={1.8} />
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-[14px] font-medium text-pn-ink">{place.displayName}</span>
-                                {place.formattedAddress && (
-                                  <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{place.formattedAddress}</span>
-                                )}
-                              </span>
-                              <span className="hidden h-8 shrink-0 items-center rounded-full bg-pn-accent px-3.5 text-[13px] font-medium text-white sm:inline-flex" aria-hidden="true">
-                                {isTr ? 'Seç' : 'Select'}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {/* Manual fallback */}
-                    <div className="mt-5 flex flex-col gap-2">
-                      <label htmlFor="cb-google-manual" className={FIELD_LABEL_CLASS}>
-                        {isTr ? 'Ya da linki elle yapıştır' : 'Or paste the link'}
-                      </label>
-                      <input
-                        id="cb-google-manual"
-                        type="text"
-                        value={formData.googlePlaceId}
-                        onChange={(event) => setFormField('googlePlaceId', event.target.value)}
-                        placeholder={isTr ? PLATFORM_INPUTS[0].placeholder : PLATFORM_INPUTS[0].placeholder.replace('veya', 'or')}
-                        className={`bz-input text-[16px] sm:text-[14px] ${fieldErrors.googlePlaceId ? 'border-[#FCA5A5]' : ''}`}
-                        aria-invalid={fieldErrors.googlePlaceId ? true : undefined}
-                        aria-describedby={fieldErrors.googlePlaceId ? 'cb-google-manual-error' : undefined}
+                        // 16px below sm stops iOS Safari zooming into the field.
+                        className="min-w-0 w-full bg-transparent py-3 text-[16px] sm:text-[14px] font-medium text-pn-ink outline-none"
+                        placeholder={isTr ? 'ornek-kafe' : 'sample-cafe'}
                         autoCapitalize="off"
                         autoCorrect="off"
                         spellCheck={false}
+                        aria-invalid={formData.slug && !slugValid ? true : undefined}
+                        aria-describedby="cb-slug-help"
                       />
-                      {fieldErrors.googlePlaceId && (
-                        <p id="cb-google-manual-error" className={FIELD_ERROR_CLASS} role="alert">
-                          {fieldErrors.googlePlaceId}
-                        </p>
-                      )}
                     </div>
-                  </>
-                )}
-              </WizardPanel>
-            )}
-
-            {/* Other platform links — one card, one labelled field each. */}
-            {otherPlatformInputs.length > 0 && (
-              <WizardPanel
-                headingId="cb-other-title"
-                icon={<Link2 size={17} strokeWidth={1.8} />}
-                title={isTr ? 'Diğer platformlar' : 'Other platforms'}
-                description={
-                  isTr
-                    ? 'Hepsi isteğe bağlı; linkleri sonradan Platform bağlantıları sayfasından da ekleyebilirsin.'
-                    : 'All optional; you can also add links later on the Platform links page.'
-                }
-              >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {otherPlatformInputs.map((input) => {
-                    const field = input.field as CreateFormField;
-                    const inputId = `cb-${input.id}`;
-                    return (
-                      <div key={input.id} className="flex min-w-0 flex-col gap-2">
-                        <label htmlFor={inputId} className={FIELD_LABEL_CLASS}>
-                          {input.label}
-                        </label>
-                        <input
-                          id={inputId}
-                          type="url"
-                          inputMode="url"
-                          value={formData[field]}
-                          onChange={(event) => setFormField(field, event.target.value)}
-                          placeholder={isTr ? input.placeholder : input.placeholder.replace('veya', 'or')}
-                          className={`bz-input text-[16px] sm:text-[14px] ${fieldErrors[field] ? 'border-[#FCA5A5]' : ''}`}
-                          aria-invalid={fieldErrors[field] ? true : undefined}
-                          aria-describedby={fieldErrors[field] ? `${inputId}-error` : undefined}
-                          autoCapitalize="off"
-                          autoCorrect="off"
-                          spellCheck={false}
-                        />
-                        {fieldErrors[field] && (
-                          <p id={`${inputId}-error`} className={FIELD_ERROR_CLASS} role="alert">
-                            {fieldErrors[field]}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })}
+                    {/* The field already shows "buaze.com/r/<slug>" (its prefix is
+                        aria-hidden), so the address is only read out for screen
+                        readers; the error stays visible under the field. */}
+                    <p
+                      id="cb-slug-help"
+                      className={formData.slug && !slugValid ? FIELD_ERROR_CLASS : 'sr-only'}
+                    >
+                      {formData.slug && !slugValid
+                        ? isTr
+                          ? 'Adres yalnız küçük harf, rakam ve tire içerebilir.'
+                          : 'Use lowercase letters, numbers and hyphens only.'
+                        : isTr
+                          ? `Müşteri sayfanız: buaze.com/r/${formData.slug}`
+                          : `Customer page: buaze.com/r/${formData.slug}`}
+                    </p>
+                  </div>
                 </div>
-              </WizardPanel>
-            )}
+
+                <fieldset>
+                  <legend className={FIELD_LABEL_CLASS}>{isTr ? 'Sektör' : 'Sector'}</legend>
+                  <p className="mt-1 text-[13px] text-[#737373]">
+                    {isTr
+                      ? 'Önerilen platformlar ve hazır metinler buna göre gelir.'
+                      : 'Suggested platforms and ready texts follow it.'}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {SECTORS.map((sector) => {
+                      const active = formData.category === sector.label;
+                      const Icon = SECTOR_ICON[sector.id] ?? Store;
+                      return (
+                        <button
+                          key={sector.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setSectorTouched(true);
+                            setFormField('category', sector.label);
+                          }}
+                          className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-[background-color,color,transform] duration-200 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
+                            active
+                              ? 'bg-pn-accent text-white'
+                              : 'bg-pn-canvas text-pn-ink hover:bg-[#EBEBEB] max-sm:bg-white'
+                          }`}
+                        >
+                          <Icon
+                            size={16}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                            className={active ? 'text-[var(--pn-green)]' : 'text-[#525252]'}
+                          />
+                          {sector.display[locale]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </div>
+            </WizardPanel>
           </div>
         )}
 
-        {/* STEP 2 — Preview */}
+        {/* 2. Linkler: one card, one labelled field per platform. */}
+        {createStep === 1 && (
+          <WizardPanel
+            headingId="cb-links-title"
+            title={isTr ? 'Yorum linkleriniz' : 'Your review links'}
+            description={
+              isTr
+                ? 'Yüksek puan veren müşteriniz bu sayfalardan birine yönlenir. Hepsi isteğe bağlı, sonradan da ekleyebilirsiniz.'
+                : 'A customer who rates you highly is sent to one of these pages. All optional; you can add them later too.'
+            }
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {googleAllowed &&
+                (selectedPlace ? (
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <span className={LOGO_LABEL_CLASS}>
+                      <InputLogo provider="google" />
+                      Google
+                    </span>
+                    <span className="flex min-h-[46px] min-w-0 items-center gap-2 rounded-full bg-pn-accent-soft px-4 text-[14px] text-pn-ink">
+                      <Check size={15} strokeWidth={2.2} aria-hidden="true" className="shrink-0" />
+                      <span className="truncate">
+                        {isTr ? 'Yorum linki hazır' : 'Review link ready'}
+                      </span>
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor="cb-google-manual" className={LOGO_LABEL_CLASS}>
+                      <InputLogo provider="google" />
+                      Google
+                    </label>
+                    <input
+                      id="cb-google-manual"
+                      type="text"
+                      value={formData.googlePlaceId}
+                      onChange={(event) => setFormField('googlePlaceId', event.target.value)}
+                      placeholder={isTr ? googleInput.placeholder : googleInput.placeholder.replace('veya', 'or')}
+                      className={`bz-input text-[16px] sm:text-[14px] ${fieldErrors.googlePlaceId ? 'border-[#FCA5A5]' : ''}`}
+                      aria-invalid={fieldErrors.googlePlaceId ? true : undefined}
+                      aria-describedby={fieldErrors.googlePlaceId ? 'cb-google-manual-error' : undefined}
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                    />
+                    {fieldErrors.googlePlaceId && (
+                      <p id="cb-google-manual-error" className={FIELD_ERROR_CLASS} role="alert">
+                        {fieldErrors.googlePlaceId}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              {otherPlatformInputs.map((input) => {
+                const field = input.field as CreateFormField;
+                const inputId = `cb-${input.id}`;
+                return (
+                  <div key={input.id} className="flex min-w-0 flex-col gap-2">
+                    <label htmlFor={inputId} className={LOGO_LABEL_CLASS}>
+                      <InputLogo provider={input.provider} />
+                      {input.label}
+                    </label>
+                    <input
+                      id={inputId}
+                      type="url"
+                      inputMode="url"
+                      value={formData[field]}
+                      onChange={(event) => setFormField(field, event.target.value)}
+                      placeholder={isTr ? input.placeholder : input.placeholder.replace('veya', 'or')}
+                      className={`bz-input text-[16px] sm:text-[14px] ${fieldErrors[field] ? 'border-[#FCA5A5]' : ''}`}
+                      aria-invalid={fieldErrors[field] ? true : undefined}
+                      aria-describedby={fieldErrors[field] ? `${inputId}-error` : undefined}
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                    />
+                    {fieldErrors[field] && (
+                      <p id={`${inputId}-error`} className={FIELD_ERROR_CLASS} role="alert">
+                        {fieldErrors[field]}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </WizardPanel>
+        )}
+
+        {/* 3. Bitir: where alerts go, contact details, what will be created. */}
         {createStep === 2 && (
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <WizardPanel
@@ -961,31 +957,37 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
               <div className="mt-5 space-y-2">
                 <WizardSummaryRow
                   stack
-                  icon={<Sparkles size={16} strokeWidth={1.8} />}
-                  label={isClinic ? (isTr ? 'Hasta geri bildirimi' : 'Patient feedback') : isTr ? 'Yorum akışı' : 'Review flow'}
-                  value={isTr ? 'Hazır' : 'Ready'}
-                />
-                <WizardSummaryRow
-                  stack
-                  icon={<MapPin size={16} strokeWidth={1.8} />}
-                  label={isTr ? 'Google bağlantısı' : 'Google link'}
-                  value={formData.googlePlaceId ? (isTr ? 'Bağlı' : 'Linked') : (isTr ? 'Yok' : 'None')}
-                />
-                <WizardSummaryRow
-                  stack
                   icon={<Globe size={16} strokeWidth={1.8} />}
                   label={isTr ? 'Müşteri sayfası' : 'Customer page'}
-                  value={<span className="break-all">/r/{formData.slug || 'slug'}</span>}
+                  value={<span className="break-all">buaze.com/r/{formData.slug}</span>}
+                />
+                <WizardSummaryRow
+                  stack
+                  icon={<Link2 size={16} strokeWidth={1.8} />}
+                  label={isTr ? 'Yorum linkleri' : 'Review links'}
+                  value={
+                    linkedPlatforms.length > 0
+                      ? linkedPlatforms.join(', ')
+                      : isTr
+                        ? 'Henüz yok, sonra eklenebilir'
+                        : 'None yet, add them later'
+                  }
+                />
+                <WizardSummaryRow
+                  stack
+                  icon={<Mail size={16} strokeWidth={1.8} />}
+                  label={isTr ? 'Uyarılar' : 'Alerts'}
+                  value={
+                    <span className="break-all">
+                      {formData.notificationEmail.trim() || (isTr ? 'E-posta yazılmadı' : 'No e-mail')}
+                    </span>
+                  }
                 />
               </div>
               <p className="mt-4 text-[13px] leading-[1.55] text-[#737373]">
-                {isClinic
-                  ? isTr
-                    ? 'Klinik modu; hasta deneyimi, KVKK hassasiyeti ve sektör platformlarıyla açılır.'
-                    : 'Clinic mode opens with patient-experience wording, privacy sensitivity, and sector platforms.'
-                  : isTr
-                    ? 'Oluşturunca bu işletme aktif seçilir ve panele bu kapsamla dönersin.'
-                    : 'After creation this business becomes active and the panel opens in that scope.'}
+                {isTr
+                  ? 'Oluşturunca panel bu işletmeyle açılır; QR kodunuzu oradan indirirsiniz.'
+                  : 'Once created, the panel opens on this business and you download its QR code there.'}
               </p>
             </aside>
           </div>
@@ -1002,7 +1004,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
             </button>
           ) : (
             <Link href={`/${locale}/dashboard/restaurants`} className={`${WIZARD_BACK_CLASS} sm:mr-auto`}>
-              {isTr ? 'İptal' : 'Cancel'}
+              {isTr ? 'Vazgeç' : 'Cancel'}
             </Link>
           )}
           {createStep < 2 ? (
@@ -1011,7 +1013,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
               disabled={createStep === 0 && !canContinueIdentity}
               className={WIZARD_NEXT_CLASS}
             >
-              {isTr ? 'Devam' : 'Continue'}
+              {isTr ? 'İleri' : 'Next'}
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (
@@ -1021,13 +1023,32 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
               aria-busy={creating || undefined}
               className={WIZARD_NEXT_CLASS}
             >
-              {creating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Palette size={15} strokeWidth={2} aria-hidden="true" />}
+              {creating ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Check size={16} strokeWidth={2} aria-hidden="true" />
+              )}
               {isTr ? 'İşletmeyi oluştur' : 'Create business'}
             </button>
           )}
         </WizardFooter>
       </form>
     </div>
+  );
+}
+
+/** The platform's own icon beside its field label; the name stands next to it. */
+function InputLogo({ provider }: { provider: (typeof PLATFORM_INPUTS)[number]['provider'] }) {
+  return (
+    <img
+      src={`/platforms/${provider === 'trendyol_go' ? 'trendyol-go' : provider}.svg`}
+      alt=""
+      aria-hidden="true"
+      width={20}
+      height={20}
+      decoding="async"
+      className="h-5 w-5 shrink-0 rounded-[6px] border border-pn-line bg-white object-cover"
+    />
   );
 }
 

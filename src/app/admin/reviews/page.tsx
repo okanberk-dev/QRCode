@@ -159,7 +159,7 @@ function AdminReviewsContent() {
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(focusId ?? idParam);
   const [search, setSearch] = useState('');
-  const [filtersModal, setFiltersModal] = useState<null | 'all' | 'more'>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
@@ -896,12 +896,13 @@ function AdminReviewsContent() {
     });
   };
 
-  const moreFiltersCount = (hasReply !== 'all' ? 1 : 0) + (flagged ? 1 : 0) + (assigned ? 1 : 0);
   const allFiltersCount =
     (platform !== 'all' ? 1 : 0) +
     (rating !== 'all' ? 1 : 0) +
     (days !== 'all' ? 1 : 0) +
-    moreFiltersCount;
+    (hasReply !== 'all' ? 1 : 0) +
+    (flagged ? 1 : 0) +
+    (assigned ? 1 : 0);
   const hasActiveFilter = allFiltersCount > 0 || tab !== 'all' || search.trim() !== '';
 
   // Status tabs. `/api/feedback/counts` covers the whole (business-scoped)
@@ -997,19 +998,10 @@ function AdminReviewsContent() {
         listId="feedback-list"
         search={search}
         onSearchChange={setSearch}
-        platform={String(platform)}
-        onPlatformChange={(v) => writeFilters({ platform: v as PlatformFilter })}
-        rating={String(rating)}
-        onRatingChange={(v) => writeFilters({ rating: v })}
-        days={String(days)}
-        onDaysChange={(v) => writeFilters({ days: v })}
-        moreFiltersCount={moreFiltersCount}
         allFiltersCount={allFiltersCount}
-        onOpenMoreFilters={() => setFiltersModal('more')}
-        onOpenAllFilters={() => setFiltersModal('all')}
+        onOpenAllFilters={() => setFiltersOpen(true)}
         showClear={hasActiveFilter}
         onClear={onResetFilters}
-        filtersMode="button"
         leading={restaurantChip}
       />
 
@@ -1043,7 +1035,6 @@ function AdminReviewsContent() {
             <AdminFeedbackDetail
               feedback={active}
               isTr={isTr}
-              locale={locale}
               showBackButton={isMobileDetailView}
               onBack={onBackToList}
               flagging={flagging}
@@ -1103,9 +1094,8 @@ function AdminReviewsContent() {
       </div>
 
       <AdminFeedbackFiltersModal
-        open={filtersModal !== null}
-        compact={filtersModal === 'more'}
-        onClose={() => setFiltersModal(null)}
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
         isTr={isTr}
         daysFilter={String(days)}
         setDaysFilter={(v) => writeFilters({ days: v })}
@@ -1123,14 +1113,8 @@ function AdminReviewsContent() {
         setFlaggedOnly={(v) => writeFilters({ flagged: v })}
         assignedToMe={assigned}
         setAssignedToMe={(v) => writeFilters({ assigned: v })}
-        hasActiveFilter={filtersModal === 'more' ? moreFiltersCount > 0 : allFiltersCount > 0}
-        onResetFilters={() => {
-          if (filtersModal === 'more') {
-            writeFilters({ hasReply: 'all', flagged: false, assigned: false });
-          } else {
-            onResetFilters();
-          }
-        }}
+        hasActiveFilter={allFiltersCount > 0}
+        onResetFilters={onResetFilters}
       />
 
       {/* Bulk action floating toolbar */}

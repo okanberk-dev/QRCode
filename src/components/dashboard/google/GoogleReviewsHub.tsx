@@ -84,16 +84,16 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
 
   const emptyTitle = adminMode
     ? isTr ? "Henüz işletme yok" : "No businesses yet"
-    : isTr ? "Henüz işletmen yok" : "No businesses yet";
+    : isTr ? "Henüz işletmeniz yok" : "No businesses yet";
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-7 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         eyebrow={isTr ? "GOOGLE İŞLETME" : "GOOGLE BUSINESS"}
         title={isTr ? "Google yorumları" : "Google reviews"}
         description={
           isTr
-            ? "Google işletme bağlantısını, Business Profile konumunu ve gelen yorum cevaplarını tek ekrandan yönet."
+            ? "Google işletme bağlantısını, Business Profile konumunu ve gelen yorum cevaplarını tek ekrandan yönetin."
             : "Manage Google business linking, Business Profile location selection, and review replies from one place."
         }
         actions={
@@ -114,7 +114,7 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
       {loading ? (
         <div className="bz-card flex items-center justify-center gap-2 p-12 text-[13px] text-[#737373]">
           <Loader2 size={14} className="animate-spin" />
-          {isTr ? "Google alanı hazırlanıyor..." : "Preparing Google workspace..."}
+          {isTr ? "Google alanı hazırlanıyor" : "Preparing Google workspace"}
         </div>
       ) : restaurants.length === 0 ? (
         <div className="bz-card p-8 text-center">
@@ -135,7 +135,7 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
               <div className="mb-2 flex items-center gap-2 px-1">
                 <Star size={14} className="text-pn-ink" />
                 <p className="text-[13px] font-medium text-[#737373]">
-                  {isTr ? "İşletme seç" : "Select business"}
+                  {isTr ? "İşletme seçin" : "Select business"}
                 </p>
               </div>
               <div className="space-y-2">

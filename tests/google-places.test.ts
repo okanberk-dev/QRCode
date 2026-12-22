@@ -370,12 +370,12 @@ describe('buildPlacesChecklist', () => {
   it('applies the photo thresholds: 0 critical, 3 todo, 4 done, 10 → "10+"', () => {
     const photo = (n: number) => buildPlacesChecklist(profileWith({ photoCount: n }), 'tr').items.find((i) => i.id === 'photos')!;
     assert.equal(photo(0).state, 'critical');
-    assert.equal(photo(0).help, 'Henüz fotoğraf yok. Dış cephe, iç mekan ve hizmetlerinden birkaç fotoğraf ekle.');
+    assert.equal(photo(0).help, 'Henüz fotoğraf yok. Dış cephe, iç mekan ve hizmetlerinizden birkaç fotoğraf ekleyin.');
     assert.equal(photo(0).value, null);
     assert.equal(photo(1).state, 'todo');
     assert.equal(photo(3).state, 'todo');
     assert.equal(photo(3).value, '3');
-    assert.equal(photo(3).help, 'Birkaç fotoğraf daha ekle (en az 4 öneriyoruz).');
+    assert.equal(photo(3).help, 'Birkaç fotoğraf daha ekleyin (en az 4 öneriyoruz).');
     assert.equal(photo(4).state, 'done');
     assert.equal(photo(4).value, '4');
     assert.equal(photo(4).help, null);
@@ -415,7 +415,7 @@ describe('buildPlacesChecklist', () => {
     assert.equal(tips(9).length, 1);
     assert.equal(tips(10).length, 0);
     assert.equal(tips(null).length, 1, 'Google omits the count when there are no ratings');
-    assert.match(tips(9)[0]!.text, /Yorum sayın az \(9\)/);
+    assert.match(tips(9)[0]!.text, /Yorum sayınız az \(9\)/);
     assert.equal(tips(9)[0]!.ctaHref, '/tr/dashboard/qr');
     const en = buildPlacesChecklist(profileWith({ ratingCount: 2 }), 'en').tips[0]!;
     assert.match(en.text, /You have few reviews \(2\)/);

@@ -98,7 +98,7 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
       setDraft(next.portal);
       setSaved(next.portal);
       onSaved(next);
-      setNotice(tr ? 'Müşteri paneli kaydedildi; müşterileriniz hemen görür.' : 'Saved — customers see it right away.');
+      setNotice(tr ? 'Müşteri paneli kaydedildi; müşterileriniz hemen görür.' : 'Saved. Customers see it right away.');
     } catch (err) {
       setError(loyaltyMessage(err, locale));
     } finally {
@@ -220,7 +220,7 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
               className="bz-input w-full"
               placeholder={program.name}
             />
-            <p className={hint}>{tr ? 'Boş bırakılırsa kart adı görünür.' : 'Empty → the card name shows.'}</p>
+            <p className={hint}>{tr ? 'Boş bırakılırsa kart adı görünür.' : 'If empty, the card name shows.'}</p>
           </div>
           <div>
             <label htmlFor="portal-welcome" className={label}>

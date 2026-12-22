@@ -76,6 +76,11 @@ describe('initial state', () => {
     assert.equal(s.passingScoreInput, '');
   });
 
+  it('blank create in the English panel starts in English', () => {
+    assert.equal(buildInitialState({ mode: 'create', uiLocale: 'en' }).locale, 'en');
+    assert.equal(buildInitialState({ mode: 'create', uiLocale: 'tr' }).locale, 'tr');
+  });
+
   it('fork keeps the source language, sector, category and pass mark; questions are all new', () => {
     const fork: BuilderForkSource = {
       title: 'Hijyen testi',
@@ -260,8 +265,8 @@ describe('validation (inline, no step jumping)', () => {
   it('title comes first, then an empty list', () => {
     const v = validateBuilder({ ...base, title: '  ', questions: [] });
     assert.equal(v.ok, false);
-    assert.equal(v.titleError, 'Başlık yaz.');
-    assert.equal(v.questionsError, 'En az bir madde ekle.');
+    assert.equal(v.titleError, 'Başlık yazın.');
+    assert.equal(v.questionsError, 'En az bir madde ekleyin.');
     assert.deepEqual(v.first, { kind: 'title' });
     const noTitleOk = validateBuilder({ ...base, title: 'X', questions: [] });
     assert.deepEqual(noTitleOk.first, { kind: 'questions' });
@@ -275,13 +280,13 @@ describe('validation (inline, no step jumping)', () => {
     assert.equal(v.ok, false);
     assert.equal(Object.keys(v.questionErrors).length, 2);
     assert.equal(v.questionErrors[a.clientKey], 'Madde metni boş olamaz.');
-    assert.match(v.questionErrors[b.clientKey], /En az 2 seçenek yaz/);
+    assert.match(v.questionErrors[b.clientKey], /En az 2 seçenek yazın/);
     assert.deepEqual(v.first, { kind: 'question', clientKey: a.clientKey });
   });
 
   it('wording follows the kind and the UI language', () => {
     const quiz = validateBuilder({ ...base, kind: 'quiz', title: 'X', questions: [] });
-    assert.equal(quiz.questionsError, 'En az bir soru ekle.');
+    assert.equal(quiz.questionsError, 'En az bir soru ekleyin.');
     const en = validateBuilder({ ...base, uiLocale: 'en', title: '', questions: [] });
     assert.equal(en.titleError, 'Write a title.');
     assert.equal(en.questionsError, 'Add at least one item.');
@@ -294,7 +299,7 @@ describe('validation (inline, no step jumping)', () => {
     assert.deepEqual(over.first, { kind: 'passingScore' });
 
     const pf = validateBuilder({ ...base, title: 'X', questions: [q()], scoringMode: 'pass_fail' });
-    assert.match(pf.passingScoreError ?? '', /Geçme puanı yaz|geçme puanı yaz/);
+    assert.match(pf.passingScoreError ?? '', /Geçme puanı yazın|geçme puanı yazın/);
 
     const pfOk = validateBuilder({ ...base, title: 'X', questions: [q()], scoringMode: 'pass_fail', passingScoreInput: '70' });
     assert.equal(pfOk.ok, true);

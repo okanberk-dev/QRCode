@@ -112,7 +112,6 @@ async function handleGET(req: NextRequest) {
     parts.push(Prisma.sql`f.restaurant_id IS NOT NULL`);
   }
   if (restaurantId) parts.push(Prisma.sql`f.restaurant_id = ${restaurantId}`);
-  if (rangeStart) parts.push(Prisma.sql`f.created_at >= ${rangeStart}`);
   if (requireEmail) parts.push(Prisma.sql`f.email IS NOT NULL AND f.email <> ''`);
   if (requirePhone) parts.push(Prisma.sql`f.phone IS NOT NULL AND f.phone <> ''`);
   if (requireComment) parts.push(Prisma.sql`f.comment IS NOT NULL AND f.comment <> ''`);
@@ -129,6 +128,11 @@ async function handleGET(req: NextRequest) {
     COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), '')) IS NOT NULL
   `);
   const where = Prisma.join(parts, ' AND ');
+  // Same rule as the list: the period picks who is listed, the group and the
+  // numbers use the whole history.
+  const cameInPeriod = rangeStart
+    ? Prisma.sql`HAVING MAX(f.created_at) >= (${rangeStart}::timestamptz AT TIME ZONE 'UTC')`
+    : Prisma.empty;
 
   try {
     const rows = await prisma.$queryRaw<AggregateRow[]>(Prisma.sql`
@@ -150,6 +154,7 @@ async function handleGET(req: NextRequest) {
       LEFT JOIN restaurants r ON r.id = f.restaurant_id
       WHERE ${where}
       GROUP BY f.restaurant_id, r.name, COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), ''))
+      ${cameInPeriod}
       ORDER BY MAX(f.created_at) DESC
     `);
 

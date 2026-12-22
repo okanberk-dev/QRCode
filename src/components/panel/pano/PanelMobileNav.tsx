@@ -1,65 +1,160 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
 import Link from '@/components/navigation/IntentLink';
-import type { PanoNavEntry } from './PanelTopNav';
+import type { RailSection } from './PanelRail';
+import type { PanoNavChild, PanoNavEntry } from './PanelTopNav';
 
 /**
- * Pano mobile chrome (docs/design/DASHBOARD_DESIGN.md §7, below 1024px): a
- * floating white bar (brand + actions + menu circle), a full-screen white
- * drawer with pill links, and a floating black bottom tab bar (the daily
- * pages + "Menü", which opens the drawer; active tab = lime circle).
+ * Pano phone and tablet chrome (docs/design/DASHBOARD_DESIGN.md §7, below
+ * 1024px).
+ *
+ * Top: brand and round actions. Bottom: the dock. The daily pages share one
+ * white bar where a single black pill slides to the page you are on (the
+ * phone twin of the desktop tabs); beside it sits the round "Menü" button.
+ * The menu opens out of the dock as a sheet with every other page as a named
+ * tile and the account at the foot, and the dock stays in reach under it.
+ *
+ * On wizard pages the dock steps aside for the wizard's own bar (pano.css);
+ * the top row then shows the menu button, which brings the dock back with it.
  */
 
 interface PanelMobileNavProps {
   brand: ReactNode;
-  entries: PanoNavEntry[];
-  /** Round actions before the menu button (notifications, search). */
+  /** Round actions in the top row (search, notifications). */
   actions?: ReactNode;
-  /** Above the links in the drawer (business switcher). */
-  drawerTop?: ReactNode;
-  /** Below the links in the drawer (account, sign out). */
-  drawerFooter?: ReactNode;
-  /** Bottom tab bar: up to four daily pages (links only). */
-  bottomEntries?: PanoNavEntry[];
-  labels: { open: string; close: string; dialog: string; more?: string; bottom?: string };
+  /** The daily pages (links only): the first four sit in the dock, any others open the menu. */
+  tabs: PanoNavEntry[];
+  /** The rest of the menu, grouped as in the desktop sidebar. */
+  sections: RailSection[];
+  /** Above the pages in the menu (business switcher). */
+  menuTop?: ReactNode;
+  /** Below the pages in the menu (account, sign out). */
+  menuFoot?: ReactNode;
+  labels: { open: string; close: string; dialog: string; menu: string; closeShort: string; dock: string };
 }
 
+const DOCK_TABS = 4;
+/** A tap that never led anywhere gives the pill back after this long. */
+const TAP_TIMEOUT_MS = 8_000;
+
 function MenuGlyph() {
-  // Two short strokes, like the reference's mobile menu button.
+  // Two strokes that cross into a close mark while the menu is open.
+  return <span className="pn-dock-glyph" aria-hidden="true" />;
+}
+
+function MenuTile({ item }: { item: PanoNavChild }) {
+  const Icon = item.icon;
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M4 7.5h12M8 12.5h8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
+    <Link href={item.href} aria-current={item.active ? 'page' : undefined} className="pn-menu-tile">
+      {Icon && <Icon size={20} aria-hidden="true" />}
+      <span className="min-w-0 flex-1">{item.label}</span>
+      {item.badge && (
+        <span className="pn-menu-count" aria-label={item.badgeLabel}>
+          {item.badge}
+        </span>
+      )}
+    </Link>
   );
 }
 
-export function PanelMobileNav({ brand, entries, actions, drawerTop, drawerFooter, bottomEntries = [], labels }: PanelMobileNavProps) {
-  const tabs = bottomEntries.flatMap((entry) => (entry.type === 'link' ? [entry] : [])).slice(0, 4);
-  const [open, setOpen] = useState(false);
+export function PanelMobileNav({ brand, actions, tabs, sections, menuTop, menuFoot, labels }: PanelMobileNavProps) {
   const pathname = usePathname();
+  const pages = tabs.flatMap((entry) => (entry.type === 'link' ? [entry] : []));
+  const daily = pages.slice(0, DOCK_TABS);
+  const groups = [{ id: 'daily', items: pages.slice(DOCK_TABS) } as RailSection, ...sections].filter(
+    (section) => section.items.length > 0,
+  );
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  // The pill answers the tap itself; the page follows when it has loaded.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const current = daily.findIndex((tab) => tab.active);
+  const pending = tapped === null ? -1 : daily.findIndex((tab) => tab.href === tapped);
+  const on = pending >= 0 ? pending : current;
+  // Off the daily pages the pill fades where it stood, so coming back to a
+  // tab slides from there instead of from the first one.
+  const [rest, setRest] = useState(Math.max(on, 0));
+  if (on >= 0 && on !== rest) setRest(on);
+
+  // Every page that is not in the dock is reached through the menu.
+  const inMenu = on < 0;
 
   useEffect(() => {
     setOpen(false);
+    setTapped(null);
   }, [pathname]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const previous = document.body.style.overflow;
-    if (open) document.body.style.overflow = 'hidden';
+    if (tapped === null) return;
+    const timer = window.setTimeout(() => setTapped(null), TAP_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [tapped]);
+
+  const close = useCallback((returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) openerRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    if (open) {
+      close(true);
+      return;
+    }
+    openerRef.current = event.currentTarget;
+    setOpen(true);
+  };
+
+  useEffect(() => {
     window.dispatchEvent(new CustomEvent('buaze:mobile-drawer', { detail: { open } }));
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    sheetRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previous;
-      document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // The business list inside the menu closes itself first.
+    if (!open || event.defaultPrevented) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    if (event.key !== 'Tab' || !rootRef.current) return;
+    const stops = Array.from(rootRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter(
+      (el) => el.getClientRects().length > 0,
+    );
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === sheetRef.current)) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  // Any page chosen in the menu closes it, also one on the same address
+  // (Hesabım → Bildirimler only changes the section).
+  const onMenuClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a[href]')) setOpen(false);
+  };
+
+  const onTab = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setTapped(href);
+    setOpen(false);
+  };
 
   return (
     <>
@@ -68,98 +163,92 @@ export function PanelMobileNav({ brand, entries, actions, drawerTop, drawerFoote
           {brand}
           <div className="flex items-center gap-1.5">
             {actions}
-            <button
-              type="button"
-              className="pn-avatar-btn"
-              onClick={() => setOpen(true)}
-              aria-expanded={open}
-              aria-label={labels.open}
-            >
+            <button type="button" className="pn-avatar-btn pn-mobilebar-menu" onClick={toggle} aria-expanded={open} aria-label={labels.open}>
               <MenuGlyph />
             </button>
           </div>
         </div>
       </div>
 
-      {tabs.length > 0 && !open && (
-        <nav className="pn-bottomnav lg:hidden" aria-label={labels.bottom ?? labels.dialog}>
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={tab.active ? 'page' : undefined}
-                data-active={tab.active ? 'true' : undefined}
-                className="pn-bottomnav-item"
-              >
-                <span className="pn-bottomnav-icon" aria-hidden="true">
-                  {Icon ? <Icon size={20} /> : tab.label.charAt(0)}
-                </span>
-                <span className="pn-bottomnav-label">{tab.shortLabel ?? tab.label}</span>
-              </Link>
-            );
-          })}
-          <button type="button" className="pn-bottomnav-item" onClick={() => setOpen(true)} aria-expanded={open}>
-            <span className="pn-bottomnav-icon" aria-hidden="true">
-              <Menu size={20} />
-            </span>
-            <span className="pn-bottomnav-label">{labels.more ?? labels.open}</span>
-          </button>
-        </nav>
-      )}
+      <div
+        ref={rootRef}
+        className="pn-dock-root lg:hidden"
+        data-open={open ? 'true' : undefined}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? true : undefined}
+        aria-label={open ? labels.dialog : undefined}
+        onKeyDown={onKeyDown}
+      >
+        {open && (
+          <>
+            <div className="pn-menu-scrim" aria-hidden="true" onClick={() => close(true)} />
+            <div ref={sheetRef} className="pn-menu" tabIndex={-1} onClick={onMenuClick}>
+              {menuTop}
+              {groups.map((section) => (
+                <section key={section.id} aria-label={section.label}>
+                  {section.label && (
+                    <p className="pn-menu-label" aria-hidden="true">
+                      {section.label}
+                    </p>
+                  )}
+                  <div className="pn-menu-grid">
+                    {section.items.map((item) => (
+                      <MenuTile key={item.href} item={item} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {menuFoot && <div className="pn-menu-foot">{menuFoot}</div>}
+            </div>
+          </>
+        )}
 
-      {open && (
-        <div className="pn-drawer lg:hidden" role="dialog" aria-modal="true" aria-label={labels.dialog}>
-          <div className="pn-drawer-head">
-            {brand}
-            <button type="button" className="pn-icon-btn" onClick={() => setOpen(false)} aria-label={labels.close}>
-              <X size={20} aria-hidden="true" />
-            </button>
-          </div>
-          {drawerTop && <div className="px-2 pt-3">{drawerTop}</div>}
-          <nav className="flex flex-col gap-1 px-1 pt-3" aria-label={labels.dialog}>
-            {entries.map((entry) => {
-              if (entry.type === 'link') {
-                const Icon = entry.icon;
+        <div className="pn-dock">
+          {daily.length > 0 && (
+            <nav
+              className="pn-dock-bar"
+              aria-label={labels.dock}
+              data-on={on >= 0 ? 'true' : undefined}
+              style={{ '--n': daily.length, '--i': rest } as CSSProperties}
+            >
+              <span className="pn-dock-pill" aria-hidden="true" />
+              {daily.map((tab, index) => {
+                const Icon = tab.icon;
                 return (
                   <Link
-                    key={entry.href}
-                    href={entry.href}
-                    aria-current={entry.active ? 'page' : undefined}
-                    className="pn-drawer-link"
-                    onClick={() => setOpen(false)}
+                    key={tab.href}
+                    href={tab.href}
+                    aria-current={tab.active ? 'page' : undefined}
+                    data-on={index === on ? 'true' : undefined}
+                    className="pn-dock-tab"
+                    onClick={(event) => onTab(event, tab.href)}
                   >
-                    {Icon && <Icon size={20} aria-hidden="true" />}
-                    {entry.label}
+                    <span className="pn-dock-icon" aria-hidden="true">
+                      {Icon ? <Icon size={20} /> : tab.label.charAt(0)}
+                      {tab.badge && <span className="pn-dock-count">{tab.badge}</span>}
+                    </span>
+                    <span className="pn-dock-name">{tab.shortLabel ?? tab.label}</span>
+                    {tab.badge && tab.badgeLabel && <span className="sr-only">{tab.badgeLabel}</span>}
                   </Link>
                 );
-              }
-              return (
-                <div key={entry.id} className="flex flex-col gap-1">
-                  <p className="pn-drawer-section">{entry.label}</p>
-                  {entry.children.map((child) => {
-                    const Icon = child.icon;
-                    return (
-                      <Link
-                        key={child.href}
-                        href={child.href}
-                        aria-current={child.active ? 'page' : undefined}
-                        className="pn-drawer-link"
-                        onClick={() => setOpen(false)}
-                      >
-                        {Icon && <Icon size={20} aria-hidden="true" />}
-                        {child.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </nav>
-          {drawerFooter && <div className="mt-auto px-1 pt-6">{drawerFooter}</div>}
+              })}
+            </nav>
+          )}
+          <button
+            type="button"
+            className="pn-dock-menu"
+            data-here={inMenu ? 'true' : undefined}
+            onClick={toggle}
+            aria-expanded={open}
+            aria-label={open ? labels.close : labels.open}
+          >
+            <MenuGlyph />
+            <span className="pn-dock-name" aria-hidden="true">
+              {open ? labels.closeShort : labels.menu}
+            </span>
+          </button>
         </div>
-      )}
+      </div>
     </>
   );
 }

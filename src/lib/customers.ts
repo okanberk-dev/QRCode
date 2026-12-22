@@ -6,6 +6,66 @@
 export type CustomerSegment = 'new' | 'risk' | 'vip' | 'loyal' | 'churned';
 export type CustomerSentiment = 'pos' | 'neu' | 'neg';
 
+/**
+ * The customer groups in the order the panel lists them, with the rule of
+ * each in one sentence. The rules describe `computeSegment` below; change
+ * them together.
+ */
+export const CUSTOMER_GROUPS: ReadonlyArray<{
+  key: CustomerSegment;
+  tr: string;
+  en: string;
+  ruleTr: string;
+  ruleEn: string;
+}> = [
+  {
+    key: 'vip',
+    tr: 'VIP',
+    en: 'VIP',
+    ruleTr: 'En az 5 kez puan vermiş, ortalaması 4 ve üstü olan müşteriler.',
+    ruleEn: 'Customers with at least 5 ratings and an average of 4 or more.',
+  },
+  {
+    key: 'loyal',
+    tr: 'Düzenli',
+    en: 'Regular',
+    ruleTr: 'En az 3 kez puan vermiş, gelmeye devam eden müşteriler.',
+    ruleEn: 'Customers with at least 3 ratings who keep coming back.',
+  },
+  {
+    key: 'new',
+    tr: 'Yeni',
+    en: 'New',
+    ruleTr: 'Bir ya da iki kez puan vermiş müşteriler.',
+    ruleEn: 'Customers who have rated you once or twice.',
+  },
+  {
+    key: 'risk',
+    tr: 'Risk',
+    en: 'At risk',
+    ruleTr: 'En az 3 kez puan vermiş, ortalaması 3’ün altında kalan müşteriler.',
+    ruleEn: 'Customers with at least 3 ratings and an average below 3.',
+  },
+  {
+    key: 'churned',
+    tr: 'Kayıp',
+    en: 'Lost',
+    ruleTr: 'Birden çok kez puan vermiş ama 90 günden uzun süredir gelmeyen müşteriler.',
+    ruleEn: 'Customers who rated you more than once but have not been back for over 90 days.',
+  },
+];
+
+const GROUP_BY_KEY = new Map(CUSTOMER_GROUPS.map((g) => [g.key, g]));
+
+export function isCustomerSegment(value: string | null | undefined): value is CustomerSegment {
+  return GROUP_BY_KEY.has((value ?? '') as CustomerSegment);
+}
+
+export function customerGroupLabel(segment: CustomerSegment, locale: 'tr' | 'en'): string {
+  const group = GROUP_BY_KEY.get(segment);
+  return group ? group[locale] : segment;
+}
+
 // Phase 8c+ (CLAUDE.md §38.22) — segment + sentiment görsel renk eşlemesi.
 // 5 callsite (admin/customers + drawer + dashboard + owner/customers + mail
 // template) artık tek source-of-truth'tan okur, drift sıfır. Caller yine
@@ -25,11 +85,11 @@ export const SEGMENT_COLOR_MAP: Record<
   CustomerSegment,
   { bg: string; fg: string; iconName: 'crown' | 'check' | 'sparkles' | 'alert' | 'archive' }
 > = {
-  vip: { bg: '#0A0A0A', fg: '#FFFFFF', iconName: 'crown' },
-  loyal: { bg: '#E9FBEC', fg: '#000000', iconName: 'check' },
-  new: { bg: '#DBEAFE', fg: '#1E40AF', iconName: 'sparkles' },
-  risk: { bg: '#FEE2E2', fg: '#991B1B', iconName: 'alert' },
-  churned: { bg: '#F5F5F5', fg: '#737373', iconName: 'archive' },
+  vip: { bg: '#111110', fg: '#FFFFFF', iconName: 'crown' },
+  loyal: { bg: '#EAF9B8', fg: '#111110', iconName: 'check' },
+  new: { bg: '#EFEFEF', fg: '#111110', iconName: 'sparkles' },
+  risk: { bg: '#FDECEC', fg: '#B42318', iconName: 'alert' },
+  churned: { bg: '#EFEFEF', fg: '#6B6B6B', iconName: 'archive' },
 };
 
 // Sentiment dot+label renk eşlemesi — 3 callsite (admin/customers inline +

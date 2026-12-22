@@ -219,7 +219,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<Params> }) 
           if (new Date(data.expectedUpdatedAt).getTime() !== row.updatedAt.getTime()) {
             throw new PatchAbort(
               ApiErrors.conflict(
-                'Bu denetim sen düzenlerken değişti. Sayfayı yenileyip tekrar dene.',
+                'Bu denetim siz düzenlerken değişti. Sayfayı yenileyip tekrar deneyin.',
                 'STALE_EDIT',
               ),
             );

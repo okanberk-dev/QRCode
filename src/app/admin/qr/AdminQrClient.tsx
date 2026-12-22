@@ -11,39 +11,22 @@ import {
   PlatformChip,
   PulseSelect,
 } from '@/components/ui';
-import { CreateQRWizard, type QRGenerationResult } from '@/components/panel/qr/CreateQRWizard';
+import { CreateQrDialog, type SavedQr } from '@/components/panel/qr/CreateQrDialog';
 import { QRCard, type QRCardItem } from '@/components/panel/qr/QRCard';
 import {
   QR_PLATFORM_LABELS as PLATFORM_LABELS,
   QR_PLATFORM_TO_CHIP as PLATFORM_TO_CHIP,
   downloadQrPng,
+  qrCodeName,
   qrDownloadErrorMessage,
   qrPlatformFilterOptions,
 } from '@/components/panel/qr/qr-shared';
 import { useAdminTranslation } from '@/components/admin/AdminTranslationProvider';
+import type { QrBusiness } from '@/lib/qr-business';
 import { dedupeQrRows } from '@/lib/qr-signature';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 
-export interface Restaurant {
-  id: string;
-  slug: string;
-  name: string;
-  isActive?: boolean;
-  /** Workspace brand colour — wizard offers it as a "Marka" preset. */
-  primaryColor?: string | null;
-  // Forwarded to <CreateQRWizard> so the platform grid can be filtered to
-  // (sector ∩ configured URLs) instead of the legacy hardcoded 4.
-  category?: string | null;
-  googlePlaceId?: string | null;
-  yemekSepetiUrl?: string | null;
-  getirYemekUrl?: string | null;
-  trendyolYemekUrl?: string | null;
-  tripAdvisorUrl?: string | null;
-  airbnbUrl?: string | null;
-  bookingUrl?: string | null;
-  yandexUrl?: string | null;
-  externalPlatformsEnabled?: boolean;
-}
+export type Restaurant = QrBusiness;
 
 export interface QrHistoryItem {
   id: string;
@@ -52,12 +35,9 @@ export interface QrHistoryItem {
   platform: string | null;
   serviceType?: string | null;
   type?: string | null;
-  // Stage 96 — owner-chosen colour pair (NULL when classic default).
-  // Used to re-render previews + downloads with the original palette.
+  /** Colours picked for the code; null in the default black and white. */
   darkColor?: string | null;
   lightColor?: string | null;
-  /** Wave A — print/share template id selected at QR creation time. */
-  templateId?: string | null;
   createdAt: string;
   restaurantId: string;
 }
@@ -224,11 +204,8 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
     return filteredItems.map((it) => {
       const rest = restaurantById.get(it.restaurantId);
       const restName = rest?.name || (isTr ? 'İşletme' : 'Business');
-      const label = it.tableNumber
-        ? `${restName} · ${isTr ? 'Masa' : 'Table'} ${it.tableNumber}`
-        : it.platform
-          ? `${restName} · ${PLATFORM_LABELS[it.platform] || it.platform}`
-          : restName;
+      // The label as the owner typed it: "Masa" only before a bare number.
+      const label = it.tableNumber || it.platform ? `${restName} · ${qrCodeName(it, isTr ? 'tr' : 'en')}` : restName;
       return {
         id: it.id,
         name: label,
@@ -239,13 +216,8 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
         qrUrl: it.qrUrl,
         restaurantId: it.restaurantId,
         tableNumber: it.tableNumber,
-        // Forward owner-chosen palette so QRCard's download buttons
-        // (PNG + Premium PDF) request the API with `dark`/`light` params.
         darkColor: it.darkColor,
         lightColor: it.lightColor,
-        // Wave A — surface the selected print/share template on the card
-        // (badge + threaded through downloads).
-        templateId: it.templateId ?? null,
       };
     });
   }, [filteredItems, restaurantById, isTr]);
@@ -261,34 +233,9 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
     [items, isTr],
   );
 
-  const handleCreated = (result: QRGenerationResult) => {
-    const newItem: QrHistoryItem = {
-      id: `local_${Date.now()}`,
-      qrUrl: result.qrUrl,
-      tableNumber: result.tableNumber,
-      platform: result.platform,
-      serviceType: null,
-      type: 'feedback',
-      darkColor: result.darkColor,
-      lightColor: result.lightColor,
-      templateId: result.templateId,
-      createdAt: result.createdAt,
-      restaurantId: result.restaurantId,
-    };
-    setItems((prev) => dedupeQrRows([newItem, ...prev]));
-    setTimeout(() => {
-      // Swap the local row for the stored one. A failed request keeps the
-      // current rows (it used to replace them with an empty list).
-      loadHistory(result.restaurantId)
-        .then((enriched) => {
-          setItems((prev) => {
-            const otherRestaurants = prev.filter((p) => p.restaurantId !== result.restaurantId);
-            const merged = [...otherRestaurants, ...enriched];
-            return dedupeQrRows(merged);
-          });
-        })
-        .catch(() => {});
-    }, 400);
+  const handleSaved = (_restaurantId: string, rows: SavedQr[]) => {
+    const ids = new Set(rows.map((r) => r.id));
+    setItems((prev) => dedupeQrRows([...rows, ...prev.filter((p) => !ids.has(p.id))]));
   };
 
   const requestDelete = useCallback((item: QrHistoryItem) => {
@@ -453,7 +400,7 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-4">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} actions={headerActions} />
 
       {pageError && (
@@ -681,30 +628,14 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
       )}
 
       {showCreate && (
-        <CreateQRWizard
-          restaurants={restaurants
-            .filter((r) => r.isActive !== false)
-            .map((r) => ({
-              id: r.id,
-              name: r.name,
-              slug: r.slug,
-              primaryColor: r.primaryColor ?? null,
-              category: r.category ?? null,
-              googlePlaceId: r.googlePlaceId ?? null,
-              yemekSepetiUrl: r.yemekSepetiUrl ?? null,
-              getirYemekUrl: r.getirYemekUrl ?? null,
-              trendyolYemekUrl: r.trendyolYemekUrl ?? null,
-              tripAdvisorUrl: r.tripAdvisorUrl ?? null,
-              airbnbUrl: r.airbnbUrl ?? null,
-              bookingUrl: r.bookingUrl ?? null,
-              yandexUrl: r.yandexUrl ?? null,
-              externalPlatformsEnabled: r.externalPlatformsEnabled ?? true,
-            }))}
+        <CreateQrDialog
+          restaurants={restaurants.filter((r) => r.isActive !== false)}
           defaultRestaurantId={preselected || undefined}
           locale={isTr ? 'tr' : 'en'}
-          panelBase="/admin"
+          existing={items}
+          platformsHref={(id) => `/admin/restaurants/${id}`}
           onClose={() => setShowCreate(false)}
-          onCreated={handleCreated}
+          onSaved={handleSaved}
         />
       )}
 

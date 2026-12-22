@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { canAccessRestaurant } from '@/lib/panel-access';
 import { neutralizeCsvFormula } from '@/lib/csv-safe';
+import { parseSurveyRange, surveyRangeStart } from '@/lib/survey-range';
 import { withServerTiming } from '@/lib/server-timing';
 
 function csvEscape(value: unknown): string {
@@ -44,8 +45,10 @@ async function handleGET(
   const hasAccess = await canAccessRestaurant(actor, survey.restaurantId);
   if (!hasAccess) return NextResponse.json({ error: 'Yetkisiz' }, { status: 403 });
 
+  // The period on screen (`?range=`); without it, every response.
+  const since = surveyRangeStart(parseSurveyRange(new URL(req.url).searchParams.get('range'), 'all'));
   const responses = await prisma.surveyResponse.findMany({
-    where: { surveyId: id },
+    where: { surveyId: id, ...(since && { createdAt: { gte: since } }) },
     select: {
       id: true,
       email: true,

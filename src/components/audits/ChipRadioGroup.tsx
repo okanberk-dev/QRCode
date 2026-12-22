@@ -1,8 +1,8 @@
 'use client';
 
-// Denetim Merkezi — çip biçiminde radyo grubu (hızlı ekleme türü, "Uygun cevap",
-// hazır şablon filtreleri). Yerel `<input type="radio">` görsel olarak gizli ama
-// odaklanabilir → ok tuşları, grup semantiği ve ekran okuyucu ücretsiz.
+// Denetim Merkezi — çip biçiminde radyo grubu (hızlı eklemede cevap türü).
+// Yerel `<input type="radio">` görsel olarak gizli ama odaklanabilir → ok
+// tuşları, grup semantiği ve ekran okuyucu ücretsiz.
 
 export default function ChipRadioGroup<T extends string>({
   name,
@@ -12,7 +12,6 @@ export default function ChipRadioGroup<T extends string>({
   options,
   onChange,
   disabled = false,
-  tone = 'dark',
 }: {
   /** Aynı gruptaki radyoların ortak `name`'i (sayfada benzersiz olmalı). */
   name: string;
@@ -25,16 +24,16 @@ export default function ChipRadioGroup<T extends string>({
   options: ReadonlyArray<{ value: T; label: string }>;
   onChange: (v: T) => void;
   disabled?: boolean;
-  tone?: 'dark' | 'lime';
 }) {
-  // Pano: the chosen chip is always a purple pill with white text (both tones).
-  const checkedCls = 'peer-checked:border-pn-accent peer-checked:bg-pn-accent peer-checked:text-white';
+  // The chosen chip is a black pill with white text; the hover rule repeats the pair, otherwise
+  // the idle hover grey wins and the white label disappears under the pointer.
+  const checkedCls =
+    'peer-checked:border-pn-accent peer-checked:bg-pn-accent peer-checked:text-white peer-checked:hover:bg-pn-accent-hover';
   return (
     <div
       role="radiogroup"
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
-      data-tone={tone}
       className="flex flex-wrap gap-1.5"
     >
       {options.map((o) => (

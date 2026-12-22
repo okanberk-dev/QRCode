@@ -39,7 +39,7 @@ export function BulkActionToolbar({
     <PanelSelectionBar
       reserveSpace={false}
       count={count}
-      label={isTr ? 'YORUM SEÇİLDİ' : 'REVIEWS SELECTED'}
+      label={isTr ? 'yorum seçildi' : 'reviews selected'}
       countLocale={isTr ? 'tr-TR' : 'en-US'}
       ariaLabel={isTr ? 'Toplu işlem araç çubuğu' : 'Bulk action toolbar'}
       clearLabel={isTr ? 'Seçimi temizle' : 'Clear selection'}

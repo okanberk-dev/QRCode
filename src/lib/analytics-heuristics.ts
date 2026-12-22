@@ -145,7 +145,7 @@ export function buildUpsellInsights(params: {
       kind: 'weak_beverage_engagement',
       title: tr ? 'İçecekler az görülüyor' : 'Drinks are rarely seen',
       description: tr
-        ? 'İçecek bölümü ana yemeklere göre çok daha az görüntüleniyor. İçecekleri menüde daha üste almayı dene.'
+        ? 'İçecek bölümü ana yemeklere göre çok daha az görüntüleniyor. İçecekleri menüde daha üste almayı deneyin.'
         : 'The drinks section is viewed far less than the mains. Try moving drinks higher up the menu.',
       relatedIds: beverages.map((c) => c.categoryId),
     });
@@ -156,7 +156,7 @@ export function buildUpsellInsights(params: {
       kind: 'weak_dessert_engagement',
       title: tr ? 'Tatlılar az görülüyor' : 'Desserts are rarely seen',
       description: tr
-        ? 'Tatlı bölümü ana yemeklere göre az görüntüleniyor. Daha iyi bir fotoğraf ya da açıklama eklemeyi dene.'
+        ? 'Tatlı bölümü ana yemeklere göre az görüntüleniyor. Daha iyi bir fotoğraf ya da açıklama eklemeyi deneyin.'
         : 'The dessert section is viewed less than the mains. Try adding a better photo or description.',
       relatedIds: desserts.map((c) => c.categoryId),
     });
@@ -168,7 +168,7 @@ export function buildUpsellInsights(params: {
         kind: 'low_ctr_product',
         title: tr ? `${p.productName}: çok görülüyor, az dokunuluyor` : `${p.productName}: seen often, tapped rarely`,
         description: tr
-          ? `“${p.productName}” sık görüntüleniyor ama az kişi açıyor. Fotoğrafını ya da açıklamasını gözden geçir.`
+          ? `“${p.productName}” sık görüntüleniyor ama az kişi açıyor. Fotoğrafını ya da açıklamasını gözden geçirin.`
           : `“${p.productName}” is viewed a lot but few people open it. Review its photo or description.`,
         relatedIds: [p.productId],
       });
@@ -182,7 +182,7 @@ export function buildUpsellInsights(params: {
         kind: 'top_product_pair_opportunity',
         title: tr ? `${leader.productName} için içecek önerisi` : `A drink to go with ${leader.productName}`,
         description: tr
-          ? `“${leader.productName}” çok ilgi görüyor. Yakınına bir içecek eklemeyi ya da ikisini birlikte önermeyi düşünebilirsin.`
+          ? `“${leader.productName}” çok ilgi görüyor. Yakınına bir içecek eklemeyi ya da ikisini birlikte önermeyi düşünebilirsiniz.`
           : `“${leader.productName}” gets a lot of attention. Consider placing a drink next to it, or suggesting the two together.`,
         relatedIds: [leader.productId, ...beverages.map((c) => c.categoryId)],
       });

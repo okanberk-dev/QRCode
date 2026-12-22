@@ -126,11 +126,11 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
       >
         <PulseMenuLabel>{isTr ? 'Kayıtlı yanıtlar' : 'Saved replies'}</PulseMenuLabel>
         {templates === null && !loadError && (
-          <PulseMenuItem disabled>{isTr ? 'Yükleniyor…' : 'Loading…'}</PulseMenuItem>
+          <PulseMenuItem disabled>{isTr ? 'Yükleniyor' : 'Loading'}</PulseMenuItem>
         )}
         {loadError && (
           <PulseMenuItem onSelect={() => void load()}>
-            {isTr ? 'Yüklenemedi — tekrar dene' : 'Could not load — retry'}
+            {isTr ? 'Yüklenemedi, tekrar dene' : 'Could not load, retry'}
           </PulseMenuItem>
         )}
         {templates?.length === 0 && (
@@ -189,7 +189,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
                 disabled={saving || !title.trim() || !body.trim()}
                 className="bz-btn-primary"
               >
-                {saving ? (isTr ? 'Kaydediliyor…' : 'Saving…') : isTr ? 'Şablonu kaydet' : 'Save template'}
+                {saving ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Şablonu kaydet' : 'Save template'}
               </button>
             </div>
             <ul className="divide-y divide-pn-line border-t border-pn-line">

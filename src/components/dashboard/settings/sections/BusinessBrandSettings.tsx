@@ -49,20 +49,20 @@ const COPY = {
     removeFailed: "Kapak görseli kaldırılamadı.",
     coverUpdated: "Kapak görseli güncellendi.",
     coverRemoved: "Kapak görseli kaldırıldı.",
-    completionTitle: "Marka profil tamamlanma",
-    loading: "Yükleniyor…",
-    complete: "Mükemmel! Tüm marka alanları dolu.",
+    completionTitle: "Marka profili",
+    loading: "Yükleniyor",
+    complete: "Bütün marka alanları dolu.",
     progress: (filled: number, total: number) =>
-      `${filled} / ${total} alan dolu. Profili tamamla, müşterilerin daha güvenli hissetsin.`,
+      `${filled} / ${total} alan dolu. Profili tamamlayın, müşterileriniz daha güvenli hissetsin.`,
     missing: "Eksik:",
     coverTitle: "Kapak görseli",
-    coverDesc: "16:9 oranında kapak görseli. Müşteri sayfanın üstünde gösterilir.",
+    coverDesc: "16:9 oranında kapak görseli. Müşteri sayfanızın üstünde gösterilir.",
     coverAlt: "Kapak görseli önizleme",
     notUploaded: "Henüz yüklenmedi",
     changeCover: "Kapağı değiştir",
     uploadCover: "Kapak yükle",
     removeCover: "Kapağı kaldır",
-    fileHint: "JPG / PNG / WebP · 1600×900 önerilir · max 5 MB",
+    fileHint: "JPG / PNG / WebP, 1600×900 önerilir, en fazla 5 MB",
     refresh: "Tamamlanma yüzdesini yenile",
   },
   en: {
@@ -74,9 +74,9 @@ const COPY = {
     removeFailed: "Couldn't remove the cover image.",
     coverUpdated: "Cover image updated.",
     coverRemoved: "Cover image removed.",
-    completionTitle: "Brand profile completion",
-    loading: "Loading…",
-    complete: "Great! Every brand field is filled in.",
+    completionTitle: "Brand profile",
+    loading: "Loading",
+    complete: "Every brand field is filled in.",
     progress: (filled: number, total: number) =>
       `${filled} / ${total} fields filled. Complete your profile so customers feel more confident.`,
     missing: "Missing:",
@@ -87,7 +87,7 @@ const COPY = {
     changeCover: "Change cover",
     uploadCover: "Upload cover",
     removeCover: "Remove cover",
-    fileHint: "JPG / PNG / WebP · 1600×900 recommended · max 5 MB",
+    fileHint: "JPG / PNG / WebP, 1600×900 recommended, max 5 MB",
     refresh: "Refresh completion",
   },
 };
@@ -278,7 +278,7 @@ export function BusinessBrandSettings({
             {missing.length > 0 && (
               <p className="mt-3 text-[13px] text-[#525252]">
                 <span className="text-pn-ink font-medium">{t.missing}</span>{" "}
-                {missing.join(" · ")}
+                {missing.join(", ")}
               </p>
             )}
           </>

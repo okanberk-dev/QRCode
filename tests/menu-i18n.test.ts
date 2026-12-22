@@ -93,8 +93,8 @@ test('banned wording never appears (§14.2)', () => {
 });
 
 test('key strings from §14.3', () => {
-  assert.equal(tr.status.liveBody, 'Burada kaydettiğin her değişiklik müşterilere hemen görünür.');
-  assert.equal(tr.save.savedLive, 'Kaydedildi · canlı');
+  assert.equal(tr.status.liveBody, 'Burada kaydettiğiniz her değişiklik müşterilere hemen görünür.');
+  assert.equal(tr.save.savedLive, 'Kaydedildi, canlı');
   assert.equal(tr.item.switchAria('Ayran'), 'Ayran: satışta');
   assert.equal(tr.item.hideAria('Ayran'), '“Ayran” menüden gizle');
   assert.equal(tr.fmt.bulkDeleteTitle(5), '5 ürün silinsin mi?');

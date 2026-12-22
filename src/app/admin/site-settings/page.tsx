@@ -159,7 +159,7 @@ export default function SiteSettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8 space-y-5">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-5">
       {/* §38.75 — Eyebrow'a SUPERADMIN scope prefix eklendi (CLAUDE.md §11.4
           dashboard SUPERADMIN eyebrow paterni reuse). Page-level scope net;
           actions slot'undaki lime badge ek visual cue. */}

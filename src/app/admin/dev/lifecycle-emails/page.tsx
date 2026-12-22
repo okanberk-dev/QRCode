@@ -143,7 +143,7 @@ export default function LifecycleEmailsAdmin() {
     : 0;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8 space-y-6">
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-6">
       <PageHeader
         eyebrow="YAŞAM DÖNGÜSÜ"
         title="Yaşam Döngüsü Mailleri"

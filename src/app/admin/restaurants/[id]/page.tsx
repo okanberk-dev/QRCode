@@ -488,7 +488,7 @@ export default function RestaurantDetailPage() {
       title: 'Tasarımı sıfırla?',
       body: 'Menü varsayılan tasarıma ve ayarlarına döner, slogan silinir. Renk, logo ve kapak değişmez.',
       confirmLabel: 'Tasarımı sıfırla',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       onConfirm: () => saveMenuTheme({ menuDesign: null }),
     });
   };
@@ -500,7 +500,7 @@ export default function RestaurantDetailPage() {
       title: 'İşletmeyi kalıcı olarak sil?',
       body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü ve analitik verileri de silinir.',
       confirmLabel: 'Kalıcı sil',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       variant: 'danger',
       onConfirm: doDelete,
     });
@@ -553,7 +553,7 @@ export default function RestaurantDetailPage() {
     allowedPlatforms.has('trendyol');
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-5 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       {/* Header */}
       <div className="relative overflow-hidden bz-card">
         <div className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: formData.primaryColor }} aria-hidden />

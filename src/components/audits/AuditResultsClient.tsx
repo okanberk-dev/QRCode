@@ -2,18 +2,18 @@
 
 // Denetim Merkezi — sonuçlar (spec §3.6).
 //
-// Sayfa sunucudan gelir (ilk boyamada iskelet yok). Üstten alta: özet kutuları
-// (gerçek toplamlar), "Dikkat edilecek maddeler", filtreler, sayfalı liste.
-// Rakamlar HER ZAMAN tüm filtrelenmiş kümeden (aggregate) gelir; liste yalnız
-// 50'şerli sayfalardır — "Daha fazla göster" bir sonrakini ekler.
+// Sayfa sunucudan gelir (ilk boyamada iskelet yok). Üstte dönem seçimi; altında
+// yan yana iki kart (rakamlar + puan dağılımı, dikkat edilecek maddeler), sonra
+// aramasıyla birlikte tek yanıt listesi. Rakamlar HER ZAMAN tüm filtrelenmiş
+// kümeden (aggregate) gelir; liste 50'şerli sayfalardır, "Daha fazla göster" bir
+// sonrakini ekler.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BarChart3, ChevronRight, Download, Loader2, Search, Share2 } from 'lucide-react';
+import { BarChart3, Download, Loader2, Search, Share2 } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
-  BarChart,
   EmptyState,
   PulseSelect,
   PageHeader,
@@ -28,7 +28,6 @@ import type {
 import { parseAuditErrorResponse, summarizeAuditError } from '@/lib/audits/error-humanizer';
 import { formatResponseStamp, itemsCount, kindLabel, responsesCount } from './audit-ui';
 import ChipRadioGroup from './ChipRadioGroup';
-import Disclosure from './Disclosure';
 import ShareLinksModal from './ShareLinksModal';
 
 type RangeFilter = '7d' | '30d' | '90d' | 'all';
@@ -85,7 +84,6 @@ export default function AuditResultsClient({
   const [loadingMore, setLoadingMore] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showHistogram, setShowHistogram] = useState(false);
   const [showAllMisses, setShowAllMisses] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -223,24 +221,20 @@ export default function AuditResultsClient({
     () => page.distribution.reduce((n, b) => n + b.count, 0),
     [page.distribution],
   );
-  const histogram = useMemo(
-    () => page.distribution.map((d) => ({ label: d.bucket, value: d.count })),
-    [page.distribution],
-  );
   const filtersActive = range !== 'all' || passedFilter !== 'all' || search !== '';
   const noResponsesAtAll = responseCountAllTime === 0;
 
   const rangeOptions = [
-    { value: '7d' as const, label: isTr ? '7g' : '7d' },
-    { value: '30d' as const, label: isTr ? '30g' : '30d' },
-    { value: '90d' as const, label: isTr ? '90g' : '90d' },
+    { value: '7d' as const, label: isTr ? '7 gün' : '7 days' },
+    { value: '30d' as const, label: isTr ? '30 gün' : '30 days' },
+    { value: '90d' as const, label: isTr ? '90 gün' : '90 days' },
     { value: 'all' as const, label: isTr ? 'Tümü' : 'All' },
   ];
   const rangeText = {
-    '7d': isTr ? 'son 7 gün' : 'last 7 days',
-    '30d': isTr ? 'son 30 gün' : 'last 30 days',
-    '90d': isTr ? 'son 90 gün' : 'last 90 days',
-    all: isTr ? 'tüm zamanlar' : 'all time',
+    '7d': isTr ? 'Son 7 gün' : 'Last 7 days',
+    '30d': isTr ? 'Son 30 gün' : 'Last 30 days',
+    '90d': isTr ? 'Son 90 gün' : 'Last 90 days',
+    all: isTr ? 'Bütün yanıtlar' : 'All responses',
   }[range];
 
   const visibleMisses = showAllMisses ? misses.items : misses.items.slice(0, MISS_PREVIEW);
@@ -250,26 +244,21 @@ export default function AuditResultsClient({
   const failLabel = isTr ? 'Kaldı' : 'Failed';
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-4 px-4 py-6 sm:px-7 lg:py-8">
-      <div>
-        <Link
-          href={`${base}/${template.id}`}
-          className="inline-flex min-h-11 items-center gap-1 text-[13px] text-[#737373] hover:text-pn-ink sm:min-h-0 sm:text-[12px]"
-        >
-          <ArrowLeft size={13} aria-hidden="true" /> {isTr ? 'Denetime dön' : 'Back to audit'}
-        </Link>
-      </div>
-
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
-        eyebrow={isTr ? 'SONUÇLAR' : 'RESULTS'}
+        trail={[
+          { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: base },
+          { label: template.title, href: `${base}/${template.id}` },
+        ]}
+        crumb={isTr ? 'Sonuçlar' : 'Results'}
         title={template.title}
         description={
           <>
-            {kindLabel(template.kind, ui)} · {itemsCount(questionCount, ui)} ·{' '}
+            {kindLabel(template.kind, ui)}, {itemsCount(questionCount, ui, template.kind)},{' '}
             {responsesCount(responseCountAllTime, ui)}
             {responseCountAllTime > CSV_CAP && (
               <>
-                {' · '}
+                {'. '}
                 {isTr
                   ? `Tablo en yeni ${CSV_CAP} yanıtı içerir.`
                   : `The table download holds the newest ${CSV_CAP} responses.`}
@@ -282,7 +271,7 @@ export default function AuditResultsClient({
           noResponsesAtAll ? undefined : (
             <button
               type="button"
-              className="bz-btn-ghost min-h-11 sm:min-h-0"
+              className="bz-btn min-h-11 sm:min-h-9"
               onClick={handleExport}
               disabled={exporting}
             >
@@ -291,7 +280,7 @@ export default function AuditResultsClient({
               ) : (
                 <Download size={14} aria-hidden="true" />
               )}
-              {isTr ? 'Tablo olarak indir (CSV)' : 'Download as table (CSV)'}
+              {isTr ? 'Tabloyu indir' : 'Download table'}
             </button>
           )
         }
@@ -316,7 +305,7 @@ export default function AuditResultsClient({
           title={isTr ? 'Henüz yanıt yok' : 'No responses yet'}
           body={
             isTr
-              ? 'Linki paylaştığında yanıtlar burada görünür.'
+              ? 'Linki paylaştığınızda yanıtlar burada görünür.'
               : 'Once you share the link, responses show up here.'
           }
           action={
@@ -329,317 +318,243 @@ export default function AuditResultsClient({
         />
       ) : (
         <>
-          {/* Özet: mobilde de yan yana kalır */}
-          <div
-            className={`grid gap-2 sm:gap-3 ${hasPassMark ? 'grid-cols-3' : 'grid-cols-2'}`}
-            aria-busy={listLoading}
-          >
-            <SummaryTile label={isTr ? 'Yanıt' : 'Responses'}>{summary.total}</SummaryTile>
-            <SummaryTile label={isTr ? 'Ortalama' : 'Average'}>
-              {summary.averageScore !== null ? (
-                <>
-                  {Math.round(summary.averageScore)}
-                  <span className="text-[12px] text-[#A3A3A3] sm:text-[14px]">/100</span>
-                </>
-              ) : (
-                '—'
+          <ChipRadioGroup
+            name={`${idBase}-range`}
+            label={isTr ? 'Tarih aralığı' : 'Date range'}
+            value={range}
+            options={rangeOptions}
+            onChange={(v) => setRange(v)}
+          />
+
+          <div className={`grid gap-2.5 ${showMissCard ? 'lg:grid-cols-2' : ''}`}>
+            {/* Rakamlar + puan dağılımı */}
+            <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-sum`} aria-busy={listLoading}>
+              <h2 id={`${idBase}-sum`} className="pn-card-title">
+                {isTr ? 'Özet' : 'Summary'}
+              </h2>
+              <p className="mt-1 text-[13px] text-[#737373]">{rangeText}</p>
+              <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+                <SummaryFigure label={isTr ? 'Yanıt' : 'Responses'}>{summary.total}</SummaryFigure>
+                <SummaryFigure label={isTr ? 'Ortalama puan' : 'Average score'}>
+                  {summary.averageScore !== null ? (
+                    <>
+                      {Math.round(summary.averageScore)}
+                      <span className="text-[16px] text-[#9A9A9A]">/100</span>
+                    </>
+                  ) : (
+                    '-'
+                  )}
+                </SummaryFigure>
+                {hasPassMark && (
+                  <SummaryFigure label={isTr ? 'Geçme oranı' : 'Pass rate'}>
+                    {summary.passRate !== null ? (isTr ? `%${summary.passRate}` : `${summary.passRate}%`) : '-'}
+                  </SummaryFigure>
+                )}
+              </dl>
+              {/* Dağılım yalnız anlam taşıyacak kadar yanıt varken çizilir. */}
+              {distributionTotal >= HISTOGRAM_MIN_RESPONSES && (
+                <div className="mt-6 border-t border-pn-line pt-5">
+                  <h3 className="text-[14px] font-medium text-pn-ink">
+                    {isTr ? 'Puan dağılımı' : 'Score distribution'}
+                  </h3>
+                  <ScoreBars buckets={page.distribution} isTr={isTr} />
+                </div>
               )}
-            </SummaryTile>
-            {hasPassMark && (
-              <SummaryTile label={isTr ? 'Geçme oranı' : 'Pass rate'}>
-                {summary.passRate !== null ? `%${summary.passRate}` : '—'}
-              </SummaryTile>
+            </section>
+
+            {/* Dikkat edilecek maddeler */}
+            {showMissCard && (
+              <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-miss`}>
+                <h2 id={`${idBase}-miss`} className="pn-card-title">
+                  {isTr ? 'Dikkat edilecek maddeler' : 'Items needing attention'}
+                </h2>
+                <p className="mt-1 text-[13px] text-[#737373]">
+                  {misses.items.length === 0
+                    ? isTr
+                      ? 'Bu dönemde bütün maddeler tamam görünüyor.'
+                      : 'Every item looks fine in this period.'
+                    : isTr
+                      ? 'En çok aksayan madde en üstte.'
+                      : 'The most-missed item comes first.'}
+                </p>
+                {misses.items.length > 0 && (
+                  <>
+                    <ol className="mt-5 space-y-4">
+                      {visibleMisses.map((m) => (
+                        <li key={m.questionId}>
+                          <div className="flex items-start justify-between gap-4">
+                            <p className="min-w-0 break-words text-[14px] leading-snug text-pn-ink">{m.prompt}</p>
+                            <p className="shrink-0 text-right text-[13px] text-[#737373]">
+                              {isTr
+                                ? `${m.answered} yanıtın ${m.missed} tanesinde`
+                                : `in ${m.missed} of ${m.answered}`}
+                            </p>
+                          </div>
+                          <span className="pn-share mt-2" role="img" aria-label={`${Math.round(m.missRate * 100)}%`}>
+                            <span
+                              style={{ width: `${Math.max(3, Math.round(m.missRate * 100))}%`, background: '#D92D20' }}
+                            />
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    {misses.items.length > MISS_PREVIEW && (
+                      <button
+                        type="button"
+                        className="bz-btn mt-4 min-h-11 sm:min-h-9"
+                        onClick={() => setShowAllMisses((v) => !v)}
+                        aria-expanded={showAllMisses}
+                      >
+                        {showAllMisses
+                          ? isTr
+                            ? 'Daha az göster'
+                            : 'Show fewer'
+                          : isTr
+                            ? `Tümünü göster (${misses.items.length})`
+                            : `Show all (${misses.items.length})`}
+                      </button>
+                    )}
+                    {misses.truncated && (
+                      <p className="mt-3 text-[13px] text-[#737373]">
+                        {isTr
+                          ? 'Çok sayıda cevap olduğu için en yeni cevaplara göre hesaplandı.'
+                          : 'Based on the newest answers because there are very many.'}
+                      </p>
+                    )}
+                  </>
+                )}
+              </section>
             )}
           </div>
 
-          {/* Dikkat edilecek maddeler */}
-          {showMissCard && (
-            <section className="bz-card p-4 sm:p-5" aria-labelledby={`${idBase}-miss`}>
-              <h2 id={`${idBase}-miss`} className="bz-h-tight text-[15px]">
-                {isTr ? 'Dikkat edilecek maddeler' : 'Items needing attention'}
+          {/* Yanıtlar: araması ve listesi tek kartta */}
+          <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-list`}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <h2 id={`${idBase}-list`} className="pn-card-title mr-auto">
+                {isTr ? 'Yanıtlar' : 'Responses'}
               </h2>
-              <p className="mt-0.5 text-[12px] text-[#737373]">
-                {isTr ? `En çok aksayan maddeler · ${rangeText}` : `Most-missed items · ${rangeText}`}
-              </p>
-              {misses.items.length === 0 ? (
-                <div className="mt-3">
-                  <AlertBanner kind="success">
-                    {isTr ? 'Tüm maddeler tamam görünüyor.' : 'All items look fine.'}
-                  </AlertBanner>
-                </div>
-              ) : (
-                <>
-                  <ol className="mt-3 space-y-3">
-                    {visibleMisses.map((m) => (
-                      <li key={m.questionId}>
-                        <div className="flex items-start justify-between gap-3">
-                          <p className="min-w-0 break-words text-[14px] leading-snug text-pn-ink">
-                            {m.prompt}
-                          </p>
-                          <p className="shrink-0 text-right text-[12px] text-[#525252]">
-                            {isTr
-                              ? `${m.missed} / ${m.answered} yanıtta sorunlu`
-                              : `${m.missed} / ${m.answered} flagged`}
-                          </p>
-                        </div>
-                        <div
-                          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-pn-line"
-                          role="img"
-                          aria-label={`${Math.round(m.missRate * 100)}%`}
-                        >
-                          <div
-                            className="h-full rounded-full bg-[#DC2626]"
-                            style={{ width: `${Math.max(3, Math.round(m.missRate * 100))}%` }}
-                          />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                  {misses.items.length > MISS_PREVIEW && (
-                    <button
-                      type="button"
-                      className="mt-3 min-h-11 text-[13px] font-medium text-pn-ink underline underline-offset-2 sm:min-h-9"
-                      onClick={() => setShowAllMisses((v) => !v)}
-                    >
-                      {showAllMisses
-                        ? isTr
-                          ? 'Daha az göster'
-                          : 'Show fewer'
-                        : isTr
-                          ? `Tümünü göster (${misses.items.length})`
-                          : `Show all (${misses.items.length})`}
-                    </button>
-                  )}
-                  {misses.truncated && (
-                    <p className="mt-2 text-[12px] text-[#737373]">
-                      {isTr
-                        ? 'Çok sayıda cevap olduğu için en yeni cevaplara göre hesaplandı.'
-                        : 'Based on the newest answers because there are very many.'}
-                    </p>
-                  )}
-                </>
-              )}
-            </section>
-          )}
-
-          {/* Puan dağılımı: en az 5 puanlı yanıt varsa, kapalı başlar */}
-          {distributionTotal >= HISTOGRAM_MIN_RESPONSES && (
-            <section className="bz-card px-4 py-1 sm:px-5">
-              <Disclosure
-                open={showHistogram}
-                onToggle={() => setShowHistogram((v) => !v)}
-                controls={`${idBase}-hist`}
-              >
-                <BarChart3 size={15} aria-hidden="true" />
-                {isTr ? 'Puan dağılımı' : 'Score distribution'}
-              </Disclosure>
-              {showHistogram && (
-                <div id={`${idBase}-hist`} className="pb-4 pt-2">
-                  <BarChart
-                    data={histogram}
-                    maxValue={Math.max(...histogram.map((h) => h.value), 1)}
-                    height={120}
-                    accent="#111110"
-                    showValues
-                  />
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Filtreler: tek satır */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <ChipRadioGroup
-              name={`${idBase}-range`}
-              label={isTr ? 'Tarih aralığı' : 'Date range'}
-              value={range}
-              options={rangeOptions}
-              onChange={(v) => setRange(v)}
-            />
-            <div className="relative min-w-[180px] flex-1">
-              <Search
-                size={14}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]"
-              />
-              <label htmlFor={`${idBase}-search`} className="sr-only">
-                {isTr ? 'Ad veya e-postayla ara' : 'Search by name or email'}
-              </label>
-              <input
-                id={`${idBase}-search`}
-                type="search"
-                className="bz-input pl-9"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={isTr ? 'Ad veya e-posta ara' : 'Search name or email'}
-                enterKeyHint="search"
-                autoComplete="off"
-              />
-            </div>
-            {hasPassMark && (
-              <div className="w-full sm:w-auto">
+              {hasPassMark && (
                 <PulseSelect
                   id={`${idBase}-outcome`}
                   ariaLabel={isTr ? 'Sonuç' : 'Outcome'}
-                  className="w-full sm:min-w-[140px]"
+                  className="w-full sm:w-auto sm:min-w-[150px]"
                   value={passedFilter}
                   onChange={(v) => setPassedFilter(v as PassedFilter)}
                   options={[
-                    { value: 'all', label: isTr ? 'Sonuç: Tümü' : 'Outcome: All' },
+                    { value: 'all', label: isTr ? 'Bütün sonuçlar' : 'All outcomes' },
                     { value: 'true', label: passLabel },
                     { value: 'false', label: failLabel },
                   ]}
                 />
+              )}
+              <div className="relative w-full sm:w-[280px]">
+                <Search
+                  size={15}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"
+                />
+                <label htmlFor={`${idBase}-search`} className="sr-only">
+                  {isTr ? 'Ad veya e-postayla ara' : 'Search by name or email'}
+                </label>
+                <input
+                  id={`${idBase}-search`}
+                  type="search"
+                  className="bz-input pl-10"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder={isTr ? 'Ad ya da e-posta ara' : 'Search name or e-mail'}
+                  enterKeyHint="search"
+                  autoComplete="off"
+                />
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* Liste */}
-          {rows.length === 0 ? (
-            <EmptyState
-              icon={<BarChart3 size={20} aria-hidden="true" />}
-              title={
-                listLoading
-                  ? isTr
-                    ? 'Yükleniyor…'
-                    : 'Loading…'
-                  : isTr
-                    ? 'Bu filtreyle yanıt yok'
-                    : 'No responses for this filter'
-              }
-              body={
-                listLoading
-                  ? undefined
-                  : isTr
-                    ? 'Tarih aralığını genişletmeyi veya aramayı temizlemeyi dene.'
-                    : 'Try a wider date range or clear the search.'
-              }
-              action={
-                !listLoading && filtersActive ? (
-                  <button type="button" className="bz-btn-ghost min-h-11" onClick={clearFilters}>
-                    {isTr ? 'Filtreleri temizle' : 'Clear filters'}
-                  </button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <div className={listLoading ? 'opacity-60 transition-opacity' : 'transition-opacity'} aria-busy={listLoading}>
-              {/* Masaüstü: tablo */}
-              <div className="bz-card hidden overflow-hidden lg:block">
-                <div className="overflow-x-auto">
-                  <table className="bz-table">
-                    <thead>
-                      <tr>
-                        <th>{isTr ? 'Katılımcı' : 'Respondent'}</th>
-                        <th className="text-right">{isTr ? 'Puan' : 'Score'}</th>
-                        {hasPassMark && <th>{isTr ? 'Sonuç' : 'Outcome'}</th>}
-                        <th>{isTr ? 'Tarih' : 'Date'}</th>
-                        <th>
-                          <span className="sr-only">{isTr ? 'İncele' : 'Review'}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r) => (
-                        <tr key={r.id}>
-                          <td>
-                            <Link
-                              href={`${base}/${template.id}/responses/${r.id}`}
-                              className="text-[14px] text-pn-ink hover:underline"
-                            >
-                              {r.respondentName || (isTr ? 'Anonim' : 'Anonymous')}
-                            </Link>
-                            {r.respondentEmail && (
-                              <div className="text-[12px] text-[#737373]">{r.respondentEmail}</div>
-                            )}
-                          </td>
-                          <td className="tabular-nums text-right">
-                            {r.score !== null ? (
-                              <>
-                                {r.score}
-                                <span className="text-[#A3A3A3]">/100</span>
-                              </>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          {hasPassMark && (
-                            <td>
-                              {r.passed === true ? (
-                                <Badge kind="ok">{passLabel}</Badge>
-                              ) : r.passed === false ? (
-                                <Badge kind="danger">{failLabel}</Badge>
-                              ) : (
-                                <span className="text-[#A3A3A3]">—</span>
-                              )}
-                            </td>
-                          )}
-                          <td className="text-[12px] text-[#525252]">
-                            {formatResponseStamp(r.completedAt ?? r.createdAt, ui)}
-                            {r.reviewedAt && (
-                              <span className="ml-2 text-[#A3A3A3]">
-                                {isTr ? 'İncelendi' : 'Reviewed'}
-                              </span>
-                            )}
-                          </td>
-                          <td className="text-right">
-                            <Link href={`${base}/${template.id}/responses/${r.id}`} className="bz-btn-ghost">
-                              {isTr ? 'İncele' : 'Review'}
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Mobil / tablet: kart listesi */}
-              <ul className="space-y-2 lg:hidden">
-                {rows.map((r) => (
-                  <li key={r.id}>
-                    <Link
-                      href={`${base}/${template.id}/responses/${r.id}`}
-                      className="bz-card flex min-h-14 items-center gap-3 px-4 py-3 hover:border-[#A3A3A3]"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-medium text-pn-ink">
-                          {r.respondentName || (isTr ? 'Anonim' : 'Anonymous')}
-                        </span>
-                        <span className="block truncate text-[12px] text-[#737373]">
-                          {formatResponseStamp(r.completedAt ?? r.createdAt, ui)}
-                          {r.reviewedAt && ` · ${isTr ? 'İncelendi' : 'Reviewed'}`}
-                        </span>
-                      </span>
-                      <ScoreChip row={r} hasPassMark={hasPassMark} />
-                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#A3A3A3]" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-3 flex flex-col items-center gap-2">
-                <p className="text-[12px] text-[#737373]" aria-live="polite">
-                  {isTr
-                    ? `${rows.length} / ${summary.total} yanıt gösteriliyor`
-                    : `Showing ${rows.length} of ${summary.total} responses`}
+            {rows.length === 0 ? (
+              <div className="py-10 text-center">
+                <p className="text-[15px] font-medium text-pn-ink">
+                  {listLoading
+                    ? isTr
+                      ? 'Yükleniyor'
+                      : 'Loading'
+                    : isTr
+                      ? 'Bu seçimle yanıt yok'
+                      : 'No responses for this selection'}
                 </p>
-                {page.meta.hasMore && (
-                  <button
-                    type="button"
-                    className="bz-btn-ghost min-h-11"
-                    onClick={() => {
-                      if (!loadingMore) loadMore();
-                    }}
-                    aria-disabled={loadingMore}
-                  >
-                    {loadingMore && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-                    {isTr ? 'Daha fazla göster' : 'Show more'}
+                {!listLoading && (
+                  <p className="mt-1 text-[13px] text-[#737373]">
+                    {isTr
+                      ? 'Daha geniş bir dönem seçin ya da aramayı temizleyin.'
+                      : 'Pick a longer period or clear the search.'}
+                  </p>
+                )}
+                {!listLoading && filtersActive && (
+                  <button type="button" className="bz-btn mt-4 min-h-11 sm:min-h-9" onClick={clearFilters}>
+                    {isTr ? 'Filtreleri temizle' : 'Clear filters'}
                   </button>
                 )}
               </div>
-            </div>
-          )}
+            ) : (
+              <div
+                className={`mt-3 transition-opacity ${listLoading ? 'opacity-60' : ''}`}
+                aria-busy={listLoading}
+              >
+                <ul className="pn-list">
+                  {rows.map((r) => (
+                    <li key={r.id}>
+                      <Link href={`${base}/${template.id}/responses/${r.id}`} className="pn-list-row">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[15px] font-medium leading-snug text-pn-ink">
+                            {r.respondentName || (isTr ? 'İsimsiz' : 'No name')}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[13px] text-[#737373]">
+                            {[
+                              formatResponseStamp(r.completedAt ?? r.createdAt, ui),
+                              r.respondentEmail,
+                              r.reviewedAt ? (isTr ? 'incelendi' : 'reviewed') : null,
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
+                          </span>
+                        </span>
+                        {hasPassMark && r.passed !== null && (
+                          <Badge kind={r.passed ? 'ok' : 'danger'} dot={false}>
+                            {r.passed ? passLabel : failLabel}
+                          </Badge>
+                        )}
+                        {r.score !== null && (
+                          <span className="pn-num shrink-0 text-[18px] text-pn-ink">
+                            {r.score}
+                            <span className="text-[13px] text-[#9A9A9A]">/100</span>
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {/* Tamamı ekrandaysa sayım gereksiz; yalnız devamı varken yazılır. */}
+                {page.meta.hasMore && (
+                  <div className="mt-4 flex flex-col items-center gap-2">
+                    <p className="text-[13px] text-[#737373]" aria-live="polite">
+                      {isTr
+                        ? `${summary.total} yanıtın ${rows.length} tanesi gösteriliyor`
+                        : `Showing ${rows.length} of ${summary.total} responses`}
+                    </p>
+                    <button
+                      type="button"
+                      className="bz-btn min-h-11 sm:min-h-9"
+                      onClick={() => {
+                        if (!loadingMore) loadMore();
+                      }}
+                      aria-disabled={loadingMore}
+                    >
+                      {loadingMore && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                      {isTr ? 'Daha fazla göster' : 'Show more'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
         </>
       )}
 
@@ -660,25 +575,44 @@ export default function AuditResultsClient({
   );
 }
 
-function SummaryTile({ label, children }: { label: string; children: ReactNode }) {
+/** One headline figure of the summary card: the label sits above the number. */
+/**
+ * How the scores spread, in ten bars from 0 to 100. The axis names only its
+ * ends and the middle: ten range labels do not fit under the bars on a phone.
+ */
+function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number }[]; isTr: boolean }) {
+  const max = Math.max(...buckets.map((b) => b.count), 1);
+  const spoken = buckets
+    .filter((b) => b.count > 0)
+    .map((b) => (isTr ? `${b.bucket} puan ${b.count} yanıt` : `${b.count} scored ${b.bucket}`))
+    .join(', ');
   return (
-    <div className="bz-card min-w-0 px-3 py-3 sm:p-4">
-      <div className="truncate text-[12px] font-medium text-[#525252] sm:text-[12px] ">
-        {label}
+    <div className="mt-4" role="img" aria-label={spoken}>
+      <div className="flex h-[104px] items-end gap-1.5 sm:gap-2" aria-hidden="true">
+        {buckets.map((b) => (
+          <div key={b.bucket} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={b.bucket}>
+            {b.count > 0 && <span className="text-[13px] leading-none text-[#525252]">{b.count}</span>}
+            <span
+              className={`w-full max-w-[32px] rounded-[8px] ${b.count > 0 ? 'bg-pn-accent' : 'bg-[#E6E6E6]'}`}
+              style={{ height: b.count > 0 ? `${Math.max(10, Math.round((b.count / max) * 76))}px` : '4px' }}
+            />
+          </div>
+        ))}
       </div>
-      <div className="bz-h-tight mt-1 text-[22px] leading-none sm:text-[26px]">{children}</div>
+      <div className="mt-2 grid grid-cols-3 text-[13px] text-[#737373]" aria-hidden="true">
+        <span>0</span>
+        <span className="text-center">50</span>
+        <span className="text-right">{isTr ? '100 puan' : '100 points'}</span>
+      </div>
     </div>
   );
 }
 
-function ScoreChip({ row, hasPassMark }: { row: AuditResponseListRow; hasPassMark: boolean }) {
-  if (row.score === null) {
-    return <span className="shrink-0 text-[13px] text-[#A3A3A3]">—</span>;
-  }
-  const kind = hasPassMark ? (row.passed === true ? 'ok' : row.passed === false ? 'danger' : 'ghost') : 'ghost';
+function SummaryFigure({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Badge kind={kind} dot={false} className="shrink-0">
-      <span className="bz-mono">{row.score}/100</span>
-    </Badge>
+    <div className="flex min-w-0 flex-col">
+      <dt className="text-[13px] text-[#737373]">{label}</dt>
+      <dd className="pn-num mt-1 text-[34px] leading-none text-pn-ink">{children}</dd>
+    </div>
   );
 }

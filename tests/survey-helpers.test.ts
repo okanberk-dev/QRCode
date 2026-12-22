@@ -190,32 +190,32 @@ test('formatSurveyDuration: boundaries 29/30/59/60/89/90 in Turkish and English'
   const tr = (n: number) => formatSurveyDuration(n, 'tr');
   const en = (n: number) => formatSurveyDuration(n, 'en');
   assert.deepEqual([29, 30, 59, 60, 89, 90].map(tr), [
-    '~20 sn',
-    '~45 sn',
-    '~45 sn',
-    '~1 dk',
-    '~1 dk',
-    '~2 dk',
+    'yaklaşık 20 sn',
+    'yaklaşık 45 sn',
+    'yaklaşık 45 sn',
+    'yaklaşık 1 dk',
+    'yaklaşık 1 dk',
+    'yaklaşık 2 dk',
   ]);
   assert.deepEqual([29, 30, 59, 60, 89, 90].map(en), [
-    '~20 sec',
-    '~45 sec',
-    '~45 sec',
-    '~1 min',
-    '~1 min',
-    '~2 min',
+    'about 20 sec',
+    'about 45 sec',
+    'about 45 sec',
+    'about 1 min',
+    'about 1 min',
+    'about 2 min',
   ]);
-  assert.equal(tr(0), '~20 sn');
-  assert.equal(tr(150), '~3 dk'); // 2.5 → 3
-  assert.equal(tr(282), '~5 dk');
-  assert.equal(en(282), '~5 min');
+  assert.equal(tr(0), 'yaklaşık 20 sn');
+  assert.equal(tr(150), 'yaklaşık 3 dk'); // 2.5 → 3
+  assert.equal(tr(282), 'yaklaşık 5 dk');
+  assert.equal(en(282), 'about 5 min');
 });
 
 test('formatSurveyDuration: question counts the owner and the customer see agree', () => {
-  // The old owner UI said "~39 sn" while the customer read "~45 sn".
-  assert.equal(formatSurveyDuration(estimateSurveySeconds(3), 'tr'), '~45 sn');
-  assert.equal(formatSurveyDuration(estimateSurveySeconds(1), 'tr'), '~20 sn');
-  assert.equal(formatSurveyDuration(estimateSurveySeconds(6), 'tr'), '~1 dk');
+  // One function for both sides: the owner's cards and the customer's first screen.
+  assert.equal(formatSurveyDuration(estimateSurveySeconds(3), 'tr'), 'yaklaşık 45 sn');
+  assert.equal(formatSurveyDuration(estimateSurveySeconds(1), 'tr'), 'yaklaşık 20 sn');
+  assert.equal(formatSurveyDuration(estimateSurveySeconds(6), 'tr'), 'yaklaşık 1 dk');
 });
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -242,7 +242,7 @@ test('isCouponLabelMissing: a code needs a description, empty or blank counts as
   assert.equal(isCouponLabelMissing('   ', ''), false);
   assert.equal(isCouponLabelMissing(null, 'Sadece açıklama'), false);
   assert.equal(isCouponLabelMissing(undefined, undefined), false);
-  assert.equal(COUPON_LABEL_REQUIRED_MESSAGE, 'Kupon koduna bir açıklama ekle.');
+  assert.equal(COUPON_LABEL_REQUIRED_MESSAGE, 'Kupon koduna bir açıklama ekleyin.');
 });
 
 test('calculateNpsScore delegates to npsBreakdown (one formula)', () => {

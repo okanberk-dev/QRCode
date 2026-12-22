@@ -115,9 +115,9 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
   }
 
   const rangeLabel = (r: Range) =>
-    r === '7d' ? (isTr ? '7g' : '7d') : r === '30d' ? (isTr ? '30g' : '30d') : r === '90d' ? (isTr ? '90g' : '90d') : isTr ? 'Tümü' : 'All';
+    r === 'all' ? (isTr ? 'Tümü' : 'All') : `${Number.parseInt(r, 10)} ${isTr ? 'gün' : 'days'}`;
 
-  const csvLabel = isTr ? "CSV indir (Excel'de açılır)" : 'Download CSV (opens in Excel)';
+  const csvLabel = isTr ? 'Tabloyu indir' : 'Download table';
   const neverAnswered =
     survey._count.responses === 0 &&
     !(state.status === 'ready' && state.data.summary.responsesAllTime > 0);
@@ -145,12 +145,12 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
             ))}
           </div>
           <a
-            href={`/api/surveys/${survey.id}/export`}
+            href={`/api/surveys/${survey.id}/export?range=${range}`}
             aria-label={csvLabel}
             className="bz-btn-ghost ml-auto min-h-11 shrink-0 gap-2 sm:min-h-9"
           >
             <Download size={14} aria-hidden="true" />
-            <span className="sm:hidden">CSV</span>
+            <span className="sm:hidden">{isTr ? 'İndir' : 'Download'}</span>
             <span className="hidden sm:inline">{csvLabel}</span>
           </a>
         </div>
@@ -163,7 +163,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
           title={isTr ? 'Sonuçlar yüklenemedi' : "Couldn't load the results"}
           body={
             isTr
-              ? 'Bağlantını kontrol edip tekrar dene.'
+              ? 'Bağlantınızı kontrol edip tekrar deneyin.'
               : 'Check your connection and try again.'
           }
           retryLabel={isTr ? 'Tekrar dene' : 'Try again'}
@@ -274,8 +274,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   icon={<ThumbsUp size={14} />}
                   delta={
                     isTr
-                      ? `%${summary.nps.promoterPct} tavsiye eder · %${summary.nps.detractorPct} tavsiye etmez`
-                      : `${summary.nps.promoterPct}% would recommend · ${summary.nps.detractorPct}% would not`
+                      ? `%${summary.nps.promoterPct} tavsiye eder, %${summary.nps.detractorPct} tavsiye etmez`
+                      : `${summary.nps.promoterPct}% would recommend, ${summary.nps.detractorPct}% would not`
                   }
                   deltaKind="neutral"
                 />
@@ -287,8 +287,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   icon={<UserRound size={14} />}
                   delta={
                     isTr
-                      ? 'E-posta veya telefon · listesi CSV dosyasında'
-                      : 'Email or phone · listed in the CSV file'
+                      ? 'E-posta veya telefon, listesi CSV dosyasında'
+                      : 'Email or phone, listed in the CSV file'
                   }
                   deltaKind="neutral"
                 />
@@ -298,8 +298,8 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
             {summary.nps && (
               <p className="text-xs leading-relaxed text-[#737373]">
                 {isTr
-                  ? 'Tavsiye skoru: müşterilerin seni tavsiye etme isteği. Destekçi oranı eksi eleştirmen oranıdır; −100 ile +100 arasındadır.'
-                  : 'Recommend score: how willing customers are to recommend you — promoter % minus detractor %. It ranges from −100 to +100.'}
+                  ? 'Tavsiye skoru: müşterilerin sizi tavsiye etme isteği. Tavsiye edenlerin oranından tavsiye etmeyenlerin oranı çıkarılarak hesaplanır; −100 ile +100 arasındadır.'
+                  : 'Recommend score: how willing customers are to recommend you. It is promoter % minus detractor % and ranges from −100 to +100.'}
               </p>
             )}
 

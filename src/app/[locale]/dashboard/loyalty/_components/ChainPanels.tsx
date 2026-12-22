@@ -210,18 +210,32 @@ export function JoinChainCard({
   };
 
   return (
-    <section className="bz-card p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-pn-accent-soft text-pn-accent">
-          <Link2 size={17} aria-hidden="true" />
-        </span>
+    <section className="bz-card p-5 sm:px-7">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-medium text-pn-ink">{tr ? 'Mevcut kartınızı burada da geçerli yapın' : 'Use your existing card here too'}</h3>
-          <p className="mt-0.5 text-[13px] text-[#737373]">
+          <h2 className="text-[16px] font-medium text-pn-ink">
+            {tr ? 'Mevcut kartınız burada da geçerli olsun mu?' : 'Use your existing card here too?'}
+          </h2>
+          <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">
             {tr
-              ? `${restaurantName} şube olsun: müşteriler aynı kartla iki işletmede de damga biriktirir. Ya da aşağıdan bu işletmeye ayrı bir kart kurun.`
-              : `Make ${restaurantName} a branch: customers collect on the same card at both. Or set up a separate card below.`}
+              ? `Bağlarsanız müşteriler ${restaurantName} için de aynı kartı kullanır, kurulum gerekmez.`
+              : `If you join it, customers use the same card at ${restaurantName} and there is nothing to set up.`}
           </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {options.map((o) => (
+            <button
+              key={o.restaurantId}
+              type="button"
+              className="bz-btn min-h-11"
+              disabled={busy !== null}
+              aria-busy={busy === o.restaurantId || undefined}
+              onClick={() => void join(o)}
+            >
+              {busy === o.restaurantId && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+              {tr ? `${o.businessName} kartına bağla` : `Join ${o.businessName}’s card`}
+            </button>
+          ))}
         </div>
       </div>
       {error && (
@@ -231,20 +245,6 @@ export function JoinChainCard({
           </AlertBanner>
         </div>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <button
-            key={o.restaurantId}
-            type="button"
-            className="bz-btn-lime inline-flex min-h-[42px] items-center gap-1.5"
-            disabled={busy !== null}
-            onClick={() => void join(o)}
-          >
-            {busy === o.restaurantId ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
-            {tr ? `${o.businessName} kartına bağla` : `Join ${o.businessName}’s card`}
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

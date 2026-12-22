@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildActivityFeed } from '../src/lib/activity-feed';
+import { buildActivityFeed, oneLineQuote } from '../src/lib/activity-feed';
 
 const t = (s: string) => new Date(s);
 
@@ -281,4 +281,68 @@ test('buildActivityFeed: locale EN', () => {
   });
   assert.equal(event.actor, 'Unnamed');
   assert.equal(event.action, 'left feedback');
+});
+
+test('buildActivityFeed: rating, quote and QR point travel as their own fields', () => {
+  const [event] = buildActivityFeed({
+    feedbacks: [
+      {
+        id: 'f1',
+        name: 'Elif Kaya',
+        rating: 2,
+        platform: null,
+        createdAt: t('2026-05-04T09:00:00Z'),
+        restaurantId: 'r1',
+        comment: '  Servis   çok yavaştı.\n40 dakika bekledik. ',
+        tableNumber: ' 4 ',
+      },
+    ],
+    replies: [],
+    aiDrafts: [],
+    systemEvents: [],
+  });
+  assert.equal(event.rating, 2);
+  assert.equal(event.quote, 'Servis çok yavaştı. 40 dakika bekledik.');
+  assert.equal(event.place, 'Masa 4');
+});
+
+test('buildActivityFeed: nothing to show leaves the optional fields out', () => {
+  const [event] = buildActivityFeed({
+    feedbacks: [
+      { id: 'f1', name: null, rating: 5, platform: 'google', createdAt: t('2026-05-04T09:00:00Z'), restaurantId: 'r1', redirected: true, comment: '   ', tableNumber: '' },
+    ],
+    replies: [],
+    aiDrafts: [],
+    systemEvents: [],
+  });
+  assert.equal('quote' in event, false);
+  assert.equal('place' in event, false);
+  assert.equal(event.action, "Google'a yönlendirildi");
+});
+
+test('buildActivityFeed: a reply carries its own text, not a star rating', () => {
+  const [event] = buildActivityFeed({
+    feedbacks: [],
+    replies: [
+      {
+        id: 'r1',
+        createdAt: t('2026-05-04T11:00:00Z'),
+        source: 'manual',
+        body: 'Geri bildiriminiz için teşekkürler.',
+        feedback: { id: 'f1', name: 'Mehmet Kaya', rating: 3, platform: 'google' },
+      },
+    ],
+    aiDrafts: [],
+    systemEvents: [],
+  });
+  assert.equal(event.quote, 'Geri bildiriminiz için teşekkürler.');
+  assert.equal('rating' in event, false);
+});
+
+test('oneLineQuote: cuts at a word and adds an ellipsis', () => {
+  const long = 'kelime '.repeat(40);
+  const out = oneLineQuote(long, 50)!;
+  assert.ok(out.length <= 51);
+  assert.ok(out.endsWith('kelime…'));
+  assert.equal(oneLineQuote(null), undefined);
 });

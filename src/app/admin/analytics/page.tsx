@@ -5,15 +5,15 @@ import { isAdminRole, verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { PageHeader, PLATFORMS, type PlatformId } from '@/components/ui';
 import { AnalyticsKpiGrid } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
-import { MainTrendChart } from '@/components/dashboard/analytics/MainTrendChart';
-import { ChannelDistributionMini } from '@/components/dashboard/analytics/ChannelDistributionMini';
-import { SentimentDonut } from '@/components/dashboard/analytics/SentimentDonut';
+import { VolumeChart } from '@/components/charts/VolumeChart';
 import { TopMentionsPolarity } from '@/components/dashboard/analytics/TopMentionsPolarity';
-import { HeatmapDayHour } from '@/components/dashboard/analytics/HeatmapDayHour';
+import { BusyHoursCard } from '@/components/dashboard/analytics/BusyHoursCard';
+import { PlatformsCard, StarsCard } from '@/components/dashboard/home/HomeBreakdowns';
 import { AiInsightsCard } from '@/components/dashboard/analytics/AiInsightsCard';
 import AdminAnalyticsExtras from '@/components/admin/AdminAnalyticsExtras';
 import { buildPanelAnalyticsData } from '@/lib/panel-analytics-data';
 import { hasPermission } from '@/lib/rbac';
+import { WEEKLY_AFTER_DAYS } from '@/lib/volume-series';
 import { adminLandingPath } from '@/lib/admin-landing';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +27,12 @@ const PLATFORM_OPTIONS: PlatformId[] = [
 ];
 
 const RANGE_OPTIONS = ['7d', '30d', '90d', '1y'] as const;
+const RANGE_LABEL: Record<(typeof RANGE_OPTIONS)[number], { tr: string; en: string }> = {
+  '7d': { tr: '7 gün', en: '7 days' },
+  '30d': { tr: '30 gün', en: '30 days' },
+  '90d': { tr: '90 gün', en: '90 days' },
+  '1y': { tr: '12 ay', en: '12 months' },
+};
 
 function getStringClaim(payload: Awaited<ReturnType<typeof verifyJwt>>, key: string) {
   const value = payload?.[key];
@@ -102,9 +108,8 @@ export default async function AdminAnalyticsPage({
   });
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8 space-y-3.5">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4 space-y-3.5">
       <PageHeader
-        titleScale="compact"
         eyebrow={isTr ? 'ADMIN ANALİTİK' : 'ADMIN ANALYTICS'}
         title={isTr ? 'Analitik' : 'Analytics'}
         description={
@@ -133,7 +138,7 @@ export default async function AdminAnalyticsPage({
                   : 'text-[#525252] hover:bg-pn-canvas'
               }`}
             >
-              {range.toUpperCase()}
+              {RANGE_LABEL[range][isTr ? 'tr' : 'en']}
             </Link>
           ))}
         </div>
@@ -165,23 +170,27 @@ export default async function AdminAnalyticsPage({
       </div>
 
       <AnalyticsKpiGrid kpis={data.kpis} isTr={isTr} />
-      <MainTrendChart points={data.platformTrendPoints} isTr={isTr} />
+      <VolumeChart
+        title={
+          data.windowDays > WEEKLY_AFTER_DAYS
+            ? isTr
+              ? 'Haftalara göre puanlar'
+              : 'Ratings per week'
+            : isTr
+              ? 'Günlere göre puanlar'
+              : 'Ratings per day'
+        }
+        ranges={[{ key: 'period', label: '', points: data.volumePoints }]}
+        isTr={isTr}
+      />
 
-      <div className="grid gap-3.5 lg:grid-cols-[1.4fr_1fr_1fr]">
-        <ChannelDistributionMini channels={data.channels} isTr={isTr} />
-        <SentimentDonut
-          pos={data.sentiment.pos}
-          neu={data.sentiment.neu}
-          neg={data.sentiment.neg}
-          totalSample={data.sentiment.total}
-          isTr={isTr}
-        />
+      <div className="grid gap-3.5 lg:grid-cols-3">
+        <StarsCard stars={data.stars} isTr={isTr} />
+        <PlatformsCard platforms={data.platforms} isTr={isTr} limit={6} />
         <TopMentionsPolarity themes={data.themes} isTr={isTr} />
       </div>
 
-      <section className="bz-card p-5 sm:p-6">
-        <HeatmapDayHour cells={data.heatmapCells} isTr={isTr} />
-      </section>
+      <BusyHoursCard busy={data.busy} isTr={isTr} />
 
       <AiInsightsCard
         trend={data.insight.trend}

@@ -64,7 +64,7 @@ function previewSurvey(form: EditorForm, business: PreviewBusiness, locale: Edit
     }
     return {
       id: q.localId,
-      text: q.text.trim() || (isTr ? 'Sorunu buraya yaz…' : 'Write your question here…'),
+      text: q.text.trim() || (isTr ? 'Sorunuzu buraya yazın' : 'Write your question here'),
       type: q.type,
       options,
       required: q.required,

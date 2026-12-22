@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useParams, useSearchParams, notFound } from 'next/navigation';
 import { Star, Check, Loader2, Copy, MessageCircle, Share2, Utensils, ExternalLink } from 'lucide-react';
 import { getTranslations, Locale, locales } from '@/lib/translations';
+import { randomId } from '@/lib/random-id';
 import { normalizeRedirectMinRating } from '@/lib/constants';
 import { buildGoogleReviewUrl } from '@/lib/google-review';
 import { resolveBestRedirectPlatform } from '@/lib/platform-redirect-resolver';
@@ -234,9 +235,7 @@ function ReviewContent() {
     try {
       sid = window.sessionStorage.getItem('bz_qr_scan_sid');
       if (!sid) {
-        sid = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        sid = randomId();
         window.sessionStorage.setItem('bz_qr_scan_sid', sid);
       }
     } catch {

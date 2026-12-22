@@ -13,7 +13,11 @@ import { resolveActiveRestaurantId } from '@/lib/active-business';
 import { listCatalogForOwner } from '@/lib/audits/queries';
 import type { AuditScoringMode, AuditSector } from '@/lib/audits/types';
 import AuditBuilderClient from '@/components/audits/AuditBuilderClient';
-import type { BuilderForkSource, BuilderStarterTemplate } from '@/components/audits/builder-state';
+import {
+  STARTER_PREVIEW_ITEMS,
+  type BuilderForkSource,
+  type BuilderStarterTemplate,
+} from '@/components/audits/builder-state';
 import { requireOwnerAuditContext } from '@/components/audits/owner-page';
 
 export const dynamic = 'force-dynamic';
@@ -120,6 +124,7 @@ export default async function NewAuditPage({ params, searchParams }: PageProps) 
       kind: row.kind,
       locale: row.locale === 'en' ? 'en' : 'tr',
       itemCount: row._count.questions,
+      items: row.questions.slice(0, STARTER_PREVIEW_ITEMS).map((q) => q.prompt),
     }));
   }
 

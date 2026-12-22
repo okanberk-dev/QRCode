@@ -8,6 +8,8 @@ export interface FeedbackRow {
   comment: string | null;
   createdAt: string;
   platform: string | null;
+  /** QR label ("4", "Kasa"); null for the business link. */
+  tableNumber?: string | null;
   /** §58 high-rating redirect event (no text). */
   redirected?: boolean;
   customerName: string | null;
@@ -30,6 +32,18 @@ export interface FeedbackRow {
   aiAutoDraftEnabled?: boolean;
   aiDraftTone?: 'warm' | 'formal' | 'apologetic' | null;
   restaurant?: { name: string; slug?: string } | null;
+}
+
+/** Whole-inbox numbers from `/api/feedback/counts`. */
+export interface InboxCounts {
+  all: number;
+  /** Waiting for a reply: 1–3★, unanswered, the customer left an e-mail. */
+  new: number;
+  /** 1–3★. */
+  attention: number;
+  replied: number;
+  unread: number;
+  pending: number;
 }
 
 export interface SentReply {

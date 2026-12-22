@@ -1,11 +1,9 @@
 import { redirectBadgeLabel } from './feedback-metrics';
-// Phase 8c+ §38.31 — Owner dashboard CANLI AKIŞ timeline helper.
-// Tasarım kaynağı: .design-owner-2026/project/page-dashboard.jsx ActivityRow
-// line 120-132 (5-row mix: yorum bıraktı / AI yanıt önerisi / sistem rapor).
-//
-// 4 farklı kaynak union'u — saf fonksiyon, DB çağrısı yok. Caller
-// (dashboard server component) Prisma'dan ham row'ları çeker, helper'a geçirir.
-// Sort + slice + sentiment derive tek pass.
+import { normalizeQrLabel, qrPointLabel } from './qr-performance';
+// Owner home "Son hareketler" list. Pure: the page reads the rows, this
+// module merges, sorts and words them. The home page passes ratings and
+// replies only (what customers and the team did); AI drafts and system
+// mails are still understood for other callers.
 
 export type ActivityType = 'feedback' | 'reply' | 'ai_draft' | 'system';
 export type ActivitySentiment = 'pos' | 'neu' | 'neg';
@@ -25,6 +23,12 @@ export interface ActivityEvent {
   sentiment: ActivitySentiment;
   /** Opsiyonel deep link (tıklayınca feedback detayı veya benzeri). */
   href?: string;
+  /** Star rating of the feedback itself (ratings only, not replies). */
+  rating?: number;
+  /** What the customer wrote, or the reply text; one line, trimmed. */
+  quote?: string;
+  /** Where the QR was: "Masa 4", "Kasa". */
+  place?: string;
 }
 
 // ---- Input row shapes (Prisma findMany select'lerinden) ----
@@ -42,11 +46,16 @@ export interface FeedbackInput {
   hasKvkkConsent?: boolean | null;
   /** High-rating redirect event (§58): "Google'a yönlendirildi". */
   redirected?: boolean;
+  /** Private feedback text. The panel only: never sent over the live stream. */
+  comment?: string | null;
+  tableNumber?: string | null;
 }
 
 export interface FeedbackReplyInput {
   id: string;
   createdAt: Date;
+  /** Reply text. */
+  body?: string | null;
   /** "manual" | "ai_copilot" | "template_fallback" — AI ile owner ayırt için. */
   source: string | null;
   /** Who sent it (panel user / team member / admin). Null → "Ekip". */
@@ -150,8 +159,19 @@ function shortName(raw: string | null | undefined, isTr: boolean): string {
   return `${parts[0]} ${parts[1].charAt(0).toUpperCase()}.`;
 }
 
-// ---- Platform target string ----
+// ---- One-line quote ----
 
+const QUOTE_MAX = 160;
+
+export function oneLineQuote(raw: string | null | undefined, max = QUOTE_MAX): string | undefined {
+  const text = (raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return undefined;
+  if (text.length <= max) return text;
+  // Cut at the last space so a word is never split.
+  const cut = text.slice(0, max);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).trimEnd()}…`;
+}
 
 // ---- System action mapping ----
 
@@ -175,6 +195,16 @@ function systemActionLabel(type: string, isTr: boolean): string {
     default:
       return c.genericSystemAction;
   }
+}
+
+/** Leaves the key out when there is nothing to show. */
+function optional<K extends 'rating' | 'quote' | 'place'>(key: K, value: ActivityEvent[K]) {
+  return value === undefined ? {} : { [key]: value };
+}
+
+function placeOf(label: string | null | undefined, isTr: boolean): string | undefined {
+  const norm = normalizeQrLabel(label);
+  return norm ? qrPointLabel(norm, isTr ? 'tr' : 'en') : undefined;
 }
 
 // ---- Public helper ----
@@ -207,6 +237,9 @@ export function buildActivityFeed({
       target: f.rating && f.rating > 0 ? '★'.repeat(Math.round(f.rating)) : undefined,
       sentiment: ratingToSentiment(f.rating),
       href: `${dashboardPrefix}/feedbacks?id=${f.id}`,
+      ...optional('rating', f.rating && f.rating >= 1 && f.rating <= 5 ? Math.round(f.rating) : undefined),
+      ...optional('quote', oneLineQuote(f.comment)),
+      ...optional('place', placeOf(f.tableNumber, isTr)),
     });
   }
 
@@ -226,6 +259,7 @@ export function buildActivityFeed({
       ].filter(Boolean).join(' ') || undefined,
       sentiment: ratingToSentiment(r.feedback.rating),
       href: `${dashboardPrefix}/feedbacks?id=${r.feedback.id}`,
+      ...optional('quote', oneLineQuote(r.body)),
     });
   }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import Link from '@/components/navigation/IntentLink';
@@ -137,12 +137,32 @@ export function PanelRail({ brand, top, topFolded, sections, footer = [], user, 
   };
   const foldLabel = collapsed === 'true' ? labels.unfold : labels.fold;
 
+  // On a short screen the list scrolls: bring the current page's row into view
+  // (and out from under the fade at the lower edge). Only the list moves.
+  const listRef = useRef<HTMLElement>(null);
+  const activeHref = sections.flatMap((section) => section.items).find((item) => item.active)?.href;
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    // A folding section draws its rows twice; the hidden copy has no height.
+    const row = Array.from(list.querySelectorAll<HTMLElement>('.pn-side-item[data-active="true"]')).find(
+      (el) => el.offsetHeight > 0,
+    );
+    if (!row) return;
+    const box = list.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    const below = rect.bottom - (box.bottom - 24);
+    const above = box.top + 4 - rect.top;
+    if (below > 0) list.scrollTop += below;
+    else if (above > 0) list.scrollTop -= above;
+  }, [activeHref, collapsed]);
+
   return (
     <aside className="pn-side hidden lg:flex" data-collapsed={collapsed}>
       <div className="pn-side-brand">{brand}</div>
       {top && <div className="pn-side-top pn-side-open-only">{top}</div>}
       {topFolded && <div className="pn-side-top pn-side-folded-only">{topFolded}</div>}
-      <nav aria-label={ariaLabel} className="pn-side-scroll">
+      <nav ref={listRef} aria-label={ariaLabel} className="pn-side-scroll">
         {sections.map((section) => (
           <div key={section.id} className="pn-side-section">
             {section.label && <p className="pn-side-heading">{section.label}</p>}

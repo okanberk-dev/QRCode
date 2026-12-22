@@ -95,7 +95,7 @@ const COPY = {
       'Puanınızı ve önerileri yapay zekâ ile yorumlatın. Yalnız sayılar ve profildeki eksikler gönderilir; yorum metinleri gönderilmez.',
     aiButton: 'AI ile analiz et',
     aiAgain: 'Yeniden analiz et',
-    aiRunning: 'Analiz ediliyor…',
+    aiRunning: 'Analiz ediliyor',
     aiError: 'Analiz yapılamadı. Biraz sonra tekrar deneyin.',
     aiRulesNote: 'Yapay zekâ şu an kullanılamadığı için kurallara dayalı analiz gösteriliyor.',
     aiRateNote:
@@ -132,7 +132,7 @@ const COPY = {
     aiIntro: 'Have AI interpret your score and suggestions. Only numbers and what is missing on your profile are sent; review text is never sent.',
     aiButton: 'Analyse with AI',
     aiAgain: 'Analyse again',
-    aiRunning: 'Analysing…',
+    aiRunning: 'Analysing',
     aiError: "The analysis couldn't be run. Please try again shortly.",
     aiRulesNote: "AI isn't available right now, so a rule-based analysis is shown.",
     aiRateNote: 'Too many analyses in a short time, so a rule-based analysis is shown. You can try again in a few minutes.',

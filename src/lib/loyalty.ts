@@ -377,9 +377,9 @@ export function unitLabel(kind: LoyaltyKind, count: number, locale: 'tr' | 'en')
   return kind === 'stamps' ? 'damga' : 'puan';
 }
 
-/** "9 damga → Ücretsiz kahve" */
+/** "9 damga: Ücretsiz kahve" */
 export function rewardRuleLine(kind: LoyaltyKind, reward: Pick<LoyaltyRewardLike, 'title' | 'cost'>, locale: 'tr' | 'en'): string {
-  return `${reward.cost} ${unitLabel(kind, reward.cost, locale)} → ${reward.title}`;
+  return `${reward.cost} ${unitLabel(kind, reward.cost, locale)}: ${reward.title}`;
 }
 
 /** How a visit earns, in one sentence. */
@@ -430,7 +430,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'cafe',
     label: { tr: 'Kafe', en: 'Café' },
-    hint: { tr: '9 kahveye 1 kahve hediye', en: 'Buy 9 coffees, get 1 free' },
+    hint: { tr: '9 kahveye 1 kahve hediye', en: 'buy 9 coffees, get 1 free' },
     kind: 'stamps',
     name: { tr: 'Kahve kartı', en: 'Coffee card' },
     pointsPerVisit: 0,
@@ -446,7 +446,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'restaurant',
     label: { tr: 'Restoran', en: 'Restaurant' },
-    hint: { tr: 'Harcamaya göre puan, puanla ikram', en: 'Points on spend, treats for points' },
+    hint: { tr: 'harcamaya göre puan, puanla ikram', en: 'points on spend, treats for points' },
     kind: 'points',
     name: { tr: 'Misafir kartı', en: 'Guest card' },
     pointsPerVisit: 10,
@@ -468,7 +468,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'barber',
     label: { tr: 'Berber / Kuaför', en: 'Barber / Hair salon' },
-    hint: { tr: '6 tıraşa 1 tıraş hediye', en: 'Every 7th cut free' },
+    hint: { tr: '6 tıraşa 1 tıraş hediye', en: 'every 7th cut free' },
     kind: 'stamps',
     name: { tr: 'Tıraş kartı', en: 'Haircut card' },
     pointsPerVisit: 0,
@@ -486,7 +486,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'beauty',
     label: { tr: 'Güzellik salonu', en: 'Beauty salon' },
-    hint: { tr: 'Puan + seviyeler', en: 'Points + tiers' },
+    hint: { tr: 'harcamaya göre puan, sık gelene indirim', en: 'points on spend, discounts for regulars' },
     kind: 'points',
     name: { tr: 'Güzellik kartı', en: 'Beauty card' },
     pointsPerVisit: 20,
@@ -508,7 +508,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'bakery',
     label: { tr: 'Fırın / Pastane', en: 'Bakery' },
-    hint: { tr: '10 alışverişe 1 ürün hediye', en: 'Every 11th item free' },
+    hint: { tr: '10 alışverişe 1 ürün hediye', en: 'every 11th item free' },
     kind: 'stamps',
     name: { tr: 'Fırın kartı', en: 'Bakery card' },
     pointsPerVisit: 0,

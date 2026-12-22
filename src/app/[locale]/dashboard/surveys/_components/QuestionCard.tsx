@@ -263,8 +263,8 @@ export default function QuestionCard({
                 ? 'Sil'
                 : 'Delete'
               : isTr
-                ? 'Sil · en az 1 soru olmalı'
-                : 'Delete · at least 1 question'}
+                ? 'Sil (en az 1 soru olmalı)'
+                : 'Delete (at least 1 question)'}
           </PulseMenuItem>
         </PulseMenu>
       </div>
@@ -282,7 +282,7 @@ export default function QuestionCard({
           rows={2}
           maxLength={QUESTION_TEXT_MAX}
           value={question.text}
-          placeholder={isTr ? 'Sorunu buraya yaz…' : 'Write your question here…'}
+          placeholder={isTr ? 'Sorunuzu buraya yazın' : 'Write your question here'}
           aria-invalid={textErr ? true : undefined}
           aria-describedby={textErr || answeredTextChanged ? textHintId : undefined}
           onChange={(e) => onChange({ ...question, text: e.target.value })}
@@ -297,7 +297,7 @@ export default function QuestionCard({
             {answeredTextChanged && (
               <p className="text-[12px] leading-[1.45] text-[#92400E]">
                 {isTr
-                  ? `Bu sorunun ${question.answerCount} yanıtı var; metni değiştirirsen eski yanıtlar yeni metinle görünür.`
+                  ? `Bu sorunun ${question.answerCount} yanıtı var; metni değiştirirseniz eski yanıtlar yeni metinle görünür.`
                   : `This question has ${question.answerCount} responses; if you change the text, old answers will appear under the new wording.`}
               </p>
             )}
@@ -380,7 +380,7 @@ export default function QuestionCard({
                   </div>
                   {dupe && (
                     <p id={rowErrorId} role="alert" className="mt-1 text-[12px] leading-[1.45] text-[#DC2626]">
-                      {isTr ? 'Aynı seçeneği iki kez yazmışsın.' : 'You entered the same option twice.'}
+                      {isTr ? 'Aynı seçeneği iki kez yazmışsınız.' : 'You entered the same option twice.'}
                     </p>
                   )}
                 </li>

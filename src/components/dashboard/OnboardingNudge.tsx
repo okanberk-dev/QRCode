@@ -52,7 +52,7 @@ export default function OnboardingNudge({
           </span>
           <div className="min-w-0">
             <h2 className="pn-card-title text-pn-ink">
-              {isTr ? "Buaze'ye hoş geldin" : "Welcome to Buaze"}
+              {isTr ? "Buaze'ye hoş geldiniz" : "Welcome to Buaze"}
             </h2>
             {description && (
               <p className="mt-1 max-w-[560px] text-[14px] leading-[1.55] text-[#737373]">

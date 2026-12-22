@@ -9,10 +9,10 @@
 // - The shell's business switcher is the only business picker. Owners with
 //   several businesses get one toolbar segment: "This business" (follows the
 //   switcher) or "All businesses" (a local list filter), next to the summary.
-// - One summary line replaces the four stat cards.
-// - Each survey is a card with the actions owners actually need without
-//   opening it: copy the customer link, publish a draft in one tap, and a
-//   menu for the rest. A viewer only gets "copy link" and "open results".
+// - One card, one row per survey: name and state, how many answers it has,
+//   and the actions owners need without opening it (copy the customer link,
+//   publish a draft, a menu for the rest). A viewer only gets "copy link" and
+//   "open results".
 // - An owner with no survey yet sees template cards instead of an empty box.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -253,7 +253,7 @@ export default function SurveysClient({
     if (!ok) {
       setError(
         isTr
-          ? 'Link kopyalanamadı. Tarayıcın panoya erişime izin vermiyor olabilir.'
+          ? 'Link kopyalanamadı. Tarayıcınız panoya erişime izin vermiyor olabilir.'
           : "Couldn't copy the link. Your browser may be blocking clipboard access.",
       );
       return;
@@ -300,7 +300,7 @@ export default function SurveysClient({
       setNotice(
         publish
           ? isTr
-            ? 'Anket yayında. Linki kopyalayıp paylaşabilirsin.'
+            ? 'Anket yayında. Linki kopyalayıp paylaşabilirsiniz.'
             : 'The survey is live. Copy the link and share it.'
           : isTr
             ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
@@ -394,26 +394,26 @@ export default function SurveysClient({
   );
 
   const summaryLine = isTr
-    ? `${totals.total} anket · ${totals.live} yayında · ${totals.responses} yanıt`
-    : `${totals.total} ${totals.total === 1 ? 'survey' : 'surveys'} · ${totals.live} live · ${totals.responses} ${totals.responses === 1 ? 'response' : 'responses'}`;
+    ? `${totals.total} anket, ${totals.live} yayında, ${totals.responses} yanıt`
+    : `${totals.total} ${totals.total === 1 ? 'survey' : 'surveys'}, ${totals.live} live, ${totals.responses} ${totals.responses === 1 ? 'response' : 'responses'}`;
 
   const newSurveyLabel = isTr ? 'Yeni anket' : 'New survey';
   const pageDescription = isTr
-    ? 'Müşterilerinden kısa, hedefli geri bildirim topla. QR ile paylaş, sonuçları burada oku.'
-    : 'Collect short, targeted feedback. Share by QR and read the results here.';
+    ? 'Müşterilerinize birkaç soru sorun. Link ya da QR ile paylaşın, yanıtları burada okuyun.'
+    : 'Ask your customers a few questions. Share by link or QR and read the answers here.';
 
   // ─── No business at all ──────────────────────────────────────────────
   if (restaurants.length === 0) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         <PageHeader title={isTr ? 'Anketler' : 'Surveys'} description={pageDescription} />
         <EmptyState
           icon={<ClipboardList size={20} />}
-          title={isTr ? 'Önce bir işletme ekle' : 'Add a business first'}
+          title={isTr ? 'Önce bir işletme ekleyin' : 'Add a business first'}
           body={isTr ? 'Anketler bir işletmeye bağlıdır.' : 'Surveys belong to a business.'}
           action={
             <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary min-h-11 sm:min-h-9">
-              {isTr ? 'İşletmelerime git' : 'Go to my businesses'}
+              {isTr ? 'İşletmelere git' : 'Go to businesses'}
             </Link>
           }
         />
@@ -422,7 +422,7 @@ export default function SurveysClient({
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         title={isTr ? 'Anketler' : 'Surveys'}
         description={pageDescription}
@@ -467,14 +467,14 @@ export default function SurveysClient({
         <ModuleTrialNote module="surveys" locale={locale} className="mb-4" />
       )}
 
-      {/* One toolbar: which businesses are shown · summary. Hidden while
+      {/* One toolbar: which businesses are shown, and a summary. Hidden while
           there is nothing to sum up for a single-business owner. */}
       {(multiBusiness || (!loadingRows && surveys.length > 0)) && (
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           {multiBusiness && (
             <Tabs
               items={[
-                { id: 'business', label: isTr ? 'Bu işletme' : 'This business' },
+                { id: 'business', label: activeRestaurant?.name ?? (isTr ? 'Bu işletme' : 'This business') },
                 { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses' },
               ]}
               active={scope}
@@ -522,7 +522,7 @@ export default function SurveysClient({
       )}
 
       {loadingRows ? (
-        loadError ? null : <SurveyCardsSkeleton />
+        loadError ? null : <SurveyRowsSkeleton />
       ) : surveys.length === 0 ? (
         <EmptyStart
           locale={locale}
@@ -534,71 +534,58 @@ export default function SurveysClient({
         />
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="bz-card pn-list px-5 py-2 sm:px-6">
             {surveys.map((row) => {
               const rowOff = moduleOffIds.has(row.restaurantId);
               const busy = busyId === row.id;
               const copied = copiedId === row.id;
-              const stamp = row.latestResponseAt
-                ? formatStampInTimeZone(row.latestResponseAt, locale)
-                : '';
-              const questionWord = isTr
-                ? 'soru'
-                : row._count.questions === 1
-                  ? 'question'
-                  : 'questions';
-              const responseWord = isTr
-                ? 'yanıt'
-                : row._count.responses === 1
-                  ? 'response'
-                  : 'responses';
-              const meta =
-                row._count.responses > 0
-                  ? `${row._count.questions} ${questionWord} · ${row._count.responses} ${responseWord}${stamp ? ` · ${isTr ? 'Son yanıt' : 'Last response'}: ${stamp}` : ''}`
-                  : `${row._count.questions} ${questionWord} · ${isTr ? 'Henüz yanıt yok' : 'No responses yet'}`;
+              const answers = row._count.responses;
+              const stamp = row.latestResponseAt ? formatStampInTimeZone(row.latestResponseAt, locale) : '';
+              const questions = isTr
+                ? `${row._count.questions} soru`
+                : `${row._count.questions} ${row._count.questions === 1 ? 'question' : 'questions'}`;
+              const last = stamp ? (isTr ? `son yanıt ${stamp}` : `last response ${stamp}`) : null;
               return (
-                <li
-                  key={row.id}
-                  className="bz-card relative flex flex-col gap-3 p-4 transition-shadow sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                <li key={row.id} className="pn-list-row relative flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
+                  <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      {/* The survey's own colour, as customers see it. */}
                       <span
                         className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                         style={{ backgroundColor: row.accentColor || '#111110' }}
                         aria-hidden="true"
                       />
-                      {/* The title link is stretched over the whole card; the
-                          action buttons sit above it (relative z-10). */}
+                      {/* The title link covers the whole row; the action
+                          buttons sit above it (relative z-10). */}
                       <Link
                         href={detailHref(row.id)}
-                        className="bz-h-tight inline-flex min-h-[44px] max-w-full items-center truncate text-[16px] after:absolute after:inset-0 after:rounded-full after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-pn-ink"
+                        className="min-w-0 truncate text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 after:absolute after:-inset-x-3 after:inset-y-0 after:rounded-[16px] after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-pn-ink"
                       >
                         {row.title}
                       </Link>
-                      {row.isPublished ? (
-                        <Badge kind="lime">{isTr ? 'Yayında' : 'Live'}</Badge>
-                      ) : (
+                      {/* Live is the normal state of a survey with answers: only the others get a chip. */}
+                      {!row.isPublished && (
                         <Badge kind="ghost" dot={false}>{isTr ? 'Taslak' : 'Draft'}</Badge>
                       )}
+                      {row.isPublished && answers === 0 && <Badge kind="lime">{isTr ? 'Yayında' : 'Live'}</Badge>}
                       {!row.isActive && <Badge kind="warn">{isTr ? 'Pasif' : 'Inactive'}</Badge>}
                     </div>
-                    <p className="mt-1.5 text-[13px] text-[#737373]">
-                      {!listRestaurantId && multiBusiness && (
-                        <span className="font-medium text-[#525252]">
-                          {row.restaurant.name} ·{' '}
-                        </span>
-                      )}
-                      {meta}
+                    <p className="mt-1 pl-5 text-[13px] leading-snug text-[#737373]">
+                      {[!listRestaurantId && multiBusiness ? row.restaurant.name : null, questions, last].filter(Boolean).join(', ')}
                     </p>
                   </div>
 
-                  <div className="relative z-10 flex shrink-0 items-center gap-2">
+                  <p className="flex min-w-[88px] items-baseline gap-1.5 pl-5 text-[13px] text-[#737373] sm:justify-end sm:pl-0">
+                    <span className="pn-num text-[22px] leading-none text-pn-ink">{answers}</span>
+                    {isTr ? 'yanıt' : answers === 1 ? 'response' : 'responses'}
+                  </p>
+
+                  <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2">
                     {row.isPublished ? (
                       <button
                         type="button"
                         onClick={() => void handleCopy(row)}
-                        className="bz-btn-ghost min-h-11 gap-2 sm:min-h-9"
+                        className="bz-btn bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
                       >
                         {copied ? (
                           <Check size={14} aria-hidden="true" />
@@ -619,7 +606,7 @@ export default function SurveysClient({
                         onClick={() => void setPublished(row, true)}
                         disabled={busy || rowOff}
                         title={rowOff ? moduleOffMessage(row.restaurant.name) : undefined}
-                        className="bz-btn-primary min-h-11 gap-2 sm:min-h-9"
+                        className="bz-btn-primary bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
                       >
                         {busy ? (
                           <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -639,7 +626,7 @@ export default function SurveysClient({
                               ? `${row.title} için diğer işlemler`
                               : `More actions for ${row.title}`
                           }
-                          className="bz-btn-icon h-11 w-11 border border-pn-line sm:h-9 sm:w-9"
+                          className="bz-btn-icon h-11 w-11 sm:h-9 sm:w-9"
                         >
                           <MoreHorizontal size={18} aria-hidden="true" />
                         </button>
@@ -708,25 +695,25 @@ export default function SurveysClient({
   );
 }
 
-/** Three stacked card placeholders; the card chrome matches the real list. */
-function SurveyCardsSkeleton() {
+/** Three placeholder rows in the same card as the real list. */
+function SurveyRowsSkeleton() {
   return (
-    <div className="space-y-3" aria-busy="true">
-      {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className="bz-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
-        >
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <SkBox className="h-5 w-64 max-w-full" />
-            <SkBox className="h-3.5 w-72 max-w-full" />
-          </div>
-          <div className="flex items-center gap-2">
-            <SkBox className="h-11 w-36 sm:h-9" />
-            <SkBox className="h-11 w-11 sm:h-9 sm:w-9" />
-          </div>
-        </div>
-      ))}
+    <div className="bz-card px-5 py-2 sm:px-6" aria-busy="true">
+      <ul className="pn-list">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="pn-list-row flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
+            <div className="min-w-0 basis-full space-y-2.5 sm:flex-1 sm:basis-0">
+              <SkBox className="h-4 w-64 max-w-full" />
+              <SkBox className="h-3.5 w-72 max-w-full" />
+            </div>
+            <SkBox className="h-6 w-20" />
+            <div className="ml-auto flex items-center gap-2">
+              <SkBox className="h-11 w-[132px] rounded-full sm:h-9" />
+              <SkBox className="h-11 w-11 rounded-full sm:h-9 sm:w-9" />
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -761,7 +748,7 @@ function EmptyStart({
         body={
           canWrite
             ? isTr
-              ? 'Anket modülü açıldığında şablonlardan birini seçip başlayabilirsin.'
+              ? 'Anket modülü açıldığında şablonlardan birini seçip başlayabilirsiniz.'
               : 'Once the Surveys module is turned on you can start from a template.'
             : isTr
               ? 'Bu işletmede henüz anket yok.'
@@ -780,24 +767,17 @@ function EmptyStart({
     `${newBase}?template=${id}${businessQuery ? `&${businessQuery}` : ''}`;
 
   return (
-    <section className="bz-card p-5 sm:p-7">
-      <div className="max-w-[640px]">
-        <h2 className="bz-h-tight text-[22px]">
-          {isTr ? 'İlk anketini birkaç tıkla kur' : 'Set up your first survey in a few clicks'}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#525252]">
-          {isTr
-            ? 'Hazır bir şablon seç, istersen sorularını düzenle; QR kodunu indirip masana koy.'
-            : 'Pick a ready-made template, tweak the questions if you like, then download the QR code and place it where customers will see it.'}
-        </p>
-        {sectorLabel && (
-          <p className="mt-3 inline-flex items-center rounded-full border border-pn-line bg-pn-canvas px-3 py-1 text-xs font-medium text-[#525252]">
-            {isTr ? 'Senin için önerilenler' : 'Recommended for you'} · {sectorLabel}
-          </p>
-        )}
-      </div>
+    <section className="bz-card p-5 sm:p-6">
+      <h2 className="pn-card-title text-pn-ink">
+        {isTr ? 'İlk anketinizi bir şablonla kurun' : 'Set up your first survey from a template'}
+      </h2>
+      <p className="mt-1 max-w-[64ch] text-[14px] leading-[1.55] text-[#737373]">
+        {isTr
+          ? `${sectorLabel ? `${sectorLabel} için üç öneri. ` : ''}Soruları dilediğiniz gibi değiştirir, linkini ya da QR kodunu paylaşırsınız.`
+          : `${sectorLabel ? `Three suggestions for ${sectorLabel.toLowerCase()}. ` : ''}Change the questions as you like, then share the link or the QR code.`}
+      </p>
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {suggested.map((template) => {
           const Icon = TEMPLATE_ICONS[template.icon] ?? Sparkles;
           const count = template.questions.length;
@@ -805,20 +785,20 @@ function EmptyStart({
             <li key={template.id}>
               <Link
                 href={withTemplate(template.id)}
-                className="group flex h-full min-h-[44px] flex-col gap-2 rounded-[20px] border border-pn-line bg-white p-4 transition-colors hover:border-pn-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pn-ink"
+                className="group flex h-full min-h-[44px] flex-col gap-2 rounded-[20px] bg-pn-canvas p-5 transition-colors hover:bg-[#EDEDED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pn-ink max-sm:bg-white"
               >
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-pn-accent-soft text-pn-ink"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
                 >
                   <Icon size={18} />
                 </span>
-                <span className="bz-h-tight text-[15px]">{template.title[locale]}</span>
+                <span className="mt-1 text-[16px] font-medium leading-snug text-pn-ink">{template.title[locale]}</span>
                 <span className="text-[13px] leading-snug text-[#525252]">
                   {template.description[locale]}
                 </span>
                 <span className="mt-auto pt-1 text-xs text-[#737373]">
-                  {isTr ? `${count} soru` : `${count} ${count === 1 ? 'question' : 'questions'}`} ·{' '}
+                  {isTr ? `${count} soru` : `${count} ${count === 1 ? 'question' : 'questions'}`},{' '}
                   {formatSurveyDuration(estimateSurveySeconds(count), locale)}
                 </span>
               </Link>
@@ -827,16 +807,15 @@ function EmptyStart({
         })}
       </ul>
 
-      <p className="mt-4">
-        {/* Opens the editor with no questions; "New survey" above opens
-            every template. */}
-        <Link
-          href={withTemplate('blank')}
-          className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#525252] underline underline-offset-4 hover:text-pn-ink"
-        >
+      {/* Every template, or an editor with no questions. */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href={`${newBase}${businessQuery ? `?${businessQuery}` : ''}`} className="bz-btn">
+          {isTr ? 'Bütün şablonlar' : 'All templates'}
+        </Link>
+        <Link href={withTemplate('blank')} className="bz-btn">
           {isTr ? 'Boş anketle başla' : 'Start from blank'}
         </Link>
-      </p>
+      </div>
     </section>
   );
 }

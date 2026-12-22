@@ -72,7 +72,7 @@ export function ReviewSourceSwitch({
             <span className="hidden max-[400px]:inline">{item.short}</span>
             {item.count !== null && item.count !== undefined && (
               <span
-                className={`inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[12px] tabular-nums ${
+                className={`inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[12px] font-medium ${
                   on ? 'bg-white/15 text-white' : 'bg-pn-canvas text-[#525252]'
                 }`}
               >

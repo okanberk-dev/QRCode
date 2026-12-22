@@ -122,7 +122,7 @@ export const SURVEY_TEMPLATES: readonly SurveyTemplate[] = [
     id: 'satisfaction-plus',
     sector: 'all',
     icon: 'Smile',
-    title: { tr: 'Memnuniyet + görüş', en: 'Satisfaction + comments' },
+    title: { tr: 'Memnuniyet ve görüş', en: 'Satisfaction and comments' },
     description: {
       tr: 'Genel puan, öne çıkan konu ve serbest görüş.',
       en: 'Overall rating, what mattered most and a free comment.',
@@ -146,7 +146,7 @@ export const SURVEY_TEMPLATES: readonly SurveyTemplate[] = [
     icon: 'Gauge',
     title: { tr: 'Tavsiye skoru', en: 'Recommend score' },
     description: {
-      tr: 'Tek soruyla müşterinin seni tavsiye etme isteğini öğren.',
+      tr: 'Tek soruyla müşterinin sizi tavsiye etme isteğini öğrenin.',
       en: 'One question to learn how willing customers are to recommend you.',
     },
     defaultTitle: { tr: 'Bizi tavsiye eder misiniz?', en: 'Would you recommend us?' },
@@ -164,7 +164,7 @@ export const SURVEY_TEMPLATES: readonly SurveyTemplate[] = [
     title: { tr: 'Hızlı memnuniyet', en: 'Quick satisfaction' },
     description: {
       tr: 'Tek soruluk yıldız puanı; en hızlı yanıtlanan anket.',
-      en: 'A single star rating — the quickest survey to answer.',
+      en: 'A single star rating, the quickest survey to answer.',
     },
     defaultTitle: { tr: 'Deneyiminizi puanlayın', en: 'Rate your experience' },
     questions: [

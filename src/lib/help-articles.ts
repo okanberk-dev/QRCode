@@ -9,7 +9,7 @@ export { normalizeHelpSearchText } from '@/lib/help-search';
  * Help Center articles (TR + EN) — the static source behind /help.
  *
  * Every statement here describes the product as it works today; each claim
- * was checked against the code (review flow + threshold, QR wizard, inbox,
+ * was checked against the code (review flow + threshold, QR dialog, inbox,
  * notifications, team roles, billing, KVKK tools). When a feature changes,
  * change the article in the same PR.
  *
@@ -72,15 +72,16 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'quick-start': '2026-12-22',
-  'dashboard-tour': '2026-12-02',
+  'dashboard-tour': '2026-12-22',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-22',
   'customer-survey-setup': '2026-12-22',
+  'audit-center': '2026-12-22',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
-  'qr-print-kit': '2026-12-20',
+  'qr-print-kit': '2026-12-22',
   'qr-point-report': '2026-12-20',
   'qr-scan-rate-optimization': '2026-12-22',
   'handle-negative-feedback': '2026-11-29',
@@ -99,6 +100,9 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'kvkk-consent-data': '2026-11-29',
   'security-best-practices': '2026-11-29',
   'incident-response-basics': '2026-11-29',
+  'brand-colors-logo': '2026-12-22',
+  'first-restaurant-setup': '2026-12-22',
+  'qr-platform-table-links': '2026-12-22',
 };
 
 /* ------------------------------------------------------------------ */
@@ -273,7 +277,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '3. QR kodunuzu oluşturun',
             paragraphs: [
-              'Kurulumda gelen ilk QR kodu bütün işletme için geçerlidir. Masaya ya da platforma özel bir kod isterseniz **QR** sayfasında **Yeni QR oluştur** düğmesine basın. Sihirbazda işletmeyi seçer, isterseniz masa etiketi eklersiniz; yüksek puanların varsayılan platforma mı yoksa sizin seçtiğiniz bir platforma mı gideceğini belirler, rengi seçip önizlersiniz. Hazır QR kodunu PNG olarak indirebilir ya da PDF olarak yazdırabilirsiniz; masa kartı ve çıkartma için [baskı kitini](/tr/help/qr-print-kit) kullanın.',
+              'Kurulumda gelen ilk QR kodu bütün işletme için geçerlidir. Masalarınıza ayrı kod isterseniz **QR** sayfasında **QR oluştur** düğmesine basın: tek bir kod için etiketini yazın (Masa 4, Kasa) ya da **Masalar için toplu** sekmesinde ilk ve son masa numarasını girip hepsini birden oluşturun. Rengi seçerken kod yanda çizilir. Hazır kodları [baskı kitiyle](/tr/help/qr-print-kit) masa kartı ve çıkartma olarak yazdırabilir ya da PNG olarak indirebilirsiniz.',
             ],
           },
           {
@@ -335,7 +339,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '3. Create your QR code',
             paragraphs: [
-              'The first QR code from the setup works for the whole business. For a code of its own for a table or a platform, press **Create QR code** on the **QR** page. In the wizard you choose the business, optionally add a table label, decide whether high ratings go to your default platform or to a platform you pick, then choose the colours and preview. Download the finished QR code as a PNG or print it to PDF; for table cards and stickers use the [print kit](/en/help/qr-print-kit).',
+              'The first QR code from the setup works for the whole business. For a code of its own for each table, press **Create QR code** on the **QR** page: type the label of one code (Table 4, Counter), or enter the first and last table number under **A row of tables** and create them all at once. The code is drawn next to the form as you pick its colour. Print the finished codes as table cards and stickers with the [print kit](/en/help/qr-print-kit) or download them as PNG.',
             ],
           },
           {
@@ -396,7 +400,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**İşletme adı:** müşterinin puan ekranında ve size gelen e-postalarda görünür.',
               '**Sayfa adresi:** QR bağlantınızın sonundaki kısa addır (örneğin /r/isletme-adi). Yalnızca küçük harf, rakam ve kısa çizgi kullanılır. Ayrıntılar: [Sayfa adresi ve QR bağlantısı](/tr/help/slug-and-url).',
-              '**Sektör:** panelde önerilen ve QR sihirbazında seçilebilen yorum platformlarını belirler. Örneğin konaklama işletmelerinde Booking.com ve Airbnb, restoranlarda Yemeksepeti ve Getir öne çıkar.',
+              '**Sektör:** panelde önerilen yorum platformlarını belirler. Örneğin konaklama işletmelerinde Booking.com ve Airbnb, restoranlarda Yemeksepeti ve Getir öne çıkar.',
             ],
           },
           {
@@ -426,7 +430,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Sektörü sonradan değiştirebilir miyim?',
-            a: 'Evet. Sektör, önerilen ve QR sihirbazında seçilebilen platformları değiştirir; daha önce kaydettiğiniz bağlantılar silinmez.',
+            a: 'Evet. Sektör, önerilen platformları değiştirir; daha önce kaydettiğiniz bağlantılar silinmez.',
           },
           {
             q: 'Bir işletmeyi tamamen silebilir miyim?',
@@ -456,7 +460,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Business name:** shown on the customer’s rating screen and in the e-mails you receive.',
               '**Page address:** the short name at the end of your QR link (for example /r/your-business). Only lowercase letters, numbers and hyphens are allowed. See [Your page address and QR link](/en/help/slug-and-url).',
-              '**Sector:** decides which review platforms are suggested in the panel and can be chosen in the QR wizard. Hotels, for example, see Booking.com and Airbnb; restaurants see Yemeksepeti and Getir.',
+              '**Sector:** decides which review platforms the panel suggests. Hotels, for example, see Booking.com and Airbnb; restaurants see Yemeksepeti and Getir.',
             ],
           },
           {
@@ -486,7 +490,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Can I change the sector later?',
-            a: 'Yes. The sector changes which platforms are suggested and can be chosen in the QR wizard; links you have already saved are not deleted.',
+            a: 'Yes. The sector changes which platforms are suggested; links you have already saved are not deleted.',
           },
           {
             q: 'Can I delete a business completely?',
@@ -506,12 +510,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Panele ilk girdiğinizde her şeyi aynı anda öğrenmeniz gerekmez. Bu rehber, kenar çubuğundaki sayfaları ve her birinin hangi soruyu yanıtladığını kısaca anlatır.',
         keyInsight:
-          'Günlük iş için **Yorumlar** sayfası yeterlidir; genel tablo için **Panel**, dönemsel değerlendirme için **Analitik** sayfasına bakın.',
+          'Güne **Panel** ile başlayın: sizi bekleyen düşük puanlar ve son 30 gün tek ekranda. Yanıtlamak için **Yorumlar**, bir dönemi değerlendirmek için **Analitik** sayfasını açın.',
         sections: [
           {
             title: 'Özet ve gelen kutusu',
             items: [
-              '**Panel:** seçili işletmenin genel puanı, toplam yorum sayısı, yanıt oranı, yeni müşteriler ve platformlara göre günlük yorum grafiği. Yeterli yorum biriktiğinde son 30 günde öne çıkan konular da burada görünür.',
+              '**Panel:** seçtiğiniz dönemin ortalama puanı, gelen puanlar ve günlük grafiği; yanıtınızı bekleyen düşük puanlar; puanların hangi QR kodundan geldiği ve hangi yorum sayfalarının açıldığı.',
               '**Yorumlar:** QR akışından gelen tüm geri bildirimler. Düşük puanlara yanıt yazdığınız, geri bildirimleri işaretleyip takip ettiğiniz yer burasıdır.',
               '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
             ],
@@ -519,15 +523,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Raporlar ve müşteriler',
             items: [
-              '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puan, yanıt süresi, platform dağılımı ve gün-saat dağılımı. Raporu CSV olarak indirebilirsiniz.',
-              '**Müşteriler:** e-posta veya telefon bırakan müşterilerin listesi ve segmentleri.',
+              '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puanlar, ortalamanın gidişi, yanıt süresi, yoğun saatler ve puan dağılımı. Raporu CSV olarak indirebilirsiniz.',
+              '**Müşteriler:** puan verirken e-posta ya da telefon bırakan müşterileriniz, son yazdıkları ve müşteri grupları (VIP, düzenli, yeni, risk, kayıp).',
               '**Anketler** ve **Denetim Merkezi:** QR ile açılan kısa anketler ve ekibiniz için kontrol listeleri.',
             ],
           },
           {
             title: 'Kurulum sayfaları',
             items: [
-              '**QR:** QR kodlarını oluşturur, PNG olarak indirir ya da PDF olarak yazdırırsınız.',
+              '**QR:** masalar için tek seferde 60’a kadar QR kodu oluşturur, hangisinin puan getirdiğini görür, masa kartı ve çıkartma olarak yazdırırsınız.',
               '**Menü:** QR menü özelliği açıksa dijital menünüzü buradan düzenlersiniz.',
               '**İşletmeler:** işletme ekler, ayarlarını açar ve tüm işletmelerinizin son 30 gününü yan yana görürsünüz.',
               '**Platform bağlantıları:** yorum bağlantılarınızı, yönlendirme eşiğini ve varsayılan platformu yönetirsiniz.',
@@ -565,12 +569,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'You do not need to learn everything on your first visit. This guide briefly explains the pages in the sidebar and the question each one answers.',
         keyInsight:
-          'For daily work the **Reviews** page is enough; open the **Dashboard** for the overall picture and **Analytics** for a review of a period.',
+          'Start the day on the **Dashboard**: the low ratings waiting for you and the last 30 days are on one screen. Open **Reviews** to reply and **Analytics** to look back on a period.',
         sections: [
           {
             title: 'Overview and inbox',
             items: [
-              '**Dashboard:** the selected business’s average rating, total reviews, reply rate, new customers and a daily chart of reviews by platform. Once enough reviews come in, the topics mentioned most in the last 30 days appear here too.',
+              '**Dashboard:** the average rating, incoming ratings and daily chart of the period you pick; the low ratings waiting for your reply; which QR code the ratings came from and which review pages were opened.',
               '**Reviews:** all feedback from your QR flow. This is where you reply to low ratings and flag and follow up on feedback.',
               '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button prepares a short to-do list with the AI analytics module. No Google sign-in is needed.',
             ],
@@ -578,15 +582,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Reports and customers',
             items: [
-              '**Analytics:** ratings, reply time, platform split and day/hour distribution for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
-              '**Customers:** the list and segments of customers who left an e-mail or phone number.',
+              '**Analytics:** ratings, how the average moved, reply time, busy hours and the rating split for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
+              '**Customers:** customers who left an e-mail or phone number with their rating, the last thing they wrote and their group (VIP, regular, new, at risk, lost).',
               '**Surveys** and **Audit Center:** short surveys opened by QR, and checklists for your team.',
             ],
           },
           {
             title: 'Setup pages',
             items: [
-              '**QR:** create QR codes, download them as PNG or print them to PDF.',
+              '**QR:** create up to 60 table codes at once, see which ones bring ratings and print them as table cards or stickers.',
               '**Menu:** edit your digital menu when the QR menu feature is on.',
               '**Locations:** add businesses, open their settings and compare the last 30 days of all your businesses side by side.',
               '**Platform links:** manage your review links, the redirect threshold and the default platform.',
@@ -760,7 +764,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Logo küçük boyutta da okunaklı olsun; şeffaf arka planlı bir dosya daha temiz görünür.',
               'Açık renkleri beyaz zemin üzerinde yazı rengi olarak kullanmayın.',
-              'QR rengi seçerken koyu ön plan ve açık arka plan kullanın; kontrast düşükse sihirbaz sizi uyarır.',
+              'QR rengi seçerken koyu ön plan ve açık arka plan kullanın; kontrast düşükse panel sizi uyarır.',
             ],
           },
         ],
@@ -781,7 +785,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'QR kodunu marka rengimle oluşturabilir miyim?',
-            a: 'Evet. QR sihirbazında 6 hazır renk, marka renginiz veya özel renk seçebilirsiniz. Renkler arasındaki kontrast düşükse sihirbaz uyarır; okunması zor bir QR oluşturulmaz.',
+            a: 'Evet. QR oluştururken 6 hazır renk, işletme renginiz ya da kendi seçeceğiniz bir renk kullanabilirsiniz. İki renk birbirine telefonun okuyamayacağı kadar yakınsa panel uyarır ve o kodu oluşturmaz.',
           },
         ],
       },
@@ -816,7 +820,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Make sure the logo is legible at small sizes; a file with a transparent background looks cleaner.',
               'Do not use light colours as text colours on a white background.',
-              'For QR colours, use a dark foreground on a light background; the wizard warns you when the contrast is too low.',
+              'For QR colours, use a dark foreground on a light background; the panel warns you when the contrast is too low.',
             ],
           },
         ],
@@ -837,7 +841,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Can I create a QR code in my brand colour?',
-            a: 'Yes. In the QR wizard you can choose one of 6 preset colours, your brand colour or a custom colour. If the contrast between the colours is too low, the wizard warns you and does not create a hard-to-scan QR code.',
+            a: 'Yes. When you create a code you can pick one of 6 ready colours, your brand colour or a colour of your own. If the two colours are too close for a phone to read, the panel warns you and does not create the code.',
           },
         ],
       },
@@ -1108,20 +1112,20 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'QR oluştururken masa etiketi ekleyebilir, yüksek puanların gideceği platformu sabitleyebilirsiniz. İki seçimin ne işe yaradığını ve nerede göründüğünü öğrenin.',
       tags: ['masa etiketi', 'platform', 'qr bağlantısı', 'sabit platform', 'parametre'],
       body: {
-        lead: 'QR sihirbazındaki iki isteğe bağlı seçim, aynı işletme için farklı noktalara farklı QR kodları hazırlamanızı sağlar: masa etiketi ve sabit platform.',
+        lead: 'QR oluştururken yapacağınız iki isteğe bağlı seçim, aynı işletmenin farklı noktalarına farklı kodlar hazırlamanızı sağlar: masa etiketi ve açılacak yorum sayfası.',
         keyInsight:
           'Masa etiketi geri bildirimin hangi noktadan geldiğini gösterir; sabit platform ise eşik ve üzerinde puan veren müşterinin hangi yorum sayfasına gideceğini belirler.',
         sections: [
           {
             title: 'Masa etiketi',
             paragraphs: [
-              '**Masa numarası** alanına en fazla 20 karakter yazabilirsiniz; harf, rakam, kısa çizgi ve alt çizgi kullanılır (örneğin A1, BAHCE-3). Etiket, düşük puan e-postasında ve CSV dışa aktarımındaki “QR etiketi” sütununda görünür. Yalnızca masa için değil, bir alan ya da nokta için de kullanabilirsiniz (örneğin PAKET, KASA).',
+              '**Etiket** alanına kodun duracağı yeri en fazla 20 karakterle yazın: Masa 4, Bahçe 3, Kasa, Paket. Harf, rakam, boşluk, kısa çizgi ve alt çizgi kullanabilirsiniz. Etiket yorumun yanında, düşük puan e-postasında, QR sayfasındaki sayılarda ve CSV dosyasındaki “QR etiketi” sütununda görünür. Boş bırakırsanız kod işletmenin genel kodu olur.',
             ],
           },
           {
             title: 'Platform seçimi',
             paragraphs: [
-              '**Varsayılan platforma gönder** seçeneği, işletme ayarlarındaki varsayılan platformu kullanır. **Belirli bir platforma sabitle** seçeneğinde, bu QR kodunu okutan ve eşik ve üzerinde puan veren müşteri yalnızca seçtiğiniz platformun yorum sayfasına gider. Listede, bağlantısını eklediğiniz ve sektörünüze uyan platformlar görünür.',
+              '**Yüksek puanda açılacak yorum sayfası** alanında **İşletmenin varsayılanı** seçiliyse kod, Platform bağlantıları sayfasındaki varsayılanınızı izler. Başka bir platform seçerseniz bu kodu okutan ve eşik ve üzerinde puan veren müşteriye o platformun yorum sayfası açılır. Listede yalnız bağlantısını eklediğiniz platformlar görünür; tek bağlantınız varsa alan hiç çıkmaz.',
             ],
           },
           {
@@ -1133,7 +1137,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Bağlantının yapısı',
             paragraphs: [
-              'Sihirbazın oluşturduğu bağlantı şu biçimdedir: /r/sayfa-adresi?source=qr&table=A1&platform=yemeksepeti. Bağlantıyı elle düzenlemeniz gerekmez; sihirbaz sizin için oluşturur.',
+              'Kodun içindeki bağlantı şu biçimdedir: /r/sayfa-adresi?source=qr&table=A1&platform=yemeksepeti. Bağlantıyı elle yazmanız gerekmez, panel oluşturur.',
             ],
           },
         ],
@@ -1146,7 +1150,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Masa etiketi gelen kutusunda görünüyor mu?',
-            a: 'Hayır. Masa etiketi düşük puan e-postasında ve CSV dışa aktarımında görünür; gelen kutusunda ve analitikte ayrı bir kırılım olarak gösterilmez.',
+            a: 'Evet. Yorumun yanında hangi masadan geldiği yazar. Hangi masanın kaç kez okutulduğunu ve kaç puan getirdiğini de QR sayfasında görürsünüz.',
           },
           {
             q: 'Sabitlenmiş platformun bağlantısı bozulursa ne olur?',
@@ -1165,20 +1169,20 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'When creating a QR code you can add a table label and pin the platform that high ratings go to. Learn what each choice does and where it shows up.',
       tags: ['table label', 'platform', 'qr link', 'pinned platform', 'parameter'],
       body: {
-        lead: 'Two optional choices in the QR wizard let you prepare different QR codes for different spots in the same business: the table label and the pinned platform.',
+        lead: 'Two optional choices when you create a QR code let you prepare different codes for different spots of the same business: the table label and the review page it opens.',
         keyInsight:
           'The table label shows where feedback came from; the pinned platform decides which review page customers who rate at or above your threshold are sent to.',
         sections: [
           {
             title: 'Table label',
             paragraphs: [
-              'The **Table number** field takes up to 20 characters: letters, numbers, hyphens and underscores (for example A1, PATIO-3). The label appears in the low-rating e-mail and in the “QR etiketi” (QR label) column of the CSV export. You can use it for an area or a spot as well as a table (for example DELIVERY, TILL).',
+              'In the **Label** field, write where the code will stand in up to 20 characters: Table 4, Patio 3, Counter, Takeaway. Letters, numbers, spaces, hyphens and underscores work. The label shows next to the review, in the low-rating e-mail, in the numbers on the QR page and in the “QR etiketi” (QR label) column of the CSV file. Left empty, it is the general code of the business.',
             ],
           },
           {
             title: 'Platform choice',
             paragraphs: [
-              '**Use default platform** uses the default platform from your business settings. With **Pin to specific platform**, a customer who scans this QR code and rates at or above your threshold is sent only to the review page of the platform you choose. The list shows platforms whose link you have added and that suit your sector.',
+              'With **Business default** under **Review page a high rating opens**, the code follows the default you set on the Platform links page. If you pick another platform, customers who scan this code and rate at or above your threshold get that platform’s review page. The list shows only platforms whose link you have added; with a single link the field does not appear.',
             ],
           },
           {
@@ -1190,7 +1194,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'What the link looks like',
             paragraphs: [
-              'The link the wizard builds looks like this: /r/your-page-address?source=qr&table=A1&platform=yemeksepeti. You do not need to edit it by hand; the wizard builds it for you.',
+              'The link inside the code looks like this: /r/your-page-address?source=qr&table=A1&platform=yemeksepeti. You never write it by hand, the panel builds it.',
             ],
           },
         ],
@@ -1203,7 +1207,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Does the table label show in the inbox?',
-            a: 'No. The table label appears in the low-rating e-mail and the CSV export; the inbox and analytics do not break results down by it.',
+            a: 'Yes. The table is named next to the review. How often each table was scanned and how many ratings it brought is on the QR page.',
           },
           {
             q: 'What if the pinned platform’s link breaks?',
@@ -1220,107 +1224,121 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
 
   ...pair('qr-codes', 30, 'bulk-qr-generation', {
     tr: {
-      title: 'Çok masalı işletmede QR kodlarını planlama',
+      title: 'Bütün masaların QR kodlarını tek seferde oluşturma',
       excerpt:
-        'Panelde QR kodları tek tek oluşturulur; toplu üretim yoktur. Çok sayıda masa veya şube için etiket düzeni, oluşturma sırası ve baskı kontrolü nasıl planlanır?',
-      tags: ['çok masa', 'toplu qr', 'şube', 'baskı', 'masa etiketi'],
+        'İlk ve son masa numarasını yazın, 60 masaya kadar QR kodlarını birlikte oluşturun ve masa kartı olarak yazdırın. Etiket düzeni, şubeler ve baskı kontrolü.',
+      tags: ['toplu qr', 'çok masa', 'masa kartı', 'şube', 'baskı', 'masa etiketi'],
       body: {
-        lead: 'Çok sayıda masası ya da birden çok şubesi olan işletmelerde QR kodlarını hazırlamak, baştan bir düzen kurulduğunda kolaylaşır. Bu rehber, hata payını azaltan bir çalışma sırası önerir.',
+        lead: 'QR sayfasındaki **Masalar için toplu** sekmesi, bir seferde 60 masaya kadar kod oluşturur. Kodlar aynı ekrandan masa kartı ya da çıkartma olarak yazdırılır; her kartın üstünde masasının adı yazar.',
         keyInsight:
-          'Panelde her QR kodu sihirbazla tek tek oluşturulur; önce etiket listesini yazın, sonra QR kodlarını sırayla oluşturup her birini telefonla deneyin.',
+          'Her masanın kendi kodu olursa hangi masadan kaç puan geldiğini ve düşük puanın nereden geldiğini görürsünüz.',
         sections: [
           {
-            title: 'Önce etiket listesi',
-            paragraphs: [
-              'Masa numaralarını baskıdan önce bir listede netleştirin. Salon, bahçe veya kat gibi alanları bir önekle ayırın (S1, S2, B1). Etiketler en fazla 20 karakterdir ve yalnızca harf, rakam, kısa çizgi ve alt çizgi içerir.',
+            title: '1. Kodları oluşturun',
+            ordered: true,
+            items: [
+              '**QR** sayfasında **QR oluştur** düğmesine basın ve **Masalar için toplu** sekmesini açın.',
+              '**Ad**, **İlk** ve **Son** alanlarını doldurun. Masa, 1 ve 20 yazarsanız Masa 1 ile Masa 20 arasında 20 kod oluşur; Teras, 1 ve 6 yazarsanız terasın altı kodu oluşur.',
+              'Rengi seçin ve kodları oluşturun. Listenizde zaten bulunan masalar atlanır, onların kodu ve rengi değişmez.',
             ],
           },
           {
-            title: 'QR kodlarını oluşturma',
+            title: '2. Hepsini yazdırın',
             paragraphs: [
-              'Listedeki her masa için **QR** sayfasında **Yeni QR oluştur** ile bir QR kodu hazırlayın ve masa etiketini girin. Oluşturduğunuz QR kodları sayfada listelenir; her birini PNG olarak indirebilir ya da [baskı kitiyle](/tr/help/qr-print-kit) masa kartı ve çıkartma olarak yazdırabilirsiniz. Panelde toplu üretim veya toplu indirme yoktur.',
+              '**Hepsini yazdır** düğmesi [baskı kitini](/tr/help/qr-print-kit) bütün kodlarla açar. Masa üçgeni, A6 masa kartı, çıkartma ya da adisyon kabı kartı seçin; her koddan bir adet basılır ve kaç A4 sayfa çıkacağı yazar. Basmak istemediğiniz masaların işaretini kaldırabilirsiniz. Yazdırma penceresindeki “PDF olarak kaydet” matbaaya gönderebileceğiniz bir dosya verir.',
+            ],
+          },
+          {
+            title: 'Alanları ayrı adlandırın',
+            paragraphs: [
+              'Salon, bahçe ve teras için ayrı ad kullanın (Bahçe 1, Teras 1). QR sayfasındaki sayılar böylece bölüm bölüm okunur. Bir etiket, numarasıyla birlikte en fazla 20 karakterdir.',
             ],
           },
           {
             title: 'Şubeler',
             paragraphs: [
-              'Her şube ayrı bir işletmedir; kendi sayfa adresi ve kendi QR kodları vardır. Bir şubenin QR kodunu başka bir şubede kullanmayın, yoksa geri bildirim yanlış işletmeye düşer.',
-            ],
-          },
-          {
-            title: 'Baskı kontrolü',
-            paragraphs: [
-              'Matbaaya göndermeden önce birkaç QR kodunu rastgele seçip telefonla okutun; doğru işletmenin açıldığını kontrol edin.',
+              'Her şube ayrı bir işletmedir; kendi sayfa adresi ve kendi kodları vardır. Bir şubenin kodunu başka bir şubede kullanmayın, yoksa geri bildirim yanlış işletmeye düşer.',
             ],
           },
         ],
         checklist: [
-          'Etiket listesi yazıldı.',
-          'Her QR kodu doğru işletmede oluşturuldu.',
-          'Her masa için doğru etiket girildi.',
-          'Rastgele seçilen QR kodları telefonla denendi.',
+          'Masa numaraları salondakiyle aynı.',
+          'Kodlar doğru işletmede oluşturuldu.',
+          'Kartlar A4 kâğıda, %100 ölçekte basıldı.',
+          'Kartlardan birkaçı masasında telefonla denendi.',
         ],
         faq: [
           {
-            q: 'Toplu QR üretme veya indirme var mı?',
-            a: 'Hayır. QR kodları panelde tek tek oluşturulur, indirilir veya yazdırılır.',
+            q: '60 masadan fazlası için ne yapmalıyım?',
+            a: 'İkinci turda kalan numaraları girin: önce 1 ile 60, sonra 61 ile 90 gibi.',
+          },
+          {
+            q: 'Sonradan masa eklersem baştan mı oluşturmalıyım?',
+            a: 'Hayır. Yalnız yeni numaraları girin ya da bütün aralığı yazın; var olan masalar atlanır ve basılı kartlarınız çalışmaya devam eder.',
           },
           {
             q: 'Eski bir şubenin QR kodlarını yeni şubede kullanabilir miyim?',
-            a: 'Hayır. QR kodu belirli bir işletmenin sayfasını açar; yeni şube için yeni QR kodları oluşturun.',
+            a: 'Hayır. QR kodu belirli bir işletmenin sayfasını açar; yeni şube için yeni kodlar oluşturun.',
           },
         ],
       },
     },
     en: {
-      title: 'Planning QR codes for a business with many tables',
+      title: 'Creating the QR codes of all your tables at once',
       excerpt:
-        'QR codes are created one by one in the panel; there is no bulk generation. How to plan labels, the order of work and print checks for many tables or branches.',
-      tags: ['many tables', 'bulk qr', 'branches', 'printing', 'table label'],
+        'Enter the first and last table number, create up to 60 QR codes together and print them as table cards. Naming areas, branches and checking the prints.',
+      tags: ['bulk qr', 'many tables', 'table cards', 'branches', 'printing', 'table label'],
       body: {
-        lead: 'For businesses with many tables or several branches, preparing QR codes gets easier when you set up an order first. This guide suggests a way of working that keeps mistakes down.',
+        lead: 'The **A row of tables** tab on the QR page creates codes for up to 60 tables in one go. You print them from the same screen as table cards or stickers, and every card carries the name of its table.',
         keyInsight:
-          'In the panel, each QR code is created one at a time in the wizard; write your label list first, then create the QR codes in order and test each one on a phone.',
+          'When every table has its own code, you see how many ratings each table brings and where a low rating came from.',
         sections: [
           {
-            title: 'Start with a label list',
-            paragraphs: [
-              'Settle the table numbers in a list before printing. Separate areas such as the dining room, garden or floor with a prefix (D1, D2, G1). Labels are up to 20 characters and contain only letters, numbers, hyphens and underscores.',
+            title: '1. Create the codes',
+            ordered: true,
+            items: [
+              'On the **QR** page press **Create QR code** and open the **A row of tables** tab.',
+              'Fill in **Name**, **First** and **Last**. Table, 1 and 20 makes 20 codes from Table 1 to Table 20; Terrace, 1 and 6 makes the six codes of the terrace.',
+              'Pick the colour and create the codes. Tables that are already in your list are skipped; their code and colour stay the same.',
             ],
           },
           {
-            title: 'Creating the QR codes',
+            title: '2. Print them all',
             paragraphs: [
-              'For each table on the list, press **Create QR code** on the **QR** page and enter the table label. The QR codes you create are listed on the page; download each one as a PNG or print it as table cards and stickers with the [print kit](/en/help/qr-print-kit). The panel has no bulk generation or bulk download.',
+              '**Print all** opens the [print kit](/en/help/qr-print-kit) with every code. Choose the table tent, the A6 table card, the sticker or the check presenter card; one of each code is printed and the number of A4 sheets is shown. Untick the tables you do not want to print. “Save as PDF” in the print dialog gives you a file for a print shop.',
+            ],
+          },
+          {
+            title: 'Name your areas separately',
+            paragraphs: [
+              'Use separate names for the dining room, the garden and the terrace (Garden 1, Terrace 1), so the numbers on the QR page read area by area. A label, its number included, can be up to 20 characters.',
             ],
           },
           {
             title: 'Branches',
             paragraphs: [
-              'Each branch is a separate business with its own page address and its own QR codes. Do not use one branch’s QR code at another branch, or the feedback will land in the wrong business.',
-            ],
-          },
-          {
-            title: 'Print check',
-            paragraphs: [
-              'Before sending files to the printer, pick a few QR codes at random and scan them with a phone to check that the right business opens.',
+              'Each branch is a separate business with its own page address and its own codes. Do not use one branch’s code at another branch, or the feedback will land in the wrong business.',
             ],
           },
         ],
         checklist: [
-          'The label list is written.',
-          'Each QR code was created in the right business.',
-          'Each table has the right label.',
-          'Randomly chosen QR codes were tested on a phone.',
+          'The table numbers match the ones in the room.',
+          'The codes were created in the right business.',
+          'The cards were printed on A4 at 100 % scale.',
+          'A few cards were tested with a phone at their tables.',
         ],
         faq: [
           {
-            q: 'Can I generate or download QR codes in bulk?',
-            a: 'No. QR codes are created, downloaded or printed one at a time in the panel.',
+            q: 'What if I have more than 60 tables?',
+            a: 'Enter the remaining numbers in a second round: 1 to 60 first, then 61 to 90.',
+          },
+          {
+            q: 'Do I start over when I add tables later?',
+            a: 'No. Enter only the new numbers, or the whole range: tables you already have are skipped and your printed cards keep working.',
           },
           {
             q: 'Can I reuse an old branch’s QR codes at a new branch?',
-            a: 'No. A QR code opens one specific business’s page; create new QR codes for the new branch.',
+            a: 'No. A QR code opens one specific business’s page; create new codes for the new branch.',
           },
         ],
       },
@@ -2284,9 +2302,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Neler dışa aktarılabilir?',
             items: [
-              '**Yorumlar sayfası (Dışa aktar):** tarih, puan, KVKK onayı, platform, kaynak, yorum, işletme ve masa etiketi; seçili işletme, tarih, puan ve platform seçimlerine göre.',
-              '**Analitik sayfası (Rapor indir):** seçili dönemdeki her geri bildirim için puan, yorum, yanıt durumu ve yanıt süresi; KVKK onayı veren müşterilerin e-posta adresi ya da telefonu da yer alır.',
-              '**Müşteriler sayfası (CSV indir):** iletişim bilgisi bırakan müşterilerin listesi.',
+              '**Yorumlar sayfası (Tabloyu indir):** tarih, puan, KVKK onayı, platform, kaynak, yorum, işletme ve masa etiketi; seçili işletme, tarih, puan ve platform seçimlerine göre.',
+              '**Analitik sayfası (Raporu indir):** seçili dönemdeki her geri bildirim için puan, yorum, yanıt durumu ve yanıt süresi; KVKK onayı veren müşterilerin e-posta adresi ya da telefonu da yer alır.',
+              '**Müşteriler sayfası (Tabloyu indir):** ekrandaki müşterilerin adı, iletişim bilgisi, grubu, puan sayısı, ortalaması ve son yazdığı.',
               '**Anket ve denetim yanıtları:** her anketin ve denetimin kendi sayfasından.',
             ],
           },
@@ -2341,9 +2359,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'What can be exported?',
             items: [
-              '**Reviews page (Export):** date, rating, KVKK consent, platform, source, comment, business and table label, following the business, date, rating and platform you have selected.',
-              '**Analytics page (Export report):** rating, comment, reply status and reply time for each piece of feedback in the selected period, plus the e-mail address or phone number of customers who gave KVKK consent.',
-              '**Customers page (Export CSV):** the list of customers who left contact details.',
+              '**Reviews page (Download table):** date, rating, KVKK consent, platform, source, comment, business and table label, following the business, date, rating and platform you have selected.',
+              '**Analytics page (Download report):** rating, comment, reply status and reply time for each piece of feedback in the selected period, plus the e-mail address or phone number of customers who gave KVKK consent.',
+              '**Customers page (Download table):** the customers on screen with their name, contact details, group, number of ratings, average and last comment.',
               '**Survey and audit responses:** from each survey’s and audit’s own page.',
             ],
           },
@@ -4594,7 +4612,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'QR kodunu PNG olarak indirip bir matbaaya göndermek zorunda değilsiniz. Panelin baskı kiti aynı kodu dört biçimde A4 kâğıda dizer; ev ya da ofis yazıcısıyla basar veya PDF olarak kaydedersiniz.',
         keyInsight:
-          '**QR kodları** sayfasında kodun kartındaki **Masa kartı ve çıkartma** düğmesine basın, biçimi seçin, **Yazdır**’a dokunun.',
+          '**QR kodları** sayfasında bir kodun yanındaki **Yazdır** düğmesine ya da üstteki **Hepsini yazdır** düğmesine basın, biçimi seçin, yazdırın.',
         sections: [
           {
             title: 'Dört biçim',
@@ -4609,7 +4627,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Adım adım',
             ordered: true,
             items: [
-              '**QR kodları** sayfasında yazdırmak istediğiniz kodun kartında **Masa kartı ve çıkartma**’ya dokunun.',
+              '**QR kodları** sayfasında kodun satırındaki **Yazdır** düğmesine basın. Bütün masaları birlikte basmak için sayfanın üstündeki **Hepsini yazdır** düğmesini kullanın; basmak istemediğiniz kodların işaretini kaldırabilirsiniz.',
               'Biçimi seçin; başlığı ve alt satırı isterseniz değiştirin.',
               'Masa üçgeni ya da masa kartında isterseniz **Menü QR’ı** ve **Wi-Fi QR’ı** ekleyin.',
               '**Yazdır**’a basın. Yazdırma penceresinde kâğıt A4, ölçek %100 olsun; dosya almak için **PDF olarak kaydet**’i seçin.',
@@ -4643,7 +4661,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Kitten yazdırınca kurulum listesindeki adım tamamlanır mı?',
-            a: 'Evet. Panel ana sayfasındaki kurulum listesinde “QR kartını yazdır veya paylaş” adımı, kitin yazdırma penceresi kapandıktan sonra tamamlanmış görünür.',
+            a: 'Evet. Panel ana sayfasındaki kurulum listesinde “QR kartınızı yazdırın veya paylaşın” adımı, kitin yazdırma penceresi kapandıktan sonra tamamlanmış görünür.',
           },
           {
             q: 'Wi-Fi şifremi değiştirirsem ne olur?',
@@ -4662,7 +4680,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'You don’t have to download a PNG and send it to a print shop. The panel’s print kit lays out the same code in four formats on A4 paper; print it on a home or office printer or save it as a PDF.',
         keyInsight:
-          'On the **QR codes** page, press **Table cards and stickers** on the code’s card, pick a format and tap **Print**.',
+          'On the **QR codes** page press **Print** next to a code, or **Print all** at the top, pick a format and print.',
         sections: [
           {
             title: 'Four formats',
@@ -4677,7 +4695,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Step by step',
             ordered: true,
             items: [
-              'On the **QR codes** page, tap **Table cards and stickers** on the card of the code you want to print.',
+              'On the **QR codes** page press **Print** in the row of the code. To print every table together use **Print all** at the top of the page; you can untick the codes you do not want.',
               'Pick a format; change the headline and the second line if you like.',
               'On a table tent or table card, add the **menu QR** and the **Wi-Fi QR** if you want.',
               'Press **Print**. In the print dialog use A4 paper at 100 % scale; choose **Save as PDF** for a file.',
@@ -5510,6 +5528,161 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Can I stop a survey?',
             a: 'Yes. When you press **Unpublish**, the link stops taking answers and the responses you collected stay in the panel.',
+          },
+        ],
+      },
+    },
+  }),
+
+  ...pair('team-roles', 70, 'audit-center', {
+    tr: {
+      title: 'Denetim Merkezi: kontrol listesi ve ekip testi',
+      excerpt:
+        'Hazır şablondan ya da sıfırdan kontrol listesi veya test hazırlayın, linkini ekibinize gönderin; yanıtları, puanı ve aksayan maddeleri panelde görün.',
+      tags: ['denetim', 'kontrol listesi', 'checklist', 'hijyen', 'açılış listesi', 'personel testi', 'eğitim', 'şube'],
+      body: {
+        lead: 'Denetim Merkezi, işletme içindeki işleri düzenli kontrol etmek içindir: mutfak açılış listesi, haftalık temizlik, vitrin düzeni ya da yeni personelin bilgi testi. Listeyi siz hazırlarsınız, ekibiniz linke dokunup telefonundan doldurur, sonuç puanıyla birlikte panele gelir. Müşterileriniz bu formları görmez.',
+        keyInsight:
+          'En hızlı yol **Denetim Merkezi → Hazır şablonlar**: sektörünüze uygun listede **Kullan**’a basın, linki kopyalayıp ekibinize gönderin.',
+        sections: [
+          {
+            title: 'Hazır şablonla başlamak',
+            ordered: true,
+            items: [
+              'Panelde **Denetim Merkezi**’ni açın. Henüz denetiminiz yoksa hazır şablonlar karşınıza gelir; tür ve sektöre göre süzebilirsiniz.',
+              '**Önizle** ile maddelere bakın. Olduğu gibi kullanacaksanız **Kullan**’a basın: denetim yayına girer ve linki hazır olur.',
+              'Maddeleri değiştirmek isterseniz önizlemede **Kopyala ve düzenle**’yi seçin; kendi listeniz olarak kaydedilir, şablon değişmez.',
+            ],
+          },
+          {
+            title: 'Kendi listenizi hazırlamak',
+            paragraphs: [
+              '**Yeni denetim** üç adımdır: tür ve ad, maddeler, yayınlama. **Kontrol listesi** “yapıldı mı?” sorularıyla, **Test** doğru cevabı olan sorularla başlar; ikisini aynı denetimde karıştırabilirsiniz.',
+              'Altı madde tipi vardır: Evet/Hayır, 1-5 puan, seçim, çoklu seçim, not ve fotoğraf. Fotoğraf ve not maddeleri kanıt içindir; puana ancak yanıtı açıp siz puan verirseniz katılır.',
+              'İsterseniz geçme puanı koyarsınız; altında kalan yanıtlar **Kaldı** diye işaretlenir.',
+            ],
+          },
+          {
+            title: 'Linki paylaşmak',
+            items: [
+              '**Sürekli link**: açan herkes istediği kadar doldurur. Her gün doldurulan açılış listesi için uygundur; linki mutfak tabletine kaydedebilirsiniz.',
+              '**Tek seferlik link**: ilk yanıttan sonra kapanır. Her aday ya da her şube için ayrı link vermek istediğinizde kullanın.',
+              'Linke ad verirseniz (örneğin “Mutfak tableti”) hangisinin kime ait olduğunu karıştırmazsınız; bu adı yalnız siz görürsünüz.',
+              'Linki kapattığınızda artık açılmaz, topladığınız yanıtlar kalır.',
+            ],
+          },
+          {
+            title: 'Sonuçları okumak',
+            paragraphs: [
+              '**Sonuçlar** sayfasında yanıt sayısı, ortalama puan, geçme oranı ve en çok aksayan maddeler görünür. Bir yanıtı açınca her maddeye verilen cevabı ve yüklenen fotoğrafları görür, not düşebilirsiniz.',
+              'Yanıtlar ada ya da e-postaya göre aranır ve tablo (CSV) olarak indirilir.',
+            ],
+          },
+          {
+            title: 'Yanıt aldıktan sonra değişiklik yapmak',
+            paragraphs: [
+              'Yanıtlanmış maddelerin tipi ve doğru cevabı kilitlenir, böylece eski puanlar bozulmaz; metni değiştirebilir, yeni madde ekleyebilirsiniz. Bambaşka bir liste gerekiyorsa denetimi kopyalayıp kopyayı düzenleyin.',
+            ],
+          },
+        ],
+        checklist: [
+          'Listeyi önce kendi telefonunuzda baştan sona doldurdunuz.',
+          'Her madde tek bir şeyi soruyor.',
+          'Sürekli mi tek seferlik mi link gerektiğine karar verdiniz.',
+          'Sonuçlara kimin, hangi gün bakacağı belli.',
+        ],
+        faq: [
+          {
+            q: 'Ekibimin panele girmesi gerekir mi?',
+            a: 'Hayır. Linki açan kişi hesap açmadan telefonundan doldurur. Kişisel veri onayı gerekir, adını yazması isteğe bağlıdır.',
+          },
+          {
+            q: 'Testi dolduran kişi puanını görür mü?',
+            a: 'Hayır. Puan ve doğru cevaplar yalnız sizin panelinizde görünür.',
+          },
+          {
+            q: 'Denetim yanıtları müşterilere ya da Google’a yansır mı?',
+            a: 'Hayır. Denetimler işletme içidir; yorumlardan, puanlardan ve yorum platformlarından tamamen ayrıdır.',
+          },
+          {
+            q: 'Denetimi silersem yanıtlar ne olur?',
+            a: 'Yanıt almış bir denetim silinmez, arşivlenir: linkleri kapanır, yanıtlar **Arşivlenenler** altında durur.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Audit Center: checklists and team tests',
+      excerpt:
+        'Prepare a checklist or test from a template or from scratch, send its link to your team and see answers, scores and weak spots in the panel.',
+      tags: ['audit', 'checklist', 'hygiene', 'opening checklist', 'staff test', 'training', 'branch'],
+      body: {
+        lead: 'The Audit Center is for checking work inside your business on a schedule: the kitchen opening list, the weekly deep clean, the shop window, or a knowledge test for new staff. You prepare the list, your team fills it in on a phone through a link, and the result comes back to the panel with a score. Your customers never see these forms.',
+        keyInsight:
+          'The fastest way is **Audit Center → Ready-made templates**: press **Use** on a list that fits your sector, copy the link and send it to your team.',
+        sections: [
+          {
+            title: 'Starting from a template',
+            ordered: true,
+            items: [
+              'Open **Audit Center** in the panel. If you have no audits yet, the ready-made templates open first; filter them by type and sector.',
+              'Look at the items with **Preview**. To use the list as it is, press **Use**: the audit goes live and its link is ready.',
+              'To change the items, choose **Copy and edit** in the preview; it is saved as your own list and the template stays the same.',
+            ],
+          },
+          {
+            title: 'Preparing your own list',
+            paragraphs: [
+              '**New audit** has three steps: type and name, items, publishing. A **Checklist** starts with “was it done?” questions, a **Test** with questions that have a right answer; you can mix both in one audit.',
+              'There are six item types: Yes/No, 1-5 rating, choice, multiple choice, note and photo. Photo and note items are evidence; they count towards the score only when you open the response and score them yourself.',
+              'You can set a pass mark; answers below it are marked **Failed**.',
+            ],
+          },
+          {
+            title: 'Sharing the link',
+            items: [
+              '**Reusable link**: anyone who opens it can fill it in as often as they like. It suits a daily opening list; save the link on the kitchen tablet.',
+              '**One-time link**: closes after the first response. Use it when every candidate or branch should get its own link.',
+              'Give a link a name (for example “Kitchen tablet”) and you will not mix up which one belongs to whom; only you see this name.',
+              'When you close a link it no longer opens; the responses you collected stay.',
+            ],
+          },
+          {
+            title: 'Reading the results',
+            paragraphs: [
+              'The **Results** page shows the number of responses, the average score, the pass rate and the items that fail most often. Open a response to see the answer to every item and the uploaded photos, and to add a note.',
+              'Responses can be searched by name or e-mail and downloaded as a table (CSV).',
+            ],
+          },
+          {
+            title: 'Changing an audit that has responses',
+            paragraphs: [
+              'The type and the right answer of an item that has been answered are locked so earlier scores stay correct; you can change its wording and add new items. If you need a very different list, duplicate the audit and edit the copy.',
+            ],
+          },
+        ],
+        checklist: [
+          'You filled in the list from start to finish on your own phone first.',
+          'Every item asks about one thing only.',
+          'You decided whether the link should be reusable or one-time.',
+          'It is clear who looks at the results, and on which day.',
+        ],
+        faq: [
+          {
+            q: 'Does my team need access to the panel?',
+            a: 'No. Whoever opens the link fills it in on their phone without an account. Consent to the use of their data is required, writing their name is optional.',
+          },
+          {
+            q: 'Does the person taking a test see their score?',
+            a: 'No. The score and the right answers are visible only in your panel.',
+          },
+          {
+            q: 'Do audit answers reach customers or Google?',
+            a: 'No. Audits are internal to your business and completely separate from reviews, ratings and review platforms.',
+          },
+          {
+            q: 'What happens to the responses if I delete an audit?',
+            a: 'An audit with responses is archived instead of deleted: its links close and the responses stay under **Archived**.',
           },
         ],
       },

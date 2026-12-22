@@ -28,7 +28,7 @@ type Copy = { tr: string; en: string };
 
 const KNOWN: Record<string, Copy> = {
   forbidden_role: {
-    tr: 'Bu işlem için yetkin yok (yalnızca görüntüleme).',
+    tr: 'Bu işlem için yetkiniz yok (yalnızca görüntüleme).',
     en: "You don't have permission for this (view-only).",
   },
   MENU_MODULE_DISABLED: {
@@ -36,19 +36,19 @@ const KNOWN: Record<string, Copy> = {
     en: 'Menu editing is turned off for this business.',
   },
   MENU_EMPTY: {
-    tr: 'Yayına almak için en az bir ürün ekle.',
+    tr: 'Yayına almak için en az bir ürün ekleyin.',
     en: 'Add at least one item to publish.',
   },
   CATEGORY_NOT_EMPTY: {
-    tr: 'Bu kategoride ürün var. Kategoriyi ürünleriyle birlikte silebilir ya da önce ürünleri başka kategoriye taşıyabilirsin.',
+    tr: 'Bu kategoride ürün var. Kategoriyi ürünleriyle birlikte silebilir ya da önce ürünleri başka kategoriye taşıyabilirsiniz.',
     en: 'This category has items. Delete it together with its items, or move the items to another category first.',
   },
   IMAGE_TOO_LARGE: {
-    tr: 'Fotoğraf çok büyük. Daha küçük bir fotoğraf dene.',
+    tr: 'Fotoğraf çok büyük. Daha küçük bir fotoğraf deneyin.',
     en: 'The photo is too large. Try a smaller one.',
   },
   IMAGE_UNPROCESSABLE: {
-    tr: 'Bu fotoğraf işlenemedi. Başka bir fotoğraf dene.',
+    tr: 'Bu fotoğraf işlenemedi. Başka bir fotoğraf deneyin.',
     en: "This photo couldn't be processed. Try another.",
   },
   // `POST …/menu/restore` (undo of a delete): the 30-minute window has passed
@@ -58,22 +58,22 @@ const KNOWN: Record<string, Copy> = {
     en: 'This can no longer be undone.',
   },
   CATEGORY_DELETED: {
-    tr: 'Ürünün kategorisi silinmiş. Önce kategoriyi geri al.',
+    tr: 'Ürünün kategorisi silinmiş. Önce kategoriyi geri alın.',
     en: "This item's category was deleted. Restore the category first.",
   },
   // `PATCH …/theme`: the stored menu theme moved to another family since the
   // Studio loaded (an admin, another tab), so the design no longer fits it.
   // `POST …/menu/import` ("Fotoğraftan menü"): reading menu photos / a PDF.
   IMPORT_NO_FILES: {
-    tr: 'Menünün fotoğrafını ya da PDF dosyasını seç.',
+    tr: 'Menünüzün fotoğrafını ya da PDF dosyasını seçin.',
     en: 'Choose a photo or a PDF of your menu.',
   },
   IMPORT_TOO_MANY_FILES: {
-    tr: 'En çok 4 fotoğraf ya da tek bir PDF seçebilirsin.',
+    tr: 'En çok 4 fotoğraf ya da tek bir PDF seçebilirsiniz.',
     en: 'Choose up to 4 photos or a single PDF.',
   },
   IMPORT_FILE_TYPE: {
-    tr: 'Bu dosya açılamadı. JPEG, PNG ya da PDF dene.',
+    tr: 'Bu dosya açılamadı. JPEG, PNG ya da PDF deneyin.',
     en: "This file couldn't be opened. Try a JPEG, PNG or PDF.",
   },
   IMPORT_FILE_TOO_LARGE: {
@@ -81,15 +81,15 @@ const KNOWN: Record<string, Copy> = {
     en: 'The file is too large. The limit is 8 MB per photo and 10 MB for a PDF.',
   },
   IMPORT_PDF_TOO_LONG: {
-    tr: 'PDF en çok 8 sayfa olabilir. Menünün sayfalarını birkaç seferde okut.',
+    tr: 'PDF en çok 8 sayfa olabilir. Menünün sayfalarını birkaç seferde okutun.',
     en: 'The PDF can have at most 8 pages. Read the menu in parts.',
   },
   IMPORT_UNREADABLE: {
-    tr: 'Menü okunamadı. Daha net, karşıdan ve iyi ışıkta çekilmiş bir fotoğraf dene.',
+    tr: 'Menü okunamadı. Daha net, karşıdan ve iyi ışıkta çekilmiş bir fotoğraf deneyin.',
     en: "The menu couldn't be read. Try a sharper photo taken straight on, in good light.",
   },
   IMPORT_TOO_LONG: {
-    tr: 'Menü tek seferde okunamayacak kadar uzun. Sayfaları birkaç seferde okut.',
+    tr: 'Menü tek seferde okunamayacak kadar uzun. Sayfaları birkaç seferde okutun.',
     en: 'The menu is too long to read at once. Read the pages in a few goes.',
   },
   IMPORT_NOT_A_MENU: {
@@ -97,39 +97,39 @@ const KNOWN: Record<string, Copy> = {
     en: "This file doesn't look like a menu.",
   },
   IMPORT_EMPTY: {
-    tr: 'Menüde ürün bulunamadı. Ürünlerin ve fiyatların göründüğü bir fotoğraf dene.',
+    tr: 'Menüde ürün bulunamadı. Ürünlerin ve fiyatların göründüğü bir fotoğraf deneyin.',
     en: 'No items were found. Try a photo where the items and prices are visible.',
   },
   IMPORT_UNAVAILABLE: {
-    tr: 'Fotoğraftan okuma şu an kullanılamıyor. Biraz sonra tekrar dene ya da listeni yapıştır.',
+    tr: 'Fotoğraftan okuma şu an kullanılamıyor. Biraz sonra tekrar deneyin ya da listenizi yapıştırın.',
     en: 'Reading from photos is unavailable right now. Try again later, or paste your list.',
   },
   IMPORT_DAILY_LIMIT: {
-    tr: 'Bugünkü fotoğraftan okuma hakkın doldu. Yarın tekrar deneyebilir ya da listeni yapıştırabilirsin.',
+    tr: 'Bugünkü fotoğraftan okuma hakkınız doldu. Yarın tekrar deneyebilir ya da listenizi yapıştırabilirsiniz.',
     en: "You've used today's photo reads. Try again tomorrow, or paste your list.",
   },
   IMPORT_RATE_LIMITED: {
-    tr: 'Kısa sürede çok okuma yapıldı. 10 dakika sonra tekrar dene.',
+    tr: 'Kısa sürede çok okuma yapıldı. 10 dakika sonra tekrar deneyin.',
     en: 'Too many reads in a short time. Try again in 10 minutes.',
   },
   DESIGN_CONFLICT: {
-    tr: 'Görünüm başka bir yerden değişti. Sayfayı yenileyip tekrar dene.',
+    tr: 'Görünüm başka bir yerden değişti. Sayfayı yenileyip tekrar deneyin.',
     en: 'The design was changed somewhere else. Refresh the page and try again.',
   },
 };
 
 const RATE_LIMITED: Copy = {
-  tr: 'Çok fazla istek. Birazdan tekrar dene.',
+  tr: 'Çok fazla istek. Birazdan tekrar deneyin.',
   en: 'Too many requests. Try again shortly.',
 };
 
 const NETWORK: Copy = {
-  tr: 'Bağlantı sorunu. Tekrar dene.',
+  tr: 'Bağlantı sorunu. Tekrar deneyin.',
   en: 'Connection problem. Try again.',
 };
 
 const GENERIC: Copy = {
-  tr: 'Bir şey ters gitti. Tekrar dene.',
+  tr: 'Bir şey ters gitti. Tekrar deneyin.',
   en: 'Something went wrong. Try again.',
 };
 

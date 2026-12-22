@@ -156,7 +156,7 @@ export function InboxReviewCard({
   const send = async (next: boolean) => {
     if (!text.trim() || risk.blocked || sending) return;
     if (!confirmed) {
-      setError(isTr ? 'Göndermeden önce sorumluluk onayını işaretle.' : 'Tick the responsibility box before sending.');
+      setError(isTr ? 'Göndermeden önce sorumluluk onayını işaretleyin.' : 'Tick the responsibility box before sending.');
       return;
     }
     setSending(next ? 'next' : 'send');
@@ -424,7 +424,7 @@ export function InboxReviewCard({
               {low && (
                 <p className="mb-2 rounded-[14px] bg-[#FFF4D6] px-3 py-2 text-[12px] leading-[1.5] text-[#8A5A00]">
                   {isTr
-                    ? 'Düşük puanlı yorum: özür ve somut bir çözüm yaz. Bu yanıt yalnız sen gönderince yayınlanır.'
+                    ? 'Düşük puanlı yorum: özür ve somut bir çözüm yazın. Bu yanıt yalnız siz gönderince yayınlanır.'
                     : 'Low rating: apologise and name a concrete fix. Published only when you send it.'}
                 </p>
               )}
@@ -444,7 +444,7 @@ export function InboxReviewCard({
                     cardRef.current?.focus();
                   }
                 }}
-                placeholder={isTr ? 'Google’da herkese açık görünecek yanıtın…' : 'Your public reply on Google…'}
+                placeholder={isTr ? 'Google’da herkese açık görünecek yanıtınız' : 'Your public reply on Google'}
                 aria-label={isTr ? 'Google yanıtı' : 'Google reply'}
                 aria-invalid={risk.blocked || undefined}
                 enterKeyHint="enter"

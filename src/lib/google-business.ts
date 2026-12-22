@@ -79,31 +79,31 @@ const GOOGLE_FAILURE_MESSAGES: Record<GoogleBusinessFailureCode, Record<Locale, 
   // The owner panel maps these by `code` (google-owner-copy.ts); these strings
   // are the safe fallback for any consumer that does render `error`.
   GOOGLE_RATE_LIMITED: {
-    tr: 'Google şu an yoğun. Birkaç dakika sonra tekrar dene.',
+    tr: 'Google şu an yoğun. Birkaç dakika sonra tekrar deneyin.',
     en: 'Google is busy right now. Please try again in a few minutes.',
   },
   GOOGLE_API_NOT_PROVISIONED: {
-    tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabın doğru bağlı; ek bir işlem gerekmiyor.',
+    tr: 'Google, yorum yanıtlama erişimini Buaze için henüz açmadı. Hesabınız doğru bağlı; ek bir işlem gerekmiyor.',
     en: "Google hasn't enabled review replies for Buaze yet. Your account is connected correctly; no action is needed.",
   },
   GOOGLE_SERVER_ERROR: {
-    tr: 'Google geçici bir sorun yaşıyor. Biraz sonra tekrar dene.',
+    tr: 'Google geçici bir sorun yaşıyor. Biraz sonra tekrar deneyin.',
     en: 'Google is having a temporary problem. Please try again shortly.',
   },
   GOOGLE_NETWORK_ERROR: {
-    tr: "Google'a şu an ulaşılamadı. Biraz sonra tekrar dene.",
+    tr: "Google'a şu an ulaşılamadı. Biraz sonra tekrar deneyin.",
     en: "Couldn't reach Google right now. Please try again shortly.",
   },
   GOOGLE_API_ERROR: {
-    tr: "Google'dan beklenmeyen bir yanıt geldi. Biraz sonra tekrar dene.",
+    tr: "Google'dan beklenmeyen bir yanıt geldi. Biraz sonra tekrar deneyin.",
     en: 'Google sent an unexpected response. Please try again shortly.',
   },
   GOOGLE_NOT_CONFIGURED: {
-    tr: 'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar dene.',
+    tr: 'Google hesabı bağlama şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
     en: "Connecting a Google account isn't available right now. Please try again later.",
   },
   GOOGLE_TENANT_NOT_ALLOWED: {
-    tr: 'Google yorumları yakında. Bu özellik henüz hesabın için açık değil.',
+    tr: 'Google yorumları yakında. Bu özellik henüz hesabınız için açık değil.',
     en: "Google reviews are coming soon. This isn't open for your account yet.",
   },
 };

@@ -172,7 +172,7 @@ export default function MemberActions({
             <span className="tabular-nums">{formatMemberCode(member.code)}</span>
             {(member.phone || member.phoneMasked) && (
               <>
-                {' · '}
+                {', '}
                 {access.manage && member.phone ? (
                   <a href={`tel:${member.phone}`} className="tabular-nums underline-offset-2 hover:underline">
                     {formatPhoneForDisplay(member.phone)}
@@ -182,9 +182,9 @@ export default function MemberActions({
                 )}
               </>
             )}
-            {access.manage && member.email && <> · {member.email}</>}
-            {' · '}
-            {tr ? 'Son ziyaret' : 'Last visit'}: {relativeDay(member.lastVisitAt, locale)}
+            {access.manage && member.email && <>, {member.email}</>}
+            {', '}
+            {tr ? 'son ziyaret' : 'last visit'}: {relativeDay(member.lastVisitAt, locale)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -308,7 +308,7 @@ export default function MemberActions({
                     <Gift size={16} aria-hidden="true" /> {r.title}
                   </span>
                   <span className="text-[13px] text-[#525252]">
-                    {tr ? 'Ödülü ver' : 'Give reward'} · −{r.cost} {unitLabel(kind, r.cost, locale)}
+                    {tr ? 'Ödülü ver' : 'Give reward'} (−{r.cost} {unitLabel(kind, r.cost, locale)})
                   </span>
                 </button>
               ))}
@@ -402,7 +402,7 @@ export default function MemberActions({
         <div>
           <p className="text-[13px] font-medium text-pn-ink">{tr ? 'Hareketler' : 'History'}</p>
           {events === null ? (
-            <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'Yükleniyor…' : 'Loading…'}</p>
+            <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'Yükleniyor' : 'Loading'}</p>
           ) : events.length === 0 ? (
             <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'Henüz hareket yok.' : 'No activity yet.'}</p>
           ) : (

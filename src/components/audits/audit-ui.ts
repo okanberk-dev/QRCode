@@ -41,8 +41,12 @@ export function itemsHeading(kind: AuditKind, locale: UiLocale): string {
   return locale === 'tr' ? 'Maddeler' : 'Items';
 }
 
-/** "6 madde" / "1 item" / "6 items". Türkçede sayıdan sonra tekil. */
-export function itemsCount(n: number, locale: UiLocale): string {
+/** "6 madde" / "1 item" / "6 items"; testte "6 soru" / "6 questions". Türkçede sayıdan sonra tekil. */
+export function itemsCount(n: number, locale: UiLocale, kind: AuditKind = 'checklist'): string {
+  if (kind === 'quiz') {
+    if (locale === 'tr') return `${n} soru`;
+    return `${n} ${n === 1 ? 'question' : 'questions'}`;
+  }
   if (locale === 'tr') return `${n} madde`;
   return `${n} ${n === 1 ? 'item' : 'items'}`;
 }
@@ -178,31 +182,7 @@ export function matchesAuditQuery(title: string, query: string): boolean {
   return title.toLocaleLowerCase('tr-TR').includes(q);
 }
 
-
-// ─── Rozetler ───────────────────────────────────────────────────────────
-
-export type AuditBadgeKind = 'ok' | 'warn' | 'ghost' | 'info';
-
-/** Durum çipinin `Badge` türü (spec §3.0). */
-export function statusBadgeKind(status: AuditStatus): AuditBadgeKind {
-  switch (status) {
-    case 'live':
-      return 'ok';
-    case 'paused':
-      return 'warn';
-    case 'archived':
-    case 'draft':
-    default:
-      return 'ghost';
-  }
-}
-
-/** Tür çipi: Test dikkat çeker (info), kontrol listesi nötr (ghost). */
-export function kindBadgeKind(kind: AuditKind): AuditBadgeKind {
-  return kind === 'quiz' ? 'info' : 'ghost';
-}
-
-// ─── Tarih / özet satırları ─────────────────────────────────────────────
+// ─── Yanıt zamanı ───────────────────────────────────────────────────────
 
 /**
  * Yanıt zamanı: bugün → "Bugün 14:32", aksi halde "11 Eki 23:18". Saat dilimi
@@ -220,37 +200,6 @@ export function formatResponseStamp(
     return locale === 'tr' ? `Bugün ${clock}` : `Today ${clock}`;
   }
   return formatStampInTimeZone(iso, locale);
-}
-
-/** "Son yanıt: 11 Eki 23:18" veya "Henüz yanıt yok". */
-export function lastResponseLine(
-  iso: string | null | undefined,
-  locale: UiLocale,
-  now: Date = new Date(),
-): string {
-  const stamp = formatResponseStamp(iso, locale, now);
-  if (!stamp) return locale === 'tr' ? 'Henüz yanıt yok' : 'No responses yet';
-  return locale === 'tr' ? `Son yanıt: ${stamp}` : `Last response: ${stamp}`;
-}
-
-/** "6 madde · 2 yanıt". */
-export function metaLine(items: number, responses: number, locale: UiLocale): string {
-  return `${itemsCount(items, locale)} · ${responsesCount(responses, locale)}`;
-}
-
-/** Detay özeti: "6 madde · 2 yanıt · son yanıt 11 Eki 23:18". */
-export function summaryLine(
-  items: number,
-  responses: number,
-  lastIso: string | null | undefined,
-  locale: UiLocale,
-  now: Date = new Date(),
-): string {
-  const base = metaLine(items, responses, locale);
-  const stamp = formatResponseStamp(lastIso, locale, now);
-  if (!stamp) return base;
-  const label = locale === 'tr' ? 'son yanıt' : 'last response';
-  return `${base} · ${label} ${stamp.charAt(0).toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')}${stamp.slice(1)}`;
 }
 
 // ─── Hızlı madde ekleme ─────────────────────────────────────────────────
@@ -281,14 +230,6 @@ export function defaultQuickAddType(kind: AuditKind): QuickAddType {
 export function expectedAnswerLabel(kind: AuditKind, locale: UiLocale): string {
   if (kind === 'quiz') return locale === 'tr' ? 'Doğru cevap' : 'Correct answer';
   return locale === 'tr' ? 'Uygun cevap' : 'Expected answer';
-}
-
-/** Soru listesindeki sıra rozeti için hızlı özet: seçenekli sorularda seçenekler. */
-export function optionsPreview(options: readonly string[] | null | undefined): string {
-  return (options ?? [])
-    .map((o) => o.trim())
-    .filter(Boolean)
-    .join(' · ');
 }
 
 // ─── Onay metinleri (dürüst; spec §3.0 / §3.2) ──────────────────────────
@@ -323,7 +264,7 @@ export function pauseConfirmCopy(locale: UiLocale): ConfirmCopy {
   return locale === 'tr'
     ? {
         title: 'Denetimi duraklat',
-        body: 'Duraklatınca paylaştığın linkler açılmaz. İstediğin zaman yeniden başlatabilirsin.',
+        body: 'Duraklatınca paylaştığınız linkler açılmaz. İstediğiniz zaman yeniden başlatabilirsiniz.',
         confirm: 'Duraklat',
       }
     : {
@@ -338,7 +279,7 @@ export function restoreConfirmCopy(locale: UiLocale): ConfirmCopy {
   return locale === 'tr'
     ? {
         title: 'Hazır şablona geri dön',
-        body: "Sorular hazır şablonun son haline döner ve denetim duraklatılır; hazır olunca 'Yeniden başlat'a bas. Linkler o zamana kadar açılmaz.",
+        body: "Sorular hazır şablonun son haline döner ve denetim duraklatılır; hazır olunca 'Yeniden başlat'a basın. Linkler o zamana kadar açılmaz.",
         confirm: 'Geri dön',
       }
     : {

@@ -1,21 +1,23 @@
 'use client';
 
-// Denetim Merkezi — 3 adımlı sihirbaz (oluştur + düzenle).
+// Denetim Merkezi — sihirbaz (oluştur + düzenle).
 //
-//   1 · Başla    — sıfırdan "Kontrol listesi" / "Test" ya da tek tıkla hazır
-//                  şablon; denetimin adı ve dili.
-//   2 · Maddeler — hızlı ekleme satırı + sürüklenebilir madde listesi.
-//   3 · Yayınla  — özet, açıklama, geçme puanı, ek ayarlar; "Taslak olarak
+//   1 · Başla    — tek dokunuş: hazır şablon ya da boş liste / test
+//                  (`AuditStartStep`). Doldurulacak alan yok.
+//   2 · Maddeler — denetimin adı + hızlı ekleme + sürüklenebilir madde listesi.
+//   3 · Yayınla  — özet, açıklama, geçme puanı, dil, ek ayarlar; "Taslak olarak
 //                  kaydet" ya da "Yayınla ve linki al".
 //
+//   • Düzenlemede yalnız 2 ve 3 vardır; "Kaydet" ikisinde de görünür. Yayındaki
+//     denetim linkleri kapatılmadan, madde id'leri değişmeden kaydedilir
+//     (kalıcı id'ler + `expectedUpdatedAt`); yanıt almış maddelerin yapısı
+//     kilitlidir. Kaydedince detaya `?saved=1` ile döner.
+//   • Hazır şablondan (`?from=`) açılınca maddelerle, ikinci adımda başlar;
+//     "Geri" ve "Başla" şablon seçimine döner.
 //   • "İleri" yalnız o adımın alanlarını kontrol eder; kaydet tüm adımları
 //     kontrol eder ve ilk hatanın olduğu adıma döner.
 //   • Oluştur: yayınlanırsa varsayılan sürekli link aynı istekte açılır →
 //     `/audits/{id}?share=1`.
-//   • Düzenle: adımlar serbestçe açılır, "Kaydet" her adımda görünür. Yayındaki
-//     denetim linkleri kapatılmadan, madde id'leri değişmeden kaydedilir
-//     (kalıcı id'ler + `expectedUpdatedAt`); yanıt almış maddelerin yapısı
-//     kilitlidir. Kaydedince detaya `?saved=1` ile döner.
 //   • Tür, puan modu, sektör sorulardan / işletmeden türetilir; "Daha fazla
 //     ayar" altında düzeltilebilir.
 //   • Adımlar gizlenir, kaldırılmaz: madde listesinin iç durumu (hızlı ekleme
@@ -26,25 +28,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Building2, Check, ClipboardList, Languages, Link2, ListChecks, Loader2, Pencil, Save, Sparkles } from 'lucide-react';
-import {
-  AlertBanner,
-  Badge,
-  Field,
-  PageHeader,
-  PulseSelect,
-  useConfirmDialog,
-} from '@/components/ui';
+import { ArrowLeft, ArrowRight, Building2, ClipboardList, Link2, ListChecks, Loader2, Pencil, Save } from 'lucide-react';
+import { AlertBanner, Field, PageHeader, PulseSelect, useConfirmDialog } from '@/components/ui';
 import {
   WIZARD_BACK_CLASS,
   WIZARD_NEXT_CLASS,
-  WizardCheck,
   WizardFooter,
   WizardPanel,
   WizardSteps,
   WizardSummaryRow,
-  wizardChoiceClass,
-  wizardChoiceIconClass,
 } from '@/components/ui/WizardSteps';
 import { getTranslations, type Locale } from '@/lib/translations';
 import {
@@ -58,10 +50,11 @@ import { auditSectorForBusiness, type AuditKind } from '@/lib/audits/kind';
 import { parseAuditErrorResponse, type ParsedAuditError } from '@/lib/audits/error-humanizer';
 import type { AuditBuilderQuestion } from '@/lib/audits/question-normalize';
 import AuditQuestionList from './AuditQuestionList';
+import AuditStartStep from './AuditStartStep';
 import Disclosure from './Disclosure';
 import { useActiveBusinessSelection } from './useActiveBusinessSelection';
 import { useUnsavedGuard } from './useUnsavedGuard';
-import { itemsCount, itemsHeading, kindBadgeKind, kindLabel, localizeYesNoQuestions } from './audit-ui';
+import { itemsCount, itemsHeading, kindLabel, localizeYesNoQuestions } from './audit-ui';
 import {
   WIZARD_LAST_STEP,
   buildCreatePayload,
@@ -77,6 +70,7 @@ import {
   sanitizePassingInput,
   stepForTarget,
   validateBuilder,
+  wizardStepsFor,
   type BuilderCategoryOption,
   type BuilderEditSource,
   type BuilderFocusTarget,
@@ -107,6 +101,9 @@ export interface AuditBuilderProps {
 
 type SavingState = null | 'draft' | 'publish' | 'save';
 
+/** İlk adımda gösterilen hazır şablon sayısı. */
+const STARTER_CARDS = 6;
+
 const IDS = {
   title: 'audit-builder-title',
   quick: 'audit-builder-quick',
@@ -116,6 +113,11 @@ const IDS = {
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Dokunmatikte alana kendiliğinden odaklanmak klavyeyi açar; yalnız fare/kalemde. */
+function hasFinePointer(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: fine)').matches);
 }
 
 export default function AuditBuilderClient({
@@ -136,7 +138,7 @@ export default function AuditBuilderClient({
   const baseId = useId();
 
   // İlk durum bir kez kurulur (sayfa rotaya göre yeniden mount olur).
-  const [init] = useState(() => buildInitialState({ mode, fork, edit }));
+  const [init] = useState(() => buildInitialState({ mode, fork, edit, uiLocale: isTr ? 'tr' : 'en' }));
 
   const [title, setTitle] = useState(init.title);
   const [description, setDescription] = useState(init.description);
@@ -210,7 +212,7 @@ export default function AuditBuilderClient({
       }),
     [locale, kind, title, questions, auditLocale, passingInput, hasScorable, scoringMode],
   );
-  const titleError = checked.has(0) ? validation.titleError : null;
+  const titleError = checked.has(1) ? validation.titleError : null;
   const questionsError = checked.has(1) ? validation.questionsError : null;
   const questionErrors = checked.has(1) ? validation.questionErrors : undefined;
   const passingError = checked.has(2) ? validation.passingScoreError : null;
@@ -251,7 +253,7 @@ export default function AuditBuilderClient({
       askConfirm({
         title: isTr ? 'Kaydedilmemiş değişiklikler var' : 'You have unsaved changes',
         body: isTr
-          ? 'Sayfadan ayrılırsan yaptığın değişiklikler kaybolur.'
+          ? 'Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolur.'
           : 'If you leave this page, your changes will be lost.',
         variant: 'danger',
         confirmLabel: isTr ? 'Ayrıl' : 'Leave',
@@ -310,13 +312,6 @@ export default function AuditBuilderClient({
     errorRef.current?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [serverError]);
 
-  // Masaüstünde sıfırdan oluşturmada başlığa odak (dokunmatikte klavye açılmasın).
-  useEffect(() => {
-    if (isEdit || fork) return;
-    if (!window.matchMedia?.('(pointer: fine)').matches) return;
-    document.getElementById(IDS.title)?.focus({ preventScroll: true });
-  }, [isEdit, fork]);
-
   // ─── Adım geçişleri ───────────────────────────────────────────────────
   const markChecked = useCallback((steps: WizardStepIndex[]) => {
     setChecked((prev) => {
@@ -363,7 +358,20 @@ export default function AuditBuilderClient({
     [step, validation, markChecked, showStep],
   );
 
+  /** Sihirbazın dışındaki bir adres: değişiklik varsa önce sorar. */
+  function leaveTo(href: string) {
+    if (dirty) askLeave(href);
+    else router.push(href);
+  }
+
   // ─── Değişiklik işleyicileri ──────────────────────────────────────────
+  /** Boş başlangıç: tür ilk maddenin cevap türünü belirler, sihirbaz ikinci adıma geçer. */
+  function startBlank(next: AuditKind) {
+    setStartKind(next);
+    setServerError(null);
+    showStep(1, hasFinePointer() && !title.trim() ? { kind: 'title' } : 'heading');
+  }
+
   function changeAuditLocale(next: AuditLocale) {
     setAuditLocale(next);
     // Evet/Hayır maddelerinin sözcükleri ve uygun cevabı yeni dile geçer.
@@ -380,7 +388,7 @@ export default function AuditBuilderClient({
   // ─── Kaydet ───────────────────────────────────────────────────────────
   async function save(action: Exclude<SavingState, null>) {
     if (savingRef.current || !restaurantId) return;
-    markChecked([0, 1, 2]);
+    markChecked([1, 2]);
     if (!validation.ok) {
       setServerError(null);
       if (validation.first) showStep(stepForTarget(validation.first), validation.first);
@@ -422,7 +430,7 @@ export default function AuditBuilderClient({
       const id = isEdit ? edit.id : json.data?.id;
       if (!id) {
         setServerError({
-          title: isTr ? 'Kaydedildi ama denetim açılamadı. Listeden bak.' : 'Saved, but the audit could not be opened. Check the list.',
+          title: isTr ? 'Kaydedildi ama denetim açılamadı. Listeden bakın.' : 'Saved, but the audit could not be opened. Check the list.',
           details: [],
           code: null,
         });
@@ -447,19 +455,15 @@ export default function AuditBuilderClient({
   }
 
   // ─── Görünüm ──────────────────────────────────────────────────────────
-  const eyebrow = (activeRestaurant?.name ?? (isTr ? 'DENETİM MERKEZİ' : 'AUDIT CENTER')).toLocaleUpperCase(
-    isTr ? 'tr-TR' : 'en-US',
-  );
   const pageTitle = isEdit ? (isTr ? 'Denetimi düzenle' : 'Edit audit') : isTr ? 'Yeni denetim' : 'New audit';
   const pageDescription = isEdit
-    ? isTr
-      ? 'Adımlar arasında serbestçe gezin; istediğin anda kaydet.'
-      : 'Move freely between the steps; save whenever you like.'
+    ? undefined
     : isTr
-      ? 'Üç kısa adım: başla, maddeleri yaz, yayınla. Link ekibinle paylaşılmaya hazır olur.'
-      : 'Three short steps: start, write the items, publish. The link is ready to share with your team.';
+      ? 'Ekibinizin telefonundan dolduracağı kontrol listesini ya da testi hazırlayın.'
+      : 'Prepare the checklist or test your team fills in on their phones.';
 
   const heading = itemsHeading(kind, locale);
+  const quiz = kind === 'quiz';
   const sectorOptions = AUDIT_SECTORS.map((s) => ({
     value: s,
     label: t[`audits_sector_${s}` as 'audits_sector_food'],
@@ -475,34 +479,51 @@ export default function AuditBuilderClient({
       .map((c) => ({ value: c.id, label: isTr ? c.labelTr : c.labelEn })),
   ];
   const busy = saving !== null;
-  const showKindPicker = !isEdit && !fork;
+  const fromBlank = !isEdit && !fork;
   const localeLocked = hasResponses;
+
+  // ─── İlk adım: hazır şablonlar ────────────────────────────────────────
   const suggestions = useMemo(
-    () => (showKindPicker ? pickStarterTemplates(starterTemplates, sector, locale === 'en' ? 'en' : 'tr') : []),
-    [showKindPicker, starterTemplates, sector, locale],
+    () =>
+      fromBlank
+        ? pickStarterTemplates(starterTemplates, sector, locale === 'en' ? 'en' : 'tr', STARTER_CARDS)
+        : [],
+    [fromBlank, starterTemplates, sector, locale],
   );
+  const sectorLabel = t[`audits_sector_${sector}` as 'audits_sector_food'];
+  const suggestionsTitle =
+    suggestions.length > 0 && suggestions[0].sector === sector && sector !== 'other'
+      ? isTr
+        ? `${sectorLabel} için önerilenler`
+        : `Recommended for ${sectorLabel}`
+      : isTr
+        ? 'Hazır şablonlar'
+        : 'Ready-made templates';
+  const startHref = `${base}/new${businessQuery}`;
   const templateHref = (id: string) =>
     `${base}/new?from=${encodeURIComponent(id)}${restaurantId ? `&restaurantId=${encodeURIComponent(restaurantId)}` : ''}`;
   const allTemplatesHref = `${base}?tab=ready${restaurantId ? `&restaurantId=${encodeURIComponent(restaurantId)}` : ''}`;
 
-  const steps = [
-    {
-      label: isEdit ? (isTr ? 'Bilgiler' : 'Details') : isTr ? 'Başla' : 'Start',
-    },
-    { label: heading },
-    {
-      label: isEdit ? (isTr ? 'Ayarlar' : 'Settings') : isTr ? 'Yayınla' : 'Publish',
-    },
-  ];
-  const stepComplete = (i: number) =>
-    i < reached && firstErrorInStep(validation, i as WizardStepIndex) === null;
+  // ─── Adım çubuğu ──────────────────────────────────────────────────────
+  const visibleSteps = wizardStepsFor(isEdit ? 'edit' : 'create');
+  const stepLabels: Record<WizardStepIndex, string> = {
+    0: isTr ? 'Başla' : 'Start',
+    1: heading,
+    2: isEdit ? (isTr ? 'Ayarlar' : 'Settings') : isTr ? 'Yayınla' : 'Publish',
+  };
+  const stepComplete = (target: WizardStepIndex) =>
+    target < reached && firstErrorInStep(validation, target) === null;
+  /** Şablondan açılan denetimde "Başla" bu sayfada yok: şablon seçimine döner. */
+  const selectStep = (target: WizardStepIndex) => {
+    if (target === 0 && !fromBlank) leaveTo(startHref);
+    else goTo(target);
+  };
 
   const filledQuestions = questions.filter((q) => q.prompt.trim()).length;
-  const languageLabel = auditLocale === 'en' ? 'English' : 'Türkçe';
 
   // Adım numarası üstteki adım göstergesinde; burada ikinci bir "Adım 1 / 3" etiketi yok.
   // Her adımın başlığı kendi beyaz kartının başlığıdır (WizardPanel).
-  const stepHeading = (index: WizardStepIndex, text: string, sub: string) => ({
+  const stepHeading = (index: WizardStepIndex, text: string, sub?: string) => ({
     headingId: `${baseId}-s${index}`,
     headingRef: (el: HTMLHeadingElement | null) => {
       stepHeadingRefs.current[index] = el;
@@ -511,26 +532,178 @@ export default function AuditBuilderClient({
     description: sub,
   });
 
-  return (
-    <div ref={topRef} className="mx-auto max-w-[920px] scroll-mt-24 space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:py-8">
-      <div>
-        <Link
-          href={backHref}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-[#737373] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:min-h-8"
+  const itemsStepTitle = isEdit
+    ? isTr
+      ? `Ad ve ${quiz ? 'sorular' : 'maddeler'}`
+      : `Name and ${quiz ? 'questions' : 'items'}`
+    : fork
+      ? isTr
+        ? 'Şablonu kendinize göre düzenleyin'
+        : 'Make the template yours'
+      : isTr
+        ? `Adını yazın, ${quiz ? 'soruları' : 'maddeleri'} ekleyin`
+        : `Name it and add the ${quiz ? 'questions' : 'items'}`;
+  const itemsStepSub = fork
+    ? isTr
+      ? `"${fork.title}" şablonunun kopyası. Değişiklikler yalnız sizin denetiminizi etkiler.`
+      : `A copy of the "${fork.title}" template. Your changes only affect your own audit.`
+    : undefined;
+
+  const settingsPanel = (
+    <div className="space-y-5">
+      <Field
+        label={isTr ? 'Açıklama' : 'Description'}
+        hint={isTr ? 'Linki açan kişi bu yazıyı en üstte görür.' : 'Whoever opens the link sees this at the top.'}
+        htmlFor={`${baseId}-description`}
+      >
+        <textarea
+          id={`${baseId}-description`}
+          className="bz-input min-h-[92px] text-[16px] sm:text-[14px]"
+          value={description}
+          maxLength={4000}
+          placeholder={isTr ? 'Örn. Her sabah açılıştan önce doldurun.' : 'e.g. Fill in every morning before opening.'}
+          onChange={(e) => setDescription(e.target.value)}
+        />
+      </Field>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        {hasScorable && (
+          <Field
+            label={isTr ? 'Geçme puanı' : 'Pass mark'}
+            htmlFor={IDS.passing}
+            error={passingError}
+            hint={
+              <>
+                {isTr
+                  ? 'Bu puan ve üstü "geçti" sayılır. Boş bırakırsanız yalnız puan gösterilir.'
+                  : 'This score and above counts as passed. Leave empty to show only the score.'}
+                {hasResponses && (
+                  <> {isTr ? 'Önceki yanıtların sonucu değişmez.' : "Results of earlier responses don't change."}</>
+                )}
+              </>
+            }
+          >
+            <div className="flex items-center gap-2">
+              <input
+                id={IDS.passing}
+                className="bz-input w-24 text-center text-[16px] tabular-nums sm:text-[14px]"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                enterKeyHint="done"
+                value={passingInput}
+                placeholder="80"
+                onChange={(e) => setPassingInput(sanitizePassingInput(e.target.value))}
+              />
+              <span className="text-[14px] text-[#737373]">/ 100</span>
+            </div>
+          </Field>
+        )}
+
+        <Field
+          label={isTr ? 'Denetimin dili' : 'Audit language'}
+          htmlFor={IDS.locale}
+          hint={
+            localeLocked
+              ? isTr
+                ? 'Yanıt almış denetimin dili değişmez.'
+                : "The language can't change once the audit has responses."
+              : isTr
+                ? 'Linki açanların göreceği dil. Evet/Hayır sözcükleri buna göre yazılır.'
+                : 'The language people see when they open the link. Yes/No words follow it.'
+          }
         >
-          <ArrowLeft size={13} aria-hidden="true" />{' '}
-          {isEdit ? (isTr ? 'Denetime dön' : 'Back to audit') : isTr ? 'Denetim Merkezi' : 'Audit Center'}
-        </Link>
+          <PulseSelect
+            id={IDS.locale}
+            className="w-full sm:max-w-[240px]"
+            value={auditLocale}
+            disabled={localeLocked}
+            onChange={(v) => changeAuditLocale(v === 'en' ? 'en' : 'tr')}
+            options={[
+              { value: 'tr', label: 'Türkçe' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </Field>
       </div>
 
-      <PageHeader eyebrow={eyebrow} title={pageTitle} description={pageDescription} />
+      <div className="border-t border-pn-line pt-1">
+        <Disclosure open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} controls={`${baseId}-more`}>
+          {isTr ? 'Daha fazla ayar' : 'More options'}
+        </Disclosure>
+        {moreOpen && (
+          <div id={`${baseId}-more`} className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Field label={isTr ? 'Sektör' : 'Sector'} htmlFor={`${baseId}-sector`}>
+              <PulseSelect
+                id={`${baseId}-sector`}
+                className="w-full"
+                value={sector}
+                onChange={(v) => changeSector(v as AuditSector)}
+                options={sectorOptions}
+              />
+            </Field>
+            <Field
+              label={isTr ? 'Puan hesabı' : 'Score calculation'}
+              htmlFor={`${baseId}-mode`}
+              hint={
+                scoringMode === 'weighted'
+                  ? isTr
+                    ? "Her maddenin puandaki ağırlığı hesaba katılır (maddenin 'Detay'ında)."
+                    : "Each item's weight in the score counts (in the item's 'Details')."
+                  : scoringMode === 'pass_fail'
+                    ? isTr
+                      ? 'Geçme puanına ulaşanlar geçti sayılır. Geçme puanını yukarıya yazın.'
+                      : 'Those who reach the pass mark count as passed. Enter it above.'
+                    : isTr
+                      ? 'Tüm maddeler eşit sayılır.'
+                      : 'All items count equally.'
+              }
+            >
+              <PulseSelect
+                id={`${baseId}-mode`}
+                className="w-full"
+                value={scoringMode}
+                onChange={(v) => setScoringOverride(v as AuditScoringMode)}
+                options={scoringOptions}
+              />
+            </Field>
+            <Field
+              label={isTr ? 'Kategori' : 'Category'}
+              htmlFor={`${baseId}-category`}
+              className="sm:col-span-2"
+            >
+              <PulseSelect
+                id={`${baseId}-category`}
+                className="w-full sm:max-w-[360px]"
+                value={categoryId ?? ''}
+                onChange={(v) => setCategoryId(v || null)}
+                options={categoryOptions}
+              />
+            </Field>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={topRef} className="mx-auto max-w-[920px] scroll-mt-24 space-y-4 px-4 py-6 sm:space-y-5 sm:px-7 lg:pb-8 lg:pt-4">
+      <PageHeader
+        trail={[
+          { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: `${base}${businessQuery}` },
+          ...(isEdit ? [{ label: edit.title, href: backHref }] : []),
+        ]}
+        crumb={isEdit ? (isTr ? 'Düzenle' : 'Edit') : undefined}
+        title={pageTitle}
+        description={pageDescription}
+      />
 
       <WizardSteps
-        steps={steps}
-        current={step}
-        isComplete={stepComplete}
-        canSelect={(i) => isEdit || i <= reached}
-        onSelect={(i) => goTo(i as WizardStepIndex)}
+        steps={visibleSteps.map((i) => ({ label: stepLabels[i] }))}
+        current={visibleSteps.indexOf(step)}
+        isComplete={(i) => stepComplete(visibleSteps[i])}
+        canSelect={(i) => isEdit || visibleSteps[i] <= reached}
+        onSelect={(i) => selectStep(visibleSteps[i])}
         ariaLabel={isTr ? 'Denetim adımları' : 'Audit steps'}
         locale={isTr ? 'tr' : 'en'}
       />
@@ -538,16 +711,16 @@ export default function AuditBuilderClient({
       {forkMissing && (
         <AlertBanner kind="warn">
           {isTr
-            ? 'Bu hazır şablon artık yok. Sıfırdan başlayabilirsin.'
-            : 'This ready-made template no longer exists. You can start from scratch.'}
+            ? 'Bu hazır şablon artık yok. Başka bir şablon seçebilir ya da boş başlayabilirsiniz.'
+            : 'This ready-made template no longer exists. Pick another one or start from blank.'}
         </AlertBanner>
       )}
 
       {isEdit && edit.isPublished && (
-        <AlertBanner kind="info">
+        <AlertBanner kind="lime">
           {isTr
-            ? 'Bu denetim yayında. Değişiklikler linkleri kapatmadan hemen geçerli olur.'
-            : 'This audit is live. Changes apply immediately without closing the links.'}
+            ? 'Bu denetim yayında. Kaydettiğiniz değişiklikler paylaştığınız linkte hemen görünür.'
+            : 'This audit is live. Changes you save show in the shared link right away.'}
         </AlertBanner>
       )}
 
@@ -577,180 +750,69 @@ export default function AuditBuilderClient({
         </div>
       )}
 
-      {/* ── Adım 1 · Başla ─────────────────────────────────────────────── */}
-      <section hidden={step !== 0} aria-labelledby={`${baseId}-s0`} className="space-y-2.5">
-        {/* Sıfırdan: tür + ad + dil tek kartta; hazır şablon ayrı kartta. */}
-        <WizardPanel
-          as="div"
-          {...stepHeading(
-            0,
-            isEdit
-              ? isTr
-                ? 'Denetimin adı ve dili'
-                : 'Name and language'
-              : fork
-                ? isTr
-                  ? 'Şablonu kendine göre adlandır'
-                  : 'Name your copy'
-                : isTr
-                  ? 'Nasıl başlamak istersin?'
-                  : 'How do you want to start?',
-            isEdit
-              ? isTr
-                ? 'Ekibin listede bu adı görür.'
-                : 'Your team sees this name in the list.'
-              : fork
-                ? isTr
-                  ? `"${fork.title}" hazır şablonundan kopyalandı. Maddeleri sonraki adımda değiştirebilirsin.`
-                  : `Copied from the "${fork.title}" ready-made template. You can change the items in the next step.`
-                : suggestions.length > 0
-                  ? isTr
-                    ? 'Sıfırdan bir tür seç ya da hazır bir şablonla saniyeler içinde başla.'
-                    : 'Pick a type to start from scratch, or start in seconds with a ready-made template.'
-                  : isTr
-                    ? 'Kontrol listesi ya da test seç, adını yaz.'
-                    : 'Pick a checklist or a test and give it a name.',
-          )}
-        >
-          <div className="space-y-5">
-            {showKindPicker && (
-              <KindPicker locale={locale} value={startKind} onChange={setStartKind} name={`${baseId}-kind`} />
-            )}
-            <Field label={isTr ? 'Denetimin adı' : 'Audit name'} required htmlFor={IDS.title} error={titleError}>
-              <input
-                id={IDS.title}
-                className="bz-input text-[16px] sm:text-[14px]"
-                value={title}
-                maxLength={200}
-                autoComplete="off"
-                enterKeyHint="next"
-                placeholder={isTr ? 'Örn. Mutfak açılış kontrolü' : 'e.g. Kitchen opening check'}
-                onChange={(e) => setTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    goTo(1);
-                  }
-                }}
-              />
-            </Field>
+      {/* ── Adım 1 · Başla (yalnız sıfırdan oluştururken) ───────────────── */}
+      {fromBlank && (
+        <section hidden={step !== 0} aria-labelledby={`${baseId}-s0`}>
+          <AuditStartStep
+            locale={locale}
+            headingId={`${baseId}-s0`}
+            headingRef={(el) => {
+              stepHeadingRefs.current[0] = el;
+            }}
+            templates={suggestions}
+            templatesTitle={suggestionsTitle}
+            templateHref={templateHref}
+            allTemplatesHref={allTemplatesHref}
+            onBlank={startBlank}
+          />
+        </section>
+      )}
 
-            <Field
-              label={isTr ? 'Dil' : 'Language'}
-              htmlFor={IDS.locale}
-              hint={
-                localeLocked
-                  ? isTr
-                    ? 'Yanıt almış denetimin dili değişmez.'
-                    : "The language can't change once the audit has responses."
-                  : isTr
-                    ? 'Linki açanların göreceği dil. Evet/Hayır sözcükleri buna göre yazılır.'
-                    : 'The language people see when they open the link. Yes/No words follow it.'
-              }
-            >
-              <PulseSelect
-                id={IDS.locale}
-                className="w-full sm:max-w-[240px]"
-                value={auditLocale}
-                disabled={localeLocked}
-                onChange={(v) => changeAuditLocale(v === 'en' ? 'en' : 'tr')}
-                options={[
-                  { value: 'tr', label: 'Türkçe' },
-                  { value: 'en', label: 'English' },
-                ]}
-              />
-            </Field>
-          </div>
-        </WizardPanel>
-
-        {showKindPicker && suggestions.length > 0 && (
-          <WizardPanel
-            as="div"
-            title={isTr ? 'Ya da hazır şablonla başla' : 'Or start from a ready-made template'}
-            description={isTr ? 'Maddeler hazır gelir; sonraki adımda değiştirebilirsin.' : 'The items come ready; you can change them in the next step.'}
-            actions={
-              <Link
-                href={allTemplatesHref}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pn-canvas px-4 text-[13px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:min-h-9"
-              >
-                {isTr ? 'Tüm şablonlar' : 'All templates'}
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            }
-          >
-            <ul className="grid gap-2.5 sm:grid-cols-2">
-              {suggestions.map((tpl) => (
-                <li key={tpl.id}>
-                  <Link
-                    href={templateHref(tpl.id)}
-                    className="group flex h-full flex-col gap-3 rounded-[18px] bg-pn-canvas p-3 transition-[background-color,transform] duration-200 hover:bg-pn-accent-soft active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-                  >
-                    {/* Soft preview: a few checklist lines. */}
-                    <span aria-hidden="true" className="flex flex-col gap-1.5 rounded-[14px] bg-white p-3 max-sm:bg-[#F6F6F6]">
-                      {[0, 1, 2].map((i) => (
-                        <span key={i} className="flex items-center gap-2">
-                          <span className={`h-3.5 w-3.5 shrink-0 rounded-full ${i === 0 ? 'bg-pn-accent' : 'bg-pn-line'}`} />
-                          <span className={`h-1.5 rounded-full bg-pn-line ${i === 0 ? 'w-3/4' : i === 1 ? 'w-1/2' : 'w-2/3'}`} />
-                        </span>
-                      ))}
-                    </span>
-                    <span className="flex min-w-0 items-end gap-3 px-1 pb-1">
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-medium text-pn-ink">{tpl.title}</span>
-                        <span className="mt-0.5 block text-[13px] text-[#737373]">
-                          {kindLabel(tpl.kind, locale)} · {itemsCount(tpl.itemCount, locale)}
-                        </span>
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-pn-accent px-3.5 text-[13px] font-medium text-white transition-colors group-hover:bg-pn-accent-hover"
-                      >
-                        <Sparkles size={13} />
-                        {isTr ? 'Kullan' : 'Use'}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </WizardPanel>
-        )}
-      </section>
-
-      {/* ── Adım 2 · Maddeler ──────────────────────────────────────────── */}
+      {/* ── Adım 2 · Ad ve maddeler ─────────────────────────────────────── */}
       <section hidden={step !== 1} aria-labelledby={`${baseId}-s1`}>
-        <WizardPanel
-          as="div"
-          {...stepHeading(
-            1,
-            kind === 'quiz'
-              ? isTr
-                ? 'Soruları ekle'
-                : 'Add the questions'
-              : isTr
-                ? 'Maddeleri ekle'
-                : 'Add the items',
-            kind === 'quiz'
-              ? isTr
-                ? 'Soruyu yaz, Enter’a bas. Seçenekleri ve doğru cevabı "Detay"dan belirle.'
-                : 'Type a question and press Enter. Set options and the right answer under "Details".'
-              : isTr
-                ? 'Her madde için bir cümle yaz, Enter’a bas. Sırayı sürükleyerek değiştirebilirsin.'
-                : 'Write one sentence per item and press Enter. Drag to reorder.',
-          )}
-          actions={
-            <Badge kind={kindBadgeKind(kind)} dot={false}>
-              {kindLabel(kind, locale)} · {itemsCount(filledQuestions, locale)}
-            </Badge>
-          }
-        >
+        <WizardPanel as="div" {...stepHeading(1, itemsStepTitle, itemsStepSub)}>
+          <Field label={isTr ? 'Denetimin adı' : 'Audit name'} required htmlFor={IDS.title} error={titleError}>
+            <input
+              id={IDS.title}
+              className="bz-input text-[16px] sm:text-[14px]"
+              value={title}
+              maxLength={200}
+              autoComplete="off"
+              enterKeyHint="next"
+              placeholder={
+                quiz
+                  ? isTr
+                    ? 'Örn. Garson hizmet testi'
+                    : 'e.g. Service knowledge test'
+                  : isTr
+                    ? 'Örn. Mutfak açılış kontrolü'
+                    : 'e.g. Kitchen opening check'
+              }
+              onChange={(e) => setTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  document.getElementById(IDS.quick)?.focus();
+                }
+              }}
+            />
+          </Field>
+
+          <div className="mb-3 mt-6 flex items-baseline justify-between gap-3">
+            <h3 className="text-[16px] font-medium text-pn-ink">{heading}</h3>
+            {filledQuestions > 0 && (
+              <span className="text-[13px] tabular-nums text-[#737373]">
+                {itemsCount(filledQuestions, locale, kind)}
+              </span>
+            )}
+          </div>
           {questionsError && (
             <p className="mb-3 text-[13px] font-medium text-[#B91C1C]" role="alert">
               {questionsError}
             </p>
           )}
           <AuditQuestionList
-            key={showKindPicker ? startKind : 'fixed'}
+            key={fromBlank ? startKind : 'fixed'}
             locale={locale}
             auditLocale={auditLocale}
             kind={kind}
@@ -766,254 +828,159 @@ export default function AuditBuilderClient({
 
       {/* ── Adım 3 · Yayınla / Ayarlar ─────────────────────────────────── */}
       <section hidden={step !== 2} aria-labelledby={`${baseId}-s2`} className="space-y-2.5">
-        {/* Özet — oluşturulacak denetimin dökümü */}
-        <WizardPanel
-          as="div"
-          {...stepHeading(
-            2,
-            isEdit ? (isTr ? 'Son ayarlar' : 'Final settings') : isTr ? 'Kontrol et ve yayınla' : 'Review and publish',
-            isEdit
-              ? isTr
-                ? 'Açıklama, geçme puanı ve ek ayarlar.'
-                : 'Description, pass mark and extra settings.'
-              : isTr
-                ? 'Yayınlayınca bir link oluşur; ekibin telefondan açıp doldurur. Taslak olarak saklayıp sonra da yayınlayabilirsin.'
-                : 'Publishing creates a link your team opens on their phone. You can also save a draft and publish later.',
-          )}
-        >
-          <div className="grid gap-2 sm:grid-cols-2">
-            <WizardSummaryRow
-              icon={<ClipboardList size={16} aria-hidden="true" />}
-              label={isTr ? 'Ad' : 'Name'}
-              value={title.trim() || (isTr ? '— (yazılmadı)' : '— (missing)')}
-              action={<SummaryEdit label={isTr ? 'Adı düzenle' : 'Edit name'} onEdit={() => goTo(0)} />}
-            />
-            <WizardSummaryRow
-              icon={<ListChecks size={16} aria-hidden="true" />}
-              label={heading}
-              value={`${kindLabel(kind, locale)} · ${itemsCount(filledQuestions, locale)}`}
-              action={<SummaryEdit label={isTr ? 'Maddeleri düzenle' : 'Edit items'} onEdit={() => goTo(1)} />}
-            />
-            <WizardSummaryRow
-              icon={<Languages size={16} aria-hidden="true" />}
-              label={isTr ? 'Dil' : 'Language'}
-              value={languageLabel}
-              action={<SummaryEdit label={isTr ? 'Dili değiştir' : 'Change language'} onEdit={() => goTo(0)} />}
-            />
-            <WizardSummaryRow
-              icon={<Building2 size={16} aria-hidden="true" />}
-              label={isTr ? 'İşletme' : 'Business'}
-              value={activeRestaurant?.name ?? '—'}
-            />
-          </div>
-        </WizardPanel>
-
-        <WizardPanel
-          as="div"
-          title={isTr ? 'Açıklama ve puan' : 'Description and score'}
-          description={isTr ? 'İkisi de isteğe bağlı.' : 'Both are optional.'}
-          className="space-y-5"
-        >
-          <Field
-            label={isTr ? 'Açıklama (isteğe bağlı)' : 'Description (optional)'}
-            hint={isTr ? 'Linki açan kişi bu açıklamayı en üstte görür.' : 'Whoever opens the link sees this at the top.'}
-          >
-            <textarea
-              className="bz-input min-h-[92px] text-[16px] sm:text-[14px]"
-              value={description}
-              maxLength={4000}
-              placeholder={
-                isTr ? 'Örn. Her sabah açılıştan önce doldurun.' : 'e.g. Fill in every morning before opening.'
-              }
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </Field>
-
-          {hasScorable && (
-            <Field
-              label={isTr ? 'Geçme puanı (isteğe bağlı)' : 'Pass mark (optional)'}
-              htmlFor={IDS.passing}
-              error={passingError}
-              hint={
-                <>
-                  {isTr
-                    ? "Örn. 80 yazarsan 80 ve üzeri alanlar 'geçti' sayılır. Boş bırakırsan yalnız puan gösterilir."
-                    : 'e.g. 80 means 80+ counts as passed. Leave empty to show only the score.'}
-                  {hasResponses && (
-                    <>
-                      {' '}
-                      {isTr ? 'Önceki yanıtların sonucu değişmez.' : "Results of earlier responses don't change."}
-                    </>
-                  )}
-                </>
-              }
+        {isEdit ? (
+          <WizardPanel as="div" {...stepHeading(2, isTr ? 'Ayarlar' : 'Settings')}>
+            {settingsPanel}
+          </WizardPanel>
+        ) : (
+          <>
+            <WizardPanel
+              as="div"
+              {...stepHeading(
+                2,
+                isTr ? 'Kontrol edin ve yayınlayın' : 'Review and publish',
+                isTr
+                  ? 'Yayınlayınca bir link oluşur, ekibiniz telefonundan açıp doldurur.'
+                  : 'Publishing creates a link your team opens on their phones.',
+              )}
             >
-              <div className="flex items-center gap-2">
-                <input
-                  id={IDS.passing}
-                  className="bz-input w-24 text-center text-[16px] tabular-nums sm:text-[14px]"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  enterKeyHint="done"
-                  value={passingInput}
-                  placeholder="80"
-                  onChange={(e) => setPassingInput(sanitizePassingInput(e.target.value))}
+              <div className="grid gap-2 sm:grid-cols-3">
+                <WizardSummaryRow
+                  stack
+                  icon={<ClipboardList size={16} aria-hidden="true" />}
+                  label={isTr ? 'Ad' : 'Name'}
+                  value={title.trim() || (isTr ? 'Yazılmadı' : 'Missing')}
+                  action={<SummaryEdit label={isTr ? 'Adı düzenle' : 'Edit name'} onEdit={() => showStep(1, { kind: 'title' })} />}
                 />
-                <span className="text-[14px] text-[#737373]">/ 100</span>
-              </div>
-            </Field>
-          )}
-
-          <div className="border-t border-pn-line pt-1">
-            <Disclosure open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} controls={`${baseId}-more`}>
-              {isTr ? 'Daha fazla ayar' : 'More options'}
-            </Disclosure>
-            {moreOpen && (
-              <div id={`${baseId}-more`} className="mt-3 grid gap-4 sm:grid-cols-2">
-                <Field label={isTr ? 'Sektör' : 'Sector'} htmlFor={`${baseId}-sector`}>
-                  <PulseSelect
-                    id={`${baseId}-sector`}
-                    className="w-full"
-                    value={sector}
-                    onChange={(v) => changeSector(v as AuditSector)}
-                    options={sectorOptions}
-                  />
-                </Field>
-                <Field
-                  label={isTr ? 'Puan hesabı' : 'Score calculation'}
-                  htmlFor={`${baseId}-mode`}
-                  hint={
-                    scoringMode === 'weighted'
-                      ? isTr
-                        ? "Her maddenin puandaki ağırlığı hesaba katılır (maddenin 'Detay'ında)."
-                        : "Each item's weight in the score counts (in the item's 'Details')."
-                      : scoringMode === 'pass_fail'
-                        ? isTr
-                          ? 'Geçme puanına ulaşanlar geçti sayılır. Geçme puanını yukarıya yaz.'
-                          : 'Those who reach the pass mark count as passed. Enter it above.'
-                        : isTr
-                          ? 'Tüm maddeler eşit sayılır.'
-                          : 'All items count equally.'
+                <WizardSummaryRow
+                  stack
+                  icon={<ListChecks size={16} aria-hidden="true" />}
+                  label={kindLabel(kind, locale)}
+                  value={itemsCount(filledQuestions, locale, kind)}
+                  action={
+                    <SummaryEdit
+                      label={isTr ? (quiz ? 'Soruları düzenle' : 'Maddeleri düzenle') : quiz ? 'Edit questions' : 'Edit items'}
+                      onEdit={() => goTo(1)}
+                    />
                   }
-                >
-                  <PulseSelect
-                    id={`${baseId}-mode`}
-                    className="w-full"
-                    value={scoringMode}
-                    onChange={(v) => setScoringOverride(v as AuditScoringMode)}
-                    options={scoringOptions}
-                  />
-                </Field>
-                <Field
-                  label={isTr ? 'Kategori (isteğe bağlı)' : 'Category (optional)'}
-                  htmlFor={`${baseId}-category`}
-                  className="sm:col-span-2"
-                >
-                  <PulseSelect
-                    id={`${baseId}-category`}
-                    className="w-full sm:max-w-[360px]"
-                    value={categoryId ?? ''}
-                    onChange={(v) => setCategoryId(v || null)}
-                    options={categoryOptions}
-                  />
-                </Field>
+                />
+                <WizardSummaryRow
+                  stack
+                  icon={<Building2 size={16} aria-hidden="true" />}
+                  label={isTr ? 'İşletme' : 'Business'}
+                  value={activeRestaurant?.name ?? ''}
+                />
               </div>
-            )}
-          </div>
-        </WizardPanel>
+            </WizardPanel>
+
+            <WizardPanel
+              as="div"
+              title={isTr ? 'Ayarlar' : 'Settings'}
+              description={isTr ? 'Hepsi isteğe bağlı.' : 'All optional.'}
+            >
+              {settingsPanel}
+            </WizardPanel>
+          </>
+        )}
       </section>
 
       {/* Eylem çubuğu — telefonda altta sabit (beyaz, ince çizgi, güvenli alan),
-          640px'ten itibaren yüzen beyaz çubuk. */}
-      <WizardFooter>
-        {step === 0 ? (
-          <Link href={backHref} className={`${WIZARD_BACK_CLASS} sm:mr-auto`}>
-            {isTr ? 'Vazgeç' : 'Cancel'}
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className={`${WIZARD_BACK_CLASS} sm:mr-auto`}
-            onClick={() => goTo((step - 1) as WizardStepIndex)}
-            disabled={busy}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            {isTr ? 'Geri' : 'Back'}
-          </button>
-        )}
+          640px'ten itibaren yüzen beyaz çubuk. İlk adımda seçim kartlarıyla
+          ilerlenir; çubuk yalnız geri dönmüş kullanıcıya "İleri" için görünür. */}
+      {(step > 0 || reached > 0) && (
+        <WizardFooter>
+          {step === 0 ? (
+            <Link href={backHref} className={`${WIZARD_BACK_CLASS} sm:mr-auto`}>
+              {isTr ? 'Vazgeç' : 'Cancel'}
+            </Link>
+          ) : isEdit && step === 1 ? (
+            <Link href={backHref} className={`${WIZARD_BACK_CLASS} sm:mr-auto`}>
+              {isTr ? 'Vazgeç' : 'Cancel'}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={`${WIZARD_BACK_CLASS} sm:mr-auto`}
+              onClick={() => selectStep((step - 1) as WizardStepIndex)}
+              disabled={busy}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              {isTr ? 'Geri' : 'Back'}
+            </button>
+          )}
 
-        {isEdit && (
-          <button
-            type="button"
-            id="audit-builder-save"
-            className={step === WIZARD_LAST_STEP ? WIZARD_NEXT_CLASS : WIZARD_BACK_CLASS}
-            onClick={() => void save('save')}
-            disabled={busy}
-          >
-            {saving === 'save' ? (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Save size={15} aria-hidden="true" />
-            )}
-            {saving === 'save' ? (isTr ? 'Kaydediliyor…' : 'Saving…') : isTr ? 'Kaydet' : 'Save'}
-          </button>
-        )}
+          {isEdit && (
+            <button
+              type="button"
+              id="audit-builder-save"
+              className={step === WIZARD_LAST_STEP ? WIZARD_NEXT_CLASS : WIZARD_BACK_CLASS}
+              onClick={() => void save('save')}
+              disabled={busy}
+            >
+              {saving === 'save' ? (
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Save size={15} aria-hidden="true" />
+              )}
+              {saving === 'save' ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Kaydet' : 'Save'}
+            </button>
+          )}
 
-        {step < WIZARD_LAST_STEP ? (
-          <button
-            type="button"
-            id="audit-builder-next"
-            className={WIZARD_NEXT_CLASS}
-            onClick={() => goTo((step + 1) as WizardStepIndex)}
-            disabled={busy}
-          >
-            {isTr ? 'İleri' : 'Next'}
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        ) : (
-          !isEdit && (
-            <>
-              <button
-                type="button"
-                id="audit-builder-draft"
-                className={`${WIZARD_BACK_CLASS} leading-tight`}
-                onClick={() => void save('draft')}
-                disabled={busy}
-              >
-                {saving === 'draft' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-                {saving === 'draft'
-                  ? isTr
-                    ? 'Kaydediliyor…'
-                    : 'Saving…'
-                  : isTr
-                    ? 'Taslak olarak kaydet'
-                    : 'Save as draft'}
-              </button>
-              <button
-                type="button"
-                id="audit-builder-publish"
-                className={`${WIZARD_NEXT_CLASS} leading-tight max-sm:basis-full`}
-                onClick={() => void save('publish')}
-                disabled={busy}
-              >
-                {saving === 'publish' ? (
-                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Link2 size={15} aria-hidden="true" />
-                )}
-                {saving === 'publish'
-                  ? isTr
-                    ? 'Yayınlanıyor…'
-                    : 'Publishing…'
-                  : isTr
-                    ? 'Yayınla ve linki al'
-                    : 'Publish and get link'}
-              </button>
-            </>
-          )
-        )}
-      </WizardFooter>
+          {step < WIZARD_LAST_STEP ? (
+            <button
+              type="button"
+              id="audit-builder-next"
+              className={WIZARD_NEXT_CLASS}
+              onClick={() => goTo((step + 1) as WizardStepIndex)}
+              disabled={busy}
+            >
+              {isTr ? 'İleri' : 'Next'}
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          ) : (
+            !isEdit && (
+              <>
+                <button
+                  type="button"
+                  id="audit-builder-draft"
+                  className={`${WIZARD_BACK_CLASS} leading-tight`}
+                  onClick={() => void save('draft')}
+                  disabled={busy}
+                >
+                  {saving === 'draft' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+                  {saving === 'draft'
+                    ? isTr
+                      ? 'Kaydediliyor'
+                      : 'Saving'
+                    : isTr
+                      ? 'Taslak olarak kaydet'
+                      : 'Save as draft'}
+                </button>
+                <button
+                  type="button"
+                  id="audit-builder-publish"
+                  className={`${WIZARD_NEXT_CLASS} leading-tight max-sm:basis-full`}
+                  onClick={() => void save('publish')}
+                  disabled={busy}
+                >
+                  {saving === 'publish' ? (
+                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Link2 size={15} aria-hidden="true" />
+                  )}
+                  {saving === 'publish'
+                    ? isTr
+                      ? 'Yayınlanıyor'
+                      : 'Publishing'
+                    : isTr
+                      ? 'Yayınla ve linki al'
+                      : 'Publish and get link'}
+                </button>
+              </>
+            )
+          )}
+        </WizardFooter>
+      )}
 
       {confirmEl}
     </div>
@@ -1033,85 +1000,5 @@ function SummaryEdit({ label, onEdit }: { label: string; onEdit: () => void }) {
     >
       <Pencil size={14} aria-hidden="true" />
     </button>
-  );
-}
-
-// ─── "Ne tür bir denetim?" (yalnız sıfırdan oluşturmada) ────────────────
-
-/**
- * İki büyük seçenek kartı. Yalnız başlangıç varsayılanlarını (hızlı ekleme çipi)
- * seçer, SAKLANMAZ: tür her zaman sorulardan türetilir. Yerel radyo girdileri
- * kullanılır (ok tuşları, `radiogroup`, ekran okuyucu durumu ücretsiz).
- */
-function KindPicker({
-  locale,
-  value,
-  onChange,
-  name,
-}: {
-  locale: Locale;
-  value: AuditKind;
-  onChange: (kind: AuditKind) => void;
-  name: string;
-}) {
-  const isTr = locale === 'tr';
-  const legendId = `${name}-legend`;
-  const options: Array<{ value: AuditKind; title: string; body: string; icon: React.ReactNode }> = [
-    {
-      value: 'checklist',
-      title: isTr ? 'Kontrol listesi' : 'Checklist',
-      body: isTr
-        ? 'Evet/Hayır maddeleri. Açılış, kapanış, hijyen gibi günlük kontroller için.'
-        : 'Yes/No items. For daily checks like opening, closing or hygiene.',
-      icon: <ListChecks size={16} strokeWidth={2} />,
-    },
-    {
-      value: 'quiz',
-      title: 'Test',
-      body: isTr
-        ? 'Seçenekli, doğru cevaplı sorular. Puan hesaplanır; eğitim ve aday değerlendirme için.'
-        : 'Multiple-choice questions with right answers. A score is calculated; for training and candidates.',
-      icon: <Check size={16} strokeWidth={2.4} />,
-    },
-  ];
-  return (
-    <div>
-      <p id={legendId} className="mb-2 text-[14px] font-medium text-pn-ink">
-        {isTr ? 'Sıfırdan başla' : 'Start from scratch'}
-      </p>
-      <div role="radiogroup" aria-labelledby={legendId} className="grid gap-2 sm:grid-cols-2">
-        {options.map((o) => {
-          const selected = value === o.value;
-          return (
-            <label key={o.value} className="relative flex">
-              <input
-                type="radio"
-                name={name}
-                value={o.value}
-                checked={selected}
-                onChange={() => onChange(o.value)}
-                className="peer sr-only"
-              />
-              <span
-                className={[
-                  wizardChoiceClass(selected, 'card', 'row-start'),
-                  'cursor-pointer',
-                  'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pn-accent',
-                ].join(' ')}
-              >
-                <span aria-hidden="true" className={wizardChoiceIconClass(selected)}>
-                  {o.icon}
-                </span>
-                <span className="min-w-0 flex-1 pt-0.5">
-                  <span className="block text-[14px] font-medium text-pn-ink">{o.title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#737373]">{o.body}</span>
-                </span>
-                <WizardCheck selected={selected} />
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </div>
   );
 }

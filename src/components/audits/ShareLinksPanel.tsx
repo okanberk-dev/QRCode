@@ -12,6 +12,7 @@ import Link from 'next/link';
 import {
   Check,
   Copy,
+  Download,
   Link2,
   Mail,
   MessageCircle,
@@ -20,6 +21,8 @@ import {
 } from 'lucide-react';
 import { AlertBanner, APSwitch, Badge, Field, useConfirmDialog } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import { QrGlyph } from '@/components/panel/qr/QrGlyph';
+import { safeQrFileName } from '@/components/panel/qr/qr-shared';
 import type { AuditAssignmentRow } from '@/lib/audits/queries';
 import type { AuditKind } from '@/lib/audits/kind';
 import { isReusable, isUsedUp } from '@/lib/audits/assignment-state';
@@ -147,7 +150,7 @@ export default function ShareLinksPanel({
       copyTimer.current = setTimeout(() => setCopiedId((c) => (c === linkId ? null : c)), 2000);
     } else {
       setManualHint(true);
-      setLive(isTr ? 'Link seçildi. Kopyalamak için Ctrl+C veya Cmd+C bas.' : 'Link selected. Press Ctrl+C or Cmd+C to copy.');
+      setLive(isTr ? 'Link seçildi. Kopyalamak için Ctrl+C veya Cmd+C tuşlarına basın.' : 'Link selected. Press Ctrl+C or Cmd+C to copy.');
     }
   }
 
@@ -186,27 +189,37 @@ export default function ShareLinksPanel({
   }
 
   const sectionCls =
-    variant === 'card' ? 'bz-card space-y-4 p-4 sm:p-5' : 'space-y-4';
+    variant === 'card' ? 'bz-card space-y-4 p-5 sm:p-6' : 'space-y-4';
   const showHeading = variant === 'card';
+
+  // Ekran okuyucu bildirimi; kartın en üstünde durur ki altta boşluk bırakmasın.
+  const statusLine = (
+    <p role="status" aria-live="polite" className="sr-only">
+      {live}
+    </p>
+  );
 
   // ─── Yayında değil ────────────────────────────────────────────────────
   if (!published) {
     return (
       <section id={id} aria-labelledby={showHeading ? headingId : undefined} className={sectionCls}>
-        {showHeading && (
-          <h2 id={headingId} className="bz-h-tight text-[16px]">
-            {isTr ? 'Paylaşım linki' : 'Share link'}
-          </h2>
-        )}
-        <AlertBanner kind="warn">
-          {paused
-            ? isTr
-              ? 'Bu denetim duraklatıldı. Yeniden başlatınca linkler yine çalışır.'
-              : 'This audit is paused. Links work again once you restart it.'
-            : isTr
-              ? 'Bu denetim yayında değil. Yayınlayınca linkler çalışır.'
-              : 'This audit is not live. Links work once you publish it.'}
-        </AlertBanner>
+        <div>
+          {showHeading && (
+            <h2 id={headingId} className="pn-card-title">
+              {isTr ? 'Paylaşım linki' : 'Share link'}
+            </h2>
+          )}
+          <p className={`text-[14px] leading-relaxed text-[#525252] ${showHeading ? 'mt-1' : ''}`}>
+            {paused
+              ? isTr
+                ? 'Bu denetim duraklatıldı. Yeniden başlatınca linkler yine çalışır.'
+                : 'This audit is paused. Links work again once you restart it.'
+              : isTr
+                ? 'Bu denetim yayında değil. Yayınlayınca linki hazır olur.'
+                : 'This audit is not live. Its link is ready once you publish it.'}
+          </p>
+          {statusLine}
+        </div>
         {error && (
           <AlertBanner kind="danger" onDismiss={controller.clearError}>
             {error}
@@ -221,8 +234,8 @@ export default function ShareLinksPanel({
           >
             {busy === 'publish'
               ? isTr
-                ? 'Yayınlanıyor…'
-                : 'Publishing…'
+                ? 'Yayınlanıyor'
+                : 'Publishing'
               : paused
                 ? isTr
                   ? 'Yeniden başlat'
@@ -240,14 +253,11 @@ export default function ShareLinksPanel({
                 {isTr ? 'Önce madde ekle' : 'Add an item first'}
               </Link>
             ) : (
-              <span className="text-[12px] text-[#737373]">
-                {isTr ? 'Önce madde ekle.' : 'Add an item first.'}
+              <span className="text-[13px] text-[#737373]">
+                {isTr ? 'Önce madde ekleyin.' : 'Add an item first.'}
               </span>
             ))}
         </div>
-        <p role="status" aria-live="polite" className="sr-only">
-          {live}
-        </p>
       </section>
     );
   }
@@ -257,11 +267,19 @@ export default function ShareLinksPanel({
 
   return (
     <section id={id} aria-labelledby={showHeading ? headingId : undefined} className={sectionCls}>
-      {showHeading && (
-        <h2 id={headingId} className="bz-h-tight text-[16px]">
-          {isTr ? 'Paylaşım linki' : 'Share link'}
-        </h2>
-      )}
+      <div>
+        {showHeading && (
+          <h2 id={headingId} className="pn-card-title">
+            {isTr ? 'Paylaşım linki' : 'Share link'}
+          </h2>
+        )}
+        <p className={`text-[13px] leading-relaxed text-[#737373] ${showHeading ? 'mt-1' : ''}`}>
+          {isTr
+            ? 'Linki açan herkes denetimi telefonundan doldurur, giriş gerekmez.'
+            : 'Anyone with this link fills the audit on their phone, no login needed.'}
+        </p>
+        {statusLine}
+      </div>
 
       {error && (
         <AlertBanner kind="danger" onDismiss={controller.clearError}>
@@ -283,30 +301,30 @@ export default function ShareLinksPanel({
             disabled={busy !== null}
           >
             <Link2 size={14} aria-hidden="true" />
-            {busy === 'create' ? (isTr ? 'Oluşturuluyor…' : 'Creating…') : isTr ? 'Link oluştur' : 'Create link'}
+            {busy === 'create' ? (isTr ? 'Oluşturuluyor' : 'Creating') : isTr ? 'Link oluştur' : 'Create link'}
           </button>
-          <p className="text-[12px] text-[#737373]">
+          <p className="text-[13px] text-[#737373]">
             {isTr
-              ? 'Link oluşturunca kopyalayıp ekibine gönderebilirsin.'
+              ? 'Link oluşturunca kopyalayıp ekibinize gönderebilirsiniz.'
               : 'Once the link exists, copy it and send it to your team.'}
           </p>
         </div>
       ) : (
-        <div className="space-y-3 rounded-[10px] border border-pn-line bg-pn-canvas p-3 sm:p-4">
-          <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="space-y-3">
+          <div className="flex gap-2">
             <input
               ref={inputRef}
               readOnly
               value={defaultUrl}
               onFocus={(e) => e.currentTarget.select()}
               aria-label={isTr ? 'Paylaşım linki' : 'Share link'}
-              className="bz-input bz-mono min-w-0 flex-1"
+              className="bz-input min-w-0 flex-1"
             />
             <button
               ref={copyBtnRef}
               id={SHARE_COPY_BUTTON_ID}
               type="button"
-              className="bz-btn-primary min-h-11 shrink-0 sm:min-h-0"
+              className="bz-btn-primary min-h-11 min-w-[124px] shrink-0"
               onClick={() => void copy(defaultLink.id, defaultUrl, inputRef.current)}
             >
               {copiedId === defaultLink.id ? (
@@ -322,9 +340,9 @@ export default function ShareLinksPanel({
           </div>
 
           {manualHint && (
-            <p className="text-[12px] font-medium text-[#92400E]">
+            <p className="text-[13px] font-medium text-[#92400E]">
               {isTr
-                ? 'Link seçildi. Kopyalamak için Ctrl+C (Mac’te Cmd+C) bas.'
+                ? 'Link seçildi. Kopyalamak için Ctrl+C (Mac’te Cmd+C) tuşlarına basın.'
                 : 'The link is selected. Press Ctrl+C (Cmd+C on Mac) to copy.'}
             </p>
           )}
@@ -333,10 +351,10 @@ export default function ShareLinksPanel({
             {canNativeShare ? (
               <button
                 type="button"
-                className="bz-btn-ghost min-h-11 sm:min-h-9"
+                className="bz-btn min-h-11 sm:min-h-9"
                 onClick={() => void nativeShare(defaultUrl)}
               >
-                <Share2 size={14} aria-hidden="true" /> {isTr ? 'Paylaş…' : 'Share…'}
+                <Share2 size={14} aria-hidden="true" /> {isTr ? 'Paylaş' : 'Share'}
               </button>
             ) : (
               <>
@@ -344,69 +362,61 @@ export default function ShareLinksPanel({
                   href={buildWhatsAppHref(title, defaultUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bz-btn-ghost min-h-11 sm:min-h-9"
+                  className="bz-btn min-h-11 sm:min-h-9"
                 >
                   <MessageCircle size={14} aria-hidden="true" />
-                  {isTr ? 'WhatsApp ile gönder' : 'Send on WhatsApp'}
+                  WhatsApp
                 </a>
-                <a
-                  href={buildMailtoHref(title, defaultUrl, locale)}
-                  className="bz-btn-ghost min-h-11 sm:min-h-9"
-                >
+                <a href={buildMailtoHref(title, defaultUrl, locale)} className="bz-btn min-h-11 sm:min-h-9">
                   <Mail size={14} aria-hidden="true" />
-                  {isTr ? 'E-posta ile gönder' : 'Send by e-mail'}
+                  {isTr ? 'E-posta' : 'E-mail'}
                 </a>
               </>
             )}
           </div>
 
-          <p className="text-[12px] leading-[1.5] text-[#737373]">
-            {isTr
-              ? 'Bu linki açan herkes denetimi telefonundan doldurabilir. Giriş gerekmez.'
-              : 'Anyone with this link can fill the audit on their phone. No login needed.'}
-          </p>
+          <LinkQr url={defaultUrl} title={title} locale={locale} />
         </div>
       )}
 
       {/* Diğer linkler */}
       {others.length > 0 && (
-        <div>
+        <div className="border-t border-pn-line pt-2">
           <Disclosure open={othersOpen} onToggle={() => setOthersOpen((v) => !v)} controls={othersId}>
             {isTr ? `Diğer linkler (${others.length})` : `Other links (${others.length})`}
           </Disclosure>
           {othersOpen && (
-            <ul id={othersId} className="mt-1 space-y-2">
+            <ul id={othersId} className="pn-list">
               {others.map((a) => {
                 const used = isUsedUp({ status: a.status, recurrence: a.recurrence });
                 const url = a.token ? buildShareUrl(appUrl, a.token) : '';
                 return (
                   <li
                     key={a.id}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[20px] border border-pn-line bg-white p-3"
+                    className="pn-list-row flex-wrap gap-y-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-pn-ink">
-                        {shareLinkLabel(a, locale)}
-                      </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-[#737373]">
-                        <Badge kind={isReusable(a.recurrence) ? 'ok' : 'info'} dot={false}>
-                          {isReusable(a.recurrence)
-                            ? isTr ? 'Sürekli' : 'Reusable'
-                            : isTr ? 'Tek seferlik' : 'One-time'}
-                        </Badge>
+                      <p className="flex min-w-0 items-center gap-2 text-[14px] font-medium text-pn-ink">
+                        <span className="truncate">{shareLinkLabel(a, locale)}</span>
                         {used && (
-                          <Badge kind="warn" dot={false}>
+                          <Badge kind="ghost" dot={false}>
                             {isTr ? 'Kullanıldı' : 'Used'}
                           </Badge>
                         )}
-                        <span>{responsesCount(a._count.responses, locale)}</span>
+                      </p>
+                      <p className="mt-0.5 text-[13px] text-[#737373]">
+                        {isReusable(a.recurrence)
+                          ? isTr ? 'Sürekli' : 'Reusable'
+                          : isTr ? 'Tek seferlik' : 'One-time'}
+                        {', '}
+                        {responsesCount(a._count.responses, locale)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
                       {!used && url && (
                         <button
                           type="button"
-                          className="bz-btn-icon h-11 w-11 sm:h-8 sm:w-8"
+                          className="bz-btn-icon h-11 w-11 sm:h-9 sm:w-9"
                           onClick={() => void copy(a.id, url, null)}
                           aria-label={
                             copiedId === a.id
@@ -419,7 +429,7 @@ export default function ShareLinksPanel({
                       )}
                       <button
                         type="button"
-                        className="bz-btn-ghost min-h-11 text-[#B91C1C] sm:min-h-8"
+                        className="bz-btn bz-btn-sm min-h-11 text-[#B91C1C] sm:min-h-9"
                         onClick={() => askRevoke(a)}
                         disabled={busy !== null}
                       >
@@ -436,7 +446,7 @@ export default function ShareLinksPanel({
 
       {/* Yeni link oluştur */}
       {(defaultLink || others.length > 0) && (
-        <div className="border-t border-pn-line pt-1">
+        <div className="border-t border-pn-line pt-2">
           <Disclosure open={newOpen} onToggle={() => setNewOpen((v) => !v)} controls={newId}>
             <Plus size={14} aria-hidden="true" /> {isTr ? 'Yeni link oluştur' : 'Create a new link'}
           </Disclosure>
@@ -446,8 +456,8 @@ export default function ShareLinksPanel({
                 label={isTr ? 'Link adı (isteğe bağlı)' : 'Link name (optional)'}
                 hint={
                   isTr
-                    ? "Sadece sen görürsün. Örn. 'Mutfak tableti' veya 'Ayşe — kasiyer adayı'."
-                    : "Only you see this. E.g. 'Kitchen tablet' or 'Ayşe — cashier candidate'."
+                    ? "Sadece siz görürsünüz. Örn. 'Mutfak tableti' veya 'Ayşe, kasiyer adayı'."
+                    : "Only you see this. E.g. 'Kitchen tablet' or 'Ayşe, cashier candidate'."
                 }
               >
                 <input
@@ -465,31 +475,83 @@ export default function ShareLinksPanel({
                   onChange={setNewOnce}
                   label={isTr ? 'Tek seferlik olsun' : 'Make it one-time'}
                 />
-                <p className="text-[12px] leading-[1.5] text-[#737373]">
+                <p className="text-[13px] leading-[1.5] text-[#737373]">
                   {isTr
                     ? 'Kapalıyken herkes istediği kadar doldurabilir (günlük kontrol listesi). Açıkken ilk yanıttan sonra link kapanır (örn. her aday için ayrı link).'
                     : 'Off: anyone can fill it as often as they like (daily checklist). On: the link closes after the first response (e.g. one link per candidate).'}
                 </p>
                 {kind === 'quiz' && (
-                  <p className="text-[12px] leading-[1.5] text-[#737373]">
+                  <p className="text-[13px] leading-[1.5] text-[#737373]">
                     {isTr
-                      ? "Test sonucu doldurana gösterilmez; yanıtları sen Sonuçlar'da görürsün."
+                      ? "Test sonucu doldurana gösterilmez; yanıtları siz Sonuçlar'da görürsünüz."
                       : 'The test result is not shown to the person who fills it; you see the answers under Results.'}
                   </p>
                 )}
               </div>
               <button type="submit" className="bz-btn-primary min-h-11 sm:min-h-0" disabled={busy !== null}>
-                {busy === 'create' ? (isTr ? 'Oluşturuluyor…' : 'Creating…') : isTr ? 'Link oluştur' : 'Create link'}
+                {busy === 'create' ? (isTr ? 'Oluşturuluyor' : 'Creating') : isTr ? 'Link oluştur' : 'Create link'}
               </button>
             </form>
           )}
         </div>
       )}
 
-      <p role="status" aria-live="polite" className="sr-only">
-        {live}
-      </p>
       {confirmEl}
     </section>
+  );
+}
+
+/**
+ * The same link as a code to hang on a wall: whoever works the shift scans it
+ * and the list opens on their phone. Drawn and saved in the browser.
+ */
+function LinkQr({ url, title, locale }: { url: string; title: string; locale: UiLocale }) {
+  const isTr = locale === 'tr';
+  const [failed, setFailed] = useState(false);
+
+  async function download() {
+    setFailed(false);
+    try {
+      const mod = await import('qrcode');
+      const lib = mod.default ?? mod;
+      const href = await lib.toDataURL(url, {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 1200,
+        color: { dark: '#111110', light: '#FFFFFF' },
+      });
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `qr-${safeQrFileName(title)}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-4 border-t border-pn-line pt-4">
+      <span className="shrink-0 overflow-hidden rounded-[12px] border border-pn-line bg-white p-1">
+        <QrGlyph url={url} className="w-[84px]" label={isTr ? `${title} QR kodu` : `QR code for ${title}`} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Duvara asmak için QR' : 'A QR for the wall'}</p>
+        <p className="mt-0.5 text-[13px] leading-snug text-[#737373]">
+          {isTr
+            ? 'Ekibiniz kodu okutunca liste telefonunda açılır.'
+            : 'Your team scans it and the list opens on their phone.'}
+        </p>
+        <button type="button" className="bz-btn bz-btn-sm mt-2 min-h-11 sm:min-h-9" onClick={() => void download()}>
+          <Download size={14} aria-hidden="true" /> {isTr ? "QR'ı indir" : 'Download QR'}
+        </button>
+        {failed && (
+          <p role="alert" className="mt-2 text-[13px] text-[#B91C1C]">
+            {isTr ? 'QR indirilemedi. Tekrar deneyin.' : 'The QR could not be saved. Try again.'}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

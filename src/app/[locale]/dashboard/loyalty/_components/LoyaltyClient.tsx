@@ -112,7 +112,7 @@ export default function LoyaltyClient({
 
   if (restaurants.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:py-8">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         {header}
         <EmptyState
           icon={<Gift size={22} />}
@@ -132,7 +132,7 @@ export default function LoyaltyClient({
   const returningRate = stats && stats.visitedMembers > 0 ? Math.round((stats.returningMembers / stats.visitedMembers) * 100) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-7 lg:py-8">
+    <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       {header}
 
       {error && (
@@ -163,16 +163,6 @@ export default function LoyaltyClient({
         />
       ) : !data.program ? (
         data.access.manage ? (
-          <>
-          {data.chainOptions.length > 0 && (
-            <JoinChainCard
-              locale={locale}
-              restaurantId={data.restaurantId}
-              restaurantName={restaurant?.name ?? ''}
-              options={data.chainOptions}
-              onJoined={refreshStats}
-            />
-          )}
           <ProgramEditor
             key={`wizard-${activeId}`}
             locale={locale}
@@ -182,8 +172,18 @@ export default function LoyaltyClient({
             initialDraft={wizardDraft}
             canManage
             onSaved={onSaved}
+            intro={
+              data.chainOptions.length > 0 ? (
+                <JoinChainCard
+                  locale={locale}
+                  restaurantId={data.restaurantId}
+                  restaurantName={restaurant?.name ?? ''}
+                  options={data.chainOptions}
+                  onJoined={refreshStats}
+                />
+              ) : undefined
+            }
           />
-          </>
         ) : (
           <EmptyState
             icon={<Gift size={22} />}

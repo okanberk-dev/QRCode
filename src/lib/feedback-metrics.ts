@@ -151,8 +151,8 @@ export const METRICS: Record<MetricKey, { tr: string; en: string; infoTr: string
   segment: {
     tr: 'Müşteri grubu',
     en: 'Customer group',
-    infoTr: 'VIP: 5+ değerlendirme, ortalama 4★ ve üstü. Risk: 2+ değerlendirme, ortalama 3★ altı. Kayıp: 2+ değerlendirme, 90 günden uzun süredir gelmedi.',
-    infoEn: 'VIP: 5+ ratings, average 4★ or more. At risk: 2+ ratings, average below 3★. Churned: 2+ ratings, not back for over 90 days.',
+    infoTr: 'VIP: 5+ değerlendirme, ortalama 4★ ve üstü. Risk: 3+ değerlendirme, ortalama 3★ altı. Kayıp: 2+ değerlendirme, 90 günden uzun süredir gelmedi.',
+    infoEn: 'VIP: 5+ ratings, average 4★ or more. At risk: 3+ ratings, average below 3★. Lost: 2+ ratings, not back for over 90 days.',
   },
   // Plain-language stand-in for "NPS" (2026-11-28): 5★ share minus 1–3★ share.
   satisfaction: {
@@ -170,8 +170,8 @@ export const METRICS: Record<MetricKey, { tr: string; en: string; infoTr: string
   atRisk: {
     tr: 'Risk',
     en: 'At risk',
-    infoTr: '2+ değerlendirme ve ortalama 3★ altı olan müşteriler.',
-    infoEn: 'Customers with 2+ ratings and an average below 3★.',
+    infoTr: '3+ değerlendirme ve ortalama 3★ altı olan müşteriler.',
+    infoEn: 'Customers with 3+ ratings and an average below 3★.',
   },
 };
 
@@ -304,9 +304,9 @@ export function combinedReplyRate(parts: Array<{ replied: number; total: number 
   return (replied / total) * 100;
 }
 
-/** "%0 olumlu · %100 olumsuz" style text for topic sentiment. */
+/** "%0 olumlu, %100 olumsuz" style text for topic sentiment. */
 export function topicSentimentText(pos: number, neg: number, isTr: boolean): string {
-  return isTr ? `%${pos} olumlu · %${neg} olumsuz` : `${pos}% positive · ${neg}% negative`;
+  return isTr ? `%${pos} olumlu, %${neg} olumsuz` : `${pos}% positive, ${neg}% negative`;
 }
 
 /** Topics mentioned fewer times than this are shown faded as "az veri". */

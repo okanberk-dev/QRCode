@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   attentionReasons,
+  dailySeries,
   portfolioTotals,
   sortPortfolioRows,
   type PortfolioRow,
 } from '../src/lib/business-overview';
+import { lastDaysWindow } from '../src/lib/period-window';
 
 function row(overrides: Partial<PortfolioRow> = {}): PortfolioRow {
   return {
@@ -62,4 +64,33 @@ test('sortPortfolioRows sorts by key and keeps missing ratings last', () => {
   assert.deepEqual(sortPortfolioRows(rows, 'reviews30d', 'desc', 'tr').map((r) => r.id), ['c', 'a', 'b']);
   // Input is not mutated.
   assert.deepEqual(rows.map((r) => r.id), ['a', 'b', 'c']);
+});
+
+test('portfolioTotals gives the 30 days before the same way', () => {
+  const totals = portfolioTotals([
+    row({ id: 'a', prev30d: { reviews: 10, avg: 4 } }),
+    row({ id: 'b', prev30d: { reviews: 30, avg: 5 } }),
+    row({ id: 'c', prev30d: { reviews: 0, avg: null } }),
+    row({ id: 'd', isActive: false, prev30d: { reviews: 99, avg: 1 } }),
+  ]);
+  assert.equal(totals.prevReviews30d, 40);
+  assert.equal(totals.prevAvgRating30d, 4.8);
+  assert.equal(portfolioTotals([row()]).prevAvgRating30d, null);
+});
+
+test('dailySeries puts every day in its place, empty days included', () => {
+  const tz = 'Europe/Istanbul';
+  const { start, days } = lastDaysWindow(5, new Date('2026-12-22T09:00:00Z'), tz);
+  const series = dailySeries(
+    [
+      { restaurantId: 'a', day: '2026-12-18', n: 2 },
+      { restaurantId: 'a', day: '2026-12-22', n: 1 },
+      { restaurantId: 'b', day: '2026-12-20', n: 4 },
+      // Outside the period: ignored.
+      { restaurantId: 'b', day: '2026-12-17', n: 9 },
+    ],
+    { start, days },
+    tz,
+  );
+  assert.deepEqual(series, { a: [2, 0, 0, 0, 1], b: [0, 0, 4, 0, 0] });
 });

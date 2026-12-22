@@ -3,8 +3,10 @@ import { prisma } from '@/lib/prisma';
 import { getPanelActorFromRequest } from '@/lib/auth';
 import { canAccessRestaurant } from '@/lib/panel-access';
 import { readAll } from '@/lib/db-batch';
+import { lastDaysWindow } from '@/lib/period-window';
 import { buildQrPerformance, parseQrPerformanceDays } from '@/lib/qr-performance';
 import { withServerTiming } from '@/lib/server-timing';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +26,8 @@ async function handleGET(req: NextRequest, { params }: { params: Promise<{ id: s
   }
 
   const days = parseQrPerformanceDays(new URL(req.url).searchParams.get('days'));
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  // The same calendar days as home and analytics count (lib/period-window.ts).
+  const since = lastDaysWindow(days, new Date(), resolveDisplayTimeZone()).start;
   const feedbackWhere = { restaurantId: id, createdAt: { gte: since } };
 
   try {

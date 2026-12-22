@@ -8,11 +8,11 @@
 
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
-import { Badge, Modal } from '@/components/ui';
+import { Modal } from '@/components/ui';
 import type { CatalogTemplateRow } from '@/lib/audits/queries';
 import { humanQuestionType } from '@/lib/audits/kind';
 import { getTranslations, type Locale } from '@/lib/translations';
-import { itemsCount, itemsHeading, kindBadgeKind, kindLabel } from './audit-ui';
+import { itemsCount, itemsHeading, kindLabel } from './audit-ui';
 
 export interface TemplatePreviewModalProps {
   locale: Locale;
@@ -43,18 +43,18 @@ export default function TemplatePreviewModal({
 
   return (
     <Modal
-      title={isTr ? 'Önizleme' : 'Preview'}
+      title={template.title}
       onClose={onClose}
       size={600}
       footer={
         canWrite ? (
           <>
-            <Link href={copyEditHref} className="bz-btn-ghost min-h-11 sm:min-h-0">
+            <Link href={copyEditHref} className="bz-btn min-h-11 sm:min-h-10">
               {isTr ? 'Kopyala ve düzenle' : 'Copy and edit'}
             </Link>
             <button
               type="button"
-              className="bz-btn-primary min-h-11 sm:min-h-0"
+              className="bz-btn-primary min-h-11 sm:min-h-10"
               onClick={onUse}
               disabled={busy}
             >
@@ -65,53 +65,40 @@ export default function TemplatePreviewModal({
         ) : undefined
       }
     >
-      <div className="space-y-4">
-        <div>
-          <h3 className="bz-h-tight break-words text-[18px]">{template.title}</h3>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge kind={kindBadgeKind(template.kind)} dot={false}>
-              {kindLabel(template.kind, locale)}
-            </Badge>
-            <Badge kind="ghost" dot={false}>
-              {t[`audits_sector_${template.sector}` as 'audits_sector_food']}
-            </Badge>
-            <span className="text-[12px] text-[#737373]">{itemsCount(total, locale)}</span>
-          </div>
-          {template.description && (
-            <p className="mt-3 text-[13px] leading-[1.55] text-[#525252]">{template.description}</p>
-          )}
-        </div>
+      <p className="text-[13px] text-[#737373]">
+        {[
+          kindLabel(template.kind, locale),
+          t[`audits_sector_${template.sector}` as 'audits_sector_food'],
+          itemsCount(total, locale, template.kind),
+        ].join(', ')}
+      </p>
+      {template.description && (
+        <p className="mt-2 text-[14px] leading-relaxed text-[#525252]">{template.description}</p>
+      )}
 
-        <section aria-label={itemsHeading(template.kind, locale)}>
-          <h4 className="text-[13px] font-medium mb-2 text-[#737373]">
-            {itemsHeading(template.kind, locale)}
-          </h4>
-          <ol className="space-y-1.5">
-            {template.questions.map((q, i) => (
-              <li
-                key={`${q.sortOrder}-${i}`}
-                className="flex items-start gap-2.5 rounded-[20px] border border-pn-line bg-white px-3 py-2.5"
-              >
-                <span className="tabular-nums mt-0.5 w-5 shrink-0 text-right text-[12px] text-[#737373]">
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="break-words text-[14px] leading-snug text-pn-ink">{q.prompt}</p>
-                  <p className="mt-1 text-[12px] text-[#737373]">
-                    {humanQuestionType(q.type, locale)}
-                    {!q.isRequired && (isTr ? ' · zorunlu değil' : ' · not required')}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          {hidden > 0 && (
-            <p className="mt-2 text-[12px] text-[#737373]">
-              {isTr ? `ve ${hidden} madde daha` : `and ${hidden} more`}
-            </p>
-          )}
-        </section>
-      </div>
+      <section aria-label={itemsHeading(template.kind, locale)} className="mt-4">
+        <ol className="pn-list border-t border-pn-line">
+          {template.questions.map((q, i) => (
+            <li key={`${q.sortOrder}-${i}`} className="pn-list-row !items-start">
+              <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="break-words text-[14px] leading-snug text-pn-ink">{q.prompt}</p>
+                <p className="mt-1 text-[13px] text-[#737373]">
+                  {humanQuestionType(q.type, locale)}
+                  {!q.isRequired && (isTr ? ', zorunlu değil' : ', not required')}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {hidden > 0 && (
+          <p className="mt-2 text-[13px] text-[#737373]">
+            {isTr ? `ve ${hidden} madde daha` : `and ${hidden} more`}
+          </p>
+        )}
+      </section>
     </Modal>
   );
 }

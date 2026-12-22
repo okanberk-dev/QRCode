@@ -160,9 +160,9 @@ export function getProfileRecommendations(
     recs.push({
       id: 'profile_incomplete',
       severity: 'critical',
-      title: isTr ? 'Profilini tamamla' : 'Complete your profile',
+      title: isTr ? 'Profilinizi tamamlayın' : 'Complete your profile',
       body: isTr
-        ? 'Profilindeki temel bilgiler (ad, adres, kategori, çalışma saatleri, telefon) eksiksiz olduğunda müşteriler sana doğrudan ulaşabilir.'
+        ? 'Profilinizdeki temel bilgiler (ad, adres, kategori, çalışma saatleri, telefon) eksiksiz olduğunda müşteriler size doğrudan ulaşabilir.'
         : 'Customers can reach you directly when the basics on your profile (name, address, category, hours, phone) are complete.',
       ctaLabel: isTr ? 'Google\'da düzenle' : 'Edit on Google',
       ctaHref: 'https://business.google.com/locations',
@@ -174,10 +174,10 @@ export function getProfileRecommendations(
     recs.push({
       id: 'no_photos',
       severity: 'critical',
-      title: isTr ? 'İlk fotoğraflarını yükle' : 'Add your first photos',
+      title: isTr ? 'İlk fotoğraflarınızı yükleyin' : 'Add your first photos',
       body: isTr
-        ? 'Henüz fotoğraf yok. En az 4 fotoğraf ekle: dış cephe, iç mekan, ürün/hizmet, ekip.'
-        : 'No photos yet. Add at least 4 photos: exterior, interior, product/service, team.',
+        ? 'Henüz fotoğraf yok. En az 4 fotoğraf ekleyin: dış cephe, iç mekan, ürün ya da hizmet, ekip.'
+        : 'No photos yet. Add at least 4 photos: exterior, interior, a product or service, your team.',
       ctaLabel: isTr ? 'Fotoğraf ekle' : 'Add photos',
       ctaHref: 'https://business.google.com/locations',
     });
@@ -188,10 +188,10 @@ export function getProfileRecommendations(
     recs.push({
       id: 'few_photos',
       severity: 'warn',
-      title: isTr ? `Fotoğraf sayını artır (${snapshot.googleMediaCount}/4+)` : `Add more photos (${snapshot.googleMediaCount}/4+)`,
+      title: isTr ? `Daha fazla fotoğraf ekleyin (şu an ${snapshot.googleMediaCount})` : `Add more photos (${snapshot.googleMediaCount} so far)`,
       body: isTr
-        ? 'Müşteriler mekanı fotoğraflardan tanır. En az 4 fotoğraf öneriyoruz: dış mekan, iç mekan, en sevilen 2 ürün/hizmet, bir müşteri anı.'
-        : 'Customers get to know a place from its photos. We suggest at least 4: exterior, interior, your 2 favourite products/services, a customer moment.',
+        ? 'Müşteriler mekanı fotoğraflardan tanır. En az 4 fotoğraf öneriyoruz: dış cephe, iç mekan, en sevilen iki ürün ya da hizmet, ekibiniz.'
+        : 'Customers get to know a place from its photos. We suggest at least 4: exterior, interior, your two favourite products or services, your team.',
       ctaLabel: isTr ? 'Fotoğraf ekle' : 'Add photos',
       ctaHref: 'https://business.google.com/locations',
     });
@@ -226,11 +226,11 @@ export function getProfileRecommendations(
         id: 'low_reply_rate',
         severity: 'warn',
         title: isTr
-          ? `Yanıt oranın düşük: %${Math.round(replyRate)}`
-          : `Low reply rate: ${Math.round(replyRate)}%`,
+          ? `Yanıt oranınız düşük: %${Math.round(replyRate)}`
+          : `Your reply rate is low: ${Math.round(replyRate)}%`,
         body: isTr
-          ? '1–3 yıldızlı geri bildirimlerin ve Google yorumlarının %60\'ından fazlasını yanıtlamak sadakati artırır. Pulse AI taslakları bu işi hızlandırır.'
-          : 'Replying to more than 60% of 1–3 star feedback and Google reviews builds loyalty. Pulse AI drafts speed this up.',
+          ? '1–3 yıldızlı geri bildirimlerin ve Google yorumlarının en az %60\'ını yanıtlamayı hedefleyin. Pulse AI taslakları bu işi hızlandırır.'
+          : 'Aim to answer at least 60% of 1–3 star feedback and Google reviews. Pulse AI drafts speed this up.',
         ctaLabel: isTr ? 'Yorumlara git' : 'Open reviews',
       });
     }
@@ -245,7 +245,7 @@ export function getProfileRecommendations(
         ? `Sadece ${snapshot.googleReviewCount} Google yorumu`
         : `Only ${snapshot.googleReviewCount} Google reviews`,
       body: isTr
-        ? 'Yorum sayın az. QR kod, müşterilerin yorum bırakmasını kolaylaştırır.'
+        ? 'Yorum sayınız az. QR kod, müşterilerinizin yorum bırakmasını kolaylaştırır.'
         : 'You have few reviews. A QR code makes it easy for customers to leave one.',
       ctaLabel: isTr ? 'QR oluştur' : 'Create QR',
       ctaHref: '/dashboard/qr',
@@ -263,11 +263,11 @@ export function getProfileRecommendations(
       recs.push({
         id: 'high_low_rating_rate',
         severity: 'tip',
-        title: isTr ? 'Düşük puan oranı yüksek' : 'Elevated low-rating ratio',
+        title: isTr ? 'Düşük puanların payı yüksek' : 'Many low ratings',
         body: isTr
-          ? `Son geri bildirimlerin %${Math.round(lowRate)}'u 1-3★. Tema analizi (hangi konu en sık) yapmak ve hedeflenmiş operasyon iyileştirmesi planlamak için Buaze Analytics sayfasına bak.`
-          : `${Math.round(lowRate)}% of recent feedback is 1-3★. Use Buaze Analytics to surface the top themes and plan targeted operational fixes.`,
-        ctaLabel: isTr ? 'Analitiklere git' : 'Open analytics',
+          ? `Son puanlarda 1–3 yıldızın payı %${Math.round(lowRate)}. Müşterilerin en çok hangi konuyu yazdığını Analitik sayfasında görebilirsiniz.`
+          : `1–3 stars make up ${Math.round(lowRate)}% of recent ratings. The Analytics page shows which topics customers write about most.`,
+        ctaLabel: isTr ? 'Analitiğe git' : 'Open analytics',
         ctaHref: '/dashboard/analytics',
       });
     }

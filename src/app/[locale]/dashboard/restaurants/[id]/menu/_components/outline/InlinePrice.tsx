@@ -7,7 +7,7 @@ import { useStudio } from '../studio/studio-context';
 
 /**
  * Price in a row, edited in place (spec §8.1, G4). Saves are silent: no toast,
- * the SaveIndicator says "Kaydedildi · canlı" and ⌘Z / "Geri al" undo it.
+ * the SaveIndicator says "Kaydedildi, canlı" and ⌘Z / "Geri al" undo it.
  *
  * Keys: Enter saves and — on fine pointers — opens the next visible row's
  * price (a spreadsheet run across categories); Shift+Enter goes up; Tab saves

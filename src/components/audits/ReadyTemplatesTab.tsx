@@ -10,11 +10,12 @@
 //     Dil). Tek seçeneği kalan seçici gösterilmez.
 //   • varsayılan dışa aktarım — şablon kartları + boş durumlar.
 //
-// Kart: başlık, 2 satır açıklama, madde sayısı, tür, "Kullanılıyor (n)".
-// "Önizle" (herkes) + "Kullan" (yazma yetkisi olanlar; tek tık).
+// Kart: başlık, 2 satır açıklama, tür + madde sayısı, kullanılıyorsa rozet.
+// "Kullan" (yazma yetkisi olanlar; tek tık) + "Önizle" (herkes). Sayfanın tek
+// siyah düğmesi başlıktaki "Yeni denetim"dir, kart düğmeleri sakindir.
 
 import { useMemo, useState } from 'react';
-import { Eye, Loader2, Sparkles } from 'lucide-react';
+import { ClipboardList, Eye, Loader2, Plus } from 'lucide-react';
 import { Badge, EmptyState, PulseSelect } from '@/components/ui';
 import { getTranslations, type Locale } from '@/lib/translations';
 import { AUDIT_SECTORS, type AuditSector } from '@/lib/audits/types';
@@ -24,7 +25,6 @@ import TemplatePreviewModal from './TemplatePreviewModal';
 import {
   groupCatalogBySector,
   itemsCount,
-  kindBadgeKind,
   kindLabel,
   sortCatalogRows,
 } from './audit-ui';
@@ -194,7 +194,7 @@ export function ReadyTemplatesFilters({
           value={filter.sectorMode}
           onChange={(v) => filter.setSectorMode(v === 'all' ? 'all' : 'mine')}
           options={[
-            { value: 'mine', label: isTr ? `Sektörün: ${filter.sectorLabel}` : `Your sector: ${filter.sectorLabel}` },
+            { value: 'mine', label: isTr ? `Sektörünüz: ${filter.sectorLabel}` : `Your sector: ${filter.sectorLabel}` },
             { value: 'all', label: isTr ? 'Tüm sektörler' : 'All sectors' },
           ]}
         />
@@ -250,31 +250,26 @@ export default function ReadyTemplatesTab({
     const used = inUse[c.id] ?? 0;
     const busyHere = usingId === c.id;
     return (
-      <article key={c.id} className="bz-card flex flex-col gap-3 p-4">
-        <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
-            <Badge kind={kindBadgeKind(c.kind)} dot={false}>
-              {kindLabel(c.kind, locale)}
+      <article key={c.id} className="bz-card flex flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 break-words text-[16px] font-medium leading-snug text-pn-ink">{c.title}</h3>
+          {used > 0 && (
+            <Badge kind="ok" dot={false} className="shrink-0">
+              {isTr ? 'Kullanılıyor' : 'In use'}
             </Badge>
-            {used > 0 && (
-              <Badge kind="ok" dot={false}>
-                {isTr ? `Kullanılıyor (${used})` : `In use (${used})`}
-              </Badge>
-            )}
-          </div>
-          <h3 className="bz-h-tight break-words text-[16px] leading-snug">{c.title}</h3>
-          {c.description && (
-            <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-[#525252]">
-              {c.description}
-            </p>
           )}
         </div>
-        <p className="text-[12px] text-[#737373]">{itemsCount(c._count.questions, locale)}</p>
+        {c.description && (
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-[#525252]">{c.description}</p>
+        )}
+        <p className="mb-4 mt-2 text-[13px] text-[#737373]">
+          {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale, c.kind)}
+        </p>
         <div className="mt-auto flex flex-wrap gap-2">
           {canWrite && (
             <button
               type="button"
-              className="bz-btn-primary min-h-11 sm:min-h-9"
+              className="bz-btn bz-btn-sm min-h-11 sm:min-h-9"
               onClick={() => onUse(c.id)}
               disabled={!hasBusiness || usingId !== null}
               aria-busy={busyHere || undefined}
@@ -291,14 +286,14 @@ export default function ReadyTemplatesTab({
               {busyHere ? (
                 <Loader2 size={14} className="animate-spin" aria-hidden="true" />
               ) : (
-                <Sparkles size={14} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
               )}
-              {busyHere ? (isTr ? 'Hazırlanıyor…' : 'Preparing…') : isTr ? 'Kullan' : 'Use'}
+              {busyHere ? (isTr ? 'Hazırlanıyor' : 'Preparing') : isTr ? 'Kullan' : 'Use'}
             </button>
           )}
           <button
             type="button"
-            className="bz-btn-ghost min-h-11 sm:min-h-9"
+            className="bz-btn bz-btn-sm min-h-11 sm:min-h-9"
             onClick={() => setPreview(c)}
             aria-label={isTr ? `Önizle: ${c.title}` : `Preview: ${c.title}`}
           >
@@ -312,12 +307,12 @@ export default function ReadyTemplatesTab({
   if (filter.catalogEmpty) {
     return (
       <EmptyState
-        icon={<Sparkles size={20} />}
+        icon={<ClipboardList size={20} />}
         title={isTr ? 'Henüz hazır şablon yok' : 'No ready-made templates yet'}
         body={
           canWrite
             ? isTr
-              ? 'Hazır şablonlar eklendiğinde burada görünür. Şimdilik "Yeni denetim" ile kendi listeni oluşturabilirsin.'
+              ? 'Hazır şablonlar eklendiğinde burada görünür. Şimdilik "Yeni denetim" ile kendi listenizi oluşturabilirsiniz.'
               : 'Ready-made templates appear here once they are added. For now, create your own with "New audit".'
             : isTr
               ? 'Hazır şablonlar eklendiğinde burada görünür.'
@@ -337,27 +332,27 @@ export default function ReadyTemplatesTab({
 
       {empty ? (
         <EmptyState
-          icon={<Sparkles size={20} />}
+          icon={<ClipboardList size={20} />}
           title={isTr ? 'Bu süzgeçle hazır şablon yok' : 'No ready-made templates match'}
-          body={isTr ? 'Başka bir tür ya da sektör seç.' : 'Pick another type or sector.'}
+          body={isTr ? 'Başka bir tür ya da sektör seçin.' : 'Pick another type or sector.'}
           action={
             filter.filtered ? (
-              <button type="button" className="bz-btn-ghost min-h-11 sm:min-h-9" onClick={filter.reset}>
+              <button type="button" className="bz-btn min-h-11 sm:min-h-9" onClick={filter.reset}>
                 {isTr ? 'Süzgeçleri temizle' : 'Clear filters'}
               </button>
             ) : undefined
           }
         />
       ) : filter.sectorMode === 'mine' ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{filter.flat.map(card)}</div>
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{filter.flat.map(card)}</div>
       ) : (
         <div className="space-y-6">
           {filter.groups.map((g) => (
             <section key={g.sector} aria-labelledby={`audit-ready-g-${g.sector}`}>
-              <h2 id={`audit-ready-g-${g.sector}`} className="mb-2 text-[13px] font-medium text-[#525252]">
+              <h2 id={`audit-ready-g-${g.sector}`} className="mb-3 text-[15px] font-medium text-pn-ink">
                 {t[`audits_sector_${g.sector}` as 'audits_sector_food']}
               </h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.rows.map(card)}</div>
+              <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{g.rows.map(card)}</div>
             </section>
           ))}
         </div>

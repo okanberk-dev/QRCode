@@ -146,14 +146,35 @@ export function PulseSelect({
     setOpen((v) => !v);
   };
 
-  const onTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openMenu();
-    }
+  const choose = (option: PulseSelectOption | undefined) => {
+    if (!option) return;
+    onChange(option.value);
+    setOpen(false);
+    triggerRef.current?.focus();
   };
 
-  const onListKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+  // Typing jumps to the next option that starts with what was typed.
+  const typed = useRef({ text: "", at: 0 });
+  const jumpTo = (key: string) => {
+    const now = Date.now();
+    const text = (now - typed.current.at < 700 ? typed.current.text : "") + key.toLocaleLowerCase("tr-TR");
+    typed.current = { text, at: now };
+    const from = text.length > 1 ? activeIndex : activeIndex + 1;
+    const order = options.map((_, i) => (Math.max(0, from) + i) % options.length);
+    const hit = order.find((i) => options[i].label.toLocaleLowerCase("tr-TR").startsWith(text));
+    if (hit !== undefined) setActiveIndex(hit);
+  };
+
+  // Select-only combobox (WAI-ARIA): focus stays on the button, the keys move
+  // the highlighted option and `aria-activedescendant` names it.
+  const onTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openMenu();
+      }
+      return;
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => Math.min(options.length - 1, i + 1));
@@ -168,16 +189,19 @@ export function PulseSelect({
       setActiveIndex(options.length - 1);
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      const next = options[activeIndex];
-      if (next) {
-        onChange(next.value);
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
+      choose(options[activeIndex]);
     } else if (e.key === "Tab") {
       setOpen(false);
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      jumpTo(e.key);
     }
   };
+
+  // Keep the highlighted option in view in a long list.
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    document.getElementById(`${listboxId}-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex, listboxId]);
 
   const triggerLabel = selected?.label ?? placeholder ?? "";
 
@@ -200,9 +224,9 @@ export function PulseSelect({
           ref={popRef}
           role="listbox"
           id={listboxId}
-          aria-activedescendant={activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
           tabIndex={-1}
-          onKeyDown={onListKeyDown}
           style={
             pos
               ? { top: pos.top, left: pos.left, minWidth: pos.width, zIndex: 80 }
@@ -222,14 +246,11 @@ export function PulseSelect({
                   id={`${listboxId}-${idx}`}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={isSel}
                   data-active={isActive ? "true" : undefined}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                    triggerRef.current?.focus();
-                  }}
+                  onClick={() => choose(opt)}
                   className="bz-menu-item justify-between"
                 >
                   <span className="truncate">{opt.label}</span>
@@ -253,7 +274,8 @@ export function PulseSelect({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}

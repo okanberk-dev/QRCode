@@ -10,9 +10,9 @@ Bu dosya yazarken bakılacak kısa kural listesidir.
 
 ## Başlamadan
 1. Ekran `.bz-panel` kökünün altında mı? (owner `/[locale]/dashboard/*`, admin `/admin/*`) Değilse bu skill geçerli değil.
-2. Önce var olan parçaya bak: `PageHeader`, `StatCard`, `Badge`, `Modal`, `PulseSelect`, `PulseMenu`, `APSwitch`, `EmptyState`, `Tabs`, `PanoNumber`, `PanoHeroCard`, `WizardSteps` (sihirbaz kiti), `SettingsCard`, `ReviewSourceSwitch`.
+2. Önce var olan parçaya bak: `PageHeader`, `StatCard`, `Badge`, `Modal`, `PulseSelect`, `PulseMenu`, `APSwitch`, `EmptyState`, `Tabs`, `PanoNumber`, `AnalyticsKpiGrid` (sayı kartı), `VolumeChart`, `WizardSteps` (sihirbaz kiti), `SettingsCard`, `ReviewSourceSwitch`.
 3. Sayfa sarmalayıcısı: `mx-auto max-w-[1440px] px-4 sm:px-6 py-6 lg:py-8` + bölümler arası `space-y-2.5` (10 px) ya da `grid gap-2.5`.
-4. Gezinme: günlük ana sayfa → `UserDashboardShell` `navItems` (üst sekme + sol menüde "Genel", en çok 4: Panel, Yorumlar, QR, Analitik); yönetim/araç sayfası → sol menü bölümü (`railSections`); hesap → menünün altındaki kullanıcı kartı; admin → `admin-nav.ts` (her grup sol menüde bir bölüm). Aynı konunun ikinci kaynağı (ör. Google yorumları) ayrı sekme değil, sayfa içi bölümlü seçicidir. Kabuğa kendi menünü ekleme.
+4. Gezinme: günlük ana sayfa → `UserDashboardShell` `navItems` (üst sekme + sol menüde "Genel", en çok 4: Panel, Yorumlar, QR, Analitik); yönetim/araç sayfası → sol menü bölümü (`railSections`); hesap → menünün altındaki kullanıcı kartı; admin → `admin-nav.ts` (her grup sol menüde bir bölüm). Telefonda aynı liste kendiliğinden alt menüye (`pn-dock`: günlük 4 sayfa) ve menü penceresine (`pn-menu`) dağılır; ayrı mobil menü yazma. Aynı konunun ikinci kaynağı (ör. Google yorumları) ayrı sekme değil, sayfa içi bölümlü seçicidir. Kabuğa kendi menünü ekleme.
 
 ## Renk — yalnız token
 | Sınıf | Anlam |
@@ -44,9 +44,9 @@ Mor, eski yeşil ya da başka marka rengini panel vurgusu yapma. Müşterinin se
 
 ## Kart seçimi
 - İçerik bloğu → `bz-card p-5 sm:p-6` (çerçevesiz, 24 px köşe).
-- Sayfanın en önemli verisi → `PanoHeroCard` düzeni (Fintora ana kartı: beyaz, büyük sayı, `pn-change` hapı, gri `pn-action-pill`'ler, siyah trend, gri döküm satırları). Koyu dolgulu kahraman kart yazma.
+- Sayfanın en önemli verisi → tek beyaz ana kart (`RatingOverviewCard` örneği: büyük sayı, `pn-change` hapı, onu oluşturan sayılar, gün gün çubuklar). Aynı sayıyı sayfada iki kez yazma; koyu dolgulu kahraman kart ve kısayol hapı yok.
 - Kısayol ve kısa sıralı liste → gri `pn-row` satırları (ikon dairesi + başlık + gri alt satır + sağda değer/↗).
-- Sihirbaz → `WizardSteps` (+ `surface="card"` kart/pencere içinde, `locale`), adım başına tek beyaz kart, alt çubukta gri "Geri" + siyah ana hap.
+- Sihirbaz → `WizardSteps` (+ `surface="card"` kart/pencere içinde, `locale`), adım başına tek beyaz kart, alt çubukta gri "Geri" + siyah ana hap ("İleri", son adımda işin adı). Vazgeçme her yerde "Vazgeç". Alt çubuk `data-wizard-bar` taşır: telefonda alt menü ona yer açar.
 - Liste satırı → `pn-row` (gri, 16 px köşe) ya da tablo.
 - Seçim kartı (tema, şablon, durum) → beyaz kart; seçili olan 2 px siyah halka + `bg-pn-accent-soft`.
 - İlerleme → `ProgressBar` (varsayılan siyah dolgu); siyah yüzeyde lime.

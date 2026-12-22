@@ -66,14 +66,14 @@ export async function readSurveyApiError(res: Response, locale: Locale): Promise
   // Plan wording instead of the API's "turned off by Buaze" sentence.
   if (code === 'surveys_disabled') return SURVEYS_DISABLED_TR;
   if (typeof body?.message === 'string' && body.message.trim()) return body.message;
-  if (res.status === 403) return 'Bu işlem için yetkin yok.';
-  if (res.status === 404) return 'Anket bulunamadı. Sayfayı yenile.';
-  return 'Bir şeyler ters gitti. Tekrar dene.';
+  if (res.status === 403) return 'Bu işlem için yetkiniz yok.';
+  if (res.status === 404) return 'Anket bulunamadı. Sayfayı yenileyin.';
+  return 'Bir şeyler ters gitti. Tekrar deneyin.';
 }
 
 export function connectionErrorMessage(locale: Locale): string {
   return locale === 'tr'
-    ? 'Bağlantı hatası. İnternetini kontrol edip tekrar dene.'
+    ? 'Bağlantı hatası. İnternetinizi kontrol edip tekrar deneyin.'
     : 'Connection error. Check your internet and try again.';
 }
 

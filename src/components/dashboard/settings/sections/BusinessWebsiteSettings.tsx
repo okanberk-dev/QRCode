@@ -85,8 +85,8 @@ export function BusinessWebsiteSettings({
         <div>
           <p className="text-[13px] text-[#525252]">
             {isTr
-              ? 'Aşağıdaki kodu sitene yapıştır; ziyaretçilerin son yorumları ve ortalama puanını görür, yorum bırakabilir.'
-              : 'Paste this code into your site — visitors see recent reviews, average rating, and can leave a review.'}
+              ? 'Aşağıdaki kodu sitenize yapıştırın; ziyaretçileriniz son yorumları ve ortalama puanınızı görür, yorum bırakabilir.'
+              : 'Paste this code into your site. Visitors see recent reviews, average rating, and can leave a review.'}
           </p>
         </div>
         <span className="text-[13px] font-medium shrink-0 rounded-full bg-pn-accent-soft px-2 py-1 text-pn-ink">
@@ -99,7 +99,7 @@ export function BusinessWebsiteSettings({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'TEMA' : 'THEME'}
+              {isTr ? 'Tema' : 'Theme'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -126,7 +126,7 @@ export function BusinessWebsiteSettings({
 
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'STİL' : 'STYLE'}
+              {isTr ? 'Stil' : 'Style'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -159,7 +159,7 @@ export function BusinessWebsiteSettings({
 
           <div className="flex items-center gap-2 ml-auto">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'KOD TÜRÜ' : 'CODE TYPE'}
+              {isTr ? 'Kod türü' : 'Code type'}
             </span>
             <div
               className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1"
@@ -190,7 +190,7 @@ export function BusinessWebsiteSettings({
         <div className="mt-4 overflow-hidden rounded-[14px] border border-pn-line bg-pn-canvas">
           <div className="flex items-center justify-between gap-2 border-b border-pn-line bg-white px-3 py-2">
             <span className="text-[13px] font-medium text-[#737373]">
-              {isTr ? 'YERLEŞTİRME KODU' : 'EMBED CODE'}
+              {isTr ? 'Yerleştirme kodu' : 'Embed code'}
             </span>
             <button
               type="button"
@@ -221,8 +221,8 @@ export function BusinessWebsiteSettings({
         {/* Privacy disclosure */}
         <AlertBanner kind="info" icon={<Info size={14} />}>
           {isTr
-            ? 'Yorum kutusu anonim trafik verisi (IP, ziyaretçinin geldiği site) toplar. Bunu sitenin gizlilik politikasında belirtmeni öneririz.'
-            : "Widget collects anonymous traffic data (IP, referrer hostname). Mention this in your site\u2019s Privacy Policy."}
+            ? 'Yorum kutusu anonim trafik verisi (IP, ziyaretçinin geldiği site) toplar. Bunu sitenizin gizlilik politikasında belirtmenizi öneririz.'
+            : "The review box collects anonymous traffic data (IP, referrer hostname). Mention this in your site\u2019s Privacy Policy."}
         </AlertBanner>
       </div>
 
@@ -230,7 +230,7 @@ export function BusinessWebsiteSettings({
       <section className="bz-card p-4 sm:p-5">
         <header className="mb-3 flex items-center gap-2">
           <Sparkles size={14} className="text-pn-ink" />
-          <Eyebrow>{isTr ? 'SİTENDE NASIL GÖRÜNECEK' : 'HOW IT LOOKS ON YOUR SITE'}</Eyebrow>
+          <Eyebrow>{isTr ? 'Sitenizde nasıl görünecek' : 'How it looks on your site'}</Eyebrow>
         </header>
         <EmbedBrowserPreview
           slug={slug}

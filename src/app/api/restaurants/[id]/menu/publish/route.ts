@@ -48,7 +48,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     }
     if (publishableItems === 0) {
       return NextResponse.json(
-        { error: 'Yayına almak için en az bir ürün ekle.', code: 'MENU_EMPTY' },
+        { error: 'Yayına almak için en az bir ürün ekleyin.', code: 'MENU_EMPTY' },
         { status: 409 },
       );
     }

@@ -21,6 +21,7 @@ import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
 import { detectSector } from '@/lib/sector-platforms';
 import { forgetPanelPushOnThisDevice } from '@/components/dashboard/notifications/usePanelPush';
+import { lowRatingBadge, useLowRatingCount } from '@/components/notifications/useLowRatingCount';
 import { getSectorByLabel } from '@/lib/sectors';
 import {
   ACTIVE_BUSINESS_STORAGE_KEY,
@@ -195,6 +196,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     return pathname === href || pathname.startsWith(`${href}/`);
   };
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const lowRatings = useLowRatingCount(`/${locale}/dashboard`);
 
 
   // Active business resolution: path id (`/restaurants/<id>/…`) → ?restaurantId
@@ -469,8 +471,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
   // Business category label. `Restaurant.category` holds the Turkish label
   // ("Restoran"); English pages show the sector's English name.
-  const categoryLabel = (category: string) =>
-    locale === 'en' ? getSectorByLabel(category)?.display.en ?? category : category;
+  // "Restoran" and "Restoran & Kafe" are one sector: show its one name.
+  const categoryLabel = (category: string) => getSectorByLabel(category)?.display[locale] ?? category;
 
   const displayName = user.name?.trim() || user.email.split('@')[0];
   const initial = displayName.charAt(0).toUpperCase();
@@ -499,8 +501,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       (href.endsWith('/dashboard/feedbacks') && isPathActive(`/${locale}/dashboard/google-reviews`)),
   });
   // Pano navigation (docs/design/DASHBOARD_DESIGN.md §5.1): the core pages
-  // are pill tabs in the top row, the tools are round buttons in the left
-  // rail; the mobile drawer lists everything.
+  // are pill tabs in the top row and the dock on phones; management and
+  // tools are named rows in the sidebar and tiles in the phone menu.
   const panoEntries: PanoNavEntry[] = navItems.map((item) => {
     if (item.type === 'item') {
       const isPlatforms = item.href.endsWith('/platforms');
@@ -512,6 +514,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         ...navLink(item.href),
         label: item.label,
         icon: item.icon,
+        ...(item.href.endsWith('/feedbacks') ? lowRatingBadge(lowRatings, locale === 'tr' ? 'tr' : 'en') : {}),
         shortLabel: isPlatforms
           ? (isTr ? 'Platformlar' : 'Platforms')
           : isGoogleProfile
@@ -534,11 +537,11 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     };
   });
 
-  const accountLinks = [
+  const accountLinks: Array<{ href: string; icon: LucideIcon; label: string; short?: string }> = [
     { href: `/${locale}/dashboard/account`, icon: UserCircle, label: copy.account },
     { href: `/${locale}/dashboard/account?section=billing`, icon: CreditCard, label: isTr ? 'Faturalama' : 'Billing' },
     { href: `/${locale}/dashboard/account?section=notifications`, icon: Bell, label: copy.notifications },
-    { href: `/${locale}/help`, icon: BookOpen, label: isTr ? 'Yardım merkezi' : 'Help center' },
+    { href: `/${locale}/help`, icon: BookOpen, label: isTr ? 'Yardım merkezi' : 'Help center', short: isTr ? 'Yardım' : 'Help' },
   ];
   // Top row: the daily pages. Sidebar: management, tools and account, all
   // with their names visible (folds to icons below 1440px).
@@ -555,7 +558,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   // the foot, so the list fits a 900px-tall screen without scrolling.
   const dailyItems = topEntries.flatMap((entry) =>
     entry.type === 'link'
-      ? [{ href: entry.href, label: entry.label, icon: entry.icon, active: entry.active }]
+      ? [{ href: entry.href, label: entry.label, icon: entry.icon, active: entry.active, badge: entry.badge, badgeLabel: entry.badgeLabel }]
       : [],
   );
   const railSections: RailSection[] = [
@@ -567,15 +570,15 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     user.plan === 'trial'
       ? trialDaysLeft !== null && trialDaysLeft >= 0
         ? isTr
-          ? `Deneme · ${trialDaysLeft} gün`
-          : `Trial · ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'}`
+          ? `Deneme, ${trialDaysLeft} gün`
+          : `Trial, ${trialDaysLeft} ${trialDaysLeft === 1 ? 'day' : 'days'}`
         : isTr
           ? 'Deneme'
           : 'Trial'
       : user.plan === 'free'
         ? isTr
-          ? 'Genel paket (ücretsiz)'
-          : 'General plan (free)'
+          ? 'Ücretsiz paket'
+          : 'Free plan'
         : user.planName && user.plan !== 'team' && user.plan !== 'expired'
           ? isTr
             ? `${user.planName} paketi`
@@ -625,10 +628,13 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
   const desktopActions = (
     <>
-      <Link href={createQrHref} className="bz-btn hidden min-h-[46px] xl:inline-flex">
-        <Plus size={18} aria-hidden="true" />
-        {isTr ? 'QR oluştur' : 'Create QR'}
-      </Link>
+      {/* The QR page has this button in its own header. */}
+      {!pathname.endsWith('/dashboard/qr') && (
+        <Link href={createQrHref} className="bz-btn hidden min-h-[46px] xl:inline-flex">
+          <Plus size={18} aria-hidden="true" />
+          {isTr ? 'QR oluştur' : 'Create QR'}
+        </Link>
+      )}
       {/* Search field from xl, the round button below that. */}
       <SearchTrigger
         locale={locale}
@@ -647,7 +653,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       </ViewportMount>
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
-          <button type="button" className="pn-avatar-btn" aria-label={`${displayName} — ${isTr ? 'hesap menüsü' : 'account menu'}`}>
+          <button type="button" className="pn-avatar-btn" aria-label={`${displayName}, ${isTr ? 'hesap menüsü' : 'account menu'}`}>
             {initial}
           </button>
         </DropdownMenu.Trigger>
@@ -748,14 +754,15 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
       <PanelMobileNav
         brand={brand}
-        entries={panoEntries}
-        bottomEntries={topEntries}
+        tabs={topEntries}
+        sections={railSections.filter((section) => section.id !== 'daily')}
         labels={{
           open: isTr ? 'Menüyü aç' : 'Open menu',
           close: isTr ? 'Menüyü kapat' : 'Close menu',
           dialog: isTr ? 'Panel menüsü' : 'Panel menu',
-          more: isTr ? 'Menü' : 'Menu',
-          bottom: isTr ? 'Alt menü' : 'Bottom menu',
+          menu: isTr ? 'Menü' : 'Menu',
+          closeShort: isTr ? 'Kapat' : 'Close',
+          dock: isTr ? 'Günlük sayfalar' : 'Daily pages',
         }}
         actions={
           <>
@@ -772,7 +779,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
             </ViewportMount>
           </>
         }
-        drawerTop={
+        menuTop={
           workspaceRestaurants.length > 0 ? (
             <BusinessSwitcher
               locale={locale}
@@ -787,26 +794,27 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
             />
           ) : null
         }
-        drawerFooter={
-          <div className="flex flex-col gap-1 border-t border-pn-line pt-4">
-            <Link href={createQrHref} className="bz-btn-lime mb-3 w-full">
-              <Plus size={18} aria-hidden="true" />
-              {isTr ? 'QR oluştur' : 'Create QR'}
+        menuFoot={
+          <>
+            <Link href={accountLinks[0].href} aria-current={isPathActive(accountLinks[0].href) ? 'page' : undefined} className="pn-menu-user">
+              <span className="pn-avatar-btn !h-10 !w-10" aria-hidden="true">{initial}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium leading-[1.3] text-pn-ink">{displayName}</span>
+                <span className="block truncate text-[13px] leading-[1.35] text-[#737373]">{planLine}</span>
+              </span>
+              <span className="shrink-0 text-[13px] text-[#737373]">{copy.account}</span>
             </Link>
-            {accountLinks.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.href} href={item.href} className="pn-drawer-link">
-                  <Icon size={20} aria-hidden="true" />
-                  {item.label}
+            <div className="pn-menu-links">
+              {accountLinks.slice(1).map((item) => (
+                <Link key={item.href} href={item.href} className="pn-menu-link">
+                  {item.short ?? item.label}
                 </Link>
-              );
-            })}
-            <button type="button" onClick={() => void handleLogout()} className="pn-drawer-link text-[#D92D20]">
-              <LogOut size={20} aria-hidden="true" />
-              {copy.logout}
-            </button>
-          </div>
+              ))}
+              <button type="button" onClick={() => void handleLogout()} className="pn-menu-link" data-tone="danger">
+                {copy.logout}
+              </button>
+            </div>
+          </>
         }
       />
 
@@ -842,7 +850,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               className="mx-2 mt-2 flex items-center gap-2 rounded-full bg-[#FFFAEB] px-5 py-2.5 text-[13px] text-[#93370D] lg:mx-2"
             >
               <span aria-hidden className="inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
-              <span className="font-medium">{isTr ? 'Sadece okuma yetkin var.' : 'Read-only access.'}</span>
+              <span className="font-medium">{isTr ? 'Sadece okuma yetkiniz var.' : 'Read-only access.'}</span>
               <span className="text-[#93370D]/80">
                 {isTr
                   ? 'Yanıt yazma, atama ve düzenleme işletme sahibi tarafından kapatıldı.'

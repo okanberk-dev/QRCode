@@ -3,17 +3,16 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { hasReplyChannel, redirectBadgeLabel } from '@/lib/feedback-metrics';
-import { ArrowLeft, Bookmark, Check, Flag, Loader2, Mail, MailX, MessageSquare, QrCode, Sparkles } from 'lucide-react';
-import { PlatformChip } from '@/components/ui';
+import { ArrowLeft, Bookmark, Check, Flag, Loader2, Mail, MailX, MessageSquare, Sparkles } from 'lucide-react';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { Locale } from '@/lib/translations';
+import { FeedbackOrigin } from '@/components/dashboard/feedbacks/FeedbackOrigin';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone, SentReply } from './types';
 import {
   formatDateTime,
   formatStamp,
-  platformIconId,
   platformLabel,
   timeAgoLabel,
 } from './utils';
@@ -115,8 +114,6 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
     if (dockRef.current) dockRef.current.scrollTop = 0;
   }, [active.id]);
   const titleId = `feedback-detail-title-${active.id}`;
-  const pLabel = platformLabel(active.platform, isTr);
-  const iconId = platformIconId(active.platform);
   const isPending = active.isPending === true;
   const isFlagged = active.isFlagged === true;
 
@@ -224,35 +221,15 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                 >
                   {active.customerName || (isTr ? 'İsimsiz' : 'Unnamed')}
                 </h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#737373]">
-                  <span className="inline-flex items-center gap-1.5">
-                    {iconId ? (
-                      <span aria-hidden="true" className="inline-flex">
-                        <PlatformChip id={iconId} size={16} />
-                      </span>
-                    ) : (
-                      <QrCode size={14} strokeWidth={2} aria-hidden="true" />
-                    )}
-                    {pLabel}
-                  </span>
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#525252]">
+                  <FeedbackOrigin tableNumber={active.tableNumber} isTr={isTr} iconSize={15} />
                   {showBusiness && active.restaurant?.name && (
-                    <>
-                      <span aria-hidden="true" className="text-[#D4D4D4]">
-                        ·
-                      </span>
-                      <span className="min-w-0 break-words">{active.restaurant.name}</span>
-                    </>
+                    <span className="min-w-0 break-words">{active.restaurant.name}</span>
                   )}
-                  <span aria-hidden="true" className="text-[#D4D4D4]">
-                    ·
-                  </span>
-                  <time dateTime={active.createdAt} title={formatDateTime(active.createdAt, locale)}>
-                    {timeAgoLabel(active.createdAt, locale)}
+                  {/* §46 — exact stamp in the business time zone. */}
+                  <time dateTime={active.createdAt} title={timeAgoLabel(active.createdAt, locale)}>
+                    {formatDateTime(active.createdAt, locale)}
                   </time>
-                </p>
-                {/* §38.237 / §46 — exact stamp in the business timezone. */}
-                <p className="mt-0.5 text-[13px] tabular-nums text-[#9A9A9A]">
-                  <time dateTime={active.createdAt}>{formatDateTime(active.createdAt, locale)}</time>
                 </p>
                 {/* Status chips. The rating itself is the badge on the left
                     (it has a spoken "N / 5" label), so no second star strip. */}
@@ -377,7 +354,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                           </span>
                           {channelLabel}
                           {rep.status === 'failed' && (
-                            <span className="font-normal text-[#D92D20]">· {isTr ? 'iletilemedi' : 'failed'}</span>
+                            <span className="font-normal text-[#D92D20]">{isTr ? 'iletilemedi' : 'failed'}</span>
                           )}
                         </span>
                         <time
@@ -422,7 +399,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
           {sentLoading && sentReplies.length === 0 && active.isReplied && (
             <div className="mt-6 flex items-center gap-2 text-[13px] text-[#9A9A9A]">
               <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-              {isTr ? 'Yanıtlar yükleniyor…' : 'Loading replies…'}
+              {isTr ? 'Yanıtlar yükleniyor' : 'Loading replies'}
             </div>
           )}
 
@@ -471,8 +448,8 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                 </strong>
                 {active.platform
                   ? isTr
-                    ? `Yüksek puanlı geri bildirim; müşteriye ${pLabel} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilirsiniz.`
-                    : `High-rated feedback; the customer was shown the ${pLabel} review page. You can still flag it to follow up.`
+                    ? `Yüksek puanlı geri bildirim; müşteriye ${platformLabel(active.platform, isTr)} yorum sayfası açıldı. Takip etmek isterseniz işaretleyebilirsiniz.`
+                    : `High-rated feedback; the customer was shown the ${platformLabel(active.platform, isTr)} review page. You can still flag it to follow up.`
                   : isTr
                     ? 'Yüksek puanlı bir QR geri bildirimi. Takip etmek isterseniz işaretleyebilirsiniz.'
                     : 'This is high-rated QR feedback. You can still flag it to follow up.'}

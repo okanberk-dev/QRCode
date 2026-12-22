@@ -99,7 +99,7 @@ function getCopy(locale: Locale): HubCopy {
         items: [
           {
             title: 'QR kodun yeri ve etiketi',
-            body: 'Restoranda masa, otelde oda, salonda koltuk: her QR koda kısa bir etiket verirsiniz (ör. A12, 204). Etikette boşluk ve Türkçe karakter kullanılmaz. Etiket düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
+            body: 'Restoranda masa, otelde oda, salonda koltuk: her QR koda kısa bir ad verirsiniz (Masa 12, Oda 204). İlk ve son numarayı yazınca kodların hepsi birlikte oluşur. Ad, yorumun yanında ve düşük puan e-postasında görünür.',
           },
           {
             title: 'Panelin gösterdiği yorum platformları',
@@ -186,7 +186,7 @@ function getCopy(locale: Locale): HubCopy {
       items: [
         {
           title: 'Where the QR code goes and its label',
-          body: 'A table in a restaurant, a room in a hotel, a chair in a salon: you give each QR code a short label (for example A12 or 204). Labels can’t contain spaces or accented letters. The label shows in the low-rating e-mail and in the feedback CSV file.',
+          body: 'A table in a restaurant, a room in a hotel, a chair in a salon: you give each QR code a short name (Table 12, Room 204). Enter the first and last number and all the codes are made together. The name shows next to the review and in the low-rating e-mail.',
         },
         {
           title: 'The review platforms the panel shows',

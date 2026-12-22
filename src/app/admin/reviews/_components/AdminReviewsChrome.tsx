@@ -24,18 +24,17 @@ export const ADMIN_REVIEWS_SPLIT_CLASS =
 
 /** List card (aside): white card on sm+, plain rows on phones. */
 export const ADMIN_REVIEWS_LIST_CLASS =
-  'min-h-0 px-2 pb-4 sm:mx-6 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-y-auto';
+  'min-h-0 px-2 pb-4 sm:mx-7 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-y-auto';
 
 /** Detail card column. */
 export const ADMIN_REVIEWS_DETAIL_CLASS =
-  'min-w-0 flex-col bg-white sm:mx-6 sm:mb-6 sm:rounded-[28px] lg:m-0 lg:flex lg:min-h-0 lg:overflow-hidden';
+  'min-w-0 flex-col bg-white sm:mx-7 sm:mb-6 sm:rounded-[28px] lg:m-0 lg:flex lg:min-h-0 lg:overflow-hidden';
 
 export function AdminReviewsHeader({ isTr, className = '' }: { isTr: boolean; className?: string }) {
   return (
     <div className={`px-4 pb-2 pt-5 sm:px-7 lg:pb-1 lg:pt-5 ${className}`}>
       <PageHeader
         className="mb-0"
-        titleScale="compact"
         title={isTr ? 'Yorumlar' : 'Reviews'}
         description={
           isTr

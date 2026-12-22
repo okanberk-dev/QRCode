@@ -1,12 +1,11 @@
 'use client';
 
 import { redirectBadgeLabel, needsReply } from '@/lib/feedback-metrics';
-import { QrCode } from 'lucide-react';
-import { PlatformChip } from '@/components/ui';
+import { FeedbackOrigin } from '@/components/dashboard/feedbacks/FeedbackOrigin';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { FeedbackRow } from './types';
-import { formatDateTime, platformIconId, platformLabel, timeAgoLabel } from './utils';
+import { formatDateTime, timeAgoLabel } from './utils';
 
 interface AdminFeedbackListItemProps {
   feedback: FeedbackRow;
@@ -38,8 +37,6 @@ export function AdminFeedbackListItem({
   // Owner read state (Feedback.isRead); old rows without it count as unread.
   const isUnread = r.isRead === false || r.isRead === undefined;
   const customerLabel = r.customerName || (isTr ? 'İsimsiz' : 'Unnamed');
-  const iconId = platformIconId(r.platform);
-  const pLabel = platformLabel(r.platform, isTr);
   // Only feedback that can get a reply (1–3★ with a customer e-mail) waits
   // for one; high ratings and no-e-mail feedback have no state (§58).
   const stateLabel = r.isReplied
@@ -115,28 +112,12 @@ export function AdminFeedbackListItem({
                 {redirectBadgeLabel(r.platform, isTr)}
               </span>
             ) : (
-              r.comment || <span className="text-[#9A9A9A]">{isTr ? 'Metin yok' : 'No text'}</span>
+              r.comment || <span className="text-[#8A8A8A]">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
             )}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[12px] text-[#737373]">
-            <span className="inline-flex items-center gap-1.5">
-              {iconId ? (
-                <span aria-hidden="true" className="inline-flex">
-                  <PlatformChip id={iconId} size={14} />
-                </span>
-              ) : (
-                <QrCode size={13} strokeWidth={2} aria-hidden="true" />
-              )}
-              {pLabel}
-            </span>
-            {r.restaurant?.name && (
-              <>
-                <span aria-hidden="true" className="text-[#D4D4D4]">
-                  ·
-                </span>
-                <span className="max-w-[160px] truncate">{r.restaurant.name}</span>
-              </>
-            )}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#737373]">
+            {r.restaurant?.name && <span className="max-w-[160px] truncate">{r.restaurant.name}</span>}
+            <FeedbackOrigin tableNumber={r.tableNumber} isTr={isTr} iconSize={13} className="max-w-[200px]" />
             <FeedbackStatusChips feedback={r} isTr={isTr} max={2} showAssigned className="ml-auto" />
           </div>
         </div>

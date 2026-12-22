@@ -1,22 +1,13 @@
-// Stage 66 §38.147 — HANDOFF AnalyticsDesktop "EN ÇOK BAHSEDİLENLER"
-// (.design-owner-2026/page-analytics.jsx line 590-635 birebir + mobile
-// line 826-857). Top 5 theme list with polarity arrow (↑/↓/·) + count +
-// progress bar.
-//
-// Polarity derive heuristic (saf helper):
-// - pos% ≥ 60 → ↑ (green) — strong positive
-// - pos% < 35 → ↓ (red) — strong negative
-// - else → · (muted) — neutral / mixed
-//
-// extractThemes themes[] data direkt geçirilir. Polarity bilgisini saf
-// helper compute eder; AI sentiment yoksa neutral fallback.
-//
-// Pure presentational. Server-friendly (data prop, useState yok).
-
+/**
+ * "En çok bahsedilenler": the topics customers write about (AI topic list, or
+ * word counts on the admin page), most mentioned first. Each row says in
+ * words whether the topic comes up in good or bad reviews and how often; the
+ * bar carries the count. Presentational, server-friendly.
+ */
 export interface ThemeMention {
   theme: string;
   count: number;
-  /** AI sentiment field (extractThemes v3+). Yoksa neutral kabul. */
+  /** Share of mentions in positive reviews; unknown counts as mixed. */
   sentimentPositivePct?: number;
   sentimentNeutralPct?: number;
   sentimentNegativePct?: number;
@@ -25,13 +16,17 @@ export interface ThemeMention {
 export interface TopMentionsPolarityProps {
   themes: ThemeMention[];
   isTr?: boolean;
-  /** Maksimum render edilecek theme sayısı (default 5, HANDOFF birebir). */
   limit?: number;
+  /** `few`: too few comments; `working`: the list is being prepared. */
+  state?: 'ready' | 'few' | 'working';
+  /** For the `few` message. */
+  commentCount?: number;
+  minComments?: number;
 }
 
 type Polarity = 'positive' | 'negative' | 'neutral';
 
-/** Saf helper — pos% threshold'undan polarity derive. SSR + test friendly. */
+/** ≥ 60% positive → positive, < 35% → negative, else (or unknown) neutral. */
 export function derivePolarity(pos: number | undefined): Polarity {
   if (typeof pos !== 'number') return 'neutral';
   if (pos >= 60) return 'positive';
@@ -39,100 +34,62 @@ export function derivePolarity(pos: number | undefined): Polarity {
   return 'neutral';
 }
 
-const POLARITY_META: Record<
-  Polarity,
-  { arrow: string; arrowColor: string; barColor: string }
-> = {
-  positive: {
-    arrow: '↑',
-    arrowColor: '#23863A',
-    barColor: '#C6F24E',
-  },
-  negative: {
-    arrow: '↓',
-    arrowColor: '#D92D20',
-    barColor: '#D92D20',
-  },
-  neutral: {
-    arrow: '·',
-    arrowColor: '#9A9A9A',
-    barColor: '#C4C4C8',
-  },
+const MOOD: Record<Polarity, { tr: string; en: string; text: string; bar: string }> = {
+  positive: { tr: 'çoğunlukla olumlu', en: 'mostly positive', text: '#23863A', bar: 'var(--color-pn-ink)' },
+  neutral: { tr: 'karışık', en: 'mixed', text: '#737373', bar: '#A3A3A3' },
+  negative: { tr: 'çoğunlukla olumsuz', en: 'mostly negative', text: '#D92D20', bar: '#D92D20' },
 };
 
 export function TopMentionsPolarity({
   themes,
   isTr = true,
   limit = 5,
+  state = 'ready',
+  commentCount = 0,
+  minComments = 4,
 }: TopMentionsPolarityProps) {
   const items = themes.slice(0, limit);
-  const maxCount = items[0]?.count ?? 1;
-  const hasData = items.length > 0;
+  const max = Math.max(1, ...items.map((t) => t.count));
 
   return (
-    <section className="bz-card flex h-full flex-col p-5 sm:p-6">
-      <header className="mb-4">
-        <h2 className="pn-card-title text-pn-ink">{isTr ? 'En çok bahsedilenler' : 'Top mentions'}</h2>
-        <p className="mt-1 text-[13px] text-[#9A9A9A]">
-          {isTr ? 'Konular ve yönleri · pozitif / negatif' : 'Topics and their direction · positive / negative'}
-        </p>
-      </header>
-
-      {hasData ? (
+    <section className="bz-card flex h-full min-w-0 flex-col p-5 sm:p-6" aria-labelledby="top-mentions">
+      <h2 id="top-mentions" className="pn-card-title mb-4 text-pn-ink">
+        {isTr ? 'En çok bahsedilenler' : 'Most mentioned'}
+      </h2>
+      {items.length > 0 ? (
         <ul className="flex flex-1 flex-col gap-3.5">
           {items.map((t) => {
-            const polarity = derivePolarity(t.sentimentPositivePct);
-            const meta = POLARITY_META[polarity];
-            const widthPct = maxCount > 0 ? (t.count / maxCount) * 100 : 0;
+            const mood = MOOD[derivePolarity(t.sentimentPositivePct)];
             return (
               <li key={t.theme}>
-                <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                  <span className="text-[14px] font-medium text-pn-ink">
-                    <span
-                      aria-hidden="true"
-                      className="mr-1.5 font-medium"
-                      style={{ color: meta.arrowColor }}
-                    >
-                      {meta.arrow}
-                    </span>
-                    {t.theme}
+                <span className="flex items-baseline justify-between gap-3 text-[14px]">
+                  <span className="min-w-0 truncate font-medium text-pn-ink">{t.theme}</span>
+                  <span className="shrink-0 text-[#737373]">
+                    <span style={{ color: mood.text }}>{isTr ? mood.tr : mood.en}</span>,{' '}
+                    <span className="font-medium text-pn-ink">{t.count.toLocaleString(isTr ? 'tr-TR' : 'en-US')}</span>{' '}
+                    {isTr ? 'kez' : t.count === 1 ? 'time' : 'times'}
                   </span>
-                  <span className="text-[13px] font-medium tabular-nums text-[#9A9A9A]">
-                    {t.count.toLocaleString(isTr ? 'tr-TR' : 'en-US')}
-                  </span>
-                </div>
-                <div
-                  className="h-2 overflow-hidden rounded-full bg-pn-canvas"
-                  role="img"
-                  aria-label={
-                    isTr
-                      ? `${t.theme}: ${t.count} bahsediş, ${
-                          polarity === 'positive'
-                            ? 'pozitif'
-                            : polarity === 'negative'
-                              ? 'negatif'
-                              : 'nötr'
-                        }`
-                      : `${t.theme}: ${t.count} mentions, ${polarity}`
-                  }
-                >
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: `${widthPct}%`,
-                      background: meta.barColor,
-                    }}
-                  />
-                </div>
+                </span>
+                <span className="pn-share mt-2" aria-hidden="true">
+                  <span style={{ width: `${(t.count / max) * 100}%`, background: mood.bar }} />
+                </span>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="rounded-[16px] bg-pn-canvas px-4 py-6 text-[14px] leading-[1.55] text-[#737373]">
-          {isTr
-            ? 'Henüz yeterli yorum yok ya da AI servisi pasif. En az 4 metinli yoruma ulaşınca konu trendi burada görünür.'
-            : 'Not enough comments yet, or AI service is paused. Topic trends appear once at least 4 text comments are collected.'}
+        <p className="text-[14px] leading-[1.55] text-[#737373]">
+          {state === 'few'
+            ? isTr
+              ? `Konuları çıkarmak için en az ${minComments} yazılı yorum gerekir; bu dönemde ${commentCount} var.`
+              : `Topics need at least ${minComments} written comments; this period has ${commentCount}.`
+            : state === 'working'
+              ? isTr
+                ? 'Yorumlardaki konular çıkarılıyor. Birkaç dakika sonra bu sayfayı yeniden açtığınızda burada olur.'
+                : 'The topics in your comments are being worked out. They will be here when you open this page again in a few minutes.'
+              : isTr
+                ? 'Bu dönemin yorumlarında öne çıkan bir konu yok.'
+                : 'No topic stands out in this period.'}
         </p>
       )}
     </section>

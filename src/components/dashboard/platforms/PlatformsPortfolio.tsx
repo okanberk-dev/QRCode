@@ -10,13 +10,13 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
+import { ChevronRight, Loader2, RefreshCw } from 'lucide-react';
 import { APSwitch } from '@/components/ui';
 import { buildPlatformPortfolio } from '@/lib/platform-portfolio';
 import type { LatestCheckLite, PlatformLinkRow } from '@/lib/platform-link-status';
 import { PlatformLogo } from './PlatformLogo';
 import { PlatformStateIcon, platformStateLabel } from './PlatformStatusPill';
-import { platformWizardHref } from './PlatformLinkRow';
+import { platformPageHref } from './platform-href';
 import { PlatformCard } from './PlatformCard';
 
 // Soft status circles (Fintora): tinted fill, state icon in the state colour
@@ -24,7 +24,7 @@ import { PlatformCard } from './PlatformCard';
 const CELL_TONE: Record<string, string> = {
   connected: 'text-[#1F7A35] bg-[#E6F7EA] hover:bg-[#D3F0DA]',
   issue: 'text-[#C4271B] bg-[#FDECEC] hover:bg-[#FAD9D7]',
-  missing: 'text-[#666666] bg-pn-canvas hover:bg-pn-line',
+  missing: 'text-[#8A8A8A] hover:bg-pn-accent hover:text-white',
   off: 'text-[#9A9A9A] bg-pn-canvas',
   locked: 'text-[#9A9A9A] bg-pn-canvas',
 };
@@ -48,10 +48,10 @@ const BADGE_TONE: Record<string, string> = {
   locked: 'bg-[#B5B5B5] text-white',
 };
 
-function summaryText(summary: { connected: number; issue: number; missing: number }, isTr: boolean): string {
-  return isTr
-    ? `${summary.connected} bağlı${summary.issue ? ` · ${summary.issue} sorunlu` : ''}${summary.missing ? ` · ${summary.missing} eksik` : ''}`
-    : `${summary.connected} connected${summary.issue ? ` · ${summary.issue} issue` : ''}${summary.missing ? ` · ${summary.missing} missing` : ''}`;
+function summaryText(summary: { connected: number; issue: number }, isTr: boolean): string {
+  const { connected, issue } = summary;
+  if (isTr) return [connected || !issue ? `${connected} bağlı` : '', issue ? `${issue} düzeltilmeli` : ''].filter(Boolean).join(', ');
+  return [connected || !issue ? `${connected} connected` : '', issue ? `${issue} to fix` : ''].filter(Boolean).join(', ');
 }
 
 interface RetestResult {
@@ -105,8 +105,8 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
       if (!testable) continue;
       setProgress(
         isTr
-          ? `${row.name} kontrol ediliyor (${index + 1}/${matrix.rows.length})…`
-          : `Checking ${row.name} (${index + 1}/${matrix.rows.length})…`,
+          ? `${row.name} kontrol ediliyor (${index + 1}/${matrix.rows.length})`
+          : `Checking ${row.name} (${index + 1}/${matrix.rows.length})`,
       );
       try {
         const response = await fetch(`/api/restaurants/${row.id}/integrations/retest?locale=${locale}`, { method: 'POST' });
@@ -134,8 +134,8 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
     }
     setProgress(
       isTr
-        ? `${ok + failed} link kontrol edildi: ${ok} çalışıyor, ${failed} sorunlu${skipped ? ` · ${skipped} işletme atlandı (sonra tekrar deneyin)` : ''}.`
-        : `${ok + failed} links checked: ${ok} working, ${failed} need attention${skipped ? ` · ${skipped} businesses skipped (try again later)` : ''}.`,
+        ? `${ok + failed} link kontrol edildi: ${ok} çalışıyor, ${failed} açılmadı.${skipped ? ` ${skipped} işletme atlandı, biraz sonra tekrar deneyin.` : ''}`
+        : `${ok + failed} links checked: ${ok} working, ${failed} did not open.${skipped ? ` ${skipped} ${skipped === 1 ? 'business was' : 'businesses were'} skipped, try again later.` : ''}`,
     );
     setRunning(false);
   };
@@ -144,11 +144,11 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
     <>
       {needsWork > 0
         ? isTr
-          ? `${matrix.rows.length} işletmeden ${needsWork} tanesinde düzeltilecek link var. Bir hücreye basınca o işletmenin linki açılır.`
-          : `${needsWork} of ${matrix.rows.length} businesses have links to fix. Press a cell to open that business's link.`
+          ? `${matrix.rows.length} işletmeden ${needsWork} tanesinin linklerine bakmanız gerekiyor. Simgeye basınca o işletmenin linki açılır.`
+          : `${needsWork} of ${matrix.rows.length} businesses need a look. Press an icon to open that business's link.`
         : isTr
-          ? 'Tüm işletmelerinizin yorum linkleri yerinde.'
-          : 'Every business has its review links in place.'}
+          ? 'Bütün işletmelerinizin yorum linkleri çalışıyor.'
+          : 'The review links of every business work.'}
       {hiddenPausedCount > 0
         ? isTr
           ? ` ${hiddenPausedCount} devre dışı işletme burada gösterilmez.`
@@ -170,7 +170,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
               size="sm"
               checked={onlyWork}
               onChange={setOnlyWork}
-              label={isTr ? 'Yalnız düzeltilecekler' : 'Only to fix'}
+              label={isTr ? 'Yalnız düzeltilecekler' : 'Only the ones to fix'}
             />
           </div>
           <button
@@ -180,14 +180,14 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
             className="bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[14px] focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto"
           >
             {running ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <RefreshCw size={15} aria-hidden="true" />}
-            {running ? (isTr ? 'Kontrol ediliyor…' : 'Checking…') : isTr ? 'Tüm işletmeleri kontrol et' : 'Check all businesses'}
+            {running ? (isTr ? 'Kontrol ediliyor' : 'Checking') : isTr ? 'Hepsini kontrol et' : 'Check all'}
           </button>
         </div>
       </div>
 
       <PlatformCard
         as="div"
-        title={isTr ? 'İşletmelere göre linkler' : 'Links by business'}
+        title={isTr ? 'İşletme işletme linkler' : 'Links by business'}
         description={intro}
       >
         <p role="status" aria-live="polite" className="-mt-1 mb-3 text-[13px] text-[#525252] [&:empty]:hidden">
@@ -206,9 +206,9 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                 </th>
                 {matrix.columns.map((platform) => (
                   <th key={platform.slug} scope="col" className="!px-1.5 text-center align-bottom">
-                    <span className="mx-auto flex w-[68px] flex-col items-center gap-1.5 text-[12px] font-medium leading-tight [overflow-wrap:anywhere]">
-                      <PlatformLogo platform={platform} size={28} shape="circle" className="ring-1 ring-pn-line" />
-                      {platform.name}
+                    <span className="mx-auto flex w-[72px] flex-col items-center gap-2 whitespace-normal text-balance text-[12px] font-medium leading-[1.25]">
+                      <PlatformLogo platform={platform} size={28} />
+                      <span className="flex min-h-[30px] items-center">{platform.name}</span>
                     </span>
                   </th>
                 ))}
@@ -247,7 +247,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                           </td>
                         );
                       }
-                      const label = `${row.name} · ${platform.name}: ${platformStateLabel(cell.state, locale)}`;
+                      const label = `${row.name}, ${platform.name}: ${platformStateLabel(cell.state, locale)}`;
                       return (
                         <td key={platform.slug} className="!px-1.5 text-center">
                           {cell.state === 'locked' ? (
@@ -260,7 +260,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                             </span>
                           ) : (
                             <Link
-                              href={platformWizardHref(locale, platform.slug, row.id)}
+                              href={platformPageHref(locale, platform.slug, row.id)}
                               title={label}
                               aria-label={label}
                               className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${CELL_TONE[cell.state]}`}
@@ -277,9 +277,9 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                         onClick={() => onOpenBusiness(row.id)}
                         aria-label={isTr ? `Ayrıntı: ${row.name}` : `Details: ${row.name}`}
                         title={isTr ? 'Ayrıntı' : 'Details'}
-                        className="pn-arrow-btn ml-auto h-10 w-10"
+                        className="pn-arrow-btn ml-auto h-10 w-10 [&>svg]:!rotate-0"
                       >
-                        <ArrowUpRight size={17} aria-hidden="true" />
+                        <ChevronRight size={17} aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -313,13 +313,13 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                       aria-label={isTr ? `Ayrıntı: ${row.name}` : `Details: ${row.name}`}
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-[#F6F6F6] max-sm:hover:bg-pn-accent"
                     >
-                      <ArrowUpRight size={17} aria-hidden="true" />
+                      <ChevronRight size={17} aria-hidden="true" />
                     </button>
                   </div>
                   {cells.length > 0 && (
                     <ul role="list" className="mt-3 grid grid-cols-2 gap-1.5">
                       {cells.map(({ platform, cell }) => {
-                        const label = `${row.name} · ${platform.name}: ${platformStateLabel(cell.state, locale)}`;
+                        const label = `${row.name}, ${platform.name}: ${platformStateLabel(cell.state, locale)}`;
                         const chipBody = (
                           <>
                             <span className="relative shrink-0">
@@ -343,7 +343,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                               </span>
                             ) : (
                               <Link
-                                href={platformWizardHref(locale, platform.slug, row.id)}
+                                href={platformPageHref(locale, platform.slug, row.id)}
                                 aria-label={label}
                                 title={label}
                                 className={`${chipClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2`}

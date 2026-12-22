@@ -27,7 +27,7 @@ const NAMES: Record<(typeof ORDER)[number], { tr: string; en: string }> = {
   menu: { tr: 'menüyü', en: 'the menu' },
   pulseAi: { tr: "Pulse AI'ı", en: 'Pulse AI' },
   loyalty: { tr: 'sadakat kartını', en: 'the loyalty card' },
-  externalPlatforms: { tr: 'diğer platformları', en: 'other platforms' },
+  externalPlatforms: { tr: 'Google dışı platformları', en: 'other platforms' },
   surveys: { tr: 'anketleri', en: 'surveys' },
   aiAnalytics: { tr: 'AI analitiği', en: 'AI analytics' },
 };

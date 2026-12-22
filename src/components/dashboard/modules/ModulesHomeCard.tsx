@@ -31,12 +31,12 @@ export default function ModulesHomeCard({
 
   return (
     <section className={`bz-card p-5 sm:p-6 ${className}`} aria-labelledby="modules-home-title">
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 pt-1">
           <h2 id="modules-home-title" className="pn-card-title text-pn-ink">
             {view.title}
           </h2>
-          {view.sub && <p className="mt-1 text-[13px] text-[#9A9A9A]">{view.sub}</p>}
+          {view.sub && <p className="mt-1 text-[13px] leading-snug text-[#737373]">{view.sub}</p>}
         </div>
         {view.chip && (
           <span className="shrink-0 rounded-full bg-pn-accent-soft px-2.5 py-1 text-[12px] font-medium text-pn-ink">
@@ -44,13 +44,13 @@ export default function ModulesHomeCard({
           </span>
         )}
       </header>
-      <ul className="flex flex-col gap-2">
+      <ul className="pn-list mt-2">
         {view.rows.map(({ row, hint, action }) => (
-          <li key={row.key} className="pn-row min-h-[60px]">
-            <span className="pn-row-icon">{moduleIcon(row.key, 17)}</span>
+          <li key={row.key} className="pn-list-row">
+            <span className="pn-row-icon !bg-[#F1F1F1] max-sm:!bg-white" aria-hidden="true">{moduleIcon(row.key, 17)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-medium text-pn-ink">{row.name}</span>
-              {hint && <span className="block truncate text-[13px] text-[#9A9A9A]">{hint}</span>}
+              <span className="block text-[15px] font-medium leading-snug text-pn-ink">{row.name}</span>
+              {hint && <span className="mt-0.5 block text-[13px] leading-snug text-[#737373]">{hint}</span>}
             </span>
             {action ? (
               isExternalCta(action.href) ? (
@@ -64,14 +64,14 @@ export default function ModulesHomeCard({
               )
             ) : (
               row.priceLabel && (
-                <span className="shrink-0 text-[15px] font-medium tabular-nums text-pn-ink">{row.priceLabel}</span>
+                <span className="shrink-0 text-[14px] font-medium text-pn-ink">{row.priceLabel}</span>
               )
             )}
           </li>
         ))}
       </ul>
-      <Link href={modulesHref} className="bz-btn mt-4 w-full">
-        {isTr ? 'Modülleri görün' : 'See modules'}
+      <Link href={modulesHref} className="bz-btn mt-3 w-full">
+        {isTr ? 'Modülleri gör' : 'See modules'}
         <ArrowUpRight size={16} aria-hidden="true" />
       </Link>
     </section>
@@ -91,11 +91,19 @@ interface HomeView {
   rows: HomeRow[];
 }
 
-/** "Büyüme paketinde dahil" — the first plan that includes the module. */
-function includedHint(row: ModuleOverviewRow, isTr: boolean): string | null {
-  const first = row.includedIn[0];
-  if (!first) return null;
-  return isTr ? `${first} paketinde dahil` : `Included in ${first}`;
+/**
+ * Rows with "Franchise paketinde dahil" under the name: the first plan that
+ * includes the module. When every row would say the same, the line tells the
+ * owner nothing, so it is left out.
+ */
+function rowsWithHint(rows: ModuleOverviewRow[], isTr: boolean): HomeRow[] {
+  const plans = rows.map((row) => row.includedIn[0] ?? null);
+  const varies = new Set(plans).size > 1;
+  return rows.map((row, i) => ({
+    row,
+    hint: varies && plans[i] ? (isTr ? `${plans[i]} paketinde dahil` : `Included in ${plans[i]}`) : null,
+    action: null,
+  }));
 }
 
 /**
@@ -120,8 +128,8 @@ export function homeView(data: ModuleOverview, locale: 'tr' | 'en'): HomeView | 
     return {
       title: isTr ? 'Deneme bitince modüller' : 'Modules after the trial',
       sub: isTr
-        ? 'Denemede açık; sonra paketinizle ya da aylık ücretle kullanılır.'
-        : 'On during the trial; after it, with your plan or for a monthly fee.',
+        ? 'Şimdi hepsi açık. Sonra istediğinizi tek tek, aylık ücretle kullanırsınız.'
+        : 'All on now. Afterwards you keep the ones you want for a monthly fee each.',
       chip:
         days == null
           ? null
@@ -132,33 +140,31 @@ export function homeView(data: ModuleOverview, locale: 'tr' | 'en'): HomeView | 
             : isTr
               ? `${days} gün kaldı`
               : `${days} ${days === 1 ? 'day' : 'days'} left`,
-      rows: rows.map((row) => ({ row, hint: includedHint(row, isTr), action: null })),
+      rows: rowsWithHint(rows, isTr),
     };
   }
 
   const locked = data.rows.filter((r) => r.status === 'locked' && r.priceLabel && !r.everyPlan);
   if (locked.length > 0) {
     return {
-      title: isTr ? 'Modülleri açmak için paket seçin' : 'Choose a plan to turn modules on',
-      sub: isTr ? 'Paketteki modüller tüm işletmelerinizde açılır.' : 'Plan modules turn on for all your businesses.',
+      title: isTr ? 'Ekleyebileceğiniz modüller' : 'Modules you can add',
+      sub: isTr ? 'Aylık ücretle, bütün işletmelerinizde açılır.' : 'For a monthly fee, on for all your businesses.',
       chip: null,
-      rows: [...locked]
-        .sort(byPaidFirst)
-        .slice(0, 4)
-        .map((row) => ({ row, hint: includedHint(row, isTr), action: null })),
+      rows: rowsWithHint([...locked].sort(byPaidFirst).slice(0, 4), isTr),
     };
   }
 
   const available = data.rows.filter((r) => r.status === 'available' && r.cta?.kind === 'buy');
   if (available.length > 0) {
     return {
-      title: isTr ? 'Paketinize ekleyebilecekleriniz' : 'Add to your plan',
-      sub: isTr ? 'Ek modüller aylık ücretle tüm işletmelerinizde açılır.' : 'Add-ons turn on for all your businesses for a monthly fee.',
+      title: isTr ? 'Ekleyebileceğiniz modüller' : 'Modules you can add',
+      sub: isTr ? 'Aylık ücretle, bütün işletmelerinizde açılır.' : 'For a monthly fee, on for all your businesses.',
       chip: null,
       rows: available.slice(0, 3).map((row) => ({
         row,
         hint: row.priceLabel,
-        action: { label: isTr ? 'Ekleyin' : 'Add', href: row.cta!.href },
+        // The module page shows the whole payment (package, extra businesses, other add-ons) before the checkout.
+        action: { label: isTr ? 'Ekle' : 'Add', href: `/${locale}/dashboard/modules?add=${row.key}` },
       })),
     };
   }

@@ -4,13 +4,13 @@ import { SkBox, SkTabStrip } from '@/components/ui/skeletons/PageSkeleton';
  * Owner account hub — mirrors `<SettingsLayout>` (CLAUDE.md §40.10): header
  * (title + description + one action, no eyebrow), vertical nav card at lg,
  * tab strip at md, none on phones (accordion), ≤920px content column with
- * the Profile tab (account summary + profile form). Also reused by the
- * client while it fetches on the non-hydrated path.
+ * the Profile tab (who it is, the form, the panel language). Also reused by
+ * the client while it fetches on the non-hydrated path.
  */
 export default function Loading() {
   return (
     // Same wrapper as <SettingsLayout> (no space-y: the header carries its own margin).
-    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <div className="mb-5 sm:mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-3 min-w-0 flex-1">
           <SkBox className="h-8 w-36" />
@@ -36,22 +36,24 @@ export default function Loading() {
             <SkBox className="h-6 w-28" />
             <SkBox className="h-4 w-64 max-w-full" />
           </div>
-          <div className="bz-card p-5 flex items-center gap-4">
-            <SkBox className="h-[52px] w-[52px] rounded-[20px]" />
-            <div className="space-y-2 flex-1">
-              <SkBox className="h-5 w-40" />
-              <SkBox className="h-3 w-52 max-w-full" />
-            </div>
-          </div>
-          <div className="bz-card p-5 space-y-5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="space-y-2">
-                <SkBox className="h-3 w-28" />
-                <SkBox className="h-10 w-full" />
+          <div className="bz-card space-y-5 p-5 sm:p-6">
+            <div className="flex items-center gap-4 border-b border-pn-line pb-5">
+              <SkBox className="h-[52px] w-[52px] shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <SkBox className="h-5 w-40" />
+                <SkBox className="h-3.5 w-52 max-w-full" />
               </div>
-            ))}
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <SkBox className="h-3.5 w-28" />
+                  <SkBox className="h-11 w-full rounded-full" />
+                </div>
+              ))}
+            </div>
             <div className="flex justify-end">
-              <SkBox className="h-9 w-28" />
+              <SkBox className="h-11 w-28 rounded-full" />
             </div>
           </div>
         </div>

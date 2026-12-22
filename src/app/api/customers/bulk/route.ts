@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
   const limit = await rateLimit(`customers-bulk:user:${actor.id}`, 10, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: 'Çok fazla istek. Lütfen bir dakika sonra tekrar dene.' },
+      { error: 'Çok fazla istek. Lütfen bir dakika sonra tekrar deneyin.' },
       { status: 429 },
     );
   }

@@ -204,6 +204,14 @@
   }
   :root:has(.bz-panel) .bz-btn-icon-on-dark:hover { background: rgba(255, 255, 255, 0.22); color: #FFF; }
 
+  /* On a grey row inside a card a secondary button is white again. */
+  :root:has(.bz-panel) .bz-card .pn-row :is(.bz-btn, .bz-btn-ghost, .bz-btn-icon) { background: #FFF; }
+
+  /* The phone canvas is white, so a secondary button that sits straight on
+     it (page headers) is grey there; inside the grey cards it turns white. */
+  @media (max-width: 639.98px) {
+    :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost, .bz-btn-icon, .bz-btn-icon-lg) { background: #F1F1F1; }
+  }
 
   /* Badges — 24px pills. */
   :root:has(.bz-panel) .bz-badge {
@@ -223,7 +231,7 @@
   :root:has(.bz-panel) .bz-badge--ok { background: #E7F6EA; color: var(--pn-positive); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--danger { background: #FDECEC; color: #D92D20; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--warn { background: #FFF4D6; color: #8A5A00; border-color: transparent; }
-  :root:has(.bz-panel) .bz-badge--info { background: #EAF1FE; color: #1D4ED8; border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--info { background: var(--color-pn-accent-soft); color: #3F4F00; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--dark .dot { background: var(--pn-green); }
 
   /* Inputs — 46px, pill single-line fields, 16px textareas. */
@@ -442,6 +450,8 @@
     transition: background-color 200ms var(--pn-ease);
   }
   a.pn-row:hover, button.pn-row:hover { background: #EDEDED; }
+  /* Quiet circle: white on the grey row (light grey on phones, where the
+     row is white). Black is kept for the one row that needs attention. */
   .pn-row-icon {
     display: inline-flex;
     align-items: center;
@@ -450,11 +460,40 @@
     width: 40px;
     height: 40px;
     border-radius: 999px;
-    background: var(--color-pn-accent);
-    color: #FFF;
+    background: var(--pn-row-icon-bg, #FFF);
+    color: var(--color-pn-ink);
     font-size: 12px;
     font-weight: 500;
   }
+
+  /* Plain list inside a card: hairline between rows, no fill of its own.
+     For real lists (reviews, points, platforms); .pn-row stays for one to
+     three standalone rows. */
+  .pn-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .pn-list > :is(li, [role="row"]) + :is(li, [role="row"]) { border-top: 1px solid var(--color-pn-line); }
+  .pn-list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 12px 0;
+    color: var(--color-pn-ink);
+    outline: none;
+  }
+  /* A linked row lights up as a rounded strip that reaches 12px past the
+     text on both sides, so the list itself keeps the card's margins. */
+  a.pn-list-row, button.pn-list-row {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    border-radius: 16px;
+    transition: background-color 180ms var(--pn-ease);
+  }
+  a.pn-list-row:hover, button.pn-list-row:hover { background: var(--pn-list-hover, #F6F6F6); }
+  .pn-list-row:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+
+  /* Slim share bar under a list row. */
+  .pn-share { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--pn-share-track, #EFEFEF); }
+  .pn-share > span { display: block; height: 100%; border-radius: 999px; background: var(--color-pn-ink); }
 
   /* Card title (20px / 500) and section header row. */
   .pn-card-title {
@@ -471,7 +510,9 @@
     font-family: var(--font-heading);
     font-weight: 500;
     letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
+    /* Display figures: the font's tabular "1" has a wide slab foot that
+       reads as another typeface at this size. Tables keep tabular. */
+    font-variant-numeric: proportional-nums;
   }
   .pn-num-frac,
   .pn-num-affix { color: var(--pn-text-3); }
@@ -498,33 +539,10 @@
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
-    font-variant-numeric: tabular-nums;
   }
   .pn-change--up { background: #E6F7EA; color: var(--pn-positive); }
   .pn-change--down { background: #FDECEC; color: var(--pn-negative); }
   .pn-change--flat { background: var(--color-pn-canvas); color: var(--pn-text-2); padding: 0 9px; }
-
-  /* Equal grey action pills under a headline number (Fintora "Send /
-     Receive / Swap / Buy"): icon only, black on hover. */
-  .pn-action-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 40px;
-    min-width: 0;
-    border-radius: 999px;
-    background: var(--color-pn-canvas);
-    color: var(--color-pn-ink);
-    transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease), transform 120ms var(--pn-ease);
-    outline: none;
-  }
-  .pn-action-pill:hover,
-  .pn-action-pill:focus-visible,
-  .pn-action:is(:hover, :focus-visible) .pn-action-pill { background: var(--color-pn-accent); color: #FFF; }
-  .pn-action-pill:focus-visible,
-  .pn-action:focus-visible .pn-action-pill { box-shadow: 0 0 0 3px #FFF, 0 0 0 5px var(--color-pn-accent); }
-  .pn-action-pill:active,
-  .pn-action:active .pn-action-pill { transform: scale(0.96); }
 
   /* Black chart tooltip (Fintora): 12px corners, white text, coloured dots. */
   .pn-chart-tip {
@@ -554,7 +572,21 @@
     gap: 16px;
     flex-shrink: 0;
     height: 80px;
-    padding: 0 20px 0 16px;
+    padding: 0 28px;
+  }
+  /* The page under the bar scrolls in its own column and keeps room for a
+     classic scrollbar (Windows, mouse on a Mac). An empty box with the same
+     gutter is exactly that wide (0 with overlay scrollbars), so the bar's
+     right edge lines up with the cards on every system. */
+  .pn-topbar::after {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    height: 1px;
+    margin-left: -16px;
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    visibility: hidden;
   }
   .pn-brand {
     display: inline-flex;
@@ -782,7 +814,6 @@
     font-weight: 500;
     line-height: 18px;
     text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   /* Account card at the foot: avatar + name over a grey line, then help and
      the fold switch as small round buttons. */
@@ -815,6 +846,21 @@
     color: var(--pn-green);
     font-size: 15px;
     font-weight: 500;
+  }
+  /* Shorter windows (a 13-inch laptop): tighter rows, so the owner's whole
+     menu is on screen without scrolling. */
+  @media (max-height: 950px) {
+    .pn-side-brand { height: 60px; }
+    .pn-side-scroll { gap: 10px; }
+    .pn-side-list { gap: 0; }
+    .pn-side-item { min-height: 38px; padding-block: 3px; }
+    .pn-side-icon { height: 32px; }
+  }
+  @media (max-height: 840px) {
+    .pn-side-scroll { gap: 8px; }
+    .pn-side-heading { padding-bottom: 2px; }
+    .pn-side-item { min-height: 33px; padding-block: 1px; }
+    .pn-side-icon { height: 30px; }
   }
   .pn-side-user-text { display: flex; flex-direction: column; line-height: 1.25; }
   .pn-side-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
@@ -894,6 +940,14 @@
   }
   /* The folded switcher keeps its own round button (grey in the white panel). */
   .pn-side .pn-icon-btn { background: var(--color-pn-canvas); }
+  /* The icon strip on short windows: rows as tight as the labelled menu's. */
+  @media (max-height: 840px) {
+    .pn-side[data-collapsed] .pn-side-item { padding-block: 2px; }
+    .pn-side[data-collapsed="true"] .pn-side-heading { margin-bottom: 4px; }
+  }
+  @media (max-height: 840px) and (max-width: 1439.98px) {
+    .pn-side[data-collapsed="auto"] .pn-side-heading { margin-bottom: 4px; }
+  }
   .pn-side[data-collapsed="true"] .pn-side-top.pn-side-folded-only { display: flex; justify-content: center; }
   @media (max-width: 1439.98px) {
     .pn-side[data-collapsed="auto"] .pn-side-top.pn-side-folded-only { display: flex; justify-content: center; }
@@ -901,11 +955,12 @@
 
   /* ── Breadcrumb over the page title (reference "Home Page → Dashboard") */
   .pn-crumbs {
-    display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 4px 10px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
     font-size: 14px;
     color: var(--pn-text-3);
   }
@@ -913,12 +968,30 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    max-width: 32ch;
+    min-height: 24px;
     border-radius: 999px;
     outline: none;
   }
+  a.pn-crumb { color: var(--pn-text-2); transition: color 180ms var(--pn-ease); }
   a.pn-crumb:hover { color: var(--color-pn-ink); }
   a.pn-crumb:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
-  .pn-crumb[aria-current="page"] { color: var(--pn-text-2); }
+  /* Phones: one "‹ parent" link with a full touch target. */
+  .pn-crumb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin: -8px 0 0 -6px;
+    padding-right: 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pn-text-2);
+    outline: none;
+  }
+  .pn-crumb-back:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  @media (min-width: 640px) { .pn-crumb-back { display: none; } }
   .pn-avatar-btn {
     display: inline-flex;
     align-items: center;
@@ -963,7 +1036,7 @@
   .pn-select-pill:hover { background: #EDEDED; }
   .pn-select-pill:focus-visible { border-color: var(--color-pn-ink); box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
 
-  /* ── Mobile bar + drawer ────────────────────────────────────────────── */
+  /* ── Mobile bar ─────────────────────────────────────────────────────── */
   .pn-mobilebar-wrap {
     position: sticky;
     top: 0;
@@ -988,51 +1061,6 @@
   .pn-mobilebar .pn-icon-btn,
   .pn-mobilebar .pn-avatar-btn { width: 44px; height: 44px; }
   .pn-mobilebar .pn-icon-btn { background: #F6F6F6; }
-
-  .pn-drawer {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    display: flex;
-    flex-direction: column;
-    background: #FFF;
-    padding: max(8px, env(safe-area-inset-top)) 8px max(16px, env(safe-area-inset-bottom));
-    animation: pn-drawer-in 320ms var(--pn-ease-pop) both;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .pn-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 56px;
-    padding: 0 6px 0 16px;
-  }
-  .pn-drawer-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 52px;
-    padding: 0 18px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--color-pn-ink);
-    transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease);
-    outline: none;
-  }
-  .pn-drawer-link:hover { background: #F6F6F6; }
-  .pn-drawer-link:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
-  .pn-drawer-link[aria-current="page"] { background: var(--color-pn-accent); color: #FFF; }
-  .pn-drawer-section {
-    padding: 18px 18px 6px;
-    font-size: 13px;
-    color: var(--pn-text-3);
-  }
-  .pn-drawer > * { animation: pn-rise 360ms var(--pn-ease) both; }
-  .pn-drawer > *:nth-child(2) { animation-delay: 40ms; }
-  .pn-drawer > *:nth-child(3) { animation-delay: 80ms; }
-  .pn-drawer > *:nth-child(n+4) { animation-delay: 120ms; }
 }
 
 /* next/font puts Inter on <body> with an unlayered class; portaled menus,
@@ -1072,14 +1100,6 @@
 }
 :root:has(.bz-panel) :is(h1, h2, h3, h4):is(.font-semibold, .font-bold) { font-weight: 500; }
 
-@keyframes pn-rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes pn-drawer-in {
-  from { opacity: 0; transform: translateY(-12px) scale(0.985); }
-  to { opacity: 1; transform: none; }
-}
 @keyframes pn-skeleton {
   0%, 100% { background-color: #EFEFEF; }
   50% { background-color: #E6E6E6; }
@@ -1091,15 +1111,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pn-drawer,
-  .pn-drawer > *,
   :root:has(.bz-panel) .bz-skeleton { animation: none !important; }
   .pn-nav-pill { transition: none !important; }
   .pn-side { transition: none !important; }
 }
 
 @media print {
-  .pn-topbar, .pn-side, .pn-mobilebar-wrap { display: none !important; }
+  .pn-topbar, .pn-side, .pn-mobilebar-wrap, .pn-dock-root { display: none !important; }
 }
 
 /* Large numbers written inline read medium in Pano (§3: 500), whatever
@@ -1107,12 +1125,22 @@
 :root:has(.bz-panel) .tabular-nums:is(.text-\[22px\], .text-\[24px\], .text-\[26px\], .text-\[28px\], .text-\[30px\], .text-\[32px\], .text-\[34px\], .text-\[36px\], .text-\[40px\], .text-\[44px\], .text-\[48px\]) {
   font-weight: 500;
   letter-spacing: -0.025em;
+  font-variant-numeric: proportional-nums;
+}
+
+/* From lg up the page column scrolls, never the document: the gutter that
+   globals.css reserves on <html> would be a second, empty strip. */
+@media (min-width: 1024px) {
+  html:has(.bz-panel) { scrollbar-gutter: auto; }
 }
 
 /* Tight grid (§4.1): 10px between cards wherever cards sit side by side or
    stack, whatever gap / space-y the page wrote. */
 :root:has(.bz-panel) :is(.grid, .flex):has(> .bz-card) { gap: 10px; }
 :root:has(.bz-panel) [class*="space-y-"] > .bz-card:not(:last-child) { margin-block-end: 10px; }
+/* An empty state inside a card is the card's content, not a second box. */
+:root:has(.bz-panel) .bz-card [data-empty-state] { padding: 24px 0; background: transparent; }
+:root:has(.bz-panel) .bz-card [data-empty-icon] { background: var(--color-pn-canvas); }
 
 /* Eyebrows become plain small text (no caps, no mono, no tracking). The
    global .pulse-eyebrow rule is unlayered, so this one is too. */
@@ -1136,11 +1164,12 @@
   font-size: 14px;
   font-weight: 400;
 }
-:root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #EEF3FD !important; color: #1D4ED8 !important; }
+:root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #FFF !important; color: var(--color-pn-ink) !important; }
+:root:has(.bz-panel) :is(.bz-card, [role="dialog"]) .pn-alert[data-kind="info"] { background: var(--color-pn-canvas) !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="success"] { background: #ECF7E6 !important; color: #2F6B20 !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="warn"] { background: #FFF6DB !important; color: #7A4F00 !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="danger"] { background: #FDECEC !important; color: #B42318 !important; }
-:root:has(.bz-panel) .pn-alert[data-kind="lime"] { background: var(--color-pn-accent) !important; color: #FFF !important; }
+:root:has(.bz-panel) .pn-alert[data-kind="lime"] { background: var(--color-pn-accent-soft) !important; color: var(--color-pn-ink) !important; }
 :root:has(.bz-panel) .pn-alert .pn-alert-dot { animation: none; background: currentColor !important; }
 
 /* Checkbox in the panels: black box with a white tick. */
@@ -1188,7 +1217,6 @@
   background: rgba(0, 0, 0, 0.07);
   font-size: 12px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 [aria-selected="true"] > .pn-tab-count { background: rgba(255, 255, 255, 0.2); }
 
@@ -1196,7 +1224,8 @@
    grid, axis lines off. */
 :root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #9A9A9A; font-size: 12px; font-family: var(--font-body); }
 :root:has(.bz-panel) .recharts-cartesian-axis-line { display: none; }
-:root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #ECECF0; stroke-dasharray: 3 5; }
+/* Solid: a dashed line means a target or a limit. */
+:root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #F0F0F0; stroke-dasharray: none; }
 :root:has(.bz-panel) .recharts-default-tooltip {
   border: 0 !important;
   border-radius: 16px !important;
@@ -1209,25 +1238,33 @@
 :root:has(.bz-panel) .recharts-default-tooltip .recharts-tooltip-item { color: #FFF !important; font-size: 13px; }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .pn-action-pill { transition: none !important; }
-}
-
 /* ── Phones (<640px): the reference's mobile screens ──────────────────────
  * White page, light-grey cards. Everything
  * that sat on the canvas grey (tracks, inner soft boxes, inputs) turns white
  * so it still reads on a grey card. Menus and dialogs open as bottom sheets
  * with a grab handle. */
 @media (max-width: 639.98px) {
-  :root:has(.bz-panel) { --color-pn-canvas: #FFFFFF; }
+  :root:has(.bz-panel) {
+    --color-pn-canvas: #FFFFFF;
+    --pn-row-icon-bg: #F1F1F1;
+    --pn-list-hover: #FFFFFF;
+    --pn-share-track: #E6E6E6;
+  }
   :root:has(.bz-panel) .bz-card { background: #F6F6F6; border-radius: 24px; }
+  :root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #F6F6F6 !important; }
+  /* Dialogs and menus stay white here, so what sits on them is grey as on
+     the desktop: without this every grey tile in a sheet turned invisible. */
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) { --color-pn-canvas: #F6F6F6; }
+  :root:has(.bz-panel) [role="dialog"] .bz-card { --color-pn-canvas: #FFFFFF; }
   /* White sheets (menus, dialogs) keep grey secondary buttons; grey cards
      get white ones; a white card nested in a grey card goes back to grey. */
-  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .bz-tab) { background: #F6F6F6; }
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) .bz-tab:not([aria-selected="true"]) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-card .bz-card { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card .pn-row { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #FFFFFF; }
-  :root:has(.bz-panel) .bz-card .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row) { background: #F6F6F6; }
+  :root:has(.bz-panel) .bz-card .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row),
+  :root:has(.bz-panel) .bz-card .pn-row :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-table tbody tr:hover td { background: transparent; }
   .pn-mobilebar-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pn-mobilebar { padding: 0 2px 0 10px; }
@@ -1245,104 +1282,278 @@
   }
 }
 
-/* ── Mobile bottom tab bar (below 1024px) ───────────────────────────────
- * Floating "liquid glass" pill (user request 2026-11-28): frosted, heavily
- * blurred white glass with a top sheen and a hairline rim; icon + short
- * label, the active tab sits in a lime circle. Strong blur + a 62% white
- * tint keep labels readable over any content; without backdrop-filter it
- * falls back to near-opaque white. --dash-bottom-nav-h grows so sticky
- * bars, toasts and the page end clear it. */
+/* ── Dock and menu (below 1024px) ───────────────────────────────────────
+ * The daily pages share one white bar; a single black pill slides to the
+ * page you are on, exactly as in the desktop tabs. "Menü" is its own round
+ * button: white, black while the page you are on lives in the menu, lime
+ * while the menu is open. The page fades out behind the row, so nothing
+ * shows through the names. --dash-bottom-nav-h is what sticky bars, toasts
+ * and the end of the page keep clear. */
 @media (max-width: 1023.98px) {
-  :root:has(.pn-bottomnav) {
-    --dash-bottom-nav-h: calc(84px + env(safe-area-inset-bottom, 0px));
+  :root:has(.pn-dock) {
+    --pn-dock-h: 62px;
+    /* Just above the home indicator instead of a full inset higher. */
+    --pn-dock-b: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
+    --dash-bottom-nav-h: calc(var(--pn-dock-h) + var(--pn-dock-b) + 8px);
   }
-  :root:has(.pn-bottomnav) #panel-main-content {
+  :root:has(.pn-dock) #panel-main-content {
     padding-bottom: calc(var(--dash-bottom-nav-h) + 12px);
   }
-  .pn-bottomnav {
+  /* A wizard brings its own action bar to the bottom of the screen; the dock
+   * steps aside for it (it covered "İleri" / "Yayınla") and the top row shows
+   * the menu button instead. The open menu brings the dock back. */
+  :root:has([data-wizard-bar]:not([hidden] *)) {
+    --dash-bottom-nav-h: env(safe-area-inset-bottom, 0px);
+  }
+  :root:has([data-wizard-bar]:not([hidden] *)) #panel-main-content {
+    padding-bottom: 0;
+  }
+  :root:has([data-wizard-bar]:not([hidden] *)) .pn-dock-root:not([data-open]) .pn-dock {
+    display: none;
+  }
+  .pn-mobilebar .pn-mobilebar-menu { display: none; }
+  :root:has([data-wizard-bar]:not([hidden] *)) .pn-mobilebar .pn-mobilebar-menu { display: inline-flex; }
+
+  .pn-dock {
     position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    inset-inline: 12px;
+    bottom: var(--pn-dock-b);
     z-index: 40;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    align-items: center;
-    height: 64px;
-    max-width: 480px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    max-width: 440px;
     margin-inline: auto;
-    padding: 0 6px;
-    border-radius: 999px;
-    isolation: isolate;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-      0 0 0 0.5px rgba(0, 0, 0, 0.08),
-      0 18px 36px -14px rgba(0, 0, 0, 0.28),
-      0 4px 12px -4px rgba(0, 0, 0, 0.1);
     font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
   }
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .pn-bottomnav {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.58) 100%);
-      -webkit-backdrop-filter: blur(24px) saturate(185%);
-      backdrop-filter: blur(24px) saturate(185%);
-    }
-  }
-  /* Sheen: a soft specular highlight across the top half of the glass. */
-  .pn-bottomnav::before {
+  .pn-dock::before {
     content: "";
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    inset: auto 0 0;
     z-index: -1;
-    border-radius: inherit;
-    background:
-      radial-gradient(120% 90% at 20% -30%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 55%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 48%);
+    height: calc(var(--pn-dock-h) + var(--pn-dock-b) + 16px);
+    background: linear-gradient(to top, var(--color-pn-canvas) 42%, transparent);
     pointer-events: none;
   }
-  .pn-bottomnav-item {
+  .pn-dock-bar,
+  .pn-dock-menu {
+    height: var(--pn-dock-h);
+    border-radius: 999px;
+    background: #FFF;
+    box-shadow:
+      0 0 0 1px rgba(17, 17, 16, 0.07),
+      0 2px 6px -2px rgba(17, 17, 16, 0.1),
+      0 14px 32px -10px rgba(17, 17, 16, 0.24);
+  }
+  .pn-dock-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px;
+  }
+  .pn-dock-pill {
+    position: absolute;
+    inset-block: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / var(--n));
+    border-radius: 999px;
+    background: var(--color-pn-accent);
+    transform: translateX(calc(var(--i) * 100%));
+    transition:
+      transform 420ms var(--pn-ease-slide),
+      opacity 200ms var(--pn-ease),
+      scale 200ms var(--pn-ease);
+  }
+  .pn-dock-bar:not([data-on]) .pn-dock-pill { opacity: 0; scale: 0.84; }
+  .pn-dock-tab,
+  .pn-dock-menu {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
-    height: 56px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: #525252;
+    color: #6B6B6B;
     font-size: 11px;
     font-weight: 500;
     line-height: 1.2;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 200ms var(--pn-ease), transform 120ms var(--pn-ease);
+    outline: none;
+    transition: color 240ms var(--pn-ease), background-color 240ms var(--pn-ease), transform 120ms var(--pn-ease);
   }
-  .pn-bottomnav-item:active { transform: scale(0.94); }
-  .pn-bottomnav-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
-  .pn-bottomnav-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 30px;
+  .pn-dock-tab { position: relative; border-radius: 999px; }
+  .pn-dock-menu { flex: 0 0 var(--pn-dock-h); border: 0; padding: 0; cursor: pointer; }
+  .pn-dock-tab:active,
+  .pn-dock-menu:active { transform: scale(0.94); }
+  .pn-dock-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+  .pn-dock-tab[data-on]:focus-visible { box-shadow: inset 0 0 0 2px var(--pn-green); }
+  .pn-dock-menu:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px var(--color-pn-ink); }
+  .pn-dock-tab[data-on] { color: #FFF; }
+  .pn-dock-tab[data-on] .pn-dock-icon > svg { color: var(--pn-green); }
+  .pn-dock-icon { position: relative; display: inline-flex; }
+  .pn-dock-icon > svg { transition: color 240ms var(--pn-ease); }
+  .pn-dock-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 2px; }
+  .pn-dock-count {
+    position: absolute;
+    top: -6px;
+    left: calc(100% - 9px);
+    min-width: 17px;
+    padding: 0 4px;
     border-radius: 999px;
-    transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease);
+    background: #D92D20;
+    box-shadow: 0 0 0 2px #FFF;
+    color: #FFF;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 17px;
+    text-align: center;
   }
-  .pn-bottomnav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 2px; }
-  .pn-bottomnav-item[data-active="true"] { color: var(--color-pn-ink); font-weight: 600; }
-  .pn-bottomnav-item[data-active="true"] .pn-bottomnav-icon {
+  .pn-dock-tab[data-on] .pn-dock-count { box-shadow: 0 0 0 2px var(--color-pn-accent); }
+  .pn-dock-menu[data-here] { background: var(--color-pn-accent); color: #FFF; }
+  .pn-dock-menu[data-here] .pn-dock-glyph { color: var(--pn-green); }
+  .pn-dock-menu[aria-expanded="true"] { background: var(--pn-green); color: var(--color-pn-ink); }
+  .pn-dock-menu[aria-expanded="true"] .pn-dock-glyph { color: var(--color-pn-ink); }
+
+  /* Two strokes that cross into a close mark. */
+  .pn-dock-glyph { position: relative; width: 20px; height: 20px; }
+  .pn-dock-glyph::before,
+  .pn-dock-glyph::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    height: 1.8px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 320ms var(--pn-ease-slide), width 320ms var(--pn-ease-slide);
+  }
+  .pn-dock-glyph::before { top: 6.6px; width: 14px; }
+  .pn-dock-glyph::after { top: 11.6px; width: 9px; }
+  [aria-expanded="true"] > .pn-dock-glyph::before { transform: translateY(2.5px) rotate(45deg); }
+  [aria-expanded="true"] > .pn-dock-glyph::after { width: 14px; transform: translateY(-2.5px) rotate(-45deg); }
+
+  /* The menu: a white sheet that grows out of the menu button. */
+  .pn-dock-root[data-open] .pn-dock { z-index: 62; }
+  .pn-dock-root[data-open] .pn-dock::before { display: none; }
+  .pn-menu-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(17, 17, 16, 0.4);
+    touch-action: none;
+    animation: pn-scrim-in 200ms var(--pn-ease) both;
+  }
+  .pn-menu {
+    position: fixed;
+    inset-inline: 12px;
+    bottom: calc(var(--pn-dock-h) + var(--pn-dock-b) + 8px);
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 440px;
+    max-height: calc(100dvh - var(--pn-dock-h) - var(--pn-dock-b) - 20px - env(safe-area-inset-top, 0px));
+    margin-inline: auto;
+    padding: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 30px;
+    background: #FFF;
+    outline: none;
+    transform-origin: calc(100% - 31px) 100%;
+    animation: pn-menu-in 340ms var(--pn-ease-pop) both;
+  }
+  .pn-menu > * { flex-shrink: 0; }
+  .pn-menu-label { padding: 0 6px 7px; font-size: 13px; line-height: 1.3; color: var(--pn-text-2); }
+  .pn-menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pn-menu-tile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 54px;
+    padding: 8px 12px 8px 14px;
+    border-radius: 18px;
+    background: #F6F6F6;
+    color: var(--color-pn-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.25;
+    outline: none;
+    transition: background-color 200ms var(--pn-ease), transform 120ms var(--pn-ease);
+  }
+  /* An odd last page takes the whole row instead of leaving a hole. */
+  .pn-menu-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pn-menu-tile > svg { flex-shrink: 0; }
+  .pn-menu-tile:active { transform: scale(0.97); background: #EDEDED; }
+  .pn-menu-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+  .pn-menu-tile[aria-current="page"] { background: var(--color-pn-accent); color: #FFF; }
+  .pn-menu-tile[aria-current="page"] > svg { color: var(--pn-green); }
+  .pn-menu-count {
+    min-width: 22px;
+    padding: 2px 7px;
+    border-radius: 999px;
     background: var(--pn-green);
     color: var(--color-pn-ink);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: center;
   }
+  .pn-menu-foot { display: flex; flex-direction: column; gap: 6px; }
+  .pn-menu-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 14px 6px 8px;
+    border-radius: 18px;
+    background: #F6F6F6;
+    outline: none;
+    transition: background-color 200ms var(--pn-ease);
+  }
+  .pn-menu-user:active { background: #EDEDED; }
+  .pn-menu-user:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+  .pn-menu-user[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+  .pn-menu-links { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .pn-menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 16px;
+    background: #F6F6F6;
+    color: var(--color-pn-ink);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 200ms var(--pn-ease);
+  }
+  .pn-menu-link:active { background: #EDEDED; }
+  .pn-menu-link:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
+  .pn-menu-link[data-tone="danger"] { color: #C4281C; }
+}
+@keyframes pn-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pn-menu-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+  to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pn-bottomnav-item, .pn-bottomnav-icon { transition: none; }
+  .pn-dock-pill,
+  .pn-dock-tab,
+  .pn-dock-menu,
+  .pn-dock-glyph::before,
+  .pn-dock-glyph::after { transition: none; }
+  .pn-menu,
+  .pn-menu-scrim { animation: none; }
 }

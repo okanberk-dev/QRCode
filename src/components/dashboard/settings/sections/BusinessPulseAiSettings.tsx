@@ -165,8 +165,8 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
     } catch {
       revert(
         isTr
-          ? "Bağlantı hatası — değişiklik geri alındı."
-          : "Network error — the change was reverted.",
+          ? "Bağlantı hatası, değişiklik geri alındı."
+          : "Network error, the change was reverted.",
       );
     }
   };
@@ -175,7 +175,7 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
     return (
       <AlertBanner kind="info">
         {isTr
-          ? "Henüz işletme yok. Önce bir işletme ekle, ardından Pulse AI ayarları burada görünür."
+          ? "Henüz işletmeniz yok. Önce bir işletme ekleyin, ardından Pulse AI ayarları burada görünür."
           : "No businesses yet. Add a business first; Pulse AI settings will appear here."}
       </AlertBanner>
     );
@@ -193,8 +193,8 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
         </span>
         <p className="min-w-0 pt-0.5 text-[13px] leading-[1.6] text-[#525252]">
           {isTr
-            ? "Pulse AI yanıt taslağını yalnız sen istediğinde hazırlar: Yorumlar'da \"Taslak oluştur\", Google yorumlarında \"AI ile yanıt\". Yorum açıldığında kendiliğinden çalışmaz; sen onaylamadan hiçbir şey gönderilmez. Taslak için yorum metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) iletilir — müşteri aydınlatma metninin bunu kapsadığından emin ol."
-            : "Pulse AI writes a reply draft only when you ask: \"Generate draft\" in Reviews, \"AI reply\" on Google reviews. It never runs on its own when a review opens; nothing is sent without your approval. To write the draft, the review text is sent to our AI provider (Anthropic, with OpenAI as a backup) — make sure your customer privacy notice covers this."}
+            ? "Pulse AI yanıt taslağını yalnız siz istediğinizde, yorumdaki \"AI taslağı\" düğmesine bastığınızda hazırlar. Yorum açıldığında kendiliğinden çalışmaz; siz onaylamadan hiçbir şey gönderilmez. Taslak için yorum metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) iletilir; müşteri aydınlatma metninizin bunu kapsadığından emin olun."
+            : "Pulse AI writes a reply draft only when you ask, with the \"AI draft\" button on a review. It never runs on its own when a review opens; nothing is sent without your approval. To write the draft, the review text is sent to our AI provider (Anthropic, with OpenAI as a backup). Make sure your customer privacy notice covers this."}
         </p>
       </div>
 
@@ -290,7 +290,7 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
                 {s?.saving && (
                   <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-[#9A9A9A]">
                     <Loader2 size={11} className="animate-spin" />
-                    {isTr ? "Kaydediliyor…" : "Saving…"}
+                    {isTr ? "Kaydediliyor" : "Saving"}
                   </p>
                 )}
               </>

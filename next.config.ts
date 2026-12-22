@@ -4,7 +4,7 @@ import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import { embedGoogleRewrites } from "./src/lib/embed-variant";
 import { retiredPageRedirects } from "./src/lib/seo/retired-pages";
-import reactHydrationReplayFix from "./scripts/react-hydration-replay-fix.cjs";
+import reactDomFixes from "./scripts/react-dom-fixes.cjs";
 
 // Bundle analyzer — manuel monitoring tool. `ANALYZE=true npm run build`
 // `.next/analyze/{client,nodejs,edge}.html` raporları üretir. Default
@@ -99,17 +99,17 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
 
-  // React DOM bug in the copy Next.js 15.5 vendors (19.2 canary): when an
-  // element suspends while hydrating and is replayed, the hydration cursor is
-  // not rewound, React throws error #418 and re-renders the whole page on the
-  // client (on a fraction of loads). This pre-loader adds the upstream fix
-  // (facebook/react#35494) to Next's react-dom at build time. Remove it when
-  // Next.js ships React 19.3+ (CLAUDE.md §65).
+  // Two React DOM bugs in the copy Next.js 15.5 vendors (19.2 canary): a page
+  // that suspends while hydrating is thrown away and drawn again (error #418),
+  // and a navigation whose data arrives while React is drawing it stays stuck,
+  // so the tap seems ignored. This pre-loader adds the upstream fixes
+  // (facebook/react#35494, #36134) to Next's react-dom at build time. Remove
+  // it when Next.js ships React 19.3+ (CLAUDE.md §65).
   webpack(config: { module: { rules: unknown[] } }) {
     config.module.rules.push({
-      test: reactHydrationReplayFix.TARGET_PATTERN,
+      test: reactDomFixes.TARGET_PATTERN,
       enforce: 'pre',
-      loader: path.join(process.cwd(), 'scripts', 'react-hydration-replay-fix.cjs'),
+      loader: path.join(process.cwd(), 'scripts', 'react-dom-fixes.cjs'),
     });
     return config;
   },
@@ -364,11 +364,15 @@ const nextConfig: NextConfig = {
       "object-src 'none'",
     ].join('; ');
 
-    // Permissions-Policy adds Google FLoC / Topics / payment / sensor opt-out
-    // on top of the existing camera/microphone/geolocation/unload set — no
-    // first-party feature uses any of these surfaces.
+    // Permissions-Policy: what this origin may ask the browser for. Third-party
+    // frames get none of it, and every use still needs the person's own yes.
+    //   camera=(self) — the loyalty counter scans a customer's card QR
+    //   (ScanDialog). It was `camera=()` until 2026-12-22, which made the
+    //   browser refuse the camera on the live site without ever asking. The
+    //   rule is site-wide, not per path: after signing in, the panel runs in
+    //   the document that served /auth/login, so that page's policy counts.
     const PERMISSIONS_POLICY = [
-      'camera=()',
+      'camera=(self)',
       'microphone=()',
       'geolocation=()',
       'unload=*',

@@ -1,21 +1,14 @@
 // Anonymous, KVKK/GDPR-friendly session tracking.
 // No PII. Stored client-side in localStorage; rotates after 30 min of inactivity.
 
+import { randomId } from '@/lib/random-id';
+
 const STORAGE_KEY = 'buaze.menu.sid';
 const SESSION_IDLE_MS = 30 * 60 * 1000; // 30 min
 
 interface StoredSession {
   sid: string;
   t: number; // last touched epoch ms
-}
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  // Fallback: RFC4122-ish random
-  const rnd = (n: number) => Math.random().toString(16).slice(2, 2 + n);
-  return `${rnd(8)}-${rnd(4)}-4${rnd(3)}-${(8 + Math.floor(Math.random() * 4)).toString(16)}${rnd(3)}-${rnd(12)}`;
 }
 
 export function getOrCreateSessionId(): string {
@@ -31,12 +24,12 @@ export function getOrCreateSessionId(): string {
         return parsed.sid;
       }
     }
-    const sid = uuid();
+    const sid = randomId();
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ sid, t: now }));
     return sid;
   } catch {
     // localStorage unavailable — fall back to in-memory for this page load.
-    return uuid();
+    return randomId();
   }
 }
 

@@ -566,7 +566,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       {fetchError && (
         <AlertBanner kind="danger" onDismiss={() => setFetchError(null)}>
           {fetchError}
@@ -974,7 +974,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
       {selectedIds.size > 0 && (
         <PanelSelectionBar
           count={selectedIds.size}
-          label="İŞLETME SEÇİLDİ"
+          label="işletme seçildi"
           ariaLabel="Toplu işlem araç çubuğu"
           clearLabel="Seçimi temizle"
           onClear={() => setSelectedIds(new Set())}

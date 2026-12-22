@@ -4,10 +4,11 @@ import {
   computePlatformLinkStatuses,
   countTestableLinks,
   defaultPickerPlatformIds,
+  describeLinkSummary,
   describePlatformLinkStatus,
   formatRelativeTime,
   isPlatformLinkVisible,
-  redirectThresholdLabel,
+  describeRouting,
   sortPlatformLinkStatuses,
   summarizePlatformLinks,
   type LatestCheckLite,
@@ -88,7 +89,7 @@ test('platform-link-status: connected + untested when URL is valid and never che
   assert.equal(google.reason, 'untested');
   assert.equal(
     describePlatformLinkStatus(google, 'tr', NOW),
-    'Link kayıtlı · henüz kontrol edilmedi',
+    'Kayıtlı, henüz kontrol edilmedi',
   );
 });
 
@@ -97,8 +98,8 @@ test('platform-link-status: connected + tested_ok when the latest check passed',
   const google = find(list, 'google');
   assert.equal(google.state, 'connected');
   assert.equal(google.reason, 'tested_ok');
-  assert.equal(describePlatformLinkStatus(google, 'tr', NOW), 'Link çalışıyor · son kontrol 5 dk önce');
-  assert.equal(describePlatformLinkStatus(google, 'en', NOW), 'Link works · checked 5 min ago');
+  assert.equal(describePlatformLinkStatus(google, 'tr', NOW), 'Çalışıyor, 5 dakika önce kontrol edildi');
+  assert.equal(describePlatformLinkStatus(google, 'en', NOW), 'Works, checked 5 minutes ago');
 });
 
 test('platform-link-status: issue + test_failed when the latest check failed', () => {
@@ -106,7 +107,7 @@ test('platform-link-status: issue + test_failed when the latest check failed', (
   const ys = find(list, 'yemeksepeti');
   assert.equal(ys.state, 'issue');
   assert.equal(ys.reason, 'test_failed');
-  assert.equal(describePlatformLinkStatus(ys, 'tr', NOW), 'Son kontrol başarısız (2 sa önce): HTTP 503');
+  assert.equal(describePlatformLinkStatus(ys, 'tr', NOW), 'Son kontrolde açılmadı (2 saat önce). HTTP 503');
 });
 
 test('platform-link-status: off when the owner switched a saved link off', () => {
@@ -277,13 +278,14 @@ test('platform-link-status: default picker ids drop gated and switched-off platf
   assert.deepEqual(offIds, []);
 });
 
-test('platform-link-status: relative time + threshold labels', () => {
+test('platform-link-status: relative time', () => {
   assert.equal(formatRelativeTime(new Date(NOW - 30_000).toISOString(), 'tr', NOW), 'az önce');
-  assert.equal(formatRelativeTime(new Date(NOW - 3 * 86_400_000).toISOString(), 'en', NOW), '3d ago');
+  assert.equal(formatRelativeTime(new Date(NOW - 3 * 86_400_000).toISOString(), 'en', NOW), '3 days ago');
+  assert.equal(formatRelativeTime(new Date(NOW - 3_600_000).toISOString(), 'en', NOW), '1 hour ago');
+  assert.equal(formatRelativeTime(new Date(NOW - 59 * 86_400_000).toISOString(), 'tr', NOW), '59 gün önce');
+  assert.equal(formatRelativeTime(new Date(NOW - 95 * 86_400_000).toISOString(), 'tr', NOW), '3 ay önce');
+  assert.equal(formatRelativeTime(new Date(NOW - 800 * 86_400_000).toISOString(), 'tr', NOW), '2 yıl önce');
   assert.equal(formatRelativeTime('not-a-date', 'tr', NOW), 'az önce');
-  assert.equal(redirectThresholdLabel(4, 'tr'), '4 ve 5 yıldız');
-  assert.equal(redirectThresholdLabel(null, 'tr'), 'Yalnızca 5 yıldız');
-  assert.equal(redirectThresholdLabel(5, 'en'), '5 stars only');
 });
 
 test('platform-management: provider lookup + canonical label', () => {
@@ -299,4 +301,39 @@ test('localizeCheckError shows a stored check message in the viewer language', a
   assert.equal(localizeCheckError('Unreachable.', 'tr'), 'Erişilemedi.');
   assert.equal(localizeCheckError('5 saniyede yanıt alınamadı.', 'en'), 'No response within 5 seconds.');
   assert.equal(localizeCheckError('Some custom provider text', 'en'), 'Some custom provider text');
+});
+
+test('platform-link-status: the summary sentence says only what applies', () => {
+  const sum = (connected: number, issue = 0, off = 0) => ({ connected, issue, missing: 3, off });
+  assert.equal(describeLinkSummary(sum(2), 'tr'), '2 platform bağlı.');
+  assert.equal(describeLinkSummary(sum(2, 1), 'tr'), '3 platform bağlı, 1 tanesinin linki düzeltilmeli.');
+  assert.equal(describeLinkSummary(sum(0, 2), 'tr'), '2 platform bağlı, hepsinin linki düzeltilmeli.');
+  assert.equal(describeLinkSummary(sum(0, 1), 'tr'), '1 platform bağlı, linkinin düzeltilmesi gerekiyor.');
+  assert.equal(describeLinkSummary(sum(1, 0, 2), 'tr'), '1 platform bağlı. 2 platform kapalı.');
+  assert.equal(describeLinkSummary(sum(0, 0, 1), 'tr'), '1 platform kapalı.');
+  assert.equal(describeLinkSummary(sum(0), 'tr'), 'Bağlı platform yok.');
+  assert.equal(describeLinkSummary(sum(1), 'en'), '1 platform connected.');
+  assert.equal(describeLinkSummary(sum(2, 1), 'en'), '3 platforms connected, 1 link needs fixing.');
+  assert.equal(describeLinkSummary(sum(1, 2), 'en'), '3 platforms connected, 2 links need fixing.');
+  assert.equal(describeLinkSummary(sum(0, 2, 1), 'en'), '2 platforms connected, all links need fixing. 1 platform switched off.');
+});
+
+test('platform-link-status: the routing rule in words', () => {
+  assert.equal(
+    describeRouting(row({ googleReviewUrl: GOOGLE_URL }), {}, 'tr'),
+    'Yorum sayfası yalnız 5 yıldız verene açılır. Hangi platformun açılacağı otomatik seçilir.',
+  );
+  assert.equal(
+    describeRouting({ ...row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), redirectMinRating: 4 }, {}, 'tr'),
+    'Yorum sayfası 4 ve 5 yıldız verene açılır. Önce Google açılır.',
+  );
+  assert.equal(
+    describeRouting({ ...row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'google' }), redirectMinRating: 4 }, {}, 'en'),
+    'The review page opens after 4 or 5 stars. Google opens first.',
+  );
+  // Default whose link is gone: the resolver skips it.
+  assert.match(
+    describeRouting(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'yemeksepeti' }), {}, 'tr'),
+    /Seçtiğiniz Yemeksepeti şu an kullanılamıyor/,
+  );
 });

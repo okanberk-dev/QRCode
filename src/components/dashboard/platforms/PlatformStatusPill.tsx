@@ -1,12 +1,12 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, Lock, PowerOff, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Lock, Plus, PowerOff, type LucideIcon } from 'lucide-react';
 import type { PlatformLinkState } from '@/lib/platform-link-status';
 
 type Tone = 'ok' | 'danger' | 'neutral' | 'muted';
 
 const STATE_META: Record<PlatformLinkState, { tone: Tone; Icon: LucideIcon; tr: string; en: string }> = {
   connected: { tone: 'ok', Icon: CheckCircle2, tr: 'Bağlı', en: 'Connected' },
-  issue: { tone: 'danger', Icon: AlertTriangle, tr: 'Sorunlu', en: 'Needs attention' },
-  missing: { tone: 'neutral', Icon: CircleDashed, tr: 'Eksik', en: 'Not added' },
+  issue: { tone: 'danger', Icon: AlertTriangle, tr: 'Düzeltilmeli', en: 'Needs fixing' },
+  missing: { tone: 'neutral', Icon: Plus, tr: 'Eklenmedi', en: 'Not added' },
   off: { tone: 'muted', Icon: PowerOff, tr: 'Kapalı', en: 'Off' },
   locked: { tone: 'muted', Icon: Lock, tr: 'Kapalı', en: 'Off' },
 };

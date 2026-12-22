@@ -26,7 +26,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Masalara etiketli QR koyun',
           body:
-            'Panelde istediğiniz kadar QR kod oluşturun ve her masaya ya da bölüme kısa bir etiket verin (ör. A12, Teras-4, Bar). Panelin baskı kitiyle aynı kodu masa üçgeni, A6 masa kartı ya da adisyon kabı kartı olarak A4’e dizip yazdırırsınız.',
+            'İlk ve son masa numarasını yazın, bütün masaların kodları birlikte oluşsun; teras, bahçe ve bar için ayrı ad verin. Panelin baskı kiti hepsini masa üçgeni, A6 masa kartı ya da adisyon kabı kartı olarak A4’e dizer, her kartta masasının adı yazar.',
         },
         {
           title: 'Misafir puan verir',
@@ -66,7 +66,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        'QR oluştururken “Masa numarası” alanına harf, rakam ve kısa çizgi yazabilirsiniz; boşluk ve Türkçe karakter kullanılmaz (ör. A12, Teras-4). Etiket düşük puan e-postasında ve geri bildirim CSV dosyasında görünür. Masa sayınız fazlaysa salon, teras ve bar için birer QR ile başlamak da yeterlidir.',
+        'Salon, teras ve bahçe için ayrı ad kullanın (Masa 12, Teras 4, Bahçe 2): sayılar bölüm bölüm okunur. Etiket yorumun yanında, düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
     },
     uses: {
       title: 'Restoran panelinde işinize yarayanlar',
@@ -130,7 +130,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Garsonların itiraz, alerji sorusu ve yoğun saat gibi durumlarda nasıl davrandığını ölçen kısa test.',
         },
         {
-          title: 'F&B yeni eleman temel quiz',
+          title: 'Yeni personel temel hizmet testi',
           body: 'Yeni başlayan servis elemanlarına hijyen ve misafir ilişkisinin temellerini sormak için.',
         },
       ],
@@ -186,7 +186,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Put labelled QR codes on your tables',
           body:
-            'Create as many QR codes as you need in the panel and give each table or area a short label (for example A12, Terrace-4 or Bar). With the panel’s print kit you print the same code as a table tent, A6 table cards or check presenter cards laid out on A4.',
+            'Enter the first and last table number and the codes of all your tables are made together; name the terrace, the garden and the bar separately. The panel’s print kit lays them out on A4 as table tents, A6 table cards or check presenter cards, each with the name of its table.',
         },
         {
           title: 'The guest gives a rating',
@@ -226,7 +226,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        'When you create a QR code, the “Table number” field takes letters, numbers and hyphens, without spaces or accented letters (for example A12 or Terrace-4). The label appears in the low-rating e-mail and in the feedback CSV file. If you have many tables, one code each for the dining room, terrace and bar is a good start.',
+        'Use separate names for the dining room, the terrace and the garden (Table 12, Terrace 4, Garden 2), so the numbers read area by area. The label shows next to the review, in the low-rating e-mail and in the feedback CSV file.',
     },
     uses: {
       title: 'Panel features that help a restaurant',
@@ -290,7 +290,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'A short test of how waiting staff handle complaints, allergy questions and busy periods.',
         },
         {
-          title: 'F&B new starter basics quiz',
+          title: 'New starter service basics test',
           body: 'Asks new service staff about the basics of hygiene and guest relations.',
         },
       ],

@@ -8,7 +8,6 @@ import {
   readRecent,
   rememberRecent,
   clearRecent,
-  readableOn,
   businessAvatarColor,
   RECENT_LIMIT,
 } from '../src/components/panel/search/search-utils';
@@ -87,9 +86,7 @@ test('recent list: newest first, deduplicated, capped, rejects foreign paths', (
   assert.equal(store.has(key), false);
 });
 
-test('readableOn and businessAvatarColor', () => {
-  assert.equal(readableOn('#111110'), '#FFFFFF');
-  assert.equal(readableOn('#FFD400'), '#111110');
+test('businessAvatarColor', () => {
   assert.equal(businessAvatarColor('#C6F24E'), null);
   assert.equal(businessAvatarColor('nope'), null);
   assert.equal(businessAvatarColor('#1E3A8A'), '#1E3A8A');

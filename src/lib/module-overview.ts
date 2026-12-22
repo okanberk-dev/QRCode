@@ -34,10 +34,14 @@
  * - Add-ons are card-only: an admin-billed (manual) subscription never shows
  *   `addon` (src/lib/plan-modules.ts gives it the plan's modules only).
  * - Team members and viewers see the same statuses without buttons.
+ * - `basket` (src/lib/module-basket.ts): what an owner can pick on the page
+ *   and pay for in one go; null when nothing can be bought by card. The row
+ *   buttons stay for the notices on module pages.
  */
 import { PLAN_MODULES, normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { buildAddonsPayload } from '@/lib/billing/addon-offers';
+import { buildModuleBasket, type ModuleBasket } from '@/lib/module-basket';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import {
   addonPriceOn,
@@ -116,10 +120,12 @@ export interface ModuleOverview {
   trialDaysLeft: number | null;
   planName: string | null;
   rows: ModuleOverviewRow[];
+  /** What the owner can pick and pay for in one payment; null when nothing is sold by card here. */
+  basket?: ModuleBasket | null;
 }
 
 /** An active plan as the panel sees it (PublicPlan fields the decisions need). */
-export type OverviewPlan = AddonPlan & Pick<PublicPlan, 'checkout'>;
+export type OverviewPlan = AddonPlan & Pick<PublicPlan, 'checkout'> & { priceYearlyTotal?: number };
 
 export interface ModuleOverviewInput {
   locale: 'tr' | 'en';
@@ -439,11 +445,11 @@ function gatedNote(includedIn: readonly string[], locale: Locale): string {
   return includedIn.length > 0 ? `In ${enPlans(includedIn)}, once Google opens access.` : 'Once Google opens access.';
 }
 
-/** "Görüşme planlayın" — the contact-sales plan (Franchise) has no price, a meeting instead. */
+/** The contact-sales plan (Franchise) has no price: a meeting instead. */
 function meetingCta(locale: Locale): ModuleOverviewCta {
   return {
     kind: 'contact',
-    label: locale === 'tr' ? 'Görüşme planlayın' : 'Book a meeting',
+    label: locale === 'tr' ? 'Görüşme planla' : 'Book a meeting',
     href: `/${locale}${FRANCHISE_CONTACT_PATH}`,
   };
 }
@@ -797,7 +803,62 @@ export function buildModuleOverview(input: ModuleOverviewInput): ModuleOverview 
           : FREE_TIER.nameEn
         : null;
 
-  return { role: input.role, isTrial, trialDaysLeft, planName, planManagesModules: temporarySwitch, rows };
+  return {
+    role: input.role,
+    isTrial,
+    trialDaysLeft,
+    planName,
+    planManagesModules: temporarySwitch,
+    rows,
+    basket: isOwner ? onlyPickable(overviewBasket(input, kind, (kind === 'trial' && !!trialEnd) || paidTrial), rows) : null,
+  };
+}
+
+/**
+ * Leaves out what a payment would not change: a module already on in every
+ * business that nothing will turn off (asActive dropped its button), and one
+ * an admin switched off (it has to be turned back on by us, §5.2). A module
+ * the owner pays for stays, so it can be dropped.
+ */
+function onlyPickable(basket: ModuleBasket | null, rows: readonly ModuleOverviewRow[]): ModuleBasket | null {
+  if (!basket) return null;
+  const items = basket.items.filter((item) => {
+    if (basket.held.includes(item.key)) return true;
+    const row = rows.find((r) => r.key === item.key);
+    return row?.status !== 'switched_off' && !(row?.status === 'active' && !row.cta);
+  });
+  return items.length > 0 ? { ...basket, items } : null;
+}
+
+/**
+ * The basket behind the page: Genel for an owner without a package, the
+ * owner's own plan while it runs (its add-ons already picked). A manual
+ * package, a plan taken off sale or a payment in its grace period has none.
+ */
+function overviewBasket(input: ModuleOverviewInput, kind: AccountKind, afterTrial: boolean): ModuleBasket | null {
+  const shared = {
+    rows: input.addonRows,
+    ownedBusinesses: input.ownedBusinesses,
+    afterTrial,
+    review: input.review,
+    locale: input.locale,
+  };
+  if (kind === 'trial' || kind === 'none') {
+    const base = input.plans.find((p) => p.freeBase === true && cardBuyable(p));
+    return base ? buildModuleBasket({ ...shared, plan: base, running: false }) : null;
+  }
+  const sub = input.subscription;
+  if (kind !== 'card' || sub?.status !== 'active' || input.currentPlan?.isActive === false) return null;
+  const plan = input.plans.find((p) => p.id === sub.subscriptionPlanId && cardBuyable(p));
+  if (!plan) return null;
+  return buildModuleBasket({
+    ...shared,
+    plan,
+    paidExtras: Math.max(0, sub.extraBusinesses ?? 0),
+    held: sub.addonModules ?? [],
+    cycle: sub.billingCycle === 'yearly' ? 'yearly' : 'monthly',
+    running: true,
+  });
 }
 
 /**

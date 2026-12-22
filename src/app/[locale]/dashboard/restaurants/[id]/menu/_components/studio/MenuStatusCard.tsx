@@ -140,7 +140,7 @@ export function MenuStatusCard({
               onClick={() => onNudge(n.filter)}
               className="min-h-11 text-[13px] font-medium text-pn-ink underline decoration-[#D4D4D4] underline-offset-4 hover:decoration-pn-ink pointer-fine:min-h-8"
             >
-              {n.text} ›
+              {n.text}
             </button>
             {n.filter === 'soldOut' && (
               <button type="button" onClick={onReopenAllSoldOut} className="bz-btn bz-btn-sm">

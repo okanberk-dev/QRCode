@@ -16,7 +16,7 @@ export const BULK_DELETE_CONFIRM_AT = 5;
  * Fixed action bar while rows are selected (spec §7.7, G3). Every bulk change
  * is N requests (4 at a time) with one undo entry. An action is disabled when
  * it would change nothing. Phones get the four most used actions; the rest
- * sit under "Diğer…". The bar's height is published as `--menu-stack` so
+ * sit under "Diğer". The bar's height is published as `--menu-stack` so
  * toasts and scrolled-to rows stay above it.
  */
 export function SelectionBar({

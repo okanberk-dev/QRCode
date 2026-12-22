@@ -78,7 +78,7 @@ export default function MailTemplatesIndexPage() {
   const templateCount = new Set((data?.data ?? []).map((c) => c.key)).size;
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-4 px-4 sm:px-7 py-6 lg:py-8">
+    <div className="mx-auto max-w-[1280px] space-y-4 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
         eyebrow="MAIL İÇERİKLERİ"
         title="Mail içerikleri"

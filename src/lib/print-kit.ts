@@ -88,6 +88,21 @@ export function isPrintKitFormat(value: unknown): value is PrintKitFormat {
   return typeof value === 'string' && value in PRINT_KIT_FORMATS;
 }
 
+/**
+ * Which card goes in which cell, sheet by sheet. One code fills its sheet
+ * with copies; several codes are printed once each, in order.
+ */
+export function kitSheets(format: PrintKitFormat, count: number): number[][] {
+  const { perSheet } = PRINT_KIT_FORMATS[format];
+  if (count <= 0) return [];
+  if (count === 1) return [Array.from({ length: perSheet }, () => 0)];
+  const sheets: number[][] = [];
+  for (let start = 0; start < count; start += perSheet) {
+    sheets.push(Array.from({ length: Math.min(perSheet, count - start) }, (_, i) => start + i));
+  }
+  return sheets;
+}
+
 /** Margins (mm) that centre a format's grid on the A4 sheet. */
 export function sheetMargins(format: PrintKitFormat): { x: number; y: number } {
   const f = PRINT_KIT_FORMATS[format];
@@ -219,9 +234,11 @@ export interface PrintKitSaved {
   format: PrintKitFormat;
   headline: string;
   subline: string;
+  /** "Masa 4" on the card, so the right card reaches the right table. */
+  showLabel: boolean;
   includeMenu: boolean;
   includeWifi: boolean;
-  showWifiPassword: boolean;
+  showWifiKey: boolean;
   wifi: WifiSettings;
 }
 
@@ -234,9 +251,10 @@ export function defaultPrintKit(locale: PrintKitLocale): PrintKitSaved {
     format: 'stand_card',
     headline: defaultHeadline(locale),
     subline: defaultSubline(locale),
+    showLabel: true,
     includeMenu: true,
     includeWifi: false,
-    showWifiPassword: true,
+    showWifiKey: true,
     wifi: { ssid: '', password: '', security: 'WPA', hidden: false },
   };
 }
@@ -254,9 +272,10 @@ export function readPrintKit(raw: string | null, locale: PrintKitLocale): PrintK
       format: isPrintKitFormat(v.format) ? v.format : base.format,
       headline: typeof v.headline === 'string' ? clampText(v.headline, PRINT_KIT_HEADLINE_MAX) : base.headline,
       subline: typeof v.subline === 'string' ? clampText(v.subline, PRINT_KIT_SUBLINE_MAX) : base.subline,
+      showLabel: typeof v.showLabel === 'boolean' ? v.showLabel : base.showLabel,
       includeMenu: typeof v.includeMenu === 'boolean' ? v.includeMenu : base.includeMenu,
       includeWifi: typeof v.includeWifi === 'boolean' ? v.includeWifi : base.includeWifi,
-      showWifiPassword: typeof v.showWifiPassword === 'boolean' ? v.showWifiPassword : base.showWifiPassword,
+      showWifiKey: typeof v.showWifiKey === 'boolean' ? v.showWifiKey : base.showWifiKey,
       wifi: {
         ssid: typeof wifi.ssid === 'string' ? wifi.ssid.slice(0, 64) : '',
         password: typeof wifi.password === 'string' ? wifi.password.slice(0, 64) : '',

@@ -68,7 +68,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        'Etiket alanına harf, rakam ve kısa çizgi yazılabilir; boşluk ve Türkçe karakter kullanılmaz (ör. 204, Spa, Havuz-Bar). Etiket düşük puan e-postasında ve geri bildirim CSV dosyasında görünür; analitik ekranları ise oteli bütün olarak gösterir.',
+        'Oda kodlarını birlikte oluşturun: ad alanına Oda, numaralara 201 ve 220 yazarsanız yirmi odanın kodu hazır olur. Spa ya da Havuz başı gibi noktalar için tek kod açın. Etiket yorumun yanında ve düşük puan e-postasında görünür.',
     },
     uses: {
       title: 'Otel panelinde işinize yarayanlar',
@@ -119,11 +119,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Vardiya başında ekip liderinin oda hazırlığını ve temizlik standartlarını işaretlemesi için.',
         },
         {
-          title: 'Check-out süreç değerlendirme',
+          title: 'Check-out süreci değerlendirmesi',
           body: 'Çıkış işlemindeki deneyimi resepsiyon temsilcisinin gözünden değerlendirmek için.',
         },
         {
-          title: 'Açık büfe kahvaltı servisi açılış quiz',
+          title: 'Açık büfe kahvaltı açılış testi',
           body: 'Kahvaltı servisi açılmadan önce gıda güvenliği ve sunum noktalarını gözden geçirmek için.',
         },
       ],
@@ -215,7 +215,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
       ],
       tip:
-        'The label field takes letters, numbers and hyphens, without spaces or accented letters (for example 204, Spa or Pool-Bar). The label shows in the low-rating e-mail and the feedback CSV file; the analytics screens cover the hotel as a whole.',
+        'Create the room codes together: with Room as the name and 201 and 220 as the numbers, twenty rooms are ready at once. Make single codes for spots such as the spa or the pool bar. The label shows next to the review and in the low-rating e-mail.',
     },
     uses: {
       title: 'Panel features that help a hotel',
@@ -270,7 +270,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Reviews the checkout experience through the eyes of the reception agent.',
         },
         {
-          title: 'Buffet breakfast opening quiz',
+          title: 'Buffet breakfast opening test',
           body: 'Goes over food safety and presentation points before breakfast service opens.',
         },
       ],

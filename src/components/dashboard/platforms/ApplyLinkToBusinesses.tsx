@@ -11,7 +11,7 @@
 // the other; per-business results are listed.
 
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Copy, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { APCheckbox } from '@/components/ui';
 import { PlatformCard } from './PlatformCard';
 import type { PlatformUrlField } from '@/lib/platform-management';
@@ -54,8 +54,12 @@ export function ApplyLinkToBusinesses({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<Record<string, RowResult>>({});
+  // One line until asked for: most owners never need the list.
+  const [open, setOpen] = useState(false);
 
-  if (others.length === 0) return null;
+  // Nothing to offer once every business has the link (a finished run keeps
+  // its result on screen).
+  if (others.length === 0 || (candidates.length === 0 && Object.keys(results).length === 0)) return null;
 
   const toggle = (id: string, next: boolean) => {
     setSelected((current) => {
@@ -107,99 +111,120 @@ export function ApplyLinkToBusinesses({
 
   return (
     <PlatformCard
-      icon={<Copy size={18} aria-hidden="true" />}
-      title={isTr ? 'Diğer işletmelere uygula' : 'Apply to your other businesses'}
+      titleId="pl-apply-title"
+      title={isTr ? 'Diğer işletmelerde de kullanın' : 'Use it in your other businesses'}
       description={
         isTr
-          ? `Şubeleriniz aynı ${platformName} hesabını kullanıyorsa bu linki tek seferde kopyalayın.`
-          : `If your branches share one ${platformName} account, copy this link to them in one go.`
+          ? `Şubeleriniz aynı ${platformName} hesabını kullanıyorsa tek seferde kopyalayın.`
+          : `If your branches share one ${platformName} account, copy it to them in one go.`
+      }
+      actions={
+        open ? undefined : (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={false}
+            className="bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto"
+          >
+            {isTr ? 'İşletme seç' : 'Choose businesses'}
+          </button>
+        )
       }
     >
-      <div className="space-y-3">
-        {candidates.length === 0 ? (
-          <p className="rounded-[16px] bg-pn-canvas px-4 py-3 text-[14px] text-[#525252]">
-            {isTr ? 'Tüm işletmelerinizde bu link zaten kayıtlı.' : 'All your businesses already use this link.'}
-          </p>
-        ) : (
-          <>
-            <div className="flex min-h-[44px] items-center justify-between gap-2 px-1">
+      {open ? (
+        <div>
+          {candidates.length > 1 && (
+            <div className="flex min-h-[44px] items-center border-b border-pn-line pb-1">
               <APCheckbox
                 checked={allSelected}
                 indeterminate={!allSelected && selected.size > 0}
                 onChange={(next) => setSelected(next ? new Set(candidates.map((business) => business.id)) : new Set())}
-                label={isTr ? 'Tümünü seç' : 'Select all'}
+                label={isTr ? 'Hepsini seç' : 'Select all'}
                 disabled={running}
               />
-              <span className="tabular-nums text-[13px] text-[#737373]">
-                {isTr ? `${selected.size} seçili` : `${selected.size} selected`}
-              </span>
             </div>
-            <ul className="space-y-2" role="list">
-              {others.map((business) => {
-                const same = (business.url ?? '').trim() === url.trim();
-                const result = results[business.id];
-                return (
-                  <li key={business.id} className="flex min-h-[56px] items-center gap-3 rounded-[16px] bg-pn-canvas px-3 py-2.5">
-                    <APCheckbox
-                      checked={same || selected.has(business.id)}
-                      onChange={(next) => toggle(business.id, next)}
-                      disabled={same || running}
-                      ariaLabel={business.name}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-pn-ink">{business.name}</p>
-                      <p className="truncate tabular-nums text-[13px] text-[#666666]">
-                        {same
-                          ? isTr
-                            ? 'Aynı link kayıtlı'
-                            : 'Already uses this link'
-                          : business.url?.trim() || (isTr ? 'Link yok' : 'No link')}
-                      </p>
-                    </div>
-                    {result?.ok && (
-                      <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#E6F7EA] px-2.5 text-[12px] font-medium text-[#1F7A35]">
-                        <CheckCircle2 size={13} aria-hidden="true" />
-                        {isTr ? 'Kaydedildi' : 'Saved'}
-                      </span>
-                    )}
-                    {result && !result.ok && (
-                      <span
-                        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-[#FDECEC] px-2.5 text-[12px] font-medium text-[#C4271B]"
-                        title={result.message}
-                      >
-                        <XCircle size={14} aria-hidden="true" />
-                        {isTr ? 'Hata' : 'Failed'}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <button
-              type="button"
-              onClick={apply}
-              disabled={selected.size === 0 || running}
-              className="bz-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 disabled:cursor-not-allowed sm:w-auto"
-            >
-              {running ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              {running
-                ? isTr
-                  ? 'Kaydediliyor…'
-                  : 'Saving…'
-                : isTr
-                  ? `Seçili ${selected.size} işletmeye kaydet`
-                  : `Save to ${selected.size} selected`}
-            </button>
-          </>
-        )}
-        <p role="status" aria-live="polite" className="text-[13px] text-[#525252] [&:empty]:hidden">
-          {savedCount + failedCount > 0
-            ? isTr
-              ? `${savedCount} işletmeye kaydedildi${failedCount ? `, ${failedCount} işletmede hata` : ''}.`
-              : `Saved to ${savedCount} businesses${failedCount ? `, ${failedCount} failed` : ''}.`
-            : ''}
-        </p>
-      </div>
+          )}
+          <ul className="pn-list" role="list">
+            {others.map((business) => {
+              const same = (business.url ?? '').trim() === url.trim();
+              const result = results[business.id];
+              return (
+                <li key={business.id} className="flex min-h-[60px] items-center gap-3 py-2.5">
+                  <APCheckbox
+                    checked={same || selected.has(business.id)}
+                    onChange={(next) => toggle(business.id, next)}
+                    disabled={same || running}
+                    ariaLabel={business.name}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium text-pn-ink">{business.name}</p>
+                    <p className="truncate text-[13px] text-[#737373]">
+                      {same
+                        ? isTr
+                          ? 'Aynı link kayıtlı'
+                          : 'Already uses it'
+                        : business.url?.trim() || (isTr ? 'Link yok' : 'No link')}
+                    </p>
+                  </div>
+                  {result?.ok && (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#1F7A35]">
+                      <CheckCircle2 size={15} aria-hidden="true" />
+                      {isTr ? 'Kaydedildi' : 'Saved'}
+                    </span>
+                  )}
+                  {result && !result.ok && (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#C4271B]" title={result.message}>
+                      <XCircle size={15} aria-hidden="true" />
+                      {isTr ? 'Kaydedilemedi' : 'Not saved'}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {candidates.length > 0 && (
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={apply}
+                disabled={selected.size === 0 || running}
+                className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 disabled:cursor-not-allowed"
+              >
+                {running && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                {running
+                  ? isTr
+                    ? 'Kaydediliyor'
+                    : 'Saving'
+                  : selected.size === 0
+                    ? isTr
+                      ? 'Kopyala'
+                      : 'Copy'
+                    : isTr
+                      ? `${selected.size} işletmeye kopyala`
+                      : `Copy to ${selected.size} ${selected.size === 1 ? 'business' : 'businesses'}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setSelected(new Set());
+                }}
+                disabled={running}
+                className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px]"
+              >
+                {isTr ? 'Kapat' : 'Close'}
+              </button>
+            </div>
+          )}
+          <p role="status" aria-live="polite" className="text-[14px] text-[#525252] [&:not(:empty)]:mt-3">
+            {savedCount + failedCount > 0
+              ? isTr
+                ? `${savedCount} işletmeye kaydedildi${failedCount ? `, ${failedCount} işletmede kaydedilemedi` : ''}.`
+                : `Saved to ${savedCount} ${savedCount === 1 ? 'business' : 'businesses'}${failedCount ? `, ${failedCount} not saved` : ''}.`
+              : ''}
+          </p>
+        </div>
+      ) : undefined}
     </PlatformCard>
   );
 }

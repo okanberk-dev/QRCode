@@ -4,25 +4,23 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  Calendar,
+  BadgeCheck,
   ChevronRight,
   ExternalLink,
   MessageSquare,
   Plug,
   QrCode,
-  Settings as SettingsIcon,
-  Sparkles,
   UtensilsCrossed,
+  type LucideIcon,
 } from 'lucide-react';
 import CopyUrlButton from '@/components/dashboard/CopyUrlButton';
 import { AlertBanner, Badge, PageHeader, type BadgeKind } from '@/components/ui';
-import { PlatformSummaryLine } from '@/components/dashboard/platforms/PlatformBusinessContext';
+import { QrGlyph } from '@/components/panel/qr/QrGlyph';
 import { getSectorByLabel } from '@/lib/sectors';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { PLATFORM_LINKS_LABEL } from '@/lib/platform-management';
 import {
+  describeLinkSummary,
   parseLatestChecksPayload,
   summarizeReviewPlatformLinks,
   type PlatformLinkSummary,
@@ -30,15 +28,8 @@ import {
 import DetailLoading from './loading';
 
 /**
- * Owner restaurant detail page.
- *
- *   - <PageHeader>: name, slug · category · added date, status badge and the
- *     one primary action (Ayarlar).
- *   - Three link cards (Yorumlar / QR kodlar / Menü), each with its count —
- *     the numbers and the shortcuts used to be two separate grids showing
- *     the same three counts.
- *   - Customer page row (copy + open) and the platform-links strip.
- *   - Optional warn banner when the location is temporarily closed.
+ * One business: what is in it, each with its count and the way in, and next
+ * to it the page its customers see (QR, address, open).
  * Backend contract (`/api/restaurants/[id]`) unchanged.
  */
 
@@ -54,7 +45,7 @@ interface RestaurantSummary {
   feedbacks: number;
   menuItems: number;
   qrGenerations: number;
-  /** Review-link summary for the "Platform bağlantıları" strip. */
+  /** Review-link summary for the "Platform bağlantıları" row. */
   platformLinks: PlatformLinkSummary;
 }
 
@@ -126,51 +117,36 @@ export default function RestaurantDetailClient({ initialData }: RestaurantDetail
     };
   }, [id, isTr]);
 
-  // Same back-link style as /restaurants/new and the platform pages.
-  const backLink = (
-    <Link
-      href={`/${locale}/dashboard/restaurants`}
-      className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 rounded text-[13px] font-medium text-[#737373] transition-colors hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink sm:min-h-[32px]"
-    >
-      <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
-      {isTr ? 'İşletmelere dön' : 'Back to businesses'}
-    </Link>
-  );
-
   // Client-fetch path (impersonation / team member): render the segment
   // skeleton instead of a blank page while the request is in flight.
   if (loading) return <DetailLoading />;
 
+  const trail = [{ label: isTr ? 'İşletmeler' : 'Businesses', href: `/${locale}/dashboard/restaurants` }];
+
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
+        <PageHeader trail={trail} title={isTr ? 'İşletme açılamadı' : 'Could not open the business'} />
         <AlertBanner kind="danger">{error || (isTr ? 'İşletme bulunamadı.' : 'Not found.')}</AlertBanner>
-        <div className="mt-4">
-          <Link
-            href={`/${locale}/dashboard/restaurants`}
-            className="bz-btn-ghost inline-flex items-center gap-1.5"
-          >
-            <ArrowLeft size={14} />
-            {isTr ? 'İşletmelere dön' : 'Back to businesses'}
-          </Link>
-        </div>
       </div>
     );
   }
 
   // Locale-aware status badge (the shared BusinessStatusBadge is TR-only).
   const status: { kind: BadgeKind; label: string } = data.temporarilyClosed
-    ? { kind: 'warn', label: isTr ? 'Geçici kapalı' : 'Temporarily closed' }
+    ? { kind: 'warn', label: isTr ? 'Geçici olarak kapalı' : 'Temporarily closed' }
     : data.isActive
       ? { kind: 'ok', label: isTr ? 'Aktif' : 'Active' }
       : { kind: 'off', label: isTr ? 'Devre dışı' : 'Disabled' };
+  const scope = `?restaurantId=${encodeURIComponent(data.id)}`;
+  const settingsHref = `/${locale}/dashboard/restaurants/${id}/settings`;
   // The platform pages only open active businesses (the business switcher
   // cannot select a disabled one, so they would show another business). A
-  // disabled business's card goes to "Durum ve silme", where it is
+  // disabled business's row goes to "Durum ve silme", where it is
   // reactivated, and says so.
   const platformLinksHref = data.isActive
-    ? `/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(data.id)}`
-    : `/${locale}/dashboard/restaurants/${encodeURIComponent(data.id)}/settings?section=status`;
+    ? `/${locale}/dashboard/platforms${scope}`
+    : `${settingsHref}?section=status`;
   // Same origin on server and client (a `window` check printed `/r/slug` in
   // the SSR HTML and an absolute URL after hydration → mismatch). Mirrors the
   // settings page: env app URL, falling back to the production host when the
@@ -181,45 +157,56 @@ export default function RestaurantDetailClient({ initialData }: RestaurantDetail
   const publicUrl = `${publicBase}/r/${data.slug}`;
   // Business time zone (CLAUDE.md §46): the server renders this page, so a
   // browser-local date would not match it and break hydration.
-  const dateFmt = new Intl.DateTimeFormat(isTr ? 'tr-TR' : 'en-US', {
+  const added = new Intl.DateTimeFormat(isTr ? 'tr-TR' : 'en-US', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
     timeZone: resolveDisplayTimeZone(),
-  });
-  const numberFmt = new Intl.NumberFormat(isTr ? 'tr-TR' : 'en-US');
+  }).format(new Date(data.createdAt));
+  const number = new Intl.NumberFormat(isTr ? 'tr-TR' : 'en-US');
+  // Same label as the business switcher: the stored (Turkish) category, or
+  // the sector's English name on /en.
+  const category = isTr ? data.category : getSectorByLabel(data.category)?.display.en ?? data.category;
 
-  const settingsHref = `/${locale}/dashboard/restaurants/${id}/settings`;
-
-  // One card per area of this business: the count and the way in.
-  const sections: Array<{
-    id: string;
-    label: string;
-    description: string;
-    href: string;
-    icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
-    count: number;
-  }> = [
+  const areas: Array<{ id: string; label: string; note: string; href: string; icon: LucideIcon; count?: number }> = [
     {
       id: 'feedbacks',
       label: isTr ? 'Yorumlar' : 'Reviews',
-      description: isTr ? 'Toplam yorum · oku ve yanıtla' : 'Total reviews · read and reply',
-      href: `/${locale}/dashboard/feedbacks?restaurantId=${id}`,
+      note: isTr ? 'Puanlar ve müşterilerin yazdıkları' : 'Ratings and what customers wrote',
+      href: `/${locale}/dashboard/feedbacks${scope}`,
       icon: MessageSquare,
       count: data.feedbacks,
     },
     {
       id: 'qr',
-      label: isTr ? 'QR kodlar' : 'QR codes',
-      description: isTr ? 'Üretilen QR · geçmiş ve yeni' : 'QR codes made · history and new',
-      href: `/${locale}/dashboard/qr?restaurantId=${id}`,
+      label: isTr ? 'QR kodları' : 'QR codes',
+      note: isTr ? 'Oluşturulan kodlar ve hangisinin çalıştığı' : 'The codes you made and which ones work',
+      href: `/${locale}/dashboard/qr${scope}`,
       icon: QrCode,
       count: data.qrGenerations,
     },
     {
+      id: 'platforms',
+      label: isTr ? PLATFORM_LINKS_LABEL.tr : PLATFORM_LINKS_LABEL.en,
+      note: data.isActive
+        ? describeLinkSummary(data.platformLinks, locale)
+        : isTr
+          ? 'Düzenlemek için önce işletmeyi etkinleştirin.'
+          : 'Reactivate the business to edit its links.',
+      href: platformLinksHref,
+      icon: Plug,
+    },
+    {
+      id: 'google',
+      label: isTr ? 'Google İşletme Profili' : 'Google Business Profile',
+      note: isTr ? 'Google puanı ve eksik bilgiler' : 'Google rating and missing details',
+      href: `/${locale}/dashboard/google-profile${scope}`,
+      icon: BadgeCheck,
+    },
+    {
       id: 'menu',
       label: isTr ? 'Menü' : 'Menu',
-      description: isTr ? 'Menüdeki ürün · kategoriler ve tema' : 'Menu items · categories and theme',
+      note: isTr ? 'Kategoriler, ürünler ve görünüm' : 'Categories, items and design',
       href: `/${locale}/dashboard/restaurants/${id}/menu`,
       icon: UtensilsCrossed,
       count: data.menuItems,
@@ -227,168 +214,91 @@ export default function RestaurantDetailClient({ initialData }: RestaurantDetail
   ];
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:py-8">
-      {backLink}
-
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <PageHeader
+        trail={trail}
+        crumb={data.name}
         // Long names wrap instead of clipping at 375px.
         title={<span className="break-words [overflow-wrap:anywhere]">{data.name}</span>}
-        description={
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[#525252]">
-            <span className="tabular-nums text-[12px] text-pn-ink">/{data.slug}</span>
-            <span aria-hidden="true" className="text-[#A3A3A3]">·</span>
-            {/* Same label as the business switcher: the stored (Turkish)
-                category, or the sector's English name on /en. */}
-            <span className="text-[13px]">
-              {isTr ? data.category : getSectorByLabel(data.category)?.display.en ?? data.category}
-            </span>
-            <span aria-hidden="true" className="text-[#A3A3A3]">·</span>
-            <span className="inline-flex items-center gap-1 text-[12px] text-[#737373]">
-              <Calendar size={11} strokeWidth={2} />
-              {isTr ? 'Eklenme' : 'Added'} {dateFmt.format(new Date(data.createdAt))}
-            </span>
-          </span>
+        badge={
+          <Badge kind={status.kind} dot>
+            {status.label}
+          </Badge>
         }
+        description={isTr ? `${category}, ${added} tarihinde eklendi.` : `${category}, added on ${added}.`}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge kind={status.kind} dot>
-              {status.label}
-            </Badge>
-            <Link
-              href={settingsHref}
-              className="bz-btn-primary inline-flex min-h-[44px] items-center gap-1.5 sm:min-h-[36px]"
-            >
-              <SettingsIcon size={14} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Ayarlar' : 'Settings'}
-            </Link>
-          </div>
+          <Link href={settingsHref} className="bz-btn-primary inline-flex min-h-[44px] items-center">
+            {isTr ? 'Ayarlar' : 'Settings'}
+          </Link>
         }
       />
 
-      {/* Temporarily-closed soft warning. Active/disabled is already in the
-          status badge; this is only the "right now I'm temp-closing" flag. */}
       {data.temporarilyClosed && (
-        <div className="mb-3">
-          <AlertBanner kind="warn" icon={<AlertTriangle size={14} strokeWidth={2} />}>
+        <div className="mb-2.5">
+          <AlertBanner kind="warn">
             {isTr
-              ? 'Geçici olarak kapalı olarak işaretlenmiş. Müşteri sayfası kapalı görünür. Ayarlar → Operasyonel\'den geri açabilirsin.'
-              : 'Marked as temporarily closed. The customer page shows closed. Reopen from Settings → Operations.'}
+              ? 'Müşteri sayfası şu an kapalı görünüyor. Yeniden açmak için Ayarlar içindeki Çalışma saatleri bölümüne gidin.'
+              : 'The customer page shows as closed right now. Reopen it under Settings, Opening hours.'}
           </AlertBanner>
         </div>
       )}
 
-      {/* Areas of this business — count + the way in, one card each. */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {sections.map((section) => {
-          const Icon = section.icon;
-          return (
-            <Link
-              key={section.id}
-              href={section.href}
-              className="bz-card group flex min-h-[64px] items-center gap-3 p-4 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 sm:p-5"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-pn-line bg-pn-canvas text-pn-ink"
-              >
-                <Icon size={16} strokeWidth={2} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-medium text-pn-ink">{section.label}</span>
-                {/* Wraps instead of truncating: on tablet / desktop-with-sidebar
-                    the cut-off part was the one that says what the count is. */}
-                <span className="mt-0.5 block text-[12px] leading-snug text-[#525252]">{section.description}</span>
-              </span>
-              <span className="bz-h-tight shrink-0 text-[22px] leading-none tabular-nums text-pn-ink">
-                {numberFmt.format(section.count)}
-              </span>
-              <ChevronRight
-                size={14}
-                strokeWidth={2}
-                aria-hidden="true"
-                className="shrink-0 text-[#A3A3A3] transition-colors group-hover:text-pn-ink"
-              />
-            </Link>
-          );
-        })}
-      </div>
+      <div className="grid items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="bz-card min-w-0 px-5 py-2 sm:px-6" aria-label={isTr ? 'Bu işletme' : 'This business'}>
+          <ul className="pn-list">
+            {areas.map((area) => {
+              const Icon = area.icon;
+              return (
+                <li key={area.id}>
+                  <Link href={area.href} className="pn-list-row !min-h-[76px]">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink" aria-hidden="true">
+                      <Icon size={18} strokeWidth={1.8} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-medium leading-5">{area.label}</span>
+                      <span className="mt-1 block text-[13px] leading-[1.4] text-[#737373]">{area.note}</span>
+                    </span>
+                    {area.count !== undefined && (
+                      <span className="shrink-0 text-[18px] font-medium leading-none">{number.format(area.count)}</span>
+                    )}
+                    <ChevronRight size={18} className="shrink-0 text-[#8A8A8A]" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
-      {/* Public preview — single-row affordance. */}
-      <div className="mt-3 bz-card-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-4">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span
-            className="shrink-0 inline-flex items-center justify-center rounded-full bg-white"
-            style={{ width: 28, height: 28, border: '1px solid #EBEBEB', color: '#000000' }}
-            aria-hidden="true"
-          >
-            <Sparkles size={13} strokeWidth={2} />
-          </span>
-          <div className="min-w-0">
-            <span className="block text-[12px] font-medium text-[#525252]">
-              {isTr ? 'Müşteri sayfası' : 'Customer page'}
-            </span>
+        {/* What the customer opens: the code, the address, the page. */}
+        <section className="bz-card min-w-0 p-5 sm:p-6" aria-labelledby="biz-page-title">
+          <h2 id="biz-page-title" className="pn-card-title text-pn-ink">
+            {isTr ? 'Müşteri sayfası' : 'Customer page'}
+          </h2>
+          <div className="mt-4 rounded-[20px] bg-pn-canvas p-6">
+            <QrGlyph
+              url={publicUrl}
+              label={isTr ? `${data.name} müşteri sayfasının QR kodu` : `QR code of the ${data.name} customer page`}
+              className="mx-auto w-[148px] rounded-[12px]"
+            />
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-[14px] text-pn-ink" title={publicUrl}>
+              {publicUrl.replace(/^https?:\/\/(www\.)?/, '')}
+            </p>
+            <CopyUrlButton url={publicUrl} locale={locale} className="h-11 w-11" />
             <a
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="tabular-nums text-[13px] text-pn-ink hover:underline truncate block max-w-full"
-              title={publicUrl}
+              className="bz-btn-icon h-11 w-11"
+              aria-label={isTr ? 'Müşteri sayfasını yeni sekmede aç' : 'Open the customer page in a new tab'}
+              title={isTr ? 'Sayfayı aç' : 'Open the page'}
             >
-              {publicUrl}
+              <ExternalLink size={16} strokeWidth={2} />
             </a>
           </div>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3 sm:ml-auto">
-          <span className="text-[12px] text-[#737373] whitespace-nowrap">
-            {isTr ? 'Son güncelleme' : 'Updated'} {dateFmt.format(new Date(data.updatedAt))}
-          </span>
-          <CopyUrlButton url={publicUrl} locale={locale} className="h-11 w-11 sm:h-8 sm:w-8" />
-          <a
-            href={publicUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bz-btn-icon h-11 w-11 sm:h-8 sm:w-8"
-            aria-label={isTr ? 'Yeni sekmede aç' : 'Open in new tab'}
-            title={isTr ? 'Yeni sekmede aç' : 'Open in new tab'}
-          >
-            <ExternalLink size={14} strokeWidth={2} />
-          </a>
-        </div>
+        </section>
       </div>
-
-      {/* Platform links strip — status at a glance, one tap to the editor
-          for THIS business (the overview opens on it via ?restaurantId; a
-          disabled business opens the place to reactivate it). */}
-      <Link
-        href={platformLinksHref}
-        className="bz-card mt-3 flex min-h-[56px] items-center gap-3 p-4 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2"
-      >
-        <span
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[14px] border border-pn-line bg-pn-canvas text-pn-ink"
-        >
-          <Plug size={14} strokeWidth={2} />
-        </span>
-        <span className="min-w-0 flex-1 text-[13px] text-[#525252]">
-          <PlatformSummaryLine
-            summary={data.platformLinks}
-            locale={locale}
-            lead={
-              <span className="bz-h-tight text-[14px] text-pn-ink">
-                {isTr ? PLATFORM_LINKS_LABEL.tr : PLATFORM_LINKS_LABEL.en}
-              </span>
-            }
-          />
-          {!data.isActive && (
-            <span className="mt-0.5 block text-[12px] text-[#737373]">
-              {isTr
-                ? 'Linkleri düzenlemek için önce işletmeyi etkinleştir.'
-                : 'Reactivate the business to edit its links.'}
-            </span>
-          )}
-        </span>
-        <ChevronRight size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-[#737373]" />
-      </Link>
     </div>
   );
 }

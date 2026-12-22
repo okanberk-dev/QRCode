@@ -18,6 +18,7 @@ import {
   QR_PLATFORM_TO_CHIP,
   buildQrImageUrl,
   downloadQrPng,
+  printQrPdf,
   qrDownloadErrorMessage,
 } from "./qr-shared";
 import { PulseMenu, PulseMenuDivider, PulseMenuItem } from "@/components/ui/PulseMenu";
@@ -45,13 +46,6 @@ export interface QRCardItem {
   darkColor?: string | null;
   /** Owner-chosen background hex (e.g. `#FFFFFF`). Paired with `darkColor`. */
   lightColor?: string | null;
-  /** Wave A — print/share template id picked in the wizard. Persisted only
-   *  for backward-compat with legacy rows; root-cause fix (2026-05-14)
-   *  retired the client-side template renderer + html-to-image pipeline.
-   *  Field kept on the type so callers (admin + owner pages) still compile
-   *  without churn while the server-side composer always uses the Pulse
-   *  Lime classic frame. */
-  templateId?: string | null;
 }
 
 interface QRCardProps {
@@ -79,23 +73,6 @@ export function QRCard({
   const platformChip = item.platform ? QR_PLATFORM_TO_CHIP[item.platform] : null;
   const platformLabel = item.platform ? QR_PLATFORM_LABELS[item.platform] : null;
 
-  /**
-   * PNG download — **plain QR** (yalnız QR matrix, kullanıcının seçtiği
-   * renklerde). Kullanıcı talebi: arka plan Pulse Lime tasarımı + headline
-   * + footer YOK; "sadece QR kod gözüksün, wizardda kullanıcının
-   * tasarladığı şekliyle". Bonus: Vercel serverless'ta composer SVG text
-   * font'unu bulamadığında kare yazı (tofu) çıkıyordu — plain mode hiç
-   * text içermez = font sorunu yapısal olarak çözülür.
-   *
-   * Cross-browser download trigger disipline:
-   *  - Anchor element DOM'a append + click + **1000ms delay** sonra remove
-   *    (iOS Safari + Chrome bazı sürümler `a.remove()` ile `URL.revokeObjectURL`
-   *    immediate çağrılınca download'ı iptal ediyor — boş PNG iniyor).
-   *  - `Content-Type` header `image/png` doğrulaması (server HTML 500 page
-   *    döndürürse `blob.type=text/html` → bozuk dosya iner).
-   *  - `blob.size < 100` guard — composer sessiz fail durumunda actionable
-   *    error.
-   */
   const downloadPng = async () => {
     if (downloadingPng) return;
     setDownloadError(null);
@@ -110,101 +87,14 @@ export function QRCard({
     }
   };
 
-  /**
-   * PDF print — **plain QR** (yalnız QR matrix, kullanıcının seçtiği
-   * renklerde). Kullanıcı talebi: PDF'de Pulse Lime hero frame + headline
-   * + footer yok; "sadece kullanıcının tasarladığı gibi insin". Bonus:
-   * composePremiumQrPng SVG text rendering'i Vercel serverless'ta
-   * sistem fontu eksikliği nedeniyle kare yazı (Unicode tofu) çıkarıyordu
-   * — plain mode hiç text içermez, font sorunu yapısal olarak çözülür.
-   *
-   * Server-rendered PNG'yi (style=plain) yeni window'a embed eder, A5
-   * portrait print CSS + `window.print()`. Owner "Save as PDF" seçer.
-   * jsPDF dep'siz (CLAUDE.md §24.3 QRGeneratorForm reuse pattern).
-   */
   const printPdf = async () => {
     if (printingPdf) return;
     setDownloadError(null);
     setPrintingPdf(true);
     try {
-      // PDF için plain QR — Pulse Lime hero frame yok, sadece QR.
-      const res = await fetch(
-        buildQrImageUrl(item, { format: "png", width: 1080, style: "plain" }),
-      );
-      if (!res.ok) {
-        setDownloadError(
-          isTr
-            ? `Yazdırma hazırlanamadı (HTTP ${res.status}).`
-            : `Print failed (HTTP ${res.status}).`,
-        );
-        return;
-      }
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.includes("image/png")) {
-        setDownloadError(
-          isTr
-            ? "Sunucu beklenmedik içerik döndürdü. Sayfayı yenileyip tekrar deneyin."
-            : "Server returned unexpected content. Refresh and retry.",
-        );
-        return;
-      }
-      const blob = await res.blob();
-      if (blob.size < 100) {
-        setDownloadError(
-          isTr
-            ? `Boş dosya alındı (${blob.size} B). Tekrar deneyin.`
-            : `Empty file (${blob.size} B). Please retry.`,
-        );
-        return;
-      }
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(blob);
-      });
-      // No "noopener" here: with it window.open returns null, so we could
-      // never write the print page. The opener is cut right after opening.
-      const w = window.open("", "_blank");
-      if (!w) {
-        setDownloadError(
-          isTr
-            ? "Pop-up engellendi. Tarayıcı ayarlarından izin verin."
-            : "Popup blocked. Allow popups in your browser settings.",
-        );
-        return;
-      }
-      // Minimal printable HTML — A5 portrait, image centred. Print dialog
-      // auto-opens 250ms after load to give the browser time to paint.
-      const title = `QR · ${item.name}`;
-      w.opener = null;
-      w.document.open();
-      w.document.write(`<!doctype html>
-<html lang="${isTr ? "tr" : "en"}">
-<head>
-  <meta charset="utf-8" />
-  <title>${title.replace(/[<>]/g, "")}</title>
-  <style>
-    @page { size: A5 portrait; margin: 12mm; }
-    html, body { margin: 0; padding: 0; background: #fff; }
-    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-    img { max-width: 100%; max-height: 100vh; height: auto; display: block; }
-  </style>
-</head>
-<body>
-  <img src="${dataUrl}" alt="QR" />
-  <script>
-    window.addEventListener('load', function () {
-      setTimeout(function () { window.print(); }, 250);
-    });
-  </script>
-</body>
-</html>`);
-      w.document.close();
-    } catch {
-      setDownloadError(
-        isTr ? "Bağlantı hatası. İnternet bağlantınızı kontrol edin." : "Network error.",
-      );
+      await printQrPdf(item, item.name, locale);
+    } catch (err) {
+      setDownloadError(qrDownloadErrorMessage(err, isTr));
     } finally {
       setPrintingPdf(false);
     }

@@ -277,7 +277,7 @@ describe('parseAuditErrorResponse — live edit codes (spec §6.3)', () => {
   it('STALE_EDIT (409) tells the owner to refresh', async () => {
     const tr = await parseAuditErrorResponse(fakeRes(409, { code: 'STALE_EDIT' }), 'tr');
     assert.equal(tr.code, 'STALE_EDIT');
-    assert.match(tr.title, /sen düzenlerken değişti/);
+    assert.match(tr.title, /siz düzenlerken değişti/);
     assert.match(tr.title, /Sayfayı yenile/);
     const en = await parseAuditErrorResponse(fakeRes(409, { code: 'STALE_EDIT' }), 'en');
     assert.match(en.title, /changed while you were editing/);
@@ -345,7 +345,7 @@ describe('parseAuditErrorResponse — public submit codes (spec §6.8)', () => {
     assert.equal(daily.code, 'rate_limited');
     assert.equal(
       daily.title,
-      'Bu link bugün çok fazla yanıt aldı. Yarın tekrar dene veya işletmeyle iletişime geç.',
+      'Bu link bugün çok fazla yanıt aldı. Yarın tekrar deneyin ya da işletmeyle iletişime geçin.',
     );
 
     const dailyEn = await parseAuditErrorResponse(

@@ -40,9 +40,10 @@
 6. **Sayının kesri gri.** `37.201,00` → `37.201` siyah, `,00` gri.
 7. **Klasörlü yol göstergesi.** Sayfa başlığının üstünde
    "📁 Panel → 📁 Yorumlar"; geri butonu yok.
-8. **Fintora ana kartı.** Sayfanın en önemli verisi beyaz kartta: gri
-   etiket + ↗, büyük sayı, yumuşak değişim hapı, 4 gri eylem hapı, siyah
-   trend çizgisi ve gri döküm satırları. Koyu dolgulu kahraman kart yok.
+8. **Tek ana kart.** Sayfanın en önemli verisi beyaz kartta: büyük sayı,
+   önceki döneme göre değişim, onu oluşturan sayılar ve gün gün çubuklar.
+   Aynı sayı sayfada iki kez yazılmaz; rengi olan sayı kendi noktasını taşır,
+   ayrı lejant gerekmez. Koyu dolgulu kahraman kart ve kısayol hapları yok.
 9. **Taralı grafik.** Çubuk ve ilerleme göstergelerinde dolmayan / seçili
    olmayan kısım 45° çizgili gridir; seçili çubuk lime + taralı, ipucu siyah hap.
 10. **Sakin hareket.** Aktif sekme hapı sekmeler arasında kayar (420 ms);
@@ -142,10 +143,12 @@ QR, anket vurgusu) veridir; panel paletine çevrilmez.
   (owner) ve menüyü daralt.
   1440 px altında varsayılan daraltılmış (76 px, ikon + ipucu; admin
   grupları sağa açılan menü); seçim `localStorage` `buaze:panel:sidebar`.
-  Bölüm listesi kendi içinde kayar, hiçbir şey kesilmez.
+  Pencere 950 px'ten kısaysa satırlar sıklaşır, böylece liste kısa
+  ekranlarda da kaymadan sığar; yine de sığmazsa kendi içinde kayar.
+  "Yorumlar" satırı okunmamış düşük puan sayısını taşır (`lowRatingBadge`).
 - **Üst satır** (`PanelTopNav`): tuvalin üstünde 4 beyaz hap (Panel,
   Yorumlar, QR, Analitik; Google yorumları Yorumlar'ın içinde); aktif sekme tek bir siyah hap, sekmeler
-  arasında kayar. Sağda "+ QR oluştur" beyaz hap (≥1280), arama alanı
+  arasında kayar. Sağda "QR oluştur" beyaz hap (≥1280), arama alanı
   (`SearchTrigger`, ≥1280 hap, altında daire), bildirim, avatar.
 - Sayfa, sekme satırının altında kendi sütununda kayar (§42.5.1).
 
@@ -165,18 +168,19 @@ butonlar, tarih hapı, siyah ana eylem). Mobilde yol göstergesi gizli.
 | `bz-btn-icon` | 40 px daire; tuvalde beyaz, kartta gri |
 | `pn-icon-btn` | 46 px beyaz daire (üst satır, sayfa başlığı) |
 | `pn-arrow-btn` | 44 px gri daire, ↗; hover siyah + 45° döner |
-| `pn-action-pill` | Ana kartta eşit genişlikte gri ikon hapı (40 px) |
 | `pn-side-item` | Sol menü satırı: 34 px ikon kutusu + isim, aktif siyah + lime ikon |
 
 ### 5.4 Kartlar
 - `bz-card`: beyaz, 24 px. Başlık `pn-card-title` + gri tarih satırı,
   sağda ↗ ya da tarih hapı.
-- `PanoHeroCard`: Fintora "Total Portfolio Value" kartı — beyaz; gri etiket
-  + ⓘ + ↗; büyük sayı (gri kesir); `pn-change` yumuşak değişim hapı; 4 gri
-  `pn-action-pill` (her birinin altında tek kelimelik ad); siyah trend çizgisi + açık dolgu + siyah değer çipi
-  (`pn-chart-tip`); ince siyah ilerleme + taralı gri kalan; gri döküm satırları.
-- Kısayollar: gri satırlar (ikon dairesi + isim + ↗), kutu/fanned kart yok.
-- `pn-row`: gri liste satırı (Fintora "Portfolio Breakdown").
+- `RatingOverviewCard` (ana sayfa): dönemin ortalama puanı büyük, yanında onu
+  oluşturan üç sayı (Puan, Yönlendirme, Geri bildirim), altında gün gün
+  çubuklar. İki seri rengi sayının yanındaki noktada durur; değişim hapı
+  (`pn-change`) her sayının altındadır.
+- `AnalyticsKpiGrid`: sayılar tek kartta ince çizgilerle ayrılır (telefonda
+  2 sütun). Hiçbirinin değişimi yoksa değişim satırı hiç çizilmez.
+- Boş durum (`EmptyState`) kart içindeyse kendi kutusunu çizmez.
+- `pn-row`: gri liste satırı (ikon dairesi + isim + değer/↗).
 
 ### 5.5 Sayı (`PanoNumber`)
 Tam kısım siyah, ondalık ve önek/sonek gri. `StatCard` ve analitik KPI'ları.
@@ -248,6 +252,7 @@ mobilde tam ekran.
 | Ok butonu | 260 ms | siyah dolar, ↗ 45° döner |
 | Sol menü daralt/aç | 320 ms | genişlik kayar; daraltılmışta isim ipucunda |
 | Menü açılışı | 200 ms | ölçek .96→1 + saydamlık |
+| Telefonda menü | 340 ms | düğmenin olduğu köşeden büyür; üç çizgi çarpıya döner |
 | Sayfa girişi | 360 ms | içerik 8 px aşağıdan, rota değişiminde bir kez |
 
 `prefers-reduced-motion: reduce` → hepsi kapalı.
@@ -256,16 +261,28 @@ mobilde tam ekran.
 
 ## 7. Mobil (<1024)
 
-- Sol menü ve sekme satırı yok; üstte beyaz bar (logo + bildirim + siyah menü
-  dairesi), altta sekme çubuğu ve tam ekran çekmece. Çekmece işletme seçici, tüm sayfalar
-  (araçlar dahil), "QR oluştur" ve hesap bağlantılarını listeler.
+- Sol menü ve sekme satırı yok; üstte beyaz bar (logo, arama, bildirim),
+  altta alt menü (`pn-dock`).
 - Telefonda (<640) tuval beyaz, kartlar gri `#F6F6F6`; kart içindeki
   butonlar ve satırlar beyaz. Menüler alttan açılır, üstte tutamaç.
-- Alt sekme çubuğu (`pn-bottomnav`, 2026-11-28): ekranın altında yüzen "liquid glass" hap (buzlu yarı saydam beyaz, 24 px bulanıklık, üstte ışık yansıması; desteklenmezse opak beyaz)
-  (64 px, kenarlardan 12 px, en çok 480 px); günlük 4 sayfa + "Menü" (çekmeceyi açar).
-  Simge + kısa ad, pasif gri, aktif siyah yazı + lime daire içinde simge.
-  Görünürken `--dash-bottom-nav-h` 84 px + güvenli alan olur; yapışkan çubuklar,
-  bildirimler ve sayfa sonu bunun üstünde kalır. Çekmece açıkken gizlenir.
+- **Alt menü** (`PanelMobileNav`, `pn-dock`, 2026-12-22): iki parça, kenarlardan
+  12 px içeride, en çok 440 px, 62 px yüksek. (1) Beyaz çubuk: günlük 4 sayfa,
+  simge + ad; bulunduğunuz sayfanın arkasında **tek siyah hap** durur ve
+  sekmeler arasında kayar (420 ms; masaüstündeki sekmelerin aynısı), simgesi
+  lime. Hap dokunuşa hemen cevap verir, sayfa yüklenince yerleşir.
+  "Yorumlar"da okunmamış düşük puan sayısı kırmızı yazar. (2) Yanında yuvarlak
+  "Menü" düğmesi: beyaz; sayfa menüdeyse siyah; menü açıkken lime ve çarpı.
+  Arkasında sayfa tuval rengine solar, yazıların altından içerik görünmez.
+- **Menü** (`pn-menu`): düğmeden yukarı büyüyen beyaz pencere (30 px köşe).
+  İşletme seçici, "Yönetim" ve "Araçlar" iki sütunlu karolar (simge + ad,
+  54 px; tek kalan son karo tüm satırı kaplar), altta hesap satırı ve
+  Faturalama / Bildirimler / Yardım / Çıkış. 390×664 ekranda kaymadan sığar.
+  Alt menü açıkken de yerindedir; arka plana, çarpıya ya da Escape'e basınca
+  kapanır, odak düğmeye döner.
+- `--dash-bottom-nav-h` alt menünün kapladığı yüksekliktir (62 px + alt boşluk
+  + 8 px); yapışkan çubuklar, bildirimler ve sayfa sonu bunun üstünde kalır.
+  Sihirbazın kendi alt çubuğu ekrandayken (`[data-wizard-bar]`) alt menü
+  çekilir, üstteki çubukta menü düğmesi görünür.
 
 ---
 
@@ -276,7 +293,8 @@ mobilde tam ekran.
 | `src/components/panel/pano/pano.css` | Panel kapsamı: tokenlar, yazı tipi, `bz-*` yeniden tanımı, `pn-*` parçalar, hareket, güvenlik ağı |
 | `src/components/panel/pano/PanelRail.tsx` | Etiketli, daraltılabilir sol menü (`RailSection`) |
 | `src/components/panel/pano/PanelTopNav.tsx` | Kayan haplı sekme satırı, `MenuLinks` |
-| `src/components/panel/pano/PanelMobileNav.tsx` | Mobil bar + tam ekran çekmece |
+| `src/components/panel/pano/PanelMobileNav.tsx` | Telefon ve tablet: üst bar, alt menü (`pn-dock`), menü penceresi (`pn-menu`) |
+| `src/components/notifications/useLowRatingCount.ts` | Menülerdeki okunmamış düşük puan sayısı (zilden gelir, ek istek yok) |
 | `src/components/panel/pano/PanelBreadcrumb.tsx` | Klasörlü yol göstergesi |
 | `src/components/panel/pano/PanoNumber.tsx` | Kesri gri sayı |
 | `src/components/panel/search/` | `SearchTrigger`, `PaletteFrame`, `search-utils.ts` |
@@ -284,7 +302,9 @@ mobilde tam ekran.
 | `src/components/panel/pano/sentence-case.ts` | Büyük harf etiketleri cümle düzenine çevirir |
 | `src/components/dashboard/UserDashboardShell.tsx` | Owner kabuğu |
 | `src/components/admin/AdminPanoChrome.tsx` | Admin kabuğu (admin-nav.ts'ten) |
-| `src/components/dashboard/PanoHeroCard.tsx` | Ana sayfadaki Fintora ana kartı |
+| `src/components/dashboard/home/` | Ana sayfa kartları: `RatingOverviewCard`, `WaitingCard`, `HomeBreakdowns`, `FirstRunCard` |
+| `src/components/dashboard/analytics/AnalyticsKpiGrid.tsx` | Sayı kartları (analitik, müşteriler) |
+| `src/components/panel/qr/` | QR penceresi, QR noktası listesi, yazdırma kiti |
 | `src/components/root/fonts.ts` | `--font-jakarta` |
 | `.claude/skills/panel-design/SKILL.md` | Yeni panel ekranı yazarken kurallar |
 | `tests/pano-design.test.ts`, `tests/pano-guard.test.ts` | Sayı / cümle düzeni; panel dosyalarında eski renk yasağı |
