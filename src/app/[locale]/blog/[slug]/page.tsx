@@ -5,16 +5,22 @@ import { notFound, redirect } from 'next/navigation';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { jsonLdString } from '@/lib/seo/json-ld';
-import { getTranslations } from '@/lib/translations';
 import type { Locale } from '@/lib/translations';
 import { prisma } from '@/lib/prisma';
 import { sanitizeBlogContent } from '@/lib/blog-content';
 import { insertDefaultFigures, stripFigureMarkers } from '@/lib/blog-figures';
 import { blogDateToIso } from '@/lib/blog-date';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { resolveBlogPairFromDb } from '@/lib/blog-translation-pairs';
 import { SITE_URL } from '@/lib/site';
-import { ORGANIZATION_ID } from '@/lib/company-constants';
+import { ogImage } from '@/lib/seo/page';
+import { isRetiredBlogPost } from '@/lib/seo/retired-blog';
+import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/company-constants';
+import { siteImageBySrc } from '@/components/marketing/ritim/media';
+import { FEATURE_CATALOG } from '../../features/_components/feature-catalog';
 import { displayBlogAuthor, isTeamAuthor } from '../_lib/author';
+import { coverFor } from '../_lib/cover';
+import { featureForPost, pickRelated } from '../_lib/related';
 import BlogPostView from '../_components/BlogPostView';
 
 // Cache each blog post after its first request (ISR, revalidate from the
@@ -45,8 +51,8 @@ export async function generateMetadata(
 
   const lang: 'tr' | 'en' = locale === 'en' ? 'en' : 'tr';
   const author = displayBlogAuthor(post.author, lang);
-  const ogImage = post.coverImage?.trim() || `/images/open-graph-${lang}.png`;
-  const keywords = getBlogKeywords(post.title, post.description, lang);
+  const share = shareImage(lang, slug, post.coverImage);
+  const keywords = topicsOf(post.tags, lang);
   const publishedIso = blogDateToIso(post.date) ?? post.createdAt?.toISOString?.();
 
   // hreflang — paired posts may use a different slug in the other locale.
@@ -62,7 +68,7 @@ export async function generateMetadata(
   const languages: Record<string, string> = {
     [lang]: `${SITE_URL}/${lang}/blog/${slug}`,
   };
-  if (counterpart?.isActive) {
+  if (counterpart?.isActive && !isRetiredBlogPost(otherLocale, counterpart.slug)) {
     languages[otherLocale] = `${SITE_URL}/${otherLocale}/blog/${counterpart.slug}`;
   }
   languages['x-default'] = languages.tr ?? languages[lang];
@@ -78,7 +84,11 @@ export async function generateMetadata(
     alternates: {
       canonical: `${SITE_URL}/${lang}/blog/${slug}`,
       languages,
-      types: { 'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml` },
+      types: {
+        'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml`,
+        // Plain copy for AI systems (src/app/md).
+        'text/markdown': `${SITE_URL}/${lang}/blog/${slug}.md`,
+      },
     },
     robots: {
       index: true,
@@ -104,13 +114,13 @@ export async function generateMetadata(
       ...(publishedIso ? { publishedTime: publishedIso } : {}),
       authors: [author],
       tags: keywords,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }],
+      images: [{ ...share, alt: post.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
-      images: [ogImage],
+      images: [share.url],
     },
   };
 }
@@ -150,25 +160,35 @@ function stripHtml(value: string) {
   return value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function getBlogKeywords(title: string, description: string, locale: Locale) {
-  const base =
-    locale === 'tr'
-      ? ['itibar yönetimi', 'google yorum', 'müşteri geri bildirimi', 'müşteri deneyimi', 'QR yorum sistemi', 'Buaze']
-      : ['reputation management', 'Google reviews', 'customer feedback', 'customer experience', 'QR feedback system', 'Buaze'];
+/** Topics of the post: the tags typed in the editor, or two general ones. */
+function topicsOf(tags: string[] | null | undefined, locale: 'tr' | 'en'): string[] {
+  const own = (tags ?? []).map((t) => t.trim()).filter(Boolean);
+  if (own.length > 0) return own.slice(0, 6);
+  return locale === 'tr' ? ['yorum yönetimi', 'müşteri geri bildirimi'] : ['review management', 'customer feedback'];
+}
 
-  const sourceWords = `${title} ${description}`
-    .toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/)
-    .filter(word => word.length > 4)
-    .slice(0, 10);
+/** The post's own share picture, else its cover, else the site-wide one. */
+function shareImage(locale: 'tr' | 'en', slug: string, rawCover: string | null): { url: string; width?: number; height?: number } {
+  const own = ogImage(locale, `/blog/${slug}`);
+  const cover = coverFor(rawCover);
+  if (own.url.startsWith('/images/og/') || !cover) return own;
+  const known = siteImageBySrc(cover, locale);
+  return known ? { url: cover, width: known.width, height: known.height } : { url: cover };
+}
 
-  return Array.from(new Set([...base, ...sourceWords]));
+/** "26 Kasım 2026" / "November 26, 2026" in the business time zone. */
+function displayDate(date: Date, locale: 'tr' | 'en'): string {
+  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: resolveDisplayTimeZone(),
+  }).format(date);
 }
 
 /**
- * Blog post: lime hero (title + byline), three-column layout on desktop
- * (contents + reading progress · article · author / related / newsletter).
+ * Blog post: title, summary and byline, the cover, then the article next to a
+ * sticky table of contents (markup in BlogPostView).
  * Bylines come from the DB; a missing or placeholder author is shown as the
  * Buaze team (spec D3). The Organization is referenced by @id, not repeated.
  */
@@ -179,7 +199,6 @@ export default async function BlogPostPage({
 }) {
   const { locale, slug } = await params;
   const lang: 'tr' | 'en' = locale === 'en' ? 'en' : 'tr';
-  const t = getTranslations(lang);
   const isTr = lang === 'tr';
 
   const found = await getBlogPost(slug, lang);
@@ -205,12 +224,25 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const relatedPosts = await prisma.blogPost.findMany({
+  const candidates = await prisma.blogPost.findMany({
     where: { locale: lang, isActive: true, slug: { not: slug } },
     orderBy: { createdAt: 'desc' },
-    take: 3,
-    select: { slug: true, title: true, readTime: true, date: true },
+    take: 40,
+    select: { slug: true, title: true, readTime: true, date: true, coverImage: true, tags: true },
   });
+  const relatedPosts = pickRelated(
+    post.tags ?? [],
+    candidates.filter((c) => !isRetiredBlogPost(lang, c.slug)),
+  ).map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    readTime: c.readTime,
+    date: c.date,
+    dateIso: blogDateToIso(c.date),
+    coverImage: coverFor(c.coverImage),
+  }));
+  const featureId = featureForPost(slug);
+  const feature = FEATURE_CATALOG.find((f) => f.id === featureId) ?? FEATURE_CATALOG[0];
 
   // Fire-and-forget view counter. Raw SQL on purpose: prisma.update() would also
   // rewrite the @updatedAt column on every render, which made BlogPosting.dateModified,
@@ -232,20 +264,23 @@ export default async function BlogPostPage({
   const pullQuoteAuthor = post.pullQuoteAuthor?.trim()
     ? displayBlogAuthor(post.pullQuoteAuthor, lang)
     : author;
-  const coverUrl = post.coverImage?.trim() || '';
-  const imageUrl = coverUrl
-    ? coverUrl.startsWith('/') ? `${SITE_URL}${coverUrl}` : coverUrl
-    : `${SITE_URL}/images/open-graph-${lang}.png`;
+  const coverUrl = coverFor(post.coverImage);
+  const cover = siteImageBySrc(coverUrl, lang);
+  const share = shareImage(lang, slug, post.coverImage);
+  const imageUrl = coverUrl || share.url;
   const postUrl = `${SITE_URL}/${lang}/blog/${slug}`;
   const publishedIso = blogDateToIso(post.date) ?? post.createdAt?.toISOString?.() ?? null;
+  // Shown only when the text really changed after it was published.
+  const modified = post.updatedAt ?? null;
+  const updatedLabel =
+    modified && publishedIso && modified.getTime() - new Date(publishedIso).getTime() > 7 * 24 * 3600 * 1000
+      ? displayDate(modified, lang)
+      : null;
   // Animated sample screens are placed per post (src/lib/blog-figures.ts).
   const content = insertDefaultFigures(addHeadingAnchors(sanitizeBlogContent(post.content)), slug);
   const tocItems = extractHeadings(content);
 
-  // Admin override → manual tag list, fallback → keyword auto-derive.
-  const tags = (post.tags && post.tags.length > 0)
-    ? post.tags.slice(0, 6)
-    : getBlogKeywords(post.title, post.description, lang).slice(0, 6);
+  const tags = topicsOf(post.tags, lang);
   const ctaTitle = post.ctaTitle?.trim() || (isTr ? "Buaze'yi 14 gün ücretsiz deneyin" : 'Try Buaze free for 14 days');
   const ctaSubtitle = post.ctaSubtitle?.trim() || (isTr
     ? 'Kredi kartı gerekmez. Kurulum sihirbazıyla QR kodunuzu ve platform bağlantılarınızı adım adım hazırlarsınız.'
@@ -258,11 +293,16 @@ export default async function BlogPostPage({
       {
         '@type': 'BlogPosting',
         '@id': `${postUrl}#article`,
-        mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+        mainEntityOfPage: { '@id': `${postUrl}#webpage` },
         isPartOf: { '@id': `${SITE_URL}/${lang}/blog#blog` },
+        url: postUrl,
         headline: post.title,
         description: post.description,
-        image: [imageUrl],
+        image: {
+          '@type': 'ImageObject',
+          url: imageUrl.startsWith('/') ? `${SITE_URL}${imageUrl}` : imageUrl,
+          ...(cover ? { width: cover.width, height: cover.height, caption: cover.alt } : {}),
+        },
         author: [
           isTeamAuthor(author)
             ? { '@type': 'Organization', name: author, url: `${SITE_URL}/${lang}/about` }
@@ -277,11 +317,24 @@ export default async function BlogPostPage({
         inLanguage: isTr ? 'tr-TR' : 'en-US',
         isAccessibleForFree: true,
         articleSection: isTr ? 'İtibar yönetimi' : 'Reputation management',
-        keywords: getBlogKeywords(post.title, post.description, lang),
+        keywords: tags,
         wordCount: stripFigureMarkers(stripHtml(post.content)).split(' ').filter(Boolean).length,
       },
       {
+        '@type': 'WebPage',
+        '@id': `${postUrl}#webpage`,
+        url: postUrl,
+        name: post.title,
+        description: post.description,
+        inLanguage: isTr ? 'tr-TR' : 'en-US',
+        isPartOf: { '@id': WEBSITE_ID },
+        breadcrumb: { '@id': `${postUrl}#breadcrumb` },
+        mainEntity: { '@id': `${postUrl}#article` },
+        speakable: { '@type': 'SpeakableSpecification', cssSelector: ['#post-title', '.rt-post-head .rt-t-lead'] },
+      },
+      {
         '@type': 'BreadcrumbList',
+        '@id': `${postUrl}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: isTr ? 'Ana sayfa' : 'Home', item: `${SITE_URL}/${lang}` },
           { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/${lang}/blog` },
@@ -301,12 +354,14 @@ export default async function BlogPostPage({
       <main id="main-content">
         <BlogPostView
           lang={lang}
-          backLabel={t.blog_backToBlog}
           post={{
             title: post.title,
             description: post.description,
             readTime: post.readTime,
             date: post.date,
+            updatedIso: updatedLabel ? modified!.toISOString() : null,
+            updatedLabel,
+            coverImage: coverUrl,
             pullQuote: post.pullQuote?.trim() || null,
           }}
           publishedIso={publishedIso}
@@ -322,9 +377,10 @@ export default async function BlogPostPage({
           ctaSubtitle={ctaSubtitle}
           ctaButtonLabel={ctaButtonLabel}
           relatedPosts={relatedPosts}
+          feature={feature}
         />
       </main>
-      <MarketingFooter locale={lang} />
+      <MarketingFooter locale={lang} newsletter={false} />
     </div>
   );
 }

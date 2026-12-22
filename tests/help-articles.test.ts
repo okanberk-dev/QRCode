@@ -13,7 +13,14 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STATIC_HELP_ARTICLES, inlineToPlain, parseInline } from '../src/lib/help-articles';
+import {
+  HELP_ARTICLE_UPDATED,
+  HELP_CONTENT_UPDATED_AT,
+  STATIC_HELP_ARTICLES,
+  getStaticHelpArticle,
+  inlineToPlain,
+  parseInline,
+} from '../src/lib/help-articles';
 import { HELP_CATEGORIES } from '../src/lib/help-categories';
 
 const REMOVED_SLUGS = [
@@ -112,4 +119,14 @@ describe('help articles', () => {
     }
     assert.ok(!categories.has('api-webhook'), 'api-webhook category was removed');
   });
+});
+
+it('per-article update dates name real articles and are not older than the review', () => {
+  const slugs = new Set(STATIC_HELP_ARTICLES.map((a) => a.slug));
+  for (const [slug, day] of Object.entries(HELP_ARTICLE_UPDATED)) {
+    assert.ok(slugs.has(slug), `unknown article: ${slug}`);
+    assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(new Date(`${day}T09:00:00Z`) > HELP_CONTENT_UPDATED_AT, `${slug}: ${day}`);
+    assert.equal(getStaticHelpArticle('en', slug)?.updatedAt.toISOString().slice(0, 10), day);
+  }
 });

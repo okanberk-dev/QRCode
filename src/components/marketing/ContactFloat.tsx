@@ -1,60 +1,27 @@
-// src/components/marketing/ContactFloat.tsx
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { getRecaptchaToken } from '@/lib/recaptcha-client';
+import { Loader2, X } from 'lucide-react';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
-import { SUPPORT_HOURS } from '@/lib/company-constants';
 
-const MIN_FILL_MS = 2500;
-const BUBBLE_TEASER_DELAY_MS = 6000;
+const TEASER_DELAY_MS = 6000;
 const SESSION_DISMISS_KEY = 'buaze.contact-float.bubble.dismissed';
 
-type WidgetState = 'fab' | 'open';
+type FormProps = { locale: 'tr' | 'en'; open: boolean; since: number; onClose: () => void };
 
 /**
- * ContactFloat — sticky lead-capture widget on the marketing site.
+ * The round "write to us" button of the marketing site (CLAUDE.md §15.3).
+ * It opens a small form that posts to /api/contact and is answered by
+ * e-mail; it is not a live chat and never looks like one (no online dot, no
+ * unread count, no named operator). The form is downloaded when it is first
+ * opened and then stays on the page, so closing it keeps what was typed.
  *
- * Stage 57 §38.138 — HANDOFF premium chat bubble redesign.
- * Visual yapı (graphite header + lime halo + avatar + chat-style
- * message bubble + quick reply chips + HTTPS note) + Buaze backend async
- * form-based — **live chat YOK**. Stage 172: no faux italic, no presence
- * dots, the FAB pulses once instead of forever, small text ≥ 4.5:1.
- *
- * Three render states intact:
- *  - **fab**           Lime FAB (HANDOFF ChatLauncher: one lime halo
- *                      pulse + ring when it appears + "?" help badge).
- *                      After ~6s ilk ziyarette opsiyonel bubble teaser
- *                      slide-in; per-session dismiss.
- *  - **bubble teaser** Avatar + greeting card (mevcut Pulse §11 intact).
- *                      Tıklayınca form'a geçer.
- *  - **open**          HANDOFF ChatBubble visual (graphite header + lime
- *                      halo + Buaze avatar + initial message + 3 quick
- *                      reply chips + Name/Email/Message form + KVKK
- *                      consent + reCAPTCHA + honeypot + /api/contact
- *                      POST — backend kontrat intact).
- *
- * Compliance disipline (CLAUDE.md §35.8 + §35.10 + §19.1.1):
- * - Live chat illusion KALDIRILDI:
- *   - "Cem · Buaze ekibi" → "BUAZE EKİBİ" (jenerik operator)
- *   - "ŞU AN ÇEVRİMİÇİ" → SİLİNDİ (async semantik)
- *   - "14:32 · OKUNDU" timestamp + read status → SİLİNDİ
- *   - "Genelde 2 dakika içinde dönüyoruz" → "Genelde 1 iş günü içinde
- *     dönüş yapıyoruz" (mevcut Stage 51 §38.132 paterni reuse)
- *   - Notification badge "1" message count → "?" yardım icon
- * - Quick reply chips actionable: tıklayınca `setMessage()` ile message
- *   field'a auto-fill (form-based, send manuel — live chat değil).
- *
- * Pulse design (CLAUDE.md §11): graphite + lime + pure white. No new
- * dependencies — reCAPTCHA + honeypot + dwell-time bot guards reuse the
- * existing client helpers.
- *
- * Hidden on auth, onboarding and dashboard routes and for signed-in users
- * — the widget exists for marketing surfaces where a visitor may want to
- * ask a quick question without navigating to /contact.
+ * Hidden on auth, invitation, onboarding, dashboard and /contact (which has
+ * the full form) and for signed-in visitors. On phones it waits until the visitor
+ * scrolls half a screen, so it never covers the hero's sign-up button.
  */
 export function ContactFloat({ locale }: { locale: string }) {
   const pathname = usePathname();
@@ -62,54 +29,40 @@ export function ContactFloat({ locale }: { locale: string }) {
   const current = pathname.replace(/\/+$/, '') || '/';
   const isTr = locale === 'tr';
 
-  // Stage 83 §38.163 — auth-aware visibility moved client-side via
-  // useMarketingAuth (anonymous default → ≥90% of cold marketing
-  // visits see the float on first paint without waiting for the probe).
-  // Hook lives at the top to comply with rules-of-hooks; the early
-  // return below consults `isLoggedIn` after pathname guards.
-  // /contact already shows the full contact form, so the bubble would only
-  // repeat it.
   const hiddenByPath =
     current.startsWith(`${base}/auth`) ||
     current.startsWith(`${base}/onboarding`) ||
     current.startsWith(`${base}/dashboard`) ||
+    current.startsWith(`${base}/accept-invite`) ||
     current === `${base}/contact`;
-  // No auth probe on routes where the bubble never renders (dashboard pages
+  // No auth probe on routes where the button never renders (dashboard pages
   // would otherwise hit /api/auth/me on every load for nothing).
   const { isLoggedIn, pending: authPending } = useMarketingAuth(!hiddenByPath);
 
-  const [state, setState] = useState<WidgetState>('fab');
-  const [showBubble, setShowBubble] = useState(false);
+  const [Form, setForm] = useState<ComponentType<FormProps> | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [teaser, setTeaser] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  // The bot check counts from here, not from the moment the form opens.
+  const [since] = useState(() => Date.now());
 
-  // Form state
-  const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState('');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [kvkk, setKvkk] = useState(false);
-  const [honeypot, setHoneypot] = useState('');
-  const renderedAtRef = useRef<number>(Date.now());
-  const firstFieldRef = useRef<HTMLInputElement | null>(null);
-
-  // Auto-show bubble teaser ~6s after page load (once per session).
+  // A one-line invitation next to the button, once per session.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
     let dismissed = false;
     try {
       dismissed = sessionStorage.getItem(SESSION_DISMISS_KEY) === '1';
     } catch {
-      /* sessionStorage may be denied in private mode — fall back to ephemeral */
+      /* storage blocked: show it for this page only */
     }
     if (dismissed) return;
-    const timer = window.setTimeout(() => setShowBubble(true), BUBBLE_TEASER_DELAY_MS);
+    const timer = window.setTimeout(() => setTeaser(true), TEASER_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, []);
 
-  // The teaser card stays out of the way while the site footer is on
-  // screen, where it would cover the newsletter consent text and the legal
-  // links. The round button itself stays.
+  // Not while the footer is on screen, where it would cover the newsletter
+  // consent text and the legal links.
   const [footerInView, setFooterInView] = useState(false);
   useEffect(() => {
     const footer = document.getElementById('site-footer');
@@ -121,9 +74,6 @@ export function ContactFloat({ locale }: { locale: string }) {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // On phones the round button waits until the visitor scrolls half a
-  // screen: in the first screen it would sit on top of the hero's sign-up
-  // button. From md: up it is always visible.
   const [pastFold, setPastFold] = useState(false);
   useEffect(() => {
     const update = () => setPastFold(window.scrollY > window.innerHeight * 0.5);
@@ -132,42 +82,15 @@ export function ContactFloat({ locale }: { locale: string }) {
     return () => window.removeEventListener('scroll', update);
   }, [pathname]);
 
-  // When the form opens, focus the first field for keyboard users.
-  useEffect(() => {
-    if (state === 'open') {
-      const t = window.setTimeout(() => firstFieldRef.current?.focus(), 30);
-      return () => window.clearTimeout(t);
-    }
-  }, [state]);
+  const closeForm = useCallback(() => {
+    setOpen(false);
+    window.setTimeout(() => buttonRef.current?.focus(), 0);
+  }, []);
 
-  // ESC closes the open form.
-  useEffect(() => {
-    if (state !== 'open') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setState('fab');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [state]);
+  if (hiddenByPath || authPending || isLoggedIn) return null;
 
-  // Hide on auth + onboarding + dashboard (owner panel) — bu sayfalarda
-  // form gürültü olur (kullanıcı zaten bir akışı tamamlıyor) veya panel
-  // kullanıcılarının kendi support kanalları var. Homepage en kritik
-  // conversion surface, baloncuk orada **görünmeli** (eski "homepage'de
-  // gizle" exclusion kaldırıldı, kullanıcı raporu gereği — CLAUDE.md §15.3).
-  // Stage 83 §38.163 — auth-gate added: authenticated users hide the float.
-  // Path-based dashboard gate is deterministic — float never flashes during
-  // the ~50-200ms auth probe window on owner panel pages.
-  if (
-    hiddenByPath ||
-    authPending ||
-    isLoggedIn
-  ) {
-    return null;
-  }
-
-  const dismissBubble = () => {
-    setShowBubble(false);
+  const dismissTeaser = () => {
+    setTeaser(false);
     try {
       sessionStorage.setItem(SESSION_DISMISS_KEY, '1');
     } catch {
@@ -175,615 +98,80 @@ export function ContactFloat({ locale }: { locale: string }) {
     }
   };
 
-  const openForm = () => {
-    setShowBubble(false);
-    setState('open');
-    setError('');
-  };
-
-  // Quick reply chip → message field auto-fill (form-based, send manuel)
-  const applyQuickReply = (text: string) => {
-    setMessage(text);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
-    setLoading(true);
-    setError('');
-
-    const dwell = Date.now() - renderedAtRef.current;
-
-    // Bot guard parity with /contact: honeypot or sub-MIN_FILL_MS dwell →
-    // pretend success without spending a Resend credit.
-    if (honeypot.trim() !== '' || dwell < MIN_FILL_MS) {
-      setSent(true);
-      setLoading(false);
-      return;
-    }
-
-    if (!name.trim() || !email.trim() || !message.trim() || !kvkk) {
-      setError(
-        isTr
-          ? 'Lütfen zorunlu alanları doldurun ve KVKK onayını verin.'
-          : 'Please fill required fields and accept the privacy notice.',
-      );
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const recaptchaToken = await getRecaptchaToken('contact_submit');
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-          kvkk: true,
-          marketing: false,
-          website: honeypot,
-          renderedAt: renderedAtRef.current,
-          recaptchaToken,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setSent(true);
-      } else {
-        setError(
-          data.error ||
-            (isTr ? 'Bir hata oluştu, lütfen tekrar deneyin.' : 'Something went wrong, please try again.'),
-        );
+  const openForm = async () => {
+    dismissTeaser();
+    setFailed(false);
+    if (!Form) {
+      setBusy(true);
+      try {
+        const mod = await import('./ContactFloatForm');
+        setForm(() => mod.default);
+      } catch {
+        // Offline, or a new version replaced the file: the full page has the same form.
+        setFailed(true);
+        return;
+      } finally {
+        setBusy(false);
       }
-    } catch {
-      setError(isTr ? 'Bağlantı hatası. Lütfen tekrar deneyin.' : 'Connection error. Please try again.');
     }
-    finally {
-      setLoading(false);
-    }
+    setOpen(true);
   };
 
-  // ───────────────────────────────────────── FAB + bubble teaser
-  if (state === 'fab') {
-    return (
-      <div
-        aria-live="polite"
-        // Stage 89 §38.169 — fixed wrapper anchored at `bottom: 0` (mobile)
-        // + padding-bottom respects iOS safe-area + nav clearance. Eski
-        // `bottom-[calc(96px+env(safe-area-inset-bottom,0px))]` paterni
-        // iOS Safari URL bar / bottom-toolbar transition'ında env() değeri
-        // değişimine bağlı olarak FAB pozisyonunu aniden değiştiriyordu;
-        // kullanıcı raporu "chat baloncuğu gözükmüyor" — FAB env() jitter
-        // sırasında viewport altına kayıyordu. Yeni paternde wrapper
-        // bottom: 0 constant; sadece padding-bottom reflow olur → fixed
-        // re-position yok. md:+ desktop'ta md:pb-0 override + md:bottom-6.
-        // Pulse §11 + §38.74 + §38.160 mobile safe-area paterni reuse.
-        className={`fixed right-4 bottom-0 pb-[calc(16px+env(safe-area-inset-bottom,0px))] md:right-6 md:bottom-6 md:pb-0 z-50 flex flex-col items-end gap-3 transition-[opacity,transform] duration-300 ease-out ${
-          pastFold ? '' : 'max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0'
-        }`}
-      >
-        {showBubble && !footerInView && (
-          <div
-            role="dialog"
-            aria-label={isTr ? 'Sorunuz mu var?' : 'Have a question?'}
-            className="bz-fade-in relative max-w-[280px] rounded-2xl border border-[#EDEDED] bg-white p-3.5 pr-9 shadow-[0_12px_32px_-10px_rgba(10,10,10,0.16)]"
-          >
-            <button
-              type="button"
-              onClick={dismissBubble}
-              aria-label={isTr ? 'Kapat' : 'Dismiss'}
-              className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F5F5F5] hover:text-[#0A0A0A]"
-            >
-              <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden>
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={openForm}
-              className="flex items-start gap-2.5 text-left"
-            >
-              <span
-                aria-hidden
-                className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]"
-              >
-                {/* Speech-bubble icon — minimal Pulse mark */}
-                <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                  <path
-                    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span className="block">
-                <span className="block text-[13px] font-semibold text-[#0A0A0A]">
-                  {isTr ? 'Sorunuz mu var?' : 'Have a question?'}
-                </span>
-                <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-[#525252]">
-                  {isTr ? 'Bize buradan yazabilirsiniz.' : 'You can write to us here.'}
-                </span>
-              </span>
-            </button>
-            {/* Speech-bubble tail pointing to the FAB */}
-            <span
-              aria-hidden
-              className="absolute -bottom-1.5 right-6 h-3 w-3 rotate-45 border-b border-r border-[#EDEDED] bg-white"
-            />
-          </div>
-        )}
+  const bubble =
+    'bz-fade-in flex items-center rounded-full bg-white pl-5 pr-1 shadow-[0_10px_30px_-12px_rgba(10,10,10,0.35)] ring-1 ring-[#0A0A0A]/10';
 
-        {/* Stage 57 §38.138 — HANDOFF ChatLauncher visual: lime halo
-            pulse + concentric ring expansion + notification "?" badge.
-            Mevcut openForm onClick intact. The pulse runs once when the
-            button appears and then rests (WCAG 2.2.2: no endless motion
-            on every page without a pause control). */}
-        <div className="relative inline-block">
-          {/* Lime halo blur — 8px inset, 14px blur, one 2.6s pulse */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute"
-            style={{
-              inset: -8,
-              borderRadius: '50%',
-              background: '#C6F24E',
-              opacity: 0.18,
-              filter: 'blur(14px)',
-              animation: 'scbPulse 2.6s ease-in-out 1',
-            }}
-          />
-          {/* Concentric ring — 4px inset, 1.5px lime border, one 2.6s
-              expansion that fades out and stays hidden */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute"
-            style={{
-              inset: -4,
-              borderRadius: '50%',
-              border: '1.5px solid #C6F24E',
-              opacity: 0,
-              animation: 'scbRing 2.6s ease-out 1',
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={openForm}
-            aria-label={isTr ? 'Bizimle iletişime geçin' : 'Contact us'}
-            className="relative z-[1] flex h-16 w-16 items-center justify-center rounded-full transition-transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C6F24E]/50"
-            style={{
-              background: '#C6F24E',
-              border: '2px solid #0A0A0A',
-              boxShadow:
-                '0 18px 44px -12px rgba(198,242,78,0.6), 0 4px 12px rgba(10,10,10,0.18)',
-            }}
-          >
-            {/* Stage 61 §38.142 — HANDOFF ChatLauncher BuazeMark icon
-                paterni (kullanıcı talebi: "logonun ikonu olsun ve
-                estetik şekildeydi"). Önceden speech-bubble svg vardı;
-                BuazeLogo (`variant="on-lime"` graphite stroke + accent)
-                lime FAB üstünde brand-aligned. CLAUDE.md §11 paterni. */}
-            <BuazeLogo size={28} variant="on-lime" />
-          </button>
-
-          {/* Notification badge — HANDOFF "1" sayı yerine "?" yardım
-              icon (compliance: live chat unread message implication YOK,
-              async help-prompt semantik). */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -right-0.5 -top-0.5 z-[2] flex h-[18px] w-[18px] items-center justify-center rounded-full font-bold"
-            style={{
-              background: '#0A0A0A',
-              color: '#C6F24E',
-              border: '2px solid #C6F24E',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 9.5,
-              letterSpacing: 0,
-            }}
-          >
-            ?
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  // ───────────────────────────────────────── Open form (state === 'open')
-  // HANDOFF ChatBubble visual + Buaze form akışı (mevcut backend kontrat).
-
-  const inputClass =
-    'min-h-[44px] w-full rounded-xl border border-[#EDEDED] bg-white px-3.5 py-2.5 text-[16px] sm:text-[14px] text-[#0A0A0A] outline-none transition-all placeholder:text-[#A3A3A3] focus:border-[#C6F24E] focus:shadow-[0_0_0_3px_rgba(198,242,78,0.25)]';
-
-  const quickReplies = isTr
-    ? [
-        { label: 'Demo talebi', autofill: 'Buaze için bir demo görüşmesi rica ediyorum.' },
-        { label: 'Fiyatlandırma', autofill: 'Fiyatlandırma hakkında bilgi alabilir miyim?' },
-        { label: 'Google yorum bağlantısı', autofill: 'Google yorum bağlantısı nasıl çalışıyor?' },
-      ]
-    : [
-        { label: 'Request a demo', autofill: 'I would like to book a demo of Buaze.' },
-        { label: 'Pricing', autofill: 'Could you share information about pricing?' },
-        { label: 'Google review link', autofill: 'How does the Google review link work?' },
-      ];
-
-  // Stage 79 §38.157 — Desktop overflow fix: flex column layout
-  // (header shrink-0 + body flex-1 min-h-0 overflow-y-auto + footer
-  // shrink-0); the dialog's max-h keeps it inside the viewport.
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-label={isTr ? 'İletişim formu' : 'Contact form'}
-      // Stage 89 §38.169 — open form fixed wrapper bottom-0 + margin-bottom
-      // env() (FAB paterniyle aynı, env() jitter eliminate; kullanıcı
-      // raporu "chat baloncuğu gözükmüyor"). margin-bottom kullanılır
-      // (padding-bottom outer rounded-3xl border + body shadow ile çakışır).
-      // Body padding-bottom intact (form + footer için ayrı concern).
-      // Mobile margin-bottom = 16px + safe-area (no bottom nav since §62); sm:+
-      // override `sm:mb-0` ile.
-      className="bz-fade-in fixed right-4 bottom-0 left-4 z-50 mb-[calc(16px+env(safe-area-inset-bottom,0px))] sm:mb-0 flex max-h-[calc(100dvh-110px)] flex-col overflow-hidden rounded-3xl border border-[#EDEDED] bg-white transition-[bottom,margin-bottom,max-height] duration-300 ease-out sm:left-auto sm:bottom-6 sm:right-6 sm:w-[360px]"
-      style={{
-        boxShadow:
-          '0 28px 64px -18px rgba(10,10,10,0.32), 0 4px 12px rgba(10,10,10,0.06)',
-      }}
-    >
-      {/* HEADER — graphite + lime halo + Buaze avatar + status mono.
-          Stage 79 §38.157 — shrink-0 (flex column root içinde body
-          flex-1 olarak shrinkable kalır). */}
+    <>
+      {Form ? <Form locale={isTr ? 'tr' : 'en'} open={open} since={since} onClose={closeForm} /> : null}
+
+      {/* Anchored at bottom: 0 with padding for the safe area: iOS Safari moves
+          `bottom: env(...)` while its toolbar slides, padding only grows. Out of
+          the way while the cookie card is open in the same corner. */}
       <div
-        className="relative shrink-0 overflow-hidden bg-[#0A0A0A] px-5 pb-4 pt-5 text-white"
+        className={`fixed bottom-0 right-4 z-50 flex items-center gap-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] transition-[opacity,transform] duration-300 ease-out md:bottom-6 md:right-6 md:pb-0 [html[data-cookie-card]_&]:hidden ${
+          open ? 'hidden' : ''
+        } ${pastFold ? '' : 'max-md:pointer-events-none max-md:translate-y-4 max-md:opacity-0'}`}
       >
-        {/* Lime halo radial — top-right corner, 160×160, decorative */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute"
-          style={{
-            top: -50,
-            right: -40,
-            width: 160,
-            height: 160,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(198,242,78,0.32), transparent 65%)',
-          }}
-        />
-
-        <div className="relative flex items-center gap-3">
-          {/* Avatar — Buaze brand mark (jenerik, "Cem" hardcoded operator
-              SİLİNDİ; live chat illusion YOK). No corner "online" dot and
-              no pulsing status dot: the form is answered by e-mail during
-              SUPPORT_HOURS, nobody is "online". */}
-          <div className="relative shrink-0">
-            <div
-              className="flex h-11 w-11 items-center justify-center rounded-full"
-              style={{
-                background: 'linear-gradient(135deg, #C6F24E, #A8D62E)',
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: 22,
-                color: '#0A0A0A',
-              }}
-              aria-hidden
+        {failed ? (
+          <div className={bubble} role="status">
+            <Link
+              href={`${base}/contact`}
+              className="inline-flex min-h-[48px] items-center rounded-full pr-4 text-[15px] font-medium text-[#0A0A0A] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
             >
-              B
-            </div>
+              {isTr ? 'Form açılamadı, iletişim sayfasından yazın' : 'The form did not open, use the contact page'}
+            </Link>
           </div>
-
-          <div className="min-w-0 flex-1">
-            <div
-              className="leading-[1.1] text-white"
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 500,
-                fontSize: 22,
-                letterSpacing: '-0.01em',
-              }}
-            >
-              {isTr ? 'Merhaba' : 'Hello'}
-            </div>
-            <div className="mt-1 flex items-center gap-1.5">
-              {/* "ŞU AN ÇEVRİMİÇİ" SİLİNDİ → "BUAZE EKİBİ" jenerik
-                  (live chat illusion YOK, async semantik). */}
-              <span className="pulse-eyebrow" style={{ color: '#C6F24E', fontSize: 10.5, letterSpacing: '0.14em' }}>
-                {isTr ? 'Buaze ekibi' : 'Buaze team'}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setState('fab')}
-            aria-label={isTr ? 'Küçült' : 'Minimize'}
-            className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full transition-colors hover:bg-white/10"
-            style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: 'rgba(255,255,255,0.65)',
-            }}
-          >
-            <svg viewBox="0 0 9 9" fill="none" className="h-[9px] w-[9px]" aria-hidden>
-              <path d="M1 1l7 7M8 1L1 8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Async messaging hint — "Genelde 1 iş günü içinde dönüş"
-            (Stage 51 §38.132 paterni reuse, Buaze patterned). */}
-        <p className="relative mt-2 text-[12px] leading-[1.45] text-white/70">
-          {isTr ? SUPPORT_HOURS.tr : SUPPORT_HOURS.en}
-        </p>
-      </div>
-
-      {/* BODY — chat-style initial message + form. Stage 79 §38.157 —
-          flex-1 min-h-0 (parent flex column içinde body shrinker olarak
-          remaining height alır; eski statik max-h yerine viewport-aware
-          dynamic shrinking). overflow-y-auto natural scroll body içinde
-          içerik kaydırma. */}
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        {sent ? (
-          <div className="px-5 py-6 text-center">
-            <div
-              aria-hidden
-              className="mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF9B8] text-[#0A0A0A]"
-            >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                <path
-                  d="M5 12l5 5L20 7"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <p className="bz-h-tight text-[16px] text-[#0A0A0A]">
-              {isTr ? 'Teşekkürler!' : 'Thank you!'}
-            </p>
-            <p className="mt-1 text-[12.5px] leading-[1.5] text-[#525252]">
-              {isTr
-                ? 'Mesajınızı aldık; e-postayla yanıt vereceğiz.'
-                : "We've received your message and will reply by e-mail."}
-            </p>
+        ) : teaser && !footerInView ? (
+          <div className={bubble}>
             <button
               type="button"
-              onClick={() => setState('fab')}
-              className="mt-4 inline-flex items-center justify-center rounded-full bg-[#0A0A0A] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1A1A1A]"
+              onClick={() => void openForm()}
+              className="min-h-[48px] rounded-full text-[15px] font-medium text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
             >
-              {isTr ? 'Kapat' : 'Close'}
+              {isTr ? 'Sorunuz mu var?' : 'Have a question?'}
+            </button>
+            <button
+              type="button"
+              onClick={dismissTeaser}
+              aria-label={isTr ? 'Kapat' : 'Dismiss'}
+              className="grid h-11 w-11 place-items-center rounded-full text-[#525252] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+            >
+              <X size={16} aria-hidden />
             </button>
           </div>
-        ) : (
-          <>
-            {/* Initial chat-style bubble — async semantik, "OKUNDU"
-                timestamp ve live read-status YOK. Buaze brand voice. */}
-            <div className="px-5 pb-1 pt-5">
-              <div
-                className="max-w-[92%] rounded-tr-3xl rounded-br-3xl rounded-bl-3xl border border-[#EDEDED] bg-[#FAFAFA] px-4 py-3.5 text-[14px] leading-[1.55] text-[#0A0A0A]"
-                style={{ borderTopLeftRadius: 4 }}
-              >
-                {isTr
-                  ? 'Sorunuzu yazın, size e-postayla yanıt verelim.'
-                  : "Send us your question and we'll reply by e-mail."}
-              </div>
-            </div>
+        ) : null}
 
-            {/* Quick reply chips — actionable, message field auto-fill
-                (form-based, send manuel — live chat illusion YOK). */}
-            <div className="px-5 py-3">
-              <div
-                className="pulse-eyebrow mb-2.5 text-[#737373]"
-                style={{ fontSize: 10.5, letterSpacing: '0.1em' }}
-              >
-                {isTr ? 'Hazır sorular' : 'Suggested questions'}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {quickReplies.map((q, i) => (
-                  <button
-                    key={q.label}
-                    type="button"
-                    onClick={() => applyQuickReply(q.autofill)}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[12px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#EAF9B8]"
-                    style={{
-                      background: i === 0 ? '#F7FAEF' : '#FFFFFF',
-                      borderColor: i === 0 ? '#C6F24E' : '#EDEDED',
-                    }}
-                  >
-                    {i === 0 && (
-                      <span style={{ color: '#A8D62E', fontWeight: 700 }} aria-hidden>
-                        ↓
-                      </span>
-                    )}
-                    {q.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-3 px-5 pb-3" noValidate>
-              {/* Honeypot — visually hidden, bots fill, humans don't. */}
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-                aria-hidden="true"
-                className="hidden"
-              />
-
-              <div>
-                <label
-                  htmlFor="cf-name"
-                  className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#525252]"
-                >
-                  {isTr ? 'İsim' : 'Name'} <span className="text-[#A8D62E]">*</span>
-                </label>
-                <input
-                  ref={firstFieldRef}
-                  id="cf-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  maxLength={120}
-                  autoComplete="name"
-                  placeholder={isTr ? 'Adınız' : 'Your name'}
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="cf-email"
-                  className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#525252]"
-                >
-                  {isTr ? 'E-posta' : 'E-mail'} <span className="text-[#A8D62E]">*</span>
-                </label>
-                <input
-                  id="cf-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  maxLength={200}
-                  autoComplete="email"
-                  inputMode="email"
-                  placeholder="ornek@isletme.com"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="cf-message"
-                  className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#525252]"
-                >
-                  {isTr ? 'Mesaj' : 'Message'} <span className="text-[#A8D62E]">*</span>
-                </label>
-                <textarea
-                  id="cf-message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                  maxLength={1500}
-                  rows={3}
-                  placeholder={isTr ? 'Nasıl yardımcı olabiliriz?' : 'How can we help?'}
-                  className={`${inputClass} min-h-[88px] resize-none py-2.5`}
-                />
-              </div>
-
-              <label className="flex items-start gap-2 text-[11.5px] leading-[1.5] text-[#525252]">
-                <input
-                  type="checkbox"
-                  checked={kvkk}
-                  onChange={(e) => setKvkk(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#C6F24E]"
-                  required
-                />
-                <span>
-                  {isTr ? (
-                    <>
-                      <Link
-                        href={`/${locale}/kvkk`}
-                        className="text-[#0A0A0A] underline underline-offset-2 hover:text-[#A8D62E]"
-                        target="_blank"
-                      >
-                        KVKK Aydınlatma Metni
-                      </Link>
-                      {`'ni okudum, kişisel verilerimin işlenmesine onay veriyorum.`}
-                    </>
-                  ) : (
-                    <>
-                      I have read the{' '}
-                      <Link
-                        href={locale === 'tr' ? '/tr/gizlilik' : '/en/privacy'}
-                        className="text-[#0A0A0A] underline underline-offset-2 hover:text-[#A8D62E]"
-                        target="_blank"
-                      >
-                        privacy notice
-                      </Link>{' '}
-                      and consent to processing of my personal data.
-                    </>
-                  )}
-                </span>
-              </label>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#991B1B]"
-                >
-                  {error}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-4 text-[13px] font-semibold text-white transition-all hover:bg-[#1A1A1A] focus:outline-none focus:ring-3 focus:ring-[#C6F24E]/50 disabled:cursor-not-allowed disabled:bg-[#525252]"
-              >
-                {loading ? (
-                  <>
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className="h-4 w-4 animate-spin"
-                      aria-hidden
-                    >
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeOpacity="0.3"
-                      />
-                      <path
-                        d="M12 2a10 10 0 0 1 10 10"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    {isTr ? 'Gönderiliyor…' : 'Sending…'}
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      className="h-4 w-4"
-                      aria-hidden
-                    >
-                      <path d="M2 14l13-6L2 2v5l9 1-9 1z" fill="#C6F24E" />
-                    </svg>
-                    {isTr ? 'Gönder' : 'Send'}
-                  </>
-                )}
-              </button>
-            </form>
-          </>
-        )}
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => void openForm()}
+          disabled={busy}
+          aria-label={isTr ? 'Bize yazın' : 'Write to us'}
+          className="grid h-[60px] w-[60px] place-items-center rounded-full bg-[#C6F24E] shadow-[0_10px_28px_-10px_rgba(10,10,10,0.45)] transition-colors duration-200 hover:bg-[#A8D62E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
+        >
+          {busy ? <Loader2 size={24} className="animate-spin" aria-hidden /> : <BuazeLogo size={29} variant="on-lime" />}
+        </button>
       </div>
-
-      {/* FOOTER — transport note. Stage 79 §38.157 — shrink-0 (flex
-          column root içinde body flex-1 olarak shrinkable kalır). The
-          "Powered by buaze." mark was dropped: this is Buaze's own site. */}
-      <div className="flex shrink-0 items-center border-t border-[#EDEDED] bg-[#FAFAFA] px-5 py-2.5">
-        <div className="inline-flex items-center gap-1.5 text-[#737373]">
-          <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden>
-            <rect x="3" y="6" width="8" height="6" rx="1" stroke="currentColor" strokeWidth="1.2" fill="none" />
-            <path d="M5 6V4a2 2 0 014 0v2" stroke="currentColor" strokeWidth="1.2" fill="none" />
-          </svg>
-          <span className="text-[11px] leading-none">
-            {isTr ? 'Şifreli bağlantı (HTTPS)' : 'Encrypted connection (HTTPS)'}
-          </span>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

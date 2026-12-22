@@ -65,6 +65,42 @@ export type BodyInput = {
 /** Date of the last full content review (shown as "Güncelleme"). */
 export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
 
+/**
+ * Articles whose text changed after that review, with the day of the change.
+ * Change the date together with the text: readers, the sitemap and the
+ * structured data all show it.
+ */
+export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
+  'quick-start': '2026-12-22',
+  'dashboard-tour': '2026-12-02',
+  'common-onboarding-pitfalls': '2026-12-01',
+  'menu-from-photo': '2026-12-20',
+  'loyalty-card-setup': '2026-12-22',
+  'customer-survey-setup': '2026-12-22',
+  'qr-placement-guide': '2026-12-22',
+  'bulk-qr-generation': '2026-12-22',
+  'qr-print-materials': '2026-12-20',
+  'qr-print-kit': '2026-12-20',
+  'qr-point-report': '2026-12-20',
+  'qr-scan-rate-optimization': '2026-12-22',
+  'handle-negative-feedback': '2026-11-29',
+  'reply-workflow-ai': '2026-11-29',
+  'notification-emails': '2026-12-22',
+  'csv-export-bi': '2026-12-22',
+  'phone-notifications': '2026-12-20',
+  'google-review-link': '2026-12-14',
+  'delivery-platform-links': '2026-11-30',
+  'tripadvisor-foursquare': '2026-11-30',
+  'nearby-business-comparison': '2026-12-20',
+  'role-permissions': '2026-12-01',
+  'plans-trial-upgrade': '2026-12-22',
+  'invoices-cancelation': '2026-12-14',
+  'annual-vs-monthly-plans': '2026-12-02',
+  'kvkk-consent-data': '2026-11-29',
+  'security-best-practices': '2026-11-29',
+  'incident-response-basics': '2026-11-29',
+};
+
 /* ------------------------------------------------------------------ */
 /* Inline markup                                                        */
 /* ------------------------------------------------------------------ */
@@ -189,7 +225,7 @@ function build(locale: Locale, category: string, order: number, slug: string, a:
     searchTags: a.tags.map((tag) => tag.toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US')),
     isPublished: true,
     order,
-    updatedAt: HELP_CONTENT_UPDATED_AT,
+    updatedAt: HELP_ARTICLE_UPDATED[slug] ? new Date(`${HELP_ARTICLE_UPDATED[slug]}T09:00:00.000Z`) : HELP_CONTENT_UPDATED_AT,
   };
 }
 
@@ -225,19 +261,19 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Hesabınızı açın',
             paragraphs: [
-              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından açılan kurulum sihirbazı işletmenizin adını, sektörünü, konumunu ve kullandığınız yorum platformlarını sorar; sihirbazı tamamladığınızda ilk işletmeniz oluşturulur. **Sonra tamamla** ile sihirbazı geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
+              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından üç adımlık kurulum açılır: işletmenizi Google’da adıyla arayıp seçersiniz, sektörünüzü onaylarsınız ve ilk QR kodunuz hazır gelir. Kodu o ekranda A5 PDF ya da PNG olarak indirirsiniz; aynı dosyalar e-postanıza da gönderilir. İşletmeniz Google’da yoksa adını ve şehrini yazmanız yeterlidir. **Sonra tamamla** ile kurulumu geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
             ],
           },
           {
             title: '2. Yorum bağlantılarınızı ekleyin',
             paragraphs: [
-              'Panelde **Platform bağlantıları** sayfasını açın ve Google satırındaki **Bağla** düğmesine basın. İşletmenizi adıyla arayıp listeden seçmeniz yeterlidir; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
+              'Kurulumda işletmenizi Google’dan seçtiyseniz Google yorum bağlantınız hazırdır. Seçmediyseniz panelde **Platform bağlantıları** sayfasını açın, Google satırındaki **Bağla** düğmesine basın ve işletmenizi adıyla arayıp seçin; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Google dışındaki platformlar deneme süresince açıktır, sonrasında modül olarak eklenir. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
             ],
           },
           {
             title: '3. QR kodunuzu oluşturun',
             paragraphs: [
-              '**QR** sayfasında **Yeni QR oluştur** düğmesine basın. Sihirbazda işletmeyi seçer, isterseniz masa etiketi eklersiniz; yüksek puanların varsayılan platforma mı yoksa sizin seçtiğiniz bir platforma mı gideceğini belirler, rengi seçip önizlersiniz. Hazır QR kodunu PNG olarak indirebilir ya da PDF olarak yazdırabilirsiniz.',
+              'Kurulumda gelen ilk QR kodu bütün işletme için geçerlidir. Masaya ya da platforma özel bir kod isterseniz **QR** sayfasında **Yeni QR oluştur** düğmesine basın. Sihirbazda işletmeyi seçer, isterseniz masa etiketi eklersiniz; yüksek puanların varsayılan platforma mı yoksa sizin seçtiğiniz bir platforma mı gideceğini belirler, rengi seçip önizlersiniz. Hazır QR kodunu PNG olarak indirebilir ya da PDF olarak yazdırabilirsiniz; masa kartı ve çıkartma için [baskı kitini](/tr/help/qr-print-kit) kullanın.',
             ],
           },
           {
@@ -287,19 +323,19 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Create your account',
             paragraphs: [
-              'Signing up starts a 14-day free trial; no credit card is required. A setup wizard then asks for your business name, sector, location and the review platforms you use; your first business is created when you complete it. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
+              'Signing up starts a 14-day free trial; no credit card is required. A three-step setup then opens: you search for your business on Google and pick it, confirm your sector, and your first QR code is ready. You download the code on that screen as an A5 PDF or a PNG; the same files are sent to your e-mail. If your business is not on Google, type its name and city. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
             ],
           },
           {
             title: '2. Add your review links',
             paragraphs: [
-              'Open the **Platform links** page in the panel and press **Add link** on the Google row. Search for your business by name and pick it from the list; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. See [Adding your Google review link](/en/help/google-review-link).',
+              'If you picked your business from Google during setup, your Google review link is ready. If not, open the **Platform links** page in the panel, press **Add link** on the Google row, search for your business by name and pick it; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. Platforms other than Google are open during the trial and are added as a module afterwards. See [Adding your Google review link](/en/help/google-review-link).',
             ],
           },
           {
             title: '3. Create your QR code',
             paragraphs: [
-              'On the **QR** page, press **Create QR code**. In the wizard you choose the business, optionally add a table label, decide whether high ratings go to your default platform or to a platform you pick, then choose the colours and preview. Download the finished QR code as a PNG or print it to PDF.',
+              'The first QR code from the setup works for the whole business. For a code of its own for a table or a platform, press **Create QR code** on the **QR** page. In the wizard you choose the business, optionally add a table label, decide whether high ratings go to your default platform or to a platform you pick, then choose the colours and preview. Download the finished QR code as a PNG or print it to PDF; for table cards and stickers use the [print kit](/en/help/qr-print-kit).',
             ],
           },
           {
@@ -993,7 +1029,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Buaze baskıya hazır QR kartı veya çerçeve sunuyor mu?',
-            a: 'Hayır. Buaze QR kodunu seçtiğiniz renklerle, sade biçimde üretir; PNG olarak indirebilir veya PDF olarak yazdırabilirsiniz. Kart, çerçeve ya da masa standı tasarımını kendiniz hazırlarsınız.',
+            a: 'Evet. QR kartındaki **Masa kartı ve çıkartma** düğmesi baskı kitini açar: masa üçgeni, A6 masa kartı, 6 cm çıkartma ve adisyon kabı kartı A4’e dizilir, siz yazdırıp kesersiniz. Plastik stant ya da çerçeve satılmaz. Ayrıntılar: [Masa kartı, çıkartma ve Wi-Fi QR’ı yazdırmak](/tr/help/qr-print-kit).',
           },
           {
             q: 'QR kodunun yanına yorum karşılığı indirim yazabilir miyim?',
@@ -1054,7 +1090,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Does Buaze offer print-ready QR cards or frames?',
-            a: 'No. Buaze generates a plain QR code in the colours you choose, which you can download as a PNG or print to PDF. You design the card, frame or table stand yourself.',
+            a: 'Yes. The **Table cards and stickers** button on a QR card opens the print kit: table tents, A6 table cards, 6 cm stickers and check presenter cards are laid out on A4 for you to print and cut. Buaze does not sell plastic stands or frames. See [Printing table cards, stickers and a Wi-Fi QR](/en/help/qr-print-kit).',
           },
           {
             q: 'Can I offer a discount for reviews next to the QR code?',
@@ -1202,7 +1238,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'QR kodlarını oluşturma',
             paragraphs: [
-              'Listedeki her masa için **QR** sayfasında **Yeni QR oluştur** ile bir QR kodu hazırlayın ve masa etiketini girin. Oluşturduğunuz QR kodları sayfada listelenir; her birini PNG olarak indirebilir veya PDF olarak yazdırabilirsiniz. Panelde toplu üretim veya toplu indirme yoktur.',
+              'Listedeki her masa için **QR** sayfasında **Yeni QR oluştur** ile bir QR kodu hazırlayın ve masa etiketini girin. Oluşturduğunuz QR kodları sayfada listelenir; her birini PNG olarak indirebilir ya da [baskı kitiyle](/tr/help/qr-print-kit) masa kartı ve çıkartma olarak yazdırabilirsiniz. Panelde toplu üretim veya toplu indirme yoktur.',
             ],
           },
           {
@@ -1255,7 +1291,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Creating the QR codes',
             paragraphs: [
-              'For each table on the list, press **Create QR code** on the **QR** page and enter the table label. The QR codes you create are listed on the page; download each one as a PNG or print it to PDF. The panel has no bulk generation or bulk download.',
+              'For each table on the list, press **Create QR code** on the **QR** page and enter the table label. The QR codes you create are listed on the page; download each one as a PNG or print it as table cards and stickers with the [print kit](/en/help/qr-print-kit). The panel has no bulk generation or bulk download.',
             ],
           },
           {
@@ -1433,7 +1469,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Etkisini ölçme',
             paragraphs: [
-              'Panel QR okutma sayısını göstermez; değişikliğin etkisini gelen geri bildirim sayısından izlersiniz. Bir değişiklikten önceki ve sonraki haftalarda **Analitik** sayfasındaki toplam yorum sayısını karşılaştırın. Masa etiketli QR kodları kullanıyorsanız CSV dışa aktarımında masa bazında da bakabilirsiniz.',
+              '**QR kodları** sayfasındaki rapor her QR etiketinin son 7, 30 ya da 90 gündeki okutma sayısını, puan sayısını ve puan verme oranını gösterir. Bir değişiklikten önceki ve sonraki haftalarda bu sayıları karşılaştırın. Ayrıntılar: [Hangi QR çalışıyor? QR noktası raporu](/tr/help/qr-point-report).',
             ],
           },
         ],
@@ -1447,7 +1483,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'QR kodumun kaç kez okutulduğunu görebilir miyim?',
-            a: 'Panelde QR okutma sayısı gösterilmez. Gelen geri bildirim sayısını **Analitik** ve **Yorumlar** sayfalarından izleyebilirsiniz.',
+            a: 'Evet. **QR kodları** sayfasındaki rapor her QR etiketinin son 7, 30 ya da 90 gündeki okutma sayısını gösterir. Ayrıntılar: [Hangi QR çalışıyor? QR noktası raporu](/tr/help/qr-point-report).',
           },
           {
             q: 'Müşteriden belirli bir puan isteyebilir miyim?',
@@ -1490,7 +1526,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Measuring the effect',
             paragraphs: [
-              'The panel does not show QR scan counts, so you track the effect through how much feedback you receive. Compare total reviews on the **Analytics** page for the weeks before and after a change. If you use QR codes with table labels, you can also look by table in the CSV export.',
+              'The report on the **QR codes** page shows the scans, the ratings and the share of scans that became a rating for each QR label over the last 7, 30 or 90 days. Compare these numbers for the weeks before and after a change. See [Which QR is working? The QR point report](/en/help/qr-point-report).',
             ],
           },
         ],
@@ -1504,7 +1540,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Can I see how many times my QR code was scanned?',
-            a: 'The panel does not show QR scan counts. You can follow how much feedback comes in on the **Analytics** and **Reviews** pages.',
+            a: 'Yes. The report on the **QR codes** page shows the number of scans for each QR label over the last 7, 30 or 90 days. See [Which QR is working? The QR point report](/en/help/qr-point-report).',
           },
           {
             q: 'Can I ask customers for a particular rating?',
@@ -1766,12 +1802,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Düşük puan uyarısı ve haftalık özet e-postası',
       excerpt:
-        '1–3 yıldızlı her yeni geri bildirimde anında e-posta uyarısı, her pazartesi haftalık özet. Bu e-postaların kime gittiğini ve nasıl açılıp kapatıldığını öğrenin.',
+        '1–3 yıldızlı her yeni geri bildirimde anında e-posta, geri bildirim gelen haftalarda pazartesi özeti. Kime gittiğini ve nasıl açılıp kapatıldığını öğrenin.',
       tags: ['bildirim', 'e-posta', 'uyarı', 'haftalık özet', 'düşük puan'],
       body: {
         lead: 'Geri bildirimleri takip etmek için paneli sürekli açık tutmanız gerekmez. Buaze önemli olayları e-postayla bildirir; panelde de bildirim zili vardır.',
         keyInsight:
-          'Düşük puan uyarısı işletmenin bildirim e-postasına anında gider; haftalık özet her pazartesi gelir. İkisini de **Hesabım → Bildirimler** bölümünden açıp kapatırsınız.',
+          'Düşük puan uyarısı işletmenin bildirim e-postasına anında gider; haftalık özet, geri bildirim gelen haftalarda pazartesi günü gelir. İkisini de **Hesabım → Bildirimler** bölümünden açıp kapatırsınız.',
         sections: [
           {
             title: 'Düşük puan uyarısı',
@@ -1788,7 +1824,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Diğer otomatik e-postalar',
             items: [
-              'Son 7 günün ortalaması önceki dört haftaya göre en az 0,5 yıldız düştüğünde ve son 7 günde en az 5 yorum varsa pazartesi günü gelen puan düşüşü uyarısı.',
+              'Son 7 günün ortalaması ondan önceki üç haftaya göre en az 0,5 yıldız düştüğünde pazartesi günü gelen puan düşüşü uyarısı. Karşılaştırma için iki dönemde de en az 5 puan olmalıdır.',
               'Deneme süresinin bitmesine 3 gün ve 1 gün kala hatırlatma.',
               'Şifreniz değiştiğinde güvenlik bildirimi.',
             ],
@@ -1825,12 +1861,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Low-rating alerts and the weekly summary e-mail',
       excerpt:
-        'An instant e-mail alert for every new 1–3 star feedback and a weekly summary every Monday. Find out who receives these e-mails and how to switch them on or off.',
+        'An instant e-mail for every new 1–3 star feedback, and a Monday summary in weeks with feedback. Find out who receives them and how to switch them on or off.',
       tags: ['notifications', 'e-mail', 'alert', 'weekly summary', 'low rating'],
       body: {
         lead: 'You do not have to keep the panel open to follow feedback. Buaze reports important events by e-mail, and the panel has a notification bell too.',
         keyInsight:
-          'The low-rating alert goes straight to the business’s notification e-mail and the weekly summary arrives every Monday. Switch either of them on or off under **Account → Notifications**.',
+          'The low-rating alert goes straight to the business’s notification e-mail and the weekly summary arrives on Monday in weeks with feedback. Switch either of them on or off under **Account → Notifications**.',
         sections: [
           {
             title: 'Low-rating alert',
@@ -1847,7 +1883,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Other automatic e-mails',
             items: [
-              'A rating-drop alert on Mondays when the last 7 days’ average is at least 0.5 stars below the previous four weeks and there were at least 5 reviews in the last 7 days.',
+              'A rating-drop alert on Mondays when the last 7 days’ average is at least 0.5 stars below the three weeks before them. Both periods need at least 5 ratings for the comparison.',
               'Reminders 3 days and 1 day before your trial ends.',
               'A security notice when your password changes.',
             ],
@@ -2287,7 +2323,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Dışa aktarımın bir sınırı var mı?',
-            a: 'Yorumlar ve Analitik dosyaları tek seferde en fazla 10.000 satır içerir. Yorumlar sayfasında tarih seçimi **Tüm zamanlar** iken dışa aktarım son 90 günü kapsar; daha eski kayıtlar için Analitik sayfasında 12 ay ya da özel bir tarih aralığı seçin.',
+            a: 'Yorumlar ve Analitik dosyaları tek seferde en fazla 10.000 satır içerir. Dosya, sayfada seçtiğiniz tarih aralığını kapsar; **Tüm zamanlar** seçiliyken bütün kayıtlar gelir. Sınırı aşıyorsanız daha kısa tarih aralıklarıyla birkaç dosya indirin.',
           },
         ],
       },
@@ -2344,7 +2380,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Is there a limit to an export?',
-            a: 'The Reviews and Analytics files contain up to 10,000 rows at a time. On the Reviews page, when the date choice is **All time**, the export covers the last 90 days; for older records, choose 12 months or a custom date range on the Analytics page.',
+            a: 'The Reviews and Analytics files contain up to 10,000 rows at a time. The file covers the date range you picked on the page; with **All time** selected you get every record. If you go over the limit, download several files with shorter date ranges.',
           },
         ],
       },
@@ -3681,7 +3717,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Ücretsiz deneme ve modül ekleme',
       excerpt:
-        '14 günlük deneme kredi kartı istemeden başlar ve tüm modüller açıktır. Deneme bitince ücretsiz Genel pakette devam eder, modülleri tek tek eklersiniz.',
+        '14 günlük deneme kredi kartı istemeden başlar ve tüm ek modüller açıktır. Deneme bitince ücretsiz Genel pakette devam eder, modülleri tek tek eklersiniz.',
       tags: ['deneme süresi', 'genel paket', 'modül', 'fiyat', 'abonelik'],
       body: {
         lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve deneme sonrasında modüllerin nasıl çalıştığını anlatır.',
@@ -3739,7 +3775,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Your free trial and adding modules',
       excerpt:
-        'The 14-day trial starts without a credit card and every module is on. When it ends you continue on the free General plan and add modules one by one.',
+        'The 14-day trial starts without a credit card and every add-on module is on. When it ends you continue on the free General plan and add modules one by one.',
       tags: ['free trial', 'general plan', 'module', 'pricing', 'subscription'],
       body: {
         lead: 'You can try Buaze free for 14 days. This guide explains what to look at during the trial and how modules work after it.',
@@ -5184,6 +5220,296 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Who is responsible if a price was read wrong?',
             a: 'The list is a draft; the prices shown on your menu are the ones you confirmed. Keeping menu prices correct is the business’s responsibility, so check them before you publish.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('getting-started', 80, 'loyalty-card-setup', {
+    tr: {
+      title: 'Sadakat kartı kurmak ve kasada kullanmak',
+      excerpt:
+        'Damga ya da puan kartını üç adımda kurun, QR’ını kasaya koyun. Müşteri kartını telefonunda açar, siz her ziyarette tek dokunuşla damga eklersiniz.',
+      tags: ['sadakat kartı', 'damga kartı', 'puan kartı', 'ödül', 'kasa', 'nfc', 'qr'],
+      body: {
+        lead: 'Sadakat kartı, müşterinizin telefonunda açılan dijital bir damga ya da puan kartıdır; uygulama indirmek gerekmez. Müşteri kasadaki QR’ı okutup kartını açar, siz her ziyarette panelin Kasa bölümünden damga ya da puan eklersiniz. Kart dolunca ödülü aynı ekrandan verirsiniz.',
+        keyInsight:
+          'Panelde **Araçlar → Sadakat kartı**’nı açın, kart türünü seçin, ödülü yazın ve yayınlayın. Kart yalnız ziyaret içindir; yoruma ya da verilen puana bağlanmaz.',
+        sections: [
+          {
+            title: 'Kartı kurmak',
+            ordered: true,
+            items: [
+              'Panelde **Sadakat kartı**’nı açın. İşletmenize uyan hazır kartlardan birini seçin ya da **Damga kartı** ve **Puan kartı** arasından türü kendiniz belirleyin.',
+              'Ödülleri yazın: ödülün adı ve kaç damga ya da puan istediği. En çok 6 ödül ekleyebilirsiniz; damga kartında bir ödül en çok 30 damga ister.',
+              'İsterseniz katılınca verilecek hediyeyi, aynı karta tekrar işlem için bekleme süresini, doğum günü hediyesini ve kart rengini ayarlayın.',
+              'Müşterinin göreceği kartı önizleyin ve **Kartı yayına al** düğmesine basın.',
+              '**QR ve paylaş** bölümünden katılım QR’ını indirin ya da A5 afiş olarak yazdırıp kasanın yanına koyun.',
+            ],
+          },
+          {
+            title: 'Kasada damga eklemek ve ödül vermek',
+            paragraphs: [
+              '**Kasa** bölümünde müşterinin kartındaki QR’ı **Okut** ile okutun ya da kart kodunu, telefonunu veya adını yazıp **Bul**’a basın. Damgayı ekleyin; müşterinin açık duran kartı kendiliğinden güncellenir. Ödül hazırsa aynı ekrandan verirsiniz, bedeli bakiyeden düşer.',
+              'Telefonunuzda panele giriş yaptıysanız müşterinin kart QR’ını telefonun kendi kamerasıyla da okutabilirsiniz; kasa ekranı doğrudan açılır.',
+              'QR okutmak istemeyen müşteri için **Yeni üye** ile kartı siz açabilirsiniz; ad ya da telefon yeterlidir.',
+            ],
+          },
+          {
+            title: 'Müşteri kartını nasıl açar?',
+            paragraphs: [
+              'QR’ı okutan müşteri işletmenizin kart sayfasını görür. Google hesabıyla tek dokunuşta ya da yalnız ad ve soyadını yazarak katılır; telefon, e-posta ve doğum günü isteğe bağlıdır. Kartını telefonunun ana ekranına ekleyebilir ve ödülü hazır olduğunda bildirim almayı seçebilir.',
+            ],
+          },
+          {
+            title: 'Birden çok şubede tek kart',
+            paragraphs: [
+              'Aynı hesaptaki işletmeler tek kartı paylaşabilir. Kartın kuralları ana işletmeden değişir, damga her şubenin kasasından eklenir.',
+            ],
+          },
+          {
+            title: 'Ödülü yoruma bağlamayın',
+            paragraphs: [
+              'Google ve diğer yorum platformları, yorum karşılığında ödül verilmesini yasaklar. Damgayı ya da ödülü yorum yazmaya veya yüksek puan vermeye bağlamayın; ödül adında ve koşullarda da böyle bir ifade kullanmayın.',
+            ],
+          },
+        ],
+        checklist: [
+          'Ödülün adı ve kaç damga istediği kasada çalışan herkes için açık.',
+          'QR’ı kendi telefonunuzla okutup bir deneme kartı açtınız.',
+          'Kasa bölümünden deneme kartına damga eklediniz.',
+          'QR kasada, müşterinin beklerken göreceği bir yerde duruyor.',
+        ],
+        faq: [
+          {
+            q: 'Müşteri uygulama indirmek zorunda mı?',
+            a: 'Hayır. Kart telefonun tarayıcısında açılır; isteyen müşteri onu ana ekranına ekler.',
+          },
+          {
+            q: 'Müşteri kart sayfasını kaybederse ne olur?',
+            a: 'Kart silinmez. Buaze hesabıyla açılmış kart, müşteri giriş yapınca yeniden görünür. Hesapsız kartı da Kasa bölümünde ad ya da kart koduyla bulup damga eklemeye devam edebilirsiniz.',
+          },
+          {
+            q: 'Personelim müşterilerin telefon numarasını görür mü?',
+            a: 'Personel rolündeki ekip arkadaşınız damga ekleyip ödül verebilir, telefon numarasını ise maskeli görür. Tam telefon ve e-posta yalnız işletme sahibi ile yöneticilere açıktır.',
+          },
+          {
+            q: 'Sadakat kartı hangi pakette?',
+            a: 'Sadakat kartı bir ek modüldür. 14 günlük denemede açıktır, sonra Genel pakete aylık ücretle eklenir; güncel ücret [fiyat sayfasında](/tr/pricing) yazar.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Setting up a loyalty card and using it at the counter',
+      excerpt:
+        'Set up a stamp or points card in three steps and put its QR code at the counter. Customers open the card on their phone; you add a stamp with one tap.',
+      tags: ['loyalty card', 'stamp card', 'points card', 'reward', 'counter', 'nfc', 'qr'],
+      body: {
+        lead: 'The loyalty card is a digital stamp or points card that opens on your customer’s phone; there is no app to install. The customer scans the QR code at the counter and opens the card, and you add stamps or points on every visit from the Counter section of the panel. When the card is full, you give the reward on the same screen.',
+        keyInsight:
+          'Open **Tools → Loyalty card** in the panel, choose the type of card, write the reward and publish. The card is for visits only; it is never tied to a review or a rating.',
+        sections: [
+          {
+            title: 'Setting up the card',
+            ordered: true,
+            items: [
+              'Open **Loyalty card** in the panel. Pick one of the ready-made cards that fits your business, or choose between a **Stamp card** and a **Points card** yourself.',
+              'Write the rewards: the name of the reward and how many stamps or points it takes. You can add up to 6 rewards; on a stamp card a reward takes at most 30 stamps.',
+              'If you like, set a welcome gift, the waiting time before the same card can be stamped again, a birthday gift and the card colour.',
+              'Preview the card your customer will see and press **Publish the card**.',
+              'In **QR & share**, download the sign-up QR code or print it as an A5 poster and place it next to the till.',
+            ],
+          },
+          {
+            title: 'Adding stamps and giving rewards at the counter',
+            paragraphs: [
+              'In the **Counter** section, use **Scan** to read the QR code on the customer’s card, or type the card code, phone number or name and press **Find**. Add the stamp; the card open on the customer’s phone updates by itself. When a reward is ready you give it on the same screen and its cost comes off the balance.',
+              'If you are signed in to the panel on your phone, you can also scan the customer’s card with the phone’s own camera; the counter screen opens directly.',
+              'For a customer who does not want to scan, open the card yourself with **New member**; a name or a phone number is enough.',
+            ],
+          },
+          {
+            title: 'How does a customer open a card?',
+            paragraphs: [
+              'A customer who scans the QR code sees your card page. They join with one tap using their Google account, or by typing only their first and last name; phone, e-mail and birthday are optional. They can add the card to their home screen and choose to get a notification when a reward is ready.',
+            ],
+          },
+          {
+            title: 'One card for several locations',
+            paragraphs: [
+              'Businesses in the same account can share one card. The rules are changed at the main business, and stamps are added at the counter of every location.',
+            ],
+          },
+          {
+            title: 'Do not tie a reward to a review',
+            paragraphs: [
+              'Google and the other review platforms forbid rewards in return for reviews. Do not tie a stamp or a reward to writing a review or giving a high rating, and do not hint at it in the reward name or the terms.',
+            ],
+          },
+        ],
+        checklist: [
+          'Everyone at the till knows the reward and how many stamps it takes.',
+          'You scanned the QR code with your own phone and opened a test card.',
+          'You added a stamp to the test card from the Counter section.',
+          'The QR code stands at the till where customers see it while they wait.',
+        ],
+        faq: [
+          {
+            q: 'Does the customer have to install an app?',
+            a: 'No. The card opens in the phone’s browser; customers who want to can add it to their home screen.',
+          },
+          {
+            q: 'What if a customer loses the card page?',
+            a: 'The card is not deleted. A card opened with a Buaze account appears again when the customer signs in. You can also find a card without an account by name or card code in the Counter section and keep adding stamps.',
+          },
+          {
+            q: 'Can my staff see customers’ phone numbers?',
+            a: 'Team members with the staff role can add stamps and give rewards, but see phone numbers masked. The full phone number and e-mail are only visible to the business owner and managers.',
+          },
+          {
+            q: 'Which plan includes the loyalty card?',
+            a: 'The loyalty card is an add-on module. It is on during the 14-day trial and can then be added to the General plan for a monthly fee; the current fee is on the [pricing page](/en/pricing).',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('getting-started', 90, 'customer-survey-setup', {
+    tr: {
+      title: 'Müşteri anketi hazırlamak ve sonuçları okumak',
+      excerpt:
+        'Hazır şablonla ya da boş bir anketle başlayın, soruları düzenleyip yayınlayın, linkini ve QR kodunu paylaşın; yanıtları grafikle görün, CSV indirin.',
+      tags: ['anket', 'müşteri memnuniyeti', 'tavsiye skoru', 'nps', 'qr', 'şablon', 'csv'],
+      body: {
+        lead: 'Anket, puan ve kısa yorumdan fazlasını sormak istediğinizde işe yarar: servis, temizlik ya da yeni bir ürün hakkında birkaç soruluk kısa bir form hazırlarsınız. Müşteri linke dokunarak ya da QR’ı okutarak yanıtlar, siz sonuçları aynı sayfada görürsünüz.',
+        keyInsight:
+          '**Anketler → Yeni anket** ile başlayın ve işletmenize önerilen şablonu seçin. 3–5 soru çoğu iş için yeterlidir; kısa anketi bitirmek kolaydır.',
+        sections: [
+          {
+            title: 'Anketi hazırlamak',
+            ordered: true,
+            items: [
+              'Panelde **Anketler**’i açıp **Yeni anket**’e basın. **Senin için önerilenler** altındaki şablonlardan birini seçin ya da **Boş anketle başla**’yı kullanın.',
+              'Başlığı ve soruları düzenleyin. Beş soru tipi vardır: yıldız puanı, tavsiye skoru (0–10), seçenekli, kısa yazı ve uzun yazı. Bir ankette en çok 30 soru olabilir.',
+              '**Görünüm ve ayarlar**’dan rengi, teşekkür mesajını, iletişim bilgisi isteyip istemediğinizi ve varsa kupon kodunu ayarlayın.',
+              'Müşterinin göreceği ekranı önizleyin ve anketi yayınlayın.',
+            ],
+          },
+          {
+            title: 'Paylaşmak',
+            paragraphs: [
+              'Yayındaki anketin **Paylaş** sekmesinde müşteri linki ve QR kodu durur. Linki e-posta ya da mesajla gönderebilir, QR kodunu fişe, masaya ya da kasaya koyabilirsiniz. Büyük baskılar için vektör dosyayı indirin.',
+            ],
+          },
+          {
+            title: 'Sonuçları okumak',
+            paragraphs: [
+              '**Sonuçlar** sekmesinde yanıt sayısı, ortalama puan, tavsiye skoru ve her sorunun dağılımı görünür; son 7, 30 ya da 90 gün veya tüm zamanlar için bakabilir, yanıtları CSV olarak indirebilirsiniz.',
+              'Tavsiye skoru, 9–10 verenlerin yüzdesinden 0–6 verenlerin yüzdesi çıkarılarak bulunur; −100 ile +100 arasındadır.',
+            ],
+          },
+          {
+            title: 'Yayındaki anketi değiştirmek',
+            paragraphs: [
+              'Yanıt almış bir sorunun tipi ve seçilmiş seçenekleri kilitlenir, böylece eski yanıtlar bozulmaz. Soru metnini değiştirebilirsiniz; eski yanıtlar yeni metinle görünür. Soruyu silerseniz yanıtları da silinir, bu yüzden panel önce onay ister.',
+            ],
+          },
+          {
+            title: 'Kupon ve kişisel veri',
+            paragraphs: [
+              'Teşekkür kuponunu anketi dolduran herkese verebilirsiniz; Google’da ya da başka bir platformda yorum yazma şartına bağlayamazsınız.',
+              'Yalnız kullanacağınız bilgiyi isteyin. Klinikler anket sorularında sağlık bilgisi istememelidir.',
+            ],
+          },
+        ],
+        checklist: [
+          'Anketi kendi telefonunuzda baştan sona doldurdunuz.',
+          'Her sorunun sonucuyla ne yapacağınızı biliyorsunuz.',
+          'Zorunlu sorular en azda tutuldu.',
+          'QR kodu, müşterinin zamanı olan bir yerde duruyor.',
+        ],
+        faq: [
+          {
+            q: 'Anket yanıtları Google’da görünür mü?',
+            a: 'Hayır. Anket yanıtları yalnız işletmenize gelir, hiçbir platformda yayımlanmaz.',
+          },
+          {
+            q: 'Panelde Anketler menüsü neden görünmüyor?',
+            a: 'Anketler, anket modülü işletmenizde açıksa menüde yer alır. Modülü panelde Modüller sayfasından ekleyebilirsiniz; daha önce hazırladığınız anketler silinmez.',
+          },
+          {
+            q: 'Anketi durdurabilir miyim?',
+            a: 'Evet. **Yayından kaldır**’a bastığınızda link yanıt almayı bırakır, topladığınız yanıtlar panelde kalır.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Creating a customer survey and reading the results',
+      excerpt:
+        'Start from a template or a blank survey, edit and publish the questions, share the link and the QR code, then read the answers as charts or a CSV file.',
+      tags: ['survey', 'customer satisfaction', 'recommend score', 'nps', 'qr', 'template', 'csv'],
+      body: {
+        lead: 'A survey helps when you want to ask more than a rating and a short comment: you prepare a short form with a few questions about service, cleanliness or a new product. The customer answers through a link or a QR code, and you see the results on the same page.',
+        keyInsight:
+          'Start with **Surveys → New survey** and pick a template suggested for your business. Three to five questions are enough for most purposes; a short survey is easy to finish.',
+        sections: [
+          {
+            title: 'Preparing the survey',
+            ordered: true,
+            items: [
+              'Open **Surveys** in the panel and press **New survey**. Pick one of the templates under **Recommended for you**, or use **Start from blank**.',
+              'Edit the title and the questions. There are five question types: star rating, recommend score (0–10), multiple choice, short text and long text. A survey can have up to 30 questions.',
+              'In **Appearance and settings**, choose the colour, the thank-you message, whether to ask for contact details and, if you use one, a coupon code.',
+              'Preview the screen your customer will see and publish the survey.',
+            ],
+          },
+          {
+            title: 'Sharing it',
+            paragraphs: [
+              'The **Share** tab of a published survey holds the customer link and the QR code. Send the link by e-mail or message, or put the QR code on the receipt, the table or the counter. Download the vector file for large prints.',
+            ],
+          },
+          {
+            title: 'Reading the results',
+            paragraphs: [
+              'The **Results** tab shows the number of responses, the average rating, the recommend score and the spread of answers to each question, for the last 7, 30 or 90 days or all time. You can download the responses as a CSV file.',
+              'The recommend score is the percentage of people who gave 9–10 minus the percentage who gave 0–6; it runs from −100 to +100.',
+            ],
+          },
+          {
+            title: 'Changing a published survey',
+            paragraphs: [
+              'Once a question has answers, its type and the options people chose are locked so earlier answers stay correct. You can change the wording; earlier answers then appear under the new wording. Deleting a question deletes its answers too, so the panel asks you to confirm.',
+            ],
+          },
+          {
+            title: 'Coupons and personal data',
+            paragraphs: [
+              'You can give the thank-you coupon to everyone who completes the survey; you cannot make it conditional on writing a review on Google or another platform.',
+              'Ask only for information you will use. Clinics should not ask for health information in survey questions.',
+            ],
+          },
+        ],
+        checklist: [
+          'You filled in the survey from start to finish on your own phone.',
+          'You know what you will do with the answer to each question.',
+          'Required questions are kept to a minimum.',
+          'The QR code is somewhere customers have a moment to spare.',
+        ],
+        faq: [
+          {
+            q: 'Do survey answers appear on Google?',
+            a: 'No. Survey answers only come to your business and are not published on any platform.',
+          },
+          {
+            q: 'Why is Surveys missing from my panel menu?',
+            a: 'Surveys is in the menu when the survey module is on for your business. You can add the module on the Modules page of the panel; surveys you made before are not deleted.',
+          },
+          {
+            q: 'Can I stop a survey?',
+            a: 'Yes. When you press **Unpublish**, the link stops taking answers and the responses you collected stay in the panel.',
           },
         ],
       },

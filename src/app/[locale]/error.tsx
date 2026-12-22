@@ -2,61 +2,59 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Home, AlertTriangle } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { reportBoundaryError, scheduleTransientRetry } from '@/lib/error-boundary';
 
-export default function LocaleError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+const COPY = {
+  tr: {
+    title: 'Sayfa yüklenemedi',
+    body: 'Geçici bir hata oluştu. Yeniden deneyin; sorun sürerse birkaç dakika sonra tekrar bakın.',
+    retry: 'Yeniden dene',
+    home: 'Ana sayfaya dön',
+    reference: 'Hata kodu',
+  },
+  en: {
+    title: 'The page could not be loaded',
+    body: 'A temporary error occurred. Try again; if it keeps happening, come back in a few minutes.',
+    retry: 'Try again',
+    home: 'Back to home',
+    reference: 'Error code',
+  },
+} as const;
+
+export default function LocaleError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const locale = /^\/en(\/|$)/.test(usePathname() ?? '') ? 'en' : 'tr';
+  const copy = COPY[locale];
+
   useEffect(() => {
     reportBoundaryError('locale-error-boundary', error);
     return scheduleTransientRetry('locale', error, reset);
   }, [error, reset]);
 
+  const button =
+    'inline-flex min-h-[54px] items-center justify-center rounded-full px-7 text-[16px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2';
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAFAFA] font-sans px-6 py-12">
-      <div className="w-full max-w-[460px] bg-white border border-[#EDEDED] rounded-[20px] p-8 sm:p-10 shadow-[0_8px_24px_rgba(10,10,10,0.04)] text-center">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF9B8] text-[#0A0A0A]">
-          <AlertTriangle size={24} strokeWidth={2} />
-        </div>
-        <h1
-          className="text-[28px] font-medium leading-[1.1] tracking-[-0.025em] text-[#0A0A0A]"
-          style={{ fontFamily: 'var(--font-heading)' }}
-        >
-          Bir şeyler ters gitti.
+    <main className="flex min-h-dvh items-center bg-white px-5 py-16 font-sans text-[#0A0A0A] sm:px-10">
+      <div className="mx-auto w-full max-w-[560px]" role="alert">
+        <h1 className="text-[38px] font-medium leading-[1.08] tracking-[-0.025em] sm:text-[52px]" style={{ textWrap: 'balance' }}>
+          {copy.title}
         </h1>
-        <p className="mt-3 text-[14px] text-[#737373] leading-relaxed">
-          Sayfa yüklenirken geçici bir hata oluştu. Lütfen tekrar deneyin — sorun sürerse birkaç dakika sonra tekrar bakın.
-        </p>
-
-        {error.digest && (
-          <p className="pulse-eyebrow mt-4 text-[#A3A3A3]">
-            REFERANS · {error.digest}
-          </p>
-        )}
-
-        <div className="mt-7 flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={reset}
-            className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors"
-          >
-            <RefreshCw size={16} strokeWidth={2} />
-            Tekrar dene
+        <p className="mt-5 text-[18px] leading-[1.6] text-[#525252]">{copy.body}</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <button type="button" onClick={reset} className={`${button} bg-[#0A0A0A] text-white hover:bg-[#262626]`}>
+            {copy.retry}
           </button>
-          <Link
-            href="/"
-            className="min-h-[44px] w-full flex items-center justify-center gap-2 bg-white text-[#0A0A0A] border border-[#E5E5E5] font-medium py-3 rounded-full hover:border-[#0A0A0A] transition-colors text-[14px]"
-          >
-            <Home size={15} strokeWidth={2} />
-            Ana sayfaya dön
+          <Link href={`/${locale}`} className={`${button} border border-[#D4D4D4] hover:border-[#0A0A0A]`}>
+            {copy.home}
           </Link>
         </div>
+        {error.digest ? (
+          <p className="mt-10 text-[14px] text-[#6B6B6B]">
+            {copy.reference}: {error.digest}
+          </p>
+        ) : null}
       </div>
-    </div>
+    </main>
   );
 }

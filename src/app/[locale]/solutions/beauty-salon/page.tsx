@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Gift, MapPin, MessageCircle, Sparkles, UsersRound } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusSalon } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "spa" drives the platform list
@@ -19,12 +17,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Güzellik salonunuz için QR kod: müşteri işlem sonrası puan verir, eşiğin altında önce size yazabilir. Koltuk etiketli QR, Google ve Yandex bağlantıları.',
     },
-    eyebrow: 'Güzellik salonları',
     h1: 'Güzellik salonları için QR ile müşteri geri bildirimi ve Google yorumları',
     lead:
       'Müşteri işlemi bittikten sonra ayna kenarındaki ya da kasadaki QR kodu okutur ve hizmeti puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Salonda QR ile geri bildirim akışı',
+      title: 'Salonda QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Koltuklar ve kasa için QR hazırlayın',
@@ -75,31 +72,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Salon panelinde işinize yarayanlar',
       items: [
         {
-          icon: UsersRound,
           title: 'Düzenli müşterilerinizi tanıyın',
           body:
             'E-posta bırakan müşteriler müşteri listenize kendiliğinden eklenir; ziyaret sayısı, ortalama puan ve son konu görünür. Liste yeni, risk, VIP, düzenli ve kayıp olmak üzere beş müşteri grubuna ayrılır.',
         },
         {
-          icon: MessageCircle,
           title: 'WhatsApp’tan size yazabilsinler',
           body:
             'Düşük puan veren müşterinin teşekkür ekranında WhatsApp ile iletişime geçme düğmesi gösterebilirsiniz. Düğme, hazır bir mesajla sizin WhatsApp numaranıza sohbet açar; mesajı müşteri gönderir, Buaze göndermez.',
         },
         {
-          icon: Sparkles,
           title: 'Yanıt taslağını Pulse AI hazırlar',
           body:
             'Pulse AI 2–4 cümlelik bir yanıt taslağı hazırlar. Sıcak, resmi veya özür dileyen tonu siz seçer, taslağı salonunuzun üslubuna göre düzenlersiniz. Siz onaylamadan hiçbir yanıt gönderilmez.',
         },
         {
-          icon: MapPin,
           title: 'Google profilinizin eksiklerini görün',
           body:
             'Google Yorumları sayfasındaki 6 maddelik kontrol listesi telefon, web sitesi, çalışma saatleri, fotoğraflar, işletme durumu ve kategori bilgilerinizden eksik olanları gösterir. Google hesabıyla giriş gerekmez.',
         },
         {
-          icon: Gift,
           title: 'Müdavimlere sadakat kartı',
           body:
             'Berber ve salonlar için dijital damga kartı (örneğin 6 tıraşa 1 tıraş) ya da puan ve seviyeler. Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; müşteri isterse ödülü hazır olunca bildirim alır. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
@@ -144,7 +136,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Uzman bazında rapor alabilir miyim?',
-          a: 'Hayır, uzman veya hizmet bazında rapor yoktur. Koltuk etiketleri düşük puan e-postasında ve CSV dosyasında görünür; analitik ekranları salonun tamamını gösterir.',
+          a: 'Uzman ya da hizmet bazında rapor yoktur; koltuk etiketi bazında vardır. Panelin QR sayfasındaki rapor her etiketin okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiketler düşük puan e-postasında ve CSV dosyasında da görünür; analitik ekranları salonun tamamını gösterir.',
         },
         {
           q: 'Instagram yorumlarını ve mesajlarını panelde görebilir miyim?',
@@ -177,12 +169,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'QR codes for beauty salons: clients rate their treatment and can write to you first below your threshold. Chair-labelled codes plus Google and Yandex links.',
     },
-    eyebrow: 'Beauty salons',
     h1: 'QR codes for client feedback and Google reviews at beauty salons',
     lead:
       'When the treatment is done, clients scan the QR code by the mirror or at the front desk and rate the service. At or above your threshold, your Google review page opens; below it, the client can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'How QR feedback works in a salon',
+      title: 'How do you collect reviews with a QR code in a salon?',
       steps: [
         {
           title: 'Prepare QR codes for chairs and the desk',
@@ -233,31 +224,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a salon',
       items: [
         {
-          icon: UsersRound,
           title: 'Get to know your regulars',
           body:
             'Clients who leave an e-mail address are added to your customer list automatically, with visit count, average rating and last topic. The list is split into five customer groups: new, at risk, VIP, loyal and churned.',
         },
         {
-          icon: MessageCircle,
           title: 'Let them message you on WhatsApp',
           body:
             'You can show a button for contacting you on WhatsApp on the thank-you screen of clients who give a low rating. It opens a chat with your WhatsApp number and a ready-made message; the client sends the message, not Buaze.',
         },
         {
-          icon: Sparkles,
           title: 'Pulse AI drafts the reply',
           body:
             'Pulse AI prepares a 2–4 sentence reply draft; you choose a warm, formal or apologetic tone and edit the draft to sound like you. No reply is sent without your approval.',
         },
         {
-          icon: MapPin,
           title: 'See what your Google profile is missing',
           body:
             'The 6-item checklist on the Google Reviews page shows which of your phone, website, opening hours, photos, business status and category details are missing. No Google sign-in needed.',
         },
         {
-          icon: Gift,
           title: 'A loyalty card for regulars',
           body:
             'A digital stamp card for barbers and salons (for example every 7th cut free) or points with tiers. Customers join with the QR at the counter and you scan their card with your phone to add a stamp; if they choose, they get a notification when a reward is ready. The card fills with visits only and is not linked to reviews.',
@@ -302,7 +288,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Can I get reports per specialist?',
-          a: 'No, there are no per-specialist or per-service reports. Chair labels show in the low-rating e-mail and the CSV file; the analytics screens cover the whole salon.',
+          a: 'There is no report per specialist or service, but there is one per chair label. The report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each label. Labels also show in the low-rating e-mail and the CSV file; the analytics screens cover the whole salon.',
         },
         {
           q: 'Can I see Instagram comments and messages in the panel?',
@@ -345,7 +331,6 @@ export default async function BeautySalonSolutionPage({ params }: { params: Prom
       slug={SLUG}
       sector="spa"
       content={CONTENT[locale]}
-      illustration={<IllusSalon />}
       scene={{ figure: 'loyalty-card', sample: 'salon' }}
     />
   );

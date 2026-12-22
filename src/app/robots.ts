@@ -23,53 +23,52 @@ const PRIVATE_PATHS = [
   '/*/dashboard/',
   '/*/onboarding',
   '/*/accept-invite',
-  // Faceted / search query strings. `?cat=` blog filters already
-  // self-canonicalise to /blog, and `?q=` only resolves on the
-  // noindex help-search page — neither is worth crawl budget, and
-  // Googlebot was fetching the literal `?q={search_term_string}`
-  // template off the WebSite SearchAction.
+  // Query strings that only filter: `?cat=` self-canonicalises to /blog and
+  // `?q=` only works on the noindex help search.
   '/*?q=',
   '/*?cat=',
+];
+
+/**
+ * Crawlers of AI assistants and AI search. The `*` group already allows them;
+ * they are named so the permission is explicit (some of them read only a
+ * group with their own name) and so a change to it is a visible decision.
+ * No Crawl-delay: the pages are static and served from cache.
+ */
+const AI_CRAWLERS = [
+  // OpenAI
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  // Anthropic
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  // Perplexity
+  'PerplexityBot',
+  'Perplexity-User',
+  // Google, Apple, Microsoft, Amazon, Meta (AI use of pages they crawl)
+  'Google-Extended',
+  'Applebot',
+  'Applebot-Extended',
+  'bingbot',
+  'Amazonbot',
+  'Meta-ExternalAgent',
+  'Meta-ExternalFetcher',
+  // Others
+  'MistralAI-User',
+  'DuckAssistBot',
+  'YouBot',
+  'cohere-ai',
+  'CCBot',
 ];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      {
-        userAgent: '*',
-        allow: ['/', '/tr/', '/en/'],
-        disallow: PRIVATE_PATHS,
-      },
-      // Allow AI bots to read marketing pages for search generative experiences.
-      // `crawlDelay: 2` — polite scraping. Major search engines (Google, Bing)
-      // ignore Crawl-delay anyway; this targets the AI / SGE crawlers which
-      // tend to hammer pages aggressively when ingesting a new domain.
-      // CLAUDE.md §34.15.
-      {
-        userAgent: [
-          'GPTBot',
-          'ChatGPT-User',
-          'Google-Extended',
-          'Anthropic-ai',
-          'ClaudeBot',
-          'Claude-SearchBot',
-          'Claude-User',
-          'Claude-Web',
-          'PerplexityBot',
-          'Perplexity-User',
-          'CCBot',
-          'cohere-ai',
-          'Applebot-Extended',
-          'Meta-ExternalAgent',
-          'YouBot',
-          'OAI-SearchBot',
-        ],
-        allow: ['/', '/tr/', '/en/'],
-        // Same private surface as everyone else — the AI group used to omit
-        // /r/, the dashboards and the faceted query strings.
-        disallow: PRIVATE_PATHS,
-        crawlDelay: 2,
-      }
+      { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS },
+      // A crawler with its own group ignores `*`, so the private paths repeat.
+      { userAgent: AI_CRAWLERS, allow: '/', disallow: PRIVATE_PATHS },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_HOST,

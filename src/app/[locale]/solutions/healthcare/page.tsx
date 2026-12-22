@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Building2, Mail, ShieldCheck, Stethoscope } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusClinic } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "clinic" drives the platform
@@ -21,12 +19,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Klinik bölümleri için QR kod: hasta puan verir, eşiğin altında önce size yazabilir. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
     },
-    eyebrow: 'Sağlık klinikleri',
     h1: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
     lead:
       'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta önce size yazabilir ve herkese açık yorum bağlantısını aynı ekranda görür.',
     flow: {
-      title: 'Klinikte QR ile geri bildirim akışı',
+      title: 'Klinikte QR kodla hasta geri bildirimi nasıl alınır?',
       steps: [
         {
           title: 'Bölümler için QR oluşturun',
@@ -77,25 +74,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Klinik panelinde işinize yarayanlar',
       items: [
         {
-          icon: Stethoscope,
           title: 'Kliniğe uygun panel dili',
           body:
             'Sektör olarak “Klinik & Sağlık”ı seçtiğinizde paneldeki adlar kliniğe göre değişir: “Yorumlar” yerine “Hasta geri bildirimleri”, “Müşteriler” yerine “Hastalar” yazar ve QR Menü bölümü gizlenir.',
         },
         {
-          icon: ShieldCheck,
           title: 'Yanıtlar gönderilmeden kontrol edilir',
           body:
             'Hastaya e-postayla yanıt göndermeden önce Buaze metni kontrol eder: T.C. kimlik numarası, IBAN veya kart numarası, hakaret ya da tehdit içeren yanıtlar gönderilmez. Her yanıtta içerikten sorumlu olduğunuzu ayrıca onaylarsınız.',
         },
         {
-          icon: Mail,
           title: 'Uyarılar hasta ilişkilerine gitsin',
           body:
             'Uyarıların gideceği adresi işletme ayarlarından seçersiniz; hasta ilişkileri biriminin adresini yazarsanız 1–3 yıldızlık her geri bildirim doğrudan o ekibe gider. Boş bırakırsanız hesabınızın e-posta adresi kullanılır.',
         },
         {
-          icon: Building2,
           title: 'Birden çok klinik tek hesapta',
           body:
             'Her kliniği ayrı işletme olarak eklersiniz. İşletmeler tablosunda son 30 günün yorum sayısını, ortalama puanı ve bekleyen düşük puanları yan yana görür, ekip üyelerine yalnızca ilgili kliniğe erişim verirsiniz.',
@@ -112,7 +105,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     questions: {
       title: 'Hastalara ne sormalı',
       lead:
-        'Hazır “Randevu sonrası” şablonu randevu sürecini, ekibin iletişimini ve tavsiye isteğini sorar; açık uçlu sorusunda hastadan sağlık bilgisi yazmamasını ister. Kendi sorularınızı eklerken de tanı, tedavi veya ilaç sormayın.',
+        'Hazır “Randevu sonrası” şablonu randevu sürecini, ekibin iletişimini ve hastanın kliniği tavsiye edip etmeyeceğini sorar; açık uçlu sorusunda hastadan sağlık bilgisi yazmamasını ister. Kendi sorularınızı eklerken de tanı, tedavi veya ilaç sormayın.',
       items: [
         { text: 'Randevu alma sürecini nasıl değerlendirirsiniz?', type: 'rating' },
         { text: 'Muayeneye girmeden önce ne kadar beklediniz?', type: 'multiple_choice' },
@@ -149,7 +142,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Hekim veya bölüm bazında rapor alabilir miyim?',
-          a: 'Hekim ya da bölüm bazında rapor yoktur. Bölümler için ayrı etiketli QR kodlar oluşturursanız etiket düşük puan e-postasında ve CSV dosyasında görünür; analitik ekranları kliniğin tamamını gösterir.',
+          a: 'Hekim bazında rapor yoktur. Bölümler için ayrı etiketli QR kodlar oluşturursanız panelin QR sayfasındaki rapor her etiketin okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiket düşük puan e-postasında ve CSV dosyasında da görünür; analitik ekranları kliniğin tamamını gösterir.',
         },
         {
           q: 'Randevu veya hastane bilgi sistemimize bağlanıyor mu?',
@@ -182,12 +175,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'QR codes for clinic departments: patients rate their visit and can write to you first below your threshold. No health questions; IPs anonymised after 90 days.',
     },
-    eyebrow: 'Healthcare clinics',
     h1: 'QR patient feedback for healthcare clinics',
     lead:
       'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient can write to you first and sees the public review link on the same screen.',
     flow: {
-      title: 'How QR feedback works in a clinic',
+      title: 'How do you collect patient feedback with a QR code in a clinic?',
       steps: [
         {
           title: 'Create QR codes for each department',
@@ -238,25 +230,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a clinic',
       items: [
         {
-          icon: Stethoscope,
           title: 'Panel wording that fits a clinic',
           body:
             'When you pick “Clinic & Health” as your industry, the panel’s labels change to suit a clinic: “Reviews” becomes “Patient feedback”, “Customers” becomes “Patients”, and the QR Menu section is hidden.',
         },
         {
-          icon: ShieldCheck,
           title: 'Replies are checked before they go out',
           body:
             'Before an e-mail reply goes to a patient, Buaze checks the text: replies containing a Turkish ID number, an IBAN or card number, insults or threats are not sent. With every reply you also confirm that you are responsible for its content.',
         },
         {
-          icon: Mail,
           title: 'Alerts go to patient relations',
           body:
             'You choose the alert address in your business settings; enter your patient relations team’s address and every 1–3★ piece of feedback goes straight to them. If you leave it empty, your account e-mail is used.',
         },
         {
-          icon: Building2,
           title: 'Several clinics in one account',
           body:
             'You add each clinic as a separate business. The businesses table shows last-30-day review counts, average rating and pending low ratings side by side, and you can give team members access to their own clinic only.',
@@ -310,7 +298,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Can I get reports per doctor or department?',
-          a: 'There are no per-doctor or per-department reports. If you create separately labelled QR codes for departments, the label shows in the low-rating e-mail and the CSV file; the analytics screens cover the whole clinic.',
+          a: 'There is no report per doctor. If you create separately labelled QR codes for departments, the report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each label. The label also shows in the low-rating e-mail and the CSV file; the analytics screens cover the whole clinic.',
         },
         {
           q: 'Does it connect to our booking or hospital information system?',
@@ -353,7 +341,6 @@ export default async function HealthcareSolutionPage({ params }: { params: Promi
       slug={SLUG}
       sector="clinic"
       content={CONTENT[locale]}
-      illustration={<IllusClinic />}
       scene={{ figure: 'qr-flow', sample: 'clinic' }}
     />
   );

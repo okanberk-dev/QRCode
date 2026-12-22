@@ -1,13 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
 import HelpSearchBar from '@/components/marketing/HelpSearchBar';
-import type { HelpCategoryIcon as HelpCategoryIconKey } from '@/lib/help-categories';
 import { helpQueryWords, scoreHelpMatch } from '@/lib/help-search';
-import HelpCategoryIcon from './HelpCategoryIcon';
+import HelpArticleRows from './HelpArticleRows';
 import HelpTopicGrid, { type HelpTopicLink } from './HelpTopicGrid';
 
 /**
@@ -19,9 +16,7 @@ import HelpTopicGrid, { type HelpTopicLink } from './HelpTopicGrid';
 
 export interface HelpSearchEntry {
   slug: string;
-  category: string;
   categoryTitle: string;
-  icon: HelpCategoryIconKey | null;
   title: string;
   excerpt: string;
   searchText: string;
@@ -67,7 +62,6 @@ export default function HelpSearchResults({
 }) {
   const q = useQuery();
   const copy = COPY[locale];
-  const base = `/${locale}`;
 
   const results = useMemo(() => {
     const words = helpQueryWords(q);
@@ -79,13 +73,11 @@ export default function HelpSearchResults({
       .map((hit) => hit.entry);
   }, [q, entries]);
 
-  const topicList = <HelpTopicGrid locale={locale} topics={topics} />;
-
   if (!q) {
     return (
       <div aria-live="polite">
-        <p className="text-[16px] leading-[1.6] text-[#525252]">{copy.empty}</p>
-        {topicList}
+        <p className="rt-t-body-lg rt-t-muted">{copy.empty}</p>
+        <HelpTopicGrid locale={locale} topics={topics} />
       </div>
     );
   }
@@ -93,52 +85,27 @@ export default function HelpSearchResults({
   if (results.length === 0) {
     return (
       <div aria-live="polite">
-        <h2 className="text-balance text-[24px] leading-[1.2] tracking-[-0.02em] text-[#0A0A0A] sm:text-[28px]">{copy.none(q)}</h2>
-        <p className="mt-3 text-[16px] leading-[1.6] text-[#525252]">{copy.noneHint}</p>
-        {topicList}
+        <h2 className="rt-t-h2">{copy.none(q)}</h2>
+        <p className="rt-t-body-lg rt-t-muted mt-4">{copy.noneHint}</p>
+        <HelpTopicGrid locale={locale} topics={topics} />
       </div>
     );
   }
 
   return (
     <div>
-      <div aria-live="polite">
-        <h2 className="text-balance text-[24px] leading-[1.2] tracking-[-0.02em] text-[#0A0A0A] sm:text-[28px]">
-          {copy.results(results.length, q)}
-        </h2>
-      </div>
-      <ol role="list" className="mt-6 border-t border-[#EDEDED]">
-        {results.map((entry) => (
-          <li key={entry.slug} className="group relative border-b border-[#EDEDED] focus-within:ring-2 focus-within:ring-[#C6F24E] focus-within:ring-offset-2">
-            <div className="flex items-start justify-between gap-6 py-6">
-              <div className="min-w-0">
-                {entry.icon && (
-                  <p lang={locale} className="pulse-eyebrow flex items-center gap-2 text-[#737373]">
-                    <HelpCategoryIcon icon={entry.icon} size={13} />
-                    {entry.categoryTitle}
-                  </p>
-                )}
-                <h3 className="mt-3 text-pretty text-[18px] font-medium leading-[1.3] tracking-[-0.015em] text-[#0A0A0A] sm:text-[20px]">
-                  <Link
-                    href={`${base}/help/${entry.slug}`}
-                    className="decoration-[#C6F24E] decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline focus-visible:outline-none"
-                  >
-                    {entry.title}
-                  </Link>
-                </h3>
-                {entry.excerpt && (
-                  <p className="mt-2 max-w-[680px] text-pretty text-[15px] leading-[1.6] text-[#525252]">{entry.excerpt}</p>
-                )}
-              </div>
-              <ArrowRight
-                size={18}
-                aria-hidden="true"
-                className="mt-1 shrink-0 text-[#A3A3A3] transition-all group-hover:translate-x-0.5 group-hover:text-[#0A0A0A]"
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
+      <h2 className="rt-t-h2 mb-10" aria-live="polite">
+        {copy.results(results.length, q)}
+      </h2>
+      <HelpArticleRows
+        locale={locale}
+        items={results.map((entry) => ({
+          slug: entry.slug,
+          title: entry.title,
+          excerpt: entry.excerpt,
+          note: entry.categoryTitle,
+        }))}
+      />
     </div>
   );
 }

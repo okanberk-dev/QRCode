@@ -18,7 +18,7 @@ export async function buildBaseMetadata(): Promise<Metadata> {
     },
     description: s.descriptionTr,
     icons: siteIcons(s.faviconUrl),
-    manifest: '/site.webmanifest',
+    manifest: '/site.webmanifest?v=5',
     openGraph: {
       type: 'website',
       siteName: 'Buaze',
@@ -42,12 +42,22 @@ export async function buildBaseMetadata(): Promise<Metadata> {
   };
 }
 
-/** `?v=4` cache bust for the circular favicon (§38.106). */
+/**
+ * Browser and home-screen icons. Browsers take the SVG; everything that
+ * cannot (search result favicons, feed readers, iOS, older Android) gets a
+ * raster file. `?v=` is the cache bust: these files are cached for a year.
+ * All of them are drawn from public/favicon.svg.
+ */
 export function siteIcons(faviconUrl: string | null | undefined): Metadata['icons'] {
   return {
-    icon: [{ url: faviconUrl || '/favicon.svg?v=4', type: 'image/svg+xml' }],
-    shortcut: faviconUrl || '/favicon.svg?v=4',
-    apple: '/apple-touch-icon.svg?v=4',
+    icon: faviconUrl
+      ? [{ url: faviconUrl }]
+      : [
+          { url: '/favicon.ico?v=5', sizes: '48x48' },
+          { url: '/favicon.svg?v=5', type: 'image/svg+xml' },
+          { url: '/icon-192.png?v=5', type: 'image/png', sizes: '192x192' },
+        ],
+    apple: [{ url: '/apple-touch-icon.png?v=5', sizes: '180x180', type: 'image/png' }],
   };
 }
 

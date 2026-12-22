@@ -14,11 +14,6 @@ interface Props {
    * ("footer", "blog_inline", …).
    */
   source?: string;
-  /**
-   * Keep the e-mail field and the button stacked at every width — for narrow
-   * containers such as the 260px blog sidebar.
-   */
-  stacked?: boolean;
 }
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
@@ -70,7 +65,7 @@ const COPY = {
 } as const;
 
 /**
- * Newsletter sign-up for light surfaces (footer card, blog sidebar).
+ * Newsletter sign-up for light surfaces (footer card, blog panel).
  *
  * Commercial e-mail needs opt-in consent (6563 sayılı Kanun / İYS), so the
  * consent box starts unticked and is required on the client and on the
@@ -78,7 +73,7 @@ const COPY = {
  * role="alert" message tied to the field; success is announced through a
  * persistent live region and focus moves to the confirmation.
  */
-export default function NewsletterSignup({ locale, source = 'footer', stacked = false }: Props) {
+export default function NewsletterSignup({ locale, source = 'footer' }: Props) {
   const copy = COPY[locale === 'en' ? 'en' : 'tr'];
   const uid = useId();
   const emailId = `${uid}-email`;
@@ -142,23 +137,23 @@ export default function NewsletterSignup({ locale, source = 'footer', stacked = 
         <div
           ref={doneRef}
           tabIndex={-1}
-          className="flex items-start gap-3 rounded-[var(--rt-r-sm)] border border-[var(--rt-line)] bg-[var(--rt-brand-50)] p-4 outline-none"
+          className="flex items-start gap-3 rounded-[var(--rt-r-md)] bg-[var(--rt-brand-50)] p-4 outline-none"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--rt-brand-500)] text-white">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--rt-ink-900)] text-[var(--rt-brand-300)]">
             <Check size={16} strokeWidth={2.5} aria-hidden />
           </span>
           <div>
             <p className="text-[15px] font-semibold text-[var(--rt-ink-900)]">{copy.doneTitle}</p>
-            <p className="mt-1 text-[13px] leading-[1.55] text-[var(--rt-ink-700)]">{copy.doneBody}</p>
+            <p className="mt-1 text-[14px] leading-[1.55] text-[var(--rt-ink-700)]">{copy.doneBody}</p>
           </div>
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate className="space-y-3">
           <div>
-            <label htmlFor={emailId} className="mb-1.5 block font-[family-name:var(--rt-font-ui)] text-[14px] text-[var(--rt-ink-700)]">
+            <label htmlFor={emailId} className="mb-2 block font-[family-name:var(--rt-font-ui)] text-[15px] text-[var(--rt-ink-700)]">
               {copy.label}
             </label>
-            <div className={`flex flex-col gap-2 ${stacked ? '' : 'sm:flex-row'}`}>
+            <div className="flex flex-wrap gap-2">
               <input
                 ref={emailRef}
                 id={emailId}
@@ -179,16 +174,12 @@ export default function NewsletterSignup({ locale, source = 'footer', stacked = 
                 maxLength={200}
                 aria-invalid={emailInvalid || undefined}
                 aria-describedby={emailInvalid ? errorId : undefined}
-                className={`min-h-[48px] w-full min-w-0 flex-1 rounded-full border bg-white px-5 font-[family-name:var(--rt-font-ui)] text-[16px] text-[var(--rt-ink-900)] outline-none transition-colors placeholder:text-[var(--rt-ink-700)] focus:border-[var(--rt-brand-500)] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--rt-brand-500)_25%,transparent)] ${
-                  stacked ? '' : 'sm:px-5 sm:text-[15px]'
-                } ${emailInvalid ? 'border-[var(--rt-danger)]' : 'border-[var(--rt-line-3)]'}`}
+                className={`min-h-[52px] min-w-[220px] flex-[999_1_220px] rounded-full border bg-white px-5 font-[family-name:var(--rt-font-ui)] text-[16px] text-[var(--rt-ink-900)] outline-none transition-colors placeholder:text-[var(--rt-ink-500)] focus:border-[var(--rt-ink-900)] focus:shadow-[0_0_0_3px_var(--rt-brand-300)] ${emailInvalid ? 'border-[var(--rt-danger)]' : 'border-[var(--rt-line-3)]'}`}
               />
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className={`rt-btn rt-btn--primary w-full shrink-0 disabled:cursor-wait disabled:opacity-70 ${
-                  stacked ? '' : 'sm:w-auto'
-                }`}
+                className="rt-btn rt-btn--primary min-h-[52px] flex-[1_0_auto] disabled:cursor-wait disabled:opacity-70"
               >
                 {status === 'loading' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
                 {copy.submit}
@@ -210,7 +201,7 @@ export default function NewsletterSignup({ locale, source = 'footer', stacked = 
               aria-describedby={consentInvalid ? errorId : undefined}
               className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[var(--rt-brand-700)]"
             />
-            <label htmlFor={consentId} className="cursor-pointer text-[12px] leading-[18px] text-[var(--rt-ink-700)]">
+            <label htmlFor={consentId} className="cursor-pointer text-[14px] leading-[21px] text-[var(--rt-ink-700)]">
               {copy.consentBefore}
               <Link
                 href={`/${locale}/ticari-ileti`}
@@ -236,7 +227,7 @@ export default function NewsletterSignup({ locale, source = 'footer', stacked = 
           </div>
 
           {error ? (
-            <p id={errorId} role="alert" className="text-[13px] font-medium leading-[1.5] text-[var(--rt-danger)]">
+            <p id={errorId} role="alert" className="text-[14px] font-medium leading-[1.5] text-[var(--rt-danger)]">
               {copy.errors[error]}
             </p>
           ) : null}

@@ -16,7 +16,6 @@ type Tool = {
   id: string;
   tab: string;
   name: string;
-  isNew?: boolean;
   body: string;
   points: readonly string[];
   link: string;
@@ -26,21 +25,15 @@ type Tool = {
 
 const COPY = {
   tr: {
-    eyebrow: 'Yorumların ötesinde',
-    title: 'Sadakat kartı, QR menü, anket ve denetim aynı panelde',
+    title: 'Sadakat kartı, menü, anket ve denetim de aynı panelde',
     lead: 'Düzenli gelenleri dijital damga ya da puan kartıyla ödüllendirin, menünüzü QR koda taşıyın, müşterilerinize puandan fazlasını sorun, ekibinizin kontrol listelerini telefondan yürütün.',
     tabsLabel: 'Araçlar',
-    newLabel: 'Yeni',
-    start: 'Ücretsiz Dene',
     all: 'Tüm özellikler',
   },
   en: {
-    eyebrow: 'Beyond reviews',
-    title: 'Loyalty card, QR menu, surveys and audits in one panel',
+    title: 'Loyalty card, menu, surveys and audits live there too',
     lead: "Reward your regulars with a digital stamp or points card, put your menu behind a QR code, ask customers more than a rating, and run your team's checklists from a phone.",
     tabsLabel: 'Tools',
-    newLabel: 'New',
-    start: 'Start free',
     all: 'All features',
   },
 } as const;
@@ -53,7 +46,6 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         id: 'loyalty',
         tab: 'Sadakat kartı',
         name: 'Sadakat kartı',
-        isNew: true,
         body: 'Kafe, restoran, berber ve salonlar için dijital damga ya da puan kartı. Müşteri kasadaki QR ya da NFC etiketiyle kartını telefonunda açar, uygulama indirmez; siz kartını kendi telefonunuzun kamerasıyla okutup damga eklersiniz.',
         points: [
           'Damga ya da puan; seviyeler ve doğum günü hediyesi',
@@ -72,7 +64,7 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         points: [
           'Fotoğraftan ya da PDF’ten kurulum, yazmadan',
           'Hazır tasarım; kendi renginiz, logonuz ve kapak görseliniz',
-          'Alerjen ve içerik bilgisi her üründe',
+          'Her ürüne açıklama ve alerjen etiketi ekleyin',
           'Menü analitiği: hangi ürün görüntülendi, hangisi açıldı',
         ],
         link: 'QR menüyü inceleyin',
@@ -114,7 +106,6 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       id: 'loyalty',
       tab: 'Loyalty card',
       name: 'Loyalty card',
-      isNew: true,
       body: "A digital stamp or points card for cafés, restaurants, barbers and salons. Customers open it on their phone with the QR or an NFC tag at the counter — no app — and you scan their card with your own phone's camera to add a stamp.",
       points: [
         'Stamps or points; tiers and a birthday gift',
@@ -133,7 +124,7 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       points: [
         'Set up from a photo or PDF, no typing',
         'A ready-made design; your own color, logo and cover image',
-        'Allergen and ingredient details on every item',
+        'Add a description and allergen labels to every item',
         'Menu analytics: which items were viewed and which were opened',
       ],
       link: 'Explore the QR menu',
@@ -178,16 +169,9 @@ export default function HomeBeyondReviews({ locale }: { locale: 'tr' | 'en' }) {
     id: tool.id,
     label: tool.tab,
     content: (
-      <div className="rt-promo-split rt-tool-tour">
-        <div className="rt-mini-head" style={{ gap: 18 }}>
-          <h3 className="rt-t-h3">
-            {tool.name}
-            {tool.isNew ? (
-              <span className="rt-badge rt-badge--sun" style={{ marginLeft: 12, verticalAlign: 'middle' }}>
-                {copy.newLabel}
-              </span>
-            ) : null}
-          </h3>
+      <div className="rt-duo rt-duo--even">
+        <div className="rt-duo__text">
+          <h3 className="rt-t-h3">{tool.name}</h3>
           <p className="rt-t-lead">{tool.body}</p>
           <ul className="rt-checklist">
             {tool.points.map((point) => (
@@ -198,32 +182,24 @@ export default function HomeBeyondReviews({ locale }: { locale: 'tr' | 'en' }) {
             {tool.link}
           </Link>
         </div>
-        <div className="rt-promo-split__media">
-          <ProductScene figure={tool.figure} lang={locale} />
-        </div>
+        <ProductScene figure={tool.figure} lang={locale} />
       </div>
     ),
   }));
 
   return (
-    <section id="beyond-reviews" className="rt-section rt-reveal" aria-labelledby="beyond-reviews-title">
+    <section id="beyond-reviews" className="rt-section" aria-labelledby="beyond-reviews-title">
       <div className="rt-container">
         <div className="rt-section-head">
           <div className="rt-section-head__text">
-            <p className="rt-eyebrow">{copy.eyebrow}</p>
             <h2 id="beyond-reviews-title" className="rt-t-h1">
               {copy.title}
             </h2>
             <p className="rt-t-lead">{copy.lead}</p>
           </div>
-          <div className="rt-btn-group" style={{ flexDirection: 'column' }}>
-            <Link className="rt-btn rt-btn--primary" href={`${base}/auth/register`} rel="nofollow">
-              {copy.start}
-            </Link>
-            <Link className="rt-btn rt-btn--outline" href={`${base}/features`}>
-              {copy.all}
-            </Link>
-          </div>
+          <Link className="rt-btn rt-btn--outline" href={`${base}/features`}>
+            {copy.all}
+          </Link>
         </div>
         <RtSegmented tabs={tabs} label={copy.tabsLabel} />
       </div>

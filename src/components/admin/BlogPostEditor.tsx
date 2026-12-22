@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { plainTextToBlogContent, sanitizeBlogContent } from '@/lib/blog-content';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import './blog-preview.css';
 
 interface BlogPost {
   id: string;
@@ -731,14 +732,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 />
               ) : (
                 <div
-                  className="pulse-blog-content min-h-[620px] bg-white px-5 py-6 prose prose-lg max-w-none sm:px-8
-                    prose-headings:font-medium prose-headings:text-pn-ink prose-headings:tracking-[-0.02em]
-                    prose-h2:text-[28px] prose-h2:mt-10 prose-h2:mb-4
-                    prose-h3:text-[21px] prose-h3:mt-8 prose-h3:mb-3
-                    prose-p:text-[#525252] prose-p:leading-[1.7] prose-p:mb-6 prose-p:text-[16px]
-                    prose-a:text-pn-ink prose-a:font-medium prose-a:underline prose-a:decoration-pn-accent prose-a:decoration-2 prose-a:underline-offset-4
-                    prose-li:text-[#525252] prose-li:leading-[1.7]
-                    prose-blockquote:rounded-[20px] prose-blockquote:border-l-4 prose-blockquote:border-pn-accent prose-blockquote:bg-pn-accent-soft/75 prose-blockquote:px-6 prose-blockquote:py-5 prose-blockquote:text-pn-ink prose-blockquote:not-italic prose-blockquote:font-medium"
+                  className="blog-preview min-h-[620px] bg-white px-5 py-6 sm:px-8"
                   dangerouslySetInnerHTML={{ __html: sanitizeBlogContent(form.content) || '<p>Önizleme için içerik yazın.</p>' }}
                 />
               )}

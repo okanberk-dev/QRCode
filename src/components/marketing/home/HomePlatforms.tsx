@@ -13,41 +13,36 @@ import { ProductScene } from '@/components/product-scenes/ProductScene';
 
 const COPY = {
   tr: {
-    eyebrow: 'Platform bağlantıları',
-    title: 'Müşterinizi seçtiğiniz platformun yorum sayfasına gönderin',
-    lead: '10 yorum platformundaki bağlantılarınızı tek yerden yönetirsiniz; Buaze bu bağlantıları her gün otomatik olarak kontrol eder. Yorumlar ilgili platformda yazılır ve orada kalır.',
+    title: 'Müşterinizi doğru yorum sayfasına gönderin',
+    lead: '10 yorum platformundaki bağlantılarınız tek yerde durur ve her gün otomatik kontrol edilir. Yorumlar ilgili platformda yazılır ve orada kalır.',
     listLabel: 'Desteklenen yorum platformları',
-    google:
-      "Google için ayrıca puanınızı, yorum sayınızı ve Google'ın gösterdiği en fazla 5 yorumu panelde görürsünüz.",
-    link: 'Platform bağlantıları hakkında',
+    google: 'Google için ayrıca puanınızı, yorum sayınızı ve Google’ın gösterdiği en fazla 5 yorumu panelde görürsünüz.',
+    link: 'Platform bağlantılarını inceleyin',
   },
   en: {
-    eyebrow: 'Platform links',
-    title: 'Send customers to the review page you choose',
-    lead: 'Manage your links on 10 review platforms from one place; Buaze checks them automatically every day. Reviews are written on each platform and stay there.',
+    title: 'Send customers to the right review page',
+    lead: 'Your links on 10 review platforms live in one place and are checked automatically every day. Reviews are written on each platform and stay there.',
     listLabel: 'Supported review platforms',
     google: 'For Google, the panel also shows your rating, review count and up to 5 reviews that Google returns.',
-    link: 'About platform links',
+    link: 'See platform links',
   },
 } as const;
 
 export default function HomePlatforms({ locale }: { locale: 'tr' | 'en' }) {
   const copy = COPY[locale];
   return (
-    <section id="platforms" className="rt-section rt-reveal" aria-labelledby="platforms-title">
+    <section id="platforms" className="rt-section" aria-labelledby="platforms-title">
       <div className="rt-container">
-        <div className="rt-promo-split">
-          <div className="rt-mini-head" style={{ gap: 20 }}>
-            <p className="rt-script rt-script--md">{copy.eyebrow}</p>
-            <h2 id="platforms-title" className="rt-t-h2">
+        <div className="rt-duo rt-duo--even">
+          <div className="rt-duo__text">
+            <h2 id="platforms-title" className="rt-t-h1">
               {copy.title}
             </h2>
             <p className="rt-t-lead">{copy.lead}</p>
-            <p className="rt-eyebrow">{copy.listLabel}</p>
-            <ul className="rt-chips rt-chips--sm" style={{ justifyContent: 'flex-start', margin: 0 }}>
+            <ul aria-label={copy.listLabel} className="rt-logo-list">
               {REVIEW_PLATFORMS.map((platform) => (
-                <li key={platform.key} className="rt-chip" style={{ gap: 10, paddingLeft: 10 }}>
-                  <PlatformLogo id={platform.logo} size={22} rounded={7} />
+                <li key={platform.key}>
+                  <PlatformLogo id={platform.logo} size={28} rounded={8} />
                   {platform.name}
                 </li>
               ))}
@@ -57,9 +52,7 @@ export default function HomePlatforms({ locale }: { locale: 'tr' | 'en' }) {
               {copy.link}
             </Link>
           </div>
-          <div className="rt-promo-split__media">
-            <ProductScene figure="platform-links" lang={locale} />
-          </div>
+          <ProductScene figure="platform-links" lang={locale} />
         </div>
       </div>
     </section>

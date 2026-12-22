@@ -442,11 +442,11 @@ Kullanıcı genellikle **sade ve anlaşılır** ister ve "scope creep yapma" kon
 - `public/favicon.svg` — graphite kart içinde beyaz ECG + lime nokta.
 
 ### Font
-- **Clash Display** (başlık) + **Inter** (metin) + **JetBrains Mono** (eyebrow / sayı / kod) — site geneli, owner + admin panelleri dahil (2026-11 kullanıcı kararı: seacon.gr tipografisi; Geist kaldırıldı). Hepsi `src/components/root/fonts.ts`'te, tüm kök düzenler `RootHtml` üzerinden kullanır (§52). Inter ve JetBrains Mono `latin-ext` ile yüklenir (Türkçe ğ/ş/İ; yalnız `latin` iken sistem fontuna düşüyordu).
+- **Clash Display** (başlık) + **Inter** (metin) + **JetBrains Mono** (eyebrow / sayı / kod) — site geneli, owner + admin panelleri dahil (2026-11 kullanıcı kararı: seacon.gr tipografisi; Geist kaldırıldı). Hepsi `src/components/root/fonts.ts`'te, tüm kök düzenler `RootHtml` üzerinden kullanır (§52). **Türkçe harfler (2026-12-22)**: Ğ ğ İ Ş ş ve ₺ Inter'in `latin` dosyasında yoktur; `src/fonts/inter-turkish/InterTurkish.woff2`'den gelir (OFL Inter'den kesilmiş 3,4 KB; `--font-inter` = önce o, sonra Google Inter). Eskiden bu altı harf için her sayfa 85 KB `latin-ext` ön yüklüyordu. JetBrains Mono ön yüklenmez, pazarlama sayfaları hiç kullanmaz.
 - **Clash Display lisansı (ITF Free Font License)**: kendi sitemizde ticari kullanım + kendi sunucumuzda barındırma serbest. **Yasak**: dosyaları değiştirmek (subset, format dönüşümü dahil), dağıtmak / herkese açık repoya koymak, fontu müşterilerin KENDİ içeriği için sunmak. Bu yüzden `src/fonts/clash-display/*.woff2` Fontshare'in resmi dosyalarıdır, bayt bayt (`next/font/local`, yalnız 500/600/700) ve repo private kalmalıdır.
 - **Menü fontları (OFL whitelist, 2026-12 §38.301)**: restoran menüleri yalnız OFL ailelerini kullanır — gövde Inter (`fonts.ts`), ad yazısı `src/components/menu/menu-fonts.ts`'teki Instrument Serif (normal + italik; `preload: false`, `latin` + `latin-ext`, seçenekler literal — `next/font` spread kabul etmez). Yeni tasarım başka bir aile isterse yalnız OFL aile buraya ve `MENU_FONT_VARIABLES`'a eklenir, yığın tasarımın `src/lib/menu-designs/<id>.ts` dosyasında yazılır ve `MENU_FONT_STACKS`'e girer. Menü kökü (`data-menu-root`) `--font-menu-heading`'i yazar ve `--font-heading`'i ona çevirir; menü bileşenlerinde gövde yazısı açıkça `var(--m-font-body)` kullanır (h1..h6 aksi halde ad yazısı yazı tipini alır). Clash Display menü kapsamına asla girmez (`tests/menu-fonts.test.ts`, `tests/menu-design.test.ts`). Müşterinin içeriği olan yeni bir yüzey (menü, indirilebilir görsel / PDF, müşteri markalı sayfa) eklerken Clash Display KULLANMA.
 - `globals.css` içinde `h1..h6` için CSS seçiciyle `--font-heading` + `font-weight: 500` + sıkı `letter-spacing: -0.025em` otomatik uygulanır (panelde 600, §49), body default Inter'dir.
-- Clash Display weights: 500, 600, 700 (italic yok → italik başlık sentetik). Space Grotesk weights: 400, 500, 700 (preload yok). Inter weights: 400, 500, 600, 700, 800. JetBrains Mono weights: 400, 500, 600.
+- Clash Display weights: 500, 600, 700 (italic yok → italik başlık sentetik). Yalnız 500 ön yüklenir; 600/700 aynı ailede ayrı `localFont` çağrısıdır, kullanan sayfa indirir. Pazarlamada başlık her yerde 500. Space Grotesk weights: 400, 500, 700 (preload yok). Inter weights: 400, 500, 600, 700, 800. JetBrains Mono weights: 400, 500, 600.
 - CSS variable'ları: `--font-heading` (Clash Display → Inter yedeği), `--font-menu-heading` (Space Grotesk), `--font-body` (Inter), `--font-mono` (JetBrains Mono).
 - **Pulse eyebrow pattern**: `.pulse-eyebrow` utility class — JetBrains Mono, 11px, tracking 0.18em, uppercase. Küçük kategori/label chip'leri için.
 
@@ -849,9 +849,11 @@ if (!quota.allowed) {
 
 `src/components/marketing/ContactFloat.tsx` — marketing surface'inde sticky lead-capture widget (chat-style bubble + inline form, `/contact` sayfasına gitmeden direkt `/api/contact` POST).
 
+**Yükleme (2026-12-22)**: `LazyContactFloat` düğmeyi sayfa açıldıktan sonra yükler; form (`ContactFloatForm`) ayrı parçadır ve yalnız düğmeye basılınca iner. İkisi ilk JavaScript'e girmez. Form bir kez açılınca sayfada kalır (`hidden`): kapatıp açınca yazılan durur, gönderilince boşalır. İnemezse (çevrimdışı, yeni sürüm) hata ekranı değil "iletişim sayfasından yazın" bağlantısı çıkar.
+
 **Mount koşulları:**
 - `src/app/[locale]/layout.tsx:240` — `[locale]/*` tree'sinin tüm sayfalarında mount edilir (marketing + dashboard); component kendi içinde gizleme kararını verir.
-- Component-içi gating — `auth/*`, `onboarding/*`, `dashboard/*` ve `/contact` (tam form zaten orada) path'lerinde **deterministik** gizli; ayrıca auth probe sonrası logged-in user'larda gizli. Sabit CTA şeridi silindiği için ofset mantığı (`buaze:sticky-cta-visibility`) da kaldırıldı; düğme bir kez nabız atar, "çevrimiçi" noktası yok. Telefonda (md altı) düğme sayfa yarım ekran kaydırılana kadar görünmez (hero'daki kayıt düğmesini kapatmasın); alt boşluk 16 px + güvenli alan (2026-11-29). Path-based dashboard gate kritik: async auth probe çözülene kadar (~50-200ms) baloncuk owner panelde flash etmez. **Homepage hariç değil** — ana conversion surface'ında baloncuk görünür.
+- Component-içi gating — `auth/*`, `onboarding/*`, `dashboard/*` ve `/contact` (tam form zaten orada) path'lerinde **deterministik** gizli; ayrıca auth probe sonrası logged-in user'larda gizli. Sabit CTA şeridi silindiği için ofset mantığı (`buaze:sticky-cta-visibility`) da kaldırıldı; nabız ve "çevrimiçi" noktası yok. Çerez kartı açıkken düğme gizli (`html[data-cookie-card]`, ikisi aynı köşede). Telefonda (md altı) düğme sayfa yarım ekran kaydırılana kadar görünmez (hero'daki kayıt düğmesini kapatmasın); alt boşluk 16 px + güvenli alan (2026-11-29). Path-based dashboard gate kritik: async auth probe çözülene kadar (~50-200ms) baloncuk owner panelde flash etmez. **Homepage hariç değil** — ana conversion surface'ında baloncuk görünür.
 
 **Bot guard parity:** `/contact` sayfasıyla aynı honeypot + dwell-time gate (`MIN_FILL_MS`).
 
@@ -1818,42 +1820,13 @@ Bunlar **kod ile yapılamaz**, Resend hesabında + DNS provider'da set edilmeli:
 
 ### 21.24 Favicon / icon asset envanteri
 
-Pulse temalı favicon her bağlamda doğru servis edilsin diye **3 statik dosya** + **layout metadata** birlikte çalışıyor:
+Üretim Coolify'dadır, `vercel.json` yönlendirmeleri orada çalışmaz: tarayıcıların istediği her simge gerçek dosyadır (`public/`).
 
-**Statik dosyalar** (`public/`):
-- `favicon.svg` — ana favicon (lime gradient bg + graphite ECG line + dot accent). Tüm modern tarayıcılar bunu kullanır.
-- `apple-touch-icon.svg` — iOS Safari "Add to Home Screen" + pinned tab. 180x180 viewBox.
-- `site.webmanifest` — PWA manifest (Android Chrome "Install App"). Background `#FFFFFF`, theme `#0A0A0A`.
-
-**Layout metadata** (`src/lib/root-metadata.ts` `siteIcons()` + `src/app/[locale]/layout.tsx`):
-```ts
-icons: {
-  icon: [{ url: s.faviconUrl || '/favicon.svg', type: 'image/svg+xml' }],
-  shortcut: s.faviconUrl || '/favicon.svg',
-  apple: '/apple-touch-icon.svg',
-},
-manifest: '/site.webmanifest',
-```
-
-`s.faviconUrl` — admin paneli `Site Settings`'ten kullanıcı override'ı. Boşsa default `/favicon.svg`.
-
-**Vercel rewrites** (`vercel.json`):
-Eski tarayıcı default isteklerini SVG'ye yönlendirir:
-- `/favicon.ico` → `/favicon.svg`
-- `/favicon.png` → `/favicon.svg`
-- `/apple-touch-icon.png` → `/apple-touch-icon.svg`
-- `/apple-touch-icon-precomposed.png` → `/apple-touch-icon.svg`
-- `/icon-192.png`, `/icon-512.png` → `/apple-touch-icon.svg`
-
-**Eski tarayıcı / third-party cache**:
-- Bazı siteler (DMARC dashboard'ları, social embeds) favicon'u kendi cache'lerinden çeker; Buaze tarafında değişiklik yapsan bile o cache 7-30 gün eski olabilir.
-- Hızlandırma: ilgili siteye favicon URL'i ile cache invalidation isteği yolla, ya da `?v=2` query string ekle.
-
-**JSON-LD logo URL'leri** (SEO yapısal veri):
-- `src/app/[locale]/layout.tsx:131` — Organization schema, `s.logoUrl || ${siteUrl}/favicon.svg`
-- `src/app/[locale]/blog/[slug]/page.tsx`, `about/page.tsx` — hardcoded `https://buaze.com/favicon.svg`. Site logo değişirse bu üçü de güncellenmeli.
-
-**OG image** (sosyal paylaşım) ayrı bir dosya: `src/app/opengraph-image.tsx` (1200x630 dynamic OG image). Favicon'dan farklı boyut/görsel kuralları.
+- `favicon.ico` (48 px), `favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180 px), `site.webmanifest`. Google arama sonucundaki simge için kare ve 48 px'in katı PNG/ICO gerekir; SVG tek başına yetmez.
+- `src/lib/root-metadata.ts` `siteIcons()` hepsini listeler (`?v=5`; simge değişince sayıyı artır). Admin → Site ayarları'ndaki favicon (`faviconUrl`) varsa onun yerine geçer.
+- Organization `logo` (`src/app/[locale]/layout.tsx`): `ImageObject`, `/icon-512.png` (112 px altı ve SVG logo Google'da kabul görmez).
+- Panelin kendi simgeleri ve manifesti ayrı (`/panel-*`, §66).
+- `next.config.ts` simge, manifest, `/images/*` ve `/platforms/*` için uzun önbellek başlığı verir.
 
 ### 21.25 Lint baseline & technical debt
 
@@ -2427,71 +2400,28 @@ Bütün mailler tek sade kalıpta: sıcak kırık beyaz zemin (`PULSE.canvas` #F
 
 Buaze yardım merkezi **hybrid** veri kaynağıyla çalışır: Prisma `HelpArticle` tablosu (admin tarafından eklenen makaleler) + `STATIC_HELP_ARTICLES` array (kod içine yazılı evergreen içerik). DB boşsa veya tablo henüz migration deploy görmemiş preview deploy'larında static array fallback olur — yardım sayfası asla çökmez.
 
-### 22.1 Mimari özet
+### 22.1 Mimari özet (2026-12-22)
 
 | Katman | Dosya | İçerik |
 |---|---|---|
-| Veri | `src/lib/help-articles.ts` | Static makale array'i + helper fonksiyonlar (`getStaticHelpArticles`, `getStaticHelpArticle`, `getStaticHelpCategoryCounts`, `getStaticPopularHelpArticles`, `searchStaticHelpArticles`) |
-| Taksonomi | `src/lib/help-categories.ts` | 8 kategori (slug, symbol, TR/EN title + desc) |
-| Public sayfalar | `src/app/[locale]/help/page.tsx`, `category/[slug]/page.tsx`, `[slug]/page.tsx`, `search/page.tsx` | Pulse: pure white + graphite + lime |
+| Veri | `src/lib/help-articles.ts` | `STATIC_HELP_ARTICLES`: her makale tek `pair(kategori, order, slug, { tr, en })` çağrısı, bu yüzden slug, kategori ve sıra iki dilde hiç ayrışmaz |
+| Taksonomi | `src/lib/help-categories.ts` | 7 kategori: getting-started, qr-codes, review-management, integrations, team-roles, billing, security-kvkk |
+| Sayfalar | `src/app/[locale]/help/` | index, `category/[slug]`, `[slug]`, `search` (istemcide eşleşir, noindex) |
+| Düz metin | `/tr/help/<slug>.md` | Makalenin Markdown kopyası (§67) |
 
-**8 kategori**: getting-started, qr-codes, review-management, integrations, team-roles, billing, api-webhook, security-kvkk.
+45 makale, TR + EN (90 kayıt).
 
-**Sayım**: Her kategoride 6 makale (orderlar 10/20/30/40/50/60), TR+EN = 12 entry/kategori, toplam **96 entry / 48 makale**.
+### 22.2 Makale gövdesi (`BodyInput`)
 
-### 22.2 `renderBody` helper inventory
+`lead`, `keyInsight?` ("Kısaca" kutusu), `sections[]` (`title`, `paragraphs?`, `items?`, `ordered?`), `policyNote?`, `checklist[]`, `faq[]`. Metinler düz yazıdır; yalnız iki işaret tanınır: `**kalın**` ve `[metin](/tr/help/slug)` (site içi yol ya da https). HTML yazılmaz, `renderBody` geri kalan her şeyi kaçışlar. Sayfa aynı yapıyı doğrudan çizer.
 
-`src/lib/help-articles.ts` içindeki `renderBody()` fonksiyonu makale gövdesini HTML'e dönüştürür. Desteklenen alanlar:
+### 22.3 Yeni makale ekleme
 
-```ts
-type BodyInput = {
-  lead: string;                    // ilk paragraf, HTML inline emphasis OK
-  keyInsight?: string;             // lead-after blockquote (tek vurgu cümlesi)
-  sections: BodySection[];         // 3-5 H2 bölümü
-  checklist: string[];             // 5-7 madde, eyleme dönük
-  faq: { q: string; a: string }[]; // 3-4 SSS
-  policyNote?: string;             // Google policy disclaimer (opsiyonel, blockquote)
-};
-
-type BodySection = {
-  title: string;         // H2
-  paragraphs?: string[]; // her biri <p>
-  items?: string[];      // <ul><li>
-  quote?: string;        // section sonunda blockquote
-};
-```
-
-**Inline HTML kabul edilenler** (helper string interpolation yapar, dış sanitize yok):
-- `<strong>`, `<em>` — vurgu
-- `<a href="..." target="_blank" rel="noopener noreferrer">` — internal/external link
-- `<code>` — teknik terim (henüz yaygın kullanılmıyor)
-
-**Render sırası**: `lead` → `keyInsight` → `sections` (her birinde quote) → `policyNote` → `Kontrol listesi / Checklist` → `SSS / FAQ`.
-
-**Tailwind prose styling** (`/help/[slug]/page.tsx`): `prose-blockquote:border-l-2 prose-blockquote:border-[#C6F24E]`, `prose-a:decoration-[#C6F24E]`, `prose-headings:text-[#0A0A0A]`. Tüm Pulse token'ları hazır.
-
-### 22.3 Yeni makale ekleme checklist
-
-1. Kategoriyi seç (`src/lib/help-categories.ts` kontrol)
-2. Slug seç:
-   - Kısa (3-5 kelime), kebab-case
-   - TR ve EN aynı slug — locale alanı ayrım yapar
-   - Mevcut slug'larla benzersiz
-3. `STATIC_HELP_ARTICLES` veya `MORE_ARTICLES` array'inin sonuna **TR + EN** olarak iki entry ekle
-4. `order` numarası kategorideki son order + 10 (genelde 60'tan devam)
-5. **Yapı tutarlılığı** (yeni makaleler için zorunlu, eski 40 makale retrofit edilebilir):
-   - `lead` 30-60 kelime
-   - `keyInsight` 1 cümle, lead'i destekler
-   - `sections` 3-5 adet, en az 1'inde `quote` veya inline `<strong>`/`<em>`
-   - `checklist` 5-7 madde
-   - `faq` 3-4 soru-cevap
-6. SEO meta:
-   - `title` 50-65 karakter
-   - `excerpt` 140-160 karakter (meta description)
-   - `searchTags` 5-8 düşük çakışmalı keyword
-7. Internal linking:
-   - İlgili makaleye `<a href="/{locale}/help/{slug}">` ile en az 1 link
-   - Locale prefix unutma (TR makalesi `/tr/...`, EN makalesi `/en/...`)
+1. `pair()` ile TR + EN; slug kısa ve kebab-case, `order` kategorideki son sıra + 10.
+2. Başlık okurun arayacağı cümle (≤ 60 karakter), `excerpt` 110–160 karakter. `lead` tek başına cevaptır.
+3. En az bir iç bağlantı; dil öneki doğru (`/tr/…`, `/en/…`). İlgili özellik sayfasına `related-guides.ts` ile bağla (§51).
+4. `HELP_ARTICLE_UPDATED`'a slug ve gün ekle. Var olan bir makalenin metni değişince de tarihi metinle birlikte değiştir: okur, site haritası ve yapılandırılmış veri aynı tarihi gösterir.
+5. Yalnız bugünkü ürünü anlat; özellik değişince makale aynı PR'da değişir.
 
 ### 22.4 Google policy uyumluluğu
 
@@ -2521,35 +2451,9 @@ Buaze akışı **review gating yapmaz**: yüksek puan platforma yönlendirilirke
 
 Yeni makale Google review akışıyla ilgili herhangi bir konuya değiniyorsa `policyNote` eklemeyi düşün.
 
-### 22.5 SEO inventory (mevcut durum)
+### 22.5 Yapılandırılmış veri
 
-**Page-level**:
-- `<title>` ve `description` her sayfada locale-aware (`generateMetadata`)
-- `alternates.canonical` doğru locale URL'i ile set
-- `alternates.languages.tr/en` hreflang tag'leri
-- `openGraph.type: 'article'` makale sayfasında
-- Pulse typography (Space Grotesk h1/h2, Inter body) tüm help sayfalarında
-
-**JSON-LD schema blokları**:
-- `/help` (index): `BreadcrumbList`
-- `/help/category/[slug]`: `BreadcrumbList` + `ItemList`
-- `/help/[slug]`: `Article` (headline, description, datePublished, inLanguage, image, author, publisher) + `BreadcrumbList` (4 seviye)
-
-**Article schema'da** `image` alanı `https://buaze.com/favicon.svg`'dir. İleride per-article OG image üretilirse buraya bağlanır.
-
-### 22.6 Retrofit roadmap (ileride)
-
-Eski 40 makale (orderlar 10/20/30/40/50) `keyInsight` ve section `quote` içermez. `renderBody` opsiyonel olarak ele aldığı için **sorunsuz çalışır**, ama yeni makalelerle tutarlılık için retrofit edilebilir.
-
-**Retrofit önceliği**:
-1. **Yüksek**: getting-started + review-management (en çok ziyaret edilen)
-2. **Orta**: qr-codes + integrations
-3. **Düşük**: api-webhook + security-kvkk (zaten teknik içerik, blockquote daha az gerekli)
-
-Retrofit yaparken:
-- `keyInsight` lead'i tekrarlamasın, onu sentez etsin
-- Section `quote` her bölümde gerekmez; sadece *en güçlü insight* taşıyan bölüme
-- Retrofit aynı PR'da tüm 40 makaleyi kapsamamalı — kategori bazlı parça parça gidilmeli
+Makale: `Article` (gerçek `dateModified`, `speakable`, paylaşım görseli) + soruları görünen `FAQPage` + `BreadcrumbList`; kategori ve index: `CollectionPage` + `ItemList`. Hepsi §35.6'daki ortak kuruculardan.
 
 ### 22.7 Pitfall — DB tablosu olmayan preview
 
@@ -3212,7 +3116,9 @@ Bundle README + user prompt: *"mobil uygulama değil responsive olacak sadece"*.
 | `instrumentation.ts` | `register()` runtime'a göre lazy import + `onRequestError = Sentry.captureRequestError` (Next 15 unhandled server error hook, SDK >= 8.28) |
 | `sentry.server.config.ts` | Server runtime init; DSN fallback `SENTRY_DSN || NEXT_PUBLIC_SENTRY_DSN`; `includeLocalVariables` yalnız production dışında açık (V8 inspector `Sensitive` sarmalayıcısını aşar, kart token'ı/anahtar sızabilir); `beforeSend`/`beforeSendTransaction` → `scrubSentryEvent`, `beforeSendLog: scrubSentryLog` zorunlu (`src/lib/billing/redact.ts`; edge config da aynı scrubber'ları kullanır) |
 | `sentry.edge.config.ts` | Edge runtime init; DSN fallback `SENTRY_DSN || NEXT_PUBLIC_SENTRY_DSN` |
-| `instrumentation-client.ts` | Browser init + `Sentry.replayIntegration()` + `onRouterTransitionStart` |
+| `instrumentation-client.ts` | İnce giriş (2026-12-22): SDK ilk JavaScript'te yok. Panellerde (`/admin`, `/[locale]/dashboard`) hemen, diğer sayfalarda sayfa yüklendikten sonra boşta yüklenir; o ana kadarki en çok 10 hata biriktirilip gönderilir. `onRouterTransitionStart` burada |
+| `src/lib/sentry-browser.ts` | Tarayıcı `Sentry.init` + replay (yalnız hatada) + eklenti gürültüsü filtreleri |
+| `src/lib/sentry-loader.ts` | `loadSentry()` (tek sefer), `runningSentry()`; `error-boundary.ts` bunu kullanır. İstemci bileşeninde `@sentry/nextjs`'i doğrudan import etme: ~80 KB'ı her sayfaya geri getirir |
 | `src/app/global-error.tsx` | Branded safe-mode uncaught boundary; `reportBoundaryError('global-error-boundary', error)` + retry/home CTA |
 | `next.config.ts` | Koşulsuz `withSentryConfig` wrap; auth token yoksa source-map upload silently skip |
 
@@ -3706,6 +3612,10 @@ Repo kökündeki `scripts/` (+ `prisma/` altındaki seed) — bir kerelik veya p
 | `scripts/seed-mail-templates.ts` | `DATABASE_URL=... npx tsx scripts/seed-mail-templates.ts` | 44 row mail template upsert (22 template × 2 locale, §21.26). Idempotent. Operator "kod default'larına dön" istediğinde de çalıştırılır. |
 | `scripts/seed-legal-documents.ts` | `DATABASE_URL=... npx tsx scripts/seed-legal-documents.ts` | KVKK / Terms / Cookie metinlerini DB'ye seed eder. Idempotent. |
 | `scripts/backfill-feedback-reply-source.ts` | `DATABASE_URL=... npx tsx scripts/backfill-feedback-reply-source.ts` | `FeedbackReply.source` NULL satırlarını `'manual'` ile doldurur. Tek seferlik, idempotent (§21.20). |
+| `scripts/generate-public-routes.mjs` | derlemede otomatik; yeni sayfa eklenince elle | Site haritasının sayfa listesi (§35.12.3) |
+| `scripts/generate-page-facts.mjs` | `node scripts/generate-page-facts.mjs` | Her sayfanın gerçek değişiklik tarihi (git) ve görselleri → `src/lib/seo/page-dates|page-images.generated.json` (§67). Sayfa metni değişince, commit'ten önce |
+| `scripts/generate-og-images.mjs` | `node scripts/generate-og-images.mjs http://localhost:3000 [--only=pricing,faq]` | Sayfa başına paylaşım görseli (§67). H1 ya da görsel değişince |
+| `scripts/marketing-images/` | README'sine bak | Pazarlama görsellerini Blender'da üretir (§62) |
 | `prisma/seed-case-studies.ts` | `DATABASE_URL=... npx tsx prisma/seed-case-studies.ts` | Marketing case-study içeriği seed eder. Idempotent. |
 
 **Yeni script eklerken:**
@@ -3797,6 +3707,7 @@ Detaylı bağlam için `git log` + PR referansı. Bu tablo sadece "neyin silindi
 | 2026-05-02 | — | Auth flow paralelize — login + Google sign-in 4-tetik `Promise.all` (reCAPTCHA + rate-limit IP/email + findUnique). bcrypt sequential intact. |
 | 2026-11-26 | §38.270 | "Ritim" pazarlama tasarımı: `MobileBottomNav`, `heroes/HeroStage`, `heroes/hero-helpers` (+ `tests/hero-helpers.test.ts`), `three/FooterPulseHorizon`, `home/SectionHeader`. Geri eklenmez; yeni pazarlama bileşeni `ritim/` sınıflarıyla yazılır (§62). |
 | 2026-11-29 | §38.282 | Ölü kod: `src/proxy.ts` (Next 15 okumuyor, `middleware.ts` asıl), `src/lib/anim/*` (+2 test), `src/lib/scaffolding.ts` (`buildReplyTemplate` artık doğrudan `@/lib/reply-template`), `analytics-weekly-trend.ts` (+test), `PulseRangeToggle`, `ComparisonLayout`, `RtVTabs`, `/api/help/articles` (çağıran yok), kökteki boş `0` dosyası, ~55 hiç kullanılmayan export, ritim.css'te ~170 satır paket sınıfı, globals.css'te `accordion-body`, `bz-btn-warn`, `bz-elev-2`, `bz-row-flash`, `bz-touch-target`, `pulse-card-hover`, `pl/pr-safe`. Geri eklenmez. |
+| 2026-12-22 | §38.309 | Pazarlama tasarımı yenilendi: `commercial/{PageHero,SectionHeader,CtaBand,PlatformChips}` + `styles.ts`, `FaqAccordion`, `authorInitials`, `Scribble`, `rt-eyebrow`, `rt-script`, `rt-badge*`, `rt-sheet`, `rt-split-hero`, gradyan ve gölge değişkenleri (40 kullanılmayan `--rt-*`), globals.css'teki `.pulse-blog-*` kuralları (admin önizlemesi `src/components/admin/blog-preview.css`'e taşındı), `public/apple-touch-icon.svg`, 45 Unsplash fotoğrafı (`public/images/site/`). Geri eklenmez; yeni pazarlama bloğu `ritim/blocks.tsx` ile yazılır (§62). |
 | 2026-11-20 | §38.260 | Eski menü oluşturucu bileşenleri (Menu Studio ile değiştirildi): `_components/BulkAddModal`, `CategoryMenu`, `CategoryModal`, `CategoryNav`, `ItemEditorModal`, `ItemList`, `MenuDesignModal` (kaydet-tıklayınca görünüm; yerine yerel taslak + Uygula), `MenuItemRow`, `MenuLivePreview`, `MenuSetupWizard`, `MenuShareModal`, `MenuStatusBar`, `SortableCategoryRow`, `SwitchRow`, `menu-copy.ts` (`buildMenuCopy`; yerine `menu-i18n.ts`), `useMenuBuilder.ts` (yerine `data/*`); `menu-ui.ts` `MENU_INPUT_CLASS`, `MENU_LABEL_CLASS`, `copyText`. Geri eklenmez; yeni menü yüzeyi §12.1 klasör yapısına girer. |
 | 2026-11-14 | §38.254 | Pazarlama sitesi yeniden yazımı: `src/components/animations/` (tümü), `HomeHero`, `HomeIndustryTabs`, `MarqueeRow`, `StickyCtaBar`, `WatchDemoButton`, `FooterLiveTicker`, `PulseIllustrations`, `PricingFaq`, hero varyantları, `/blog/google-2026`, 13 yardım makalesi + api-webhook kategorisi (308 yönlendirmeli), `framer-motion` paketi, 30 kullanılmayan çeviri anahtarı (google_compliance_*, siteDescription), ölü CSS (marquee, faq/scb/bzEchoSweep keyframe'leri, brand-ink/paper token'ları). Geri eklemek için kullanıcı talebi gerekir. |
 | 2026-10-09 | §38.241 | Müşteri kampanya maili özelliği tamamen kaldırıldı — owner `/dashboard/campaigns` + admin `/admin/campaign-approvals` + `/admin/customer-campaign-templates` + `/admin/notifications` (yalnız kampanya olaylarını taşıyordu) + tüm `/api/customer-campaigns/*`, `/api/admin/campaigns/*`, `/api/admin/customer-campaign-templates/*`, `/api/admin/notifications/*` + 3 mail template + sender + ops alert + `admin-notifications.ts` + `legal/iys.ts` + `/features/campaigns` pazarlama sayfası + `campaignsEnabled` şalteri + rbac `campaigns` kaynağı. **Korunan**: `/api/customers/unsubscribe` (gönderilmiş maillerdeki link, KVKK/ETK) + `customer-unsubscribe-token.ts`; Prisma modelleri/kolonları (veri kaybı yok, DEPRECATED yorumlu); `/admin/campaigns` (QR baskı kampanyası, mail değil); bülten (`/admin/newsletters/campaigns`). Geri eklemek için kullanıcı açık talebi gerekir. |
@@ -3833,11 +3744,9 @@ Detaylı bağlam için `git log` + PR referansı. Bu tablo sadece "neyin silindi
 
 Yeni auth-y path eklediysen disallow'a ekle (örn. `/tr/yeni-auth-flow`).
 
-### 35.3 llms.txt — manual refresh stamp
+### 35.3 llms.txt ve diğer yapay zekâ yüzeyleri
 
-`public/llms.txt` AI crawler'lar için ürün özeti. **Discovery linkleri** (sitemap, RSS, security.txt) + indexable surface envanteri + **`Last updated:` tarih stamp'i** taşır.
-
-**Yap:** Major public surface değişikliği yaparken (yeni sektör landing, yeni marketing sayfa kategorisi) `Last updated: YYYY-MM-DD` satırını **bugünün tarihiyle** güncelle. Tek tek sayfa ekleme için zorunlu değil — sitemap zaten otomatik.
+`/llms.txt` koddan üretilir (`src/app/llms.txt/route.ts`, `src/lib/seo/llms-txt.ts`; fiyatlar veritabanından, saatlik + paket kaydında yenilenir). Tam metin sürümü, Markdown kopyaları, sözlük ve kuralları §67'de. Yeni sayfa ya da özellik eklenince `llms-txt.ts`'teki bağlantı listesini güncelle.
 
 ### 35.4 RSS feed
 
@@ -3851,38 +3760,16 @@ Yeni auth-y path eklediysen disallow'a ekle (örn. `/tr/yeni-auth-flow`).
 
 **Yap:** 2027-04 civarında dosyayı düzenle, `Expires` 1 yıl ileri (2028-05-01) yap. Takvim hatırlatması.
 
-### 35.6 JSON-LD coverage (PR #264)
+### 35.6 Yapılandırılmış veri (2026-12-22, güncel)
 
-Tüm public sayfalar `application/ld+json` script bloğu taşır. Coverage matrisi:
+Her pazarlama sayfası tek bir `@graph` basar; düğümler sayfada görünen dizilerden üretilir, elle ikinci kez yazılmaz.
 
-| Sayfa türü | Schema | Yer |
-|---|---|---|
-| Home (`page.tsx`) | Organization + SoftwareApp + WebSite (root) + Service + FAQPage (page-level `@graph`, AEO 5 SSS, 2026-05) | root layout + `[locale]/page.tsx` |
-| Marketing core (about, contact, faq, pricing, press, roi, how-it-works) | WebPage + (FAQ varsa) FAQPage | per-page inline |
-| Google compliance (`/google-compliance`) | FAQPage (6 SSS, locale-aware) | per-page inline (PR-C, 2026-05) |
-| Blog (`blog/[slug]`) | Article + BreadcrumbList | per-page inline |
-| Case study list + `case-study/[slug]` + pizza-locale | Article + BreadcrumbList | per-page inline |
-| Customer stories list + `customer-stories/[slug]` | ItemList / Article + BreadcrumbList | per-page inline |
-| Help (`help`, `category/[slug]`, `[slug]`) | BreadcrumbList + ItemList / Article | per-page inline |
-| Solutions sector pages (15 sektör) | BreadcrumbList + Service + (FAQ) FAQPage | `src/lib/solution-schema.ts` (shared helper) |
-| Solutions/qr-generator | WebApplication + BreadcrumbList | inline |
-| Features (list) + features/pulse-ai | ItemList / SoftwareApplication + BreadcrumbList | per-page inline |
-| Integrations | ItemList + BreadcrumbList | per-page inline |
-| Legal (kvkk, gizlilik, terms vb.) | — (yok, gerek yok) | — |
+- **Kurucular**: `src/lib/seo/page.ts` (`buildPageGraph`, `breadcrumbNode`, `faqNode`, `howToNode`, `itemListNode`, `pageUrl`, `pageDate`), özellik sayfaları `feature-schema.ts`, sektörler `src/lib/solution-schema.ts`, hukuki metinler `legal-route.tsx`.
+- **WebPage**: ad, açıklama, `inLanguage`, `dateModified` (gerçek değişiklik tarihi, `page-dates.generated.json`), `primaryImageOfPage`, `isPartOf` / `about` yalnız `@id` ile kök Organization ve WebSite'a bağlanır, `speakable` (H1 + giriş ya da kısa cevap).
+- **Sayfaya göre**: ana sayfa Service + FAQPage; özellik Service + HowTo (görünür adımlar) + FAQPage; sektör Service + FAQPage; Nasıl çalışır HowTo; blog BlogPosting; yardım Article / CollectionPage; sözlük DefinedTermSet; liste sayfaları ItemList; fiyat Offer (`unitText`, işletme başına).
+- Basım: `jsonLdString()` (§37.6).
 
-**Pattern**: per-page inline `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />`. Shared helper YAPILMADI — breadcrumb 9+ yerde tekrarlandı ama her birinde label + position farklı; CLAUDE.md §7 disiplini.
-
-**Yap:** Yeni public sayfa eklerken page tipine göre uygun schema seç:
-- İçerik sayfası → `Article` veya `WebPage`
-- Liste sayfası → `ItemList`
-- Ürün/özellik → `SoftwareApplication`
-- Servis/sektör → `Service` (mevcut `solution-schema.ts` helper'ını kullan)
-- Hep birlikte → `BreadcrumbList` (3+ derinlik için canonical hierarchy göster)
-
-**Yapma:**
-- AggregateRating ekleme (gerçek review verisi olmadan FAKE; Google policy ihlali)
-- Review schema fake müşteri yorumlarıyla doldurma (aynı sebep)
-- Çok detaylı `Person`, `Place`, `Event` schema'ları — basit tutun, Google rich result eşleşmiyorsa katma değer yok
+**Yapma**: SoftwareApplication, AggregateRating, Review (gerçek puan verisi yok); görünmeyen adım için HowTo; `dateModified`'ı derleme anıyla doldurma.
 
 ### 35.7 Dokunulmayan / out-of-scope
 
@@ -4030,21 +3917,9 @@ gibi slug birleşimleri için de geçerli.
 
 Ek: varsayılan hero (`HeroCinematic`) artık doğrudan import edilir (lazy boundary H1'i HTML'in sonuna, `<div hidden>` içine atıyordu); blog/yardım dinamik rotalarına `generateStaticParams` (ISR); sitemap yönlendirilen blog slug'larını ve test/az ürünlü menüleri (`src/lib/seo/indexable-menu.ts`, aynı kural menü sayfasında `noindex`) dışarıda bırakır; blog çiftleri sitemap'te hreflang taşır.
 
-#### 35.12.2 `/[locale]/legal/` segment'i YOK
+#### 35.12.2 Hukuki sayfaların adresleri
 
-`src/app/[locale]/` altında **`legal/` dizini yok**; public hukuki sayfalar
-kısa slug kullanır: `/kvkk` (`kvkk-aydinlatma` doc), `/cookie`
-(`cerez-politikasi` doc), `/ticari-ileti`, `/gizlilik`, `/privacy`, `/terms`.
-
-Buna rağmen 6 canlı link `/legal/...` gösteriyordu ve 404 dönüyordu:
-- `CookieConsentBanner.tsx` → `/legal/cerez-politikasi` (root layout'ta mount
-  edildiği için **sitedeki her sayfada** kırık link)
-- `RegisterForm.tsx` ×4 → `/legal/kvkk-aydinlatma`, `/legal/ticari-ileti`
-
-Hepsi kısa slug'a çevrildi + `next.config.ts`'e 3 adet 301 eklendi (indekste
-kalmış URL'ler için). Kanonik public hukuki route mapping (`src/app/[locale]/`):
-`/kvkk` → `kvkk-aydinlatma` (TR), `/privacy` → `gizlilik-politikasi` (EN),
-`/ticari-ileti` → `ticari-ileti` (TR/EN aynı slug), `/cookie` → `cerez-politikasi`.
+`src/app/[locale]/` altında `legal/` dizini yoktur; her metnin kısa bir adresi vardır. Tek liste `src/lib/legal/public-pages.ts` (`LEGAL_PUBLIC_PAGES`: anahtar, TR / EN slug, grup): rotalar, metinlerin sonundaki "diğer metinler" dizini, metin içi bağlantılar (`legalLinkHref`) ve admin kaydından sonraki yenileme bunu okur. Sayfalar `src/components/marketing/legal-route.tsx` ile üretilir. Eski `/legal/...` adresleri `next.config.ts`'te 301. Yeni metin eklerken listeye satır + `page.tsx`; `tests/page-facts.test.ts` eşleşmeyi doğrular.
 
 
 ## 36. useUrlFilter Hook (Phase 11.13)
@@ -4790,6 +4665,8 @@ GitHub PR referansı.
 - **Chat prompt history (Stage 225)**: 2026-12-21 kullanıcı: *"evet üst şeridi de düzelt ve maine gönder ayrıca tüm her yeri admin panel dahil kontrolünü yap ve en iyi şekilde düzenle bağla vs."*. Yorum: "her yer" = modül / paket durumunu gösteren tüm owner + admin yüzeyleri ve mailler; "bağla" = admin'de şalterle sahibin paketi arasındaki ilişkiyi göstermek. Disipline override yok.
 - §38.308 — Stage 226 (`claude/sleepy-thompson-v8uavv` → main) Stage 225'te kalan üç madde. (i) **Sabitleme**: göç `20261222090000_restaurant_module_overrides` (`restaurants.module_overrides JSONB NULL`, yalnız ekleme), `src/lib/module-overrides.ts` (saf: oku / sabitle / kaldır, `switchesWithOverrides`, `modulesPinnedOn`, `pinnedOnCounts`, `modulesClosingOn`), `applyModuleSwitchesInTx` sabitsiz işletmelere tek `updateMany`, sabitlilere tek tek yazar; admin tekil uç ve toplu işlem değiştirdiği modülü sabitler, tekil uçta `unpin` + `planModuleKeysFor`; admin şalter kartında "Elle sabitlendi · Paket yeniden uygulanınca değişmez · Pakete döndür", çelişki notu sabitte gizli; Modüller sayfasında sabitlenmiş "Kullanılıyor" modül geçici sayılmaz (`switchCoverage.pinnedOn`); admin metinleri (işletme, üye, paket formu) "sabitlenen şalterler korunur". Not: bu değişiklikten önce elle açılan şalterler sabit değildir (veri göçü yok); kalıcı olsun istenirse admin'de bir kez kapatıp açmak sabitler. (ii) **Dönüşüm cümlesi**: `afterLapseSentence` modülleri alır (veri yoksa eski metin birebir); panel deneme şeridi (`lapseModules`), dönem sonu hatırlatması, yenileme maili (`RenewalContext.user.lapseModules`) ve deneme sonu maili (`closingModules`, fiyat tablosu süzülür, "açık modülleriniz deneme sonuna kadar açık kalır"); sabitlenen Google dışı platformlar varsa "yalnız Google" yazılmaz. (iii) **Plan seçici**: `planFit` Genel'i (freeBase) modül yöneten sayar, açık modüllerden paket + korunan ek modül + sabit dışındakileri adıyla ya da kullanım sayısıyla söyler. Doğrulama: tsc 0, eslint 0, 2852 test (`tests/module-overrides.test.ts` 7), yerel PostgreSQL + `next dev`: admin uç noktasıyla sabitle → paket uygula (sabit korundu, sabitsiz menü kapandı) → "Pakete döndür" (Genel → kapalı), admin kartı tarayıcıda, konsol hatası yok. **Disipline**: modül şalterini toplu yazan yeni kod `applyModuleSwitchesInTx`'ten geçer (sabitleri korur); sahibe "kapanır" diyen metin `modulesClosingOn` ile hesaplar.
 - **Chat prompt history (Stage 226)**: 2026-12-22 kullanıcı: *"kalan üçünü de önerdiğin gibi yap ve maine gönder"*. Yorum: üç madde (sessiz üzerine yazma, sabit modül listeli deneme metinleri, plan seçicide Genel uyarısı) için seçilen çözüm sabitleme + "Pakete döndür", gerçek kapanacak modül listesi ve `planFit` genişletmesi. Disipline override yok.
+- §38.309 — Stage 227 (`claude/relaxed-galileo-ienxyi` → main) Pazarlama sitesinin yeni tasarımı, kendi görselleri ve arama / cevap motoru altyapısı (§62, §67). (i) **Tasarım**: ana sayfa, 10 özellik, 6 sektör ve 2 araç sayfası, ticari ve şirket sayfaları, blog, yardım, 18 hukuki metin, 404 / hata sayfaları, giriş / kayıt / şifre / davet / onboarding ve `/hesap` ortak bloklarla (`ritim/blocks.tsx`, `auth-ui.tsx`, `legal-route.tsx`) yeniden çizildi; üst menü, alt bilgi, çerez kartı, sohbet formu, paket kartları, karşılaştırma tablosu yenilendi. Silinenler §34.5. (ii) **Görseller**: 45 stok fotoğraf yerine Blender'da üretilen 31 kare (20'si İngilizce ayrı): gerçek QR kartı, telefon ekranı, çıkartma ve maketler, örnek veriyle; betikler `scripts/marketing-images/`; blog kapakları göç `20261222150000_blog_covers` ile bu sete geçti (yalnız seed / Unsplash kapakları). (iii) **SEO**: tek metadata kurucusu, `@graph`, gerçek `lastmod`, site haritasında görseller, 41 sayfanın iki dilde kendi paylaşım görseli, gerçek PNG / ICO simgeler, 18 hukuki metnin adresi tek listeden, eski blog çiftlerine hreflang, yönlendirilen yazı hiçbir listede yok, dil öneksiz adresler (`/sozluk`, `/sss`, `/yardim`…). (iv) **GEO / AEO**: sözlük (26 terim), `/llms-full.txt` (TR + EN), blog ve yardım makalelerinin `.md` kopyası, soru başlığı + 40–60 kelimelik cevap, konu bağları (`related-guides.ts`), iki yeni yardım makalesi. (v) **Hız**: Sentry sayfadan sonra yüklenir, Inter'in altı Türkçe harfi 3,4 KB'lık ayrı dosyadan (85 KB `latin-ext` ön yüklemesi yok), Tailwind yalnız `src/` tarar, sohbet formu ayrı parça. (vi) **Yayın öncesi bağımsız inceleme** (giriş akışları, arama altyapısı, metin doğruluğu) bulguları düzeltildi: çerez kartı formları kapatıyordu, sohbet formu kapanınca metin siliniyordu, `.md` kopyaları yazı kaydedilince yenilenmiyordu, veritabanı hatası boş RSS / site haritası olarak önbelleğe alınıyordu, hukuki sayfa tarihleri sığ klondan geliyordu. **Geri dönüş notu**: blog kapağı göçü yeni görselleri gösterir; eski imaja dönülürse kapaklar kırılır, önce `blog_posts.cover_image` eski değerine alınmalı. **Disipline**: §62 ve §67 "Yapma" listeleri; önbellekli sayfada veritabanı hatası yutulmaz (§40.6); görsel ve paylaşım görseli dosyası elle eklenmez, üreticisi çalıştırılır (`tests/page-facts.test.ts`).
+- **Chat prompt history (Stage 227)**: 2026-12-22 kullanıcı: *"Sitenin estetikliğini artır her sayfayı ve teknik seoyu üsr seviye yap geo aeo cs.. ve maine gönder"*; ara mesaj *"Görselleri dalan daha iyi oluştur kötü olanları  da"*; *"Devam edebilirsin limit yenilendi"*. Yorum: "site" = pazarlama sitesi ile giriş, hukuki ve müşteri hesabı sayfaları (panel §63 kapsam dışı); "görselleri daha iyi oluştur" = stok fotoğrafların tamamı ve kendi içinde zayıf kalan kareler yeniden üretildi. **Disipline override**: §62'nin Stage 188 / 196 düzeni ("Ritim" ölçüleri, büyük harf / mono eyebrow, `rt-script` vurgusu, Unsplash fotoğrafları) ve §50'deki /integrations hero sahnesinin yeri kullanıcı isteğiyle değişti; Pulse renkleri ve Clash Display + Inter korundu.
 - **Chat prompt history (Stage 216)**: 2026-12-14 kullanıcı: *"birden fazla işletmesi olanlar da Genel'de kalsın ve maine gönded"*. Yorum: mevcut işletmelerin hepsi açık ve ücretsiz kalır (QR kodları bozulmasın diye hiçbiri duraklatılmaz); yeni işletme ve modül ödemeleri işletme başı kuralla tüm işletmeleri kapsar. **Disipline override**: Stage 210 / 215'teki "birden çok işletmede panel kapanır" kuralı kullanıcı kararıyla kalktı.
 - **Chat prompt history (Stage 214)**: 2026-12-02 kullanıcı: *"sitedeki tüm marketing sayfalarını google ve google politikalar ile AI uyumlu yap taramada vs. üst sayfalarda çıkart ve gönder gerekenleri maine"*; ara mesaj *"devam et extra mod ile"*. Yorum: üst sıra garanti edilemez; teknik engeller kaldırıldı, Bing/Yandex'e IndexNow eklendi, Google için Search Console adımları kullanıcıya söylendi.
 - **Chat prompt history (Stage 211)**: 2026-12-02 kullanıcı: *"ayrıca firma başı 500 TL olsun paketlerde her ekstra firma da ve modülleri paralı yap ayrıca marketing stratejisi yaprarak ailerle lütfen buna göre yap ve üye oolmasını sağla deneme de verebilirsin. Ek olarak owner panele google işletme profili diye bir alan olsun orda da google yorumları ve AI ile google işletme sğlığı adı altında kontrol edilsin analiz olsun"*; ara mesajlar *"modüllere ücret yaz daha mantıklı ve dashboardda da göster orda da üyelik almak için modüller ücretli olduğu ve alabildiğini görsün 14 gün ücretsin denemeden sonra"*, *"her şeyi maine gönder her şeyi yaptıysan"*, *"tamam her şeyi bitir lütfen en iyi şekilde dediğim kurguyu da yap"*. Yorum: "firma başı 500 TL" = ek işletme fiyatı (paket fiyatları aynı kaldı); "modülleri paralı yap" = paket dışı modüllerin aylık satışı (paketler modüllerini içermeye devam eder); modül fiyatlarını kullanıcı vermediği için önerildi (sadakat 299, Pulse AI 249, AI analitik 199, anket / menü 149, platformlar 99 TL) ve admin'den değişir. **Disipline override**: Stage 210'daki ek işletme fiyatı (249/199 TL) ve "tavanlar bir üst pakete yaklaşır" kuralı kalktı; §5.1.2'deki "Places verisini AI'a gönderme" çizgisi yalnız boolean profil eksiklerine izin verecek şekilde netleşti (puan, sayı, metin hâlâ gönderilmez).
@@ -5207,6 +5084,14 @@ origin always fresh.
 - Owner save endpoint marketing copy etkiliyorsa
   `revalidatePath(`/<surface>`)` çağır
 - `marketing-revalidate.ts` helper: `revalidateBlog`, `revalidateLegalDocument`
+- Dinamik bir **route handler**'ı (`/md/[locale]/[section]/[slug]` gibi) yenilerken tür
+  `'layout'` olmalı: handler'lar `/page` etiketi taşımaz, `'page'` sessizce hiçbir şeyi yenilemez.
+- Bir özellik / sektör sayfasının altındaki rehber listesi de blogdan gelir; `revalidateBlog`
+  bu sayfaları da yeniler.
+
+**Önbellekli sayfada DB hatası yutulmaz** (2026-12-22): `revalidate` kullanan sayfa, akış,
+site haritası ya da metin dosyası sorgu hatasını yakalayıp boş içerik / 404 dönerse o yanıt
+bir saat önbellekte kalır. Hatayı fırlat; Next son iyi kopyayı gösterir ve yeniden dener.
 
 ### §40.7 HANDOFF migration disipline (Stages 32-41)
 
@@ -5542,13 +5427,14 @@ Yeni session bir kural belirlediyse, hangi §'ye gider:
 | Alt işleyiciler / barındırma / AI sağlayıcısı tek liste, yasal metin yer tutucuları | §59 |
 | Sadakat kartı (damga / puan), kasa ekranı, müşteri kartı sayfaları | §60 |
 | Buaze müşteri hesabı (/hesap), işletmenin müşteri paneli (/l portalı), sadakat sözleşmeleri, NFC | §61 |
-| Pazarlama sitesi tasarımı ("Ritim" düzeni + Pulse renk/font: tokenlar, rt- bileşenleri, şablonlar, medya/video yuvaları) | §62 |
+| Pazarlama sitesi tasarımı (rt- blokları, görsel seti, şablonlar, yasaklar) | §62 |
 | Panel tasarımı ("Pano": pn-* tokenları, Plus Jakarta Sans, etiketli sol menü + hap sekmeler, arama paleti, sihirbaz kiti, bz-* yeniden tanımı, güvenlik ağı, koruma testi, skill) | §63 |
 | Panel ve müşteri sayfalarının renk paleti (siyah + Pulse lime, kontrast kuralı, müşteri renkleri; mor ve Fintora yeşili geri alındı) | §64 |
 | Herkese açık menü tasarımları (tasarım kataloğu, yeni tasarım ekleme, Mavi) | §12.2 |
 | Next 15.5'in içinde gelen React'teki hidrasyon hatası (#418) ve derleme zamanı düzeltmesi | §65 |
 | QR noktası raporu, panel telefon bildirimleri (Web Push), masa kartı / çıkartma / Wi-Fi baskı kiti, yakındaki işletmeler karşılaştırması | §66 |
 | Fotoğraftan menü (menü fotoğrafı / PDF okuma, kurulum ve yapıştırma akışına bağlantı) | §12.1 "Fotoğraftan menü" |
+| Arama ve cevap motorları: llms-full, Markdown kopyaları, sözlük, sayfa tarihleri, paylaşım görselleri, başlık/açıklama sınırları (SEO + GEO + AEO) | §67 |
 
 Yeni konu ortaya çıkarsa yeni `## §X` ekle; ama önce `grep -n "^## " CLAUDE.md` ile mevcut §-lere baktıktan sonra (overlap riski).
 
@@ -6258,7 +6144,7 @@ Kategoriler (`ReplyRiskKind`): `threat`, `hate`, `profanity` (§47 sözlüğü +
 
 ## §50 — three.js dekoratif sahneler (kanonik, 2026-11, Stage 172)
 
-> **2026-11-26 (§62):** "Ritim" tasarımıyla alt bilgi bandı (`FooterPulseHorizon`) ve ana sayfadaki yörünge kaldırıldı; yalnız /integrations hero'sundaki `platform-orbit` duruyor. `pulse-field` sahnesi ve ECG yardımcıları 2026-11-29'da silindi; `three` paketi yalnız `platform-orbit` için duruyor.
+> **2026-11-26 (§62):** "Ritim" tasarımıyla alt bilgi bandı (`FooterPulseHorizon`) ve ana sayfadaki yörünge kaldırıldı; yalnız /integrations hero'sundaki `platform-orbit` duruyor. `pulse-field` sahnesi ve ECG yardımcıları 2026-11-29'da silindi; `three` paketi yalnız `platform-orbit` için duruyor. **2026-12-22**: yörünge /integrations'ta hero'dan "Bağlantılar nasıl çalışır" panelinin yanına taşındı (hero artık fotoğraf).
 
 Pazarlama sitesinde yalnız iki sahne vardı: `pulse-field` (alt bilgi üst bandı, her sayfada, `FooterPulseHorizon`) ve `platform-orbit` (ana sayfa platform bölümü koyu tema + /integrations hero açık tema yalnız masaüstü, `PlatformOrbitStage`). Kod `src/components/marketing/three/` altında.
 
@@ -6284,22 +6170,21 @@ Pazarlama sitesi (alt bilgi, menü, ana sayfa, özellik, sektör, ticari, şirke
 - **Pulse AI:** "taslak, siz onaylamadan gönderilmez". Google yanıtı yalnız "Google erişim onayına bağlı" diye anılır. Yorum içe aktarma iddiası yok (Buaze yalnız bağlantı yönetir, bağlantıları her gün kontrol eder).
 - **Türkçe:** resmi "siz", cümle düzeni doğal, başlık sonunda nokta yok, H1 anahtar kelimeyle başlar.
 
-**Sayfa düzenleri:**
-> **2026-11-26:** aşağıdaki alt bilgi / menü / ana sayfa / şablon düzenleri "Ritim" tasarımıyla değişti; güncel düzen §62 ve `docs/design/MARKETING_DESIGN.md`. İçerik kuralları (D1, D2, rakam, iletişim, sağlayıcı) aynen geçerli.
-- **Alt bilgi** (eski; §62) (`MarketingFooter.tsx`, sunucu bileşeni, `id="site-footer"`): FooterPulseHorizon bandı (logo) → marka satırı + aylık "Pulse bülteni" kartı (onay kutusu boş gelir) → tek `<nav>` site haritası (gizli h2, h3 sütunlar, sektörler `RELATED_SOLUTIONS_LIST`'ten) → alt şerit: `<address>` (getCompanyFacts), hukuk bağlantıları, "Çerez tercihleri" düğmesi, taranabilir dil bağlantısı. Mobil alt boşluğu alt bilgi verir; MobileBottomNav'da ara boşluk yok.
+**Sayfa düzenleri:** sıra ve bloklar §62 ile `docs/design/MARKETING_DESIGN.md` §4'te. Aşağıdakiler davranış kurallarıdır.
+- **Alt bilgi** (`MarketingFooter.tsx`, sunucu bileşeni, `id="site-footer"`): tek `<nav>` (h3 sütunlar, sektörler `RELATED_SOLUTIONS_LIST`'ten), `<address>` (`getCompanyFacts`), hukuk bağlantıları, çerez tercihleri düğmesi, taranabilir dil bağlantısı.
 - **Menü:** Ürün / Çözümler / Kaynaklar / Fiyatlandırma / İletişim. Açılır paneller kapalıyken `inert` ama HTML'de durur; bu yüzden alt bilgi, açılır menü, çekmece ve /auth bağlantıları `prefetch={false}`. /auth bağlantıları `rel="nofollow"`. İstemciye yalnız `{locale, logoUrl}` gider (çeviri nesnesi gönderilmez).
-- **Çerez tercihleri:** alt bilgideki düğme `buaze:open-cookie-preferences` olayını yayar (`footer/events.ts`); CookieConsentBanner kayıtlı seçimlerle ayar penceresini açar. Analitik kapatılınca _ga/_gid/_gat/_ym çerezleri silinir.
+- **Çerez tercihleri:** alt bilgideki düğme `buaze:open-cookie-preferences` olayını yayar (`footer/events.ts`); CookieConsentBanner kayıtlı seçimlerle ayar penceresini açar. Analitik kapatılınca _ga/_gid/_gat/_ym çerezleri silinir. Kart bilgisayarda **sağ altta** durur: ana sayfa, giriş ve kayıt formları solda, sol altta duran kart onları kapatıyordu. Kartın metni "Tümünü kabul et"in açtığı her kategoriyi adıyla söyler.
 - **Bülten:** `/api/newsletter` `consent: true` ister, ticari-ileti + kvkk-aydinlatma onayını kaydeder; içerik ayda bir son blog yazılarıdır.
-- **Ana sayfa:** 10 bölüm, `src/components/marketing/home/*` (hero → nasıl çalışır → özellikler → platform bağlantıları (koyu, three.js yörüngesi) → yorumların ötesinde → güven → sektörler → ücretsiz QR → SSS → son CTA). `HOME_FAQ` (`home-faq.ts`) hem görünür SSS'yi hem FAQPage'i besler. HeroCinematic sunucu bileşeni + `HeroStage` istemci adası (duraklat düğmesi three.js ile aynı `AMBIENT_MOTION_*` tercihini paylaşır).
-- **Özellik sayfaları:** `FeaturePageLayout` sabit sıra: hero ("Örnek ekran" etiketli HTML maket) → "… nedir?" → yetenekler → görünür adımlar (`id="step-N"`) → doğrulanabilir bilgiler → sektör bağlantıları → SSS → ilgili özellikler → son CTA. Meta + JSON-LD `src/lib/seo/feature-schema.ts`; açıklamalar `features/_components/feature-catalog.ts`.
-- **Sektör sayfaları:** `SolutionPageLayout` içerik odaklı şablon (`SolutionPageContent`); her sayfa sektöre özgü (QR'ı nereye koyarsınız, ne sormalısınız, sektör platformları `SECTOR_PLATFORMS`, şablonlar, gizlilik notu, ≥5 SSS, `getRelatedSolutions`). `solution-schema.ts` HowTo / hasOfferCatalog / areaServed üretmez; meta `buildSolutionMetadata`. 15 sektör sayfasının hepsi bu şablonu kullanır (7 özel sayfa da taşındı); sektörler sayfası `RELATED_SOLUTIONS_LIST` + `SECTOR_COUNT`'tan, kart verisi `solutions/_components/sector-directory.ts`. Etiket örnekleri panel kuralına uyar (ASCII harf, rakam, `-`, `_`, en çok 20 karakter). Ücretsiz QR oluşturucu PNG + A5 PDF yazdırma (§24.3) sunar, tarama verisi tutmaz.
-- **Ticari sayfalar:** ortak parçalar `src/components/marketing/commercial/` (PageHero, SectionHeader, FaqList, CtaBand, ComparisonTable, PlatformChips). ROI modeli §35.9.
+- **Ana sayfa:** `src/components/marketing/home/*`. `HOME_FAQ` (`home-faq.ts`) hem görünür SSS'yi hem FAQPage'i, `HOW_IT_WORKS` (`how-it-works.ts`) hem ana sayfayı hem `llms-full.txt`'i besler.
+- **Özellik sayfaları:** `FeaturePageLayout`; meta + JSON-LD `src/lib/seo/feature-schema.ts`, açıklamalar `features/_components/feature-catalog.ts`.
+- **Sektör sayfaları:** `SolutionPageLayout` (`SolutionPageContent`); her sayfa sektöre özgü (QR'ı nereye koyarsınız, ne sormalısınız, `SECTOR_PLATFORMS`, şablonlar, gizlilik notu, ≥5 SSS). `solution-schema.ts` HowTo / hasOfferCatalog / areaServed üretmez. Kart verisi `solutions/_components/sector-directory.ts`. Etiket örnekleri panel kuralına uyar (ASCII harf, rakam, `-`, `_`, en çok 20 karakter). Ücretsiz QR oluşturucu PNG + A5 PDF (§24.3) sunar, tarama verisi tutmaz.
+- **Konu bağları:** özellik ve sektör sayfasının altında "Bu konuda rehberler" (`RelatedGuides`, eşleme `src/lib/related-guides.ts`, test `tests/related-guides.test.ts`); blog yazısının sonunda konunun ürün sayfası (`featureForPost`). Yeni yazı ya da yardım makalesi eklenince eşlemeye ekle.
 - **Şirket sayfaları:** JSON-LD organizasyonu yalnız `@id` ile anar (AboutPage, ContactPage, Blog, BlogPosting); /blog searchParams okumaz (kategori filtresi istemcide).
 - **Yardım merkezi:** `src/lib/help-articles.ts` TR/EN tek `pair()` çağrısıyla; api-webhook kategorisi ve var olmayan özellikleri anlatan 13 makale kaldırıldı, eski adresler `next.config.ts`'te en yakın makaleye 308. `tests/help-articles.test.ts` TR/EN eşliğini, iç bağlantıları ve kaldırılan adresleri korur. /help/search istemcide eşleşir (noindex).
 
-**Ürün sahneleri (blog + pazarlama, 2026-11-30):** kodla çizilmiş, döngüde oynayan Buaze ekranları — 14 sahne: QR ile puan akışı, yanıt kutusu, Google profili, platform bağlantıları (resmi logolarla), sadakat kartı, QR menü, menü analitiği, anket, tavsiye skoru, Denetim Merkezi, puan analitiği, şube raporu, QR noktası raporu (`qr-report`), telefon bildirimi (`phone-alert`). Bileşenler `src/components/product-scenes/`: `scenes.tsx` (sunucu; `sample` ile örnek işletme: kafe / otel / klinik / kuaför / mağaza), `scene-copy.ts` (her sahnenin TR/EN başlık + metni — blog altyazısı ve sayfa metni aynı kaynaktan), `ProductScene.tsx` (`number` verilirse numaralı blog figürü, verilmezse altyazısız sayfa sahnesi), `FigureFrame.tsx` (istemci: ekrandayken oynar, ilk görünüşte baştan başlar, duraklat düğmesi WCAG 2.2.2, "Örnek ekran" rozeti, sahne `aria-hidden`), `SceneShowcase.tsx` (sayfalarda "metin + sahne" satırları, sırayla yer değiştirir), `scenes.css` (her sahne `--bf-d` uzunluğunda tek zaman çizelgesi; animasyonlu öğe `bf-a` taşır; taban stil = bitmiş ekran, hareket azaltmada animasyon yok; `@container (max-width: 560px)` ikincil öğeleri `bf-narrow-hide` ile gizler — kap sorgusu iç genişliği ölçer). Kullanıldığı yerler: blog (`src/lib/blog-figures.ts` `PLACEMENT_GROUPS`: TR + EN slug → n'inci `<h2>` bölümünün ilk paragrafından sonra, 0 = ilk başlıktan önce; içerikte `[[figure:<anahtar>]]` varsa varsayılanlar kapanır; `BlogPostView` sahneleri `.pulse-blog-content` DIŞINDA çizer), ana sayfa (platform bölümü, "Yorumların ötesinde" sekmeli turu: sadakat / QR menü / anket / denetim), özellik sayfaları (`FeaturePageLayout` `scenes` prop'u → "Ekranda nasıl görünür?" bölümü, adımlardan sonra), sektör sayfaları (`SolutionPageLayout` `scene` prop'u, "Nasıl çalışır" adımlarının altında, sektörün örnek işletmesiyle) ve entegrasyonlar sayfası. Yeni sahne: `BLOG_FIGURE_KEYS` + sahne bileşeni + `SCENES` girdisi (`ProductScene.tsx`) + `SCENE_COPY` + CSS bölümü. Sahne içinde `.bf-x span {…}` gibi geniş seçici yazma (`.bf-logo`, `.bf-btn`, `.bf-swap`'ı ezer; `> div > span` ya da `:not()` kullan); akış içindeki `<span>` çubuklarına `display: block` ver; örnek veri "Örnek …" adıyla, isimli kişi ve rakam vaadi yok.
+**Ürün sahneleri (blog + pazarlama, 2026-11-30):** kodla çizilmiş, döngüde oynayan Buaze ekranları — 14 sahne: QR ile puan akışı, yanıt kutusu, Google profili, platform bağlantıları (resmi logolarla), sadakat kartı, QR menü, menü analitiği, anket, tavsiye skoru, Denetim Merkezi, puan analitiği, şube raporu, QR noktası raporu (`qr-report`), telefon bildirimi (`phone-alert`). Bileşenler `src/components/product-scenes/`: `scenes.tsx` (sunucu; `sample` ile örnek işletme: kafe / otel / klinik / kuaför / mağaza), `scene-copy.ts` (her sahnenin TR/EN başlık + metni — blog altyazısı ve sayfa metni aynı kaynaktan), `ProductScene.tsx` (`number` verilirse numaralı blog figürü, verilmezse altyazısız sayfa sahnesi), `FigureFrame.tsx` (istemci: ekrandayken oynar, ilk görünüşte baştan başlar, duraklat düğmesi WCAG 2.2.2, "Örnek ekran" rozeti, sahne `aria-hidden`), `SceneShowcase.tsx` (sayfalarda "metin + sahne" satırları, sırayla yer değiştirir), `scenes.css` (her sahne `--bf-d` uzunluğunda tek zaman çizelgesi; animasyonlu öğe `bf-a` taşır; taban stil = bitmiş ekran, hareket azaltmada animasyon yok; `@container (max-width: 560px)` ikincil öğeleri `bf-narrow-hide` ile gizler — kap sorgusu iç genişliği ölçer). Kullanıldığı yerler: blog (`src/lib/blog-figures.ts` `PLACEMENT_GROUPS`: TR + EN slug → n'inci `<h2>` bölümünün ilk paragrafından sonra, 0 = ilk başlıktan önce; içerikte `[[figure:<anahtar>]]` varsa varsayılanlar kapanır; `BlogPostView` sahneleri `.rt-prose` DIŞINDA çizer), ana sayfa (platform bölümü, "Yorumların ötesinde" sekmeli turu: sadakat / QR menü / anket / denetim), özellik sayfaları (`FeaturePageLayout` `scenes` prop'u → "Ekranda nasıl görünür?" bölümü, adımlardan sonra), sektör sayfaları (`SolutionPageLayout` `scene` prop'u, "Nasıl çalışır" adımlarının altında, sektörün örnek işletmesiyle) ve entegrasyonlar sayfası. Yeni sahne: `BLOG_FIGURE_KEYS` + sahne bileşeni + `SCENES` girdisi (`ProductScene.tsx`) + `SCENE_COPY` + CSS bölümü. Sahne içinde `.bf-x span {…}` gibi geniş seçici yazma (`.bf-logo`, `.bf-btn`, `.bf-swap`'ı ezer; `> div > span` ya da `:not()` kullan); akış içindeki `<span>` çubuklarına `display: block` ver; örnek veri "Örnek …" adıyla, isimli kişi ve rakam vaadi yok.
 
-**Paylaşım görseli:** `public/images/open-graph-{tr,en}.png` (1200×630) yalnız doğrulanabilir bilgi taşır. Yeniden üretmek için HTML + yerel woff2 fontlarıyla Playwright ekran görüntüsü alınır, sharp ile palet PNG'ye sıkıştırılır (~60 KB). Sosyal ağ önbelleği için Facebook Sharing Debugger / LinkedIn Post Inspector'da yeniden çek.
+**Paylaşım görseli:** her pazarlama sayfasının kendi görseli vardır (`public/images/og/{tr,en}/`, §67). `public/images/open-graph-{tr,en}.png` (1200×630) yalnız görseli olmayan sayfaların (hukuki metinler) yedeğidir; yalnız doğrulanabilir bilgi taşır. Yeniden üretmek için HTML + yerel woff2 fontlarıyla Playwright ekran görüntüsü alınır, sharp ile palet PNG'ye sıkıştırılır (~60 KB). Sosyal ağ önbelleği için Facebook Sharing Debugger / LinkedIn Post Inspector'da yeniden çek.
 
 **Yapma:** sayfaya sahte "canlı" sayaç, isimli alıntı, müşteri logosu, mühür ekleme; yeni posta kutusu adı yazma; HowTo'yu görünür adım olmadan ekleme; SoftwareApplication / AggregateRating ekleme; pazarlama sayfasında `headers()/cookies()/searchParams` okuma (§35.12.3).
 
@@ -6457,18 +6342,18 @@ Kafe, restoran, berber, salon ve fırınlar için dijital damga ya da puan kart�
 - **NFC kilitleme (2026-11-26)**: `NfcDialog` yazma modunda "Yazdıktan sonra kilitle" (Web NFC `makeReadOnly`, Chrome 100+; geri alınamaz) ve yazdıktan sonra "Şimdi kilitle"; kilit hatası yeniden yazmadan tekrar denenir.
 - **Yapma**: müşteri tokenını owner auth'una ya da owner tokenını müşteri uçlarına kabul etme; kartı telefonla hesaba bağlama; panel metnine bağlantı / yorum karşılığı ödül yazdırma; `portal` JSON'unu `readLoyaltyPortal` olmadan okuma; kart bağlantısını log/analitiğe yazma; Wallet / SMS varmış gibi metin yazma.
 
-## §62 — Pazarlama sitesi: "Ritim" düzeni, Pulse renkleri (kanonik, 2026-11-26; renk 2026-11-28)
+## §62 — Pazarlama sitesi tasarımı (kanonik, 2026-12-22)
 
-Pazarlama sayfaları (üst menüsü `.rt-header` olan her sayfa) `ritim-pos-paketi` tasarım sistemini kullanır: pos.toasttab.com'dan ölçülen düzen ve metrikler, özgün içerik. Tam ölçü listesi `docs/design/MARKETING_DESIGN.md`, görseller `docs/design/MARKETING_IMAGES.md`.
+Üst menüsü `.rt-header` olan sayfalar. Ölçüler, bloklar ve şablonlar `docs/design/MARKETING_DESIGN.md`; görseller `docs/design/MARKETING_IMAGES.md`. Kod `src/components/marketing/ritim/` (`ritim.css`, `blocks.tsx`, `interactive.tsx`, `icons.tsx`, `media.ts`); sınıflar `rt-`, değişkenler `--rt-` önekli.
 
-- **Kod**: `src/components/marketing/ritim/` — `ritim.css` (MarketingNavbar import eder; paket CSS'i `rt-` sınıf + `--rt-` değişken önekiyle, bileşenler `@layer components`, taban kurallar ve güvenlik ağı katmansız `:root:has(.rt-header)` kapsamında), `interactive.tsx` (SSS, segment, yapışkan özellik, sektör rayı, e-posta yakalama, dikey sekmeler), `icons.tsx` (+ `Scribble`), `media.ts` (`img()`, `SITE_VIDEOS`). Fontlar `fonts.ts` (Figtree, Source Sans 3, Caveat; `preload: false`).
-- **Alt bilgi**: düz grafit (`--rt-brand-950`) çerçeve içinde beyaz kart; kartın altında içerik yok. Gradyan, nokta deseni, "yapay zekâya sor" simge satırı ve dev "buaze." yazısı 2026-11-27'de kullanıcı isteğiyle kaldırıldı (yapay zekâ işi gibi duruyordu); geri ekleme.
-- **Renk ve yazı tipi (2026-11-28, kullanıcı kararı)**: Pulse (§11). `--rt-brand-*` satırları grafit `#0A0A0A` (link, ikon, koyu kart, alt bilgi) + lime `#C6F24E` (birincil buton zemini `--rt-brand-600`, yazı grafit; hover `--rt-brand-hover` `#A8D62E`; koyu zeminde vurgu `--rt-brand-300`) + lime soft `#EAF9B8` (`--rt-brand-50`); nötrler Pulse grileri. Başlıklar Clash Display 500, gövde Inter, eyebrow JetBrains Mono; `rt-script` el yazısı değil, alt yarısı lime vurgulu kelime. Figtree / Source Sans 3 / Caveat kaldırıldı. Beyaz zeminde lime yazı yok.
-- **Eski Pulse sınıfları**: tokenlar Pulse değerlerinde olduğu için eski sayfa kodundaki `#0A0A0A` / `#C6F24E` / `#FAFAFA` sınıfları olduğu gibi çizilir (renk eşlemesi kaldırıldı); lime hap düğmeye grafit yazı + lime hover, `max-w-[1200px]`/`[1100px]` konteynerler 1320 px olur. Yeni kod `rt-` sınıfları yazar.
-- **Belirme**: `.rt-reveal` kaydırmaya bağlı CSS animasyonudur (`animation-timeline: view()`), **dolgusuz** — kaydırılmayan tam sayfa görüntüsünde / Google render'ında içerik görünür kalır. JS ile gizleme yapma.
-- **Medya**: fotoğraflar `public/images/site/*.jpg` (Unsplash lisanslı; liste ve kaynak `MARKETING_IMAGES.md`), `next/image`. Başka bir markanın logosu görünen fotoğraf eklenmez. Video yuvaları (`SITE_VIDEOS.hero`, `.closing`) boş gelir; doluysa sessiz döngülü video, değilse fotoğraf.
-- **H1**: anahtar kelimeyle başlar (§35.11); paketteki "H1 = eyebrow" deseni kullanılmaz.
-- **Yapma**: başka bir şirketin (Toast vb.) fotoğrafını, videosunu, logosunu ya da metnini koyma; paketteki örnek hikâye / ödül rozeti / ₺ fiyat / telefon / "7/24" iddialarını taşıma (§51); gradyan panele mühür/uyum rozeti koyma; yeni kodda Pulse renk sınıfı yazma; `rt-` sınıflarını panel yüzeyinde kullanma.
+- **Fikir**: site masada duran bir QR kartını ve onu okutan müşteriyi anlatır. Görsel ürünün kendisidir, geri kalan sakindir: beyaz zemin, taş (`#F5F5F3`) ikinci zemin, grafit yazı, lime yalnız birincil düğme + bağlantı altı çizgisi + nabız çizgisi. Clash Display 500 başlık, Inter metin.
+- **Görseller**: stok fotoğraf yok. 31 kare (20'sinin İngilizcesi ayrı) Buaze kartlarını ve ekranlarını örnek veriyle gösterir, `scripts/marketing-images/` ile Blender'da üretilir (CC0 modeller). Kayıt, alt metin ve boyut `SITE_IMAGES`'ta; sayfada `SitePhoto`.
+- **Düzen**: soru başlığı + tek başına okunan 40–60 kelimelik cevap (`AnswerBlock`); yetenekler ince çizgili liste; sıralı adımlar nabız çizgisinde (`PulseSteps`); kart yalnız başka sayfaya giden görselli bağlantı (`LinkCards`); sayfa `ClosingPanel` ile biter.
+- **Aynı dil**: giriş / kayıt / şifre / davet / onboarding `src/components/auth/auth-ui.tsx`; 404 ve hata sayfaları `BrandedNotFound` / `error.tsx`; hukuki metinler `legal-route.tsx`.
+- **Hareket**: `.rt-reveal` kaydırmaya bağlı CSS animasyonu, dolgusuz (kaydırılmayan render'da içerik görünür). Ürün sahneleri ekrandayken oynar, durdurulabilir.
+- **Yatay kayan satır** (`.rt-cards`, `.rt-segmented` telefonda): kaydırıcı `position: relative` olmalı. İçindeki `sr-only` metin aksi halde kaydırıcıdan taşıp sayfayı genişletir (telefonda 1420 px ölçülmüştü).
+- **Yapma**: başlık üstü büyük harf / mono etiket, başlıkta tek kelimeyi renklendirme ya da italik, düğme / bağlantı sonuna ok, orta nokta ile dizilmiş bilgi satırı (cümle yaz: `trialFactsLine`), sırasız içerikte 01/02/03, gradyan zemin, kart gölgesi, mühür / ödül rozeti, dekor ikonu; stok fotoğraf, başka firmanın logosu; `rt-` sınıfını panelde kullanma; bileşene elle renk ve konteyner yazma.
+- **Geçmiş**: 2026-11'de `ritim-pos-paketi` ölçüleriyle kurulan düzen (yeşil, sonra Pulse renkleri) 2026-12-22'de bu tasarımla değişti; alt bilgiye gradyan, dev logo, "yapay zekâya sor" simgeleri geri eklenmez (kullanıcı kararı, 2026-11-27).
 
 ## §63 — Panel tasarımı "Pano" (kanonik, 2026-11-28)
 
@@ -6514,3 +6399,20 @@ Panel (§63), değerlendirme `/r`, anket `/s`, sadakat `/l` ve müşteri hesabı
 
 - **Pazarlama**: `/features/review-management` (telefon bildirimi + `phone-alert` sahnesi), `/features/qr-codes` (baskı kiti, QR raporu + `qr-report` sahnesi), `/features/google-reviews` (yakındaki işletmeler), fiyat karşılaştırma tablosu çekirdek satırları, yardım makaleleri `qr-print-kit`, `qr-point-report`, `phone-notifications`, `nearby-business-comparison`. Google yorumu bildirimi yalnız Business Profile erişimi olan işletmelerde çalıştığı için pazarlamada anılmaz.
 - **Yapma**: push'ta pazarlama ya da düşük puan dışı mesaj gönderme; kilit ekranına müşteri adı yazma; panel service worker'ına fetch işleyicisi / önbellek ekleme; bir push uç noktasını iki kullanıcıya bırakma; baskı kitinde Wi-Fi'yi puana bağlama ya da yıldız / ödül çağrısına izin verme; Wi-Fi bilgisini sunucuya gönderme; rakip karşılaştırmasını sayfa açılışında ya da otomatik çalıştırma; Places sonucunu DB / log / tarayıcı depolamasına yazma; QR raporuna tahmini ya da AI çıkarımı ekleme.
+
+## §67 — Arama ve cevap motorları: SEO + GEO + AEO (kanonik, 2026-12-22)
+
+Amaç: aynı doğru cümle sayfada, yapılandırılmış veride ve makine okur kopyada bulunsun. Botlara özel ya da gizli metin yazılmaz; her yüzey görünen içerikten üretilir.
+
+- **Cevap önce**: bölüm başlığı kullanıcının sorusu, ilk paragraf tek başına cevap (40–60 kelime, ürün adıyla başlar, "bu / burada" ile başlamaz). Özellik sayfası "… nedir?", sektör sayfası "Restoranda QR kodla yorum nasıl toplanır?".
+- **Sözlük** `/[locale]/glossary`: 26 terim (`src/lib/glossary.ts`, TR + EN), DefinedTermSet; terim başına çapa.
+- **`/llms.txt`** kısa liste; **`/llms-full.txt`** (İngilizce) ve **`/tr/llms-full.txt`** (Türkçe): ürün, akış, fiyat, sınırlar, SSS, sözlük, yardım ve blog metinleri tek dosyada. Kaynak `src/lib/seo/llms-full.ts` + `src/app/llms-full.txt/_data.ts`; fiyat veritabanından; paket, blog ve yardım değişince yenilenir (`marketing-revalidate.ts`).
+- **Markdown kopyası**: blog yazısı ve yardım makalesinin adresine `.md` eklenir (`/tr/help/quick-start.md`; rota `src/app/md/`, `next.config.ts` rewrite). Sayfa `alternates.types['text/markdown']` ile bildirir; kopya asıl adresi `canonical` başlığıyla gösterir.
+- **Gerçek tarihler**: `page-dates.generated.json` git geçmişinden (`scripts/generate-page-facts.mjs`); yardım makaleleri `HELP_ARTICLE_UPDATED`; blog `updatedAt`. Site haritası `lastmod`, `dateModified` ve görünen tarih aynı kaynaktan. Metni değiştirmeden tarih ilerletme.
+- **Başlık / açıklama**: `buildPageMetadata`. Başlık 52 karakteri geçerse "| Buaze" eklenmez (≤60); açıklama 110–160 (`metaDescription`). `tests` ve tarama raporu yineleneni yakalar.
+- **Görsel**: site haritasında görsel adresleri, `primaryImageOfPage`, sayfa başına paylaşım görseli (`ogImage()`, `scripts/generate-og-images.mjs`).
+- **Bağlar**: `RelatedGuides` + `featureForPost` (§51); yönlendirilen yazı hiçbir listede gösterilmez (`isRetiredBlogPost`: blog dizini, RSS, site haritası, llms-full).
+- **robots**: yapay zekâ tarayıcıları adıyla izinli; `/auth` engellenmez (noindex'i görebilsinler).
+- **Hız** (telefon ölçümü bunun parçası): Sentry sayfadan sonra (§26.1), yalnız 500 ağırlık + Inter latin ön yüklenir (§11), Tailwind yalnız `src/` tarar (`@import "tailwindcss" source("../")`; belgelerdeki sınıf adları CSS'e girmez), sohbet formu ayrı parça (§15.3).
+- **Prisma `select`**: var olmayan alan tsc'de yakalanmaz, sorgu çalışırken düşer; `catch` varsa liste sessizce boş kalır (geliştirmede RSS ve site haritası böyle blog yazısız kaldı). `tests/prisma-select-fields.test.ts` bütün sorguları şemayla karşılaştırır.
+- **Yapma**: sıralama / "ilk sırada çıkarsınız" vaadi; yalnız bot için sayfa; anahtar kelime dizisi; AggregateRating; `llms-full`'a sayfada olmayan bilgi.

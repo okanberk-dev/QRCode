@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Class names are collected from src/ only: the docs, CLAUDE.md and the
+   design references in the repository also contain Tailwind classes. */
+@import "tailwindcss" source("../");
 
 @theme {
   /* ── Buaze Brand Palette (2026-04 Pulse) ── */
@@ -66,6 +68,8 @@
 }
 
 :root {
+  /* Inter: our six-letter Turkish cut first, then Google's files (fonts.ts). */
+  --font-inter: var(--font-inter-turkish), var(--font-inter-base);
   background-color: var(--color-background);
   color: var(--color-text-main);
   font-family: var(--font-body);
@@ -167,212 +171,6 @@ body {
 }
 .pulse-btn-dark:active {
   transform: scale(0.98);
-}
-
-.pulse-blog-content blockquote {
-  position: relative;
-  border-left: 4px solid #C6F24E !important;
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 18px 18px, rgba(198, 242, 78, 0.55), transparent 32px),
-    linear-gradient(135deg, #F8FFE0 0%, #EAF9B8 100%);
-  color: #0A0A0A !important;
-  padding: 24px 26px 24px 58px !important;
-  font-weight: 500;
-  box-shadow: 0 20px 50px -36px rgba(10, 10, 10, 0.45);
-}
-
-.pulse-blog-content code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  color: #0A0A0A;
-  background: #F4F4F4;
-  border: 1px solid #EDEDED;
-  border-radius: 6px;
-  padding: 1px 6px;
-  /* Long links (review URLs) wrap instead of widening the page on phones. */
-  overflow-wrap: anywhere;
-}
-
-.pulse-blog-content h2,
-.pulse-blog-content h3,
-.pulse-blog-content p,
-.pulse-blog-content ul,
-.pulse-blog-content ol,
-.pulse-blog-content blockquote,
-.pulse-blog-content img,
-.pulse-blog-content hr {
-  margin-bottom: 24px;
-}
-
-.pulse-blog-content h2,
-.pulse-blog-content h3 {
-  color: #0A0A0A;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
-
-.pulse-blog-content h2 {
-  margin-top: 48px;
-  font-size: clamp(26px, 4vw, 32px);
-}
-
-.pulse-blog-content h3 {
-  margin-top: 34px;
-  font-size: clamp(20px, 3vw, 24px);
-}
-
-.pulse-blog-content p,
-.pulse-blog-content li {
-  color: #525252;
-  font-size: 16px;
-  line-height: 1.75;
-}
-
-.pulse-blog-content strong,
-.pulse-blog-content b {
-  color: #0A0A0A;
-  font-weight: 600;
-}
-
-.pulse-blog-content em,
-.pulse-blog-content i {
-  color: #1A1A1A;
-}
-
-.pulse-blog-content blockquote::before {
-  content: "“";
-  position: absolute;
-  left: 20px;
-  top: 14px;
-  font-family: var(--font-heading);
-  font-size: 48px;
-  line-height: 1;
-  color: #0A0A0A;
-  opacity: 0.22;
-}
-
-.pulse-blog-content blockquote p {
-  margin: 0;
-  color: #0A0A0A !important;
-}
-
-.pulse-blog-content h2,
-.pulse-blog-content h3 {
-  scroll-margin-top: 104px;
-}
-
-.pulse-blog-content h2 {
-  position: relative;
-}
-
-.pulse-blog-content h2::before {
-  content: "";
-  position: absolute;
-  left: -18px;
-  top: 0.55em;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #C6F24E;
-  box-shadow: 0 0 0 6px rgba(198, 242, 78, 0.18);
-}
-
-.pulse-blog-content p:first-of-type {
-  margin-top: 0;
-}
-
-.pulse-blog-content ul,
-.pulse-blog-content ol {
-  border-radius: 18px;
-  background: #FAFAFA;
-  border: 1px solid #EDEDED;
-  padding: 18px 22px 18px 34px;
-}
-
-.pulse-blog-content ul {
-  list-style: disc;
-}
-
-.pulse-blog-content ol {
-  list-style: decimal;
-}
-
-.pulse-blog-content li {
-  margin-bottom: 8px;
-}
-
-.pulse-blog-content li::marker {
-  color: #A8D62E;
-  font-weight: 700;
-}
-
-.pulse-blog-content a {
-  color: #0A0A0A;
-  font-weight: 500;
-  text-decoration-line: underline;
-  text-decoration-color: #C6F24E;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.pulse-blog-content a:hover {
-  color: #A8D62E;
-}
-
-.pulse-blog-content code {
-  border-radius: 8px;
-  background: #EAF9B8;
-  color: #0A0A0A;
-  padding: 2px 6px;
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-}
-
-.pulse-blog-content img {
-  width: 100%;
-  height: auto;
-  border-radius: 20px;
-  border: 1px solid #EDEDED;
-  box-shadow: 0 24px 60px -42px rgba(10, 10, 10, 0.45);
-}
-
-.pulse-blog-content hr {
-  border: 0;
-  border-top: 1px solid #EDEDED;
-  margin-top: 40px;
-  margin-bottom: 40px;
-}
-
-/* Lead paragraph dropcap — first-letter lime pill on blog post detail. */
-.pulse-blog-lead {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  line-height: 1.45;
-  letter-spacing: -0.015em;
-  color: #0A0A0A;
-  font-weight: 400;
-  padding-bottom: 32px;
-  border-bottom: 1px solid #EDEDED;
-  margin-bottom: 40px;
-}
-.pulse-blog-lead::first-letter {
-  float: left;
-  background: #C6F24E;
-  font-family: var(--font-heading);
-  font-size: 64px;
-  line-height: 0.85;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  padding: 4px 12px 0;
-  border-radius: 6px;
-  margin: 6px 14px 0 0;
-}
-@media (min-width: 640px) {
-  .pulse-blog-lead { font-size: 26px; line-height: 1.4; }
-  .pulse-blog-lead::first-letter { font-size: 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -534,22 +332,6 @@ body {
   50%      { opacity: 1;   transform: scale(1); }
 }
 
-/* ─────────────────────────────────────────────────────────────
- * ContactFloat button keyframes (scbPulse, scbRing).
- *
- * Inline `style={{ animation }}` paterni; reduced-motion blanket
- * (aşağıda) `[style*='scbX']` selector'larıyla yakalar (CLAUDE.md
- * §38.61 paterni reuse).
- * ───────────────────────────────────────────────────────────── */
-@keyframes scbPulse {
-  0%, 100% { transform: scale(1);    opacity: 0.18; }
-  50%      { transform: scale(1.15); opacity: 0.06; }
-}
-@keyframes scbRing {
-  0%   { transform: scale(0.95); opacity: 0.6; }
-  100% { transform: scale(1.5);  opacity: 0;   }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pulse-heartbeat,
   .animate-slide-in {
@@ -575,8 +357,6 @@ body {
   [style*='bz-rr-spin'],
   [style*='bz-rr-pulse'],
   [style*='bz-rr-dot'],
-  [style*='scbPulse'],
-  [style*='scbRing'],
   .animate-\[bzProgress_2\.2s_linear_forwards\],
   .animate-\[bzProgress_1\.5s_linear_forwards\] {
     animation: none !important;
@@ -1359,10 +1139,17 @@ select.bz-input option:checked {
  * taşındı (CLAUDE.md §40.11 segment-scoped CSS). Tek route family (/roi —
  * RoiCalculator.tsx); global bundle'dan çıkarıldı, route-level layout inject eder. */
 
-/* Legal document typography — public sayfa shell'i (LegalDocumentPage.tsx)
-   tarafından <article className="prose-legal"> ile sarılır. Token'lar §11
-   Pulse paletinden (graphite/lime/N200/N500). renderLegalContent element-bazlı
-   class veriyor; aşağıdakiler ek polish: link, code, blockquote, print. */
+/* Legal document typography for the admin preview and a business's own
+   legal pages (/l/<slug>/…). The renderer (lib/legal/render.tsx) emits plain
+   elements; the marketing site wraps them in `.rt-prose.rt-legal` instead. */
+.prose-legal {
+  color: #525252;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.prose-legal > * + * {
+  margin-top: 12px;
+}
 .prose-legal a {
   color: #0A0A0A;
   text-decoration: underline;
@@ -1387,10 +1174,18 @@ select.bz-input option:checked {
   color: #0A0A0A;
   font-weight: 600;
 }
+.prose-legal h2,
+.prose-legal h3 {
+  color: #0A0A0A;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  scroll-margin-top: 96px;
+}
 .prose-legal h2 {
-  scroll-margin-top: 96px; /* fixed navbar (64px) + biraz nefes */
+  margin: 40px 0 12px;
   border-top: 1px solid #EDEDED;
   padding-top: 28px;
+  font-size: 20px;
 }
 .prose-legal h2:first-of-type {
   border-top: none;
@@ -1398,43 +1193,49 @@ select.bz-input option:checked {
   margin-top: 0;
 }
 .prose-legal h3 {
-  scroll-margin-top: 96px;
+  margin: 28px 0 8px;
+  font-size: 16px;
 }
-.prose-legal .legal-anchor {
-  opacity: 0;
-  margin-left: 8px;
-  color: #A3A3A3;
-  text-decoration: none;
-  font-size: 0.85em;
-  transition: opacity 0.15s ease;
+.prose-legal ul,
+.prose-legal ol {
+  padding-left: 24px;
 }
-/* Drawn here, not in the DOM, so it stays out of the heading text. */
-.prose-legal .legal-anchor::before {
-  content: '#';
-}
-.prose-legal h2:hover .legal-anchor,
-.prose-legal h3:hover .legal-anchor,
-.prose-legal .legal-anchor:focus-visible {
-  opacity: 1;
-}
-.prose-legal .legal-anchor:hover {
-  color: #0A0A0A;
+.prose-legal ul {
+  list-style: disc;
 }
 .prose-legal ol {
-  margin: 12px 0;
-  padding-left: 24px;
   list-style: decimal;
-  color: #525252;
-  font-size: 14px;
-  line-height: 1.7;
 }
-.prose-legal ol > li {
+.prose-legal li + li {
   margin-top: 6px;
 }
 @media (min-width: 640px) {
-  .prose-legal ol {
+  .prose-legal {
     font-size: 15px;
   }
+  .prose-legal h2 {
+    font-size: 24px;
+  }
+  .prose-legal h3 {
+    font-size: 18px;
+  }
+}
+/* Link to the section, drawn here and not in the DOM so it stays out of the
+   heading text. */
+.legal-anchor {
+  opacity: 0;
+  margin-left: 8px;
+  color: #737373;
+  text-decoration: none !important;
+  font-size: 0.85em;
+  transition: opacity 0.15s ease;
+}
+.legal-anchor::before {
+  content: '#';
+}
+:is(h2, h3):hover > .legal-anchor,
+.legal-anchor:focus-visible {
+  opacity: 1;
 }
 
 /* Print — yasal metinler PDF olarak kaydedilebilir, baskı temiz olsun. */
@@ -1466,23 +1267,25 @@ select.bz-input option:checked {
     width: 100%;
     max-width: none;
   }
-  .prose-legal {
+  .prose-legal,
+  .rt-legal {
     color: #000;
   }
-  .prose-legal h2,
-  .prose-legal h3 {
+  :is(.prose-legal, .rt-legal) :is(h2, h3) {
     page-break-after: avoid;
   }
-  .prose-legal p,
-  .prose-legal ul,
-  .prose-legal ol {
+  :is(.prose-legal, .rt-legal) :is(p, ul, ol) {
     page-break-inside: avoid;
+    color: #000;
   }
-  .prose-legal a {
+  :is(.prose-legal, .rt-legal) a {
     color: #000;
     text-decoration: underline;
   }
-  .prose-legal a[href^="http"]::after {
+  .legal-anchor {
+    display: none;
+  }
+  :is(.prose-legal, .rt-legal) a[href^="http"]::after {
     content: " (" attr(href) ")";
     font-size: 0.85em;
     color: #444;

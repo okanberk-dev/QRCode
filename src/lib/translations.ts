@@ -284,7 +284,6 @@ export const translations = {
 
 
     // Blog (post page back link)
-    blog_backToBlog: 'Tüm yazılar',
 
     // ROI calculator + comparison page copy lives in the pages themselves
     // (src/app/[locale]/roi, /compare, /vs/*) and RoiCalculator.
@@ -661,7 +660,6 @@ export const translations = {
 
 
     // Blog (post page back link)
-    blog_backToBlog: 'All posts',
 
     // ROI calculator + comparison page copy lives in the pages themselves
     // (src/app/[locale]/roi, /compare, /vs/*) and RoiCalculator.

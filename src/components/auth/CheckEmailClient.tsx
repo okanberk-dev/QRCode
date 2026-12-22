@@ -2,8 +2,10 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, Loader2, Mail, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
 import { AlertBanner } from '@/components/ui';
+import { BUTTON_LINE, NOTE, TEXT_LINK } from './auth-ui';
 import type { Locale } from '@/lib/translations';
 
 function CheckEmailInner({ locale }: { locale: Locale }) {
@@ -30,18 +32,18 @@ function CheckEmailInner({ locale }: { locale: Locale }) {
         const seconds = data.retryAfter ?? 60;
         throw new Error(
           isTr
-            ? `Çok hızlı denedin — ${seconds} saniye bekle.`
-            : `Too fast — wait ${seconds}s.`,
+            ? `Yeniden göndermek için ${seconds} saniye bekleyin.`
+            : `Wait ${seconds} seconds before sending again.`,
         );
       }
       if (!res.ok) {
-        throw new Error(isTr ? 'Mail gönderilemedi.' : 'Could not send email.');
+        throw new Error(isTr ? 'E-posta gönderilemedi. Lütfen tekrar deneyin.' : 'The e-mail could not be sent. Please try again.');
       }
       setResent(true);
       // Show success then re-enable button after 60s.
       setTimeout(() => setResent(false), 60_000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : isTr ? 'Hata' : 'Error');
+      setError(err instanceof Error ? err.message : isTr ? 'E-posta gönderilemedi.' : 'The e-mail could not be sent.');
     } finally {
       setResending(false);
     }
@@ -49,20 +51,18 @@ function CheckEmailInner({ locale }: { locale: Locale }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 rounded-2xl border border-[#EDEDED] bg-[#FAFAFA] p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0A0A0A] text-[#C6F24E]">
-          <Mail size={18} />
-        </div>
-        <div className="min-w-0">
-          <p className="pulse-eyebrow text-[#737373]">{isTr ? 'GÖNDERİLDİ' : 'SENT TO'}</p>
-          <p
-            className="mt-0.5 text-[13px] font-medium text-[#0A0A0A] truncate"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            {email || (isTr ? 'mail kutunu kontrol et' : 'check your inbox')}
-          </p>
-        </div>
-      </div>
+      <p className={NOTE}>
+        {email ? (
+          <>
+            {isTr ? 'Gönderdiğimiz adres: ' : 'Sent to: '}
+            <strong className="break-all font-semibold text-[#0A0A0A]">{email}</strong>
+            <br />
+          </>
+        ) : null}
+        {isTr
+          ? 'Gelen kutunuzda görmezseniz istenmeyen e-posta klasörüne bakın.'
+          : 'If it is not in your inbox, check the spam folder.'}
+      </p>
 
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
@@ -71,23 +71,21 @@ function CheckEmailInner({ locale }: { locale: Locale }) {
       )}
 
       {resent ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#EAF9B8] bg-[#EAF9B8]/40 p-4">
-          <CheckCircle2 size={18} className="shrink-0 text-[#0A0A0A] mt-0.5" />
-          <p className="text-[13px] text-[#0A0A0A]">
-            {isTr ? 'Yeni mail kutuna gönderildi.' : 'A new email has been sent.'}
-          </p>
-        </div>
+        <p className={NOTE} role="status">
+          {isTr ? 'Yeni bir e-posta gönderdik.' : 'We sent a new e-mail.'}
+        </p>
       ) : (
-        <button
-          type="button"
-          onClick={onResend}
-          disabled={resending || !email}
-          className="inline-flex w-full items-center justify-center gap-2 min-h-[44px] rounded-full border border-[#EDEDED] bg-white px-5 text-[13px] font-medium text-[#0A0A0A] hover:bg-[#FAFAFA] disabled:opacity-50 transition-colors"
-        >
-          {resending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-          {isTr ? 'Maili tekrar gönder' : 'Resend email'}
+        <button type="button" onClick={onResend} disabled={resending || !email} className={BUTTON_LINE}>
+          {resending ? <Loader2 size={18} className="animate-spin" aria-hidden /> : null}
+          {isTr ? 'E-postayı tekrar gönder' : 'Send the e-mail again'}
         </button>
       )}
+
+      <p className="pt-2 text-[16px]">
+        <Link href={`/${locale}/auth/login`} className={TEXT_LINK}>
+          {isTr ? 'Giriş sayfasına dön' : 'Back to sign in'}
+        </Link>
+      </p>
     </div>
   );
 }
@@ -96,10 +94,10 @@ export default function CheckEmailClient({ locale }: { locale: Locale }) {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center gap-2.5 text-[13px] text-[#525252]">
-          <Loader2 size={16} className="animate-spin" />
+        <p className="flex items-center gap-2.5 text-[16px] text-[#525252]">
+          <Loader2 size={18} className="animate-spin" aria-hidden />
           {locale === 'tr' ? 'Yükleniyor…' : 'Loading…'}
-        </div>
+        </p>
       }
     >
       <CheckEmailInner locale={locale} />

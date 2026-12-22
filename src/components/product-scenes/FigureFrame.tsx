@@ -90,7 +90,7 @@ export function FigureFrame({
     <figure className="bf-figure not-prose">
       {shell}
       <figcaption className="bf-caption">
-        <span className="bf-caption__num">{tr ? `ŞEKİL ${number}` : `FIG. ${number}`}</span>
+        <span className="bf-caption__num">{tr ? `Şekil ${number}` : `Figure ${number}`}</span>
         <span>{caption}</span>
       </figcaption>
     </figure>

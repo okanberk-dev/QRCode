@@ -1,45 +1,13 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 
 /**
- * Client islands of the "Ritim" marketing design (CLAUDE.md §62). Markup and
- * class names follow the design package one to one (`rt-` prefix); the
- * behaviour follows its main.js. Everything renders on the server first, so
+ * Client islands of the marketing design (CLAUDE.md §62): tabs, the sticky
+ * steps and the e-mail capture. Everything renders on the server first, so
  * the content is in the HTML without JavaScript.
  */
-
-/* ---------- SSS akordeon (.rt-faq) ---------- */
-export function RtFaqList({ items, firstOpen = false }: { items: readonly { q: string; a: ReactNode }[]; firstOpen?: boolean }) {
-  const [open, setOpen] = useState<number | null>(firstOpen ? 0 : null);
-  const id = useId();
-  return (
-    <div className="rt-faq__list">
-      {items.map((item, i) => (
-        <div key={i} className="rt-faq__item">
-          <h3>
-            <button
-              type="button"
-              className="rt-faq__q"
-              aria-expanded={open === i}
-              aria-controls={`${id}-a${i}`}
-              onClick={() => setOpen((cur) => (cur === i ? null : i))}
-            >
-              {item.q}
-            </button>
-          </h3>
-          <div className="rt-faq__a" id={`${id}-a${i}`} role="region">
-            <div>
-              <p>{item.a}</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /* ---------- Segment kontrol + panel (.rt-segmented) ---------- */
 export function RtSegmented({
@@ -56,6 +24,14 @@ export function RtSegmented({
 }) {
   const [active, setActive] = useState(tabs[0]?.id);
   const id = useId();
+  const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = tabs[(tabs.findIndex((t) => t.id === active) + step + tabs.length) % tabs.length];
+    setActive(next.id);
+    document.getElementById(`${id}-t-${next.id}`)?.focus();
+  };
   const tablist = (
       <div className="rt-segmented" role="tablist" aria-label={label} style={head ? undefined : align === 'center' ? { margin: '0 auto 48px' } : { marginBottom: 32 }}>
         {tabs.map((t) => (
@@ -66,7 +42,9 @@ export function RtSegmented({
             id={`${id}-t-${t.id}`}
             aria-selected={active === t.id}
             aria-controls={`${id}-p-${t.id}`}
+            tabIndex={active === t.id ? 0 : -1}
             onClick={() => setActive(t.id)}
+            onKeyDown={onKey}
           >
             {t.label}
           </button>
@@ -92,13 +70,20 @@ export function RtSegmented({
   );
 }
 
-/* ---------- Yapışkan özellik kaydırıcı (.rt-sticky-feature) ---------- */
+/* ---------- Adımlar + yapışkan görsel (.rt-sticky-feature) ---------- */
 export interface StickyItem {
   title: string;
   body: string;
   img: string;
-  caption: string;
+  alt: string;
+  /** object-position of the picture inside the frame. */
+  focus?: string;
 }
+/**
+ * Steps on the left, one sticky picture on the right that follows the step in
+ * the middle of the screen. Below 1024 px the sticky column is hidden and
+ * every step shows its own picture (`.rt-sticky-feature__shot`).
+ */
 export function RtStickyFeature({ head, items }: { head: ReactNode; items: StickyItem[] }) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLLIElement | null)[]>([]);
@@ -116,96 +101,37 @@ export function RtStickyFeature({ head, items }: { head: ReactNode; items: Stick
     return () => io.disconnect();
   }, []);
   return (
-    <div className="rt-sticky-feature">
-      <div className="rt-sticky-feature__inner">
-        <div>
-          <div className="rt-sticky-feature__head">{head}</div>
-          <ol className="rt-sticky-feature__list">
-            {items.map((it, i) => (
-              <li
-                key={it.title}
-                ref={(el) => {
-                  refs.current[i] = el;
-                }}
-                className={`rt-sticky-feature__item${active === i ? ' rt-is-active' : ''}`}
-                onClick={() => setActive(i)}
-              >
-                <span>
-                  <span className="rt-sticky-feature__num" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="rt-sticky-feature__title">{it.title}</span>
-                  <span className="rt-sticky-feature__body">{it.body}</span>
-                </span>
-                <span className="rt-circle-btn rt-circle-btn--brand" aria-hidden="true" />
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="rt-sticky-feature__media" aria-hidden="true">
+    <div className="rt-sticky-feature__inner">
+      <div>
+        <div className="rt-sticky-feature__head">{head}</div>
+        <ol className="rt-sticky-feature__list">
           {items.map((it, i) => (
-            <div key={it.img} className={`rt-sticky-feature__frame${active === i ? ' rt-is-active' : ''}`}>
-              <Image src={it.img} alt="" fill sizes="(max-width: 767px) 100vw, 636px" />
-              <p className="rt-sticky-feature__caption">{it.caption}</p>
-            </div>
+            <li
+              key={it.title}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              className={`rt-sticky-feature__item${active === i ? ' rt-is-active' : ''}`}
+              onClick={() => setActive(i)}
+            >
+              <h3 className="rt-sticky-feature__title">
+                <span aria-hidden="true">{i + 1}.</span>
+                {it.title}
+              </h3>
+              <p className="rt-sticky-feature__body">{it.body}</p>
+              <div className="rt-sticky-feature__shot">
+                <Image src={it.img} alt={it.alt} fill sizes="(max-width: 1023px) 100vw, 1px" style={{ objectPosition: it.focus }} />
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
-    </div>
-  );
-}
-
-/* ---------- Hikâye/sektör karuseli (.rt-stories) ---------- */
-export interface StorySlide {
-  img: string;
-  stat: string;
-  statSub: string;
-  quote: string;
-  sign: string;
-  by: string;
-  href: string;
-  linkLabel: string;
-}
-export function RtStories({ slides, prevLabel, nextLabel }: { slides: StorySlide[]; prevLabel: string; nextLabel: string }) {
-  const [idx, setIdx] = useState(0);
-  const s = slides[idx];
-  const go = (d: number) => setIdx((i) => (i + d + slides.length) % slides.length);
-  const strips = [1, 2, 3].map((k) => slides[(idx + k) % slides.length]);
-  return (
-    <div>
-      <div className="rt-stories__rail">
-        <div className="rt-story-main">
-          <Image src={s.img} alt="" fill sizes="(max-width: 1023px) 100vw, 958px" key={s.img} />
-          <Link href={s.href} prefetch={false} className="rt-btn rt-btn--white rt-btn--sm" style={{ alignSelf: 'flex-start' }}>
-            {s.linkLabel}
-          </Link>
-          <p className="rt-story-main__stat">
-            {s.stat}
-            <span className="rt-script">{s.statSub}</span>
-          </p>
-        </div>
-        {strips.map((st, k) => (
-          <button
-            key={`${st.img}-${k}`}
-            type="button"
-            className={`rt-story-strip${k === 2 ? ' rt-story-strip--thin' : ''}`}
-            onClick={() => go(k + 1)}
-            aria-label={st.sign}
-          >
-            <Image src={st.img} alt="" fill sizes="52px" />
-          </button>
+      <div className="rt-sticky-feature__media" aria-hidden="true">
+        {items.map((it, i) => (
+          <div key={it.img} className={`rt-sticky-feature__frame${active === i ? ' rt-is-active' : ''}`}>
+            <Image src={it.img} alt="" fill sizes="(max-width: 1023px) 1px, 700px" style={{ objectPosition: it.focus }} />
+          </div>
         ))}
-      </div>
-      <div className="rt-story-quote">
-        <div>
-          <p>{s.quote}</p>
-          <p className="rt-signature">{s.sign}</p>
-          <p className="rt-byline">{s.by}</p>
-        </div>
-        <div className="rt-carousel-nav">
-          <button type="button" className="rt-circle-btn rt-circle-btn--brand rt-circle-btn--prev" aria-label={prevLabel} onClick={() => go(-1)} />
-          <button type="button" className="rt-circle-btn rt-circle-btn--brand" aria-label={nextLabel} onClick={() => go(1)} />
-        </div>
       </div>
     </div>
   );
@@ -263,4 +189,3 @@ export function RtCapture({
   );
 }
 
-/* ---------- Dikey sekmeler + görsel (.rt-tabs-media) ---------- */

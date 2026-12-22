@@ -25,7 +25,6 @@ export function SceneShowcase({
   items: readonly ShowcaseItem[];
   tone?: 'light' | 'dark';
 }) {
-  const numbered = items.length > 1;
   return (
     <div className={`bf-showcase${tone === 'dark' ? ' bf-showcase--dark' : ''}`}>
       {items.map((item, index) => {
@@ -36,7 +35,6 @@ export function SceneShowcase({
             className={`bf-showcase__row${index % 2 === 1 ? ' bf-showcase__row--flip' : ''}`}
           >
             <div className="bf-showcase__text">
-              {numbered ? <p className="bf-showcase__num">{String(index + 1).padStart(2, '0')}</p> : null}
               <h3 className="bf-showcase__title">{text.title}</h3>
               <p className="bf-showcase__body">{text.body}</p>
               {item.href && item.linkLabel ? (

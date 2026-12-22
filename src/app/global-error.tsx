@@ -33,135 +33,55 @@ export default function GlobalError({
 
   const isTr = context.locale === 'tr';
 
+  const button = {
+    minHeight: 54,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    padding: '0 28px',
+    cursor: 'pointer',
+    font: 'inherit',
+    fontSize: 16,
+    fontWeight: 600,
+    textDecoration: 'none',
+  } as const;
+
+  // Inline styles only: this page replaces the root layout, so neither the
+  // stylesheet nor the fonts are guaranteed to be there.
   return (
     <html lang={context.locale}>
       <body
         style={{
-          minHeight: '100vh',
           margin: 0,
-          background: '#FAFAFA',
+          background: '#FFFFFF',
           color: '#0A0A0A',
           fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
         }}
       >
-        <main
-          style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '48px 24px',
-            boxSizing: 'border-box',
-          }}
-        >
-          <section
-            role="alert"
-            style={{
-              width: '100%',
-              maxWidth: 460,
-              border: '1px solid #EDEDED',
-              borderRadius: 24,
-              background: '#FFFFFF',
-              boxShadow: '0 18px 48px rgba(10, 10, 10, 0.08)',
-              padding: '36px 32px',
-              textAlign: 'center',
-              boxSizing: 'border-box',
-            }}
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                width: 56,
-                height: 56,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '50%',
-                background: '#EAF9B8',
-                color: '#0A0A0A',
-                fontSize: 24,
-                fontWeight: 700,
-                marginBottom: 20,
-              }}
-            >
-              !
-            </div>
-
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 28,
-                lineHeight: 1.1,
-                letterSpacing: '-0.03em',
-                fontWeight: 600,
-              }}
-            >
-              {isTr ? 'Sayfa güvenli moda geçti.' : 'The page entered safe mode.'}
+        <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', padding: '48px 24px', boxSizing: 'border-box' }}>
+          <section role="alert" style={{ width: '100%', maxWidth: 560, margin: '0 auto' }}>
+            <h1 style={{ margin: 0, fontSize: 'clamp(34px, 6vw, 48px)', lineHeight: 1.1, letterSpacing: '-0.03em', fontWeight: 600 }}>
+              {isTr ? 'Sayfa açılamadı' : 'The page could not be opened'}
             </h1>
-            <p
-              style={{
-                margin: '14px auto 0',
-                maxWidth: 360,
-                color: '#737373',
-                fontSize: 14,
-                lineHeight: 1.6,
-              }}
-            >
+            <p style={{ margin: '20px 0 0', color: '#525252', fontSize: 18, lineHeight: 1.6 }}>
               {isTr
-                ? 'Beklenmeyen bir hata yakaladık. Bir kez daha deneyebilir veya güvenli başlangıç sayfasına dönebilirsiniz.'
-                : 'We caught an unexpected error. You can try once more or return to a safe starting page.'}
+                ? 'Beklenmeyen bir hata oluştu. Yeniden deneyebilir ya da başlangıç sayfasına dönebilirsiniz.'
+                : 'An unexpected error occurred. Try again, or return to the start page.'}
             </p>
-
-            {error.digest && (
-              <p
-                style={{
-                  marginTop: 16,
-                  color: '#A3A3A3',
-                  fontSize: 11,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                REFERANS · {error.digest}
-              </p>
-            )}
-
-            <div style={{ display: 'grid', gap: 10, marginTop: 28 }}>
-              <button
-                type="button"
-                onClick={reset}
-                style={{
-                  minHeight: 48,
-                  border: 0,
-                  borderRadius: 999,
-                  background: '#0A0A0A',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  fontSize: 14,
-                  fontWeight: 600,
-                }}
-              >
-                {isTr ? 'Tekrar dene' : 'Try again'}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 32 }}>
+              <button type="button" onClick={reset} style={{ ...button, border: 0, background: '#0A0A0A', color: '#FFFFFF' }}>
+                {isTr ? 'Yeniden dene' : 'Try again'}
               </button>
-              <a
-                href={context.homeHref}
-                style={{
-                  minHeight: 46,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: '1px solid #E5E5E5',
-                  borderRadius: 999,
-                  background: '#FFFFFF',
-                  color: '#0A0A0A',
-                  textDecoration: 'none',
-                  fontSize: 14,
-                  fontWeight: 600,
-                }}
-              >
-                {isTr ? 'Güvenli başlangıca dön' : 'Return to a safe start'}
+              <a href={context.homeHref} style={{ ...button, border: '1px solid #D4D4D4', color: '#0A0A0A' }}>
+                {isTr ? 'Başlangıç sayfasına dön' : 'Return to the start page'}
               </a>
             </div>
+            {error.digest ? (
+              <p style={{ margin: '40px 0 0', color: '#6B6B6B', fontSize: 14 }}>
+                {isTr ? 'Hata kodu' : 'Error code'}: {error.digest}
+              </p>
+            ) : null}
           </section>
         </main>
       </body>

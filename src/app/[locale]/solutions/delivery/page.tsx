@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Filter, Link2, Mail, Sparkles } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusDelivery } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "delivery" drives the platform
@@ -19,12 +17,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Poşete QR kodu: müşteri evde puan verir, eşiğin altında önce size yazabilir. Yemeksepeti, Getir, Uber Eats Trendyol Go ve Google bağlantıları tek yerde.',
     },
-    eyebrow: 'Paket servis',
     h1: 'Paket servis için QR ile müşteri geri bildirimi ve yorum bağlantıları',
     lead:
       'Müşteri paketini açtığında poşetteki karttan QR kodu okutur ve siparişini puanlar. Eşik ve üzerindeki puanlarda seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
     flow: {
-      title: 'Paket siparişte QR ile geri bildirim üç adımda',
+      title: 'Paket siparişte QR kodla yorum nasıl toplanır?',
       steps: [
         {
           title: 'Her platform için ayrı kart hazırlayın',
@@ -75,25 +72,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Paket servis için panelde işinize yarayanlar',
       items: [
         {
-          icon: Mail,
           title: 'Şikâyet anında e-postanızda',
           body:
             '1–3 yıldızlık geri bildirimde kart etiketi, puan ve müşterinin yorumu e-postanıza gelir. Akşam yoğunluğunda bile şikâyeti fark eder, müşteri e-posta bıraktıysa aynı gün yazılı yanıt verirsiniz.',
         },
         {
-          icon: Filter,
           title: 'Platform kartlarını ayrı izleyin',
           body:
             'Geri bildirimler, QR kodun sabitlendiği platformla birlikte kaydedilir. Gelen kutusunda ve analitikte bir platform seçtiğinizde Getir kartından gelenleri Yemeksepeti kartından gelenlerden ayrı görürsünüz.',
         },
         {
-          icon: Link2,
           title: 'Bozuk bağlantıya müşteri gitmez',
           body:
             'Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarınız her gün otomatik olarak test edilir. Son 24 saatte bozuk çıkan bağlantı QR akışında atlanır; çalışan başka bir platform bağlantınız varsa müşteri oraya yönlendirilir.',
         },
         {
-          icon: Sparkles,
           title: 'Gecikme şikâyetine yanıt taslağı',
           body:
             'Pulse AI şikâyete 2–4 cümlelik bir yanıt taslağı yazar; özür dileyen tonu seçip taslağı kendi sözlerinizle düzenlersiniz. Siz onaylamadan hiçbir yanıt gönderilmez.',
@@ -103,7 +96,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Paket serviste öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez eklersiniz; hangi QR kodun hangi platforma gideceğini siz seçersiniz.',
+        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez ekler, her QR kodun hangi platforma sabitleneceğini siz seçersiniz. Google dışındaki platformlar denemede açıktır; sonra Genel pakete aylık ücretli modül olarak eklenir.',
       note:
         'Buaze teslimat platformlarına bağlanmaz: siparişleri, kurye bilgisini ya da platformdaki puanınızı göremez. Bu platformlarda yorumu genellikle yalnızca o platformdan sipariş veren müşteri yazabildiği için kartı siparişin geldiği platforma sabitlemek en anlamlısıdır. Google’a sabitlenmiş bir kart ise siparişi nereden verirse versin her müşteri için çalışır.',
     },
@@ -146,7 +139,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Kurye veya sipariş bazında rapor alabilir miyim?',
-          a: 'Hayır. Form sipariş numarası ya da kurye bilgisi toplamaz. Kartlara verdiğiniz etiket, örneğin platform adı ya da şube, düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
+          a: 'Hayır. Form sipariş numarası ya da kurye bilgisi toplamaz. Kartlara verdiğiniz etiket, örneğin platform adı ya da şube, panelin QR sayfasındaki raporda okutma ve puan sayısıyla, düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
         },
         {
           q: 'Yorum yapan müşteriye indirim kodu verebilir miyim?',
@@ -171,12 +164,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Bag QR cards: customers rate the order at home and can write to you first below your threshold. Yemeksepeti, Getir, Uber Eats Trendyol Go and Google links.',
     },
-    eyebrow: 'Delivery',
     h1: 'QR codes for customer feedback and review links in food delivery',
     lead:
       'When customers open their order, they scan the QR code on the card in the bag and rate it. At or above your threshold, your chosen platform’s review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
     flow: {
-      title: 'QR feedback for delivery orders in three steps',
+      title: 'How do you collect feedback on delivery orders with a QR code?',
       steps: [
         {
           title: 'Make a separate card for each platform',
@@ -227,25 +219,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a delivery business',
       items: [
         {
-          icon: Mail,
           title: 'Complaints reach your inbox at once',
           body:
             'For every 1–3★ piece of feedback, the card label, rating and the customer’s comment arrive by e-mail. Even during the evening rush you notice the complaint, and if the customer left an e-mail address you can reply in writing the same day.',
         },
         {
-          icon: Filter,
           title: 'Track each platform’s cards separately',
           body:
             'Feedback is saved with the platform the QR code was pinned to. Pick a platform in the inbox or in analytics to see feedback from the Getir card separately from the Yemeksepeti card.',
         },
         {
-          icon: Link2,
           title: 'No customer is sent to a broken link',
           body:
             'Your Yemeksepeti, Getir and Uber Eats Trendyol Go links are tested automatically every day. A link that failed in the last 24 hours is skipped in the QR flow; if you have another working platform link, the customer is sent there instead.',
         },
         {
-          icon: Sparkles,
           title: 'Reply drafts for late-delivery complaints',
           body:
             'Pulse AI writes a 2–4 sentence reply draft for the complaint; you choose the apologetic tone and edit the draft in your own words. No reply is sent without your approval.',
@@ -255,7 +243,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for delivery',
       lead:
-        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and decide which QR code goes to which platform.',
+        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and choose which platform each QR code is pinned to. Platforms other than Google are on during the trial; after it they are a monthly module on the General plan.',
       note:
         'Buaze doesn’t connect to delivery platforms: it can’t see your orders, courier details or your rating there. On these platforms, usually only customers who ordered through them can write a review, so pinning the card to the platform the order came from makes the most sense. A card pinned to Google works for every customer, wherever they ordered.',
     },
@@ -298,7 +286,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can I get reports per courier or per order?',
-          a: 'No. The form doesn’t collect order numbers or courier details. The label you give a card, such as the platform name or the branch, shows in the low-rating e-mail and the feedback CSV file.',
+          a: 'No. The form doesn’t collect order numbers or courier details. The label you give a card, such as the platform name or the branch, shows with its scans and ratings in the report on the panel’s QR page, in the low-rating e-mail and in the feedback CSV file.',
         },
         {
           q: 'Can I give a discount code to customers who leave a review?',
@@ -333,7 +321,6 @@ export default async function DeliverySolutionPage({ params }: { params: Promise
       slug={SLUG}
       sector="delivery"
       content={CONTENT[locale]}
-      illustration={<IllusDelivery />}
       scene={{ figure: 'platform-links' }}
     />
   );

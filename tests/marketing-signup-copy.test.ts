@@ -112,8 +112,10 @@ describe('marketing and sign-up copy', () => {
     const page = read('src/app/[locale]/features/google-reviews/page.tsx');
     assert.match(page, /Google işletme sağlığı/);
     assert.match(page, /AI analitik modülü/);
-    assert.match(page, /Google yorum metinleri yapay zekâya gönderilmez/);
-    assert.match(page, /Google review texts are not sent to the AI/);
+    // The health analysis sends numbers and yes/no facts only. (Reply drafts do
+    // send the review they answer, so the sentence is about the analysis.)
+    assert.match(page, /Analizde yorum metinleri yapay zekâya gönderilmez/);
+    assert.match(page, /The analysis does not send review texts to the AI/);
   });
 
   it('sign-up CTAs read the trial facts', () => {

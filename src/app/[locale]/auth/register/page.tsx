@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { getTranslations } from '@/lib/translations';
 import type { Locale } from '@/lib/translations';
 import RegisterForm from '@/components/auth/RegisterForm';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyUserTokenForLayout } from '@/lib/auth';
 import { getSiteSettings } from '@/lib/site-settings';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 import { nextFromSearchParams } from '@/lib/safe-next';
-
-import BuazeLogo from '@/components/marketing/BuazeLogo';
+import { AuthLogo, AuthPhotoPanel, AuthSplit, AuthTitle, TEXT_LINK } from '@/components/auth/auth-ui';
+import { siteImage } from '@/components/marketing/ritim/media';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,10 +22,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
-    title: locale === 'tr' ? 'Ücretsiz Kayıt Ol' : 'Sign Up for Free',
+    title: locale === 'tr' ? '14 gün ücretsiz deneyin' : 'Start a 14-day free trial',
     description: locale === 'tr'
-      ? '14 gün boyunca Buaze\'yi ücretsiz deneyin. Kredi kartı gerekmez, anında başlayın.'
-      : 'Try Buaze free for 14 days. No credit card required, start instantly.',
+      ? 'Buaze hesabınızı açın ve 14 gün boyunca ücretsiz deneyin. Kredi kartı gerekmez, otomatik çekim yapılmaz.'
+      : 'Create your Buaze account and try it free for 14 days. No credit card and no automatic charge.',
     robots: { index: false, follow: false },
   };
 }
@@ -77,92 +77,70 @@ export default async function RegisterPage({
         'After the trial you continue on the free General plan and add modules one by one',
       ];
 
-  return (
-    <div className="min-h-screen bg-white font-sans lg:grid lg:grid-cols-2">
-      {/* LEFT — Lime hero */}
-      <div className="relative flex flex-col justify-between bg-[#C6F24E] px-6 py-8 sm:px-10 sm:py-12 lg:min-h-screen lg:px-14 lg:py-12">
-        <Link href={`/${locale}`} className="inline-flex items-center gap-2 self-start group">
-          <BuazeLogo size={32} variant="on-lime" imageUrl={logoUrl} />
-          <span
-            className="text-[20px] font-medium tracking-[-0.03em] text-[#0A0A0A]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            buaze<span>.</span>
-          </span>
+  const lang = isTr ? 'tr' : 'en';
+  const kit = siteImage('qr-seti', lang);
+  const cafe = siteImage('masa-karti-kafe-dikey', lang);
+
+  const includedList = (
+    <>
+      <h2 className="text-[24px] font-medium leading-[1.25] tracking-[-0.02em]">
+        {isTr ? 'Denemede neler var' : 'What the trial includes'}
+      </h2>
+      <ul className="mt-4 divide-y divide-[#DCDCD8] border-t border-[#0A0A0A]">
+        {included.map((line) => (
+          <li key={line} className="py-3 text-[16px] leading-[1.55] text-[#404040]">
+            {line}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[16px]">
+        <Link href={`/${locale}/pricing`} className={TEXT_LINK}>
+          {isTr ? 'Paket ve modül fiyatlarını görün' : 'See plan and module prices'}
         </Link>
+      </p>
+    </>
+  );
 
-        <div className="py-6 lg:py-8">
-          {invited ? null : (
-            <span className="pulse-eyebrow text-[#0A0A0A] inline-block">
-              {isTr ? '14 GÜN ÜCRETSİZ' : '14 DAYS FREE'}
-            </span>
-          )}
-          <h2
-            className="mt-4 text-[32px] sm:text-[52px] lg:text-[64px] font-medium leading-[0.98] tracking-[-0.035em] text-[#0A0A0A]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            {isTr ? (
-              <>Nabzınızı<br className="hidden sm:inline" /> duymaya<br className="hidden sm:inline" /> başlayın</>
-            ) : (
-              <>Start listening<br className="hidden sm:inline" /> to your<br className="hidden sm:inline" /> pulse</>
-            )}
-          </h2>
-
-          {invited ? null : (
-            <>
-              <p className="mt-6 text-[13px] font-semibold text-[#0A0A0A]">
-                {isTr ? 'Denemede neler var' : 'What the trial includes'}
-              </p>
-              <ul className="mt-3 space-y-2.5">
-                {included.map((feat) => (
-                  <li key={feat} className="flex items-start gap-2.5 text-[14px] font-medium leading-[1.45] text-[#0A0A0A]">
-                    <span className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]">
-                      <Check size={11} strokeWidth={3} />
-                    </span>
-                    {feat}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 text-[13px] text-[#0A0A0A]/75">
-                {isTr ? 'Paketleri ve modül fiyatlarını ' : 'See the plans and module prices on the '}
-                <Link href={`/${locale}/pricing`} className="font-semibold text-[#0A0A0A] underline underline-offset-2">
-                  {isTr ? 'fiyatlandırma sayfasında' : 'pricing page'}
-                </Link>
-                {isTr ? ' görebilirsiniz.' : '.'}
-              </p>
-            </>
-          )}
-        </div>
-
-        <p className="hidden pulse-eyebrow text-[#0A0A0A]/70 lg:block">© {new Date().getFullYear()} BUAZE</p>
+  // An invited team member joins an existing workspace: no trial of their
+  // own, so the page shows only the picture.
+  const aside = invited ? (
+    <AuthPhotoPanel
+      photo={{
+        src: cafe.src,
+        alt: cafe.alt,
+        title: isTr ? 'Ekibinizin çalışma alanına katılın' : 'Join your team’s workspace',
+        text: isTr
+          ? 'Hesabınızı oluşturduğunuzda davet edildiğiniz işletmenin paneli açılır.'
+          : 'Once your account is ready, the panel of the business that invited you opens.',
+      }}
+    />
+  ) : (
+    <div className="flex h-full flex-col overflow-hidden rounded-[36px] bg-[#F5F5F3]">
+      <div className="relative min-h-[220px] flex-1">
+        <Image src={kit.src} alt={kit.alt} fill priority sizes="(max-width: 1023px) 1px, 50vw" className="object-cover" />
       </div>
-
-      {/* RIGHT — Form */}
-      <div className="flex flex-col justify-center bg-white px-6 py-10 sm:px-10 sm:py-12 lg:px-16 lg:py-12">
-        <div className="mx-auto w-full max-w-[400px]">
-          <h1
-            className="text-[36px] sm:text-[38px] font-medium leading-[1] tracking-[-0.03em] text-[#0A0A0A]"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            {invited
-              ? isTr ? 'Hesap oluşturun' : 'Create your account'
-              : isTr ? 'Ücretsiz hesap oluşturun' : 'Create your free account'}
-          </h1>
-          <p className="mt-2.5 text-[14px] text-[#737373]">
-            {invited
-              ? isTr
-                ? 'Davet edildiğiniz ekibe katılmak için hesabınızı oluşturun.'
-                : 'Create your account to join the team that invited you.'
-              : isTr
-                ? 'Hesabınızı oluşturun, işletmenizi ekleyin ve ilk QR kodunuzu indirin. İşletme bilgilerini bir sonraki adımda sorarız.'
-                : 'Create your account, add your business and download your first QR code. We ask for your business details in the next step.'}
-          </p>
-
-          <div className="mt-7">
-            <RegisterForm locale={locale} t={t} />
-          </div>
-        </div>
-      </div>
+      <div className="p-10 xl:p-14">{includedList}</div>
     </div>
+  );
+
+  return (
+    <AuthSplit logo={<AuthLogo locale={locale} logoUrl={logoUrl} />} aside={aside}>
+      <AuthTitle
+        title={invited ? (isTr ? 'Hesap oluşturun' : 'Create your account') : isTr ? 'Ücretsiz hesap oluşturun' : 'Create your free account'}
+        lead={
+          invited
+            ? isTr
+              ? 'Davet edildiğiniz ekibe katılmak için hesabınızı oluşturun.'
+              : 'Create your account to join the team that invited you.'
+            : isTr
+              ? 'Sonraki adımda işletmenizi ekler, ilk QR kodunuzu indirirsiniz.'
+              : 'Next you add your business and download your first QR code.'
+        }
+      />
+      <div className="mt-8">
+        <RegisterForm locale={locale} t={t} />
+      </div>
+      {invited ? null : <section className="mt-12 lg:hidden">{includedList}</section>}
+    </AuthSplit>
   );
 }

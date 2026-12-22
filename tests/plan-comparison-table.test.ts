@@ -92,7 +92,7 @@ test('comparison table: free column and extra-business row (an extra priced unli
   assert.match(html, />Ücretsiz</);
   // Free column: Google only, the other platforms are off.
   assert.deepEqual(rowCells(html, 'Google dışındaki 9 yorum platformu (Yemeksepeti, Booking.com…)'), ['Yok', 'Var', 'Var', 'Var']);
-  assert.match(html, /En çok \+6 · ₺249\/ay/);
+  assert.match(html, /En çok \+6, her biri ₺249\/ay/);
   // Free first, then the paid plans: the free plan has no modules.
   assert.deepEqual(rowCells(html, 'Pulse AI yanıt taslakları'), ['Yok', 'Yok', 'Var', 'Var']);
   assert.deepEqual(rowCells(html, 'Müşteri listesi'), ['Var', 'Var', 'Var', 'Var']);
@@ -109,7 +109,7 @@ test('comparison table: a module sold as an add-on shows its price instead of a 
   };
   // Başlangıç lacks loyalty: priced add-on; the free plan cannot buy add-ons.
   const loyalty = row('Dijital sadakat kartı');
-  assert.match(loyalty, /Eklenebilir · ₺299\/ay/);
+  assert.match(loyalty, /Eklenebilir, ₺299\/ay/);
   assert.deepEqual(rowCells(html, 'Dijital sadakat kartı'), ['Yok', 'Var', 'Var']);
   // Google review replies are not sold on their own: still a dash.
   assert.doesNotMatch(row('Google yorumlarına panelden yanıt'), /Eklenebilir/);
@@ -121,7 +121,7 @@ test('comparison table: a module sold as an add-on shows its price instead of a 
       addonRows: rows,
     }),
   );
-  assert.match(en, /Add-on · \$6\/mo/);
+  assert.match(en, /Add-on, \$6\/mo/);
 });
 
 test('comparison table: hidden when a plan does not manage modules', () => {

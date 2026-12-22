@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { getRecaptchaToken } from '@/lib/recaptcha-client';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
+import { BUTTON_DARK, FIELD, LABEL, NOTE, TEXT_LINK } from './auth-ui';
 
 interface Props {
   locale: Locale;
@@ -68,30 +69,25 @@ export default function ResetPasswordForm({ locale }: Props) {
     }
   };
 
+  const isTr = locale === 'tr';
+
   if (done) {
     return (
-      <div className="rounded-2xl border border-[#C6F24E] bg-[#EAF9B8] p-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]">
-          <Check size={22} strokeWidth={2.5} />
-        </div>
-        <p className="text-[15px] font-medium text-[#0A0A0A]">
-          {locale === 'tr' ? 'Şifreniz güncellendi.' : 'Password updated.'}
-        </p>
-        <p className="mt-2 text-[12px] text-[#525252]">
-          {locale === 'tr' ? 'Giriş sayfasına yönlendiriliyorsunuz…' : 'Redirecting to login…'}
-        </p>
+      <div className={NOTE} role="status">
+        <p className="text-[17px] font-semibold text-[#0A0A0A]">{isTr ? 'Şifreniz güncellendi' : 'Password updated'}</p>
+        <p className="mt-1">{isTr ? 'Giriş sayfasına yönlendiriliyorsunuz…' : 'Taking you to the sign-in page…'}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
       {!urlToken && (
-        <div className="space-y-2">
-          <label htmlFor="reset-token" className="pulse-eyebrow text-[#737373] ml-1 block">
-            {locale === 'tr' ? 'Sıfırlama Bağlantısı' : 'Reset Link'}
+        <div>
+          <label htmlFor="reset-token" className={LABEL}>
+            {isTr ? 'Sıfırlama bağlantısı' : 'Reset link'}
           </label>
           <input
             id="reset-token"
@@ -103,20 +99,20 @@ export default function ResetPasswordForm({ locale }: Props) {
             enterKeyHint="next"
             value={token}
             onChange={(e) => setToken(e.target.value.trim())}
-            placeholder={locale === 'tr' ? 'E-postanızdaki bağlantıyı kullanın' : 'Use the link from your email'}
-            className="min-h-[44px] w-full px-4 py-3 bg-white rounded-xl border border-[#EDEDED] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all font-mono text-[11px] text-[#0A0A0A] placeholder:text-[#A3A3A3] truncate"
+            aria-describedby="reset-token-hint"
+            className={FIELD}
           />
-          <p className="text-[12px] text-[#737373] ml-1">
-            {locale === 'tr'
-              ? 'E-postanızdaki "Şifreyi Sıfırla" butonuna tıklayarak bu alanın otomatik dolmasını sağlayabilirsiniz.'
-              : 'Click "Reset Password" in your email to auto-fill this field.'}
+          <p id="reset-token-hint" className="mt-2 text-[14px] leading-[1.5] text-[#6B6B6B]">
+            {isTr
+              ? 'E-postadaki “Şifreyi sıfırla” düğmesine tıklarsanız bu alan kendiliğinden dolar.'
+              : 'Click “Reset password” in the e-mail and this field fills itself in.'}
           </p>
         </div>
       )}
 
-      <div className="space-y-2">
-        <label htmlFor="reset-code" className="pulse-eyebrow text-[#737373] ml-1 block">
-          {locale === 'tr' ? '6 Haneli Kod' : '6-Digit Code'}
+      <div>
+        <label htmlFor="reset-code" className={LABEL}>
+          {isTr ? '6 haneli kod' : '6-digit code'}
         </label>
         <input
           id="reset-code"
@@ -129,14 +125,13 @@ export default function ResetPasswordForm({ locale }: Props) {
           enterKeyHint="next"
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          placeholder="••••••"
-          className="min-h-[56px] w-full px-4 py-4 bg-white rounded-xl border border-[#EDEDED] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all font-medium text-2xl text-center tracking-[0.5em] font-mono text-[#0A0A0A] placeholder:text-[#A3A3A3]"
+          className={`${FIELD} text-center text-[24px] font-medium tabular-nums tracking-[0.3em]`}
         />
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="reset-password" className="pulse-eyebrow text-[#737373] ml-1 block">
-          {locale === 'tr' ? 'Yeni Şifre' : 'New Password'}
+      <div>
+        <label htmlFor="reset-password" className={LABEL}>
+          {isTr ? 'Yeni şifre' : 'New password'}
         </label>
         <div className="relative">
           <input
@@ -148,53 +143,40 @@ export default function ResetPasswordForm({ locale }: Props) {
             enterKeyHint="send"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={locale === 'tr' ? 'En az 8 karakter' : 'At least 8 characters'}
-            className="min-h-[44px] w-full px-4 py-3.5 bg-white rounded-xl border border-[#EDEDED] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all text-[16px] sm:text-[14px] text-[#0A0A0A] placeholder:text-[#A3A3A3] pr-12"
+            aria-describedby="reset-password-hint"
+            className={`${FIELD} pr-14`}
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[#737373] hover:text-[#0A0A0A] transition-colors"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-[#6B6B6B] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+            aria-label={showPassword ? (isTr ? 'Şifreyi gizle' : 'Hide password') : isTr ? 'Şifreyi göster' : 'Show password'}
           >
-            {showPassword ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
+            {showPassword ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
           </button>
         </div>
+        <p id="reset-password-hint" className="mt-2 text-[14px] text-[#6B6B6B]">
+          {isTr ? 'En az 8 karakter' : 'At least 8 characters'}
+        </p>
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-      >
-        {loading ? <Loader2 className="animate-spin" size={18} strokeWidth={2} /> : null}
-        {loading
-          ? (locale === 'tr' ? 'Güncelleniyor…' : 'Updating…')
-          : (locale === 'tr' ? 'Şifreyi güncelle' : 'Update password')}
-        {!loading && <ArrowRight size={18} strokeWidth={2} />}
+      <button type="submit" disabled={loading} className={BUTTON_DARK}>
+        {loading ? <Loader2 className="animate-spin" size={18} aria-hidden /> : null}
+        {loading ? (isTr ? 'Güncelleniyor…' : 'Updating…') : isTr ? 'Şifreyi güncelle' : 'Update password'}
       </button>
 
-      <RecaptchaNotice locale={locale} className="text-center px-1" />
-
-      <p className="text-center text-[13px] text-[#737373] mt-1">
-        {locale === 'tr' ? 'Kod süresi doldu mu?' : 'Code expired?'}{' '}
-        <Link
-          href={`/${locale}/auth/forgot-password`}
-          className="font-semibold text-[#0A0A0A] hover:text-[#A8D62E] transition-colors"
-        >
-          {locale === 'tr' ? 'Yeni kod iste' : 'Request a new code'}
+      <p className="text-[16px] leading-[1.6] text-[#525252]">
+        {isTr ? 'Kodun süresi mi doldu?' : 'Code expired?'}{' '}
+        <Link href={`/${locale}/auth/forgot-password`} className={TEXT_LINK}>
+          {isTr ? 'Yeni kod iste' : 'Request a new code'}
+        </Link>
+        <br />
+        {isTr ? 'Şifrenizi hatırladınız mı?' : 'Remembered your password?'}{' '}
+        <Link href={`/${locale}/auth/login`} className={TEXT_LINK}>
+          {isTr ? 'Giriş yapın' : 'Sign in'}
         </Link>
       </p>
-
-      <p className="text-center text-[13px] text-[#737373]">
-        {locale === 'tr' ? 'Hatırladın mı?' : 'Remembered it?'}{' '}
-        <Link
-          href={`/${locale}/auth/login`}
-          className="font-semibold text-[#0A0A0A] hover:text-[#A8D62E] transition-colors"
-        >
-          {locale === 'tr' ? 'Giriş yap' : 'Sign in'}
-        </Link>
-      </p>
+      <RecaptchaNotice locale={locale} />
     </form>
   );
 }

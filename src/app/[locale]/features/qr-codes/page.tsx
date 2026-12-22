@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BarChart3, Download, Palette, Printer, Tag, Workflow } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { QrStudioMock } from '../_components/mocks';
 
 // /features/qr-codes — the feedback QR codes made in the panel. Facts from
 // src/components/panel/qr/CreateQRWizard.tsx (3 steps: target → colour →
@@ -50,62 +48,50 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'QR kodları',
       title: 'QR kodla yorum toplayın, masaya ve platforma özel',
       lead: 'Panelde üç adımda QR kod oluşturun: hangi işletme ve masa için olduğunu, rengini ve müşterinin hangi yorum sayfasına gideceğini seçin. PNG olarak indirin ya da A5 PDF olarak yazdırın.',
       secondary: { href: `${base}/how-it-works`, label: 'Akışı adım adım görün' },
-      mockCaption:
-        'Örnek ekran: QR oluşturma sihirbazının önizleme adımı; masa etiketi, seçilen platform ve indirme düğmeleri görünüyor.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Geri bildirim QR kodu nedir?',
         paragraphs: [
-          'Geri bildirim QR kodu, müşterinin telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
+          'Geri bildirim QR kodu, müşteri telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
           'Müşteri puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda görünür.',
-          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte gelir, okutmalar şube raporunda sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
+          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte kaydedilir, okutmalar panelin QR sayfasında etiket etiket sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
         ],
         note: 'Hesap açmadan statik bir QR kod da oluşturabilirsiniz; ücretsiz QR kod oluşturucunun kodları tek bir bağlantıyı açar ve okutmaları takip edilmez.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'QR kodlarında neler var',
         lead: 'Kodu nereye koyacağınıza ve müşteriyi nereye göndereceğinize siz karar verirsiniz.',
         items: [
           {
-            icon: Tag,
             title: 'Masa ve oda etiketi',
-            body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket, o koddan gelen geri bildirimin yanında görünür; sorunun hangi masada olduğunu bilirsiniz.',
+            body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket düşük puan e-postasında, CSV dosyasında ve QR sayfasındaki raporda görünür; sorunun hangi masada olduğunu buradan bilirsiniz.',
           },
           {
-            icon: Workflow,
             title: 'Varsayılan akış ya da tek platform',
-            body: 'Kod varsayılan akışı açabilir ya da müşteriyi doğrudan seçtiğiniz platforma gönderebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Platform listesi, bağlantısını eklediğiniz platformlardan gelir.',
+            body: 'Kod varsayılan platformunuzu kullanabilir ya da tek bir platforma sabitlenebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Müşteri yine önce puan verir; eşik ve üzerindeki puanlarda o platformun yorum sayfası açılır.',
           },
           {
-            icon: Palette,
             title: 'Renk ve okunurluk kontrolü',
             body: 'Kodun koyu ve açık rengini markanıza göre seçin. Kontrast okutmayı zorlaştıracak kadar düşükse sihirbaz sizi uyarır.',
           },
           {
-            icon: Download,
             title: 'İndirme ve paylaşma',
             body: 'Kodu yüksek çözünürlüklü PNG ya da A5 PDF olarak alın; açtığı bağlantıyı kopyalayıp mesajla paylaşın, müşterinin göreceği sayfayı panelden açıp deneyin.',
           },
           {
-            icon: Printer,
             title: 'Masa kartı, çıkartma ve Wi-Fi',
             body: 'Aynı kodu masa üçgeni, A6 masa kartı, 6 cm çıkartma ya da adisyon kabı kartı olarak A4’e dizip yazdırın. İsterseniz yanına menü QR’ı ve misafirin ağa bağlanacağı Wi-Fi QR’ı eklenir; Wi-Fi puan vermeye bağlı değildir.',
           },
           {
-            icon: BarChart3,
             title: 'Hangi QR çalışıyor?',
             body: 'Her etiketin son 7, 30 ya da 90 gündeki okutma, puan ve puan verme oranı yan yana görünür. Hiç okutulmayan ya da düşük puan getiren nokta ayrıca belirtilir.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
-        title: 'Üç adımda QR kod',
+        title: 'QR kod nasıl oluşturulur?',
         items: [
           {
             title: 'Hedefi seçin',
@@ -126,22 +112,20 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'QR kodları bir bakışta',
         items: [
           { value: '3 adım', label: 'Hedef, renk ve önizleme' },
-          { value: '10', label: 'Kodun gönderebileceği yorum platformu' },
+          { value: '8', label: 'Bir koda sabitlenebilen yorum platformu' },
           { value: '4 baskı', label: 'Masa üçgeni, masa kartı, çıkartma, adisyon kartı' },
           { value: 'TR + EN', label: 'Müşterinin gördüğü sayfa' },
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'QR kodu nereye koymalı',
         lead: 'Kodun en çok okutulduğu yer sektörden sektöre değişir.',
         items: [
           { slug: 'restaurants', use: 'Masa kartı, adisyon ve hesap fişi; masa etiketiyle.' },
-          { slug: 'delivery', use: 'Paketin içine konan kart; doğrudan Yemeksepeti, Getir veya Uber Eats Trendyol Go.' },
+          { slug: 'delivery', use: 'Paketin içine konan kart; Yemeksepeti, Getir veya Uber Eats Trendyol Go’ya sabitlenmiş.' },
           { slug: 'hotels', use: 'Resepsiyon, oda ve kahvaltı salonu; oda etiketiyle.' },
           { slug: 'healthcare', use: 'Kayıt masası ve bekleme alanı.' },
           { slug: 'beauty-salon', use: 'Kasa ve ayna önü.' },
@@ -149,7 +133,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'QR kodları hakkında sorular',
         items: [
           {
@@ -165,8 +148,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             a: 'Zorunlu değil. Tek bir kod da yeterlidir; masa etiketi kullanırsanız geri bildirimin hangi masadan geldiğini görürsünüz. Etiket en fazla 20 karakter olabilir.',
           },
           {
-            q: 'QR kod müşteriyi doğrudan Google’a gönderebilir mi?',
-            a: 'Evet. Kodu oluştururken belirli bir platformu seçerseniz müşteri puan verdikten sonra o platformun yorum sayfasına yönlendirilir. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur.',
+            q: 'QR kodu Google’a sabitleyebilir miyim?',
+            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede sektörünüze uygun ve bağlantısını eklediğiniz platformlar yer alır; Yelp ve Foursquare yalnız varsayılan platform olarak seçilebilir.',
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
@@ -174,13 +157,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'QR kodum kaç kez okutuldu, görebilir miyim?',
-            a: 'Evet. Şube raporunda her işletmenin seçtiğiniz dönemdeki QR okutma sayısı, gelen puanlar ve platform yönlendirmeleri yan yana görünür.',
+            a: 'Evet. Panelin QR sayfasındaki rapor her etiketin son 7, 30 ya da 90 gündeki okutma ve puan sayısını gösterir; birden çok işletmeniz varsa şube raporu işletmeleri yan yana verir.',
           },
         ],
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'QR kodlarıyla birlikte çalışır',
         items: relatedFeatureLinks(['review-management', 'platform-links', 'qr-generator'], locale),
       },
@@ -189,62 +171,50 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'QR codes',
     title: 'Collect reviews with QR codes, per table and platform',
     lead: 'Create a QR code in the panel in three steps: pick the business and table, the colours and the review page the customer is sent to. Download it as PNG or print it as an A5 PDF.',
     secondary: { href: `${base}/how-it-works`, label: 'See the flow step by step' },
-    mockCaption:
-      'Sample screen: the preview step of the QR wizard, with a table label, the chosen platform and the download buttons.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is a feedback QR code?',
       paragraphs: [
         'A feedback QR code opens your business’s rating page when a customer scans it with their phone camera. No app is needed; the page opens in the browser in Turkish or English.',
         'The customer gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens; below it, the customer can first send you private feedback, and the public review link is shown on the same screen.',
-        'A code made in the panel belongs to your business: the table label arrives with the feedback and scans are counted in the branch report. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
+        'A code made in the panel belongs to your business: the table label is saved with the feedback, and the panel’s QR page counts scans label by label. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
       ],
       note: 'You can also make a static QR code without an account; codes from the free QR code generator open a single link and their scans are not tracked.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What the QR codes include',
       lead: 'You decide where the code goes and where it sends the customer.',
       items: [
         {
-          icon: Tag,
           title: 'Table and room labels',
-          body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label appears next to feedback from that code, so you know which table it came from.',
+          body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label shows in the low-rating e-mail, the CSV file and the report on the QR page, so you know which table it came from.',
         },
         {
-          icon: Workflow,
           title: 'Default flow or one platform',
-          body: 'A code can open the default flow or send the customer straight to one platform: Yemeksepeti for delivery, Booking.com for a hotel. The list comes from the platforms whose links you added.',
+          body: 'A code can use your default platform or be pinned to one platform, such as Yemeksepeti for delivery or Booking.com for a hotel. The customer still rates first; at or above your threshold, that platform’s review page opens.',
         },
         {
-          icon: Palette,
           title: 'Colours with a readability check',
           body: 'Pick the dark and light colours of the code to match your brand. If the contrast is too low to scan reliably, the wizard warns you.',
         },
         {
-          icon: Download,
           title: 'Download and share',
           body: 'Get the code as a high-resolution PNG or an A5 PDF, copy the link it opens to share it in a message, and open the customer’s page from the panel to try it.',
         },
         {
-          icon: Printer,
           title: 'Table cards, stickers and Wi-Fi',
           body: 'Print the same code as a table tent, A6 table cards, 6 cm stickers or check presenter cards laid out on A4. A menu QR and a Wi-Fi QR guests use to join your network can sit next to it; the Wi-Fi is never tied to rating.',
         },
         {
-          icon: BarChart3,
           title: 'Which QR is working?',
           body: 'Scans, ratings and the rating rate of every label over the last 7, 30 or 90 days, side by side. A point that is never scanned or brings low ratings is called out.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
-      title: 'A QR code in three steps',
+      title: 'How do you make a QR code?',
       items: [
         {
           title: 'Choose the target',
@@ -265,22 +235,20 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'QR codes at a glance',
       items: [
         { value: '3 steps', label: 'Target, colours and preview' },
-        { value: '10', label: 'Review platforms a code can send to' },
+        { value: '8', label: 'Review platforms a code can be pinned to' },
         { value: '4 prints', label: 'Table tent, table card, sticker, check card' },
         { value: 'TR + EN', label: 'The page the customer sees' },
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Where to put the QR code',
       lead: 'Where a code gets scanned most depends on your industry.',
       items: [
         { slug: 'restaurants', use: 'Table cards, bills and receipts, with a table label.' },
-        { slug: 'delivery', use: 'A card in the order bag, straight to Yemeksepeti, Getir or Uber Eats Trendyol Go.' },
+        { slug: 'delivery', use: 'A card in the order bag, pinned to Yemeksepeti, Getir or Uber Eats Trendyol Go.' },
         { slug: 'hotels', use: 'Reception, rooms and the breakfast room, with a room label.' },
         { slug: 'healthcare', use: 'The front desk and the waiting area.' },
         { slug: 'beauty-salon', use: 'The till and by the mirror.' },
@@ -288,7 +256,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about QR codes',
       items: [
         {
@@ -304,8 +271,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           a: 'It is not required. One code is enough; with table labels you also see which table the feedback came from. A label can be up to 20 characters long.',
         },
         {
-          q: 'Can a QR code send customers straight to Google?',
-          a: 'Yes. If you pick a platform when creating the code, the customer is sent to that platform’s review page after rating. For Google, search for your business by name and pick it; the review link is created automatically.',
+          q: 'Can I pin a QR code to Google?',
+          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms that fit your industry and whose links you added; Yelp and Foursquare can only be your default platform.',
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',
@@ -313,13 +280,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I see how many times my QR code was scanned?',
-          a: 'Yes. The branch report shows each business’s QR scans, ratings and platform redirects for the period you pick, side by side.',
+          a: 'Yes. The report on the panel’s QR page shows the scans and ratings of every label for the last 7, 30 or 90 days; if you have more than one business, the branch report puts them side by side.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with QR codes',
       items: relatedFeatureLinks(['review-management', 'platform-links', 'qr-generator'], locale),
     },
@@ -340,9 +306,14 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true }}
+      planNote={{
+        everyPlan: true,
+        extra: {
+          tr: 'Google dışındaki 9 yorum platformu ayrı bir modüldür; Genel pakete aylık ücretle eklenir.',
+          en: 'The 9 review platforms other than Google are a separate module, added to the General plan for a monthly price.',
+        },
+      }}
       copy={getCopy(locale)}
-      mock={<QrStudioMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'qr-flow' }, { figure: 'qr-report' }]}
     />

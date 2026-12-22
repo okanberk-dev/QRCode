@@ -65,8 +65,8 @@ const CARD_SCALE = 1.25;
 const COPY = {
   tr: {
     formAria: 'QR kod oluşturma formu',
-    formTitle: '1. Bilgilerinizi girin',
-    previewTitle: '2. Önizleyin ve indirin',
+    formTitle: 'Bilgilerinizi girin',
+    previewTitle: 'Önizleyin ve indirin',
     bizLabel: 'İşletme adı',
     bizHint: 'İsteğe bağlı. Kartın en üstünde, başlığın üzerinde görünür.',
     bizPlaceholder: 'İşletmenizin adı',
@@ -84,7 +84,7 @@ const COPY = {
     ready: (target: string) => `QR kod hazır: ${target}`,
     canvasLabel: (target: string) => `${target} adresini açan QR kod`,
     previewCaption: 'İndireceğiniz kartın önizlemesi',
-    cardFooter: 'KAMERAYLA OKUTUN · BUAZE',
+    cardFooter: 'Telefonunuzun kamerasıyla okutun',
     downloadCard: 'Kartı PNG olarak indirin',
     printPdf: 'A5 PDF olarak yazdırın',
     downloadQr: 'Yalnız QR kodunu indirin (PNG)',
@@ -93,15 +93,15 @@ const COPY = {
     needsValidUrl: 'İndirmek için geçerli bir bağlantı girin.',
     popupBlocked: 'Yazdırma penceresi açılamadı. Tarayıcınızın açılır pencere iznini kontrol edin.',
     exportFailed: 'Kart hazırlanamadı. Sayfayı yenileyip tekrar deneyin.',
-    printTitle: (name: string) => (name ? `${name} · QR kartı` : 'QR kartı'),
+    printTitle: (name: string) => (name ? `${name} QR kartı` : 'QR kartı'),
     printAlt: (target: string) => `${target} adresini açan QR kodlu kart`,
     fileCard: 'qr-kart',
     fileQr: 'qr-kod',
   },
   en: {
     formAria: 'QR code generator form',
-    formTitle: '1. Enter your details',
-    previewTitle: '2. Preview and download',
+    formTitle: 'Enter your details',
+    previewTitle: 'Preview and download',
     bizLabel: 'Business name',
     bizHint: 'Optional. Shown at the very top of the card, above the headline.',
     bizPlaceholder: 'Your business name',
@@ -119,7 +119,7 @@ const COPY = {
     ready: (target: string) => `QR code ready: ${target}`,
     canvasLabel: (target: string) => `QR code that opens ${target}`,
     previewCaption: 'Preview of the card you will download',
-    cardFooter: 'SCAN WITH YOUR CAMERA · BUAZE',
+    cardFooter: 'Scan with your phone camera',
     downloadCard: 'Download the card as PNG',
     printPdf: 'Print as A5 PDF',
     downloadQr: 'Download the QR code only (PNG)',
@@ -128,19 +128,15 @@ const COPY = {
     needsValidUrl: 'Enter a valid link to download.',
     popupBlocked: 'The print window could not open. Check your browser’s pop-up setting.',
     exportFailed: 'The card could not be prepared. Reload the page and try again.',
-    printTitle: (name: string) => (name ? `${name} · QR card` : 'QR card'),
+    printTitle: (name: string) => (name ? `${name} QR card` : 'QR card'),
     printAlt: (target: string) => `Card with a QR code that opens ${target}`,
     fileCard: 'qr-card',
     fileQr: 'qr-code',
   },
 } as const;
 
-const LABEL = 'block text-[14px] font-semibold text-[#0A0A0A]';
-const HINT = 'mt-1 text-[13px] leading-[1.5] text-[#737373]';
-const INPUT =
-  'mt-2 w-full min-h-[48px] rounded-[12px] border bg-white px-4 py-3 text-[16px] text-[#0A0A0A] placeholder:text-[#A3A3A3] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1';
-const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2';
+/** The card is the visitor's own print: open-licence fonts only (CLAUDE.md §11). */
+const CARD_HEADING_FONT = "var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif";
 
 function escapeHtml(value: string): string {
   return value
@@ -327,11 +323,11 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
     if (!qrCanvas) return null;
 
     const headingFont = cssFontFamily('--font-space-grotesk', '"Space Grotesk", system-ui, sans-serif');
-    const monoFont = cssFontFamily('--font-mono', 'ui-monospace, monospace');
+    const textFont = cssFontFamily('--font-inter', 'Inter, system-ui, sans-serif');
     try {
       await Promise.all([
-        document.fonts?.load(`500 92px ${headingFont}`),
-        document.fonts?.load(`600 30px ${monoFont}`),
+        document.fonts?.load(`500 96px ${headingFont}`),
+        document.fonts?.load(`600 40px ${textFont}`),
       ]);
       await document.fonts?.ready;
     } catch {
@@ -358,23 +354,22 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
 
     if (eyebrow) {
       ctx.fillStyle = palette.eyebrow;
-      ctx.font = `600 30px ${monoFont}`;
-      const upper = eyebrow.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US').slice(0, 60);
-      ctx.fillText(upper, CARD_W / 2, 170, 960);
+      ctx.font = `600 40px ${textFont}`;
+      ctx.fillText(eyebrow.slice(0, 60), CARD_W / 2, 170, 960);
     }
 
     ctx.fillStyle = palette.fg;
-    ctx.font = `500 92px ${headingFont}`;
+    ctx.font = `500 96px ${headingFont}`;
     const lines = wrapText(ctx, headline, 960, 3);
-    const lineHeight = 98;
-    const firstLineY = 330 - ((lines.length - 1) * lineHeight) / 2;
+    const lineHeight = 104;
+    const firstLineY = 370 - ((lines.length - 1) * lineHeight) / 2;
     lines.forEach((line, index) => {
       ctx.fillText(line, CARD_W / 2, firstLineY + index * lineHeight);
     });
 
-    const boxSize = 600;
+    const boxSize = 640;
     const boxX = (CARD_W - boxSize) / 2;
-    const boxY = 640;
+    const boxY = 660;
     ctx.save();
     ctx.shadowColor = template === 'koyu' ? 'rgba(0,0,0,0.45)' : 'rgba(10,10,10,0.12)';
     ctx.shadowBlur = 32;
@@ -387,8 +382,8 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
     ctx.drawImage(qrCanvas, boxX + 52, boxY + 52, boxSize - 104, boxSize - 104);
 
     ctx.fillStyle = palette.eyebrow;
-    ctx.font = `600 28px ${monoFont}`;
-    ctx.fillText(copy.cardFooter, CARD_W / 2, 1440, 960);
+    ctx.font = `500 34px ${textFont}`;
+    ctx.fillText(copy.cardFooter, CARD_W / 2, 1450, 960);
 
     return card;
   };
@@ -481,159 +476,133 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
   const showUrlHint = pendingUrl === null;
 
   return (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
-      {/* 1 · Form — first in the DOM, so the numbered steps read in order on mobile. */}
-      <form
-        onSubmit={handleSubmit}
-        aria-label={copy.formAria}
-        noValidate
-        className="rounded-[20px] border border-[#EDEDED] bg-[#FAFAFA] p-6 sm:p-8"
-      >
-        <h2 className="text-[22px] leading-[1.25] text-[#0A0A0A] sm:text-[24px]">{copy.formTitle}</h2>
+    <div className="rt-tool">
+      {/* Form first in the DOM, so the steps read in order on phones. */}
+      <form onSubmit={handleSubmit} aria-label={copy.formAria} noValidate className="rt-form">
+        <h2 className="rt-form__title">{copy.formTitle}</h2>
 
-        <div className="mt-6 flex flex-col gap-6">
-          <div>
-            <label htmlFor="qr-url" className={LABEL}>
-              {copy.urlLabel}
-            </label>
-            <p id="qr-url-hint" className={HINT}>
-              {copy.urlHint}
+        <div className="rt-field">
+          <label htmlFor="qr-url">{copy.urlLabel}</label>
+          <p id="qr-url-hint" className="rt-hint">
+            {copy.urlHint}
+          </p>
+          <input
+            id="qr-url"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            required
+            value={url}
+            onChange={(event) => {
+              setUrl(event.target.value);
+              if (urlError) setUrlError(null);
+            }}
+            placeholder="https://"
+            aria-invalid={urlError ? true : undefined}
+            aria-describedby={urlError ? 'qr-url-hint qr-url-error' : 'qr-url-hint'}
+            className="rt-input"
+          />
+          {urlError ? (
+            <p id="qr-url-error" role="alert" className="rt-error">
+              <AlertCircle size={16} aria-hidden="true" />
+              {urlError}
             </p>
-            <input
-              id="qr-url"
-              type="url"
-              inputMode="url"
-              autoComplete="url"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              required
-              value={url}
-              onChange={(event) => {
-                setUrl(event.target.value);
-                if (urlError) setUrlError(null);
-              }}
-              placeholder="https://"
-              aria-invalid={urlError ? true : undefined}
-              aria-describedby={urlError ? 'qr-url-hint qr-url-error' : 'qr-url-hint'}
-              className={`${INPUT} font-mono sm:text-[15px] ${
-                urlError ? 'border-[#DC2626]' : 'border-[#E5E5E5] focus:border-[#0A0A0A]'
-              }`}
-            />
-            {urlError ? (
-              <p id="qr-url-error" role="alert" className="mt-2 flex items-center gap-1.5 text-[14px] text-[#B91C1C]">
-                <AlertCircle size={15} aria-hidden="true" className="shrink-0" />
-                {urlError}
-              </p>
-            ) : null}
-          </div>
-
-          <div>
-            <label htmlFor="qr-biz" className={LABEL}>
-              {copy.bizLabel}
-            </label>
-            <p id="qr-biz-hint" className={HINT}>
-              {copy.bizHint}
-            </p>
-            <input
-              id="qr-biz"
-              type="text"
-              autoComplete="organization"
-              enterKeyHint="next"
-              value={businessName}
-              onChange={(event) => setBusinessName(event.target.value)}
-              placeholder={copy.bizPlaceholder}
-              maxLength={60}
-              aria-describedby="qr-biz-hint"
-              className={`${INPUT} border-[#E5E5E5] focus:border-[#0A0A0A]`}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="qr-msg" className={LABEL}>
-              {copy.msgLabel}
-            </label>
-            <p id="qr-msg-hint" className={HINT}>
-              {copy.msgHint}
-            </p>
-            <input
-              id="qr-msg"
-              type="text"
-              enterKeyHint="done"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder={copy.defaultMessage}
-              maxLength={48}
-              aria-describedby="qr-msg-hint"
-              className={`${INPUT} border-[#E5E5E5] focus:border-[#0A0A0A]`}
-            />
-          </div>
-
-          <fieldset>
-            <legend className={LABEL}>{copy.themeLegend}</legend>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {TEMPLATE_ORDER.map((key) => {
-                const theme = TEMPLATES[key];
-                return (
-                  <label key={key} className="relative">
-                    <input
-                      type="radio"
-                      name="qr-theme"
-                      value={key}
-                      checked={template === key}
-                      onChange={() => setTemplate(key)}
-                      className="peer sr-only"
-                    />
-                    <span
-                      className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-[#D4D4D4] px-3 text-[14px] font-medium transition-shadow peer-checked:shadow-[0_0_0_2px_#0A0A0A] peer-focus-visible:ring-2 peer-focus-visible:ring-[#C6F24E] peer-focus-visible:ring-offset-2"
-                      style={{ backgroundColor: theme.card, color: theme.fg }}
-                    >
-                      {theme.label[locale]}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <button
-            type="submit"
-            className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] ${FOCUS}`}
-          >
-            {copy.submit}
-          </button>
+          ) : null}
         </div>
+
+        <div className="rt-field">
+          <label htmlFor="qr-biz">{copy.bizLabel}</label>
+          <p id="qr-biz-hint" className="rt-hint">
+            {copy.bizHint}
+          </p>
+          <input
+            id="qr-biz"
+            type="text"
+            autoComplete="organization"
+            enterKeyHint="next"
+            value={businessName}
+            onChange={(event) => setBusinessName(event.target.value)}
+            placeholder={copy.bizPlaceholder}
+            maxLength={60}
+            aria-describedby="qr-biz-hint"
+            className="rt-input"
+          />
+        </div>
+
+        <div className="rt-field">
+          <label htmlFor="qr-msg">{copy.msgLabel}</label>
+          <p id="qr-msg-hint" className="rt-hint">
+            {copy.msgHint}
+          </p>
+          <input
+            id="qr-msg"
+            type="text"
+            enterKeyHint="done"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder={copy.defaultMessage}
+            maxLength={48}
+            aria-describedby="qr-msg-hint"
+            className="rt-input"
+          />
+        </div>
+
+        <fieldset className="rt-field">
+          <legend className="mb-3">{copy.themeLegend}</legend>
+          <div className="rt-swatches">
+            {TEMPLATE_ORDER.map((key) => {
+              const theme = TEMPLATES[key];
+              return (
+                <label key={key}>
+                  <input
+                    type="radio"
+                    name="qr-theme"
+                    value={key}
+                    checked={template === key}
+                    onChange={() => setTemplate(key)}
+                    className="sr-only"
+                  />
+                  <span style={{ backgroundColor: theme.card, color: theme.fg }}>{theme.label[locale]}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <button type="submit" className="rt-btn rt-btn--solid rt-btn--block">
+          {copy.submit}
+        </button>
       </form>
 
-      {/* 2 · Preview and downloads */}
-      <div className="min-w-0">
-        <h2 className="text-[22px] leading-[1.25] text-[#0A0A0A] sm:text-[24px]">{copy.previewTitle}</h2>
+      {/* Preview and downloads */}
+      <div className="grid min-w-0 justify-items-center gap-7">
+        <h2 className="rt-form__title justify-self-start">{copy.previewTitle}</h2>
 
-        <figure className="mt-6">
+        <figure className="w-full max-w-[440px]">
           <figcaption className="sr-only">{copy.previewCaption}</figcaption>
           <div
-            className="mx-auto flex aspect-[3/4] w-full max-w-[420px] flex-col items-center overflow-hidden rounded-[20px] px-[7%] py-[8%] text-center transition-colors lg:mx-0"
+            className="flex aspect-[3/4] w-full flex-col items-center overflow-hidden rounded-[22px] px-[8%] py-[8.5%] text-center transition-colors"
             style={{
               backgroundColor: palette.card,
               color: palette.fg,
-              border: `1px solid ${palette.border}`,
+              boxShadow: `inset 0 0 0 1px ${palette.border}, 0 36px 60px -36px rgba(10,10,10,.4)`,
               containerType: 'inline-size',
             }}
           >
-            <p
-              className="w-full truncate font-mono font-semibold uppercase"
-              style={{ color: palette.eyebrow, fontSize: 'clamp(9px, 2.6cqw, 12px)', letterSpacing: '0.2em', minHeight: '1.4em' }}
-            >
+            <p className="w-full truncate font-semibold" style={{ fontSize: 'clamp(11px, 3.4cqw, 16px)', lineHeight: 1.4, minHeight: '1.4em' }}>
               {eyebrow}
             </p>
             <p
-              className="mt-[3%] w-full break-words"
+              className="mt-[5%] w-full break-words"
               style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(20px, 7.4cqw, 34px)',
+                fontFamily: CARD_HEADING_FONT,
+                fontSize: 'clamp(22px, 8cqw, 38px)',
                 fontWeight: 500,
-                lineHeight: 1.06,
+                lineHeight: 1.08,
                 letterSpacing: '-0.02em',
                 display: '-webkit-box',
                 WebkitLineClamp: 3,
@@ -644,7 +613,7 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
               {headline}
             </p>
             <div
-              className="my-auto w-1/2 bg-white"
+              className="my-auto w-[53%] bg-white"
               style={{
                 borderRadius: '9%',
                 padding: '4.3%',
@@ -663,10 +632,7 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
                 className="block aspect-square h-auto w-full"
               />
             </div>
-            <p
-              className="w-full truncate font-mono font-semibold"
-              style={{ color: palette.eyebrow, fontSize: 'clamp(8px, 2.3cqw, 11px)', letterSpacing: '0.18em' }}
-            >
+            <p className="w-full truncate font-medium" style={{ color: palette.eyebrow, fontSize: 'clamp(10px, 2.9cqw, 14px)' }}>
               {copy.cardFooter}
             </p>
           </div>
@@ -676,43 +642,23 @@ export default function QRGeneratorForm({ locale }: QRGeneratorFormProps) {
           {isGenerating ? copy.generating : copy.ready(submittedUrl)}
         </p>
 
-        <div className="mx-auto mt-6 grid w-full max-w-[420px] grid-cols-1 gap-2.5 lg:mx-0">
-          {showUrlHint ? (
-            <p className="flex items-center justify-center gap-1.5 text-center text-[14px] text-[#525252]">
-              <AlertCircle size={15} aria-hidden="true" className="shrink-0" />
-              {copy.needsValidUrl}
-            </p>
-          ) : null}
-          <button
-            type="button"
-            onClick={handleCardDownload}
-            disabled={actionsDisabled}
-            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
-          >
-            <Download size={16} aria-hidden="true" />
+        <div className="grid w-full max-w-[440px] gap-3">
+          {showUrlHint ? <p className="rt-hint text-center">{copy.needsValidUrl}</p> : null}
+          <button type="button" onClick={handleCardDownload} disabled={actionsDisabled} className="rt-btn rt-btn--primary rt-btn--block">
+            <Download size={17} aria-hidden="true" />
             {busy === 'card' ? copy.preparing : copy.downloadCard}
           </button>
-          <button
-            type="button"
-            onClick={handlePdfPrint}
-            disabled={actionsDisabled}
-            className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#0A0A0A] bg-white px-6 text-[15px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#F2F2F2] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
-          >
-            <Printer size={16} aria-hidden="true" />
+          <button type="button" onClick={handlePdfPrint} disabled={actionsDisabled} className="rt-btn rt-btn--outline rt-btn--block">
+            <Printer size={17} aria-hidden="true" />
             {busy === 'pdf' ? copy.preparing : copy.printPdf}
           </button>
-          <p className="text-center text-[13px] leading-[1.5] text-[#737373]">{copy.printHint}</p>
-          <button
-            type="button"
-            onClick={handleQrDownload}
-            disabled={isGenerating || !inSync}
-            className={`mx-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-sm text-[15px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:decoration-[#0A0A0A] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS}`}
-          >
+          <p className="rt-hint text-center">{copy.printHint}</p>
+          <button type="button" onClick={handleQrDownload} disabled={isGenerating || !inSync} className="rt-link-arrow mx-auto min-h-[44px] disabled:opacity-60">
             {copy.downloadQr}
           </button>
           {actionError ? (
-            <p role="alert" className="flex items-center justify-center gap-1.5 text-center text-[14px] text-[#B91C1C]">
-              <AlertCircle size={15} aria-hidden="true" className="shrink-0" />
+            <p role="alert" className="rt-error justify-center">
+              <AlertCircle size={16} aria-hidden="true" />
               {actionError}
             </p>
           ) : null}

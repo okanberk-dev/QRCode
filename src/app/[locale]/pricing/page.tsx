@@ -1,38 +1,23 @@
 import type { Metadata } from 'next';
 import PaymentResultNotice from '@/components/marketing/PaymentResultNotice';
 import Link from 'next/link';
-import {
-  BarChart3,
-  Bell,
-  Check,
-  Contact,
-  Link2,
-  QrCode,
-  Sparkles,
-  Star,
-  Users,
-  UtensilsCrossed,
-} from 'lucide-react';
 import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
+import { buildPageGraph, buildPageMetadata, pageUrl } from '@/lib/seo/page';
 import { ORGANIZATION_ID, SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import PricingPlans from '@/components/marketing/PricingPlans';
 import PlanComparisonTable from '@/components/marketing/PlanComparisonTable';
 import ModuleAddonsTable from '@/components/marketing/ModuleAddonsTable';
-import PageHero from '@/components/marketing/commercial/PageHero';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
-import PlatformChips from '@/components/marketing/commercial/PlatformChips';
-import CtaBand from '@/components/marketing/commercial/CtaBand';
-import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
 import {
-  CONTAINER,
-  CONTAINER_NARROW,
-  SECTION_Y,
-  TEXT_LINK,
-} from '@/components/marketing/commercial/styles';
+  FeatureCtaSection,
+  FeatureFaqSection,
+  FeatureSectionHeading,
+  FEATURE_SECTION_Y,
+} from '@/components/marketing/FeaturePageLayout';
+import { PageHead, PulseSteps } from '@/components/marketing/ritim/blocks';
+import PlatformLogo from '@/components/marketing/PlatformLogo';
+import { REVIEW_PLATFORM_COUNT, REVIEW_PLATFORMS } from '@/components/marketing/commercial/review-platforms';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { FREE_TIER } from '@/lib/free-tier';
@@ -52,16 +37,18 @@ import type { Locale } from '@/lib/translations';
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`; admin plan
 // saves call revalidatePricing() so price edits show up immediately.
 
+const PATH = '/pricing';
+
 const META = {
   tr: {
-    title: 'Fiyatlandırma: ücretsiz Genel paket ve modül fiyatları',
+    title: 'Fiyatlandırma: ücretsiz Genel paket ve modüller',
     description:
-      'Buaze’de 14 gün tüm modüller açık, sonra ücretsiz Genel paket. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek ekleyin; KDV dahil fiyatlar.',
+      'Buaze’de 14 gün tüm ek modüller açık, sonra ücretsiz Genel paket. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek ekleyin; fiyatlar KDV dahil.',
   },
   en: {
     title: 'Pricing: a free General plan and module prices',
     description:
-      'Every Buaze module is on for 14 days, then the free General plan. Add the menu, Pulse AI, the loyalty card and other modules one by one.',
+      'Every Buaze add-on module is on for 14 days, then the free General plan. Add the menu, Pulse AI, the loyalty card and others one by one.',
   },
 } as const;
 
@@ -72,26 +59,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/pricing`,
-      languages: { tr: '/tr/pricing', en: '/en/pricing', 'x-default': '/tr/pricing' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/pricing`,
-      title,
-      description,
-      images: [
-        { url: `/images/open-graph-${lang}.png`, width: 1200, height: 630, alt: title },
-      ],
-    },
-  };
+  return buildPageMetadata({ locale: lang, path: PATH, ...META[lang] });
 }
 
 /**
@@ -101,11 +69,29 @@ export async function generateMetadata({
 function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
   if (locale === 'tr') {
     return {
-      eyebrow: 'Fiyatlandırma',
+      crumb: 'Fiyatlandırma',
       title: 'Fiyatlar: ücretsiz Genel paket, modüller tek tek',
-      lead: `14 gün tüm modüller açık. Deneme bitince hesabınız ücretsiz Genel pakette devam eder${
-        menuEverywhere ? '; QR menü dahil' : ''
-      }; istediğiniz modülü tek tek ekler, yalnız kullandığınız için ödersiniz. Franchise yapıları için fiyatı görüşmede belirleriz. Fiyatlar Türk lirasıdır ve KDV dahildir; yıllık ödemede iki ay ücretsizdir.`,
+      lead: `14 gün boyunca tüm ek modüller açıktır. Sonra hesabınız ücretsiz Genel pakette devam eder${
+        menuEverywhere ? ' (QR menü dahil)' : ''
+      }; istediğiniz modülü tek tek ekler, yalnız kullandığınız için ödersiniz.`,
+      flow: {
+        title: 'Fiyatlandırma nasıl işler?',
+        lead: 'Fiyatlar Türk lirasıdır ve KDV dahildir. Yıllık ödemede iki ay ücretsizdir.',
+        steps: [
+          {
+            title: '14 gün tüm ek modüller açık',
+            body: 'Kart bilgisi vermeden deneyin: menü, Pulse AI, sadakat kartı, anketler ve diğer platformlar dahil.',
+          },
+          {
+            title: 'Sonra Genel pakette devam',
+            body: 'Deneme bitince hesabınız ücretsiz Genel pakete geçer. İşletmeleriniz açık kalır, müşterileriniz Google yorum sayfanıza yönlendirilir; verileriniz silinmez.',
+          },
+          {
+            title: 'Modülleri tek tek ekleyin',
+            body: 'Yalnız kullandığınız modül için ödersiniz. Eklediğiniz modül tüm işletmelerinizde açılır.',
+          },
+        ],
+      },
       ticks: TRIAL_FACTS.tr,
       empty: {
         title: 'Paketler şu anda güncelleniyor',
@@ -116,54 +102,45 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
       paymentNote:
         'Kartla ödemeden önce ücretsiz hesabınızı açın ve giriş yapın; ödeme PayNKolay’ın güvenli kart sayfasında, Türk lirası olarak alınır. Her ödeme seçtiğiniz modüller ve ek işletmeler için bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz, dönem bitmeden panelden uzatırsınız.',
       included: {
-        eyebrow: 'Genel pakette',
         title: 'Ücretsiz Genel pakette olanlar',
         lead: 'Deneme bitince de, hiçbir modül eklemeseniz de aşağıdaki özellikler hesabınızda açıktır.',
         items: [
           {
-            icon: QrCode,
             title: 'QR geri bildirim akışı',
             body: 'İstediğiniz kadar QR kod oluşturun, masa veya oda etiketi ekleyin. Yorum sayfasının hangi puanda açılacağını siz seçersiniz: 4 ya da 5 yıldız.',
             href: '/how-it-works',
           },
           {
-            icon: Link2,
             title: 'Google yorum bağlantısı',
             body: `Google yorum sayfanızın bağlantısı her gün otomatik kontrol edilir. Yemeksepeti’nden Booking.com’a diğer ${REVIEW_PLATFORM_COUNT - 1} platformu modül olarak eklersiniz.`,
             href: '/integrations',
           },
           {
-            icon: Sparkles,
             title: 'Geri bildirim kutusu ve yanıt şablonları',
             body: 'Düşük puanlı geri bildirimleri tek kutuda görür, müşteriye e-postayla yanıt verirsiniz. Sık kullandığınız yanıtları şablon olarak kaydedersiniz.',
             href: '/features/review-management',
           },
           {
-            icon: Bell,
             title: 'E-posta uyarısı ve haftalık özet',
-            body: '1–3 yıldızlık her geri bildirimde size anında e-posta gelir; telefonunuzda ya da bilgisayarınızda bildirimi de açabilirsiniz. Her pazartesi haftalık özet e-postası gönderilir. Bunlar ücretsiz Genel pakette de vardır.',
+            body: '1–3 yıldızlık her geri bildirimde size anında e-posta gelir; telefonunuzda ya da bilgisayarınızda bildirimi de açabilirsiniz. Geri bildirim gelen haftalarda her pazartesi haftalık özet e-postası gönderilir. Bunlar ücretsiz Genel pakette de vardır.',
             href: '/features/review-management',
           },
           {
-            icon: BarChart3,
             title: 'Analitik ve CSV',
             body: '7, 30, 90 günlük ve 12 aylık raporlar; memnun ile memnun olmayan müşteri oranı ve gün-saat dağılımı. Geri bildirimleri ve raporları CSV olarak indirebilirsiniz.',
             href: '/features/analytics-reports',
           },
           {
-            icon: Users,
             title: 'Ekip yönetimi',
             body: 'Ekibinizi yönetici, personel ya da görüntüleyici rolüyle davet edin.',
             href: '/features',
           },
           {
-            icon: Star,
             title: 'Google profil analizi',
             body: 'İşletmenizi adıyla bulun; Google puanınızı, yorum sayınızı, son yorumları ve 6 maddelik profil kontrol listesini panelde görün.',
             href: '/features/google-reviews',
           },
           {
-            icon: Contact,
             title: 'Müşteri listesi',
             body: 'Geri bildirim formunda iletişim bilgisi bırakan müşterileriniz tek listede durur; ziyaret sayısını ve ortalama puanlarını görürsünüz.',
             href: '/features/review-management',
@@ -171,7 +148,6 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
           ...(menuEverywhere
             ? [
                 {
-                  icon: UtensilsCrossed,
                   title: 'Dijital QR menü',
                   body: 'Hazır menü tasarımını renginize göre ayarlayıp menünüzü panelden hazırlayın; fiyat ve ürün değişikliği kaydettiğiniz anda menüde görünür.',
                   href: '/features/menu',
@@ -181,13 +157,11 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         ],
       },
       platforms: {
-        eyebrow: 'Platform bağlantıları',
         title: `${REVIEW_PLATFORM_COUNT} yorum platformu`,
         lead: 'Müşterinizi bu platformlardaki yorum sayfanıza yönlendirebilirsiniz. Buaze yalnızca bağlantıyı yönetir; yorumlar platformun kendisinde yazılır.',
         more: 'Platform bağlantılarını inceleyin',
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Fiyatlandırma hakkında sorular',
         related: 'İlgili belgeler',
         refund: 'İade ve İptal Politikası',
@@ -195,22 +169,33 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         privacy: 'Gizlilik Politikası',
         privacyHref: '/gizlilik',
       },
-      cta: {
-        title: 'Önce 14 gün ücretsiz deneyin',
-        lead: 'Kredi kartı gerekmez. Sorunuz varsa bize yazın; genellikle bir iş günü içinde yanıt veriyoruz.',
-        primary: 'Ücretsiz deneyin',
-        secondary: 'Bize yazın',
-      },
-      breadcrumbHome: 'Ana sayfa',
-      breadcrumbSelf: 'Fiyatlandırma',
+      ctaTitle: 'Önce 14 gün ücretsiz deneyin',
     };
   }
   return {
-    eyebrow: 'Pricing',
+    crumb: 'Pricing',
     title: 'Pricing: a free General plan, modules one by one',
-    lead: `Every module is on for 14 days. When the trial ends your account continues on the free General plan${
-      menuEverywhere ? ', QR menu included' : ''
-    }; add the modules you want one by one and pay only for those. For franchises and large chains we agree the price in a meeting. Paying yearly gives you two months free.`,
+    lead: `Every add-on module is on for 14 days. Then your account continues on the free General plan${
+      menuEverywhere ? ' (QR menu included)' : ''
+    }; add the modules you want one by one and pay only for those.`,
+    flow: {
+      title: 'How does the pricing work?',
+      lead: 'Prices are shown in US dollars for reference; cards are charged in Turkish lira. Paying yearly gives you two months free.',
+      steps: [
+        {
+          title: 'Every add-on module on for 14 days',
+          body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys and other platforms included.',
+        },
+        {
+          title: 'Then the General plan',
+          body: 'When the trial ends your account moves to the free General plan. Your businesses stay open and customers are sent to your Google review page; your data is not deleted.',
+        },
+        {
+          title: 'Add modules one by one',
+          body: 'Pay only for the modules you use. A module you add turns on for all your businesses.',
+        },
+      ],
+    },
     ticks: TRIAL_FACTS.en,
     empty: {
       title: 'Plans are being updated',
@@ -221,54 +206,45 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
     paymentNote:
       'Before you pay by card, create your free account and sign in; payment is taken in Turkish lira on PayNKolay’s secure card page. Each payment opens one month or one year; your card is never charged automatically, you extend from the panel before the period ends.',
     included: {
-      eyebrow: 'In the General plan',
       title: 'What the free General plan includes',
       lead: 'After the trial, even without adding a module, the following features stay on in your account.',
       items: [
         {
-          icon: QrCode,
           title: 'QR feedback flow',
           body: 'Create as many QR codes as you need and add a table or room label. You choose the rating at which the review page opens: 4 or 5 stars.',
           href: '/how-it-works',
         },
         {
-          icon: Link2,
           title: 'Google review link',
           body: `Your Google review page link is checked automatically every day. The other ${REVIEW_PLATFORM_COUNT - 1} platforms, from Booking.com to Tripadvisor, are added as a module.`,
           href: '/integrations',
         },
         {
-          icon: Sparkles,
           title: 'Feedback inbox and reply templates',
           body: 'See low-rated feedback in one inbox and reply to the customer by e-mail. Save the replies you use often as templates.',
           href: '/features/review-management',
         },
         {
-          icon: Bell,
           title: 'E-mail alerts and a weekly summary',
-          body: 'Every 1–3 star piece of feedback triggers an instant e-mail, and you can turn on notifications for your phone or computer too. A weekly summary e-mail arrives every Monday. All of this is in the free General plan.',
+          body: 'Every 1–3 star piece of feedback triggers an instant e-mail, and you can turn on notifications for your phone or computer too. In weeks with feedback, a weekly summary e-mail arrives every Monday. All of this is in the free General plan.',
           href: '/features/review-management',
         },
         {
-          icon: BarChart3,
           title: 'Analytics and CSV',
           body: 'Reports for 7, 30 and 90 days and 12 months, the share of happy versus unhappy customers and day-and-hour patterns. Export feedback and reports as CSV.',
           href: '/features/analytics-reports',
         },
         {
-          icon: Users,
           title: 'Team management',
           body: 'Invite your team as managers, staff or viewers.',
           href: '/features',
         },
         {
-          icon: Star,
           title: 'Google profile check',
           body: 'Find your business by name and see your Google rating, review count, latest reviews and a 6-point profile checklist in the panel.',
           href: '/features/google-reviews',
         },
         {
-          icon: Contact,
           title: 'Customer list',
           body: 'Customers who leave their contact details on the feedback form are kept in one list, with their visit count and average rating.',
           href: '/features/review-management',
@@ -276,7 +252,6 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         ...(menuEverywhere
           ? [
               {
-                icon: UtensilsCrossed,
                 title: 'Digital QR menu',
                 body: 'Set the ready-made menu design to your colour and build your menu in the panel; price and item changes show on the menu as soon as you save.',
                 href: '/features/menu',
@@ -286,13 +261,11 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
       ],
     },
     platforms: {
-      eyebrow: 'Platform links',
       title: `${REVIEW_PLATFORM_COUNT} review platforms`,
       lead: 'You can send customers to your review page on any of these platforms. Buaze only manages the link; reviews are written on the platform itself.',
       more: 'See platform links',
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about pricing',
       related: 'Related documents',
       refund: 'Refund and Cancellation Policy',
@@ -300,14 +273,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
       privacy: 'Privacy Policy',
       privacyHref: '/privacy',
     },
-    cta: {
-      title: 'Try it free for 14 days first',
-      lead: 'No credit card required. If you have a question, write to us; we usually reply within one business day.',
-      primary: 'Start free trial',
-      secondary: 'Contact us',
-    },
-    breadcrumbHome: 'Home',
-    breadcrumbSelf: 'Pricing',
+    ctaTitle: 'Try it free for 14 days first',
   };
 }
 
@@ -316,9 +282,9 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
   const [genel, scale] = (['genel', 'scale'] as const).map((key) => PLAN_CATALOG.find((p) => p.key === key)!);
   const n = SELF_SERVE_MAX_BUSINESSES;
   if (locale === 'tr') {
-    return `${genel.nameTr} paketi ücretsizdir: QR geri bildirim, Google yorum sayfasına yönlendirme, uyarılar, e-postayla yanıt, analitik ve müşteri listesi. Dijital QR menü, Pulse AI yanıt taslakları, yapay zekâ içgörüleri, anketler, dijital sadakat kartı ve diğer ${REVIEW_PLATFORM_COUNT - 1} yorum platformu ayrı modüllerdir; her birini aylık ücretle tek tek eklersiniz ve eklediğiniz modül tüm işletmelerinizde açılır. Bir işletme ücretsizdir, ek işletmeler aylık ücretlidir ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi tüm modülleri, sınırsız şubeyi, Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve birebir kurulum desteğini kapsar; fiyatı görüşmede şube sayınıza göre belirlenir. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm modüller açıktır.`;
+    return `${genel.nameTr} paketi ücretsizdir: QR geri bildirim, Google yorum sayfasına yönlendirme, uyarılar, e-postayla yanıt, analitik ve müşteri listesi. Dijital QR menü, Pulse AI yanıt taslakları, yapay zekâ içgörüleri, anketler, dijital sadakat kartı ve diğer ${REVIEW_PLATFORM_COUNT - 1} yorum platformu ayrı modüllerdir; her birini aylık ücretle tek tek eklersiniz ve eklediğiniz modül tüm işletmelerinizde açılır. Bir işletme ücretsizdir, ek işletmeler aylık ücretlidir ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi tüm modülleri, sınırsız şubeyi, Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve birebir kurulum desteğini kapsar; fiyatı görüşmede şube sayınıza göre belirlenir. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm ek modüller açıktır.`;
   }
-  return `${genel.nameEn} is free: QR feedback, links to your Google review page, alerts, e-mail replies, analytics and the customer list. The digital QR menu, Pulse AI reply drafts, AI insights, surveys, the digital loyalty card and the other ${REVIEW_PLATFORM_COUNT - 1} review platforms are separate modules; you add each one for a monthly price, and a module you add turns on for all your businesses. One business is free; extra businesses have a monthly price and can be paid by card for up to ${n} businesses. ${scale.nameEn} includes every module, unlimited branches, replying to Google reviews from the panel (once Google opens access) and one-to-one onboarding; its price is agreed in a meeting, based on your branches. During the 14-day trial every module is on except replying to Google reviews from the panel.`;
+  return `${genel.nameEn} is free: QR feedback, links to your Google review page, alerts, e-mail replies, analytics and the customer list. The digital QR menu, Pulse AI reply drafts, AI insights, surveys, the digital loyalty card and the other ${REVIEW_PLATFORM_COUNT - 1} review platforms are separate modules; you add each one for a monthly price, and a module you add turns on for all your businesses. One business is free; extra businesses have a monthly price and can be paid by card for up to ${n} businesses. ${scale.nameEn} includes every module, unlimited branches, replying to Google reviews from the panel (once Google opens access) and one-to-one onboarding; its price is agreed in a meeting, based on your branches. During the 14-day trial every add-on module is on except replying to Google reviews from the panel.`;
 }
 
 /**
@@ -397,14 +363,18 @@ function featureSentence(items: readonly string[], locale: 'tr' | 'en'): string 
     .join(', ');
 }
 
-function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly ModuleAddonRow[]): FaqEntry[] {
+function buildFaqs(
+  locale: 'tr' | 'en',
+  plans: PublicPlan[],
+  addonRows: readonly ModuleAddonRow[],
+): { q: string; a: string }[] {
   const extras = extraBusinessAnswer(plans, locale);
   const addons = moduleAddonAnswer(plans, addonRows, locale);
   if (locale === 'tr') {
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır, yorumlar yalnız Google’a yönlendirilir; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa hepsi açık kalır; yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm ek modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır, müşterileriniz yalnız Google yorum sayfanıza yönlendirilir; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa hepsi açık kalır; yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
       },
       {
         q: 'Ücretsiz Genel pakette neler var?',
@@ -449,7 +419,7 @@ function buildFaqs(locale: 'tr' | 'en', plans: PublicPlan[], addonRows: readonly
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: your businesses stay open and reviews go to Google only; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, they all stay open; adding a new one is paid. Your data is not deleted.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every add-on module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: your businesses stay open and customers are sent only to your Google review page; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, they all stay open; adding a new one is paid. Your data is not deleted.',
     },
     {
       q: 'What does the free General plan include?',
@@ -536,6 +506,34 @@ function buildOffers(tryPlans: PublicPlan[], pagePlans: PublicPlan[], url: strin
     });
 }
 
+/** One Offer per module that is really sold on its own, in the page's currency. */
+function buildModuleOffers(plans: PublicPlan[], rows: readonly ModuleAddonRow[], url: string, locale: 'tr' | 'en') {
+  const usd = locale === 'en';
+  const prices = moduleAddonPrices(rows);
+  return prices.flatMap((m) => {
+    const price = usd ? m.monthlyUsd : m.monthlyTry;
+    if (price == null || price <= 0 || !plans.some((p) => addonPriceOn(p, m.key, prices) != null)) return [];
+    return [
+      {
+        '@type': 'Offer',
+        name: moduleName(m.key, locale),
+        category: usd ? 'Add-on module' : 'Ek modül',
+        price,
+        priceCurrency: usd ? 'USD' : 'TRY',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price,
+          priceCurrency: usd ? 'USD' : 'TRY',
+          billingDuration: 'P1M',
+          ...(usd ? {} : { valueAddedTaxIncluded: true }),
+        },
+        url,
+        availability: 'https://schema.org/InStock',
+      },
+    ];
+  });
+}
+
 export default async function PricingPage({
   params,
 }: {
@@ -557,46 +555,37 @@ export default async function PricingPage({
   // Offers carry the lira price the card is charged (the English page shows USD).
   const tryPlans = locale === 'tr' ? plans : await getActivePlans('tr');
 
-  const pageUrl = `${SITE_URL}/${locale}/pricing`;
-  const offers = buildOffers(tryPlans, plans, `${pageUrl}#plans`, locale);
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'FAQPage',
-        '@id': `${pageUrl}#faq`,
-        inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: { '@type': 'Answer', text: faq.a },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/${locale}` },
-          { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
-        ],
-      },
-      ...(offers.length > 0
+  const url = pageUrl(locale, PATH);
+  const offers = [
+    ...buildOffers(tryPlans, plans, `${url}#plans`, locale),
+    ...buildModuleOffers(plans, addonRows, `${url}#pricing-addons-title`, locale),
+  ];
+  const jsonLd = buildPageGraph({
+    locale,
+    path: PATH,
+    name: copy.title,
+    description: META[locale].description,
+    crumbs: [{ name: copy.crumb }],
+    faqs,
+    ...(offers.length > 0 ? { mainEntityId: `${url}#service` } : {}),
+    nodes:
+      offers.length > 0
         ? [
             {
               '@type': 'Service',
-              '@id': `${pageUrl}#service`,
+              '@id': `${url}#service`,
               name: 'Buaze',
               serviceType:
                 locale === 'tr'
                   ? 'Müşteri geri bildirimi ve yorum yönetimi yazılımı'
                   : 'Customer feedback and review management software',
               provider: { '@id': ORGANIZATION_ID },
-              url: pageUrl,
+              url,
               offers,
             },
           ]
-        : []),
-    ],
-  };
+        : [],
+  });
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white">
@@ -604,55 +593,33 @@ export default async function PricingPage({
       <MarketingNavbar locale={locale} />
       <main id="main-content">
         <PaymentResultNotice locale={locale} />
-        <PageHero
-          align="center"
-          eyebrow={copy.eyebrow}
+        <PageHead
+          locale={locale}
+          crumbs={[{ label: copy.crumb }]}
           title={copy.title}
           lead={copy.lead}
-          note={
-            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-              {copy.ticks.map((tick) => (
-                <li key={tick} className="flex items-center gap-2 text-[15px] text-[#525252]">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C6F24E] text-[#0A0A0A]"
-                  >
-                    <Check size={12} strokeWidth={2.75} />
-                  </span>
-                  {tick}
-                </li>
-              ))}
-            </ul>
-          }
+          facts={copy.ticks}
+          titleId="pricing-title"
         />
 
-        <section id="plans" className="scroll-mt-24 pb-[60px] sm:pb-24">
-          <div className={CONTAINER}>
+        <section id="plans" aria-labelledby={plans.length > 0 ? 'plans-title' : 'plans-empty-title'}>
+          <div className="rt-container">
             {plans.length > 0 ? (
               <>
                 <PricingPlans locale={locale} plans={plans} addonRows={addonRows} />
-                {hasCheckout ? (
-                  <p className="mx-auto mt-8 max-w-[720px] text-center text-[14px] leading-[1.6] text-[#737373]">
-                    {copy.paymentNote}
-                  </p>
-                ) : null}
+                {hasCheckout ? <p className="rt-hint mt-8 max-w-[860px]">{copy.paymentNote}</p> : null}
               </>
             ) : (
-              <div className="mx-auto max-w-[640px] rounded-[20px] border border-[#EDEDED] bg-[#FAFAFA] p-8 text-center">
-                <h2 className="text-[24px] leading-[1.2] text-[#0A0A0A]">{copy.empty.title}</h2>
-                <p className="mt-3 text-[15px] leading-[1.6] text-[#525252]">{copy.empty.body}</p>
-                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Link
-                    href={`${base}/auth/register`}
-                    rel="nofollow"
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#0A0A0A] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-                  >
+              <div className="rt-form max-w-[760px]">
+                <h2 id="plans-empty-title" className="rt-t-h2">
+                  {copy.empty.title}
+                </h2>
+                <p className="rt-t-lead">{copy.empty.body}</p>
+                <div className="rt-btn-group">
+                  <Link href={`${base}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
                     {copy.empty.trial}
                   </Link>
-                  <Link
-                    href={`${base}/contact`}
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#0A0A0A] bg-white px-6 text-[15px] font-medium text-[#0A0A0A] transition-colors hover:bg-[#0A0A0A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-                  >
+                  <Link href={`${base}/contact`} className="rt-btn rt-btn--outline">
                     {copy.empty.contact}
                   </Link>
                 </div>
@@ -661,89 +628,85 @@ export default async function PricingPage({
           </div>
         </section>
 
-        <PlanComparisonTable locale={locale} plans={plans} showFree addonRows={addonRows} />
+        <section aria-labelledby="pricing-flow-title" className="pt-[72px] lg:pt-[112px]">
+          <div className="rt-container">
+            <FeatureSectionHeading id="pricing-flow-title" title={copy.flow.title} lead={copy.flow.lead} />
+            <div className="mt-12 lg:mt-16">
+              <PulseSteps items={copy.flow.steps} />
+            </div>
+          </div>
+        </section>
 
         <ModuleAddonsTable locale={locale} plans={plans} rows={addonRows} />
 
-        <section aria-labelledby="pricing-included-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="pricing-included-title"
-              eyebrow={copy.included.eyebrow}
-              title={copy.included.title}
-              lead={copy.included.lead}
-            />
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <PlanComparisonTable locale={locale} plans={plans} showFree addonRows={addonRows} />
+
+        <section aria-labelledby="pricing-included-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="pricing-included-title" title={copy.included.title} lead={copy.included.lead} />
+            <ul className="rt-ruled mt-12 lg:mt-16">
               {copy.included.items.map((item) => (
-                <li key={item.title} className="flex flex-col rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#EAF9B8] text-[#0A0A0A]"
-                  >
-                    <item.icon size={20} strokeWidth={1.8} />
-                  </span>
-                  <h3 className="mt-5 text-[20px] leading-[1.25] text-[#0A0A0A]">
-                    <Link
-                      href={`${base}${item.href}`}
-                      className="rounded-sm decoration-[#C6F24E] decoration-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-                    >
+                <li key={item.title}>
+                  <h3>
+                    <Link href={`${base}${item.href}`} className="rt-link">
                       {item.title}
                     </Link>
                   </h3>
-                  <p className="mt-2 flex-1 text-[15px] leading-[1.6] text-[#525252]">{item.body}</p>
+                  <p>{item.body}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section aria-labelledby="pricing-platforms-title" className={SECTION_Y}>
-          <div className={`${CONTAINER} lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16`}>
-            <SectionHeader
-              id="pricing-platforms-title"
-              eyebrow={copy.platforms.eyebrow}
-              title={copy.platforms.title}
-              lead={copy.platforms.lead}
-            />
-            <div className="mt-8 lg:mt-0">
-              <PlatformChips />
-              <p className="mt-6 text-[15px]">
-                <Link href={`${base}/integrations`} className={TEXT_LINK}>
+        <section aria-labelledby="pricing-platforms-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <div className="rt-duo rt-duo--even">
+              <div className="rt-duo__text">
+                <h2 id="pricing-platforms-title" className="rt-t-h2">
+                  {copy.platforms.title}
+                </h2>
+                <p className="rt-t-lead">{copy.platforms.lead}</p>
+                <Link href={`${base}/integrations`} className="rt-link-arrow">
                   {copy.platforms.more}
                 </Link>
-              </p>
+              </div>
+              <ul className="rt-logo-list">
+                {REVIEW_PLATFORMS.map((platform) => (
+                  <li key={platform.key}>
+                    <PlatformLogo id={platform.logo} size={30} rounded={8} />
+                    {platform.name}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="pricing-faq-title" className={`border-t border-[#EDEDED] ${SECTION_Y}`}>
-          <div className={CONTAINER_NARROW}>
-            <SectionHeader id="pricing-faq-title" eyebrow={copy.faq.eyebrow} title={copy.faq.title} />
-            <div className="mt-10">
-              <FaqList items={faqs} idPrefix="pricing-faq" />
-            </div>
-            <p className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#525252]">
-              <span>{copy.faq.related}:</span>
-              <Link href={`${base}/iade-iptal-politikasi`} className={TEXT_LINK}>
+        <FeatureFaqSection
+          locale={locale}
+          title={copy.faq.title}
+          items={faqs}
+          aside={
+            <p className="rt-t-sm rt-t-muted">
+              {copy.faq.related}:{' '}
+              <Link href={`${base}/iade-iptal-politikasi`} className="rt-link">
                 {copy.faq.refund}
               </Link>
-              <Link href={`${base}/veri-isleyici-sozlesmesi`} className={TEXT_LINK}>
+              {', '}
+              <Link href={`${base}/veri-isleyici-sozlesmesi`} className="rt-link">
                 {copy.faq.dpa}
               </Link>
-              <Link href={`${base}${copy.faq.privacyHref}`} className={TEXT_LINK}>
+              {', '}
+              <Link href={`${base}${copy.faq.privacyHref}`} className="rt-link">
                 {copy.faq.privacy}
               </Link>
             </p>
-          </div>
-        </section>
-
-        <CtaBand
-          id="pricing-cta-title"
-          title={copy.cta.title}
-          lead={copy.cta.lead}
-          primary={{ href: `${base}/auth/register`, label: copy.cta.primary, nofollow: true }}
-          secondary={{ href: `${base}/contact`, label: copy.cta.secondary }}
+          }
         />
+
+        <div className="h-10 lg:h-16" />
+        <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
       </main>
       <MarketingFooter locale={locale} />
     </div>

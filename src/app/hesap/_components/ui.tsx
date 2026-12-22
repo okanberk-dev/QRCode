@@ -1,5 +1,5 @@
-// Shared look of the Buaze customer account pages (/hesap, CLAUDE.md §61):
-// purple + white. Phones: white canvas, grey cards, white fields and buttons.
+// Shared look of the signed-in customer account (/hesap, CLAUDE.md §61, §64):
+// black, lime and white. Phones: white canvas, grey cards, white fields and buttons.
 // From 640 px: grey canvas, white cards, grey fields and buttons. Borderless
 // 24 px cards, pill buttons and fields, no shadows. Class strings only: these
 // pages do not use the global bz-* classes, so their look does not move when
@@ -25,7 +25,7 @@ const BTN = `inline-flex items-center justify-center gap-2 rounded-full font-sem
 
 export const BTN_PRIMARY = `${BTN} h-12 px-6 text-[15px] bg-[#111110] text-white hover:bg-[#2B2B2A]`;
 export const BTN_SECONDARY = `${BTN} h-12 px-5 text-[15px] bg-white text-[#111110] hover:bg-[#F4FBDC] sm:bg-[#F6F6F6] sm:hover:bg-[#F4FBDC]`;
-/** Lavender pill: reads on both the white phone canvas and the grey desktop canvas. */
+/** Light lime pill: reads on both the white phone canvas and the grey desktop canvas. */
 export const BTN_SOFT = `${BTN} h-11 px-5 text-[14px] bg-[#F4FBDC] text-[#111110] hover:bg-[#E3F4A6]`;
 export const BTN_SMALL_PRIMARY = `${BTN} h-11 px-4 text-[13.5px] bg-[#111110] text-white hover:bg-[#2B2B2A]`;
 export const BTN_SMALL_SECONDARY = `${BTN} h-11 px-4 text-[13.5px] bg-white text-[#111110] hover:bg-[#F4FBDC] sm:bg-[#F6F6F6] sm:hover:bg-[#F4FBDC]`;
@@ -39,15 +39,19 @@ export const NOTICE_OK = `rounded-[20px] bg-[#EEF8F0] px-4 py-3 text-[14px] font
 export const NOTICE_WARN = 'rounded-[20px] bg-[#FFFAEB] px-4 py-3 text-[14px] text-[#92400E]';
 export const NOTICE_ERROR = 'rounded-[16px] bg-[#FEF3F2] px-4 py-3 text-[14px] text-[#B42318]';
 
-/** Native select in the pill field look, with its own chevron (iOS draws none once `appearance` is off). */
+/**
+ * Native select with its own chevron (iOS draws none once `appearance` is
+ * off). `field` swaps the pill look for the sign-in pages' field.
+ */
 export function SelectBox({
   className = '',
+  field = INPUT,
   children,
   ...rest
-}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+}: React.SelectHTMLAttributes<HTMLSelectElement> & { field?: string }) {
   return (
     <span className={`relative block ${className}`}>
-      <select {...rest} className={`${INPUT} w-full cursor-pointer appearance-none pr-10`}>
+      <select {...rest} className={`${field} w-full cursor-pointer appearance-none pr-10`}>
         {children}
       </select>
       <ChevronDown

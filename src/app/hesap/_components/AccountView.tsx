@@ -60,30 +60,24 @@ export default function AccountView({
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[24px] bg-[#000000] px-5 py-6 text-white sm:px-8 sm:py-9">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[#111110] opacity-80 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-10 h-56 w-56 rounded-full bg-[#E3F4A6] opacity-20 blur-3xl" />
-        <p className="relative text-[14px] font-medium text-white/75">{c.brand}</p>
-        <h1 className="relative mt-1.5 text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[36px]">{c.hello(account.firstName)}</h1>
-        <p className="relative mt-1 text-[14.5px] text-white/75">{c.memberSince(since)}</p>
-        <div className="relative mt-5 flex flex-wrap gap-2 text-[13.5px]">
-          <span className="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1.5 font-medium tabular-nums">
-            {cards.length} {locale === 'tr' ? 'kart' : cards.length === 1 ? 'card' : 'cards'}
-          </span>
+      <header className="px-1">
+        <h1 className="text-[36px] font-medium leading-[1.1] tracking-[-0.025em] sm:text-[44px]">{c.hello(account.firstName)}</h1>
+        <p className={`mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[16px] ${MUTED}`}>
+          {c.memberSince(since)}
           {account.emailVerified && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-[#000000]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4FBDC] px-3 py-1 text-[14px] font-medium text-[#111110]">
               <ShieldCheck size={15} aria-hidden="true" /> {locale === 'tr' ? 'E-posta onaylı' : 'E-mail confirmed'}
             </span>
           )}
-        </div>
-      </section>
+        </p>
+      </header>
 
       {verified === '1' && <Banner kind="ok" text={c.verifiedOk} />}
       {!account.emailVerified && <VerifyBanner locale={locale} failed={verified === '0'} />}
 
       <section id="kartlar" aria-labelledby="kartlar-baslik" className="scroll-mt-20">
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
-          <h2 id="kartlar-baslik" className="text-[22px] font-semibold tracking-[-0.01em]">
+          <h2 id="kartlar-baslik" className="text-[24px] font-medium tracking-[-0.015em]">
             {c.myCards}
           </h2>
         </div>
@@ -288,7 +282,7 @@ function ProfileSection({ locale, account, onSaved }: { locale: AccountLocale; a
 
   return (
     <section aria-labelledby="profil-baslik" className={CARD}>
-      <h2 id="profil-baslik" className="text-[20px] font-semibold tracking-[-0.01em]">
+      <h2 id="profil-baslik" className="text-[20px] font-medium tracking-[-0.01em]">
         {c.profile}
       </h2>
       <p className={`mt-1 text-[14px] leading-relaxed ${MUTED}`}>{c.profileLead}</p>
@@ -383,7 +377,7 @@ function SecuritySection({ locale, account, onChanged }: { locale: AccountLocale
 
   return (
     <section aria-labelledby="guvenlik-baslik" className={CARD}>
-      <h2 id="guvenlik-baslik" className="text-[20px] font-semibold tracking-[-0.01em]">
+      <h2 id="guvenlik-baslik" className="text-[20px] font-medium tracking-[-0.01em]">
         {c.security}
       </h2>
       <p className={`mt-1 text-[14px] leading-relaxed ${MUTED}`}>
@@ -450,7 +444,7 @@ function DangerSection({ locale, hasPassword }: { locale: AccountLocale; hasPass
 
   return (
     <section aria-labelledby="sil-baslik" className={CARD}>
-      <h2 id="sil-baslik" className="text-[20px] font-semibold tracking-[-0.01em] text-[#B42318]">
+      <h2 id="sil-baslik" className="text-[20px] font-medium tracking-[-0.01em] text-[#B42318]">
         {c.danger}
       </h2>
       <p className={`mt-1 text-[14px] leading-relaxed ${MUTED}`}>{c.dangerLead}</p>

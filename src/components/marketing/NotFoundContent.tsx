@@ -3,11 +3,41 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BuazeLogo from '@/components/marketing/BuazeLogo';
 
 const isEnPath = (path: string) => /^\/en(\/|$)/.test(path);
 
+const COPY = {
+  tr: {
+    home: 'Buaze ana sayfa',
+    title: 'Bu sayfa bulunamadı',
+    body: 'Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Adresi kontrol edebilir ya da aşağıdaki sayfalardan devam edebilirsiniz.',
+    back: 'Ana sayfaya dön',
+    links: [
+      { path: '/features', label: 'Özellikler' },
+      { path: '/pricing', label: 'Fiyatlandırma' },
+      { path: '/help', label: 'Yardım merkezi' },
+      { path: '/blog', label: 'Blog' },
+      { path: '/contact', label: 'İletişim' },
+    ],
+  },
+  en: {
+    home: 'Buaze home',
+    title: 'This page could not be found',
+    body: 'The page may have been moved or removed. Check the address, or continue from one of the pages below.',
+    back: 'Back to home',
+    links: [
+      { path: '/features', label: 'Features' },
+      { path: '/pricing', label: 'Pricing' },
+      { path: '/help', label: 'Help center' },
+      { path: '/blog', label: 'Blog' },
+      { path: '/contact', label: 'Contact' },
+    ],
+  },
+} as const;
+
 /**
- * Locale-aware text + links for the branded 404 (BrandedNotFound).
+ * Text and links of the branded 404 (BrandedNotFound).
  *
  * Not-found boundaries are rendered into the React tree of every route, so
  * this must not read headers() (a dynamic API there once made every
@@ -30,38 +60,47 @@ export default function NotFoundContent({
   useEffect(() => {
     if (detectOnClient) setClientIsEn(isEnPath(window.location.pathname));
   }, [detectOnClient]);
-  const isEn = detectOnClient ? clientIsEn : isEnPath(routerPath);
-  const locale = isEn ? 'en' : 'tr';
+  const locale = (detectOnClient ? clientIsEn : isEnPath(routerPath)) ? 'en' : 'tr';
+  const copy = COPY[locale];
 
   return (
-    <>
-      <h1
-        className="mt-4 text-[26px] font-medium leading-[1.1] tracking-[-0.025em] sm:text-[36px]"
-        style={{ fontFamily: 'var(--font-heading)' }}
+    <div className="flex flex-col px-5 pb-12 pt-5 sm:px-10 lg:px-14 lg:pt-8">
+      <Link
+        href={`/${locale}`}
+        aria-label={copy.home}
+        className="inline-flex min-h-[44px] items-center gap-2.5 self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-4"
       >
-        {isEn ? 'This page has no pulse.' : 'Bu sayfa nabız vermiyor.'}
-      </h1>
+        <BuazeLogo size={32} />
+        <span aria-hidden="true" className="text-[22px] font-semibold tracking-[-0.01em]">
+          Buaze
+        </span>
+      </Link>
 
-      <p className="mx-auto mt-3 max-w-[480px] text-[15px] leading-[1.6] text-[#A3A3A3] sm:text-[16px]">
-        {isEn
-          ? 'The page you are looking for may have been moved or removed, or it never existed.'
-          : 'Aradığınız sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.'}
-      </p>
-
-      <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center py-12">
+        <h1 className="text-[38px] font-medium leading-[1.08] tracking-[-0.025em] sm:text-[52px]" style={{ textWrap: 'balance' }}>
+          {copy.title}
+        </h1>
+        <p className="mt-5 text-[18px] leading-[1.6] text-[#525252]">{copy.body}</p>
         <Link
           href={`/${locale}`}
-          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full bg-[#C6F24E] px-6 py-3 text-[14px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#A8D62E]"
+          className="mt-8 inline-flex min-h-[54px] items-center self-start rounded-full bg-[#C6F24E] px-7 text-[16px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#A8D62E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2"
         >
-          {isEn ? 'Back to home' : 'Ana sayfaya dön'}
+          {copy.back}
         </Link>
-        <Link
-          href={`/${locale}/help`}
-          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-full border border-[#333] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:border-white/60"
-        >
-          {isEn ? 'Get help' : 'Yardım al'}
-        </Link>
-      </div>
-    </>
+        <ul className="mt-12 border-t border-[#0A0A0A]">
+          {copy.links.map((link) => (
+            <li key={link.path} className="border-b border-[#E4E4E0]">
+              <Link
+                href={`/${locale}${link.path}`}
+                prefetch={false}
+                className="block py-3.5 text-[18px] decoration-[#C6F24E] decoration-2 underline-offset-[6px] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
   );
 }

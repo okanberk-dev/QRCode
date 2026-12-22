@@ -101,14 +101,14 @@ test('pricing cards: chips with the monthly price only for modules a package doe
   const plans = (['starter', 'growth', 'scale'] as const).map((k) => planFrom(k, 'tr'));
   const html = renderToStaticMarkup(createElement(PricingPlans, { locale: 'tr', plans, addonRows: rows() }));
   assert.match(html, /Ek modül ekleyin/);
-  assert.match(html, /Sadakat kartı · ₺299\/ay/);
-  assert.match(html, /Pulse AI yanıt taslakları · ₺249\/ay/);
+  assert.match(html, /Sadakat kartı, ₺299\/ay/);
+  assert.match(html, /Pulse AI yanıt taslakları, ₺249\/ay/);
   // Büyüme and Zincir include every sold module; only Başlangıç lists chips.
-  assert.equal(html.match(/Sadakat kartı · /g)?.length, 1);
+  assert.equal(html.match(/Sadakat kartı, ₺/g)?.length, 1);
   assert.match(html, /aria-pressed="false"/);
   // Google review replies are never sold; menu is in every package.
-  assert.doesNotMatch(html, /Google yorum yönetimi · /);
-  assert.doesNotMatch(html, /Dijital menü · /);
+  assert.doesNotMatch(html, /Google yorum yönetimi, ₺/);
+  assert.doesNotMatch(html, /Dijital menü, ₺/);
   // Visitors read that the modules are on during the trial and paid after it.
   assert.match(html, /14 günlük denemede bu modüller de açıktır/);
   // Nothing picked yet: the card payment link carries no modules.
@@ -121,7 +121,7 @@ test('pricing cards: chips with the monthly price only for modules a package doe
       addonRows: rows(),
     }),
   );
-  assert.match(en, /Loyalty card · \$6\/mo/);
+  assert.match(en, /Loyalty card, \$6\/mo/);
 });
 
 test('pricing cards: no chips on a plan without card payment', () => {

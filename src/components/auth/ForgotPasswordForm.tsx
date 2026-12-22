@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { getRecaptchaToken } from '@/lib/recaptcha-client';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
+import { BUTTON_DARK, BUTTON_LINE, FIELD, LABEL, NOTE, TEXT_LINK } from './auth-ui';
 
 interface Props {
   locale: Locale;
@@ -52,38 +53,34 @@ export default function ForgotPasswordForm({ locale }: Props) {
     }
   };
 
+  const isTr = locale === 'tr';
+  const signIn = (
+    <p className="text-[16px] leading-[1.6] text-[#525252]">
+      {isTr ? 'Şifrenizi hatırladınız mı?' : 'Remembered it?'}{' '}
+      <Link href={`/${locale}/auth/login`} className={TEXT_LINK}>
+        {isTr ? 'Giriş yap' : 'Sign in'}
+      </Link>
+    </p>
+  );
+
   if (sent) {
     return (
-      <div className="flex flex-col gap-3.5">
-        <div className="rounded-[14px] border border-[#C6F24E] bg-[#EAF9B8] p-5 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#0A0A0A] text-[#C6F24E]">
-            <Check size={20} strokeWidth={2.5} />
-          </div>
-          <p className="text-[14px] font-medium text-[#0A0A0A]">
-            {locale === 'tr' ? 'Bağlantı gönderildi.' : 'Link sent.'}
-          </p>
-          <p className="mt-2 text-[12px] text-[#525252] leading-relaxed">
-            {locale === 'tr'
-              ? 'E-postanıza sıfırlama bağlantısını ve 6 haneli kodu gönderdik. Spam klasörünü de kontrol edin. 30 dakika geçerlidir.'
-              : 'We sent a reset link and a 6-digit code to your email. Check your spam folder too. Valid for 30 minutes.'}
+      <div className="flex flex-col gap-4">
+        <div className={NOTE} role="status">
+          <p className="text-[17px] font-semibold text-[#0A0A0A]">{isTr ? 'E-postayı gönderdik' : 'E-mail sent'}</p>
+          <p className="mt-1">
+            {isTr
+              ? 'E-postadaki bağlantı ve 6 haneli kod 30 dakika geçerlidir. Gelen kutunuzda görmezseniz istenmeyen e-posta klasörüne bakın.'
+              : 'The link and the 6-digit code in the e-mail are valid for 30 minutes. If it is not in your inbox, check the spam folder.'}
           </p>
         </div>
-
         <button
           type="button"
-          onClick={() => {
-            if (token) {
-              router.push(`/${locale}/auth/reset-password?token=${encodeURIComponent(token)}`);
-            } else {
-              router.push(`/${locale}/auth/reset-password`);
-            }
-          }}
-          className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors"
+          onClick={() => router.push(`/${locale}/auth/reset-password${token ? `?token=${encodeURIComponent(token)}` : ''}`)}
+          className={BUTTON_DARK}
         >
-          {locale === 'tr' ? 'Kodu gir' : 'Enter code'}
-          <ArrowRight size={18} strokeWidth={2} />
+          {isTr ? 'Kodu gir' : 'Enter the code'}
         </button>
-
         <button
           type="button"
           onClick={() => {
@@ -91,31 +88,21 @@ export default function ForgotPasswordForm({ locale }: Props) {
             setToken('');
             setEmail('');
           }}
-          className="pulse-eyebrow w-full text-[#737373] hover:text-[#0A0A0A] transition-colors py-1"
+          className={BUTTON_LINE}
         >
-          {locale === 'tr' ? 'FARKLI BİR E-POSTA DENE' : 'TRY A DIFFERENT EMAIL'}
+          {isTr ? 'Farklı bir e-posta dene' : 'Try a different e-mail'}
         </button>
-
-        <p className="text-center text-[13px] text-[#737373] mt-1">
-          {locale === 'tr' ? 'Hatırladın mı?' : 'Remembered it?'}{' '}
-          <Link
-            href={`/${locale}/auth/login`}
-            className="font-semibold text-[#0A0A0A] hover:text-[#A8D62E] transition-colors"
-          >
-            {locale === 'tr' ? 'Giriş yap' : 'Sign in'}
-          </Link>
-        </p>
+        {signIn}
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
-
-      <div className="space-y-1.5">
-        <label htmlFor="forgot-email" className="pulse-eyebrow text-[#737373] block">
-          {locale === 'tr' ? 'E-POSTA' : 'EMAIL'}
+      <div>
+        <label htmlFor="forgot-email" className={LABEL}>
+          {isTr ? 'E-posta' : 'E-mail'}
         </label>
         <input
           id="forgot-email"
@@ -129,34 +116,16 @@ export default function ForgotPasswordForm({ locale }: Props) {
           enterKeyHint="send"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="emre@arkbistro.com"
-          className="min-h-[48px] w-full px-4 py-3.5 bg-white rounded-[10px] border border-[#E5E5E5] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all text-[16px] sm:text-[14px] text-[#0A0A0A] placeholder:text-[#A3A3A3]"
+          placeholder={isTr ? 'ornek@isletmeniz.com' : 'you@yourbusiness.com'}
+          className={FIELD}
         />
       </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
-      >
-        {loading ? <Loader2 className="animate-spin" size={18} strokeWidth={2} /> : null}
-        {loading
-          ? (locale === 'tr' ? 'Gönderiliyor…' : 'Sending…')
-          : (locale === 'tr' ? 'Bağlantı gönder' : 'Send reset link')}
-        {!loading && <ArrowRight size={18} strokeWidth={2} />}
+      <button type="submit" disabled={loading} className={BUTTON_DARK}>
+        {loading ? <Loader2 className="animate-spin" size={18} aria-hidden /> : null}
+        {loading ? (isTr ? 'Gönderiliyor…' : 'Sending…') : isTr ? 'Bağlantı gönder' : 'Send reset link'}
       </button>
-
-      <RecaptchaNotice locale={locale} className="text-center px-1" />
-
-      <p className="text-center text-[13px] text-[#737373] mt-1">
-        {locale === 'tr' ? 'Hatırladın mı?' : 'Remembered it?'}{' '}
-        <Link
-          href={`/${locale}/auth/login`}
-          className="font-semibold text-[#0A0A0A] hover:text-[#A8D62E] transition-colors"
-        >
-          {locale === 'tr' ? 'Giriş yap' : 'Sign in'}
-        </Link>
-      </p>
+      {signIn}
+      <RecaptchaNotice locale={locale} />
     </form>
   );
 }

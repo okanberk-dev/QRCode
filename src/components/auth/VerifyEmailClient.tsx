@@ -3,8 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, Loader2, RefreshCw, XCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { AlertBanner } from '@/components/ui';
+import { BUTTON_DARK, BUTTON_LINE, NOTE } from './auth-ui';
 import type { Locale } from '@/lib/translations';
 
 type Status = 'loading' | 'success' | 'expired' | 'invalid' | 'already' | 'server_error';
@@ -82,44 +83,41 @@ function VerifyEmailInner({ locale }: { locale: Locale }) {
         const seconds = data.retryAfter ?? 60;
         throw new Error(
           isTr
-            ? `Çok hızlı denedin — ${seconds} saniye bekle.`
-            : `Too fast — wait ${seconds}s.`,
+            ? `Yeniden göndermek için ${seconds} saniye bekleyin.`
+            : `Wait ${seconds} seconds before sending again.`,
         );
       }
       if (!res.ok) {
-        throw new Error(isTr ? 'Mail gönderilemedi.' : 'Could not send email.');
+        throw new Error(isTr ? 'E-posta gönderilemedi. Lütfen tekrar deneyin.' : 'The e-mail could not be sent. Please try again.');
       }
       setResent(true);
     } catch (err) {
-      setResendError(err instanceof Error ? err.message : isTr ? 'Hata' : 'Error');
+      setResendError(err instanceof Error ? err.message : isTr ? 'E-posta gönderilemedi.' : 'The e-mail could not be sent.');
     } finally {
       setResending(false);
     }
   };
 
+  const signInButton = (
+    <Link href={`/${locale}/auth/login`} className={BUTTON_LINE}>
+      {isTr ? 'Giriş sayfasına git' : 'Go to sign in'}
+    </Link>
+  );
+
   if (status === 'loading') {
     return (
-      <div className="flex items-center gap-2.5 text-[13px] text-[#525252]">
-        <Loader2 size={16} className="animate-spin" />
-        {isTr ? 'Bağlantı doğrulanıyor…' : 'Validating link…'}
-      </div>
+      <p className="flex items-center gap-2.5 text-[16px] text-[#525252]" role="status">
+        <Loader2 size={18} className="animate-spin" aria-hidden />
+        {isTr ? 'Bağlantı kontrol ediliyor…' : 'Checking the link…'}
+      </p>
     );
   }
 
   if (status === 'success') {
     return (
-      <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-2xl border border-[#EAF9B8] bg-[#EAF9B8]/40 p-4">
-          <CheckCircle2 size={20} className="shrink-0 text-[#0A0A0A] mt-0.5" />
-          <div>
-            <p className="text-[14px] font-medium text-[#0A0A0A]">
-              {isTr ? 'E-postan onaylandı.' : 'Email verified.'}
-            </p>
-            <p className="mt-1 text-[13px] text-[#525252]">
-              {isTr ? 'Panele yönlendiriliyorsun…' : 'Redirecting to your panel…'}
-            </p>
-          </div>
-        </div>
+      <div className={NOTE} role="status">
+        <p className="text-[17px] font-semibold text-[#0A0A0A]">{isTr ? 'E-postanız onaylandı' : 'Your e-mail is verified'}</p>
+        <p className="mt-1">{isTr ? 'Panele yönlendiriliyorsunuz…' : 'Taking you to your panel…'}</p>
       </div>
     );
   }
@@ -127,15 +125,10 @@ function VerifyEmailInner({ locale }: { locale: Locale }) {
   if (status === 'already') {
     return (
       <div className="space-y-4">
-        <AlertBanner kind="info">
-          {isTr
-            ? 'Bu hesap zaten onaylanmış. Giriş yapabilirsin.'
-            : 'This account is already verified. You can sign in.'}
-        </AlertBanner>
-        <Link
-          href={`/${locale}/auth/login`}
-          className="inline-flex w-full items-center justify-center min-h-[44px] rounded-full bg-[#0A0A0A] px-5 text-[14px] font-medium text-white hover:bg-[#1A1A1A] transition-colors"
-        >
+        <p className={NOTE}>
+          {isTr ? 'Bu hesap daha önce onaylanmış. Giriş yapabilirsiniz.' : 'This account is already verified. You can sign in.'}
+        </p>
+        <Link href={`/${locale}/auth/login`} className={BUTTON_DARK}>
           {isTr ? 'Giriş yap' : 'Sign in'}
         </Link>
       </div>
@@ -145,26 +138,19 @@ function VerifyEmailInner({ locale }: { locale: Locale }) {
   if (status === 'expired') {
     return (
       <div className="space-y-4">
-        <AlertBanner kind="warn">
-          {isTr
-            ? 'Bağlantının süresi doldu. Yenisini gönderelim.'
-            : 'The link has expired. Let\'s send a new one.'}
-        </AlertBanner>
         {resent ? (
-          <AlertBanner kind="success">
-            {isTr ? 'Yeni mail kutuna gönderildi.' : 'A new email has been sent.'}
-          </AlertBanner>
+          <p className={NOTE} role="status">
+            {isTr ? 'Yeni bir onay e-postası gönderdik.' : 'We sent a new verification e-mail.'}
+          </p>
         ) : (
           <>
+            <p className={NOTE}>
+              {isTr ? 'Bağlantının süresi dolmuş. Size yeni bir e-posta gönderebiliriz.' : 'The link has expired. We can send you a new e-mail.'}
+            </p>
             {resendError && <AlertBanner kind="danger">{resendError}</AlertBanner>}
-            <button
-              type="button"
-              onClick={onResend}
-              disabled={resending || !recipient}
-              className="inline-flex w-full items-center justify-center gap-2 min-h-[44px] rounded-full bg-[#C6F24E] px-5 text-[14px] font-medium text-[#0A0A0A] hover:bg-[#A8D62E] disabled:opacity-50 transition-colors"
-            >
-              {resending ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-              {isTr ? 'Yeni mail gönder' : 'Send a new email'}
+            <button type="button" onClick={onResend} disabled={resending || !recipient} className={BUTTON_DARK}>
+              {resending ? <Loader2 size={18} className="animate-spin" aria-hidden /> : null}
+              {isTr ? 'Yeni e-posta gönder' : 'Send a new e-mail'}
             </button>
           </>
         )}
@@ -172,45 +158,18 @@ function VerifyEmailInner({ locale }: { locale: Locale }) {
     );
   }
 
-  if (status === 'invalid') {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4">
-          <XCircle size={20} className="shrink-0 text-[#991B1B] mt-0.5" />
-          <div>
-            <p className="text-[14px] font-medium text-[#991B1B]">
-              {isTr ? 'Bağlantı geçersiz.' : 'Invalid link.'}
-            </p>
-            <p className="mt-1 text-[13px] text-[#7F1D1D]">
-              {isTr
-                ? 'Linki kopyalarken bir parça eksik kalmış olabilir. Mailden tam olarak tekrar tıkla.'
-                : 'A part of the link may be missing. Click again from the email.'}
-            </p>
-          </div>
-        </div>
-        <Link
-          href={`/${locale}/auth/login`}
-          className="inline-flex w-full items-center justify-center min-h-[44px] rounded-full border border-[#EDEDED] bg-white px-5 text-[14px] font-medium text-[#0A0A0A] hover:bg-[#FAFAFA] transition-colors"
-        >
-          {isTr ? 'Giriş sayfası' : 'Sign in page'}
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
       <AlertBanner kind="danger">
-        {isTr
-          ? 'Sunucuda bir sorun oluştu. Birkaç dakika sonra tekrar dene.'
-          : 'Something went wrong on the server. Try again in a few minutes.'}
+        {status === 'invalid'
+          ? isTr
+            ? 'Bu bağlantı geçerli değil. Adresin bir kısmı eksik kopyalanmış olabilir; e-postadaki bağlantıya yeniden tıklayın.'
+            : 'This link is not valid. Part of the address may be missing; click the link in the e-mail again.'
+          : isTr
+            ? 'E-postanızı şu anda onaylayamadık. Lütfen birkaç dakika sonra tekrar deneyin.'
+            : 'We could not verify your e-mail right now. Please try again in a few minutes.'}
       </AlertBanner>
-      <Link
-        href={`/${locale}/auth/login`}
-        className="inline-flex w-full items-center justify-center min-h-[44px] rounded-full border border-[#EDEDED] bg-white px-5 text-[14px] font-medium text-[#0A0A0A] hover:bg-[#FAFAFA] transition-colors"
-      >
-        {isTr ? 'Giriş sayfası' : 'Sign in page'}
-      </Link>
+      {signInButton}
     </div>
   );
 }
@@ -219,10 +178,10 @@ export default function VerifyEmailClient({ locale }: { locale: Locale }) {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center gap-2.5 text-[13px] text-[#525252]">
-          <Loader2 size={16} className="animate-spin" />
+        <p className="flex items-center gap-2.5 text-[16px] text-[#525252]">
+          <Loader2 size={18} className="animate-spin" aria-hidden />
           {locale === 'tr' ? 'Yükleniyor…' : 'Loading…'}
-        </div>
+        </p>
       }
     >
       <VerifyEmailInner locale={locale} />

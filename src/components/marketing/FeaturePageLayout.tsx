@@ -1,15 +1,14 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowRight, Info, type LucideIcon } from 'lucide-react';
-import { RtFaqList } from '@/components/marketing/ritim/interactive';
-import { img } from '@/components/marketing/ritim/media';
+import FaqList from '@/components/marketing/commercial/FaqList';
+import { AnswerBlock, ClosingPanel, LinkCards, PhotoHero, PulseSteps, type Crumb } from '@/components/marketing/ritim/blocks';
+import { FEATURE_IMAGE, SECTOR_IMAGE, type SiteImageName } from '@/components/marketing/ritim/media';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
-import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS } from '@/lib/company-constants';
+import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS, trialFactsLine } from '@/lib/company-constants';
 import { getActivePlans } from '@/lib/subscription-plans';
 import { SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
 import { moduleAddonPrices } from '@/lib/module-addons';
@@ -26,41 +25,42 @@ import {
   plansFor,
   type OfferQuery,
 } from '@/lib/plan-offer';
+import RelatedGuides from '@/components/marketing/RelatedGuides';
+import { FEATURE_GUIDES } from '@/lib/related-guides';
 import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/SceneShowcase';
 
 /**
  * Shared layout for the /features pages (marketing spec §4, D11, D12).
  *
- * The six feature pages render `FeaturePageLayout`, which fixes one calm
- * section order so every page reads the same way:
+ * `FeaturePageLayout` fixes one calm section order so every page reads the
+ * same way:
  *
- *   1. Hero — eyebrow, keyword H1 (no trailing period), one-sentence lead,
- *      "Ücretsiz deneyin" + one secondary link, and an HTML sample screen
- *      labelled "Örnek ekran" (generic data, crawlable text).
- *   2. "… nedir?" — one definitional H2.
- *   3. Capabilities — claims checked against the product.
- *   4. How it works — visible steps with id="step-N"; the HowTo JSON-LD is
- *      built from the same array.
- *   4b. "Ekranda nasıl görünür?" — optional animated product scenes
- *      (src/components/product-scenes), sample data, text beside each.
+ *   1. Breadcrumb + hero — keyword H1 (no trailing period), one-sentence
+ *      lead, sign-up + one secondary link, the feature's picture.
+ *   2. "… nedir?" — the question as the heading and a 40–60 word answer in
+ *      large type (the part answer engines quote), then the detail.
+ *   3. Capabilities — a ruled list, claims checked against the product.
+ *   4. How it works — steps on the pulse line with id="step-N"; the HowTo
+ *      JSON-LD is built from the same array.
+ *   4b. "Ekranda nasıl görünür?" — animated product scenes with sample data
+ *      (src/components/product-scenes), text beside each.
  *   5. Facts — only values the product itself guarantees (§38.248).
  *   6. Industry links — real /solutions pages from RELATED_SOLUTIONS_LIST.
- *   7. FAQ — <details>; the FAQPage JSON-LD is built from the same array.
- *   8. Related features.
- *   9. One closing CTA.
+ *   7. "Hangi pakette?" — one sentence built from the live plans.
+ *   8. FAQ — <details>; the FAQPage JSON-LD is built from the same array.
+ *   9. Guides — blog posts and help articles on the subject (related-guides.ts).
+ *  10. Related features and the closing panel.
  *
- * The /features hub composes the exported building blocks (shell, hero,
- * section heading, FAQ, CTA) around its own catalog sections.
+ * The /features hub composes the exported building blocks (shell, section
+ * heading, FAQ, CTA) around its own catalog sections.
  *
  * Server components only, no request-time APIs (marketing pages stay ISR).
- * Headings take Space Grotesk from the global h1–h6 rule; no inline fonts.
  * Sign-up links carry rel="nofollow" (/auth/* is noindex).
  */
 
 export type FeatureLocale = 'tr' | 'en';
 
 export interface FeatureCapability {
-  icon: LucideIcon;
   title: string;
   body: string;
 }
@@ -94,39 +94,34 @@ export interface FeatureRelatedLink {
   href: string;
   title: string;
   body: string;
-  label: string;
-  icon: LucideIcon;
+  photo: SiteImageName;
 }
 
 export interface FeaturePageCopy {
-  eyebrow: string;
   /** H1 — keyword first, sentence case, no trailing period. */
   title: string;
   /** One sentence under the H1 (also the Service description). */
   lead: string;
   secondary: { href: string; label: string };
-  /** Screen-reader description of the sample screen. */
-  mockCaption: string;
   definition: {
-    eyebrow: string;
     title: string;
-    paragraphs: readonly string[];
+    /** The first paragraph answers the title on its own in 40–60 words: it is shown large and is the part answer engines quote. */
+    paragraphs: readonly [string, ...string[]];
     note?: string;
     /** Optional link after the note, e.g. the Data Processing Agreement. */
     noteLink?: { href: string; label: string };
   };
-  capabilities: { eyebrow: string; title: string; lead?: string; items: readonly FeatureCapability[] };
-  steps: { eyebrow: string; title: string; lead?: string; items: readonly FeatureStep[] };
-  facts: { eyebrow: string; title: string; items: readonly FeatureFact[] };
-  sectors: { eyebrow: string; title: string; lead?: string; items: readonly FeatureSectorLink[] };
+  capabilities: { title: string; lead?: string; items: readonly FeatureCapability[] };
+  steps: { title: string; lead?: string; items: readonly FeatureStep[] };
+  facts: { title: string; items: readonly FeatureFact[] };
+  sectors: { title: string; lead?: string; items: readonly FeatureSectorLink[] };
   faq: {
-    eyebrow: string;
     title: string;
     items: readonly FeatureFaq[];
     /** Optional text link under the FAQ (answers stay plain text so the JSON-LD matches). */
     more?: { href: string; label: string };
   };
-  related: { eyebrow: string; title: string; items: readonly FeatureRelatedLink[] };
+  related: { title: string; items: readonly FeatureRelatedLink[] };
   /** Closing CTA heading (no trailing period). */
   ctaTitle: string;
 }
@@ -142,39 +137,31 @@ export interface FeatureSchemaInfo {
 /* ─── Shared class strings ─────────────────────────────────────────────── */
 
 export const FEATURE_CONTAINER = 'rt-container';
-export const FEATURE_SECTION_Y = 'py-[64px] lg:py-[112px]';
-export const FEATURE_FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2';
-/** Card used across the feature family (spec §4 cards). */
-export const FEATURE_CARD = 'rounded-[var(--rt-r-lg)] bg-[var(--rt-cream)] p-6 sm:p-8';
-/** Inline text link with the lime underline used across the marketing site. */
-export const FEATURE_TEXT_LINK = 'rt-link-arrow min-h-[44px]';
+export const FEATURE_SECTION_Y = 'py-[56px] lg:py-[88px]';
 
 const SHARED = {
   tr: {
+    hub: 'Özellikler',
     primary: 'Ücretsiz deneyin',
-    note: '14 gün ücretsiz deneme · Kredi kartı gerekmez',
-    sample: 'Örnek ekran',
-    stepLabel: 'Adım',
-    allSectors: `${SECTOR_COUNT} sektör sayfasının hepsini görün`,
+    allSectors: `${SECTOR_COUNT} sektörün hepsi`,
     ctaFacts: TRIAL_FACTS.tr,
     ctaSecondary: 'Fiyatları inceleyin',
-    contactTitle: 'Başka bir sorunuz mu var?',
+    contactTitle: 'Aradığınız yanıt yoksa yazın:',
     scenesTitle: 'Ekranda nasıl görünür?',
-    scenesLead: 'Bu ekranlar örnek veriyle çizildi; panelinizde kendi işletmenizin bilgileri görünür.',
+    scenesLead: 'Ekranlar örnek veriyle çizildi; panelinizde kendi işletmenizin bilgileri görünür.',
+    planTitle: 'Hangi pakette?',
     planCompare: 'Paketleri karşılaştırın',
   },
   en: {
+    hub: 'Features',
     primary: 'Start free trial',
-    note: '14-day free trial · No credit card required',
-    sample: 'Sample screen',
-    stepLabel: 'Step',
-    allSectors: `See all ${SECTOR_COUNT} industry pages`,
+    allSectors: `All ${SECTOR_COUNT} industries`,
     ctaFacts: TRIAL_FACTS.en,
     ctaSecondary: 'See pricing',
-    contactTitle: 'Have another question?',
-    scenesTitle: 'See it on screen',
+    contactTitle: 'Can’t find your answer? Write to us:',
+    scenesTitle: 'What does it look like on screen?',
     scenesLead: 'These screens use sample data; your panel shows your own business.',
+    planTitle: 'Which plan is it in?',
     planCompare: 'Compare plans',
   },
 } as const;
@@ -201,140 +188,45 @@ export function FeaturePageShell({
   );
 }
 
-/** Eyebrow → H2 (64/64, weight 400) → lead ("Ritim" section head). */
-export function FeatureSectionHeading({
-  id,
-  eyebrow,
-  title,
-  lead,
-  tone = 'light',
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  lead?: string;
-  tone?: 'light' | 'dark';
-}) {
-  const dark = tone === 'dark';
+/** H2 with an optional lead under it. */
+export function FeatureSectionHeading({ id, title, lead }: { id: string; title: string; lead?: string }) {
   return (
-    <div className="rt-section-head__text" style={dark ? { color: '#fff' } : undefined}>
-      <p className="rt-eyebrow" style={dark ? { color: 'rgba(255,255,255,.8)' } : undefined}>
-        {eyebrow}
-      </p>
-      <h2 id={id} className="rt-t-h1 text-balance">
+    <div className="rt-section-head__text">
+      <h2 id={id} className="rt-t-h1">
         {title}
       </h2>
-      {lead ? (
-        <p className="rt-t-lead text-pretty" style={dark ? { color: 'rgba(255,255,255,.85)' } : undefined}>
-          {lead}
-        </p>
-      ) : null}
+      {lead ? <p className="rt-t-lead">{lead}</p> : null}
     </div>
   );
 }
 
-/** Photo behind each feature's sample screen (ritim/media; licensed stock). */
-const HERO_PHOTO: Record<string, string> = {
-  'review-management': 'restoran-masalar',
-  'pulse-ai': 'ai-panel',
-  menu: 'yemek-flatlay',
-  surveys: 'kafe-ic',
-  loyalty: 'kahve',
-  'audit-center': 'mutfak-ekip',
-  'analytics-reports': 'entegrasyon',
-  'qr-generator': 'kafe-sayac',
-  'qr-codes': 'qr-telefon',
-  'google-reviews': 'musteri-telefon',
-  'multi-location': 'restoran-aydinlik',
-};
-
 /**
- * Hero — "Ritim" split hero: copy on the left (eyebrow, 64 px title, lead,
- * solid + outline pill buttons), a 5:4 photo with the sample screen floating
- * over its corner on the right (float chip). Copy first in the HTML.
- */
-export function FeatureHero({
-  locale,
-  eyebrow,
-  title,
-  lead,
-  secondary,
-  mock,
-  mockCaption,
-  photo,
-}: {
-  locale: FeatureLocale;
-  eyebrow: string;
-  title: string;
-  lead: string;
-  secondary: { href: string; label: string };
-  /** Server-rendered sample UI with generic data; hidden from screen readers. */
-  mock: ReactNode;
-  /** What the sample screen shows, for screen readers. */
-  mockCaption: string;
-  /** Photo file name in public/images/site (without .jpg). */
-  photo?: string;
-}) {
-  const shared = SHARED[locale];
-  return (
-    <section aria-labelledby="feature-title" className="rt-sheet">
-      <div className="rt-container rt-split-hero">
-        <div className="rt-split-hero__text">
-          <p className="rt-eyebrow">{eyebrow}</p>
-          <h1 id="feature-title" className="rt-t-h1 text-balance">
-            {title}
-          </h1>
-          <p className="rt-t-lead text-pretty">{lead}</p>
-          <div className="rt-btn-group">
-            <Link href={`/${locale}/auth/register`} rel="nofollow" className="rt-btn rt-btn--solid">
-              {shared.primary}
-            </Link>
-            <Link href={secondary.href} className="rt-btn rt-btn--outline">
-              {secondary.label}
-            </Link>
-          </div>
-          <p className="rt-t-sm rt-t-muted">{shared.note}</p>
-        </div>
-
-        <figure className="rt-split-hero__media rt-feature-media">
-          <figcaption className="sr-only">{mockCaption}</figcaption>
-          <Image src={img(photo ?? 'pos-kasa')} alt="" width={1600} height={1280} priority sizes="(max-width: 1023px) 100vw, 640px" />
-          <div aria-hidden="true" className="rt-float-chip rt-float-mock">
-            <span className="rt-badge rt-badge--brand">{shared.sample}</span>
-            <div className="rt-float-mock__screen">{mock}</div>
-          </div>
-        </figure>
-      </div>
-    </section>
-  );
-}
-
-/**
- * FAQ — "Ritim" accordion: 48 px heading on the left, cream pill rows on the
- * right, the open row turns dark. Every answer is in the server HTML; pass
- * the same `items` to the FAQPage JSON-LD.
+ * FAQ — heading and support address on the left, <details> rows on the
+ * right. Every answer is in the server HTML; pass the same `items` to the
+ * FAQPage JSON-LD.
  */
 export function FeatureFaqSection({
   locale,
-  eyebrow,
   title,
   items,
   more,
-  className = '',
+  aside,
+  id,
 }: {
   locale: FeatureLocale;
-  eyebrow: string;
   title: string;
   items: readonly FeatureFaq[];
   more?: { href: string; label: string };
-  className?: string;
+  /** A short note under the heading (related documents). */
+  aside?: ReactNode;
+  /** Anchor for in-page links. */
+  id?: string;
 }) {
   const shared = SHARED[locale];
   return (
-    <section aria-labelledby="feature-faq-title" className={`${className} ${FEATURE_SECTION_Y}`}>
+    <section id={id} aria-labelledby="feature-faq-title" className={FEATURE_SECTION_Y}>
       <div className="rt-container rt-faq">
-        <div className="rt-mini-head" style={{ alignContent: 'start' }}>
-          <p className="rt-eyebrow">{eyebrow}</p>
+        <div className="rt-faq__aside">
           <h2 id="feature-faq-title" className="rt-t-h2">
             {title}
           </h2>
@@ -343,16 +235,18 @@ export function FeatureFaqSection({
               {more.label}
             </Link>
           ) : null}
-          <p className="rt-t-sm rt-t-muted" style={{ marginTop: 16 }}>
-            {shared.contactTitle}{' '}
+          <p className="rt-t-sm rt-t-muted">
+            {shared.contactTitle}
+            <br />
             <a className="rt-link" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}
             </a>
             <br />
             {SUPPORT_HOURS[locale]}
           </p>
+          {aside}
         </div>
-        <RtFaqList items={items} firstOpen />
+        <FaqList items={items} idPrefix="soru" />
       </div>
     </section>
   );
@@ -456,48 +350,38 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
   if (!note.only && note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
   const shared = SHARED[locale];
   return (
-    <section aria-label={tr ? 'Hangi pakette?' : 'Which plan?'} className="rt-container pb-8">
-      <p className="rounded-[var(--rt-r-lg)] bg-[var(--rt-cream)] p-5 text-[15px] leading-relaxed sm:p-6">
-        {parts.join(' ')}{' '}
-        <Link href={`/${locale}/pricing`} className={FEATURE_TEXT_LINK}>
-          {shared.planCompare}
-          <ArrowRight size={14} aria-hidden="true" />
-        </Link>
-      </p>
+    <section aria-labelledby="feature-plan-title" className={FEATURE_SECTION_Y}>
+      <div className="rt-container rt-answer">
+        <h2 id="feature-plan-title" className="rt-t-h2">
+          {shared.planTitle}
+        </h2>
+        <div>
+          <p className="rt-answer__short">{parts.join(' ')}</p>
+          <p style={{ marginTop: 24 }}>
+            <Link href={`/${locale}/pricing`} className="rt-link-arrow">
+              {shared.planCompare}
+            </Link>
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Closing CTA — "Ritim" centred CTA (`.rt-cta-center`) with a wide photo. */
-export function FeatureCtaSection({ locale, title }: { locale: FeatureLocale; title: string }) {
+/** Closing panel shared by the feature, sector and tool pages. */
+export function FeatureCtaSection({ locale, title, photo }: { locale: FeatureLocale; title: string; photo?: SiteImageName }) {
   const shared = SHARED[locale];
   return (
-    <section aria-labelledby="feature-cta-title" className="rt-container">
-      <div className="rt-cta-center">
-        <p className="rt-script rt-script--md">{locale === 'tr' ? 'Hadi başlayalım' : "Let's get started"}</p>
-        <h2 id="feature-cta-title" className="rt-t-h1 text-balance" style={{ maxWidth: 900 }}>
-          {title}
-        </h2>
-        <ul className="rt-page-head__meta" style={{ justifyContent: 'center' }}>
-          {shared.ctaFacts.map((fact) => (
-            <li key={fact}>
-              <span>{fact}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="rt-btn-group">
-          <Link href={`/${locale}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
-            {shared.primary}
-          </Link>
-          <Link href={`/${locale}/pricing`} className="rt-btn rt-btn--outline">
-            {shared.ctaSecondary}
-          </Link>
-        </div>
-        <div className="rt-cta-center__media">
-          <Image src={img('restoran-aydinlik')} alt="" fill sizes="(max-width: 1320px) 100vw, 1256px" />
-        </div>
+    <ClosingPanel id="feature-cta-title" locale={locale} title={title} facts={shared.ctaFacts} photo={photo}>
+      <div className="rt-btn-group">
+        <Link href={`/${locale}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
+          {shared.primary}
+        </Link>
+        <Link href={`/${locale}/pricing`} className="rt-btn rt-btn--ghost-white">
+          {shared.ctaSecondary}
+        </Link>
       </div>
-    </section>
+    </ClosingPanel>
   );
 }
 
@@ -507,7 +391,6 @@ export default function FeaturePageLayout({
   locale,
   slug,
   copy,
-  mock,
   schema,
   scenes,
   planNote,
@@ -515,16 +398,15 @@ export default function FeaturePageLayout({
   locale: FeatureLocale;
   slug: string;
   copy: FeaturePageCopy;
-  /** Server-rendered sample UI (generic data). Hidden from screen readers; `copy.mockCaption` describes it. */
-  mock: ReactNode;
   schema: FeatureSchemaInfo;
   /** Animated product scenes shown after "How it works". */
   scenes?: readonly ShowcaseItem[];
-  /** "Which plan?" note above the closing CTA. */
+  /** "Which plan?" answer above the closing panel. */
   planNote?: FeaturePlanNote;
 }) {
   const shared = SHARED[locale];
   const base = `/${locale}`;
+  const photo = FEATURE_IMAGE[slug];
 
   const jsonLd = buildFeaturePageJsonLd({
     locale,
@@ -535,6 +417,7 @@ export default function FeaturePageLayout({
     steps: copy.steps.items,
     howToName: schema.howToName,
     faqs: copy.faq.items,
+    photo,
   });
 
   const sectorBySlug = new Map(RELATED_SOLUTIONS_LIST.map((s) => [s.slug, s] as const));
@@ -545,135 +428,81 @@ export default function FeaturePageLayout({
     seenSectors.add(item.slug);
     return [{ ...item, entry }];
   });
+  const crumbs: Crumb[] = [{ label: shared.hub, href: `${base}/features` }, { label: schema.name }];
+  const [answer, ...details] = copy.definition.paragraphs;
 
   return (
     <FeaturePageShell locale={locale} jsonLd={jsonLd}>
       {/* 1 · Hero */}
-      <FeatureHero
-        locale={locale}
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        lead={copy.lead}
-        secondary={copy.secondary}
-        mock={mock}
-        mockCaption={copy.mockCaption}
-        photo={HERO_PHOTO[slug]}
-      />
+      <PhotoHero locale={locale} crumbs={crumbs} title={copy.title} lead={copy.lead} photo={photo} titleId="feature-title">
+        <div className="rt-btn-group">
+          <Link href={`${base}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
+            {shared.primary}
+          </Link>
+          <Link href={copy.secondary.href} className="rt-btn rt-btn--outline">
+            {copy.secondary.label}
+          </Link>
+        </div>
+        <p className="rt-t-sm rt-t-muted">{trialFactsLine(locale)}</p>
+      </PhotoHero>
 
       {/* 2 · Definition */}
-      <section aria-labelledby="feature-definition-title" className={`bg-[#FAFAFA] ${FEATURE_SECTION_Y}`}>
-        <div className={`${FEATURE_CONTAINER} lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-16`}>
-          <FeatureSectionHeading
-            id="feature-definition-title"
-            eyebrow={copy.definition.eyebrow}
-            title={copy.definition.title}
-          />
-          <div className="mt-6 max-w-[680px] space-y-5 text-pretty text-[16px] leading-[1.7] text-[#525252] sm:text-[17px] lg:mt-10">
-            {copy.definition.paragraphs.map((paragraph) => (
+      <section aria-labelledby="feature-definition-title" className="py-[72px] lg:py-[112px]">
+        <div className="rt-container">
+          <AnswerBlock id="feature-definition-title" title={copy.definition.title} answer={answer}>
+            {details.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
             {copy.definition.note ? (
-              <p className="flex gap-3 rounded-[16px] border border-[#EDEDED] bg-white p-5 text-[15px] leading-[1.6] text-[#333333]">
-                <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[#0A0A0A]" />
-                <span>
-                  {copy.definition.note}
-                  {copy.definition.noteLink ? (
-                    <>
-                      {' '}
-                      <Link
-                        href={copy.definition.noteLink.href}
-                        className={`rounded-sm font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:decoration-[#0A0A0A] ${FEATURE_FOCUS}`}
-                      >
-                        {copy.definition.noteLink.label}
-                      </Link>
-                    </>
-                  ) : null}
-                </span>
+              <p className="rt-answer__note">
+                {copy.definition.note}
+                {copy.definition.noteLink ? (
+                  <>
+                    {' '}
+                    <Link href={copy.definition.noteLink.href} className="rt-link">
+                      {copy.definition.noteLink.label}
+                    </Link>
+                  </>
+                ) : null}
               </p>
             ) : null}
-          </div>
+          </AnswerBlock>
         </div>
       </section>
 
       {/* 3 · Capabilities */}
-      <section aria-labelledby="feature-capabilities-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="feature-capabilities-title"
-            eyebrow={copy.capabilities.eyebrow}
-            title={copy.capabilities.title}
-            lead={copy.capabilities.lead}
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {copy.capabilities.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.title} className={FEATURE_CARD}>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#EAF9B8] text-[#0A0A0A]"
-                  >
-                    <Icon size={20} strokeWidth={2} />
-                  </span>
-                  <h3 className="mt-5 text-[20px] leading-[1.25] text-[#0A0A0A]">{item.title}</h3>
-                  <p className="mt-3 text-[15px] leading-[1.65] text-[#525252]">{item.body}</p>
-                </li>
-              );
-            })}
+      <section aria-labelledby="feature-capabilities-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <FeatureSectionHeading id="feature-capabilities-title" title={copy.capabilities.title} lead={copy.capabilities.lead} />
+          <ul className="rt-ruled mt-12 lg:mt-16">
+            {copy.capabilities.items.map((item) => (
+              <li key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
       {/* 4 · How it works */}
-      <section aria-labelledby="feature-steps-title" className={`bg-[#FAFAFA] ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="feature-steps-title"
-            eyebrow={copy.steps.eyebrow}
-            title={copy.steps.title}
-            lead={copy.steps.lead}
-          />
-          <ol
-            className={`mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6 ${
-              copy.steps.items.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
-            }`}
-          >
-            {copy.steps.items.map((step, i) => (
-              <li
-                key={step.title}
-                id={`step-${i + 1}`}
-                className="scroll-mt-28 rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-7"
-              >
-                <p className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="rt-step__num"
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="pulse-eyebrow text-[#737373]">
-                    {shared.stepLabel} {i + 1}
-                  </span>
-                </p>
-                <h3 className="mt-5 text-[19px] leading-[1.25] text-[#0A0A0A]">{step.title}</h3>
-                <p className="mt-3 text-[15px] leading-[1.6] text-[#525252]">{step.body}</p>
-              </li>
-            ))}
-          </ol>
+      <section aria-labelledby="feature-steps-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <div className="rt-panel">
+            <FeatureSectionHeading id="feature-steps-title" title={copy.steps.title} lead={copy.steps.lead} />
+            <div className="mt-12 lg:mt-16">
+              <PulseSteps items={copy.steps.items} idPrefix="step" />
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 4b · Animated product scenes */}
       {scenes && scenes.length > 0 ? (
-        <section aria-labelledby="feature-scenes-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-          <div className={FEATURE_CONTAINER}>
-            <FeatureSectionHeading
-              id="feature-scenes-title"
-              eyebrow={shared.sample}
-              title={shared.scenesTitle}
-              lead={shared.scenesLead}
-            />
-            <div className="mt-12 sm:mt-14">
+        <section aria-labelledby="feature-scenes-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="feature-scenes-title" title={shared.scenesTitle} lead={shared.scenesLead} />
+            <div className="mt-12 lg:mt-16">
               <SceneShowcase lang={locale} items={scenes} />
             </div>
           </div>
@@ -681,14 +510,16 @@ export default function FeaturePageLayout({
       ) : null}
 
       {/* 5 · Facts */}
-      <section aria-labelledby="feature-facts-title" className="rt-container">
-        <div className="rt-cta-panel" style={{ display: 'block' }}>
-          <FeatureSectionHeading id="feature-facts-title" eyebrow={copy.facts.eyebrow} title={copy.facts.title} tone="dark" />
-          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:mt-12 lg:grid-cols-4">
+      <section aria-labelledby="feature-facts-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <h2 id="feature-facts-title" className="rt-t-h2">
+            {copy.facts.title}
+          </h2>
+          <dl className="rt-facts mt-10 lg:mt-12">
             {copy.facts.items.map((fact) => (
-              <div key={fact.label} className="flex flex-col-reverse justify-end gap-2 border-t border-white/15 pt-5">
-                <dt className="text-[14px] leading-[1.5] text-white/75 sm:text-[15px]">{fact.label}</dt>
-                <dd className="text-[36px] leading-none text-white sm:text-[48px]">{fact.value}</dd>
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
             ))}
           </dl>
@@ -697,105 +528,53 @@ export default function FeaturePageLayout({
 
       {/* 6 · Industries */}
       {sectors.length > 0 ? (
-        <section aria-labelledby="feature-sectors-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-          <div className={FEATURE_CONTAINER}>
-            <FeatureSectionHeading
-              id="feature-sectors-title"
-              eyebrow={copy.sectors.eyebrow}
-              title={copy.sectors.title}
-              lead={copy.sectors.lead}
-            />
-            {/* Four cards read as a 2 × 2 block instead of a row of three and
-                a lone fourth; other counts use three columns. */}
-            <ul
-              className={`mt-10 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 ${
-                sectors.length === 4 ? '' : 'lg:grid-cols-3'
-              }`}
-            >
-              {sectors.map(({ slug: sectorSlug, use, entry }) => {
-                const Icon = entry.Icon;
-                return (
-                  <li key={sectorSlug}>
-                    <Link
-                      href={`${base}/solutions/${sectorSlug}`}
-                      className={`group flex h-full items-start gap-4 rounded-[20px] border border-[#EDEDED] bg-white p-5 transition-colors hover:border-[#0A0A0A] sm:p-6 ${FEATURE_FOCUS}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F2] text-[#0A0A0A]"
-                      >
-                        <Icon size={18} strokeWidth={2} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[16px] font-semibold leading-[1.3] text-[#0A0A0A]">
-                          {locale === 'tr' ? entry.tr : entry.en}
-                        </span>
-                        <span className="mt-1.5 block text-[14px] leading-[1.55] text-[#525252]">{use}</span>
-                      </span>
-                      <ArrowRight
-                        size={16}
-                        aria-hidden="true"
-                        className="mt-1 shrink-0 text-[#A3A3A3] transition-colors group-hover:text-[#0A0A0A]"
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-8">
-              <Link href={`${base}/solutions`} className={FEATURE_TEXT_LINK}>
+        <section aria-labelledby="feature-sectors-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <div className="rt-section-head">
+              <FeatureSectionHeading id="feature-sectors-title" title={copy.sectors.title} lead={copy.sectors.lead} />
+              <Link href={`${base}/solutions`} className="rt-btn rt-btn--outline">
                 {shared.allSectors}
-                <ArrowRight size={14} aria-hidden="true" />
               </Link>
-            </p>
+            </div>
+            <LinkCards
+              locale={locale}
+              columns={sectors.length % 4 === 0 ? 4 : 3}
+              items={sectors.map(({ slug: sectorSlug, use, entry }) => ({
+                href: `${base}/solutions/${sectorSlug}`,
+                title: locale === 'tr' ? entry.tr : entry.en,
+                text: use,
+                photo: SECTOR_IMAGE[sectorSlug],
+              }))}
+            />
           </div>
         </section>
       ) : null}
 
-      {/* 7 · FAQ */}
-      <FeatureFaqSection
-        locale={locale}
-        eyebrow={copy.faq.eyebrow}
-        title={copy.faq.title}
-        items={copy.faq.items}
-        more={copy.faq.more}
-      />
+      {/* 7 · Which plan? */}
+      {planNote ? <FeaturePlanNoteSection locale={locale} note={planNote} /> : null}
 
-      {/* 8 · Related features */}
-      <section aria-labelledby="feature-related-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading id="feature-related-title" eyebrow={copy.related.eyebrow} title={copy.related.title} />
-          <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {copy.related.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`group flex h-full flex-col rounded-[20px] border border-[#EDEDED] bg-white p-6 transition-colors hover:border-[#0A0A0A] sm:p-8 ${FEATURE_FOCUS}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#0A0A0A] text-[#C6F24E]"
-                    >
-                      <Icon size={20} strokeWidth={2} />
-                    </span>
-                    <span className="bz-h-tight mt-5 block text-[21px] leading-[1.25] text-[#0A0A0A]">{item.title}</span>
-                    <span className="mt-3 block text-[15px] leading-[1.6] text-[#525252]">{item.body}</span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-[14px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 group-hover:decoration-[#0A0A0A]">
-                      {item.label}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      {/* 8 · FAQ */}
+      <FeatureFaqSection locale={locale} title={copy.faq.title} items={copy.faq.items} more={copy.faq.more} />
+
+      {/* 9 · Guides */}
+      <RelatedGuides locale={locale} guides={FEATURE_GUIDES[slug]} />
+
+      {/* 10 · Related features */}
+      <section aria-labelledby="feature-related-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <h2 id="feature-related-title" className="rt-t-h2">
+            {copy.related.title}
+          </h2>
+          <LinkCards
+            locale={locale}
+            className="mt-10 lg:mt-12"
+            items={copy.related.items.map((item) => ({ href: item.href, title: item.title, text: item.body, photo: item.photo }))}
+          />
         </div>
       </section>
 
-      {/* 9 · Closing CTA */}
-      {planNote ? <FeaturePlanNoteSection locale={locale} note={planNote} /> : null}
+      {/* 11 · Closing panel */}
+      <div className="h-10 lg:h-16" />
       <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
     </FeaturePageShell>
   );

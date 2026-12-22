@@ -295,7 +295,8 @@ export default function ActivationChecklistCard({
             const isManualPrint = s.step === "qr_printed_shared";
 
             return (
-              <li key={s.step} className="pn-row min-h-[60px] py-2.5">
+              // Two buttons do not fit beside the label on a phone: they go under it.
+              <li key={s.step} className={`pn-row min-h-[60px] py-2.5 ${!s.done && isManualPrint ? "max-sm:flex-wrap max-sm:gap-y-2.5" : ""}`}>
                 <div
                   aria-hidden="true"
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
@@ -313,25 +314,25 @@ export default function ActivationChecklistCard({
                   {label}
                 </span>
                 {!s.done && isManualPrint && (
-                  <Link href={href} className={stepButtonClass}>
-                    <Printer size={13} aria-hidden="true" />
-                    {isTr ? "Yazdır" : "Print"}
-                  </Link>
-                )}
-                {!s.done && isManualPrint && (
-                  <button
-                    type="button"
-                    onClick={() => performAction("mark_qr_printed")}
-                    disabled={busy !== null}
-                    className={stepButtonClass}
-                  >
-                    {busy === "mark_qr_printed" ? (
-                      <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Check size={13} aria-hidden="true" />
-                    )}
-                    {isTr ? "Bunu yaptım" : "I did this"}
-                  </button>
+                  <div className="flex items-center gap-2 max-sm:w-full max-sm:pl-[54px]">
+                    <Link href={href} className={stepButtonClass}>
+                      <Printer size={13} aria-hidden="true" />
+                      {isTr ? "Yazdır" : "Print"}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => performAction("mark_qr_printed")}
+                      disabled={busy !== null}
+                      className={stepButtonClass}
+                    >
+                      {busy === "mark_qr_printed" ? (
+                        <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Check size={13} aria-hidden="true" />
+                      )}
+                      {isTr ? "Bunu yaptım" : "I did this"}
+                    </button>
+                  </div>
                 )}
                 {!s.done && !isManualPrint && (
                   <Link href={href} className={stepButtonClass}>

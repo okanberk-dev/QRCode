@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Calculator, ClipboardCheck, FileDown, Link2, ListChecks, TriangleAlert } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { AuditMock } from '../_components/mocks';
 
 // /features/audit-center — Denetim Merkezi. Facts from src/lib/audits/types.ts
 // (6 sectors, 3 scoring modes, 6 question types, TR/EN audits), score.ts
@@ -46,14 +44,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Denetim Merkezi',
       title: 'Dijital kontrol listeleri ve personel testleri',
       lead: 'Hijyen, açılış ve vardiya devri kontrol listelerini ve işe alım testlerini hazırlayın; ekibiniz giriş yapmadan telefondan doldurur, puanı ve en sık sorun çıkan maddeleri siz görürsünüz.',
       secondary: { href: `${base}/features/surveys`, label: 'Anketleri inceleyin' },
-      mockCaption:
-        'Örnek ekran: doldurulmuş bir mutfak açılış kontrol listesi; evet/hayır, 1–5 puan ve fotoğraf maddeleri ile geçti/kaldı sonucu.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Denetim Merkezi nedir?',
         paragraphs: [
           'Denetim Merkezi, işletmenizin günlük kontrollerini ve ekip değerlendirmelerini kâğıt formlardan panele taşır. İki tür içerik hazırlarsınız: maddeleri tek tek işaretlenen kontrol listeleri (hijyen, açılış, vardiya devri gibi) ve doğru cevabı olan testler (işe alım, eğitim değerlendirmesi gibi).',
@@ -63,43 +57,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: 'KVKK öz denetim şablonları iç kontrol içindir; hukuki uyum çalışmasının yerine geçmez.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Denetim Merkezi’nde neler var',
         items: [
           {
-            icon: ClipboardCheck,
             title: 'Kontrol listeleri ve testler',
             body: 'Hijyen, açılış ve vardiya devri gibi kontrol listelerini; işe alım ve eğitim testlerini aynı yerden, üç adımlı bir sihirbazla hazırlayın.',
           },
           {
-            icon: ListChecks,
             title: 'Altı soru tipi',
             body: 'Evet/hayır, 1–5 puan, tek seçim, çoklu seçim, kısa not ve fotoğraf. Fotoğraf maddesiyle ekibiniz yaptığı kontrolü görselle belgeler.',
           },
           {
-            icon: Calculator,
             title: 'Üç puanlama yöntemi',
             body: 'Yüzde (puanlanan her madde eşit sayılır), ağırlıklı (maddelere verdiğiniz ağırlık hesaba katılır) ya da geçti/kaldı (belirlediğiniz geçme puanına göre).',
           },
           {
-            icon: Link2,
             title: 'Giriş gerektirmeyen bağlantı',
             body: 'Denetimi bir bağlantıyla paylaşın; ekibiniz ya da aday hesap açmadan telefondan doldurur. Bağlantı tek seferlik ya da tekrar kullanılabilir olabilir.',
           },
           {
-            icon: TriangleAlert,
             title: 'En sık sorun çıkan maddeler',
             body: 'Yanıtlar biriktikçe en sık yanlış cevaplanan ya da düşük puan alan maddeleri görün; eğitimi ve kontrolü oraya yoğunlaştırın.',
           },
           {
-            icon: FileDown,
             title: 'Hazır şablonlar ve CSV',
             body: '6 sektör için hazırlanmış şablonlardan birini seçip düzenleyin; bir denetimin tüm yanıtlarını CSV olarak indirin.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Kâğıt formdan panele dört adım',
         items: [
           {
@@ -121,7 +107,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Denetim Merkezi bir bakışta',
         items: [
           { value: '6', label: 'Soru tipi' },
@@ -131,7 +116,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Sektörünüzde neyi denetleyebilirsiniz',
         lead: 'Kontrol listeleri her sektörde farklı bir günlük işi kapsar.',
         items: [
@@ -143,7 +127,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Denetim Merkezi hakkında sorular',
         items: [
           {
@@ -174,7 +157,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Denetim Merkezi ile birlikte çalışır',
         items: relatedFeatureLinks(['surveys', 'menu', 'review-management'], locale),
       },
@@ -183,14 +165,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Audit Center',
     title: 'Digital checklists and staff tests',
     lead: 'Prepare hygiene, opening and shift-handover checklists and hiring tests; your team fills them in on a phone without logging in, and you see the score and the items that fail most often.',
     secondary: { href: `${base}/features/surveys`, label: 'Explore surveys' },
-    mockCaption:
-      'Sample screen: a completed kitchen opening checklist with yes/no, 1–5 rating and photo items, and a pass/fail result.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is the Audit Center?',
       paragraphs: [
         'The Audit Center moves your daily checks and team assessments from paper forms into the panel. You prepare two kinds of content: checklists whose items are ticked off one by one (hygiene, opening or shift handover, for example) and tests whose items have a correct answer (hiring or training assessments, for example).',
@@ -200,43 +178,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: 'The KVKK self-check templates are for internal checks; they do not replace legal compliance work.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What is in the Audit Center',
       items: [
         {
-          icon: ClipboardCheck,
           title: 'Checklists and tests',
           body: 'Prepare checklists such as hygiene, opening and shift handover, and hiring or training tests, in one place with a three-step wizard.',
         },
         {
-          icon: ListChecks,
           title: 'Six question types',
           body: 'Yes/no, 1–5 rating, single choice, multiple choice, short note and photo. With a photo item, your team documents the check with a picture.',
         },
         {
-          icon: Calculator,
           title: 'Three scoring methods',
           body: 'Percentage (every scored item counts equally), weighted (the weight you give each item counts) or pass/fail (against a pass mark you set).',
         },
         {
-          icon: Link2,
           title: 'A link with no login',
           body: 'Share the audit with a link; a team member or candidate fills it in on a phone without creating an account. The link can be one-time or reusable.',
         },
         {
-          icon: TriangleAlert,
           title: 'Items that fail most often',
           body: 'As answers build up, see which items are most often answered wrongly or rated low, and focus training and checks there.',
         },
         {
-          icon: FileDown,
           title: 'Ready templates and CSV',
           body: 'Pick and edit a template prepared for one of 6 sectors, and export all the answers to an audit as CSV.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Four steps from paper form to panel',
       items: [
         {
@@ -258,7 +228,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Audit Center at a glance',
       items: [
         { value: '6', label: 'Question types' },
@@ -268,7 +237,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'What you can audit in your industry',
       lead: 'Checklists cover a different daily job in each industry.',
       items: [
@@ -280,7 +248,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about the Audit Center',
       items: [
         {
@@ -311,7 +278,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with the Audit Center',
       items: relatedFeatureLinks(['surveys', 'menu', 'review-management'], locale),
     },
@@ -333,7 +299,6 @@ export default async function AuditCenterPage({ params }: { params: Promise<{ lo
       locale={locale}
       slug={SLUG}
       copy={getCopy(locale)}
-      mock={<AuditMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'audit' }]}
     />

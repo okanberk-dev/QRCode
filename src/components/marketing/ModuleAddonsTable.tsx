@@ -1,56 +1,65 @@
-import { Check, Plus } from 'lucide-react';
+import Link from 'next/link';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { moduleBody, moduleName } from '@/lib/module-addon-copy';
+import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { addonPriceOn, formatAddonPrice, joinPlanNames } from '@/lib/plan-offer';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
+import { SitePhoto } from '@/components/marketing/ritim/blocks';
+import type { SiteImageName } from '@/components/marketing/ritim/media';
 
 /**
  * "Modülleri ayrı da alabilirsiniz" on /pricing (server component, CLAUDE.md
- * §5.2, §15.2). One card per module that is sold as a monthly add-on
+ * §5.2, §15.2). One picture card per module that is sold as a monthly add-on
  * (`module_addons`, getModuleAddonRows → moduleAddonPrices): what it does,
  * its monthly price in the page's currency and the packages that already
- * include it. A module is listed only when at least one package can really
- * sell it (card-paid via PayNKolay, deciding its modules, not including it:
- * addonPriceOn, the same rule as the comparison table), so the page never
- * advertises an add-on that cannot be bought. Renders nothing otherwise.
+ * include it; the card opens the module's own page. A module is listed only
+ * when at least one package can really sell it (card-paid via PayNKolay,
+ * deciding its modules, not including it: addonPriceOn, the same rule as the
+ * comparison table), so the page never advertises an add-on that cannot be
+ * bought. Renders nothing otherwise.
  */
 
 type Locale = 'tr' | 'en';
 
 const COPY = {
   tr: {
-    eyebrow: 'Modüller',
     title: 'Modül fiyatları',
     lead: 'Ücretsiz Genel paketin üstüne istediğiniz modülü aylık ücretle tek tek eklersiniz; yalnız kullandığınız için ödersiniz.',
     perMonth: '/ay',
     includedIn: (names: string) => `${names} paketinde dahil`,
     includedInMany: (names: string) => `${names} paketlerinde dahil`,
-    inNone: 'Tek tek eklenir',
     notes: [
       'Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır.',
-      '14 günlük ücretsiz denemede tüm modüller açıktır; deneme bitince yalnız eklediğiniz modüller için ödersiniz.',
+      '14 günlük ücretsiz denemede tüm ek modüller açıktır; deneme bitince yalnız eklediğiniz modüller için ödersiniz.',
       'Modülü yukarıdaki Genel paket kartında seçip kartla ödersiniz; panelde Modüller sayfasından ya da Hesabım → Plan ve faturalama bölümünden de eklersiniz.',
       'Yıllık ödemede modül 10 ayın fiyatıdır. Fiyatlar KDV dahildir.',
     ],
   },
   en: {
-    eyebrow: 'Modules',
     title: 'Module prices',
     lead: 'Add any module to the free General plan for a monthly price, one by one; you pay only for what you use.',
     perMonth: '/mo',
     includedIn: (names: string) => `Included in the ${names} plan`,
     includedInMany: (names: string) => `Included in the ${names} plans`,
-    inNone: 'Added one by one',
     notes: [
       'A module you add turns on for every business in your account.',
-      'Every module is on during the 14-day free trial; after it you pay only for the modules you add.',
+      'Every add-on module is on during the 14-day free trial; after it you pay only for the modules you add.',
       'Pick a module on the General plan card above and pay by card; in the panel you can also add it from the Modules page or under Account → Plan & billing.',
       'With yearly payment a module costs the price of 10 months. Card payments are charged in Turkish lira.',
     ],
   },
 } as const;
+
+/** The picture and the page of each module. */
+const MODULE_PAGE: Record<PlanModuleKey, { photo: SiteImageName; href: string }> = {
+  pulseAi: { photo: 'pulse-ai-taslak', href: '/features/pulse-ai' },
+  aiAnalytics: { photo: 'analitik-bloklar', href: '/features/analytics-reports' },
+  menu: { photo: 'qr-menu', href: '/features/menu' },
+  surveys: { photo: 'anket-telefon', href: '/features/surveys' },
+  loyalty: { photo: 'sadakat-karti', href: '/features/loyalty' },
+  externalPlatforms: { photo: 'cok-platform', href: '/integrations' },
+  googleReviews: { photo: 'google-profil', href: '/features/google-reviews' },
+};
 
 export default function ModuleAddonsTable({
   locale,
@@ -68,57 +77,56 @@ export default function ModuleAddonsTable({
   const copy = COPY[locale];
 
   return (
-    <section aria-labelledby="pricing-addons-title" className={`border-t border-[#EDEDED] ${SECTION_Y}`}>
-      <div className={CONTAINER}>
-        <SectionHeader id="pricing-addons-title" eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
-        <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+    <section aria-labelledby="pricing-addons-title" className="py-[72px] lg:py-[112px]">
+      <div className="rt-container">
+        <div className="rt-section-head">
+          <div className="rt-section-head__text">
+            <h2 id="pricing-addons-title" className="rt-t-h1">
+              {copy.title}
+            </h2>
+            <p className="rt-t-lead">{copy.lead}</p>
+          </div>
+        </div>
+        <ul className="rt-cards rt-cards--3 rt-cards--stack">
           {sold.map((m) => {
+            const page = MODULE_PAGE[m.key as PlanModuleKey];
             const including = plans.filter((p) => !p.contactSales && p.moduleKeys.includes(m.key)).map((p) => p.name);
             const names = joinPlanNames(including, locale);
             return (
-              <li
-                key={m.key}
-                className="flex flex-col rounded-[20px] border border-[#EDEDED] bg-white p-6"
-                aria-labelledby={`addon-${m.key}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#EAF9B8] text-[#0A0A0A]"
-                >
-                  <Plus size={18} strokeWidth={2} />
-                </span>
-                <h3 id={`addon-${m.key}`} className="mt-5 text-[18px] leading-[1.3] text-[#0A0A0A]">
-                  {moduleName(m.key, locale)}
-                </h3>
-                <p className="mt-2 flex-1 text-[15px] leading-[1.6] text-[#525252]">{moduleBody(m.key, locale)}</p>
-                <p className="mt-5 flex items-baseline gap-1">
-                  <span className="text-[28px] leading-none tabular-nums text-[#0A0A0A]">
-                    {formatAddonPrice(m, locale)}
+              <li key={m.key}>
+                <Link href={`/${locale}${page.href}`} className="rt-card rt-card--wide">
+                  <span className="rt-card__media">
+                    <SitePhoto
+                      name={page.photo}
+                      locale={locale}
+                      decorative
+                      sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 402px"
+                    />
                   </span>
-                  <span className="text-[14px] text-[#525252]">{copy.perMonth}</span>
-                </p>
-                <p className="mt-3 text-[13px] leading-[1.5] text-[#525252]">
-                  {including.length === 0
-                    ? copy.inNone
-                    : including.length > 1
-                      ? copy.includedInMany(names)
-                      : copy.includedIn(names)}
-                </p>
+                  <div className="rt-card__body">
+                    <h3 className="rt-card__title rt-card__title--price">
+                      <span>{moduleName(m.key, locale)}</span>
+                      <span className="rt-card__price">
+                        {formatAddonPrice(m, locale)}
+                        <small>{copy.perMonth}</small>
+                      </span>
+                    </h3>
+                    <p className="rt-card__text">{moduleBody(m.key, locale)}</p>
+                    {including.length > 0 ? (
+                      <p className="rt-hint">{including.length > 1 ? copy.includedInMany(names) : copy.includedIn(names)}</p>
+                    ) : null}
+                  </div>
+                </Link>
               </li>
             );
           })}
         </ul>
-        <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+        <ul
+          className="rt-checklist rt-checklist--cols mt-14 max-w-[1120px] text-[var(--rt-ink-700)]"
+          style={{ '--rt-col-min': '420px' } as React.CSSProperties}
+        >
           {copy.notes.map((note) => (
-            <li key={note} className="flex items-start gap-3 text-[15px] leading-[1.55] text-[#0A0A0A]">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C6F24E] text-[#0A0A0A]"
-              >
-                <Check size={12} strokeWidth={2.75} />
-              </span>
-              {note}
-            </li>
+            <li key={note}>{note}</li>
           ))}
         </ul>
       </div>

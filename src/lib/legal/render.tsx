@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import { legalLinkHref } from './public-pages';
 
 /**
  * Hukuki metin gövdesini React element ağacına çevirir. Tam markdown
@@ -12,6 +13,9 @@ import type { ReactElement, ReactNode } from 'react';
  *   `'inline-term'`         → <code>          (tek-tırnak içine alınmış teknik terim)
  *   `[metin](/yol)`         → <a href="/{locale}/yol">  (yalnız site içi yol)
  *   Boş satır               → yeni paragraf
+ *
+ * Öğeler sınıfsız çıkar; görünümü saran sınıf verir: panel ön izlemesi ve
+ * işletme sayfaları `.prose-legal`, site `.rt-prose.rt-legal`.
  *
  * XSS açısından güvenli: kullanıcı içeriği değil, admin yazar; React default
  * escape eder. Inline regex'ler eşleşmeyen kalıbı düz metin olarak bırakır.
@@ -31,15 +35,6 @@ import type { ReactElement, ReactNode } from 'react';
 // görünüyordu.
 const INLINE_PATTERN = /(\*\*[^*\n]+?\*\*|'[\w-]+'|\[[^\]\n]+\]\(\/[a-z0-9-]*\))/g;
 const LINK_TOKEN = /^\[([^\]\n]+)\]\((\/[a-z0-9-]*)\)$/;
-
-// Template slugs whose public route differs from the slug itself.
-function legalHref(path: string, locale: 'tr' | 'en'): string {
-  if (path === '/kullanim-sartlari') return `/${locale}/terms`;
-  if (path === '/gizlilik' || path === '/privacy') {
-    return locale === 'tr' ? '/tr/gizlilik' : '/en/privacy';
-  }
-  return `/${locale}${path === '/' ? '' : path}`;
-}
 
 function renderInline(text: string, baseKey: string, locale: 'tr' | 'en'): ReactNode[] {
   const out: ReactNode[] = [];
@@ -62,11 +57,7 @@ function renderInline(text: string, baseKey: string, locale: 'tr' | 'en'): React
     } else if (LINK_TOKEN.test(token)) {
       const [, label, path] = token.match(LINK_TOKEN)!;
       out.push(
-        <a
-          key={`${baseKey}-link-${i++}`}
-          href={legalHref(path, locale)}
-          className="text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-2"
-        >
+        <a key={`${baseKey}-link-${i++}`} href={legalLinkHref(path, locale)}>
           {label}
         </a>,
       );
@@ -144,11 +135,7 @@ export function renderLegalContentWithToc(
       const id = ensureUniqueId(text);
       headings.push({ level: 2, text, id });
       blocks.push(
-        <h2
-          key={`h2-${key++}`}
-          id={id}
-          className="bz-h-tight mt-10 mb-3 text-[20px] sm:text-[24px] tracking-[-0.02em] text-[#0A0A0A]"
-        >
+        <h2 key={`h2-${key++}`} id={id}>
           {renderInline(text, `h2-${id}`, locale)}
           {/* The '#' is drawn by CSS (::before) so it never becomes part of
               the heading text that search engines and screen readers read. */}
@@ -168,11 +155,7 @@ export function renderLegalContentWithToc(
       const id = ensureUniqueId(text);
       headings.push({ level: 3, text, id });
       blocks.push(
-        <h3
-          key={`h3-${key++}`}
-          id={id}
-          className="bz-h-tight mt-7 mb-2 text-[16px] sm:text-[18px] tracking-[-0.02em] text-[#0A0A0A]"
-        >
+        <h3 key={`h3-${key++}`} id={id}>
           {renderInline(text, `h3-${id}`, locale)}
           <a
             href={`#${id}`}
@@ -193,10 +176,7 @@ export function renderLegalContentWithToc(
         i++;
       }
       blocks.push(
-        <ul
-          key={`ul-${key++}`}
-          className="my-3 list-disc space-y-1.5 pl-6 text-[14px] sm:text-[15px] leading-[1.7] text-[#525252]"
-        >
+        <ul key={`ul-${key++}`}>
           {items.map((item, idx) => (
             <li key={idx}>{renderInline(item, `ul-${key}-${idx}`, locale)}</li>
           ))}
@@ -238,10 +218,7 @@ export function renderLegalContentWithToc(
     }
     const para = paraLines.join(' ');
     blocks.push(
-      <p
-        key={`p-${key++}`}
-        className="my-3 text-[14px] sm:text-[15px] leading-[1.7] text-[#525252]"
-      >
+      <p key={`p-${key++}`}>
         {renderInline(para, `p-${key}`, locale)}
       </p>,
     );

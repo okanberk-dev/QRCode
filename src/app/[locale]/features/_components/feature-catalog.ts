@@ -1,17 +1,4 @@
-import {
-  BarChart3,
-  ClipboardCheck,
-  Gift,
-  Link2,
-  ListChecks,
-  MapPin,
-  Network,
-  MessageSquareText,
-  QrCode,
-  Sparkles,
-  UtensilsCrossed,
-  type LucideIcon,
-} from 'lucide-react';
+import type { SiteImageName } from '@/components/marketing/ritim/media';
 
 /**
  * Every product surface the /features hub lists, with copy that is true for
@@ -45,7 +32,7 @@ export interface FeatureCatalogEntry {
   id: FeatureId;
   /** Path after /{locale}. */
   path: string;
-  icon: LucideIcon;
+  photo: SiteImageName;
   group: 'feedback' | 'operations' | 'free';
   name: Localized;
   /** Two or three sentences for the hub card. */
@@ -59,7 +46,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'review-management',
     path: '/features/review-management',
-    icon: MessageSquareText,
+    photo: 'yorum-telefon',
     group: 'feedback',
     name: { tr: 'Yorum yönetimi', en: 'Review management' },
     summary: {
@@ -75,7 +62,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'qr-codes',
     path: '/features/qr-codes',
-    icon: QrCode,
+    photo: 'qr-seti',
     group: 'feedback',
     name: { tr: 'QR kodları', en: 'QR codes' },
     summary: {
@@ -91,7 +78,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'google-reviews',
     path: '/features/google-reviews',
-    icon: MapPin,
+    photo: 'google-profil',
     group: 'feedback',
     name: { tr: 'Google yorumları', en: 'Google reviews' },
     summary: {
@@ -107,7 +94,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'pulse-ai',
     path: '/features/pulse-ai',
-    icon: Sparkles,
+    photo: 'pulse-ai-taslak',
     group: 'feedback',
     name: { tr: 'Pulse AI', en: 'Pulse AI' },
     summary: {
@@ -123,12 +110,12 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'analytics-reports',
     path: '/features/analytics-reports',
-    icon: BarChart3,
+    photo: 'analitik-bloklar',
     group: 'feedback',
     name: { tr: 'Analitik ve raporlar', en: 'Analytics and reports' },
     summary: {
-      tr: 'Son 7, 30 ya da 90 gün, son 12 ay veya seçtiğiniz bir aralık için yorum sayısını, ortalama puanı, yanıt süresini ve memnun ile memnun olmayan müşteri oranını izleyin. Geri bildirimlerin hangi gün ve saatlerde yoğunlaştığını görün, raporu CSV olarak indirin; her pazartesi haftalık özet e-postası gelir.',
-      en: 'Track review count, average rating, reply time and the share of happy versus unhappy customers for the last 7, 30 or 90 days, the last 12 months or a range you pick. See the days and hours when feedback peaks, export the report as CSV and get a weekly summary e-mail every Monday.',
+      tr: 'Son 7, 30 ya da 90 gün, son 12 ay veya seçtiğiniz bir aralık için yorum sayısını, ortalama puanı, yanıt süresini ve memnun ile memnun olmayan müşteri oranını izleyin. Geri bildirimlerin hangi gün ve saatlerde yoğunlaştığını görün, raporu CSV olarak indirin; geri bildirim gelen haftalarda pazartesi günü özet e-postası gelir.',
+      en: 'Track review count, average rating, reply time and the share of happy versus unhappy customers for the last 7, 30 or 90 days, the last 12 months or a range you pick. See the days and hours when feedback peaks, export the report as CSV and get a summary e-mail on Mondays in weeks with feedback.',
     },
     short: {
       tr: 'Yorum sayısı, ortalama puan, yanıt süresi ve memnuniyet farkı; CSV rapor ve haftalık özet.',
@@ -139,7 +126,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'platform-links',
     path: '/integrations',
-    icon: Link2,
+    photo: 'cok-platform',
     group: 'feedback',
     name: { tr: 'Platform bağlantıları', en: 'Platform links' },
     summary: {
@@ -155,7 +142,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'menu',
     path: '/features/menu',
-    icon: UtensilsCrossed,
+    photo: 'qr-menu',
     group: 'operations',
     name: { tr: 'QR Menü', en: 'QR Menu' },
     summary: {
@@ -171,7 +158,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'surveys',
     path: '/features/surveys',
-    icon: ListChecks,
+    photo: 'anket-telefon',
     group: 'operations',
     name: { tr: 'Anketler', en: 'Surveys' },
     summary: {
@@ -187,7 +174,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'loyalty',
     path: '/features/loyalty',
-    icon: Gift,
+    photo: 'sadakat-karti',
     group: 'operations',
     name: { tr: 'Sadakat kartı', en: 'Loyalty card' },
     summary: {
@@ -203,7 +190,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'audit-center',
     path: '/features/audit-center',
-    icon: ClipboardCheck,
+    photo: 'denetim-listesi',
     group: 'operations',
     name: { tr: 'Denetim Merkezi', en: 'Audit Center' },
     summary: {
@@ -219,7 +206,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'multi-location',
     path: '/features/multi-location',
-    icon: Network,
+    photo: 'subeler-maket',
     group: 'operations',
     name: { tr: 'Çok şubeli işletmeler', en: 'Multi-location' },
     summary: {
@@ -235,7 +222,7 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
   {
     id: 'qr-generator',
     path: '/solutions/qr-generator',
-    icon: QrCode,
+    photo: 'adisyon-kabi',
     group: 'free',
     name: { tr: 'Ücretsiz QR kod oluşturucu', en: 'Free QR code generator' },
     summary: {
@@ -264,8 +251,7 @@ export function relatedFeatureLinks(ids: readonly FeatureId[], locale: 'tr' | 'e
       href: `/${locale}${entry.path}`,
       title: entry.name[locale],
       body: entry.short[locale],
-      label: entry.linkLabel[locale],
-      icon: entry.icon,
+      photo: entry.photo,
     };
   });
 }

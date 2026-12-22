@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CalendarRange, FileDown, Gauge, Grid3x3, PieChart, Sparkles } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { AnalyticsMock } from '../_components/mocks';
 
 // /features/analytics-reports — the owner analytics page. Facts from
 // src/app/[locale]/dashboard/analytics/page.tsx: periods 7/30/90 days,
@@ -46,14 +44,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Analitik ve raporlar',
       title: 'Geri bildirimlerinizi tek raporda izleyin',
       lead: 'Seçtiğiniz dönemin yorum sayısını, ortalama puanını, yanıt süresini ve memnun ile memnun olmayan müşteri oranını görün; raporu CSV olarak indirin, her pazartesi haftalık özet alın.',
       secondary: { href: `${base}/features/review-management`, label: 'Yorum yönetimini inceleyin' },
-      mockCaption:
-        'Örnek ekran: 30 günlük dönemde toplam yorum, ortalama puan ve memnuniyet farkı kartları ile gün ve saate göre yorum yoğunluğu.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Geri bildirim analitiği nedir?',
         paragraphs: [
           'Geri bildirim analitiği, müşterilerinizin bıraktığı puan ve yorumları zaman içinde okunabilir rakamlara çevirir. Buaze’de rapor, seçtiğiniz işletmenin QR akışından gelen geri bildirimlerle hazırlanır; dönemi son 7, 30 veya 90 gün, son 12 ay ya da kendi belirlediğiniz bir tarih aralığı olarak seçersiniz.',
@@ -64,43 +58,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         noteLink: { href: `${base}/veri-isleyici-sozlesmesi`, label: 'Alt işleyicileri görün' },
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Raporda neler var',
         items: [
           {
-            icon: Gauge,
             title: 'Beş temel gösterge',
-            body: 'Toplam yorum, ortalama puan, ortalama yanıt süresi, memnuniyet farkı (memnun müşteri oranı eksi memnun olmayan) ve tekrar gelme oranı. Toplam yorum bir önceki dönemle karşılaştırılır, ortalama puanın yanında belirlediğiniz hedef puan görünür.',
+            body: 'Puan sayısı, ortalama puan, yanıt süresi (medyan), memnuniyet farkı (memnun müşteri oranı eksi memnun olmayan) ve tekrar gelme oranı. Puan sayısı bir önceki dönemle karşılaştırılır, ortalama puanın yanında belirlediğiniz hedef puan görünür.',
           },
           {
-            icon: CalendarRange,
             title: 'Esnek dönemler',
             body: 'Son 7, 30 veya 90 günü, son 12 ayı ya da özel bir tarih aralığını seçin; tüm rapor seçtiğiniz döneme göre yeniden hesaplanır.',
           },
           {
-            icon: Grid3x3,
             title: 'Gün ve saat yoğunluğu',
             body: 'Geri bildirimlerin hangi gün ve saatlerde yoğunlaştığını dağılım grafiklerinde ve gün × saat ısı haritasında görün.',
           },
           {
-            icon: PieChart,
             title: 'Kanal ve memnuniyet dağılımı',
             body: 'Yüksek puan veren müşterilerin hangi platformun yorum sayfasına yönlendirildiğini ve memnuniyetin puanlara göre nasıl dağıldığını görün.',
           },
           {
-            icon: Sparkles,
             title: 'Öne çıkan konular',
-            body: 'Pulse AI, yorum metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
+            body: 'AI analitik modülü, geri bildirim metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
           },
           {
-            icon: FileDown,
             title: 'CSV ve haftalık özet',
-            body: 'Raporu seçtiğiniz dönem ve platforma göre CSV olarak indirin. Her pazartesi yorum sayısını, ortalama puanı ve puan dağılımını içeren haftalık özet e-postası gelir.',
+            body: 'Raporu seçtiğiniz dönem ve platforma göre CSV olarak indirin. Geri bildirim gelen haftalarda her pazartesi puan sayısını, ortalamayı ve puan dağılımını içeren haftalık özet e-postası gelir.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Raporu dört adımda okuyun',
         items: [
           {
@@ -122,7 +108,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Analitik bir bakışta',
         items: [
           { value: '5', label: 'Temel gösterge' },
@@ -132,7 +117,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Sektörünüzde neye bakmalısınız',
         lead: 'Aynı rapor, her sektörde farklı bir soruya yanıt verir.',
         items: [
@@ -143,7 +127,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Analitik hakkında sorular',
         items: [
           {
@@ -174,7 +157,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Analitikle birlikte çalışır',
         items: relatedFeatureLinks(['review-management', 'multi-location', 'pulse-ai'], locale),
       },
@@ -183,14 +165,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Analytics and reports',
     title: 'Track your feedback in one report',
     lead: 'See review count, average rating, reply time and the share of happy versus unhappy customers for the period you pick; export the report as CSV and get a weekly summary every Monday.',
     secondary: { href: `${base}/features/review-management`, label: 'Explore review management' },
-    mockCaption:
-      'Sample screen: total reviews, average rating and happy-vs-unhappy cards for a 30-day period, with review activity by day and hour.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is feedback analytics?',
       paragraphs: [
         'Feedback analytics turns the ratings and comments your customers leave into figures you can read over time. In Buaze the report is built from the feedback that comes through the QR flow of the business you select; you pick the last 7, 30 or 90 days, the last 12 months or a date range of your own.',
@@ -201,43 +179,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       noteLink: { href: `${base}/veri-isleyici-sozlesmesi`, label: 'See our sub-processors' },
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What the report shows',
       items: [
         {
-          icon: Gauge,
           title: 'Five core metrics',
-          body: 'Total reviews, average rating, average reply time, happy vs unhappy (share of happy minus unhappy customers) and return rate. Total reviews are compared with the previous period, and the average rating is shown next to the target rating you set.',
+          body: 'Number of ratings, average rating, median reply time, happy vs unhappy (share of happy minus unhappy customers) and return rate. The number of ratings is compared with the previous period, and the average rating is shown next to the target rating you set.',
         },
         {
-          icon: CalendarRange,
           title: 'Flexible periods',
           body: 'Pick the last 7, 30 or 90 days, the last 12 months or a custom date range; the whole report is recalculated for that period.',
         },
         {
-          icon: Grid3x3,
           title: 'Day and hour patterns',
           body: 'See which days and hours feedback clusters in, with distribution charts and a day × hour heatmap.',
         },
         {
-          icon: PieChart,
           title: 'Channel and satisfaction split',
           body: 'See which platform’s review page your high-rating customers were sent to, and how satisfaction splits across ratings.',
         },
         {
-          icon: Sparkles,
           title: 'Recurring topics',
-          body: 'Pulse AI picks out the topics customers praise and complain about most from the comments and prepares a recommendation card from them.',
+          body: 'The AI analytics module picks out the topics customers praise and complain about most in the feedback and prepares a recommendation card from them.',
         },
         {
-          icon: FileDown,
           title: 'CSV and weekly summary',
-          body: 'Export the report as CSV for the period and platform you select. Every Monday a weekly summary e-mail arrives with your review count, average rating and rating distribution.',
+          body: 'Export the report as CSV for the period and platform you select. In weeks with feedback, a weekly summary e-mail arrives every Monday with the number of ratings, the average and the rating distribution.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Read the report in four steps',
       items: [
         {
@@ -259,7 +229,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Analytics at a glance',
       items: [
         { value: '5', label: 'Core metrics' },
@@ -269,7 +238,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'What to look at in your industry',
       lead: 'The same report answers a different question in each industry.',
       items: [
@@ -280,7 +248,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about analytics',
       items: [
         {
@@ -305,13 +272,12 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I compare several businesses?',
-          a: 'The businesses table shows each business’s review count, rating, pending low ratings and link status for the last 30 days side by side. The analytics report itself covers the business you select in the panel.',
+          a: 'The businesses table puts each business’s review count and rating for the last 30 days next to its pending low ratings and link status. The analytics report itself covers the business you select in the panel.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with analytics',
       items: relatedFeatureLinks(['review-management', 'multi-location', 'pulse-ai'], locale),
     },
@@ -335,7 +301,6 @@ export default async function AnalyticsReportsPage({ params }: { params: Promise
       planNote={{ everyPlan: true, extra: { tr: 'AI ile tema ve haftalık içgörü ayrı bir modüldür (AI analitik); Genel pakete aylık ücretle eklenir.', en: 'AI themes and weekly insights are a separate module (AI analytics), added to the General plan for a monthly price.' } }}
       copy={getCopy(locale)}
       scenes={[{ figure: 'rating-analytics' }]}
-      mock={<AnalyticsMock locale={locale} />}
       schema={SCHEMA[locale]}
     />
   );

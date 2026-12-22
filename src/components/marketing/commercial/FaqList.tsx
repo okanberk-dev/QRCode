@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
+
 export interface FaqEntry {
   q: string;
-  a: string;
+  a: ReactNode;
 }
 
 /**
@@ -22,8 +24,10 @@ export default function FaqList({
   return (
     <div className="rt-faqd">
       {items.map((item, i) => (
-        <details key={item.q} id={`${idPrefix}-${i + 1}`} open={openFirst && i === 0 ? true : undefined} className="scroll-mt-24">
-          <summary>{item.q}</summary>
+        <details key={item.q} id={`${idPrefix}-${i + 1}`} open={openFirst && i === 0 ? true : undefined}>
+          <summary>
+            <h3>{item.q}</h3>
+          </summary>
           <p>{item.a}</p>
         </details>
       ))}

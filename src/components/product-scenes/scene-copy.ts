@@ -147,11 +147,11 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
   'phone-alert': {
     tr: {
       title: 'Telefon bildirimi',
-      body: '1–3 yıldızlık bir puan geldiğinde telefonunuza bildirim düşer; kilit ekranında müşteri adı yazmaz. Bildirime dokununca yorum panelde açılır, yanıtı oradan yazarsınız. Bildirimi her cihazda ayrı açarsınız.',
+      body: '1–3 yıldızlık bir geri bildirim geldiğinde telefonunuza bildirim düşer; kilit ekranında müşteri adı yazmaz. Bildirime dokununca yorum panelde açılır, yanıtı oradan yazarsınız. Bildirimi her cihazda ayrı açarsınız.',
     },
     en: {
       title: 'Phone notification',
-      body: 'When a 1–3-star rating arrives, a notification lands on your phone; the lock screen shows no customer name. Tap it to open the review in your panel and reply there. You turn notifications on separately on each device.',
+      body: 'When 1–3 star feedback arrives, a notification lands on your phone; the lock screen shows no customer name. Tap it to open the review in your panel and reply there. You turn notifications on separately on each device.',
     },
   },
 };

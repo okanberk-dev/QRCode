@@ -31,7 +31,7 @@ function isMaintenanceBuild(): boolean {
 // (including crawlers without the header) -> /tr/... (TR is the primary locale, x-default).
 // Only an explicit allow-list: /api, /admin, /dashboard, /r, /menu, /s, /embed stay untouched.
 const LOCALE_LESS_SEGMENTS = [
-  'about', 'blog', 'careers', 'compare', 'contact', 'cookie', 'faq', 'features',
+  'about', 'blog', 'careers', 'compare', 'contact', 'cookie', 'faq', 'features', 'glossary',
   'google-compliance', 'help', 'how-it-works', 'integrations', 'press', 'pricing', 'roi',
   'solutions', 'vs', 'kvkk', 'terms', 'ticari-ileti', 'kullanim-sozlesmesi',
   'mesafeli-hizmet-sozlesmesi', 'iade-iptal-politikasi', 'veri-isleyici-sozlesmesi',
@@ -42,6 +42,12 @@ const LOCALE_LESS_ALIASES: Record<string, [string, string]> = {
   iletisim: ['contact', 'contact'],
   fiyatlandirma: ['pricing', 'pricing'],
   hakkimizda: ['about', 'about'],
+  ozellikler: ['features', 'features'],
+  cozumler: ['solutions', 'solutions'],
+  'nasil-calisir': ['how-it-works', 'how-it-works'],
+  yardim: ['help', 'help'],
+  sozluk: ['glossary', 'glossary'],
+  sss: ['faq', 'faq'],
   gizlilik: ['gizlilik', 'privacy'],
   privacy: ['gizlilik', 'privacy'],
 };
@@ -59,7 +65,15 @@ function localeLessRedirects() {
 }
 
 const nextConfig: NextConfig = {
+  // Do not announce the framework in every response.
+  poweredByHeader: false,
+
   images: {
+    // Resized pictures are kept for a week. The default (one minute) made the
+    // server re-encode the same files all day and browsers re-check them on
+    // every visit. A picture replaced under the same name is refreshed within
+    // the week; give it a new name to switch at once.
+    minimumCacheTTL: 604_800,
     remotePatterns: [
       {
         protocol: 'https',
@@ -140,8 +154,18 @@ const nextConfig: NextConfig = {
       ? [{ source: '/:path((?!api/health|api/maintenance|_next/).*)', destination: '/api/maintenance' }]
       : [];
 
+    // Markdown copies of articles for AI systems: /tr/blog/<slug>.md →
+    // src/app/md (a route segment cannot match part of a path segment).
+    const markdownCopies = [
+      { source: '/:locale(tr|en)/:section(blog|help)/:slug([a-z0-9-]+).md', destination: '/md/:locale/:section/:slug' },
+    ];
+
     // §56 — Google reviews widget: query options → cached (ISR) path variant.
-    return { beforeFiles: [...maintenance, ...embedGoogleRewrites()], afterFiles: firebaseProxy, fallback: [] };
+    return {
+      beforeFiles: [...maintenance, ...embedGoogleRewrites(), ...markdownCopies],
+      afterFiles: firebaseProxy,
+      fallback: [],
+    };
   },
 
   // 301 redirects to preserve link equity when public-facing slugs are renamed.
@@ -515,23 +539,20 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
-      {
-        source: '/favicon.svg',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
-      {
-        source: '/apple-touch-icon.svg',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
-      },
+      ...['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'].map(
+        (source) => ({
+          source,
+          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        }),
+      ),
       {
         source: '/site.webmanifest',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+      {
+        // Share pictures, structured-data pictures, platform logos.
+        source: '/:dir(images|platforms)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
         // DB-driven prices (ISR 1 h, revalidated on plan saves): browsers re-check, the CDN keeps it an hour.

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import {
   getRecaptchaToken,
@@ -14,17 +14,29 @@ import {
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { AlertBanner } from '@/components/ui';
 import { readNextParam, withNext } from '@/lib/safe-next';
-import { TRIAL_FACTS } from '@/lib/company-constants';
 import { signupTouchForRegister } from '@/lib/signup-source';
+import { TRIAL_FACTS } from '@/lib/company-constants';
+import { BUTTON_DARK, BUTTON_LINE, CHECKBOX, FIELD, GoogleIcon, LABEL, OrDivider, TEXT_LINK } from './auth-ui';
 
-function GoogleIcon({ size = 16 }: { size?: number }) {
+/** One consent line: the tick box and its sentence. */
+function Consent({
+  id,
+  checked,
+  onChange,
+  required = false,
+  children,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>
-      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 1 1-3.3-12.9l5.7-5.7A20 20 0 1 0 44 24c0-1.2-.1-2.4-.4-3.5Z"/>
-      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.1 8 3l5.7-5.7A20 20 0 0 0 6.3 14.7Z"/>
-      <path fill="#4CAF50" d="M24 44a20 20 0 0 0 13.5-5.2l-6.2-5.3A12 12 0 0 1 12.7 28l-6.6 5.1A20 20 0 0 0 24 44Z"/>
-      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.5l6.2 5.3A19.4 19.4 0 0 0 44 24c0-1.2-.1-2.4-.4-3.5Z"/>
-    </svg>
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 text-[15px] leading-[1.55] text-[#525252]">
+      <input id={id} type="checkbox" required={required} checked={checked} onChange={(e) => onChange(e.target.checked)} className={CHECKBOX} />
+      <span>{children}</span>
+    </label>
   );
 }
 
@@ -307,44 +319,38 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
   // The business itself is added in onboarding (the register API never read a
   // business name), so the form asks only for what the account needs.
   const fields = [
-    { key: 'name' as const, label: locale === 'tr' ? 'AD SOYAD' : 'FULL NAME', placeholder: locale === 'tr' ? 'Adınız ve soyadınız' : 'Your full name', type: 'text', autoComplete: 'name', required: true },
-    { key: 'email' as const, label: locale === 'tr' ? 'İŞ E-POSTASI' : 'WORK EMAIL', placeholder: locale === 'tr' ? 'ornek@isletmeniz.com' : 'you@yourbusiness.com', type: 'email', autoComplete: 'email', required: true },
+    { key: 'name' as const, label: locale === 'tr' ? 'Ad soyad' : 'Full name', placeholder: undefined, type: 'text', autoComplete: 'name', required: true },
+    { key: 'email' as const, label: locale === 'tr' ? 'E-posta' : 'E-mail', placeholder: locale === 'tr' ? 'ornek@isletmeniz.com' : 'you@yourbusiness.com', type: 'email', autoComplete: 'email', required: true },
   ];
 
+  const isTr = locale === 'tr';
+  const doc = (href: string, label: string) => (
+    <Link href={href} target="_blank" rel="noopener" className="text-[#0A0A0A] underline underline-offset-2">
+      {label}
+    </Link>
+  );
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
       {notice && !error && <AlertBanner kind="lime">{notice}</AlertBanner>}
 
-      <button
-        type="button"
-        onClick={handleGoogleSignUp}
-        disabled={loading}
-        className="flex items-center gap-2.5 w-full min-h-[46px] px-4 py-3 rounded-[10px] border border-[#E5E5E5] bg-white text-[14px] text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        {googleStage === 'idle' ? (
-          <GoogleIcon size={16} />
-        ) : (
-          <Loader2 size={16} className="animate-spin text-[#737373]" aria-hidden />
-        )}
+      <button type="button" onClick={handleGoogleSignUp} disabled={loading} className={BUTTON_LINE}>
+        {googleStage === 'idle' ? <GoogleIcon /> : <Loader2 size={18} className="animate-spin text-[#737373]" aria-hidden />}
         <span aria-live="polite">
           {googleStage === 'popup'
-            ? (locale === 'tr' ? 'Google penceresinde devam edin…' : 'Continue in the Google window…')
+            ? (isTr ? 'Google penceresinde devam edin…' : 'Continue in the Google window…')
             : googleStage === 'finalizing'
-              ? (locale === 'tr' ? 'Giriş yapılıyor…' : 'Signing you in…')
-              : (locale === 'tr' ? 'Google ile kayıt ol' : 'Sign up with Google')}
+              ? (isTr ? 'Giriş yapılıyor…' : 'Signing you in…')
+              : (isTr ? 'Google ile kayıt ol' : 'Sign up with Google')}
         </span>
       </button>
 
-      <div className="flex items-center gap-2.5 my-1 text-[#A3A3A3]">
-        <div className="flex-1 h-px bg-[#EDEDED]" />
-        <span className="pulse-eyebrow text-[#A3A3A3]">{locale === 'tr' ? 'YA DA' : 'OR'}</span>
-        <div className="flex-1 h-px bg-[#EDEDED]" />
-      </div>
+      <OrDivider locale={locale} />
 
       {fields.map((f) => (
-        <div key={f.key} className="space-y-1.5">
-          <label htmlFor={`reg-${f.key}`} className="pulse-eyebrow text-[#737373] block">
+        <div key={f.key}>
+          <label htmlFor={`reg-${f.key}`} className={LABEL}>
             {f.label}
           </label>
           <input
@@ -352,22 +358,22 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
             type={f.type}
             required={f.required}
             autoComplete={f.autoComplete}
-            inputMode={f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : undefined}
-            autoCapitalize={f.type === 'email' ? 'off' : f.key === 'name' ? 'words' : undefined}
+            inputMode={f.type === 'email' ? 'email' : undefined}
+            autoCapitalize={f.type === 'email' ? 'off' : 'words'}
             autoCorrect={f.type === 'email' ? 'off' : undefined}
             spellCheck={f.type === 'email' ? false : undefined}
             enterKeyHint="next"
             value={form[f.key]}
             onChange={(e) => setForm(prev => ({ ...prev, [f.key]: e.target.value }))}
             placeholder={f.placeholder}
-            className="min-h-[46px] w-full px-3.5 py-3 bg-white rounded-[10px] border border-[#E5E5E5] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all text-[16px] sm:text-[14px] text-[#0A0A0A] placeholder:text-[#A3A3A3]"
+            className={FIELD}
           />
         </div>
       ))}
 
-      <div className="space-y-1.5">
-        <label htmlFor="reg-password" className="pulse-eyebrow text-[#737373] block">
-          {locale === 'tr' ? 'ŞİFRE' : 'PASSWORD'}
+      <div>
+        <label htmlFor="reg-password" className={LABEL}>
+          {isTr ? 'Şifre' : 'Password'}
         </label>
         <div className="relative">
           <input
@@ -379,18 +385,21 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
             enterKeyHint="send"
             value={form.password}
             onChange={(e) => setForm(prev => ({ ...prev, password: e.target.value }))}
-            className="min-h-[46px] w-full px-3.5 py-3 bg-white rounded-[10px] border border-[#E5E5E5] focus:border-[#C6F24E] focus:shadow-[0_0_0_4px_rgba(198,242,78,0.18)] outline-none transition-all text-[16px] sm:text-[14px] text-[#0A0A0A] placeholder:text-[#A3A3A3] pr-12"
-            placeholder="••••••••••"
+            aria-describedby="reg-password-hint"
+            className={`${FIELD} pr-14`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[#737373] hover:text-[#0A0A0A] transition-colors"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-[#6B6B6B] transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+            aria-label={showPassword ? (isTr ? 'Şifreyi gizle' : 'Hide password') : isTr ? 'Şifreyi göster' : 'Show password'}
           >
-            {showPassword ? <EyeOff size={18} strokeWidth={2} /> : <Eye size={18} strokeWidth={2} />}
+            {showPassword ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
           </button>
         </div>
+        <p id="reg-password-hint" className="mt-2 text-[14px] text-[#6B6B6B]">
+          {isTr ? 'En az 8 karakter' : 'At least 8 characters'}
+        </p>
       </div>
 
       {/* Honeypot field - invisible to humans */}
@@ -406,196 +415,85 @@ export default function RegisterForm({ locale, t }: RegisterFormProps) {
         />
       </div>
 
-      {/* Stage 31b §38.108 — KVKK §10 + 6502 sayılı TKHK m.4 uyumlu 4
-          checkbox UI. 3 zorunlu (Kullanım Şartları + Gizlilik Politikası +
-          KVKK Aydınlatma Metni) + 1 opsiyonel (ticari ileti / ETK m.6 — default
-          OFF, KVKK Açık Rıza). Submit native `required` + JS gate
-          `allRequiredConsentsGiven` ile gate (defense-in-depth). */}
-      <fieldset className="space-y-2.5 mt-1.5 border-t border-[#EDEDED] pt-3">
-        <legend className="sr-only">
-          {locale === 'tr' ? 'Yasal Onaylar' : 'Legal Consents'}
-        </legend>
-
-        <label htmlFor="reg-consent-terms" className="flex items-start gap-2.5 cursor-pointer text-[12.5px] leading-relaxed text-[#525252]">
-          <input
-            id="reg-consent-terms"
-            type="checkbox"
-            required
-            checked={consentTerms}
-            onChange={(e) => setConsentTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#A3A3A3] text-[#0A0A0A] focus:ring-2 focus:ring-[#C6F24E] focus:ring-offset-1"
-          />
-          <span>
-            {locale === 'tr' ? (
-              <>
-                <Link href={`/${locale}/terms`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Kullanım Şartları
-                </Link>
-                &apos;nı okudum ve onaylıyorum.
-              </>
-            ) : (
-              <>
-                I have read and agree to the{' '}
-                <Link href={`/${locale}/terms`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Terms of Service
-                </Link>
-                .
-              </>
-            )}
-          </span>
-        </label>
-
-        <label htmlFor="reg-consent-privacy" className="flex items-start gap-2.5 cursor-pointer text-[12.5px] leading-relaxed text-[#525252]">
-          <input
-            id="reg-consent-privacy"
-            type="checkbox"
-            required
-            checked={consentPrivacy}
-            onChange={(e) => setConsentPrivacy(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#A3A3A3] text-[#0A0A0A] focus:ring-2 focus:ring-[#C6F24E] focus:ring-offset-1"
-          />
-          <span>
-            {locale === 'tr' ? (
-              <>
-                <Link href="/tr/gizlilik" target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Gizlilik Politikası
-                </Link>
-                &apos;nı okudum ve onaylıyorum.
-              </>
-            ) : (
-              <>
-                I have read and agree to the{' '}
-                <Link href="/en/privacy" target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Privacy Policy
-                </Link>
-                .
-              </>
-            )}
-          </span>
-        </label>
-
-        <label htmlFor="reg-consent-kvkk" className="flex items-start gap-2.5 cursor-pointer text-[12.5px] leading-relaxed text-[#525252]">
-          <input
-            id="reg-consent-kvkk"
-            type="checkbox"
-            required
-            checked={consentKvkk}
-            onChange={(e) => setConsentKvkk(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#A3A3A3] text-[#0A0A0A] focus:ring-2 focus:ring-[#C6F24E] focus:ring-offset-1"
-          />
-          <span>
-            {locale === 'tr' ? (
-              <>
-                <Link href={`/${locale}/kvkk`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  KVKK Aydınlatma Metni
-                </Link>
-                &apos;ni okudum ve kişisel verilerimin işlenmesine ilişkin bilgilendirildim.
-              </>
-            ) : (
-              <>
-                I have read the{' '}
-                <Link href={`/${locale}/kvkk`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  KVKK Privacy Notice
-                </Link>{' '}
-                and understand how my personal data is processed.
-              </>
-            )}
-          </span>
-        </label>
-
-        <label htmlFor="reg-consent-content" className="flex items-start gap-2.5 cursor-pointer text-[12.5px] leading-relaxed text-[#525252]">
-          <input
-            id="reg-consent-content"
-            type="checkbox"
-            required
-            checked={consentContentResponsibility}
-            onChange={(e) => setConsentContentResponsibility(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#A3A3A3] text-[#0A0A0A] focus:ring-2 focus:ring-[#C6F24E] focus:ring-offset-1"
-          />
-          <span>
-            {locale === 'tr' ? (
-              <>
-                Buaze üzerinden gönderdiğim tüm yanıt ve mesajların içeriğinden bizzat
-                sorumlu olduğumu; bu içeriklerin tehdit, hakaret, iftira veya yasa dışı
-                bir ifade içermeyeceğini kabul ederim (
-                <Link href={`/${locale}/kabul-edilebilir-kullanim`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Kabul Edilebilir Kullanım Politikası
-                </Link>
-                ).
-              </>
-            ) : (
-              <>
-                I confirm I am solely responsible for the content of every reply and
-                message I send through Buaze, and that it will not contain a threat,
-                insult, defamation, or unlawful statement (
-                <Link href={`/${locale}/kabul-edilebilir-kullanim`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  Acceptable Use Policy
-                </Link>
-                ).
-              </>
-            )}
-          </span>
-        </label>
-
-                <label htmlFor="reg-consent-marketing" className="flex items-start gap-2.5 cursor-pointer text-[12.5px] leading-relaxed text-[#525252] pt-1.5 border-t border-[#F5F5F5]">
-          <input
-            id="reg-consent-marketing"
-            type="checkbox"
-            checked={consentMarketing}
-            onChange={(e) => setConsentMarketing(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#A3A3A3] text-[#0A0A0A] focus:ring-2 focus:ring-[#C6F24E] focus:ring-offset-1"
-          />
-          <span>
-            {locale === 'tr' ? (
-              <>
-                Buaze&apos;den ürün güncellemeleri, kampanya ve özel teklif içeren ticari iletiler (e-posta, SMS) almak istiyorum. Bu onayı{' '}
-                <Link href={`/${locale}/ticari-ileti`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  iletişim tercihleri
-                </Link>{' '}
-                sayfasından dilediğimde geri alabilirim. <span className="text-[#A3A3A3]">(İsteğe bağlı)</span>
-              </>
-            ) : (
-              <>
-                I would like to receive product updates, campaigns and special offers from Buaze (email, SMS). I can withdraw this consent anytime via the{' '}
-                <Link href={`/${locale}/ticari-ileti`} target="_blank" rel="noopener" className="text-[#0A0A0A] font-semibold underline-offset-2 hover:underline">
-                  communication preferences
-                </Link>{' '}
-                page. <span className="text-[#A3A3A3]">(Optional)</span>
-              </>
-            )}
-          </span>
-        </label>
+      {/* Four required consents and one optional (commercial messages, off by
+          default: explicit consent under KVKK / ETK Art. 6). The submit button
+          and the browser's own `required` both hold the form until they are given. */}
+      <fieldset className="space-y-3.5 border-t border-[#E4E4E0] pt-5">
+        <legend className="sr-only">{isTr ? 'Yasal onaylar' : 'Legal consents'}</legend>
+        <Consent id="reg-consent-terms" required checked={consentTerms} onChange={setConsentTerms}>
+          {isTr ? (
+            <>{doc('/tr/terms', 'Kullanım Şartları')}&apos;nı okudum ve onaylıyorum.</>
+          ) : (
+            <>I have read and agree to the {doc('/en/terms', 'Terms of Service')}.</>
+          )}
+        </Consent>
+        <Consent id="reg-consent-privacy" required checked={consentPrivacy} onChange={setConsentPrivacy}>
+          {isTr ? (
+            <>{doc('/tr/gizlilik', 'Gizlilik Politikası')}&apos;nı okudum ve onaylıyorum.</>
+          ) : (
+            <>I have read and agree to the {doc('/en/privacy', 'Privacy Policy')}.</>
+          )}
+        </Consent>
+        <Consent id="reg-consent-kvkk" required checked={consentKvkk} onChange={setConsentKvkk}>
+          {isTr ? (
+            <>
+              {doc('/tr/kvkk', 'KVKK Aydınlatma Metni')}&apos;ni okudum ve kişisel verilerimin işlenmesine ilişkin
+              bilgilendirildim.
+            </>
+          ) : (
+            <>I have read the {doc('/en/kvkk', 'KVKK Privacy Notice')} and understand how my personal data is processed.</>
+          )}
+        </Consent>
+        <Consent id="reg-consent-content" required checked={consentContentResponsibility} onChange={setConsentContentResponsibility}>
+          {isTr ? (
+            <>
+              Buaze üzerinden gönderdiğim tüm yanıt ve mesajların içeriğinden bizzat sorumlu olduğumu; bu içeriklerin
+              tehdit, hakaret, iftira veya yasa dışı bir ifade içermeyeceğini kabul ederim (
+              {doc('/tr/kabul-edilebilir-kullanim', 'Kabul Edilebilir Kullanım Politikası')}).
+            </>
+          ) : (
+            <>
+              I confirm I am solely responsible for the content of every reply and message I send through Buaze, and that it
+              will not contain a threat, insult, defamation, or unlawful statement (
+              {doc('/en/kabul-edilebilir-kullanim', 'Acceptable Use Policy')}).
+            </>
+          )}
+        </Consent>
+        <Consent id="reg-consent-marketing" checked={consentMarketing} onChange={setConsentMarketing}>
+          {isTr ? (
+            <>
+              İsteğe bağlı: Buaze&apos;den ürün güncellemeleri, kampanya ve özel teklif içeren ticari iletiler (e-posta, SMS)
+              almak istiyorum. Bu onayı {doc('/tr/ticari-ileti', 'iletişim tercihleri')} sayfasından dilediğimde geri
+              alabilirim.
+            </>
+          ) : (
+            <>
+              Optional: I would like to receive product updates, campaigns and special offers from Buaze (email, SMS). I can
+              withdraw this consent anytime via the {doc('/en/ticari-ileti', 'communication preferences')} page.
+            </>
+          )}
+        </Consent>
       </fieldset>
 
-      <button
-        type="submit"
-        id="register-submit-btn"
-        disabled={loading || !allRequiredConsentsGiven}
-        className="min-h-[48px] w-full flex items-center justify-center gap-2 bg-[#0A0A0A] text-white font-medium py-3.5 rounded-full hover:bg-[#1A1A1A] transition-colors disabled:opacity-70 disabled:cursor-not-allowed mt-2"
-      >
-        {loading ? <Loader2 className="animate-spin" size={18} strokeWidth={2} /> : null}
+      <button type="submit" id="register-submit-btn" disabled={loading || !allRequiredConsentsGiven} className={BUTTON_DARK}>
+        {loading ? <Loader2 className="animate-spin" size={18} aria-hidden /> : null}
         {loading
           ? t.auth_register_loading
           : inviteToken
-            ? (locale === 'tr' ? 'Hesabı oluştur ve katıl' : 'Create account and join')
-            : (locale === 'tr' ? '14 gün ücretsiz deneyin' : 'Start your 14-day free trial')}
-        {!loading && <ArrowRight size={18} strokeWidth={2} />}
+            ? (isTr ? 'Hesabı oluştur ve katıl' : 'Create account and join')
+            : (isTr ? '14 gün ücretsiz deneyin' : 'Start your 14-day free trial')}
       </button>
-
       {inviteToken ? null : (
-        <p className="text-center text-[12.5px] font-medium text-[#525252]">
-          {TRIAL_FACTS[locale].slice(1).join(' · ')}
-        </p>
+        <p className="-mt-2 text-[15px] leading-[1.5] text-[#525252]">{TRIAL_FACTS[locale].slice(1).join('. ')}.</p>
       )}
 
-      <RecaptchaNotice locale={locale} className="text-center px-1" />
-
-      <p className="text-center text-[13px] text-[#737373] mt-1">
-        {locale === 'tr' ? 'Hesabınız var mı?' : 'Already have an account?'}{' '}
-        <Link href={withNext(`/${locale}/auth/login`, nextPath)} className="text-[#0A0A0A] font-semibold hover:text-[#A8D62E] transition-colors">
-          {locale === 'tr' ? 'Giriş yap' : 'Sign in'}
+      <p className="text-[16px] leading-[1.6] text-[#525252]">
+        {isTr ? 'Hesabınız var mı?' : 'Already have an account?'}{' '}
+        <Link href={withNext(`/${locale}/auth/login`, nextPath)} className={TEXT_LINK}>
+          {isTr ? 'Giriş yap' : 'Sign in'}
         </Link>
       </p>
+      <RecaptchaNotice locale={locale} />
     </form>
   );
 }

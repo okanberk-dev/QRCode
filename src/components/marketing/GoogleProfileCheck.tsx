@@ -6,7 +6,7 @@
 // the "this is my business" button carries just the Place ID into sign-up.
 
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, Check, Copy, ExternalLink, Loader2, MapPin, QrCode, Search, Star } from 'lucide-react';
+import { AlertCircle, Check, Loader2, Star } from 'lucide-react';
 import { googleReviewLinkFor, qrGeneratorReviewHref } from '@/lib/google-review-link';
 import { preloadRecaptcha, getRecaptchaToken } from '@/lib/recaptcha-client';
 import {
@@ -50,8 +50,7 @@ const COPY = {
     linkCopyFailed: 'Kopyalanamadı. Bağlantıyı seçip kopyalayın.',
     linkQr: 'Ücretsiz QR kartına çevirin',
     linkNote: 'Google, yorum karşılığında indirim ya da hediye verilmesine izin vermez.',
-    ctaEyebrow: 'Bu işletme sizin mi?',
-    ctaTitle: 'Profilinizi Buaze ile takip edin',
+    ctaTitle: 'Bu işletme sizin mi? Profilinizi Buaze ile takip edin',
     ctaBody:
       'Ücretsiz hesap açın: bu Google kaydını işletmenize bağlarız, ilk QR kodunuz hemen hazır olur ve e-postanıza gönderilir. Müşteri QR kodu okutup puan verir; belirlediğiniz eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık yorum bağlantısı aynı ekranda durur.',
     ctaPrimary: 'Ücretsiz başlayın',
@@ -89,8 +88,7 @@ const COPY = {
     linkCopyFailed: 'Could not copy. Select the link and copy it.',
     linkQr: 'Turn it into a free QR card',
     linkNote: 'Google does not allow discounts or gifts in exchange for reviews.',
-    ctaEyebrow: 'Is this your business?',
-    ctaTitle: 'Keep an eye on your profile with Buaze',
+    ctaTitle: 'Is this your business? Keep an eye on it with Buaze',
     ctaBody:
       'Open a free account: we link this Google listing to your business, your first QR code is ready right away and sent to your e-mail. Customers scan it and rate; at or above the threshold you set, your Google review page opens; below it, the customer can write to you first and the public review link stays on the same screen.',
     ctaPrimary: 'Start free',
@@ -99,12 +97,6 @@ const COPY = {
     network: 'Connection error. Please try again.',
   },
 } as const;
-
-const LABEL = 'block text-[14px] font-semibold text-[#0A0A0A]';
-const HINT = 'mt-1 text-[13px] leading-[1.5] text-[#737373]';
-const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2';
-const BTN = `inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors ${FOCUS}`;
 
 async function readError(res: Response, fallback: string): Promise<string> {
   try {
@@ -216,59 +208,61 @@ export default function GoogleProfileCheck({ locale }: { locale: ProfileCheckLoc
   const busy = phase === 'searching' || phase === 'checking';
 
   return (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+    <div className="rt-tool rt-tool--narrow">
       {/* Search */}
-      <div className="rounded-[20px] border border-[#EDEDED] bg-[#FAFAFA] p-6 sm:p-8">
-        <h2 className="text-[22px] leading-[1.25] text-[#0A0A0A] sm:text-[24px]">{copy.title}</h2>
-        <form className="mt-6" onSubmit={runSearch} noValidate>
-          <label htmlFor="gpc-query" className={LABEL}>
-            {copy.label}
-          </label>
-          <p id="gpc-query-hint" className={HINT}>
-            {copy.hint}
-          </p>
-          <input
-            ref={inputRef}
-            id="gpc-query"
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => preloadRecaptcha()}
-            placeholder={copy.placeholder}
-            maxLength={180}
-            autoComplete="organization"
-            enterKeyHint="search"
-            aria-describedby="gpc-query-hint"
-            className="mt-2 min-h-[48px] w-full rounded-[12px] border border-[#E5E5E5] bg-white px-4 py-3 text-[16px] text-[#0A0A0A] outline-none transition-colors placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className={`${BTN} mt-4 w-full bg-[#0A0A0A] text-white hover:bg-[#1A1A1A] disabled:opacity-60`}
-          >
-            {phase === 'searching' ? (
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Search size={16} aria-hidden="true" />
-            )}
+      <div className="rt-form">
+        <h2 className="rt-form__title">{copy.title}</h2>
+        <form className="grid gap-4" onSubmit={runSearch} noValidate>
+          <div className="rt-field">
+            <label htmlFor="gpc-query">{copy.label}</label>
+            <p id="gpc-query-hint" className="rt-hint">
+              {copy.hint}
+            </p>
+            <input
+              ref={inputRef}
+              id="gpc-query"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => preloadRecaptcha()}
+              placeholder={copy.placeholder}
+              maxLength={180}
+              autoComplete="organization"
+              enterKeyHint="search"
+              aria-describedby="gpc-query-hint"
+              className="rt-input"
+            />
+          </div>
+          <button type="submit" disabled={busy} className="rt-btn rt-btn--primary rt-btn--block">
+            {phase === 'searching' ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : null}
             {phase === 'searching' ? copy.searching : copy.search}
           </button>
         </form>
 
-        <div aria-live="polite">
+        {/* Read aloud: this line is always on the page, only its text changes. */}
+        <p className="sr-only" role="status">
+          {phase === 'checking' ? copy.checking : results.length > 0 && phase === 'results' ? copy.resultsTitle(results.length) : ''}
+        </p>
+        <div className="grid gap-4 empty:hidden">
           {error ? (
-            <p role="alert" className="mt-4 flex items-start gap-1.5 text-[14px] leading-[1.5] text-[#B91C1C]">
-              <AlertCircle size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <p role="alert" className="rt-error">
+              <AlertCircle size={16} aria-hidden="true" />
               {error}
             </p>
           ) : null}
           {results.length > 0 && phase !== 'idle' ? (
             <>
-              <p className="mt-6 text-[13px] font-medium text-[#525252]">{copy.resultsTitle(results.length)}</p>
-              <ul className="mt-3 space-y-2">
+              <p className="rt-hint">{copy.resultsTitle(results.length)}</p>
+              <ul className="rt-picks">
                 {results.map((place) => {
                   const selected = result?.placeId === place.placeId;
                   const loading = checkingId === place.placeId;
+                  const closed =
+                    place.businessStatus === 'CLOSED_TEMPORARILY'
+                      ? copy.tempClosed
+                      : place.businessStatus === 'CLOSED_PERMANENTLY'
+                        ? copy.permClosed
+                        : null;
                   return (
                     <li key={place.placeId}>
                       <button
@@ -276,31 +270,21 @@ export default function GoogleProfileCheck({ locale }: { locale: ProfileCheckLoc
                         onClick={() => void runCheck(place.placeId)}
                         disabled={busy}
                         aria-current={selected ? 'true' : undefined}
-                        className={`flex w-full items-center gap-3 rounded-[14px] border bg-white px-4 py-3 text-left transition-colors disabled:cursor-wait ${
-                          selected ? 'border-[#0A0A0A]' : 'border-[#EDEDED] hover:border-[#0A0A0A]'
-                        } ${FOCUS}`}
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-semibold text-[#0A0A0A]">{place.displayName}</span>
-                          {place.formattedAddress ? (
-                            <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{place.formattedAddress}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">{place.displayName}</span>
+                          {place.formattedAddress ? <span className="rt-hint block truncate">{place.formattedAddress}</span> : null}
+                          {place.category || closed ? (
+                            <span className="rt-hint block truncate">
+                              {place.category}
+                              {place.category && closed ? ', ' : ''}
+                              {closed ? <strong className="font-semibold text-[#92400E]">{closed}</strong> : null}
+                            </span>
                           ) : null}
-                          <span className="mt-1 flex flex-wrap gap-1.5">
-                            {place.category ? (
-                              <span className="rounded-full bg-[#F2F2F2] px-2 py-0.5 text-[12px] text-[#525252]">{place.category}</span>
-                            ) : null}
-                            {place.businessStatus === 'CLOSED_TEMPORARILY' ? (
-                              <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[12px] text-[#92400E]">{copy.tempClosed}</span>
-                            ) : null}
-                            {place.businessStatus === 'CLOSED_PERMANENTLY' ? (
-                              <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[12px] text-[#991B1B]">{copy.permClosed}</span>
-                            ) : null}
-                          </span>
                         </span>
-                        <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-[#0A0A0A]">
-                          {loading ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : null}
+                        <span className="rt-picks__go">
+                          {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
                           {copy.pick}
-                          {!loading ? <ArrowRight size={14} aria-hidden="true" /> : null}
                         </span>
                       </button>
                     </li>
@@ -309,7 +293,6 @@ export default function GoogleProfileCheck({ locale }: { locale: ProfileCheckLoc
               </ul>
             </>
           ) : null}
-          {phase === 'checking' ? <p className="sr-only">{copy.checking}</p> : null}
         </div>
       </div>
 
@@ -338,31 +321,23 @@ function ReportPlaceholder({ locale, loading }: { locale: ProfileCheckLocale; lo
   const rows = isTr
     ? ['Telefon', 'Web sitesi', 'Çalışma saatleri', 'Fotoğraflar', 'İşletme durumu', 'Kategori']
     : ['Phone', 'Website', 'Opening hours', 'Photos', 'Business status', 'Category'];
+  const wait = isTr ? 'Profil inceleniyor…' : 'Checking the profile…';
+  const idle = isTr ? 'Raporunuz burada görünür' : 'Your report appears here';
   return (
-    <div
-      aria-hidden={!loading}
-      aria-busy={loading || undefined}
-      className="rounded-[20px] border border-dashed border-[#D4D4D4] bg-white p-6 sm:p-8"
-    >
-      <p className="text-[15px] font-semibold text-[#0A0A0A]">
-        {loading
-          ? isTr
-            ? 'Profil inceleniyor…'
-            : 'Checking the profile…'
-          : isTr
-            ? 'Rapor burada görünecek'
-            : 'Your report appears here'}
-      </p>
-      <p className="mt-1 text-[14px] leading-[1.55] text-[#737373]">
-        {isTr
-          ? 'Google puanınız, yorum sayınız ve profilinizdeki altı temel bilgi.'
-          : 'Your Google rating, review count and six basics of your profile.'}
-      </p>
-      <ul className="mt-6 space-y-3">
+    <div aria-hidden={!loading} aria-busy={loading || undefined} className="grid gap-6 lg:pt-12">
+      <div>
+        <p className="rt-t-h3">{loading ? wait : idle}</p>
+        <p className="rt-t-muted mt-2">
+          {isTr
+            ? 'Google puanınız, yorum sayınız ve profilinizdeki altı temel bilgi.'
+            : 'Your Google rating, review count and six basics of your profile.'}
+        </p>
+      </div>
+      <ul className={`rt-lines !mt-0 ${loading ? 'animate-pulse' : ''}`}>
         {rows.map((label) => (
-          <li key={label} className="flex items-center gap-3">
-            <span className={`h-7 w-7 shrink-0 rounded-full bg-[#F2F2F2] ${loading ? 'animate-pulse' : ''}`} />
-            <span className="text-[14px] text-[#A3A3A3]">{label}</span>
+          <li key={label} className="flex items-center justify-between gap-4">
+            {label}
+            <span className="h-2.5 w-24 rounded-full bg-[var(--rt-line)]" />
           </li>
         ))}
       </ul>
@@ -390,68 +365,54 @@ function Report({
   const copy = COPY[locale === 'en' ? 'en' : 'tr'];
   const { report } = result;
   return (
-    <article aria-labelledby="gpc-report-title" className="space-y-4">
-      <div className="rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-        {result.category ? <p className="pulse-eyebrow text-[#737373]">{result.category}</p> : null}
-        <h2
-          id="gpc-report-title"
-          ref={headingRef}
-          tabIndex={-1}
-          className="mt-2 text-balance text-[24px] leading-[1.2] text-[#0A0A0A] outline-none sm:text-[28px]"
-        >
+    <article aria-labelledby="gpc-report-title" className="grid gap-12">
+      <div>
+        <h2 id="gpc-report-title" ref={headingRef} tabIndex={-1} className="rt-t-h2 outline-none">
           {result.name ?? '—'}
         </h2>
-        {result.address ? (
-          <p className="mt-2 flex items-start gap-1.5 text-[14px] leading-[1.5] text-[#525252]">
-            <MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-            {result.address}
-          </p>
-        ) : null}
-        {result.mapsUri ? (
-          <a
-            href={result.mapsUri}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className={`mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-sm text-[14px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 ${FOCUS}`}
-          >
-            {copy.openMaps}
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
-        ) : null}
+        <p className="rt-t-muted mt-3">
+          {[result.category, result.address].filter(Boolean).join(', ')}
+          {result.mapsUri ? (
+            <>
+              {' '}
+              <a href={result.mapsUri} target="_blank" rel="noopener noreferrer nofollow" className="rt-link">
+                {copy.openMaps}
+              </a>
+            </>
+          ) : null}
+        </p>
 
-        <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-[14px] bg-[#FAFAFA] p-4">
-            <dt className="text-[13px] text-[#737373]">{copy.rating}</dt>
-            <dd className="mt-1 flex items-center gap-1.5 text-[26px] font-semibold tracking-[-0.02em] text-[#0A0A0A]">
+        <dl className="rt-facts mt-8 !grid-cols-1 sm:!grid-cols-3">
+          <div>
+            <dt>{copy.rating}</dt>
+            <dd className="flex items-center gap-2">
               {result.rating !== null ? (
                 <>
                   {fmtRating(result.rating)}
-                  <Star size={18} aria-hidden="true" className="fill-[#0A0A0A] text-[#0A0A0A]" />
+                  <Star size={28} aria-hidden="true" className="fill-[#0A0A0A] text-[#0A0A0A]" />
                 </>
               ) : (
-                <span className="text-[18px] font-medium text-[#737373]">{copy.noRating}</span>
+                <span className="text-[26px]">{copy.noRating}</span>
               )}
             </dd>
           </div>
-          <div className="rounded-[14px] bg-[#FAFAFA] p-4">
-            <dt className="text-[13px] text-[#737373]">{copy.reviews}</dt>
-            <dd className="mt-1 text-[26px] font-semibold tracking-[-0.02em] text-[#0A0A0A]">{fmtCount(result.ratingCount)}</dd>
+          <div>
+            <dt>{copy.reviews}</dt>
+            <dd>{fmtCount(result.ratingCount)}</dd>
           </div>
-          <div className="rounded-[14px] bg-[#EAF9B8] p-4">
-            <dt className="text-[13px] text-[#3F3F46]">{copy.profile}</dt>
-            <dd className="mt-1 text-[26px] font-semibold tracking-[-0.02em] text-[#0A0A0A]">
-              {copy.profileValue(report.done, report.total)}
-            </dd>
+          <div>
+            <dt>{copy.profile}</dt>
+            <dd>{copy.profileValue(report.done, report.total)}</dd>
           </div>
         </dl>
 
-        <h3 className="mt-8 text-[18px] leading-[1.3] text-[#0A0A0A]">{copy.checklistTitle}</h3>
-        <ul className="mt-4 divide-y divide-[#EDEDED] border-y border-[#EDEDED]">
+        <h3 className="rt-t-h3 mt-10">{copy.checklistTitle}</h3>
+        <ul className="rt-lines !mt-5">
           {report.items.map((item) => (
-            <li key={item.id} className="flex gap-3 py-4">
+            <li key={item.id} className="flex gap-4">
               <span
                 aria-hidden="true"
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
                   item.state === 'done'
                     ? 'bg-[#C6F24E] text-[#0A0A0A]'
                     : item.state === 'critical'
@@ -462,8 +423,8 @@ function Report({
                 {item.state === 'done' ? <Check size={14} strokeWidth={3} /> : '!'}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <p className="text-[15px] font-semibold text-[#0A0A0A]">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <p className="font-semibold text-[#0A0A0A]">
                     {item.label}
                     <span className="sr-only">
                       {item.state === 'done'
@@ -475,40 +436,29 @@ function Report({
                           : ': eksik'}
                     </span>
                   </p>
-                  {item.value ? <p className="min-w-0 truncate text-[14px] text-[#525252]">{item.value}</p> : null}
+                  {item.value ? <p className="min-w-0 truncate text-[15px]">{item.value}</p> : null}
                 </div>
-                {item.help ? <p className="mt-1 text-[14px] leading-[1.55] text-[#525252]">{item.help}</p> : null}
+                {item.help ? <p className="mt-1 text-[15px] leading-[24px]">{item.help}</p> : null}
               </div>
             </li>
           ))}
         </ul>
-        {report.reviewTip ? (
-          <p className="mt-4 rounded-[14px] bg-[#FAFAFA] p-4 text-[14px] leading-[1.55] text-[#333333]">{report.reviewTip}</p>
-        ) : null}
-        <p className="mt-4 text-[12px] text-[#737373]">{copy.attribution}</p>
+        {report.reviewTip ? <p className="rt-answer__note mt-6">{report.reviewTip}</p> : null}
+        <p className="rt-hint mt-6">{copy.attribution}</p>
       </div>
 
       <ReviewLinkCard result={result} locale={locale} />
 
-      <aside
-        aria-labelledby="gpc-cta-title"
-        className="rounded-[20px] bg-[#0A0A0A] p-6 text-white sm:p-8"
-      >
-        <p className="pulse-eyebrow text-[#C6F24E]">{copy.ctaEyebrow}</p>
-        <h3 id="gpc-cta-title" className="mt-3 text-balance text-[22px] leading-[1.2] sm:text-[26px]">
+      <aside aria-labelledby="gpc-cta-title" className="grid gap-5 rounded-[var(--rt-r-xl)] bg-[#0A0A0A] p-[clamp(28px,3.4vw,48px)] text-white">
+        <h3 id="gpc-cta-title" className="rt-t-h3 text-balance">
           {copy.ctaTitle}
         </h3>
-        <p className="mt-3 text-[15px] leading-[1.65] text-white/75">{copy.ctaBody}</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a
-            href={profileCheckSignupHref(locale, result.placeId, query)}
-            rel="nofollow"
-            className={`${BTN} bg-[#C6F24E] text-[#0A0A0A] hover:bg-[#A8D62E]`}
-          >
+        <p style={{ color: 'rgba(255,255,255,.82)' }}>{copy.ctaBody}</p>
+        <div className="rt-btn-group">
+          <a href={profileCheckSignupHref(locale, result.placeId, query)} rel="nofollow" className="rt-btn rt-btn--primary">
             {copy.ctaPrimary}
-            <ArrowRight size={16} aria-hidden="true" />
           </a>
-          <button type="button" onClick={onReset} className={`${BTN} border border-white/25 text-white hover:border-white`}>
+          <button type="button" onClick={onReset} className="rt-btn rt-btn--ghost-white">
             {copy.ctaSecondary}
           </button>
         </div>
@@ -543,45 +493,36 @@ function ReviewLinkCard({ result, locale }: { result: ProfileCheckResult; locale
   }
 
   return (
-    <section aria-labelledby="gpc-link-title" className="rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-      <h3 id="gpc-link-title" className="text-[18px] leading-[1.3] text-[#0A0A0A]">
-        {copy.linkTitle}
-      </h3>
-      <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">{copy.linkBody}</p>
-      <label htmlFor="gpc-review-link" className="sr-only">
-        {copy.linkLabel}
-      </label>
-      <input
-        ref={inputRef}
-        id="gpc-review-link"
-        type="text"
-        readOnly
-        value={link}
-        onFocus={(e) => e.currentTarget.select()}
-        className="mt-4 min-h-[48px] w-full rounded-[12px] border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 font-mono text-[13px] text-[#333333] outline-none focus:border-[#0A0A0A] focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1"
-      />
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => void copyLink()}
-          className={`${BTN} border border-[#0A0A0A] bg-white text-[#0A0A0A] hover:bg-[#F2F2F2]`}
-        >
-          {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+    <section aria-labelledby="gpc-link-title" className="rt-form">
+      <div>
+        <h3 id="gpc-link-title" className="rt-form__title">
+          {copy.linkTitle}
+        </h3>
+        <p className="rt-t-muted mt-2">{copy.linkBody}</p>
+      </div>
+      <div className="rt-field">
+        <label htmlFor="gpc-review-link">{copy.linkLabel}</label>
+        <input
+          ref={inputRef}
+          id="gpc-review-link"
+          type="text"
+          readOnly
+          value={link}
+          onFocus={(e) => e.currentTarget.select()}
+          className="rt-input rt-input--mono"
+        />
+      </div>
+      <div className="rt-btn-group">
+        <button type="button" onClick={() => void copyLink()} className="rt-btn rt-btn--outline">
           {copy.linkCopy}
         </button>
-        <a
-          href={qrGeneratorReviewHref(locale, result.placeId, result.name)}
-          rel="nofollow"
-          className={`${BTN} bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]`}
-        >
-          <QrCode size={16} aria-hidden="true" />
+        <a href={qrGeneratorReviewHref(locale, result.placeId, result.name)} rel="nofollow" className="rt-btn rt-btn--solid">
           {copy.linkQr}
         </a>
       </div>
-      <p aria-live="polite" className="mt-2 min-h-[20px] text-[13px] text-[#525252]">
-        {status === 'copied' ? copy.linkCopied : status === 'failed' ? copy.linkCopyFailed : ''}
+      <p className="rt-hint" aria-live="polite">
+        {status === 'copied' ? copy.linkCopied : status === 'failed' ? copy.linkCopyFailed : copy.linkNote}
       </p>
-      <p className="mt-1 text-[12px] leading-[1.5] text-[#737373]">{copy.linkNote}</p>
     </section>
   );
 }

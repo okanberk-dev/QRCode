@@ -1,31 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, Globe } from 'lucide-react';
-import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import PlatformLogo from '@/components/marketing/PlatformLogo';
 import PlatformOrbitStage from '@/components/marketing/three/PlatformOrbitStage';
-import PageHero from '@/components/marketing/commercial/PageHero';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
-import CtaBand from '@/components/marketing/commercial/CtaBand';
-import {
-  REVIEW_PLATFORMS,
-  REVIEW_PLATFORM_COUNT,
-  type ReviewPlatformGroup,
-} from '@/components/marketing/commercial/review-platforms';
-import {
-  BTN_DARK,
-  BTN_OUTLINE,
-  CONTAINER,
-  CONTAINER_NARROW,
-  SECTION_Y,
-} from '@/components/marketing/commercial/styles';
-import type { Locale } from '@/lib/translations';
+import { REVIEW_PLATFORMS, REVIEW_PLATFORM_COUNT, type ReviewPlatformGroup } from '@/components/marketing/commercial/review-platforms';
+import { FEATURE_SECTION_Y, FeatureCtaSection, FeatureFaqSection, FeatureSectionHeading } from '@/components/marketing/FeaturePageLayout';
+import { PhotoHero } from '@/components/marketing/ritim/blocks';
 import { SceneShowcase } from '@/components/product-scenes/SceneShowcase';
-import { TRIAL_FACTS } from '@/lib/company-constants';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { buildPageGraph, buildPageMetadata, pageUrl } from '@/lib/seo/page';
+import type { Locale } from '@/lib/translations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -42,31 +27,9 @@ const META = {
   },
 } as const;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/integrations`,
-      languages: { tr: '/tr/integrations', en: '/en/integrations', 'x-default': '/tr/integrations' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/integrations`,
-      title,
-      description,
-      images: [{ url: `/images/open-graph-${lang}.png`, width: 1200, height: 630, alt: title }],
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const lang = (await params).locale === 'en' ? 'en' : 'tr';
+  return buildPageMetadata({ locale: lang, path: '/integrations', ...META[lang] });
 }
 
 const PLATFORM_NOTES: Record<'tr' | 'en', Record<string, string>> = {
@@ -113,17 +76,14 @@ const GROUPS: Record<'tr' | 'en', { key: ReviewPlatformGroup; title: string; bod
 
 const COPY = {
   tr: {
-    eyebrow: 'Platform bağlantıları',
     title: 'Yorum platformu bağlantıları',
     lead:
       'Google, Yemeksepeti, Booking.com ve diğer platformlardaki yorum sayfalarınızın bağlantılarını tek panelde tutun. Müşteri QR kodu okuttuğunda seçtiğiniz platformun yorum bağlantısını görür; bağlantılar her gün otomatik kontrol edilir.',
     heroPrimary: 'Ücretsiz deneyin',
     heroSecondary: 'Nasıl çalışır',
-    platformsEyebrow: 'Desteklenen platformlar',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} yorum platformu, dört grupta`,
     platformsLead:
-      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır.',
-    modelEyebrow: 'Bağlantı modeli',
+      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır. Google her pakette vardır; diğer dokuzu denemede açıktır, sonra Genel pakete aylık ücretli modül olarak eklenir.',
     modelTitle: 'Bağlantılar nasıl çalışır',
     modelLead: 'Buaze bu platformlardan yorum çekmez; doğru yorum sayfasının adresini tutar ve bağlantının çalışıp çalışmadığını izler.',
     model: [
@@ -133,7 +93,7 @@ const COPY = {
       },
       {
         title: 'Her QR koda bir platform',
-        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma bağlarsınız. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
+        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
       },
       {
         title: 'Her gün otomatik kontrol',
@@ -144,7 +104,6 @@ const COPY = {
         body: 'Buaze diğer platformlardaki yorumları içeri aktarmaz. Google için profil puanınızı, yorum sayınızı ve Google’ın gösterdiği en fazla 5 yorumu panelde görürsünüz; bunun için Google hesabıyla giriş gerekmez.',
       },
     ],
-    socialEyebrow: 'Sosyal ve iletişim',
     socialTitle: 'Sosyal medya ve iletişim bağlantıları',
     socialLead: 'Yorum platformlarının yanında Instagram, Facebook, WhatsApp, web sitesi ve rezervasyon bağlantılarınızı da işletme ayarlarınızda tutabilirsiniz. Bunlardan yalnızca WhatsApp, siz açarsanız müşteri akışında görünür.',
     social: [
@@ -159,7 +118,6 @@ const COPY = {
     ],
     socialNote:
       'Birden çok işletmeniz varsa Instagram, Facebook ve WhatsApp bağlantısını diğer işletmelerinize tek seferde uygulayabilirsiniz.',
-    faqEyebrow: 'Sık sorulan sorular',
     faqTitle: 'Platform bağlantıları hakkında',
     faqs: [
       {
@@ -183,28 +141,19 @@ const COPY = {
         a: 'Bağlantısını “Diğer” alanına kaydedebilirsiniz; ancak bu bağlantı QR akışında kullanılmaz. Hangi platforma ihtiyacınız olduğunu bize yazın.',
       },
     ],
-    cta: {
-      title: 'Yorum bağlantılarınızı tek panelde toplayın',
-      facts: [...TRIAL_FACTS.tr],
-      primary: 'Ücretsiz deneyin',
-      secondary: 'Paketleri görün',
-    },
+    ctaTitle: 'Yorum bağlantılarınızı tek panelde toplayın',
     itemListName: 'Buaze’nin desteklediği yorum platformları',
-    breadcrumbHome: 'Ana sayfa',
-    breadcrumbSelf: 'Platform bağlantıları',
+    crumb: 'Platform bağlantıları',
   },
   en: {
-    eyebrow: 'Platform links',
     title: 'Review platform links',
     lead:
       'Keep the links to your review pages on Google, Yemeksepeti, Booking.com and other platforms in one panel. When customers scan your QR code, they see the review link for the platform you chose, and every link is checked automatically each day.',
     heroPrimary: 'Start free trial',
     heroSecondary: 'How it works',
-    platformsEyebrow: 'Supported platforms',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} review platforms in four groups`,
     platformsLead:
-      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there.',
-    modelEyebrow: 'How links work',
+      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there. Google is in every plan; the other nine are on during the trial and are a monthly module on the General plan after it.',
     modelTitle: 'How platform links work',
     modelLead: 'Buaze does not pull reviews from these platforms; it keeps the address of the right review page and checks that the link still works.',
     model: [
@@ -214,7 +163,7 @@ const COPY = {
       },
       {
         title: 'One platform per QR code',
-        body: 'You choose a default platform and, if you like, tie each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
+        body: 'You choose a default platform and, if you like, pin each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
       },
       {
         title: 'Checked every day',
@@ -225,7 +174,6 @@ const COPY = {
         body: 'Buaze does not import reviews from other platforms. For Google, the panel shows your profile rating, review count and up to 5 reviews that Google returns; no Google sign-in is needed.',
       },
     ],
-    socialEyebrow: 'Social and contact',
     socialTitle: 'Social media and contact links',
     socialLead: 'Next to your review platforms, you can keep your Instagram, Facebook, WhatsApp, website and booking links in your business settings. Of these, only WhatsApp appears in the customer flow, and only if you switch it on.',
     social: [
@@ -240,7 +188,6 @@ const COPY = {
     ],
     socialNote:
       'If you run several businesses, you can apply an Instagram, Facebook or WhatsApp link to your other businesses in one go.',
-    faqEyebrow: 'Frequently asked questions',
     faqTitle: 'About platform links',
     faqs: [
       {
@@ -264,215 +211,140 @@ const COPY = {
         a: 'You can save its link in the “Other” field, but that link is not used in the QR flow. Tell us which platform you need.',
       },
     ],
-    cta: {
-      title: 'Keep your review links in one panel',
-      facts: [...TRIAL_FACTS.en],
-      primary: 'Start free trial',
-      secondary: 'See plans',
-    },
+    ctaTitle: 'Keep your review links in one panel',
     itemListName: 'Review platforms supported by Buaze',
-    breadcrumbHome: 'Home',
-    breadcrumbSelf: 'Platform links',
+    crumb: 'Platform links',
   },
 } as const;
 
-export default async function IntegrationsPage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale: rawLocale } = await params;
-  const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
+export default async function IntegrationsPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const locale = (await params).locale === 'en' ? 'en' : 'tr';
   const base = `/${locale}`;
   const copy = COPY[locale];
   const notes = PLATFORM_NOTES[locale];
-  const pageUrl = `${SITE_URL}/${locale}/integrations`;
-  const faqs: FaqEntry[] = [...copy.faqs];
+  const listId = `${pageUrl(locale, '/integrations')}#platforms`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
+  const jsonLd = buildPageGraph({
+    locale,
+    path: '/integrations',
+    name: copy.title,
+    description: META[locale].description,
+    photo: 'cok-platform',
+    crumbs: [{ name: copy.crumb }],
+    faqs: copy.faqs,
+    mainEntityId: listId,
+    nodes: [
       {
         '@type': 'ItemList',
-        '@id': `${pageUrl}#platforms`,
+        '@id': listId,
         name: copy.itemListName,
         numberOfItems: REVIEW_PLATFORM_COUNT,
-        itemListElement: REVIEW_PLATFORMS.map((p, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: p.name,
-        })),
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${pageUrl}#faq`,
-        inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: { '@type': 'Answer', text: faq.a },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/${locale}` },
-          { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
-        ],
+        itemListElement: REVIEW_PLATFORMS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name })),
       },
     ],
-  };
+  });
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={locale} />
       <main id="main-content">
-        <PageHero
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          lead={copy.lead}
-          actions={
-            <>
-              <Link href={`${base}/auth/register`} rel="nofollow" className={BTN_DARK}>
-                {copy.heroPrimary}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link href={`${base}/how-it-works`} className={BTN_OUTLINE}>
-                {copy.heroSecondary}
-              </Link>
-            </>
-          }
-          aside={
-            <div className="hidden lg:block">
-              <PlatformOrbitStage
-                locale={locale}
-                theme="light"
-                media="(min-width: 1024px) and (pointer: fine)"
-                afterLoad
-                className="mx-auto max-w-[480px]"
-                id="bz-integrations-orbit"
-              />
-            </div>
-          }
-        />
+        <PhotoHero locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} photo="cok-platform" titleId="int-title">
+          <div className="rt-btn-group">
+            <Link href={`${base}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
+              {copy.heroPrimary}
+            </Link>
+            <Link href={`${base}/how-it-works`} className="rt-btn rt-btn--outline">
+              {copy.heroSecondary}
+            </Link>
+          </div>
+        </PhotoHero>
 
-        <section aria-labelledby="int-platforms-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="int-platforms-title"
-              eyebrow={copy.platformsEyebrow}
-              title={copy.platformsTitle}
-              lead={copy.platformsLead}
-            />
-            <div className="mt-10 space-y-10 sm:mt-12 sm:space-y-12">
-              {GROUPS[locale].map((group) => {
-                const items = REVIEW_PLATFORMS.filter((p) => p.group === group.key);
-                return (
-                  <div
-                    key={group.key}
-                    className="grid grid-cols-1 gap-5 border-t border-[#E5E5E5] pt-8 lg:grid-cols-[260px_1fr] lg:gap-10"
-                  >
-                    <div>
-                      <h3 className="text-[22px] leading-[1.2] text-[#0A0A0A]">{group.title}</h3>
-                      <p className="mt-2 text-[15px] leading-[1.55] text-[#525252]">{group.body}</p>
-                    </div>
-                    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                      {items.map((p) => (
-                        <li
-                          key={p.key}
-                          className="flex items-start gap-4 rounded-[20px] border border-[#EDEDED] bg-white p-5"
-                        >
-                          <PlatformLogo id={p.logo} size={40} rounded={10} className="shrink-0" />
-                          <div className="min-w-0">
-                            <p className="bz-h-tight text-[17px] text-[#0A0A0A]">{p.name}</p>
-                            <p className="mt-1 text-[14px] leading-[1.5] text-[#525252]">{notes[p.key]}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+        {/* The platforms, grouped */}
+        <section aria-labelledby="int-platforms-title" className="py-[72px] lg:py-[112px]">
+          <div className="rt-container">
+            <FeatureSectionHeading id="int-platforms-title" title={copy.platformsTitle} lead={copy.platformsLead} />
+            <div className="mt-12 lg:mt-16">
+              {GROUPS[locale].map((group) => (
+                <div key={group.key} className="grid gap-6 border-t border-[var(--rt-ink-900)] py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16 lg:py-10">
+                  <div>
+                    <h3 className="rt-t-h3">{group.title}</h3>
+                    <p className="rt-t-muted mt-2">{group.body}</p>
                   </div>
-                );
-              })}
+                  <ul className="rt-logo-list rt-logo-list--notes -mt-5">
+                    {REVIEW_PLATFORMS.filter((p) => p.group === group.key).map((p, i) => (
+                      <li key={p.key} className={i < 1 ? 'border-t-0' : i < 2 ? 'md:border-t-0' : undefined}>
+                        <PlatformLogo id={p.logo} size={40} rounded={11} className="shrink-0" />
+                        <span>
+                          {p.name}
+                          <small>{notes[p.key]}</small>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="int-model-title" className={SECTION_Y}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="int-model-title"
-              eyebrow={copy.modelEyebrow}
-              title={copy.modelTitle}
-              lead={copy.modelLead}
-            />
-            <ol className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6">
-              {copy.model.map((item, i) => (
-                <li key={item.title} className="rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A0A0A] font-mono text-[14px] font-semibold text-[#C6F24E]"
-                  >
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-5 text-[22px] leading-[1.2] text-[#0A0A0A]">{item.title}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.65] text-[#525252]">{item.body}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-14 sm:mt-20">
+        {/* How the links work, next to the 3D platform orbit (CLAUDE.md §50) */}
+        <section aria-labelledby="int-model-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <div className="rt-panel">
+              <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+                <div>
+                  <FeatureSectionHeading id="int-model-title" title={copy.modelTitle} lead={copy.modelLead} />
+                  <ul className="rt-rows rt-rows--stack mt-10">
+                    {copy.model.map((item) => (
+                      <li key={item.title}>
+                        <h3>{item.title}</h3>
+                        <p>{item.body}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="hidden self-center lg:block">
+                  <PlatformOrbitStage
+                    locale={locale}
+                    theme="light"
+                    media="(min-width: 1024px) and (pointer: fine)"
+                    afterLoad
+                    className="mx-auto max-w-[480px]"
+                    id="bz-integrations-orbit"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mt-16 lg:mt-24">
               <SceneShowcase lang={locale} items={[{ figure: 'platform-links' }]} />
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="int-social-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="int-social-title"
-              eyebrow={copy.socialEyebrow}
-              title={copy.socialTitle}
-              lead={copy.socialLead}
-            />
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+        {/* Social and contact links */}
+        <section aria-labelledby="int-social-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="int-social-title" title={copy.socialTitle} lead={copy.socialLead} />
+            <ul className="rt-ruled rt-ruled--2 mt-12 lg:mt-16">
               {copy.social.map((item) => (
-                <li key={item.key} className="rounded-[20px] border border-[#EDEDED] bg-white p-6">
-                  {item.key === 'web' ? (
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center gap-0.5 rounded-[10px] bg-[#EAF9B8] text-[#0A0A0A]"
-                    >
-                      <Globe size={16} strokeWidth={1.8} />
-                      <CalendarCheck size={14} strokeWidth={1.8} />
-                    </span>
-                  ) : (
-                    <PlatformLogo id={item.key} size={40} rounded={10} />
-                  )}
-                  <h3 className="mt-4 text-[19px] leading-[1.25] text-[#0A0A0A]">{item.title}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">{item.body}</p>
+                <li key={item.key}>
+                  <h3 className="flex items-center gap-3">
+                    {item.key === 'web' ? null : <PlatformLogo id={item.key} size={30} rounded={8} />}
+                    {item.title}
+                  </h3>
+                  <p>{item.body}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-8 max-w-[720px] text-[15px] leading-[1.6] text-[#525252]">{copy.socialNote}</p>
+            <p className="rt-t-muted max-w-[760px]">{copy.socialNote}</p>
           </div>
         </section>
 
-        <section aria-labelledby="int-faq-title" className={SECTION_Y}>
-          <div className={CONTAINER_NARROW}>
-            <SectionHeader id="int-faq-title" eyebrow={copy.faqEyebrow} title={copy.faqTitle} />
-            <div className="mt-10">
-              <FaqList items={faqs} idPrefix="int-faq" />
-            </div>
-          </div>
-        </section>
+        <FeatureFaqSection locale={locale} title={copy.faqTitle} items={copy.faqs} />
 
-        <CtaBand
-          id="int-cta-title"
-          title={copy.cta.title}
-          facts={copy.cta.facts}
-          primary={{ href: `${base}/auth/register`, label: copy.cta.primary, nofollow: true }}
-          secondary={{ href: `${base}/pricing`, label: copy.cta.secondary }}
-        />
+        <div className="h-10 lg:h-16" />
+        <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
       </main>
       <MarketingFooter locale={locale} />
     </div>
