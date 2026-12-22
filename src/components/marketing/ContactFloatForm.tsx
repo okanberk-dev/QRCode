@@ -55,7 +55,18 @@ const COPY = {
 const FIELD =
   'min-h-[50px] w-full rounded-[16px] border border-[#D4D4D4] bg-white px-4 py-3 text-[16px] text-[#0A0A0A] outline-none transition-[border-color,box-shadow] focus:border-[#0A0A0A] focus:shadow-[0_0_0_3px_#C6F24E]';
 
-export default function ContactFloatForm({ locale, onClose }: { locale: 'tr' | 'en'; onClose: () => void }) {
+export default function ContactFloatForm({
+  locale,
+  open,
+  since,
+  onClose,
+}: {
+  locale: 'tr' | 'en';
+  open: boolean;
+  /** When the button appeared; a form sent moments after that was not typed by a person. */
+  since: number;
+  onClose: () => void;
+}) {
   const copy = COPY[locale];
   const isTr = locale === 'tr';
   const [loading, setLoading] = useState(false);
@@ -66,21 +77,30 @@ export default function ContactFloatForm({ locale, onClose }: { locale: 'tr' | '
   const [message, setMessage] = useState('');
   const [kvkk, setKvkk] = useState(false);
   const [honeypot, setHoneypot] = useState('');
-  const openedAt = useRef(Date.now());
   const firstField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     const timer = window.setTimeout(() => firstField.current?.focus(), 30);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [open]);
 
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [open, onClose]);
+
+  // After a sent message the next one starts empty.
+  useEffect(() => {
+    if (open || !sent) return;
+    setSent(false);
+    setMessage('');
+    setError('');
+  }, [open, sent]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -92,7 +112,7 @@ export default function ContactFloatForm({ locale, onClose }: { locale: 'tr' | '
     }
     // Same bot check as /contact: a filled trap field or an instant submit is
     // answered with the normal confirmation and nothing is sent.
-    if (honeypot.trim() !== '' || Date.now() - openedAt.current < MIN_FILL_MS) {
+    if (honeypot.trim() !== '' || Date.now() - since < MIN_FILL_MS) {
       setSent(true);
       return;
     }
@@ -109,7 +129,7 @@ export default function ContactFloatForm({ locale, onClose }: { locale: 'tr' | '
           kvkk: true,
           marketing: false,
           website: honeypot,
-          renderedAt: openedAt.current,
+          renderedAt: since,
           recaptchaToken,
         }),
       });
@@ -128,6 +148,7 @@ export default function ContactFloatForm({ locale, onClose }: { locale: 'tr' | '
       role="dialog"
       aria-modal="false"
       aria-labelledby="cf-title"
+      hidden={!open}
       className="bz-fade-in fixed bottom-0 left-3 right-3 z-50 mb-[calc(12px+env(safe-area-inset-bottom,0px))] flex max-h-[calc(100dvh-96px)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_-20px_rgba(10,10,10,0.4)] ring-1 ring-[#0A0A0A]/10 sm:bottom-6 sm:left-auto sm:right-6 sm:mb-0 sm:w-[400px]"
     >
       <div className="flex items-start justify-between gap-4 pl-6 pr-3 pt-5">

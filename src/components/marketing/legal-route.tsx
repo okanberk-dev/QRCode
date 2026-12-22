@@ -34,9 +34,19 @@ async function searchDescription(key: LegalDocumentKey, locale: PageLocale): Pro
  *   export default route.Page;
  */
 export function legalRoute(key: LegalDocumentKey) {
+  /**
+   * The published text. When the database cannot be read this throws, so that
+   * Next.js keeps the page it has instead of caching the built-in wording.
+   */
+  async function load(locale: PageLocale) {
+    const [doc, description] = await Promise.all([loadLoyaltyLegal(key, locale), searchDescription(key, locale)]);
+    if (doc.readFailed) throw new Error(`Legal text could not be read: ${key} (${locale})`);
+    return { doc, description };
+  }
+
   async function generateMetadata({ params }: LegalPageParams): Promise<Metadata> {
     const locale = pageLocale((await params).locale);
-    const [doc, description] = await Promise.all([loadLoyaltyLegal(key, locale), searchDescription(key, locale)]);
+    const { doc, description } = await load(locale);
     const tr = `/tr${legalPagePath(key, 'tr')}`;
     const en = `/en${legalPagePath(key, 'en')}`;
     return {
@@ -48,7 +58,7 @@ export function legalRoute(key: LegalDocumentKey) {
 
   async function Page({ params }: LegalPageParams) {
     const locale = pageLocale((await params).locale);
-    const [doc, description] = await Promise.all([loadLoyaltyLegal(key, locale), searchDescription(key, locale)]);
+    const { doc, description } = await load(locale);
     return <LegalDocumentPage locale={locale} documentKey={key} doc={doc} metaDescription={description} />;
   }
 

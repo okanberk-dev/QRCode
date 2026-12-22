@@ -680,7 +680,7 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
                     <div className="rt-plan__total" aria-live="polite">
                       <span>
                         {copy.totalLabel}
-                        <small>{copy.totalItems(copy.countUnit(businessTotal), addons.selected.length)}</small>
+                        <small>{copy.totalItems(copy.countUnit(Math.max(1, businessTotal)), addons.selected.length)}</small>
                       </span>
                       <strong>
                         {total <= 0 ? copy.free : fmt(total)}

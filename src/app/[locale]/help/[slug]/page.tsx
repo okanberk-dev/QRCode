@@ -173,7 +173,6 @@ export default async function HelpArticlePage({ params }: PageParams) {
         headline: article.title,
         description: article.excerpt || undefined,
         inLanguage: isTr ? 'tr-TR' : 'en-US',
-        datePublished: article.updatedAt.toISOString(),
         dateModified: article.updatedAt.toISOString(),
         image: { '@type': 'ImageObject', url: `${SITE_URL}${share.url}`, width: share.width, height: share.height },
         author: { '@id': ORGANIZATION_ID },

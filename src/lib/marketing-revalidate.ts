@@ -41,7 +41,12 @@ export function revalidateBlog(slug?: string): void {
     revalidatePath('/en/blog/rss.xml');
     revalidatePath('/llms-full.txt');
     revalidatePath('/tr/llms-full.txt');
-    revalidatePath('/md/[locale]/[section]/[slug]', 'page');
+    revalidatePath('/sitemap.xml');
+    // Route handlers are tagged as layouts, never as pages: 'page' would match nothing.
+    revalidatePath('/md/[locale]/[section]/[slug]', 'layout');
+    // Feature and sector pages list guides from the blog (RelatedGuides).
+    revalidatePath('/[locale]/features', 'layout');
+    revalidatePath('/[locale]/solutions', 'layout');
     if (slug) {
       revalidatePath(`/tr/blog/${slug}`);
       revalidatePath(`/en/blog/${slug}`);

@@ -170,6 +170,11 @@ export default function ResetPasswordForm({ locale }: Props) {
         <Link href={`/${locale}/auth/forgot-password`} className={TEXT_LINK}>
           {isTr ? 'Yeni kod iste' : 'Request a new code'}
         </Link>
+        <br />
+        {isTr ? 'Şifrenizi hatırladınız mı?' : 'Remembered your password?'}{' '}
+        <Link href={`/${locale}/auth/login`} className={TEXT_LINK}>
+          {isTr ? 'Giriş yapın' : 'Sign in'}
+        </Link>
       </p>
       <RecaptchaNotice locale={locale} />
     </form>

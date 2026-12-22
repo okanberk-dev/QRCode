@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes two small files the sitemap and the structured data read:
 //
-//   src/lib/seo/page-dates.generated.json   the day each public page last changed (git)
+//   src/lib/seo/page-dates.generated.json   the day each marketing page last changed (git)
 //   src/lib/seo/page-images.generated.json  the registry pictures each page shows
 //
 // The dates feed <lastmod> and schema.org `dateModified`, so both say
@@ -35,14 +35,18 @@ const EXTRA = {
   pricing: ['src/lib/plan-catalog.ts', 'src/lib/module-addons.ts', 'src/components/marketing/PricingPlans.tsx'],
 };
 
-// A legal page is only a frame; what can change is the document.
-function legalTemplate(route) {
-  const source = fs.readFileSync(path.join(ROOT, page(route)), 'utf8');
-  const key = source.match(/legalRoute\('([a-z-]+)'\)/)?.[1];
-  if (!key) return null;
-  const file = /^(sadakat|musteri)-/.test(key) ? 'sadakat' : key === 'gizlilik-politikasi' ? 'gizlilik' : key;
-  return `src/lib/legal/templates/${file}.ts`;
-}
+// Text-only files: they move the date, but their words are not picture names
+// (the glossary has a term called "qr-menu").
+const EXTRA_TEXT = {
+  glossary: ['src/lib/glossary.ts'],
+  faq: ['src/app/[locale]/faq/_content.ts'],
+  integrations: ['src/components/marketing/commercial/review-platforms.ts'],
+  roi: ['src/components/marketing/RoiCalculator.tsx'],
+};
+
+// A legal page is only a frame: its text and its date come from the database
+// (src/app/sitemap.ts, LegalDocumentPage), so it gets no date here.
+const isLegal = (route) => fs.readFileSync(path.join(ROOT, page(route)), 'utf8').includes('legalRoute(');
 
 function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -82,15 +86,23 @@ try {
   console.log('[generate-page-facts] no git here, keeping the committed dates');
   process.exit(0);
 }
+// The oldest commits of a shallow clone claim every file that is older than
+// them; their date says nothing about the page.
+const shallowFile = path.join(ROOT, git('rev-parse', '--git-path', 'shallow'));
+const cutOff = new Set(fs.existsSync(shallowFile) ? fs.readFileSync(shallowFile, 'utf8').split('\n').filter(Boolean) : []);
 const today = new Date().toISOString().slice(0, 10);
 const previous = fs.existsSync(DATES) ? JSON.parse(fs.readFileSync(DATES, 'utf8')) : {};
 const dates = {};
+const unknown = [];
 for (const route of routes) {
-  const template = legalTemplate(route);
-  const files = (template ? [template] : [page(route), ...(EXTRA[route] ?? [])]).map((f) => `:(literal)${f}`);
+  if (isLegal(route)) continue;
+  const files = [page(route), ...(EXTRA[route] ?? []), ...(EXTRA_TEXT[route] ?? [])].map((f) => `:(literal)${f}`);
   const dirty = git('status', '--porcelain', '--', ...files) !== '';
-  // A shallow clone knows no date for old files; keep the one we had.
-  dates[route] = dirty ? today : git('log', '-1', '--format=%cs', '--', ...files) || previous[route] || today;
+  const [hash, day] = git('log', '-1', '--format=%H %cs', '--', ...files).split(' ');
+  const date = dirty ? today : day && !cutOff.has(hash) ? day : previous[route];
+  if (date) dates[route] = date;
+  else unknown.push(route);
 }
 fs.writeFileSync(DATES, `${JSON.stringify(dates, null, 2)}\n`);
 console.log(`[generate-page-facts] ${Object.keys(dates).length} dates, pictures for ${Object.keys(images).length} pages`);
+if (unknown.length > 0) console.log(`[generate-page-facts] no date in this clone (fetch more history): ${unknown.join(', ')}`);

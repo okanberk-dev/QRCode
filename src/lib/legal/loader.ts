@@ -39,6 +39,8 @@ export interface LegalDocumentSnapshot {
   effectiveAt: Date | null;
   updatedAt: Date | null;
   source: 'db' | 'default';
+  /** The database could not be read, so this may not be the published text. */
+  readFailed?: boolean;
 }
 
 /**
@@ -108,9 +110,11 @@ export async function loadActiveLegalDocument(
       };
     }
   } catch (err) {
-    // DB hatası — fallback ver, sayfa kırılmasın. Console log analytics için.
+    // DB hatası — kod-içi metin döner ama önbelleğe alınmaz; bir saatlik
+    // önbelleği olan sayfalar (`legalRoute`) `readFailed` görünce yayındaki
+    // metni korur.
     console.error('[legal] loadActiveLegalDocument failed', { key, locale, err });
-    snapshot = fallback();
+    return { ...fallback(), readFailed: true };
   }
 
   cache.set(k, { expiresAt: Date.now() + CACHE_TTL_MS, data: snapshot });

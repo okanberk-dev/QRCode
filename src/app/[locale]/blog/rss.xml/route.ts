@@ -44,6 +44,14 @@ function publishedAt(post: { date: string; createdAt: Date }): Date {
   return iso ? new Date(iso) : post.createdAt;
 }
 
+const IMAGE_TYPE: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+
+/** The cover, when it is a plain picture file on this site. */
+function mediaTag(cover: string): string[] {
+  const type = IMAGE_TYPE[/^\/images\/[\w./-]+\.([a-z]+)$/i.exec(cover)?.[1]?.toLowerCase() ?? ''];
+  return type ? [`      <media:content url="${SITE_URL}${cover}" medium="image" type="${type}" />`] : [];
+}
+
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ locale: string }> }
@@ -54,39 +62,26 @@ export async function GET(
   const feedUrl = `${SITE_URL}/${locale}/blog/rss.xml`;
   const channelLink = `${SITE_URL}/${locale}/blog`;
 
-  let posts: Array<{
-    slug: string;
-    title: string;
-    description: string;
-    date: string;
-    createdAt: Date;
-    updatedAt: Date;
-    author: string;
-    coverImage: string;
-  }> = [];
-
-  try {
-    posts = await prisma.blogPost.findMany({
-      where: { isActive: true, locale },
-      // `date` is a display string and sorts alphabetically; creation time
-      // gives the real publishing order.
-      orderBy: { createdAt: 'desc' },
-      take: FEED_LIMIT,
-      select: {
-        slug: true,
-        title: true,
-        description: true,
-        date: true,
-        createdAt: true,
-        updatedAt: true,
-        author: true,
-        coverImage: true,
-      },
-    });
-    posts = posts.filter((post) => !isRetiredBlogPost(locale, post.slug));
-  } catch (error) {
-    console.error('RSS feed fetch error:', error);
-  }
+  // A database error is thrown on purpose: Next.js keeps the last good feed
+  // and tries again, instead of caching an empty one.
+  const rows = await prisma.blogPost.findMany({
+    where: { isActive: true, locale },
+    // `date` is a display string and sorts alphabetically; creation time
+    // gives the real publishing order.
+    orderBy: { createdAt: 'desc' },
+    take: FEED_LIMIT,
+    select: {
+      slug: true,
+      title: true,
+      description: true,
+      date: true,
+      createdAt: true,
+      updatedAt: true,
+      author: true,
+      coverImage: true,
+    },
+  });
+  const posts = rows.filter((post) => !isRetiredBlogPost(locale, post.slug));
 
   const items = posts
     .map((post) => {
@@ -101,9 +96,7 @@ export async function GET(
         // RSS 2.0 <author> must be an e-mail address; a name goes in dc:creator.
         `      <dc:creator>${escapeHtml(displayBlogAuthor(post.author, locale))}</dc:creator>`,
         `      <description>${escapeHtml(post.description)}</description>`,
-        ...(post.coverImage.startsWith('/images/')
-          ? [`      <media:content url="${SITE_URL}${post.coverImage}" medium="image" type="image/jpeg" />`]
-          : []),
+        ...mediaTag(post.coverImage),
         '    </item>',
       ].join('\n');
     })

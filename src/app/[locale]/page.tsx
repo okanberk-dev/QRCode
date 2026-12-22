@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SITE_URL } from '@/lib/site';
+import { ogImage } from '@/lib/seo/page';
 import { ORGANIZATION_ID } from '@/lib/company-constants';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { getTranslations, type Locale } from '@/lib/translations';
@@ -63,7 +64,6 @@ export async function generateMetadata({
   const { locale } = await params;
   const lang = locale === 'en' ? 'en' : 'tr';
   const { title, description } = META[lang];
-  const ogImage = lang === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';
 
   return {
     title,
@@ -83,7 +83,7 @@ export async function generateMetadata({
       url: `${SITE_URL}/${lang}`,
       title,
       description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      images: [{ ...ogImage(lang, ''), alt: title }],
     },
   };
 }

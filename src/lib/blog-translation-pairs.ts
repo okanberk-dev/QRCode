@@ -37,6 +37,16 @@ export async function resolveBlogPairFromDb(
     // DB hata — statik fallback'e düş
   }
 
-  // 2. Statik map fallback
-  return resolveBlogPair(slug, fromLocale, toLocale);
+  // 2. Statik map fallback — yalnız karşı yazı gerçekten yayındaysa
+  const known = resolveBlogPair(slug, fromLocale, toLocale);
+  if (!known) return null;
+  try {
+    const row = await prisma.blogPost.findUnique({
+      where: { slug_locale: { slug: known, locale: toLocale } },
+      select: { isActive: true },
+    });
+    return row?.isActive ? known : null;
+  } catch {
+    return known;
+  }
 }

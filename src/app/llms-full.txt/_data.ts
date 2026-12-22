@@ -43,25 +43,21 @@ async function helpArticles(locale: LlmsLocale): Promise<LlmsHelpArticle[]> {
   );
 }
 
+/** Throws when the database is unreachable, so that the last good file stays up. */
 async function blogPosts(locale: LlmsLocale): Promise<LlmsPost[]> {
-  try {
-    const rows = await prisma.blogPost.findMany({
-      where: { isActive: true, locale },
-      orderBy: { createdAt: 'desc' },
-      select: { slug: true, title: true, description: true, date: true, createdAt: true },
-    });
-    return rows
-      .filter((row) => !isRetiredBlogPost(locale, row.slug))
-      .map((row) => ({
-        slug: row.slug,
-        title: row.title,
-        description: row.description,
-        published: ((row.date && blogDateToIso(row.date)) || row.createdAt.toISOString()).slice(0, 10),
-      }));
-  } catch (err) {
-    console.error('[llms-full.txt] blog read failed', { error: (err as Error).message });
-    return [];
-  }
+  const rows = await prisma.blogPost.findMany({
+    where: { isActive: true, locale },
+    orderBy: { createdAt: 'desc' },
+    select: { slug: true, title: true, description: true, date: true, createdAt: true },
+  });
+  return rows
+    .filter((row) => !isRetiredBlogPost(locale, row.slug))
+    .map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      description: row.description,
+      published: ((row.date && blogDateToIso(row.date)) || row.createdAt.toISOString()).slice(0, 10),
+    }));
 }
 
 export async function llmsFullResponse(locale: LlmsLocale): Promise<Response> {

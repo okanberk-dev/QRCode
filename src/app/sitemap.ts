@@ -6,6 +6,7 @@ import { siteImage, siteImageBySrc, type SiteImageName } from '@/components/mark
 import { LEGAL_PUBLIC_PAGES } from '@/lib/legal/public-pages';
 import { discoverPublicRoutes } from '@/lib/seo/route-discovery';
 import { isRetiredBlogPost } from '@/lib/seo/retired-blog';
+import { resolveBlogPair } from '@/lib/blog-translation-pairs-static';
 import { pageDate } from '@/lib/seo/page';
 import PAGE_IMAGES from '@/lib/seo/page-images.generated.json';
 import { SITE_URL } from '@/lib/site';
@@ -27,8 +28,49 @@ function counterpart(path: string): { tr: string; en: string } | null {
   return page ? { tr: `${BASE_URL}/tr/${page.slug.tr}`, en: `${BASE_URL}/en/${page.slug.en}` } : null;
 }
 
+const LEGAL_KEY = new Map(
+  LEGAL_PUBLIC_PAGES.flatMap((page) => [
+    [`tr/${page.slug.tr}`, page.key] as const,
+    [`en/${page.slug.en}`, page.key] as const,
+  ]),
+);
+
+/**
+ * Posts and legal texts live in the database. A failed read is thrown on
+ * purpose: Next.js then keeps the last good sitemap and tries again, while a
+ * sitemap without its posts would be served for an hour.
+ */
+async function databaseRows() {
+  const [posts, legal] = await prisma.$transaction([
+    prisma.blogPost.findMany({
+      where: { isActive: true },
+      select: { slug: true, locale: true, updatedAt: true, translationGroupId: true, coverImage: true },
+    }),
+    prisma.legalDocument.findMany({ where: { isActive: true }, select: { key: true, locale: true, updatedAt: true } }),
+  ]);
+  return {
+    posts: posts.filter((post) => !isRetiredBlogPost(post.locale, post.slug)),
+    legalDates: new Map(legal.map((doc) => [`${doc.locale}/${doc.key}`, doc.updatedAt])),
+  };
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemapEntries: MetadataRoute.Sitemap = [];
+  const { posts, legalDates } = await databaseRows();
+  const newestPost = { tr: '', en: '' };
+  for (const post of posts) {
+    const day = post.updatedAt.toISOString().slice(0, 10);
+    if ((post.locale === 'tr' || post.locale === 'en') && day > newestPost[post.locale]) newestPost[post.locale] = day;
+  }
+
+  /** The day the content of a page last changed; unknown dates stay out. */
+  const changedOn = (path: string, locale: 'tr' | 'en'): string | Date | undefined => {
+    const legalKey = LEGAL_KEY.get(`${locale}/${path}`);
+    if (legalKey) return legalDates.get(`${locale}/${legalKey}`);
+    const own = pageDate(path);
+    // The blog index changes with its newest post.
+    return path === 'blog' && newestPost[locale] > (own ?? '') ? newestPost[locale] : own;
+  };
 
   // Marketing routes from src/app/[locale]/, listed at build time by
   // scripts/generate-public-routes.mjs (new pages are picked up on the next
@@ -43,8 +85,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // hreflang on both rows (Google wants the annotation on every URL of the
     // cluster), x-default → TR (CLAUDE.md §35.12).
     const alternates = { languages: { ...pair, 'x-default': pair.tr } };
-    const changed = pageDate(route.path);
     for (const locale of route.locales ?? (['tr', 'en'] as const)) {
+      const changed = changedOn(route.path, locale);
       sitemapEntries.push({
         url: own[locale],
         ...(changed ? { lastModified: changed } : {}),
@@ -56,48 +98,44 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Dynamic blog posts — locale-specific rows. Translated pairs (same
-  // translationGroupId) carry hreflang alternates, matching the <link
-  // rel="alternate"> tags the post page itself emits.
-  try {
-    const posts = await prisma.blogPost.findMany({
-      where: { isActive: true },
-      select: { slug: true, locale: true, updatedAt: true, translationGroupId: true, coverImage: true },
-    });
-    const live = posts.filter((post) => !isRetiredBlogPost(post.locale, post.slug));
-    const groups = new Map<string, { tr?: string; en?: string }>();
-    for (const post of live) {
-      if (!post.translationGroupId) continue;
-      const g = groups.get(post.translationGroupId) ?? {};
-      if (post.locale === 'tr' || post.locale === 'en') g[post.locale] = post.slug;
-      groups.set(post.translationGroupId, g);
-    }
-    live.forEach((post) => {
-      const pair = post.translationGroupId ? groups.get(post.translationGroupId) : undefined;
-      const alternates =
-        pair?.tr && pair?.en
-          ? {
+  // Blog posts. Translated pairs (same translationGroupId, or an older pair
+  // listed in blog-translation-pairs-static) carry hreflang alternates, like
+  // the <link rel="alternate"> tags the post page itself emits.
+  const groups = new Map<string, { tr?: string; en?: string }>();
+  const published = new Set(posts.map((post) => `${post.locale}/${post.slug}`));
+  for (const post of posts) {
+    if (!post.translationGroupId) continue;
+    const g = groups.get(post.translationGroupId) ?? {};
+    if (post.locale === 'tr' || post.locale === 'en') g[post.locale] = post.slug;
+    groups.set(post.translationGroupId, g);
+  }
+  for (const post of posts) {
+    const locale = post.locale === 'en' ? 'en' : 'tr';
+    const other = locale === 'en' ? 'tr' : 'en';
+    const known = resolveBlogPair(post.slug, locale, other);
+    const pair: { tr?: string; en?: string } = {
+      ...(known && published.has(`${other}/${known}`) ? { [locale]: post.slug, [other]: known } : {}),
+      ...(post.translationGroupId ? groups.get(post.translationGroupId) : {}),
+    };
+    sitemapEntries.push({
+      url: `${BASE_URL}/${post.locale}/blog/${post.slug}`,
+      lastModified: post.updatedAt,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+      ...(pair.tr && pair.en
+        ? {
+            alternates: {
               languages: {
                 tr: `${BASE_URL}/tr/blog/${pair.tr}`,
                 en: `${BASE_URL}/en/blog/${pair.en}`,
                 'x-default': `${BASE_URL}/tr/blog/${pair.tr}`,
               },
-            }
-          : undefined;
-      sitemapEntries.push({
-        url: `${BASE_URL}/${post.locale}/blog/${post.slug}`,
-        lastModified: post.updatedAt,
-        changeFrequency: 'monthly',
-        priority: 0.8,
-        ...(alternates ? { alternates } : {}),
-        // Our own pictures only: a cover hosted elsewhere is not ours to list.
-        ...(post.coverImage && siteImageBySrc(post.coverImage, post.locale === 'en' ? 'en' : 'tr')
-          ? { images: [`${BASE_URL}${post.coverImage}`] }
-          : {}),
-      });
+            },
+          }
+        : {}),
+      // Our own pictures only: a cover hosted elsewhere is not ours to list.
+      ...(post.coverImage && siteImageBySrc(post.coverImage, locale) ? { images: [`${BASE_URL}${post.coverImage}`] } : {}),
     });
-  } catch (error) {
-    console.error('Sitemap blog fetch error:', error);
   }
 
   // Published menu pages (public restaurant menus).

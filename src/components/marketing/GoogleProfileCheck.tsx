@@ -239,7 +239,11 @@ export default function GoogleProfileCheck({ locale }: { locale: ProfileCheckLoc
           </button>
         </form>
 
-        <div aria-live="polite" className="grid gap-4 empty:hidden">
+        {/* Read aloud: this line is always on the page, only its text changes. */}
+        <p className="sr-only" role="status">
+          {phase === 'checking' ? copy.checking : results.length > 0 && phase === 'results' ? copy.resultsTitle(results.length) : ''}
+        </p>
+        <div className="grid gap-4 empty:hidden">
           {error ? (
             <p role="alert" className="rt-error">
               <AlertCircle size={16} aria-hidden="true" />
@@ -289,7 +293,6 @@ export default function GoogleProfileCheck({ locale }: { locale: ProfileCheckLoc
               </ul>
             </>
           ) : null}
-          {phase === 'checking' ? <p className="sr-only">{copy.checking}</p> : null}
         </div>
       </div>
 

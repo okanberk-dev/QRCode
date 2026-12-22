@@ -106,7 +106,7 @@ export async function generateMetadata({
       creator: '@buaze',
     },
     icons: siteIcons(s.faviconUrl),
-    manifest: '/site.webmanifest',
+    manifest: '/site.webmanifest?v=5',
     ...APP_METADATA,
   };
 }

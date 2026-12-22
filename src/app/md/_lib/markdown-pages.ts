@@ -64,13 +64,13 @@ async function helpCopy(locale: MarkdownLocale, slug: string): Promise<MarkdownC
   };
 }
 
+/**
+ * A database error is thrown on purpose: Next.js then keeps serving the last
+ * good copy and tries again shortly, while a returned 404 would be cached.
+ */
 export async function loadMarkdownCopy(locale: string, section: string, slug: string): Promise<MarkdownCopy | null> {
   if ((locale !== 'tr' && locale !== 'en') || slug.length > 160 || !SLUG_RE.test(slug)) return null;
-  try {
-    if (section === 'blog') return await blogCopy(locale, slug);
-    if (section === 'help') return await helpCopy(locale, slug);
-  } catch (err) {
-    console.error('[markdown-copy] read failed', { section, locale, error: (err as Error).message });
-  }
+  if (section === 'blog') return blogCopy(locale, slug);
+  if (section === 'help') return helpCopy(locale, slug);
   return null;
 }

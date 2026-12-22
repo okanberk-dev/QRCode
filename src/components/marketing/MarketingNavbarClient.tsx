@@ -156,7 +156,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
       id: 'product',
       label: isTr ? 'Ürün' : 'Product',
       cards: [
-        { href: `${base}/features/review-management`, img: photo('yorum-telefon'), title: isTr ? 'Yorum yönetimi' : 'Review management' },
+        { href: `${base}/features/review-management`, img: photo('yorum-telefon', true), title: isTr ? 'Yorum yönetimi' : 'Review management' },
         { href: `${base}/features/loyalty`, img: photo('sadakat-karti', true), title: isTr ? 'Sadakat kartı' : 'Loyalty card' },
       ],
       groups: [
@@ -246,7 +246,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
 
   const pricingHref = `${base}/pricing`;
   const contactHref = `${base}/contact`;
-  const signInLabel = isTr ? 'Giriş Yap' : 'Sign in';
+  const signInLabel = isTr ? 'Giriş yap' : 'Sign in';
   const trialLabel = isTr ? 'Ücretsiz deneyin' : 'Start free trial';
 
   const ctas = isLoggedIn ? (

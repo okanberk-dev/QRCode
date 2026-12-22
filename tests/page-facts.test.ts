@@ -21,10 +21,13 @@ const LOCALES = ['tr', 'en'] as const;
 const names = Object.keys(SITE_IMAGES) as SiteImageName[];
 const file = (src: string) => path.join(ROOT, 'public', src);
 
-test('every public page has a change date', () => {
+const legalSlugs = new Set(LEGAL_PUBLIC_PAGES.flatMap((page) => [page.slug.tr, page.slug.en]));
+
+test('every marketing page has a change date; legal texts take theirs from the database', () => {
   for (const route of PUBLIC_ROUTES) {
     const date = (PAGE_DATES as Record<string, string>)[route];
-    assert.match(date ?? '', /^\d{4}-\d{2}-\d{2}$/, `no date for "/${route}": run scripts/generate-page-facts.mjs`);
+    if (legalSlugs.has(route)) assert.equal(date, undefined, `a legal page with a git date: "/${route}"`);
+    else assert.match(date ?? '', /^\d{4}-\d{2}-\d{2}$/, `no date for "/${route}": run scripts/generate-page-facts.mjs`);
   }
 });
 
@@ -65,9 +68,8 @@ test('share pictures and their list match in both languages', () => {
 });
 
 test('every page except the legal texts has its own share picture', () => {
-  const legal = new Set(LEGAL_PUBLIC_PAGES.flatMap((page) => [page.slug.tr, page.slug.en]));
   for (const route of PUBLIC_ROUTES) {
-    if (legal.has(route)) continue;
+    if (legalSlugs.has(route)) continue;
     const key = route.replace(/\//g, '-') || 'home';
     assert.ok(OG_IMAGES.includes(key), `no share picture for "/${route}"`);
   }

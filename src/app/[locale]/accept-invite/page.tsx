@@ -220,8 +220,24 @@ function AcceptInviteInner() {
     }
   };
 
+  // Read aloud when a step replaces the one before it: the region stays on the
+  // page, only its text changes.
+  const stepNote =
+    step === "account"
+      ? isTr
+        ? "Son adım: hesabınızı oluşturun."
+        : "Last step: create your account."
+      : step === "success"
+        ? isTr
+          ? "Ekibe katıldınız. Paneliniz açılıyor."
+          : "You joined the team. Your panel is opening."
+        : "";
+
   const frame = (children: ReactNode) => (
     <AuthSplit logo={<AuthLogo locale={locale} />} aside={<AuthPhotoPanel photo={authPhoto(locale)} />}>
+      <p className="sr-only" role="status">
+        {stepNote}
+      </p>
       {children}
     </AuthSplit>
   );
@@ -319,7 +335,7 @@ function AcceptInviteInner() {
 
   if (step === "success") {
     return frame(
-      <div aria-live="polite">
+      <div>
         <AuthTitle
           title={
             isTr
@@ -362,6 +378,17 @@ function AcceptInviteInner() {
             {isTr ? "Davet edilen adres: " : "Invited address: "}
             <strong className="break-all font-semibold text-[#0A0A0A]">{inviteOk.email}</strong>
           </p>
+          {/* Password managers save the new password under this address. */}
+          <input
+            type="email"
+            name="username"
+            autoComplete="username"
+            value={inviteOk.email}
+            readOnly
+            tabIndex={-1}
+            aria-hidden="true"
+            className="sr-only"
+          />
           <div>
             <label htmlFor="acc-name" className={LABEL}>
               {isTr ? "Ad soyad" : "Full name"}
@@ -470,8 +497,15 @@ function AcceptInviteInner() {
 }
 
 export default function AcceptInvitePage() {
+  const { locale } = useParams<{ locale: string }>();
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-white" />}>
+    <Suspense
+      fallback={
+        <p className="min-h-dvh bg-white p-5 text-[16px] text-[#525252] sm:p-10" role="status">
+          {locale === "en" ? "Loading…" : "Yükleniyor…"}
+        </p>
+      }
+    >
       <AcceptInviteInner />
     </Suspense>
   );

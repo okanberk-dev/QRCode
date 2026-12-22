@@ -212,6 +212,13 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
   }, [showCustomize, closeSettings]);
 
   const cardVisible = visible && !inPanel;
+  // The chat button sits in the same corner and steps aside while the card is open.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute('data-cookie-card', mounted && cardVisible);
+    return () => root.removeAttribute('data-cookie-card');
+  }, [mounted, cardVisible]);
+
   if (!mounted || (!cardVisible && !showCustomize)) return null;
 
   const acceptAll = () => {
@@ -249,7 +256,9 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
         <div
           role="region"
           aria-labelledby="cookie-banner-title"
-          className="fixed bottom-3 left-3 right-3 z-[100] sm:bottom-6 sm:left-6 sm:right-auto sm:w-[420px]"
+          // On the right from `sm` up: the forms people come for (home page,
+          // sign-in, sign-up) are on the left.
+          className="fixed bottom-3 left-3 right-3 z-[100] sm:bottom-6 sm:left-auto sm:right-6 sm:w-[420px]"
           style={{
             paddingBottom: 'env(safe-area-inset-bottom)',
             animation: 'bz-cookie-card-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1)',
@@ -262,15 +271,16 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
             <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">
               {isTr ? (
                 <>
-                  Sitenin çalışması için zorunlu çerezleri kullanırız. Ziyaret istatistikleri yalnızca onay verirseniz
-                  toplanır.{' '}
+                  Sitenin çalışması için zorunlu çerezleri kullanırız. Ziyaret istatistikleri ile pazarlama ve kişiselleştirme
+                  çerezleri yalnızca onay verirseniz çalışır.{' '}
                   <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
                     Çerez politikası
                   </Link>
                 </>
               ) : (
                 <>
-                  We use essential cookies to run the site. Visit statistics are only collected if you allow them.{' '}
+                  We use essential cookies to run the site. Visit statistics, marketing and personalization cookies only run if
+                  you allow them.{' '}
                   <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
                     Cookie policy
                   </Link>
@@ -322,7 +332,10 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
                 <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">
                   {isTr
                     ? 'Kararınızı dilediğiniz zaman sitenin altındaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz.'
-                    : 'You can change this at any time from the “Cookie preferences” link at the bottom of the site.'}
+                    : 'You can change this at any time from the “Cookie preferences” link at the bottom of the site.'}{' '}
+                  <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
+                    {isTr ? 'Çerez politikası' : 'Cookie policy'}
+                  </Link>
                 </p>
               </div>
               <button

@@ -18,7 +18,7 @@ export async function buildBaseMetadata(): Promise<Metadata> {
     },
     description: s.descriptionTr,
     icons: siteIcons(s.faviconUrl),
-    manifest: '/site.webmanifest',
+    manifest: '/site.webmanifest?v=5',
     openGraph: {
       type: 'website',
       siteName: 'Buaze',

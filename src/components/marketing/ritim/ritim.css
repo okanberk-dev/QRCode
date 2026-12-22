@@ -855,7 +855,9 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-note { font-size: 15px; line-height: 23px; color: var(--rt-ink-700); }
 
   /* Uzun metin (hukuki metinler, blog, yardım makaleleri) */
-  .rt-prose { font-size: 18px; line-height: 30px; color: var(--rt-ink-900); }
+  .rt-prose { font-size: 18px; line-height: 30px; color: var(--rt-ink-900); overflow-wrap: break-word; }
+  /* Long web addresses would otherwise widen the page on phones. */
+  .rt-prose a, .rt-prose code { overflow-wrap: anywhere; }
   .rt-prose > * + * { margin-top: 20px; }
   .rt-prose h2 { font-size: 30px; line-height: 36px; margin-top: 56px; letter-spacing: -0.02em; }
   .rt-prose h3 { font-size: var(--rt-fs-h4); line-height: var(--rt-lh-h4); margin-top: 36px; }

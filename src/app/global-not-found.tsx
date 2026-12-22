@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: 'Sayfa bulunamadı · Buaze',
   robots: { index: false, follow: true },
   icons: siteIcons(null),
-  manifest: '/site.webmanifest',
+  manifest: '/site.webmanifest?v=5',
   ...APP_METADATA,
 };
 
