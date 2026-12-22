@@ -1,25 +1,33 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
-import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
-import type { Locale } from '@/lib/translations';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
-import FaqAccordion, { type FaqItem } from '@/components/marketing/FaqAccordion';
+import FaqList from '@/components/marketing/commercial/FaqList';
+import { PageHead } from '@/components/marketing/ritim/blocks';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
+import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
+import type { Locale } from '@/lib/translations';
 
 /**
  * /faq — grouped questions about the product as it works today. Every answer
  * is checked against the code (review flow with the owner's 4★/5★ threshold,
  * link-only platforms, TL card payments + 14-day trial, team roles, KVKK). The
- * FAQPage JSON-LD is built from the same arrays as the visible accordion.
+ * FAQPage JSON-LD is built from the same arrays as the visible questions.
  * Static: no headers()/cookies()/searchParams (CLAUDE.md §35.12.3).
  */
 
 export const revalidate = 3600;
 
 type Lang = 'tr' | 'en';
+
+interface FaqItem {
+  q: string;
+  /** Plain text: the same string goes into the FAQPage JSON-LD. */
+  a: string;
+  /** Navigation under the answer, not part of it. */
+  links?: ReadonlyArray<{ href: string; label: string }>;
+}
 
 interface FaqGroup {
   id: string;
@@ -79,7 +87,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Kurulum nasıl yapılır?',
-            a: "Kayıttan sonra 5 adımlı kurulum sihirbazında işletme bilgilerinizi, sektörünüzü, konumunuzu ve platformlarınızı girer, ilk QR kodunuzu oluşturursunuz. Google'daki işletmenizi panelde adıyla arayıp seçtiğinizde Buaze resmi Google yorum bağlantınızı oluşturur. Teknik bilgi gerekmez.",
+            a: "Kurulum üç kısa adımdır: işletmenizi Google'da adıyla bulup seçersiniz (kaydınız yoksa elle yazarsınız), sektörünüzü onaylarsınız ve ilk QR kodunuz hazır olur. Google kaydınızı seçtiğinizde Buaze resmi yorum bağlantınızı da oluşturur; ilk QR kodunuz PDF ve PNG olarak e-postanıza gelir. Teknik bilgi gerekmez.",
           },
           {
             q: 'Hangi cihazlarda çalışır?',
@@ -87,7 +95,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'QR kodlarını nasıl oluştururum?',
-            a: 'Panelden istediğiniz kadar QR kodu oluşturabilirsiniz. İsterseniz masa veya oda etiketi ekler, açılacak platformu sabitler, 6 hazır renkten birini ya da marka renginizi seçersiniz. QR kodunu PNG olarak indirebilir veya PDF olarak yazdırabilirsiniz. QR kodu sizin Buaze sayfanızı açtığı için yorum bağlantılarınızı sonradan değiştirdiğinizde yeniden basmanız gerekmez.',
+            a: 'Panelden istediğiniz kadar QR kodu oluşturabilirsiniz. İsterseniz masa veya oda etiketi ekler, açılacak platformu sabitler, 6 hazır renkten birini ya da marka renginizi seçersiniz. QR kodunu PNG olarak indirir ya da masa üçgeni, masa kartı, çıkartma ve adisyon kartı olarak yazdırırsınız. QR kodu sizin Buaze sayfanızı açtığı için yorum bağlantılarınızı sonradan değiştirdiğinizde yeniden basmanız gerekmez.',
           },
           {
             q: 'Buaze hangi dillerde kullanılabilir?',
@@ -101,7 +109,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Düşük puanlı geri bildirimlerden nasıl haberdar olurum?',
-            a: '1–3 yıldızlık her yeni geri bildirimde e-posta uyarısı alırsınız; panelde de bildirim görünür. Her pazartesi haftalık özet e-postası gelir. İki e-postayı da ayarlardan kapatabilirsiniz.',
+            a: '1–3 yıldızlık her yeni geri bildirimde e-posta uyarısı, isterseniz telefon bildirimi alırsınız; panelde de bildirim görünür. Her pazartesi haftalık özet e-postası gelir. İki e-postayı da ayarlardan kapatabilirsiniz.',
           },
           {
             q: 'Pulse AI yanıtları kendisi gönderir mi?',
@@ -212,7 +220,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'How does setup work?',
-          a: 'After you sign up, a 5-step setup wizard takes you through your business details, sector, location and platforms, and you create your first QR code. When you search for your business on Google by name in the panel and select it, Buaze creates your official Google review link. No technical skills are needed.',
+          a: 'Setup is three short steps: find your business on Google by name and pick it (or type it in if it has no listing), confirm your industry, and your first QR code is ready. Picking your Google listing also creates your official review link, and the first QR code arrives by e-mail as PDF and PNG. No technical skills are needed.',
         },
         {
           q: 'Which devices does it work on?',
@@ -220,7 +228,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How do I create QR codes?',
-          a: "You can create as many QR codes as you need in the panel. Optionally add a table or room label, pin the platform that opens, and pick one of 6 preset colours or your brand colour. Download the QR code as a PNG or print it to PDF. Because the QR code opens your Buaze page, you don't need to reprint it when you change your review links later.",
+          a: "You can create as many QR codes as you need in the panel. Optionally add a table or room label, pin the platform that opens, and pick one of 6 preset colours or your brand colour. Download the QR code as a PNG, or print it as a table tent, table card, sticker or bill card. Because the QR code opens your Buaze page, you don't need to reprint it when you change your review links later.",
         },
         {
           q: 'Which languages does Buaze support?',
@@ -234,7 +242,7 @@ function buildGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'How do I hear about low ratings?',
-          a: 'Every new piece of 1–3 star feedback triggers an e-mail alert and a notification in the panel. A weekly summary e-mail arrives every Monday. You can switch off both e-mails in settings.',
+          a: 'Every new piece of 1–3 star feedback triggers an e-mail alert, a phone notification if you turn it on and a notification in the panel. A weekly summary e-mail arrives every Monday. You can switch off both e-mails in settings.',
         },
         {
           q: 'Does Pulse AI send replies on its own?',
@@ -312,187 +320,115 @@ function buildGroups(lang: Lang): FaqGroup[] {
 
 const PAGE_COPY = {
   tr: {
-    eyebrow: 'SSS',
-    h1: 'Sık sorulan sorular',
+    crumb: 'Sık sorulan sorular',
+    h1: 'Buaze hakkında sık sorulan sorular',
     lead: 'Yorum akışı, kurulum, fiyatlar, ekip ve veriler hakkında en sık sorulan soruların yanıtları.',
     topicsLabel: 'Konular',
     ctaTitle: 'Yanıtını bulamadığınız bir soru mu var?',
     ctaBody: `${SUPPORT_EMAIL} adresine yazın ya da iletişim formunu kullanın. ${SUPPORT_HOURS.tr}`,
     ctaPrimary: 'İletişime geçin',
     ctaSecondary: 'Yardım merkezi',
-    home: 'Ana sayfa',
   },
   en: {
-    eyebrow: 'FAQ',
-    h1: 'Frequently asked questions',
+    crumb: 'FAQ',
+    h1: 'Frequently asked questions about Buaze',
     lead: 'Answers to the most common questions about the review flow, setup, pricing, teams and data.',
     topicsLabel: 'Topics',
     ctaTitle: "Didn't find your answer?",
     ctaBody: `Write to ${SUPPORT_EMAIL} or use the contact form. ${SUPPORT_HOURS.en}`,
     ctaPrimary: 'Contact us',
     ctaSecondary: 'Help center',
-    home: 'Home',
   },
 } as const;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const lang: Lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  const ogImage = lang === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/faq`,
-      languages: { tr: '/tr/faq', en: '/en/faq', 'x-default': '/tr/faq' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/faq`,
-      title,
-      description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const lang: Lang = (await params).locale === 'en' ? 'en' : 'tr';
+  return buildPageMetadata({ locale: lang, path: '/faq', ...META[lang] });
 }
 
-export default async function FaqPage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale } = await params;
-  const lang: Lang = locale === 'en' ? 'en' : 'tr';
+export default async function FaqPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const lang: Lang = (await params).locale === 'en' ? 'en' : 'tr';
   const copy = PAGE_COPY[lang];
   const groups = buildGroups(lang);
-  const pageUrl = `${SITE_URL}/${lang}/faq`;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'FAQPage',
-        '@id': `${pageUrl}#faq`,
-        url: pageUrl,
-        name: copy.h1,
-        inLanguage: lang === 'tr' ? 'tr-TR' : 'en-US',
-        mainEntity: groups.flatMap((group) =>
-          group.items.map((item) => ({
-            '@type': 'Question',
-            name: item.q,
-            acceptedAnswer: { '@type': 'Answer', text: item.a },
-          })),
-        ),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.home, item: `${SITE_URL}/${lang}` },
-          { '@type': 'ListItem', position: 2, name: copy.h1, item: pageUrl },
-        ],
-      },
-    ],
-  };
+  const jsonLd = buildPageGraph({
+    locale: lang,
+    path: '/faq',
+    name: copy.h1,
+    description: META[lang].description,
+    crumbs: [{ name: copy.crumb }],
+    faqs: groups.flatMap((group) => group.items),
+  });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
-      <MarketingNavbar locale={locale} />
+      <MarketingNavbar locale={lang} />
       <main id="main-content">
-        {/* Hero + topic links */}
-        <section aria-labelledby="faq-title" className="pt-[60px] pb-10 sm:pt-20 sm:pb-14">
-          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-10">
-            <div className="max-w-[720px]">
-              <p className="pulse-eyebrow text-[#737373]">{copy.eyebrow}</p>
-              <h1
-                id="faq-title"
-                className="mt-4 text-balance text-[38px] leading-[1.02] tracking-[-0.035em] text-[#0A0A0A] sm:text-[56px] md:text-[52px] lg:text-[64px]"
-              >
-                {copy.h1}
-              </h1>
-              <p className="mt-5 max-w-[640px] text-pretty text-[16px] leading-[1.6] text-[#525252] sm:text-[18px]">
-                {copy.lead}
-              </p>
-            </div>
-            <nav aria-label={copy.topicsLabel} className="mt-8">
-              <ul className="flex flex-wrap gap-2">
-                {groups.map((group) => (
-                  <li key={group.id}>
-                    <a
-                      href={`#${group.id}`}
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-[#EDEDED] bg-white px-4 text-[14px] font-medium text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-                    >
-                      {group.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        </section>
+        <PageHead locale={lang} crumbs={[{ label: copy.crumb }]} title={copy.h1} lead={copy.lead} titleId="faq-title">
+          <nav aria-label={copy.topicsLabel}>
+            <ul className="flex flex-wrap gap-x-8 gap-y-3">
+              {groups.map((group) => (
+                <li key={group.id}>
+                  <a href={`#${group.id}`} className="rt-link-arrow">
+                    {group.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </PageHead>
 
-        {/* Question groups */}
-        <div className="bg-[#FAFAFA] py-[60px] sm:py-24">
-          <div className="mx-auto w-full max-w-[1200px] space-y-6 px-5 sm:space-y-8 sm:px-10">
-            {groups.map((group, gi) => (
-              <section
-                key={group.id}
-                id={group.id}
-                aria-labelledby={`${group.id}-title`}
-                className="scroll-mt-24 rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12"
-              >
-                <h2
-                  id={`${group.id}-title`}
-                  className="text-balance text-[24px] leading-[1.15] text-[#0A0A0A] sm:text-[28px]"
-                >
-                  {group.title}
-                </h2>
-                <div className="mt-2 lg:mt-[-22px]">
-                  <FaqAccordion faqs={group.items} defaultOpen={gi === 0 ? [0] : []} headingLevel={3} />
-                </div>
-              </section>
-            ))}
-          </div>
+        <div className="rt-container grid gap-[72px] pb-[72px] lg:gap-[104px] lg:pb-[104px]">
+          {groups.map((group) => (
+            <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="rt-faq">
+              <h2 id={`${group.id}-title`} className="rt-t-h2">
+                {group.title}
+              </h2>
+              <FaqList
+                idPrefix={group.id}
+                items={group.items.map((item) => ({
+                  q: item.q,
+                  a: (
+                    <>
+                      {item.a}
+                      {item.links?.map((link) => (
+                        <span key={link.href} className="mt-3 block">
+                          <Link href={link.href} className="rt-link-arrow">
+                            {link.label}
+                          </Link>
+                        </span>
+                      ))}
+                    </>
+                  ),
+                }))}
+              />
+            </section>
+          ))}
         </div>
 
-        {/* Contact CTA */}
-        <section aria-labelledby="faq-cta-title" className="py-[60px] sm:py-24">
-          <div className="mx-auto w-full max-w-[880px] px-5 text-center sm:px-10">
-            <h2
-              id="faq-cta-title"
-              className="text-balance text-[28px] leading-[1.08] text-[#0A0A0A] sm:text-[40px]"
-            >
-              {copy.ctaTitle}
-            </h2>
-            <p className="mx-auto mt-5 max-w-[640px] text-pretty text-[16px] leading-[1.6] text-[#525252] sm:text-[18px]">
-              {copy.ctaBody}
-            </p>
-            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-              <Link
-                href={`/${lang}/contact`}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#0A0A0A] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#1A1A1A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-              >
-                {copy.ctaPrimary}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                href={`/${lang}/help`}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[#D4D4D4] px-6 text-[15px] font-semibold text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-              >
-                {copy.ctaSecondary}
-              </Link>
+        <section aria-labelledby="faq-cta-title" className="pb-[72px] lg:pb-[112px]">
+          <div className="rt-container">
+            <div className="rt-cta-panel">
+              <h2 id="faq-cta-title" className="rt-t-h1">
+                {copy.ctaTitle}
+              </h2>
+              <div className="rt-cta-panel__right">
+                <p style={{ color: 'rgba(255,255,255,.82)' }}>{copy.ctaBody}</p>
+                <div className="rt-btn-group">
+                  <Link href={`/${lang}/contact`} className="rt-btn rt-btn--primary">
+                    {copy.ctaPrimary}
+                  </Link>
+                  <Link href={`/${lang}/help`} className="rt-btn rt-btn--ghost-white">
+                    {copy.ctaSecondary}
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>
       </main>
-      <MarketingFooter locale={locale} />
+      <MarketingFooter locale={lang} />
     </div>
   );
 }

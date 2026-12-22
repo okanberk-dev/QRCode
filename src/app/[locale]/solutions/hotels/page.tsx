@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { BellRing, Mail, UsersRound, UtensilsCrossed } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusHotel } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "hospitality" drives the
@@ -21,7 +19,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Oteller için oda, restoran ve resepsiyon QR kodu: misafir puan verir, eşiğin altında önce size yazabilir. Google, Tripadvisor ve Booking.com bağlantıları.',
     },
-    eyebrow: 'Oteller',
     h1: 'Oteller için QR kodlu misafir geri bildirim sistemi',
     lead:
       'Oda, restoran ve resepsiyondaki QR kodlarla misafir görüşünü konaklama sırasında iletir. Eşik ve üzerindeki puanlarda Google veya Tripadvisor gibi seçtiğiniz platformun yorum sayfası açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
@@ -77,25 +74,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Otel panelinde işinize yarayanlar',
       items: [
         {
-          icon: Mail,
           title: 'Şikâyet doğru ekibe gider',
           body:
             '1–3 yıldızlık geri bildirimde oda veya alan etiketi, puan ve yorum anında e-postayla gelir; bildirimi açan ekip üyelerinin telefonuna da düşer. Misafir e-posta bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
         },
         {
-          icon: UtensilsCrossed,
           title: 'Restoran ve oda servisi için QR Menü',
           body:
             'Otel restoranınızın ya da oda servisinizin menüsünü QR Menü ile yayınlayabilirsiniz; hazır menü tasarımı, 12 rozet ve 12 alerjen etiketi hazır. Menü tek dilde yayımlanır ve sipariş almaz.',
         },
         {
-          icon: UsersRound,
           title: 'Ekip ve erişim',
           body:
             'Ön büro ve misafir ilişkileri ekibini e-postayla davet edin; yönetici, personel veya görüntüleyici rolü verip hangi otellere erişeceklerini seçin. Etkinlik günlüğünde kimin neyi değiştirdiğini görürsünüz.',
         },
         {
-          icon: BellRing,
           title: 'Haftalık özet ve puan düşüşü uyarısı',
           body:
             'Geri bildirim gelen haftalarda her pazartesi geçen haftanın özetini e-postayla alırsınız. Son 7 günün ortalama puanı, ondan önceki üç haftanın ortalamasından en az 0,5 yıldız düşükse (her iki dönemde en az 5 geri bildirimle) ayrıca uyarı e-postası gelir.',
@@ -173,7 +166,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Hotel room, restaurant and reception QR codes: guests rate the stay and can write to you first below your threshold. Google, Tripadvisor and Booking.com links.',
     },
-    eyebrow: 'Hotels',
     h1: 'QR guest feedback system for hotels',
     lead:
       'With QR codes in rooms, the restaurant and reception, guests share their views during their stay. At or above your threshold, the review page of your chosen platform, such as Google or Tripadvisor, opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
@@ -229,25 +221,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a hotel',
       items: [
         {
-          icon: Mail,
           title: 'Complaints reach the right team',
           body:
             'For every 1–3★ piece of feedback, the room or area label, rating and comment arrive by e-mail at once, and on the phones of team members who turned notifications on. If the guest left an e-mail address, you reply by e-mail.',
         },
         {
-          icon: UtensilsCrossed,
           title: 'QR Menu for the restaurant and room service',
           body:
             'Publish your hotel restaurant’s or room service menu with QR Menu; a ready-made menu design, 12 badges and 12 allergen labels are ready to use. The menu is published in one language and doesn’t take orders.',
         },
         {
-          icon: UsersRound,
           title: 'Team and access',
           body:
             'Invite your front office and guest relations team by e-mail, give them a manager, staff or viewer role and choose which hotels they can access. The activity log shows who changed what.',
         },
         {
-          icon: BellRing,
           title: 'Weekly summary and rating-drop alert',
           body:
             'In weeks with feedback, you receive a summary of the past week by e-mail every Monday. If the last 7 days’ average rating is at least 0.5 stars below the average of the three weeks before (with at least 5 pieces of feedback in each period), you also get an alert e-mail.',
@@ -335,7 +323,6 @@ export default async function HotelsSolutionPage({ params }: { params: Promise<{
       slug={SLUG}
       sector="hospitality"
       content={CONTENT[locale]}
-      illustration={<IllusHotel />}
       scene={{ figure: 'qr-flow', sample: 'hotel' }}
     />
   );

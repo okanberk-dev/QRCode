@@ -10,19 +10,9 @@
  * The former `api-webhook` category was removed (2026-11): Buaze has no
  * customer API or webhooks. Its URLs need a 301 to /{locale}/help.
  *
- * `icon` is a key, not a component, so this module stays free of React and
- * can be imported anywhere (sitemap, API routes). Pages map it to a
- * lucide-react icon.
+ * This module is free of React and can be imported anywhere (sitemap, API
+ * routes).
  */
-
-export type HelpCategoryIcon =
-  | 'getting-started'
-  | 'qr'
-  | 'reviews'
-  | 'links'
-  | 'team'
-  | 'billing'
-  | 'security';
 
 interface HelpCategoryCopy {
   /** Visible name (sentence case). */
@@ -37,7 +27,6 @@ interface HelpCategoryCopy {
 
 export interface HelpCategoryMeta {
   slug: string;
-  icon: HelpCategoryIcon;
   tr: HelpCategoryCopy;
   en: HelpCategoryCopy;
 }
@@ -45,7 +34,6 @@ export interface HelpCategoryMeta {
 export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   {
     slug: 'getting-started',
-    icon: 'getting-started',
     tr: {
       title: 'Başlarken',
       desc: 'Hesap açma, ilk işletme, panelin sayfaları ve ilk denemeler.',
@@ -63,7 +51,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'qr-codes',
-    icon: 'qr',
     tr: {
       title: 'QR kodları',
       desc: 'QR oluşturma, masa etiketi, platform seçimi, yerleşim ve baskı.',
@@ -81,7 +68,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'review-management',
-    icon: 'reviews',
     tr: {
       title: 'Yorum yönetimi',
       desc: 'Gelen kutusu, e-postayla yanıt, Pulse AI taslakları, bildirimler ve dışa aktarma.',
@@ -99,7 +85,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'integrations',
-    icon: 'links',
     tr: {
       title: 'Platform bağlantıları',
       desc: 'Google ve diğer 9 platformun yorum bağlantılarını ekleme, eşik ve kontrol.',
@@ -117,7 +102,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'team-roles',
-    icon: 'team',
     tr: {
       title: 'Ekip ve roller',
       desc: 'Davet, yönetici, personel ve görüntüleyici rolleri, birden çok işletme.',
@@ -135,7 +119,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'billing',
-    icon: 'billing',
     tr: {
       title: 'Faturalandırma',
       desc: '14 günlük deneme, paketler, kartla ödeme ve faturalar.',
@@ -153,7 +136,6 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
   },
   {
     slug: 'security-kvkk',
-    icon: 'security',
     tr: {
       title: 'Güvenlik ve KVKK',
       desc: 'Onaylar, veri saklama, dışa aktarma, oturumlar ve hesap güvenliği.',

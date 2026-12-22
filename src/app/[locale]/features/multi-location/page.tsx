@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowLeftRight, FileChartColumn, Gift, Link2, Table2, UsersRound } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { SELF_SERVE_MAX_BUSINESSES, businessLimitsSentence } from '@/lib/plan-catalog';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { BranchesMock } from '../_components/mocks';
 
 // /features/multi-location — several businesses in one account. Facts from
 // src/components/dashboard/BusinessSwitcher.tsx (search from 5 businesses,
@@ -52,14 +50,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Çok şubeli işletmeler',
       title: 'Çok şubeli işletmeler için tek panel',
       lead: 'Şubeler arasında tek tıkla geçin, hangi şubenin ilgi beklediğini işletmeler tablosunda görün, dönem raporunu PDF olarak paylaşın. Ekibinize yalnızca kendi şubelerini açın.',
       secondary: { href: `${base}/pricing`, label: 'Paketleri karşılaştırın' },
-      mockCaption:
-        'Örnek ekran: işletmeler tablosu; her şubenin yorum sayısı, puanı, bekleyen düşük puanları ve bağlantı durumu görünüyor.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Çok şubeli işletmede yorum yönetimi nasıl işler?',
         paragraphs: [
           'Her şubenin kendi QR kodu, kendi yorum platformu bağlantıları ve kendi gelen kutusu vardır; ama hepsi aynı hesaptadır. Panelin üstündeki işletme seçiciyle aralarında geçersiniz; açık olan sayfa yeni şubeyle yeniden yüklenir.',
@@ -69,44 +63,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: businessLimitsSentence('tr'),
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Şubeleri yönetmek için neler var',
         lead: 'Her şube ayrı izlenir, hepsi aynı yerden yönetilir.',
         items: [
           {
-            icon: ArrowLeftRight,
             title: 'İşletme seçici',
             body: 'Panelin her sayfasında şubeler arasında geçin. Beş şubeden sonra arama, altı şubeden sonra son kullanılanlar listesi açılır.',
           },
           {
-            icon: Table2,
             title: 'İşletmeler tablosu',
             body: 'Her şubenin son 30 gündeki yorum sayısı, ortalama puanı, bekleyen düşük puanları, platform bağlantı durumu ve son yorumu yan yana. Sütunlara göre sıralayın, tek tıkla o şubenin paneline geçin.',
           },
           {
-            icon: FileChartColumn,
             title: 'Şube raporu',
             body: 'Son 7, 30 ya da 90 gün için her şubenin yorum sayısı, puanı ve değişimi, düşük puan ve yanıt oranı, QR okutmaları, platform yönlendirmeleri ve bozuk bağlantıları. Yazdırın ya da PDF olarak kaydedin.',
           },
           {
-            icon: Link2,
             title: 'Tüm platform bağlantıları',
             body: 'Hangi şubenin hangi yorum platformunda bağlantısı olduğunu ve hangilerinde sorun çıktığını tek tabloda görün. Instagram, Facebook veya WhatsApp bağlantısını diğer şubelere tek seferde uygulayın.',
           },
           {
-            icon: UsersRound,
             title: 'Şubeye göre ekip yetkisi',
             body: 'Ekip arkadaşlarınızı yönetici, personel veya görüntüleyici rolüyle davet edin ve hangi şubeleri göreceklerini seçin. Şube müdürü yalnızca kendi şubesini yönetir.',
           },
           {
-            icon: Gift,
             title: 'Şubelerde tek sadakat kartı',
             body: 'Sadakat kartını ana işletmede kurun, diğer şubeleri bağlayın. Müşteri aynı kartla her şubede damga ya da puan kazanır; işlem hangi şubede yapıldıysa o şube kayda geçer.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Şubelerinizi dört adımda bağlayın',
         items: [
           {
@@ -128,7 +114,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Çok şubeli kullanım bir bakışta',
         items: [
           { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'işletmeye kadar işletme başı fiyat; fazlası için Franchise görüşmesi' },
@@ -138,7 +123,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Hangi zincirler için uygun',
         lead: 'Şubeleri olan her işletme aynı yapıyı kullanır.',
         items: [
@@ -151,7 +135,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Çok şubeli kullanım hakkında sorular',
         items: [
           {
@@ -182,7 +165,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/pricing`, label: 'Paketleri görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Çok şubeli kullanımla birlikte çalışır',
         items: relatedFeatureLinks(['analytics-reports', 'platform-links', 'loyalty'], locale),
       },
@@ -191,14 +173,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Multi-location',
     title: 'One panel for all your locations',
     lead: 'Switch between locations in one click, see which one needs attention in the businesses table and share the period report as a PDF. Give your team access to their own locations only.',
     secondary: { href: `${base}/pricing`, label: 'Compare plans' },
-    mockCaption:
-      'Sample screen: the businesses table, with each location’s review count, rating, pending low ratings and link status.',
     definition: {
-      eyebrow: 'Definition',
       title: 'How does review management work across locations?',
       paragraphs: [
         'Each location has its own QR code, its own review-platform links and its own inbox, but they all live in one account. You switch between them with the business switcher at the top of the panel, and the page you are on reloads for the new location.',
@@ -208,44 +186,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: businessLimitsSentence('en'),
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What you get for running several locations',
       lead: 'Each location is tracked on its own and managed from the same place.',
       items: [
         {
-          icon: ArrowLeftRight,
           title: 'Business switcher',
           body: 'Switch locations on every page of the panel. From five locations on you can search, and from six a list of recently used ones appears.',
         },
         {
-          icon: Table2,
           title: 'Businesses table',
           body: 'Each location’s reviews in the last 30 days, average rating, pending low ratings, platform link status and latest review side by side. Sort by any column and jump to that location’s panel in one click.',
         },
         {
-          icon: FileChartColumn,
           title: 'Branch report',
           body: 'For the last 7, 30 or 90 days: each location’s review count, rating and change, low ratings and reply rate, QR scans, platform redirects and broken links. Print it or save it as a PDF.',
         },
         {
-          icon: Link2,
           title: 'All platform links',
           body: 'See in one table which location has a link on which review platform and where something is broken. Apply an Instagram, Facebook or WhatsApp link to your other locations in one go.',
         },
         {
-          icon: UsersRound,
           title: 'Team access per location',
           body: 'Invite teammates as managers, staff or viewers and choose which locations they see. A branch manager runs only their own branch.',
         },
         {
-          icon: Gift,
           title: 'One loyalty card for every location',
           body: 'Set up the loyalty card at the main business and link the other locations. Customers earn stamps or points with the same card everywhere, and each visit records the location where it happened.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Connect your locations in four steps',
       items: [
         {
@@ -267,7 +237,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Multi-location use at a glance',
       items: [
         { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'businesses at a per-business price; more: a Franchise meeting' },
@@ -277,7 +246,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Which chains it suits',
       lead: 'Every business with several locations uses the same setup.',
       items: [
@@ -290,7 +258,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about multi-location use',
       items: [
         {
@@ -321,7 +288,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/pricing`, label: 'See plans' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with multi-location use',
       items: relatedFeatureLinks(['analytics-reports', 'platform-links', 'loyalty'], locale),
     },
@@ -345,7 +311,6 @@ export default async function FeatureMultiLocationPage({ params }: { params: Pro
       planNote={{ minBusinesses: 2 }}
       copy={getCopy(locale)}
       scenes={[{ figure: 'branch-report' }, { figure: 'platform-links' }]}
-      mock={<BranchesMock locale={locale} />}
       schema={SCHEMA[locale]}
     />
   );

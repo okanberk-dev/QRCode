@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BarChart3, Gift, LayoutTemplate, ListChecks, QrCode, Smartphone } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { SurveyMock } from '../_components/mocks';
 
 // /features/surveys — QR surveys. Facts from src/lib/surveys.ts (5 question
 // types, up to 30 questions, 2–6 options for multiple choice; the layout is
@@ -47,14 +45,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Anketler',
       title: 'QR kodlu müşteri memnuniyeti anketleri',
       lead: 'Birkaç soruluk anketinizi hazırlayın, QR kod ya da bağlantıyla paylaşın; yanıtları panelde okuyun ve CSV olarak indirin.',
       secondary: { href: `${base}/features/review-management`, label: 'Yorum yönetimini inceleyin' },
-      mockCaption:
-        'Örnek ekran: dört soruluk bir anket; yıldız, 0–10 tavsiye, çoktan seçmeli ve uzun metin soruları ile QR kod ve bağlantı paylaşımı.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'QR anketi nedir?',
         paragraphs: [
           'QR anketi, müşterinin telefonuyla bir karekodu okutarak açtığı kısa bir soru formudur. Uygulama indirmek ya da hesap açmak gerekmez; anket tarayıcıda açılır.',
@@ -63,43 +57,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Anketlerde neler var',
         items: [
           {
-            icon: ListChecks,
             title: 'Beş soru tipi',
             body: 'Yıldız (1–5), 0–10 tavsiye, kısa metin, uzun metin ve çoktan seçmeli (tek yanıt). Bir ankete en fazla 30 soru ekleyebilir, her soruyu zorunlu ya da isteğe bağlı yapabilirsiniz.',
           },
           {
-            icon: LayoutTemplate,
             title: '8 hazır şablon',
             body: 'Genel memnuniyet, tek soruluk tavsiye ve hızlı puan şablonlarının yanında masa servisi, konaklama, randevu, hizmet ve mağaza deneyimi şablonları. Her şablonu düzenleyebilirsiniz.',
           },
           {
-            icon: QrCode,
             title: 'QR kod ve bağlantı',
             body: 'Her anketin kendi bağlantısı ve QR kodu olur. QR kodu PNG veya SVG olarak indirin, bağlantıyı web sitenizde ya da mesajlarınızda paylaşın.',
           },
           {
-            icon: Gift,
             title: 'İsteğe bağlı teşekkür kuponu',
             body: 'Anketi tamamlayan müşteriye teşekkür ekranında bir kupon kodu gösterebilirsiniz. Kupon yalnızca anketi tamamlayana gösterilir; herkese açık bir yorum karşılığında verilmez.',
           },
           {
-            icon: Smartphone,
             title: 'Telefona uygun, adım adım',
             body: 'Her soru telefonda kendi ekranında açılır ve ilerleme çubuğu kaç soru kaldığını gösterir. Yıldız, tavsiye ve çoktan seçmeli sorularda müşteri seçimini yapınca sonraki soruya geçilir.',
           },
           {
-            icon: BarChart3,
             title: 'Sonuçlar ve CSV',
             body: 'Yanıtları soru soru panelde inceleyin: yıldız ortalamasını, tavsiye sorusundan tavsiye skorunu ve seçeneklerin dağılımını görün, tüm yanıtları CSV olarak indirin.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Anketinizi dört adımda yayınlayın',
         items: [
           {
@@ -121,7 +107,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Anketler bir bakışta',
         items: [
           { value: '5', label: 'Soru tipi' },
@@ -131,7 +116,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Sektörünüze uygun şablonlar',
         lead: 'Hazır şablonların bir kısmı belirli işletme türleri için yazılmıştır.',
         items: [
@@ -143,7 +127,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Anketler hakkında sorular',
         items: [
           {
@@ -174,7 +157,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Anketlerle birlikte çalışır',
         items: relatedFeatureLinks(['review-management', 'analytics-reports', 'audit-center'], locale),
       },
@@ -183,14 +165,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Surveys',
     title: 'QR code customer satisfaction surveys',
     lead: 'Build a survey of a few questions, share it by QR code or link, then read the answers in the panel or export them as CSV.',
     secondary: { href: `${base}/features/review-management`, label: 'Explore review management' },
-    mockCaption:
-      'Sample screen: a four-question survey with star, 0–10 recommend, multiple-choice and long-text questions, plus QR code and link sharing.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is a QR survey?',
       paragraphs: [
         'A QR survey is a short form of questions that the customer opens by scanning a code with their phone. No app or account is needed; the survey opens in the browser.',
@@ -199,43 +177,35 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What surveys include',
       items: [
         {
-          icon: ListChecks,
           title: 'Five question types',
           body: 'Star (1–5), 0–10 recommend, short text, long text and multiple choice (one answer). Add up to 30 questions per survey and make each one required or optional.',
         },
         {
-          icon: LayoutTemplate,
           title: '8 ready templates',
           body: 'General satisfaction, a one-question recommend score and a quick star rating, plus templates for table service, hotel stays, appointments, services and the in-store experience. Every template can be edited.',
         },
         {
-          icon: QrCode,
           title: 'QR code and link',
           body: 'Every survey has its own link and QR code. Download the QR code as PNG or SVG and share the link on your website or in your messages.',
         },
         {
-          icon: Gift,
           title: 'Optional thank-you coupon',
           body: 'You can show a coupon code on the thank-you screen to customers who complete the survey. It is only shown to people who complete the survey, never given in exchange for a public review.',
         },
         {
-          icon: Smartphone,
           title: 'Made for phones, step by step',
           body: 'Each question opens on its own screen on the phone, and a progress bar shows how many are left. For star, recommend and multiple-choice questions, the survey moves on once the customer picks an answer.',
         },
         {
-          icon: BarChart3,
           title: 'Results and CSV',
           body: 'Review the answers question by question in the panel: the star average, the recommend score from the recommend question and how the options split. Export every answer as CSV.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Publish your survey in four steps',
       items: [
         {
@@ -257,7 +227,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Surveys at a glance',
       items: [
         { value: '5', label: 'Question types' },
@@ -267,7 +236,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Templates for your industry',
       lead: 'Some of the ready templates are written for particular kinds of business.',
       items: [
@@ -279,7 +247,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about surveys',
       items: [
         {
@@ -310,7 +277,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with surveys',
       items: relatedFeatureLinks(['review-management', 'analytics-reports', 'audit-center'], locale),
     },
@@ -333,7 +299,6 @@ export default async function SurveysPage({ params }: { params: Promise<{ locale
       slug={SLUG}
       planNote={{ module: 'surveys' }}
       copy={getCopy(locale)}
-      mock={<SurveyMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'survey' }, { figure: 'recommend-score' }]}
     />

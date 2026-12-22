@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BarChart3, Download, Palette, Printer, Tag, Workflow } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { QrStudioMock } from '../_components/mocks';
 
 // /features/qr-codes — the feedback QR codes made in the panel. Facts from
 // src/components/panel/qr/CreateQRWizard.tsx (3 steps: target → colour →
@@ -50,14 +48,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'QR kodları',
       title: 'QR kodla yorum toplayın, masaya ve platforma özel',
       lead: 'Panelde üç adımda QR kod oluşturun: hangi işletme ve masa için olduğunu, rengini ve müşterinin hangi yorum sayfasına gideceğini seçin. PNG olarak indirin ya da A5 PDF olarak yazdırın.',
       secondary: { href: `${base}/how-it-works`, label: 'Akışı adım adım görün' },
-      mockCaption:
-        'Örnek ekran: QR oluşturma sihirbazının önizleme adımı; masa etiketi, seçilen platform ve indirme düğmeleri görünüyor.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Geri bildirim QR kodu nedir?',
         paragraphs: [
           'Geri bildirim QR kodu, müşterinin telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
@@ -67,44 +61,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: 'Hesap açmadan statik bir QR kod da oluşturabilirsiniz; ücretsiz QR kod oluşturucunun kodları tek bir bağlantıyı açar ve okutmaları takip edilmez.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'QR kodlarında neler var',
         lead: 'Kodu nereye koyacağınıza ve müşteriyi nereye göndereceğinize siz karar verirsiniz.',
         items: [
           {
-            icon: Tag,
             title: 'Masa ve oda etiketi',
             body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket, o koddan gelen geri bildirimin yanında görünür; sorunun hangi masada olduğunu bilirsiniz.',
           },
           {
-            icon: Workflow,
             title: 'Varsayılan akış ya da tek platform',
             body: 'Kod varsayılan akışı açabilir ya da müşteriyi doğrudan seçtiğiniz platforma gönderebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Platform listesi, bağlantısını eklediğiniz platformlardan gelir.',
           },
           {
-            icon: Palette,
             title: 'Renk ve okunurluk kontrolü',
             body: 'Kodun koyu ve açık rengini markanıza göre seçin. Kontrast okutmayı zorlaştıracak kadar düşükse sihirbaz sizi uyarır.',
           },
           {
-            icon: Download,
             title: 'İndirme ve paylaşma',
             body: 'Kodu yüksek çözünürlüklü PNG ya da A5 PDF olarak alın; açtığı bağlantıyı kopyalayıp mesajla paylaşın, müşterinin göreceği sayfayı panelden açıp deneyin.',
           },
           {
-            icon: Printer,
             title: 'Masa kartı, çıkartma ve Wi-Fi',
             body: 'Aynı kodu masa üçgeni, A6 masa kartı, 6 cm çıkartma ya da adisyon kabı kartı olarak A4’e dizip yazdırın. İsterseniz yanına menü QR’ı ve misafirin ağa bağlanacağı Wi-Fi QR’ı eklenir; Wi-Fi puan vermeye bağlı değildir.',
           },
           {
-            icon: BarChart3,
             title: 'Hangi QR çalışıyor?',
             body: 'Her etiketin son 7, 30 ya da 90 gündeki okutma, puan ve puan verme oranı yan yana görünür. Hiç okutulmayan ya da düşük puan getiren nokta ayrıca belirtilir.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Üç adımda QR kod',
         items: [
           {
@@ -126,7 +112,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'QR kodları bir bakışta',
         items: [
           { value: '3 adım', label: 'Hedef, renk ve önizleme' },
@@ -136,7 +121,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'QR kodu nereye koymalı',
         lead: 'Kodun en çok okutulduğu yer sektörden sektöre değişir.',
         items: [
@@ -149,7 +133,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'QR kodları hakkında sorular',
         items: [
           {
@@ -180,7 +163,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'QR kodlarıyla birlikte çalışır',
         items: relatedFeatureLinks(['review-management', 'platform-links', 'qr-generator'], locale),
       },
@@ -189,14 +171,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'QR codes',
     title: 'Collect reviews with QR codes, per table and platform',
     lead: 'Create a QR code in the panel in three steps: pick the business and table, the colours and the review page the customer is sent to. Download it as PNG or print it as an A5 PDF.',
     secondary: { href: `${base}/how-it-works`, label: 'See the flow step by step' },
-    mockCaption:
-      'Sample screen: the preview step of the QR wizard, with a table label, the chosen platform and the download buttons.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is a feedback QR code?',
       paragraphs: [
         'A feedback QR code opens your business’s rating page when a customer scans it with their phone camera. No app is needed; the page opens in the browser in Turkish or English.',
@@ -206,44 +184,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: 'You can also make a static QR code without an account; codes from the free QR code generator open a single link and their scans are not tracked.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What the QR codes include',
       lead: 'You decide where the code goes and where it sends the customer.',
       items: [
         {
-          icon: Tag,
           title: 'Table and room labels',
           body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label appears next to feedback from that code, so you know which table it came from.',
         },
         {
-          icon: Workflow,
           title: 'Default flow or one platform',
           body: 'A code can open the default flow or send the customer straight to one platform: Yemeksepeti for delivery, Booking.com for a hotel. The list comes from the platforms whose links you added.',
         },
         {
-          icon: Palette,
           title: 'Colours with a readability check',
           body: 'Pick the dark and light colours of the code to match your brand. If the contrast is too low to scan reliably, the wizard warns you.',
         },
         {
-          icon: Download,
           title: 'Download and share',
           body: 'Get the code as a high-resolution PNG or an A5 PDF, copy the link it opens to share it in a message, and open the customer’s page from the panel to try it.',
         },
         {
-          icon: Printer,
           title: 'Table cards, stickers and Wi-Fi',
           body: 'Print the same code as a table tent, A6 table cards, 6 cm stickers or check presenter cards laid out on A4. A menu QR and a Wi-Fi QR guests use to join your network can sit next to it; the Wi-Fi is never tied to rating.',
         },
         {
-          icon: BarChart3,
           title: 'Which QR is working?',
           body: 'Scans, ratings and the rating rate of every label over the last 7, 30 or 90 days, side by side. A point that is never scanned or brings low ratings is called out.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'A QR code in three steps',
       items: [
         {
@@ -265,7 +235,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'QR codes at a glance',
       items: [
         { value: '3 steps', label: 'Target, colours and preview' },
@@ -275,7 +244,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Where to put the QR code',
       lead: 'Where a code gets scanned most depends on your industry.',
       items: [
@@ -288,7 +256,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about QR codes',
       items: [
         {
@@ -319,7 +286,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with QR codes',
       items: relatedFeatureLinks(['review-management', 'platform-links', 'qr-generator'], locale),
     },
@@ -342,7 +308,6 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
       slug={SLUG}
       planNote={{ everyPlan: true }}
       copy={getCopy(locale)}
-      mock={<QrStudioMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'qr-flow' }, { figure: 'qr-report' }]}
     />

@@ -1,20 +1,16 @@
 import type { Metadata } from 'next';
-import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import RoiCalculator from '@/components/marketing/RoiCalculator';
-import PageHero from '@/components/marketing/commercial/PageHero';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
-import CtaBand from '@/components/marketing/commercial/CtaBand';
-import { CONTAINER, CONTAINER_NARROW, SECTION_Y } from '@/components/marketing/commercial/styles';
+import { FEATURE_SECTION_Y, FeatureCtaSection, FeatureFaqSection, FeatureSectionHeading } from '@/components/marketing/FeaturePageLayout';
+import { PageHead, PulseSteps, SitePhoto } from '@/components/marketing/ritim/blocks';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
 import { getActivePlans } from '@/lib/subscription-plans';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 import { moduleAddonPrices } from '@/lib/module-addons';
 import { roiPlanOptions, type RoiPlanOption } from '@/lib/roi/roi-plans';
 import type { Locale } from '@/lib/translations';
-import { TRIAL_FACTS } from '@/lib/company-constants';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`; plan saves
 // revalidate the pricing pages, and this page picks the prices up hourly.
@@ -32,40 +28,16 @@ const META = {
   },
 } as const;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/roi`,
-      languages: { tr: '/tr/roi', en: '/en/roi', 'x-default': '/tr/roi' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/roi`,
-      title,
-      description,
-      images: [{ url: `/images/open-graph-${lang}.png`, width: 1200, height: 630, alt: title }],
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const lang = (await params).locale === 'en' ? 'en' : 'tr';
+  return buildPageMetadata({ locale: lang, path: '/roi', ...META[lang] });
 }
 
 const COPY = {
   tr: {
-    eyebrow: 'ROI hesaplayıcı',
     title: 'ROI hesaplayıcı: Buaze size ne kadar zaman kazandırabilir?',
     lead:
       'Kendi rakamlarınızı girin; ayda kaç puan toplayabileceğinizi, yanıtlara ne kadar zaman ayıracağınızı ve bunun plan fiyatıyla karşılaştırmasını görün. Sonuçlar tahminidir, kayıt gerekmez.',
-    methodEyebrow: 'Yöntem',
     methodTitle: 'Hesap nasıl yapılır',
     methodLead: 'Gizli bir çarpan yok. Her sonuç, girdiğiniz değerlerden şu adımlarla çıkar.',
     method: [
@@ -83,7 +55,6 @@ const COPY = {
     excludedTitle: 'Hesaba katmadıklarımız',
     excludedBody:
       'Daha fazla herkese açık yorumun, daha iyi bir puanın ya da geri kazanılan müşterilerin gelire etkisini hesaplamıyoruz. Bu etkiler işletmeden işletmeye çok değişir ve önceden bilinemez.',
-    faqEyebrow: 'Sık sorulan sorular',
     faqTitle: 'Hesaplayıcı hakkında',
     faqs: [
       {
@@ -107,21 +78,13 @@ const COPY = {
         a: 'Evet. Formu doldurursanız bu hesabın özeti ve PDF’i birkaç dakika içinde e-postanıza gelir. Rapor için hesap açmanız gerekmez.',
       },
     ],
-    cta: {
-      title: '14 gün ücretsiz deneyin, kendi rakamlarınızı görün',
-      facts: TRIAL_FACTS.tr.slice(1),
-      primary: 'Ücretsiz deneyin',
-      secondary: 'Paketleri görün',
-    },
-    breadcrumbHome: 'Ana sayfa',
-    breadcrumbSelf: 'ROI hesaplayıcı',
+    ctaTitle: '14 gün ücretsiz deneyin, kendi rakamlarınızı görün',
+    crumb: 'ROI hesaplayıcı',
   },
   en: {
-    eyebrow: 'ROI calculator',
     title: 'ROI calculator: how much time could Buaze save you?',
     lead:
       'Enter your own numbers to see how many ratings you could collect each month, how much time replies would take and how that compares with the plan price. Results are estimates; no sign-up needed.',
-    methodEyebrow: 'Method',
     methodTitle: 'How the calculation works',
     methodLead: 'There is no hidden multiplier. Every result comes from the values you enter, in these steps.',
     method: [
@@ -139,7 +102,6 @@ const COPY = {
     excludedTitle: 'What we leave out',
     excludedBody:
       'We do not calculate any revenue effect of more public reviews, a better rating or customers you win back. Those effects vary widely between businesses and cannot be known in advance.',
-    faqEyebrow: 'Frequently asked questions',
     faqTitle: 'About the calculator',
     faqs: [
       {
@@ -163,28 +125,14 @@ const COPY = {
         a: 'Yes. If you fill in the form, a summary of this calculation and a PDF reach your inbox within a few minutes. You do not need an account for the report.',
       },
     ],
-    cta: {
-      title: 'Try it free for 14 days and see your own numbers',
-      facts: TRIAL_FACTS.en.slice(1),
-      primary: 'Start free trial',
-      secondary: 'See plans',
-    },
-    breadcrumbHome: 'Home',
-    breadcrumbSelf: 'ROI calculator',
+    ctaTitle: 'Try it free for 14 days and see your own numbers',
+    crumb: 'ROI calculator',
   },
 } as const;
 
-export default async function RoiPage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale: rawLocale } = await params;
-  const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
-  const base = `/${locale}`;
+export default async function RoiPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const locale = (await params).locale === 'en' ? 'en' : 'tr';
   const copy = COPY[locale];
-  const pageUrl = `${SITE_URL}/${locale}/roi`;
-  const faqs: FaqEntry[] = [...copy.faqs];
 
   // Real plan prices from the DB: monthly TL card price on the Turkish page,
   // USD list price on the English page (src/lib/roi/roi-plans.ts). If they
@@ -196,82 +144,56 @@ export default async function RoiPage({
       return [];
     });
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'FAQPage',
-        '@id': `${pageUrl}#faq`,
-        inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: { '@type': 'Answer', text: faq.a },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/${locale}` },
-          { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
-        ],
-      },
-    ],
-  };
+  const jsonLd = buildPageGraph({
+    locale,
+    path: '/roi',
+    name: copy.title,
+    description: META[locale].description,
+    photo: 'zaman',
+    crumbs: [{ name: copy.crumb }],
+    faqs: copy.faqs,
+  });
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={locale} />
       <main id="main-content">
-        <PageHero align="center" eyebrow={copy.eyebrow} title={copy.title} lead={copy.lead} />
+        <PageHead locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} titleId="roi-title" />
 
-        <section className="pb-[60px] sm:pb-24">
-          <div className={CONTAINER}>
-            <RoiCalculator locale={locale} plans={plans} />
-          </div>
-        </section>
+        <div className="rt-container pb-[56px] lg:pb-[88px]">
+          <RoiCalculator locale={locale} plans={plans} />
+        </div>
 
-        <section aria-labelledby="roi-method-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader id="roi-method-title" eyebrow={copy.methodEyebrow} title={copy.methodTitle} lead={copy.methodLead} />
-            <ol className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-              {copy.method.map((step, i) => (
-                <li key={step.title} className="rounded-[20px] border border-[#EDEDED] bg-white p-6">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A0A0A] font-mono text-[14px] font-semibold text-[#C6F24E]"
-                  >
-                    {i + 1}
-                  </span>
-                  <h3 className="mt-5 text-[20px] leading-[1.25] text-[#0A0A0A]">{step.title}</h3>
-                  <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-8 max-w-[760px] rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-              <h3 className="text-[20px] leading-[1.25] text-[#0A0A0A]">{copy.excludedTitle}</h3>
-              <p className="mt-2 text-[15px] leading-[1.65] text-[#525252]">{copy.excludedBody}</p>
+        <section aria-labelledby="roi-method-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <div className="rt-panel">
+              <FeatureSectionHeading id="roi-method-title" title={copy.methodTitle} lead={copy.methodLead} />
+              <div className="mt-12 lg:mt-16">
+                <PulseSteps items={copy.method} />
+              </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="roi-faq-title" className={SECTION_Y}>
-          <div className={CONTAINER_NARROW}>
-            <SectionHeader id="roi-faq-title" eyebrow={copy.faqEyebrow} title={copy.faqTitle} />
-            <div className="mt-10">
-              <FaqList items={faqs} idPrefix="roi-faq" />
+        <section aria-labelledby="roi-excluded-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container rt-duo">
+            <figure className="rt-photo" style={{ aspectRatio: '4 / 3' }}>
+              <SitePhoto name="zaman" locale={locale} sizes="(max-width: 1023px) 92vw, 700px" />
+            </figure>
+            <div className="rt-duo__text">
+              <h2 id="roi-excluded-title" className="rt-t-h2">
+                {copy.excludedTitle}
+              </h2>
+              <p className="rt-t-lead">{copy.excludedBody}</p>
             </div>
           </div>
         </section>
 
-        <CtaBand
-          id="roi-cta-title"
-          title={copy.cta.title}
-          facts={copy.cta.facts}
-          primary={{ href: `${base}/auth/register`, label: copy.cta.primary, nofollow: true }}
-          secondary={{ href: `${base}/pricing`, label: copy.cta.secondary }}
-        />
+        <FeatureFaqSection locale={locale} title={copy.faqTitle} items={copy.faqs} />
+
+        <div className="h-10 lg:h-16" />
+        <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
       </main>
       <MarketingFooter locale={locale} />
     </div>

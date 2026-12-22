@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { BarChart3, Gift, Mail, Sparkles, UtensilsCrossed } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusRestaurant } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "food" drives the platform list
@@ -19,7 +17,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Restoran ve kafeler için masa QR kodu: misafir puan verir, eşiğin altında önce size yazabilir. 1–3 yıldızda masa etiketiyle size anında e-posta gelir.',
     },
-    eyebrow: 'Restoranlar ve kafeler',
     h1: 'Restoran ve kafeler için QR ile misafir geri bildirimi ve Google yorumları',
     lead:
       'Misafir hesabı beklerken masadaki QR kodu okutur ve puan verir. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı da aynı ekranda görünür.',
@@ -75,31 +72,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Restoran panelinde işinize yarayanlar',
       items: [
         {
-          icon: Mail,
           title: 'Şikâyet masadan e-postanıza',
           body:
             '1–3 yıldızlık geri bildirim geldiğinde masa etiketi, puan ve yorum anında e-postanıza düşer; panelde de bildirim görünür. Uyarıların gideceği adresi işletme ayarlarından seçersiniz.',
         },
         {
-          icon: UtensilsCrossed,
           title: 'QR Menü aynı panelde',
           body:
             'Basılı menünüzün fotoğrafını yükleyin, ürünler ve fiyatlar listeye yazılsın; kontrol edip onaylayın. Açıklama ve ürün görselini sürükle-bırak menü oluşturucuda ekleyin; hazır menü tasarımı, 12 rozet ve 12 alerjen etiketi hazır. Tükenen ürünü tek dokunuşla işaretlersiniz. Menünün kendi QR kodu ve görüntülenme analitiği vardır; menü sipariş almaz.',
         },
         {
-          icon: Sparkles,
           title: 'Pulse AI yanıt taslağı',
           body:
             'Şikâyete 2–4 cümlelik bir yanıt taslağı alırsınız; sıcak, resmi veya özür dileyen tonu seçersiniz. Taslağı düzenler ve onaylarsınız; siz onaylamadan hiçbir yanıt gönderilmez.',
         },
         {
-          icon: BarChart3,
           title: 'Yoğun saatleri görün',
           body:
             'Analitik ekranındaki gün ve saat haritası geri bildirimlerin hangi saatlerde yoğunlaştığını gösterir. Ortalama puanı, platformlara göre dağılımı ve memnun ile memnun olmayan müşteri oranını 7, 30 ya da 90 günlük dönemlerle izlersiniz.',
         },
         {
-          icon: Gift,
           title: 'Düzenli gelenlere sadakat kartı',
           body:
             'Kafe ve restoranlar için uygulamasız damga ya da puan kartı. Müşteri masadaki QR ya da NFC etiketiyle katılır; siz kartını telefonunuzun kamerasıyla okutup damga eklersiniz. Birden çok şubeniz varsa tek kart hepsinde geçerlidir. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
@@ -185,7 +177,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Table QR codes for restaurants and cafés: guests rate their visit, and below your threshold they can write to you first. Every 1–3★ rating e-mails you.',
     },
-    eyebrow: 'Restaurants and cafés',
     h1: 'QR codes for guest feedback and Google reviews at restaurants and cafés',
     lead:
       'While they wait for the bill, guests scan the QR code on the table and give a rating. At or above your threshold, your Google review page opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
@@ -241,31 +232,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a restaurant',
       items: [
         {
-          icon: Mail,
           title: 'Complaints go straight to your inbox',
           body:
             'When a 1–3★ piece of feedback arrives, the table label, rating and comment land in your e-mail instantly, and a notification appears in the panel. You choose the alert address in your business settings.',
         },
         {
-          icon: UtensilsCrossed,
           title: 'QR Menu in the same panel',
           body:
             'Upload a photo of your printed menu and the items and prices are written into a list; check them and confirm. Add descriptions and product photos in the drag-and-drop menu builder; a ready-made menu design, 12 badges and 12 allergen labels are ready to use. Mark an item as sold out with one tap. The menu has its own QR code and view analytics; it doesn’t take orders.',
         },
         {
-          icon: Sparkles,
           title: 'Pulse AI reply drafts',
           body:
             'You get a 2–4 sentence reply draft for a complaint and choose a warm, formal or apologetic tone. You edit and approve the draft; no reply is sent without your approval.',
         },
         {
-          icon: BarChart3,
           title: 'See your busy hours',
           body:
             'The day-and-hour map on the analytics screen shows when feedback comes in. You follow your average rating, the split across platforms and the share of happy versus unhappy customers over 7, 30 or 90 days.',
         },
         {
-          icon: Gift,
           title: 'A loyalty card for regulars',
           body:
             'An app-free stamp or points card for cafés and restaurants. Customers join with the QR or an NFC tag on the table; you scan their card with your phone’s camera to add a stamp. With several branches, one card works at all of them. The card fills with visits only and is not linked to reviews.',
@@ -361,7 +347,6 @@ export default async function RestaurantsSolutionPage({ params }: { params: Prom
       slug={SLUG}
       sector="food"
       content={CONTENT[locale]}
-      illustration={<IllusRestaurant />}
       scene={{ figure: 'qr-flow', sample: 'cafe' }}
     />
   );

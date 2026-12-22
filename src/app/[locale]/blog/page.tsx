@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
-import { Rss } from 'lucide-react';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
+import { PageHead } from '@/components/marketing/ritim/blocks';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { SITE_URL } from '@/lib/site';
-import { ORGANIZATION_ID, WEBSITE_ID } from '@/lib/company-constants';
+import { buildPageGraph, buildPageMetadata, pageUrl } from '@/lib/seo/page';
+import { isRetiredBlogPost } from '@/lib/seo/retired-blog';
+import { ORGANIZATION_ID } from '@/lib/company-constants';
 import { blogDateToIso } from '@/lib/blog-date';
 import { prisma } from '@/lib/prisma';
 import type { Locale } from '@/lib/translations';
 import BlogIndexList, { type BlogCard } from './_components/BlogIndexList';
-import { displayBlogAuthor } from './_lib/author';
+import NewsletterBanner from './_components/NewsletterBanner';
+import { coverFor } from './_lib/cover';
 
 /**
  * /blog — statically generated (ISR, 1 h). The category filter runs on the
@@ -37,28 +40,22 @@ const META = {
 
 const COPY = {
   tr: {
-    eyebrow: 'Blog',
     h1: 'Yorum yönetimi blogu',
     lead: 'Restoran, otel, klinik ve mağazalar için yorum yönetimi, QR kodla geri bildirim toplama ve müşteri deneyimi üzerine yazılar.',
     rss: 'RSS ile takip edin',
     all: 'Tümü',
     filterGroup: 'Kategoriye göre filtrele',
-    latest: 'En yeni yazı',
     results: '{n} yazı gösteriliyor',
     empty: 'Henüz yayımlanmış bir yazı yok.',
-    home: 'Ana sayfa',
   },
   en: {
-    eyebrow: 'Blog',
     h1: 'Review management blog',
     lead: 'Articles for restaurants, hotels, clinics and shops on review management, collecting feedback with QR codes and customer experience.',
     rss: 'Follow via RSS',
     all: 'All',
     filterGroup: 'Filter by category',
-    latest: 'Latest post',
     results: 'Showing {n} posts',
     empty: 'No posts have been published yet.',
-    home: 'Home',
   },
 } as const;
 
@@ -69,17 +66,6 @@ const FILTER_TAGS: Record<string, { label: { tr: string; en: string }; tags: str
   industry: { label: { tr: 'Sektör', en: 'Industry' }, tags: ['sektör', 'industry'] },
   product: { label: { tr: 'Ürün', en: 'Product' }, tags: ['ürün', 'product'] },
 };
-
-/**
- * The site-wide default share image is not a post cover (it is a generic
- * brand graphic); cards without a real cover get the plain branded pad.
- */
-const DEFAULT_SHARE_IMAGE = /\/images\/open-graph-(tr|en)\.png$/;
-
-function coverFor(raw: string | null | undefined): string {
-  const url = raw?.trim() ?? '';
-  return url && !DEFAULT_SHARE_IMAGE.test(url) ? url : '';
-}
 
 function categoriesFor(tags: string[]): string[] {
   const lower = tags.map((t) => t.toLocaleLowerCase('tr-TR').trim());
@@ -95,25 +81,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const lang: Lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  const ogImage = lang === 'tr' ? '/images/open-graph-tr.png' : '/images/open-graph-en.png';
+  const meta = buildPageMetadata({ locale: lang, path: '/blog', ...META[lang] });
   return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/blog`,
-      languages: { tr: '/tr/blog', en: '/en/blog', 'x-default': '/tr/blog' },
-      types: { 'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml` },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/blog`,
-      title,
-      description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
-    },
+    ...meta,
+    alternates: { ...meta.alternates, types: { 'application/rss+xml': `${SITE_URL}/${lang}/blog/rss.xml` } },
   };
 }
 
@@ -125,7 +96,7 @@ export default async function BlogIndexPage({
   const { locale } = await params;
   const lang: Lang = locale === 'en' ? 'en' : 'tr';
   const copy = COPY[lang];
-  const pageUrl = `${SITE_URL}/${lang}/blog`;
+  const url = pageUrl(lang, '/blog');
 
   // No catch on purpose: if a revalidation fails, ISR keeps serving the last
   // good page instead of caching an empty list for an hour.
@@ -139,110 +110,90 @@ export default async function BlogIndexPage({
       title: true,
       description: true,
       coverImage: true,
-      author: true,
       date: true,
       readTime: true,
       tags: true,
     },
   });
 
-  const posts: BlogCard[] = rows.map((row) => {
-    const categories = categoriesFor(row.tags ?? []);
-    return {
+  // A row whose address redirects to a newer slug would be listed twice.
+  const posts: BlogCard[] = rows
+    .filter((row) => !isRetiredBlogPost(lang, row.slug))
+    .map((row) => ({
       id: row.id,
       slug: row.slug,
       title: row.title,
       description: row.description ?? '',
       coverImage: coverFor(row.coverImage),
-      author: displayBlogAuthor(row.author, lang),
       date: row.date,
       dateIso: blogDateToIso(row.date),
       readTime: row.readTime,
-      categories,
-      categoryLabel: categories[0] ? FILTER_TAGS[categories[0]].label[lang] : null,
-    };
-  });
+      categories: categoriesFor(row.tags ?? []),
+    }));
 
   const filters = Object.entries(FILTER_TAGS)
     .filter(([key]) => posts.some((p) => p.categories.includes(key)))
     .map(([key, def]) => ({ key, label: def.label[lang] }));
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
+  const jsonLd = buildPageGraph({
+    locale: lang,
+    path: '/blog',
+    name: copy.h1,
+    description: META[lang].description,
+    type: 'CollectionPage',
+    crumbs: [{ name: 'Blog' }],
+    mainEntityId: `${url}#blog`,
+    nodes: [
       {
         '@type': 'Blog',
-        '@id': `${pageUrl}#blog`,
-        url: pageUrl,
+        '@id': `${url}#blog`,
+        url,
         name: copy.h1,
         description: META[lang].description,
         inLanguage: lang === 'tr' ? 'tr-TR' : 'en-US',
-        isPartOf: { '@id': WEBSITE_ID },
         publisher: { '@id': ORGANIZATION_ID },
         ...(posts.length > 0
           ? {
               blogPost: posts.map((p) => ({
                 '@type': 'BlogPosting',
+                '@id': `${url}/${p.slug}#article`,
                 headline: p.title,
-                url: `${SITE_URL}/${lang}/blog/${p.slug}`,
+                url: `${url}/${p.slug}`,
                 ...(p.dateIso ? { datePublished: p.dateIso } : {}),
               })),
             }
           : {}),
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.home, item: `${SITE_URL}/${lang}` },
-          { '@type': 'ListItem', position: 2, name: copy.eyebrow, item: pageUrl },
-        ],
-      },
     ],
-  };
+  });
 
   return (
     <div className="min-h-screen bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={lang} />
-      <main id="main-content" className="pb-[60px] sm:pb-24">
-        <section aria-labelledby="blog-title" className="pt-[60px] pb-8 sm:pt-20 sm:pb-10">
-          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-10">
-            <div className="max-w-[720px]">
-              <p className="pulse-eyebrow text-[#737373]">{copy.eyebrow}</p>
-              <h1
-                id="blog-title"
-                className="mt-4 text-balance text-[38px] leading-[1.02] tracking-[-0.035em] text-[#0A0A0A] sm:text-[56px] md:text-[52px] lg:text-[64px]"
-              >
-                {copy.h1}
-              </h1>
-              <p className="mt-5 max-w-[640px] text-pretty text-[16px] leading-[1.6] text-[#525252] sm:text-[18px]">
-                {copy.lead}
-              </p>
-              <a
-                href={`/${lang}/blog/rss.xml`}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[#0A0A0A] underline decoration-[#C6F24E] decoration-2 underline-offset-4 transition-colors hover:decoration-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2"
-              >
-                <Rss size={15} aria-hidden="true" />
-                {copy.rss}
-              </a>
-            </div>
-          </div>
-        </section>
+      <main id="main-content" className="pb-[72px] lg:pb-[112px]">
+        <PageHead locale={lang} crumbs={[{ label: 'Blog' }]} title={copy.h1} lead={copy.lead} titleId="blog-title">
+          <a href={`/${lang}/blog/rss.xml`} className="rt-link-arrow">
+            {copy.rss}
+          </a>
+        </PageHead>
 
         {posts.length > 0 ? (
           <BlogIndexList
             locale={lang}
             posts={posts}
             filters={filters}
-            labels={{ all: copy.all, filterGroup: copy.filterGroup, latest: copy.latest, results: copy.results }}
+            labels={{ all: copy.all, filterGroup: copy.filterGroup, results: copy.results }}
           />
         ) : (
-          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-10">
-            <p className="rounded-[20px] border border-[#EDEDED] bg-[#FAFAFA] px-6 py-14 text-center text-[16px] text-[#525252]">
-              {copy.empty}
-            </p>
+          <div className="rt-container">
+            <p className="rt-t-lead">{copy.empty}</p>
           </div>
         )}
+
+        <div className="mt-[72px] lg:mt-[112px]">
+          <NewsletterBanner locale={lang} />
+        </div>
       </main>
       <MarketingFooter locale={lang} />
     </div>

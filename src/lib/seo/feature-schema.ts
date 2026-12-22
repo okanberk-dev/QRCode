@@ -1,25 +1,21 @@
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import type { SiteImageName } from '@/components/marketing/ritim/media';
 import { ORGANIZATION_ID } from '@/lib/company-constants';
+import { buildPageGraph, buildPageMetadata, howToNode, itemListNode, pageUrl } from './page';
 
 /**
  * Metadata + JSON-LD for the /features hub and the feature pages
- * (spec D11 / D12). One builder per concern so every feature page emits the
- * same shape:
+ * (spec D11 / D12), on top of the shared page helper (./page).
  *
- * - Metadata: SITE_URL-relative canonical + tr/en/x-default hreflang, and a
- *   page-level openGraph that keeps type/siteName/locale/url (a page-level
- *   openGraph object replaces the layout's wholesale). No page-level
- *   `twitter`: the layout's card/site/creator stay, X falls back to og:*.
- * - JSON-LD: one @graph per page. The organization is referenced by @id
- *   (the locale layout declares it), never re-declared. HowTo and FAQPage are
- *   built from the same arrays the page renders, so structured data can only
- *   describe what is on screen. No hasOfferCatalog, no rating markup.
- *
- * Every block goes out through `jsonLdString()` at the call site.
+ * Structured data describes only what the page shows: HowTo and FAQPage are
+ * built from the same arrays the page renders, the organization is referenced
+ * by @id (the locale layout declares it), and there is no hasOfferCatalog and
+ * no rating markup. Every block goes out through `jsonLdString()`.
  */
 
 export type FeatureLocale = 'tr' | 'en';
+
+const HUB_LABEL = { tr: 'Özellikler', en: 'Features' } as const;
 
 /** Path under /{locale}: '' = the /features hub, otherwise /features/{slug}. */
 export function featurePath(slug: string): string {
@@ -27,7 +23,7 @@ export function featurePath(slug: string): string {
 }
 
 export function featureUrl(locale: FeatureLocale, slug: string): string {
-  return `${SITE_URL}/${locale}${featurePath(slug)}`;
+  return pageUrl(locale, featurePath(slug));
 }
 
 export function buildFeatureMetadata({
@@ -39,59 +35,10 @@ export function buildFeatureMetadata({
   locale: FeatureLocale;
   /** '' for the hub. */
   slug: string;
-  /** ≤ 52 characters: the layout template appends " | Buaze". */
   title: string;
-  /** 140–160 characters. */
   description: string;
 }): Metadata {
-  const path = featurePath(slug);
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}${path}`,
-      languages: {
-        tr: `/tr${path}`,
-        en: `/en${path}`,
-        'x-default': `/tr${path}`,
-      },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: locale === 'tr' ? 'tr_TR' : 'en_US',
-      url: featureUrl(locale, slug),
-      title,
-      description,
-      images: [{ url: `/images/open-graph-${locale}.png`, width: 1200, height: 630, alt: title }],
-    },
-  };
-}
-
-interface Crumb {
-  name: string;
-  /** Absolute URL. */
-  item: string;
-}
-
-function breadcrumbNode(id: string, crumbs: readonly Crumb[]) {
-  return {
-    '@type': 'BreadcrumbList',
-    '@id': id,
-    itemListElement: crumbs.map((crumb, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: crumb.name,
-      item: crumb.item,
-    })),
-  };
-}
-
-function homeAndHubCrumbs(locale: FeatureLocale): Crumb[] {
-  return [
-    { name: locale === 'tr' ? 'Ana sayfa' : 'Home', item: `${SITE_URL}/${locale}` },
-    { name: locale === 'tr' ? 'Özellikler' : 'Features', item: featureUrl(locale, '') },
-  ];
+  return buildPageMetadata({ locale, path: featurePath(slug), title, description });
 }
 
 export interface FeatureSchemaInput {
@@ -107,96 +54,72 @@ export interface FeatureSchemaInput {
   howToName: string;
   /** The visible FAQ. */
   faqs: readonly { q: string; a: string }[];
+  photo?: SiteImageName;
 }
 
-/** Service + BreadcrumbList + HowTo (visible steps) + FAQPage (visible FAQ). */
+/** WebPage + BreadcrumbList + Service + HowTo (visible steps) + FAQPage (visible FAQ). */
 export function buildFeaturePageJsonLd(input: FeatureSchemaInput) {
-  const { locale, slug, name, serviceType, description, steps, howToName, faqs } = input;
+  const { locale, slug, name, serviceType, description, steps, howToName, faqs, photo } = input;
+  const path = featurePath(slug);
   const url = featureUrl(locale, slug);
-  const inLanguage = locale === 'tr' ? 'tr-TR' : 'en-US';
-
-  const graph: object[] = [
-    {
-      '@type': 'Service',
-      '@id': `${url}#service`,
-      name,
-      serviceType,
-      description,
-      url,
-      provider: { '@id': ORGANIZATION_ID },
-    },
-    breadcrumbNode(`${url}#breadcrumb`, [...homeAndHubCrumbs(locale), { name, item: url }]),
-  ];
-
-  if (steps.length >= 2) {
-    graph.push({
-      '@type': 'HowTo',
-      '@id': `${url}#howto`,
-      name: howToName,
-      inLanguage,
-      step: steps.map((step, i) => ({
-        '@type': 'HowToStep',
-        position: i + 1,
-        name: step.title,
-        text: step.body,
-        url: `${url}#step-${i + 1}`,
-      })),
-    });
-  }
-
-  if (faqs.length > 0) graph.push(faqNode(url, locale, faqs));
-
-  return { '@context': 'https://schema.org', '@graph': graph };
+  return buildPageGraph({
+    locale,
+    path,
+    name,
+    description,
+    photo,
+    crumbs: [{ name: HUB_LABEL[locale], path: featurePath('') }, { name }],
+    faqs,
+    mainEntityId: `${url}#service`,
+    speakable: true,
+    nodes: [
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name,
+        serviceType,
+        description,
+        url,
+        provider: { '@id': ORGANIZATION_ID },
+      },
+      ...(steps.length >= 2 ? [howToNode(locale, path, { name: howToName, steps })] : []),
+    ],
+  });
 }
 
-/** FAQPage built from the same array the page renders in <details>. */
-function faqNode(url: string, locale: FeatureLocale, faqs: readonly { q: string; a: string }[]) {
-  return {
-    '@type': 'FAQPage',
-    '@id': `${url}#faq`,
-    inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: { '@type': 'Answer', text: faq.a },
-    })),
-  };
-}
-
-/** /features hub: ItemList of every surface (with URLs) + BreadcrumbList + FAQPage. */
+/** /features hub: CollectionPage + BreadcrumbList + ItemList of every surface + FAQPage. */
 export function buildFeatureHubJsonLd({
   locale,
+  name,
+  description,
   listName,
   items,
   faqs = [],
+  photo,
 }: {
   locale: FeatureLocale;
+  /** The page's H1. */
+  name: string;
+  description: string;
   listName: string;
-  /** Absolute URLs. */
-  items: readonly { name: string; description: string; url: string }[];
+  items: readonly { name: string; description: string; path: string }[];
   /** The visible FAQ. */
   faqs?: readonly { q: string; a: string }[];
+  photo?: SiteImageName;
 }) {
-  const url = featureUrl(locale, '');
-  const graph: object[] = [
-    {
-      '@type': 'ItemList',
-      '@id': `${url}#list`,
-      name: listName,
-      url,
-      numberOfItems: items.length,
-      itemListElement: items.map((item, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: item.name,
-        description: item.description,
-        url: item.url,
-      })),
-    },
-    breadcrumbNode(`${url}#breadcrumb`, homeAndHubCrumbs(locale)),
-  ];
-  if (faqs.length > 0) graph.push(faqNode(url, locale, faqs));
-  return { '@context': 'https://schema.org', '@graph': graph };
+  const path = featurePath('');
+  return buildPageGraph({
+    locale,
+    path,
+    type: 'CollectionPage',
+    name,
+    description,
+    photo,
+    crumbs: [{ name: HUB_LABEL[locale] }],
+    faqs,
+    mainEntityId: `${pageUrl(locale, path)}#list`,
+    nodes: [itemListNode(locale, path, listName, items)],
+  });
 }
 
 /** Route guard for /[locale]/features/*: only tr and en render. */

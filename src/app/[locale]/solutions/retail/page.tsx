@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { BellRing, Building2, Gift, Link2, Mail } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusRetail } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "retail" drives the platform
@@ -19,7 +17,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Mağazanız için QR kod: müşteri alışverişten sonra puan verir, eşiğin altında önce size yazabilir. Kasa etiketli QR, mağaza karşılaştırması, Google bağlantıları.',
     },
-    eyebrow: 'Perakende mağazalar',
     h1: 'Perakende mağazalar için QR ile müşteri geri bildirimi ve Google yorumları',
     lead:
       'Müşteri alışverişini bitirdiğinde kasadaki ya da deneme kabinindeki QR kodu okutur ve mağazayı puanlar. Eşik ve üzerindeki puanlarda Google yorum sayfanız açılır; eşiğin altında müşteri önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
@@ -75,31 +72,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Mağaza panelinde işinize yarayanlar',
       items: [
         {
-          icon: Building2,
           title: 'Mağazaları tek tabloda karşılaştırın',
           body:
             'Her mağazayı ayrı işletme olarak ekleyip İşletmeler tablosunda son 30 günün geri bildirim sayısını, ortalama puanını, bekleyen düşük puanları ve bağlantı sorunlarını görürsünüz.',
         },
         {
-          icon: Mail,
           title: 'Her mağaza kendi uyarısını alsın',
           body:
             'Düşük puan uyarılarının gideceği adresi her mağaza için ayrı ayarlayabilirsiniz. Ekip üyelerine yalnız çalıştıkları mağazalara erişim verirsiniz.',
         },
         {
-          icon: BellRing,
           title: 'Haftalık özet ve düşüş uyarısı',
           body:
             'Geri bildirim gelen haftalarda her pazartesi geçen haftanın özetini e-postayla alırsınız. Son 7 günün ortalama puanı, ondan önceki üç haftanın ortalamasından en az 0,5 yıldız düşükse (her iki dönemde en az 5 geri bildirimle) ayrıca uyarı e-postası gelir.',
         },
         {
-          icon: Link2,
           title: 'Bağlantıları tüm mağazalarda yönetin',
           body:
             'Instagram, Facebook ve WhatsApp bağlantınızı bir kez girip diğer mağazalara uygularsınız. Platform bağlantıları sayfasındaki “Tüm işletmeler” görünümü, hangi mağazada yorum bağlantısının eksik ya da sorunlu olduğunu gösterir.',
         },
         {
-          icon: Gift,
           title: 'Düzenli müşteriye sadakat kartı',
           body:
             'Fırın ve mağazalar için uygulamasız damga kartı (örneğin 10 alışverişe 1 ürün). Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; şubelerinizde tek kart geçerlidir. Kart yalnız alışverişle dolar, yorumla bağlantısı yoktur.',
@@ -181,7 +173,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'QR codes for retail stores: shoppers rate their visit and can write to you first below your threshold. Till-labelled codes, store comparison and Google links.',
     },
-    eyebrow: 'Retail stores',
     h1: 'QR customer feedback and Google reviews for retail stores',
     lead:
       'When they finish shopping, customers scan the QR code at the checkout or in the fitting room and rate the store. At or above your threshold, your Google review page opens; below it, the customer can write to you first, and the public review link is shown on the same screen.',
@@ -237,31 +228,26 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a store',
       items: [
         {
-          icon: Building2,
           title: 'Compare stores in one table',
           body:
             'Add each store as its own business and see the last 30 days’ feedback count, average rating, pending low ratings and link problems in the businesses table.',
         },
         {
-          icon: Mail,
           title: 'Each store gets its own alerts',
           body:
             'Set a separate address for low-rating alerts for each store. You can give team members access only to the stores they work in.',
         },
         {
-          icon: BellRing,
           title: 'Weekly summary and drop alert',
           body:
             'In weeks with feedback, you receive a summary of the past week by e-mail every Monday. If the last 7 days’ average rating is at least 0.5 stars below the average of the three weeks before (with at least 5 pieces of feedback in each period), you also get an alert e-mail.',
         },
         {
-          icon: Link2,
           title: 'Manage links across all stores',
           body:
             'Enter your Instagram, Facebook and WhatsApp links once and apply them to your other stores. The “All businesses” view on the Platform links page shows which store has a missing or broken review link.',
         },
         {
-          icon: Gift,
           title: 'A loyalty card for regulars',
           body:
             'An app-free stamp card for bakeries and shops (for example every 11th item free). Customers join with the QR at the counter and you scan their card with your phone to add a stamp; one card works across your branches. The card fills with purchases only and is not linked to reviews.',
@@ -353,7 +339,6 @@ export default async function RetailSolutionPage({ params }: { params: Promise<{
       slug={SLUG}
       sector="retail"
       content={CONTENT[locale]}
-      illustration={<IllusRetail />}
       scene={{ figure: 'loyalty-card', sample: 'shop' }}
     />
   );

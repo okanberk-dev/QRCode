@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Building2, Mail, ShieldCheck, Stethoscope } from 'lucide-react';
 import SolutionPageLayout, { type SolutionPageContent } from '@/components/marketing/SolutionPageLayout';
 import { buildSolutionMetadata } from '@/lib/solution-schema';
 import type { Locale } from '@/lib/translations';
-import { IllusClinic } from '../_components/sector-illustrations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`. Reads only
 // `params`, so the page stays static. Sector "clinic" drives the platform
@@ -21,7 +19,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'Klinik bölümleri için QR kod: hasta puan verir, eşiğin altında önce size yazabilir. Formda sağlık bilgisi sorulmaz, IP adresleri 90 gün sonra anonimleştirilir.',
     },
-    eyebrow: 'Sağlık klinikleri',
     h1: 'Sağlık klinikleri için QR ile hasta geri bildirimi',
     lead:
       'Klinikte hastanın deneyimini randevu, bekleme süresi ve ekibin iletişimi belirler. Bölümlere koyduğunuz QR kodlarla hasta bunları ayrılmadan puanlar; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, eşiğin altında hasta önce size yazabilir ve herkese açık yorum bağlantısını aynı ekranda görür.',
@@ -77,25 +74,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Klinik panelinde işinize yarayanlar',
       items: [
         {
-          icon: Stethoscope,
           title: 'Kliniğe uygun panel dili',
           body:
             'Sektör olarak “Klinik & Sağlık”ı seçtiğinizde paneldeki adlar kliniğe göre değişir: “Yorumlar” yerine “Hasta geri bildirimleri”, “Müşteriler” yerine “Hastalar” yazar ve QR Menü bölümü gizlenir.',
         },
         {
-          icon: ShieldCheck,
           title: 'Yanıtlar gönderilmeden kontrol edilir',
           body:
             'Hastaya e-postayla yanıt göndermeden önce Buaze metni kontrol eder: T.C. kimlik numarası, IBAN veya kart numarası, hakaret ya da tehdit içeren yanıtlar gönderilmez. Her yanıtta içerikten sorumlu olduğunuzu ayrıca onaylarsınız.',
         },
         {
-          icon: Mail,
           title: 'Uyarılar hasta ilişkilerine gitsin',
           body:
             'Uyarıların gideceği adresi işletme ayarlarından seçersiniz; hasta ilişkileri biriminin adresini yazarsanız 1–3 yıldızlık her geri bildirim doğrudan o ekibe gider. Boş bırakırsanız hesabınızın e-posta adresi kullanılır.',
         },
         {
-          icon: Building2,
           title: 'Birden çok klinik tek hesapta',
           body:
             'Her kliniği ayrı işletme olarak eklersiniz. İşletmeler tablosunda son 30 günün yorum sayısını, ortalama puanı ve bekleyen düşük puanları yan yana görür, ekip üyelerine yalnızca ilgili kliniğe erişim verirsiniz.',
@@ -182,7 +175,6 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       description:
         'QR codes for clinic departments: patients rate their visit and can write to you first below your threshold. No health questions; IPs anonymised after 90 days.',
     },
-    eyebrow: 'Healthcare clinics',
     h1: 'QR patient feedback for healthcare clinics',
     lead:
       'In a clinic, the patient’s experience is shaped by booking, waiting time and how the team communicates. With QR codes in each department, patients rate these before they leave; at or above your threshold your Google review page opens, and below it the patient can write to you first and sees the public review link on the same screen.',
@@ -238,25 +230,21 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       title: 'Panel features that help a clinic',
       items: [
         {
-          icon: Stethoscope,
           title: 'Panel wording that fits a clinic',
           body:
             'When you pick “Clinic & Health” as your industry, the panel’s labels change to suit a clinic: “Reviews” becomes “Patient feedback”, “Customers” becomes “Patients”, and the QR Menu section is hidden.',
         },
         {
-          icon: ShieldCheck,
           title: 'Replies are checked before they go out',
           body:
             'Before an e-mail reply goes to a patient, Buaze checks the text: replies containing a Turkish ID number, an IBAN or card number, insults or threats are not sent. With every reply you also confirm that you are responsible for its content.',
         },
         {
-          icon: Mail,
           title: 'Alerts go to patient relations',
           body:
             'You choose the alert address in your business settings; enter your patient relations team’s address and every 1–3★ piece of feedback goes straight to them. If you leave it empty, your account e-mail is used.',
         },
         {
-          icon: Building2,
           title: 'Several clinics in one account',
           body:
             'You add each clinic as a separate business. The businesses table shows last-30-day review counts, average rating and pending low ratings side by side, and you can give team members access to their own clinic only.',
@@ -353,7 +341,6 @@ export default async function HealthcareSolutionPage({ params }: { params: Promi
       slug={SLUG}
       sector="clinic"
       content={CONTENT[locale]}
-      illustration={<IllusClinic />}
       scene={{ figure: 'qr-flow', sample: 'clinic' }}
     />
   );

@@ -7,7 +7,8 @@ import { getTranslations, type Locale } from '@/lib/translations';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
 import HeroCinematic from '@/components/marketing/heroes/HeroCinematic';
-import HomeBusinessStrip from '@/components/marketing/home/HomeBusinessStrip';
+import HomeTryIt from '@/components/marketing/home/HomeTryIt';
+import HomeDefinition from '@/components/marketing/home/HomeDefinition';
 import HomePulseAi from '@/components/marketing/home/HomePulseAi';
 import HomeHowItWorks from '@/components/marketing/home/HomeHowItWorks';
 import HomeFeatures from '@/components/marketing/home/HomeFeatures';
@@ -19,20 +20,20 @@ import HomeQrTeaser from '@/components/marketing/home/HomeQrTeaser';
 import HomePricing from '@/components/marketing/home/HomePricing';
 import HomeFaq from '@/components/marketing/home/HomeFaq';
 import HomeFinalCta from '@/components/marketing/home/HomeFinalCta';
-import { HOME_FAQ } from '@/components/marketing/home/home-faq';
+import { HOME_DEFINITION, HOME_FAQ } from '@/components/marketing/home/home-faq';
 
 /**
  * Homepage (/tr, /en). Statically generated: ISR (`revalidate = 3600`) is
  * inherited from [locale]/layout.tsx, and nothing here reads headers(),
  * cookies() or searchParams (CLAUDE.md §35.12.3).
  *
- * "Ritim" home template (CLAUDE.md §62): hero → business-type strip →
- * product cards → Pulse AI → sticky "how it works" → trust panel → industry
- * story rail + business chips → platform links → dark "beyond reviews"
- * cards → free QR banner → plans and prices (HomePricing, reads the active
- * plans; admin plan saves call revalidatePricing()) → FAQ → closing CTA.
- * All copy is server-rendered HTML; the client islands are the e-mail capture, tabs, sticky slider,
- * story rail and FAQ accordion.
+ * Order (CLAUDE.md §62): hero → try the customer screen → "what is Buaze"
+ * → product cards → how it works → Pulse AI → trust and data → industries →
+ * platform links → tools beyond reviews → free tools → plans and prices
+ * (HomePricing reads the active plans; admin plan saves call
+ * revalidatePricing()) → FAQ → closing panel. All copy is server-rendered
+ * HTML; the client islands are the demo, the e-mail capture, the tabs and
+ * the sticky steps.
  */
 
 const VALID_LOCALES = ['tr', 'en'] as const;
@@ -123,7 +124,7 @@ export default async function LandingPage({
         '@type': 'FAQPage',
         '@id': `${SITE_URL}/${locale}#faq`,
         inLanguage: isTr ? 'tr-TR' : 'en-US',
-        mainEntity: HOME_FAQ[locale].map((faq) => ({
+        mainEntity: [HOME_DEFINITION[locale], ...HOME_FAQ[locale]].map((faq) => ({
           '@type': 'Question',
           name: faq.q,
           acceptedAnswer: { '@type': 'Answer', text: faq.a },
@@ -140,10 +141,11 @@ export default async function LandingPage({
 
       <main id="main-content">
         <HeroCinematic locale={locale} />
-        <HomeBusinessStrip locale={locale} />
+        <HomeTryIt locale={locale} />
+        <HomeDefinition locale={locale} />
         <HomeFeatures locale={locale} />
-        <HomePulseAi locale={locale} />
         <HomeHowItWorks locale={locale} />
+        <HomePulseAi locale={locale} />
         <HomeTrust locale={locale} />
         <HomeSectors locale={locale} />
         <HomePlatforms locale={locale} />

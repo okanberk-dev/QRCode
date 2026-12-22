@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Building2, Check, Minus, Plus, Sparkles } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import {
   FRANCHISE_CONTACT_PATH,
@@ -22,8 +22,9 @@ import {
 } from '@/lib/module-addons';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
-import { moduleBody, moduleName } from '@/lib/module-addon-copy';
+import { moduleName } from '@/lib/module-addon-copy';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
+import { SitePhoto } from '@/components/marketing/ritim/blocks';
 
 interface Props {
   locale: 'tr' | 'en';
@@ -48,14 +49,15 @@ type Billing = 'monthly' | 'yearly';
 
 const COPY = {
   tr: {
-    heading: 'Paket seçenekleri',
+    heading: 'Paketinizi seçin',
+    buildHeading: 'Paketinizi oluşturun',
     billingLabel: 'Ödeme dönemi',
     monthly: 'Aylık',
     yearly: 'Yıllık',
     perMonth: '/ay',
     vatIncluded: ' · KDV dahil',
     free: 'Ücretsiz',
-    recommended: 'ÖNERİLEN',
+    recommended: 'Çoğu işletme için',
     trial: '14 gün ücretsiz deneyin',
     subscribe: 'Kartla öde',
     continuePlan: (price: string) => `Bu paketle devam et · ${price}`,
@@ -80,15 +82,6 @@ const COPY = {
     addonsHintTrialOwner:
       'Denemenizde bu modüller de açık. Deneme sırasında ödeme yaparsanız modüllerin hepsi deneme sonuna kadar açık kalır; paketiniz ve seçtiğiniz ek modüller deneme bitince başlar.',
     addonChip: (name: string, price: string) => `${name} · ${price}/ay`,
-    addonsIncluded: (price: string, yearly: boolean) =>
-      `Seçtiğiniz ek modüller fiyata dahil: +${price}${yearly ? '/yıl' : '/ay'}`,
-    flowTitle: 'Nasıl işler?',
-    flowSteps: [
-      { title: '14 gün tüm modüller açık', body: 'Kart istemeden deneyin: menü, Pulse AI, sadakat kartı, anketler ve diğer platformlar dahil.' },
-      { title: 'Sonra Genel pakette devam', body: 'Deneme bitince hesabınız ücretsiz Genel pakete geçer: işletmeleriniz açık kalır, yorumlar Google\'a yönlendirilir. Verileriniz silinmez.' },
-      { title: 'Modülleri tek tek ekleyin', body: 'Yalnız kullandığınız modül için ödersiniz; eklediğiniz modül tüm işletmelerinizde açılır.' },
-    ],
-    freeCta: 'Ücretsiz başlayın',
     freeBaseIncluded: (price: string, max: number) => `1 işletme ücretsiz. Ek işletme: ${price}/ay (en çok +${max}).`,
     freeBasePick: 'Modül ya da işletme seçin',
     freeBasePickNote: 'Genel paket ücretsizdir; yalnız seçtiğiniz modüller ve ek işletmeler ödenir.',
@@ -109,27 +102,26 @@ const COPY = {
     yearlySaving: (n: number) => `aylık ödemeye göre %${n} daha az`,
     enterprise: (n: number) => `${n} işletmeden fazlası ya da franchise yapınız için görüşme planlayın; fiyatı şube sayınıza göre birlikte belirleyelim.`,
     perBusiness: '/ işletme / ay',
-    perBusinessShort: 'işletme başına',
     totalLabel: 'Toplam',
-    totalMonthly: (count: string, v: string) => `${count} · ${v}/ay`,
-    totalYearly: (count: string, v: string) => `${count} · ${v}/yıl`,
+    totalSuffix: { monthly: '/ay', yearly: '/yıl' },
+    totalItems: (count: string, modules: number) => (modules > 0 ? `${count}, ${modules} modül` : count),
     perBusinessNote: (unit: string, max: number) =>
       `Her işletme ${unit}/ay eklenir. ${max} işletmeden fazlası için Franchise.`,
-    franchiseBadge: 'KURUMSAL',
     franchisePrice: 'Size özel fiyat',
     franchiseSub: 'Şube sayınıza ve ihtiyacınıza göre görüşmede belirlenir.',
     franchiseCta: 'Görüşme planlayın',
-    franchiseNote: 'Genellikle 1 iş günü içinde dönüş yaparız.',
+    franchiseNote: 'Genellikle bir iş günü içinde dönüş yaparız.',
   },
   en: {
-    heading: 'Plan options',
+    heading: 'Choose your plan',
+    buildHeading: 'Build your plan',
     billingLabel: 'Billing period',
     monthly: 'Monthly',
     yearly: 'Yearly',
     perMonth: '/mo',
     vatIncluded: ' · VAT included',
     free: 'Free',
-    recommended: 'RECOMMENDED',
+    recommended: 'For most businesses',
     trial: 'Start 14-day free trial',
     subscribe: 'Pay by card',
     continuePlan: (price: string) => `Continue with this plan · ${price}`,
@@ -156,15 +148,6 @@ const COPY = {
     addonsHintTrialOwner:
       'These modules are on in your trial. If you pay during the trial, every module stays on until the trial ends; your plan and the add-ons you pick start when it ends.',
     addonChip: (name: string, price: string) => `${name} · ${price}/mo`,
-    addonsIncluded: (price: string, yearly: boolean) =>
-      `Your add-on modules are in the price: +${price}${yearly ? '/yr' : '/mo'}`,
-    flowTitle: 'How it works',
-    flowSteps: [
-      { title: 'Every module on for 14 days', body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys and other platforms included.' },
-      { title: 'Then the General plan', body: 'When the trial ends your account continues on the free General plan: your businesses stay open and reviews go to Google. Your data is not deleted.' },
-      { title: 'Add modules one by one', body: 'Pay only for the modules you use; a module you add turns on for all your businesses.' },
-    ],
-    freeCta: 'Start for free',
     freeBaseIncluded: (price: string, max: number) => `1 business free. Extra business: ${price}/mo (up to +${max}).`,
     freeBasePick: 'Pick a module or a business',
     freeBasePickNote: 'The General plan is free; you pay only for the modules and extra businesses you pick.',
@@ -185,13 +168,12 @@ const COPY = {
     yearlySaving: (n: number) => `${n}% less than paying monthly`,
     enterprise: (n: number) => `More than ${n} businesses or a franchise? Book a meeting and we will price it by your branches.`,
     perBusiness: '/ business / mo',
-    perBusinessShort: 'per business',
     totalLabel: 'Total',
-    totalMonthly: (count: string, v: string) => `${count} · ${v}/mo`,
-    totalYearly: (count: string, v: string) => `${count} · ${v}/yr`,
+    totalSuffix: { monthly: '/mo', yearly: '/yr' },
+    totalItems: (count: string, modules: number) =>
+      modules > 0 ? `${count}, ${modules} ${modules === 1 ? 'module' : 'modules'}` : count,
     perBusinessNote: (unit: string, max: number) =>
       `Each business adds ${unit}/mo. More than ${max} businesses: Franchise.`,
-    franchiseBadge: 'ENTERPRISE',
     franchisePrice: 'Custom price',
     franchiseSub: 'Agreed in a meeting, based on your branches and needs.',
     franchiseCta: 'Book a meeting',
@@ -295,7 +277,7 @@ export function stepperExtras(opts: {
 }
 
 /**
- * Add-on module chips of one plan card (CLAUDE.md §5.2, §15.2;
+ * Add-on module rows of one plan card (CLAUDE.md §5.2, §15.2;
  * tests/pricing-addon-chips.test.ts). `offers` = modules the plan does not
  * include and sells (addonOffersForPlan). `chosen` = the visitor's picks on
  * this card (undefined until they touch a chip); until then the add-ons the
@@ -357,12 +339,12 @@ export function toggleAddon(selected: readonly string[], key: string): PlanModul
  * already pay for (same rule as pickerExtras in the billing card): continuing
  * never drops a paid extra by itself. Each card-paid plan also lists the
  * modules it does not include but sells as add-ons (CLAUDE.md §5.2, §15.2) as
- * toggle chips with their monthly price; picks add to the shown price and go
+ * toggle rows with their monthly price; picks add to the shown total and go
  * into the checkout link (paynkolayCheckoutHref `modules`), also on a first
  * purchase after the trial. The add-ons a card-paid owner already pays for
- * start selected (cardAddons). Under the cards, a strip explains the
- * free plan the account falls back to after the trial (its businesses stay
- * open, Google only).
+ * start selected (cardAddons). With one plan to buy (Genel) the card is wide:
+ * the plan on the left, modules, businesses and the running total on the
+ * right. A contact-sales plan (Franchise) is a row under the cards.
  */
 function formatTry(value: number, locale: 'tr' | 'en'): string {
   return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
@@ -378,7 +360,7 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
   const [billing, setBilling] = useState<Billing>('monthly');
   // Extra businesses picked on each card; unset = what the owner needs (0 for visitors).
   const [chosenExtras, setChosenExtras] = useState<Record<string, number>>({});
-  // Add-on module chips picked on each card; unset = the add-ons the owner already pays for.
+  // Add-on modules picked on each card; unset = the add-ons the owner already pays for.
   const [chosenAddons, setChosenAddons] = useState<Record<string, PlanModuleKey[]>>({});
   const auth = useMarketingAuth();
 
@@ -436,60 +418,30 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
   // Visitors and owners still in the trial read that the modules are on now and paid after it.
   const trialView = visitorMode || (ownerMode && auth.account?.plan === 'trial');
 
-  const gridCols =
-    plans.length >= 4
-      ? 'sm:grid-cols-2 xl:grid-cols-4'
-      : plans.length === 3
-        ? 'md:grid-cols-2 lg:grid-cols-3'
-        : plans.length === 2
-          ? 'mx-auto max-w-[880px] md:grid-cols-2'
-          : 'mx-auto max-w-[460px]';
-
-  const segment = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center gap-2 rounded-full px-7 text-[16px] transition-colors ${
-      active ? 'bg-[var(--rt-brand-500)] text-white shadow-[var(--rt-sh-btn-inset)]' : 'text-[var(--rt-ink-700)]'
-    }`;
+  // One plan to buy (Genel): a wide card with the modules next to it. Several: columns.
+  const cards = plans.filter((p) => !p.contactSales);
+  const contactPlans = plans.filter((p) => p.contactSales);
+  const wide = cards.length === 1;
 
   return (
     <div>
-      <h2 className="sr-only">{copy.heading}</h2>
-
-      <div className="mb-10 flex justify-center">
-        <div
-          role="group"
-          aria-label={copy.billingLabel}
-          className="inline-flex items-center gap-4 rounded-full bg-[var(--rt-cream)] p-2"
-        >
-          <button
-            type="button"
-            aria-pressed={billing === 'monthly'}
-            onClick={() => setBilling('monthly')}
-            className={segment(billing === 'monthly')}
-          >
+      <div className="rt-plans-head">
+        <h2 id="plans-title" className="rt-t-h2">
+          {wide ? copy.buildHeading : copy.heading}
+        </h2>
+        <div role="group" aria-label={copy.billingLabel} className="rt-segmented">
+          <button type="button" aria-pressed={billing === 'monthly'} onClick={() => setBilling('monthly')}>
             {copy.monthly}
           </button>
-          <button
-            type="button"
-            aria-pressed={billing === 'yearly'}
-            onClick={() => setBilling('yearly')}
-            className={segment(billing === 'yearly')}
-          >
+          <button type="button" aria-pressed={billing === 'yearly'} onClick={() => setBilling('yearly')}>
             {copy.yearly}
-            {toggleBadge ? (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${
-                  billing === 'yearly' ? 'bg-[#C6F24E] text-[#0A0A0A]' : 'bg-[#EAF9B8] text-[#0A0A0A]'
-                }`}
-              >
-                {toggleBadge}
-              </span>
-            ) : null}
+            {toggleBadge ? <span className="rt-segmented__note">{toggleBadge}</span> : null}
           </button>
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 gap-5 lg:gap-6 ${gridCols}`}>
-        {plans.map((p) => {
+      <div className="rt-plans" data-cols={wide ? undefined : Math.min(cards.length, 4)}>
+        {cards.map((p) => {
           // Extra businesses (CLAUDE.md §15.2): a signed-in owner starts at
           // what their business count needs; a plan that cannot cover them
           // even with every extra is disabled (the checkout route refuses it).
@@ -514,12 +466,10 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
             : 0;
           const setExtras = (n: number) =>
             setChosenExtras((prev) => ({ ...prev, [p.id]: Math.min(extraMax, Math.max(minExtras, n)) }));
-          const extraMonthly = extras * (unit ?? 0);
-          const extraYearly = unit != null ? extras * extraBusinessYearlyPrice(unit) : 0;
 
-          // Add-on modules (CLAUDE.md §5.2, §15.2): chips for the modules this
-          // plan does not include but sells; picks change the shown price and
-          // go into the card payment link. A plan without card payment sells none.
+          // Add-on modules (CLAUDE.md §5.2, §15.2): one row for each module this
+          // plan does not include but sells; picks change the total and go into
+          // the card payment link. A plan without card payment sells none.
           const sellsByCard = p.paymentProvider === 'paynkolay' && !!p.checkout && ((p.checkout.monthlyTry ?? 0) > 0 || p.freeBase === true);
           const addons = cardAddons({
             offers: sellsByCard ? planAddonOffers(p, addonRows) : [],
@@ -527,34 +477,25 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
             owned: ownedAddons,
             usd: !p.tryPrices,
           });
-          const toggleChip = (key: string) =>
+          const toggleModule = (key: string) =>
             setChosenAddons((prev) => ({ ...prev, [p.id]: toggleAddon(addons.selected, key) }));
-          const addonShownMonthly = addons.monthlyShown;
-          const addonShownYearly = addonYearlyPrice(addonShownMonthly);
 
-          const monthly = effectiveMonthlyPrice(p) + extraMonthly + addonShownMonthly;
+          // The plan's own price on top; everything picked is in the total below.
           const hasMonthlyDiscount = effectiveMonthlyPrice(p) < listMonthly(p);
           const saving = yearlySavingPct(p);
-          const yearlyTotal = yearlyTotalOf(p) + extraYearly + addonShownYearly;
-          const price =
-            billing === 'monthly'
-              ? monthly
-              : extras > 0 || addonShownMonthly > 0
-                ? Math.round(yearlyTotal / 12)
-                : yearlyMonthlyOf(p);
+          const ownPrice = billing === 'monthly' ? effectiveMonthlyPrice(p) : yearlyMonthlyOf(p);
+          const monthlyTotal = effectiveMonthlyPrice(p) + extras * (unit ?? 0) + addons.monthlyShown;
+          const yearlyTotal =
+            yearlyTotalOf(p) + (unit != null ? extras * extraBusinessYearlyPrice(unit) : 0) + addonYearlyPrice(addons.monthlyShown);
+          const total = billing === 'monthly' ? monthlyTotal : yearlyTotal;
           // Turkish page: TRY, the currency PayNKolay charges. English: USD.
           const fmt = (v: number) => (p.tryPrices ? formatTry(v, locale) : formatUsd(v));
-          // Premium cards (2026-12): the featured plan is a graphite card with
-          // lime accents; Franchise (contact sales) shows no price and books a meeting.
-          const featured = p.isFeatured && !p.contactSales;
-          const dark = featured;
-          const contact = p.contactSales === true;
           // Per-business pricing: one business in the plan price and every
           // further business at the same price (CLAUDE.md §15.2).
           const perBusiness =
             canAddBusinesses && p.maxBusinesses === 1 && unit != null && unit === effectiveMonthlyPrice(p);
           const businessTotal = (p.maxBusinesses ?? 0) + extras;
-          const unitPrice = billing === 'monthly' ? effectiveMonthlyPrice(p) : yearlyMonthlyOf(p);
+          const picks = canAddBusinesses || addons.shown.length > 0;
 
           const trialPrimary = isTrialHref(p.buttonHref);
           const primaryHref = trialPrimary
@@ -578,30 +519,18 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
           // Same rule as the checkout route (?payment=plan_too_small).
           const tooSmall = ownerMode && needed == null;
           const tooSmallId = `plan-${p.id}-too-small`;
-          const primaryClass = `rt-btn rt-btn--block ${featured ? 'rt-btn--primary' : 'rt-btn--solid'}`;
-          const contactLabel = billing === 'yearly' && price > 0 ? copy.yearlyContact : copy.contactFallback;
+          const primaryClass = 'rt-btn rt-btn--block rt-btn--primary';
+          const contactLabel = billing === 'yearly' && total > 0 ? copy.yearlyContact : copy.contactFallback;
 
-          const muted = dark ? 'text-white/70' : 'text-[#525252]';
-          const textLink = `flex min-h-[44px] w-full items-center justify-center rounded-full text-[14px] font-medium underline decoration-2 underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] ${
-            dark
-              ? 'text-white decoration-[#C6F24E] hover:text-[#C6F24E]'
-              : 'text-[#0A0A0A] decoration-[#C6F24E] hover:decoration-[#0A0A0A]'
-          }`;
           // Pre-contract information (Mesafeli Sözleşmeler Yönetmeliği) next to any pay button.
           const preInfo = (
-            <p className={`text-center text-[12px] leading-[1.5] ${muted}`}>
+            <p className="rt-hint">
               {copy.preInfo.before}
-              <Link
-                href={`${base}/mesafeli-hizmet-sozlesmesi`}
-                className={`underline decoration-[#C6F24E] decoration-2 underline-offset-2 ${dark ? 'hover:text-white' : 'hover:text-[#0A0A0A]'}`}
-              >
+              <Link href={`${base}/mesafeli-hizmet-sozlesmesi`} className="rt-link">
                 {copy.preInfo.contract}
               </Link>
               {copy.preInfo.middle}
-              <Link
-                href={`${base}/iade-iptal-politikasi`}
-                className={`underline decoration-[#C6F24E] decoration-2 underline-offset-2 ${dark ? 'hover:text-white' : 'hover:text-[#0A0A0A]'}`}
-              >
+              <Link href={`${base}/iade-iptal-politikasi`} className="rt-link">
                 {copy.preInfo.refund}
               </Link>
               {copy.preInfo.after}
@@ -609,408 +538,252 @@ export default function PricingPlans({ locale, plans, addonRows = [] }: Props) {
           );
 
           return (
-            <article
-              key={p.id}
-              aria-labelledby={`plan-${p.id}`}
-              className={`group relative flex flex-col overflow-hidden rounded-[28px] p-7 transition-[transform,box-shadow] duration-300 motion-safe:hover:-translate-y-1 sm:p-9 ${
-                featured
-                  ? 'mt-3 bg-[#0A0A0A] text-white shadow-[0_40px_90px_-40px_rgba(10,10,10,0.75)] ring-1 ring-[#C6F24E]/50 md:mt-0'
-                  : contact
-                    ? 'border border-[#0A0A0A]/15 bg-[linear-gradient(160deg,#FFFFFF_0%,#F6F6F2_100%)] text-[#0A0A0A] shadow-[0_24px_60px_-36px_rgba(10,10,10,0.35)]'
-                    : 'border border-[#EDEDED] bg-white text-[#0A0A0A] shadow-[0_24px_60px_-40px_rgba(10,10,10,0.25)]'
-              }`}
-            >
-              {featured ? (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#C6F24E]/20 blur-3xl"
-                />
-              ) : null}
-
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  {featured ? (
-                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#C6F24E] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#0A0A0A]">
-                      <Sparkles size={12} strokeWidth={2.5} aria-hidden="true" />
-                      {copy.recommended}
-                    </span>
-                  ) : contact ? (
-                    <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-white">
-                      <Building2 size={12} strokeWidth={2.5} className="text-[#C6F24E]" aria-hidden="true" />
-                      {copy.franchiseBadge}
-                    </span>
-                  ) : null}
-                  <h3
-                    id={`plan-${p.id}`}
-                    className={`text-[26px] font-medium leading-[1.15] tracking-[-0.02em] ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
-                  >
-                    {p.name}
-                  </h3>
-                </div>
-                {billing === 'monthly' && hasMonthlyDiscount && p.discount.label ? (
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
-                      dark ? 'bg-[#C6F24E] text-[#0A0A0A]' : 'bg-[#EAF9B8] text-[#0A0A0A]'
-                    }`}
-                  >
-                    {p.discount.label}
-                  </span>
-                ) : null}
-              </div>
-              {/* Two-line slot from md up so prices line up across cards. */}
-              {p.description ? (
-                <p className={`relative mt-2 text-[15px] leading-[1.55] md:min-h-[3.1em] ${muted}`}>{p.description}</p>
-              ) : null}
-
-              {contact ? (
-                <div className="relative mt-6 border-b border-[#0A0A0A]/10 pb-6">
-                  <p className="text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-[#0A0A0A]">
-                    {copy.franchisePrice}
+            <article key={p.id} aria-labelledby={`plan-${p.id}`} className="rt-plan" data-wide={wide || undefined}>
+              <div className="rt-plan__main">
+                {!wide && p.isFeatured ? <p className="rt-plan__tag">{copy.recommended}</p> : null}
+                <h3 id={`plan-${p.id}`} className="rt-t-h3">
+                  {p.name}
+                </h3>
+                <div>
+                  <p className="rt-price-card__price">
+                    {ownPrice === 0 ? copy.free : fmt(ownPrice)}
+                    {ownPrice > 0 ? (
+                      <small>
+                        {perBusiness ? copy.perBusiness : copy.perMonth}
+                        {p.tryPrices ? copy.vatIncluded : ''}
+                      </small>
+                    ) : null}
                   </p>
-                  <p className={`mt-2 text-[14px] leading-[1.5] ${muted}`}>{copy.franchiseSub}</p>
-                </div>
-              ) : (
-              <div className={`relative mt-6 border-b pb-6 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}>
-                <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-                  <span
-                    className={`text-[52px] font-medium leading-none tracking-[-0.03em] tabular-nums ${
-                      dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'
-                    }`}
-                  >
-                    {perBusiness ? fmt(unitPrice) : price === 0 ? copy.free : fmt(price)}
-                  </span>
-                  {price > 0 || perBusiness ? (
-                    <span className={`text-[15px] ${muted}`}>
-                      {perBusiness ? copy.perBusiness : copy.perMonth}
-                      {p.tryPrices ? copy.vatIncluded : ''}
-                    </span>
-                  ) : null}
-                </p>
-                {billing === 'monthly' && hasMonthlyDiscount ? (
-                  <p className={`mt-2 text-[13px] ${muted}`}>
-                    {copy.listPrice}:{' '}
-                    <span className="line-through">
-                      {fmt(perBusiness ? listMonthly(p) : listMonthly(p) + extraMonthly + addonShownMonthly)}
-                      {perBusiness ? copy.perBusiness : copy.perMonth}
-                    </span>
-                  </p>
-                ) : null}
-                {!canAddBusinesses && addonShownMonthly > 0 ? (
-                  <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
-                    {copy.addonsIncluded(
-                      fmt(billing === 'yearly' ? addonShownYearly : addonShownMonthly),
-                      billing === 'yearly',
-                    )}
-                  </p>
-                ) : null}
-                {billing === 'yearly' && (saving > 0 || (!canAddBusinesses && yearlyTotal > 0)) ? (
-                  <p className={`mt-2 text-[13px] leading-[1.5] ${muted}`}>
-                    {!canAddBusinesses && yearlyTotal > 0 ? copy.yearlyTotal(fmt(yearlyTotal)) : ''}
-                    {!canAddBusinesses && yearlyTotal > 0 && saving > 0 ? ' · ' : ''}
-                    {saving > 0 ? (isTenForTwelve(p) ? copy.twoMonthsFree : copy.yearlySaving(saving)) : ''}
-                  </p>
-                ) : null}
-              </div>
-              )}
-
-              {canAddBusinesses && p.maxBusinesses != null && unit != null ? (
-                <div
-                  className={`relative mt-6 rounded-2xl p-4 ${dark ? 'bg-white/[0.06] ring-1 ring-white/10' : 'bg-[#FAFAFA] ring-1 ring-[#EDEDED]'}`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      id={`plan-${p.id}-count`}
-                      className={`text-[15px] font-semibold ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
-                    >
-                      {copy.businessCount}
-                    </span>
-                    <div
-                      role="group"
-                      aria-labelledby={`plan-${p.id} plan-${p.id}-count`}
-                      className={`inline-flex items-center rounded-full ${dark ? 'bg-white/10' : 'border border-[#EDEDED] bg-white'}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setExtras(extras - 1)}
-                        disabled={extras <= minExtras || tooSmall}
-                        aria-label={copy.fewer}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:hover:bg-transparent ${dark ? 'text-white hover:bg-white/10 disabled:text-white/30' : 'text-[#0A0A0A] hover:bg-[#F2F2F2] disabled:text-[#A3A3A3]'}`}
-                      >
-                        <Minus size={16} strokeWidth={2.25} aria-hidden="true" />
-                      </button>
-                      <output
-                        aria-live="polite"
-                        className={`min-w-[2.5ch] text-center text-[16px] font-semibold tabular-nums ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
-                      >
-                        <span aria-hidden="true">{p.maxBusinesses + extras}</span>
-                        <span className="sr-only">{copy.countUnit(p.maxBusinesses + extras)}</span>
-                      </output>
-                      <button
-                        type="button"
-                        onClick={() => setExtras(extras + 1)}
-                        disabled={extras >= extraMax || tooSmall}
-                        aria-label={copy.more}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] disabled:cursor-not-allowed disabled:hover:bg-transparent ${dark ? 'text-white hover:bg-white/10 disabled:text-white/30' : 'text-[#0A0A0A] hover:bg-[#F2F2F2] disabled:text-[#A3A3A3]'}`}
-                      >
-                        <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    className={`mt-4 flex items-baseline justify-between gap-3 border-t pt-3 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}
-                  >
-                    <span className={`text-[13px] ${muted}`}>{copy.totalLabel}</span>
-                    <span
-                      aria-live="polite"
-                      className={`text-right text-[15px] font-semibold tabular-nums ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
-                    >
-                      {(billing === 'monthly' ? monthly : yearlyTotal) <= 0
-                        ? `${copy.countUnit(businessTotal)} · ${copy.free}`
-                        : billing === 'monthly'
-                          ? copy.totalMonthly(copy.countUnit(businessTotal), fmt(monthly))
-                          : copy.totalYearly(copy.countUnit(businessTotal), fmt(yearlyTotal))}
-                    </span>
-                  </div>
-                  {addonShownMonthly > 0 ? (
-                    <p className={`mt-2 text-[12px] leading-[1.5] ${muted}`}>
-                      {copy.addonsIncluded(
-                        fmt(billing === 'yearly' ? addonShownYearly : addonShownMonthly),
-                        billing === 'yearly',
-                      )}
+                  {billing === 'monthly' && hasMonthlyDiscount ? (
+                    <p className="rt-hint mt-3">
+                      {p.discount.label ? `${p.discount.label} · ` : ''}
+                      {copy.listPrice}:{' '}
+                      <span className="line-through">
+                        {fmt(listMonthly(p))}
+                        {perBusiness ? copy.perBusiness : copy.perMonth}
+                      </span>
                     </p>
                   ) : null}
-                  <p className={`mt-2 text-[12px] leading-[1.5] ${muted}`}>
-                    {perBusiness
-                      ? copy.perBusinessNote(fmt(unit), (p.maxBusinesses ?? 0) + extraMax)
-                      : p.freeBase && p.maxBusinesses === 1
-                        ? copy.freeBaseIncluded(fmt(unit), extraMax)
-                        : `${copy.included(p.maxBusinesses)} ${copy.extraLine(fmt(unit), extraMax)}`}
-                    {keptExtras > minExtras
-                      ? ` ${copy.keptNote(keptExtras)}`
-                      : ownerMode && (needed ?? 0) > 0
-                        ? ` ${copy.ownedNote(ownedBusinesses)}`
-                        : ''}
-                  </p>
+                  {billing === 'yearly' && saving > 0 ? (
+                    <p className="rt-hint mt-3">
+                      {copy.yearlyTotal(fmt(yearlyTotalOf(p)))}
+                      {', '}
+                      {isTenForTwelve(p) ? copy.twoMonthsFree.toLocaleLowerCase(locale) : copy.yearlySaving(saving)}
+                    </p>
+                  ) : null}
                 </div>
-              ) : p.maxBusinesses != null && !contact ? (
-                <p className={`relative mt-6 text-[15px] font-semibold ${dark ? 'text-[#C6F24E]' : 'text-[#0A0A0A]'}`}>
-                  {businessCountLabel(p.maxBusinesses, locale)}
-                </p>
-              ) : null}
-              {p.features.length > 0 ? (
-                <ul className={`relative ${p.maxBusinesses != null && !contact ? 'mt-5' : 'mt-6'} flex-1 space-y-3`}>
-                  {p.features.map((feat, i) => (
-                    <li key={`${p.id}-${i}`} className="flex items-start gap-3 text-[15px] leading-[1.5]">
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          dark ? 'bg-[#C6F24E]' : 'bg-[#EAF9B8]'
-                        }`}
-                      >
-                        <Check size={12} className="text-[var(--rt-brand-700)]" strokeWidth={2.5} />
-                      </span>
-                      <span className={dark ? 'text-white' : 'text-[#0A0A0A]'}>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="flex-1" />
-              )}
+                {p.description ? <p className="rt-price-card__meta">{p.description}</p> : null}
+                {p.features.length > 0 ? (
+                  <ul className="rt-checklist">
+                    {p.features.map((feat, i) => (
+                      <li key={`${p.id}-${i}`}>{feat}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {!canAddBusinesses && p.maxBusinesses != null ? (
+                  <p className="rt-price-card__meta">{businessCountLabel(p.maxBusinesses, locale)}</p>
+                ) : null}
+                {wide ? (
+                  <figure className="rt-photo rt-plan__photo">
+                    <SitePhoto name="qr-seti" locale={locale} sizes="(max-width: 1023px) 92vw, 500px" />
+                  </figure>
+                ) : null}
+              </div>
 
-              {addons.shown.length > 0 ? (
-                <div className={`relative mt-6 border-t pt-5 ${dark ? 'border-white/10' : 'border-[#EDEDED]'}`}>
-                  <p
-                    id={`plan-${p.id}-addons`}
-                    className={`text-[15px] font-semibold ${dark ? 'text-white' : 'text-[#0A0A0A]'}`}
-                  >
-                    {p.freeBase ? copy.addonsTitleFree : copy.addonsTitle}
-                  </p>
-                  <p className={`mt-1 text-[13px] leading-[1.5] ${muted}`}>
-                    {ownerMode && auth.account?.plan === 'trial'
-                      ? copy.addonsHintTrialOwner
-                      : p.freeBase
-                        ? copy.addonsHintFree
-                        : trialView
-                          ? copy.addonsHintTrial
-                          : copy.addonsHint}
-                  </p>
-                  <div
-                    role="group"
-                    aria-labelledby={`plan-${p.id}-addons`}
-                    className="mt-3 flex flex-wrap gap-2"
-                  >
-                    {addons.shown.map((o) => {
-                      const on = addons.selected.includes(o.key);
-                      const name = locale === 'tr' ? o.nameTr : o.nameEn;
-                      return (
-                        <button
-                          key={o.key}
-                          type="button"
-                          aria-pressed={on}
-                          title={moduleBody(o.key, locale) || undefined}
-                          disabled={tooSmall}
-                          onClick={() => toggleChip(o.key)}
-                          className={`inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-full border px-3.5 text-left text-[13px] leading-[1.3] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
-                            on
-                              ? 'border-[#A8D62E] bg-[#EAF9B8] font-medium text-[#0A0A0A]'
-                              : dark
-                                ? 'border-white/15 bg-white/5 text-white hover:border-white/40'
-                                : 'border-[#EDEDED] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]'
-                          }`}
-                        >
-                          {on ? (
-                            <Check size={14} strokeWidth={2.5} className="shrink-0" aria-hidden="true" />
-                          ) : (
-                            <Plus size={14} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
-                          )}
-                          <span>{copy.addonChip(name, formatAddonPrice(o, locale))}</span>
-                        </button>
-                      );
-                    })}
+              <div className="rt-plan__side">
+                {addons.shown.length > 0 ? (
+                  <div>
+                    <p id={`plan-${p.id}-addons`} className="rt-t-h5">
+                      {p.freeBase ? copy.addonsTitleFree : copy.addonsTitle}
+                    </p>
+                    <p className="rt-hint mt-2">
+                      {ownerMode && auth.account?.plan === 'trial'
+                        ? copy.addonsHintTrialOwner
+                        : p.freeBase
+                          ? copy.addonsHintFree
+                          : trialView
+                            ? copy.addonsHintTrial
+                            : copy.addonsHint}
+                    </p>
+                    <ul className="rt-modules mt-5" aria-labelledby={`plan-${p.id}-addons`}>
+                      {addons.shown.map((o) => {
+                        const name = locale === 'tr' ? o.nameTr : o.nameEn;
+                        const addonPrice = formatAddonPrice(o, locale);
+                        return (
+                          <li key={o.key}>
+                            <button
+                              type="button"
+                              aria-pressed={addons.selected.includes(o.key)}
+                              aria-label={copy.addonChip(name, addonPrice)}
+                              disabled={tooSmall}
+                              onClick={() => toggleModule(o.key)}
+                            >
+                              <span>{name}</span>
+                              <span>
+                                {addonPrice}
+                                {copy.perMonth}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
-                </div>
-              ) : null}
+                ) : null}
 
-              <div className="relative mt-8 space-y-3">
-                {contact ? (
-                  <>
-                    <Link
-                      href={`${base}${FRANCHISE_CONTACT_PATH}`}
-                      className="rt-btn rt-btn--block rt-btn--solid group/cta inline-flex items-center justify-center gap-2"
-                    >
-                      {copy.franchiseCta}
-                      <ArrowRight
-                        size={16}
-                        strokeWidth={2.25}
-                        aria-hidden="true"
-                        className="transition-transform motion-safe:group-hover/cta:translate-x-0.5"
-                      />
-                    </Link>
-                    <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>{copy.franchiseNote}</p>
-                  </>
-                ) : ownerMode ? (
-                  checkoutReady && tooSmall ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled
-                        aria-describedby={tooSmallId}
-                        className={`${primaryClass} cursor-not-allowed opacity-50`}
-                      >
-                        {copy.continuePlan(formatTry(checkoutTry as number, locale))}
-                      </button>
-                      <p id={tooSmallId} className={`text-center text-[13px] leading-[1.5] ${muted}`}>
-                        {copy.tooSmall(ownedBusinesses, (p.maxBusinesses ?? 0) + extraMax)}
-                      </p>
-                    </>
-                  ) : checkoutReady ? (
-                    <>
-                      <a href={checkoutHref} rel="nofollow" className={primaryClass}>
-                        {copy.continuePlan(formatTry(checkoutTry as number, locale))}
-                      </a>
-                      {addons.kept.length > 0 ? (
-                        <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>
-                          {copy.addonsKept(addons.kept.map((k) => moduleName(k, locale)).join(', '))}
-                        </p>
-                      ) : null}
-                      {preInfo}
-                    </>
-                  ) : p.freeBase && !tooSmall ? (
-                    <>
-                      <button type="button" disabled className={`${primaryClass} cursor-not-allowed opacity-60`}>
-                        {copy.freeBasePick}
-                      </button>
-                      <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>{copy.freeBasePickNote}</p>
-                    </>
-                  ) : (
-                    <Link
-                      href={trialPrimary ? `${base}/contact` : primaryHref}
-                      className={primaryClass}
-                    >
-                      {trialPrimary ? contactLabel : primaryLabel}
-                    </Link>
-                  )
-                ) : panelMode ? (
-                  <>
-                    <a
-                      href={auth.source === 'admin' ? '/admin/dashboard' : `${base}/dashboard`}
-                      className={primaryClass}
-                    >
-                      {copy.toPanel}
-                    </a>
-                    {auth.source === 'user' ? (
-                      <p className={`text-center text-[13px] leading-[1.5] ${muted}`}>{copy.teamNote}</p>
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <Link href={primaryHref} rel={trialPrimary ? 'nofollow' : undefined} className={primaryClass}>
-                      {primaryLabel}
-                    </Link>
-                    {checkoutReady ? (
+                {canAddBusinesses && p.maxBusinesses != null && unit != null ? (
+                  <div>
+                    <div className="rt-stepper-row">
+                      <span id={`plan-${p.id}-count`} className="rt-t-h5">
+                        {copy.businessCount}
+                      </span>
+                      <div role="group" aria-labelledby={`plan-${p.id} plan-${p.id}-count`} className="rt-stepper">
+                        <button
+                          type="button"
+                          onClick={() => setExtras(extras - 1)}
+                          disabled={extras <= minExtras || tooSmall}
+                          aria-label={copy.fewer}
+                        >
+                          <Minus size={18} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                        <output aria-live="polite">
+                          <span aria-hidden="true">{businessTotal}</span>
+                          <span className="sr-only">{copy.countUnit(businessTotal)}</span>
+                        </output>
+                        <button
+                          type="button"
+                          onClick={() => setExtras(extras + 1)}
+                          disabled={extras >= extraMax || tooSmall}
+                          aria-label={copy.more}
+                        >
+                          <Plus size={18} strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="rt-hint mt-2">
+                      {perBusiness
+                        ? copy.perBusinessNote(fmt(unit), (p.maxBusinesses ?? 0) + extraMax)
+                        : p.freeBase && p.maxBusinesses === 1
+                          ? copy.freeBaseIncluded(fmt(unit), extraMax)
+                          : `${copy.included(p.maxBusinesses)} ${copy.extraLine(fmt(unit), extraMax)}`}
+                      {keptExtras > minExtras
+                        ? ` ${copy.keptNote(keptExtras)}`
+                        : ownerMode && (needed ?? 0) > 0
+                          ? ` ${copy.ownedNote(ownedBusinesses)}`
+                          : ''}
+                    </p>
+                  </div>
+                ) : null}
+
+                <div className="rt-plan__pay">
+                  {picks ? (
+                    <div className="rt-plan__total" aria-live="polite">
+                      <span>
+                        {copy.totalLabel}
+                        <small>{copy.totalItems(copy.countUnit(businessTotal), addons.selected.length)}</small>
+                      </span>
+                      <strong>
+                        {total <= 0 ? copy.free : fmt(total)}
+                        {total > 0 ? <small>{copy.totalSuffix[billing]}</small> : null}
+                      </strong>
+                    </div>
+                  ) : null}
+                  {ownerMode ? (
+                    checkoutReady && tooSmall ? (
                       <>
-                        <a href={checkoutHref} rel="nofollow" className={textLink}>
-                          {copy.subscribe} · {formatTry(checkoutTry as number, locale)}
+                        <button type="button" disabled aria-describedby={tooSmallId} className={primaryClass}>
+                          {copy.continuePlan(formatTry(checkoutTry as number, locale))}
+                        </button>
+                        <p id={tooSmallId} className="rt-hint">
+                          {copy.tooSmall(ownedBusinesses, (p.maxBusinesses ?? 0) + extraMax)}
+                        </p>
+                      </>
+                    ) : checkoutReady ? (
+                      <>
+                        <a href={checkoutHref} rel="nofollow" className={primaryClass}>
+                          {copy.continuePlan(formatTry(checkoutTry as number, locale))}
                         </a>
+                        {addons.kept.length > 0 ? (
+                          <p className="rt-hint">{copy.addonsKept(addons.kept.map((k) => moduleName(k, locale)).join(', '))}</p>
+                        ) : null}
                         {preInfo}
                       </>
-                    ) : null}
-                    {billing === 'yearly' && price > 0 && !checkoutReady ? (
-                      <Link href={`${base}/contact`} className={textLink}>
-                        {copy.yearlyContact}
+                    ) : p.freeBase && !tooSmall ? (
+                      <>
+                        <button type="button" disabled className={primaryClass}>
+                          {copy.freeBasePick}
+                        </button>
+                        <p className="rt-hint">{copy.freeBasePickNote}</p>
+                      </>
+                    ) : (
+                      <Link href={trialPrimary ? `${base}/contact` : primaryHref} className={primaryClass}>
+                        {trialPrimary ? contactLabel : primaryLabel}
                       </Link>
-                    ) : null}
-                  </>
-                )}
+                    )
+                  ) : panelMode ? (
+                    <>
+                      <a href={auth.source === 'admin' ? '/admin/dashboard' : `${base}/dashboard`} className={primaryClass}>
+                        {copy.toPanel}
+                      </a>
+                      {auth.source === 'user' ? <p className="rt-hint">{copy.teamNote}</p> : null}
+                    </>
+                  ) : (
+                    <>
+                      <Link href={primaryHref} rel={trialPrimary ? 'nofollow' : undefined} className={primaryClass}>
+                        {primaryLabel}
+                      </Link>
+                      {checkoutReady ? (
+                        <>
+                          <a href={checkoutHref} rel="nofollow" className="rt-btn rt-btn--block rt-btn--outline">
+                            {copy.subscribe} · {formatTry(checkoutTry as number, locale)}
+                          </a>
+                          {preInfo}
+                        </>
+                      ) : null}
+                      {billing === 'yearly' && total > 0 && !checkoutReady ? (
+                        <Link href={`${base}/contact`} className="rt-btn rt-btn--block rt-btn--outline">
+                          {copy.yearlyContact}
+                        </Link>
+                      ) : null}
+                    </>
+                  )}
+                </div>
               </div>
             </article>
           );
         })}
       </div>
 
-      {/* How the modular pricing works (CLAUDE.md §15.2): trial with every module, then Genel, then modules one by one. */}
-      <section
-        aria-labelledby="plan-flow-title"
-        className="mt-6 rounded-[var(--rt-r-lg)] border border-[var(--rt-line)] bg-[var(--rt-cream)] p-6 sm:p-8"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h3 id="plan-flow-title" className="text-[18px] font-semibold leading-[1.3] text-[#0A0A0A]">
-            {copy.flowTitle}
-          </h3>
-          {visitorMode ? (
-            <Link
-              href={`${base}/auth/register`}
-              rel="nofollow"
-              className="rt-btn rt-btn--outline rt-btn--sm w-full shrink-0 sm:w-auto"
-            >
-              {copy.freeCta}
+      {/* Franchise: no price, a meeting (CLAUDE.md §15.2). */}
+      {contactPlans.map((p) => (
+        <article key={p.id} aria-labelledby={`plan-${p.id}`} className="rt-plan-contact">
+          <div>
+            <h3 id={`plan-${p.id}`} className="rt-t-h3">
+              {p.name}
+            </h3>
+            <p className="rt-plan-contact__price">{copy.franchisePrice}</p>
+            <p className="rt-price-card__meta">{copy.franchiseSub}</p>
+            <Link href={`${base}${FRANCHISE_CONTACT_PATH}`} className="rt-btn rt-btn--solid">
+              {copy.franchiseCta}
             </Link>
-          ) : null}
-        </div>
-        <ol className="mt-5 grid gap-4 md:grid-cols-3">
-          {copy.flowSteps.map((step, i) => (
-            <li key={step.title} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-[13px] font-semibold text-[#C6F24E]"
-              >
-                {i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[15px] font-semibold leading-[1.4] text-[#0A0A0A]">{step.title}</span>
-                <span className="mt-1 block text-[14px] leading-[1.55] text-[#525252]">{step.body}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+            <p className="rt-hint">{copy.franchiseNote}</p>
+          </div>
+          <div>
+            {p.description ? <p className="rt-price-card__meta">{p.description}</p> : null}
+            {p.features.length > 0 ? (
+              <ul className="rt-checklist rt-checklist--cols">
+                {p.features.map((feat, i) => (
+                  <li key={`${p.id}-${i}`}>{feat}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </article>
+      ))}
 
-      {maxCoverage > 0 && !plans.some((p) => p.contactSales) ? (
-        <p className="mt-8 text-center text-[14px] text-[#525252]">
-          <Link
-            href={`${base}${FRANCHISE_CONTACT_PATH}`}
-            className="underline decoration-[#C6F24E] decoration-2 underline-offset-4 hover:text-[#0A0A0A]"
-          >
+      {maxCoverage > 0 && contactPlans.length === 0 ? (
+        <p className="mt-8">
+          <Link href={`${base}${FRANCHISE_CONTACT_PATH}`} className="rt-link">
             {copy.enterprise(SELF_SERVE_MAX_BUSINESSES)}
           </Link>
         </p>

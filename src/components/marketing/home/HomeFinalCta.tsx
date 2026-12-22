@@ -1,83 +1,50 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { RtCapture } from '../ritim/interactive';
-import { Scribble } from '../ritim/icons';
-import { SITE_VIDEOS, img } from '../ritim/media';
+import { ClosingPanel } from '../ritim/blocks';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 import { getHomeStartPrice } from './home-start-price';
 
 /**
- * Closing band. Two CTAs only; the facts are TRIAL_FACTS (14-day trial, no
- * card at sign-up, no automatic charge). Under them, one line with the
- * cheapest plan's price read from the active plans (and, when a plan can add
- * modules, that modules can be added), linking to /pricing; the line is left
- * out when the plans cannot be read. No module prices are printed here.
+ * Closing panel: one action (e-mail → sign-up). The facts are TRIAL_FACTS
+ * (14-day trial, no card at sign-up, no automatic charge). The small line
+ * says what the account costs afterwards: when the cheapest plan is free
+ * (Genel) it says so; otherwise it prints that plan's price. Left out when
+ * the plans cannot be read.
  */
 
 const COPY = {
   tr: {
-    title: 'QR kodla geri bildirim toplamaya bugün başlayın',
-    facts: [...TRIAL_FACTS.tr],
-    primary: 'Ücretsiz deneyin',
-    secondary: 'Fiyatları inceleyin',
-    startsAt: (price: string) => `Paketler işletme başına ${price}/ay'dan başlar.`,
-    addons: 'Paketinizde olmayan modülleri ayrıca ekleyebilirsiniz.',
-    plansLink: 'Paketleri inceleyin',
+    title: 'İlk kartınızı bugün masaya koyun',
+    lead: 'Hesabınızı açın, işletmenizi ekleyin, QR kartınızı yazdırın.',
+    button: 'Ücretsiz deneyin',
+    placeholder: 'E-posta adresiniz',
+    label: 'E-posta adresi',
+    free: 'Deneme bitince ücretsiz Genel pakette devam edersiniz; modülleri isterseniz tek tek eklersiniz.',
+    startsAt: (price: string) => `Paketler işletme başına aylık ${price} ile başlar.`,
+    link: 'Fiyatları görün',
   },
   en: {
-    title: 'Start collecting feedback with QR codes today',
-    facts: [...TRIAL_FACTS.en],
-    primary: 'Start free trial',
-    secondary: 'See pricing',
-    startsAt: (price: string) => `Plans start at ${price}/month per business.`,
-    addons: 'Modules your plan does not include can be added separately.',
-    plansLink: 'See the plans',
+    title: 'Put your first card on the table today',
+    lead: 'Open an account, add your business, print your QR card.',
+    button: 'Start free trial',
+    placeholder: 'Your e-mail',
+    label: 'E-mail address',
+    free: 'After the trial you continue on the free General plan; add modules one by one if you want them.',
+    startsAt: (price: string) => `Plans start at ${price} per business per month.`,
+    link: 'See pricing',
   },
 } as const;
 
 export default async function HomeFinalCta({ locale }: { locale: 'tr' | 'en' }) {
   const copy = COPY[locale];
-  const tr = locale === 'tr';
   const start = await getHomeStartPrice(locale);
   return (
-    <section className="rt-closing" aria-labelledby="final-cta-title">
-      {SITE_VIDEOS.closing ? (
-        <video autoPlay muted loop playsInline poster={img('restoran-aksam')} aria-hidden="true" className="rt-img-fill" style={{ zIndex: -2 }}>
-          <source src={SITE_VIDEOS.closing} type="video/mp4" />
-        </video>
-      ) : (
-        <Image src={img('restoran-aksam')} alt="" fill sizes="(max-width: 1320px) 100vw, 1320px" />
-      )}
-      <div className="rt-closing__inner">
-        <h2 id="final-cta-title" className="rt-t-display">
-          {tr ? 'Hadi ' : "Let's get "}
-          <Scribble>{tr ? 'başlayalım' : 'started'}</Scribble>
-        </h2>
-        <p className="rt-t-lead" style={{ color: '#fff' }}>
-          {copy.title}
-        </p>
-        <ul className="rt-checklist rt-checklist--white">
-          {copy.facts.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-        <RtCapture
-          locale={locale}
-          button={copy.primary}
-          placeholder={tr ? 'E-posta adresiniz*' : 'Your e-mail*'}
-          label={tr ? 'E-posta adresi' : 'E-mail address'}
-        />
-        <p className="rt-hero__note">
-          {start ? (
-            <>
-              {copy.startsAt(start.price)} {start.addons ? `${copy.addons} ` : ''}
-              <Link href={`/${locale}/pricing`}>{copy.plansLink}</Link>
-            </>
-          ) : (
-            <Link href={`/${locale}/pricing`}>{copy.secondary}</Link>
-          )}
-        </p>
-      </div>
-    </section>
+    <ClosingPanel id="final-cta-title" locale={locale} title={copy.title} lead={copy.lead} facts={TRIAL_FACTS[locale]}>
+      <RtCapture locale={locale} button={copy.button} placeholder={copy.placeholder} label={copy.label} />
+      <p className="rt-hero__note">
+        {start ? `${start.free ? copy.free : copy.startsAt(start.price)} ` : null}
+        <Link href={`/${locale}/pricing`}>{copy.link}</Link>
+      </p>
+    </ClosingPanel>
   );
 }

@@ -1,5 +1,5 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { Check, Minus } from 'lucide-react';
 import type { PublicPlan } from '@/lib/subscription-plans';
 import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
 import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
@@ -7,8 +7,6 @@ import { FREE_TIER } from '@/lib/free-tier';
 import { moduleAddonPrices, type ModuleAddonRow } from '@/lib/module-addons';
 import { addonPriceOn, effectiveMonthlyPrice, formatAddonPrice, formatPlanPrice, type AddonPrice } from '@/lib/plan-offer';
 import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-platforms';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import { CONTAINER, SECTION_Y } from '@/components/marketing/commercial/styles';
 
 /**
  * Plan comparison on /pricing (server component). Every cell comes from the
@@ -50,7 +48,6 @@ interface Row {
 
 const COPY = {
   tr: {
-    eyebrow: 'Karşılaştırma',
     title: 'Ne ücretsiz, ne modül?',
     lead: 'Çekirdek özellikler ücretsiz Genel pakette vardır; diğer her şey tek tek eklenen bir modüldür.',
     leadContact: (name: string) => ` ${name} paketinin fiyatı görüşmede şube sayınıza göre belirlenir.`,
@@ -77,7 +74,6 @@ const COPY = {
     freeNote: 'Deneme sonrası',
   },
   en: {
-    eyebrow: 'Comparison',
     title: 'What is free, what is a module?',
     lead: 'The core features are in the free General plan; everything else is a module you add one by one.',
     leadContact: (name: string) => ` The ${name} price is agreed in a meeting, based on your branches.`,
@@ -242,34 +238,18 @@ function extraPrice(p: PublicPlan, locale: Locale): { max: number; price: string
   return { max: offer.max, price };
 }
 
-function Cell({
-  on,
-  featured,
-  muted,
-  copy,
-}: {
-  on: boolean | string;
-  featured: boolean;
-  muted?: boolean;
-  copy: (typeof COPY)[Locale];
-}) {
-  const bg = featured ? 'bg-[#F4FBDC]' : muted ? 'bg-[#FAFAFA]' : '';
-  if (typeof on === 'string') {
-    return <td className={`px-4 py-3.5 text-center align-middle text-[14px] text-[#525252] ${bg}`}>{on}</td>;
-  }
+function Cell({ on, featured, copy }: { on: boolean | string; featured: boolean; copy: (typeof COPY)[Locale] }) {
   return (
-    <td className={`px-4 py-3.5 text-center align-middle ${bg}`}>
-      {on ? (
-        <span
-          aria-hidden="true"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C6F24E] text-[#0A0A0A]"
-        >
-          <Check size={14} strokeWidth={2.75} />
+    <td data-on={featured || undefined}>
+      {typeof on === 'string' ? (
+        <span className="rt-cell" data-kind="text">
+          {on}
         </span>
       ) : (
-        <Minus aria-hidden="true" size={16} className="inline text-[#A3A3A3]" />
+        <span className="rt-cell" data-kind={on ? 'yes' : 'no'}>
+          <span className="sr-only">{on ? copy.yes : copy.no}</span>
+        </span>
       )}
-      <span className="sr-only">{on ? copy.yes : copy.no}</span>
     </td>
   );
 }
@@ -302,67 +282,51 @@ export default function PlanComparisonTable({
   const lead = `${copy.lead}${contactPlan ? copy.leadContact(contactPlan.name) : ''}`;
   const extras = plans.map((p) => extraPrice(p, locale));
   const hasExtras = extras.some((e) => e != null);
+  const on = (p: PublicPlan) => p.isFeatured || undefined;
 
   return (
-    <section aria-labelledby="pricing-compare-title" className={`border-t border-[#EDEDED] ${SECTION_Y}`}>
-      <div className={CONTAINER}>
-        <SectionHeader id="pricing-compare-title" eyebrow={copy.eyebrow} title={copy.title} lead={lead} />
-        <p className="mt-6 text-[13px] text-[#737373] md:hidden">{copy.scroll}</p>
-        <div
-          className="mt-4 overflow-x-auto rounded-[var(--rt-r-lg)] border border-[#EDEDED] md:mt-10"
-          role="region"
-          aria-labelledby="pricing-compare-title"
-          tabIndex={0}
-        >
-          <table
-            className={`w-full ${showFree ? 'min-w-[760px]' : 'min-w-[640px]'} border-collapse text-left text-[15px] leading-[1.5] text-[#0A0A0A]`}
-          >
+    <section aria-labelledby="pricing-compare-title" className="pb-[72px] lg:pb-[112px]">
+      <div className="rt-container">
+        <div className="rt-section-head">
+          <div className="rt-section-head__text">
+            <h2 id="pricing-compare-title" className="rt-t-h1">
+              {copy.title}
+            </h2>
+            <p className="rt-t-lead">{lead}</p>
+          </div>
+        </div>
+        {colSpan > 3 ? <p className="rt-hint mb-2 md:hidden">{copy.scroll}</p> : null}
+        <div className="rt-table-wrap" role="region" aria-labelledby="pricing-compare-title" tabIndex={0}>
+          <table className="rt-table rt-table--plans" style={{ '--rt-plan-cols': colSpan - 1 } as CSSProperties}>
             <caption className="sr-only">{copy.caption}</caption>
             <thead>
-              <tr className="border-b border-[#EDEDED] bg-[#FAFAFA]">
-                <th
-                  scope="col"
-                  className={`${showFree ? 'w-[36%]' : 'w-[44%]'} px-4 py-4 text-[14px] font-medium text-[#525252] sm:px-6`}
-                >
-                  {copy.feature}
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">{copy.feature}</span>
                 </th>
                 {showFree ? (
-                  <th scope="col" className="px-4 py-4 text-center text-[16px] font-semibold text-[#525252]">
+                  <th scope="col">
                     {copy.freeHeader}
-                    <span className="block text-[12px] font-normal text-[#737373]">{copy.freeNote}</span>
+                    <small>{copy.freeNote}</small>
                   </th>
                 ) : null}
                 {plans.map((p) => (
-                  <th
-                    key={p.id}
-                    scope="col"
-                    className={`px-4 py-4 text-center text-[16px] font-semibold ${p.isFeatured ? 'bg-[#EAF9B8]' : ''}`}
-                  >
+                  <th key={p.id} scope="col" data-on={on(p)}>
                     {p.name}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b border-[#EDEDED]">
-                <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
-                  {copy.price}
-                </th>
-                {showFree ? (
-                  <td className="bg-[#FAFAFA] px-4 py-3.5 text-center font-semibold text-[#525252]">{copy.freePrice}</td>
-                ) : null}
+              <tr>
+                <th scope="row">{copy.price}</th>
+                {showFree ? <td>{copy.freePrice}</td> : null}
                 {plans.map((p) => (
-                  <td
-                    key={p.id}
-                    className={`px-4 py-3.5 text-center text-[14px] font-semibold ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
-                  >
+                  <td key={p.id} data-on={on(p)}>
                     {p.contactSales ? (
                       <>
                         {copy.customPrice}
-                        <Link
-                          href={`${base}${FRANCHISE_CONTACT_PATH}`}
-                          className="mt-1 block text-[13px] font-normal underline decoration-[#C6F24E] decoration-2 underline-offset-2 hover:text-[#0A0A0A]"
-                        >
+                        <Link href={`${base}${FRANCHISE_CONTACT_PATH}`} className="rt-link mt-1 block w-fit">
                           {copy.bookMeeting}
                         </Link>
                       </>
@@ -376,20 +340,11 @@ export default function PlanComparisonTable({
                   </td>
                 ))}
               </tr>
-              <tr className="border-b border-[#EDEDED]">
-                <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
-                  {copy.businesses}
-                </th>
-                {showFree ? (
-                  <td className="bg-[#FAFAFA] px-4 py-3.5 text-center font-semibold text-[#525252]">
-                    {businessCountLabel(FREE_TIER.maxBusinesses, locale)}
-                  </td>
-                ) : null}
+              <tr>
+                <th scope="row">{copy.businesses}</th>
+                {showFree ? <td>{businessCountLabel(FREE_TIER.maxBusinesses, locale)}</td> : null}
                 {plans.map((p) => (
-                  <td
-                    key={p.id}
-                    className={`px-4 py-3.5 text-center font-semibold ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
-                  >
+                  <td key={p.id} data-on={on(p)}>
                     {p.maxBusinesses == null
                       ? copy.noLimit
                       : isPerBusiness(p)
@@ -399,22 +354,18 @@ export default function PlanComparisonTable({
                 ))}
               </tr>
               {hasExtras ? (
-                <tr className="border-b border-[#EDEDED]">
-                  <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
-                    {copy.extraBusinesses}
-                  </th>
-                  {showFree ? <Cell on={false} featured={false} muted copy={copy} /> : null}
+                <tr>
+                  <th scope="row">{copy.extraBusinesses}</th>
+                  {showFree ? <Cell on={false} featured={false} copy={copy} /> : null}
                   {plans.map((p, i) => {
                     const e = extras[i];
+                    // No limit already covers every business: a dash would read as "not possible".
                     return e ? (
-                      <td
-                        key={p.id}
-                        className={`px-4 py-3.5 text-center text-[14px] ${p.isFeatured ? 'bg-[#F4FBDC]' : ''}`}
-                      >
+                      <td key={p.id} data-on={on(p)}>
                         {copy.extraCell(e.max, e.price)}
                       </td>
                     ) : (
-                      <Cell key={p.id} on={false} featured={p.isFeatured} copy={copy} />
+                      <Cell key={p.id} on={p.maxBusinesses == null ? copy.noLimit : false} featured={p.isFeatured} copy={copy} />
                     );
                   })}
                 </tr>
@@ -422,17 +373,15 @@ export default function PlanComparisonTable({
             </tbody>
             {groups.map((group) => (
               <tbody key={group.key}>
-                <tr className="border-b border-[#EDEDED] bg-[#FAFAFA]">
-                  <th scope="colgroup" colSpan={colSpan} className="px-4 py-2.5 text-[13px] font-medium text-[#525252] sm:px-6">
+                <tr data-group="">
+                  <th scope="rowgroup" colSpan={colSpan}>
                     {group.title}
                   </th>
                 </tr>
                 {group.rows.map((row) => (
-                  <tr key={row.key} className="border-b border-[#EDEDED] last:border-b-0">
-                    <th scope="row" className="px-4 py-3.5 font-normal sm:px-6">
-                      {row.label}
-                    </th>
-                    {showFree ? <Cell on={row.free} featured={false} muted copy={copy} /> : null}
+                  <tr key={row.key}>
+                    <th scope="row">{row.label}</th>
+                    {showFree ? <Cell on={row.free} featured={false} copy={copy} /> : null}
                     {plans.map((p) => {
                       const has = row.has(p);
                       const addon = has ? null : (row.addon?.(p) ?? null);

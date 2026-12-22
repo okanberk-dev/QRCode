@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { BarChart3, Camera, ImageIcon, LayoutGrid, Palette, QrCode, Tags } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { MenuMock } from '../_components/mocks';
 
 // /features/menu — QR menu. Facts from src/lib/menu-photo-import.ts (set up
 // from up to 4 photos or an 8-page PDF, owner reviews before adding),
@@ -48,14 +46,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'QR Menü',
       title: 'QR menünüzü oluşturun, tek karekodla paylaşın',
       lead: 'Elinizdeki menünün fotoğrafını yükleyin, ürünler ve fiyatlar listeye yazılsın; kontrol edip onaylayın. Hazır tasarımla yayınlayın, menüye özel QR kodunu basın, hangi ürünlerin ilgi gördüğünü menü analitiğinde izleyin.',
       secondary: { href: `${base}/solutions/qr-generator`, label: 'Ücretsiz QR kod oluşturun' },
-      mockCaption:
-        'Örnek ekran: müşterinin telefonda gördüğü menü; kategoriler, fiyatlar, rozetler, alerjenler ve tükendi işareti.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'QR menü nedir?',
         paragraphs: [
           'QR menü, basılı menünün yerine geçen ve müşterinin masadaki karekodu telefon kamerasıyla okutarak açtığı dijital menüdür. Uygulama indirmek gerekmez; kod, tarayıcıda bir web sayfası açar.',
@@ -65,48 +59,39 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: 'Ürün adları ve açıklamalar yazdığınız dilde görünür; Buaze menüyü otomatik olarak çevirmez.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Menü düzenleyicide neler var',
         items: [
           {
-            icon: Camera,
             title: 'Fotoğraftan kurulum',
             body: 'Basılı menünüzün en çok 4 fotoğrafını ya da 8 sayfalık PDF’ini yükleyin; kategoriler, ürün adları ve fiyatlar okunup listeye yazılır. Listeyi menünüzle karşılaştırıp düzeltirsiniz; siz onaylamadan hiçbir şey eklenmez. Fotoğraflar saklanmaz.',
           },
           {
-            icon: LayoutGrid,
             title: 'Sürükle-bırak düzenleyici',
             body: 'Kategori ve ürün sırasını sürükleyerek değiştirin; dokunmatik ekranda ve klavyede de çalışır. Ad ve fiyatı listede yazarak düzenleyin, biten ürünü Servis görünümünde tek dokunuşla tükendi yapın. Yaptığınız her değişikliği geri alabilirsiniz.',
           },
           {
-            icon: Palette,
             title: 'Hazır menü tasarımı',
             body: 'İki renkli, sade bir tasarım: adınız büyük yazıyla açılışta, fotoğraflı kategoriler renkli kartlarda, diğerleri liste halinde. Renk, zemin, ad yazısı, ürün düzeni, fotoğraf tonu, logo ve kapak fotoğrafını kendinize göre ayarlarsınız. Seçtiğiniz renk okunmuyorsa menüde okunur tonu otomatik kullanılır.',
           },
           {
-            icon: ImageIcon,
             title: 'Ürün görselleri',
             body: 'Fotoğraf yükleyin; görsel tarayıcınızda sıkıştırılıp WebP biçimine çevrilir, böylece menü telefonda daha hafif yüklenir.',
           },
           {
-            icon: Tags,
             title: 'Rozetler ve alerjenler',
             body: 'Ürünlere Popüler, Yeni, Vegan veya Acı gibi 12 rozetten uygun olanları; gluten, süt veya yer fıstığı gibi 12 alerjen etiketinden ilgili olanları ekleyin.',
           },
           {
-            icon: QrCode,
             title: 'Menüye özel QR kodu',
             body: 'Menünüz için ayrı bir QR kod oluşturup PNG veya SVG olarak indirin. Bu koddan gelen ziyaretler menü analitiğinde ayrı bir kaynak olarak sayılır.',
           },
           {
-            icon: BarChart3,
             title: 'Menü analitiği',
             body: 'Menü görüntülenmeleri, kategori tıklamaları, ürün görüntülenme ve tıklamaları ayrı ölçülür; çok görülüp az tıklanan ürünler işaretlenir.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'QR menü nasıl oluşturulur',
         items: [
           {
@@ -128,7 +113,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'QR Menü bir bakışta',
         items: [
           { value: '4 foto / PDF', label: 'Fotoğraftan kurulum' },
@@ -138,7 +122,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Hangi işletmeler için uygun',
         lead: 'Menü düzenleyici her türlü ürün ve fiyat listesi için kullanılabilir.',
         items: [
@@ -149,7 +132,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'QR menü hakkında sorular',
         items: [
           {
@@ -184,7 +166,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'QR Menü ile birlikte çalışır',
         items: relatedFeatureLinks(['review-management', 'surveys', 'audit-center'], locale),
       },
@@ -193,14 +174,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'QR Menu',
     title: 'Create your QR menu and share it with one code',
     lead: 'Upload a photo of the menu you already have and the items and prices are written into a list; check them and confirm. Publish with a ready-made design, print the menu’s own QR code and see which items get attention in menu analytics.',
     secondary: { href: `${base}/solutions/qr-generator`, label: 'Make a free QR code' },
-    mockCaption:
-      'Sample screen: the menu a customer sees on their phone, with categories, prices, badges, allergens and an out-of-stock label.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is a QR menu?',
       paragraphs: [
         'A QR menu is a digital menu that replaces the printed one: the customer scans the code at the table with their phone camera and the menu opens. No app is needed; the code opens a web page in the browser.',
@@ -210,48 +187,39 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: 'Item names and descriptions appear in the language you write them in; Buaze does not translate the menu automatically.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What is in the menu editor',
       items: [
         {
-          icon: Camera,
           title: 'Set up from a photo',
           body: 'Upload up to 4 photos or an 8-page PDF of your printed menu; the categories, item names and prices are read and written into a list. You compare it with your menu and fix anything; nothing is added until you confirm. Photos are not stored.',
         },
         {
-          icon: LayoutGrid,
           title: 'Drag-and-drop editor',
           body: 'Reorder categories and items by dragging; it works on touch screens and with the keyboard too. Edit names and prices right in the list and mark an item sold out with one tap in Service view. Every change can be undone.',
         },
         {
-          icon: Palette,
           title: 'A ready-made menu design',
           body: 'A clean two-colour design: your name set large in the opening, photo-led categories on colour cards, the rest as a list. You set the colour, background, name style, item layout, photo tone, logo and cover photo yourself. If your colour would be hard to read, the menu uses a readable shade automatically.',
         },
         {
-          icon: ImageIcon,
           title: 'Product photos',
           body: 'Upload a photo and it is compressed in your browser and converted to WebP, so the menu loads lighter on a phone.',
         },
         {
-          icon: Tags,
           title: 'Badges and allergens',
           body: 'Add any of 12 badges such as Popular, New, Vegan or Spicy, and the relevant labels from 12 allergens such as gluten, milk or peanut.',
         },
         {
-          icon: QrCode,
           title: 'A QR code for the menu',
           body: 'Create a separate QR code for your menu and download it as PNG or SVG. Visits from this code count as their own source in menu analytics.',
         },
         {
-          icon: BarChart3,
           title: 'Menu analytics',
           body: 'Menu views, category taps, item views and item taps are measured separately, and items that are seen often but rarely tapped are flagged.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'How to create a QR menu',
       items: [
         {
@@ -273,7 +241,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'QR Menu at a glance',
       items: [
         { value: '4 photos / PDF', label: 'Set up from a photo' },
@@ -283,7 +250,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Which businesses it suits',
       lead: 'The menu editor works for any list of products and prices.',
       items: [
@@ -294,7 +260,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about the QR menu',
       items: [
         {
@@ -329,7 +294,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with QR Menu',
       items: relatedFeatureLinks(['review-management', 'surveys', 'audit-center'], locale),
     },
@@ -352,7 +316,6 @@ export default async function FeatureMenuPage({ params }: { params: Promise<{ lo
       slug={SLUG}
       planNote={{ module: 'menu' }}
       copy={getCopy(locale)}
-      mock={<MenuMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'qr-menu' }, { figure: 'menu-analytics' }]}
     />

@@ -1,59 +1,50 @@
 import Link from 'next/link';
-import { RtFaqList } from '../ritim/interactive';
+import FaqList from '../commercial/FaqList';
 import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
 import { HOME_FAQ } from './home-faq';
 
 /**
- * Homepage FAQ — six questions from HOME_FAQ (the same array feeds the
- * FAQPage JSON-LD). Native <details>/<summary>: keyboard-operable, no JS,
- * every answer is in the server HTML. The first item starts open.
- *
- * Grid order: on phones the questions come right after the header and the
- * "another question?" card closes the section; on large screens the card
- * sits under the header in the left column.
+ * Homepage FAQ — HOME_FAQ feeds this list and the FAQPage JSON-LD in
+ * src/app/[locale]/page.tsx. Native <details>: every answer is in the server
+ * HTML and works without JavaScript.
  */
-
 const COPY = {
   tr: {
-    eyebrow: 'Sık sorulan sorular',
-    title: 'QR ile yorum toplama hakkında sorular',
-    lead: 'Aradığınız yanıt burada yoksa tüm soruları inceleyebilir ya da bize yazabilirsiniz.',
+    title: 'Sık sorulan sorular',
     all: 'Tüm soruları görün',
-    contactTitle: 'Başka bir sorunuz mu var?',
+    contact: 'Aradığınız yanıt yoksa yazın:',
   },
   en: {
-    eyebrow: 'FAQ',
-    title: 'Questions about collecting reviews with QR codes',
-    lead: "If your question isn't answered here, browse the full FAQ or write to us.",
+    title: 'Frequently asked questions',
     all: 'See all questions',
-    contactTitle: 'Have another question?',
+    contact: 'Can’t find your answer? Write to us:',
   },
 } as const;
 
 export default function HomeFaq({ locale }: { locale: 'tr' | 'en' }) {
   const copy = COPY[locale];
-  const faqs = HOME_FAQ[locale];
   return (
-    <section id="faq" className="rt-section rt-reveal" aria-labelledby="faq-title">
+    <section id="faq" className="rt-section" aria-labelledby="faq-title">
       <div className="rt-container">
         <div className="rt-faq">
-          <div className="rt-mini-head" style={{ alignContent: 'start' }}>
+          <div className="rt-faq__aside">
             <h2 id="faq-title" className="rt-t-h2">
-              {copy.eyebrow}
+              {copy.title}
             </h2>
-            <p className="rt-t-muted">{copy.lead}</p>
             <Link className="rt-link-arrow" href={`/${locale}/faq`}>
               {copy.all}
             </Link>
-            <p className="rt-t-sm rt-t-muted" style={{ marginTop: 16 }}>
-              {copy.contactTitle}{' '}
+            <p className="rt-t-sm rt-t-muted">
+              {copy.contact}
+              <br />
               <a className="rt-link" href={`mailto:${SUPPORT_EMAIL}`}>
                 {SUPPORT_EMAIL}
-              </a>{' '}
-              · {SUPPORT_HOURS[locale]}
+              </a>
+              <br />
+              {SUPPORT_HOURS[locale]}
             </p>
           </div>
-          <RtFaqList items={faqs.map((f) => ({ q: f.q, a: f.a }))} firstOpen />
+          <FaqList items={HOME_FAQ[locale]} idPrefix="soru" />
         </div>
       </div>
     </section>

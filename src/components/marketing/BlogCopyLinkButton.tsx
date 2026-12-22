@@ -27,12 +27,11 @@ export default function BlogCopyLinkButton({ url, locale }: Props) {
         onClick={onClick}
         aria-label={isTr ? 'Bağlantıyı kopyala' : 'Copy link'}
         title={isTr ? 'Bağlantıyı kopyala' : 'Copy link'}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#EDEDED] text-[#525252] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E]"
       >
         {copied ? (
-          <Check size={14} strokeWidth={2.5} className="text-[#0A0A0A]" aria-hidden="true" />
+          <Check size={18} strokeWidth={2.25} aria-hidden="true" />
         ) : (
-          <Link2 size={14} strokeWidth={2} aria-hidden="true" />
+          <Link2 size={18} strokeWidth={2} aria-hidden="true" />
         )}
       </button>
       <span className="sr-only" aria-live="polite">

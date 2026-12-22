@@ -1,22 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
-import PageHero from '@/components/marketing/commercial/PageHero';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import CtaBand from '@/components/marketing/commercial/CtaBand';
-import ComparisonTable, {
-  type ComparisonColumn,
-  type ComparisonRow,
-} from '@/components/marketing/commercial/ComparisonTable';
-import { BTN_DARK, BTN_OUTLINE, CONTAINER, SECTION_Y, TEXT_LINK } from '@/components/marketing/commercial/styles';
-import type { Locale } from '@/lib/translations';
+import ComparisonTable, { type ComparisonColumn, type ComparisonRow } from '@/components/marketing/commercial/ComparisonTable';
+import { FEATURE_SECTION_Y, FeatureCtaSection, FeatureFaqSection, FeatureSectionHeading } from '@/components/marketing/FeaturePageLayout';
+import { PhotoHero } from '@/components/marketing/ritim/blocks';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
 import { getActivePlans } from '@/lib/subscription-plans';
 import { cheapestPlanFor, formatPlanPrice } from '@/lib/plan-offer';
-import { TRIAL_FACTS } from '@/lib/company-constants';
+import type { Locale } from '@/lib/translations';
 
 // ISR: inherits `revalidate = 3600` from `[locale]/layout.tsx`.
 
@@ -33,31 +26,9 @@ const META = {
   },
 } as const;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/compare`,
-      languages: { tr: '/tr/compare', en: '/en/compare', 'x-default': '/tr/compare' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/compare`,
-      title,
-      description,
-      images: [{ url: `/images/open-graph-${lang}.png`, width: 1200, height: 630, alt: title }],
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const lang = (await params).locale === 'en' ? 'en' : 'tr';
+  return buildPageMetadata({ locale: lang, path: '/compare', ...META[lang] });
 }
 
 function buildCopy(locale: 'tr' | 'en', from: string) {
@@ -236,20 +207,17 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
 
   return tr
     ? {
-        eyebrow: 'Karşılaştırma',
         title: 'Yorum toplama yöntemlerini karşılaştırın',
         lead:
           'Statik QR kod, Excel tablosu ve kâğıt form bazı işletmeler için yeterlidir. Hangisinin ne zaman yettiğini ve Buaze’nin neyi farklı yaptığını tek tabloda görün.',
         heroPrimary: 'Ücretsiz deneyin',
         heroSecondary: 'Paketleri görün',
-        tableEyebrow: 'Yan yana',
         tableTitle: 'Dört yöntem, aynı sorular',
         tableLead:
           'Tablo, her yöntemin bugün neyi yapıp neyi yapmadığını gösterir. Buaze sütunundaki her madde üründe çalışan bir özelliktir.',
         tableCaption: 'Buaze, statik QR kod, Excel ve kâğıt formun karşılaştırması',
         featureLabel: 'Ne lazım?',
         scrollHint: 'Tüm sütunları görmek için tabloyu yana kaydırın.',
-        whenEyebrow: 'Ne zaman yeterli?',
         whenTitle: 'Her yöntemin yeri var',
         whenLead: 'İşletmenizin ihtiyacı küçükse ücretsiz yöntemlerle başlamak mantıklıdır. Şu durumlar sınırı gösterir.',
         cards: [
@@ -274,32 +242,46 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             links: [],
           },
         ],
-        cta: {
-          title: 'Buaze’yi kendi işletmenizde deneyin',
-          facts: [...TRIAL_FACTS.tr],
-          primary: 'Ücretsiz deneyin',
-          secondary: 'Nasıl çalıştığını görün',
-        },
-        breadcrumbHome: 'Ana sayfa',
-        breadcrumbSelf: 'Karşılaştırma',
+        faqTitle: 'Yöntemler hakkında sorular',
+        faqs: [
+          {
+            q: 'Statik QR kod ile Buaze QR kodu arasındaki fark nedir?',
+            a: 'Statik QR kod, içine yazılan tek bağlantıyı açar; puan kaydetmez ve bağlantı değişirse yeniden basılır. Buaze’deki QR kod önce puan ekranını açar, puanı kaydeder ve belirlediğiniz eşiğe göre yorum sayfasını ya da özel geri bildirim formunu gösterir. Hedefi panelden değiştirirsiniz, kodu yeniden basmazsınız.',
+          },
+          {
+            q: 'Müşteri geri bildirimini Excel’de takip etmek yeterli mi?',
+            a: 'Ayda birkaç geri bildirim geliyorsa yeterli olabilir. Kayıtları elle girersiniz, düşük puanda uyarı gelmez ve grafikleri kendiniz kurarsınız. Buaze geri bildirimleri kendisi kaydeder; isterseniz hepsini CSV olarak indirip Excel’de de açarsınız.',
+          },
+          {
+            q: 'Kâğıt anket formundan QR koda geçmek için ne gerekir?',
+            a: 'Bir QR kod ve onu koyacağınız bir yer yeterlidir. Buaze’de ilk QR kodunuz kurulumda hazır olur; masa kartı, çıkartma ya da adisyon kartı olarak yazdırırsınız. Müşteri uygulama indirmez, telefonunun tarayıcısında puan verir.',
+          },
+          ...(from === 'free'
+            ? [
+                {
+                  q: 'Buaze’nin ücretsiz paketi var mı?',
+                  a: 'Evet. 14 günlük denemede tüm modüller açıktır. Deneme bitince ücretsiz Genel pakette devam edersiniz; ek modülleri tek tek seçip aylık alırsınız. Kredi kartı istenmez, otomatik çekim yapılmaz.',
+                },
+              ]
+            : []),
+        ],
+        ctaTitle: 'Buaze’yi kendi işletmenizde deneyin',
+        crumb: 'Karşılaştırma',
         columns,
         rows,
       }
     : {
-        eyebrow: 'Comparison',
         title: 'Compare ways to collect reviews',
         lead:
           'A static QR code, a spreadsheet or a paper form is enough for some businesses. See when each one is enough and what Buaze does differently, in one table.',
         heroPrimary: 'Start free trial',
         heroSecondary: 'See plans',
-        tableEyebrow: 'Side by side',
         tableTitle: 'Four methods, the same questions',
         tableLead:
           'The table shows what each method does and does not do today. Every item in the Buaze column is a feature that works in the product.',
         tableCaption: 'Comparison of Buaze, a static QR code, a spreadsheet and a paper form',
         featureLabel: 'What you need',
         scrollHint: 'Scroll the table sideways to see every column.',
-        whenEyebrow: 'When is it enough?',
         whenTitle: 'Each method has its place',
         whenLead: 'If your needs are small, starting with a free method makes sense. These are the signs you have outgrown it.',
         cards: [
@@ -324,26 +306,38 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             links: [],
           },
         ],
-        cta: {
-          title: 'Try Buaze in your own business',
-          facts: [...TRIAL_FACTS.en],
-          primary: 'Start free trial',
-          secondary: 'See how it works',
-        },
-        breadcrumbHome: 'Home',
-        breadcrumbSelf: 'Comparison',
+        faqTitle: 'Questions about the methods',
+        faqs: [
+          {
+            q: 'What is the difference between a static QR code and a Buaze QR code?',
+            a: 'A static QR code opens the single link written into it; it records no rating and has to be reprinted when the link changes. A Buaze QR code opens a rating screen first, records the rating and, depending on the threshold you set, shows the review page or a private feedback form. You change the target in the panel without reprinting.',
+          },
+          {
+            q: 'Is a spreadsheet enough to track customer feedback?',
+            a: 'It can be if you get a few pieces of feedback a month. You type the records in yourself, there is no alert for a low rating and you build the charts. Buaze records feedback on its own; you can still download everything as CSV and open it in Excel.',
+          },
+          {
+            q: 'What do I need to move from paper forms to a QR code?',
+            a: 'A QR code and a place to put it. In Buaze your first QR code is ready during setup; print it as a table card, a sticker or a bill card. Customers install nothing and rate in their phone’s browser.',
+          },
+          ...(from === 'free'
+            ? [
+                {
+                  q: 'Is there a free Buaze plan?',
+                  a: 'Yes. Every module is open during the 14-day trial. After it you continue on the free General plan and add modules one by one, paid monthly. No credit card is needed and nothing is charged automatically.',
+                },
+              ]
+            : []),
+        ],
+        ctaTitle: 'Try Buaze in your own business',
+        crumb: 'Comparison',
         columns,
         rows,
       };
 }
 
-export default async function ComparePage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale: rawLocale } = await params;
-  const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
+export default async function ComparePage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const locale = (await params).locale === 'en' ? 'en' : 'tr';
   const base = `/${locale}`;
   let from = '';
   try {
@@ -355,96 +349,65 @@ export default async function ComparePage({
   }
   const copy = buildCopy(locale, from);
 
-  const breadcrumb = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/${locale}` },
-      { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: `${SITE_URL}/${locale}/compare` },
-    ],
-  };
+  const jsonLd = buildPageGraph({
+    locale,
+    path: '/compare',
+    name: copy.title,
+    description: META[locale].description,
+    photo: 'dort-yontem',
+    crumbs: [{ name: copy.crumb }],
+    faqs: copy.faqs,
+  });
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumb) }} />
+    <div className="min-h-[100dvh] overflow-x-clip bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={locale} />
       <main id="main-content">
-        <PageHero
-          align="center"
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          lead={copy.lead}
-          actions={
-            <>
-              <Link href={`${base}/auth/register`} rel="nofollow" className={BTN_DARK}>
-                {copy.heroPrimary}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link href={`${base}/pricing`} className={BTN_OUTLINE}>
-                {copy.heroSecondary}
-              </Link>
-            </>
-          }
-        />
+        <PhotoHero locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} photo="dort-yontem" titleId="compare-title">
+          <div className="rt-btn-group">
+            <Link href={`${base}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
+              {copy.heroPrimary}
+            </Link>
+            <Link href={`${base}/pricing`} className="rt-btn rt-btn--outline">
+              {copy.heroSecondary}
+            </Link>
+          </div>
+        </PhotoHero>
 
-        <section aria-labelledby="compare-table-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="compare-table-title"
-              eyebrow={copy.tableEyebrow}
-              title={copy.tableTitle}
-              lead={copy.tableLead}
-            />
-            <p className="mt-8 text-[13px] text-[#737373] md:hidden">{copy.scrollHint}</p>
-            <div className="mt-4 md:mt-10">
-              <ComparisonTable
-                caption={copy.tableCaption}
-                featureLabel={copy.featureLabel}
-                columns={copy.columns}
-                rows={copy.rows}
-                minWidth={720}
-              />
+        <section aria-labelledby="compare-table-title" className="py-[72px] lg:py-[112px]">
+          <div className="rt-container">
+            <FeatureSectionHeading id="compare-table-title" title={copy.tableTitle} lead={copy.tableLead} />
+            <p className="rt-hint mt-8 md:hidden">{copy.scrollHint}</p>
+            <div className="mt-3 md:mt-12">
+              <ComparisonTable caption={copy.tableCaption} featureLabel={copy.featureLabel} columns={copy.columns} rows={copy.rows} minWidth={860} />
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="compare-when-title" className={SECTION_Y}>
-          <div className={CONTAINER}>
-            <SectionHeader
-              id="compare-when-title"
-              eyebrow={copy.whenEyebrow}
-              title={copy.whenTitle}
-              lead={copy.whenLead}
-            />
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-3">
+        <section aria-labelledby="compare-when-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="compare-when-title" title={copy.whenTitle} lead={copy.whenLead} />
+            <ul className="rt-ruled mt-12 lg:mt-16">
               {copy.cards.map((card) => (
-                <li key={card.title} className="flex flex-col rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-                  <h3 className="text-[22px] leading-[1.2] text-[#0A0A0A]">{card.title}</h3>
-                  <p className="mt-3 flex-1 text-[15px] leading-[1.65] text-[#525252]">{card.body}</p>
-                  {card.links.length > 0 ? (
-                    <ul className="mt-5 space-y-2 text-[15px]">
-                      {card.links.map((link) => (
-                        <li key={link.href}>
-                          <Link href={`${base}${link.href}`} className={TEXT_LINK}>
-                            {link.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                <li key={card.title}>
+                  <h3>{card.title}</h3>
+                  <p>{card.body}</p>
+                  {card.links.map((link) => (
+                    <Link key={link.href} href={`${base}${link.href}`} className="rt-link-arrow mt-4">
+                      {link.label}
+                    </Link>
+                  ))}
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <CtaBand
-          id="compare-cta-title"
-          title={copy.cta.title}
-          facts={copy.cta.facts}
-          primary={{ href: `${base}/auth/register`, label: copy.cta.primary, nofollow: true }}
-          secondary={{ href: `${base}/how-it-works`, label: copy.cta.secondary }}
-        />
+        <FeatureFaqSection locale={locale} title={copy.faqTitle} items={copy.faqs} />
+
+        <div className="h-10 lg:h-16" />
+        <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
       </main>
       <MarketingFooter locale={locale} />
     </div>

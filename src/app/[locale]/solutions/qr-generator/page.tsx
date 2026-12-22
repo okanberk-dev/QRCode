@@ -1,22 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Check, ChevronRight, Maximize2, Contrast, Scissors, ScanLine } from 'lucide-react';
 import {
-  FEATURE_CARD,
-  FEATURE_CONTAINER,
   FEATURE_SECTION_Y,
-  FEATURE_TEXT_LINK,
   FeatureCtaSection,
   FeatureFaqSection,
   FeaturePageShell,
   FeatureSectionHeading,
   type FeatureFaq,
 } from '@/components/marketing/FeaturePageLayout';
+import { LinkCards, PageHead, PulseSteps, SitePhoto } from '@/components/marketing/ritim/blocks';
+import { SECTOR_IMAGE } from '@/components/marketing/ritim/media';
 import QRGeneratorForm from '@/components/marketing/QRGeneratorForm';
 import { SECTOR_COUNT } from '@/lib/related-solutions';
-import { buildSolutionMetadata, solutionUrl } from '@/lib/solution-schema';
-import { buildHowToSchema } from '@/lib/seo/howto-schema';
-import { SITE_URL } from '@/lib/site';
+import { buildSolutionMetadata, solutionPath } from '@/lib/solution-schema';
+import { buildPageGraph, howToNode } from '@/lib/seo/page';
 import { TRIAL_FACTS } from '@/lib/company-constants';
 import type { Locale } from '@/lib/translations';
 import { getSectorEntries } from '../_components/sector-directory';
@@ -25,12 +22,12 @@ import { getSectorEntries } from '../_components/sector-directory';
 // The tool runs in the browser (QRGeneratorForm); this server page adds the
 // explanation, print advice, the static-vs-account comparison and the FAQ.
 // Static (ISR from the locale layout): reads only `params`.
-// JSON-LD: BreadcrumbList + HowTo built from the visible steps (each step has
+// JSON-LD: WebPage + BreadcrumbList + HowTo built from the visible steps (each step has
 // id="step-N") + FAQPage built from the visible FAQ. No WebApplication node
 // (Google reports it invalid without ratings, spec D12).
 
 const SLUG = 'qr-generator';
-const SECTOR_LINKS = ['restaurants', 'delivery', 'hotels', 'healthcare', 'beauty-salon', 'retail'] as const;
+const SECTOR_LINKS = ['restaurants', 'hotels', 'retail'] as const;
 
 interface Step {
   title: string;
@@ -39,18 +36,16 @@ interface Step {
 
 interface Copy {
   meta: { title: string; description: string };
-  breadcrumb: { label: string; home: string; solutions: string; current: string };
-  eyebrow: string;
+  breadcrumb: { solutions: string; current: string };
   h1: string;
   lead: string;
   facts: readonly string[];
   toolLabel: string;
   /** Sign-up card right under the tool: the next step after a download. */
-  next: { eyebrow: string; title: string; body: string; facts: readonly string[]; primary: string; secondary: string };
-  how: { eyebrow: string; title: string; lead: string; steps: readonly Step[] };
-  tips: { eyebrow: string; title: string; lead: string; items: readonly Step[] };
+  next: { title: string; body: string; facts: readonly string[]; primary: string; secondary: string };
+  how: { title: string; lead: string; steps: readonly Step[] };
+  tips: { title: string; lead: string; items: readonly Step[] };
   compare: {
-    eyebrow: string;
     title: string;
     lead: string;
     staticTitle: string;
@@ -60,8 +55,8 @@ interface Copy {
     primary: string;
     secondary: string;
   };
-  sectors: { eyebrow: string; title: string; lead: string; all: string };
-  faq: { eyebrow: string; title: string; items: readonly FeatureFaq[] };
+  sectors: { title: string; lead: string; all: string };
+  faq: { title: string; items: readonly FeatureFaq[] };
   ctaTitle: string;
 }
 
@@ -72,14 +67,12 @@ const COPY: Record<Locale, Copy> = {
       description:
         'Hesap açmadan ücretsiz QR kod oluşturun: bağlantınızı yapıştırın, 4 kart temasından birini seçin, PNG olarak indirin ya da A5 PDF olarak yazdırın.',
     },
-    breadcrumb: { label: 'Sayfa konumu', home: 'Ana sayfa', solutions: 'Çözümler', current: 'Ücretsiz QR kod oluşturucu' },
-    eyebrow: 'Ücretsiz araç',
+    breadcrumb: { solutions: 'Çözümler', current: 'Ücretsiz QR kod oluşturucu' },
     h1: 'Ücretsiz QR kod oluşturucu',
     lead: 'Bir bağlantıyı QR koda dönüştürün, kartınızı dört temadan biriyle hazırlayın ve hesap açmadan indirin: PNG olarak kaydedin ya da A5 sayfaya PDF olarak yazdırın.',
     facts: ['Hesap gerekmez', 'Süresi dolmaz', 'Tarama verisi tutulmaz'],
     toolLabel: 'QR kod oluşturucu',
     next: {
-      eyebrow: 'Sonraki adım',
       title: 'QR kodunuz müşteriyi puan sayfasına götürsün',
       body: 'Bu kod tek bir bağlantıyı açar. Buaze hesabınızdaki QR kod ise müşteriye önce puan sorar: belirlediğiniz eşik ve üzerindeki puanlarda yorum sayfanız açılır, eşiğin altında müşteri önce size yazabilir ve herkese açık bağlantı aynı ekranda görünür. Düşük puanda anında e-posta alırsınız.',
       facts: [...TRIAL_FACTS.tr],
@@ -87,7 +80,6 @@ const COPY: Record<Locale, Copy> = {
       secondary: 'Nasıl çalıştığını görün',
     },
     how: {
-      eyebrow: 'Nasıl çalışır',
       title: 'QR kod nasıl oluşturulur',
       lead: 'QR kod (Türkçesiyle karekod), bir bağlantıyı telefon kamerasının okuyabildiği kare bir desene çeviren açık bir standarttır (ISO/IEC 18004). Adres kodun içine yazılır; kod okutulduğunda doğrudan o sayfa açılır. Bu araç kodu tarayıcınızda oluşturur; girdiğiniz bağlantı Buaze sunucularına gönderilmez.',
       steps: [
@@ -110,7 +102,6 @@ const COPY: Record<Locale, Copy> = {
       ],
     },
     tips: {
-      eyebrow: 'Baskı',
       title: 'QR kodu basarken dikkat edilecekler',
       lead: 'Kodun her telefonda sorunsuz okunması için birkaç basit kural yeterlidir.',
       items: [
@@ -133,7 +124,6 @@ const COPY: Record<Locale, Copy> = {
       ],
     },
     compare: {
-      eyebrow: 'Statik ve hesaplı QR',
       title: 'Statik QR kod ile Buaze QR kodu arasındaki fark',
       lead: 'Bu sayfadaki araç statik kod üretir. Buaze hesabınızdaki QR kodlar ise müşteriyi önce sizin puan sayfanıza götürür.',
       staticTitle: 'Bu sayfadaki statik QR kod',
@@ -150,16 +140,14 @@ const COPY: Record<Locale, Copy> = {
         '1–3 yıldızlık her geri bildirimde anında e-posta alırsınız; her koda masa veya oda etiketi ekleyebilirsiniz.',
       ],
       primary: 'Ücretsiz deneyin',
-      secondary: 'Nasıl çalıştığını görün',
+      secondary: 'Panelde QR kodları',
     },
     sectors: {
-      eyebrow: 'Sektörler',
       title: 'QR kodu sektörünüze göre kullanın',
       lead: 'Sektör sayfalarında QR kodun nereye konacağını, hangi yorum platformlarının öne çıktığını ve müşterilere neler sorulabileceğini anlatıyoruz.',
-      all: `${SECTOR_COUNT} sektör sayfasının hepsini görün`,
+      all: `${SECTOR_COUNT} sektörün hepsi`,
     },
     faq: {
-      eyebrow: 'Sık sorulan sorular',
       title: 'QR kod oluşturma hakkında sorular',
       items: [
         {
@@ -201,14 +189,12 @@ const COPY: Record<Locale, Copy> = {
       description:
         'Create a free QR code without an account: paste your link, choose one of 4 card themes, then download it as a PNG file or print it as an A5 PDF.',
     },
-    breadcrumb: { label: 'Breadcrumb', home: 'Home', solutions: 'Solutions', current: 'Free QR code generator' },
-    eyebrow: 'Free tool',
+    breadcrumb: { solutions: 'Solutions', current: 'Free QR code generator' },
     h1: 'Free QR code generator',
     lead: 'Turn a link into a QR code, style your card with one of four themes and download it without an account: save it as a PNG or print it on an A5 page as a PDF.',
     facts: ['No account needed', 'Never expires', 'No scan tracking'],
     toolLabel: 'QR code generator',
     next: {
-      eyebrow: 'Next step',
       title: 'Let your QR code take customers to a rating page',
       body: 'This code opens one link. A QR code in your Buaze account asks for a rating first: at or above the threshold you set, your review page opens; below it, the customer can write to you first and the public review link stays on the same screen. You get an instant e-mail for low ratings.',
       facts: [...TRIAL_FACTS.en],
@@ -216,7 +202,6 @@ const COPY: Record<Locale, Copy> = {
       secondary: 'See how it works',
     },
     how: {
-      eyebrow: 'How it works',
       title: 'How to create a QR code',
       lead: 'A QR code is an open standard (ISO/IEC 18004) that turns a link into a square pattern a phone camera can read. The address is written into the code itself, so scanning it opens that page directly. This tool creates the code in your browser; the link you enter is not sent to Buaze’s servers.',
       steps: [
@@ -239,7 +224,6 @@ const COPY: Record<Locale, Copy> = {
       ],
     },
     tips: {
-      eyebrow: 'Printing',
       title: 'What to check before you print a QR code',
       lead: 'A few simple rules make sure the code scans on every phone.',
       items: [
@@ -262,7 +246,6 @@ const COPY: Record<Locale, Copy> = {
       ],
     },
     compare: {
-      eyebrow: 'Static and account QR codes',
       title: 'A static QR code compared with a Buaze QR code',
       lead: 'The tool on this page makes static codes. The QR codes in your Buaze account first take the customer to your own rating page.',
       staticTitle: 'The static QR code on this page',
@@ -279,16 +262,14 @@ const COPY: Record<Locale, Copy> = {
         'Every 1–3★ piece of feedback sends you an instant e-mail, and you can add a table or room label to each code.',
       ],
       primary: 'Start free trial',
-      secondary: 'See how it works',
+      secondary: 'QR codes in the panel',
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Use QR codes the way your industry does',
       lead: 'The industry pages cover where the QR code goes, which review platforms matter most and what you can ask your customers.',
-      all: `See all ${SECTOR_COUNT} industry pages`,
+      all: `All ${SECTOR_COUNT} industries`,
     },
     faq: {
-      eyebrow: 'FAQ',
       title: 'Questions about creating QR codes',
       items: [
         {
@@ -326,12 +307,6 @@ const COPY: Record<Locale, Copy> = {
   },
 };
 
-const TIP_ICONS = [Maximize2, Contrast, Scissors, ScanLine] as const;
-
-const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2';
-const BTN = `inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors ${FOCUS}`;
-
 function resolveLocale(raw: string): Locale {
   return raw === 'en' ? 'en' : 'tr';
 }
@@ -345,139 +320,53 @@ export default async function QRGeneratorPage({ params }: { params: Promise<{ lo
   const locale = resolveLocale((await params).locale);
   const copy = COPY[locale];
   const base = `/${locale}`;
-  const url = solutionUrl(locale, SLUG);
-  const inLanguage = locale === 'tr' ? 'tr-TR' : 'en-US';
-  const sectorEntries = getSectorEntries(SECTOR_LINKS);
-
-  const howTo = buildHowToSchema({
+  const jsonLd = buildPageGraph({
     locale,
-    name: copy.how.title,
-    description: copy.how.lead,
-    url,
-    steps: copy.how.steps.map((step) => ({ name: step.title, text: step.body })),
+    path: solutionPath(SLUG),
+    name: copy.h1,
+    description: copy.meta.description,
+    photo: 'qr-seti',
+    crumbs: [{ name: copy.breadcrumb.solutions, path: '/solutions' }, { name: copy.breadcrumb.current }],
+    faqs: copy.faq.items,
+    nodes: [howToNode(locale, solutionPath(SLUG), { name: copy.how.title, description: copy.how.lead, steps: copy.how.steps })],
   });
-  const jsonLd = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      '@id': `${url}#breadcrumb`,
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: copy.breadcrumb.home, item: `${SITE_URL}/${locale}` },
-        { '@type': 'ListItem', position: 2, name: copy.breadcrumb.solutions, item: `${SITE_URL}/${locale}/solutions` },
-        { '@type': 'ListItem', position: 3, name: copy.breadcrumb.current, item: url },
-      ],
-    },
-    ...(howTo ? [howTo] : []),
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      '@id': `${url}#faq`,
-      inLanguage,
-      mainEntity: copy.faq.items.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: { '@type': 'Answer', text: item.a },
-      })),
-    },
-  ];
 
   return (
     <FeaturePageShell locale={locale} jsonLd={jsonLd}>
-      {/* 1 · Hero */}
-      <section aria-labelledby="qr-tool-title" className="bg-white pb-8 pt-10 sm:pb-10 sm:pt-16">
-        <div className={FEATURE_CONTAINER}>
-          <nav aria-label={copy.breadcrumb.label} className="text-[13px] text-[#737373]">
-            <ol className="flex flex-wrap items-center gap-1.5">
-              <li>
-                <Link href={base} className={`-my-3 inline-flex min-h-[44px] items-center rounded-sm hover:text-[#0A0A0A] ${FOCUS}`}>
-                  {copy.breadcrumb.home}
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight size={12} className="text-[#A3A3A3]" />
-              </li>
-              <li>
-                <Link
-                  href={`${base}/solutions`}
-                  className={`-my-3 inline-flex min-h-[44px] items-center rounded-sm hover:text-[#0A0A0A] ${FOCUS}`}
-                >
-                  {copy.breadcrumb.solutions}
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight size={12} className="text-[#A3A3A3]" />
-              </li>
-              <li>
-                <span aria-current="page" className="font-medium text-[#0A0A0A]">
-                  {copy.breadcrumb.current}
-                </span>
-              </li>
-            </ol>
-          </nav>
+      <PageHead
+        locale={locale}
+        crumbs={[{ label: copy.breadcrumb.solutions, href: `${base}/solutions` }, { label: copy.breadcrumb.current }]}
+        title={copy.h1}
+        lead={copy.lead}
+        facts={copy.facts}
+        titleId="qr-tool-title"
+      />
 
-          <div className="mt-8 max-w-[900px] lg:mt-10">
-            <p className="pulse-eyebrow text-[#737373]">{copy.eyebrow}</p>
-            <h1
-              id="qr-tool-title"
-              className="mt-5 text-balance text-[38px] leading-[1.06] tracking-[-0.03em] text-[#0A0A0A] sm:text-[56px] md:text-[52px] lg:text-[60px]"
-            >
-              {copy.h1}
-            </h1>
-            <p className="mt-6 max-w-[640px] text-pretty text-[16px] leading-[1.6] text-[#525252] sm:text-[18px]">
-              {copy.lead}
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-medium text-[#1A1A1A]">
-              {copy.facts.map((fact) => (
-                <li key={fact} className="inline-flex items-center gap-2">
-                  <Check size={16} aria-hidden="true" className="text-[#0A0A0A]" strokeWidth={2.5} />
-                  {fact}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* 2 · The tool, then the sign-up card for after the download */}
-      <section aria-label={copy.toolLabel} className="bg-white pb-[60px] pt-6 sm:pb-24 sm:pt-8">
-        <div className={FEATURE_CONTAINER}>
+      {/* The tool, then the sign-up panel for after the download */}
+      <section aria-label={copy.toolLabel} className="pb-[56px] lg:pb-[88px]">
+        <div className="rt-container">
           <QRGeneratorForm locale={locale} />
 
-          <aside
-            aria-labelledby="qr-next-title"
-            className="mt-10 rounded-[24px] bg-[#0A0A0A] p-6 text-white sm:mt-14 sm:p-10 lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12"
-          >
-            <div>
-              <p className="pulse-eyebrow text-[#C6F24E]">{copy.next.eyebrow}</p>
-              <h2 id="qr-next-title" className="mt-4 text-balance text-[26px] leading-[1.15] tracking-[-0.02em] sm:text-[34px]">
+          <aside aria-labelledby="qr-next-title" className="rt-cta-panel mt-16 lg:mt-24">
+            <div className="rt-cta-panel__left">
+              <h2 id="qr-next-title" className="rt-t-h2">
                 {copy.next.title}
               </h2>
-              <p className="mt-4 max-w-[620px] text-[15px] leading-[1.65] text-white/75 sm:text-[16px]">{copy.next.body}</p>
+              <p className="rt-t-body-lg" style={{ color: 'rgba(255,255,255,.82)' }}>
+                {copy.next.body}
+              </p>
             </div>
-            <div className="mt-7 lg:mt-0">
-              <ul className="space-y-2.5">
+            <div className="rt-cta-panel__right">
+              <ul className="rt-checklist rt-checklist--white">
                 {copy.next.facts.map((fact) => (
-                  <li key={fact} className="flex items-center gap-2.5 text-[14px] font-medium text-white">
-                    <Check size={16} aria-hidden="true" className="shrink-0 text-[#C6F24E]" strokeWidth={2.5} />
-                    {fact}
-                  </li>
+                  <li key={fact}>{fact}</li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <Link
-                  href={`${base}/auth/register`}
-                  rel="nofollow"
-                  prefetch={false}
-                  className={`${BTN} bg-[#C6F24E] text-[#0A0A0A] hover:bg-[#A8D62E]`}
-                >
+              <div className="rt-btn-group">
+                <Link href={`${base}/auth/register`} rel="nofollow" prefetch={false} className="rt-btn rt-btn--primary">
                   {copy.next.primary}
-                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link
-                  href={`${base}/how-it-works`}
-                  prefetch={false}
-                  className={`${BTN} border border-white/25 text-white hover:border-white`}
-                >
+                <Link href={`${base}/how-it-works`} prefetch={false} className="rt-btn rt-btn--ghost-white">
                   {copy.next.secondary}
                 </Link>
               </div>
@@ -486,161 +375,98 @@ export default async function QRGeneratorPage({ params }: { params: Promise<{ lo
         </div>
       </section>
 
-      {/* 3 · How to create a QR code (steps feed the HowTo JSON-LD) */}
-      <section aria-labelledby="qr-how-title" className={`bg-[#FAFAFA] ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading id="qr-how-title" eyebrow={copy.how.eyebrow} title={copy.how.title} lead={copy.how.lead} />
-          <ol className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-            {copy.how.steps.map((step, i) => (
-              <li key={step.title} id={`step-${i + 1}`} className={`${FEATURE_CARD} scroll-mt-28`}>
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0A0A0A] font-mono text-[14px] font-semibold text-[#C6F24E]"
-                >
-                  {i + 1}
-                </span>
-                <h3 className="mt-5 text-[19px] leading-[1.3] text-[#0A0A0A]">{step.title}</h3>
-                <p className="mt-3 text-[15px] leading-[1.65] text-[#525252]">{step.body}</p>
-              </li>
-            ))}
-          </ol>
+      {/* How to create a QR code (steps feed the HowTo JSON-LD) */}
+      <section aria-labelledby="qr-how-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <div className="rt-panel">
+            <FeatureSectionHeading id="qr-how-title" title={copy.how.title} lead={copy.how.lead} />
+            <div className="mt-12 lg:mt-16">
+              <PulseSteps items={copy.how.steps} idPrefix="step" />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 4 · Print advice */}
-      <section aria-labelledby="qr-tips-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading id="qr-tips-title" eyebrow={copy.tips.eyebrow} title={copy.tips.title} lead={copy.tips.lead} />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6">
-            {copy.tips.items.map((tip, i) => {
-              const Icon = TIP_ICONS[i % TIP_ICONS.length];
-              return (
-                <li key={tip.title} className={FEATURE_CARD}>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#EAF9B8] text-[#0A0A0A]"
-                  >
-                    <Icon size={20} strokeWidth={2} />
-                  </span>
-                  <h3 className="mt-5 text-[20px] leading-[1.25] text-[#0A0A0A]">{tip.title}</h3>
-                  <p className="mt-3 text-[15px] leading-[1.65] text-[#525252]">{tip.body}</p>
+      {/* Print advice */}
+      <section aria-labelledby="qr-tips-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container rt-duo rt-duo--flip">
+          <div className="rt-duo__text">
+            <h2 id="qr-tips-title" className="rt-t-h2">
+              {copy.tips.title}
+            </h2>
+            <p className="rt-t-lead">{copy.tips.lead}</p>
+            <ul className="rt-rows rt-rows--stack w-full">
+              {copy.tips.items.map((tip) => (
+                <li key={tip.title}>
+                  <h3>{tip.title}</h3>
+                  <p>{tip.body}</p>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          </div>
+          <figure className="rt-photo self-stretch" style={{ minHeight: 420 }}>
+            <SitePhoto name="qr-seti" locale={locale} sizes="(max-width: 1023px) 92vw, 700px" />
+          </figure>
         </div>
       </section>
 
-      {/* 5 · Static code vs a Buaze account code */}
-      <section aria-labelledby="qr-compare-title" className={`bg-[#FAFAFA] ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="qr-compare-title"
-            eyebrow={copy.compare.eyebrow}
-            title={copy.compare.title}
-            lead={copy.compare.lead}
-          />
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:gap-6 lg:grid-cols-2">
-            <div className={FEATURE_CARD}>
-              <h3 className="text-[20px] leading-[1.25] text-[#0A0A0A]">{copy.compare.staticTitle}</h3>
-              <ul className="mt-5 space-y-3">
+      {/* Static code vs a Buaze account code */}
+      <section aria-labelledby="qr-compare-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <FeatureSectionHeading id="qr-compare-title" title={copy.compare.title} lead={copy.compare.lead} />
+          <div className="rt-vs mt-12 lg:mt-16">
+            <div>
+              <h3 className="rt-t-h3">{copy.compare.staticTitle}</h3>
+              <ul className="rt-lines">
                 {copy.compare.staticItems.map((item) => (
-                  <li key={item} className="flex gap-3 text-[15px] leading-[1.6] text-[#525252]">
-                    <span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#A3A3A3]" />
-                    {item}
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-[20px] border border-[#0A0A0A] bg-white p-6 sm:p-8">
-              <h3 className="text-[20px] leading-[1.25] text-[#0A0A0A]">{copy.compare.accountTitle}</h3>
-              <ul className="mt-5 space-y-3">
+            <div data-on="true">
+              <h3 className="rt-t-h3">{copy.compare.accountTitle}</h3>
+              <ul className="rt-lines">
                 {copy.compare.accountItems.map((item) => (
-                  <li key={item} className="flex gap-3 text-[15px] leading-[1.6] text-[#333333]">
-                    <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-[#0A0A0A]" strokeWidth={2.5} />
-                    {item}
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
+              <div className="rt-btn-group mt-6">
+                <Link href={`${base}/auth/register`} rel="nofollow" className="rt-btn rt-btn--solid">
+                  {copy.compare.primary}
+                </Link>
+                <Link href={`${base}/features/qr-codes`} className="rt-btn rt-btn--outline">
+                  {copy.compare.secondary}
+                </Link>
+              </div>
             </div>
           </div>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={`${base}/auth/register`}
-              rel="nofollow"
-              className={`${BTN} bg-[#0A0A0A] text-white hover:bg-[#1A1A1A]`}
-            >
-              {copy.compare.primary}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              href={`${base}/how-it-works`}
-              className={`${BTN} border border-[#D4D4D4] bg-white text-[#0A0A0A] hover:border-[#0A0A0A]`}
-            >
-              {copy.compare.secondary}
+        </div>
+      </section>
+
+      {/* Industry pages */}
+      <section aria-labelledby="qr-sectors-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <div className="rt-section-head">
+            <FeatureSectionHeading id="qr-sectors-title" title={copy.sectors.title} lead={copy.sectors.lead} />
+            <Link href={`${base}/solutions`} className="rt-btn rt-btn--outline">
+              {copy.sectors.all}
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* 6 · Industry pages */}
-      <section aria-labelledby="qr-sectors-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="qr-sectors-title"
-            eyebrow={copy.sectors.eyebrow}
-            title={copy.sectors.title}
-            lead={copy.sectors.lead}
+          <LinkCards
+            locale={locale}
+            items={getSectorEntries(SECTOR_LINKS).map((entry) => ({
+              href: `${base}/solutions/${entry.slug}`,
+              title: entry.name[locale],
+              text: entry.where?.[locale],
+              photo: SECTOR_IMAGE[entry.slug],
+            }))}
           />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {sectorEntries.map((entry) => {
-              const Icon = entry.Icon;
-              return (
-                <li
-                  key={entry.slug}
-                  className="group relative flex h-full flex-col rounded-[20px] border border-[#EDEDED] bg-white p-6 transition-colors hover:border-[#0A0A0A] focus-within:ring-2 focus-within:ring-[#C6F24E] focus-within:ring-offset-2"
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#F2F2F2] text-[#0A0A0A]"
-                    >
-                      <Icon size={18} strokeWidth={2} />
-                    </span>
-                    <h3 className="min-w-0 flex-1 text-[18px] leading-[1.25] text-[#0A0A0A]">
-                      <Link
-                        href={`${base}/solutions/${entry.slug}`}
-                        className="after:absolute after:inset-0 after:rounded-[20px] focus-visible:outline-none"
-                      >
-                        {entry.name[locale]}
-                      </Link>
-                    </h3>
-                    <ArrowRight
-                      size={16}
-                      aria-hidden="true"
-                      className="shrink-0 text-[#A3A3A3] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0A0A0A] motion-reduce:transition-none"
-                    />
-                  </div>
-                  {entry.where ? (
-                    <p className="mt-4 text-[14px] leading-[1.55] text-[#525252]">{entry.where[locale]}</p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-8">
-            <Link href={`${base}/solutions`} className={FEATURE_TEXT_LINK}>
-              {copy.sectors.all}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </p>
         </div>
       </section>
 
-      {/* 7 · FAQ (same array as the FAQPage JSON-LD) */}
-      <FeatureFaqSection locale={locale} eyebrow={copy.faq.eyebrow} title={copy.faq.title} items={copy.faq.items} />
+      <FeatureFaqSection locale={locale} title={copy.faq.title} items={copy.faq.items} />
 
-      {/* 8 · Closing CTA */}
+      <div className="h-10 lg:h-16" />
       <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
     </FeaturePageShell>
   );

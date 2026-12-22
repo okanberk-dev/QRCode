@@ -14,12 +14,12 @@ import {
   Star,
   Type,
 } from 'lucide-react';
-import { FakeQr } from '@/app/[locale]/features/_components/mocks';
+import { FakeQr } from './FakeQr';
 import PlatformLogo from '@/components/marketing/PlatformLogo';
 import { REVIEW_PLATFORMS } from '@/components/marketing/commercial/review-platforms';
 
 /**
- * The scenes behind blog figures (styles in figures.css). Plain markup, CSS
+ * The scenes behind blog figures and page scenes (styles in scenes.css). Plain markup, CSS
  * animation only; generic sample data, no real names or statistics. Each one
  * mirrors a real Buaze screen closely enough to be honest. Hidden from
  * screen readers by FigureFrame (the caption says what is shown).
@@ -240,7 +240,7 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
       </Phone>
 
       <div className="bf-qf__paths bf-narrow-hide">
-        <p className="bf-qf__threshold">{tr ? 'EŞİK 5★ · AYARLANABİLİR' : 'THRESHOLD 5★ · ADJUSTABLE'}</p>
+        <p className="bf-qf__threshold">{tr ? 'Eşik 5★, siz seçersiniz' : 'Threshold 5★, you choose'}</p>
         <div className="bf-qf__path bf-qf__path--high bf-a">
           <b>5★</b>
           {tr ? 'Seçtiğiniz platformun yorum sayfası açılır.' : 'The review page of the platform you chose opens.'}
@@ -508,7 +508,7 @@ export function LoyaltyScene({ tr, sample }: SceneProps & { sample?: SceneSample
   return (
     <>
       <div className="bf-narrow-hide">
-        <p className="bf-lc__label">{tr ? 'Kasa · sizin telefonunuz' : 'Till · your phone'}</p>
+        <p className="bf-lc__label">{tr ? 'Kasada, sizin telefonunuz' : 'At the till, your phone'}</p>
         <Phone>
           <div className="bf-screen bf-lc__cam">
             <p className="bf-lc__cam-title">{tr ? 'Kartı okutun' : 'Scan the card'}</p>

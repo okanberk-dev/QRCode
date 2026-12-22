@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Inbox, Mail, MapPin, Reply, ShieldCheck, Users } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { InboxMock } from '../_components/mocks';
 
 // /features/review-management — the QR feedback inbox, e-mail alerts and
 // replies, plus the Google profile overview. Every claim is checked against
@@ -44,14 +42,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Yorum yönetimi',
       title: 'QR geri bildirimleriniz tek panelde',
       lead: 'Müşterilerinizin QR kodla bıraktığı puan ve yorumlar tek gelen kutusuna düşer; 1–3 yıldızlık geri bildirimde anında e-posta ve isterseniz telefon bildirimi alırsınız, yanıtınızı da panelden yazarsınız.',
       secondary: { href: `${base}/how-it-works`, label: 'Nasıl çalıştığını görün' },
-      mockCaption:
-        'Örnek ekran: gelen kutusunda üç QR geri bildirimi; puanlar, yorumlar ve yanıt durumları görünüyor.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Buaze’de yorum yönetimi nedir?',
         paragraphs: [
           'Yorum yönetimi, müşterilerinizin görüşlerini toplama, okuma ve yanıtlama işidir. Buaze’de bu iş QR kodunuzla başlar: müşteri kodu okutur, puan verir ve isterse yorum yazar; her geri bildirim panelinizdeki gelen kutusuna düşer.',
@@ -61,44 +55,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: 'Yemeksepeti, Tripadvisor veya diğer platformlardaki yorumlar panele aktarılmaz; bu platformlar için yalnızca yorum sayfasının bağlantısını yönetirsiniz. Google yorumlarına panelden yanıt vermek Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Yorum yönetiminde neler var',
         lead: 'Geri bildirimleri ayırmak, takip etmek ve yanıtlamak için gereken araçlar aynı panelde.',
         items: [
           {
-            icon: Inbox,
             title: 'Tek gelen kutusu',
             body: 'QR akışından gelen her geri bildirim tek listede. Tarihe, puana ve platforma göre daraltın; okunmamış, düşük puanlı, yanıtlanmış ve beklemedeki kayıtları sekmelerle ayırın. Seçtiğiniz dönemin listesini CSV olarak indirebilirsiniz.',
           },
           {
-            icon: Mail,
             title: 'E-posta ve telefon bildirimi',
             body: '1–3 yıldızlık her yeni geri bildirimde size anında e-posta gelir. Telefonunuzda ya da bilgisayarınızda bildirimi açarsanız aynı anda bir uyarı da düşer; kilit ekranında müşterinin adı görünmez. İkisini de ayarlardan kapatabilirsiniz.',
           },
           {
-            icon: Reply,
             title: 'E-postayla yanıt',
             body: 'Müşteri e-posta adresini bıraktıysa yanıtınızı panelden yazarsınız; isterseniz Pulse AI taslağını düzenleyerek kullanırsınız. Yanıt müşteriye e-postayla gider. E-posta bırakılmayan geri bildirimde yanıt kutusu yerine, varsa telefon numarası görünür.',
           },
           {
-            icon: ShieldCheck,
             title: 'Gönderim öncesi kontrol',
             body: 'Her yanıtta içeriğinden sorumlu olduğunuzu onaylarsınız. Küfür, hakaret, tehdit, kişisel veri, yorum karşılığında ödül sözü ya da işletmenize ait olmayan bağlantı içeren yanıtlar gönderilmez.',
           },
           {
-            icon: MapPin,
             title: 'Google profil özeti',
             body: 'Google işletme profilinizi adıyla arayıp seçin; puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve 6 maddelik profil kontrol listesi panelde görünür. Google hesabıyla giriş gerekmez.',
           },
           {
-            icon: Users,
             title: 'Müşteri listesi',
             body: 'İletişim bilgisi bırakan müşteriler müşteri listenize eklenir; her birinin ziyaret sayısını ve ortalama puanını görürsünüz. Liste yeni, düzenli, VIP, risk ve kayıp olarak beş müşteri grubuna ayrılır; grubu elle de değiştirebilirsiniz.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'QR kodundan yanıta dört adım',
         items: [
           {
@@ -120,7 +106,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Yorum yönetimi bir bakışta',
         items: [
           { value: '10', label: 'Bağlantısını yönetebileceğiniz yorum platformu' },
@@ -130,7 +115,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Sektörünüzde nasıl kullanılır',
         lead: 'QR kodun yeri ve öne çıkan yorum platformları sektöre göre değişir.',
         items: [
@@ -143,7 +127,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Yorum yönetimi hakkında sorular',
         items: [
           {
@@ -174,7 +157,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Yorum yönetimiyle birlikte çalışır',
         items: relatedFeatureLinks(['qr-codes', 'google-reviews', 'pulse-ai'], locale),
       },
@@ -183,13 +165,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Review management',
     title: 'Your QR feedback in one panel',
     lead: 'Ratings and comments your customers leave through your QR codes land in one inbox; you get an instant e-mail and, if you like, a phone notification for 1–3★ feedback and write your reply in the panel.',
     secondary: { href: `${base}/how-it-works`, label: 'See how it works' },
-    mockCaption: 'Sample screen: three QR feedback entries in the inbox, with their ratings, comments and reply status.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is review management in Buaze?',
       paragraphs: [
         'Review management means collecting, reading and answering what your customers tell you. In Buaze it starts with your QR code: the customer scans it, gives a rating and can leave a comment, and every piece of feedback lands in the inbox in your panel.',
@@ -199,44 +178,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: 'Reviews on Yemeksepeti, Tripadvisor or any other platform are not imported into the panel; for those platforms you only manage the link to the review page. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What review management includes',
       lead: 'The tools to sort, follow up and answer feedback, in the same panel.',
       items: [
         {
-          icon: Inbox,
           title: 'One inbox',
           body: 'Every piece of feedback from your QR flow in one list. Narrow it down by date, rating and platform and use tabs to separate unread, low-rated, replied and pending items. You can export the list for the period you pick as CSV.',
         },
         {
-          icon: Mail,
           title: 'E-mail and phone notifications',
           body: 'Every new 1–3★ piece of feedback sends you an instant e-mail. Turn notifications on for your phone or computer and an alert arrives at the same moment; the customer’s name is never shown on the lock screen. You can switch both off in settings.',
         },
         {
-          icon: Reply,
           title: 'Reply by e-mail',
           body: 'When the customer left an e-mail address, you reply from the panel, writing it yourself or editing a Pulse AI draft, and the reply goes to them by e-mail. Feedback without an e-mail address shows the phone number, if one was left, instead of a reply box.',
         },
         {
-          icon: ShieldCheck,
           title: 'A check before sending',
           body: 'For every reply you confirm that you are responsible for its content. Replies containing profanity, insults, threats, personal data, a reward in exchange for a review or links that are not your business’s own are not sent.',
         },
         {
-          icon: MapPin,
           title: 'Google profile overview',
           body: 'Search for your Google Business Profile by name and pick it; your rating, review count, up to 5 reviews Google shares and a 6-item profile checklist appear in the panel. No Google sign-in needed.',
         },
         {
-          icon: Users,
           title: 'Customer list',
           body: 'Customers who leave contact details are added to your customer list, where you see each one’s visit count and average rating. The list is split into five customer groups (new, loyal, VIP, at-risk and churned), and you can change a group by hand.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Four steps from QR code to reply',
       items: [
         {
@@ -258,7 +229,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Review management at a glance',
       items: [
         { value: '10', label: 'Review platforms you can link to' },
@@ -268,7 +238,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'How it fits your industry',
       lead: 'Where the QR code goes, and which review platforms matter, depends on your industry.',
       items: [
@@ -281,7 +250,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about review management',
       items: [
         {
@@ -312,7 +280,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/faq`, label: 'See all questions' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with review management',
       items: relatedFeatureLinks(['qr-codes', 'google-reviews', 'pulse-ai'], locale),
     },
@@ -335,7 +302,6 @@ export default async function ReviewManagementPage({ params }: { params: Promise
       slug={SLUG}
       planNote={{ everyPlan: true }}
       copy={getCopy(locale)}
-      mock={<InboxMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'reply-inbox' }, { figure: 'phone-alert' }, { figure: 'qr-flow' }]}
     />

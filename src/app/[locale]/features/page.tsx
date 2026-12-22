@@ -1,20 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
 import {
-  FEATURE_CARD,
-  FEATURE_CONTAINER,
   FEATURE_SECTION_Y,
-  FEATURE_TEXT_LINK,
   FeatureCtaSection,
   FeatureFaqSection,
-  FeatureHero,
   FeaturePageShell,
   FeatureSectionHeading,
   type FeatureFaq,
 } from '@/components/marketing/FeaturePageLayout';
-import { SITE_URL } from '@/lib/site';
+import { LinkCards, PhotoHero } from '@/components/marketing/ritim/blocks';
+import { TRIAL_FACTS } from '@/lib/company-constants';
 import {
   buildFeatureHubJsonLd,
   buildFeatureMetadata,
@@ -22,7 +18,6 @@ import {
   type FeatureLocale,
 } from '@/lib/seo/feature-schema';
 import { FEATURE_CATALOG, type FeatureCatalogEntry } from './_components/feature-catalog';
-import { HubMock } from './_components/mocks';
 
 // /features — the index of every product surface. Each card carries two or
 // three sentences that are true today (copy lives in feature-catalog.ts, so
@@ -43,16 +38,16 @@ const META = {
 } as const;
 
 interface HubCopy {
-  eyebrow: string;
   title: string;
   lead: string;
   secondary: { href: string; label: string };
-  mockCaption: string;
   listName: string;
-  feedback: { eyebrow: string; title: string; lead: string };
-  tools: { eyebrow: string; title: string; lead: string };
+  breadcrumb: string;
+  primary: string;
+  feedback: { title: string; lead: string };
+  tools: { title: string; lead: string };
   freeBadge: string;
-  faq: { eyebrow: string; title: string; items: readonly FeatureFaq[]; more: { href: string; label: string } };
+  faq: { title: string; items: readonly FeatureFaq[]; more: { href: string; label: string } };
   ctaTitle: string;
 }
 
@@ -60,26 +55,22 @@ function getCopy(locale: FeatureLocale): HubCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Özellikler',
+      breadcrumb: 'Özellikler',
+      primary: 'Ücretsiz deneyin',
       title: 'QR geri bildirim ve yorum yönetimi özellikleri',
       lead: 'QR kodla gelen geri bildirimleri toplayın, yanıtlayın ve ölçün; menünüzü, anketlerinizi ve denetimlerinizi de aynı panelden yönetin.',
       secondary: { href: `${base}/how-it-works`, label: 'Nasıl çalıştığını görün' },
-      mockCaption:
-        'Örnek ekran: Buaze panelinin bölümleri; bir geri bildirim, Pulse AI önerisi, ortalama puan ve menü QR kodu.',
       listName: 'Buaze özellikleri',
       feedback: {
-        eyebrow: 'Geri bildirim',
         title: 'Geri bildirimi toplayın, yanıtlayın ve ölçün',
         lead: 'Müşteri QR kodunuzu okutup puan verir. Her müşteri herkese açık yorum bağlantısını görür; belirlediğiniz eşiğin altındaki puanlarda önce size yazabilir.',
       },
       tools: {
-        eyebrow: 'İşletme araçları',
         title: 'Menü, anket ve denetim araçları',
         lead: 'QR Menü, Anketler ve Denetim Merkezi aynı hesapta çalışır; ücretsiz QR kod oluşturucuyu ise hesap açmadan kullanabilirsiniz.',
       },
-      freeBadge: 'Ücretsiz · hesap gerekmez',
+      freeBadge: 'Hesap açmadan kullanılır',
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Özellikler hakkında sorular',
         items: [
           {
@@ -106,26 +97,22 @@ function getCopy(locale: FeatureLocale): HubCopy {
   }
 
   return {
-    eyebrow: 'Features',
+    breadcrumb: 'Features',
+    primary: 'Start free trial',
     title: 'QR feedback and review management features',
     lead: 'Collect, answer and measure the feedback that comes in through your QR codes, and run your menu, surveys and audits from the same panel.',
     secondary: { href: `${base}/how-it-works`, label: 'See how it works' },
-    mockCaption:
-      'Sample screen: sections of the Buaze panel, with a piece of feedback, a Pulse AI suggestion, the average rating and the menu QR code.',
     listName: 'Buaze features',
     feedback: {
-      eyebrow: 'Feedback',
       title: 'Collect, answer and measure feedback',
       lead: 'The customer scans your QR code and gives a rating. Every customer sees the public review link; below your threshold they can write to you first.',
     },
     tools: {
-      eyebrow: 'Business tools',
       title: 'Menu, survey and audit tools',
       lead: 'QR Menu, Surveys and the Audit Center run in the same account; the free QR code generator works without one.',
     },
-    freeBadge: 'Free · no account needed',
+    freeBadge: 'Works without an account',
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about the features',
       items: [
         {
@@ -151,43 +138,18 @@ function getCopy(locale: FeatureLocale): HubCopy {
   };
 }
 
-function CatalogCard({
-  entry,
-  locale,
-  badge,
-}: {
-  entry: FeatureCatalogEntry;
-  locale: FeatureLocale;
-  badge?: string;
-}) {
-  const Icon = entry.icon;
-  return (
-    <li>
-      <article className={`flex h-full flex-col ${FEATURE_CARD}`}>
-        <div className="flex items-start justify-between gap-3">
-          <span
-            aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#EAF9B8] text-[#0A0A0A]"
-          >
-            <Icon size={20} strokeWidth={2} />
-          </span>
-          {badge ? (
-            <span className="rounded-full border border-[#E5E5E5] bg-[#FAFAFA] px-2.5 py-1 text-[12px] font-medium text-[#525252]">
-              {badge}
-            </span>
-          ) : null}
-        </div>
-        <h3 className="mt-5 text-[22px] leading-[1.2] text-[#0A0A0A]">{entry.name[locale]}</h3>
-        <p className="mt-3 text-[15px] leading-[1.65] text-[#525252]">{entry.summary[locale]}</p>
-        <p className="mt-auto pt-5">
-          <Link href={`/${locale}${entry.path}`} className={FEATURE_TEXT_LINK}>
-            {entry.linkLabel[locale]}
-            <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </p>
-      </article>
-    </li>
-  );
+function catalogCards(entries: readonly FeatureCatalogEntry[], locale: FeatureLocale, freeBadge: string) {
+  return entries.map((entry) => ({
+    href: `/${locale}${entry.path}`,
+    title: entry.name[locale],
+    photo: entry.photo,
+    text: (
+      <>
+        <p>{entry.summary[locale]}</p>
+        {entry.group === 'free' ? <p className="rt-t-sm mt-2">{freeBadge}</p> : null}
+      </>
+    ),
+  }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -206,72 +168,57 @@ export default async function FeaturesPage({ params }: { params: Promise<{ local
 
   const jsonLd = buildFeatureHubJsonLd({
     locale,
+    name: copy.title,
+    description: copy.lead,
     listName: copy.listName,
-    items: FEATURE_CATALOG.map((entry) => ({
-      name: entry.name[locale],
-      description: entry.summary[locale],
-      url: `${SITE_URL}/${locale}${entry.path}`,
-    })),
+    items: FEATURE_CATALOG.map((entry) => ({ name: entry.name[locale], description: entry.summary[locale], path: entry.path })),
     faqs: copy.faq.items,
+    photo: 'masa-karti-kafe-dikey',
   });
 
   return (
     <FeaturePageShell locale={locale} jsonLd={jsonLd}>
-      <FeatureHero
+      <PhotoHero
         locale={locale}
-        eyebrow={copy.eyebrow}
+        crumbs={[{ label: copy.breadcrumb }]}
         title={copy.title}
         lead={copy.lead}
-        secondary={copy.secondary}
-        mock={<HubMock locale={locale} />}
-        mockCaption={copy.mockCaption}
-      />
+        photo="masa-karti-kafe-dikey"
+        titleId="features-title"
+      >
+        <div className="rt-btn-group">
+          <Link href={`/${locale}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
+            {copy.primary}
+          </Link>
+          <Link href={copy.secondary.href} className="rt-btn rt-btn--outline">
+            {copy.secondary.label}
+          </Link>
+        </div>
+        <p className="rt-t-sm rt-t-muted">{TRIAL_FACTS[locale].join(' · ')}</p>
+      </PhotoHero>
 
-      <section aria-labelledby="features-feedback-title" className={`bg-[#FAFAFA] ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="features-feedback-title"
-            eyebrow={copy.feedback.eyebrow}
-            title={copy.feedback.title}
-            lead={copy.feedback.lead}
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6">
-            {feedbackEntries.map((entry) => (
-              <CatalogCard key={entry.id} entry={entry} locale={locale} />
-            ))}
-          </ul>
+      <section aria-labelledby="features-feedback-title" className="py-[72px] lg:py-[112px]">
+        <div className="rt-container">
+          <FeatureSectionHeading id="features-feedback-title" title={copy.feedback.title} lead={copy.feedback.lead} />
+          <LinkCards locale={locale} columns={2} stack className="mt-12 lg:mt-16" items={catalogCards(feedbackEntries, locale, copy.freeBadge)} />
         </div>
       </section>
 
-      <section aria-labelledby="features-tools-title" className={`bg-white ${FEATURE_SECTION_Y}`}>
-        <div className={FEATURE_CONTAINER}>
-          <FeatureSectionHeading
-            id="features-tools-title"
-            eyebrow={copy.tools.eyebrow}
-            title={copy.tools.title}
-            lead={copy.tools.lead}
-          />
-          <ul className="mt-12 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-6">
-            {toolEntries.map((entry) => (
-              <CatalogCard
-                key={entry.id}
-                entry={entry}
-                locale={locale}
-                badge={entry.group === 'free' ? copy.freeBadge : undefined}
-              />
-            ))}
-          </ul>
+      <section aria-labelledby="features-tools-title" className={FEATURE_SECTION_Y}>
+        <div className="rt-container">
+          <FeatureSectionHeading id="features-tools-title" title={copy.tools.title} lead={copy.tools.lead} />
+          <LinkCards locale={locale} columns={2} stack className="mt-12 lg:mt-16" items={catalogCards(toolEntries, locale, copy.freeBadge)} />
         </div>
       </section>
 
       <FeatureFaqSection
         locale={locale}
-        eyebrow={copy.faq.eyebrow}
         title={copy.faq.title}
         items={copy.faq.items}
         more={copy.faq.more}
       />
 
+      <div className="h-10 lg:h-16" />
       <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
     </FeaturePageShell>
   );

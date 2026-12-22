@@ -17,11 +17,28 @@ export interface HomeFaqItem {
   a: string;
 }
 
+/**
+ * "Buaze nedir?" — the visible definition near the top of the homepage
+ * (HomeDefinition) and the first question of the FAQPage JSON-LD.
+ */
+export const HOME_DEFINITION: Record<'tr' | 'en', HomeFaqItem & { more: string }> = {
+  tr: {
+    q: 'Buaze nedir?',
+    a: 'Buaze, işletmelerin QR kodla müşteri geri bildirimi ve Google yorumu toplamasını sağlayan bir yazılımdır. Müşteri masadaki ya da kasadaki kodu okutup puan verir; işletme bütün geri bildirimleri, uyarıları ve 10 yorum platformundaki bağlantılarını tek panelden yönetir.',
+    more: 'Restoran, kafe, otel, klinik, kuaför ve mağazalar kullanabilir. QR kod akışı, geri bildirim kutusu, uyarılar ve analitik ücretsiz Genel pakettedir; dijital menü, Pulse AI yanıt taslakları, anket ve sadakat kartı gibi modüller tek tek eklenir. Buaze yorum silmez, gizlemez ve yorum karşılığında ödül sunmaz.',
+  },
+  en: {
+    q: 'What is Buaze?',
+    a: 'Buaze is software that lets businesses collect customer feedback and Google reviews with QR codes. The customer scans the code on the table or at the counter and gives a rating; the business handles all feedback, alerts and its links on 10 review platforms from one panel.',
+    more: 'Restaurants, cafés, hotels, clinics, salons and shops can use it. The QR flow, the feedback inbox, alerts and analytics are in the free General plan; modules such as the digital menu, Pulse AI reply drafts, surveys and the loyalty card are added one by one. Buaze does not delete or hide reviews and offers no reward for them.',
+  },
+};
+
 export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
   tr: [
     {
-      q: 'Buaze nedir, nasıl çalışır?',
-      a: 'Buaze, işletmelerin QR kodla müşteri geri bildirimi toplamasını ve yorum platformlarındaki bağlantılarını tek hesaptan yönetmesini sağlayan bir yazılımdır. Müşteri QR kodu okutur ve puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+      q: 'QR kodu okutan müşteri uygulama indirir mi, üye olur mu?',
+      a: 'Hayır. Müşteri QR kodu telefonunun kamerasıyla okutur, puan ekranı tarayıcıda açılır; uygulama indirmez, üye olmaz. Eşiğin altındaki puanda ad ve e-posta alanları isteğe bağlıdır. E-posta bırakırsa yanıtınızı yalnız o adresten alır.',
     },
     {
       q: "Buaze, Google'ın yorum kurallarına göre nasıl çalışır?",
@@ -46,8 +63,8 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
   ],
   en: [
     {
-      q: 'What is Buaze and how does it work?',
-      a: "Buaze is software that lets businesses collect customer feedback with QR codes and manage their review-platform links from one account. The customer scans the QR code and gives a rating. At or above the threshold you set (5 stars by default), your chosen platform's review page opens. Below it, the customer can first send you private feedback; the public review link is shown on the same screen.",
+      q: 'Does the customer have to install an app or sign up?',
+      a: 'No. The customer scans the QR code with the phone camera and the rating screen opens in the browser; there is no app and no account. Below your threshold, the name and e-mail fields are optional. If they leave an e-mail address, your reply reaches them only there.',
     },
     {
       q: "How does Buaze work with Google's review rules?",

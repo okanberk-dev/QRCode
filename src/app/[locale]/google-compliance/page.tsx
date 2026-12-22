@@ -1,25 +1,13 @@
 import type { Metadata } from 'next';
-import { ArrowRight, Check, ExternalLink, X } from 'lucide-react';
-import { jsonLdString } from '@/lib/seo/json-ld';
-import { SITE_URL } from '@/lib/site';
 import MarketingNavbar from '@/components/marketing/MarketingNavbar';
 import MarketingFooter from '@/components/marketing/MarketingFooter';
-import PageHero from '@/components/marketing/commercial/PageHero';
-import SectionHeader from '@/components/marketing/commercial/SectionHeader';
-import FaqList, { type FaqEntry } from '@/components/marketing/commercial/FaqList';
-import CtaBand from '@/components/marketing/commercial/CtaBand';
-import {
-  BTN_DARK,
-  BTN_OUTLINE,
-  CONTAINER,
-  CONTAINER_NARROW,
-  SECTION_Y,
-  TEXT_LINK,
-} from '@/components/marketing/commercial/styles';
-import type { Locale } from '@/lib/translations';
-import { DATA_COPY } from '@/lib/legal/subprocessors';
+import { FEATURE_SECTION_Y, FeatureCtaSection, FeatureFaqSection, FeatureSectionHeading } from '@/components/marketing/FeaturePageLayout';
+import { PhotoHero } from '@/components/marketing/ritim/blocks';
 import { ProductScene } from '@/components/product-scenes/ProductScene';
-import { TRIAL_FACTS } from '@/lib/company-constants';
+import { DATA_COPY } from '@/lib/legal/subprocessors';
+import { jsonLdString } from '@/lib/seo/json-ld';
+import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
+import type { Locale } from '@/lib/translations';
 
 // ISR (1 day): trust/policy content changes rarely.
 export const revalidate = 86400;
@@ -42,42 +30,18 @@ const META = {
   },
 } as const;
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const lang = locale === 'en' ? 'en' : 'tr';
-  const { title, description } = META[lang];
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${lang}/google-compliance`,
-      languages: { tr: '/tr/google-compliance', en: '/en/google-compliance', 'x-default': '/tr/google-compliance' },
-    },
-    openGraph: {
-      type: 'website',
-      siteName: 'Buaze',
-      locale: lang === 'tr' ? 'tr_TR' : 'en_US',
-      url: `${SITE_URL}/${lang}/google-compliance`,
-      title,
-      description,
-      images: [{ url: `/images/open-graph-${lang}.png`, width: 1200, height: 630, alt: title }],
-    },
-  };
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const lang = (await params).locale === 'en' ? 'en' : 'tr';
+  return buildPageMetadata({ locale: lang, path: '/google-compliance', ...META[lang] });
 }
 
 const COPY = {
   tr: {
-    eyebrow: 'Şeffaflık',
     title: 'Google yorum kuralları ve Buaze akışı',
     lead:
       'Google’ın işletme yorumlarıyla ilgili kurallarını, Buaze’de müşterinin hangi adımlardan geçtiğini ve işletme olarak nelere dikkat etmeniz gerektiğini tek sayfada anlatıyoruz.',
     heroPrimary: 'Akışı adım adım görün',
     heroSecondary: 'Sık sorulan sorular',
-    rulesEyebrow: 'Google’ın kuralları',
     rulesTitle: 'Google yorumlarında neler yasak',
     rulesLead:
       'Aşağıdaki özet, Google Haritalar kullanıcı katkısı politikasının işletmeleri en çok ilgilendiren maddeleridir. Hukuki görüş değildir; güncel metin için Google’ın politika sayfasına bakın.',
@@ -102,7 +66,6 @@ const COPY = {
     rulesNote:
       'İşletmeler müşteri yorumlarını düzenleyemez veya silemez; kurallara aykırı bir yorumu yalnızca Google’a bildirebilir.',
     policyLink: 'Google Haritalar kullanıcı katkısı politikası',
-    roleEyebrow: 'Buaze’nin rolü',
     roleTitle: 'Buaze ne yapar, ne yapmaz',
     does: {
       title: 'Buaze bunları yapar',
@@ -123,7 +86,6 @@ const COPY = {
         'Müşteriden yorumunu değiştirmesini ya da silmesini isteyen yanıtları göndermez; bu ifadeleri içeren yanıtlar engellenir.',
       ],
     },
-    flowEyebrow: 'Müşteri akışı',
     flowTitle: 'Akış adım adım',
     flowLead: 'Müşterinin QR kodu okuttuğu andan geri bildiriminin panelinize düştüğü ana kadar olanlar.',
     flow: [
@@ -148,7 +110,6 @@ const COPY = {
         body: 'Özel geri bildirim panelinize düşer ve 1–3 yıldızlık her geri bildirimde size e-posta gelir. Müşteri e-posta adresini bıraktıysa yanıtınızı e-postayla gönderirsiniz.',
       },
     ],
-    dutiesEyebrow: 'Sizin payınız',
     dutiesTitle: 'İşletme olarak dikkat etmeniz gerekenler',
     dutiesLead:
       'Buaze bir araçtır. Google’ın kurallarına uymak ve Google İşletme Profilinizi yönetmek işletmenin sorumluluğundadır.',
@@ -159,7 +120,6 @@ const COPY = {
       'Müşteriden yorumunu değiştirmesini ya da silmesini istemeyin.',
       'Kişisel verileri KVKK’ya uygun işleyin. Buaze formlarında aydınlatma metni ve açık rıza onayı bulunur. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur.',
     ],
-    faqEyebrow: 'Sık sorulan sorular',
     faqTitle: 'Google kuralları ve Buaze hakkında',
     faqs: [
       {
@@ -191,23 +151,15 @@ const COPY = {
         a: 'Formlarda KVKK aydınlatma metni ve açık rıza onayı bulunur. Geri bildirim formu kampanya izni istemez; anket ve sadakat kartında kampanya izni ayrı ve işaretsiz bir kutudur. IP adresleri 90 gün sonra anonimleştirilir. ' + DATA_COPY.hosting.tr,
       },
     ],
-    cta: {
-      title: 'Akışı kendi işletmenizde deneyin',
-      facts: [...TRIAL_FACTS.tr],
-      primary: 'Ücretsiz deneyin',
-      secondary: 'Nasıl çalıştığını görün',
-    },
-    breadcrumbHome: 'Ana sayfa',
-    breadcrumbSelf: 'Google yorum kuralları',
+    ctaTitle: 'Akışı kendi işletmenizde deneyin',
+    crumb: 'Google yorum kuralları',
   },
   en: {
-    eyebrow: 'Transparency',
     title: 'Google review rules and the Buaze flow',
     lead:
       'On one page: Google’s rules on business reviews, the steps a customer goes through in Buaze, and what you need to watch out for as a business.',
     heroPrimary: 'See the flow step by step',
     heroSecondary: 'Frequently asked questions',
-    rulesEyebrow: 'Google’s rules',
     rulesTitle: 'What Google does not allow in reviews',
     rulesLead:
       'This summary covers the points of the Google Maps user-contributed content policy that matter most to businesses. It is not legal advice; see Google’s policy page for the current text.',
@@ -231,7 +183,6 @@ const COPY = {
     ],
     rulesNote: 'Businesses cannot edit or delete customer reviews; they can only report a review that breaks the rules to Google.',
     policyLink: 'Google Maps user-contributed content policy',
-    roleEyebrow: 'Buaze’s role',
     roleTitle: 'What Buaze does, and what it does not',
     does: {
       title: 'What Buaze does',
@@ -252,7 +203,6 @@ const COPY = {
         'Does not send replies that ask a customer to change or delete their review; replies with such wording are blocked.',
       ],
     },
-    flowEyebrow: 'Customer flow',
     flowTitle: 'The flow, step by step',
     flowLead: 'What happens from the moment a customer scans the QR code until their feedback reaches your panel.',
     flow: [
@@ -277,7 +227,6 @@ const COPY = {
         body: 'Private feedback lands in your panel, and every 1–3 star piece of feedback triggers an e-mail to you. If the customer left an e-mail address, you reply by e-mail.',
       },
     ],
-    dutiesEyebrow: 'Your part',
     dutiesTitle: 'What to watch out for as a business',
     dutiesLead:
       'Buaze is a tool. Following Google’s rules and managing your Google Business Profile is the business’s responsibility.',
@@ -288,7 +237,6 @@ const COPY = {
       'Do not ask customers to change or delete their review.',
       'Process personal data in line with KVKK. Buaze forms show a notice and an explicit consent box. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box.',
     ],
-    faqEyebrow: 'Frequently asked questions',
     faqTitle: 'About Google’s rules and Buaze',
     faqs: [
       {
@@ -320,133 +268,72 @@ const COPY = {
         a: 'Forms show a KVKK notice and an explicit consent box. The feedback form does not ask for marketing consent; surveys and the loyalty card ask for it in a separate, unticked box. IP addresses are anonymised after 90 days. ' + DATA_COPY.hosting.en,
       },
     ],
-    cta: {
-      title: 'Try the flow in your own business',
-      facts: [...TRIAL_FACTS.en],
-      primary: 'Start free trial',
-      secondary: 'See how it works',
-    },
-    breadcrumbHome: 'Home',
-    breadcrumbSelf: 'Google review rules',
+    ctaTitle: 'Try the flow in your own business',
+    crumb: 'Google review rules',
   },
 } as const;
 
-export default async function GoogleCompliancePage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale: rawLocale } = await params;
-  const locale: 'tr' | 'en' = rawLocale === 'en' ? 'en' : 'tr';
-  const base = `/${locale}`;
+export default async function GoogleCompliancePage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const locale = (await params).locale === 'en' ? 'en' : 'tr';
   const copy = COPY[locale];
-  const pageUrl = `${SITE_URL}/${locale}/google-compliance`;
-  const faqs: FaqEntry[] = [...copy.faqs];
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'FAQPage',
-        '@id': `${pageUrl}#faq`,
-        inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.q,
-          acceptedAnswer: { '@type': 'Answer', text: faq.a },
-        })),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${SITE_URL}/${locale}` },
-          { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
-        ],
-      },
-    ],
-  };
+  const jsonLd = buildPageGraph({
+    locale,
+    path: '/google-compliance',
+    name: copy.title,
+    description: META[locale].description,
+    photo: 'esit-baglanti',
+    crumbs: [{ name: copy.crumb }],
+    faqs: copy.faqs,
+  });
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white">
+    <div className="min-h-[100dvh] overflow-x-clip bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <MarketingNavbar locale={locale} />
       <main id="main-content">
-        <PageHero
-          align="center"
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          lead={copy.lead}
-          actions={
-            <>
-              <a href="#akis" className={BTN_DARK}>
-                {copy.heroPrimary}
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <a href="#sss" className={BTN_OUTLINE}>
-                {copy.heroSecondary}
-              </a>
-            </>
-          }
-        />
+        <PhotoHero locale={locale} crumbs={[{ label: copy.crumb }]} title={copy.title} lead={copy.lead} photo="esit-baglanti" titleId="gc-title">
+          <div className="rt-btn-group">
+            <a href="#akis" className="rt-btn rt-btn--solid">
+              {copy.heroPrimary}
+            </a>
+            <a href="#sss" className="rt-btn rt-btn--outline">
+              {copy.heroSecondary}
+            </a>
+          </div>
+        </PhotoHero>
 
-        <section aria-labelledby="gc-rules-title" className={`bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader id="gc-rules-title" eyebrow={copy.rulesEyebrow} title={copy.rulesTitle} lead={copy.rulesLead} />
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6">
+        {/* Google's rules, summarised */}
+        <section aria-labelledby="gc-rules-title" className="py-[72px] lg:py-[112px]">
+          <div className="rt-container">
+            <FeatureSectionHeading id="gc-rules-title" title={copy.rulesTitle} lead={copy.rulesLead} />
+            <ul className="rt-ruled rt-ruled--2 mt-12 lg:mt-16">
               {copy.rules.map((rule) => (
-                <li key={rule.title} className="rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:p-8">
-                  <h3 className="text-[22px] leading-[1.2] text-[#0A0A0A]">{rule.title}</h3>
-                  <p className="mt-3 text-[15px] leading-[1.65] text-[#525252]">{rule.body}</p>
+                <li key={rule.title}>
+                  <h3>{rule.title}</h3>
+                  <p>{rule.body}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-8 max-w-[720px] text-[15px] leading-[1.65] text-[#525252]">{copy.rulesNote}</p>
-            <p className="mt-4 text-[15px]">
-              <a
-                href={POLICY_URL[locale]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${TEXT_LINK} inline-flex items-center gap-1.5`}
-              >
+            <p className="rt-answer__note max-w-[760px] text-[17px] leading-[28px]">
+              {copy.rulesNote}{' '}
+              <a href={POLICY_URL[locale]} target="_blank" rel="noopener noreferrer" className="rt-link">
                 {copy.policyLink}
-                <ExternalLink size={14} aria-hidden="true" />
               </a>
             </p>
           </div>
         </section>
 
-        <section aria-labelledby="gc-role-title" className={SECTION_Y}>
-          <div className={CONTAINER}>
-            <SectionHeader id="gc-role-title" eyebrow={copy.roleEyebrow} title={copy.roleTitle} />
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
-              {[
-                { group: copy.does, positive: true },
-                { group: copy.doesNot, positive: false },
-              ].map(({ group, positive }) => (
-                <div
-                  key={group.title}
-                  className={`rounded-[20px] border p-6 sm:p-8 ${
-                    positive ? 'border-[#C6F24E] bg-[#EAF9B8]/50' : 'border-[#EDEDED] bg-white'
-                  }`}
-                >
-                  <h3 className="text-[22px] leading-[1.2] text-[#0A0A0A]">{group.title}</h3>
-                  <ul className="mt-5 space-y-3">
+        {/* What Buaze does and does not do */}
+        <section aria-labelledby="gc-role-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="gc-role-title" title={copy.roleTitle} />
+            <div className="rt-vs mt-12 lg:mt-16">
+              {[copy.does, copy.doesNot].map((group, i) => (
+                <div key={group.title} data-on={i === 0 ? 'true' : undefined}>
+                  <h3 className="rt-t-h3">{group.title}</h3>
+                  <ul className="rt-lines">
                     {group.items.map((item) => (
-                      <li key={item} className="flex items-start gap-3 text-[15px] leading-[1.55] text-[#1A1A1A]">
-                        <span
-                          aria-hidden="true"
-                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                            positive ? 'bg-[#C6F24E]' : 'bg-[#F2F2F2]'
-                          }`}
-                        >
-                          {positive ? (
-                            <Check size={12} strokeWidth={2.75} className="text-[#0A0A0A]" />
-                          ) : (
-                            <X size={12} strokeWidth={2.75} className="text-[#525252]" />
-                          )}
-                        </span>
-                        {item}
-                      </li>
+                      <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
@@ -455,74 +342,49 @@ export default async function GoogleCompliancePage({
           </div>
         </section>
 
-        <section id="akis" aria-labelledby="gc-flow-title" className={`scroll-mt-20 bg-[#FAFAFA] ${SECTION_Y}`}>
-          <div className={CONTAINER}>
-            <SectionHeader id="gc-flow-title" eyebrow={copy.flowEyebrow} title={copy.flowTitle} lead={copy.flowLead} />
-            <div className="mt-10 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-start lg:gap-12">
-            <ol className="space-y-4">
-              {copy.flow.map((step, i) => (
-                <li
-                  key={step.title}
-                  id={`step-${i + 1}`}
-                  className="flex scroll-mt-24 gap-4 rounded-[20px] border border-[#EDEDED] bg-white p-6 sm:gap-6 sm:p-8"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] font-mono text-[14px] font-semibold text-[#C6F24E]"
-                  >
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-[20px] leading-[1.25] text-[#0A0A0A] sm:text-[22px]">{step.title}</h3>
-                    <p className="mt-2 max-w-[760px] text-[15px] leading-[1.65] text-[#525252]">{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            {/* The same flow as a sample screen: every rating step ends with the
-                public review link on screen (§51 D1). */}
-            <div className="lg:sticky lg:top-28">
-              <ProductScene figure="qr-flow" lang={locale} />
-            </div>
+        {/* The customer flow, with the same flow as a sample screen (§51 D1) */}
+        <section id="akis" aria-labelledby="gc-flow-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container">
+            <FeatureSectionHeading id="gc-flow-title" title={copy.flowTitle} lead={copy.flowLead} />
+            <div className="rt-duo rt-duo--even mt-12 !items-start lg:mt-16">
+              <ol className="rt-ol">
+                {copy.flow.map((step, i) => (
+                  <li key={step.title} id={`step-${i + 1}`}>
+                    <div>
+                      <h3 className="rt-t-h5">{step.title}</h3>
+                      <p className="rt-t-muted mt-1 text-[16px] leading-[26px]">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="lg:sticky lg:top-28">
+                <ProductScene figure="qr-flow" lang={locale} />
+              </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="gc-duties-title" className={SECTION_Y}>
-          <div className={`${CONTAINER} lg:grid lg:grid-cols-[1fr_1.2fr] lg:gap-16`}>
-            <SectionHeader id="gc-duties-title" eyebrow={copy.dutiesEyebrow} title={copy.dutiesTitle} lead={copy.dutiesLead} />
-            <ul className="mt-8 space-y-4 lg:mt-12">
+        {/* The business's part */}
+        <section aria-labelledby="gc-duties-title" className={FEATURE_SECTION_Y}>
+          <div className="rt-container rt-answer">
+            <div className="rt-faq__aside">
+              <h2 id="gc-duties-title" className="rt-t-h2">
+                {copy.dutiesTitle}
+              </h2>
+              <p className="rt-t-muted">{copy.dutiesLead}</p>
+            </div>
+            <ul className="rt-lines !mt-0">
               {copy.duties.map((duty) => (
-                <li key={duty} className="flex items-start gap-3 text-[16px] leading-[1.6] text-[#1A1A1A]">
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF9B8]"
-                  >
-                    <Check size={12} strokeWidth={2.75} className="text-[#0A0A0A]" />
-                  </span>
-                  {duty}
-                </li>
+                <li key={duty}>{duty}</li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section id="sss" aria-labelledby="gc-faq-title" className={`scroll-mt-20 border-t border-[#EDEDED] ${SECTION_Y}`}>
-          <div className={CONTAINER_NARROW}>
-            <SectionHeader id="gc-faq-title" eyebrow={copy.faqEyebrow} title={copy.faqTitle} />
-            <div className="mt-10">
-              <FaqList items={faqs} idPrefix="gc-faq" />
-            </div>
-          </div>
-        </section>
+        <FeatureFaqSection id="sss" locale={locale} title={copy.faqTitle} items={copy.faqs} />
 
-        <CtaBand
-          id="gc-cta-title"
-          title={copy.cta.title}
-          facts={copy.cta.facts}
-          primary={{ href: `${base}/auth/register`, label: copy.cta.primary, nofollow: true }}
-          secondary={{ href: `${base}/how-it-works`, label: copy.cta.secondary }}
-        />
+        <div className="h-10 lg:h-16" />
+        <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
       </main>
       <MarketingFooter locale={locale} />
     </div>

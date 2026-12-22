@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Activity, MapPin, MessageSquareReply, Sparkles, Star, Users } from 'lucide-react';
 import FeaturePageLayout, { type FeaturePageCopy, type FeatureSchemaInfo } from '@/components/marketing/FeaturePageLayout';
 import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib/seo/feature-schema';
 import { relatedFeatureLinks } from '../_components/feature-catalog';
-import { GoogleProfileMock } from '../_components/mocks';
 
 // /features/google-reviews — the Google Reviews page in the panel. Facts
 // from src/lib/google-places.ts (search by name, rating, review count, up to
@@ -54,14 +52,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   const base = `/${locale}`;
   if (locale === 'tr') {
     return {
-      eyebrow: 'Google yorumları',
       title: 'Google yorumlarınız ve profiliniz tek bakışta',
       lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur, QR kodunuz müşteriyi doğrudan yorum ekranına götürür.',
       secondary: { href: `${base}/solutions/google-profile-check`, label: 'Profilinizi ücretsiz analiz edin' },
-      mockCaption:
-        'Örnek ekran: Google profil özeti; puan, yorum sayısı ve profil kontrol listesi görünüyor.',
       definition: {
-        eyebrow: 'Tanım',
         title: 'Google yorum bağlantısı nedir?',
         paragraphs: [
           'Google yorum bağlantısı, müşterinin tek dokunuşla işletmenizin Google yorum yazma ekranını açtığı adrestir. Müşteri Google Haritalar’da işletmenizi aramak zorunda kalmaz.',
@@ -72,44 +66,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         note: 'Bu bilgiler Google’dan her açılışta canlı okunur ve Buaze’de saklanmaz; saklanan tek bilgi işletmenizin Google kimliğidir. Google yorum metinleri yapay zekâya gönderilmez. Google yorumlarına panelden yanıt vermek Google İşletme Profili bağlantısı ve Google’ın erişim onayı gerektirir; bu özellik şu an genel kullanıma açık değildir.',
       },
       capabilities: {
-        eyebrow: 'Neler var',
         title: 'Google İşletme Profili sayfasında neler var',
         lead: 'Panelde Google İşletme Profili sayfası profilinizi, yorumlarınızı ve Google işletme sağlığını bir arada gösterir. Google hesabınızla giriş yapmadan çalışır.',
         items: [
           {
-            icon: MapPin,
             title: 'Adla bağlayın, yorum bağlantısı hazır',
             body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında önce size yazabilir ve Google bağlantısı aynı ekranda görünür.',
           },
           {
-            icon: Star,
             title: 'Puan, yorum sayısı ve yorumlar',
             body: 'Google’daki ortalama puanınız ve toplam yorum sayınız panelde görünür; Google’ın paylaştığı en fazla 5 yorumu da okursunuz.',
           },
           {
-            icon: Activity,
             title: 'Google işletme sağlığı',
             body: 'Google puanınız ve yorum sayınız; profilinizdeki telefon, web sitesi, çalışma saatleri, fotoğraflar ve kategori; QR ile gelen puanlarınız ve yorumlara yanıtlarınız tek bir sağlık skorunda toplanır. Eksik maddenin yanında ne yapmanız gerektiği yazar. Her pakette açıktır.',
           },
           {
-            icon: Sparkles,
             title: 'AI ile analiz et',
             body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
           },
           {
-            icon: Users,
             title: 'Yakındaki işletmeler',
             body: 'Tek düğmeyle 1,5 km içindeki aynı türden popüler işletmelerin Google puanı ve yorum sayısı sizinkiyle yan yana görünür; ortalamaya göre nerede olduğunuz yazar. Bilgi Google Maps’ten canlı alınır, kaydedilmez.',
           },
           {
-            icon: MessageSquareReply,
             title: 'Google’dan yanıt (erişim onayına bağlı)',
             body: 'Google İşletme Profili bağlantısıyla yorumları tek kutuda okuyup yanıtlamak Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
           },
         ],
       },
       steps: {
-        eyebrow: 'Nasıl çalışır',
         title: 'Google profilinizi dört adımda bağlayın',
         items: [
           {
@@ -131,7 +117,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       facts: {
-        eyebrow: 'Kısaca',
         title: 'Google yorumları bir bakışta',
         items: [
           { value: 'Ücretsiz', label: 'Google işletme sağlığı skoru' },
@@ -141,7 +126,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       sectors: {
-        eyebrow: 'Sektörler',
         title: 'Google yorumları kimin için önemli',
         lead: 'Müşterinin işletme ararken ilk baktığı yer çoğu sektörde Google’dır.',
         items: [
@@ -154,7 +138,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       faq: {
-        eyebrow: 'Sık sorulan sorular',
         title: 'Google yorumları hakkında sorular',
         items: [
           {
@@ -193,7 +176,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         more: { href: `${base}/google-compliance`, label: 'Google yorum kuralları' },
       },
       related: {
-        eyebrow: 'İlgili özellikler',
         title: 'Google yorumlarıyla birlikte çalışır',
         items: relatedFeatureLinks(['qr-codes', 'review-management', 'platform-links'], locale),
       },
@@ -202,13 +184,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   }
 
   return {
-    eyebrow: 'Google reviews',
     title: 'Your Google reviews and profile at a glance',
     lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too, so your QR code takes customers straight to the review screen.',
     secondary: { href: `${base}/solutions/google-profile-check`, label: 'Check your profile for free' },
-    mockCaption: 'Sample screen: the Google profile overview, with the rating, review count and the profile checklist.',
     definition: {
-      eyebrow: 'Definition',
       title: 'What is a Google review link?',
       paragraphs: [
         'A Google review link opens your business’s Google review screen in one tap. The customer does not have to search for you on Google Maps first.',
@@ -219,44 +198,36 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       note: 'This information is read live from Google every time and is not stored in Buaze; the only thing stored is your business’s Google ID. Google review texts are not sent to the AI. Replying to Google reviews from the panel needs a Google Business Profile connection and Google’s access approval, and is not generally available yet.',
     },
     capabilities: {
-      eyebrow: 'What you get',
       title: 'What the Google Business Profile page includes',
       lead: 'The panel’s Google Business Profile page shows your profile, your reviews and your Google profile health together. It works without signing in to Google.',
       items: [
         {
-          icon: MapPin,
           title: 'Link by name, review link ready',
           body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they can write to you first and the Google link stays on the same screen.',
         },
         {
-          icon: Star,
           title: 'Rating, review count and reviews',
           body: 'Your average Google rating and total review count appear in the panel, along with up to 5 reviews Google shares.',
         },
         {
-          icon: Activity,
           title: 'Google profile health',
           body: 'Your Google rating and review count; the phone, website, opening hours, photos and category on your profile; your QR ratings and your replies to reviews add up to one health score. Anything missing comes with a note on what to do. It is in every plan.',
         },
         {
-          icon: Sparkles,
           title: 'Analyse with AI',
           body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
         },
         {
-          icon: Users,
           title: 'Nearby businesses',
           body: 'One button puts the Google rating and review count of popular businesses of the same kind within 1.5 km next to yours, with where you stand against their average. Fetched live from Google Maps, never stored.',
         },
         {
-          icon: MessageSquareReply,
           title: 'Replies from Google (needs approval)',
           body: 'Reading and replying to Google reviews in one inbox through a Business Profile connection depends on Google’s access approval and is not generally available yet.',
         },
       ],
     },
     steps: {
-      eyebrow: 'How it works',
       title: 'Link your Google profile in four steps',
       items: [
         {
@@ -278,7 +249,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     facts: {
-      eyebrow: 'In short',
       title: 'Google reviews at a glance',
       items: [
         { value: 'Free', label: 'Google profile health score' },
@@ -288,7 +258,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     sectors: {
-      eyebrow: 'Industries',
       title: 'Who Google reviews matter to',
       lead: 'In most industries, Google is the first place customers look when they search for a business.',
       items: [
@@ -301,7 +270,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     faq: {
-      eyebrow: 'Frequently asked questions',
       title: 'Questions about Google reviews',
       items: [
         {
@@ -340,7 +308,6 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       more: { href: `${base}/google-compliance`, label: 'Google review rules' },
     },
     related: {
-      eyebrow: 'Related features',
       title: 'Works together with Google reviews',
       items: relatedFeatureLinks(['qr-codes', 'review-management', 'platform-links'], locale),
     },
@@ -369,7 +336,6 @@ export default async function FeatureGoogleReviewsPage({ params }: { params: Pro
         },
       }}
       copy={getCopy(locale)}
-      mock={<GoogleProfileMock locale={locale} />}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'google-profile' }]}
     />
