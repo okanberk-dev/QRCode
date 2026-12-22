@@ -1,0 +1,79 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildReport, sharedPhones, type HoursSource, type ReportLeave, type WeekHours } from '../src/lib/attendance';
+import { buildReportView, buildTodayView, type PanelShiftSource, type PanelSource } from '../src/lib/attendance-panel';
+
+// What the owner sees (CLAUDE.md §68). 2026-12-21 is a Monday, Istanbul is UTC+3.
+const TZ = 'Europe/Istanbul';
+const at = (day: string, clock: string) => new Date(`${day}T${clock}:00+03:00`);
+const plain = (hours: WeekHours | null): HoursSource => ({ hours, history: [] });
+const DAY: WeekHours = [...Array.from({ length: 6 }, () => ({ start: 540, end: 1080 })), null];
+const NIGHT: WeekHours = Array.from({ length: 7 }, () => ({ start: 1080, end: 120 }));
+
+const PEOPLE = [
+  { id: 'ayse', name: 'Ayşe', hours: null },
+  { id: 'can', name: 'Can', hours: null },
+  { id: 'gece', name: 'Gece', hours: NIGHT },
+];
+let n = 0;
+const stay = (staffId: string, day: string, inAt: Date, outAt: Date | null, device = staffId, flags: string[] = []) => ({
+  id: `s${(n += 1)}`, staffId, day, inAt, outAt, inVia: 'qr', outVia: outAt ? 'qr' : null, inDeviceId: device, outDeviceId: outAt ? device : null,
+  inDistance: 12, outDistance: null, note: null, editedAt: null, flags,
+});
+
+function source(shifts: ReturnType<typeof stay>[], from: string, to: string, now: Date, leaves: ReportLeave[] = []): PanelSource {
+  const reports = buildReport<PanelShiftSource>({
+    staff: PEOPLE.map((p) => ({ id: p.id, startedOn: '2026-12-01', endedOn: null, hours: plain(p.hours) })),
+    business: plain(DAY), graceMinutes: 5, shifts, leaves, from, to, now, timeZone: TZ,
+  });
+  return { staff: PEOPLE.map((p) => ({ id: p.id, name: p.name, title: null, archived: false })), reports, shared: sharedPhones(shifts) };
+}
+
+describe('today', () => {
+  test('who is missing comes first; a night shift that is still running is shown from yesterday', () => {
+    const now = at('2026-12-22', '01:10');
+    const view = buildTodayView(source([stay('gece', '2026-12-21', at('2026-12-21', '18:02'), null)], '2026-12-21', '2026-12-22', now), now, TZ);
+    const night = view.people.find((p) => p.id === 'gece')!;
+    assert.deepEqual([night.group, night.day.day, night.plan, night.bars], ['inside', '2026-12-21', { start: -360, end: 120 }, [{ start: -358, end: null }]]);
+    assert.deepEqual([view.now, view.axis.from <= -360, view.axis.to >= 1080], [70, true, true]);
+    assert.deepEqual(view.counts, { inside: 1, late: 0, waiting: 2, left: 0 });
+  });
+
+  test('late people wait at the top with the minutes since they were due', () => {
+    const now = at('2026-12-22', '09:25');
+    const view = buildTodayView(source([stay('can', '2026-12-22', at('2026-12-22', '08:55'), null)], '2026-12-21', '2026-12-22', now), now, TZ);
+    assert.deepEqual(view.people.map((p) => [p.id, p.group, p.waitingFor]), [['ayse', 'late', 25], ['can', 'inside', 0], ['gece', 'waiting', 0]]);
+    assert.equal(view.people[1].day.shifts[0].inDistance, 12);
+  });
+});
+
+describe('the report', () => {
+  test('sums, the late list and what to look at', () => {
+    const now = at('2026-12-23', '20:00');
+    const shifts = [
+      stay('ayse', '2026-12-21', at('2026-12-21', '09:20'), at('2026-12-21', '18:00')),
+      stay('ayse', '2026-12-22', at('2026-12-22', '09:12'), null, 'ayse', ['no_out']),
+      stay('can', '2026-12-22', at('2026-12-22', '08:58'), at('2026-12-22', '18:01'), 'ayse', ['new_phone']),
+    ];
+    const view = buildReportView(source(shifts, '2026-12-21', '2026-12-27', now, [{ staffId: 'can', day: '2026-12-21', kind: 'sick' }]), 'week', '2026-12-23', now, TZ);
+    assert.deepEqual([view.from, view.to, view.previous, view.next, view.days.length], ['2026-12-21', '2026-12-27', '2026-12-20', null, 7]);
+    assert.deepEqual(view.late, [{ id: 'ayse', name: 'Ayşe', count: 2, minutes: 32 }]);
+    assert.equal(view.sum.lateCount, 2);
+    assert.equal(view.sum.minutes, 520 + 543);
+    assert.deepEqual(view.checks.map((c) => [c.kind, c.name, c.day, c.others]), [
+      ['missing_out', 'Ayşe', '2026-12-22', []],
+      ['shared_phone', 'Ayşe', '2026-12-22', ['Can']],
+      ['new_phone', 'Can', '2026-12-22', []],
+    ]);
+    const ayse = view.people[0].days;
+    assert.deepEqual([ayse[0].in, ayse[0].out, ayse[0].late, ayse[0].plan?.text], ['09:20', '18:00', 20, '09:00 – 18:00']);
+    // Midnight is the end of a night shift's own day, not the start of the next.
+    assert.equal(view.people[2].days[0].plan?.end, 1560);
+  });
+
+  test('last month can be followed by this month, this month by nothing yet', () => {
+    const now = at('2026-12-23', '12:00');
+    const month = buildReportView(source([], '2026-11-01', '2026-11-30', now), 'month', '2026-11-15', now, TZ);
+    assert.deepEqual([month.from, month.to, month.previous, month.next], ['2026-11-01', '2026-11-30', '2026-10-31', '2026-12-01']);
+  });
+});

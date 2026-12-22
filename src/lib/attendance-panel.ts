@@ -1,0 +1,383 @@
+/**
+ * What the panel shows of staff hours (CLAUDE.md §68): plain data for the
+ * client, every time already in the business's time zone. Pure and
+ * client-safe. The numbers come from `buildReport` (attendance.ts); nothing
+ * is counted here a second time.
+ */
+import {
+  clockAt,
+  clockText,
+  daysBetween,
+  lateRanking,
+  periodRange,
+  readShiftFlags,
+  weekHoursJson,
+  type DayCell,
+  type DayState,
+  type LeaveKind,
+  type ReportPeriod,
+  type ReportShift,
+  type ShiftFlag,
+  type StaffReport,
+  type StaffTotals,
+  type WeekHours,
+} from '@/lib/attendance';
+import { dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
+
+export type PanelLocale = 'tr' | 'en';
+export type ScanVia = 'qr' | 'nfc' | 'screen' | 'manual';
+
+/** A staff member as the panel lists them. `hours` null = the business hours. */
+export interface PanelStaff {
+  id: string;
+  name: string;
+  title: string | null;
+  phone: string | null;
+  code: string;
+  hours: (number[] | null)[] | null;
+  startedOn: string;
+  endedOn: string | null;
+  archived: boolean;
+}
+
+/** One stay. `start` / `end` are minutes after midnight of its working day (over 1440 = the next day). */
+export interface PanelShift {
+  id: string;
+  in: string;
+  out: string | null;
+  start: number;
+  end: number | null;
+  inVia: ScanVia;
+  outVia: ScanVia | null;
+  inDistance: number | null;
+  outDistance: number | null;
+  note: string | null;
+  edited: boolean;
+  flags: ShiftFlag[];
+}
+
+export interface PanelDay {
+  day: string;
+  state: DayState;
+  /** Planned hours, minutes after midnight of `day`. */
+  plan: { start: number; end: number; text: string } | null;
+  in: string | null;
+  out: string | null;
+  minutes: number;
+  late: number;
+  early: number;
+  leave: LeaveKind | null;
+  /** Worked on a day that was not planned. */
+  extra: boolean;
+  shifts: PanelShift[];
+  /** Names of people who used the same phone that day. */
+  sharedWith: string[];
+}
+
+export interface PanelPerson {
+  id: string;
+  name: string;
+  title: string | null;
+  archived: boolean;
+  days: PanelDay[];
+  totals: StaffTotals;
+}
+
+/** The database row of a stay, as far as the panel needs it. */
+export interface PanelShiftSource extends ReportShift {
+  inVia: string;
+  outVia: string | null;
+  inDistance: number | null;
+  outDistance: number | null;
+  note: string | null;
+  editedAt: Date | null;
+}
+
+export interface PanelSource {
+  staff: readonly { id: string; name: string; title: string | null; archived: boolean }[];
+  reports: readonly StaffReport<PanelShiftSource>[];
+  shared: ReadonlyMap<string, readonly string[]>;
+}
+
+export function toPanelStaff(staff: {
+  id: string;
+  name: string;
+  title: string | null;
+  phone: string | null;
+  code: string;
+  hours: { hours: WeekHours | null };
+  startedOn: string;
+  endedOn: string | null;
+  archived: boolean;
+}): PanelStaff {
+  const { hours, ...rest } = staff;
+  return {
+    id: rest.id,
+    name: rest.name,
+    title: rest.title,
+    phone: rest.phone,
+    code: rest.code,
+    hours: hours.hours ? weekHoursJson(hours.hours) : null,
+    startedOn: rest.startedOn,
+    endedOn: rest.endedOn,
+    archived: rest.archived,
+  };
+}
+
+const VIAS: readonly ScanVia[] = ['qr', 'nfc', 'screen', 'manual'];
+const viaOf = (value: string | null): ScanVia | null => VIAS.find((via) => via === value) ?? (value ? 'qr' : null);
+
+function toPanelDay(cell: DayCell<PanelShiftSource>, names: ReadonlyMap<string, string>, shared: readonly string[], timeZone: string): PanelDay {
+  const midnight = zonedDayStart(cell.day, timeZone).getTime();
+  const minutesOf = (at: Date) => Math.floor((at.getTime() - midnight) / 60_000);
+  const plan = cell.plan ? { start: minutesOf(cell.plan.start), end: minutesOf(cell.plan.end) } : null;
+  return {
+    day: cell.day,
+    state: cell.state,
+    plan: plan ? { ...plan, text: `${clockText(plan.start)} – ${clockText(plan.end)}` } : null,
+    in: cell.firstIn ? clockAt(cell.firstIn, timeZone) : null,
+    out: cell.lastOut ? clockAt(cell.lastOut, timeZone) : null,
+    minutes: cell.minutes,
+    late: cell.late,
+    early: cell.early,
+    leave: cell.leave,
+    extra: cell.extra,
+    shifts: cell.shifts.map((shift) => ({
+      id: shift.id,
+      in: clockAt(shift.inAt, timeZone),
+      out: shift.outAt ? clockAt(shift.outAt, timeZone) : null,
+      start: minutesOf(shift.inAt),
+      end: shift.outAt ? minutesOf(shift.outAt) : null,
+      inVia: viaOf(shift.inVia) ?? 'qr',
+      outVia: viaOf(shift.outVia),
+      inDistance: shift.inDistance,
+      outDistance: shift.outDistance,
+      note: shift.note,
+      edited: shift.editedAt !== null,
+      flags: readShiftFlags(shift.flags),
+    })),
+    sharedWith: shared.flatMap((id) => names.get(id) ?? []),
+  };
+}
+
+function toPeople(source: PanelSource, timeZone: string): PanelPerson[] {
+  const names = new Map(source.staff.map((s) => [s.id, s.name]));
+  const byId = new Map(source.reports.map((report) => [report.staffId, report]));
+  return source.staff.flatMap((person) => {
+    const report = byId.get(person.id);
+    if (!report) return [];
+    return [
+      {
+        id: person.id,
+        name: person.name,
+        title: person.title,
+        archived: person.archived,
+        days: report.days.map((cell) => toPanelDay(cell, names, source.shared.get(`${person.id}|${cell.day}`) ?? [], timeZone)),
+        totals: report.totals,
+      },
+    ];
+  });
+}
+
+// ─── today ────────────────────────────────────────────────────────────────
+
+/** Where a person stands now, most urgent first. */
+export const TODAY_GROUPS = ['late', 'missing_out', 'inside', 'waiting', 'done', 'absent', 'leave', 'off'] as const;
+export type TodayGroup = (typeof TODAY_GROUPS)[number];
+
+export interface TodayPerson {
+  id: string;
+  name: string;
+  title: string | null;
+  group: TodayGroup;
+  day: PanelDay;
+  /** Minutes after midnight of TODAY, for the day line; yesterday evening is negative. */
+  plan: { start: number; end: number } | null;
+  bars: { start: number; end: number | null }[];
+  /** Minutes past the planned start, only while they are not here yet. */
+  waitingFor: number;
+}
+
+export interface TodayView {
+  day: string;
+  /** Minutes after midnight now. */
+  now: number;
+  /** The part of the day the line shows, whole hours. */
+  axis: { from: number; to: number };
+  people: TodayPerson[];
+  counts: { inside: number; late: number; waiting: number; left: number };
+}
+
+/** `source` covers yesterday and today: a night shift that is still running belongs to yesterday. */
+export function buildTodayView(source: PanelSource, now: Date, timeZone: string = resolveDisplayTimeZone()): TodayView {
+  const today = dayKeyInZone(now, timeZone);
+  const minute = Math.floor((now.getTime() - zonedDayStart(today, timeZone).getTime()) / 60_000);
+  const people = toPeople(source, timeZone)
+    .filter((person) => !person.archived)
+    .flatMap((person): TodayPerson[] => {
+      const running = person.days.find((d) => d.day < today && d.state === 'inside');
+      const day = running ?? person.days.find((d) => d.day === today);
+      if (!day) return [];
+      const shift = day.day === today ? 0 : -24 * 60;
+      const plan = day.plan ? { start: day.plan.start + shift, end: day.plan.end + shift } : null;
+      return [
+        {
+          id: person.id,
+          name: person.name,
+          title: person.title,
+          group: day.state,
+          day,
+          plan,
+          bars: day.shifts.map((s) => ({ start: s.start + shift, end: s.end === null ? null : s.end + shift })),
+          waitingFor: day.state === 'late' && plan ? Math.max(0, minute - plan.start) : 0,
+        },
+      ];
+    });
+  people.sort((a, b) => TODAY_GROUPS.indexOf(a.group) - TODAY_GROUPS.indexOf(b.group));
+  const edges = people.flatMap((p) => [
+    ...(p.plan ? [p.plan.start, p.plan.end] : []),
+    ...p.bars.flatMap((bar) => [bar.start, bar.end ?? minute]),
+  ]);
+  const from = edges.length ? Math.min(...edges, minute) : 9 * 60;
+  const to = edges.length ? Math.max(...edges, minute) : 18 * 60;
+  const count = (group: TodayGroup) => people.filter((p) => p.group === group).length;
+  return {
+    day: today,
+    now: minute,
+    axis: { from: Math.floor((from - 20) / 60) * 60, to: Math.ceil((to + 20) / 60) * 60 },
+    people,
+    counts: { inside: count('inside'), late: count('late'), waiting: count('waiting'), left: count('done') },
+  };
+}
+
+// ─── the report ───────────────────────────────────────────────────────────
+
+/** Something the owner should look at once. */
+export interface ReportCheck {
+  kind: 'missing_out' | 'shared_phone' | 'new_phone' | 'unclear_place';
+  staffId: string;
+  name: string;
+  day: string;
+  /** The other people, for `shared_phone`. */
+  others: string[];
+}
+
+export interface ReportView {
+  period: ReportPeriod;
+  from: string;
+  to: string;
+  /** Any day of the period before / after; `next` is null when it has not begun. */
+  previous: string;
+  next: string | null;
+  today: string;
+  days: string[];
+  people: PanelPerson[];
+  sum: StaffTotals;
+  /** Who came late, most often first. */
+  late: { id: string; name: string; count: number; minutes: number }[];
+  checks: ReportCheck[];
+}
+
+const EMPTY_TOTALS: StaffTotals = {
+  minutes: 0,
+  plannedMinutes: 0,
+  workedDays: 0,
+  lateCount: 0,
+  lateMinutes: 0,
+  earlyCount: 0,
+  earlyMinutes: 0,
+  absentCount: 0,
+  missingOutCount: 0,
+  leaveCount: 0,
+};
+
+export function buildReportView(source: PanelSource, period: ReportPeriod, day: string, now: Date, timeZone: string = resolveDisplayTimeZone()): ReportView {
+  const { from, to } = periodRange(period, day);
+  const today = dayKeyInZone(now, timeZone);
+  const people = toPeople(source, timeZone);
+  const names = new Map(people.map((p) => [p.id, p.name]));
+  const sum = people.reduce<StaffTotals>((acc, person) => {
+    const next = { ...acc };
+    for (const key of Object.keys(next) as (keyof StaffTotals)[]) next[key] += person.totals[key];
+    return next;
+  }, EMPTY_TOTALS);
+  const seenPairs = new Set<string>();
+  const checks: ReportCheck[] = [];
+  for (const person of people) {
+    for (const cell of person.days) {
+      const add = (kind: ReportCheck['kind'], others: string[] = []) =>
+        checks.push({ kind, staffId: person.id, name: person.name, day: cell.day, others });
+      if (cell.state === 'missing_out') add('missing_out');
+      if (cell.sharedWith.length > 0) {
+        // One line for the pair, not one for each of them.
+        const pair = `${cell.day}|${[person.name, ...cell.sharedWith].sort().join('|')}`;
+        if (!seenPairs.has(pair)) add('shared_phone', cell.sharedWith);
+        seenPairs.add(pair);
+      }
+      if (cell.shifts.some((s) => s.flags.includes('new_phone'))) add('new_phone');
+      if (cell.shifts.some((s) => s.flags.includes('unclear_place'))) add('unclear_place');
+    }
+  }
+  checks.sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name, 'tr'));
+  const after = shiftDayKey(to, 1);
+  return {
+    period,
+    from,
+    to,
+    previous: shiftDayKey(from, -1),
+    next: after <= today ? after : null,
+    today,
+    days: daysBetween(from, to),
+    people,
+    sum,
+    late: lateRanking(source.reports).map((r) => ({
+      id: r.staffId,
+      name: names.get(r.staffId) ?? '',
+      count: r.totals.lateCount,
+      minutes: r.totals.lateMinutes,
+    })),
+    checks,
+  };
+}
+
+// ─── settings ─────────────────────────────────────────────────────────────
+
+export interface PanelSettings {
+  isActive: boolean;
+  /** Monday first, `[start, end]` in minutes after midnight, null = closed. */
+  hours: (number[] | null)[];
+  graceMinutes: number;
+  weeklyReport: boolean;
+  doorMode: 'print' | 'screen';
+  keypad: boolean;
+  /** Printed code, NFC tag and door screen addresses. */
+  doorUrl: string;
+  nfcUrl: string;
+  screenUrl: string;
+  geoCheck: boolean;
+  geoStrict: boolean;
+  radiusMeters: number;
+  place: { lat: number; lng: number; accuracy: number | null; setOn: string | null } | null;
+}
+
+export type AttendanceTab = 'today' | 'report' | 'staff' | 'settings';
+export const ATTENDANCE_TABS: readonly AttendanceTab[] = ['today', 'report', 'staff', 'settings'];
+
+/** Everything the page needs for the open tab; the other tabs' data is null. */
+export interface AttendancePageData {
+  restaurantId: string;
+  restaurantName: string;
+  slug: string;
+  /** Where the weekly mail goes. */
+  reportEmail: string | null;
+  moduleEnabled: boolean;
+  /** Null until the setup is finished: the page shows the wizard. */
+  settings: PanelSettings | null;
+  /** People who work here now; the page asks for the first one when it is 0. */
+  staffCount: number;
+  tab: AttendanceTab;
+  today: TodayView | null;
+  report: ReportView | null;
+  staff: PanelStaff[] | null;
+}
