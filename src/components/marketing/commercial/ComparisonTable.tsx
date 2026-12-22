@@ -1,5 +1,3 @@
-import { Fragment } from 'react';
-
 export type CellKind = 'yes' | 'no' | 'partial' | 'na' | 'text';
 
 export interface ComparisonCell {
@@ -25,70 +23,61 @@ export interface ComparisonRow {
  * meaning never depends on colour or on the mark alone and the nuance
  * ("Elle girilir", "Tek bağlantı") stays visible.
  *
- * Narrow screens: two compared columns put the row label on its own line
- * above the cells; more columns scroll inside the table's own box with the
- * first column pinned. The page itself never scrolls sideways.
+ * Below 1024 px the same table is laid out as one block per question with the
+ * methods under each other (`rt-table--stack` in ritim.css), so it never
+ * scrolls sideways. The roles are written out because some browsers drop a
+ * table's meaning when CSS changes its display.
  */
 export default function ComparisonTable({
   caption,
   featureLabel,
   columns,
   rows,
-  minWidth = 640,
 }: {
   caption: string;
   featureLabel: string;
   columns: readonly ComparisonColumn[];
   rows: readonly ComparisonRow[];
-  /** Table min width in px before it starts to scroll inside its box. */
-  minWidth?: number;
 }) {
-  const stack = columns.length <= 2;
-  const labelCol = stack ? 'hidden sm:table-cell' : '';
   return (
-    <div className="rt-table-wrap" tabIndex={0} role="group" aria-label={caption}>
-      <table className="rt-table" style={minWidth > 0 ? { minWidth } : undefined}>
+    <div className="rt-table-wrap rt-table-wrap--stack">
+      <table role="table" className="rt-table rt-table--stack">
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className={labelCol}>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">
               <span className="sr-only">{featureLabel}</span>
             </th>
             {columns.map((col) => (
-              <th key={col.key} scope="col" data-on={col.highlight ? 'true' : undefined}>
+              <th key={col.key} scope="col" role="columnheader" data-on={col.highlight ? 'true' : undefined}>
                 {col.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((row) => (
-            <Fragment key={row.label}>
-              {stack ? (
-                <tr className="sm:hidden">
-                  <td colSpan={columns.length} className="font-medium">
-                    {row.label}
+            <tr key={row.label} role="row">
+              <th scope="row" role="rowheader">
+                {row.label}
+              </th>
+              {columns.map((col) => {
+                const cell = row.cells[col.key];
+                return (
+                  <td key={col.key} role="cell" data-on={col.highlight ? 'true' : undefined}>
+                    {/* Shown below 1024 px; screen readers already announce the column header. */}
+                    <span className="rt-table__col" aria-hidden="true">
+                      {col.label}
+                    </span>
+                    {cell ? (
+                      <span className="rt-cell" data-kind={cell.kind}>
+                        {cell.text}
+                      </span>
+                    ) : null}
                   </td>
-                </tr>
-              ) : null}
-              <tr>
-                <th scope="row" className={labelCol}>
-                  {row.label}
-                </th>
-                {columns.map((col) => {
-                  const cell = row.cells[col.key];
-                  return (
-                    <td key={col.key} data-on={col.highlight ? 'true' : undefined}>
-                      {cell ? (
-                        <span className="rt-cell" data-kind={cell.kind}>
-                          {cell.text}
-                        </span>
-                      ) : null}
-                    </td>
-                  );
-                })}
-              </tr>
-            </Fragment>
+                );
+              })}
+            </tr>
           ))}
         </tbody>
       </table>

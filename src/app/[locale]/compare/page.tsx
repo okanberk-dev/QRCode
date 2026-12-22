@@ -36,7 +36,8 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
   const columns: ComparisonColumn[] = [
     { key: 'buaze', label: 'Buaze', highlight: true },
     { key: 'qr', label: tr ? 'Statik QR kod' : 'Static QR code' },
-    { key: 'sheet', label: tr ? 'Excel veya E-Tablolar' : 'Excel or Sheets' },
+    // \u2060 (word joiner) keeps "E-Tablolar" on one line in a narrow column.
+    { key: 'sheet', label: tr ? 'Excel veya E-\u2060Tablolar' : 'Excel or Sheets' },
     { key: 'paper', label: tr ? 'Kâğıt form' : 'Paper form' },
   ];
   const rows: ComparisonRow[] = tr
@@ -91,7 +92,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
           cells: {
             buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı ayrı bir modül' },
             qr: { kind: 'no', text: 'Yok' },
-            sheet: { kind: 'partial', text: 'Ayrı bir e-postayla' },
+            sheet: { kind: 'partial', text: 'Ayrı bir e-\u2060postayla' },
             paper: { kind: 'no', text: 'Yok' },
           },
         },
@@ -173,7 +174,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
           cells: {
             buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are a separate module' },
             qr: { kind: 'no', text: 'None' },
-            sheet: { kind: 'partial', text: 'In a separate e-mail' },
+            sheet: { kind: 'partial', text: 'In a separate e-\u2060mail' },
             paper: { kind: 'no', text: 'None' },
           },
         },
@@ -217,7 +218,6 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
           'Tablo, her yöntemin bugün neyi yapıp neyi yapmadığını gösterir. Buaze sütunundaki her madde üründe çalışan bir özelliktir.',
         tableCaption: 'Buaze, statik QR kod, Excel ve kâğıt formun karşılaştırması',
         featureLabel: 'Ne lazım?',
-        scrollHint: 'Tüm sütunları görmek için tabloyu yana kaydırın.',
         whenTitle: 'Her yöntemin yeri var',
         whenLead: 'İşletmenizin ihtiyacı küçükse ücretsiz yöntemlerle başlamak mantıklıdır. Şu durumlar sınırı gösterir.',
         cards: [
@@ -281,7 +281,6 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
           'The table shows what each method does and does not do today. Every item in the Buaze column is a feature that works in the product.',
         tableCaption: 'Comparison of Buaze, a static QR code, a spreadsheet and a paper form',
         featureLabel: 'What you need',
-        scrollHint: 'Scroll the table sideways to see every column.',
         whenTitle: 'Each method has its place',
         whenLead: 'If your needs are small, starting with a free method makes sense. These are the signs you have outgrown it.',
         cards: [
@@ -378,9 +377,8 @@ export default async function ComparePage({ params }: { params: Promise<{ locale
         <section aria-labelledby="compare-table-title" className="py-[72px] lg:py-[112px]">
           <div className="rt-container">
             <FeatureSectionHeading id="compare-table-title" title={copy.tableTitle} lead={copy.tableLead} />
-            <p className="rt-hint mt-8 md:hidden">{copy.scrollHint}</p>
-            <div className="mt-3 md:mt-12">
-              <ComparisonTable caption={copy.tableCaption} featureLabel={copy.featureLabel} columns={copy.columns} rows={copy.rows} minWidth={860} />
+            <div className="mt-8 lg:mt-12">
+              <ComparisonTable caption={copy.tableCaption} featureLabel={copy.featureLabel} columns={copy.columns} rows={copy.rows} />
             </div>
           </div>
         </section>

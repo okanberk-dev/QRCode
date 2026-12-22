@@ -80,7 +80,7 @@ kart 20 px. Gölge yalnız açılan menüde.
 | `SceneShowcase` / `ProductScene` | `src/components/product-scenes` | Kodla çizilmiş, oynayan panel ekranları (CLAUDE.md §51) |
 | `RtStickyFeature`, `RtSegmented`, `RtCapture` | `interactive.tsx` | Yapışkan adımlar, sekme, e-posta yakalama; içerik sunucuda hazır |
 | `FaqList` | `commercial/FaqList.tsx` | `<details>`; `FAQPage` verisi aynı diziden |
-| `ComparisonTable`, `PlanComparisonTable` | `commercial/`, kök | İnce çizgili tablo, vurgulu sütun taş zeminde |
+| `ComparisonTable`, `PlanComparisonTable` | `commercial/`, kök | İnce çizgili tablo, vurgulu sütun taş zeminde. 1024 px altında yöntem karşılaştırması soru soru bloklara dizilir; yana kaymaz |
 
 Düğmeler: `rt-btn--primary` (lime), `--outline`, `--solid` (grafit). Bir bölümde en
 çok bir birincil düğme. Metin bağlantısı `rt-link` ya da `rt-link-arrow` (adı eskiden
