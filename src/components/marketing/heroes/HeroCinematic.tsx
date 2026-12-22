@@ -48,7 +48,7 @@ export default function HeroCinematic({ locale }: { locale: 'tr' | 'en' }) {
         <source media="(max-width: 767px)" srcSet={phone.srcSet} sizes="100vw" />
         <source media="(min-width: 768px)" srcSet={desktop.srcSet} sizes="100vw" />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps */}
-        <img {...desktop} />
+        <img {...desktop} fetchPriority="high" />
       </picture>
       <div className="rt-container">
         <div className="rt-hero__content">

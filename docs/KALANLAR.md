@@ -11,7 +11,6 @@ Tüm pazarlama, hukuki, giriş, müşteri hesabı ve hata sayfaları yeni tasar�
 - [ ] Google Search Console'da `sitemap.xml`'i bir kez yeniden gönder; Site denetiminde `/tr/glossary` ve birkaç özellik sayfası için dizine ekleme iste (kullanıcı hesabı gerekir).
 - [ ] `buaze.com` → `www.buaze.com` yönlendirmesi iki adımlı ve geçici (302). Coolify / alan adı ayarında tek adımlı 301 yapılırsa eski bağlantıların değeri tam aktarılır. Ayar değişikliği olduğu için dokunulmadı.
 - [ ] Denetim Merkezi için yardım makalesi yok: araç yalnız verisi olan hesaplarda menüde görünüyor (§57). Bayrak açılırsa makale de yazılmalı.
-- [ ] Ana stil dosyası panelin sınıflarını da taşıyor (~30 KB sıkıştırılmış). Pazarlama ve panel için ayrı dosya küçük bir hız kazancı verir; sınıf eksilme riski yüzünden yapılmadı.
 
 ## Devam eden plan (2026-11-29 oturumu)
 
