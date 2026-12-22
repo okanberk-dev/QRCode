@@ -12,11 +12,12 @@ import { RtIcon } from './ritim/icons';
 import { useMarketingAuth } from '@/hooks/useMarketingAuth';
 
 /**
- * Marketing header — "Ritim" design (CLAUDE.md §62, docs/design/MARKETING_DESIGN.md):
- * 40 px promo strip → 72 px sticky white header → full-width mega menus
- * (featured photo cards on the left, three link columns on the right) →
- * left drawer below 1024 px. Closed panels stay in the HTML (crawlable) but
- * are `inert`, so links get `prefetch={false}` (§51).
+ * Marketing header (CLAUDE.md §62, docs/design/MARKETING_DESIGN.md): a thin
+ * announcement strip, the 72 px sticky header, a full-width panel per menu
+ * (link lists on the left, two pictures on the right) and a drawer below
+ * 1024 px. Closed panels stay in the HTML (crawlable) but are `inert`, so
+ * links get `prefetch={false}` (§51); their pictures are only requested once
+ * a visitor points at the menu.
  */
 
 interface MarketingNavbarClientProps {
@@ -30,8 +31,6 @@ interface MegaCard {
   href: string;
   img: string;
   title: string;
-  text: string;
-  badge?: { label: string; tone?: 'sky' };
 }
 interface MegaGroup {
   title: string;
@@ -41,7 +40,7 @@ interface Mega {
   id: MegaId;
   label: string;
   cards: MegaCard[];
-  cols: MegaGroup[][];
+  groups: MegaGroup[];
 }
 
 const AUTH_REL = 'nofollow';
@@ -61,6 +60,8 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [promoHidden, setPromoHidden] = useState(false);
+  /** The panels' pictures load after the first hover, focus or tap on the menu. */
+  const [showPhotos, setShowPhotos] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const [drawerTop, setDrawerTop] = useState<number | null>(null);
@@ -147,171 +148,98 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
 
   const sectors = RELATED_SOLUTIONS_LIST.map((s) => ({ href: `${base}/solutions/${s.slug}`, label: isTr ? s.tr : s.en }));
 
+  // Pictures with readable text have an English version under /en.
+  const photo = (name: string, translated = false) => `/images/site/${translated && !isTr ? 'en/' : ''}${name}.jpg`;
+
   const megas: Mega[] = [
     {
       id: 'product',
       label: isTr ? 'Ürün' : 'Product',
       cards: [
-        {
-          href: `${base}/features/review-management`,
-          img: '/images/site/restoran-aydinlik.jpg',
-          title: isTr ? 'Yorum yönetimi' : 'Review management',
-          text: isTr ? 'QR geri bildirimleri tek gelen kutusunda.' : 'QR feedback in one inbox.',
-        },
-        {
-          href: `${base}/features/pulse-ai`,
-          img: '/images/site/ai-panel.jpg',
-          title: 'Pulse AI',
-          text: isTr ? 'Siz onaylayınca gönderilen yanıt taslakları.' : 'Reply drafts sent only after you approve.',
-          badge: { label: isTr ? 'ÖNE ÇIKAN' : 'FEATURED', tone: 'sky' },
-        },
-        {
-          href: `${base}/features/loyalty`,
-          img: '/images/site/kahve.jpg',
-          title: isTr ? 'Sadakat kartı' : 'Loyalty card',
-          text: isTr ? 'Damga ya da puan kartı, şubelerde tek kart.' : 'Stamp or points card, one card for all branches.',
-          badge: { label: isTr ? 'YENİ' : 'NEW' },
-        },
+        { href: `${base}/features/review-management`, img: photo('yorum-telefon'), title: isTr ? 'Yorum yönetimi' : 'Review management' },
+        { href: `${base}/features/loyalty`, img: photo('sadakat-karti', true), title: isTr ? 'Sadakat kartı' : 'Loyalty card' },
       ],
-      cols: [
-        [
-          {
-            title: isTr ? 'Yorumlar' : 'Reviews',
-            links: [
-              { href: `${base}/features/review-management`, label: isTr ? 'Yorum yönetimi' : 'Review management' },
-              { href: `${base}/features/qr-codes`, label: isTr ? 'QR kodları' : 'QR codes' },
-              { href: `${base}/features/google-reviews`, label: isTr ? 'Google yorumları' : 'Google reviews' },
-              { href: `${base}/features/pulse-ai`, label: 'Pulse AI' },
-              { href: `${base}/integrations`, label: isTr ? 'Platform bağlantıları' : 'Platform links' },
-              { href: `${base}/features/analytics-reports`, label: isTr ? 'Analitik ve raporlar' : 'Analytics and reports' },
-            ],
-          },
-        ],
-        [
-          {
-            title: isTr ? 'İşletme araçları' : 'Business tools',
-            links: [
-              { href: `${base}/features/menu`, label: isTr ? 'QR Menü' : 'QR Menu' },
-              { href: `${base}/features/surveys`, label: isTr ? 'Anketler' : 'Surveys' },
-              { href: `${base}/features/loyalty`, label: isTr ? 'Sadakat kartı' : 'Loyalty card' },
-              { href: `${base}/features/audit-center`, label: isTr ? 'Denetim Merkezi' : 'Audit Center' },
-              { href: `${base}/features/multi-location`, label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location' },
-            ],
-          },
-        ],
-        [
-          {
-            title: isTr ? 'Başlangıç' : 'Get started',
-            links: [
-              { href: `${base}/how-it-works`, label: isTr ? 'Nasıl çalışır' : 'How it works' },
-              { href: `${base}/features`, label: isTr ? 'Tüm özellikler' : 'All features' },
-              { href: `${base}/pricing`, label: isTr ? 'Fiyatlandırma' : 'Pricing' },
-              { href: `${base}/solutions/qr-generator`, label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator' },
-              { href: `${base}/solutions/google-profile-check`, label: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check' },
-            ],
-          },
-        ],
+      groups: [
+        {
+          title: isTr ? 'Yorumlar' : 'Reviews',
+          links: [
+            { href: `${base}/features/review-management`, label: isTr ? 'Yorum yönetimi' : 'Review management' },
+            { href: `${base}/features/qr-codes`, label: isTr ? 'QR kodları' : 'QR codes' },
+            { href: `${base}/features/google-reviews`, label: isTr ? 'Google yorumları' : 'Google reviews' },
+            { href: `${base}/features/pulse-ai`, label: 'Pulse AI' },
+            { href: `${base}/integrations`, label: isTr ? 'Platform bağlantıları' : 'Platform links' },
+            { href: `${base}/features/analytics-reports`, label: isTr ? 'Analitik ve raporlar' : 'Analytics and reports' },
+          ],
+        },
+        {
+          title: isTr ? 'İşletme araçları' : 'Business tools',
+          links: [
+            { href: `${base}/features/menu`, label: isTr ? 'QR Menü' : 'QR Menu' },
+            { href: `${base}/features/loyalty`, label: isTr ? 'Sadakat kartı' : 'Loyalty card' },
+            { href: `${base}/features/surveys`, label: isTr ? 'Anketler' : 'Surveys' },
+            { href: `${base}/features/audit-center`, label: isTr ? 'Denetim Merkezi' : 'Audit Center' },
+            { href: `${base}/features/multi-location`, label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location' },
+            { href: `${base}/features`, label: isTr ? 'Tüm özellikler' : 'All features' },
+          ],
+        },
       ],
     },
     {
       id: 'solutions',
       label: isTr ? 'Çözümler' : 'Solutions',
       cards: [
-        {
-          href: `${base}/solutions/restaurants`,
-          img: '/images/site/restoran-masalar.jpg',
-          title: isTr ? 'Restoranlar ve kafeler' : 'Restaurants and cafés',
-          text: isTr ? 'Masa ve menü QR kodları.' : 'Table and menu QR codes.',
-        },
-        {
-          href: `${base}/solutions/delivery`,
-          img: '/images/site/online-siparis.jpg',
-          title: isTr ? 'Paket servis' : 'Delivery',
-          text: 'Yemeksepeti, Getir, Uber Eats Trendyol Go.',
-        },
-        {
-          href: `${base}/solutions/retail`,
-          img: '/images/site/market.jpg',
-          title: isTr ? 'Mağazalar' : 'Retail',
-          text: isTr ? 'Kasada ve vitrinde QR kodu.' : 'QR codes at the till and in the window.',
-        },
+        { href: `${base}/solutions/restaurants`, img: photo('sektor-restoran', true), title: isTr ? 'Restoranlar ve kafeler' : 'Restaurants and cafés' },
+        { href: `${base}/solutions/hotels`, img: photo('sektor-otel', true), title: isTr ? 'Oteller' : 'Hotels' },
       ],
-      cols: [
-        [{ title: isTr ? 'Sektöre göre' : 'By industry', links: sectors }],
-        [
-          {
-            title: isTr ? 'Platformlar' : 'Platforms',
-            links: [
-              { href: `${base}/integrations`, label: 'Google' },
-              { href: `${base}/integrations`, label: 'Yemeksepeti, Getir, Uber Eats Trendyol Go' },
-              { href: `${base}/integrations`, label: 'Booking.com, Tripadvisor, Airbnb' },
-              { href: `${base}/integrations`, label: isTr ? 'Tüm platformlar' : 'All platforms' },
-            ],
-          },
-        ],
-        [
-          {
-            title: isTr ? 'Araçlar' : 'Tools',
-            links: [
-              { href: `${base}/solutions`, label: isTr ? 'Tüm sektörler' : 'All industries' },
-              { href: `${base}/solutions/qr-generator`, label: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator' },
-              { href: `${base}/solutions/google-profile-check`, label: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check' },
-              { href: `${base}/roi`, label: isTr ? 'ROI hesaplayıcı' : 'ROI calculator' },
-              { href: `${base}/compare`, label: isTr ? 'Karşılaştırma' : 'Comparisons' },
-            ],
-          },
-        ],
+      groups: [
+        {
+          title: isTr ? 'Sektöre göre' : 'By industry',
+          links: [...sectors, { href: `${base}/solutions`, label: isTr ? 'Tüm sektörler' : 'All industries' }],
+        },
+        {
+          title: isTr ? 'Karar verirken' : 'Before you decide',
+          links: [
+            { href: `${base}/how-it-works`, label: isTr ? 'Nasıl çalışır' : 'How it works' },
+            { href: `${base}/pricing`, label: isTr ? 'Fiyatlandırma' : 'Pricing' },
+            { href: `${base}/compare`, label: isTr ? 'Karşılaştırma' : 'Comparisons' },
+            { href: `${base}/integrations`, label: isTr ? 'Desteklenen platformlar' : 'Supported platforms' },
+          ],
+        },
       ],
     },
     {
       id: 'resources',
       label: isTr ? 'Kaynaklar' : 'Resources',
       cards: [
-        {
-          href: `${base}/blog`,
-          img: '/images/site/kahve-tost.jpg',
-          title: 'Blog',
-          text: isTr ? 'Yorum yönetimi rehberleri.' : 'Guides on review management.',
-        },
-        {
-          href: `${base}/help`,
-          img: '/images/site/destek-ekip.jpg',
-          title: isTr ? 'Yardım merkezi' : 'Help center',
-          text: isTr ? 'Adım adım kurulum kılavuzları.' : 'Step-by-step setup guides.',
-        },
+        { href: `${base}/solutions/qr-generator`, img: photo('qr-seti', true), title: isTr ? 'Ücretsiz QR kod oluşturucu' : 'Free QR code generator' },
+        { href: `${base}/solutions/google-profile-check`, img: photo('google-profil'), title: isTr ? 'Ücretsiz Google profil analizi' : 'Free Google profile check' },
       ],
-      cols: [
-        [
-          {
-            title: isTr ? 'Öğren' : 'Learn',
-            links: [
-              { href: `${base}/blog`, label: 'Blog' },
-              { href: `${base}/how-it-works`, label: isTr ? 'Nasıl çalışır' : 'How it works' },
-              { href: `${base}/faq`, label: isTr ? 'Sık sorulan sorular' : 'FAQ' },
-              { href: `${base}/google-compliance`, label: isTr ? 'Google yorum kuralları' : 'Google review rules' },
-            ],
-          },
-        ],
-        [
-          {
-            title: isTr ? 'Destek' : 'Support',
-            links: [
-              { href: `${base}/help`, label: isTr ? 'Yardım merkezi' : 'Help center' },
-              { href: `${base}/contact`, label: isTr ? 'İletişim' : 'Contact' },
-              { href: `${base}/compare`, label: isTr ? 'Karşılaştırma' : 'Comparisons' },
-            ],
-          },
-        ],
-        [
-          {
-            title: isTr ? 'Şirket' : 'Company',
-            links: [
-              { href: `${base}/about`, label: isTr ? 'Hakkımızda' : 'About us' },
-              { href: `${base}/press`, label: isTr ? 'Basın' : 'Press' },
-              { href: `${base}/pricing`, label: isTr ? 'Fiyatlandırma' : 'Pricing' },
-            ],
-          },
-        ],
+      groups: [
+        {
+          title: isTr ? 'Öğrenin' : 'Learn',
+          links: [
+            { href: `${base}/blog`, label: 'Blog' },
+            { href: `${base}/help`, label: isTr ? 'Yardım merkezi' : 'Help center' },
+            { href: `${base}/faq`, label: isTr ? 'Sık sorulan sorular' : 'FAQ' },
+            { href: `${base}/google-compliance`, label: isTr ? 'Google yorum kuralları' : 'Google review rules' },
+          ],
+        },
+        {
+          title: isTr ? 'Ücretsiz araçlar' : 'Free tools',
+          links: [
+            { href: `${base}/solutions/qr-generator`, label: isTr ? 'QR kod oluşturucu' : 'QR code generator' },
+            { href: `${base}/solutions/google-profile-check`, label: isTr ? 'Google profil analizi' : 'Google profile check' },
+            { href: `${base}/roi`, label: isTr ? 'ROI hesaplayıcı' : 'ROI calculator' },
+          ],
+        },
+        {
+          title: isTr ? 'Şirket' : 'Company',
+          links: [
+            { href: `${base}/about`, label: isTr ? 'Hakkımızda' : 'About us' },
+            { href: `${base}/press`, label: isTr ? 'Basın kiti' : 'Press kit' },
+            { href: `${base}/contact`, label: isTr ? 'İletişim' : 'Contact' },
+          ],
+        },
       ],
     },
   ];
@@ -347,9 +275,9 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
           <div className="rt-container">
             <p>
               <strong>{isTr ? '14 gün ücretsiz deneyin.' : 'Try it free for 14 days.'}</strong>{' '}
-              {isTr ? 'Kredi kartı gerekmez · ' : 'No credit card required · '}
+              {isTr ? 'Kredi kartı gerekmez. ' : 'No credit card needed. '}
               <Link href={pricingHref} prefetch={false}>
-                {isTr ? 'Fiyatlandırma' : 'Pricing'}
+                {isTr ? 'Fiyatları görün' : 'See the prices'}
               </Link>
             </p>
             <button type="button" className="rt-promo__close" onClick={hidePromo} aria-label={isTr ? 'Duyuruyu kapat' : 'Close announcement'}>
@@ -366,7 +294,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
             <span aria-hidden="true">Buaze</span>
           </Link>
 
-          <ul className="rt-nav__menu">
+          <ul className="rt-nav__menu" onPointerEnter={() => setShowPhotos(true)} onFocus={() => setShowPhotos(true)}>
             {megas.map((m) => (
               <li key={m.id} className="rt-nav__item">
                 <button
@@ -414,32 +342,30 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
         {megas.map((m) => (
           <div key={m.id} id={`mega-${m.id}`} className={`rt-mega${open === m.id ? ' rt-is-open' : ''}`} inert={open !== m.id}>
             <div className="rt-container rt-mega__inner">
-              <div className="rt-mega__features">
-                {m.cards.map((c) => (
-                  <Link key={c.title} href={c.href} prefetch={false} className="rt-mega-card" onClick={closeMega}>
-                    <Image src={c.img} alt="" width={100} height={100} sizes="100px" />
-                    <div>
-                      {c.badge && <span className={`rt-badge${c.badge.tone === 'sky' ? ' rt-badge--sky' : ''}`}>{c.badge.label}</span>}
-                      <p className="rt-mega-card__title">{c.title}</p>
-                      <p className="rt-mega-card__text">{c.text}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-              <div className="rt-mega__cols">
-                {m.cols.map((col, i) => (
-                  <div key={i}>
-                    {col.map((g) => (
-                      <div key={g.title} className="rt-mega__group">
-                        <p className="rt-mega__group-title">{g.title}</p>
-                        {g.links.map((l) => (
-                          <Link key={l.label} href={l.href} prefetch={false} onClick={closeMega}>
+              <div className="rt-mega__groups">
+                {m.groups.map((g) => (
+                  <div key={g.title}>
+                    <p>{g.title}</p>
+                    <ul>
+                      {g.links.map((l) => (
+                        <li key={l.href}>
+                          <Link href={l.href} prefetch={false} onClick={closeMega} aria-current={pathname === l.href ? 'page' : undefined}>
                             {l.label}
                           </Link>
-                        ))}
-                      </div>
-                    ))}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                ))}
+              </div>
+              <div className="rt-mega__cards">
+                {m.cards.map((c) => (
+                  <Link key={c.href} href={c.href} prefetch={false} onClick={closeMega}>
+                    <span className="rt-mega__photo">
+                      {showPhotos ? <Image src={c.img} alt="" fill sizes="280px" /> : null}
+                    </span>
+                    <span>{c.title}</span>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -459,8 +385,8 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
         {megas.map((m) => (
           <details key={m.id}>
             <summary>{m.label}</summary>
-            {m.cols.flat().flatMap((g) => g.links).slice(0, 10).map((l) => (
-              <Link key={`${m.id}-${l.label}`} href={l.href} prefetch={false} className="rt-drawer__sub">
+            {m.groups.flatMap((g) => g.links).map((l) => (
+              <Link key={`${m.id}-${l.href}`} href={l.href} prefetch={false} className="rt-drawer__sub">
                 {l.label}
               </Link>
             ))}
@@ -472,7 +398,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
         <Link href={contactHref} prefetch={false} className="rt-drawer__link">
           {isTr ? 'İletişim' : 'Contact'}
         </Link>
-        <LanguageLink locale={locale} icon={RtIcon.globe} className="rt-drawer__link" />
+        <LanguageLink locale={locale} icon={RtIcon.globe} className="rt-drawer__link rt-drawer__lang" />
         <div className="rt-drawer__cta">
           {isLoggedIn ? (
             <Link href={dashboardHref} className="rt-btn rt-btn--solid rt-btn--block">

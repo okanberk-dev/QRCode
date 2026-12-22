@@ -14,6 +14,8 @@ interface MarketingFooterProps {
   locale: Locale;
   /** Unused. Optional so the existing callers that pass `t` still compile. */
   t?: unknown;
+  /** Off where the page already ends with the newsletter panel (blog). */
+  newsletter?: boolean;
 }
 
 interface FooterLink {
@@ -58,16 +60,15 @@ const SOCIAL_NAMES: Record<SocialId, { tr: string; en: string }> = {
 /** Sectors linked from the footer; "Tüm sektörler" covers the rest. */
 const FOOTER_SECTORS = ['restaurants', 'delivery', 'hotels', 'healthcare', 'beauty-salon', 'retail'];
 
-
 /**
- * Site footer — "Ritim" design (CLAUDE.md §62): a plain deep-green frame
- * around a white 48 px-radius card holding the site map, the "how can we
- * help" row, language / social / newsletter, footnotes and the legal rail.
- * Nothing under the card (no gradient, dot pattern, AI-ask icons or giant
- * wordmark). Company facts come from getCompanyFacts (same source as the
- * Organization JSON-LD). Server component, no request-time APIs (§35.12.3).
+ * Site footer (CLAUDE.md §62): a plain graphite frame around one white card.
+ * Left: who we are, the monthly newsletter and how to reach us. Right: the
+ * site map. Below: language, social, then the registered company and the
+ * legal texts. Nothing under the card. Company facts come from
+ * getCompanyFacts, the same source as the Organization JSON-LD. Server
+ * component, no request-time APIs (§35.12.3).
  */
-export default async function MarketingFooter({ locale }: MarketingFooterProps) {
+export default async function MarketingFooter({ locale, newsletter = true }: MarketingFooterProps) {
   const isTr = locale === 'tr';
   const base = `/${locale}`;
   const company = await getCompanyFacts();
@@ -154,104 +155,93 @@ export default async function MarketingFooter({ locale }: MarketingFooterProps) 
   return (
     <footer id="site-footer" className="rt-site-footer">
       <div className="rt-footer-card">
-        <nav aria-labelledby="footer-sitemap-title" className="rt-footer-top">
-          <h2 id="footer-sitemap-title" className="sr-only">
-            {isTr ? 'Site haritası' : 'Site map'}
-          </h2>
+        <div className="rt-footer-top">
           <div className="rt-footer-brand">
-            <Link href={base} aria-label={isTr ? 'Buaze ana sayfa' : 'Buaze home'} className="rt-footer-mark">
-              <BuazeLogo size={64} />
+            <Link href={base} className="rt-footer-mark" aria-label={isTr ? 'Buaze ana sayfa' : 'Buaze home'}>
+              <BuazeLogo size={44} />
+              <span aria-hidden="true">Buaze</span>
             </Link>
             <p>
               {isTr
                 ? 'QR kodla müşteri geri bildirimi toplayın, yorum bağlantılarınızı tek yerden yönetin.'
                 : 'Collect customer feedback with QR codes and manage your review links in one place.'}
             </p>
+            {newsletter ? (
+              <section aria-labelledby="footer-newsletter-title" className="rt-footer-news">
+                <h2 id="footer-newsletter-title">{isTr ? 'Yeni yazılar ayda bir e-postanızda' : 'New articles by e-mail, once a month'}</h2>
+                <NewsletterSignup locale={locale} source="footer" />
+              </section>
+            ) : null}
           </div>
-          {columns.map((column) => (
-            <div key={column.id} className="rt-footer-col">
-              <h3>{column.title}</h3>
-              {column.links.map((link) => (
-                <Link key={link.href} href={link.href} prefetch={false}>
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          ))}
-        </nav>
-
-        <div className="rt-footer-help">
-          <h3>
-            {isTr ? 'Nasıl yardımcı olabiliriz?' : 'How can we help?'}
-            <br />
-            {isTr ? 'Bize ulaşın.' : 'Get in touch.'}
-          </h3>
-          <div className="rt-btn-group">
-            <a className="rt-btn rt-btn--outline rt-btn--sm" href={`mailto:${company.supportEmail}`}>
-              {isTr ? 'Destek' : 'Support'}: {company.supportEmail}
-            </a>
-            <Link className="rt-btn rt-btn--outline rt-btn--sm" href={`${base}/contact`} prefetch={false}>
-              {isTr ? 'İletişim formu' : 'Contact form'}
-            </Link>
-          </div>
+          <nav aria-label={isTr ? 'Site haritası' : 'Site map'} className="rt-footer-map">
+            {columns.map((column) => (
+              <div key={column.id} className="rt-footer-col">
+                <h2>{column.title}</h2>
+                <ul>
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} prefetch={false}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
         <div className="rt-footer-meta">
-          <div className="rt-footer-meta__left">
+          <p>
+            {isTr ? 'Sorunuz mu var? ' : 'Have a question? '}
+            <a href={`mailto:${company.supportEmail}`}>{company.supportEmail}</a>
+          </p>
+          <div>
             <LanguageLink locale={locale} icon={RtIcon.globe} className="rt-region" />
             <ul className="rt-socials" aria-label={isTr ? 'Sosyal medya hesapları' : 'Social media'}>
               {SOCIAL_PROFILES.map((profile) => (
                 <li key={profile.id}>
-                  <a href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={`${SOCIAL_NAMES[profile.id][isTr ? 'tr' : 'en']} ${newTab}`}>
+                  <a href={profile.url} target="_blank" rel="me noopener noreferrer" aria-label={`${SOCIAL_NAMES[profile.id][isTr ? 'tr' : 'en']} ${newTab}`}>
                     {SOCIAL_ICONS[profile.id]}
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-          <section aria-labelledby="footer-newsletter-title" className="rt-footer-news">
-            <h2 id="footer-newsletter-title" className="rt-t-h5">
-              {isTr ? 'Pulse bülteni' : 'The Pulse newsletter'}
-            </h2>
-            <p className="rt-t-sm rt-t-muted">
-              {isTr ? 'Ayda bir e-posta: yorum yönetimi üzerine yeni yazılarımız.' : 'One e-mail a month: our latest articles on review management.'}
-            </p>
-            <NewsletterSignup locale={locale} source="footer" />
-          </section>
         </div>
 
         <div className="rt-footnotes">
-          <address className="rt-footer-address">
-            {companyName} · {address}
-            {company.registry ? (
-              <>
-                {' '}· MERSİS {company.registry.mersisNo} · {company.registry.taxOffice} {company.registry.taxNo}
-              </>
-            ) : null}
-          </address>
-          <p>
-            {isTr
-              ? 'Google ve diğer platform adları ve logoları sahiplerinin ticari markalarıdır. Buaze bu şirketlerle bağlantılı değildir ve onlar tarafından onaylanmamıştır.'
-              : 'Google and other platform names and logos are trademarks of their owners. Buaze is not affiliated with or endorsed by these companies.'}
-          </p>
-          <p>
-            {isTr
-              ? '14 gün ücretsiz deneme yeni hesaplar içindir. Türk lirası fiyatlara KDV dahildir.'
-              : 'The 14-day free trial is for new accounts. Turkish lira prices include VAT; US dollar prices are shown for reference.'}
-          </p>
-        </div>
-
-        <div className="rt-footer-legal">
-          <span>
-            © {year} {companyName}
-          </span>
+          <div>
+            <address>
+              © {year} {companyName}
+              <br />
+              {address}
+              {company.registry ? (
+                <>
+                  <br />
+                  MERSİS {company.registry.mersisNo}, {company.registry.taxOffice} {company.registry.taxNo}
+                </>
+              ) : null}
+            </address>
+            <p>
+              {isTr
+                ? 'Google ve diğer platform adları ve logoları sahiplerinin ticari markalarıdır; Buaze bu şirketlerle bağlantılı değildir. Ücretsiz deneme yeni hesaplar içindir. Türk lirası fiyatlara KDV dahildir.'
+                : 'Google and other platform names and logos are trademarks of their owners; Buaze is not affiliated with these companies. The free trial is for new accounts. Turkish lira prices include VAT; US dollar prices are shown for reference.'}
+            </p>
+          </div>
           <nav aria-label={isTr ? 'Yasal bilgiler' : 'Legal'}>
-            {legalLinks.map((link) => (
-              <Link key={link.href} href={link.href} prefetch={false}>
-                {link.label}
-              </Link>
-            ))}
-            <CookiePreferencesButton label={isTr ? 'Çerez tercihleri' : 'Cookie preferences'} className="hover:text-[var(--rt-brand-700)]" />
+            <ul>
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} prefetch={false}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <CookiePreferencesButton label={isTr ? 'Çerez tercihleri' : 'Cookie preferences'} />
+              </li>
+            </ul>
           </nav>
         </div>
       </div>

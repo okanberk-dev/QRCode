@@ -31,7 +31,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { BarChart3, Cookie, Lock, Megaphone, SlidersHorizontal, X, type LucideIcon } from 'lucide-react';
+import { X } from 'lucide-react';
 
 import {
   readCookieConsent,
@@ -249,78 +249,49 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
         <div
           role="region"
           aria-labelledby="cookie-banner-title"
-          className="fixed bottom-4 left-4 right-4 z-[100] sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-[420px]"
+          className="fixed bottom-3 left-3 right-3 z-[100] sm:bottom-6 sm:left-6 sm:right-auto sm:w-[420px]"
           style={{
             paddingBottom: 'env(safe-area-inset-bottom)',
             animation: 'bz-cookie-card-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           }}
         >
-          <div className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0A0A0A] p-[22px] text-[#F6F4EF] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]">
-            <div className="mb-3 flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#C6F24E]/25 bg-[#C6F24E]/10"
-              >
-                <Cookie size={18} strokeWidth={2} className="text-[#C6F24E]" />
-              </span>
-              <p
-                id="cookie-banner-title"
-                className="text-[18px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#F6F4EF]"
-              >
-                {isTr ? 'Çerez tercihleriniz' : 'Your cookie choices'}
-              </p>
-            </div>
-
-            <p className="mb-4 text-[13px] leading-[1.6] text-[#F6F4EF]/75">
+          <div className="rounded-[28px] bg-white p-6 text-[#0A0A0A] shadow-[0_24px_70px_-20px_rgba(10,10,10,0.4)] ring-1 ring-[#0A0A0A]/10">
+            <p id="cookie-banner-title" className="text-[17px] font-semibold leading-[1.35]">
+              {isTr ? 'Çerez tercihleriniz' : 'Your cookie choices'}
+            </p>
+            <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">
               {isTr ? (
                 <>
-                  Sitenin çalışması için zorunlu çerezleri kullanırız. Analitik, pazarlama ve
-                  kişiselleştirme çerezleri yalnızca onay verirseniz çalışır. Ayrıntılar{' '}
-                  <Link
-                    href={cookiePolicyHref}
-                    className="font-semibold text-[#F6F4EF] underline underline-offset-2 hover:text-white"
-                  >
-                    Çerez Politikası
+                  Sitenin çalışması için zorunlu çerezleri kullanırız. Ziyaret istatistikleri yalnızca onay verirseniz
+                  toplanır.{' '}
+                  <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
+                    Çerez politikası
                   </Link>
-                  &apos;nda.
                 </>
               ) : (
                 <>
-                  We use essential cookies to run the site. Analytics, marketing and
-                  personalization cookies only run if you allow them. Details are in our{' '}
-                  <Link
-                    href={cookiePolicyHref}
-                    className="font-semibold text-[#F6F4EF] underline underline-offset-2 hover:text-white"
-                  >
-                    Cookie Policy
+                  We use essential cookies to run the site. Visit statistics are only collected if you allow them.{' '}
+                  <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
+                    Cookie policy
                   </Link>
-                  .
                 </>
               )}
             </p>
 
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={acceptAll}
-                className="flex min-h-[44px] flex-1 basis-[140px] items-center justify-center whitespace-nowrap rounded-xl bg-[#C6F24E] px-3 text-[14px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#A8D62E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
-              >
-                {isTr ? 'Tümünü kabul et' : 'Accept all'}
-              </button>
-              <button
-                type="button"
-                onClick={onlyEssential}
-                className="flex min-h-[44px] flex-1 basis-[140px] items-center justify-center whitespace-nowrap rounded-xl border border-white/20 bg-transparent px-3 text-[14px] font-semibold text-[#F6F4EF] transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
-              >
+            {/* Refusing is as easy and as visible as accepting. */}
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              <button type="button" onClick={onlyEssential} className={CHOICE_BUTTON}>
                 {isTr ? 'Yalnızca zorunlu' : 'Essential only'}
               </button>
+              <button type="button" onClick={acceptAll} className={CHOICE_BUTTON}>
+                {isTr ? 'Tümünü kabul et' : 'Accept all'}
+              </button>
             </div>
-
             <button
               type="button"
               onClick={openSettings}
               aria-haspopup="dialog"
-              className="mt-2 flex min-h-[40px] w-full items-center justify-center rounded-xl text-[13px] font-medium text-[#F6F4EF]/75 underline decoration-[#F6F4EF]/30 underline-offset-4 transition-colors hover:text-[#F6F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F24E]"
+              className="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-full text-[15px] text-[#525252] underline underline-offset-4 transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
             >
               {isTr ? 'Tercihleri yönet' : 'Manage preferences'}
             </button>
@@ -329,50 +300,43 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
       ) : null}
 
       {showCustomize ? (
-        <div
-          className="fixed inset-0 z-[101] flex items-end justify-center bg-black/45 backdrop-blur-[6px] sm:items-center"
-          onClick={closeSettings}
-        >
+        <div className="fixed inset-0 z-[101] flex items-end justify-center bg-black/40 sm:items-center" onClick={closeSettings}>
           <div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="cookie-customize-title"
             tabIndex={-1}
-            className="w-full max-w-[580px] overflow-hidden rounded-t-[22px] border border-[#0A0A0A]/[0.06] bg-white text-[#0A0A0A] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)] outline-none sm:rounded-[22px]"
+            className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[28px] bg-white text-[#0A0A0A] outline-none sm:rounded-[28px]"
             onClick={(e) => e.stopPropagation()}
             style={{
               animation: 'bz-cookie-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1)',
               paddingBottom: 'env(safe-area-inset-bottom)',
             }}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#0A0A0A]/[0.06] px-6 py-5">
+            <div className="flex items-start justify-between gap-3 pl-6 pr-3 pt-6 sm:pl-8 sm:pr-4">
               <div>
-                <h2
-                  id="cookie-customize-title"
-                  className="text-[22px] font-semibold leading-[1.2] tracking-[-0.015em] text-[#0A0A0A]"
-                >
+                <h2 id="cookie-customize-title" className="text-[24px] font-medium leading-[1.2] tracking-[-0.02em]">
                   {isTr ? 'Çerez tercihleriniz' : 'Your cookie preferences'}
                 </h2>
-                <p className="mt-1 text-[13px] leading-[1.5] text-[#525252]">
+                <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">
                   {isTr
-                    ? 'Kararınızı dilediğiniz zaman sitenin alt bilgisindeki “Çerez tercihleri” bağlantısından değiştirebilirsiniz.'
-                    : 'You can change this at any time from the “Cookie preferences” link in the site footer.'}
+                    ? 'Kararınızı dilediğiniz zaman sitenin altındaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz.'
+                    : 'You can change this at any time from the “Cookie preferences” link at the bottom of the site.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={closeSettings}
                 aria-label={isTr ? 'Kapat' : 'Close'}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A]/[0.04] text-[#0A0A0A] transition-colors hover:bg-[#0A0A0A]/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#0A0A0A] transition-colors hover:bg-[#F5F5F3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
               >
-                <X size={16} strokeWidth={2} aria-hidden />
+                <X size={20} aria-hidden />
               </button>
             </div>
 
-            <div className="max-h-[50vh] overflow-y-auto px-3 py-2 sm:max-h-[360px]">
+            <div className="mt-4 min-h-0 flex-1 divide-y divide-[#E6E6E4] overflow-y-auto px-6 sm:px-8">
               <CategoryRow
-                icon={Lock}
                 label={isTr ? 'Zorunlu' : 'Essential'}
                 description={
                   isTr
@@ -381,11 +345,9 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
                 }
                 requiredLabel={isTr ? 'Her zaman açık' : 'Always on'}
                 checked
-                disabled
                 onChange={() => {}}
               />
               <CategoryRow
-                icon={BarChart3}
                 label={isTr ? 'Analitik' : 'Analytics'}
                 description={
                   isTr
@@ -396,7 +358,6 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
                 onChange={setAnalytics}
               />
               <CategoryRow
-                icon={Megaphone}
                 label={isTr ? 'Pazarlama' : 'Marketing'}
                 description={
                   isTr
@@ -407,7 +368,6 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
                 onChange={setMarketing}
               />
               <CategoryRow
-                icon={SlidersHorizontal}
                 label={isTr ? 'Kişiselleştirme' : 'Personalization'}
                 description={
                   isTr
@@ -419,29 +379,13 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
               />
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-[#0A0A0A]/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <Link
-                href={cookiePolicyHref}
-                className="text-center text-[13px] font-medium text-[#525252] underline decoration-[#D4D4D4] underline-offset-4 hover:text-[#0A0A0A] sm:text-left"
-              >
-                {isTr ? 'Çerez Politikası' : 'Cookie Policy'}
-              </Link>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={saveCustom}
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[#0A0A0A]/[0.18] bg-transparent px-4 text-[14px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#FAFAFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 sm:flex-none"
-                >
-                  {isTr ? 'Seçimi kaydet' : 'Save choices'}
-                </button>
-                <button
-                  type="button"
-                  onClick={acceptAllFromModal}
-                  className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#C6F24E] px-4 text-[14px] font-semibold text-[#0A0A0A] transition-colors hover:bg-[#A8D62E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 sm:flex-none"
-                >
-                  {isTr ? 'Tümünü kabul et' : 'Accept all'}
-                </button>
-              </div>
+            <div className="grid grid-cols-2 gap-2 px-6 pb-6 pt-4 sm:px-8 sm:pb-8">
+              <button type="button" onClick={saveCustom} className={CHOICE_BUTTON}>
+                {isTr ? 'Seçimi kaydet' : 'Save choices'}
+              </button>
+              <button type="button" onClick={acceptAllFromModal} className={CHOICE_BUTTON}>
+                {isTr ? 'Tümünü kabul et' : 'Accept all'}
+              </button>
             </div>
           </div>
         </div>
@@ -450,84 +394,50 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
   );
 }
 
-/** Settings row — label, description, switch. */
+const CHOICE_BUTTON =
+  'flex min-h-[48px] items-center justify-center rounded-full bg-[#F1F1EE] px-3 text-center text-[15px] font-semibold leading-tight text-[#0A0A0A] transition-colors hover:bg-[#E4E4E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2';
+
+/** One category: name, what it does, switch. Essential cookies have no switch. */
 function CategoryRow({
-  icon: Icon,
   label,
   description,
   requiredLabel,
   checked,
-  disabled = false,
   onChange,
 }: {
-  icon: LucideIcon;
   label: string;
   description: string;
   requiredLabel?: string;
   checked: boolean;
-  disabled?: boolean;
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div
-      className={`grid grid-cols-[40px_1fr_auto] items-start gap-3.5 rounded-2xl px-3.5 py-3.5 ${
-        disabled ? '' : 'transition-colors hover:bg-[#FAFAFA]'
-      }`}
-    >
-      <div
-        aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF9B8]"
-      >
-        <Icon size={16} strokeWidth={1.8} className="text-[#0A0A0A]" />
-      </div>
+    <div className="grid grid-cols-[1fr_auto] items-start gap-x-6 py-4">
       <div>
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <span className="text-[14px] font-semibold text-[#0A0A0A]">{label}</span>
-          {disabled && requiredLabel ? (
-            <span className="rounded bg-[#0A0A0A]/[0.06] px-1.5 py-0.5 text-[11px] font-medium text-[#525252]">
-              {requiredLabel}
-            </span>
-          ) : null}
-        </div>
-        <p className="m-0 text-[13px] leading-[1.5] text-[#525252]">{description}</p>
+        <p className="text-[16px] font-semibold">{label}</p>
+        <p className="mt-1 text-[14px] leading-[1.55] text-[#525252]">{description}</p>
       </div>
-      <CCToggle on={checked} disabled={disabled} onChange={onChange} label={label} />
+      {requiredLabel ? (
+        <span className="pt-0.5 text-[14px] text-[#525252]">{requiredLabel}</span>
+      ) : (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label={label}
+          onClick={() => onChange(!checked)}
+          className={`relative mt-0.5 h-7 w-12 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 ${
+            checked ? 'bg-[#0A0A0A]' : 'bg-[#C9C9C5]'
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`absolute left-1 top-1 h-5 w-5 rounded-full transition-[transform,background-color] duration-200 ${
+              checked ? 'translate-x-5 bg-[#C6F24E]' : 'bg-white'
+            }`}
+          />
+        </button>
+      )}
     </div>
-  );
-}
-
-/** Switch — 44×26 pill, lime on / muted off. */
-function CCToggle({
-  on,
-  disabled = false,
-  onChange,
-  label,
-}: {
-  on: boolean;
-  disabled?: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => !disabled && onChange(!on)}
-      disabled={disabled}
-      className={`relative mt-1 h-[26px] w-11 rounded-[13px] border-none p-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2 ${
-        on ? 'bg-[#C6F24E]' : 'bg-[#0A0A0A]/[0.18]'
-      } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute top-[3px] h-5 w-5 rounded-[10px] bg-white shadow-[0_2px_4px_rgba(0,0,0,0.2)] transition-[left] duration-[220ms]"
-        style={{
-          left: on ? '21px' : '3px',
-          transitionTimingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-        }}
-      />
-    </button>
   );
 }

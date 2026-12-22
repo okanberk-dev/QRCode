@@ -15,55 +15,15 @@
  */
 
 import { revalidatePath } from 'next/cache';
+import { isSupportedLegalKey } from '@/lib/legal/keys';
+import { legalPagePath } from '@/lib/legal/public-pages';
 
-/**
- * Map legal document key → marketing route slug.
- *
- * The two slugs in each pair (TR + EN) reuse the same DB key but render
- * at different paths. We only need to invalidate the marketing slug here
- * since the layout-level ISR cascades to both locales when any locale's
- * page is regenerated.
- *
- * Adding a new legal doc:
- *   1. Add the DB key here paired with its public slug.
- *   2. Add `export const revalidate = 86400` to the page (CLAUDE.md
- *      §38.163 Phase 2).
- *   3. The save endpoint already calls `revalidateLegalDocument(key)` —
- *      no further wiring needed.
- */
-const LEGAL_KEY_TO_SLUG: Record<string, string> = {
-  'kvkk-aydinlatma': 'kvkk',
-  'gizlilik-politikasi': 'gizlilik',
-  'cerez-politikasi': 'cookie',
-  'ticari-ileti': 'ticari-ileti',
-  'kullanim-sozlesmesi': 'kullanim-sozlesmesi',
-  'kabul-edilebilir-kullanim': 'kabul-edilebilir-kullanim',
-  'mesafeli-hizmet-sozlesmesi': 'mesafeli-hizmet-sozlesmesi',
-  'iade-iptal-politikasi': 'iade-iptal-politikasi',
-  'veri-isleyici-sozlesmesi': 'veri-isleyici-sozlesmesi',
-  'sadakat-uyelik-kosullari': 'sadakat-uyelik-kosullari',
-  'sadakat-aydinlatma': 'sadakat-aydinlatma',
-  'musteri-hesabi-kosullari': 'musteri-hesabi-kosullari',
-  'musteri-hesabi-aydinlatma': 'musteri-hesabi-aydinlatma',
-  'sadakat-isletme-eki': 'sadakat-isletme-eki',
-  'veri-ihlali-mudahale': 'veri-ihlali-mudahale',
-  'icerik-moderasyon': 'icerik-moderasyon',
-  'acik-riza': 'acik-riza',
-  'privacy-policy': 'privacy',
-  'terms-of-service': 'terms',
-};
-
-/**
- * Invalidate a single legal doc page after admin save / revert.
- * Both /tr/{slug} and /en/{slug} are revalidated since both render the
- * same Prisma row keyed by `key`.
- */
+/** Refresh both language pages of a legal document after an admin save or revert. */
 export function revalidateLegalDocument(key: string): void {
-  const slug = LEGAL_KEY_TO_SLUG[key];
-  if (!slug) return;
+  if (!isSupportedLegalKey(key)) return;
   try {
-    revalidatePath(`/tr/${slug}`);
-    revalidatePath(`/en/${slug}`);
+    revalidatePath(`/tr${legalPagePath(key, 'tr')}`);
+    revalidatePath(`/en${legalPagePath(key, 'en')}`);
   } catch (error) {
     console.error('[revalidateLegalDocument]', error);
   }

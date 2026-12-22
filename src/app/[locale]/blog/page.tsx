@@ -195,7 +195,7 @@ export default async function BlogIndexPage({
           <NewsletterBanner locale={lang} />
         </div>
       </main>
-      <MarketingFooter locale={lang} />
+      <MarketingFooter locale={lang} newsletter={false} />
     </div>
   );
 }

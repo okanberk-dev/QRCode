@@ -376,7 +376,7 @@ export default async function BlogPostPage({
           feature={feature}
         />
       </main>
-      <MarketingFooter locale={lang} />
+      <MarketingFooter locale={lang} newsletter={false} />
     </div>
   );
 }
