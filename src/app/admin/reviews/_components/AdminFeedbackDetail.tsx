@@ -18,7 +18,6 @@ import {
 interface AdminFeedbackDetailProps {
   feedback: FeedbackRow;
   isTr: boolean;
-  locale: string;
 
   /** Mobile push-route back bar (only on the mobile detail view). */
   showBackButton: boolean;
@@ -425,7 +424,6 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
           <AdminReplyComposerCard
             feedback={active}
             isTr={isTr}
-            locale={props.locale}
             draft={props.draft}
             setDraft={props.setDraft}
             sendEmail={props.sendEmail}

@@ -1035,7 +1035,6 @@ function AdminReviewsContent() {
             <AdminFeedbackDetail
               feedback={active}
               isTr={isTr}
-              locale={locale}
               showBackButton={isMobileDetailView}
               onBack={onBackToList}
               flagging={flagging}
