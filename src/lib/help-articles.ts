@@ -75,6 +75,8 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'dashboard-tour': '2026-12-02',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
+  'loyalty-card-setup': '2026-12-22',
+  'customer-survey-setup': '2026-12-22',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
@@ -5216,6 +5218,296 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Who is responsible if a price was read wrong?',
             a: 'The list is a draft; the prices shown on your menu are the ones you confirmed. Keeping menu prices correct is the business’s responsibility, so check them before you publish.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('getting-started', 80, 'loyalty-card-setup', {
+    tr: {
+      title: 'Sadakat kartı kurmak ve kasada kullanmak',
+      excerpt:
+        'Damga ya da puan kartını üç adımda kurun, QR’ını kasaya koyun. Müşteri kartını telefonunda açar, siz her ziyarette tek dokunuşla damga eklersiniz.',
+      tags: ['sadakat kartı', 'damga kartı', 'puan kartı', 'ödül', 'kasa', 'nfc', 'qr'],
+      body: {
+        lead: 'Sadakat kartı, müşterinizin telefonunda açılan dijital bir damga ya da puan kartıdır; uygulama indirmek gerekmez. Müşteri kasadaki QR’ı okutup kartını açar, siz her ziyarette panelin Kasa bölümünden damga ya da puan eklersiniz. Kart dolunca ödülü aynı ekrandan verirsiniz.',
+        keyInsight:
+          'Panelde **Araçlar → Sadakat kartı**’nı açın, kart türünü seçin, ödülü yazın ve yayınlayın. Kart yalnız ziyaret içindir; yoruma ya da verilen puana bağlanmaz.',
+        sections: [
+          {
+            title: 'Kartı kurmak',
+            ordered: true,
+            items: [
+              'Panelde **Sadakat kartı**’nı açın. İşletmenize uyan hazır kartlardan birini seçin ya da **Damga kartı** ve **Puan kartı** arasından türü kendiniz belirleyin.',
+              'Ödülleri yazın: ödülün adı ve kaç damga ya da puan istediği. En çok 6 ödül ekleyebilirsiniz; damga kartında bir ödül en çok 30 damga ister.',
+              'İsterseniz katılınca verilecek hediyeyi, aynı karta tekrar işlem için bekleme süresini, doğum günü hediyesini ve kart rengini ayarlayın.',
+              'Müşterinin göreceği kartı önizleyin ve **Yayınla**’ya basın.',
+              '**QR ve paylaş** bölümünden katılım QR’ını indirin ya da A5 afiş olarak yazdırıp kasanın yanına koyun.',
+            ],
+          },
+          {
+            title: 'Kasada damga eklemek ve ödül vermek',
+            paragraphs: [
+              '**Kasa** bölümünde müşterinin kartındaki QR’ı **Okut** ile okutun ya da kart kodunu, telefonunu veya adını yazıp **Bul**’a basın. Damgayı ekleyin; müşterinin açık duran kartı kendiliğinden güncellenir. Ödül hazırsa aynı ekrandan verirsiniz, bedeli bakiyeden düşer.',
+              'Telefonunuzda panele giriş yaptıysanız müşterinin kart QR’ını telefonun kendi kamerasıyla da okutabilirsiniz; kasa ekranı doğrudan açılır.',
+              'QR okutmak istemeyen müşteri için **Yeni üye** ile kartı siz açabilirsiniz; ad ya da telefon yeterlidir.',
+            ],
+          },
+          {
+            title: 'Müşteri kartını nasıl açar?',
+            paragraphs: [
+              'QR’ı okutan müşteri işletmenizin kart sayfasını görür. Google hesabıyla tek dokunuşta ya da yalnız ad ve soyadını yazarak katılır; telefon, e-posta ve doğum günü isteğe bağlıdır. Kartını telefonunun ana ekranına ekleyebilir ve ödülü hazır olduğunda bildirim almayı seçebilir.',
+            ],
+          },
+          {
+            title: 'Birden çok şubede tek kart',
+            paragraphs: [
+              'Aynı hesaptaki işletmeler tek kartı paylaşabilir. Kartın kuralları ana işletmeden değişir, damga her şubenin kasasından eklenir.',
+            ],
+          },
+          {
+            title: 'Ödülü yoruma bağlamayın',
+            paragraphs: [
+              'Google ve diğer yorum platformları, yorum karşılığında ödül verilmesini yasaklar. Damgayı ya da ödülü yorum yazmaya veya yüksek puan vermeye bağlamayın; ödül adında ve koşullarda da böyle bir ifade kullanmayın.',
+            ],
+          },
+        ],
+        checklist: [
+          'Ödülün adı ve kaç damga istediği kasada çalışan herkes için açık.',
+          'QR’ı kendi telefonunuzla okutup bir deneme kartı açtınız.',
+          'Kasa bölümünden deneme kartına damga eklediniz.',
+          'QR kasada, müşterinin beklerken göreceği bir yerde duruyor.',
+        ],
+        faq: [
+          {
+            q: 'Müşteri uygulama indirmek zorunda mı?',
+            a: 'Hayır. Kart telefonun tarayıcısında açılır; isteyen müşteri onu ana ekranına ekler.',
+          },
+          {
+            q: 'Müşteri kart sayfasını kaybederse ne olur?',
+            a: 'Kart silinmez. Buaze hesabıyla açılmış kart, müşteri giriş yapınca yeniden görünür. Hesapsız kartı da Kasa bölümünde ad ya da kart koduyla bulup damga eklemeye devam edebilirsiniz.',
+          },
+          {
+            q: 'Personelim müşterilerin telefon numarasını görür mü?',
+            a: 'Personel rolündeki ekip arkadaşınız damga ekleyip ödül verebilir, telefon numarasını ise maskeli görür. Tam telefon ve e-posta yalnız işletme sahibi ile yöneticilere açıktır.',
+          },
+          {
+            q: 'Sadakat kartı hangi pakette?',
+            a: 'Sadakat kartı bir ek modüldür. 14 günlük denemede açıktır, sonra Genel pakete aylık ücretle eklenir; güncel ücret [fiyat sayfasında](/tr/pricing) yazar.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Setting up a loyalty card and using it at the counter',
+      excerpt:
+        'Set up a stamp or points card in three steps and put its QR code at the counter. Customers open the card on their phone; you add a stamp with one tap.',
+      tags: ['loyalty card', 'stamp card', 'points card', 'reward', 'counter', 'nfc', 'qr'],
+      body: {
+        lead: 'The loyalty card is a digital stamp or points card that opens on your customer’s phone; there is no app to install. The customer scans the QR code at the counter and opens the card, and you add stamps or points on every visit from the Counter section of the panel. When the card is full, you give the reward on the same screen.',
+        keyInsight:
+          'Open **Tools → Loyalty card** in the panel, choose the type of card, write the reward and publish. The card is for visits only; it is never tied to a review or a rating.',
+        sections: [
+          {
+            title: 'Setting up the card',
+            ordered: true,
+            items: [
+              'Open **Loyalty card** in the panel. Pick one of the ready-made cards that fits your business, or choose between a **Stamp card** and a **Points card** yourself.',
+              'Write the rewards: the name of the reward and how many stamps or points it takes. You can add up to 6 rewards; on a stamp card a reward takes at most 30 stamps.',
+              'If you like, set a welcome gift, the waiting time before the same card can be stamped again, a birthday gift and the card colour.',
+              'Preview the card your customer will see and press **Publish**.',
+              'In **QR & share**, download the sign-up QR code or print it as an A5 poster and place it next to the till.',
+            ],
+          },
+          {
+            title: 'Adding stamps and giving rewards at the counter',
+            paragraphs: [
+              'In the **Counter** section, use **Scan** to read the QR code on the customer’s card, or type the card code, phone number or name and press **Find**. Add the stamp; the card open on the customer’s phone updates by itself. When a reward is ready you give it on the same screen and its cost comes off the balance.',
+              'If you are signed in to the panel on your phone, you can also scan the customer’s card with the phone’s own camera; the counter screen opens directly.',
+              'For a customer who does not want to scan, open the card yourself with **New member**; a name or a phone number is enough.',
+            ],
+          },
+          {
+            title: 'How does a customer open a card?',
+            paragraphs: [
+              'A customer who scans the QR code sees your card page. They join with one tap using their Google account, or by typing only their first and last name; phone, e-mail and birthday are optional. They can add the card to their home screen and choose to get a notification when a reward is ready.',
+            ],
+          },
+          {
+            title: 'One card for several locations',
+            paragraphs: [
+              'Businesses in the same account can share one card. The rules are changed at the main business, and stamps are added at the counter of every location.',
+            ],
+          },
+          {
+            title: 'Do not tie a reward to a review',
+            paragraphs: [
+              'Google and the other review platforms forbid rewards in return for reviews. Do not tie a stamp or a reward to writing a review or giving a high rating, and do not hint at it in the reward name or the terms.',
+            ],
+          },
+        ],
+        checklist: [
+          'Everyone at the till knows the reward and how many stamps it takes.',
+          'You scanned the QR code with your own phone and opened a test card.',
+          'You added a stamp to the test card from the Counter section.',
+          'The QR code stands at the till where customers see it while they wait.',
+        ],
+        faq: [
+          {
+            q: 'Does the customer have to install an app?',
+            a: 'No. The card opens in the phone’s browser; customers who want to can add it to their home screen.',
+          },
+          {
+            q: 'What if a customer loses the card page?',
+            a: 'The card is not deleted. A card opened with a Buaze account appears again when the customer signs in. You can also find a card without an account by name or card code in the Counter section and keep adding stamps.',
+          },
+          {
+            q: 'Can my staff see customers’ phone numbers?',
+            a: 'Team members with the staff role can add stamps and give rewards, but see phone numbers masked. The full phone number and e-mail are only visible to the business owner and managers.',
+          },
+          {
+            q: 'Which plan includes the loyalty card?',
+            a: 'The loyalty card is an add-on module. It is on during the 14-day trial and can then be added to the General plan for a monthly fee; the current fee is on the [pricing page](/en/pricing).',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('getting-started', 90, 'customer-survey-setup', {
+    tr: {
+      title: 'Müşteri anketi hazırlamak ve sonuçları okumak',
+      excerpt:
+        'Hazır şablonla ya da boş bir anketle başlayın, soruları düzenleyip yayınlayın, linkini ve QR kodunu paylaşın; yanıtları grafikle görün, CSV indirin.',
+      tags: ['anket', 'müşteri memnuniyeti', 'tavsiye skoru', 'nps', 'qr', 'şablon', 'csv'],
+      body: {
+        lead: 'Anket, puan ve kısa yorumdan fazlasını sormak istediğinizde işe yarar: servis, temizlik ya da yeni bir ürün hakkında birkaç soruluk kısa bir form hazırlarsınız. Müşteri linke dokunarak ya da QR’ı okutarak yanıtlar, siz sonuçları aynı sayfada görürsünüz.',
+        keyInsight:
+          '**Anketler → Yeni anket** ile başlayın ve işletmenize önerilen şablonu seçin. 3–5 soru çoğu iş için yeterlidir; kısa anketi bitirmek kolaydır.',
+        sections: [
+          {
+            title: 'Anketi hazırlamak',
+            ordered: true,
+            items: [
+              'Panelde **Anketler**’i açıp **Yeni anket**’e basın. **Senin için önerilenler** altındaki şablonlardan birini seçin ya da **Boş anketle başla**’yı kullanın.',
+              'Başlığı ve soruları düzenleyin. Beş soru tipi vardır: yıldız puanı, tavsiye skoru (0–10), seçenekli, kısa yazı ve uzun yazı. Bir ankette en çok 30 soru olabilir.',
+              '**Görünüm ve ayarlar**’dan rengi, teşekkür mesajını, iletişim bilgisi isteyip istemediğinizi ve varsa kupon kodunu ayarlayın.',
+              'Müşterinin göreceği ekranı önizleyin ve anketi yayınlayın.',
+            ],
+          },
+          {
+            title: 'Paylaşmak',
+            paragraphs: [
+              'Yayındaki anketin **Paylaş** sekmesinde müşteri linki ve QR kodu durur. Linki e-posta ya da mesajla gönderebilir, QR kodunu fişe, masaya ya da kasaya koyabilirsiniz. Büyük baskılar için vektör dosyayı indirin.',
+            ],
+          },
+          {
+            title: 'Sonuçları okumak',
+            paragraphs: [
+              '**Sonuçlar** sekmesinde yanıt sayısı, ortalama puan, tavsiye skoru ve her sorunun dağılımı görünür; son 30 gün, son 90 gün ya da tüm zamanlar için bakabilir, yanıtları CSV olarak indirebilirsiniz.',
+              'Tavsiye skoru, 9–10 verenlerin yüzdesinden 0–6 verenlerin yüzdesi çıkarılarak bulunur; −100 ile +100 arasındadır.',
+            ],
+          },
+          {
+            title: 'Yayındaki anketi değiştirmek',
+            paragraphs: [
+              'Yanıt almış bir sorunun tipi ve seçilmiş seçenekleri kilitlenir, böylece eski yanıtlar bozulmaz. Soru metnini değiştirebilirsiniz; eski yanıtlar yeni metinle görünür. Soruyu silerseniz yanıtları da silinir, bu yüzden panel önce onay ister.',
+            ],
+          },
+          {
+            title: 'Kupon ve kişisel veri',
+            paragraphs: [
+              'Teşekkür kuponunu anketi dolduran herkese verebilirsiniz; Google’da ya da başka bir platformda yorum yazma şartına bağlayamazsınız.',
+              'Yalnız kullanacağınız bilgiyi isteyin. Klinikler anket sorularında sağlık bilgisi istememelidir.',
+            ],
+          },
+        ],
+        checklist: [
+          'Anketi kendi telefonunuzda baştan sona doldurdunuz.',
+          'Her sorunun sonucuyla ne yapacağınızı biliyorsunuz.',
+          'Zorunlu sorular en azda tutuldu.',
+          'QR kodu, müşterinin zamanı olan bir yerde duruyor.',
+        ],
+        faq: [
+          {
+            q: 'Anket yanıtları Google’da görünür mü?',
+            a: 'Hayır. Anket yanıtları yalnız işletmenize gelir, hiçbir platformda yayımlanmaz.',
+          },
+          {
+            q: 'Panelde Anketler menüsü neden görünmüyor?',
+            a: 'Anketler, anket modülü işletmenizde açıksa menüde yer alır. Modülü panelde Modüller sayfasından ekleyebilirsiniz; daha önce hazırladığınız anketler silinmez.',
+          },
+          {
+            q: 'Anketi durdurabilir miyim?',
+            a: 'Evet. **Yayından kaldır**’a bastığınızda link yanıt almayı bırakır, topladığınız yanıtlar panelde kalır.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Creating a customer survey and reading the results',
+      excerpt:
+        'Start from a template or a blank survey, edit and publish the questions, share the link and the QR code, then read the answers as charts or a CSV file.',
+      tags: ['survey', 'customer satisfaction', 'recommend score', 'nps', 'qr', 'template', 'csv'],
+      body: {
+        lead: 'A survey helps when you want to ask more than a rating and a short comment: you prepare a short form with a few questions about service, cleanliness or a new product. The customer answers through a link or a QR code, and you see the results on the same page.',
+        keyInsight:
+          'Start with **Surveys → New survey** and pick a template suggested for your business. Three to five questions are enough for most purposes; a short survey is easy to finish.',
+        sections: [
+          {
+            title: 'Preparing the survey',
+            ordered: true,
+            items: [
+              'Open **Surveys** in the panel and press **New survey**. Pick one of the templates under **Recommended for you**, or use **Start from blank**.',
+              'Edit the title and the questions. There are five question types: star rating, recommend score (0–10), multiple choice, short text and long text. A survey can have up to 30 questions.',
+              'In **Appearance and settings**, choose the colour, the thank-you message, whether to ask for contact details and, if you use one, a coupon code.',
+              'Preview the screen your customer will see and publish the survey.',
+            ],
+          },
+          {
+            title: 'Sharing it',
+            paragraphs: [
+              'The **Share** tab of a published survey holds the customer link and the QR code. Send the link by e-mail or message, or put the QR code on the receipt, the table or the counter. Download the vector file for large prints.',
+            ],
+          },
+          {
+            title: 'Reading the results',
+            paragraphs: [
+              'The **Results** tab shows the number of responses, the average rating, the recommend score and the spread of answers to each question, for the last 30 days, the last 90 days or all time. You can download the responses as a CSV file.',
+              'The recommend score is the percentage of people who gave 9–10 minus the percentage who gave 0–6; it runs from −100 to +100.',
+            ],
+          },
+          {
+            title: 'Changing a published survey',
+            paragraphs: [
+              'Once a question has answers, its type and the options people chose are locked so earlier answers stay correct. You can change the wording; earlier answers then appear under the new wording. Deleting a question deletes its answers too, so the panel asks you to confirm.',
+            ],
+          },
+          {
+            title: 'Coupons and personal data',
+            paragraphs: [
+              'You can give the thank-you coupon to everyone who completes the survey; you cannot make it conditional on writing a review on Google or another platform.',
+              'Ask only for information you will use. Clinics should not ask for health information in survey questions.',
+            ],
+          },
+        ],
+        checklist: [
+          'You filled in the survey from start to finish on your own phone.',
+          'You know what you will do with the answer to each question.',
+          'Required questions are kept to a minimum.',
+          'The QR code is somewhere customers have a moment to spare.',
+        ],
+        faq: [
+          {
+            q: 'Do survey answers appear on Google?',
+            a: 'No. Survey answers only come to your business and are not published on any platform.',
+          },
+          {
+            q: 'Why is Surveys missing from my panel menu?',
+            a: 'Surveys is in the menu when the survey module is on for your business. You can add the module on the Modules page of the panel; surveys you made before are not deleted.',
+          },
+          {
+            q: 'Can I stop a survey?',
+            a: 'Yes. When you press **Unpublish**, the link stops taking answers and the responses you collected stay in the panel.',
           },
         ],
       },

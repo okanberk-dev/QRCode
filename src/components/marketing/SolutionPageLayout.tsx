@@ -8,6 +8,8 @@ import { AnswerBlock, LinkCards, PhotoHero, PulseSteps } from '@/components/mark
 import { SECTOR_IMAGE } from '@/components/marketing/ritim/media';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildSolutionSchema } from '@/lib/solution-schema';
+import RelatedGuides from '@/components/marketing/RelatedGuides';
+import { SECTOR_GUIDES } from '@/lib/related-guides';
 import { getRelatedSolutions, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SECTOR_PLATFORMS, type SectorKey } from '@/lib/sector-platforms';
 import { templatesForSector, type SurveyTemplateId } from '@/lib/survey-templates';
@@ -30,7 +32,7 @@ import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/Sc
  *
  * Section order: breadcrumb + hero (the card in that kind of business) →
  * how it works → where the QR goes → what the panel does → platforms →
- * questions and templates → personal data (optional) → FAQ → related pages →
+ * questions and templates → personal data (optional) → FAQ → guides → related pages →
  * closing panel. Blocks are the shared ones (ritim/blocks, FeaturePageLayout),
  * so every marketing page answers questions and closes the same way.
  *
@@ -428,7 +430,10 @@ export default function SolutionPageLayout({ locale, slug, sector, content, scen
           more={{ href: `${base}/faq`, label: shared.faqMore }}
         />
 
-        {/* 9 · Related sectors and resources */}
+        {/* 9 · Guides */}
+        <RelatedGuides locale={locale} guides={SECTOR_GUIDES[slug]} />
+
+        {/* 10 · Related sectors and resources */}
         <section aria-labelledby="solution-related-title" className={FEATURE_SECTION_Y}>
           <div className="rt-container">
             <div className="rt-section-head">
@@ -457,7 +462,7 @@ export default function SolutionPageLayout({ locale, slug, sector, content, scen
           </div>
         </section>
 
-        {/* 10 · Closing panel */}
+        {/* 11 · Closing panel */}
         <div className="h-10 lg:h-16" />
         <FeatureCtaSection locale={locale} title={content.ctaTitle} />
       </main>

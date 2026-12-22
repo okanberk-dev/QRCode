@@ -25,6 +25,8 @@ import {
   plansFor,
   type OfferQuery,
 } from '@/lib/plan-offer';
+import RelatedGuides from '@/components/marketing/RelatedGuides';
+import { FEATURE_GUIDES } from '@/lib/related-guides';
 import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/SceneShowcase';
 
 /**
@@ -46,7 +48,8 @@ import { SceneShowcase, type ShowcaseItem } from '@/components/product-scenes/Sc
  *   6. Industry links — real /solutions pages from RELATED_SOLUTIONS_LIST.
  *   7. "Hangi pakette?" — one sentence built from the live plans.
  *   8. FAQ — <details>; the FAQPage JSON-LD is built from the same array.
- *   9. Related features and the closing panel.
+ *   9. Guides — blog posts and help articles on the subject (related-guides.ts).
+ *  10. Related features and the closing panel.
  *
  * The /features hub composes the exported building blocks (shell, section
  * heading, FAQ, CTA) around its own catalog sections.
@@ -553,7 +556,10 @@ export default function FeaturePageLayout({
       {/* 8 · FAQ */}
       <FeatureFaqSection locale={locale} title={copy.faq.title} items={copy.faq.items} more={copy.faq.more} />
 
-      {/* 9 · Related features */}
+      {/* 9 · Guides */}
+      <RelatedGuides locale={locale} guides={FEATURE_GUIDES[slug]} />
+
+      {/* 10 · Related features */}
       <section aria-labelledby="feature-related-title" className={FEATURE_SECTION_Y}>
         <div className="rt-container">
           <h2 id="feature-related-title" className="rt-t-h2">
@@ -567,7 +573,7 @@ export default function FeaturePageLayout({
         </div>
       </section>
 
-      {/* 10 · Closing panel */}
+      {/* 11 · Closing panel */}
       <div className="h-10 lg:h-16" />
       <FeatureCtaSection locale={locale} title={copy.ctaTitle} />
     </FeaturePageShell>
