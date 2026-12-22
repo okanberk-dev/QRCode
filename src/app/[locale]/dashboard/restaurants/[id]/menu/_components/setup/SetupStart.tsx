@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Camera, ChevronRight, ClipboardPaste, LayoutTemplate, PencilLine } from 'lucide-react';
+import { Camera, ChevronRight, ClipboardPaste, LayoutTemplate, PencilLine } from 'lucide-react';
 import { useMenuCopy } from '../kit/useMenuCopy';
 import { useStudio } from '../studio/studio-context';
 import { PhotoImportStatus } from '../import/PhotoImportPanel';
@@ -57,19 +57,11 @@ export function SetupStart({
             }}
             className="group flex min-h-[64px] items-center gap-3 rounded-[18px] bg-pn-canvas p-3 pr-4 text-left transition-[background-color,transform] duration-200 hover:bg-pn-accent-soft active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 @min-[640px]:min-h-[148px] @min-[640px]:flex-col @min-[640px]:items-start @min-[640px]:p-4 disabled:opacity-60"
           >
-            <span className="flex shrink-0 items-center justify-between @min-[640px]:w-full">
-              <span
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-pn-accent text-white"
-                aria-hidden="true"
-              >
-                {option.icon}
-              </span>
-              <span
-                className="hidden h-9 w-9 items-center justify-center rounded-full bg-white text-pn-ink transition-[background-color,color,transform] duration-200 group-hover:rotate-45 group-hover:bg-pn-accent group-hover:text-white motion-reduce:group-hover:rotate-0 @min-[640px]:inline-flex"
-                aria-hidden="true"
-              >
-                <ArrowUpRight size={16} strokeWidth={1.8} />
-              </span>
+            <span
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
+              aria-hidden="true"
+            >
+              {option.icon}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium text-pn-ink">{option.title}</span>
@@ -84,7 +76,7 @@ export function SetupStart({
           <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
         </div>
       )}
-      <p className="mt-3 text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</p>
+      <p className="mt-4 text-[13px] leading-snug text-[#737373]">{copy.photoImport.privacy}</p>
     </section>
   );
 }

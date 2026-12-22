@@ -130,7 +130,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Garsonların itiraz, alerji sorusu ve yoğun saat gibi durumlarda nasıl davrandığını ölçen kısa test.',
         },
         {
-          title: 'F&B yeni eleman temel quiz',
+          title: 'Yeni personel temel hizmet testi',
           body: 'Yeni başlayan servis elemanlarına hijyen ve misafir ilişkisinin temellerini sormak için.',
         },
       ],
@@ -290,7 +290,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'A short test of how waiting staff handle complaints, allergy questions and busy periods.',
         },
         {
-          title: 'F&B new starter basics quiz',
+          title: 'New starter service basics test',
           body: 'Asks new service staff about the basics of hygiene and guest relations.',
         },
       ],

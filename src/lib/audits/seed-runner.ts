@@ -98,7 +98,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'fb-hiring-basics',
     categorySlug: 'hiring-quiz',
-    title: 'F&B yeni eleman temel quiz',
+    title: 'Yeni personel temel hizmet testi',
     description:
       'Restoran/kafe başvuru sahipleri için temel hijyen, müşteri ilişkisi ve servis bilgisi değerlendirmesi.',
     sector: 'food',
@@ -146,7 +146,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'fb-hiring-advanced',
     categorySlug: 'hiring-quiz',
-    title: 'Şef / kıdemli garson değerlendirme',
+    title: 'Şef ve kıdemli garson değerlendirmesi',
     description:
       'Kıdemli pozisyon adayları için menü bilgisi, alerji yönetimi ve müşteri itirazı senaryosu.',
     sector: 'food',
@@ -294,7 +294,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'hotel-reception-training',
     categorySlug: 'service-training',
-    title: 'Otel resepsiyon — temel eğitim quiz',
+    title: 'Resepsiyon temel eğitim testi',
     description:
       'Yeni resepsiyon görevlileri için check-in, müşteri itirazı ve KVKK uyumu içeren ön değerlendirme.',
     sector: 'hotel',
@@ -370,7 +370,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'hotel-breakfast-service',
     categorySlug: 'service-training',
-    title: 'Açık büfe kahvaltı servisi açılış quiz',
+    title: 'Açık büfe kahvaltı açılış testi',
     description:
       'Restoran sorumlusu için açık büfe açılış öncesi gıda güvenliği ve sunum kontrol noktaları.',
     sector: 'hotel',
@@ -418,7 +418,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'hotel-checkout-flow',
     categorySlug: 'reception-flow',
-    title: 'Check-out süreç değerlendirme',
+    title: 'Check-out süreci değerlendirmesi',
     description:
       'Misafir ayrılırken yaşanan deneyimi resepsiyon temsilcisi gözünden değerlendir — son izlenim, online yorum tetikleyicisidir.',
     sector: 'hotel',
@@ -439,7 +439,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'retail-cashier-quiz',
     categorySlug: 'cashier-quiz',
-    title: 'Perakende kasiyer adayı quiz',
+    title: 'Kasiyer adayı testi',
     description:
       'Perakende mağazaları için kasiyer adaylarına yönelik müşteri ilişkisi, iade politikası ve dolandırıcılık farkındalığı.',
     sector: 'retail',
@@ -527,7 +527,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'retail-customer-complaint',
     categorySlug: 'cashier-quiz',
-    title: 'Müşteri itirazı senaryo değerlendirme',
+    title: 'Müşteri itirazı senaryo testi',
     description:
       'Saha personeli için pratik müşteri itirazı senaryoları — iade, garanti, ürün kusuru.',
     sector: 'retail',
@@ -581,7 +581,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'health-welcome-experience',
     categorySlug: 'patient-experience',
-    title: 'Klinik karşılama deneyimi değerlendirme',
+    title: 'Klinik karşılama deneyimi değerlendirmesi',
     description:
       'Hasta klinikten ayrılmadan önce ön büro / sekreter doldurur. Düşük puan operasyonel iyileştirme tetikler.',
     sector: 'health',
@@ -670,7 +670,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'health-staff-behavior',
     categorySlug: 'patient-experience',
-    title: 'Hemşire / asistan davranış quiz',
+    title: 'Hemşire ve asistan davranış testi',
     description:
       'Yeni hemşire / asistan adayları için iletişim, hasta mahremiyeti ve acil durum protokol değerlendirmesi.',
     sector: 'health',
@@ -759,7 +759,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'beauty-master-self-assessment',
     categorySlug: 'staff-skill',
-    title: 'Usta beceri öz-değerlendirme',
+    title: 'Usta beceri öz değerlendirmesi',
     description:
       'Kuaför / cilt uzmanı / kalıcı makyaj ustası kendisini değerlendirir. Yöneticiyle birlikte gelişim planı için.',
     sector: 'beauty',
@@ -776,7 +776,7 @@ const TEMPLATES: SeedTemplate[] = [
   {
     slug: 'beauty-consultation-flow',
     categorySlug: 'appointment-flow',
-    title: 'Müşteri konsültasyon akışı quiz',
+    title: 'Müşteri konsültasyon akışı testi',
     description:
       'Yeni cilt/kalıcı uygulama operatörleri için konsültasyon süreci, alerji testi ve sonuç beklentisi senaryoları.',
     sector: 'beauty',

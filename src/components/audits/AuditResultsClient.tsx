@@ -259,7 +259,7 @@ export default function AuditResultsClient({
         title={template.title}
         description={
           <>
-            {kindLabel(template.kind, ui)}, {itemsCount(questionCount, ui)},{' '}
+            {kindLabel(template.kind, ui)}, {itemsCount(questionCount, ui, template.kind)},{' '}
             {responsesCount(responseCountAllTime, ui)}
             {responseCountAllTime > CSV_CAP && (
               <>

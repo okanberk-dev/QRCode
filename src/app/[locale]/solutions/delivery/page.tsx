@@ -121,7 +121,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Mutfak ve paketleme alanının haftalık temizlik kontrolü; sonuç yüzde puan olarak görünür.',
         },
         {
-          title: 'F&B yeni eleman temel quiz',
+          title: 'Yeni personel temel hizmet testi',
           body: 'Yeni başlayan mutfak ve paketleme personeline hijyen ve müşteri ilişkisinin temellerini sormak için.',
         },
       ],
@@ -268,7 +268,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'A weekly cleaning check of the kitchen and packing area; the result shows as a percentage score.',
         },
         {
-          title: 'F&B new starter basics quiz',
+          title: 'New starter service basics test',
           body: 'Asks new kitchen and packing staff about the basics of hygiene and customer relations.',
         },
       ],

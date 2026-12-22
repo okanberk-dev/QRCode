@@ -553,26 +553,20 @@ export default function SurveyEditorClient({
       : isTr
         ? 'Anketinizi kurun'
         : 'Build your survey';
+  // The business is named when it could be another one: several businesses, or a
+  // survey opened from a list. The menu's business switcher changes it.
+  const forBusiness = restaurant && (isEdit || restaurants.length > 1) ? (isTr ? `${restaurant.name} için. ` : `For ${restaurant.name}. `) : '';
   const pageDescription =
     phase === 'pick'
       ? isTr
-        ? 'Bir şablon seçin; sorular ve teşekkür mesajı hazır gelir, hepsini düzenleyebilirsiniz.'
-        : 'Pick a template. Questions and the thank-you message come ready, and you can edit everything.'
+        ? `${forBusiness}Sorular ve teşekkür mesajı hazır gelir, hepsini düzenleyebilirsiniz.`
+        : `${forBusiness}Questions and the thank-you message come ready, and you can edit everything.`
       : isTr
-        ? 'Soruları düzenleyin; önizleme müşterinin göreceği ekranı gösterir.'
-        : 'Edit the questions; the preview shows what customers will see.';
+        ? `${forBusiness}Önizleme müşterinin göreceği ekranı gösterir.`
+        : `${forBusiness}The preview shows what customers will see.`;
 
   const previewBusiness = restaurant
     ? { id: restaurant.id, name: restaurant.name, slug: restaurant.slug, primaryColor: restaurant.primaryColor }
-    : null;
-
-  const multiBusiness = !isEdit && restaurants.length > 1;
-  // Read-only target business. Create: the shell's business switcher changes
-  // it (no second picker on the page); edit: the survey's own business.
-  const businessHint = multiBusiness
-    ? isTr
-      ? 'Değiştirmek için menüden başka bir işletme seçin.'
-      : 'To change it, pick another business in the menu.'
     : null;
 
   const missingMessage =
@@ -595,7 +589,7 @@ export default function SurveyEditorClient({
         <PageHeader
           trail={[{ label: isTr ? 'Anketler' : 'Surveys', href: listHref }]}
           title={isTr ? 'Yeni anket' : 'New survey'}
-          description={<BusinessLine locale={locale} name={restaurant.name} hint={businessHint} />}
+          description={restaurant.name}
         />
         <PlanLockedNotice
           module="surveys"
@@ -622,7 +616,7 @@ export default function SurveyEditorClient({
       }
     >
       <Link href={detailHref} className={`${WIZARD_BACK_DESKTOP_CLASS} sm:mr-auto`}>
-        {isEdit ? (isTr ? 'Vazgeç' : 'Discard') : isTr ? 'İptal' : 'Cancel'}
+        {isTr ? 'Vazgeç' : isEdit ? 'Discard' : 'Cancel'}
       </Link>
 
       <button
@@ -680,7 +674,7 @@ export default function SurveyEditorClient({
                   : 'Publishing'
                 : isTr
                   ? 'Kaydet ve yayınla'
-                  : 'Save & publish'}
+                  : 'Save and publish'}
             </button>
           )}
         </>
@@ -694,13 +688,11 @@ export default function SurveyEditorClient({
             onClick={() => void submit('draft')}
           >
             {submitting === 'draft' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-            {submitting === 'draft'
-              ? isTr
-                ? 'Kaydediliyor'
-                : 'Saving'
-              : isTr
-                ? 'Taslak olarak kaydet'
-                : 'Save as draft'}
+            {submitting === 'draft' ? (
+              isTr ? 'Kaydediliyor' : 'Saving'
+            ) : (
+              <BarLabel short={isTr ? 'Taslak' : 'Draft'} full={isTr ? 'Taslak olarak kaydet' : 'Save as draft'} />
+            )}
           </button>
           <button
             type="button"
@@ -714,13 +706,11 @@ export default function SurveyEditorClient({
             ) : (
               <Send size={15} aria-hidden="true" />
             )}
-            {submitting === 'publish'
-              ? isTr
-                ? 'Yayınlanıyor'
-                : 'Publishing'
-              : isTr
-                ? 'Yayınla ve paylaş'
-                : 'Publish & share'}
+            {submitting === 'publish' ? (
+              isTr ? 'Yayınlanıyor' : 'Publishing'
+            ) : (
+              <BarLabel short={isTr ? 'Yayınla' : 'Publish'} full={isTr ? 'Yayınla ve paylaş' : 'Publish and share'} />
+            )}
           </button>
         </>
       )}
@@ -749,12 +739,7 @@ export default function SurveyEditorClient({
           ) : undefined
         }
         title={pageTitle}
-        description={
-          <>
-            {pageDescription}
-            <BusinessLine locale={locale} name={restaurant.name} hint={businessHint} />
-          </>
-        }
+        description={pageDescription}
       />
       </div>
 
@@ -887,14 +872,14 @@ export default function SurveyEditorClient({
                   </h2>
                   <p className="text-[13px] text-[#525252]" data-testid="survey-summary">
                     {isTr
-                      ? `${questionCount} soru, tahmini ${duration}`
-                      : `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}, about ${duration.replace('~', '')}`}
+                      ? `${questionCount} soru, ${duration}`
+                      : `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}, ${duration}`}
                   </p>
                 </div>
                 <p className="text-[14px] text-[#737373]">
                   {isTr
-                    ? '3–5 soru en iyisidir; uzun anketler yarım bırakılır.'
-                    : '3–5 questions work best; long surveys get abandoned.'}
+                    ? '3-5 soru en iyisidir, uzun anketler yarım bırakılır.'
+                    : '3-5 questions work best, long surveys get abandoned.'}
                 </p>
                 {attempted && validation.questionsError && (
                   <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
@@ -1109,27 +1094,15 @@ export default function SurveyEditorClient({
   );
 }
 
-// ── Business (read-only) ────────────────────────────────────────────────────
+// ── Action bar label ────────────────────────────────────────────────────────
 
-function BusinessLine({
-  locale,
-  name,
-  hint,
-}: {
-  locale: EditorLocale;
-  name: string;
-  /** Multi-business create: where to change the business. */
-  hint: string | null;
-}) {
+/** One word on phones (three controls share the bar), the full phrase from 640px. */
+function BarLabel({ short, full }: { short: string; full: string }) {
   return (
-    <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[13px] leading-[1.5] text-[#525252]">
-      <span>
-        {locale === 'tr' ? 'İşletme: ' : 'Business: '}
-        <strong className="font-medium text-pn-ink">{name}</strong>
-      </span>
-      {/* Own flex item: moves to the next line as one piece on narrow screens. */}
-      {hint && <span className="text-[#737373]">{hint}</span>}
-    </span>
+    <>
+      <span className="sm:hidden">{short}</span>
+      <span className="max-sm:hidden">{full}</span>
+    </>
   );
 }
 

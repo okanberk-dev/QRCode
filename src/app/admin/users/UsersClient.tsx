@@ -285,7 +285,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
       title: 'Yöneticiyi sil?',
       body: 'Bu yöneticinin erişimi geri alınamaz şekilde kapatılacak.',
       confirmLabel: 'Sil',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       variant: 'danger',
       onConfirm: () => doDelete(id),
     });

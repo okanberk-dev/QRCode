@@ -6,6 +6,7 @@
 // edilebilir biçimde durur.
 
 import { deriveAuditKind, type AuditKind } from '@/lib/audits/kind';
+import { sortCatalogRows } from './audit-ui';
 import { isScorableByDefinition } from '@/lib/audits/score';
 import {
   checkQuestionForSave,
@@ -83,7 +84,12 @@ export interface BuilderStarterTemplate {
   kind: AuditKind;
   locale: AuditLocale;
   itemCount: number;
+  /** Kartta gösterilen ilk maddeler (seçim içeriğe bakarak yapılsın). */
+  items: string[];
 }
+
+/** Şablon kartında gösterilen madde sayısı. */
+export const STARTER_PREVIEW_ITEMS = 3;
 
 // ─── İlk durum ──────────────────────────────────────────────────────────
 
@@ -138,6 +144,8 @@ export function buildInitialState(args: {
   mode: BuilderMode;
   fork?: BuilderForkSource | null;
   edit?: BuilderEditSource | null;
+  /** Arayüz dili: sıfırdan açılan denetimin dili (verilmezse Türkçe). */
+  uiLocale?: AuditLocale;
 }): BuilderInitialState {
   if (args.mode === 'edit' && args.edit) {
     const e = args.edit;
@@ -175,7 +183,7 @@ export function buildInitialState(args: {
   return {
     title: '',
     description: '',
-    locale: 'tr',
+    locale: args.uiLocale ?? 'tr',
     questions: [],
     passingScoreInput: '',
     sectorOverride: null,
@@ -484,18 +492,25 @@ export function resolveScoringMode(args: {
 
 // ─── Sihirbaz (3 adım) ──────────────────────────────────────────────────
 //
-// 0 · Başla   — tür (sıfırdan) ya da hazır şablon, ad, dil
-// 1 · Maddeler — sorular / maddeler
-// 2 · Yayınla — açıklama, geçme puanı, ek ayarlar, özet
+// 0 · Başla    — tek dokunuş: hazır şablon ya da boş liste / test. Doldurulacak
+//                alan yoktur, bu yüzden hatası da yoktur.
+// 1 · Maddeler — denetimin adı + maddeler
+// 2 · Yayınla  — açıklama, geçme puanı, dil, ek ayarlar, özet
+//
+// Düzenlemede yalnız 1 ve 2 vardır (başlangıç seçimi çoktan yapılmıştır).
 
 export type WizardStepIndex = 0 | 1 | 2;
 export const WIZARD_LAST_STEP: WizardStepIndex = 2;
+
+/** Bu modda adım çubuğunda görünen adımlar. */
+export function wizardStepsFor(mode: BuilderMode): readonly WizardStepIndex[] {
+  return mode === 'edit' ? [1, 2] : [0, 1, 2];
+}
 
 /** Hangi adımda düzeltilir? */
 export function stepForTarget(target: BuilderFocusTarget): WizardStepIndex {
   switch (target.kind) {
     case 'title':
-      return 0;
     case 'questions':
     case 'question':
       return 1;
@@ -512,8 +527,9 @@ export function firstErrorInStep(
   validation: BuilderValidation,
   step: WizardStepIndex,
 ): BuilderFocusTarget | null {
-  if (step === 0) return validation.titleError ? { kind: 'title' } : null;
+  if (step === 0) return null;
   if (step === 1) {
+    if (validation.titleError) return { kind: 'title' };
     if (validation.questionsError) return { kind: 'questions' };
     const key = Object.keys(validation.questionErrors)[0];
     return key ? { kind: 'question', clientKey: key } : null;
@@ -523,9 +539,13 @@ export function firstErrorInStep(
 
 /**
  * İlk adımda gösterilecek hazır şablonlar: denetim dilindeki, işletmenin
- * sektörüne uyanlar önce (sonra diğerleri), en çok `limit` tane.
+ * sektörüne uyanlar önce (sonra diğerleri), en çok `limit` tane. Grup içi sıra
+ * "Hazır şablonlar" sekmesiyle aynıdır (restoran / otel / klinikte kontrol
+ * listeleri önce, sonra ada göre).
  */
-export function pickStarterTemplates<T extends { sector: AuditSector; locale: AuditLocale; title: string }>(
+export function pickStarterTemplates<
+  T extends { sector: AuditSector; locale: AuditLocale; title: string; kind: AuditKind },
+>(
   templates: readonly T[],
   sector: AuditSector,
   locale: AuditLocale,
@@ -533,8 +553,7 @@ export function pickStarterTemplates<T extends { sector: AuditSector; locale: Au
 ): T[] {
   const inLocale = templates.filter((t) => t.locale === locale);
   const pool = inLocale.length > 0 ? inLocale : templates.slice();
-  const byTitle = (a: T, b: T) => a.title.localeCompare(b.title, locale === 'tr' ? 'tr' : 'en');
-  const mine = pool.filter((t) => t.sector === sector).sort(byTitle);
-  const rest = pool.filter((t) => t.sector !== sector).sort(byTitle);
-  return [...mine, ...rest].slice(0, limit);
+  const mine = pool.filter((t) => t.sector === sector);
+  const rest = pool.filter((t) => t.sector !== sector);
+  return [...sortCatalogRows(mine, sector), ...sortCatalogRows(rest, sector)].slice(0, limit);
 }

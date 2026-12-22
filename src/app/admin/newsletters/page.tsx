@@ -136,7 +136,7 @@ export default function AdminNewslettersPage() {
       title: 'Bülteni şimdi gönder?',
       body: 'Aylık bülteni aktif tüm abonelere şimdi göndereceksin. Bu işlem geri alınamaz.',
       confirmLabel: 'Gönder',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       onConfirm: doTriggerNewsletter,
     });
   };
@@ -165,7 +165,7 @@ export default function AdminNewslettersPage() {
       title: 'Aboneliği kalıcı sil?',
       body: `"${email}" aboneliğini KALICI olarak sileceksin. Bu işlem geri alınamaz. Yalnızca KVKK silme talepleri için kullan.`,
       confirmLabel: 'Kalıcı sil',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       variant: 'danger',
       onConfirm: () => doDeleteSubscriber(id, email),
     });

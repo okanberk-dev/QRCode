@@ -119,11 +119,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Vardiya başında ekip liderinin oda hazırlığını ve temizlik standartlarını işaretlemesi için.',
         },
         {
-          title: 'Check-out süreç değerlendirme',
+          title: 'Check-out süreci değerlendirmesi',
           body: 'Çıkış işlemindeki deneyimi resepsiyon temsilcisinin gözünden değerlendirmek için.',
         },
         {
-          title: 'Açık büfe kahvaltı servisi açılış quiz',
+          title: 'Açık büfe kahvaltı açılış testi',
           body: 'Kahvaltı servisi açılmadan önce gıda güvenliği ve sunum noktalarını gözden geçirmek için.',
         },
       ],
@@ -270,7 +270,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Reviews the checkout experience through the eyes of the reception agent.',
         },
         {
-          title: 'Buffet breakfast opening quiz',
+          title: 'Buffet breakfast opening test',
           body: 'Goes over food safety and presentation points before breakfast service opens.',
         },
       ],

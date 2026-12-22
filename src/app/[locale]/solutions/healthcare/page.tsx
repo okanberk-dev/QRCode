@@ -115,11 +115,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       ],
       audits: [
         {
-          title: 'Hemşire / asistan davranış quiz',
+          title: 'Hemşire ve asistan davranış testi',
           body: 'Yeni hemşire ve asistan adaylarına iletişim, hasta mahremiyeti ve acil durum soruları.',
         },
         {
-          title: 'Klinik karşılama deneyimi değerlendirme',
+          title: 'Klinik karşılama deneyimi değerlendirmesi',
           body: 'Ön büronun hastayı karşılama, bilgilendirme ve yönlendirme biçimini değerlendirmek için.',
         },
         {
@@ -271,7 +271,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       ],
       audits: [
         {
-          title: 'Nurse / assistant conduct quiz',
+          title: 'Nurse and assistant conduct test',
           body: 'Questions on communication, patient privacy and emergencies for new nurse and assistant candidates.',
         },
         {

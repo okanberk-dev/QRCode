@@ -76,6 +76,11 @@ describe('initial state', () => {
     assert.equal(s.passingScoreInput, '');
   });
 
+  it('blank create in the English panel starts in English', () => {
+    assert.equal(buildInitialState({ mode: 'create', uiLocale: 'en' }).locale, 'en');
+    assert.equal(buildInitialState({ mode: 'create', uiLocale: 'tr' }).locale, 'tr');
+  });
+
   it('fork keeps the source language, sector, category and pass mark; questions are all new', () => {
     const fork: BuilderForkSource = {
       title: 'Hijyen testi',

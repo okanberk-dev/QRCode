@@ -1160,6 +1160,7 @@ function StudioLoaded({
           onExpandAll={empty ? undefined : () => setAllCollapsed(false)}
           onShortcuts={finePointer ? () => setShortcutsOpen(true) : undefined}
           designDisabledReason={!menuEnabled ? copy.header.designLockedReason : isViewer ? copy.header.designViewerReason : null}
+          titleOnly={inSetup && !designOpen}
         />
 
         {/* Hidden while the design panel is docked (≥1024): the panel and its preview take the screen. */}

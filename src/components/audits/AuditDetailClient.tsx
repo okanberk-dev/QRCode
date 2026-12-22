@@ -237,7 +237,7 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
   const showShare = canWrite && !archived;
   const itemsMeta = [
     kindLabel(template.kind, locale),
-    itemsCount(template.questions.length, locale),
+    itemsCount(template.questions.length, locale, template.kind),
     template.passingScore != null
       ? isTr
         ? `geçme puanı ${template.passingScore}`

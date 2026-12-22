@@ -122,7 +122,7 @@ export const SURVEY_TEMPLATES: readonly SurveyTemplate[] = [
     id: 'satisfaction-plus',
     sector: 'all',
     icon: 'Smile',
-    title: { tr: 'Memnuniyet + görüş', en: 'Satisfaction + comments' },
+    title: { tr: 'Memnuniyet ve görüş', en: 'Satisfaction and comments' },
     description: {
       tr: 'Genel puan, öne çıkan konu ve serbest görüş.',
       en: 'Overall rating, what mattered most and a free comment.',

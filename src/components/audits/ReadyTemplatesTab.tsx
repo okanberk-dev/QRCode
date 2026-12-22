@@ -263,7 +263,7 @@ export default function ReadyTemplatesTab({
           <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-[#525252]">{c.description}</p>
         )}
         <p className="mb-4 mt-2 text-[13px] text-[#737373]">
-          {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale)}
+          {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale, c.kind)}
         </p>
         <div className="mt-auto flex flex-wrap gap-2">
           {canWrite && (

@@ -409,6 +409,9 @@ export const WIZARD_NEXT_CLASS =
  * gutter), a floating white bar from 640px. `float`: a floating white bar at
  * every width (inside a card). `modal`: pinned to the bottom of a Modal body
  * (px-6 / sm:px-7). `inline`: a plain row at the end of a card.
+ *
+ * `page` and `float` replace the phone tab bar while they are shown (pano.css
+ * `[data-wizard-bar]`), so a wizard inside a hidden tab must sit under `hidden`.
  */
 export function WizardFooter({
   children,
@@ -431,7 +434,9 @@ export function WizardFooter({
         ? 'mt-6 border-t border-pn-line pt-4'
         : 'sticky bottom-0 z-30 -mx-4 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:bottom-3 sm:mx-0 sm:rounded-[28px] sm:border-0 sm:p-2 sm:shadow-[0_14px_36px_-16px_rgba(17,17,16,0.28)]';
   return (
-    <div className={`${shell} ${className}`}>
+    // `data-wizard-bar`: on phones the panel's tab bar steps aside while this bar is on
+    // screen (pano.css); it used to cover the buttons.
+    <div data-wizard-bar={variant === 'page' || variant === 'float' ? '' : undefined} className={`${shell} ${className}`}>
       {top && <div className={`mb-2.5 sm:mb-2 ${variant === 'float' ? 'px-2 pt-1' : 'sm:px-2 sm:pt-1'}`}>{top}</div>}
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">{children}</div>
     </div>
@@ -478,6 +483,7 @@ export function WizardFooterSkeleton({ buttons = 2 }: { buttons?: number }) {
   return (
     <div
       aria-hidden="true"
+      data-wizard-bar=""
       className="-mx-4 flex items-center gap-2 border-t border-pn-line bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:mx-0 sm:rounded-[28px] sm:border-0 sm:p-2"
     >
       <div className="h-11 flex-1 rounded-full bg-pn-line sm:w-28 sm:flex-none" />

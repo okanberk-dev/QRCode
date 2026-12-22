@@ -17,6 +17,7 @@ import { MENU_TOUCH, afterMenuCloses } from '../menu-ui';
 export function StudioHeader({
   restaurantName, canDesign, canShare, designActive, onOpenDesign, onOpenShare, analyticsHref, fullPreview,
   onSortCategories, onPasteList, onPhotoImport, onCollapseAll, onExpandAll, onShortcuts, designDisabledReason, organiseDisabled = false,
+  titleOnly = false,
 }: {
   restaurantName: string;
   canDesign: boolean;
@@ -36,6 +37,8 @@ export function StudioHeader({
   designDisabledReason?: string | null;
   /** Read-only: "Kategorileri sırala" / "Liste yapıştır" stay listed but disabled. */
   organiseDisabled?: boolean;
+  /** Setting up an empty menu: nothing to design, share or organise yet, so the title stands alone. */
+  titleOnly?: boolean;
 }) {
   const copy = useMenuCopy();
   const router = useRouter();
@@ -50,7 +53,7 @@ export function StudioHeader({
         className="!mb-0"
         title={copy.header.title}
         description={<span className="font-medium text-pn-ink">{restaurantName}</span>}
-        actions={
+        actions={titleOnly ? undefined : (
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <button
               id="menu-design-toggle"
@@ -151,7 +154,7 @@ export function StudioHeader({
               )}
             </PulseMenu>
           </div>
-        }
+        )}
       />
     </div>
   );

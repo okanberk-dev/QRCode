@@ -126,7 +126,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Resepsiyonun her hafta randevu kayıtlarını ve gecikmeleri gözden geçirmesi için.',
         },
         {
-          title: 'Usta beceri öz-değerlendirme',
+          title: 'Usta beceri öz değerlendirmesi',
           body: 'Kuaför ve uzmanların kendilerini değerlendirip yöneticiyle birlikte gelişim planı yapması için.',
         },
       ],

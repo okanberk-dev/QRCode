@@ -126,11 +126,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'Yüksek değerli ürünlerin sayımı ve sistem stoğuyla çıkan farkların takibi için.',
         },
         {
-          title: 'Perakende kasiyer adayı quiz',
+          title: 'Kasiyer adayı testi',
           body: 'Kasiyer adaylarına iade kuralları, nakit güvenliği ve vardiya kapanışı üzerine sorular.',
         },
         {
-          title: 'Müşteri itirazı senaryo değerlendirme',
+          title: 'Müşteri itirazı senaryo testi',
           body: 'Saha personeli için iade, ürün kusuru ve fiyat itirazı senaryoları.',
         },
       ],
@@ -282,7 +282,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body: 'To count high-value products and follow up on differences from system stock.',
         },
         {
-          title: 'Retail cashier candidate quiz',
+          title: 'Cashier candidate test',
           body: 'Questions for cashier candidates on return rules, cash security and closing a shift.',
         },
         {

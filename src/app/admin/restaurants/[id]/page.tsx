@@ -488,7 +488,7 @@ export default function RestaurantDetailPage() {
       title: 'Tasarımı sıfırla?',
       body: 'Menü varsayılan tasarıma ve ayarlarına döner, slogan silinir. Renk, logo ve kapak değişmez.',
       confirmLabel: 'Tasarımı sıfırla',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       onConfirm: () => saveMenuTheme({ menuDesign: null }),
     });
   };
@@ -500,7 +500,7 @@ export default function RestaurantDetailPage() {
       title: 'İşletmeyi kalıcı olarak sil?',
       body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü ve analitik verileri de silinir.',
       confirmLabel: 'Kalıcı sil',
-      cancelLabel: 'İptal',
+      cancelLabel: 'Vazgeç',
       variant: 'danger',
       onConfirm: doDelete,
     });

@@ -14,7 +14,7 @@
 //                   kapalı (metin, açıklama, zorunluluk açık).
 
 import { useId, useMemo, useRef, useState } from 'react';
-import { Lock, Plus, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, Lock, Plus, Save, Trash2 } from 'lucide-react';
 import { AlertBanner, APSwitch, Field, Modal, PulseSelect } from '@/components/ui';
 import { AUDIT_QUESTION_TYPES, type AuditQuestionType } from '@/lib/audits/types';
 import { AuditQuestionSchema, type AuditQuestionDraft } from '@/lib/audits/wizard-state';
@@ -213,7 +213,7 @@ function AuditQuestionEditorBody({
         })),
         locale,
       );
-      setError(friendly.join(' • ') || (isTr ? 'Doğrulama hatası' : 'Validation error'));
+      setError(friendly.join(' ') || (isTr ? 'Bu madde kaydedilemedi. Alanları kontrol edin.' : 'This item could not be saved. Check the fields.'));
       return;
     }
     // Çağıranın alanları (id, persistedId, …) korunur; temizlenen alanlar üstüne yazılır.
@@ -233,10 +233,23 @@ function AuditQuestionEditorBody({
         ? 'Soru metni'
         : 'Question text';
 
+  const dialogTitle =
+    kind === 'checklist'
+      ? draft
+        ? isTr
+          ? 'Maddeyi düzenle'
+          : 'Edit item'
+        : isTr
+          ? 'Madde ekle'
+          : 'Add item'
+      : draft
+        ? t.audits_question_edit
+        : t.audits_question_add;
+
   return (
     <Modal
       onClose={onClose}
-      title={draft ? t.audits_question_edit : t.audits_question_add}
+      title={dialogTitle}
       size={640}
     >
       <div className="space-y-3">
@@ -348,7 +361,7 @@ function AuditQuestionEditorBody({
                 disabled={locked}
                 onChange={(v) => setQ({ ...q, correctAnswer: v ? v : null })}
                 options={[
-                  { value: '', label: '—' },
+                  { value: '', label: isTr ? 'Seçilmedi' : 'Not set' },
                   ...effectiveOptions.map((opt) => ({ value: opt, label: opt })),
                 ]}
               />
@@ -390,7 +403,7 @@ function AuditQuestionEditorBody({
             label={correctLabel}
             hint={
               isTr
-                ? 'Yazarsanız cevap tam bunu içermeli (büyük/küçük harf fark etmez). Boş bırakırsanız bu soru puana katılmaz.'
+                ? 'Yazarsanız cevap birebir bu olmalı (büyük/küçük harf fark etmez). Boş bırakırsanız bu soru puana katılmaz.'
                 : "If set, the answer must match exactly (case doesn't matter). Leave empty and this question isn't scored."
             }
           >
@@ -403,22 +416,24 @@ function AuditQuestionEditorBody({
           </Field>
         )}
 
-        <Field label={t.audits_question_required}>
-          <APSwitch
-            checked={q.isRequired}
-            onChange={(v) => setQ({ ...q, isRequired: v })}
-            ariaLabel={t.audits_question_required}
-          />
-        </Field>
+        <APSwitch
+          className="rounded-[16px] bg-pn-canvas px-4 py-3"
+          checked={q.isRequired}
+          onChange={(v) => setQ({ ...q, isRequired: v })}
+          label={t.audits_question_required}
+          sublabel={isTr ? 'Kapatırsanız boş bırakılarak da gönderilebilir.' : 'When off, the form can be sent without an answer.'}
+        />
 
-        <details className="group rounded-[20px] border border-pn-line bg-pn-canvas px-3">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[13px] font-medium text-pn-ink sm:min-h-[36px] [&::-webkit-details-marker]:hidden">
+        <details className="group rounded-[16px] bg-pn-canvas px-4">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[16px] text-[14px] font-medium text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
             {isTr ? 'Daha fazla ayar' : 'More options'}
-            <span aria-hidden="true" className="text-[#737373] transition-transform group-open:rotate-180">
-              ▾
-            </span>
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className="text-[#737373] transition-transform group-open:rotate-180"
+            />
           </summary>
-          <div className="pb-3">
+          <div className="pb-4">
             <Field
               label={isTr ? 'Puandaki ağırlığı (1-10)' : 'Weight in score (1-10)'}
               hint={

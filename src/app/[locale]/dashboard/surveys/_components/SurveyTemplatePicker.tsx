@@ -129,7 +129,7 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
           {isTr ? `${sectorLabel} için önerilenler` : `Recommended for ${sectorLabel}`}
         </h2>
 
-        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {recommended.map((template) => (
             <li key={template.id}>
               <TemplateCard template={template} locale={locale} onPick={onPick} />
@@ -170,7 +170,7 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
               className="text-[#737373] transition-transform group-open/more:rotate-180"
             />
           </summary>
-          <ul className="grid gap-2.5 border-t border-pn-line p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2.5 border-t border-pn-line p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
             {others.map((template) => (
               <li key={template.id}>
                 <TemplateCard template={template} locale={locale} onPick={onPick} inset />

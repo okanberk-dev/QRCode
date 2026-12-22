@@ -1350,6 +1350,18 @@
   :root:has(.pn-bottomnav) #panel-main-content {
     padding-bottom: calc(var(--dash-bottom-nav-h) + 12px);
   }
+  /* A wizard brings its own action bar to the bottom of the screen; the tab
+   * bar steps aside for it (it covered "İleri" / "Yayınla"). Leaving stays one
+   * tap away: the top bar's menu and the breadcrumb. */
+  :root:has([data-wizard-bar]:not([hidden] *)) {
+    --dash-bottom-nav-h: env(safe-area-inset-bottom, 0px);
+  }
+  :root:has([data-wizard-bar]:not([hidden] *)) #panel-main-content {
+    padding-bottom: 0;
+  }
+  :root:has([data-wizard-bar]:not([hidden] *)) .pn-bottomnav {
+    display: none;
+  }
   .pn-bottomnav {
     position: fixed;
     left: 12px;

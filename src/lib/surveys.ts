@@ -199,17 +199,17 @@ export function estimateSurveySeconds(questionCount: number): number {
 }
 
 /**
- * Coarse, honest wording: `~20 sn`, `~45 sn`, `~1 dk`, then whole minutes.
- * The public intro, the editor summary and the template cards all use this, so
- * an owner never sees "~39 sn" while the customer reads "~45 sn".
+ * Coarse, honest wording: "yaklaşık 20 sn", "yaklaşık 45 sn", "yaklaşık 1 dk",
+ * then whole minutes. The public intro, the editor summary and the template
+ * cards all use this, so an owner never sees another number than the customer.
  */
 export function formatSurveyDuration(seconds: number, locale: 'tr' | 'en'): string {
   const tr = locale === 'tr';
-  if (seconds < 30) return tr ? '~20 sn' : '~20 sec';
-  if (seconds < 60) return tr ? '~45 sn' : '~45 sec';
-  if (seconds < 90) return tr ? '~1 dk' : '~1 min';
+  if (seconds < 30) return tr ? 'yaklaşık 20 sn' : 'about 20 sec';
+  if (seconds < 60) return tr ? 'yaklaşık 45 sn' : 'about 45 sec';
+  if (seconds < 90) return tr ? 'yaklaşık 1 dk' : 'about 1 min';
   const minutes = Math.round(seconds / 60);
-  return tr ? `~${minutes} dk` : `~${minutes} min`;
+  return tr ? `yaklaşık ${minutes} dk` : `about ${minutes} min`;
 }
 
 // ── Public link ─────────────────────────────────────────────────────────────

@@ -163,16 +163,6 @@ export default function LoyaltyClient({
         />
       ) : !data.program ? (
         data.access.manage ? (
-          <>
-          {data.chainOptions.length > 0 && (
-            <JoinChainCard
-              locale={locale}
-              restaurantId={data.restaurantId}
-              restaurantName={restaurant?.name ?? ''}
-              options={data.chainOptions}
-              onJoined={refreshStats}
-            />
-          )}
           <ProgramEditor
             key={`wizard-${activeId}`}
             locale={locale}
@@ -182,8 +172,18 @@ export default function LoyaltyClient({
             initialDraft={wizardDraft}
             canManage
             onSaved={onSaved}
+            intro={
+              data.chainOptions.length > 0 ? (
+                <JoinChainCard
+                  locale={locale}
+                  restaurantId={data.restaurantId}
+                  restaurantName={restaurant?.name ?? ''}
+                  options={data.chainOptions}
+                  onJoined={refreshStats}
+                />
+              ) : undefined
+            }
           />
-          </>
         ) : (
           <EmptyState
             icon={<Gift size={22} />}

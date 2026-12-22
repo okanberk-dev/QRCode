@@ -69,7 +69,7 @@ export default function TemplatePreviewModal({
         {[
           kindLabel(template.kind, locale),
           t[`audits_sector_${template.sector}` as 'audits_sector_food'],
-          itemsCount(total, locale),
+          itemsCount(total, locale, template.kind),
         ].join(', ')}
       </p>
       {template.description && (

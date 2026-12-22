@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useState, useCallback } from "react";
-import { AlertTriangle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Modal } from "./Modal";
 
 interface ConfirmDialogProps {
@@ -10,7 +10,7 @@ interface ConfirmDialogProps {
   body?: ReactNode;
   confirmLabel?: ReactNode;
   cancelLabel?: ReactNode;
-  /** Variant: 'danger' shows red CTA, 'default' shows graphite. */
+  /** 'danger': red button for something that can't be undone; 'default': black. */
   variant?: "default" | "danger";
   loading?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -19,15 +19,15 @@ interface ConfirmDialogProps {
 
 /**
  * Tek-tip onay modali. Yerli `confirm()` çağrılarının yerine kullanılır —
- * tasarım sistemi ile tutarlı (Modal primitive + bz-btn-primary/danger).
+ * başlık soruyu, düğme işin adını söyler ("Sil", "Ayrıl"); süs ikonu yok.
  *
  * Kullanım:
  *   const [confirm, setConfirm] = useState(false);
  *   ...
  *   <ConfirmDialog
  *     open={confirm}
- *     title="Bu işlemi onaylıyor musun?"
- *     body="Bu eylem geri alınamaz."
+ *     title="Kod silinsin mi?"
+ *     body="Basılmış kopyalar da çalışmaz."
  *     variant="danger"
  *     onConfirm={async () => { await doDelete(); setConfirm(false); }}
  *     onCancel={() => setConfirm(false)}
@@ -38,7 +38,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel = "Onayla",
-  cancelLabel = "İptal",
+  cancelLabel = "Vazgeç",
   variant = "default",
   loading = false,
   onConfirm,
@@ -47,38 +47,14 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <Modal
-      onClose={onCancel}
-      size={420}
-      ariaLabel={typeof title === "string" ? title : undefined}
-    >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3">
-          {variant === "danger" && (
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: "#FEE2E2", color: "#991B1B" }}
-            >
-              <AlertTriangle size={18} strokeWidth={2} />
-            </span>
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="bz-h-tight" style={{ fontSize: 16 }}>
-              {title}
-            </div>
-            {body && (
-              <p className="mt-2 text-[13px] text-[#525252] leading-[1.5]">
-                {body}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-1">
+    <Modal onClose={onCancel} size={440} title={title} ariaLabel={typeof title === "string" ? title : undefined}>
+      <div className="flex flex-col gap-5">
+        {body && <div className="text-[14px] leading-[1.55] text-[#525252]">{body}</div>}
+        {/* Phones: two equal, thumb-sized buttons; from 640px a quiet row on the right. */}
+        <div className="flex gap-2 sm:justify-end">
           <button
             type="button"
-            className="bz-btn-ghost"
+            className="bz-btn min-h-11 max-sm:flex-1 max-sm:justify-center"
             onClick={onCancel}
             disabled={loading}
           >
@@ -90,18 +66,15 @@ export function ConfirmDialog({
               void onConfirm();
             }}
             disabled={loading}
+            aria-busy={loading || undefined}
             className={
               variant === "danger"
-                ? "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-white transition-colors disabled:opacity-50"
-                : "bz-btn-primary"
-            }
-            style={
-              variant === "danger"
-                ? { background: "#DC2626" }
-                : undefined
+                ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D92D20] px-5 text-[14px] font-medium text-white transition-[background-color,transform] duration-200 hover:bg-[#B42318] active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:flex-1"
+                : "bz-btn-primary min-h-11 max-sm:flex-1 max-sm:justify-center"
             }
           >
-            {loading ? "..." : confirmLabel}
+            {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+            {confirmLabel}
           </button>
         </div>
       </div>
@@ -125,6 +98,10 @@ export function useConfirmDialog() {
     | null
   >(null);
 
+  // The dialog stays open (button spinning, second click ignored) until the action settles;
+  // it closes only when the action succeeded.
+  const [busy, setBusy] = useState(false);
+
   const askConfirm = useCallback(
     (opts: Omit<ConfirmDialogProps, "open" | "onCancel"> & { onCancel?: () => void }) => {
       setState(opts);
@@ -138,9 +115,16 @@ export function useConfirmDialog() {
     <ConfirmDialog
       open
       {...state}
+      loading={busy}
       onConfirm={async () => {
-        await state.onConfirm();
-        setState(null);
+        if (busy) return;
+        setBusy(true);
+        try {
+          await state.onConfirm();
+          setState(null);
+        } finally {
+          setBusy(false);
+        }
       }}
       onCancel={() => {
         state.onCancel?.();

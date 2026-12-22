@@ -763,7 +763,7 @@ function AuditRow({
       ? `son yanıt ${stamp.charAt(0).toLocaleLowerCase('tr-TR')}${stamp.slice(1)}`
       : `last response ${stamp.charAt(0).toLowerCase()}${stamp.slice(1)}`
     : null;
-  const meta = [kindLabel(row.kind, locale), itemsCount(row._count.questions, locale), last]
+  const meta = [kindLabel(row.kind, locale), itemsCount(row._count.questions, locale, row.kind), last]
     .filter(Boolean)
     .join(', ');
 

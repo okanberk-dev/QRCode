@@ -749,8 +749,8 @@ function IntroScreen({
   compact?: boolean;
 }) {
   const dark = true; // design default
-  // The same function the editor and the template cards use, so the owner
-  // never reads "~39 sn" while the customer reads "~45 sn".
+  // The same function the editor and the template cards use, so the owner and
+  // the customer always read the same number.
   const minutes = formatSurveyDuration(estimateSurveySeconds(survey.questions.length), 'tr');
 
   const previewSteps = survey.questions.slice(0, 4);
@@ -847,7 +847,7 @@ function IntroScreen({
             className="bz-survey-eyebrow mb-3"
             style={{ color: 'rgba(255,255,255,0.85)' }}
           >
-            {eyebrow} · {minutes}
+            {eyebrow}, {minutes}
           </div>
           <h1
             className="bz-survey-head"

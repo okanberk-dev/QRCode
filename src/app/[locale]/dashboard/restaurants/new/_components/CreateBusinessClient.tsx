@@ -1004,7 +1004,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
             </button>
           ) : (
             <Link href={`/${locale}/dashboard/restaurants`} className={`${WIZARD_BACK_CLASS} sm:mr-auto`}>
-              {isTr ? 'İptal' : 'Cancel'}
+              {isTr ? 'Vazgeç' : 'Cancel'}
             </Link>
           )}
           {createStep < 2 ? (
@@ -1013,7 +1013,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
               disabled={createStep === 0 && !canContinueIdentity}
               className={WIZARD_NEXT_CLASS}
             >
-              {isTr ? 'Devam' : 'Continue'}
+              {isTr ? 'İleri' : 'Next'}
               <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (

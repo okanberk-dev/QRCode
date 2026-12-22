@@ -428,7 +428,7 @@ export default function AdminApiPage() {
               onClick={() => setShowKey(false)}
               className="bz-btn"
             >
-              {isTr ? 'İptal' : 'Cancel'}
+              {isTr ? 'Vazgeç' : 'Cancel'}
             </button>
             <button
               onClick={onCreate}

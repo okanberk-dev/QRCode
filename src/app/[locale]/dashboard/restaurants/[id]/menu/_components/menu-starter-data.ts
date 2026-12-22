@@ -25,7 +25,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'cafe',
     tr: {
-      label: 'Cafe',
+      label: 'Kafe',
       hint: 'Kahve, çay, tatlı',
       categories: ['Kahveler', 'Sıcak İçecekler', 'Soğuk İçecekler', 'Atıştırmalıklar', 'Tatlılar', 'Kahvaltı'],
     },
@@ -38,7 +38,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'fastfood',
     tr: {
-      label: 'Fast Food',
+      label: 'Fast food',
       hint: 'Burger, pizza, döner',
       categories: ['Burgerler', 'Pizzalar', 'Tavuk', 'Wraplar', 'Yan Ürünler', 'İçecekler'],
     },
@@ -52,12 +52,12 @@ export const STARTER_PRESETS: StarterPreset[] = [
     id: 'bakery',
     tr: {
       label: 'Pastane',
-      hint: 'Hamur işi & tatlı',
+      hint: 'Hamur işi ve tatlı',
       categories: ['Pastalar', 'Kurabiyeler', 'Tuzlular', 'Ekmek', 'Sıcak İçecekler', 'Soğuk İçecekler'],
     },
     en: {
       label: 'Bakery',
-      hint: 'Pastry & dessert',
+      hint: 'Pastry and dessert',
       categories: ['Cakes', 'Cookies', 'Savory', 'Bread', 'Hot Drinks', 'Cold Drinks'],
     },
   },
@@ -65,19 +65,19 @@ export const STARTER_PRESETS: StarterPreset[] = [
     id: 'bar',
     tr: {
       label: 'Bar',
-      hint: 'Kokteyl & meze',
+      hint: 'Kokteyl ve meze',
       categories: ['Kokteyller', 'Şaraplar', 'Biralar', 'Mezeler', 'Atıştırmalıklar', 'Alkolsüzler'],
     },
     en: {
       label: 'Bar',
-      hint: 'Cocktails & snacks',
+      hint: 'Cocktails and snacks',
       categories: ['Cocktails', 'Wines', 'Beers', 'Mezze', 'Snacks', 'Soft Drinks'],
     },
   },
   {
     id: 'hotel',
     tr: {
-      label: 'Otel Oda Servisi',
+      label: 'Otel oda servisi',
       hint: '24 saat oda menüsü',
       categories: ['Kahvaltı', 'Sandviçler', 'Ana Yemekler', 'Tatlılar', 'İçecekler', 'Gece Menüsü'],
     },
@@ -90,7 +90,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'winebar',
     tr: {
-      label: 'Şarap Bar',
+      label: 'Şarap barı',
       hint: 'Şarap, peynir, kuru meze',
       categories: ['Beyaz Şaraplar', 'Kırmızı Şaraplar', 'Köpüklü', 'Peynir Tabağı', 'Şarküteri', 'Bar Atıştırmalıkları'],
     },
@@ -103,7 +103,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
   {
     id: 'foodtruck',
     tr: {
-      label: 'Food Truck',
+      label: 'Food truck',
       hint: 'Mobil servis, kısa menü',
       categories: ['İmza Tabaklar', 'Tacolar / Wraplar', 'Patates Çeşitleri', 'Soslar', 'İçecekler'],
     },
@@ -117,12 +117,12 @@ export const STARTER_PRESETS: StarterPreset[] = [
     id: 'catering',
     tr: {
       label: 'Catering',
-      hint: 'Etkinlik & toplu sipariş',
+      hint: 'Etkinlik ve toplu sipariş',
       categories: ['Açık Büfe', 'Soğuk Tabaklar', 'Sıcak Tabaklar', 'Kanepeler', 'Tatlı Standı', 'Servis İçecekleri'],
     },
     en: {
       label: 'Catering',
-      hint: 'Events & bulk orders',
+      hint: 'Events and bulk orders',
       categories: ['Buffet', 'Cold Plates', 'Hot Plates', 'Canapés', 'Dessert Station', 'Drink Service'],
     },
   },

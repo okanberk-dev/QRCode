@@ -1,8 +1,8 @@
 'use client';
 
 // Loyalty program setup (wizard, 3 steps) and editing (one page) — §60.
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Coffee, Loader2, Plus, Scissors, Send, Sparkles, Stamp, Store, Trash2, UtensilsCrossed, Croissant, Coins } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Coffee, Croissant, Loader2, Plus, Scissors, Send, Sparkles, Store, Trash2, UtensilsCrossed } from 'lucide-react';
 import { AlertBanner, APSwitch, Field, PulseSelect } from '@/components/ui';
 import {
   WIZARD_BACK_CLASS,
@@ -39,7 +39,16 @@ const TEMPLATE_ICON: Record<LoyaltyTemplate['key'], typeof Coffee> = {
   general: Store,
 };
 
-const SWATCHES = ['#0A0A0A', '#1F3A2E', '#7A1F2B', '#1E3A8A', '#6B21A8', '#C2410C', '#C6F24E', '#F5E6C8'];
+const SWATCHES: ReadonlyArray<{ value: string; name: { tr: string; en: string } }> = [
+  { value: '#0A0A0A', name: { tr: 'Siyah', en: 'Black' } },
+  { value: '#1F3A2E', name: { tr: 'Koyu yeşil', en: 'Dark green' } },
+  { value: '#7A1F2B', name: { tr: 'Bordo', en: 'Burgundy' } },
+  { value: '#1E3A8A', name: { tr: 'Lacivert', en: 'Navy' } },
+  { value: '#6B21A8', name: { tr: 'Mor', en: 'Purple' } },
+  { value: '#C2410C', name: { tr: 'Kiremit', en: 'Terracotta' } },
+  { value: '#C6F24E', name: { tr: 'Lime', en: 'Lime' } },
+  { value: '#F5E6C8', name: { tr: 'Krem', en: 'Cream' } },
+];
 
 export function draftFromTemplate(key: LoyaltyTemplate['key'], locale: 'tr' | 'en'): ProgramDraft {
   const t = LOYALTY_TEMPLATES.find((x) => x.key === key) ?? LOYALTY_TEMPLATES[LOYALTY_TEMPLATES.length - 1];
@@ -110,6 +119,8 @@ interface Props {
   kindLocked?: boolean;
   canManage: boolean;
   onSaved: (program: ProgramDto, stats: StatsDto) => void;
+  /** Wizard only: an alternative to the whole setup (join an existing card), shown on the first step. */
+  intro?: ReactNode;
 }
 
 export default function ProgramEditor({
@@ -121,6 +132,7 @@ export default function ProgramEditor({
   kindLocked = false,
   canManage,
   onSaved,
+  intro,
 }: Props) {
   const tr = locale === 'tr';
   const [draft, setDraft] = useState<ProgramDraft>(initialDraft);
@@ -130,6 +142,8 @@ export default function ProgramEditor({
   const [notice, setNotice] = useState<string | null>(null);
   const set = <K extends keyof ProgramDraft>(key: K, value: ProgramDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const stampMax = draft.kind === 'stamps';
+  /** "damga" / "puan": the words follow the card that is being set up. */
+  const unit = stampMax ? (tr ? 'damga' : 'stamps') : tr ? 'puan' : 'points';
 
   const stepProblem = (index: number): string | null => {
     if (index === 1) {
@@ -195,7 +209,7 @@ export default function ProgramEditor({
   // ── sections ──────────────────────────────────────────────────────────
 
   const templatePicker = (
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-2 sm:grid-cols-2">
       {LOYALTY_TEMPLATES.map((t) => {
         const Icon = TEMPLATE_ICON[t.key];
         const active = draft.template === t.key;
@@ -208,13 +222,8 @@ export default function ProgramEditor({
             layout="row-start"
             icon={<Icon size={17} strokeWidth={1.8} />}
             title={t.label[locale]}
-            description={t.hint[locale]}
-          >
-            <span className="mt-2 inline-flex h-6 items-center gap-1 rounded-full bg-white px-2.5 text-[12px] font-medium text-[#525252] max-sm:bg-[#F6F6F6]">
-              {t.kind === 'stamps' ? <Stamp size={12} aria-hidden="true" /> : <Coins size={12} aria-hidden="true" />}
-              {t.kind === 'stamps' ? (tr ? 'Damga kartı' : 'Stamp card') : tr ? 'Puan kartı' : 'Points card'}
-            </span>
-          </WizardChoice>
+            description={`${t.kind === 'stamps' ? (tr ? 'Damga kartı' : 'Stamp card') : tr ? 'Puan kartı' : 'Points card'}: ${t.hint[locale]}`}
+          />
         );
       })}
     </div>
@@ -250,6 +259,31 @@ export default function ProgramEditor({
     </Field>
   );
 
+  const colorField = (
+    <Field label={tr ? 'Kart rengi' : 'Card colour'}>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr ? 'Kart rengi' : 'Card colour'}>
+        {SWATCHES.map((c) => {
+          const on = (draft.accentColor ?? '#0A0A0A') === c.value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={c.name[locale]}
+              title={c.name[locale]}
+              onClick={() => set('accentColor', c.value === '#0A0A0A' ? null : c.value)}
+              className={`h-11 w-11 rounded-full border-[3px] transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:h-9 sm:w-9 ${
+                on ? 'border-white shadow-[0_0_0_2px_var(--color-pn-accent)] max-sm:border-[#F6F6F6]' : 'border-transparent shadow-[inset_0_0_0_1px_rgba(17,17,16,0.12)]'
+              }`}
+              style={{ background: c.value, backgroundClip: 'padding-box' }}
+            />
+          );
+        })}
+      </div>
+    </Field>
+  );
+
   const rulesSection = (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -266,39 +300,37 @@ export default function ProgramEditor({
         {kindSwitch}
       </div>
 
+      {colorField}
+
       {draft.kind === 'points' && (
         <div className="rounded-[18px] bg-pn-canvas p-4">
           <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Puan nasıl kazanılır?' : 'How points are earned'}</p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <Field label={tr ? 'Her ziyarette' : 'Every visit'}>
-              <NumberInput value={draft.pointsPerVisit} min={0} max={L.pointsPerVisitMax} onChange={(n) => set('pointsPerVisit', n)} suffix={tr ? 'puan' : 'points'} ariaLabel={tr ? 'Ziyaret başına puan' : 'Points per visit'} />
-            </Field>
-            <Field label={tr ? 'Harcamaya göre (isteğe bağlı)' : 'By spend (optional)'}>
-              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#737373]">
-                <span>{tr ? 'Her' : 'Every'}</span>
-                <NumberInput value={draft.spendStep} min={0} max={L.spendStepMax} onChange={(n) => set('spendStep', n)} suffix="TL" ariaLabel={tr ? 'Harcama adımı (TL)' : 'Spend step (TL)'} />
-                <span>{tr ? 'harcamaya' : 'earns'}</span>
-                <NumberInput value={draft.pointsPerSpend} min={0} max={L.pointsPerSpendMax} onChange={(n) => set('pointsPerSpend', n)} suffix={tr ? 'puan' : 'points'} ariaLabel={tr ? 'Harcama başına puan' : 'Points per spend step'} />
-              </div>
-            </Field>
+          <p className="mt-0.5 text-[13px] text-[#737373]">
+            {tr ? 'Birini ya da ikisini kullanın; kullanmadığınıza 0 yazın.' : 'Use one or both; write 0 for the one you skip.'}
+          </p>
+          {/* Two sentences with the numbers inside them: the rule reads as it will be applied. */}
+          <div className="mt-3 space-y-2.5 text-[14px] text-pn-ink">
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{tr ? 'Her ziyarette' : 'Every visit earns'}</span>
+              <NumberInput value={draft.pointsPerVisit} min={0} max={L.pointsPerVisitMax} onChange={(n) => set('pointsPerVisit', n)} ariaLabel={tr ? 'Ziyaret başına puan' : 'Points per visit'} />
+              <span>{tr ? 'puan' : 'points'}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span>{tr ? 'Her' : 'Every'}</span>
+              <NumberInput value={draft.spendStep} min={0} max={L.spendStepMax} onChange={(n) => set('spendStep', n)} ariaLabel={tr ? 'Harcama adımı (TL)' : 'Spend step (TL)'} />
+              <span>{tr ? 'TL harcamaya' : 'TL spent earns'}</span>
+              <NumberInput value={draft.pointsPerSpend} min={0} max={L.pointsPerSpendMax} onChange={(n) => set('pointsPerSpend', n)} ariaLabel={tr ? 'Harcama başına puan' : 'Points per spend step'} />
+              <span>{tr ? 'puan' : 'points'}</span>
+            </div>
           </div>
-          <p className="mt-3 text-[13px] text-[#737373]">{earnRuleLine(draft, locale)}</p>
         </div>
       )}
 
       <div>
-        <div className="flex items-center justify-between">
-          <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Ödüller' : 'Rewards'}</p>
-          <span className="text-[12px] text-[#737373]">
-            {draft.kind === 'stamps'
-              ? tr
-                ? 'Ödül kaç damgada verilir?'
-                : 'How many stamps for the reward?'
-              : tr
-                ? 'Ödül kaç puan?'
-                : 'How many points for the reward?'}
-          </span>
-        </div>
+        <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Ödüller' : 'Rewards'}</p>
+        <p className="mt-0.5 text-[13px] text-[#737373]">
+          {tr ? `Ödülün adını ve kaç ${unit} istediğini yazın.` : `Name the reward and how many ${unit} it takes.`}
+        </p>
         <ul className="mt-2 space-y-2">
           {draft.rewards.map((r, i) => (
             <li key={r.id ?? `new-${i}`} className="flex flex-col gap-2 rounded-[16px] bg-pn-canvas p-2.5 sm:flex-row sm:items-center">
@@ -316,7 +348,7 @@ export default function ProgramEditor({
                   min={1}
                   max={stampMax ? L.stampCostMax : L.pointCostMax}
                   onChange={(n) => set('rewards', draft.rewards.map((x, j) => (j === i ? { ...x, cost: n } : x)))}
-                  suffix={stampMax ? (tr ? 'damga' : 'stamps') : tr ? 'puan' : 'points'}
+                  suffix={unit}
                   ariaLabel={tr ? `${i + 1}. ödülün bedeli` : `Reward ${i + 1} cost`}
                 />
                 <APSwitch
@@ -352,19 +384,19 @@ export default function ProgramEditor({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label={tr ? 'Katılınca hediye' : 'Welcome bonus'}
-          hint={tr ? 'Kartı açan müşteriye ilk günden verilen damga / puan.' : 'Stamps / points given when a customer joins.'}
+          hint={tr ? `Kartını açan müşteriye hemen verilen ${unit}. 0 yazarsanız hediye yok.` : `${stampMax ? 'Stamps' : 'Points'} a customer gets for joining. 0 means none.`}
         >
           <NumberInput
             value={draft.welcomeBonus}
             min={0}
             max={stampMax ? L.welcomeBonusMaxStamps : L.welcomeBonusMaxPoints}
             onChange={(n) => set('welcomeBonus', n)}
-            suffix={stampMax ? (tr ? 'damga' : 'stamps') : tr ? 'puan' : 'points'}
+            suffix={unit}
           />
         </Field>
         <Field
-          label={tr ? 'Aynı karta tekrar işlem' : 'Repeat visits'}
-          hint={tr ? 'Bir ziyaret iki kez sayılmasın diye. Kasada onayla geçilebilir.' : 'Stops a visit being counted twice. Staff can override.'}
+          label={tr ? 'İki ziyaret arası bekleme' : 'Wait between visits'}
+          hint={tr ? 'Bir ziyaret iki kez sayılmasın diye. Gerekirse kasada onaylayıp geçersiniz.' : 'So one visit is not counted twice. Staff can override it at the counter.'}
         >
           <PulseSelect
             value={String(draft.visitCooldownMinutes)}
@@ -375,24 +407,29 @@ export default function ProgramEditor({
               label:
                 m === 0
                   ? tr
-                    ? 'Sınır yok'
-                    : 'No limit'
+                    ? 'Bekleme yok'
+                    : 'No wait'
                   : m < 60
                     ? tr
-                      ? `${m} dakikada bir`
-                      : `Once per ${m} min`
+                      ? `${m} dakika`
+                      : `${m} minutes`
                     : tr
-                      ? `${m / 60} saatte bir`
-                      : `Once per ${m / 60} h`,
+                      ? `${m / 60} saat`
+                      : `${m / 60} ${m === 60 ? 'hour' : 'hours'}`,
             }))}
           />
         </Field>
       </div>
 
       <details className="group rounded-[18px] bg-pn-canvas p-4">
-        <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center text-[14px] font-medium text-pn-ink">
-          {tr ? 'Gelişmiş: seviyeler, doğum günü, süre, görünüm' : 'Advanced: tiers, birthday, expiry, look'}
-          <span className="ml-2 font-normal text-[#737373] group-open:hidden">{tr ? '(isteğe bağlı)' : '(optional)'}</span>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-medium text-pn-ink">{tr ? 'Daha fazla ayar' : 'More options'}</span>
+            <span className="mt-0.5 block text-[13px] text-[#737373]">
+              {tr ? 'Bakiye süresi, doğum günü hediyesi, seviyeler ve koşullar.' : 'Balance expiry, birthday gift, tiers and terms.'}
+            </span>
+          </span>
+          <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[#737373] transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-4 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -446,26 +483,6 @@ export default function ProgramEditor({
             )}
           </div>
 
-          <Field label={tr ? 'Kart rengi' : 'Card colour'}>
-            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr ? 'Kart rengi' : 'Card colour'}>
-              {SWATCHES.map((c) => {
-                const on = (draft.accentColor ?? '#0A0A0A') === c;
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={c}
-                    onClick={() => set('accentColor', c === '#0A0A0A' ? null : c)}
-                    className={`h-9 w-9 rounded-full border-2 ${on ? 'border-pn-accent-hover ring-2 ring-pn-accent/60' : 'border-pn-line'}`}
-                    style={{ background: c }}
-                  />
-                );
-              })}
-            </div>
-          </Field>
-
           <Field label={tr ? 'Koşullar (müşteri kartında görünür)' : 'Terms (shown on the card)'}>
             <textarea
               value={draft.terms}
@@ -493,7 +510,10 @@ export default function ProgramEditor({
     ...(draft.welcomeBonus > 0
       ? [tr ? `Katılınca ${draft.welcomeBonus} ${draft.kind === 'stamps' ? 'damga' : 'puan'} hediye` : `Welcome bonus: ${draft.welcomeBonus}`]
       : []),
-    ...(draft.birthdayReward.trim() ? [tr ? `Doğum günü: ${draft.birthdayReward}` : `Birthday: ${draft.birthdayReward}`] : []),
+    // "Doğum gününüzde tatlı ikramı" already says when; a bare "Tatlı ikramı" gets the label.
+    ...(draft.birthdayReward.trim()
+      ? [/doğum|birthday/i.test(draft.birthdayReward) ? draft.birthdayReward.trim() : `${tr ? 'Doğum günü' : 'Birthday'}: ${draft.birthdayReward.trim()}`]
+      : []),
     ...draft.tiers
       .filter((t) => t.name.trim())
       .map((t) =>
@@ -506,25 +526,26 @@ export default function ProgramEditor({
     <ul className="space-y-2">
       {summaryLines.map((line, i) => (
         <li key={i} className="flex items-start gap-2.5 text-[14px] leading-5 text-pn-ink">
-          <span aria-hidden="true" className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white">
-            <Check size={12} strokeWidth={2.6} />
-          </span>
+          <Check size={15} strokeWidth={2.2} aria-hidden="true" className="mt-0.5 shrink-0 text-[#737373]" />
           <span className="min-w-0">{line}</span>
         </li>
       ))}
     </ul>
   );
 
+  const publishing = mode === 'wizard' && step === 2;
   const previewColumn = (
     <aside className="space-y-2.5 lg:sticky lg:top-4">
       <div className="bz-card p-5">
         <p className="mb-3 text-[14px] font-medium text-pn-ink">{tr ? 'Müşterinin göreceği kart' : 'What the customer sees'}</p>
         {preview}
       </div>
-      <div className="bz-card p-5">
-        <p className="mb-3 text-[14px] font-medium text-pn-ink">{tr ? 'Kartın kuralları' : 'Card rules'}</p>
-        {summary}
-      </div>
+      {!publishing && (
+        <div className="bz-card p-5">
+          <p className="mb-3 text-[14px] font-medium text-pn-ink">{tr ? 'Kartın kuralları' : 'Card rules'}</p>
+          {summary}
+        </div>
+      )}
     </aside>
   );
 
@@ -546,18 +567,18 @@ export default function ProgramEditor({
       {
         title: tr ? 'Kart türünü seçin' : 'Pick the card type',
         description: tr
-          ? 'İşinize en yakın kartı seçin; her şeyi sonraki adımda değiştirebilirsiniz.'
-          : 'Pick the card closest to your business; you can change everything in the next step.',
+          ? 'İşinize en yakın olanla başlayın, sonraki adımda her şeyini değiştirebilirsiniz.'
+          : 'Start with the one closest to your business; you can change all of it in the next step.',
       },
       {
         title: tr ? 'Kurallar ve ödüller' : 'Rules and rewards',
-        description: tr ? 'Kartın adı, ödüller ve kazanma kuralı.' : 'The card name, the rewards and how they are earned.',
+        description: tr ? 'Yazdıklarınız kartta hemen görünür.' : 'The card updates as you type.',
       },
       {
-        title: tr ? 'Önizle ve yayınla' : 'Preview and publish',
+        title: tr ? 'Kartınız böyle çalışacak' : 'This is how your card works',
         description: tr
-          ? 'Yayına aldığınızda müşteriler kasadaki QR ile kart açabilir.'
-          : 'Once published, customers open a card with the QR at the counter.',
+          ? `Yayına alınca müşteriler kasadaki QR ile kartını açar, siz de Kasa ekranından ${unit} verirsiniz.`
+          : `Once published, customers open their card with the QR at the counter and you give ${unit} from the Counter screen.`,
       },
     ][step];
     return (
@@ -570,20 +591,16 @@ export default function ProgramEditor({
           ariaLabel={tr ? 'Kurulum adımları' : 'Setup steps'}
           locale={tr ? 'tr' : 'en'}
         />
+        {step === 0 && intro}
         <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <WizardPanel title={panelCopy.title} description={panelCopy.description} className="min-w-0">
             <div hidden={step !== 0}>{templatePicker}</div>
             <div hidden={step !== 1}>{rulesSection}</div>
-            <div hidden={step !== 2} className="space-y-4">
-              <p className="text-[14px] leading-[1.55] text-pn-ink">
-                {tr
-                  ? 'Yayına aldığınızda müşteriler kasadaki QR ile kart açabilir, siz de “Kasa” ekranından damga / puan verirsiniz.'
-                  : 'Once published, customers open a card with the QR at the counter and you add stamps / points from the “Counter” screen.'}
-              </p>
-              <div className="rounded-[18px] bg-pn-canvas p-4 lg:hidden">{summary}</div>
-              <p className="rounded-[18px] bg-pn-accent-soft px-4 py-3.5 text-[13px] leading-[1.55] text-pn-ink">
+            <div hidden={step !== 2} className="space-y-5">
+              <div className="rounded-[18px] bg-pn-canvas p-4 sm:p-5">{summary}</div>
+              <p className="text-[13px] leading-[1.55] text-[#525252]">
                 {tr ? 'Yayına alarak ' : 'By publishing you accept the '}
-                <a href={`/${locale}/sadakat-isletme-eki`} target="_blank" rel="noopener" className="font-medium text-pn-accent underline underline-offset-2">
+                <a href={`/${locale}/sadakat-isletme-eki`} target="_blank" rel="noopener" className="font-medium text-pn-ink underline underline-offset-2">
                   {tr ? 'Sadakat programı işletme ekini' : 'loyalty programme business addendum'}
                 </a>
                 {tr
@@ -608,15 +625,19 @@ export default function ProgramEditor({
           )}
         </div>
         <WizardFooter>
-          <button
-            type="button"
-            className={`${WIZARD_BACK_CLASS} sm:mr-auto`}
-            disabled={step === 0}
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            {tr ? 'Geri' : 'Back'}
-          </button>
+          {/* The first step has nothing to go back to (the page is a menu entry). */}
+          {step > 0 ? (
+            <button
+              type="button"
+              className={`${WIZARD_BACK_CLASS} sm:mr-auto`}
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              {tr ? 'Geri' : 'Back'}
+            </button>
+          ) : (
+            <span className="mr-auto max-sm:hidden" />
+          )}
           {step < 2 ? (
             <button
               type="button"
