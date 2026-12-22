@@ -1,0 +1,363 @@
+/* Staff pages (/mesai/<slug>, CLAUDE.md §68).
+   One idea: the punch card. The week is a time card with a hole at the top,
+   and a check-in stamps the time into today's row. Everything else is quiet. */
+
+.ms-page {
+  --ms-ink: #111110;
+  --ms-muted: #6b6b6b;
+  --ms-line: #e7e7e4;
+  --ms-lime: #c6f24e;
+  --ms-lime-soft: #f4fbdc;
+  --ms-red: #c2261a;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f6f6f6;
+  color: var(--ms-ink);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ms-page h1,
+.ms-page h2 {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The clock: the biggest thing on the page, like the one on the wall. */
+.ms-clock {
+  font-size: clamp(76px, 25vw, 112px);
+  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── the card ─────────────────────────────────────────────────────────── */
+
+.ms-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 34px 18px 16px;
+  /* The hole every time card hangs by. */
+  -webkit-mask: radial-gradient(circle 9px at 50% 17px, transparent 97%, #000) top / 100% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 50% 17px, transparent 97%, #000) top / 100% 100% no-repeat;
+}
+
+.ms-rows {
+  display: grid;
+  width: 100%;
+}
+
+.ms-row {
+  display: grid;
+  grid-template-columns: 42px 66px 66px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  min-height: 37px;
+  padding: 0 10px;
+  border-top: 1px solid var(--ms-line);
+  font-size: 14px;
+}
+
+.ms-row[data-head] {
+  min-height: 26px;
+  border-top: 0;
+  color: var(--ms-muted);
+  font-size: 12px;
+}
+
+.ms-row[data-active] {
+  min-height: 56px;
+  margin: -1px 0 0;
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--ms-lime-soft);
+  font-size: 15px;
+}
+
+.ms-row[data-active] + .ms-row {
+  border-color: transparent;
+}
+
+.ms-row[data-ahead] {
+  color: var(--ms-muted);
+}
+
+/* Times are printed on the card, not typeset: the one place with a fixed-width face. */
+.ms-time {
+  font-family: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ms-row[data-active] .ms-time {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* An empty slot of today's row waits for its stamp. */
+.ms-slot {
+  display: inline-block;
+  width: 54px;
+  height: 0;
+  border-top: 2px dashed #b9c98c;
+}
+
+.ms-note {
+  justify-self: end;
+  text-align: right;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--ms-muted);
+}
+
+.ms-note[data-attention] {
+  color: var(--ms-red);
+}
+
+/* The stamp of a scan that was just saved. */
+.ms-stamp {
+  display: inline-block;
+  padding: 3px 7px 2px;
+  margin-left: -7px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+  animation: ms-stamp 460ms cubic-bezier(0.2, 0.85, 0.25, 1.15) both;
+}
+
+@keyframes ms-stamp {
+  0% {
+    transform: scale(2.1) rotate(-12deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.93) rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-4deg);
+    opacity: 1;
+  }
+}
+
+/* ─── action ───────────────────────────────────────────────────────────── */
+
+.ms-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to bottom, rgba(246, 246, 246, 0), #f6f6f6 22%);
+}
+
+.ms-button {
+  display: flex;
+  width: 100%;
+  min-height: 66px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 160ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+
+.ms-button:active {
+  transform: scale(0.98);
+}
+
+.ms-button:disabled {
+  opacity: 0.65;
+}
+
+/* Arriving is bright, leaving is dark: the two are never mistaken for each other. */
+.ms-button[data-kind='in'] {
+  background: var(--ms-lime);
+  color: var(--ms-ink);
+}
+
+.ms-button[data-kind='out'],
+.ms-button[data-kind='plain'] {
+  background: var(--ms-ink);
+  color: #fff;
+}
+
+.ms-button[data-kind='quiet'] {
+  background: #fff;
+  color: var(--ms-ink);
+}
+
+/* On the door screen only the code may shine. */
+.ms-button[data-kind='ghost'] {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.ms-button:focus-visible,
+.ms-link:focus-visible,
+.ms-key:focus-visible {
+  outline: 2px solid var(--ms-ink);
+  outline-offset: 3px;
+}
+
+.ms-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ms-muted);
+  text-decoration: underline;
+  text-decoration-color: #c9c9c5;
+  text-underline-offset: 4px;
+}
+
+.ms-done {
+  border-radius: 28px;
+  padding: 18px 22px;
+  animation: ms-rise 320ms ease-out both;
+}
+
+.ms-done[data-kind='in'] {
+  background: var(--ms-lime);
+}
+
+.ms-done[data-kind='out'] {
+  background: var(--ms-ink);
+  color: #fff;
+}
+
+@keyframes ms-rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.ms-alert {
+  border-radius: 20px;
+  padding: 14px 18px;
+  background: #fdecec;
+  color: #7c1810;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* Staff number: large separate digits, one real input. */
+.ms-number {
+  width: 100%;
+  height: 84px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-family: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  caret-color: #7c9a1c;
+}
+
+.ms-number::placeholder {
+  color: #d6d6d2;
+}
+
+.ms-number:focus-visible {
+  outline: 2px solid var(--ms-ink);
+  outline-offset: 0;
+}
+
+/* ─── door screen (tablet) ─────────────────────────────────────────────── */
+
+.ms-screen {
+  background: #111110;
+  color: #fff;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.ms-screen .ms-clock {
+  font-size: clamp(72px, 19vmin, 220px);
+}
+
+/* Upright: the words stand on the left edge of the code. On its side: words left, code right. */
+.ms-screen-body {
+  --ms-code: min(72vw, 46dvh);
+  display: grid;
+  grid-template-columns: var(--ms-code);
+  align-content: center;
+  justify-content: center;
+  gap: 5vmin;
+  padding: 2vmin 4vmin;
+}
+
+@media (orientation: landscape) {
+  .ms-screen-body {
+    --ms-code: min(66dvh, 44vw);
+    grid-template-columns: minmax(0, 1fr) var(--ms-code);
+    align-items: center;
+    gap: 6vmin;
+  }
+}
+
+.ms-screen-code {
+  width: var(--ms-code);
+  aspect-ratio: 1;
+  border-radius: 5vmin;
+  background: #fff;
+  padding: 5vmin;
+}
+
+/* Time left until the code changes. */
+.ms-left {
+  height: 6px;
+  width: var(--ms-code);
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ms-left > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ms-lime);
+  transform-origin: left;
+}
+
+.ms-key {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: clamp(24px, 4.4vmin, 44px);
+  font-weight: 500;
+  aspect-ratio: 1;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.ms-key:active {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(0.95);
+}
+
+.ms-screen .ms-key:focus-visible,
+.ms-screen .ms-button:focus-visible {
+  outline-color: var(--ms-lime);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-stamp,
+  .ms-done {
+    animation: none;
+  }
+  .ms-button,
+  .ms-key {
+    transition: none;
+  }
+}

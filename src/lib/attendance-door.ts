@@ -17,8 +17,9 @@
  * these can stand in for a panel or customer session.
  */
 import { createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto';
+import { SCREEN_CODE_SECONDS } from '@/lib/attendance';
 
-export const SCREEN_CODE_WINDOW_MS = 30_000;
+export const SCREEN_CODE_WINDOW_MS = SCREEN_CODE_SECONDS * 1000;
 export const DOOR_PASS_MS = 5 * 60_000;
 
 function key(label: 'screen-v1' | 'pass-v1'): Buffer {
@@ -75,13 +76,17 @@ export function issueDoorPass(restaurantId: string, now: Date): string {
   return `${expires}.${mac('pass-v1', `${restaurantId}:${expires}`, 32)}`;
 }
 
-export function isDoorPass(restaurantId: string, pass: unknown, now: Date): boolean {
-  if (typeof pass !== 'string') return false;
+/** Milliseconds a pass is still good for; 0 when it is not (made up, over, another business). */
+export function doorPassLeft(restaurantId: string, pass: unknown, now: Date): number {
+  if (typeof pass !== 'string') return 0;
   const m = /^([0-9a-z]{6,12})\.([A-Za-z0-9_-]{32})$/.exec(pass);
-  if (!m) return false;
-  if (!sameSecret(mac('pass-v1', `${restaurantId}:${m[1]}`, 32), m[2])) return false;
-  const expires = parseInt(m[1], 36);
-  return expires > now.getTime() && expires <= now.getTime() + DOOR_PASS_MS;
+  if (!m || !sameSecret(mac('pass-v1', `${restaurantId}:${m[1]}`, 32), m[2])) return 0;
+  const left = parseInt(m[1], 36) - now.getTime();
+  return left > 0 && left <= DOOR_PASS_MS ? left : 0;
+}
+
+export function isDoorPass(restaurantId: string, pass: unknown, now: Date): boolean {
+  return doorPassLeft(restaurantId, pass, now) > 0;
 }
 
 // ─── remembered phone ─────────────────────────────────────────────────────

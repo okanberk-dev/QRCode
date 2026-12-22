@@ -10,6 +10,8 @@ const PRIVATE_PATHS = [
   '/l/',
   // Buaze customer account (CLAUDE.md §61).
   '/hesap',
+  // Staff check-in pages (CLAUDE.md §68): the door code is in the address.
+  '/mesai/',
   '/tr/dashboard/',
   '/en/dashboard/',
   // /tr/auth/ and /en/auth/ are NOT disallowed on purpose: the auth pages

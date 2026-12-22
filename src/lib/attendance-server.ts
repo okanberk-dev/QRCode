@@ -25,13 +25,13 @@ import {
   historyAfterReturn,
   hoursOn,
   newStaffCode,
+  periodRange,
   readHoursHistory,
   readShiftFlags,
   readWeekHours,
   sameWeekHours,
   sharedPhones,
   weekHoursJson,
-  weekStartOf,
   type DoorState,
   type HoursSource,
   type HoursVersion,
@@ -228,9 +228,9 @@ export async function renewDoorKey(restaurantId: string, which: 'door' | 'screen
   return settings;
 }
 
-/** What the printed code opens. */
-export function doorUrl(slug: string, doorKey: string): string {
-  return `${SITE_URL}/mesai/${slug}?k=${doorKey}`;
+/** What the printed code opens; an NFC tag at the door carries the same address and says so. */
+export function doorUrl(slug: string, doorKey: string, via: 'qr' | 'nfc' = 'qr'): string {
+  return `${SITE_URL}/mesai/${slug}?k=${doorKey}${via === 'nfc' ? '&via=nfc' : ''}`;
 }
 
 /** What the tablet at the door opens. */
@@ -458,31 +458,49 @@ export async function loadAttendanceReport(
   return { ...range, staff, reports, shared: sharedPhones(shifts) };
 }
 
-/** One person's days this week (their own page). */
-export async function loadOwnWeek(settings: AttendanceSettingsView, person: StaffView, now: Date = new Date()): Promise<StaffReport<ShiftRow>> {
-  const today = dayKeyInZone(now, resolveDisplayTimeZone());
-  const from = weekStartOf(today);
+export interface OwnWeek {
+  state: DoorState;
+  /** The working day the person is in, or would start with a scan now. */
+  activeDay: string;
+  /** Monday to Sunday of that day's week. */
+  report: StaffReport<ShiftRow>;
+}
+
+/** What a person sees about themselves: where they stand and their week. */
+export async function loadOwnWeek(settings: AttendanceSettingsView, person: StaffView, now: Date = new Date()): Promise<OwnWeek> {
+  const open = await prisma.staffShift.findFirst({
+    where: { staffId: person.id, outAt: null },
+    orderBy: { inAt: 'desc' },
+    select: { day: true, inAt: true, outAt: true, flags: true },
+  });
+  const state = doorState(open, now);
+  const activeDay =
+    open && state.kind === 'in'
+      ? open.day
+      : dayForScan(now, (d) => hoursOn(d, person.hours, settings.hours), resolveDisplayTimeZone());
+  const { from, to } = periodRange('week', activeDay);
   const [shifts, leaves] = await prisma.$transaction([
     prisma.staffShift.findMany({
-      where: { staffId: person.id, day: { gte: from, lte: today } },
+      where: { staffId: person.id, day: { gte: from, lte: to } },
       select: SHIFT_SELECT,
       orderBy: { inAt: 'asc' },
     }),
     prisma.staffLeave.findMany({
-      where: { staffId: person.id, day: { gte: from, lte: today } },
+      where: { staffId: person.id, day: { gte: from, lte: to } },
       select: { staffId: true, day: true, kind: true },
     }),
   ]);
-  return buildReport<ShiftRow>({
+  const report = buildReport<ShiftRow>({
     staff: [person],
     business: settings.hours,
     graceMinutes: settings.graceMinutes,
     shifts,
     leaves: leaves.map((l) => ({ ...l, kind: l.kind === 'sick' ? ('sick' as const) : ('leave' as const) })),
     from,
-    to: today,
+    to,
     now,
   })[0];
+  return { state, activeDay, report };
 }
 
 // ─── the door ─────────────────────────────────────────────────────────────
@@ -503,7 +521,8 @@ export interface ScanInput {
   settings: AttendanceSettingsView;
   staffId: string;
   intent: 'in' | 'out';
-  via: 'qr' | 'screen';
+  /** The code or the tag at the door, or the number typed on the door screen. */
+  via: 'qr' | 'nfc' | 'screen';
   /** The remembered phone; null on the door screen. */
   deviceId: string | null;
   /** Metres to the business when the position was checked. */

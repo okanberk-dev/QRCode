@@ -27,6 +27,9 @@ export const ATTENDANCE_LIMITS = {
   historyMax: 60,
 } as const;
 
+/** The code on the door screen is replaced this often. */
+export const SCREEN_CODE_SECONDS = 30;
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY_MINUTES = 24 * 60;
@@ -199,6 +202,16 @@ export function clockText(minutes: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
+/** A moment as "09:05" in the business's time zone, the same in both languages. */
+export function clockAt(at: Date, timeZone: string = resolveDisplayTimeZone()): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+}
+
+/** "09:00 – 18:00". */
+export function hoursText(hours: DayHours): string {
+  return `${clockText(hours.start)} – ${clockText(hours.end)}`;
+}
+
 /** "9:05", "09.05", "0905" → 545; null when it is not a time. */
 export function parseClock(value: string): number | null {
   const m = /^\s*(\d{1,2})[:.\s]?(\d{2})\s*$/.exec(value);
@@ -321,7 +334,7 @@ export interface DayCell<S extends ReportShift = ReportShift> {
   minutes: number;
   /** Minutes after the planned start, only when past the tolerance. */
   late: number;
-  /** Minutes before the planned end, only when past the tolerance. */
+  /** Minutes before the planned end, past the tolerance and once the planned end is over (until then it is a break). */
   early: number;
   leave: LeaveKind | null;
   /** Worked on a day that was not planned. */
@@ -414,7 +427,7 @@ function dayCell<S extends ReportShift>(
   if (plan) {
     const late = wholeMinutes(plan.start, cell.firstIn);
     if (late > graceMinutes) cell.late = late;
-    if (cell.lastOut) {
+    if (cell.lastOut && now >= plan.end) {
       const early = wholeMinutes(cell.lastOut, plan.end);
       if (early > graceMinutes) cell.early = early;
     }

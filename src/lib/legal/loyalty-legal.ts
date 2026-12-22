@@ -23,14 +23,21 @@ export function plainLegalValue(value: string | null | undefined): string {
   return (value ?? '').replace(/[\r\n]+/g, ' ').replace(/[*#\[\]`|<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 240);
 }
 
-export function businessLegalVars(b: LegalBusinessInfo, locale: LegalLocale): Record<string, string> {
+export function businessLegalVars(b: LegalBusinessInfo, locale: LegalLocale, key?: LegalDocumentKey): Record<string, string> {
   const tr = locale !== 'en';
   const contact = [b.portal.legalEmail, b.phone].map(plainLegalValue).filter(Boolean).join(' · ');
+  // Staff ask the people they work for, customers ask at the counter.
+  const ask =
+    key === 'mesai-aydinlatma'
+      ? genericBusinessVars(locale, key).ISLETME_ILETISIM
+      : tr
+        ? 'işletmenin kasası ve iletişim bilgileri'
+        : 'the business’s counter and contact details';
   return {
     ISLETME_ADI: plainLegalValue(b.portal.legalName) || plainLegalValue(b.name) || (tr ? 'İşletme' : 'The business'),
     ISLETME_ADRESI:
       plainLegalValue(b.portal.legalAddress) || plainLegalValue(b.address) || (tr ? 'İşletmenin adresi' : 'the business’s address'),
-    ISLETME_ILETISIM: contact || (tr ? 'işletmenin kasası ve iletişim bilgileri' : 'the business’s counter and contact details'),
+    ISLETME_ILETISIM: contact || ask,
   };
 }
 
@@ -56,7 +63,7 @@ export async function loadLoyaltyLegal(
   business?: LegalBusinessInfo | null,
 ): Promise<LegalDocumentSnapshot> {
   const doc = await loadActiveLegalDocumentRendered(key, locale);
-  const vars = business ? businessLegalVars(business, locale) : genericBusinessVars(locale, key);
+  const vars = business ? businessLegalVars(business, locale, key) : genericBusinessVars(locale, key);
   return {
     ...doc,
     title: substituteLegalVariables(doc.title, vars),

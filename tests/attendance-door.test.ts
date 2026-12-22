@@ -4,6 +4,7 @@ import {
   DOOR_PASS_MS,
   SCREEN_CODE_WINDOW_MS,
   currentScreenCode,
+  doorPassLeft,
   isDoorKey,
   isDoorPass,
   isScreenCode,
@@ -63,6 +64,8 @@ describe('door pass', () => {
     assert.ok(isDoorPass('r1', pass, after(DOOR_PASS_MS - 1)));
     assert.ok(!isDoorPass('r1', pass, after(DOOR_PASS_MS)));
     assert.ok(!isDoorPass('r2', pass, NOW));
+    assert.equal(doorPassLeft('r1', pass, after(60_000)), DOOR_PASS_MS - 60_000);
+    assert.equal(doorPassLeft('r2', pass, NOW), 0);
   });
 
   it('cannot be stretched or made up', () => {

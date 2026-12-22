@@ -218,6 +218,14 @@ describe('the report', () => {
     assert.deepEqual(r.days.map((d) => d.state), ['off', 'off', 'absent', 'absent', 'off', 'off', 'off']);
   });
 
+  test('out before the planned end is a break until the day is over, then an early leave', () => {
+    const shifts = [shift('a', '2026-12-21', at('2026-12-21', '09:00'), at('2026-12-21', '15:00'))];
+    const during = report({ from: '2026-12-21', to: '2026-12-21', shifts, now: at('2026-12-21', '15:30') })[0].days[0];
+    assert.deepEqual([during.state, during.early], ['done', 0]);
+    const evening = report({ from: '2026-12-21', to: '2026-12-21', shifts, now: at('2026-12-21', '18:00') })[0].days[0];
+    assert.equal(evening.early, 180);
+  });
+
   test('someone who comes back is not absent for the time they were away', () => {
     const own: WeekHours = [{ start: 600, end: 960 }, ...Array.from({ length: 6 }, () => null)];
     const source: HoursSource = { hours: own, history: [] };

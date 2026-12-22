@@ -371,10 +371,12 @@ const nextConfig: NextConfig = {
     //   browser refuse the camera on the live site without ever asking. The
     //   rule is site-wide, not per path: after signing in, the panel runs in
     //   the document that served /auth/login, so that page's policy counts.
+    //   geolocation=(self) — a business can ask staff to be at the door when
+    //   they check in (/mesai), and sets its own position in the panel.
     const PERMISSIONS_POLICY = [
       'camera=(self)',
+      'geolocation=(self)',
       'microphone=()',
-      'geolocation=()',
       'unload=*',
       'interest-cohort=()',
       'browsing-topics=()',
@@ -520,6 +522,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/hesap',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      },
+      {
+        // Staff check-in and the door screen (CLAUDE.md §68): the address
+        // carries the door code or the key of the screen.
+        source: '/mesai/:path*',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
           { key: 'Referrer-Policy', value: 'no-referrer' },

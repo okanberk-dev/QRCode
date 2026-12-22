@@ -3157,7 +3157,7 @@ model StaffShift {
   day          String
   inAt         DateTime    @map("in_at")
   outAt        DateTime?   @map("out_at")
-  /// qr | screen | manual
+  /// qr | nfc | screen | manual
   inVia        String      @default("qr") @map("in_via")
   outVia       String?     @map("out_via")
   /// StaffDevice ids, to notice one phone used for two people (no foreign key:

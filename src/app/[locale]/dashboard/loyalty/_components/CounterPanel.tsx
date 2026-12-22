@@ -10,7 +10,7 @@ import MemberActions from './MemberActions';
 import ScanDialog from './ScanDialog';
 import SoundToggle from '@/components/loyalty/SoundToggle';
 import { unlockAudio } from '@/lib/loyalty-sound';
-import NfcDialog from './NfcDialog';
+import NfcDialog from '@/components/panel/nfc/NfcDialog';
 import { webNfcSupported } from '@/lib/web-nfc';
 import {
   loyaltyFetch,
