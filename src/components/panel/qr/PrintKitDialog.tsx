@@ -188,7 +188,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
           ? {
               qr: { ...wifiShape, dark: rating.dark, light: rating.light },
               ssid: kit.wifi.ssid.trim(),
-              password: kit.showWifiPassword && kit.wifi.security !== 'nopass' ? kit.wifi.password : null,
+              password: kit.showWifiKey && kit.wifi.security !== 'nopass' ? kit.wifi.password : null,
             }
           : null,
       }))
@@ -466,8 +466,8 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                     <div className="flex items-end pb-1">
                       <APSwitch
                         size="sm"
-                        checked={kit.showWifiPassword}
-                        onChange={(v) => update({ showWifiPassword: v })}
+                        checked={kit.showWifiKey}
+                        onChange={(v) => update({ showWifiKey: v })}
                         label={tr ? 'Şifreyi kartta yaz' : 'Print the password'}
                       />
                     </div>

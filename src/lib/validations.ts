@@ -9,7 +9,8 @@ export function isValidRating(rating: unknown): boolean {
 
 export function isValidEmail(email: string | null | undefined): boolean {
   if (!email) return true; // Optional field
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  // No part can match a dot twice, so a hostile string cannot make this slow.
+  return /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email);
 }
 
 export function isValidPhone(phone: string | null | undefined): boolean {

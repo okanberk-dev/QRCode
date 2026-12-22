@@ -307,7 +307,10 @@ function rowChip(row: ModuleOverviewRow, isTr: boolean, selectable: boolean) {
 
 /** Rows that can be picked explain themselves in the summary; the note is for the exceptions. */
 function rowNote(row: ModuleOverviewRow, isTr: boolean, selectable: boolean): string | null {
-  if (row.status === 'active') return [activeInLine(row, isTr), row.note].filter(Boolean).join('. ').replace('..', '.') || null;
+  if (row.status === 'active') {
+    const where = activeInLine(row, isTr)?.replace(/\.$/, '');
+    return [where, row.note].filter(Boolean).join('. ') || null;
+  }
   if (selectable && row.status !== 'switched_off') return null;
   return row.note;
 }

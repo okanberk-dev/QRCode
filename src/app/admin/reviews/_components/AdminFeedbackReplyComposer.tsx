@@ -127,7 +127,6 @@ export function AdminPulseAiCard({
 interface AdminReplyComposerCardProps {
   feedback: FeedbackRow;
   isTr: boolean;
-  locale: string;
   draft: string;
   setDraft: (v: string) => void;
   sendEmail: boolean;
@@ -142,7 +141,6 @@ interface AdminReplyComposerCardProps {
 export function AdminReplyComposerCard({
   feedback: active,
   isTr,
-  locale,
   draft,
   setDraft,
   sendEmail,
@@ -268,7 +266,7 @@ export function AdminReplyComposerCard({
               Bu yanıtın içeriğinden bizzat sorumlu olduğumu, tehdit, hakaret, iftira
               veya yasa dışı bir ifade içermediğini onaylıyorum ({' '}
               <Link
-                href={`/${locale}/kabul-edilebilir-kullanim`}
+                href="/tr/kabul-edilebilir-kullanim"
                 target="_blank"
                 rel="noopener"
                 className="font-medium text-pn-ink underline-offset-2 hover:underline"
@@ -282,7 +280,7 @@ export function AdminReplyComposerCard({
               I confirm I am solely responsible for this reply and that it does not
               contain a threat, insult, defamation, or unlawful statement ({' '}
               <Link
-                href={`/${locale}/kabul-edilebilir-kullanim`}
+                href="/en/kabul-edilebilir-kullanim"
                 target="_blank"
                 rel="noopener"
                 className="font-medium text-pn-ink underline-offset-2 hover:underline"

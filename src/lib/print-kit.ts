@@ -238,7 +238,7 @@ export interface PrintKitSaved {
   showLabel: boolean;
   includeMenu: boolean;
   includeWifi: boolean;
-  showWifiPassword: boolean;
+  showWifiKey: boolean;
   wifi: WifiSettings;
 }
 
@@ -254,7 +254,7 @@ export function defaultPrintKit(locale: PrintKitLocale): PrintKitSaved {
     showLabel: true,
     includeMenu: true,
     includeWifi: false,
-    showWifiPassword: true,
+    showWifiKey: true,
     wifi: { ssid: '', password: '', security: 'WPA', hidden: false },
   };
 }
@@ -275,7 +275,7 @@ export function readPrintKit(raw: string | null, locale: PrintKitLocale): PrintK
       showLabel: typeof v.showLabel === 'boolean' ? v.showLabel : base.showLabel,
       includeMenu: typeof v.includeMenu === 'boolean' ? v.includeMenu : base.includeMenu,
       includeWifi: typeof v.includeWifi === 'boolean' ? v.includeWifi : base.includeWifi,
-      showWifiPassword: typeof v.showWifiPassword === 'boolean' ? v.showWifiPassword : base.showWifiPassword,
+      showWifiKey: typeof v.showWifiKey === 'boolean' ? v.showWifiKey : base.showWifiKey,
       wifi: {
         ssid: typeof wifi.ssid === 'string' ? wifi.ssid.slice(0, 64) : '',
         password: typeof wifi.password === 'string' ? wifi.password.slice(0, 64) : '',
