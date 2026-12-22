@@ -30,7 +30,7 @@ import { REVIEW_PLATFORM_COUNT } from '@/components/marketing/commercial/review-
  * no modules.
  *
  * `addonRows` (getModuleAddonRows): a module a package lacks but can buy as a
- * monthly add-on shows "Eklenebilir · ₺249/ay" instead of a dash (CLAUDE.md
+ * monthly add-on shows "Eklenebilir, ₺249/ay" instead of a dash (CLAUDE.md
  * §5.2, §15.2). The free plan cannot buy add-ons.
  */
 

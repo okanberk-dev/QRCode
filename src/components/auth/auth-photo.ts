@@ -14,3 +14,17 @@ export function authPhoto(locale: string): AuthPhoto {
       : 'Buaze brings the feedback into your panel and shortens the way to your review page.',
   };
 }
+
+/** The picture next to the customer sign-in, on /auth/login and on /hesap. */
+export function customerAuthPhoto(locale: string): AuthPhoto {
+  const isTr = locale !== 'en';
+  const image = siteImage('sadakat-karti', isTr ? 'tr' : 'en');
+  return {
+    src: image.src,
+    alt: image.alt,
+    title: isTr ? 'Sadakat kartlarınız tek yerde' : 'All your loyalty cards in one place',
+    text: isTr
+      ? 'Kartınızı kasada okutun, damganız telefonunuzdaki karta işlensin. Uygulama indirmeniz gerekmez.'
+      : 'Show your card at the till and the stamp lands on the card on your phone. No app to install.',
+  };
+}

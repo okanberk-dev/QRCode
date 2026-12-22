@@ -29,7 +29,7 @@ const COPY = {
     title: 'Ücretsiz başlayın, yalnız kullandığınızı ekleyin',
     lead: 'QR geri bildirim akışı, Google yönlendirmesi ve e-postayla yanıt ücretsiz Genel pakette. Menü, Pulse AI, sadakat kartı gibi modülleri tek tek eklersiniz; yalnız kullandığınız için ödersiniz.',
     free: 'Ücretsiz',
-    freeBaseBusinesses: (price: string) => `1 işletme ücretsiz · ek işletme ${price}/ay`,
+    freeBaseBusinesses: (price: string) => `1 işletme ücretsiz, ek işletme ${price}/ay`,
     modulesTitle: 'Eklenebilen modüller',
     modulesNote: 'Fiyatlar aylıktır, KDV dahildir. Eklediğiniz modül bütün işletmelerinizde açılır.',
     contactLine: 'Franchise ve çok şubeli yapılar için bütün modüller, sınırsız şube. Fiyat görüşmede, şube sayınıza göre belirlenir.',
@@ -42,7 +42,7 @@ const COPY = {
     compare: 'Tüm özellikleri karşılaştırın',
     freeAfterTrial:
       '14 gün tüm modüller açık. Deneme bitince ücretsiz Genel pakette devam edersiniz; istediğiniz modülü o zaman eklersiniz.',
-    includedWithExtras: (n: number, max: number) => `${n} işletme dahil · en çok +${max} ek işletme`,
+    includedWithExtras: (n: number, max: number) => `${n} işletme dahil, en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
     core: ['QR geri bildirim ve Google yorum sayfasına yönlendirme', 'Geri bildirim kutusu ve e-postayla yanıt'],
   },
@@ -50,7 +50,7 @@ const COPY = {
     title: 'Start free, add only what you use',
     lead: 'The QR feedback flow, Google links and e-mail replies are in the free General plan. Add the menu, Pulse AI, the loyalty card and other modules one by one; pay only for what you use.',
     free: 'Free',
-    freeBaseBusinesses: (price: string) => `1 business free · extra business ${price}/mo`,
+    freeBaseBusinesses: (price: string) => `1 business free, extra business ${price}/mo`,
     modulesTitle: 'Modules you can add',
     modulesNote: 'Prices are per month. A module you add turns on for all your businesses.',
     contactLine: 'For franchises and multi-branch groups: every module, unlimited branches. The price is agreed in a meeting, based on your branches.',
@@ -64,7 +64,7 @@ const COPY = {
     freeAfterTrial:
       'Every module is on for 14 days. When the trial ends you continue on the free General plan and add the modules you want.',
     includedWithExtras: (n: number, max: number) =>
-      `${n === 1 ? '1 business' : `${n} businesses`} included · up to +${max} extra`,
+      `${n === 1 ? '1 business' : `${n} businesses`} included, up to +${max} extra`,
     everything: (name: string) => `Everything in ${name}`,
     core: ['QR feedback and links to your Google review page', 'Feedback inbox and e-mail replies'],
   },

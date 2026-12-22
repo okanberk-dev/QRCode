@@ -2,7 +2,16 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-12-20
+Son güncelleme: 2026-12-22
+
+## Site yenilemesi (2026-12-22, CLAUDE.md §62, §67, §38.309)
+
+Tüm pazarlama, hukuki, giriş, müşteri hesabı ve hata sayfaları yeni tasarıma geçti; stok fotoğrafların yerini Buaze'nin kendi kartlarını ve ekranlarını gösteren çizimler aldı; arama ve cevap motorları için sözlük, `llms-full.txt`, Markdown kopyaları, gerçek tarihler ve sayfa başına paylaşım görseli eklendi.
+
+- [ ] Google Search Console'da `sitemap.xml`'i bir kez yeniden gönder; Site denetiminde `/tr/glossary` ve birkaç özellik sayfası için dizine ekleme iste (kullanıcı hesabı gerekir).
+- [ ] `buaze.com` → `www.buaze.com` yönlendirmesi iki adımlı ve geçici (302). Coolify / alan adı ayarında tek adımlı 301 yapılırsa eski bağlantıların değeri tam aktarılır. Ayar değişikliği olduğu için dokunulmadı.
+- [ ] Denetim Merkezi için yardım makalesi yok: araç yalnız verisi olan hesaplarda menüde görünüyor (§57). Bayrak açılırsa makale de yazılmalı.
+- [ ] Ana stil dosyası panelin sınıflarını da taşıyor (~30 KB sıkıştırılmış). Pazarlama ve panel için ayrı dosya küçük bir hız kazancı verir; sınıf eksilme riski yüzünden yapılmadı.
 
 ## Devam eden plan (2026-11-29 oturumu)
 
@@ -29,7 +38,7 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 
 - [ ] Panel telefon bildirimlerini gerçek cihazda dene: Android Chrome'da Hesabım → Bildirimler → "Bu cihazda bildirimleri aç" → "Test bildirimi gönder"; iPhone'da önce paneli ana ekrana ekle. Otomasyon tarayıcısı push servisine abone olamadığı için yalnız sunucu tarafı ve arayüz denendi.
 - [ ] Yakındaki işletmeler kartını canlıda bir kez dene (gerçek Places yanıtı; yerelde Google yanıtı taklit edildi). Tür eşleşmesi yoksa kart "karşılaştırma yapılamıyor" der; gerekirse `COMPETITOR_TYPES`'a tür eklenir.
-- Önerilip yapılmayanlar: fotoğraftan menü, fiyat listesi PDF'i, çok dilli menü.
+- Önerilip yapılmayanlar: fiyat listesi PDF'i, çok dilli menü.
 
 ## Bilinen ama bu planın dışında kalanlar
 

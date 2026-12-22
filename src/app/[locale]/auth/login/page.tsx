@@ -8,6 +8,7 @@ import { getCustomerFromCookies } from '@/lib/customer-auth';
 import { getSiteSettings } from '@/lib/site-settings';
 import { nextFromSearchParams } from '@/lib/safe-next';
 import { AuthLogo, type AuthPhoto } from '@/components/auth/auth-ui';
+import { customerAuthPhoto } from '@/components/auth/auth-photo';
 import LoginSwitcher, { type LoginAudience } from '@/components/auth/LoginSwitcher';
 import { siteImage } from '@/components/marketing/ritim/media';
 
@@ -67,7 +68,6 @@ export default async function LoginPage({
   const logo = <AuthLogo key="logo" locale={locale} logoUrl={logoUrl} />;
 
   const business = siteImage('masa-karti-kafe-dikey', lang);
-  const customerPhoto = siteImage('sadakat-karti', lang);
   const photos: Record<LoginAudience, AuthPhoto> = {
     business: {
       src: business.src,
@@ -77,14 +77,7 @@ export default async function LoginPage({
         ? 'Düşük puan geldiğinde e-postayla haber alırsınız. Pulse AI taslağı siz onaylamadan gönderilmez.'
         : 'You hear about a low rating by e-mail. A Pulse AI draft is never sent without your approval.',
     },
-    customer: {
-      src: customerPhoto.src,
-      alt: customerPhoto.alt,
-      title: isTr ? 'Sadakat kartlarınız tek yerde' : 'All your loyalty cards in one place',
-      text: isTr
-        ? 'Kartınızı kasada okutun, damganız telefonunuzdaki karta işlensin. Uygulama indirmeniz gerekmez.'
-        : 'Show your card at the till and the stamp lands on the card on your phone. No app to install.',
-    },
+    customer: customerAuthPhoto(lang),
   };
 
   return (

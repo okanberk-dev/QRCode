@@ -10,7 +10,7 @@ import {
   type FeatureFaq,
 } from '@/components/marketing/FeaturePageLayout';
 import { LinkCards, PhotoHero } from '@/components/marketing/ritim/blocks';
-import { TRIAL_FACTS } from '@/lib/company-constants';
+import { trialFactsLine } from '@/lib/company-constants';
 import {
   buildFeatureHubJsonLd,
   buildFeatureMetadata,
@@ -194,7 +194,7 @@ export default async function FeaturesPage({ params }: { params: Promise<{ local
             {copy.secondary.label}
           </Link>
         </div>
-        <p className="rt-t-sm rt-t-muted">{TRIAL_FACTS[locale].join(' · ')}</p>
+        <p className="rt-t-sm rt-t-muted">{trialFactsLine(locale)}</p>
       </PhotoHero>
 
       <section aria-labelledby="features-feedback-title" className="py-[72px] lg:py-[112px]">

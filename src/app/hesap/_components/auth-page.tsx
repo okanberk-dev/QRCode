@@ -5,7 +5,9 @@ import { getCustomerFromCookies, toCustomerDto } from '@/lib/customer-auth';
 import { listCustomerCards, safeNextPath } from '@/lib/customer-account';
 import { loadPublicLoyaltyProgram } from '@/lib/loyalty-server';
 import { pickPublicLocale } from '@/app/l/loyalty-public';
+import { NOTE } from '@/components/auth/auth-ui';
 import AccountShell from './AccountShell';
+import AccountAuthShell from './AccountAuthShell';
 import AuthView from './AuthView';
 import AccountView from './AccountView';
 
@@ -27,7 +29,7 @@ export async function renderAccountPage(searchParams: AccountSearchParams, mode:
     const cards = await listCustomerCards(account.id);
     const verified = one(sp.verified);
     return (
-      <AccountShell locale={locale} signedIn wide>
+      <AccountShell locale={locale}>
         <AccountView
           locale={locale}
           account={toCustomerDto(account)}
@@ -52,13 +54,13 @@ export async function renderAccountPage(searchParams: AccountSearchParams, mode:
   }
   const deleted = one(sp.deleted) === '1';
   return (
-    <AccountShell locale={locale} signedIn={false}>
+    <AccountAuthShell locale={locale}>
       {deleted && (
-        <p role="status" className="mb-4 rounded-[20px] bg-[#F4FBDC] px-4 py-3 text-[14px] text-[#000000]">
+        <p role="status" className={`mb-8 ${NOTE}`}>
           {locale === 'tr' ? 'Hesabınız silindi.' : 'Your account was deleted.'}
         </p>
       )}
       <AuthView locale={locale} mode={one(sp.mode) === 'kayit' ? 'register' : mode} next={next} intro={intro} />
-    </AccountShell>
+    </AccountAuthShell>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { pickPublicLocale } from '@/app/l/loyalty-public';
-import AccountShell from '../_components/AccountShell';
+import AccountAuthShell from '../_components/AccountAuthShell';
 import PasswordView from '../_components/PasswordView';
 
 // Forgot password (no token) and set a new one from the e-mail link (CLAUDE.md §61).
@@ -19,8 +19,8 @@ export default async function AccountPasswordPage({
   const token = Array.isArray(sp.token) ? sp.token[0] : sp.token;
   const locale = pickPublicLocale(lang, (await headers()).get('accept-language'));
   return (
-    <AccountShell locale={locale} signedIn={false}>
+    <AccountAuthShell locale={locale}>
       <PasswordView locale={locale} token={token && token.length < 2000 ? token : null} />
-    </AccountShell>
+    </AccountAuthShell>
   );
 }

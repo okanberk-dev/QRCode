@@ -272,7 +272,7 @@ def zarf():
     area((-.9,-.35,.8),(0,0,.04),.13,15,(1,.97,.92)); area((.9,.35,.7),(0,0,.04),.7,3.2,(.9,.95,1)); cam((-.02,-.50,.16),(.0,0,.046),64,4,focus=(0,-.02,.05)); return dict(size=W43)
 @sc
 def zaman():
-    world('studio_small_09',.12,.48); sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80); R0=.062; b=lathe('ck',[(0,-.014),(R0-.003,-.014),(R0,-.011),(R0,.011),(R0-.003,.014),(R0-.0065,.014),(R0-.0065,.010),(0,.010)],ink(.38),128,2); fc=lathe('cf',[(0,.0102),(R0-.0068,.0102)],white(.6),96,0); ks=[b,fc]
+    world('studio_small_09',.12,.48); sheet('cyc',6,6,board(),zf=lambda u,v:(max(0,v-.55)*6)**2*.9,nx=2,ny=80); R0=.062; b=lathe('ck',[(0,-.014),(R0-.003,-.014),(R0,-.011),(R0,.011),(R0-.003,.014),(R0-.0065,.014),(R0-.0065,.0062),(R0-.0075,.0060),(0,.0060)],ink(.38),128,2); fc=lathe('cf',[(0,.0102),(R0-.0068,.0102)],white(.6),96,0); ks=[b,fc]
     n=40; a0,a1=90,90-138; pts=[(0,0)]+[((R0-.011)*math.cos(math.radians(a0+(a1-a0)*i/n)),(R0-.011)*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]; ks.append(put(slab('wd',.1,.1,.0012,.001,lime(.45),bevel=.0003,pts=pts[::-1]),(0,0,.0103)))
     for i in range(12): a=math.radians(30*i); ks.append(put(slab('tk',.0016 if i%3 else .0028,.0068,.0008,.0006,ink(.4),bevel=.0002),((R0-.0115)*math.sin(a),(R0-.0115)*math.cos(a),.0113),(0,0,-30*i)))
     for L,wd,a,z in ((.034,.0036,0,.0122),(.045,.0026,138,.0134)): h=slab('hn',wd,L,.0011,wd*.4,ink(.4),bevel=.0003); q=empty('hq',kids=[h]); h.location=(0,L/2-.005,0); q.rotation_euler=(0,0,math.radians(-a)); q.location=(0,0,z); ks.append(q)
