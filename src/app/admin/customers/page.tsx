@@ -8,7 +8,7 @@ import { useDebouncedUrlInput, useUrlFilter } from '@/hooks/useUrlFilter';
 import { SegmentChip } from '@/components/customers/SegmentChip';
 import { SentimentBadge } from '@/components/customers/SentimentBadge';
 import type { CustomerSegment, CustomerSentiment } from '@/lib/customers';
-import { computeLastChannel, computeLastTopic } from '@/lib/customers';
+import { CUSTOMER_GROUPS, computeLastChannel, computeLastTopic } from '@/lib/customers';
 import AdminCustomerDrawer from './_components/AdminCustomerDrawer';
 
 type Range = '7d' | '30d' | '90d' | 'all';
@@ -94,7 +94,7 @@ export default function AdminCustomersPage() {
 
   // Filters — PR4 URL synced (useUrlFilter §28).
   const filters = useUrlFilter({
-    range: '30d' as Range,
+    range: 'all' as Range,
     restaurantId: '',
     search: '',
     segment: '' as SegmentFilter,
@@ -209,7 +209,7 @@ export default function AdminCustomersPage() {
   };
 
   const hasActiveFilters = useMemo(
-    () => !!(restaurantId || searchDebounced || segmentFilter || hasEmail || hasPhone || hasComment) || range !== '30d',
+    () => !!(restaurantId || searchDebounced || segmentFilter || hasEmail || hasPhone || hasComment) || range !== 'all',
     [restaurantId, searchDebounced, segmentFilter, hasEmail, hasPhone, hasComment, range],
   );
   const resetFilters = () => {
@@ -220,7 +220,7 @@ export default function AdminCustomersPage() {
     // `setMany` applies them in a single write.
     searchBox.replaceInput('');
     filters.setMany({
-      range: '30d',
+      range: 'all',
       restaurantId: '',
       search: '',
       segment: '',
@@ -240,11 +240,7 @@ export default function AdminCustomersPage() {
   // (pre-filter, her pill toplamı görünür).
   const SEGMENT_PILLS: Array<{ key: SegmentFilter; tr: string; en: string }> = [
     { key: '', tr: 'Tümü', en: 'All' },
-    { key: 'vip', tr: 'VIP', en: 'VIP' },
-    { key: 'loyal', tr: 'Düzenli', en: 'Loyal' },
-    { key: 'new', tr: 'Yeni', en: 'New' },
-    { key: 'risk', tr: 'Risk', en: 'Risk' },
-    { key: 'churned', tr: 'Kayıp', en: 'Churned' },
+    ...CUSTOMER_GROUPS,
   ];
 
   return (

@@ -4,74 +4,42 @@ import { useEffect, useOptimistic, useRef, useState, useTransition, type FormEve
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Archive, Loader2, Search, X } from 'lucide-react';
 import { PulseSelect, Tabs, type PulseSelectOption } from '@/components/ui';
-import type { CustomerSegment } from '@/lib/customers';
+import { CUSTOMER_GROUPS, isCustomerSegment, type CustomerSegment } from '@/lib/customers';
 import type { Locale } from '@/lib/translations';
 
 /**
- * Customers list toolbar (§49 — one row, filters apply immediately).
+ * Customers toolbar: search, who came in the period, the archive; the groups
+ * under them with the rule of the picked one in a sentence. Everything
+ * applies at once.
  *
- * The layout follows the toolbar's own width (container query), so it also
- * adapts when the shell sidebar is collapsed or expanded:
+ * The page is a server component: every change writes the URL
+ * (`router.replace`) and the server renders the list again. The business
+ * (`?restaurantId`, owned by the shell's switcher) is carried over; `page`
+ * and `detail` are dropped so the list starts at page 1 and an open panel
+ * closes.
  *
- *   ≥ 68rem   segment tabs · search · period · archive toggle · clear
- *   ≥ 48rem   search · segment select · period select · archive · clear
- *   ≥ 40rem   search, then segment · period · archive · clear in one row
- *   < 40rem   search, then segment + period selects side by side, then
- *             archive toggle / clear
- *
- * Heights: 44px below lg (touch), 38px on lg+ (pointer). The same breakpoints
- * are used by loading.tsx (§40.10).
- *
- * The page is a server component; every change writes the URL
- * (`router.replace`) and the server re-renders the list. The active business
- * (`?restaurantId`, owned by the shell's business switcher) is carried over
- * untouched. `page` and `detail` are dropped on every filter change so the
- * list starts at page 1 and an open drawer closes.
- *
- * The URL only changes once the server render finishes, so the controls read
- * an optimistic copy of the query string (same pattern as
- * AnalyticsFilterBar): a picked tab / period shows at once, and a second
- * change made while the first is still loading builds on it instead of
- * dropping it.
+ * The URL changes only when the server render is done, so the controls read
+ * an optimistic copy of the query: a picked group shows at once, and a second
+ * change made while the first is loading builds on it instead of dropping it.
  */
-
-export type CustomersRangeKey = '7d' | '30d' | '90d' | 'all';
 
 interface CustomersToolbarProps {
   locale: Locale;
-  /** Archived customers in the current list (active business + period +
-   *  search). 0 → the archive toggle is hidden (nothing to show). */
+  /** Archived customers under the current filters; 0 hides the button. */
   archivedCount: number;
   segmentCounts: Record<'all' | CustomerSegment, number>;
 }
 
-const DEFAULT_RANGE: CustomersRangeKey = '30d';
 const SEARCH_DEBOUNCE_MS = 350;
 
-const SEGMENTS: Array<{ key: 'all' | CustomerSegment; tr: string; en: string }> = [
-  { key: 'all', tr: 'Tümü', en: 'All' },
-  { key: 'vip', tr: 'VIP', en: 'VIP' },
-  { key: 'loyal', tr: 'Düzenli', en: 'Loyal' },
-  { key: 'new', tr: 'Yeni', en: 'New' },
-  { key: 'risk', tr: 'Risk', en: 'Risk' },
-  { key: 'churned', tr: 'Kayıp', en: 'Churned' },
-];
+const PERIODS = [
+  { key: 'all', tr: 'Bütün müşteriler', en: 'All customers' },
+  { key: '7d', tr: 'Son 7 günde gelenler', en: 'Came in the last 7 days' },
+  { key: '30d', tr: 'Son 30 günde gelenler', en: 'Came in the last 30 days' },
+  { key: '90d', tr: 'Son 90 günde gelenler', en: 'Came in the last 90 days' },
+] as const;
 
-const RANGES: Array<{ key: CustomersRangeKey; tr: string; en: string }> = [
-  { key: '7d', tr: 'Son 7 gün', en: 'Last 7 days' },
-  { key: '30d', tr: 'Son 30 gün', en: 'Last 30 days' },
-  { key: '90d', tr: 'Son 90 gün', en: 'Last 90 days' },
-  { key: 'all', tr: 'Tüm zamanlar', en: 'All time' },
-];
-
-const SEGMENT_KEYS = new Set<string>(SEGMENTS.map((s) => s.key));
-const RANGE_KEYS = new Set<string>(RANGES.map((r) => r.key));
-
-export function CustomersToolbar({
-  locale,
-  archivedCount,
-  segmentCounts,
-}: CustomersToolbarProps) {
+export function CustomersToolbar({ locale, archivedCount, segmentCounts }: CustomersToolbarProps) {
   const isTr = locale === 'tr';
   const intLocale = isTr ? 'tr-TR' : 'en-US';
   const router = useRouter();
@@ -79,7 +47,7 @@ export function CustomersToolbar({
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [urlQuery, setOptimisticUrlQuery] = useOptimistic(searchParams.toString());
-  // The debounced search push runs from a timer; it must build on the latest
+  // The debounced search runs from a timer; it must build on the latest
   // optimistic query, not the one captured when the key was pressed.
   const urlQueryRef = useRef(urlQuery);
   useEffect(() => {
@@ -88,25 +56,24 @@ export function CustomersToolbar({
 
   const current = new URLSearchParams(urlQuery);
   const segmentRaw = (current.get('segment') ?? '').toLowerCase();
-  const segment = SEGMENT_KEYS.has(segmentRaw) && segmentRaw !== 'all' ? segmentRaw : 'all';
-  const rangeRaw = current.get('range') ?? DEFAULT_RANGE;
-  const range = RANGE_KEYS.has(rangeRaw) ? rangeRaw : DEFAULT_RANGE;
+  const segment: 'all' | CustomerSegment = isCustomerSegment(segmentRaw) ? segmentRaw : 'all';
+  const periodRaw = current.get('range');
+  const period = PERIODS.some((p) => p.key === periodRaw) ? (periodRaw as string) : 'all';
   const showArchivedRaw = current.get('showArchived');
   const showArchived = showArchivedRaw === '1' || showArchivedRaw === 'true';
-  // Committed search value (what the server filtered on).
+  // What the server searched for.
   const search = (searchParams.get('search') ?? '').trim();
 
-  // Search is typed locally and pushed to the URL after a short pause.
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [typed, setTyped] = useState(search);
   const lastSentRef = useRef(search);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Follow URL changes made elsewhere (back/forward, business switch). While
-  // the field has focus the user's own text wins, so a slow round-trip never
-  // overwrites what they are still typing.
+  // Follow URL changes made elsewhere (back / forward, another business).
+  // While the field has focus the typed text wins, so a slow answer never
+  // overwrites it.
   useEffect(() => {
-    if (typeof document !== 'undefined' && document.activeElement === inputRef.current) return;
+    if (document.activeElement === inputRef.current) return;
     lastSentRef.current = search;
     setTyped(search);
   }, [search]);
@@ -141,7 +108,7 @@ export function CustomersToolbar({
     navigate({ search: trimmed || null });
   }
 
-  function onQueryChange(value: string) {
+  function onType(value: string) {
     setTyped(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => pushSearch(value), SEARCH_DEBOUNCE_MS);
@@ -153,139 +120,107 @@ export function CustomersToolbar({
     pushSearch(typed);
   }
 
-  const setSegment = (value: string) =>
-    navigate({ segment: value === 'all' ? null : value });
-  const setRange = (value: string) =>
-    navigate({ range: value === DEFAULT_RANGE ? null : value });
-  const toggleArchived = () => navigate({ showArchived: showArchived ? null : '1' });
-
-  const hasFilter = Boolean(
-    (current.get('search') ?? '').trim() ||
-      segment !== 'all' ||
-      range !== DEFAULT_RANGE ||
-      showArchived,
-  );
-  const clearFilters = () => {
+  function clearSearch() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    lastSentRef.current = '';
     setTyped('');
-    navigate({ search: null, segment: null, range: null, showArchived: null });
-  };
+    pushSearch('');
+    inputRef.current?.focus();
+  }
+
+  const setSegment = (value: string) =>
+    navigate(
+      value === 'all'
+        ? { segment: null }
+        : // "Kayıp" are the ones who have not come for 90 days, so no "came
+          // in the last … days" filter can go with it.
+          value === 'churned'
+          ? { segment: value, range: null }
+          : { segment: value },
+    );
 
   const fmt = (n: number) => n.toLocaleString(intLocale);
-  const segmentOptions: PulseSelectOption[] = SEGMENTS.map((s) => ({
-    value: s.key,
-    label: `${isTr ? s.tr : s.en} (${fmt(segmentCounts[s.key])})`,
-  }));
-  const rangeOptions: PulseSelectOption[] = RANGES.map((r) => ({
-    value: r.key,
-    label: isTr ? r.tr : r.en,
-  }));
-
-  // The toggle is useless when nothing is archived — unless it is on.
-  const showArchiveToggle = archivedCount > 0 || showArchived;
-
-  // On narrow toolbars archive / clear share a two-column row; when only one
-  // of them is shown it takes the full row instead of half of it.
-  const singleExtra = showArchiveToggle !== hasFilter;
-  const extraBtn = `w-full gap-1.5 text-[13px] h-11 min-h-0 lg:h-[38px] @min-[40rem]:w-auto @min-[40rem]:shrink-0 @min-[40rem]:px-3 ${
-    singleExtra ? 'col-span-2 @min-[40rem]:col-auto' : ''
-  }`;
+  const periodOptions: PulseSelectOption[] = PERIODS.map((p) => ({ value: p.key, label: isTr ? p.tr : p.en }));
+  const group = CUSTOMER_GROUPS.find((g) => g.key === segment);
 
   return (
-    <div className="@container">
-      <div
-        className="flex flex-col gap-2.5 @min-[48rem]:flex-row @min-[48rem]:items-center @min-[48rem]:gap-2"
-        aria-busy={isPending}
-      >
-        <Tabs
-          items={SEGMENTS.map((s) => ({
-            id: s.key,
-            label: isTr ? s.tr : s.en,
-            count: fmt(segmentCounts[s.key]),
-          }))}
-          active={segment}
-          onChange={setSegment}
-          ariaLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
-          className="hidden shrink-0 @min-[68rem]:inline-flex"
-        />
-
-        <form
-          role="search"
-          onSubmit={onSearchSubmit}
-          className="relative min-w-0 @min-[48rem]:min-w-[200px] @min-[48rem]:flex-1"
-        >
+    <div className="@container space-y-2.5" aria-busy={isPending}>
+      <div className="flex flex-col gap-2 @min-[40rem]:flex-row @min-[40rem]:items-center">
+        <form role="search" onSubmit={onSearchSubmit} className="relative min-w-0 @min-[40rem]:flex-1">
           <Search
-            size={14}
+            size={16}
             strokeWidth={2}
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3]"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"
           />
           <input
             type="search"
             ref={inputRef}
             value={typed}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder={isTr ? 'Ad, e-posta veya telefon' : 'Name, email or phone'}
+            onChange={(e) => onType(e.target.value)}
+            placeholder={isTr ? 'Ad, e-posta, telefon ya da yorum' : 'Name, e-mail, phone or comment'}
             aria-label={isTr ? 'Müşteri ara' : 'Search customers'}
             maxLength={100}
             enterKeyHint="search"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            className="bz-input h-11 w-full py-0 lg:h-[38px]"
-            style={{ paddingLeft: 34, paddingRight: 34 }}
+            className="bz-input h-11 w-full py-0 [&::-webkit-search-cancel-button]:hidden"
+            style={{ paddingLeft: 42, paddingRight: 44 }}
           />
-          {isPending && (
+          {isPending ? (
             <Loader2
-              size={14}
+              size={16}
               strokeWidth={2}
               aria-label={isTr ? 'Yükleniyor' : 'Loading'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[#737373]"
+              className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#737373]"
             />
+          ) : (
+            typed && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={isTr ? 'Aramayı temizle' : 'Clear search'}
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-[#737373] hover:text-pn-ink"
+              >
+                <X size={16} strokeWidth={2} aria-hidden="true" />
+              </button>
+            )
           )}
         </form>
-
-        <div className="grid grid-cols-2 gap-2 @min-[40rem]:flex @min-[40rem]:items-center @min-[48rem]:shrink-0">
+        <div className="flex gap-2 @min-[40rem]:shrink-0">
           <PulseSelect
-            value={segment}
-            onChange={setSegment}
-            options={segmentOptions}
-            ariaLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
-            className="w-full [&>button]:h-11 lg:[&>button]:h-[38px] @min-[40rem]:w-[190px] @min-[68rem]:hidden"
+            value={period}
+            onChange={(value) => navigate({ range: value === 'all' ? null : value })}
+            options={periodOptions}
+            ariaLabel={isTr ? 'Son gelişine göre' : 'By last visit'}
+            className="min-w-0 flex-1 [&>button]:h-11 @min-[40rem]:w-[224px] @min-[40rem]:flex-none"
           />
-          <PulseSelect
-            value={range}
-            onChange={setRange}
-            options={rangeOptions}
-            ariaLabel={isTr ? 'Dönem' : 'Period'}
-            className="w-full [&>button]:h-11 lg:[&>button]:h-[38px] @min-[40rem]:w-[150px]"
-          />
-          {showArchiveToggle && (
+          {(archivedCount > 0 || showArchived) && (
             <button
               type="button"
-              onClick={toggleArchived}
+              onClick={() => navigate({ showArchived: showArchived ? null : '1' })}
               aria-pressed={showArchived}
-              title={isTr ? 'Arşivlenen müşterileri de göster' : 'Also show archived customers'}
-              className={`${showArchived ? 'bz-btn-primary' : 'bz-btn-ghost'} ${extraBtn}`}
+              className={`${showArchived ? 'bz-btn-primary' : 'bz-btn'} h-11 shrink-0`}
             >
-              <Archive size={13} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Arşiv' : 'Archived'}
-              <span className="tabular-nums opacity-70">({fmt(archivedCount)})</span>
-            </button>
-          )}
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className={`bz-btn-ghost ${extraBtn}`}
-            >
-              <X size={13} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Temizle' : 'Clear'}
+              <Archive size={16} strokeWidth={2} aria-hidden="true" />
+              {isTr ? 'Arşiv' : 'Archive'}
+              <span className="opacity-70">{fmt(archivedCount)}</span>
             </button>
           )}
         </div>
       </div>
+
+      <Tabs
+        items={[
+          { id: 'all', label: isTr ? 'Tümü' : 'All', count: fmt(segmentCounts.all) },
+          ...CUSTOMER_GROUPS.map((g) => ({ id: g.key, label: isTr ? g.tr : g.en, count: fmt(segmentCounts[g.key]) })),
+        ]}
+        active={segment}
+        onChange={setSegment}
+        ariaLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
+        className="max-w-full"
+      />
+      {group && <p className="text-[13px] leading-[1.45] text-[#737373]">{isTr ? group.ruleTr : group.ruleEn}</p>}
     </div>
   );
 }

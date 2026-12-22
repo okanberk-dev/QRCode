@@ -7,7 +7,7 @@
 export interface HomeFeedbackStatsRow {
   /** 1–3★ private feedback with a customer e-mail and no reply, all time. */
   unreplied_count: bigint | number | null;
-  /** Contacts with >= 2 visits whose last visit is 30+ days ago. */
+  /** Customers in the "Kayıp" group (2+ ratings, over 90 days since the last), archived ones left out. */
   churned_customers: bigint | number | null;
   /** QR codes generated for the setup-checklist business. */
   activation_qr_count: bigint | number | null;

@@ -21,16 +21,8 @@ import {
   buildPerQuestionStats,
   buildSurveySummary,
 } from '@/lib/survey-analytics';
+import { parseSurveyRange, surveyRangeStart } from '@/lib/survey-range';
 import { withServerTiming } from '@/lib/server-timing';
-
-type Range = '7d' | '30d' | '90d' | 'all';
-
-function rangeToDate(range: Range): Date | null {
-  if (range === 'all') return null;
-  const now = new Date();
-  const days = range === '7d' ? 7 : range === '30d' ? 30 : 90;
-  return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-}
 
 async function handleGET(
   req: NextRequest,
@@ -41,11 +33,8 @@ async function handleGET(
 
   const { id } = await params;
   const { searchParams } = new URL(req.url);
-  const rangeRaw = searchParams.get('range') || '30d';
-  const range: Range = (['7d', '30d', '90d', 'all'] as const).includes(rangeRaw as Range)
-    ? (rangeRaw as Range)
-    : '30d';
-  const since = rangeToDate(range);
+  const range = parseSurveyRange(searchParams.get('range'), '30d');
+  const since = surveyRangeStart(range);
 
   const survey = await prisma.survey.findUnique({
     where: { id },

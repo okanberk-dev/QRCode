@@ -717,10 +717,10 @@ export default function AuditBuilderClient({
       )}
 
       {isEdit && edit.isPublished && (
-        <AlertBanner kind="info">
+        <AlertBanner kind="lime">
           {isTr
-            ? 'Bu denetim yayında. Kaydedince paylaştığınız linkler açık kalır, değişiklikler hemen geçerli olur.'
-            : 'This audit is live. After you save, shared links stay open and the changes apply right away.'}
+            ? 'Bu denetim yayında. Kaydettiğiniz değişiklikler paylaştığınız linkte hemen görünür.'
+            : 'This audit is live. Changes you save show in the shared link right away.'}
         </AlertBanner>
       )}
 

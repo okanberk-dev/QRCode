@@ -1263,12 +1263,12 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
               className="bz-btn max-sm:bg-[#F6F6F6]"
               title={
                 isTr
-                  ? 'Seçili işletme ve filtrelerle CSV indir'
-                  : 'Download CSV for the selected business and filters'
+                  ? 'Seçtiğiniz işletme ve filtrelerle, Excel’de açılan CSV dosyası'
+                  : 'CSV file for the selected business and filters, opens in Excel'
               }
             >
               <Download size={16} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Dışa aktar' : 'Export'}
+              {isTr ? 'Tabloyu indir' : 'Download table'}
             </a>
             {!pulseAiOffEverywhere && (
               <button

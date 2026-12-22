@@ -14,7 +14,6 @@ import { BarChart3, Download, Loader2, Search, Share2 } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
-  BarChart,
   EmptyState,
   PulseSelect,
   PageHeader,
@@ -222,10 +221,6 @@ export default function AuditResultsClient({
     () => page.distribution.reduce((n, b) => n + b.count, 0),
     [page.distribution],
   );
-  const histogram = useMemo(
-    () => page.distribution.map((d) => ({ label: d.bucket, value: d.count })),
-    [page.distribution],
-  );
   const filtersActive = range !== 'all' || passedFilter !== 'all' || search !== '';
   const noResponsesAtAll = responseCountAllTime === 0;
 
@@ -285,7 +280,7 @@ export default function AuditResultsClient({
               ) : (
                 <Download size={14} aria-hidden="true" />
               )}
-              {isTr ? 'Tablo olarak indir (CSV)' : 'Download as table (CSV)'}
+              {isTr ? 'Tabloyu indir' : 'Download table'}
             </button>
           )
         }
@@ -362,14 +357,7 @@ export default function AuditResultsClient({
                   <h3 className="text-[14px] font-medium text-pn-ink">
                     {isTr ? 'Puan dağılımı' : 'Score distribution'}
                   </h3>
-                  <BarChart
-                    className="mt-3"
-                    data={histogram}
-                    maxValue={Math.max(...histogram.map((h) => h.value), 1)}
-                    height={132}
-                    accent="#111110"
-                    showValues
-                  />
+                  <ScoreBars buckets={page.distribution} isTr={isTr} />
                 </div>
               )}
             </section>
@@ -588,6 +576,38 @@ export default function AuditResultsClient({
 }
 
 /** One headline figure of the summary card: the label sits above the number. */
+/**
+ * How the scores spread, in ten bars from 0 to 100. The axis names only its
+ * ends and the middle: ten range labels do not fit under the bars on a phone.
+ */
+function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number }[]; isTr: boolean }) {
+  const max = Math.max(...buckets.map((b) => b.count), 1);
+  const spoken = buckets
+    .filter((b) => b.count > 0)
+    .map((b) => (isTr ? `${b.bucket} puan ${b.count} yanıt` : `${b.count} scored ${b.bucket}`))
+    .join(', ');
+  return (
+    <div className="mt-4" role="img" aria-label={spoken}>
+      <div className="flex h-[104px] items-end gap-1.5 sm:gap-2" aria-hidden="true">
+        {buckets.map((b) => (
+          <div key={b.bucket} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={b.bucket}>
+            {b.count > 0 && <span className="text-[13px] leading-none text-[#525252]">{b.count}</span>}
+            <span
+              className={`w-full max-w-[32px] rounded-[8px] ${b.count > 0 ? 'bg-pn-accent' : 'bg-[#E6E6E6]'}`}
+              style={{ height: b.count > 0 ? `${Math.max(10, Math.round((b.count / max) * 76))}px` : '4px' }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 grid grid-cols-3 text-[13px] text-[#737373]" aria-hidden="true">
+        <span>0</span>
+        <span className="text-center">50</span>
+        <span className="text-right">{isTr ? '100 puan' : '100 points'}</span>
+      </div>
+    </div>
+  );
+}
+
 function SummaryFigure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col">

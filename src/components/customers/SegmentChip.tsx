@@ -1,6 +1,6 @@
 import { Crown, CheckCircle2, Sparkles, AlertTriangle, Archive } from 'lucide-react';
 import type { CustomerSegment } from '@/lib/customers';
-import { SEGMENT_COLOR_MAP } from '@/lib/customers';
+import { SEGMENT_COLOR_MAP, customerGroupLabel } from '@/lib/customers';
 import type { Locale } from '@/lib/translations';
 
 // Phase 8c+ extraction (CLAUDE.md §38.17). 3+ callsite:
@@ -31,18 +31,8 @@ const ICON_BY_NAME = {
   archive: Archive,
 } as const;
 
-const SEGMENT_LABELS: Record<CustomerSegment, { tr: string; en: string }> = {
-  vip: { tr: 'VIP', en: 'VIP' },
-  loyal: { tr: 'Düzenli', en: 'Loyal' },
-  new: { tr: 'Yeni', en: 'New' },
-  risk: { tr: 'Risk', en: 'Risk' },
-  churned: { tr: 'Kayıp', en: 'Churned' },
-};
-
 export function SegmentChip({ segment, locale, size = 'md' }: SegmentChipProps) {
-  const isTr = locale === 'tr';
   const colors = SEGMENT_COLOR_MAP[segment];
-  const labels = SEGMENT_LABELS[segment];
   const Icon = ICON_BY_NAME[colors.iconName];
   const px = size === 'sm' ? 'px-1.5 py-0.5 text-[12px]' : 'px-2 py-0.5 text-[12px]';
   const iconSize = size === 'sm' ? 9 : 10;
@@ -52,7 +42,7 @@ export function SegmentChip({ segment, locale, size = 'md' }: SegmentChipProps) 
       style={{ backgroundColor: colors.bg, color: colors.fg }}
     >
       <Icon size={iconSize} strokeWidth={2.2} />
-      {isTr ? labels.tr : labels.en}
+      {customerGroupLabel(segment, locale)}
     </span>
   );
 }

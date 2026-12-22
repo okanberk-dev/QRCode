@@ -6,7 +6,6 @@ import { Download, Loader2 } from "lucide-react";
 import { AlertBanner, PageHeader } from "@/components/ui";
 import { SettingsLayout, type SettingsTab } from "@/components/dashboard/settings/SettingsLayout";
 import { SettingsSection } from "@/components/dashboard/settings/SettingsSection";
-import { AccountOverviewCard } from "@/components/dashboard/account/AccountOverviewCard";
 import { BusinessProfileSettings } from "@/components/dashboard/settings/sections/BusinessProfileSettings";
 import { BusinessAccountSecuritySettings } from "@/components/dashboard/settings/sections/BusinessAccountSecuritySettings";
 import { BusinessNotificationSettings } from "@/components/dashboard/settings/sections/BusinessNotificationSettings";
@@ -302,8 +301,6 @@ export default function AccountSettingsClient({
         </AlertBanner>
       )}
 
-      {/* Profile: account summary + the profile form. Team and security
-          used to be repeated here on desktop; they are one tab away. */}
       <SettingsSection
         id="profile"
         active={active === "profile"}
@@ -312,10 +309,7 @@ export default function AccountSettingsClient({
           isTr ? "Adınız, e-postanız ve panel diliniz." : "Your name, email and panel language."
         }
       >
-        <div className="space-y-4">
-          <AccountOverviewCard locale={locale} profile={profile} />
-          <BusinessProfileSettings locale={locale} />
-        </div>
+        <BusinessProfileSettings locale={locale} />
       </SettingsSection>
 
       <SettingsSection

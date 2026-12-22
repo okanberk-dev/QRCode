@@ -419,7 +419,7 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
                       icon={<Download size={14} />}
                       onSelect={() => window.location.assign(csvHref)}
                     >
-                      {isTr ? 'Tablo olarak indir (CSV)' : 'Download as table (CSV)'}
+                      {isTr ? 'Tabloyu indir' : 'Download table'}
                     </PulseMenuItem>
                   )}
                   {canRestore && (

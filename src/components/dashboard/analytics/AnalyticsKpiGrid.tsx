@@ -40,6 +40,9 @@ function ChangePill({ change, isTr }: { change: ChangeText; isTr: boolean }) {
 }
 
 export function AnalyticsKpiGrid({ kpis, isTr = true }: { kpis: KpiSpec[]; isTr?: boolean }) {
+  // The change line keeps its height in every cell, so the sentences under it
+  // line up; a card without a single change leaves the line out.
+  const hasChange = kpis.some((kpi) => kpi.change || kpi.changeNote);
   return (
     <section className="bz-card overflow-hidden p-0" aria-label={isTr ? 'Dönem özeti' : 'Period summary'}>
       {/* The 1px gaps over the line colour are the hairlines. */}
@@ -55,11 +58,13 @@ export function AnalyticsKpiGrid({ kpis, isTr = true }: { kpis: KpiSpec[]; isTr?
                   decimal is the part that moves. */}
               <PanoNumber value={kpi.value} locale={isTr ? 'tr' : 'en'} plain />
             </dd>
-            <dd className="mt-3 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#737373]">
-              {kpi.change && <ChangePill change={kpi.change} isTr={isTr} />}
-              {kpi.changeNote && <span>{kpi.changeNote}</span>}
-            </dd>
-            {kpi.subtitle && <dd className="mt-2 text-[13px] leading-[1.45] text-[#737373]">{kpi.subtitle}</dd>}
+            {hasChange && (
+              <dd className="mt-3 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#737373]">
+                {kpi.change && <ChangePill change={kpi.change} isTr={isTr} />}
+                {kpi.changeNote && <span>{kpi.changeNote}</span>}
+              </dd>
+            )}
+            {kpi.subtitle && <dd className={`${hasChange ? 'mt-2' : 'mt-3'} text-[13px] leading-[1.45] text-[#737373]`}>{kpi.subtitle}</dd>}
           </div>
         ))}
       </dl>

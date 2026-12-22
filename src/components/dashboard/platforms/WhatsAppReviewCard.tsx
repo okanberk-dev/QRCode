@@ -143,6 +143,7 @@ export function WhatsAppReviewCard({
           ? '1-3 yıldız veren müşteri, puanından sonra size WhatsApp’tan yazabilir. Müşteri dokunmadan mesaj gitmez.'
           : 'A customer who gave 1-3 stars can write to you on WhatsApp. Nothing is sent until they tap.'
       }
+      actionsInline
       actions={
         <APSwitch
           size="lg"

@@ -696,7 +696,7 @@ export function GoogleReplySection({
               // Platform level (Google has not opened reply access for Buaze, or
               // the operator switched sign-in off): NO connect button. It would
               // only send the owner through a full Google sign-in into a dead end.
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex flex-col items-start gap-3 sm:flex-row">
                 <Badge kind="warn" dot={false}>
                   {ownerGoogleMessage(
                     replyAvailability === 'coming_soon' ? 'reply_badge_coming_soon' : 'reply_badge_unavailable',

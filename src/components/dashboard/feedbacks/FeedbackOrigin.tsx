@@ -1,5 +1,5 @@
 import { QrCode } from 'lucide-react';
-import { normalizeQrLabel, qrPointLabel } from '@/lib/qr-performance';
+import { feedbackPointText } from '@/lib/qr-performance';
 
 /**
  * The QR point a review came from, in the owner's words: "Masa 4", "Kasa".
@@ -10,8 +10,7 @@ import { normalizeQrLabel, qrPointLabel } from '@/lib/qr-performance';
  * names the platform. Reviews from the business link have no point.
  */
 export function feedbackOriginText(tableNumber: string | null | undefined, isTr: boolean): string | null {
-  const label = normalizeQrLabel(tableNumber);
-  return label ? qrPointLabel(label, isTr ? 'tr' : 'en') : null;
+  return feedbackPointText(tableNumber, isTr ? 'tr' : 'en');
 }
 
 export function FeedbackOrigin({

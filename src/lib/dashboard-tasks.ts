@@ -30,7 +30,7 @@ export interface DashboardTask {
   id: string;
   type: TaskType;
   severity: TaskSeverity;
-  /** "12 yorum yanıtsız" | "Google bağlantı sorunu" | "8 müşteri 30 gündür geri gelmedi". */
+  /** "12 yorum yanıtsız" | "Google bağlantı sorunu" | "8 müşteri 90 gündür gelmedi". */
   title: string;
   /** Sağda mute renk inline meta (örn. "en eski 2 saat önce"); opsiyonel. */
   meta?: string;
@@ -55,7 +55,7 @@ export interface GooglePlatformCheckInput {
 }
 
 export interface ChurnedCustomerInput {
-  /** Son 30 gün içinde yorum bırakmamış ama daha önce ≥2 visit yapmış müşteri sayısı. */
+  /** Customers in the "Kayıp" group: 2+ ratings, not back for over 90 days. */
   count: number;
 }
 
@@ -80,7 +80,7 @@ const COPY = {
     platformTitle: 'Google yorum bağlantısı açılmıyor',
     platformMeta: (when: string) => `Son kontrol ${when}`,
     platformMetaNow: 'Son kontrol az önce',
-    reminderTitle: (n: number) => `${n} müşteri 30 gündür gelmedi`,
+    reminderTitle: (n: number) => `${n} müşteri 90 gündür gelmedi`,
     reminderMeta: 'Daha önce en az iki kez puan verdiler',
   },
   en: {
@@ -90,7 +90,7 @@ const COPY = {
     platformTitle: 'Google review link does not open',
     platformMeta: (when: string) => `Last checked ${when}`,
     platformMetaNow: 'Last checked just now',
-    reminderTitle: (n: number) => `${n} customers haven't returned in 30 days`,
+    reminderTitle: (n: number) => `${n} ${n === 1 ? "customer hasn't" : "customers haven't"} returned in 90 days`,
     reminderMeta: 'They rated you at least twice before',
   },
 } as const;
@@ -172,7 +172,7 @@ export function buildPendingTasks({
       severity: 'low',
       title: c.reminderTitle(churnedCustomers.count),
       meta: c.reminderMeta,
-      href: `${lp}/dashboard/customers?segment=loyal`,
+      href: `${lp}/dashboard/customers?segment=churned`,
     });
   }
 

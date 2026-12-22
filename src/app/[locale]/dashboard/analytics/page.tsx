@@ -426,7 +426,7 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
             title={isTr ? 'Bu dönemin bütün puanları, Excel ile açılır (CSV)' : 'Every rating of this period, opens in Excel (CSV)'}
           >
             <Download size={16} aria-hidden="true" />
-            {isTr ? 'Rapor indir' : 'Export report'}
+            {isTr ? 'Raporu indir' : 'Download report'}
           </a>
         }
       />

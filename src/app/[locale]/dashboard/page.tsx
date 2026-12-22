@@ -202,18 +202,25 @@ async function renderDashboardPage({
                 AND NOT EXISTS (SELECT 1 FROM feedback_replies r WHERE r.feedback_id = f.id)
             ) AS unreplied_count,
             (
+              -- The "Kayıp" group of the customers page (computeSegment):
+              -- floor(days) > 90 means 91 full days.
               SELECT COUNT(*)::bigint FROM (
                 SELECT
+                  f.restaurant_id,
                   COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), '')) AS contact_key
                 FROM feedback f
                 WHERE f.has_kvkk_consent = TRUE
                   AND f.restaurant_id IN (${Prisma.join(restIds)})
                   AND COALESCE(NULLIF(LOWER(TRIM(f.email)), ''), NULLIF(TRIM(f.phone), ''))
                       IS NOT NULL
-                GROUP BY 1
-                HAVING MAX(f.created_at) < NOW() - INTERVAL '30 days'
+                GROUP BY 1, 2
+                HAVING MAX(f.created_at) <= NOW() - INTERVAL '91 days'
                   AND COUNT(*) >= 2
-              ) churned_customers
+              ) gone
+              WHERE NOT EXISTS (
+                SELECT 1 FROM customer_archives a
+                WHERE a.restaurant_id = gone.restaurant_id AND a.contact_key = gone.contact_key
+              )
             ) AS churned_customers,
             (
               SELECT COUNT(*)::bigint

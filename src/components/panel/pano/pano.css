@@ -870,6 +870,21 @@
     font-size: 15px;
     font-weight: 500;
   }
+  /* Shorter windows (a 13-inch laptop): tighter rows, so the owner's whole
+     menu is on screen without scrolling. */
+  @media (max-height: 950px) {
+    .pn-side-brand { height: 60px; }
+    .pn-side-scroll { gap: 10px; }
+    .pn-side-list { gap: 0; }
+    .pn-side-item { min-height: 38px; padding-block: 3px; }
+    .pn-side-icon { height: 32px; }
+  }
+  @media (max-height: 840px) {
+    .pn-side-scroll { gap: 8px; }
+    .pn-side-heading { padding-bottom: 2px; }
+    .pn-side-item { min-height: 33px; padding-block: 1px; }
+    .pn-side-icon { height: 30px; }
+  }
   .pn-side-user-text { display: flex; flex-direction: column; line-height: 1.25; }
   .pn-side-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
   .pn-side-user-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--pn-text-3); }
@@ -948,6 +963,14 @@
   }
   /* The folded switcher keeps its own round button (grey in the white panel). */
   .pn-side .pn-icon-btn { background: var(--color-pn-canvas); }
+  /* The icon strip on short windows: rows as tight as the labelled menu's. */
+  @media (max-height: 840px) {
+    .pn-side[data-collapsed] .pn-side-item { padding-block: 2px; }
+    .pn-side[data-collapsed="true"] .pn-side-heading { margin-bottom: 4px; }
+  }
+  @media (max-height: 840px) and (max-width: 1439.98px) {
+    .pn-side[data-collapsed="auto"] .pn-side-heading { margin-bottom: 4px; }
+  }
   .pn-side[data-collapsed="true"] .pn-side-top.pn-side-folded-only { display: flex; justify-content: center; }
   @media (max-width: 1439.98px) {
     .pn-side[data-collapsed="auto"] .pn-side-top.pn-side-folded-only { display: flex; justify-content: center; }
@@ -1193,6 +1216,9 @@
    stack, whatever gap / space-y the page wrote. */
 :root:has(.bz-panel) :is(.grid, .flex):has(> .bz-card) { gap: 10px; }
 :root:has(.bz-panel) [class*="space-y-"] > .bz-card:not(:last-child) { margin-block-end: 10px; }
+/* An empty state inside a card is the card's content, not a second box. */
+:root:has(.bz-panel) .bz-card [data-empty-state] { padding: 24px 0; background: transparent; }
+:root:has(.bz-panel) .bz-card [data-empty-icon] { background: var(--color-pn-canvas); }
 
 /* Eyebrows become plain small text (no caps, no mono, no tracking). The
    global .pulse-eyebrow rule is unlayered, so this one is too. */
@@ -1216,11 +1242,12 @@
   font-size: 14px;
   font-weight: 400;
 }
-:root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #EEF3FD !important; color: #1D4ED8 !important; }
+:root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #FFF !important; color: var(--color-pn-ink) !important; }
+:root:has(.bz-panel) :is(.bz-card, [role="dialog"]) .pn-alert[data-kind="info"] { background: var(--color-pn-canvas) !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="success"] { background: #ECF7E6 !important; color: #2F6B20 !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="warn"] { background: #FFF6DB !important; color: #7A4F00 !important; }
 :root:has(.bz-panel) .pn-alert[data-kind="danger"] { background: #FDECEC !important; color: #B42318 !important; }
-:root:has(.bz-panel) .pn-alert[data-kind="lime"] { background: var(--color-pn-accent) !important; color: #FFF !important; }
+:root:has(.bz-panel) .pn-alert[data-kind="lime"] { background: var(--color-pn-accent-soft) !important; color: var(--color-pn-ink) !important; }
 :root:has(.bz-panel) .pn-alert .pn-alert-dot { animation: none; background: currentColor !important; }
 
 /* Checkbox in the panels: black box with a white tick. */
@@ -1306,6 +1333,7 @@
     --pn-share-track: #E6E6E6;
   }
   :root:has(.bz-panel) .bz-card { background: #F6F6F6; border-radius: 24px; }
+  :root:has(.bz-panel) .pn-alert[data-kind="info"] { background: #F6F6F6 !important; }
   /* Dialogs and menus stay white here, so what sits on them is grey as on
      the desktop: without this every grey tile in a sheet turned invisible. */
   :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) { --color-pn-canvas: #F6F6F6; }

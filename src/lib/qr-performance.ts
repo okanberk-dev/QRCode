@@ -328,6 +328,12 @@ export function qrPointLabel(label: string | null, locale: QrPerformanceLocale):
   return label;
 }
 
+/** The QR point one rating came from ("Masa 4", "Kasa"); null for the business link. */
+export function feedbackPointText(tableNumber: string | null | undefined, locale: QrPerformanceLocale): string | null {
+  const label = normalizeQrLabel(tableNumber);
+  return label ? qrPointLabel(label, locale) : null;
+}
+
 export function formatQrPercent(value: number | null, locale: QrPerformanceLocale): string {
   if (value === null) return '—';
   const pct = Math.round(value * 100);

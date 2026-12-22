@@ -13,6 +13,7 @@ export function PlatformCard({
   description,
   icon,
   actions,
+  actionsInline = false,
   children,
   as: Tag = 'section',
   headingLevel = 2,
@@ -24,6 +25,8 @@ export function PlatformCard({
   description?: ReactNode;
   icon?: ReactNode;
   actions?: ReactNode;
+  /** A switch: stays beside the title on phones instead of going under it. */
+  actionsInline?: boolean;
   children?: ReactNode;
   as?: 'section' | 'div';
   headingLevel?: 2 | 3;
@@ -37,7 +40,7 @@ export function PlatformCard({
       className={`bz-card min-w-0 p-5 sm:p-6 ${className}`}
     >
       {hasHeader && (
-        <div className={`flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4 ${children ? 'mb-4 sm:mb-5' : ''}`}>
+        <div className={`flex gap-3 sm:gap-4 ${actionsInline ? 'items-start' : 'flex-col sm:flex-row sm:items-start'} ${children ? 'mb-4 sm:mb-5' : ''}`}>
           <div className="flex min-w-0 flex-1 items-start gap-3">
             {icon && (
               <span

@@ -9,7 +9,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Modal, PanelSelectionBar, useConfirmDialog } from '@/components/ui';
-import type { CustomerSegment } from '@/lib/customers';
+import { CUSTOMER_GROUPS, type CustomerSegment } from '@/lib/customers';
 import type { Locale } from '@/lib/translations';
 
 // §38.48 Wave 2 — Customers bulk action bar (CLAUDE.md §23.3.1 paterni).
@@ -24,9 +24,6 @@ import type { Locale } from '@/lib/translations';
 //   - 2 modals (segment picker / archive confirm)
 //   - POST /api/customers/bulk + router.refresh()
 //
-// Each row is rendered twice (desktop table + mobile card, one of them
-// hidden), so keys are counted uniquely and both boxes of a key are kept in
-// sync.
 
 interface CustomersBulkBarProps {
   locale: Locale;
@@ -34,14 +31,6 @@ interface CustomersBulkBarProps {
    *  When true, default action becomes "Geri al" (unarchive) instead of archive. */
   showArchived?: boolean;
 }
-
-const SEGMENT_OPTIONS: Array<{ key: CustomerSegment; tr: string; en: string }> = [
-  { key: 'vip', tr: 'VIP', en: 'VIP' },
-  { key: 'loyal', tr: 'Düzenli', en: 'Loyal' },
-  { key: 'new', tr: 'Yeni', en: 'New' },
-  { key: 'risk', tr: 'Risk', en: 'Risk' },
-  { key: 'churned', tr: 'Kayıp', en: 'Churned' },
-];
 
 type BulkBusy = 'archive' | 'unarchive' | 'segment' | null;
 
@@ -95,10 +84,6 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
 
       const key = target.dataset.customerKey;
       if (!key) return;
-      // Keep the twin box (desktop row / mobile card) in the same state.
-      rowCheckboxes().forEach((cb) => {
-        if (cb !== target && cb.dataset.customerKey === key) cb.checked = target.checked;
-      });
       setSelected((prev) => {
         const next = new Set(prev);
         if (target.checked) next.add(key);
@@ -165,10 +150,10 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
 
   function onArchiveClick() {
     askConfirm({
-      title: isTr ? 'Müşteri arşivle' : 'Archive customers',
+      title: isTr ? `${count} müşteri arşivlensin mi?` : `Archive ${count} ${count === 1 ? 'customer' : 'customers'}?`,
       body: isTr
-        ? `${count} müşteri arşivlenecek ve listeden gizlenecek. "Arşiv" düğmesiyle yeniden görebilirsiniz.`
-        : `Archive ${count} customer${count === 1 ? '' : 's'}? They'll be hidden from the list; use the "Archived" button to see them again.`,
+        ? 'Listeden kalkarlar ve Arşiv’de durur; oradan istediğiniz zaman geri alabilirsiniz.'
+        : 'They leave the list and stay in the Archive, where you can bring them back any time.',
       confirmLabel: isTr ? 'Arşivle' : 'Archive',
       variant: 'default',
       onConfirm: async () => {
@@ -255,7 +240,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
               ? [
                   {
                     key: 'segment',
-                    label: isTr ? 'Gruba ekle' : 'Set group',
+                    label: isTr ? 'Gruba al' : 'Set group',
                     icon: <Tag size={13} strokeWidth={2.2} />,
                     onClick: () => setSegmentOpen(true),
                     disabled: busy !== null,
@@ -340,30 +325,35 @@ function SegmentPickerModal({
 }) {
   const [picked, setPicked] = useState<CustomerSegment>('loyal');
   return (
-    <Modal onClose={onClose} size={420} title={isTr ? 'Müşteri grubuna ekle' : 'Set customer group'}>
+    <Modal onClose={onClose} size={460} title={isTr ? 'Hangi gruba alınsın?' : 'Which group?'}>
       <div className="space-y-3">
         <p className="text-[13px] text-[#525252]">
           {isTr
-            ? `Seçtiğiniz ${count} müşteri bu gruba alınır. Bizim önerdiğimiz grup yerine sizin seçiminiz görünür.`
-            : `The ${count} ${count === 1 ? 'customer' : 'customers'} you selected ${count === 1 ? 'moves' : 'move'} to this group. Your choice is shown instead of the suggested one.`}
+            ? `Seçtiğiniz ${count} müşteri, puanlarına göre bulunduğu grup yerine seçtiğiniz grupta görünür.`
+            : `The ${count} ${count === 1 ? 'customer you selected shows' : 'customers you selected show'} in the group you pick instead of the one their ratings put them in.`}
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {SEGMENT_OPTIONS.map((opt) => (
-            <button
-              key={opt.key}
-              type="button"
-              onClick={() => setPicked(opt.key)}
-              aria-pressed={picked === opt.key}
-              className={`min-h-[44px] rounded-[14px] border px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:min-h-[36px] ${
-                picked === opt.key
-                  ? 'border-pn-accent bg-pn-accent text-white'
-                  : 'border-pn-line bg-white text-[#525252] hover:border-[#A3A3A3]'
-              }`}
+        <fieldset className="space-y-2">
+          <legend className="sr-only">{isTr ? 'Müşteri grubu' : 'Customer group'}</legend>
+          {CUSTOMER_GROUPS.map((group) => (
+            <label
+              key={group.key}
+              className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-pn-canvas p-3.5 transition-colors hover:bg-[#EFEFEF] has-[input:checked]:bg-pn-accent-soft has-[input:checked]:ring-2 has-[input:checked]:ring-pn-accent has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-pn-accent max-sm:bg-white"
             >
-              {isTr ? opt.tr : opt.en}
-            </button>
+              <input
+                type="radio"
+                name="customer-group"
+                value={group.key}
+                checked={picked === group.key}
+                onChange={() => setPicked(group.key)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-pn-ink"
+              />
+              <span className="min-w-0">
+                <span className="block text-[14px] font-medium text-pn-ink">{isTr ? group.tr : group.en}</span>
+                <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#737373]">{isTr ? group.ruleTr : group.ruleEn}</span>
+              </span>
+            </label>
           ))}
-        </div>
+        </fieldset>
         <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
@@ -379,8 +369,8 @@ function SegmentPickerModal({
             disabled={busy}
             className="bz-btn-primary inline-flex items-center gap-1.5"
           >
-            {busy && <Loader2 size={13} className="animate-spin" />}
-            {isTr ? 'Uygula' : 'Apply'}
+            {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            {isTr ? 'Gruba al' : 'Move'}
           </button>
         </div>
       </div>

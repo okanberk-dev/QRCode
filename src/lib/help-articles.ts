@@ -72,7 +72,7 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'quick-start': '2026-12-22',
-  'dashboard-tour': '2026-12-02',
+  'dashboard-tour': '2026-12-22',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-22',
@@ -510,12 +510,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Panele ilk girdiğinizde her şeyi aynı anda öğrenmeniz gerekmez. Bu rehber, kenar çubuğundaki sayfaları ve her birinin hangi soruyu yanıtladığını kısaca anlatır.',
         keyInsight:
-          'Günlük iş için **Yorumlar** sayfası yeterlidir; genel tablo için **Panel**, dönemsel değerlendirme için **Analitik** sayfasına bakın.',
+          'Güne **Panel** ile başlayın: sizi bekleyen düşük puanlar ve son 30 gün tek ekranda. Yanıtlamak için **Yorumlar**, bir dönemi değerlendirmek için **Analitik** sayfasını açın.',
         sections: [
           {
             title: 'Özet ve gelen kutusu',
             items: [
-              '**Panel:** seçili işletmenin genel puanı, toplam yorum sayısı, yanıt oranı, yeni müşteriler ve platformlara göre günlük yorum grafiği. Yeterli yorum biriktiğinde son 30 günde öne çıkan konular da burada görünür.',
+              '**Panel:** seçtiğiniz dönemin ortalama puanı, gelen puanlar ve günlük grafiği; yanıtınızı bekleyen düşük puanlar; puanların hangi QR kodundan geldiği ve hangi yorum sayfalarının açıldığı.',
               '**Yorumlar:** QR akışından gelen tüm geri bildirimler. Düşük puanlara yanıt yazdığınız, geri bildirimleri işaretleyip takip ettiğiniz yer burasıdır.',
               '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
             ],
@@ -523,15 +523,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Raporlar ve müşteriler',
             items: [
-              '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puan, yanıt süresi, platform dağılımı ve gün-saat dağılımı. Raporu CSV olarak indirebilirsiniz.',
-              '**Müşteriler:** e-posta veya telefon bırakan müşterilerin listesi ve segmentleri.',
+              '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puanlar, ortalamanın gidişi, yanıt süresi, yoğun saatler ve puan dağılımı. Raporu CSV olarak indirebilirsiniz.',
+              '**Müşteriler:** puan verirken e-posta ya da telefon bırakan müşterileriniz, son yazdıkları ve müşteri grupları (VIP, düzenli, yeni, risk, kayıp).',
               '**Anketler** ve **Denetim Merkezi:** QR ile açılan kısa anketler ve ekibiniz için kontrol listeleri.',
             ],
           },
           {
             title: 'Kurulum sayfaları',
             items: [
-              '**QR:** QR kodlarını oluşturur, PNG olarak indirir ya da PDF olarak yazdırırsınız.',
+              '**QR:** masalar için tek seferde 60’a kadar QR kodu oluşturur, hangisinin puan getirdiğini görür, masa kartı ve çıkartma olarak yazdırırsınız.',
               '**Menü:** QR menü özelliği açıksa dijital menünüzü buradan düzenlersiniz.',
               '**İşletmeler:** işletme ekler, ayarlarını açar ve tüm işletmelerinizin son 30 gününü yan yana görürsünüz.',
               '**Platform bağlantıları:** yorum bağlantılarınızı, yönlendirme eşiğini ve varsayılan platformu yönetirsiniz.',
@@ -569,12 +569,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'You do not need to learn everything on your first visit. This guide briefly explains the pages in the sidebar and the question each one answers.',
         keyInsight:
-          'For daily work the **Reviews** page is enough; open the **Dashboard** for the overall picture and **Analytics** for a review of a period.',
+          'Start the day on the **Dashboard**: the low ratings waiting for you and the last 30 days are on one screen. Open **Reviews** to reply and **Analytics** to look back on a period.',
         sections: [
           {
             title: 'Overview and inbox',
             items: [
-              '**Dashboard:** the selected business’s average rating, total reviews, reply rate, new customers and a daily chart of reviews by platform. Once enough reviews come in, the topics mentioned most in the last 30 days appear here too.',
+              '**Dashboard:** the average rating, incoming ratings and daily chart of the period you pick; the low ratings waiting for your reply; which QR code the ratings came from and which review pages were opened.',
               '**Reviews:** all feedback from your QR flow. This is where you reply to low ratings and flag and follow up on feedback.',
               '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button prepares a short to-do list with the AI analytics module. No Google sign-in is needed.',
             ],
@@ -582,15 +582,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Reports and customers',
             items: [
-              '**Analytics:** ratings, reply time, platform split and day/hour distribution for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
-              '**Customers:** the list and segments of customers who left an e-mail or phone number.',
+              '**Analytics:** ratings, how the average moved, reply time, busy hours and the rating split for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
+              '**Customers:** customers who left an e-mail or phone number with their rating, the last thing they wrote and their group (VIP, regular, new, at risk, lost).',
               '**Surveys** and **Audit Center:** short surveys opened by QR, and checklists for your team.',
             ],
           },
           {
             title: 'Setup pages',
             items: [
-              '**QR:** create QR codes, download them as PNG or print them to PDF.',
+              '**QR:** create up to 60 table codes at once, see which ones bring ratings and print them as table cards or stickers.',
               '**Menu:** edit your digital menu when the QR menu feature is on.',
               '**Locations:** add businesses, open their settings and compare the last 30 days of all your businesses side by side.',
               '**Platform links:** manage your review links, the redirect threshold and the default platform.',
@@ -2302,9 +2302,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Neler dışa aktarılabilir?',
             items: [
-              '**Yorumlar sayfası (Dışa aktar):** tarih, puan, KVKK onayı, platform, kaynak, yorum, işletme ve masa etiketi; seçili işletme, tarih, puan ve platform seçimlerine göre.',
-              '**Analitik sayfası (Rapor indir):** seçili dönemdeki her geri bildirim için puan, yorum, yanıt durumu ve yanıt süresi; KVKK onayı veren müşterilerin e-posta adresi ya da telefonu da yer alır.',
-              '**Müşteriler sayfası (CSV indir):** iletişim bilgisi bırakan müşterilerin listesi.',
+              '**Yorumlar sayfası (Tabloyu indir):** tarih, puan, KVKK onayı, platform, kaynak, yorum, işletme ve masa etiketi; seçili işletme, tarih, puan ve platform seçimlerine göre.',
+              '**Analitik sayfası (Raporu indir):** seçili dönemdeki her geri bildirim için puan, yorum, yanıt durumu ve yanıt süresi; KVKK onayı veren müşterilerin e-posta adresi ya da telefonu da yer alır.',
+              '**Müşteriler sayfası (Tabloyu indir):** ekrandaki müşterilerin adı, iletişim bilgisi, grubu, puan sayısı, ortalaması ve son yazdığı.',
               '**Anket ve denetim yanıtları:** her anketin ve denetimin kendi sayfasından.',
             ],
           },
@@ -2359,9 +2359,9 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'What can be exported?',
             items: [
-              '**Reviews page (Export):** date, rating, KVKK consent, platform, source, comment, business and table label, following the business, date, rating and platform you have selected.',
-              '**Analytics page (Export report):** rating, comment, reply status and reply time for each piece of feedback in the selected period, plus the e-mail address or phone number of customers who gave KVKK consent.',
-              '**Customers page (Export CSV):** the list of customers who left contact details.',
+              '**Reviews page (Download table):** date, rating, KVKK consent, platform, source, comment, business and table label, following the business, date, rating and platform you have selected.',
+              '**Analytics page (Download report):** rating, comment, reply status and reply time for each piece of feedback in the selected period, plus the e-mail address or phone number of customers who gave KVKK consent.',
+              '**Customers page (Download table):** the customers on screen with their name, contact details, group, number of ratings, average and last comment.',
               '**Survey and audit responses:** from each survey’s and audit’s own page.',
             ],
           },

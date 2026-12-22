@@ -2,43 +2,38 @@
 
 import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
-import { AlertBanner, Field, PulseSelect } from "@/components/ui";
+import { AlertBanner, Avatar, Field, PulseSelect } from "@/components/ui";
 import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
+import { PLAN_LABELS } from "@/lib/constants";
+import { FREE_PLAN, FREE_TIER } from "@/lib/free-tier";
+import { resolveDisplayTimeZone } from "@/lib/timezone";
 import type { Locale } from "@/lib/translations";
 
 interface BusinessProfileSettingsProps {
   locale?: Locale;
 }
 
-// §38.37 — IANA timezone select options. Owner-facing 10 popüler tz + "Diğer"
-// (custom input fallback). Tasarım .design-owner-2026/page-account.jsx:Profile
-// timezone select. Backend Zod regex `^[A-Za-z]+/[A-Za-z_-]+(?:/[A-Za-z_-]+)?$`
-// kabul eder, herhangi bir IANA tz string set edilebilir.
-const TIMEZONE_OPTIONS: { value: string; tr: string; en: string }[] = [
-  { value: "Europe/Istanbul", tr: "İstanbul (UTC+3)", en: "Istanbul (UTC+3)" },
-  { value: "Europe/London", tr: "Londra (UTC+0/+1)", en: "London (UTC+0/+1)" },
-  { value: "Europe/Berlin", tr: "Berlin (UTC+1/+2)", en: "Berlin (UTC+1/+2)" },
-  { value: "Europe/Paris", tr: "Paris (UTC+1/+2)", en: "Paris (UTC+1/+2)" },
-  { value: "Europe/Amsterdam", tr: "Amsterdam (UTC+1/+2)", en: "Amsterdam (UTC+1/+2)" },
-  { value: "America/New_York", tr: "New York (UTC-5/-4)", en: "New York (UTC-5/-4)" },
-  { value: "America/Los_Angeles", tr: "Los Angeles (UTC-8/-7)", en: "Los Angeles (UTC-8/-7)" },
-  { value: "Asia/Dubai", tr: "Dubai (UTC+4)", en: "Dubai (UTC+4)" },
-  { value: "Asia/Singapore", tr: "Singapur (UTC+8)", en: "Singapore (UTC+8)" },
-  { value: "Asia/Tokyo", tr: "Tokyo (UTC+9)", en: "Tokyo (UTC+9)" },
-];
+/** Plan names of accounts without a plan tier (src/lib/constants.ts). */
+function planText(plan: string | null, trialEndsAt: string | null, isTr: boolean): string | null {
+  const lang = isTr ? "tr" : "en";
+  if (plan === "trial") {
+    const days = trialEndsAt ? Math.max(0, Math.ceil((Date.parse(trialEndsAt) - Date.now()) / 86_400_000)) : null;
+    if (days === null) return PLAN_LABELS.trial[lang];
+    if (isTr) return `Deneme, ${days} gün kaldı`;
+    return `Trial, ${days} ${days === 1 ? "day" : "days"} left`;
+  }
+  if (plan === FREE_PLAN) return isTr ? `${FREE_TIER.nameTr} paket` : `${FREE_TIER.nameEn} plan`;
+  if (plan === "team") return isTr ? "Ekip üyesi" : "Team member";
+  return plan ? (PLAN_LABELS[plan]?.[lang] ?? null) : null;
+}
 
 /**
- * Section — Profil (Faz unified hub).
+ * Hesabım → Profil: who the account belongs to (name, e-mail, phone, job) and
+ * the panel's language. Password and sessions are in the Security tab.
  *
- * User-level identity: ad, e-posta, telefon, pozisyon, timezone, panel dili.
- * /api/user/profile PUT handles name + email + phoneNumber + position +
- * timezone (also accepts password fields, but those live in
- * `BusinessAccountSecuritySettings`). Locale change reuses /api/user/locale
- * which writes to user.locale and bounces to the new locale URL.
- *
- * Pulse design — bz-card + bz-input via <Field>. AlertBanner for
- * success/error feedback (auto-dismiss success after 4s). §38.37 6-field
- * (tasarım .design-owner-2026/page-account.jsx birebir).
+ * The time zone column (`User.timezone`) has no field here: times in the
+ * panel and in e-mails follow the business (CLAUDE.md §46), so the field
+ * changed nothing.
  */
 export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettingsProps) {
   const isTr = locale === "tr";
@@ -49,12 +44,16 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  // §38.37 — yeni 3 alan
   const [phoneNumber, setPhoneNumber] = useState("");
   const [position, setPosition] = useState("");
-  const [timezone, setTimezone] = useState("");
-  // §38.51 — emailVerified UI badge ("Doğrulandı" green check, tasarım birebir).
   const [emailVerified, setEmailVerified] = useState(false);
+  // What is saved: the line at the top does not follow the typing.
+  const [saved, setSaved] = useState<{ name: string; email: string; plan: string | null; since: string | null }>({
+    name: "",
+    email: "",
+    plan: null,
+    since: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -66,8 +65,19 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
         setEmail(data.email ?? "");
         setPhoneNumber(data.phoneNumber ?? "");
         setPosition(data.position ?? "");
-        setTimezone(data.timezone ?? "");
         setEmailVerified(Boolean(data.emailVerified));
+        setSaved({
+          name: data.name ?? "",
+          email: data.email ?? "",
+          plan: planText(data.plan ?? null, data.trialEndsAt ?? null, isTr),
+          since: data.createdAt
+            ? new Date(data.createdAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", {
+                year: "numeric",
+                month: "long",
+                timeZone: resolveDisplayTimeZone(),
+              })
+            : null,
+        });
       })
       .catch(() => {})
       .finally(() => {
@@ -76,7 +86,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isTr]);
 
   useEffect(() => {
     if (!success) return;
@@ -96,16 +106,16 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          // §38.37 — null yerine empty string gönder; backend trim + null'a düşürür.
+          // Empty clears the field on the server.
           phoneNumber: phoneNumber.trim(),
           position: position.trim(),
-          timezone: timezone.trim(),
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || (isTr ? "Güncelleme sırasında hata oluştu." : "Update failed."));
       } else {
+        setSaved((prev) => ({ ...prev, name: name.trim(), email: email.trim() }));
         setSuccess(isTr ? "Profiliniz güncellendi." : "Your profile was updated.");
       }
     } catch {
@@ -135,30 +145,36 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
   };
 
   if (loading) {
-    // Shape-matching skeleton: profile form (2-col fields) + language card.
+    // Shape-matching skeleton: who it is + the form, then the language card.
     return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="bz-card p-5 sm:p-6 space-y-4">
-          <SkBox className="h-5 w-36" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="space-y-2.5" aria-busy="true">
+        <div className="bz-card space-y-5 p-5 sm:p-6">
+          <div className="flex items-center gap-4 border-b border-pn-line pb-5">
+            <SkBox className="h-[52px] w-[52px] shrink-0 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <SkBox className="h-5 w-40" />
+              <SkBox className="h-3.5 w-52 max-w-full" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="space-y-2">
-                <SkBox className="h-3 w-20" />
-                <SkBox className="h-10 w-full" />
+                <SkBox className="h-3.5 w-20" />
+                <SkBox className="h-11 w-full rounded-full" />
               </div>
             ))}
           </div>
         </div>
-        <div className="bz-card p-5 sm:p-6 space-y-3">
+        <div className="bz-card space-y-3 p-5 sm:p-6">
           <SkBox className="h-5 w-28" />
-          <SkBox className="h-10 w-full md:w-[260px]" />
+          <SkBox className="h-11 w-full rounded-full md:w-[260px]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {error}
@@ -170,16 +186,23 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
         </AlertBanner>
       )}
 
-      <form onSubmit={handleSubmit} className="bz-card p-5 sm:p-6 space-y-4">
-        <div>
-          <h3 className="bz-h-tight text-[16px] text-pn-ink">
-            {isTr ? "Profil bilgileriniz" : "Your profile"}
-          </h3>
-          <p className="mt-1 text-[12px] leading-[1.55] text-[#737373]">
-            {isTr
-              ? "Adınız yorum yanıtlarında ve admin yazışmalarında görünür. E-posta adresiniz panele girişte ve bildirimlerde kullanılır."
-              : "Your name appears in review replies and admin correspondence. Email is your sign-in and notification target."}
-          </p>
+      <form onSubmit={handleSubmit} className="bz-card space-y-5 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 border-b border-pn-line pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar size={52} name={saved.name || saved.email} />
+            <div className="min-w-0">
+              <h3 className="pn-card-title truncate">{saved.name || saved.email}</h3>
+              {saved.name && <p className="mt-0.5 truncate text-[13px] text-[#737373]">{saved.email}</p>}
+            </div>
+          </div>
+          {(saved.plan || saved.since) && (
+            <div className="text-[13px] leading-[1.5] sm:shrink-0 sm:text-right">
+              {saved.plan && <p className="font-medium text-pn-ink">{saved.plan}</p>}
+              {saved.since && (
+                <p className="text-[#737373]">{isTr ? `Üyelik başlangıcı: ${saved.since}` : `Member since ${saved.since}`}</p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -235,10 +258,13 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
               spellCheck={false}
             />
           </Field>
-          {/* §38.37 — yeni 3 alan: telefon / pozisyon / timezone (tasarım birebir). */}
           <Field
             label={isTr ? "Telefon" : "Phone"}
-            hint={isTr ? "İsteğe bağlı, admin yazışmaları için" : "Optional, for admin contact"}
+            hint={
+              isTr
+                ? "İsteğe bağlı. Destek ekibimiz gerekirse buradan arar."
+                : "Optional. Our support team calls this number if needed."
+            }
           >
             <input
               type="tel"
@@ -253,8 +279,8 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
             />
           </Field>
           <Field
-            label={isTr ? "Pozisyon" : "Position"}
-            hint={isTr ? "İşletmedeki göreviniz, örn. Operasyon müdürü" : "Your role, e.g. Operations manager"}
+            label={isTr ? "Göreviniz" : "Your role"}
+            hint={isTr ? "İsteğe bağlı. Örn. işletme müdürü" : "Optional. E.g. operations manager"}
           >
             <input
               type="text"
@@ -263,27 +289,6 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
               className="bz-input w-full"
               autoComplete="organization-title"
               maxLength={100}
-            />
-          </Field>
-          <Field
-            label={isTr ? "Saat dilimi" : "Time zone"}
-            // Panel/mail timestamps use the business's local time (§46), not
-            // this field — the old "for date/time display" hint was untrue.
-            hint={
-              isTr
-                ? "Hesabınızda saklanır; panel ve e-posta saatleri şimdilik işletmenin yerel saatiyle gösterilir."
-                : "Saved to your account; panel and email times currently use the business's local time."
-            }
-          >
-            <PulseSelect
-              value={timezone}
-              onChange={setTimezone}
-              options={[
-                { value: "", label: isTr ? "Seçilmedi" : "Not set" },
-                ...TIMEZONE_OPTIONS.map((o) => ({ value: o.value, label: isTr ? o.tr : o.en })),
-              ]}
-              ariaLabel={isTr ? "Saat dilimi" : "Time zone"}
-              placeholder={isTr ? "Seçilmedi" : "Not set"}
             />
           </Field>
         </div>
@@ -302,10 +307,8 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
 
       <div className="bz-card p-5 sm:p-6 space-y-4">
         <div>
-          <h3 className="bz-h-tight text-[16px] text-pn-ink">
-            {isTr ? "Panel dili" : "Panel language"}
-          </h3>
-          <p className="mt-1 text-[12px] leading-[1.55] text-[#737373]">
+          <h3 className="pn-card-title">{isTr ? "Panel dili" : "Panel language"}</h3>
+          <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">
             {isTr
               ? "Bu ayar yalnız sizin panelinizin dilini değiştirir. Müşteri yorum sayfası ayrıdır."
               : "This only changes the language of your panel. The customer review page is not affected."}
