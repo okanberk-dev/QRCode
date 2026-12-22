@@ -55,11 +55,13 @@ export function legalPagePath(key: LegalDocumentKey, locale: LegalLocale): strin
 /**
  * Full path for a link written inside a document. Documents name each other
  * by key or by either language's slug (`/kullanim-sartlari`, `/gizlilik`);
- * anything else is an ordinary page of the site.
+ * anything else is an ordinary page of the site. The result always starts with
+ * the language, and what an admin typed is encoded, so it cannot become an
+ * outside address or a script.
  */
 export function legalLinkHref(path: string, locale: LegalLocale): string {
   const name = path.replace(/^\//, '');
   const page = LEGAL_PUBLIC_PAGES.find((item) => item.key === name || item.slug.tr === name || item.slug.en === name);
   if (page) return `/${locale}/${page.slug[locale]}`;
-  return `/${locale}${name ? `/${name}` : ''}`;
+  return `/${locale}${name ? `/${encodeURI(name)}` : ''}`;
 }

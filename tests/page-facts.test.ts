@@ -86,4 +86,7 @@ test('legal documents: one page each, and links inside documents reach it', () =
   }
   assert.equal(legalLinkHref('/gizlilik', 'en'), '/en/privacy');
   assert.equal(legalLinkHref('/contact', 'tr'), '/tr/contact');
+  // Whatever is typed in a document, the link stays on this site.
+  assert.equal(legalLinkHref('javascript:alert("1")', 'tr'), '/tr/javascript:alert(%221%22)');
+  assert.equal(legalLinkHref('//evil.example', 'en'), '/en//evil.example');
 });

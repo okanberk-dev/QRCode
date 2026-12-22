@@ -74,14 +74,15 @@ const routes = [...walkPublicRoutes().filter((route) => !legal.has(route)), ...c
   (route) => !only || only.includes(keyOf(route)),
 );
 
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** Heading HTML → plain text. Entities in one pass, so none is decoded twice. */
 const decode = (text) =>
   text
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&#x([0-9a-f]+);/gi, (_m, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_m, code) => String.fromCodePoint(Number(code)))
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&nbsp;/g, ' ')
+    .replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (match, hex, code, name) => {
+      if (name) return NAMED[name.toLowerCase()] ?? match;
+      return String.fromCodePoint(hex ? parseInt(hex, 16) : Number(code));
+    })
     .replace(/\s+/g, ' ')
     .trim();
 

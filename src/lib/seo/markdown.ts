@@ -43,20 +43,21 @@ interface HtmlNode {
 }
 
 const VOID_TAGS = new Set(['br', 'img', 'hr']);
+/** Elements whose content is never article text; read, then left out of the tree. */
+const SKIPPED_TAGS = new Set(['script', 'style', 'svg']);
 const BLOCK_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'blockquote', 'hr', 'div', 'section', 'table', 'root']);
 
 function parseHtml(html: string): HtmlNode {
   const root: HtmlNode = { tag: 'root', attrs: '', children: [] };
   const stack: HtmlNode[] = [root];
-  const cleaned = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, '');
-  for (const match of cleaned.matchAll(/<(\/)?([a-z][a-z0-9]*)\b([^>]*)>|([^<]+|<)/gi)) {
+  // Comments come first in the pattern, so a tag inside one is never a tag.
+  for (const match of html.matchAll(/<!--[\s\S]*?(?:-->|$)|<(\/)?([a-z][a-z0-9]*)\b([^>]*)>|([^<]+|<)/gi)) {
     const top = stack[stack.length - 1];
     if (match[4] !== undefined) {
       top.children.push(match[4]);
       continue;
     }
+    if (match[2] === undefined) continue; // a comment
     const tag = match[2].toLowerCase();
     if (match[1]) {
       const open = stack.map((n) => n.tag).lastIndexOf(tag);
@@ -64,7 +65,7 @@ function parseHtml(html: string): HtmlNode {
       continue;
     }
     const node: HtmlNode = { tag, attrs: match[3] ?? '', children: [] };
-    top.children.push(node);
+    if (!SKIPPED_TAGS.has(tag)) top.children.push(node);
     if (!VOID_TAGS.has(tag) && !/\/\s*$/.test(node.attrs)) stack.push(node);
   }
   return root;
@@ -82,10 +83,14 @@ function mark(text: string, sign: string): string {
   return `${/^\s/.test(text) ? ' ' : ''}${sign}${inner}${sign}${/\s$/.test(text) ? ' ' : ''}`;
 }
 
-function inline(children: HtmlNode['children']): string {
+function inline(children: HtmlNode['children'], inCode = false): string {
   return children
     .map((child) => {
-      if (typeof child === 'string') return decodeEntities(child).replace(/\s+/g, ' ');
+      if (typeof child === 'string') {
+        const text = decodeEntities(child).replace(/\s+/g, ' ');
+        // "&lt;b&gt;" is text in the article; decoded as it is, Markdown would read a tag.
+        return inCode ? text : text.replace(/<(?=[a-z/!?])/gi, '&lt;');
+      }
       switch (child.tag) {
         case 'br':
           return '\n';
@@ -99,7 +104,7 @@ function inline(children: HtmlNode['children']): string {
         case 'i':
           return mark(inline(child.children), '*');
         case 'code':
-          return mark(inline(child.children), '`');
+          return mark(inline(child.children, true), '`');
         case 'a': {
           const text = inline(child.children).trim();
           const href = attr(child, 'href');

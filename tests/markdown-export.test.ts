@@ -33,6 +33,20 @@ test('figure markers and scripts are dropped, headings can be pushed down', () =
   assert.equal(md, '#### Bir\n\nMetin devam.');
 });
 
+test('comments, scripts, styles and drawings never reach the Markdown', () => {
+  assert.equal(htmlToMarkdown('<p>Bir<!-- <b>gizli</b> --> iki</p><!-- sonu yok <p>kaybolur</p>'), 'Bir iki');
+  assert.equal(
+    htmlToMarkdown('<p>Bir</p><SCRIPT>if (a < b) { x("<p>hayır</p>") }</SCRIPT ><style>p{}</style><p>iki <svg><path/><text>x</text></svg>üç</p>'),
+    'Bir\n\niki üç',
+  );
+  assert.doesNotMatch(htmlToMarkdown('<p>a</p><scr<script>x</script>ipt>alert(1)</script><p>b</p>'), /<script/i);
+});
+
+test('escaped angle brackets stay text', () => {
+  assert.equal(htmlToMarkdown('<p>&lt;script&gt; yazın, 3 &lt; 5</p>'), '&lt;script> yazın, 3 < 5');
+  assert.equal(htmlToMarkdown('<p><code>&lt;b&gt;</code></p>'), '`<b>`');
+});
+
 test('unclosed and stray tags do not lose text', () => {
   assert.equal(htmlToMarkdown('<p>Bir <strong>iki</p><p>üç</em></p>'), 'Bir **iki**\n\nüç');
   assert.equal(htmlToMarkdown('5 < 6 ve 7 > 2'), '5 < 6 ve 7 > 2');
