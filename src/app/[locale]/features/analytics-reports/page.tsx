@@ -62,7 +62,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Beş temel gösterge',
-            body: 'Toplam yorum, ortalama puan, ortalama yanıt süresi, memnuniyet farkı (memnun müşteri oranı eksi memnun olmayan) ve tekrar gelme oranı. Toplam yorum bir önceki dönemle karşılaştırılır, ortalama puanın yanında belirlediğiniz hedef puan görünür.',
+            body: 'Puan sayısı, ortalama puan, yanıt süresi (medyan), memnuniyet farkı (memnun müşteri oranı eksi memnun olmayan) ve tekrar gelme oranı. Puan sayısı bir önceki dönemle karşılaştırılır, ortalama puanın yanında belirlediğiniz hedef puan görünür.',
           },
           {
             title: 'Esnek dönemler',
@@ -78,11 +78,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Öne çıkan konular',
-            body: 'Pulse AI, yorum metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
+            body: 'AI analitik modülü, geri bildirim metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
           },
           {
             title: 'CSV ve haftalık özet',
-            body: 'Raporu seçtiğiniz dönem ve platforma göre CSV olarak indirin. Her pazartesi yorum sayısını, ortalama puanı ve puan dağılımını içeren haftalık özet e-postası gelir.',
+            body: 'Raporu seçtiğiniz dönem ve platforma göre CSV olarak indirin. Geri bildirim gelen haftalarda her pazartesi puan sayısını, ortalamayı ve puan dağılımını içeren haftalık özet e-postası gelir.',
           },
         ],
       },
@@ -183,7 +183,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Five core metrics',
-          body: 'Total reviews, average rating, average reply time, happy vs unhappy (share of happy minus unhappy customers) and return rate. Total reviews are compared with the previous period, and the average rating is shown next to the target rating you set.',
+          body: 'Number of ratings, average rating, median reply time, happy vs unhappy (share of happy minus unhappy customers) and return rate. The number of ratings is compared with the previous period, and the average rating is shown next to the target rating you set.',
         },
         {
           title: 'Flexible periods',
@@ -199,11 +199,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Recurring topics',
-          body: 'Pulse AI picks out the topics customers praise and complain about most from the comments and prepares a recommendation card from them.',
+          body: 'The AI analytics module picks out the topics customers praise and complain about most in the feedback and prepares a recommendation card from them.',
         },
         {
           title: 'CSV and weekly summary',
-          body: 'Export the report as CSV for the period and platform you select. Every Monday a weekly summary e-mail arrives with your review count, average rating and rating distribution.',
+          body: 'Export the report as CSV for the period and platform you select. In weeks with feedback, a weekly summary e-mail arrives every Monday with the number of ratings, the average and the rating distribution.',
         },
       ],
     },
@@ -272,7 +272,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I compare several businesses?',
-          a: 'The businesses table shows each business’s review count, rating, pending low ratings and link status for the last 30 days side by side. The analytics report itself covers the business you select in the panel.',
+          a: 'The businesses table puts each business’s review count and rating for the last 30 days next to its pending low ratings and link status. The analytics report itself covers the business you select in the panel.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },

@@ -14,7 +14,7 @@ import { SitePhoto } from '../ritim/blocks';
 const COPY = {
   tr: {
     title: 'Her puanda aynı bağlantı',
-    lead: 'Google yorum kurallarına göre çalışmak basit: müşteriyi puanına göre ayırmazsınız. Buaze’de herkese açık yorum bağlantısı bir yıldızda da beş yıldızda da görünür.',
+    lead: 'Google yorum kurallarına göre çalışmak basit: herkese açık yorum bağlantısını hiçbir müşteriden saklamazsınız. Buaze’de bu bağlantı bir yıldızda da beş yıldızda da görünür.',
     rules: [
       'Eşiğin altında müşteri önce size özel geri bildirim yazabilir. Eşiği 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan 5 yıldızdır.',
       'Buaze yorum silmez, gizlemez, değiştirmez; sahte yorum yazmaz, yazdırmaz.',
@@ -41,7 +41,7 @@ const COPY = {
   },
   en: {
     title: 'The same link at every rating',
-    lead: 'Working with Google’s review rules is simple: you do not sort customers by their rating. In Buaze the public review link is shown at one star and at five stars.',
+    lead: 'Working with Google’s review rules is simple: you never hide the public review link from anyone. In Buaze it is shown at one star and at five stars.',
     rules: [
       'Below your threshold, the customer can write to you privately first. You set the threshold at 4 or 5 stars; the default is 5.',
       'Buaze does not delete, hide or edit reviews, and does not write fake ones or have them written.',

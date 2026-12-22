@@ -83,7 +83,7 @@ const COPY = {
     heroSecondary: 'Nasıl çalışır',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} yorum platformu, dört grupta`,
     platformsLead:
-      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır.',
+      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır. Google her pakette vardır; diğer dokuzu denemede açıktır, sonra Genel pakete aylık ücretli modül olarak eklenir.',
     modelTitle: 'Bağlantılar nasıl çalışır',
     modelLead: 'Buaze bu platformlardan yorum çekmez; doğru yorum sayfasının adresini tutar ve bağlantının çalışıp çalışmadığını izler.',
     model: [
@@ -93,7 +93,7 @@ const COPY = {
       },
       {
         title: 'Her QR koda bir platform',
-        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma bağlarsınız. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
+        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
       },
       {
         title: 'Her gün otomatik kontrol',
@@ -153,7 +153,7 @@ const COPY = {
     heroSecondary: 'How it works',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} review platforms in four groups`,
     platformsLead:
-      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there.',
+      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there. Google is in every plan; the other nine are on during the trial and are a monthly module on the General plan after it.',
     modelTitle: 'How platform links work',
     modelLead: 'Buaze does not pull reviews from these platforms; it keeps the address of the right review page and checks that the link still works.',
     model: [
@@ -163,7 +163,7 @@ const COPY = {
       },
       {
         title: 'One platform per QR code',
-        body: 'You choose a default platform and, if you like, tie each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
+        body: 'You choose a default platform and, if you like, pin each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
       },
       {
         title: 'Checked every day',

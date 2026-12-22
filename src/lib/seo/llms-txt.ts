@@ -178,7 +178,7 @@ function priceText(p: LlmsPlan): string {
 
 function modulesSentence(addons: LlmsAddon[]): string {
   const base =
-    "Every module is on during the 14-day trial. After it, the account continues on the free General plan and each module (the digital menu, Pulse AI, AI analytics, surveys, the loyalty card, non-Google review platforms) is added one by one for a monthly price; a module switches on for all of the account's businesses.";
+    "Every add-on module is on during the 14-day trial. After it, the account continues on the free General plan and each module (the digital menu, Pulse AI, AI analytics, surveys, the loyalty card, non-Google review platforms) is added one by one for a monthly price; a module switches on for all of the account's businesses.";
   if (addons.length === 0) return `${base} Module prices are on the pricing page.`;
   const list = joinAnd(addons.map((a) => `${(a.key && ADDON_PHRASE[a.key]) || a.nameEn} ${formatTl(a.monthlyTry)}`));
   return `${base} Monthly prices: ${list}.`;
@@ -251,7 +251,7 @@ function planLinesTr(prices: LlmsPrices): string {
   const list = prices.addons.map((a) => `${a.nameTr || a.nameEn} ${tl(a.monthlyTry)}`).join(', ');
   out.push(
     '',
-    `14 günlük denemede bütün modüller açıktır. Deneme bitince hesap ücretsiz Genel paketle devam eder; modüller tek tek, aylık ücretle eklenir ve hesaptaki bütün işletmelerde açılır.${list ? ` Aylık fiyatlar: ${list}.` : ''} Yıllık ödeme 10 aylık tutardır; fiyatlara KDV dahildir.`,
+    `14 günlük denemede bütün ek modüller açıktır. Deneme bitince hesap ücretsiz Genel paketle devam eder; modüller tek tek, aylık ücretle eklenir ve hesaptaki bütün işletmelerde açılır.${list ? ` Aylık fiyatlar: ${list}.` : ''} Yıllık ödeme 10 aylık tutardır; fiyatlara KDV dahildir.`,
   );
   return out.join('\n');
 }
@@ -411,18 +411,20 @@ first write to the business privately.
 → https://www.buaze.com/en/google-compliance
 
 ### Which platforms does Buaze work with?
-Buaze keeps the public review links of 10 platforms and sends each customer to the one the
-business chooses: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb,
-Yandex, Yelp and Foursquare. It does not import those platforms' reviews.
+Buaze keeps the public review links of 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol
+Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. When a rating is at or above the
+business's threshold, the review page of the platform it chose opens; below it, the same link stays
+under the private form. It does not import those platforms' reviews.
 → https://www.buaze.com/en/integrations
 
 ### How does Buaze handle personal data?
-- Forms show a KVKK notice, and marketing consent is a separate box that is off by default.
+- The feedback form shows a KVKK notice and does not ask for marketing consent. Surveys and the
+  loyalty card ask for it in a separate box that is off by default.
 - IP addresses are anonymised after 90 days.
 - The database is hosted in the EU (Frankfurt). Some service providers are in the US; they
   are listed in the data processing agreement.
-- Review text is sent to an AI provider (Anthropic, with OpenAI as a backup) only to create reply drafts and topic
-  summaries.
+- Feedback text is sent to an AI provider (Anthropic, with OpenAI as a backup) for reply drafts,
+  feedback summaries, analytics topics and the weekly summary. Replies are checked by it before they are sent.
 → https://www.buaze.com/en/kvkk
 
 ### What does Buaze cost?

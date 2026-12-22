@@ -41,7 +41,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   if (locale === 'tr') {
     return {
       title: 'Dijital sadakat kartı: damga ya da puan, uygulamasız',
-      lead: 'Müşteri kasadaki QR ile kartını telefonunda açar; siz panelden ziyaret ekler, ödülü verirsiniz. Kâğıt kart kaybolmaz, kimse uygulama indirmez.',
+      lead: 'Müşteri kasadaki QR ile kartını telefonunda açar; siz panelden ziyaret ekler, ödülü verirsiniz. Kaybolacak bir kâğıt kart yoktur, uygulama indirmek de gerekmez.',
       secondary: { href: `${base}/pricing`, label: 'Paketleri görün' },
       definition: {
         title: 'Dijital sadakat kartı nedir?',
@@ -59,7 +59,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Damga kartında ödül en çok 30 damgadır ve bir ziyarette 1–10 damga eklenir. Puan kartında ziyaret başına puan ve harcamaya göre puan (örneğin her 10 TL’ye 1 puan) tanımlarsınız. En çok 6 ödül ekleyebilirsiniz.',
           },
           {
-            title: 'Telefonla okut, damga ekle',
+            title: 'Telefonla okutun, damga ekleyin',
             body: 'Panelde giriş yaptığınız telefonla müşterinin kart QR’ını telefonun kendi kamerasıyla okutun: kart doğrudan kasa ekranı olarak açılır, tek dokunuşla damga eklersiniz. Panelin kasa ekranında kart kodu, telefon ya da isimle de bulursunuz; kartı olmayana kasada kart açarsınız.',
           },
           {

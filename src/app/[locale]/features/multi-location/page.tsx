@@ -68,7 +68,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'İşletme seçici',
-            body: 'Panelin her sayfasında şubeler arasında geçin. Beş şubeden sonra arama, altı şubeden sonra son kullanılanlar listesi açılır.',
+            body: 'Panelin her sayfasında şubeler arasında geçin. Beş şubeden itibaren arama, altı şubeden itibaren son kullanılanlar listesi görünür.',
           },
           {
             title: 'İşletmeler tablosu',
@@ -147,7 +147,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Her şubenin ayrı Google bağlantısı olabilir mi?',
-            a: 'Evet. Her şube kendi Google işletme profiline ve kendi yorum platformu bağlantılarına sahiptir; müşteri hangi şubenin QR kodunu okutursa o şubenin yorum sayfasına gider.',
+            a: 'Evet. Her şube kendi Google işletme profiline ve kendi yorum platformu bağlantılarına sahiptir; müşteri okuttuğu kodun şubesini puanlar, eşik ve üzerindeki puanlarda o şubenin yorum sayfası açılır.',
           },
           {
             q: 'Tüm şubelerin raporunu tek seferde alabilir miyim?',
@@ -270,7 +270,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can each location have its own Google link?',
-          a: 'Yes. Each location has its own Google Business Profile and its own review-platform links; customers who scan a location’s QR code go to that location’s review page.',
+          a: 'Yes. Each location has its own Google Business Profile and its own review-platform links; a customer who scans a location’s code rates that location, and at or above the threshold its review page opens.',
         },
         {
           q: 'Can I get a report for all locations at once?',

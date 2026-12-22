@@ -22,12 +22,12 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'Düşük puanda haberiniz olur',
-        body: '1–3 yıldızlık her yeni geri bildirimde e-posta alırsınız; isterseniz telefonunuza da bildirim düşer. Her pazartesi haftalık özet gelir.',
+        body: '1–3 yıldızlık her yeni geri bildirimde e-posta alırsınız; isterseniz telefonunuza da bildirim düşer. Geri bildirim gelen haftalarda her pazartesi bir özet alırsınız.',
         photo: 'bildirim-telefon',
       },
       {
         title: 'Yanıtlar, takip edersiniz',
-        body: 'Özel geri bildirimler tek kutuda toplanır. Müşteri e-posta bıraktıysa yanıtınızı yazar ya da Pulse AI’dan taslak ister, e-postayla gönderirsiniz.',
+        body: 'Özel geri bildirimler tek kutuda toplanır. 1–3 yıldız veren müşteri e-posta bıraktıysa yanıtınızı yazar ya da Pulse AI’dan taslak ister, e-postayla gönderirsiniz.',
         photo: 'yorum-telefon',
       },
     ],
@@ -49,12 +49,12 @@ export const HOW_IT_WORKS: Record<'tr' | 'en', { title: string; lead: string; it
       },
       {
         title: 'You hear about low ratings',
-        body: 'You get an e-mail for every new 1–3 star rating, and a phone notification if you turn it on. A weekly summary arrives every Monday.',
+        body: 'You get an e-mail for every new piece of 1–3 star feedback, and a phone notification if you turn it on. In weeks with feedback, a summary arrives every Monday.',
         photo: 'bildirim-telefon',
       },
       {
         title: 'You reply and follow up',
-        body: 'Private feedback collects in one inbox. If the customer left an e-mail address, you write a reply, or ask Pulse AI for a draft, and send it by e-mail.',
+        body: 'Private feedback collects in one inbox. If a customer who gave 1–3 stars left an e-mail address, you write a reply, or ask Pulse AI for a draft, and send it by e-mail.',
         photo: 'yorum-telefon',
       },
     ],

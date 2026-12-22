@@ -41,7 +41,7 @@ const COPY = {
     unlimited: 'Sınırsız şube',
     compare: 'Tüm özellikleri karşılaştırın',
     freeAfterTrial:
-      '14 gün tüm modüller açık. Deneme bitince ücretsiz Genel pakette devam edersiniz; istediğiniz modülü o zaman eklersiniz.',
+      '14 gün tüm ek modüller açık. Deneme bitince ücretsiz Genel pakette devam edersiniz; istediğiniz modülü o zaman eklersiniz.',
     includedWithExtras: (n: number, max: number) => `${n} işletme dahil, en çok +${max} ek işletme`,
     everything: (name: string) => `${name} paketindeki her şey`,
     core: ['QR geri bildirim ve Google yorum sayfasına yönlendirme', 'Geri bildirim kutusu ve e-postayla yanıt'],
@@ -52,7 +52,7 @@ const COPY = {
     free: 'Free',
     freeBaseBusinesses: (price: string) => `1 business free, extra business ${price}/mo`,
     modulesTitle: 'Modules you can add',
-    modulesNote: 'Prices are per month. A module you add turns on for all your businesses.',
+    modulesNote: 'Prices are per month, VAT included. A module you add turns on for all your businesses.',
     contactLine: 'For franchises and multi-branch groups: every module, unlimited branches. The price is agreed in a meeting, based on your branches.',
     start: 'Start free trial',
     perMonth: '/mo',
@@ -62,7 +62,7 @@ const COPY = {
     unlimited: 'Unlimited branches',
     compare: 'Compare all features',
     freeAfterTrial:
-      'Every module is on for 14 days. When the trial ends you continue on the free General plan and add the modules you want.',
+      'Every add-on module is on for 14 days. When the trial ends you continue on the free General plan and add the modules you want.',
     includedWithExtras: (n: number, max: number) =>
       `${n === 1 ? '1 business' : `${n} businesses`} included, up to +${max} extra`,
     everything: (name: string) => `Everything in ${name}`,

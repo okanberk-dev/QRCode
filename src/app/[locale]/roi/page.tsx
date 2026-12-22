@@ -63,7 +63,7 @@ const COPY = {
       },
       {
         q: 'Pulse AI yanıt süresini nasıl kısaltır?',
-        a: 'Pulse AI her geri bildirim için sıcak, resmi ya da özür dileyen tonda 2–4 cümlelik bir taslak hazırlar. Taslağı okuyup düzenler ve onaylarsınız; onayınız olmadan hiçbir yanıt gönderilmez.',
+        a: 'Pulse AI, siz istediğinizde, müşterinin e-posta bıraktığı 1–3 yıldızlık geri bildirim için sıcak, resmi ya da özür dileyen tonda 2–4 cümlelik bir taslak hazırlar. Taslağı okuyup düzenler ve onaylarsınız; onayınız olmadan hiçbir yanıt gönderilmez.',
       },
       {
         q: 'Sonuç garanti mi?',
@@ -110,7 +110,7 @@ const COPY = {
       },
       {
         q: 'How does Pulse AI shorten reply time?',
-        a: 'Pulse AI prepares a 2–4 sentence draft for each piece of feedback in a warm, formal or apologetic tone. You read, edit and approve it; no reply is sent without your approval.',
+        a: 'When you ask, Pulse AI prepares a 2–4 sentence draft in a warm, formal or apologetic tone for 1–3 star feedback where the customer left an e-mail address. You read, edit and approve it; no reply is sent without your approval.',
       },
       {
         q: 'Is the result guaranteed?',

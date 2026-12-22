@@ -96,7 +96,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Paket serviste öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez eklersiniz; hangi QR kodun hangi platforma gideceğini siz seçersiniz.',
+        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez ekler, her QR kodun hangi platforma sabitleneceğini siz seçersiniz. Google dışındaki platformlar denemede açıktır; sonra Genel pakete aylık ücretli modül olarak eklenir.',
       note:
         'Buaze teslimat platformlarına bağlanmaz: siparişleri, kurye bilgisini ya da platformdaki puanınızı göremez. Bu platformlarda yorumu genellikle yalnızca o platformdan sipariş veren müşteri yazabildiği için kartı siparişin geldiği platforma sabitlemek en anlamlısıdır. Google’a sabitlenmiş bir kart ise siparişi nereden verirse versin her müşteri için çalışır.',
     },
@@ -139,7 +139,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Kurye veya sipariş bazında rapor alabilir miyim?',
-          a: 'Hayır. Form sipariş numarası ya da kurye bilgisi toplamaz. Kartlara verdiğiniz etiket, örneğin platform adı ya da şube, düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
+          a: 'Hayır. Form sipariş numarası ya da kurye bilgisi toplamaz. Kartlara verdiğiniz etiket, örneğin platform adı ya da şube, panelin QR sayfasındaki raporda okutma ve puan sayısıyla, düşük puan e-postasında ve geri bildirim CSV dosyasında görünür.',
         },
         {
           q: 'Yorum yapan müşteriye indirim kodu verebilir miyim?',
@@ -243,7 +243,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for delivery',
       lead:
-        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and decide which QR code goes to which platform.',
+        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and choose which platform each QR code is pinned to. Platforms other than Google are on during the trial; after it they are a monthly module on the General plan.',
       note:
         'Buaze doesn’t connect to delivery platforms: it can’t see your orders, courier details or your rating there. On these platforms, usually only customers who ordered through them can write a review, so pinning the card to the platform the order came from makes the most sense. A card pinned to Google works for every customer, wherever they ordered.',
     },
@@ -286,7 +286,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can I get reports per courier or per order?',
-          a: 'No. The form doesn’t collect order numbers or courier details. The label you give a card, such as the platform name or the branch, shows in the low-rating e-mail and the feedback CSV file.',
+          a: 'No. The form doesn’t collect order numbers or courier details. The label you give a card, such as the platform name or the branch, shows with its scans and ratings in the report on the panel’s QR page, in the low-rating e-mail and in the feedback CSV file.',
         },
         {
           q: 'Can I give a discount code to customers who leave a review?',

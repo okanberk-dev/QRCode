@@ -136,7 +136,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Uzman bazında rapor alabilir miyim?',
-          a: 'Hayır, uzman veya hizmet bazında rapor yoktur. Koltuk etiketleri düşük puan e-postasında ve CSV dosyasında görünür; analitik ekranları salonun tamamını gösterir.',
+          a: 'Uzman ya da hizmet bazında rapor yoktur; koltuk etiketi bazında vardır. Panelin QR sayfasındaki rapor her etiketin okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiketler düşük puan e-postasında ve CSV dosyasında da görünür; analitik ekranları salonun tamamını gösterir.',
         },
         {
           q: 'Instagram yorumlarını ve mesajlarını panelde görebilir miyim?',
@@ -288,7 +288,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Can I get reports per specialist?',
-          a: 'No, there are no per-specialist or per-service reports. Chair labels show in the low-rating e-mail and the CSV file; the analytics screens cover the whole salon.',
+          a: 'There is no report per specialist or service, but there is one per chair label. The report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each label. Labels also show in the low-rating e-mail and the CSV file; the analytics screens cover the whole salon.',
         },
         {
           q: 'Can I see Instagram comments and messages in the panel?',

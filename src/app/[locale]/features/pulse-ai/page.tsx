@@ -91,7 +91,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Geri bildirimi açın',
-            body: 'Gelen kutusunda 1–3 yıldızlık bir geri bildirim seçin ve tek tıkla taslak oluşturun. Daha önce taslak istediyseniz kayıtlı taslak hazır bekler.',
+            body: 'Gelen kutusunda, müşterinin e-posta bıraktığı 1–3 yıldızlık bir geri bildirim seçin ve tek tıkla taslak oluşturun. Daha önce taslak istediyseniz kayıtlı taslak hazır bekler.',
           },
           {
             title: 'Tonu seçin',
@@ -131,7 +131,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             q: 'Taslak onayım olmadan gönderilebilir mi?',
-            a: 'Hayır. Pulse AI yalnızca taslak hazırlar. Yanıtı okuyan, gerekirse düzenleyen ve gönderen sizsiniz; göndermeden önce içerikten sorumlu olduğunuzu da onaylarsınız. Otomatik taslak açık olsa bile hiçbir yanıt kendiliğinden gönderilmez.',
+            a: 'Hayır. Pulse AI yalnızca taslak hazırlar. Yanıtı okuyan, gerekirse düzenleyen ve gönderen sizsiniz; göndermeden önce içerikten sorumlu olduğunuzu da onaylarsınız. Siz istemeden taslak da hazırlanmaz.',
           },
           {
             q: 'Pulse AI hangi dillerde taslak hazırlar?',
@@ -212,7 +212,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Open the feedback',
-          body: 'Pick a piece of 1–3★ feedback in the inbox and create a draft with one click. If you asked for one before, the saved draft is waiting.',
+          body: 'Pick a piece of 1–3★ feedback where the customer left an e-mail address and create a draft with one click. If you asked for one before, the saved draft is waiting.',
         },
         {
           title: 'Choose a tone',
@@ -252,7 +252,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           q: 'Can a draft be sent without my approval?',
-          a: 'No. Pulse AI only prepares drafts. You read the reply, edit it if needed and send it; before sending you also confirm that you are responsible for its content. Even with automatic drafts on, no reply is ever sent on its own.',
+          a: 'No. Pulse AI only prepares drafts. You read the reply, edit it if needed and send it; before sending you also confirm that you are responsible for its content. No draft is written unless you ask for one either.',
         },
         {
           q: 'Which languages does Pulse AI write in?',

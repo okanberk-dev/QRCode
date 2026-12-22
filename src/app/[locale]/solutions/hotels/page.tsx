@@ -98,14 +98,14 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Otellerde öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Otel & Konaklama”yı seçtiğinizde panel yedi platformun bağlantısını gösterir: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare ve Yandex. Hangi QR kodun hangi platforma gideceğini siz seçersiniz.',
+        'Sektör olarak “Otel & Konaklama”yı seçtiğinizde panel yedi platformun bağlantısını gösterir: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare ve Yandex. Her QR kodu Google, Tripadvisor, Booking.com, Airbnb ya da Yandex’e sabitleyebilirsiniz; Yelp ve Foursquare varsayılan platform olarak seçilir. Google dışındaki platformlar denemede açıktır; sonra Genel pakete aylık ücretli modül olarak eklenir.',
       note:
         'Booking.com ve Airbnb’de yalnızca o platformdan rezervasyon yapan misafirler yorum yazabilir ve davetlerini platformun kendisi gönderir; QR akışında genellikle Google veya Tripadvisor’ı seçmek daha anlamlıdır. Tripadvisor veya Yandex bağlantınızı eklerseniz, özel geri bildirim bırakan misafirin teşekkür ekranında bu platformlarda da paylaşma seçeneği görünür. Buaze rezervasyon sisteminize ya da kanal yöneticinize bağlanmaz.',
     },
     questions: {
       title: 'Misafirlere ne sormalı',
       lead:
-        'Hazır “Konaklama sonrası” şablonu oda temizliğini, personelin ilgisini ve tavsiye isteğini sorar. Restoran veya spa için ayrı birer kısa anket hazırlayıp o alanlardaki QR kodlarla paylaşabilirsiniz.',
+        'Hazır “Konaklama sonrası” şablonu oda temizliğini, personelin ilgisini ve misafirin oteli tavsiye edip etmeyeceğini sorar. Restoran veya spa için ayrı birer kısa anket hazırlayıp o alanlardaki QR kodlarla paylaşabilirsiniz.',
       items: [
         { text: 'Giriş işleminiz ne kadar sürdü?', type: 'multiple_choice' },
         { text: 'Odanızdaki internet bağlantısını nasıl değerlendirirsiniz?', type: 'rating' },
@@ -137,7 +137,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Oda veya departman bazında rapor alabilir miyim?',
-          a: 'Hayır, oda ya da departman bazında rapor yoktur. Oda numarası ve alan etiketleri düşük puan e-postasında ve CSV dosyasında görünür; dosyayı bir tabloda etikete göre sıralayabilirsiniz. Restoran veya spa gibi ayrı tutmak istediğiniz bölümleri ayrı işletme olarak da ekleyebilirsiniz.',
+          a: 'Evet, etiket bazında. Panelin QR sayfasındaki rapor her oda ve alan etiketinin son 7, 30 ya da 90 gündeki okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiketler düşük puan e-postasında ve CSV dosyasında da görünür; analitik ekranları otelin tamamını gösterir. Restoran veya spa gibi ayrı tutmak istediğiniz bölümleri ayrı işletme olarak da ekleyebilirsiniz.',
         },
         {
           q: 'Check-out sonrasında misafire otomatik yorum daveti gider mi?',
@@ -153,7 +153,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Misafir verileri nerede saklanır?',
-          a: 'Veritabanı AB’de (Frankfurt) tutulur; e-posta gönderimi ve yapay zekâ gibi bazı hizmet sağlayıcılar ABD’dedir ve Veri İşleyici Sözleşmesi’nde listelenir. Yapay zekâ özellikleri (Pulse AI taslakları, geri bildirim özetleri, analitikteki öne çıkan konular ve haftalık özet e-postası) için geri bildirim metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir; bu özelliklerin işletmeniz için kapatılmasını destek ekibimizden isteyebilirsiniz. Formda ad ve e-posta isteğe bağlıdır, pazarlama izni ayrı ve varsayılan olarak işaretsizdir; IP adresleri 90 gün sonra anonimleştirilir.',
+          a: 'Veritabanı AB’de (Frankfurt) tutulur; e-posta gönderimi ve yapay zekâ gibi bazı hizmet sağlayıcılar ABD’dedir ve Veri İşleyici Sözleşmesi’nde listelenir. Yapay zekâ özellikleri (Pulse AI taslakları, geri bildirim özetleri, analitikteki öne çıkan konular ve haftalık özet e-postası) için geri bildirim metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir; bu özelliklerin işletmeniz için kapatılmasını destek ekibimizden isteyebilirsiniz. Formda ad ve e-posta isteğe bağlıdır, kampanya izni sorulmaz; IP adresleri 90 gün sonra anonimleştirilir.',
         },
       ],
     },
@@ -245,7 +245,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for hotels',
       lead:
-        'When you pick “Hotel & Hospitality” as your industry, the panel shows links for seven platforms: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare and Yandex. You decide which QR code goes to which platform.',
+        'When you pick “Hotel & Hospitality” as your industry, the panel shows links for seven platforms: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare and Yandex. You can pin each QR code to Google, Tripadvisor, Booking.com, Airbnb or Yandex; Yelp and Foursquare can be set as the default platform. Platforms other than Google are on during the trial; after it they are a monthly module on the General plan.',
       note:
         'On Booking.com and Airbnb, only guests who booked through that platform can write a review, and the platform sends the invitation itself, so in the QR flow Google or Tripadvisor is usually the better choice. If you add your Tripadvisor or Yandex link, guests who leave private feedback also see the option to share on those platforms on the thank-you screen. Buaze doesn’t connect to your booking system or channel manager.',
     },
@@ -284,7 +284,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can I get reports per room or department?',
-          a: 'No, there are no per-room or per-department reports. Room numbers and area labels show in the low-rating e-mail and the CSV file, which you can sort by label in a spreadsheet. You can also add parts you want to keep separate, such as the restaurant or spa, as separate businesses.',
+          a: 'Yes, per label. The report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each room and area label over the last 7, 30 or 90 days. Labels also show in the low-rating e-mail and the CSV file; the analytics screens cover the whole hotel. You can also add parts you want to keep separate, such as the restaurant or spa, as separate businesses.',
         },
         {
           q: 'Do guests get an automatic review invitation after checkout?',
@@ -300,7 +300,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Where is guest data stored?',
-          a: 'The database is kept in the EU (Frankfurt); some service providers, such as e-mail delivery and AI, are in the US and are listed in the data processing agreement. For the AI features (Pulse AI drafts, feedback summaries, the highlighted topics in analytics and the weekly summary e-mail), feedback text is sent to our AI provider (Anthropic, with OpenAI as a backup); you can ask our support team to switch these features off for your business. Name and e-mail are optional on the form, marketing consent is a separate box that is unticked by default, and IP addresses are anonymised after 90 days.',
+          a: 'The database is kept in the EU (Frankfurt); some service providers, such as e-mail delivery and AI, are in the US and are listed in the data processing agreement. For the AI features (Pulse AI drafts, feedback summaries, the highlighted topics in analytics and the weekly summary e-mail), feedback text is sent to our AI provider (Anthropic, with OpenAI as a backup); you can ask our support team to switch these features off for your business. Name and e-mail are optional on the form, it does not ask for marketing consent, and IP addresses are anonymised after 90 days.',
         },
       ],
     },

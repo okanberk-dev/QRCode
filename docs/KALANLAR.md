@@ -45,5 +45,6 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - Analitik sayfasındaki AI içgörüleri önbellekten otomatik üretiliyor (AI yalnız istekle kuralının dışında, §15). Ürün kararı bekliyor.
 - Tablo/kolon kaldırma: şemadan çıkmış `subscription_plans.dodo_product_id`, `dodo_webhook_events` ve kampanya modelleri için ayrı DROP migration'ı (onay gerekir).
 - Supabase ve Upstash geri dönüş penceresi bitince (Supabase 2026-12-08, Upstash 2026-12-09) env'ler, `@supabase/supabase-js`, `@upstash/*` paketleri ve `src/lib/legal/subprocessors.ts` `TRANSITION` kaldırılır.
+- Günlük platform bağlantısı testi bir çalışmada en çok 25 işletmeyi kontrol eder (`platform-link-retest` `BATCH_SIZE`). Site "bağlantılar her gün kontrol edilir" diyor; 26. aktif işletmeden önce sınır artırılmalı ya da test birkaç tura bölünmeli.
 - Sunucu dışı yedek (R2 / B2) kullanıcının hesabını bekliyor.
 - DoorDash, Deliveroo vb. Buaze'nin yorum platformu değil; logoları `public/platforms`'ta duruyor ama pazarlamada gösterilmez. (Uber Eats Türkiye'de Trendyol Go ile birleşti: "Uber Eats Trendyol Go", platform anahtarı `trendyol_go`.)

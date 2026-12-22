@@ -21,7 +21,7 @@ const META = {
   en: {
     title: 'Review management: QR feedback and Google profile',
     description:
-      'Read the feedback from your QR codes in one inbox, get an e-mail and a phone notification for 1–3★ ratings and reply in the panel. Free for 14 days.',
+      'Read the feedback from your QR codes in one inbox, get an e-mail and a phone notification for 1–3★ feedback and reply in the panel. Free for 14 days.',
   },
 } as const;
 
@@ -68,7 +68,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'E-postayla yanıt',
-            body: 'Müşteri e-posta adresini bıraktıysa yanıtınızı panelden yazarsınız; isterseniz Pulse AI taslağını düzenleyerek kullanırsınız. Yanıt müşteriye e-postayla gider. E-posta bırakılmayan geri bildirimde yanıt kutusu yerine, varsa telefon numarası görünür.',
+            body: 'Müşteri e-posta adresini bıraktıysa yanıtınızı panelden yazarsınız; isterseniz Pulse AI taslağını düzenleyerek kullanırsınız. Yanıt müşteriye e-postayla gider. E-posta bırakılmayan geri bildirime yanıt yazılamaz; takip etmek için işaretleyebilir ya da beklemeye alabilirsiniz.',
           },
           {
             title: 'Gönderim öncesi kontrol',
@@ -147,7 +147,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Yanıtım müşteriye nasıl ulaşır?',
-            a: 'Yanıtlar e-postayla gider: müşteri formda e-posta adresini bıraktıysa yanıtınız ona e-postayla gönderilir. E-posta bırakılmadıysa yanıt yazılamaz; müşteri telefon bıraktıysa onu arayabilirsiniz. Göndermeden önce her yanıtta içerikten sorumlu olduğunuzu onaylarsınız; küfür, tehdit veya kişisel veri gibi riskli ifadeler içeren yanıtlar gönderilmez.',
+            a: 'Yanıtlar e-postayla gider: müşteri formda e-posta adresini bıraktıysa yanıtınız ona e-postayla gönderilir. E-posta bırakılmadıysa yanıt yazılamaz. Göndermeden önce her yanıtta içerikten sorumlu olduğunuzu onaylarsınız; küfür, tehdit veya kişisel veri gibi riskli ifadeler içeren yanıtlar gönderilmez.',
           },
           {
             q: 'Birden fazla işletmem varsa ne olur?',
@@ -191,7 +191,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Reply by e-mail',
-          body: 'When the customer left an e-mail address, you reply from the panel, writing it yourself or editing a Pulse AI draft, and the reply goes to them by e-mail. Feedback without an e-mail address shows the phone number, if one was left, instead of a reply box.',
+          body: 'When the customer left an e-mail address, you reply from the panel, writing it yourself or editing a Pulse AI draft, and the reply goes to them by e-mail. Feedback without an e-mail address cannot be answered; you can flag it or set it aside to follow up.',
         },
         {
           title: 'A check before sending',
@@ -270,11 +270,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'How does my reply reach the customer?',
-          a: 'Replies go out by e-mail: if the customer left an e-mail address on the form, your reply is sent to them by e-mail. Without an e-mail address there is nothing to reply to; if the customer left a phone number, you can call them. Before sending, you confirm for each reply that you are responsible for its content, and replies with risky content such as profanity, threats or personal data are not sent.',
+          a: 'Replies go out by e-mail: if the customer left an e-mail address on the form, your reply is sent to them by e-mail. Without an e-mail address no reply can be sent. Before sending, you confirm for each reply that you are responsible for its content, and replies with risky content such as profanity, threats or personal data are not sent.',
         },
         {
           q: 'What if I have more than one business?',
-          a: 'You can manage several businesses from one account. Switch between them with the business switcher in the panel; the businesses table shows each one’s review count, rating and pending low ratings for the last 30 days side by side.',
+          a: 'You can manage several businesses from one account. Switch between them with the business switcher in the panel; the businesses table shows each one’s review count and rating for the last 30 days, plus its pending low ratings, side by side.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },
@@ -300,7 +300,13 @@ export default async function ReviewManagementPage({ params }: { params: Promise
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true }}
+      planNote={{
+        everyPlan: true,
+        extra: {
+          tr: 'Google dışındaki 9 yorum platformu ve Pulse AI taslakları ayrı modüllerdir; Genel pakete aylık ücretle eklenir.',
+          en: 'The 9 review platforms other than Google and Pulse AI drafts are separate modules, added to the General plan for a monthly price.',
+        },
+      }}
       copy={getCopy(locale)}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'reply-inbox' }, { figure: 'phone-alert' }, { figure: 'qr-flow' }]}

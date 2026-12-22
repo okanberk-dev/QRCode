@@ -64,7 +64,7 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         points: [
           'Fotoğraftan ya da PDF’ten kurulum, yazmadan',
           'Hazır tasarım; kendi renginiz, logonuz ve kapak görseliniz',
-          'Alerjen ve içerik bilgisi her üründe',
+          'Her ürüne açıklama ve alerjen etiketi ekleyin',
           'Menü analitiği: hangi ürün görüntülendi, hangisi açıldı',
         ],
         link: 'QR menüyü inceleyin',
@@ -124,7 +124,7 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       points: [
         'Set up from a photo or PDF, no typing',
         'A ready-made design; your own color, logo and cover image',
-        'Allergen and ingredient details on every item',
+        'Add a description and allergen labels to every item',
         'Menu analytics: which items were viewed and which were opened',
       ],
       link: 'Explore the QR menu',

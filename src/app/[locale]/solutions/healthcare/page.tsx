@@ -105,7 +105,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     questions: {
       title: 'Hastalara ne sormalı',
       lead:
-        'Hazır “Randevu sonrası” şablonu randevu sürecini, ekibin iletişimini ve tavsiye isteğini sorar; açık uçlu sorusunda hastadan sağlık bilgisi yazmamasını ister. Kendi sorularınızı eklerken de tanı, tedavi veya ilaç sormayın.',
+        'Hazır “Randevu sonrası” şablonu randevu sürecini, ekibin iletişimini ve hastanın kliniği tavsiye edip etmeyeceğini sorar; açık uçlu sorusunda hastadan sağlık bilgisi yazmamasını ister. Kendi sorularınızı eklerken de tanı, tedavi veya ilaç sormayın.',
       items: [
         { text: 'Randevu alma sürecini nasıl değerlendirirsiniz?', type: 'rating' },
         { text: 'Muayeneye girmeden önce ne kadar beklediniz?', type: 'multiple_choice' },
@@ -142,7 +142,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Hekim veya bölüm bazında rapor alabilir miyim?',
-          a: 'Hekim ya da bölüm bazında rapor yoktur. Bölümler için ayrı etiketli QR kodlar oluşturursanız etiket düşük puan e-postasında ve CSV dosyasında görünür; analitik ekranları kliniğin tamamını gösterir.',
+          a: 'Hekim bazında rapor yoktur. Bölümler için ayrı etiketli QR kodlar oluşturursanız panelin QR sayfasındaki rapor her etiketin okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiket düşük puan e-postasında ve CSV dosyasında da görünür; analitik ekranları kliniğin tamamını gösterir.',
         },
         {
           q: 'Randevu veya hastane bilgi sistemimize bağlanıyor mu?',
@@ -298,7 +298,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Can I get reports per doctor or department?',
-          a: 'There are no per-doctor or per-department reports. If you create separately labelled QR codes for departments, the label shows in the low-rating e-mail and the CSV file; the analytics screens cover the whole clinic.',
+          a: 'There is no report per doctor. If you create separately labelled QR codes for departments, the report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each label. The label also shows in the low-rating e-mail and the CSV file; the analytics screens cover the whole clinic.',
         },
         {
           q: 'Does it connect to our booking or hospital information system?',

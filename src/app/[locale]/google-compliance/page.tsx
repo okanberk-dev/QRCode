@@ -56,7 +56,7 @@ const COPY = {
       },
       {
         title: 'Seçici yorum isteme',
-        body: 'Yalnızca memnun müşterilerden yorum istemek ya da olumsuz yorum yazılmasını caydırmak.',
+        body: 'Yalnızca memnun müşterilerden yorum istemek ya da müşterileri olumsuz yorum yazmaktan caydırmak.',
       },
       {
         title: 'Çıkar çatışması',

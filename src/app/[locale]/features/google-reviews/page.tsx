@@ -53,7 +53,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   if (locale === 'tr') {
     return {
       title: 'Google yorumlarınız ve profiliniz tek bakışta',
-      lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur, QR kodunuz müşteriyi doğrudan yorum ekranına götürür.',
+      lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur: müşteri QR kodunuzu okutup belirlediğiniz eşik ve üzerinde puan verdiğinde Google yorum ekranı açılır.',
       secondary: { href: `${base}/solutions/google-profile-check`, label: 'Profilinizi ücretsiz analiz edin' },
       definition: {
         title: 'Google yorum bağlantısı nedir?',
@@ -63,7 +63,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           'Profil kontrol listesi telefon, web sitesi, çalışma saatleri, fotoğraflar, işletme durumu ve kategori maddelerini tek tek gösterir; eksik olanın yanında ne yapmanız gerektiği yazar.',
           'Google işletme sağlığı bu bilgileri tek bir skorda toplar: puanınız, yorum sayınız, profilinizin eksiksiz olması, QR ile gelen puanlarınız ve yorumlara yanıt vermeniz skoru belirler. “AI ile analiz et” düğmesine bastığınızda yapay zekâ bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir.',
         ],
-        note: 'Bu bilgiler Google’dan her açılışta canlı okunur ve Buaze’de saklanmaz; saklanan tek bilgi işletmenizin Google kimliğidir. Google yorum metinleri yapay zekâya gönderilmez. Google yorumlarına panelden yanıt vermek Google İşletme Profili bağlantısı ve Google’ın erişim onayı gerektirir; bu özellik şu an genel kullanıma açık değildir.',
+        note: 'Bu bilgiler Google’dan her açılışta canlı okunur ve Buaze’de saklanmaz; saklanan tek bilgi işletmenizin Google kimliğidir. Analizde yorum metinleri yapay zekâya gönderilmez. Google yorumlarına panelden yanıt vermek Google İşletme Profili bağlantısı ve Google’ın erişim onayı gerektirir; bu özellik şu an genel kullanıma açık değildir.',
       },
       capabilities: {
         title: 'Google İşletme Profili sayfasında neler var',
@@ -83,7 +83,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'AI ile analiz et',
-            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız bunlar gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
+            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider; yorum metinleri ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
           },
           {
             title: 'Yakındaki işletmeler',
@@ -150,11 +150,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Buaze Google yorumlarımı saklıyor mu?',
-            a: 'Hayır. Puan, yorum metni ve yorumcu bilgisi her açılışta Google’dan canlı okunur ve saklanmaz. Buaze yalnızca seçtiğiniz işletmenin Google kimliğini ve yorum bağlantısını tutar.',
+            a: 'Hayır. Puan, yorum metni ve yorumcu bilgisi her açılışta Google’dan canlı okunur ve saklanmaz. Buaze yalnızca seçtiğiniz işletmenin Google kimliğini ve yorum bağlantısını tutar. Google’dan yanıt erişimi onaylanan işletmelerde durum farklıdır: yanıt yazabilmeniz için kendi yorumlarınız panelde saklanır, bağlantıyı kestiğinizde silinir.',
           },
           {
             q: 'Google yorumlarına Buaze üzerinden yanıt verebilir miyim?',
-            a: 'Panelden yanıt vermek Google İşletme Profili bağlantısı ve Google’ın erişim onayı gerektirir; bu özellik şu an genel kullanıma açık değildir. Onay verilen işletmelerde yanıtlar Pulse AI taslağıyla hazırlanabilir, ancak her zaman siz onaylayıp gönderirsiniz.',
+            a: 'Panelden yanıt vermek Google İşletme Profili bağlantısı ve Google’ın erişim onayı gerektirir; bu özellik şu an genel kullanıma açık değildir. Onay verilen işletmelerde yanıtı Pulse AI taslağından hazırlayıp kendiniz gönderirsiniz; isterseniz yeni yorumlar için otomatik yanıtı ayrıca açabilirsiniz.',
           },
           {
             q: 'Buaze olumsuz Google yorumlarını gizleyebilir veya silebilir mi?',
@@ -170,7 +170,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: '“AI ile analiz et” için hangi paket gerekir?',
-            a: 'AI analizi AI analitik modülüyle çalışır: ücretsiz Genel pakete aylık ücretle tek başına eklenir, Franchise paketinde dahildir ve 14 günlük denemede açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
+            a: 'AI analizi AI analitik modülüyle çalışır: ücretsiz Genel pakete aylık ücretle tek başına eklenir, Franchise paketinde dahildir ve 14 günlük denemede açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider: sağlık puanı, profildeki eksikler, son 90 günde QR ile gelen puanların sayısı ve ortalaması, yanıt oranı ve çalışmayan bağlantı sayısı; Google’dan yanıt erişimi olan işletmelerde Google yorumlarının sayısı ve yıldız dağılımı da eklenir. Yorum metinleri ve iletişim bilgileriniz gönderilmez.',
           },
         ],
         more: { href: `${base}/google-compliance`, label: 'Google yorum kuralları' },
@@ -185,7 +185,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
 
   return {
     title: 'Your Google reviews and profile at a glance',
-    lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too, so your QR code takes customers straight to the review screen.',
+    lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too: when a customer scans your QR code and rates at or above your threshold, the Google review screen opens.',
     secondary: { href: `${base}/solutions/google-profile-check`, label: 'Check your profile for free' },
     definition: {
       title: 'What is a Google review link?',
@@ -195,7 +195,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         'The profile checklist covers phone, website, opening hours, photos, business status and category, and tells you what to fix next to anything missing.',
         'Google profile health brings this together in one score: your rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews. Press “Analyse with AI” and the AI turns it into a short, prioritised to-do list.',
       ],
-      note: 'This information is read live from Google every time and is not stored in Buaze; the only thing stored is your business’s Google ID. Google review texts are not sent to the AI. Replying to Google reviews from the panel needs a Google Business Profile connection and Google’s access approval, and is not generally available yet.',
+      note: 'This information is read live from Google every time and is not stored in Buaze; the only thing stored is your business’s Google ID. The analysis does not send review texts to the AI. Replying to Google reviews from the panel needs a Google Business Profile connection and Google’s access approval, and is not generally available yet.',
     },
     capabilities: {
       title: 'What the Google Business Profile page includes',
@@ -215,7 +215,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Analyse with AI',
-          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only these go to the AI; review texts, your Google rating and your contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
+          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only numbers and yes / no facts go to the AI; review texts and contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
         },
         {
           title: 'Nearby businesses',
@@ -282,11 +282,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Does Buaze store my Google reviews?',
-          a: 'No. The rating, review text and reviewer details are read live from Google every time and are not stored. Buaze keeps only the Google ID of the business you picked and its review link.',
+          a: 'No. The rating, review text and reviewer details are read live from Google every time and are not stored. Buaze keeps only the Google ID of the business you picked and its review link. Businesses with approved Google reply access are different: their own reviews are kept in the panel so they can be answered, and are deleted when the connection is removed.',
         },
         {
           q: 'Can I reply to Google reviews through Buaze?',
-          a: 'Replying from the panel needs a Google Business Profile connection and Google’s access approval; this feature is not generally available yet. Where access is approved, replies can start from a Pulse AI draft, but you always approve and send them yourself.',
+          a: 'Replying from the panel needs a Google Business Profile connection and Google’s access approval; this feature is not generally available yet. Where access is approved, you start from a Pulse AI draft and send the reply yourself; you can also switch on automatic replies to new reviews.',
         },
         {
           q: 'Can Buaze hide or delete negative Google reviews?',
@@ -302,7 +302,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Which plan do I need for “Analyse with AI”?',
-          a: 'The AI analysis runs on the AI analytics module: you add it to the free General plan for a monthly price, it is included in Franchise and it is on during the 14-day trial. The analysis is prepared only when you press the button. Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
+          a: 'The AI analysis runs on the AI analytics module: you add it to the free General plan for a monthly price, it is included in Franchise and it is on during the 14-day trial. The analysis is prepared only when you press the button. Only numbers and yes / no facts go to the AI: the health score, what is missing on your profile, the count and average of your QR ratings over the last 90 days, your reply rate and the number of broken links; for businesses with Google reply access, the count and star split of their Google reviews too. Review texts and contact details are not sent.',
         },
       ],
       more: { href: `${base}/google-compliance`, label: 'Google review rules' },

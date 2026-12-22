@@ -67,7 +67,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Sürükle-bırak düzenleyici',
-            body: 'Kategori ve ürün sırasını sürükleyerek değiştirin; dokunmatik ekranda ve klavyede de çalışır. Ad ve fiyatı listede yazarak düzenleyin, biten ürünü Servis görünümünde tek dokunuşla tükendi yapın. Yaptığınız her değişikliği geri alabilirsiniz.',
+            body: 'Kategori ve ürün sırasını sürükleyerek değiştirin; dokunmatik ekranda ve klavyede de çalışır. Ad ve fiyatı listede yazarak düzenleyin, biten ürünü Servis görünümünde tek dokunuşla tükendi yapın. Son 20 değişikliğinizi, yaptıktan sonra yaklaşık yarım saat içinde geri alabilirsiniz.',
           },
           {
             title: 'Hazır menü tasarımı',
@@ -115,7 +115,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       facts: {
         title: 'QR Menü bir bakışta',
         items: [
-          { value: '4', label: 'Fotoğraftan kurulumda tek seferde okunan en çok kare (ya da 8 sayfalık PDF)' },
+          { value: '4', label: 'Fotoğraftan kurulumda tek seferde okunan en fazla fotoğraf (ya da en çok 8 sayfalık bir PDF)' },
           { value: '12', label: 'Ürün rozeti' },
           { value: '12', label: 'Alerjen etiketi' },
           { value: 'PNG + SVG', label: 'Menü QR kodu biçimleri' },
@@ -195,7 +195,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Drag-and-drop editor',
-          body: 'Reorder categories and items by dragging; it works on touch screens and with the keyboard too. Edit names and prices right in the list and mark an item sold out with one tap in Service view. Every change can be undone.',
+          body: 'Reorder categories and items by dragging; it works on touch screens and with the keyboard too. Edit names and prices right in the list and mark an item sold out with one tap in Service view. You can undo your last 20 changes for about half an hour after making them.',
         },
         {
           title: 'A ready-made menu design',

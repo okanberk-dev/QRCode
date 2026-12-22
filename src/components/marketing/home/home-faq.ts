@@ -54,7 +54,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Sadakat kartı yorumlarla bağlantılı mı?',
-      a: 'Hayır. Sadakat kartı yalnız ziyaret ve alışverişle dolar; yorum ya da puan karşılığında damga, indirim veya ödül verilmez. Müşteri kasadaki QR ya da NFC etiketiyle uygulama indirmeden katılır, personel kartını telefonla okutup damga ekler. Birden çok şubeniz varsa tek kart hepsinde geçerlidir.',
+      a: 'Hayır. Sadakat kartı yalnız ziyaret ve alışverişle dolar; yorum ya da puan karşılığında damga, indirim veya ödül verilmez. Müşteri kasadaki QR ya da NFC etiketiyle uygulama indirmeden katılır, personel kartını telefonla okutup damga ekler. Şubelerinizi ana işletmenin kartına bağlarsanız tek kart hepsinde geçerli olur.',
     },
     {
       q: 'Buaze ücretli mi, deneme süresi var mı?',
@@ -80,7 +80,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Is the loyalty card linked to reviews?',
-      a: 'No. The loyalty card fills with visits and purchases only; no stamp, discount or reward is given for a review or a rating. Customers join with the QR or an NFC tag at the counter without an app, and staff scan their card with a phone to add a stamp. With several branches, one card works at all of them.',
+      a: 'No. The loyalty card fills with visits and purchases only; no stamp, discount or reward is given for a review or a rating. Customers join with the QR or an NFC tag at the counter without an app, and staff scan their card with a phone to add a stamp. Link your branches to the main business’s card and one card works at all of them.',
     },
     {
       q: 'How much does it cost, and is there a free trial?',

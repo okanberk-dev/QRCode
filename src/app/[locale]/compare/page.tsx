@@ -44,7 +44,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Müşterinin puanını kaydetme',
           cells: {
-            buaze: { kind: 'yes', text: 'Otomatik' },
+            buaze: { kind: 'yes', text: 'Yüksek puan kendiliğinden, düşük puan form gönderilince' },
             qr: { kind: 'no', text: 'Yok, yalnızca bağlantıyı açar' },
             sheet: { kind: 'partial', text: 'Siz elle girersiniz' },
             paper: { kind: 'partial', text: 'Formları siz toplarsınız' },
@@ -111,7 +111,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
               kind: 'text',
               text:
                 from === 'free'
-                  ? '14 gün tüm modüller ücretsiz; sonra ücretsiz Genel paket, modüller tek tek ücretli'
+                  ? '14 gün tüm ek modüller ücretsiz; sonra ücretsiz Genel paket, modüller tek tek ücretli'
                   : from
                     ? `14 gün ücretsiz; paketler işletme başına ${from}/ay’dan başlar`
                     : '14 gün ücretsiz',
@@ -126,7 +126,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Recording the customer’s rating',
           cells: {
-            buaze: { kind: 'yes', text: 'Automatic' },
+            buaze: { kind: 'yes', text: 'High ratings on their own, low ratings when the form is sent' },
             qr: { kind: 'no', text: 'No, it only opens a link' },
             sheet: { kind: 'partial', text: 'You type it in' },
             paper: { kind: 'partial', text: 'You collect the forms' },
@@ -193,7 +193,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
               kind: 'text',
               text:
                 from === 'free'
-                  ? 'Every module free for 14 days; then the free General plan, modules priced one by one'
+                  ? 'Every add-on module free for 14 days; then the free General plan, modules priced one by one'
                   : from
                     ? `14 days free; plans start at ${from}/month per business`
                     : '14 days free',
@@ -246,7 +246,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         faqs: [
           {
             q: 'Statik QR kod ile Buaze QR kodu arasındaki fark nedir?',
-            a: 'Statik QR kod, içine yazılan tek bağlantıyı açar; puan kaydetmez ve bağlantı değişirse yeniden basılır. Buaze’deki QR kod önce puan ekranını açar, puanı kaydeder ve belirlediğiniz eşiğe göre yorum sayfasını ya da özel geri bildirim formunu gösterir. Hedefi panelden değiştirirsiniz, kodu yeniden basmazsınız.',
+            a: 'Statik QR kod, içine yazılan tek bağlantıyı açar; puan kaydetmez ve bağlantı değişirse yeniden basılır. Buaze’deki QR kod önce puan ekranını açar. Belirlediğiniz eşik ve üzerindeki puanı kaydedip yorum sayfasını açar; altında özel geri bildirim formunu gösterir ve puanı form gönderilince kaydeder. Varsayılan platformu panelden değiştirirsiniz, kodu yeniden basmazsınız.',
           },
           {
             q: 'Müşteri geri bildirimini Excel’de takip etmek yeterli mi?',
@@ -260,7 +260,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             ? [
                 {
                   q: 'Buaze’nin ücretsiz paketi var mı?',
-                  a: 'Evet. 14 günlük denemede tüm modüller açıktır. Deneme bitince ücretsiz Genel pakette devam edersiniz; ek modülleri tek tek seçip aylık alırsınız. Kredi kartı istenmez, otomatik çekim yapılmaz.',
+                  a: 'Evet. 14 günlük denemede tüm ek modüller açıktır. Deneme bitince ücretsiz Genel pakette devam edersiniz; ek modülleri tek tek seçip aylık alırsınız. Kredi kartı istenmez, otomatik çekim yapılmaz.',
                 },
               ]
             : []),
@@ -310,7 +310,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         faqs: [
           {
             q: 'What is the difference between a static QR code and a Buaze QR code?',
-            a: 'A static QR code opens the single link written into it; it records no rating and has to be reprinted when the link changes. A Buaze QR code opens a rating screen first, records the rating and, depending on the threshold you set, shows the review page or a private feedback form. You change the target in the panel without reprinting.',
+            a: 'A static QR code opens the single link written into it; it records no rating and has to be reprinted when the link changes. A Buaze QR code opens a rating screen first. At or above the threshold you set, it records the rating and opens the review page; below it, it shows a private feedback form and records the rating when the form is sent. You change the default platform in the panel without reprinting.',
           },
           {
             q: 'Is a spreadsheet enough to track customer feedback?',
@@ -324,7 +324,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             ? [
                 {
                   q: 'Is there a free Buaze plan?',
-                  a: 'Yes. Every module is open during the 14-day trial. After it you continue on the free General plan and add modules one by one, paid monthly. No credit card is needed and nothing is charged automatically.',
+                  a: 'Yes. Every add-on module is on during the 14-day trial. After it you continue on the free General plan and add modules one by one, paid monthly. No credit card is needed and nothing is charged automatically.',
                 },
               ]
             : []),

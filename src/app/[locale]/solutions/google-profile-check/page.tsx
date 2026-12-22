@@ -114,7 +114,7 @@ const COPY: Record<Locale, Copy> = {
         },
         {
           q: 'Eksikleri Buaze düzeltebilir mi?',
-          a: 'Hayır. Profil bilgileri Google İşletme Profili’nden işletme sahibi tarafından düzenlenir. Buaze, profilinizi takip etmenize, QR kodla müşteri puanı toplamanıza ve yorumları tek yerde görmenize yardımcı olur.',
+          a: 'Hayır. Profil bilgileri Google İşletme Profili’nden işletme sahibi tarafından düzenlenir. Buaze, profilinizi takip etmenize, QR kodla müşteri puanı toplamanıza ve gelen geri bildirimleri tek yerde görmenize yardımcı olur.',
         },
         {
           q: 'İşletmem listede çıkmıyor, ne yapmalıyım?',
@@ -200,7 +200,7 @@ const COPY: Record<Locale, Copy> = {
         },
         {
           q: 'Can Buaze fix what is missing?',
-          a: 'No. The business owner edits the profile details in Google Business Profile. Buaze helps you keep an eye on your profile, collect customer ratings with a QR code and see reviews in one place.',
+          a: 'No. The business owner edits the profile details in Google Business Profile. Buaze helps you keep an eye on your profile, collect customer ratings with a QR code and see that feedback in one place.',
         },
         {
           q: 'My business doesn’t show up. What should I do?',

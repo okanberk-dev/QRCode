@@ -94,7 +94,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Düzenli gelenlere sadakat kartı',
           body:
-            'Kafe ve restoranlar için uygulamasız damga ya da puan kartı. Müşteri masadaki QR ya da NFC etiketiyle katılır; siz kartını telefonunuzun kamerasıyla okutup damga eklersiniz. Birden çok şubeniz varsa tek kart hepsinde geçerlidir. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
+            'Kafe ve restoranlar için uygulamasız damga ya da puan kartı. Müşteri masadaki QR ya da NFC etiketiyle katılır; siz kartını telefonunuzun kamerasıyla okutup damga eklersiniz. Şubelerinizi ana işletmenin kartına bağlarsanız tek kart hepsinde geçerli olur. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
         },
       ],
     },
@@ -140,7 +140,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Masa bazında rapor alabilir miyim?',
-          a: 'Hayır, analitik ekranları restoranın tamamını gösterir. Masa etiketi düşük puan e-postasında ve geri bildirim CSV dosyasında yer alır; dosyayı bir tabloda masaya göre sıralayabilirsiniz.',
+          a: 'Evet, etiket bazında. Panelin QR sayfasındaki rapor her masa etiketinin son 7, 30 ya da 90 gündeki okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiket düşük puan e-postasında ve geri bildirim CSV dosyasında da yer alır; analitik ekranları restoranın tamamını gösterir.',
         },
         {
           q: 'Yemeksepeti veya Getir yorumlarımı panelde görebilir miyim?',
@@ -175,7 +175,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Collect Google reviews for restaurants with QR',
       description:
-        'Table QR codes for restaurants and cafés: guests rate their visit, and below your threshold they can write to you first. Every 1–3★ rating e-mails you.',
+        'Table QR codes for restaurants and cafés: guests rate their visit, and below your threshold they can write to you first. All 1–3★ feedback e-mails you.',
     },
     h1: 'QR codes for guest feedback and Google reviews at restaurants and cafés',
     lead:
@@ -254,7 +254,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'A loyalty card for regulars',
           body:
-            'An app-free stamp or points card for cafés and restaurants. Customers join with the QR or an NFC tag on the table; you scan their card with your phone’s camera to add a stamp. With several branches, one card works at all of them. The card fills with visits only and is not linked to reviews.',
+            'An app-free stamp or points card for cafés and restaurants. Customers join with the QR or an NFC tag on the table; you scan their card with your phone’s camera to add a stamp. Link your branches to the main business’s card and one card works at all of them. The card fills with visits only and is not linked to reviews.',
         },
       ],
     },
@@ -300,7 +300,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
       items: [
         {
           q: 'Can I get reports per table?',
-          a: 'No, the analytics screens cover the whole restaurant. The table label is included in the low-rating e-mail and the feedback CSV file, so you can sort the file by table in a spreadsheet.',
+          a: 'Yes, per label. The report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each table label over the last 7, 30 or 90 days. The label is also in the low-rating e-mail and the feedback CSV file; the analytics screens cover the whole restaurant.',
         },
         {
           q: 'Can I see my Yemeksepeti or Getir reviews in the panel?',

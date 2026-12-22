@@ -54,9 +54,9 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       definition: {
         title: 'Geri bildirim QR kodu nedir?',
         paragraphs: [
-          'Geri bildirim QR kodu, müşterinin telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
+          'Geri bildirim QR kodu, müşteri telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
           'Müşteri puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda görünür.',
-          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte gelir, okutmalar şube raporunda sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
+          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte kaydedilir, okutmalar panelin QR sayfasında etiket etiket sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
         ],
         note: 'Hesap açmadan statik bir QR kod da oluşturabilirsiniz; ücretsiz QR kod oluşturucunun kodları tek bir bağlantıyı açar ve okutmaları takip edilmez.',
       },
@@ -66,11 +66,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Masa ve oda etiketi',
-            body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket, o koddan gelen geri bildirimin yanında görünür; sorunun hangi masada olduğunu bilirsiniz.',
+            body: 'Her koda en fazla 20 karakterlik bir etiket ekleyin (A1, Teras-3, Oda-204 gibi). Etiket düşük puan e-postasında, CSV dosyasında ve QR sayfasındaki raporda görünür; sorunun hangi masada olduğunu buradan bilirsiniz.',
           },
           {
             title: 'Varsayılan akış ya da tek platform',
-            body: 'Kod varsayılan akışı açabilir ya da müşteriyi doğrudan seçtiğiniz platforma gönderebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Platform listesi, bağlantısını eklediğiniz platformlardan gelir.',
+            body: 'Kod varsayılan platformunuzu kullanabilir ya da tek bir platforma sabitlenebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Müşteri yine önce puan verir; eşik ve üzerindeki puanlarda o platformun yorum sayfası açılır.',
           },
           {
             title: 'Renk ve okunurluk kontrolü',
@@ -91,7 +91,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         ],
       },
       steps: {
-        title: 'Üç adımda QR kod',
+        title: 'QR kod nasıl oluşturulur?',
         items: [
           {
             title: 'Hedefi seçin',
@@ -115,7 +115,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'QR kodları bir bakışta',
         items: [
           { value: '3 adım', label: 'Hedef, renk ve önizleme' },
-          { value: '10', label: 'Kodun gönderebileceği yorum platformu' },
+          { value: '8', label: 'Bir koda sabitlenebilen yorum platformu' },
           { value: '4 baskı', label: 'Masa üçgeni, masa kartı, çıkartma, adisyon kartı' },
           { value: 'TR + EN', label: 'Müşterinin gördüğü sayfa' },
         ],
@@ -125,7 +125,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         lead: 'Kodun en çok okutulduğu yer sektörden sektöre değişir.',
         items: [
           { slug: 'restaurants', use: 'Masa kartı, adisyon ve hesap fişi; masa etiketiyle.' },
-          { slug: 'delivery', use: 'Paketin içine konan kart; doğrudan Yemeksepeti, Getir veya Uber Eats Trendyol Go.' },
+          { slug: 'delivery', use: 'Paketin içine konan kart; Yemeksepeti, Getir veya Uber Eats Trendyol Go’ya sabitlenmiş.' },
           { slug: 'hotels', use: 'Resepsiyon, oda ve kahvaltı salonu; oda etiketiyle.' },
           { slug: 'healthcare', use: 'Kayıt masası ve bekleme alanı.' },
           { slug: 'beauty-salon', use: 'Kasa ve ayna önü.' },
@@ -148,8 +148,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             a: 'Zorunlu değil. Tek bir kod da yeterlidir; masa etiketi kullanırsanız geri bildirimin hangi masadan geldiğini görürsünüz. Etiket en fazla 20 karakter olabilir.',
           },
           {
-            q: 'QR kod müşteriyi doğrudan Google’a gönderebilir mi?',
-            a: 'Evet. Kodu oluştururken belirli bir platformu seçerseniz müşteri puan verdikten sonra o platformun yorum sayfasına yönlendirilir. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur.',
+            q: 'QR kodu Google’a sabitleyebilir miyim?',
+            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede sektörünüze uygun ve bağlantısını eklediğiniz platformlar yer alır; Yelp ve Foursquare yalnız varsayılan platform olarak seçilebilir.',
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
@@ -157,7 +157,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'QR kodum kaç kez okutuldu, görebilir miyim?',
-            a: 'Evet. Şube raporunda her işletmenin seçtiğiniz dönemdeki QR okutma sayısı, gelen puanlar ve platform yönlendirmeleri yan yana görünür.',
+            a: 'Evet. Panelin QR sayfasındaki rapor her etiketin son 7, 30 ya da 90 gündeki okutma ve puan sayısını gösterir; birden çok işletmeniz varsa şube raporu işletmeleri yan yana verir.',
           },
         ],
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
@@ -179,7 +179,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       paragraphs: [
         'A feedback QR code opens your business’s rating page when a customer scans it with their phone camera. No app is needed; the page opens in the browser in Turkish or English.',
         'The customer gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens; below it, the customer can first send you private feedback, and the public review link is shown on the same screen.',
-        'A code made in the panel belongs to your business: the table label arrives with the feedback and scans are counted in the branch report. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
+        'A code made in the panel belongs to your business: the table label is saved with the feedback, and the panel’s QR page counts scans label by label. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
       ],
       note: 'You can also make a static QR code without an account; codes from the free QR code generator open a single link and their scans are not tracked.',
     },
@@ -189,11 +189,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Table and room labels',
-          body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label appears next to feedback from that code, so you know which table it came from.',
+          body: 'Add a label of up to 20 characters to each code (A1, Terrace-3, Room-204). The label shows in the low-rating e-mail, the CSV file and the report on the QR page, so you know which table it came from.',
         },
         {
           title: 'Default flow or one platform',
-          body: 'A code can open the default flow or send the customer straight to one platform: Yemeksepeti for delivery, Booking.com for a hotel. The list comes from the platforms whose links you added.',
+          body: 'A code can use your default platform or be pinned to one platform, such as Yemeksepeti for delivery or Booking.com for a hotel. The customer still rates first; at or above your threshold, that platform’s review page opens.',
         },
         {
           title: 'Colours with a readability check',
@@ -214,7 +214,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       ],
     },
     steps: {
-      title: 'A QR code in three steps',
+      title: 'How do you make a QR code?',
       items: [
         {
           title: 'Choose the target',
@@ -238,7 +238,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'QR codes at a glance',
       items: [
         { value: '3 steps', label: 'Target, colours and preview' },
-        { value: '10', label: 'Review platforms a code can send to' },
+        { value: '8', label: 'Review platforms a code can be pinned to' },
         { value: '4 prints', label: 'Table tent, table card, sticker, check card' },
         { value: 'TR + EN', label: 'The page the customer sees' },
       ],
@@ -248,7 +248,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       lead: 'Where a code gets scanned most depends on your industry.',
       items: [
         { slug: 'restaurants', use: 'Table cards, bills and receipts, with a table label.' },
-        { slug: 'delivery', use: 'A card in the order bag, straight to Yemeksepeti, Getir or Uber Eats Trendyol Go.' },
+        { slug: 'delivery', use: 'A card in the order bag, pinned to Yemeksepeti, Getir or Uber Eats Trendyol Go.' },
         { slug: 'hotels', use: 'Reception, rooms and the breakfast room, with a room label.' },
         { slug: 'healthcare', use: 'The front desk and the waiting area.' },
         { slug: 'beauty-salon', use: 'The till and by the mirror.' },
@@ -271,8 +271,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           a: 'It is not required. One code is enough; with table labels you also see which table the feedback came from. A label can be up to 20 characters long.',
         },
         {
-          q: 'Can a QR code send customers straight to Google?',
-          a: 'Yes. If you pick a platform when creating the code, the customer is sent to that platform’s review page after rating. For Google, search for your business by name and pick it; the review link is created automatically.',
+          q: 'Can I pin a QR code to Google?',
+          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms that fit your industry and whose links you added; Yelp and Foursquare can only be your default platform.',
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',
@@ -280,7 +280,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I see how many times my QR code was scanned?',
-          a: 'Yes. The branch report shows each business’s QR scans, ratings and platform redirects for the period you pick, side by side.',
+          a: 'Yes. The report on the panel’s QR page shows the scans and ratings of every label for the last 7, 30 or 90 days; if you have more than one business, the branch report puts them side by side.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },
@@ -306,7 +306,13 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true }}
+      planNote={{
+        everyPlan: true,
+        extra: {
+          tr: 'Google dışındaki 9 yorum platformu ayrı bir modüldür; Genel pakete aylık ücretle eklenir.',
+          en: 'The 9 review platforms other than Google are a separate module, added to the General plan for a monthly price.',
+        },
+      }}
       copy={getCopy(locale)}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'qr-flow' }, { figure: 'qr-report' }]}

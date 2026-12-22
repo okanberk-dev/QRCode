@@ -47,7 +47,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Yemeksepeti, Getir ve diğer platformlarla nasıl çalışır?',
-            a: 'Buaze 10 platformu destekler: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu platformlardaki yorum sayfalarınızın bağlantılarını panele eklersiniz; QR kodu oluştururken hangi platformun açılacağını seçebilir ya da varsayılan bir platform belirleyebilirsiniz. Buaze bu platformlardaki yorumları panele aktarmaz ve onlara yanıt vermez.',
+            a: 'Buaze 10 platformu destekler: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp ve Foursquare. Bu platformlardaki yorum sayfalarınızın bağlantılarını panele eklersiniz; varsayılan bir platform belirler, isterseniz bir QR kodu tek bir platforma sabitlersiniz. Buaze bu platformlardaki yorumları panele aktarmaz ve onlara yanıt vermez.',
             links: [{ href: p('/integrations'), label: 'Platform bağlantıları' }],
           },
           {
@@ -84,7 +84,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Düşük puanlı geri bildirimlerden nasıl haberdar olurum?',
-            a: '1–3 yıldızlık her yeni geri bildirimde e-posta uyarısı, isterseniz telefon bildirimi alırsınız; panelde de bildirim görünür. Her pazartesi haftalık özet e-postası gelir. İki e-postayı da ayarlardan kapatabilirsiniz.',
+            a: '1–3 yıldızlık her yeni geri bildirimde e-posta uyarısı, isterseniz telefon bildirimi alırsınız; panelde de bildirim görünür. Geri bildirim gelen haftalarda her pazartesi haftalık özet e-postası gelir. İki e-postayı da ayarlardan kapatabilirsiniz.',
           },
           {
             q: 'Pulse AI yanıtları kendisi gönderir mi?',
@@ -93,7 +93,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Müşteriye nasıl yanıt veririm?',
-            a: 'Müşteri e-posta adresini bıraktıysa yanıtınızı gelen kutusundan e-postayla gönderirsiniz; e-posta bırakılmayan geri bildirime yanıt yazılmaz. Her yanıt gönderilmeden önce otomatik bir kontrolden geçer: tehdit, hakaret veya kişisel veri içeren yanıtlar gönderilmez.',
+            a: '1–3 yıldızlık geri bildirimde müşteri e-posta adresini bıraktıysa yanıtınızı gelen kutusundan e-postayla gönderirsiniz. 4 ve 5 yıldızlık ya da e-posta bırakılmayan geri bildirime panelden yanıt yazılmaz. Her yanıt gönderilmeden önce otomatik bir kontrolden geçer: tehdit, hakaret veya kişisel veri içeren yanıtlar gönderilmez.',
           },
         ],
       },
@@ -103,7 +103,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Ücretsiz deneme var mı, kredi kartı gerekir mi?',
-            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
+            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm ek modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
           },
           {
             q: 'Fiyatlandırma nasıl işliyor?',
@@ -180,7 +180,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How does it work with Yemeksepeti, Getir and other platforms?',
-          a: 'Buaze supports 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You add the links to your review pages on these platforms in the panel, and when you create a QR code you can choose which platform opens or set a default one. Buaze does not import reviews from these platforms or reply to them.',
+          a: 'Buaze supports 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. You add the links to your review pages on these platforms in the panel, set a default one and, if you like, pin a QR code to a single platform. Buaze does not import reviews from these platforms or reply to them.',
           links: [{ href: p('/integrations'), label: 'Platform links' }],
         },
         {
@@ -217,7 +217,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'How do I hear about low ratings?',
-          a: 'Every new piece of 1–3 star feedback triggers an e-mail alert, a phone notification if you turn it on and a notification in the panel. A weekly summary e-mail arrives every Monday. You can switch off both e-mails in settings.',
+          a: 'Every new piece of 1–3 star feedback triggers an e-mail alert, a phone notification if you turn it on and a notification in the panel. In weeks with feedback, a weekly summary e-mail arrives every Monday. You can switch off both e-mails in settings.',
         },
         {
           q: 'Does Pulse AI send replies on its own?',
@@ -226,7 +226,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'How do I reply to a customer?',
-          a: 'If the customer left an e-mail address, you send your reply by e-mail from the inbox; feedback without an e-mail address cannot be replied to. Every reply goes through an automatic check before it is sent: replies that contain threats, insults or personal data are not sent.',
+          a: 'On 1–3 star feedback where the customer left an e-mail address, you send your reply by e-mail from the inbox. Feedback with 4 or 5 stars, or without an e-mail address, is not answered from the panel. Every reply goes through an automatic check before it is sent: replies that contain threats, insults or personal data are not sent.',
         },
       ],
     },
@@ -236,7 +236,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'Is there a free trial, and do I need a credit card?',
-          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Adding a new business is paid. Your data is not deleted.',
+          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every add-on module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Adding a new business is paid. Your data is not deleted.',
         },
         {
           q: 'How does pricing work?',

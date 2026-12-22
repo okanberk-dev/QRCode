@@ -75,7 +75,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
         items: [
           {
             q: 'Ücretsiz denemede hangi özellikleri kullanabilirim?',
-            a: '14 günlük denemede yorum yönetimi, Pulse AI, analitik, QR Menü, Anketler ve Denetim Merkezi açıktır; kredi kartı istenmez. Google yorumlarına panelden yanıt vermek ise Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
+            a: '14 günlük denemede yorum yönetimi, Pulse AI, analitik, QR Menü, Anketler ve sadakat kartı açıktır; kredi kartı istenmez. Google yorumlarına panelden yanıt vermek ise Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
           },
           {
             q: 'Panelde hangi yorumları görürüm?',
@@ -117,7 +117,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
       items: [
         {
           q: 'Which features can I use during the free trial?',
-          a: 'The 14-day trial includes review management, Pulse AI, analytics, QR Menu, Surveys and the Audit Center, and no credit card is required. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
+          a: 'The 14-day trial includes review management, Pulse AI, analytics, QR Menu, Surveys and the loyalty card, and no credit card is required. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
         },
         {
           q: 'Which reviews do I see in the panel?',

@@ -82,16 +82,18 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'qr-print-materials': '2026-12-20',
   'qr-print-kit': '2026-12-20',
   'qr-point-report': '2026-12-20',
+  'qr-scan-rate-optimization': '2026-12-22',
   'handle-negative-feedback': '2026-11-29',
   'reply-workflow-ai': '2026-11-29',
-  'notification-emails': '2026-12-20',
+  'notification-emails': '2026-12-22',
+  'csv-export-bi': '2026-12-22',
   'phone-notifications': '2026-12-20',
   'google-review-link': '2026-12-14',
   'delivery-platform-links': '2026-11-30',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
   'role-permissions': '2026-12-01',
-  'plans-trial-upgrade': '2026-12-14',
+  'plans-trial-upgrade': '2026-12-22',
   'invoices-cancelation': '2026-12-14',
   'annual-vs-monthly-plans': '2026-12-02',
   'kvkk-consent-data': '2026-11-29',
@@ -1467,7 +1469,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Etkisini ölçme',
             paragraphs: [
-              'Panel QR okutma sayısını göstermez; değişikliğin etkisini gelen geri bildirim sayısından izlersiniz. Bir değişiklikten önceki ve sonraki haftalarda **Analitik** sayfasındaki toplam yorum sayısını karşılaştırın. Masa etiketli QR kodları kullanıyorsanız CSV dışa aktarımında masa bazında da bakabilirsiniz.',
+              '**QR kodları** sayfasındaki rapor her QR etiketinin son 7, 30 ya da 90 gündeki okutma sayısını, puan sayısını ve puan verme oranını gösterir. Bir değişiklikten önceki ve sonraki haftalarda bu sayıları karşılaştırın. Ayrıntılar: [Hangi QR çalışıyor? QR noktası raporu](/tr/help/qr-point-report).',
             ],
           },
         ],
@@ -1481,7 +1483,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'QR kodumun kaç kez okutulduğunu görebilir miyim?',
-            a: 'Panelde QR okutma sayısı gösterilmez. Gelen geri bildirim sayısını **Analitik** ve **Yorumlar** sayfalarından izleyebilirsiniz.',
+            a: 'Evet. **QR kodları** sayfasındaki rapor her QR etiketinin son 7, 30 ya da 90 gündeki okutma sayısını gösterir. Ayrıntılar: [Hangi QR çalışıyor? QR noktası raporu](/tr/help/qr-point-report).',
           },
           {
             q: 'Müşteriden belirli bir puan isteyebilir miyim?',
@@ -1524,7 +1526,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Measuring the effect',
             paragraphs: [
-              'The panel does not show QR scan counts, so you track the effect through how much feedback you receive. Compare total reviews on the **Analytics** page for the weeks before and after a change. If you use QR codes with table labels, you can also look by table in the CSV export.',
+              'The report on the **QR codes** page shows the scans, the ratings and the share of scans that became a rating for each QR label over the last 7, 30 or 90 days. Compare these numbers for the weeks before and after a change. See [Which QR is working? The QR point report](/en/help/qr-point-report).',
             ],
           },
         ],
@@ -1538,7 +1540,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Can I see how many times my QR code was scanned?',
-            a: 'The panel does not show QR scan counts. You can follow how much feedback comes in on the **Analytics** and **Reviews** pages.',
+            a: 'Yes. The report on the **QR codes** page shows the number of scans for each QR label over the last 7, 30 or 90 days. See [Which QR is working? The QR point report](/en/help/qr-point-report).',
           },
           {
             q: 'Can I ask customers for a particular rating?',
@@ -1800,12 +1802,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Düşük puan uyarısı ve haftalık özet e-postası',
       excerpt:
-        '1–3 yıldızlı her yeni geri bildirimde anında e-posta uyarısı, her pazartesi haftalık özet. Bu e-postaların kime gittiğini ve nasıl açılıp kapatıldığını öğrenin.',
+        '1–3 yıldızlı her yeni geri bildirimde anında e-posta, geri bildirim gelen haftalarda pazartesi özeti. Kime gittiğini ve nasıl açılıp kapatıldığını öğrenin.',
       tags: ['bildirim', 'e-posta', 'uyarı', 'haftalık özet', 'düşük puan'],
       body: {
         lead: 'Geri bildirimleri takip etmek için paneli sürekli açık tutmanız gerekmez. Buaze önemli olayları e-postayla bildirir; panelde de bildirim zili vardır.',
         keyInsight:
-          'Düşük puan uyarısı işletmenin bildirim e-postasına anında gider; haftalık özet her pazartesi gelir. İkisini de **Hesabım → Bildirimler** bölümünden açıp kapatırsınız.',
+          'Düşük puan uyarısı işletmenin bildirim e-postasına anında gider; haftalık özet, geri bildirim gelen haftalarda pazartesi günü gelir. İkisini de **Hesabım → Bildirimler** bölümünden açıp kapatırsınız.',
         sections: [
           {
             title: 'Düşük puan uyarısı',
@@ -1822,7 +1824,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Diğer otomatik e-postalar',
             items: [
-              'Son 7 günün ortalaması önceki dört haftaya göre en az 0,5 yıldız düştüğünde ve son 7 günde en az 5 yorum varsa pazartesi günü gelen puan düşüşü uyarısı.',
+              'Son 7 günün ortalaması ondan önceki üç haftaya göre en az 0,5 yıldız düştüğünde pazartesi günü gelen puan düşüşü uyarısı. Karşılaştırma için iki dönemde de en az 5 puan olmalıdır.',
               'Deneme süresinin bitmesine 3 gün ve 1 gün kala hatırlatma.',
               'Şifreniz değiştiğinde güvenlik bildirimi.',
             ],
@@ -1859,12 +1861,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Low-rating alerts and the weekly summary e-mail',
       excerpt:
-        'An instant e-mail alert for every new 1–3 star feedback and a weekly summary every Monday. Find out who receives these e-mails and how to switch them on or off.',
+        'An instant e-mail for every new 1–3 star feedback, and a Monday summary in weeks with feedback. Find out who receives them and how to switch them on or off.',
       tags: ['notifications', 'e-mail', 'alert', 'weekly summary', 'low rating'],
       body: {
         lead: 'You do not have to keep the panel open to follow feedback. Buaze reports important events by e-mail, and the panel has a notification bell too.',
         keyInsight:
-          'The low-rating alert goes straight to the business’s notification e-mail and the weekly summary arrives every Monday. Switch either of them on or off under **Account → Notifications**.',
+          'The low-rating alert goes straight to the business’s notification e-mail and the weekly summary arrives on Monday in weeks with feedback. Switch either of them on or off under **Account → Notifications**.',
         sections: [
           {
             title: 'Low-rating alert',
@@ -1881,7 +1883,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Other automatic e-mails',
             items: [
-              'A rating-drop alert on Mondays when the last 7 days’ average is at least 0.5 stars below the previous four weeks and there were at least 5 reviews in the last 7 days.',
+              'A rating-drop alert on Mondays when the last 7 days’ average is at least 0.5 stars below the three weeks before them. Both periods need at least 5 ratings for the comparison.',
               'Reminders 3 days and 1 day before your trial ends.',
               'A security notice when your password changes.',
             ],
@@ -2321,7 +2323,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Dışa aktarımın bir sınırı var mı?',
-            a: 'Yorumlar ve Analitik dosyaları tek seferde en fazla 10.000 satır içerir. Yorumlar sayfasında tarih seçimi **Tüm zamanlar** iken dışa aktarım son 90 günü kapsar; daha eski kayıtlar için Analitik sayfasında 12 ay ya da özel bir tarih aralığı seçin.',
+            a: 'Yorumlar ve Analitik dosyaları tek seferde en fazla 10.000 satır içerir. Dosya, sayfada seçtiğiniz tarih aralığını kapsar; **Tüm zamanlar** seçiliyken bütün kayıtlar gelir. Sınırı aşıyorsanız daha kısa tarih aralıklarıyla birkaç dosya indirin.',
           },
         ],
       },
@@ -2378,7 +2380,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Is there a limit to an export?',
-            a: 'The Reviews and Analytics files contain up to 10,000 rows at a time. On the Reviews page, when the date choice is **All time**, the export covers the last 90 days; for older records, choose 12 months or a custom date range on the Analytics page.',
+            a: 'The Reviews and Analytics files contain up to 10,000 rows at a time. The file covers the date range you picked on the page; with **All time** selected you get every record. If you go over the limit, download several files with shorter date ranges.',
           },
         ],
       },
@@ -3715,7 +3717,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Ücretsiz deneme ve modül ekleme',
       excerpt:
-        '14 günlük deneme kredi kartı istemeden başlar ve tüm modüller açıktır. Deneme bitince ücretsiz Genel pakette devam eder, modülleri tek tek eklersiniz.',
+        '14 günlük deneme kredi kartı istemeden başlar ve tüm ek modüller açıktır. Deneme bitince ücretsiz Genel pakette devam eder, modülleri tek tek eklersiniz.',
       tags: ['deneme süresi', 'genel paket', 'modül', 'fiyat', 'abonelik'],
       body: {
         lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve deneme sonrasında modüllerin nasıl çalıştığını anlatır.',
@@ -3773,7 +3775,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Your free trial and adding modules',
       excerpt:
-        'The 14-day trial starts without a credit card and every module is on. When it ends you continue on the free General plan and add modules one by one.',
+        'The 14-day trial starts without a credit card and every add-on module is on. When it ends you continue on the free General plan and add modules one by one.',
       tags: ['free trial', 'general plan', 'module', 'pricing', 'subscription'],
       body: {
         lead: 'You can try Buaze free for 14 days. This guide explains what to look at during the trial and how modules work after it.',
@@ -5241,7 +5243,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Panelde **Sadakat kartı**’nı açın. İşletmenize uyan hazır kartlardan birini seçin ya da **Damga kartı** ve **Puan kartı** arasından türü kendiniz belirleyin.',
               'Ödülleri yazın: ödülün adı ve kaç damga ya da puan istediği. En çok 6 ödül ekleyebilirsiniz; damga kartında bir ödül en çok 30 damga ister.',
               'İsterseniz katılınca verilecek hediyeyi, aynı karta tekrar işlem için bekleme süresini, doğum günü hediyesini ve kart rengini ayarlayın.',
-              'Müşterinin göreceği kartı önizleyin ve **Yayınla**’ya basın.',
+              'Müşterinin göreceği kartı önizleyin ve **Kartı yayına al** düğmesine basın.',
               '**QR ve paylaş** bölümünden katılım QR’ını indirin ya da A5 afiş olarak yazdırıp kasanın yanına koyun.',
             ],
           },
@@ -5315,7 +5317,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Open **Loyalty card** in the panel. Pick one of the ready-made cards that fits your business, or choose between a **Stamp card** and a **Points card** yourself.',
               'Write the rewards: the name of the reward and how many stamps or points it takes. You can add up to 6 rewards; on a stamp card a reward takes at most 30 stamps.',
               'If you like, set a welcome gift, the waiting time before the same card can be stamped again, a birthday gift and the card colour.',
-              'Preview the card your customer will see and press **Publish**.',
+              'Preview the card your customer will see and press **Publish the card**.',
               'In **QR & share**, download the sign-up QR code or print it as an A5 poster and place it next to the till.',
             ],
           },
@@ -5403,7 +5405,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Sonuçları okumak',
             paragraphs: [
-              '**Sonuçlar** sekmesinde yanıt sayısı, ortalama puan, tavsiye skoru ve her sorunun dağılımı görünür; son 30 gün, son 90 gün ya da tüm zamanlar için bakabilir, yanıtları CSV olarak indirebilirsiniz.',
+              '**Sonuçlar** sekmesinde yanıt sayısı, ortalama puan, tavsiye skoru ve her sorunun dağılımı görünür; son 7, 30 ya da 90 gün veya tüm zamanlar için bakabilir, yanıtları CSV olarak indirebilirsiniz.',
               'Tavsiye skoru, 9–10 verenlerin yüzdesinden 0–6 verenlerin yüzdesi çıkarılarak bulunur; −100 ile +100 arasındadır.',
             ],
           },
@@ -5472,7 +5474,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Reading the results',
             paragraphs: [
-              'The **Results** tab shows the number of responses, the average rating, the recommend score and the spread of answers to each question, for the last 30 days, the last 90 days or all time. You can download the responses as a CSV file.',
+              'The **Results** tab shows the number of responses, the average rating, the recommend score and the spread of answers to each question, for the last 7, 30 or 90 days or all time. You can download the responses as a CSV file.',
               'The recommend score is the percentage of people who gave 9–10 minus the percentage who gave 0–6; it runs from −100 to +100.',
             ],
           },

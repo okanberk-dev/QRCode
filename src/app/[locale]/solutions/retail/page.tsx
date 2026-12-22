@@ -94,7 +94,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Düzenli müşteriye sadakat kartı',
           body:
-            'Fırın ve mağazalar için uygulamasız damga kartı (örneğin 10 alışverişe 1 ürün). Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; şubelerinizde tek kart geçerlidir. Kart yalnız alışverişle dolar, yorumla bağlantısı yoktur.',
+            'Fırın ve mağazalar için uygulamasız damga kartı (örneğin 10 alışverişe 1 ürün). Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; şubelerinizi ana mağazanın kartına bağlarsanız tek kart hepsinde geçerli olur. Kart yalnız alışverişle dolar, yorumla bağlantısı yoktur.',
         },
       ],
     },
@@ -144,7 +144,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Kasiyer veya vardiya bazında rapor alabilir miyim?',
-          a: 'Hayır, kasiyer veya vardiya bazında rapor yoktur. Kasa etiketi düşük puan e-postasında ve CSV dosyasında görünür. Mağazaları ayrı işletme olarak eklerseniz her mağazanın analitiğini ayrı görürsünüz.',
+          a: 'Kasiyer veya vardiya bazında rapor yoktur; kasa etiketi bazında vardır. Panelin QR sayfasındaki rapor her etiketin okutma, puan, ortalama ve düşük puan sayısını gösterir. Etiket düşük puan e-postasında ve CSV dosyasında da görünür. Mağazaları ayrı işletme olarak eklerseniz her mağazanın analitiğini ayrı görürsünüz.',
         },
         {
           q: 'Yorum yapan müşteriye indirim kuponu verebilir miyim?',
@@ -250,7 +250,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'A loyalty card for regulars',
           body:
-            'An app-free stamp card for bakeries and shops (for example every 11th item free). Customers join with the QR at the counter and you scan their card with your phone to add a stamp; one card works across your branches. The card fills with purchases only and is not linked to reviews.',
+            'An app-free stamp card for bakeries and shops (for example every 11th item free). Customers join with the QR at the counter and you scan their card with your phone to add a stamp; link your branches to the main store’s card and one card works at all of them. The card fills with purchases only and is not linked to reviews.',
         },
       ],
     },
@@ -300,7 +300,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can I get reports per cashier or shift?',
-          a: 'No, there are no per-cashier or per-shift reports. The till label shows in the low-rating e-mail and the CSV file. If you add each store as its own business, you see analytics for each store separately.',
+          a: 'There is no report per cashier or shift, but there is one per till label. The report on the panel’s QR page shows the scans, ratings, average rating and low ratings of each label. The label also shows in the low-rating e-mail and the CSV file. If you add each store as its own business, you see analytics for each store separately.',
         },
         {
           q: 'Can I give a discount coupon to customers who leave a review?',
