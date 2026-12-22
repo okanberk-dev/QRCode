@@ -39,7 +39,9 @@ const only = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const PHOTO = {
   '': 'masa-karti-kafe-dikey',
   blog: 'yorum-linki',
-  faq: 'esit-baglanti',
+  // Five cards in a row do not fit the upright half of the picture.
+  faq: 'yorum-telefon',
+  'google-compliance': 'google-profil-2',
   features: 'qr-seti',
   glossary: 'pulse-ai-taslak',
   help: 'adisyon-kabi',
