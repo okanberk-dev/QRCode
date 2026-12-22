@@ -1,10 +1,10 @@
 /**
- * Loyalty and customer-account legal texts (CLAUDE.md §60, §61) rendered with
- * the business as data controller. The admin-editable documents carry
- * {{ISLETME_ADI}} / {{ISLETME_ADRESI}} / {{ISLETME_ILETISIM}}; a business's
- * /l/<slug>/kosullar and /aydinlatma pages fill them with that business's
- * details (Müşteri paneli → Yasal bilgiler), the general pages with a
- * neutral phrase.
+ * Loyalty, customer-account and staff-hours legal texts (CLAUDE.md §60, §61,
+ * §68) rendered with the business as data controller. The admin-editable
+ * documents carry {{ISLETME_ADI}} / {{ISLETME_ADRESI}} / {{ISLETME_ILETISIM}};
+ * a business's own pages (/l/<slug>/kosullar, /l/<slug>/aydinlatma,
+ * /mesai/<slug>/aydinlatma) fill them with that business's details (Müşteri
+ * paneli → Yasal bilgiler), the general pages with a neutral phrase.
  */
 import { loadActiveLegalDocumentRendered, type LegalDocumentSnapshot } from '@/lib/legal/loader';
 import type { LegalDocumentKey, LegalLocale } from '@/lib/legal/keys';
@@ -34,8 +34,15 @@ export function businessLegalVars(b: LegalBusinessInfo, locale: LegalLocale): Re
   };
 }
 
-export function genericBusinessVars(locale: LegalLocale): Record<string, string> {
+export function genericBusinessVars(locale: LegalLocale, key?: LegalDocumentKey): Record<string, string> {
   const tr = locale !== 'en';
+  if (key === 'mesai-aydinlatma') {
+    return {
+      ISLETME_ADI: tr ? 'İşveren işletme' : 'the employer',
+      ISLETME_ADRESI: tr ? 'işletmenin adresi' : 'the address of the business',
+      ISLETME_ILETISIM: tr ? 'işletme yönetimi' : 'the management of the business',
+    };
+  }
   return {
     ISLETME_ADI: tr ? 'Programın sahibi işletme' : 'The business that runs the programme',
     ISLETME_ADRESI: tr ? 'işletmenin katılım sayfasında yazılı adres' : 'the address shown on the business’s join page',
@@ -49,7 +56,7 @@ export async function loadLoyaltyLegal(
   business?: LegalBusinessInfo | null,
 ): Promise<LegalDocumentSnapshot> {
   const doc = await loadActiveLegalDocumentRendered(key, locale);
-  const vars = business ? businessLegalVars(business, locale) : genericBusinessVars(locale);
+  const vars = business ? businessLegalVars(business, locale) : genericBusinessVars(locale, key);
   return {
     ...doc,
     title: substituteLegalVariables(doc.title, vars),

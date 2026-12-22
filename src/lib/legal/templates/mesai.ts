@@ -1,0 +1,112 @@
+/**
+ * Staff hours privacy notice (CLAUDE.md §68).
+ *
+ * The employer (the business) is the DATA CONTROLLER of its staff's records;
+ * {{COMPANY_NAME}} (Buaze) provides the software and is its DATA PROCESSOR.
+ * Every staff member can open the notice with their business's details at
+ * /mesai/<slug>/aydinlatma; the general page fills {{ISLETME_*}} with a
+ * neutral phrase (src/lib/legal/loyalty-legal.ts).
+ *
+ * Only what the product really records is listed here: a change to
+ * src/lib/attendance-server.ts that stores something new changes this text too.
+ */
+
+export const MESAI_AYDINLATMA_TR = {
+  title: 'Personel Mesai Takibi Aydınlatma Metni',
+  description:
+    '{{ISLETME_ADI}} çalışanlarının giriş çıkış kayıtlarının 6698 sayılı KVKK m. 10 uyarınca nasıl işlendiğine ilişkin bilgilendirme.',
+  effectiveLabel: 'Yürürlük tarihi',
+  content: `## 1. Veri sorumlusu
+
+Giriş çıkış kayıtlarınız, veri sorumlusu sıfatıyla **{{ISLETME_ADI}}** ("İşletme") tarafından işlenir.
+
+- Adres: {{ISLETME_ADRESI}}
+- İletişim: {{ISLETME_ILETISIM}}
+
+Mesai takibinin yazılımı, İşletme adına veri işleyen sıfatıyla {{COMPANY_NAME}} ("Buaze") tarafından sağlanır.
+
+## 2. İşlenen kişisel veriler
+
+- **Kimlik:** ad, soyad, görev ve personel numaranız
+- **İletişim:** (İşletme eklediyse) cep telefonu numaranız
+- **Çalışma kaydı:** giriş ve çıkış saatleri, planlanan mesai, çalışma süresi, geç kalma ve erken çıkış, izinli ya da raporlu olduğunuz günler, yöneticinin düzelttiği saatler ve yazdığı not
+- **Telefon:** sizi bir sonraki okutmada tanımak için telefonunuza bırakılan rastgele bir çerez; aynı telefonun aynı gün iki kişi için kullanılıp kullanılmadığı
+- **Uzaklık:** yalnız İşletme konum kontrolünü açtıysa, giriş ya da çıkış anında telefonunuzun işletmeye metre cinsinden uzaklığı
+
+**Parmak izi, yüz ya da başka bir biyometrik veri alınmaz.** Konumunuz sürekli izlenmez; giriş ya da çıkış anında bir kez sorulur ve konumun kendisi kaydedilmez.
+
+## 3. İşleme amaçları ve hukuki sebepler
+
+| Amaç | Hukuki sebep |
+|---|---|
+| Çalışma sürelerinin belgelenmesi, ücret ve fazla çalışmanın hesaplanması | Kanunlarda öngörülmesi ve hukuki yükümlülük (KVKK m. 5/2-a ve ç; 4857 sayılı İş Kanunu ve ilgili yönetmelikler), iş sözleşmesinin ifası (m. 5/2-c) |
+| İzinli ve raporlu günlerin mesaiden ayrılması | İş sözleşmesinin ifası (m. 5/2-c); raporlu günler için istihdam alanındaki hukuki yükümlülükler (m. 6/3) |
+| Girişlerin işletmede ve kişinin kendisi tarafından yapıldığının kontrol edilmesi | İşletmenin meşru menfaati (m. 5/2-f) |
+
+## 4. Toplama yöntemi
+
+Kayıtlar, kapıdaki QR kodu telefonunuzla okuttuğunuzda, kapıdaki ekrana personel numaranızı yazdığınızda ya da yöneticiniz panelden saat eklediğinde elektronik ortamda oluşur.
+
+## 5. Aktarım
+
+- Kayıtlar, yazılım hizmeti için veri işleyen sıfatıyla Buaze'ye ve Buaze'nin altyapı sağlayıcılarına aktarılır. Altyapı sağlayıcıları: {{SUBPROCESSOR_TRANSFER_LIST}}. Yurt dışına aktarım KVKK m. 9'daki güvencelere uygun yapılır.
+- İşletme, kayıtları muhasebe ve bordro hizmeti aldığı kişilerle, kanunen yetkili kurumlarla ve iş uyuşmazlığında yargı mercileriyle paylaşabilir.
+- Kayıtlarınız başka işletmelerle paylaşılmaz ve satılmaz.
+
+## 6. Saklama süresi
+
+Kayıtlar iş ilişkisi boyunca ve sonrasında, iş hukukundan doğan alacaklar için öngörülen zamanaşımı süresince (kural olarak 5 yıl) saklanabilir. İşletme kayıtları daha önce de silebilir.
+
+## 7. Haklarınız (KVKK m. 11)
+
+Kendi giriş çıkış kayıtlarınızı telefonunuzdan görebilirsiniz. Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış kayıtların düzeltilmesini, silinmesini veya yok edilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep etme haklarına sahipsiniz.
+
+Başvurularınızı İşletmeye ({{ISLETME_ILETISIM}}) iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz sonuçlandırılır.`,
+};
+
+export const MESAI_AYDINLATMA_EN = {
+  title: 'Staff Hours Privacy Notice',
+  description: 'How {{ISLETME_ADI}} processes the times its staff arrive and leave (KVKK Art. 10).',
+  effectiveLabel: 'Effective date',
+  content: `## 1. Data controller
+
+Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Business") as data controller. Address: {{ISLETME_ADRESI}}. Contact: {{ISLETME_ILETISIM}}. The software is provided by {{COMPANY_NAME}} ("Buaze") as data processor on behalf of the Business.
+
+## 2. Data processed
+
+- **Identity:** your first and last name, job and staff number
+- **Contact:** your mobile number, if the Business added it
+- **Work records:** the times you arrive and leave, planned hours, time worked, late arrivals and early departures, days off and sick days, times corrected by a manager and their note
+- **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether one phone was used for two people on the same day
+- **Distance:** only if the Business turned the location check on, how many metres your phone was from the business when you checked in or out
+
+**No fingerprint, face or other biometric data is taken.** Your location is not tracked; it is asked for once when you check in or out, and the position itself is not stored.
+
+## 3. Purposes and legal grounds
+
+| Purpose | Legal ground |
+|---|---|
+| Documenting working time, calculating pay and overtime | Provided for by law and legal obligation (KVKK Art. 5/2-a and ç; Labour Act no. 4857 and its regulations), performance of the employment contract (Art. 5/2-c) |
+| Separating days off and sick days from working time | Performance of the employment contract (Art. 5/2-c); for sick days, legal obligations in the field of employment (Art. 6/3) |
+| Checking that a person checks in at the business and by themselves | Legitimate interest of the Business (Art. 5/2-f) |
+
+## 4. How it is collected
+
+A record is made electronically when you scan the QR code at the door with your phone, type your staff number on the screen at the door, or when a manager adds a time in the panel.
+
+## 5. Transfers
+
+- Records are transferred to Buaze as processor and to its infrastructure providers: {{SUBPROCESSOR_TRANSFER_LIST}}. Transfers abroad follow the safeguards of KVKK Art. 9.
+- The Business may share records with its accounting and payroll providers, with authorities entitled by law and with courts in an employment dispute.
+- Your records are never shared with other businesses or sold.
+
+## 6. Retention
+
+Records may be kept during the employment and afterwards for the limitation period of employment claims (as a rule 5 years). The Business may delete them earlier.
+
+## 7. Your rights (KVKK Art. 11)
+
+You can see your own arrival and departure records on your phone. You may learn whether your data is processed, ask for information, know the third parties it is transferred to, ask for incomplete or wrong records to be corrected, deleted or destroyed, object to a result against you that arises solely from automated analysis, and claim compensation for damage caused by unlawful processing.
+
+Send your request to the Business ({{ISLETME_ILETISIM}}). Requests are answered free of charge within 30 days.`,
+};

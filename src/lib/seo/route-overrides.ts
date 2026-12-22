@@ -93,4 +93,5 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
   'musteri-hesabi-kosullari': { priority: 0.4, changefreq: 'yearly' },
   'musteri-hesabi-aydinlatma': { priority: 0.4, changefreq: 'yearly' },
   'sadakat-isletme-eki': { priority: 0.4, changefreq: 'yearly' },
+  'mesai-aydinlatma': { priority: 0.4, changefreq: 'yearly' },
 };

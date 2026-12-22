@@ -34,6 +34,7 @@ import {
   SADAKAT_ISLETME_EKI_TR,
   SADAKAT_ISLETME_EKI_EN,
 } from './sadakat';
+import { MESAI_AYDINLATMA_EN, MESAI_AYDINLATMA_TR } from './mesai';
 
 export interface LegalTemplateContent {
   title: string;
@@ -108,6 +109,7 @@ export const LEGAL_TEMPLATE_DEFAULTS: Record<
   'musteri-hesabi-kosullari': { tr: MUSTERI_HESABI_KOSULLAR_TR, en: MUSTERI_HESABI_KOSULLAR_EN },
   'musteri-hesabi-aydinlatma': { tr: MUSTERI_HESABI_AYDINLATMA_TR, en: MUSTERI_HESABI_AYDINLATMA_EN },
   'sadakat-isletme-eki': { tr: SADAKAT_ISLETME_EKI_TR, en: SADAKAT_ISLETME_EKI_EN },
+  'mesai-aydinlatma': { tr: MESAI_AYDINLATMA_TR, en: MESAI_AYDINLATMA_EN },
 };
 
 export function getLegalTemplateDefault(

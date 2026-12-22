@@ -30,6 +30,8 @@ export const LEGAL_DOCUMENT_KEYS = [
   'musteri-hesabi-kosullari',
   'musteri-hesabi-aydinlatma',
   'sadakat-isletme-eki',
+  // Staff hours (CLAUDE.md §68).
+  'mesai-aydinlatma',
 ] as const;
 
 export type LegalDocumentKey = (typeof LEGAL_DOCUMENT_KEYS)[number];
@@ -126,6 +128,10 @@ export const LEGAL_DOCUMENT_LABELS: Record<
     tr: 'Sadakat Programı İşletme Eki',
     en: 'Loyalty Programme Business Addendum',
   },
+  'mesai-aydinlatma': {
+    tr: 'Personel Mesai Takibi Aydınlatma Metni',
+    en: 'Staff Hours Privacy Notice',
+  },
 };
 
 /**
@@ -206,6 +212,10 @@ export const LEGAL_DOCUMENT_DESCRIPTIONS: Record<
   'sadakat-isletme-eki': {
     tr: 'Sadakat kartını kullanan işletmenin veri sorumluluğu, ödül ve ticari ileti yükümlülükleri.',
     en: 'Controllership, reward and marketing obligations of a business using the loyalty card.',
+  },
+  'mesai-aydinlatma': {
+    tr: 'Veri sorumlusu işveren olan personel giriş çıkış kaydı aydınlatma metni (KVKK m. 10).',
+    en: 'Privacy notice for staff arrival and departure records with the employer as controller (KVKK Art. 10).',
   },
 };
 

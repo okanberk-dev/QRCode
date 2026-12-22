@@ -19,7 +19,7 @@ const pageLocale = (value: string): PageLocale => (value === 'en' ? 'en' : 'tr')
  */
 async function searchDescription(key: LegalDocumentKey, locale: PageLocale): Promise<string> {
   const [doc, vars] = await Promise.all([loadActiveLegalDocument(key, locale), loadLegalVariableMap()]);
-  const summary = substituteLegalVariables(doc.description, { ...vars, ...genericBusinessVars(locale), COMPANY_NAME: 'Buaze' }).trim();
+  const summary = substituteLegalVariables(doc.description, { ...vars, ...genericBusinessVars(locale, key), COMPANY_NAME: 'Buaze' }).trim();
   // One-line summaries leave half of the space in a search result empty.
   const more = locale === 'tr' ? 'Metnin tamamını bu sayfada okuyabilir ve yazdırabilirsiniz.' : 'Read the full text on this page or print it.';
   return metaDescription(summary.length < 110 ? `${summary.replace(/[.\s]*$/, '.')} ${more}` : summary);
