@@ -164,36 +164,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Sitemap menu fetch error:', error);
   }
 
-  // Help center category URLs (both locales, alternates linked).
-  HELP_CATEGORIES.forEach((cat) => {
-    const trUrl = `${BASE_URL}/tr/help/category/${cat.slug}`;
-    const enUrl = `${BASE_URL}/en/help/category/${cat.slug}`;
-    const alternates = { languages: { tr: trUrl, en: enUrl, 'x-default': trUrl } };
-    sitemapEntries.push({
-      url: trUrl,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-      alternates,
-    });
-    sitemapEntries.push({
-      url: enUrl,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-      alternates,
-    });
-  });
-
   // Help articles — DB takes precedence; static array fills gaps so the
   // sitemap is never empty in preview deploys before schema migration.
   const seenArticleKeys = new Set<string>();
+  // A category page lists its articles, so it changes with the newest of them.
+  const newestInCategory = new Map<string, Date>();
+  const noteArticle = (a: { locale: string; category: string; updatedAt: Date }) => {
+    const key = `${a.locale}/${a.category}`;
+    const known = newestInCategory.get(key);
+    if (!known || a.updatedAt > known) newestInCategory.set(key, a.updatedAt);
+  };
   try {
     const dbArticles = await prisma.helpArticle.findMany({
       // Rows whose category was removed (e.g. api-webhook) return 404 on
       // the help pages, so they must not be listed either.
       where: { isPublished: true, category: { in: HELP_CATEGORIES.map((c) => c.slug) } },
-      select: { slug: true, locale: true, updatedAt: true },
+      select: { slug: true, locale: true, category: true, updatedAt: true },
     });
     dbArticles.forEach((a) => {
+      noteArticle(a);
       seenArticleKeys.add(`${a.locale}:${a.slug}`);
       sitemapEntries.push({
         url: `${BASE_URL}/${a.locale}/help/${a.slug}`,
@@ -216,6 +205,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   STATIC_HELP_ARTICLES.forEach((a) => {
     const key = `${a.locale}:${a.slug}`;
     if (seenArticleKeys.has(key)) return;
+    noteArticle(a);
     const paired = staticServed.has(`tr:${a.slug}`) && staticServed.has(`en:${a.slug}`);
     sitemapEntries.push({
       url: `${BASE_URL}/${a.locale}/help/${a.slug}`,
@@ -234,6 +224,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           }
         : {}),
     });
+  });
+
+  // Help center category URLs (both locales, alternates linked).
+  HELP_CATEGORIES.forEach((cat) => {
+    const urls = { tr: `${BASE_URL}/tr/help/category/${cat.slug}`, en: `${BASE_URL}/en/help/category/${cat.slug}` };
+    for (const locale of ['tr', 'en'] as const) {
+      const changed = newestInCategory.get(`${locale}/${cat.slug}`);
+      sitemapEntries.push({
+        url: urls[locale],
+        ...(changed ? { lastModified: changed } : {}),
+        changeFrequency: 'monthly',
+        priority: locale === 'tr' ? 0.7 : 0.6,
+        alternates: { languages: { ...urls, 'x-default': urls.tr } },
+      });
+    }
   });
 
   // De-duplicate by URL — static slug pages (e.g. blog/google-2026) are surfaced by both the filesystem walk and

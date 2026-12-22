@@ -15,6 +15,10 @@
  *    "Tümünü kabul et" / "Yalnızca zorunlu" decide in one click; "Tercihleri
  *    yönet" opens the settings dialog with per-category switches. Everything
  *    except essential starts off.
+ *  - Phones: a short version of the card, shown once the visitor scrolls past
+ *    half of the first screen (like the chat button) and never on a sign-in
+ *    form; right away it covered the sign-up form of the home page. Nothing
+ *    optional runs before a decision, so waiting grants nothing.
  *  - Withdrawal / change at any time (GDPR Art. 7(3)): the footer's "Çerez
  *    tercihleri" button fires OPEN_COOKIE_PREFERENCES_EVENT and the settings
  *    dialog opens with the stored choices — without the card when a decision
@@ -121,6 +125,8 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
   // grants nothing; it shows again on the site.
   const pathname = usePathname();
   const inPanel = /^\/(tr|en)\/(dashboard|onboarding)(\/|$)/.test(pathname ?? '');
+  const onSignInForm = /^\/(tr|en)\/(auth|accept-invite)(\/|$)/.test(pathname ?? '');
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -211,7 +217,23 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
     };
   }, [showCustomize, closeSettings]);
 
-  const cardVisible = visible && !inPanel;
+  // Phones wait for the first scroll; from 640 px up the card has free space.
+  useEffect(() => {
+    if (!visible || revealed) return;
+    const wide = window.matchMedia('(min-width: 640px)');
+    const check = () => {
+      if (wide.matches || window.scrollY > window.innerHeight * 0.5) setRevealed(true);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    wide.addEventListener('change', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      wide.removeEventListener('change', check);
+    };
+  }, [visible, revealed]);
+
+  const cardVisible = visible && revealed && !inPanel;
   // The chat button sits in the same corner and steps aside while the card is open.
   useEffect(() => {
     const root = document.documentElement;
@@ -258,38 +280,29 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
           aria-labelledby="cookie-banner-title"
           // On the right from `sm` up: the forms people come for (home page,
           // sign-in, sign-up) are on the left.
-          className="fixed bottom-3 left-3 right-3 z-[100] sm:bottom-6 sm:left-auto sm:right-6 sm:w-[420px]"
+          className={`fixed bottom-3 left-3 right-3 z-[100] sm:bottom-6 sm:left-auto sm:right-6 sm:w-[420px] ${
+            onSignInForm ? 'max-sm:hidden' : ''
+          }`}
           style={{
             paddingBottom: 'env(safe-area-inset-bottom)',
             animation: 'bz-cookie-card-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           }}
         >
-          <div className="rounded-[28px] bg-white p-6 text-[#0A0A0A] shadow-[0_24px_70px_-20px_rgba(10,10,10,0.4)] ring-1 ring-[#0A0A0A]/10">
-            <p id="cookie-banner-title" className="text-[17px] font-semibold leading-[1.35]">
+          <div className="rounded-[24px] bg-white px-4 pb-1 pt-4 text-[#0A0A0A] shadow-[0_24px_70px_-20px_rgba(10,10,10,0.4)] ring-1 ring-[#0A0A0A]/10 sm:rounded-[28px] sm:px-6 sm:pb-3 sm:pt-6">
+            <p id="cookie-banner-title" className="text-[17px] font-semibold leading-[1.35] max-sm:sr-only">
               {isTr ? 'Çerez tercihleriniz' : 'Your cookie choices'}
             </p>
-            <p className="mt-2 text-[15px] leading-[1.6] text-[#525252]">
-              {isTr ? (
-                <>
-                  Sitenin çalışması için zorunlu çerezleri kullanırız. Ziyaret istatistikleri ile pazarlama ve kişiselleştirme
-                  çerezleri yalnızca onay verirseniz çalışır.{' '}
-                  <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
-                    Çerez politikası
-                  </Link>
-                </>
-              ) : (
-                <>
-                  We use essential cookies to run the site. Visit statistics, marketing and personalization cookies only run if
-                  you allow them.{' '}
-                  <Link href={cookiePolicyHref} className="text-[#0A0A0A] underline underline-offset-2">
-                    Cookie policy
-                  </Link>
-                </>
-              )}
+            <p className="text-[14px] leading-[1.5] text-[#525252] sm:mt-2 sm:text-[15px] sm:leading-[1.6]">
+              <span className="max-sm:hidden">
+                {isTr ? 'Sitenin çalışması için zorunlu çerezleri kullanırız. ' : 'We use essential cookies to run the site. '}
+              </span>
+              {isTr
+                ? 'Ziyaret istatistikleri ile pazarlama ve kişiselleştirme çerezleri yalnızca onay verirseniz çalışır.'
+                : 'Visit statistics, marketing and personalization cookies only run if you allow them.'}
             </p>
 
             {/* Refusing is as easy and as visible as accepting. */}
-            <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-5">
               <button type="button" onClick={onlyEssential} className={CHOICE_BUTTON}>
                 {isTr ? 'Yalnızca zorunlu' : 'Essential only'}
               </button>
@@ -297,14 +310,14 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
                 {isTr ? 'Tümünü kabul et' : 'Accept all'}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={openSettings}
-              aria-haspopup="dialog"
-              className="mt-1 flex min-h-[44px] w-full items-center justify-center rounded-full text-[15px] text-[#525252] underline underline-offset-4 transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]"
-            >
-              {isTr ? 'Tercihleri yönet' : 'Manage preferences'}
-            </button>
+            <div className="flex items-center justify-center gap-6 text-[14px] text-[#525252] sm:text-[15px]">
+              <Link href={cookiePolicyHref} className={CARD_LINK}>
+                {isTr ? 'Çerez politikası' : 'Cookie policy'}
+              </Link>
+              <button type="button" onClick={openSettings} aria-haspopup="dialog" className={CARD_LINK}>
+                {isTr ? 'Tercihleri yönet' : 'Manage preferences'}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
@@ -409,6 +422,9 @@ export default function CookieConsentBanner({ locale: serverLocale = 'tr' }: Coo
 
 const CHOICE_BUTTON =
   'flex min-h-[48px] items-center justify-center rounded-full bg-[#F1F1EE] px-3 text-center text-[15px] font-semibold leading-tight text-[#0A0A0A] transition-colors hover:bg-[#E4E4E0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-2';
+
+const CARD_LINK =
+  'flex min-h-[44px] items-center rounded-full underline underline-offset-4 transition-colors hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A]';
 
 /** One category: name, what it does, switch. Essential cookies have no switch. */
 function CategoryRow({
