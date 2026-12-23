@@ -156,7 +156,7 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   // Staff hours (CLAUDE.md §68)
   'owner.attendance.setup': { tr: 'Mesai takibi kuruldu', en: 'Staff hours set up' },
   'owner.attendance.settings': { tr: 'Mesai takibi ayarları güncellendi', en: 'Staff hours settings updated' },
-  'owner.attendance.place': { tr: 'Kapının konumu kaydedildi', en: 'Place of the staff door saved' },
+  'owner.attendance.place': { tr: 'Kapının konumu kaydedildi', en: 'Location of the staff door saved' },
   'owner.attendance.door_renew': { tr: 'Kapı kodu yenilendi', en: 'Staff door code renewed' },
   'owner.attendance.staff_add': { tr: 'Personel eklendi', en: 'Staff added' },
   'owner.attendance.staff_update': { tr: 'Personel bilgisi güncellendi', en: 'Staff member updated' },
@@ -164,6 +164,7 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   'owner.attendance.shift_save': { tr: 'Mesai saati elle düzeltildi', en: 'Staff hours corrected by hand' },
   'owner.attendance.shift_delete': { tr: 'Mesai kaydı silindi', en: 'Staff hours record deleted' },
   'owner.attendance.leave': { tr: 'İzin günü işaretlendi', en: 'Day off marked' },
+  'owner.attendance.export': { tr: 'Mesai tablosu indirildi', en: 'Staff hours table downloaded' },
   'owner.restaurant.update': { tr: 'İşletme bilgileri güncellendi', en: 'Business details updated' },
   'owner.team.invite': { tr: 'Ekip üyesi davet edildi', en: 'Team member invited' },
   'owner.team.update': { tr: 'Ekip üyesi güncellendi', en: 'Team member updated' },

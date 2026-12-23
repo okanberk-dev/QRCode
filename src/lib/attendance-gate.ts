@@ -34,7 +34,8 @@ export type AttendanceAuditAction =
   | 'staff_delete'
   | 'shift_save'
   | 'shift_delete'
-  | 'leave';
+  | 'leave'
+  | 'export';
 
 export interface AttendanceCall<P> {
   req: NextRequest;

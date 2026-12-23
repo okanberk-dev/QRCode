@@ -418,6 +418,7 @@ describe('staff hours API (route + database)', { skip }, () => {
   });
 
   it('download: week and month, both languages, a table file', async () => {
+    const before = (await logs('export')).length;
     const res = await call('GET', `export?period=week&day=${yesterday}&locale=tr`);
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'text/csv; charset=utf-8');
@@ -427,6 +428,9 @@ describe('staff hours API (route + database)', { skip }, () => {
     const month = await call('GET', 'export?period=month&day=not-a-day&locale=en');
     assert.ok(month.text.startsWith('\uFEFF"Name","Job"'));
     assert.match(month.headers.get('content-disposition') ?? '', /-\d{4}-\d{2}-01-/);
+    const written = await logs('export');
+    assert.equal(written.length - before, 2, 'who took the table with them is in the activity log');
+    assert.ok(typeof written[0].from === 'string' && typeof written[0].people === 'number' && !JSON.stringify(written).includes(NAME));
   });
 
   it('module off: every change is refused, reading and the download stay', async () => {
