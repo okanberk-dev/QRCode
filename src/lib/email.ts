@@ -31,6 +31,8 @@ import {
   renderBillingRenewalUpcoming,
   renderBillingPeriodEnded,
   renderBillingCardRetention,
+  renderAttendanceWeekly,
+  type AttendanceWeeklyParams,
   type BillingRenewalUpcomingParams,
   type BillingPeriodEndedParams,
   type BillingCardRetentionParams,
@@ -1071,5 +1073,27 @@ export async function sendMonthlyHealthReportEmail(
     html: rendered.html,
     text: rendered.text,
     logMetadata: { restaurantName: params.restaurantName, latestScore: params.latest?.score ?? null },
+  });
+}
+
+// ─── Weekly staff hours (CLAUDE.md §68) ────────────────────────────────────
+// Who gets it and when: src/lib/attendance-weekly.ts (Monday, weekly-digest cron).
+
+export async function sendAttendanceWeeklyEmail(params: {
+  to: string;
+  locale: 'tr' | 'en';
+  restaurantId: string;
+  report: AttendanceWeeklyParams;
+}): Promise<boolean> {
+  const { to, locale, restaurantId, report } = params;
+  const rendered = renderAttendanceWeekly(report, locale);
+  return sendResendEmail({
+    template: 'attendance-weekly',
+    locale,
+    to,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    logMetadata: { restaurantId, week: report.from },
   });
 }

@@ -1,9 +1,11 @@
 // final renders (or previews while they are missing) -> public/images/site/*.jpg
+// usage: node export.cjs [name...] [--all]     every registered picture when no name is given
 const REPO = process.env.REPO || require('path').resolve(__dirname, '../..');
 const sharp = require(REPO + '/node_modules/sharp'); const fs = require('fs'); const path = require('path');
 const OUT = REPO + '/public/images/site';
+const only = process.argv.slice(2).filter((a) => a !== '--all');
 const src = fs.readFileSync(REPO + '/src/components/marketing/ritim/media.ts', 'utf8');
-const names = [...src.matchAll(/^  '?([a-z0-9-]+)'?: \{\n    w: (\d+),\n    h: (\d+),(\n    en: true,)?/gm)].map((m) => ({ n: m[1], w: +m[2], h: +m[3], en: !!m[4] }));
+const names = [...src.matchAll(/^  '?([a-z0-9-]+)'?: \{\n    w: (\d+),\n    h: (\d+),(\n    en: true,)?/gm)].map((m) => ({ n: m[1], w: +m[2], h: +m[3], en: !!m[4] })).filter(({ n }) => !only.length || only.includes(n));
 (async () => {
   fs.mkdirSync(OUT + '/en', { recursive: true }); let done = [], prev = [];
   for (const { n, w, h, en } of names) for (const lang of en ? ['tr', 'en'] : ['tr']) {

@@ -5,7 +5,7 @@ import { PanoNumber } from '@/components/panel/pano/PanoNumber';
 import { moduleCopy } from '@/lib/module-overview';
 import { basketSummary, yearlySaving, type BasketCycle, type ModuleBasket } from '@/lib/module-basket';
 import { formatMoney } from '@/lib/plan-offer';
-import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { MEMBERSHIP_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 type Locale = 'tr' | 'en';
 
@@ -23,6 +23,7 @@ function copy(locale: Locale) {
         extra: (n: number) => `${n} ek işletme`,
         extraHint: (plan: string, included: number | null, each: string) =>
           `${plan} pakete ${included ?? 1} işletme dahil, sonraki her işletme ${each}`,
+        included: 'Dahil',
         total: 'Toplam',
         perMonth: '/ay',
         perYear: '/yıl',
@@ -53,6 +54,7 @@ function copy(locale: Locale) {
         extra: (n: number) => `${n} extra ${n === 1 ? 'business' : 'businesses'}`,
         extraHint: (plan: string, included: number | null, each: string) =>
           `${plan} covers ${included ?? 1} ${(included ?? 1) === 1 ? 'business' : 'businesses'}, each further one is ${each}`,
+        included: 'Included',
         total: 'Total',
         perMonth: '/mo',
         perYear: '/yr',
@@ -161,6 +163,13 @@ export function ModuleBasketCard({
                   )}
                 </dt>
                 <dd className="shrink-0 font-medium text-pn-ink">{money(line.amount)}</dd>
+              </div>
+            ))}
+            {/* What every paid membership brings on top, whatever was picked. */}
+            {MEMBERSHIP_MODULES.map((key) => (
+              <div key={key} className="flex items-baseline justify-between gap-4">
+                <dt className="min-w-0 text-pn-ink">{moduleCopy(key, locale).name}</dt>
+                <dd className="shrink-0 font-medium text-[#23863A]">{t.included}</dd>
               </div>
             ))}
           </dl>

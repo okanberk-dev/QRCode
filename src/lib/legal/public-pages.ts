@@ -36,6 +36,7 @@ export const LEGAL_PUBLIC_PAGES: readonly LegalPublicPage[] = [
   { key: 'sadakat-uyelik-kosullari', slug: same('sadakat-uyelik-kosullari'), group: 'customer' },
   { key: 'sadakat-aydinlatma', slug: same('sadakat-aydinlatma'), group: 'customer' },
   { key: 'sadakat-isletme-eki', slug: same('sadakat-isletme-eki'), group: 'customer' },
+  { key: 'mesai-aydinlatma', slug: same('mesai-aydinlatma'), group: 'privacy' },
 ];
 
 export const LEGAL_PAGE_GROUPS: readonly { id: LegalPageGroup; title: Record<LegalLocale, string> }[] = [

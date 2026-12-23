@@ -96,6 +96,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body:
             'Berber ve salonlar için dijital damga kartı (örneğin 6 tıraşa 1 tıraş) ya da puan ve seviyeler. Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; müşteri isterse ödülü hazır olunca bildirim alır. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
         },
+        {
+          title: 'Ekibin giriş çıkış saatleri',
+          body:
+            'Uzmanlar ve asistanlar kapıdaki QR kodu okutup giriş ve çıkış yapar. Yarı zamanlı çalışanlara kendi gün ve saatlerini verirsiniz; geç kalanlar pazartesi gelen haftalık raporda görünür.',
+        },
       ],
     },
     platforms: {
@@ -247,6 +252,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           title: 'A loyalty card for regulars',
           body:
             'A digital stamp card for barbers and salons (for example every 7th cut free) or points with tiers. Customers join with the QR at the counter and you scan their card with your phone to add a stamp; if they choose, they get a notification when a reward is ready. The card fills with visits only and is not linked to reviews.',
+        },
+        {
+          title: 'Working hours for your team',
+          body:
+            'Stylists and assistants scan the QR code at the door to check in and out. Part-time staff get their own days and hours, and late arrivals are in the weekly report that arrives on Monday.',
         },
       ],
     },

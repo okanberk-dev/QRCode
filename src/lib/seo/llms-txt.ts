@@ -178,7 +178,7 @@ function priceText(p: LlmsPlan): string {
 
 function modulesSentence(addons: LlmsAddon[]): string {
   const base =
-    "Every add-on module is on during the 14-day trial. After it, the account continues on the free General plan and each module (the digital menu, Pulse AI, AI analytics, surveys, the loyalty card, non-Google review platforms) is added one by one for a monthly price; a module switches on for all of the account's businesses.";
+    "Every add-on module is on during the 14-day trial. After it, the account continues on the free General plan and each module (the digital menu, Pulse AI, AI analytics, surveys, the loyalty card, non-Google review platforms) is added one by one for a monthly price; a module switches on for all of the account's businesses. Staff hours are not sold separately: they come with every paid membership (any module or an extra business) and with Franchise.";
   if (addons.length === 0) return `${base} Module prices are on the pricing page.`;
   const list = joinAnd(addons.map((a) => `${(a.key && ADDON_PHRASE[a.key]) || a.nameEn} ${formatTl(a.monthlyTry)}`));
   return `${base} Monthly prices: ${list}.`;
@@ -251,7 +251,7 @@ function planLinesTr(prices: LlmsPrices): string {
   const list = prices.addons.map((a) => `${a.nameTr || a.nameEn} ${tl(a.monthlyTry)}`).join(', ');
   out.push(
     '',
-    `14 günlük denemede bütün ek modüller açıktır. Deneme bitince hesap ücretsiz Genel paketle devam eder; modüller tek tek, aylık ücretle eklenir ve hesaptaki bütün işletmelerde açılır.${list ? ` Aylık fiyatlar: ${list}.` : ''} Yıllık ödeme 10 aylık tutardır; fiyatlara KDV dahildir.`,
+    `14 günlük denemede bütün ek modüller açıktır. Deneme bitince hesap ücretsiz Genel paketle devam eder; modüller tek tek, aylık ücretle eklenir ve hesaptaki bütün işletmelerde açılır. Mesai takibi ayrı satılmaz; ücretli her üyeliğe dahildir.${list ? ` Aylık fiyatlar: ${list}.` : ''} Yıllık ödeme 10 aylık tutardır; fiyatlara KDV dahildir.`,
   );
   return out.join('\n');
 }
@@ -301,6 +301,7 @@ all feedback in one panel, which includes:
   sent to the AI)
 - QR menus, surveys and checklists (Denetim Merkezi)
 - a digital loyalty card (stamps or points) with no app to install; see below
+- staff hours: staff check in and out with a QR code at the door; see below
 
 ## How the review flow works
 1. The customer scans the QR code and gives a rating from 1 to 5.
@@ -323,23 +324,37 @@ one-click unsubscribe link. The loyalty card is for visits only and is never lin
 reviews or ratings. Customers can keep all their cards in one free Buaze account.
 → https://www.buaze.com/en/features/loyalty
 
+## Staff hours (Mesai takibi)
+Staff scan a QR code at the door with their own phone, only on the way in and on the way out.
+The owner prints the code once and it stays the same; an NFC tag can carry the same link. Staff
+type their number the first time and the phone remembers it; there is no app to install. When
+the check-in button is tapped, the phone's position is read once and compared with the place of
+the door; it needs location permission and the position is not stored, only the distance. An
+optional tablet at the door shows a changing code and can take the staff number of people without
+a phone. The owner sets the working hours, the days the business is closed and a tolerance for
+lateness, and sees who is in, late arrivals, missing check-outs and hours worked, with a summary
+e-mail every Monday and a table to download. No fingerprint or other biometric data is taken, and
+it does not calculate payroll. It is included in every paid membership and in the 14-day trial,
+not in the free General plan.
+→ https://www.buaze.com/en/features/attendance
+
 ## Review platforms whose links Buaze manages
 Google, Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp,
 Foursquare.
 
 ## Plans
 14-day free trial, no credit card required, no automatic charge; Pulse AI, AI analytics, the
-digital menu, surveys and the loyalty card are on during the trial. Card payment is in Turkish
-lira (PayNKolay); each payment opens one month or one year, and the account is not charged again
-by itself. A yearly payment equals 10 months. Turkish lira prices include VAT; the English
-pricing page shows USD for reference.
+digital menu, surveys, the loyalty card and staff hours are on during the trial. Card payment is
+in Turkish lira (PayNKolay); each payment opens one month or one year, and the account is not
+charged again by itself. A yearly payment equals 10 months. Turkish lira prices include VAT; the
+English pricing page shows USD for reference.
 {{PLAN_LINES}}
 Changing the modules or the number of businesses during a paid period keeps the value of the
 unused days as extra days on the new period.
 General plan: when the trial or a paid period ends without payment, the account continues on the
 free General plan with all its businesses and links to Google only; modules it has not added
-(menu, Pulse AI, loyalty card, surveys, other review platforms) turn off. General includes one
-business; adding a new one is paid. Data is not deleted.
+(menu, Pulse AI, loyalty card, surveys, other review platforms) turn off, and so do staff hours.
+General includes one business; adding a new one is paid. Data is not deleted.
 Current plans and prices: https://www.buaze.com/en/pricing
 
 ## Languages
@@ -368,6 +383,7 @@ drafts.
 - https://www.buaze.com/tr/features/surveys — QR surveys
 - https://www.buaze.com/tr/features/audit-center — checklists and audits (Denetim Merkezi)
 - https://www.buaze.com/tr/features/loyalty — digital loyalty card (stamps or points)
+- https://www.buaze.com/tr/features/attendance — staff hours: clock-in and clock-out with a fixed QR code at the door, late arrivals, weekly report, table download
 - https://www.buaze.com/tr/features/multi-location — several businesses in one account: businesses table, branch report, per-location team access
 - https://www.buaze.com/tr/how-it-works — how the QR review flow works
 - https://www.buaze.com/tr/integrations — review platform links

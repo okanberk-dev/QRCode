@@ -15,7 +15,7 @@ import ConfettiBurst from '@/components/loyalty/ConfettiBurst';
 import '@/components/loyalty/loyalty-motion.css';
 import { haptic, playSound } from '@/lib/loyalty-sound';
 import { webNfcSupported } from '@/lib/web-nfc';
-import NfcDialog from './NfcDialog';
+import NfcDialog from '@/components/panel/nfc/NfcDialog';
 import {
   birthdayGiftAvailable,
   computeEarn,

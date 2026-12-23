@@ -14,6 +14,9 @@
  * - `meeting`   — only a contact-sales plan (Franchise, CLAUDE.md §15.2) has
  *                 the module or covers the owner's businesses: no price, a
  *                 link to the meeting form (FRANCHISE_CONTACT_PATH).
+ * - `membership` — a module that comes with every paid membership (staff
+ *                 hours, MEMBERSHIP_MODULES) and the owner has none: any
+ *                 module on the Modüller page opens it.
  * - `contact`   — the owner's paid plan already includes the module (the
  *                 switch was turned off by hand), no plan has it, or Genel
  *                 sells it alone (the notice then puts the Modüller buy
@@ -21,6 +24,7 @@
  * - `ask_owner` — team members cannot pay; the owner has to.
  * - `hidden`    — viewers see the read-only screen without a notice.
  */
+import { isMembershipModule } from '@/lib/plan-modules-catalog';
 import {
   cheapestPlanFor,
   formatAddonPrice,
@@ -75,6 +79,7 @@ export type ModuleLock =
   | { kind: 'add_module'; href: string; price: string; planName: string | null; planPrice: string | null }
   | { kind: 'upgrade'; planId: string; planName: string; price: string }
   | { kind: 'meeting'; planName: string }
+  | { kind: 'membership' }
   | { kind: 'contact' }
   | { kind: 'ask_owner'; planName: string | null }
   | { kind: 'hidden' };
@@ -86,13 +91,18 @@ export type ModuleLock =
 function currentPlanIncludes(input: ModuleLockInput): boolean {
   const plan = input.ownerPlan;
   if (input.isTrial || !plan) return false;
-  if (plan.status !== 'active' || !plan.modulesManaged) return false;
+  if (plan.status !== 'active') return false;
+  if (isMembershipModule(input.module)) return true;
+  if (!plan.modulesManaged) return false;
   return plan.moduleKeys.includes(input.module) || (input.activeAddons ?? []).includes(input.module);
 }
 
 export function resolveModuleLock(input: ModuleLockInput): ModuleLock {
   if (input.enabled) return { kind: 'none' };
   if (input.role === 'viewer') return { kind: 'hidden' };
+  if (isMembershipModule(input.module) && !currentPlanIncludes(input)) {
+    return input.role === 'team' ? { kind: 'ask_owner', planName: null } : { kind: 'membership' };
+  }
 
   const cheapest = currentPlanIncludes(input)
     ? null

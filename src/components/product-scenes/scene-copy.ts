@@ -154,4 +154,14 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
       body: 'When 1–3 star feedback arrives, a notification lands on your phone; the lock screen shows no customer name. Tap it to open the review in your panel and reply there. You turn notifications on separately on each device.',
     },
   },
+  'staff-hours': {
+    tr: {
+      title: 'Giriş, çıkış ve gün çizelgesi',
+      body: 'Personel kapıdaki kodu okutup “Giriş yap” düğmesine dokunur; saat, telefonundaki mesai kartına basılır. Siz de gün çizelgesinde satırının dolduğunu görürsünüz: planlanan saat soluk, gerçek çalışma dolu, gecikme kırmızı çizgili görünür. Adlar ve saatler örnektir.',
+    },
+    en: {
+      title: 'Check-in, check-out and the day line',
+      body: 'A staff member scans the code at the door and taps “Check in”; the time is stamped on the time card on their phone. On your day line their row fills as they work: planned hours are pale, real hours solid and a late start is hatched in red. Names and times are sample data.',
+    },
+  },
 };

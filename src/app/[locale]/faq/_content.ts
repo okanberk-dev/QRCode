@@ -103,7 +103,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Ücretsiz deneme var mı, kredi kartı gerekir mi?',
-            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm ek modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
+            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm ek modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Mesai takibi ücretli her üyeliğe dahildir. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
           },
           {
             q: 'Fiyatlandırma nasıl işliyor?',
@@ -124,6 +124,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           {
             q: 'Ekip arkadaşlarımı nasıl eklerim?',
             a: 'Hesabım → Ekip ve roller bölümünden e-postayla davet gönderirsiniz; davet 7 gün geçerlidir. Her kişiye yönetici, personel veya görüntüleyici rolü verir ve hangi işletmelere erişebileceğini seçersiniz. Görüntüleyiciler değişiklik yapamaz.',
+          },
+          {
+            q: 'Personelin giriş çıkışını QR kodla takip edebilir miyim?',
+            a: 'Evet. Kapıya bir kez yazdırdığınız QR kodu asarsınız; personel girerken ve çıkarken kendi telefonuyla okutur. Düğmeye dokunulunca telefonun yeri bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Geç kalanları, eksik çıkışları ve çalışma sürelerini panelde ve pazartesi gelen haftalık e-postada görürsünüz. Mesai takibi 14 günlük denemede açıktır ve ücretli her üyelikte ek ücret olmadan vardır; bordro hesaplamaz.',
+            links: [{ href: p('/features/attendance'), label: 'Mesai takibi' }],
           },
           {
             q: 'Birden çok işletmeyi tek hesaptan yönetebilir miyim?',
@@ -236,7 +241,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'Is there a free trial, and do I need a credit card?',
-          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every add-on module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Adding a new business is paid. Your data is not deleted.',
+          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every add-on module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Staff hours come with every paid membership. Adding a new business is paid. Your data is not deleted.',
         },
         {
           q: 'How does pricing work?',
@@ -257,6 +262,11 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         {
           q: 'How do I add teammates?',
           a: 'Send an e-mail invitation from Account → Team & roles; invitations are valid for 7 days. Give each person a manager, staff or viewer role and choose which businesses they can access. Viewers cannot make changes.',
+        },
+        {
+          q: 'Can I track when my staff come and go with a QR code?',
+          a: 'Yes. You print one QR code and put it by the door; staff scan it with their own phone on the way in and out. When they tap the button, the phone’s position is compared with the door once and not stored. Late arrivals, missing check-outs and hours worked are in the panel and in a weekly e-mail on Monday. Staff hours are on during the 14-day trial and come with every paid membership at no extra cost; they do not calculate payroll.',
+          links: [{ href: p('/features/attendance'), label: 'Staff hours' }],
         },
         {
           q: 'Can I manage several businesses from one account?',

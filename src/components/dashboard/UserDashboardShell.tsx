@@ -6,7 +6,7 @@ import Link from '@/components/navigation/IntentLink';
 import { useIdlePrefetch } from '@/components/navigation/useIdlePrefetch';
 import nextDynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
+import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -112,7 +112,7 @@ interface UserDashboardShellProps {
    */
   paletteRestaurants?: Array<{ id: string; name: string; slug: string; category: string; primaryColor?: string | null }>;
   /** §57 — secondary tools shown in the menu (feature-visibility). */
-  tools?: { surveys: boolean; audits: boolean };
+  tools?: { surveys: boolean; audits: boolean; attendance: boolean };
   children: React.ReactNode;
 }
 
@@ -152,6 +152,11 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     [workspace?.restaurants],
   );
   const queryRestaurantId = searchParams.get('restaurantId') ?? searchParams.get('restaurant');
+  // The staff hours of a paused business open by its id (CLAUDE.md §68), although it is not one to switch to.
+  const pausedOnScreen =
+    (pathname === `/${locale}/dashboard/attendance` &&
+      workspace?.restaurants?.find((restaurant) => !restaurant.isActive && restaurant.id === queryRestaurantId)) ||
+    null;
   // `/restaurants/<id>/…` pages are about the business in the path. That id
   // must win over `?restaurantId` and the remembered business, otherwise the
   // topbar showed business A while the page edited business B.
@@ -242,6 +247,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     // there reads the query — only fix a query that contradicts the path.
     if (pathRestaurantIdRaw && (!queryRestaurantId || !pathRestaurantId)) return;
     if (queryRestaurantId === next) return;
+    if (pausedOnScreen) return;
     const nextSearch = setRestaurantParam(searchParams.toString(), next);
     const nextUrl = nextSearch ? `${pathname}?${nextSearch}` : pathname;
     // Without ?restaurantId every business-scoped server page already rendered
@@ -296,6 +302,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       `${base}/surveys`,
       `${base}/audits`,
       `${base}/loyalty`,
+      `${base}/attendance`,
       `${base}/qr`,
       `${base}/menu`,
       `${base}/restaurants`,
@@ -361,6 +368,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   // §57 — surveys / audits in "Araçlar"; decided from live usage below.
   const showSurveys = tools?.surveys ?? true;
   const showAudits = tools?.audits ?? true;
+  // §68 — colleagues' hours: only for people who may see them.
+  const showAttendance = tools?.attendance ?? true;
 
   // Cmd/Ctrl+K toggles the command palette anywhere in the dashboard.
   // We listen on window since the user may not have a focused input.
@@ -408,6 +417,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       audits: isTr ? 'Denetim Merkezi' : 'Audit Center',
       // CLAUDE.md §60 — stamp / points card for restaurants, cafés, barbers.
       loyalty: isTr ? 'Sadakat kartı' : 'Loyalty card',
+      // CLAUDE.md §68 — staff check in and out at the door.
+      attendance: isTr ? 'Mesai takibi' : 'Staff hours',
       groupSetup: isTr ? 'Yapılandırma' : 'Setup',
       groupInsight: isTr ? 'İçgörü' : 'Insight',
       groupInfo: isTr ? 'Bilgi' : 'Info',
@@ -437,6 +448,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       : []),
     ...(!isClinicMode
       ? [{ href: `/${locale}/dashboard/loyalty`, icon: Gift, label: copy.loyalty }]
+      : []),
+    ...(showAttendance
+      ? [{ href: `/${locale}/dashboard/attendance`, icon: Clock, label: copy.attendance }]
       : []),
     ...(showSurveys
       ? [{ href: `/${locale}/dashboard/surveys`, icon: ClipboardList, label: copy.surveys }]
@@ -598,7 +612,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       <span className="pn-brand-word">buaze</span>
     </Link>
   );
-  const switcherCaption = activeRestaurant
+  const switcherCaption = pausedOnScreen
+    ? isTr ? 'Duraklatıldı' : 'Paused'
+    : activeRestaurant
     ? detectSector(activeRestaurant.category) === 'clinic'
       ? isTr ? 'Klinik modu' : 'Clinic mode'
       : categoryLabel(activeRestaurant.category)
@@ -707,7 +723,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="sidebar"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               caption={switcherCaption}
               categoryLabel={categoryLabel}
@@ -722,7 +739,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="collapsed"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               categoryLabel={categoryLabel}
               manageHref={`/${locale}/dashboard/restaurants`}
@@ -785,7 +803,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="sidebar"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               caption={switcherCaption}
               categoryLabel={categoryLabel}
@@ -818,7 +837,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         }
       />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
+      {/* `relative`: what a page positions absolutely (sr-only texts too) scrolls
+          in here; otherwise it stretches the locked frame around it. */}
+      <div className="relative flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
         <main
           ref={mainRef}
           id="panel-main-content"
@@ -892,6 +913,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           { href: `/${locale}/dashboard/customers`, label: copy.customers, keywords: ['müşteri', 'customer', 'crm'] },
           ...(!isClinicMode
             ? [{ href: `/${locale}/dashboard/loyalty`, label: copy.loyalty, keywords: ['sadakat', 'damga', 'puan', 'kart', 'ödül', 'loyalty', 'stamp', 'points', 'reward', 'kasa'] }]
+            : []),
+          ...(showAttendance
+            ? [{ href: `/${locale}/dashboard/attendance`, label: copy.attendance, keywords: ['mesai', 'personel', 'giriş', 'çıkış', 'geç', 'vardiya', 'puantaj', 'staff', 'attendance', 'shift', 'late', 'hours', 'check in'] }]
             : []),
           // Stage 98 — Surveys command palette (CLAUDE.md §42).
           ...(showSurveys

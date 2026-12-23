@@ -1,10 +1,11 @@
 'use client';
 
-// Write a link to an NFC tag, or read one, from the panel (CLAUDE.md §61).
+// Write a link to an NFC tag, or read one, from the panel (CLAUDE.md §61:
+// loyalty stickers and key fobs, §68: the tag at the staff door).
 // Web NFC: Chrome on Android. The dialog starts listening right away; the
 // staff holds the phone's back to the tag. Writing can end with locking
-// the tag (read-only for good), so nobody can rewrite a table sticker to
-// another address; the choice can be made while waiting or right after.
+// the tag (read-only for good), so nobody can point a sticker to another
+// address; the choice can be made while waiting or right after.
 import { useEffect, useRef, useState } from 'react';
 import { Check, Lock, Nfc } from 'lucide-react';
 import { Modal } from '@/components/ui';
@@ -26,8 +27,8 @@ export default function NfcDialog({
   /** Link to write (write mode). Null while it is being fetched. */
   url?: string | null;
   title: string;
-  /** What is written: a table / counter sticker or a customer's key fob. */
-  target?: 'tag' | 'fob';
+  /** What is written: a table / counter sticker, a customer's key fob or the staff door. */
+  target?: 'tag' | 'fob' | 'door';
   onRead?: (url: string) => void;
   onClose: () => void;
 }) {
@@ -154,10 +155,10 @@ export default function NfcDialog({
             <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-pn-ink" checked={lock} onChange={(e) => setLock(e.target.checked)} />
             <span className="text-[13px] leading-relaxed text-[#404040]">
               <strong className="text-pn-ink">{tr ? 'Yazdıktan sonra kilitle' : 'Lock after writing'}</strong>{' '}
-              {target === 'tag'
+              {target !== 'fob'
                 ? tr
-                  ? '(önerilir): masadaki etiketi kimse başka bir adrese yönlendiremez. Geri alınamaz.'
-                  : '(recommended): nobody can point the table sticker to another address. Cannot be undone.'
+                  ? `(önerilir): ${target === 'door' ? 'kapıdaki' : 'masadaki'} etiketi kimse başka bir adrese yönlendiremez. Geri alınamaz.`
+                  : `(recommended): nobody can point the ${target === 'door' ? 'door tag' : 'table sticker'} to another address. Cannot be undone.`
                 : tr
                   ? ': anahtarlıktaki kart bağlantısı değiştirilemez. Geri alınamaz.'
                   : ': the card link on the fob cannot be changed. Cannot be undone.'}

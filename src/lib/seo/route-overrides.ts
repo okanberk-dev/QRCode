@@ -54,6 +54,8 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
   'features/surveys': { priority: 0.8, changefreq: 'monthly' },
   // 'sadakat kartı' / 'dijital sadakat kartı' / 'kafe damga kartı' (§60).
   'features/loyalty': { priority: 0.85, changefreq: 'monthly' },
+  // 'personel giriş çıkış takip', 'qr kodlu mesai takibi', 'puantaj' (§68).
+  'features/attendance': { priority: 0.85, changefreq: 'monthly' },
   'features/review-management': { priority: 0.85, changefreq: 'monthly' },
   'features/analytics-reports': { priority: 0.8, changefreq: 'monthly' },
   // 'qr kod ile yorum toplama', 'google yorum bağlantısı', 'çok şubeli
@@ -93,4 +95,5 @@ export const ROUTE_OVERRIDES: Record<string, RouteMeta> = {
   'musteri-hesabi-kosullari': { priority: 0.4, changefreq: 'yearly' },
   'musteri-hesabi-aydinlatma': { priority: 0.4, changefreq: 'yearly' },
   'sadakat-isletme-eki': { priority: 0.4, changefreq: 'yearly' },
+  'mesai-aydinlatma': { priority: 0.4, changefreq: 'yearly' },
 };

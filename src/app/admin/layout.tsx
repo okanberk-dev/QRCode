@@ -137,8 +137,10 @@ export default async function AdminLayout({
     announcements = await fetchActiveAnnouncements(adminLocale);
   }
 
+  // `relative`: what a page positions absolutely (sr-only texts too) scrolls in
+  // here; otherwise it stretches the locked frame around it (as in the owner shell).
   const pageColumn = (
-          <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
+          <div className="relative flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
             <main
               id="panel-main-content"
               tabIndex={-1}

@@ -86,7 +86,7 @@ const COPY = {
     freeBasePick: 'Modül ya da işletme seçin',
     freeBasePickNote: 'Genel paket ücretsizdir; yalnız seçtiğiniz modüller ve ek işletmeler ödenir.',
     addonsTitleFree: 'Modül ekleyin',
-    addonsHintFree: 'İstediğiniz modülü seçin; aylık ödenir ve tüm işletmelerinizde açılır.',
+    addonsHintFree: 'İstediğiniz modülü seçin; aylık ödenir ve tüm işletmelerinizde açılır. Mesai takibi ek ücret olmadan yanında gelir.',
     preInfo: {
       before: 'Ödemeye geçerek ',
       contract: 'Mesafeli Hizmet Sözleşmesi’ni',
@@ -152,7 +152,7 @@ const COPY = {
     freeBasePick: 'Pick a module or a business',
     freeBasePickNote: 'The General plan is free; you pay only for the modules and extra businesses you pick.',
     addonsTitleFree: 'Add a module',
-    addonsHintFree: 'Pick the modules you want; each is paid monthly and turns on for all your businesses.',
+    addonsHintFree: 'Pick the modules you want; each is paid monthly and turns on for all your businesses. Staff hours come with any of them at no extra cost.',
     preInfo: {
       before: 'By continuing to payment you accept the ',
       contract: 'Distance Services Agreement',

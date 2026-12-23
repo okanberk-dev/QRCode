@@ -22,6 +22,8 @@ Bu politika, {{COMPANY_NAME}} ("Buaze", "biz") tarafından sunulan platform ve i
 
 **Müşteri formlarından:** verdiğiniz puan, opsiyonel yorum metni, isim ve iletişim (paylaşmayı seçtiyseniz).
 
+**İş yeriniz mesai takibini kullanıyorsa:** iş yerinizin eklediği ad, görev, personel numarası ve isteğe bağlı telefon numarası; giriş ve çıkış saatleriniz; kapıya metre cinsinden uzaklığınız; telefonunuzu tanıyan rastgele bir çerez. Konumunuz saklanmaz, biyometrik veri alınmaz.
+
 **Pazarlama (opsiyonel):** kampanya etkileşim verileri ve iletişim tercihleri — yalnız ayrı açık rıza vermişseniz.
 
 ## 2. Bilgileri nasıl kullanırız
@@ -73,6 +75,8 @@ KVKK m. 3(ç) ve m. 12 kapsamında Buaze, kullanım senaryosuna göre **iki fark
 
 **Buaze müşterisi olan işletmenin son müşterileri (geri bildirim, yorum, kampanya alıcıları) için:** Veri sorumlusu **işletmedir**; Buaze yalnızca işletmenin talimatları doğrultusunda veri işleyen sıfatıyla hareket eder. İşletme, son müşteriye karşı KVKK m. 10 aydınlatma yükümlülüğünü kendi adına yerine getirir.
 
+**İşletmenin çalışanları (mesai takibi) için:** Veri sorumlusu çalışılan **işletmedir**; Buaze giriş çıkış kayıtlarını işletme adına veri işleyen sıfatıyla tutar. Ayrıntılar: [Personel Mesai Takibi Aydınlatma Metni](/mesai-aydinlatma).
+
 **Buaze hesabı olan işletme sahipleri (panel kullanıcıları) için:** Veri sorumlusu **Buaze**'dir. Buaze, ödeme, kullanıcı yönetimi ve hizmet sunumu için panel kullanıcılarının verilerini doğrudan işler.
 
 Bu ayrım, GDPR Art. 4(7) "controller" ve Art. 4(8) "processor" tanımlarıyla paraleldir; Avrupa Birliği'nde mukim son müşterilerle çalışan işletmeler için ayrı bir veri işleyici sözleşmesi (DPA) imzalanır.
@@ -110,6 +114,8 @@ This policy explains what information {{COMPANY_NAME}} ("Buaze", "we") collects 
 **During service use:** IP address, browser type, session cookies, performance metrics.
 
 **From customer feedback forms:** rating, optional comment text, name and contact (if you choose to share).
+
+**If your workplace uses staff hours:** the name, job, staff number and optional phone number your workplace added; the times you arrive and leave; your distance to the door in metres; a random cookie that recognises your phone. Your location is not stored and no biometric data is taken.
 
 **Marketing (optional):** campaign interactions and contact preferences — only if you have given separate explicit consent.
 
@@ -161,6 +167,8 @@ For any questions, requests or complaints, contact us at {{KVKK_CONTACT_EMAIL}}.
 Under GDPR Article 13(1)(a) and KVKK Article 3(ç) / 12, Buaze acts in **two different capacities** depending on the context:
 
 **For the end-customers of a Buaze business operator (review feedback, campaign recipients):** the **business operator is the controller**; Buaze processes personal data only on the documented instructions of the controller, in the role of **processor** (GDPR Art. 4(8)). The controller is responsible for fulfilling the GDPR Art. 13/14 information obligation toward end-customers in its own name.
+
+**For the staff of a business (staff hours):** the **business they work for is the controller**; Buaze keeps the records of arrivals and departures on its behalf, in the role of **processor**. Details: [Staff Hours Privacy Notice](/mesai-aydinlatma).
 
 **For the business operator's own panel users (the merchant accounts who sign up for Buaze):** Buaze is the **controller** (GDPR Art. 4(7)). Buaze directly processes panel user data for billing, account management and service delivery.
 

@@ -131,14 +131,17 @@ test('amounts: package + extras + add-ons; yearly add-on = 10 months', () => {
   assert.deepEqual(paynkolayCheckoutAmounts(plan, 0, -5), { monthlyTry: 499, yearlyTry: 4990 });
 });
 
-test('owner modules = plan ∪ add-ons, catalogue order', () => {
+test('owner modules = plan ∪ add-ons ∪ membership modules, catalogue order', () => {
   assert.deepEqual(ownerModuleKeys(['externalPlatforms', 'menu'], ['loyalty', 'pulseAi']), [
     'pulseAi',
     'menu',
     'loyalty',
     'externalPlatforms',
+    'attendance',
   ]);
-  assert.deepEqual(ownerModuleKeys(['menu'], null), ['menu']);
+  assert.deepEqual(ownerModuleKeys(['menu'], null), ['menu', 'attendance']);
+  // Genel with one extra business and no module: still a paid membership.
+  assert.deepEqual(ownerModuleKeys([], []), ['attendance']);
 });
 
 test('addons payload: owner with an active card plan gets offers and remove links', () => {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, type FormEvent, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Loader2, Save, ArrowLeft, Trash2, ExternalLink, Mail, UtensilsCrossed, Eye, EyeOff, Building2, MapPin, Globe, AlertTriangle, CheckCircle2, QrCode, MessageSquare, Link2, Users, Sparkles, BarChart3, ClipboardList, ClipboardCheck, ShieldAlert, PauseCircle, Gift } from 'lucide-react';
+import { Loader2, Save, ArrowLeft, Trash2, ExternalLink, Mail, UtensilsCrossed, Eye, EyeOff, Building2, MapPin, Globe, AlertTriangle, CheckCircle2, QrCode, MessageSquare, Link2, Users, Sparkles, BarChart3, ClipboardList, ClipboardCheck, ShieldAlert, PauseCircle, Gift, Clock } from 'lucide-react';
 import Link from 'next/link';
 import PlatformUrlHelp from '@/components/admin/PlatformUrlHelp';
 import CopyUrlButton from '@/components/dashboard/CopyUrlButton';
@@ -44,7 +44,8 @@ type FeatureToggleKey =
   | 'aiAnalyticsEnabled'
   | 'externalPlatformsEnabled'
   | 'surveysEnabled'
-  | 'loyaltyEnabled';
+  | 'loyaltyEnabled'
+  | 'attendanceEnabled';
 
 // /api/admin/restaurants/[id]/overview — owner-side modules summary.
 interface OwnerModulesOverview {
@@ -90,6 +91,8 @@ export default function RestaurantDetailPage() {
   const [confirmDialog, askConfirm] = useConfirmDialog();
   // Google link as loaded — sent back only when the admin edits it.
   const loadedGoogleRef = useRef('');
+  // The address printed on this business's codes; a new one breaks them all.
+  const [savedSlug, setSavedSlug] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     slug: '',
@@ -130,6 +133,7 @@ export default function RestaurantDetailPage() {
   const [externalPlatformsEnabled, setExternalPlatformsEnabled] = useState(true);
   const [surveysEnabled, setSurveysEnabled] = useState(true);
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(true);
+  const [attendanceEnabled, setAttendanceEnabled] = useState(true);
   const [suspendedByAdmin, setSuspendedByAdmin] = useState(false);
   const [temporarilyClosed, setTemporarilyClosed] = useState(false);
   const [overview, setOverview] = useState<OwnerModulesOverview | null>(null);
@@ -213,6 +217,7 @@ export default function RestaurantDetailPage() {
         if (res.ok) {
           const data = await res.json();
           loadedGoogleRef.current = data.googlePlaceId || data.googleReviewUrl || '';
+          setSavedSlug(data.slug || '');
           setFormData({
             name: data.name || '',
             slug: data.slug || '',
@@ -257,6 +262,7 @@ export default function RestaurantDetailPage() {
           setExternalPlatformsEnabled(data.externalPlatformsEnabled ?? true);
           setSurveysEnabled(data.surveysEnabled ?? true);
           setLoyaltyEnabled(data.loyaltyEnabled ?? true);
+          setAttendanceEnabled(data.attendanceEnabled ?? true);
           setModuleOverrides(readModuleOverrides(data.moduleOverrides));
           setSuspendedByAdmin(Boolean(data.suspendedByAdmin));
           setTemporarilyClosed(Boolean(data.temporarilyClosed));
@@ -362,6 +368,7 @@ export default function RestaurantDetailPage() {
 
       if (typeof data.suspendedByAdmin === 'boolean') setSuspendedByAdmin(data.suspendedByAdmin);
       loadedGoogleRef.current = formData.googlePlaceId;
+      setSavedSlug(formData.slug);
       setSuccess('İşletme başarıyla güncellendi.');
       setTimeout(() => setSuccess(''), 3000);
     } catch {
@@ -383,6 +390,7 @@ export default function RestaurantDetailPage() {
     }
     if (next.surveysEnabled !== undefined) setSurveysEnabled(Boolean(next.surveysEnabled));
     if (next.loyaltyEnabled !== undefined) setLoyaltyEnabled(Boolean(next.loyaltyEnabled));
+    if (next.attendanceEnabled !== undefined) setAttendanceEnabled(Boolean(next.attendanceEnabled));
   };
 
   const saveFeatureSetting = async (patch: Partial<Record<FeatureToggleKey, boolean>>) => {
@@ -401,6 +409,7 @@ export default function RestaurantDetailPage() {
       externalPlatformsEnabled,
       surveysEnabled,
       loyaltyEnabled,
+      attendanceEnabled,
     };
     const optimistic = { ...prev, ...patch };
     if (patch.menuEnabled === false) optimistic.menuPublished = false;
@@ -498,7 +507,7 @@ export default function RestaurantDetailPage() {
   const handleDelete = () => {
     askConfirm({
       title: 'İşletmeyi kalıcı olarak sil?',
-      body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü ve analitik verileri de silinir.',
+      body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü, analitik ve personelin mesai kayıtları da silinir. İşletme sahibine önce mesai tablosunu indirmesini söyleyin; bu kayıtları yıllarca saklaması gerekebilir.',
       confirmLabel: 'Kalıcı sil',
       cancelLabel: 'Vazgeç',
       variant: 'danger',
@@ -1021,6 +1030,20 @@ export default function RestaurantDetailPage() {
             planName={ownerPlanName}
           />
           <FeatureToggleCard
+            icon={<Clock size={17} strokeWidth={2.2} />}
+            eyebrow="Personel"
+            title="Mesai takibi"
+            description="Ücretli her üyeliğe dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz; panelde yalnız kayıt tablosu indirilebilir, kişiler ve kayıtları silinebilir. Kapatmak kayıtları silmez."
+            checked={attendanceEnabled}
+            loading={featureSaving === 'attendanceEnabled'}
+            onChange={(next) => saveFeatureSetting({ attendanceEnabled: next })}
+            source={sourceOf('attendance')}
+            pinned={pinnedOf('attendance')}
+            unpinning={unpinning === 'attendance'}
+            onUnpin={() => unpinModule('attendance')}
+            planName={ownerPlanName}
+          />
+          <FeatureToggleCard
             icon={menuPublished ? <Eye size={17} strokeWidth={2.2} /> : <EyeOff size={17} strokeWidth={2.2} />}
             eyebrow="Yayın"
             title="Menü yayın durumu"
@@ -1070,8 +1093,15 @@ export default function RestaurantDetailPage() {
                     onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
                     className="min-w-0 flex-1 bg-transparent px-3.5 py-3 font-mono text-[14px] text-pn-ink outline-none placeholder:text-[#A3A3A3]"
                     style={{ fontFamily: 'var(--font-mono)' }}
+                    aria-describedby={formData.slug !== savedSlug ? 'slug-note' : undefined}
                   />
                 </div>
+                {formData.slug !== savedSlug && (
+                  <p id="slug-note" role="status" className="text-[12px] leading-relaxed text-[#B45309]">
+                    Adres değişince yazdırılmış bütün QR kodları (değerlendirme, menü, sadakat kartı, mesai kapı kodu) ve NFC
+                    etiketleri çalışmaz; yeniden hazırlanmaları gerekir. Personel telefonunda numarasını bir kez daha yazar.
+                  </p>
+                )}
               </div>
             </div>
 

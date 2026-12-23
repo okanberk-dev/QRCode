@@ -51,6 +51,13 @@ export const MODULE_ADDON_COPY: Record<PlanModuleKey, { name: Record<Locale, str
       en: 'Send customers to your review page on platforms other than Google, such as Tripadvisor or Booking.com.',
     },
   },
+  attendance: {
+    name: { tr: 'Mesai takibi', en: 'Staff hours' },
+    body: {
+      tr: 'Personel kapıdaki QR kodu okutarak girer ve çıkar; geç kalanlar ve çalışma süreleri haftalık raporda görünür.',
+      en: 'Staff scan the QR code at the door on the way in and out; late arrivals and hours worked are in the weekly report.',
+    },
+  },
   googleReviews: {
     name: { tr: 'Google yorumlarına yanıt', en: 'Replying to Google reviews' },
     body: {

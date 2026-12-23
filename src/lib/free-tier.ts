@@ -37,29 +37,45 @@ export function freeTierCoveredBusinesses(businessCount: number): number {
   return Math.max(FREE_TIER.maxBusinesses, n);
 }
 
+/** Modules an owner adds one by one; the other two have a sentence of their own. */
+type AddedModuleKey = Exclude<PlanModuleKey, 'attendance' | 'googleReviews'>;
+
 /** Lapse wording order (the menu first: what owners use most). */
-const LAPSE_ORDER: readonly PlanModuleKey[] = [
+const LAPSE_ORDER: readonly AddedModuleKey[] = [
   'menu',
   'pulseAi',
   'loyalty',
   'surveys',
   'externalPlatforms',
   'aiAnalytics',
-  'googleReviews',
 ];
 
-const LAPSE_NAMES: Record<PlanModuleKey, { tr: string; en: string }> = {
+const LAPSE_NAMES: Record<AddedModuleKey, { tr: string; en: string }> = {
   menu: { tr: 'menü', en: 'the menu' },
   pulseAi: { tr: 'Pulse AI', en: 'Pulse AI' },
-  loyalty: { tr: 'sadakat kartı', en: 'loyalty card' },
+  loyalty: { tr: 'sadakat kartı', en: 'the loyalty card' },
   surveys: { tr: 'anketler', en: 'surveys' },
   externalPlatforms: { tr: 'diğer yorum platformları', en: 'other review platforms' },
   aiAnalytics: { tr: 'AI analitik', en: 'AI analytics' },
-  googleReviews: { tr: 'Google yorum yönetimi', en: 'Google review management' },
 };
 
 /** What turns off when nothing tells otherwise (every trial module). */
-const DEFAULT_CLOSING: readonly PlanModuleKey[] = ['menu', 'pulseAi', 'loyalty', 'surveys', 'externalPlatforms'];
+const DEFAULT_CLOSING: readonly PlanModuleKey[] = ['menu', 'pulseAi', 'loyalty', 'surveys', 'externalPlatforms', 'aiAnalytics', 'attendance'];
+
+/**
+ * Staff hours when the free plan begins: never sold alone, so "add it" would
+ * point at a purchase that does not exist. Whatever is bought opens them.
+ */
+export const STAFF_HOURS_LAPSE = {
+  tr: 'Mesai takibi ücretsiz pakette kapanır; herhangi bir modül ya da ek işletme eklediğinizde yeniden açılır.',
+  en: 'Staff hours turn off on the free plan and come back when you add any module or an extra business.',
+} as const;
+
+/** Not sold either (CLAUDE.md §5.2): it only says that it turns off. */
+const GOOGLE_REPLIES_LAPSE = {
+  tr: 'Google yorumlarına panelden yanıt da kapanır.',
+  en: 'Replying to Google reviews from the panel turns off too.',
+} as const;
 
 function joinNames(names: readonly string[], locale: 'tr' | 'en'): string {
   if (names.length <= 1) return names[0] ?? '';
@@ -79,9 +95,13 @@ export function afterLapseSentence(
   modules?: { closing: readonly string[]; kept?: readonly string[] } | null,
 ): string {
   const en = locale === 'en';
-  const closing = modules ? LAPSE_ORDER.filter((k) => modules.closing.includes(k)) : DEFAULT_CLOSING;
+  const closing: readonly string[] = modules?.closing ?? DEFAULT_CLOSING;
   const googleOnly = !(modules?.kept ?? []).includes('externalPlatforms');
-  const names = closing.map((k) => LAPSE_NAMES[k][locale]);
+  const names = LAPSE_ORDER.filter((k) => closing.includes(k)).map((k) => LAPSE_NAMES[k][locale]);
+  const others = [
+    ...(closing.includes('googleReviews') ? [GOOGLE_REPLIES_LAPSE[locale]] : []),
+    ...(closing.includes('attendance') ? [STAFF_HOURS_LAPSE[locale]] : []),
+  ].map((sentence) => ` ${sentence}`).join('');
   const list = joinNames(names, locale);
   const List = en ? `${list.charAt(0).toUpperCase()}${list.slice(1)}` : `${list.charAt(0).toLocaleUpperCase('tr-TR')}${list.slice(1)}`;
   const single = businessCount <= FREE_TIER.maxBusinesses;
@@ -92,15 +112,15 @@ export function afterLapseSentence(
     const off =
       names.length === 0
         ? ''
-        : ` ${List} ${names.length === 1 ? 'turns' : 'turn'} off until you add ${names.length === 1 ? 'it' : 'them'} one by one${single ? '' : '; adding a new business is paid'}.`;
+        : ` ${List} will turn off until you add ${names.length === 1 ? 'that module' : 'them one by one'}${single ? '' : '; adding a new business is paid'}.`;
     const extra = names.length === 0 && !single ? ' Adding a new business is paid.' : '';
-    return `${head}${off}${extra} Your data is not deleted.`;
+    return `${head}${off}${extra}${others} Your data is not deleted.`;
   }
   const head = single
     ? `Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tek işletme${googleOnly ? ' ve yalnız Google yönlendirmesi' : ''}.`
     : `Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tüm işletmeleriniz açık kalır${googleOnly ? ", yorumlar yalnız Google'a yönlendirilir" : ''}.`;
   const off =
-    names.length === 0 ? '' : ` ${List}, tek tek ekleyene kadar kapanır${single ? '' : '; yeni işletme eklemek ücretlidir'}.`;
+    names.length === 0 ? '' : ` ${List}, ${names.length === 1 ? 'siz' : 'tek tek'} ekleyene kadar kapanır${single ? '' : '; yeni işletme eklemek ücretlidir'}.`;
   const extra = names.length === 0 && !single ? ' Yeni işletme eklemek ücretlidir.' : '';
-  return `${head}${off}${extra} Verileriniz silinmez.`;
+  return `${head}${off}${extra}${others} Verileriniz silinmez.`;
 }

@@ -3210,6 +3210,366 @@
   color: #23863a;
 }
 
+/* ─── 15 · Staff hours ──────────────────────────────────────────────────── */
+
+/* The phone stamps the time card, then the owner's day line runs from 09:02
+   (26 %) to 13:00 (70 %). Bars, caps and the "now" line move linearly on the
+   same clock, so a bar always ends at the line. */
+.bf-sh {
+  --bf-d: 13s;
+  /* Not enough room side by side: the day line goes under the phone. */
+  flex-wrap: wrap;
+  gap: 24px 20px;
+}
+.bf-sh__phone {
+  padding: 40px 12px 14px;
+  background: #f6f6f6;
+}
+.bf-sh__biz {
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.bf-sh__clock {
+  margin-top: 8px;
+  padding: 0 4px;
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.bf-sh__date {
+  margin: 6px 0 10px;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #6b6b6b;
+}
+.bf-sh__card {
+  position: relative;
+  padding: 24px 8px 8px;
+  border-radius: 18px;
+  background: #ffffff;
+}
+.bf-sh__hole {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #f6f6f6;
+}
+.bf-sh__name {
+  display: block;
+  padding: 0 8px 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bf-sh__row {
+  display: grid;
+  grid-template-columns: 1fr 58px 50px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-top: 1px solid #ededea;
+  font-size: 11.5px;
+}
+.bf-sh__row em {
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-size: 11.5px;
+  font-style: normal;
+  letter-spacing: -0.02em;
+}
+.bf-sh__row--head {
+  min-height: 18px;
+  border-top: 0;
+  font-size: 10px;
+  color: #6b6b6b;
+}
+.bf-sh__row--today {
+  min-height: 38px;
+  border-color: transparent;
+  border-radius: 11px;
+  background: #f4fbdc;
+  font-weight: 600;
+}
+.bf-sh__row--today + .bf-sh__row {
+  border-color: transparent;
+}
+.bf-sh__row--ahead {
+  color: #8a8a8a;
+}
+.bf-sh__row .bf-sh__stamp {
+  justify-self: start;
+  padding: 2px 5px 1px;
+  margin-left: -6px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  transform: rotate(-4deg);
+  animation-name: bf-sh-stamp;
+}
+@keyframes bf-sh-stamp {
+  0%, 19% { opacity: 0; transform: scale(2.1) rotate(-12deg); }
+  21% { opacity: 1; transform: scale(0.93) rotate(-3deg); }
+  22.5%, 95% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  97%, 100% { opacity: 0; transform: scale(1) rotate(-4deg); }
+}
+.bf-sh__slot,
+.bf-sh__line {
+  align-self: center;
+  width: 38px;
+  border-top: 1.5px dashed #b9c98c;
+}
+.bf-sh__slot {
+  opacity: 0;
+  animation-name: bf-sh-slot;
+}
+@keyframes bf-sh-slot {
+  0%, 19% { opacity: 1; }
+  20%, 96% { opacity: 0; }
+  98%, 100% { opacity: 1; }
+}
+.bf-sh__action {
+  margin-top: auto;
+}
+.bf-sh__action .bf-btn {
+  height: 44px;
+  font-size: 13.5px;
+}
+.bf-sh__in {
+  opacity: 0;
+  animation-name: bf-sh-in;
+}
+@keyframes bf-sh-in {
+  0%, 8% { opacity: 1; transform: none; }
+  10% { opacity: 1; transform: scale(0.96); }
+  11.5% { opacity: 1; transform: none; }
+  12%, 96% { opacity: 0; transform: none; }
+  98%, 100% { opacity: 1; transform: none; }
+}
+.bf-sh__check {
+  opacity: 0;
+  animation-name: bf-sh-check;
+}
+@keyframes bf-sh-check {
+  0%, 11.5% { opacity: 0; }
+  12%, 19% { opacity: 0.7; }
+  19.5%, 100% { opacity: 0; }
+}
+.bf-sh__done {
+  animation-name: bf-sh-done;
+}
+@keyframes bf-sh-done {
+  0%, 19% { opacity: 0; transform: translateY(8px); }
+  21.5%, 95% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}
+.bf-sh__action .bf-sh__tap {
+  place-self: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.18);
+  opacity: 0;
+  animation-name: bf-sh-tap;
+}
+@keyframes bf-sh-tap {
+  0%, 7% { opacity: 0; transform: scale(0.4); }
+  9.5% { opacity: 1; transform: scale(0.9); }
+  12.5%, 100% { opacity: 0; transform: scale(1.35); }
+}
+
+.bf-sh .bf-sh__panel {
+  flex: 1 1 290px;
+  width: auto;
+  max-width: 392px;
+  padding: 18px 20px 20px;
+}
+.bf-sh__count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #525252;
+}
+.bf-sh__count b {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #0a0a0a;
+}
+.bf-sh__n {
+  opacity: 0;
+}
+.bf-sh__n0 { animation-name: bf-sh-n0; }
+.bf-sh__n1 { animation-name: bf-sh-n1; }
+.bf-sh__n2 { animation-name: bf-sh-n2; }
+.bf-sh__n3 { opacity: 1; animation-name: bf-sh-n3; }
+@keyframes bf-sh-n0 {
+  0%, 24% { opacity: 1; }
+  24.5%, 97% { opacity: 0; }
+  98%, 100% { opacity: 1; }
+}
+@keyframes bf-sh-n1 {
+  0%, 24% { opacity: 0; }
+  24.5%, 30.3% { opacity: 1; }
+  30.8%, 100% { opacity: 0; }
+}
+@keyframes bf-sh-n2 {
+  0%, 30.3% { opacity: 0; }
+  30.8%, 58% { opacity: 1; }
+  58.5%, 100% { opacity: 0; }
+}
+@keyframes bf-sh-n3 {
+  0%, 58% { opacity: 0; }
+  58.5%, 97% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+.bf-sh__axis {
+  position: relative;
+  height: 16px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: #6b6b6b;
+}
+.bf-sh__axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.bf-sh__axis span:first-child {
+  transform: none;
+}
+.bf-sh__axis span:last-child {
+  transform: translateX(-100%);
+}
+.bf-sh__lane {
+  padding-top: 10px;
+}
+.bf-sh__who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+}
+.bf-sh__who b {
+  font-weight: 600;
+}
+.bf-sh__who .bf-swap {
+  justify-items: end;
+  font-size: 11.5px;
+  color: #525252;
+  white-space: nowrap;
+}
+.bf-sh__who em {
+  font-style: normal;
+  color: #d92d20;
+}
+.bf-sh__before { opacity: 0; }
+.bf-sh__before--a { animation-name: bf-sh-before-a; }
+.bf-sh__before--b { animation-name: bf-sh-before-b; }
+.bf-sh__before--c { animation-name: bf-sh-before-c; }
+.bf-sh__after--a { animation-name: bf-sh-after-a; }
+.bf-sh__after--b { animation-name: bf-sh-after-b; }
+.bf-sh__after--c { animation-name: bf-sh-after-c; }
+@keyframes bf-sh-before-a { 0%, 23.5% { opacity: 1; } 24%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes bf-sh-before-b { 0%, 30% { opacity: 1; } 30.5%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes bf-sh-before-c { 0%, 57.7% { opacity: 1; } 58.2%, 97% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes bf-sh-after-a { 0%, 24% { opacity: 0; } 25.5%, 95.5% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes bf-sh-after-b { 0%, 30.5% { opacity: 0; } 32%, 95.5% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes bf-sh-after-c { 0%, 58.2% { opacity: 0; } 59.7%, 95.5% { opacity: 1; } 97%, 100% { opacity: 0; } }
+.bf-sh__track {
+  position: relative;
+  height: 14px;
+}
+.bf-sh__track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bf-sh__plan {
+  border-radius: 999px;
+  background: #ececec;
+}
+.bf-sh__bar {
+  border-radius: 999px 0 0 999px;
+  background: #0a0a0a;
+  animation-timing-function: linear;
+}
+.bf-sh__bar--a { animation-name: bf-sh-bar-a; }
+.bf-sh__bar--b { animation-name: bf-sh-bar-b; }
+.bf-sh__bar--c { animation-name: bf-sh-bar-c; }
+@keyframes bf-sh-bar-a {
+  0%, 26% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  70%, 95% { clip-path: inset(0 0 0 0); opacity: 1; }
+  97% { clip-path: inset(0 0 0 0); opacity: 0; }
+  97.1%, 100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+@keyframes bf-sh-bar-b {
+  0%, 30.3% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  70%, 95% { clip-path: inset(0 0 0 0); opacity: 1; }
+  97% { clip-path: inset(0 0 0 0); opacity: 0; }
+  97.1%, 100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+@keyframes bf-sh-bar-c {
+  0%, 58.2% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  70%, 95% { clip-path: inset(0 0 0 0); opacity: 1; }
+  97% { clip-path: inset(0 0 0 0); opacity: 0; }
+  97.1%, 100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+.bf-sh__gap {
+  border-radius: 999px 0 0 999px;
+  background: repeating-linear-gradient(135deg, #d92d20 0 1.5px, #fdecec 1.5px 4px);
+  animation-name: bf-sh-gap;
+}
+@keyframes bf-sh-gap {
+  0%, 28% { opacity: 0; }
+  30.3%, 95% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+.bf-sh__bar--b {
+  border-radius: 0;
+}
+.bf-sh__track .bf-sh__now {
+  top: -5px;
+  bottom: -5px;
+  width: 1px;
+  background: rgba(10, 10, 10, 0.3);
+  animation-name: bf-sh-now;
+  animation-timing-function: linear;
+}
+.bf-sh__track .bf-sh__cap {
+  top: -1px;
+  bottom: -1px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: #c6f24e;
+  box-shadow: 0 0 0 1.5px #0a0a0a;
+  animation-timing-function: linear;
+}
+.bf-sh__cap--a { animation-name: bf-sh-now, bf-sh-cap-a; }
+.bf-sh__cap--b { animation-name: bf-sh-now, bf-sh-cap-b; }
+.bf-sh__cap--c { animation-name: bf-sh-now, bf-sh-cap-c; }
+@keyframes bf-sh-now {
+  0%, 26% { left: 8.61%; }
+  70%, 97% { left: 41.67%; }
+  97.1%, 100% { left: 8.61%; }
+}
+@keyframes bf-sh-cap-a { 0%, 25% { opacity: 0; } 26%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes bf-sh-cap-b { 0%, 30% { opacity: 0; } 30.6%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes bf-sh-cap-c { 0%, 58% { opacity: 0; } 58.6%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   .bf-stage *,
   .bf-stage *::before,

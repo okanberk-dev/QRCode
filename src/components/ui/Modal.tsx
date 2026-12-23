@@ -71,6 +71,8 @@ export function Modal({
   // cleanup hands focus back to the trigger) can put it back.
   const childFocused = useRef<HTMLElement | null>(null);
   const [confirmingClose, setConfirmingClose] = useState(false);
+  // Where the focus was when the discard question came up.
+  const askedFrom = useRef<HTMLElement | null>(null);
   const confirmCopy = closeConfirm ?? DEFAULT_CLOSE_CONFIRM;
   const closeLabel =
     typeof document !== "undefined" && document.documentElement.lang === "en" ? "Close" : "Kapat";
@@ -90,8 +92,17 @@ export function Modal({
   // it without re-subscribing. If a guard is supplied and signals dirty input,
   // show the in-place confirm; otherwise close immediately.
   const requestCloseRef = useRef<() => void>(() => {});
+  const keepEditing = () => {
+    setConfirmingClose(false);
+    // A click on the backdrop leaves the focus on the page: then the dialog itself gets it.
+    const back = askedFrom.current;
+    (back && dialogRef.current?.contains(back) ? back : dialogRef.current)?.focus();
+  };
   requestCloseRef.current = () => {
-    if (closeGuard?.()) {
+    if (confirmingClose) {
+      keepEditing();
+    } else if (closeGuard?.()) {
+      askedFrom.current = document.activeElement as HTMLElement | null;
       setConfirmingClose(true);
     } else {
       onCloseRef.current();
@@ -149,7 +160,7 @@ export function Modal({
             e.preventDefault();
             lastEl.focus();
           }
-        } else if (active === lastEl) {
+        } else if (active === lastEl || active === document.body) {
           e.preventDefault();
           firstEl.focus();
         }
@@ -269,7 +280,7 @@ export function Modal({
                 <button
                   type="button"
                   className="bz-btn-ghost flex-1"
-                  onClick={() => setConfirmingClose(false)}
+                  onClick={keepEditing}
                   autoFocus
                 >
                   {confirmCopy.cancel}

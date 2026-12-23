@@ -96,6 +96,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body:
             'Fırın ve mağazalar için uygulamasız damga kartı (örneğin 10 alışverişe 1 ürün). Müşteri kasadaki QR ile katılır, siz kartını telefonla okutup damga eklersiniz; şubelerinizi ana mağazanın kartına bağlarsanız tek kart hepsinde geçerli olur. Kart yalnız alışverişle dolar, yorumla bağlantısı yoktur.',
         },
+        {
+          title: 'Her mağazanın kendi mesai kaydı',
+          body:
+            'Her mağazanın kapı kodu, çalışma saatleri ve personel listesi ayrıdır. Kimin geldiğini, kimin geciktiğini ve kaç saat çalışıldığını mağaza mağaza görür, tabloyu muhasebeciniz için indirirsiniz.',
+        },
       ],
     },
     platforms: {
@@ -251,6 +256,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           title: 'A loyalty card for regulars',
           body:
             'An app-free stamp card for bakeries and shops (for example every 11th item free). Customers join with the QR at the counter and you scan their card with your phone to add a stamp; link your branches to the main store’s card and one card works at all of them. The card fills with purchases only and is not linked to reviews.',
+        },
+        {
+          title: 'Staff hours store by store',
+          body:
+            'Every store has its own door code, working hours and staff list. See who came, who was late and how many hours were worked in each store, and download the table for your accountant.',
         },
       ],
     },

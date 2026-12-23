@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { AlertBanner, APSwitch, Badge, Modal } from '@/components/ui';
 import type { AdminPlanRow } from '@/lib/subscription-plans';
-import { PLAN_MODULES } from '@/lib/plan-modules-catalog';
+import { PLAN_MODULES, isMembershipModule } from '@/lib/plan-modules-catalog';
 
 interface FormState {
   nameTr: string;
@@ -1252,7 +1252,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 </label>
                 {form.modulesManaged && (
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                    {PLAN_MODULES.map((m) => (
+                    {PLAN_MODULES.filter((m) => !isMembershipModule(m.key)).map((m) => (
                       <label key={m.key} className="flex items-center gap-2 text-[12px] text-[#525252]">
                         <input
                           type="checkbox"
@@ -1274,7 +1274,8 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 {form.modulesManaged && (
                   <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">
                     Pakette işaretli olmayan modüller, kartla ödeyen sahiplere aylık eklenti olarak satılabilir
-                    (fiyatlar sayfanın altındaki Modül eklentileri bölümünde).
+                    (fiyatlar sayfanın altındaki Modül eklentileri bölümünde). Mesai takibi burada yoktur: ücretli her
+                    üyelikte kendiliğinden dahildir.
                   </p>
                 )}
               </div>

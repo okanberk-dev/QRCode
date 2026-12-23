@@ -9,7 +9,7 @@ import {
   withModuleOverrides,
 } from '../src/lib/module-overrides';
 import { PLAN_MODULES } from '../src/lib/plan-modules-catalog';
-import { afterLapseSentence } from '../src/lib/free-tier';
+import { afterLapseSentence, STAFF_HOURS_LAPSE } from '../src/lib/free-tier';
 import { lostModulesLine, planFit } from '../src/lib/billing/owner-plan-view';
 import { buildModuleOverview } from '../src/lib/module-overview';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
@@ -52,16 +52,32 @@ test('pinned on everywhere it is on; what a reset turns off', () => {
 test('lapse sentence names only what turns off; a pinned other-platforms switch drops "Google only"', () => {
   assert.equal(
     afterLapseSentence(1, 'tr', { closing: ['loyalty'], kept: [] }),
-    'Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tek işletme ve yalnız Google yönlendirmesi. Sadakat kartı, tek tek ekleyene kadar kapanır. Verileriniz silinmez.',
+    'Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tek işletme ve yalnız Google yönlendirmesi. Sadakat kartı, siz ekleyene kadar kapanır. Verileriniz silinmez.',
   );
   assert.equal(
     afterLapseSentence(1, 'en', { closing: ['menu', 'pulseAi'], kept: ['externalPlatforms'] }),
-    'If you do not pay, your account continues on the free General plan: one business. The menu and Pulse AI turn off until you add them one by one. Your data is not deleted.',
+    'If you do not pay, your account continues on the free General plan: one business. The menu and Pulse AI will turn off until you add them one by one. Your data is not deleted.',
   );
   assert.equal(
     afterLapseSentence(3, 'tr', { closing: [], kept: [] }),
     "Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tüm işletmeleriniz açık kalır, yorumlar yalnız Google'a yönlendirilir. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.",
   );
+});
+
+test('lapse sentence: staff hours and Google replies are never "added one by one"', () => {
+  assert.equal(
+    afterLapseSentence(1, 'tr', { closing: ['loyalty', 'menu', 'attendance'], kept: ['externalPlatforms'] }),
+    'Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tek işletme. Menü ve sadakat kartı, tek tek ekleyene kadar kapanır. Mesai takibi ücretsiz pakette kapanır; herhangi bir modül ya da ek işletme eklediğinizde yeniden açılır. Verileriniz silinmez.',
+  );
+  for (const locale of ['tr', 'en'] as const) {
+    for (const closing of [['attendance'], ['googleReviews'], ['googleReviews', 'attendance']]) {
+      const text = afterLapseSentence(1, locale, { closing, kept: [] });
+      assert.doesNotMatch(text, /ekleyene kadar|until you add/, text);
+      assert.equal(text.includes(STAFF_HOURS_LAPSE[locale]), closing.includes('attendance'));
+    }
+    // Nothing known: every trial module, staff hours included.
+    assert.ok(afterLapseSentence(1, locale).includes(STAFF_HOURS_LAPSE[locale]));
+  }
 });
 
 test('plan picker: Genel turns off what is on, except kept add-ons and pins', () => {

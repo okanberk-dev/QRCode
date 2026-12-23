@@ -217,6 +217,15 @@ satırlar 16 px köşe, aktif satırda ikon dairesi siyah.
 taralı, pasif çubuklar açık gri; ipucu siyah yuvarlak kutu (değer önünde lime nokta);
 ızgara kesikli `pn-line`; eksen çizgisi yok.
 
+**Gün çizelgesi** (`dashboard/attendance/_components/TodayTab.tsx`): bir günün
+zamanını kişi kişi gösterir. Saatler yalnız en üstte, kişi başına bir şerit;
+plan soluk bant (`#EBEBEB`), gerçek süre 10 px siyah çubuk, sürüyorsa ucu lime
+ve dikey "şimdi" çizgisinde biter, gecikme ince kırmızı tarama. Durum sağda
+sözle yazar (renk tek başına anlam taşımaz). Telefonda şerit adın altındadır.
+**Ay kareleri** (`day-mark.tsx`): çalıştı dolu siyah, geç kaldı kırmızı nokta,
+çıkış yok / gelmedi kırmızı çerçeve, izinli gri, sıradaki gün soluk çerçeve;
+üstünde açıklama satırı bulunur.
+
 ### 5.10 Sihirbazlar (`WizardSteps` kiti)
 Masaüstünde adım hapları (28 px numara dairesi; aktif siyah + beyaz, biten
 beyaz + siyah tik, sıradaki beyaz + gri); telefonda "Adım 2 / 3 · Maddeler"
@@ -239,6 +248,14 @@ Grup başlıkları cümle düzeninde + sayı. Kod `src/components/panel/search/`
 ### 5.12 Yan panel (çekmece)
 Masaüstünde ekran kenarından 8 px içeride, 32 px köşeli beyaz panel;
 mobilde tam ekran.
+
+### 5.13 Saat alanı ve yazdırma
+- Saat girişi `ClockField` (`dashboard/attendance/_components/`): her tarayıcıda
+  24 saat; "8", "830", "24:00" anlaşılır. Tarayıcının kendi `type="time"`
+  alanını kullanma, İngilizce tarayıcıda "09:00 AM" yazar.
+- Panelden kâğıda çıkan her şey `usePrintHost` (`src/components/panel/print/`):
+  sayfa, gövdeye eklenen ayrı bir kapta çizilir, yazdırınca silinir. A4'e
+  dizilen parçalar mm ile ölçülür, kod vektördür.
 
 ---
 
@@ -305,6 +322,9 @@ mobilde tam ekran.
 | `src/components/dashboard/home/` | Ana sayfa kartları: `RatingOverviewCard`, `WaitingCard`, `HomeBreakdowns`, `FirstRunCard` |
 | `src/components/dashboard/analytics/AnalyticsKpiGrid.tsx` | Sayı kartları (analitik, müşteriler) |
 | `src/components/panel/qr/` | QR penceresi, QR noktası listesi, yazdırma kiti |
+| `src/components/panel/print/usePrintHost.ts` | Ortak yazdırma (baskı kiti, kapı afişi, personel fişleri) |
+| `src/components/panel/nfc/NfcDialog.tsx` | NFC etiketine yazma (sadakat kartı, mesai takibi) |
+| `src/app/[locale]/dashboard/attendance/_components/` | Mesai takibi: gün çizelgesi, rapor, personel, ayarlar, kurulum (CLAUDE.md §68) |
 | `src/components/root/fonts.ts` | `--font-jakarta` |
 | `.claude/skills/panel-design/SKILL.md` | Yeni panel ekranı yazarken kurallar |
 | `tests/pano-design.test.ts`, `tests/pano-guard.test.ts` | Sayı / cümle düzeni; panel dosyalarında eski renk yasağı |

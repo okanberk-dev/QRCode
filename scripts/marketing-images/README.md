@@ -16,6 +16,7 @@ export REPO=/path/to/QRCode                 # node_modules ve çıktı klasörü
 python3 -m venv venv && ./venv/bin/pip install bpy pillow
 ./venv/bin/python dl.py                      # Poly Haven (CC0) model, ışık ve dokuları
 (cd "$REPO" && npm run dev)                  # ayrı pencerede: yazı tipleri siteden okunur
+# site başka bir adresteyse: export SITE=http://localhost:3200
 ```
 
 ## Kullanım
@@ -46,4 +47,6 @@ node scripts/generate-og-images.mjs http://localhost:3000
 
 Telefon ekranını değiştirmek için aynı adla yeni ekran görüntüsünü
 `screens/tr` ve `screens/en` altına koyun (1170×2532, WebP). Ekranda yalnız örnek
-veri görünmeli.
+veri görünmeli. Sayfa kendi saatini gösteriyorsa (`mesai`) durum çubuğunun saatini
+`statusbar.cjs`'teki listede aynı yapın. Tek bir ekranı ya da baskıyı yenilemek için adını
+verin: `node statusbar.cjs mesai`, `node textures.cjs mesai-poster`.

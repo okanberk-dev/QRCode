@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Loader2, Puzzle } from 'lucide-react';
 import { APSwitch, AlertBanner } from '@/components/ui';
 import { moduleBody } from '@/lib/module-addon-copy';
-import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { isMembershipModule, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
  * Add-on module prices on /admin/plans (CLAUDE.md §5.2, §15.2): per module the
@@ -36,8 +36,9 @@ interface Draft {
 const MAX_TRY = 100_000;
 const MAX_USD = 10_000;
 
+/** Membership modules (staff hours) come with every subscription: no price to set. */
 function toDraft(rows: readonly ModuleAddonAdminRow[]): Draft[] {
-  return rows.map((r) => ({
+  return rows.filter((r) => !isMembershipModule(r.key)).map((r) => ({
     key: r.key,
     nameTr: r.nameTr,
     priceTry: r.priceTry != null && r.priceTry > 0 ? String(r.priceTry) : '',
@@ -132,7 +133,8 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
             <p className="mt-1 max-w-[720px] text-[13px] leading-[1.55] text-[#737373]">
               Kartla ödeyen bir işletme sahibi, paketinde olmayan modülü aylık ücretle hesabına ekleyebilir; modül tüm
               işletmelerinde açılır. Fiyat boşsa ya da modül kapalıysa satılmaz. Yıllık ödemede 10 ayın fiyatı alınır.
-              Mevcut aboneler yeni fiyatı bir sonraki ödemelerinde öder.
+              Mevcut aboneler yeni fiyatı bir sonraki ödemelerinde öder. Mesai takibi satılmaz; ücretli her üyelikte
+              dahildir.
             </p>
           </div>
         </div>

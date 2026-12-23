@@ -1,0 +1,214 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Loader2, Pencil } from 'lucide-react';
+import { WIZARD_BACK_CLASS, WIZARD_NEXT_CLASS, WizardFooter, WizardPanel, WizardSteps } from '@/components/ui/WizardSteps';
+import { DEFAULT_WEEK_HOURS, weekHoursJson } from '@/lib/attendance';
+import type { AttendancePageData, PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
+import { attendanceRequest } from './attendance-client';
+import { NfcTag, PrintSign } from './DoorCode';
+import { EditStaffDialog } from './EditStaffDialog';
+import { HoursEditor } from './HoursEditor';
+import { PeopleForm, usePeopleForm } from './PeopleForm';
+import { PlacePicker } from './PlaceCard';
+import { NumberList } from './SendNumber';
+import { GraceChoice } from './SettingsTab';
+import { SaveNote, StaffCode, useSave } from './setup-kit';
+import { setupCopy } from './setup-copy';
+import { draftHours, sameHours, weekDraft } from './setup-text';
+import { PrintSlipsButton } from './StaffSlips';
+
+const USUAL_GRACE = 5;
+
+/**
+ * From nothing to a sign on the door: hours, people, door. Each step is
+ * saved when the next one opens; all three stay mounted, so going back finds
+ * everything as it was typed.
+ */
+export default function SetupWizard({ locale, data, onFinished }: { locale: PanelLocale; data: AttendancePageData; onFinished: () => void }) {
+  const t = setupCopy(locale);
+  const w = t.wizard;
+  // The page behind the wizard has to know what is saved by the time it closes.
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const { state, run } = useSave(locale);
+  const [settings, setSettings] = useState<PanelSettings | null>(data.settings);
+  const [week, setWeek] = useState(() => weekDraft(data.settings?.hours ?? weekHoursJson(DEFAULT_WEEK_HOURS)));
+  const [grace, setGrace] = useState(data.settings?.graceMinutes ?? USUAL_GRACE);
+  const people = usePeopleForm(locale, data.restaurantId);
+  const [added, setAdded] = useState<PanelStaff[]>([]);
+  const [editing, setEditing] = useState<PanelStaff | null>(null);
+  // Leaving while the phone still saves the door would open a page that asks for it again.
+  const [placing, setPlacing] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const headings = useRef<(HTMLHeadingElement | null)[]>([]);
+
+  const go = (to: number) => {
+    setStep(to);
+    // The next step starts at its heading, for the eye and for a screen reader.
+    window.requestAnimationFrame(() => {
+      headings.current[to]?.focus({ preventScroll: true });
+      root.current?.scrollIntoView({ block: 'start' });
+    });
+  };
+
+  const hours = draftHours(week);
+  const saveHours = async () => {
+    if (!hours) return;
+    if (settings && sameHours(hours, settings.hours) && grace === settings.graceMinutes) return go(1);
+    const answer = await run('hours', () =>
+      attendanceRequest<{ settings: PanelSettings }>(data.restaurantId, 'settings', { method: 'PUT', body: { hours, graceMinutes: grace } }),
+    );
+    if (!answer) return;
+    setSettings(answer.settings);
+    router.refresh();
+    go(1);
+  };
+  const savePeople = async () => {
+    if (people.dirty) {
+      const staff = await people.submit();
+      if (!staff) return;
+      setAdded((all) => [...all, ...staff]);
+      router.refresh();
+    }
+    go(2);
+  };
+  // The page that opens must already know the people and the place: until the
+  // refreshed data is here it would ask for both again.
+  const [finishing, setFinishing] = useState(false);
+  const fresh = data.settings !== null && data.staffCount >= added.length && (!settings?.place || data.settings.place !== null);
+  const close = useRef(onFinished);
+  close.current = onFinished;
+  useEffect(() => {
+    if (!finishing) return;
+    const done = () => {
+      // Read from its top; on a computer a column scrolls, on a phone the window.
+      for (let box: Element | null = root.current; box; box = box.parentElement) box.scrollTop = 0;
+      close.current();
+    };
+    if (fresh) return done();
+    const timer = window.setTimeout(done, 6_000);
+    return () => window.clearTimeout(timer);
+  }, [finishing, fresh]);
+  const finish = () => {
+    setFinishing(true);
+    if (!fresh) router.refresh();
+  };
+
+  const busy = state.busy !== null || people.busy || placing || finishing;
+  const next = [saveHours, savePeople, finish][step];
+
+  return (
+    <div ref={root} className="scroll-mt-20 lg:scroll-mt-4 space-y-5">
+      <WizardSteps steps={w.steps.map((label) => ({ label }))} current={step} canSelect={(index) => index < step && !busy} onSelect={go} ariaLabel={w.label} locale={locale} />
+
+      <div hidden={step !== 0}>
+        <WizardPanel title={w.hoursTitle} description={w.hoursLead} headingId="setup-hours" headingRef={(el) => void (headings.current[0] = el)}>
+          <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+            <HoursEditor locale={locale} value={week} onChange={setWeek} />
+            <GraceChoice locale={locale} value={grace} onChange={setGrace} className="max-lg:mt-5 max-lg:border-t max-lg:border-pn-line max-lg:pt-5 lg:pt-3" />
+          </div>
+        </WizardPanel>
+      </div>
+
+      <div hidden={step !== 1}>
+        <WizardPanel title={w.peopleTitle} description={w.peopleLead} headingId="setup-people" headingRef={(el) => void (headings.current[1] = el)}>
+          {added.length > 0 && (
+            <div className="mb-5 border-b border-pn-line pb-4">
+              <p className="text-[14px] font-medium text-pn-ink">{t.people.added(added.length)}</p>
+              <ul className="pn-list mt-1">
+                {added.map((person) => (
+                  <li key={person.id} className="flex items-center gap-3 py-1.5">
+                    <span className="min-w-0 flex-1 truncate text-[14px] text-pn-ink">
+                      {person.name}
+                      {person.title && <span className="text-[#737373]">, {person.title}</span>}
+                    </span>
+                    <StaffCode code={person.code} className="text-[16px]" />
+                    <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.editPerson(person.name)} onClick={() => setEditing(person)}>
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <PeopleForm locale={locale} {...people.form} />
+        </WizardPanel>
+      </div>
+
+      {settings && (
+        <div hidden={step !== 2}>
+          <div className="grid gap-2.5 lg:grid-cols-2 lg:items-start">
+            <WizardPanel title={w.signTitle} headingId="setup-sign" headingRef={(el) => void (headings.current[2] = el)}>
+              <PrintSign locale={locale} data={data} settings={settings}>
+                <p>{t.door.fixed}</p>
+              </PrintSign>
+              <div className="mt-5 border-t border-pn-line pt-5">
+                <NfcTag locale={locale} url={settings.nfcUrl} />
+              </div>
+            </WizardPanel>
+            <div className="grid gap-2.5">
+              <WizardPanel title={w.placeTitle} description={w.placeLead} headingId="setup-place">
+                <PlacePicker
+                  locale={locale}
+                  restaurantId={data.restaurantId}
+                  place={settings.place}
+                  onBusy={setPlacing}
+                  onSaved={(place) => {
+                    setSettings((now) => now && { ...now, place, geoCheck: true });
+                    router.refresh();
+                  }}
+                />
+              </WizardPanel>
+              {added.length > 0 && (
+                <WizardPanel title={w.numbersTitle} description={w.numbersLead} headingId="setup-numbers">
+                  <NumberList people={added} businessName={data.restaurantName} locale={locale} />
+                  <PrintSlipsButton people={added} businessName={data.restaurantName} locale={locale} className="bz-btn mt-3 inline-flex items-center justify-center max-sm:w-full" />
+                </WizardPanel>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <WizardFooter
+        top={
+          (state.failed.hours || (people.error && step === 1)) && (
+            <>
+              {state.failed.hours && <SaveNote state={state} keys={['hours']} locale={locale} />}
+              {people.error && step === 1 && (
+                <p role="alert" className="text-[13px] text-[#D92D20]">
+                  {people.error}
+                </p>
+              )}
+            </>
+          )
+        }
+      >
+        {step > 0 && (
+          <button type="button" className={WIZARD_BACK_CLASS} disabled={busy} onClick={() => go(step - 1)}>
+            {t.back}
+          </button>
+        )}
+        <span className="hidden flex-1 px-2 text-[13px] text-[#737373] sm:block">{w.later[step]}</span>
+        <button type="button" className={WIZARD_NEXT_CLASS} disabled={busy || (step === 0 && !hours)} onClick={() => void next()}>
+          {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+          {step === 2 ? w.finish : t.next}
+        </button>
+      </WizardFooter>
+
+      {editing && settings && (
+        <EditStaffDialog
+          locale={locale}
+          restaurantId={data.restaurantId}
+          person={editing}
+          businessHours={settings.hours}
+          today={data.currentDay}
+          onSaved={(person) => setAdded((all) => all.map((other) => (other.id === person.id ? person : other)))}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </div>
+  );
+}

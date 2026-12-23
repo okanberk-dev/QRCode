@@ -93,6 +93,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body:
             'Geri bildirim gelen haftalarda her pazartesi geçen haftanın özetini e-postayla alırsınız. Son 7 günün ortalama puanı, ondan önceki üç haftanın ortalamasından en az 0,5 yıldız düşükse (her iki dönemde en az 5 geri bildirimle) ayrıca uyarı e-postası gelir.',
         },
+        {
+          title: 'Vardiyalar için mesai takibi',
+          body:
+            'Kat hizmetleri, mutfak ve ön büro personel girişindeki QR kodu okutup girer ve çıkar. Kişiye özel çalışma saatleri ve gece vardiyaları desteklenir; geç kalanlar haftalık raporda görünür.',
+        },
       ],
     },
     platforms: {
@@ -239,6 +244,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           title: 'Weekly summary and rating-drop alert',
           body:
             'In weeks with feedback, you receive a summary of the past week by e-mail every Monday. If the last 7 days’ average rating is at least 0.5 stars below the average of the three weeks before (with at least 5 pieces of feedback in each period), you also get an alert e-mail.',
+        },
+        {
+          title: 'Staff hours for every shift',
+          body:
+            'Housekeeping, the kitchen and the front desk scan the QR code at the staff entrance to check in and out. Personal working hours and night shifts are supported, and late arrivals are in the weekly report.',
         },
       ],
     },

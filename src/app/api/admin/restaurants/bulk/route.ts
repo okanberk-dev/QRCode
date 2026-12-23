@@ -15,6 +15,7 @@ import {
 } from '@/lib/restaurant-features';
 import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
+import { noteDoorChange } from '@/lib/attendance-pauses';
 
 /**
  * POST /api/admin/restaurants/bulk — superadmin only toplu işletme aksiyonu.
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
       select: { slug: true },
     });
     for (const r of slugs) revalidatePublicMenu(r.slug);
+    await noteDoorChange({ id: { in: ids } });
     await writeAdminAuditLog({
       actorId: actor.id,
       actorSource: 'admin',
@@ -175,6 +177,7 @@ export async function POST(req: NextRequest) {
   if (feature === 'menuEnabled' || feature === 'menuPublished') {
     for (const r of beforeRows) revalidatePublicMenu(r.slug);
   }
+  if (feature === 'attendanceEnabled') await noteDoorChange({ id: { in: ids } });
 
   await writeAdminAuditLog({
     actorId: actor.id,

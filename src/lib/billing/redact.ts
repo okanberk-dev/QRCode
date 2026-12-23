@@ -3,8 +3,8 @@ import { Sensitive } from './sensitive';
 /**
  * Redaction for logs and Sentry (CLAUDE.md §44, billing spec §14).
  *
- * Pure and edge-safe (no Node or Sentry import), so both Sentry configs can
- * use it. Three layers:
+ * Pure and edge-safe (no Node or Sentry import), so all three Sentry
+ * configs (server, edge, browser) can use it. Three layers:
  *  - key-based: values under a sensitive key (normalised: lower-case, "_" and
  *    "-" removed) become "[redacted]";
  *  - value-based: PAN-like digit runs, long base64 runs and (in billing

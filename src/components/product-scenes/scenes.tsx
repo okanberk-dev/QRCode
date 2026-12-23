@@ -1245,3 +1245,138 @@ export function PhoneAlertScene({ tr, sample }: SceneProps & { sample?: SceneSam
     </>
   );
 }
+
+/* ─── 15 · Staff hours ──────────────────────────────────────────────────── */
+
+export function StaffHoursScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
+  const biz = sampleCopy(sample, tr);
+  const days = tr ? ['Pzt', 'Sal', 'Çar', 'Per'] : ['Mon', 'Tue', 'Wed', 'Thu'];
+  const done = [
+    ['08:57', '18:03'],
+    ['09:01', '18:06'],
+  ];
+  // The day line runs from 08:00 to 20:00; the bars end at 13:00 ("now").
+  const at = (hour: number) => `${((hour - 8) / 12) * 100}%`;
+  const span = (from: number, to: number): CSSProperties => ({ left: at(from), width: `${((to - from) / 12) * 100}%` });
+  const now = 13;
+  const lanes = [
+    {
+      id: 'a',
+      name: 'Ayşe Y.',
+      plan: [9, 18],
+      from: 9 + 2 / 60,
+      before: tr ? 'Bekleniyor' : 'Expected',
+      after: tr ? '09:02’de geldi' : 'In at 09:02',
+    },
+    {
+      id: 'b',
+      name: 'Mehmet K.',
+      plan: [9, 18],
+      from: 9 + 25 / 60,
+      before: tr ? 'Bekleniyor' : 'Expected',
+      after: tr ? '09:25’te geldi, ' : 'In at 09:25, ',
+      late: tr ? '25 dk geç' : '25 min late',
+    },
+    {
+      id: 'c',
+      name: 'Elif T.',
+      plan: [12, 20],
+      from: 11 + 56 / 60,
+      before: tr ? '12:00’de bekleniyor' : 'Expected at 12:00',
+      after: tr ? '11:56’da geldi' : 'In at 11:56',
+    },
+  ];
+  return (
+    <>
+      <Phone>
+        <div className="bf-screen bf-sh__phone">
+          <span className="bf-sh__biz">{biz.name}</span>
+          <span className="bf-sh__clock">09:02</span>
+          <span className="bf-sh__date">
+            {tr ? '23 Aralık Çarşamba' : 'Wednesday, 23 December'}
+            <br />
+            {tr ? 'Mesai 09:00 – 18:00' : 'Shift 09:00 – 18:00'}
+          </span>
+          <div className="bf-sh__card">
+            <i className="bf-sh__hole" />
+            <b className="bf-sh__name">Ayşe Y.</b>
+            <div className="bf-sh__row bf-sh__row--head">
+              <span />
+              <span>{tr ? 'Giriş' : 'In'}</span>
+              <span>{tr ? 'Çıkış' : 'Out'}</span>
+            </div>
+            {days.map((day, i) => (
+              <div key={day} className={`bf-sh__row${i === 2 ? ' bf-sh__row--today' : i > 2 ? ' bf-sh__row--ahead' : ''}`}>
+                <span>{day}</span>
+                {i === 2 ? (
+                  <>
+                    <span className="bf-swap">
+                      <i className="bf-sh__slot bf-a" />
+                      <em className="bf-sh__stamp bf-a">09:02</em>
+                    </span>
+                    <i className="bf-sh__line" />
+                  </>
+                ) : (
+                  <>
+                    <em>{done[i]?.[0]}</em>
+                    <em>{done[i]?.[1]}</em>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="bf-swap bf-sh__action">
+            <span className="bf-btn bf-btn--lime bf-sh__in bf-a">{tr ? 'Giriş yap' : 'Check in'}</span>
+            <span className="bf-btn bf-btn--lime bf-sh__check bf-a">{tr ? 'Konum doğrulanıyor…' : 'Checking your location…'}</span>
+            <span className="bf-btn bf-btn--lime bf-sh__done bf-a">{tr ? 'Girişiniz kaydedildi' : 'You are checked in'}</span>
+            <i className="bf-sh__tap bf-a" />
+          </div>
+        </div>
+      </Phone>
+
+      <div className="bf-panel bf-sh__panel">
+        <div className="bf-panel__head">
+          <span className="bf-panel__title">{tr ? 'Bugün' : 'Today'}</span>
+        </div>
+        <p className="bf-sh__count">
+          <b className="bf-swap">
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n} className={`bf-sh__n bf-sh__n${n} bf-a`}>
+                {n}
+              </span>
+            ))}
+          </b>
+          {tr ? 'kişi içeride' : 'inside now'}
+        </p>
+        <div className="bf-sh__axis">
+          {[8, 10, 12, 14, 16, 18, 20].map((h) => (
+            <span key={h} style={{ left: at(h) }}>
+              {String(h).padStart(2, '0')}
+            </span>
+          ))}
+        </div>
+        {lanes.map((lane) => (
+          <div key={lane.id} className="bf-sh__lane">
+            <div className="bf-sh__who">
+              <b>{lane.name}</b>
+              <span className="bf-swap">
+                <span className={`bf-sh__before bf-sh__before--${lane.id} bf-a`}>{lane.before}</span>
+                <span className={`bf-sh__after bf-sh__after--${lane.id} bf-a`}>
+                  {lane.after}
+                  {lane.late ? <em>{lane.late}</em> : null}
+                </span>
+              </span>
+            </div>
+            <div className="bf-sh__track">
+              <i className="bf-sh__plan" style={span(lane.plan[0], lane.plan[1])} />
+              {lane.late ? <i className="bf-sh__gap bf-a" style={span(lane.plan[0], lane.from)} /> : null}
+              <i className={`bf-sh__bar bf-sh__bar--${lane.id} bf-a`} style={span(lane.from, now)} />
+              <i className="bf-sh__now bf-a" style={{ left: at(now) }} />
+              <i className={`bf-sh__cap bf-sh__cap--${lane.id} bf-a`} style={{ left: at(now) }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

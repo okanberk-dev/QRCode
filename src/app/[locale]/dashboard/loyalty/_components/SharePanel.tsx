@@ -8,7 +8,7 @@ import { Check, Copy, Download, ExternalLink, Nfc, Printer } from 'lucide-react'
 import { AlertBanner } from '@/components/ui';
 import { activeRewards, earnRuleLine, loyaltyJoinPath, rewardRuleLine } from '@/lib/loyalty';
 import type { ProgramDto } from './loyalty-client';
-import NfcDialog from './NfcDialog';
+import NfcDialog from '@/components/panel/nfc/NfcDialog';
 import { webNfcSupported } from '@/lib/web-nfc';
 
 function esc(s: string): string {

@@ -67,12 +67,12 @@ export default async function RegisterPage({
   // Google review replies are not listed: they depend on Google's access approval.
   const included = isTr
     ? [
-        'Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı 14 gün boyunca açık',
+        'Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı ve mesai takibi 14 gün boyunca açık',
         ...TRIAL_FACTS.tr.slice(1),
         'Deneme bitince ücretsiz Genel pakette devam edersiniz; modülleri tek tek eklersiniz',
       ]
     : [
-        'Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are on for 14 days',
+        'Pulse AI, AI analytics, the digital menu, surveys, the loyalty card and staff hours are on for 14 days',
         ...TRIAL_FACTS.en.slice(1),
         'After the trial you continue on the free General plan and add modules one by one',
       ];

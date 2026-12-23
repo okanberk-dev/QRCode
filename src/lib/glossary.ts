@@ -1,5 +1,6 @@
 /**
- * Glossary of review management and QR feedback terms (/{locale}/glossary).
+ * Glossary of review management, QR feedback and staff hours terms
+ * (/{locale}/glossary).
  *
  * One list feeds the visible page, its DefinedTermSet JSON-LD and
  * /llms-full.txt. Rules:
@@ -412,6 +413,41 @@ export const GLOSSARY: readonly GlossaryGroup[] = [
             'A list for checking work such as opening, cleaning or hygiene item by item. Each item gets a yes or no, a score or a photo; because results are saved, branches and dates can be compared.',
         },
         link: { path: '/features/audit-center', tr: 'Denetim Merkezi', en: 'Audit center' },
+      },
+    ],
+  },
+  {
+    id: 'staff',
+    tr: 'Personel ve çalışma süresi',
+    en: 'Staff and working time',
+    terms: [
+      {
+        id: 'time-and-attendance',
+        tr: {
+          term: 'Personel devam kontrol (PDKS)',
+          definition:
+            'Çalışanların işe giriş ve çıkış saatlerini kaydeden düzendir; adı personel devam kontrol sisteminin kısaltmasıdır. Kart, parmak izi, QR kod ya da NFC etiketiyle yapılabilir. KVKK’ya göre parmak izi ve yüz gibi biyometrik veriler özel niteliktedir; aynı iş bunlar olmadan yapılabiliyorsa o yol seçilmelidir.',
+        },
+        en: {
+          term: 'Time and attendance (PDKS)',
+          definition:
+            'A way of recording when employees arrive at work and leave; in Türkiye it is known by the abbreviation PDKS. It can use cards, fingerprints, QR codes or NFC tags. Under Turkish data protection law, fingerprints and faces are sensitive biometric data, so a method that works without them should be preferred.',
+        },
+        link: { path: '/features/attendance', tr: 'QR kodla mesai takibi', en: 'Staff hours with a QR code' },
+      },
+      {
+        id: 'timesheet',
+        tr: {
+          term: 'Puantaj',
+          definition:
+            'Her çalışanın bir dönemde hangi gün kaç saat çalıştığını, hangi günler izinli ya da raporlu olduğunu gösteren çizelgedir. Bordro bu çizelgeye bakılarak hazırlanır. Giriş çıkış kaydı puantajın kaynağıdır; ücret ve fazla çalışma hesabı ayrı bir iştir.',
+        },
+        en: {
+          term: 'Timesheet',
+          definition:
+            'A table that shows how many hours each employee worked on each day of a period, and which days were days off or sick leave. Payroll is prepared from it. Records of arrivals and departures feed the timesheet; working out pay and overtime is a separate job.',
+        },
+        link: { path: '/help/staff-hours-report', tr: 'Mesai raporu nasıl okunur?', en: 'How to read the staff hours report' },
       },
     ],
   },

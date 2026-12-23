@@ -6,6 +6,7 @@ import { expireLapsedPaynkolayPeriods } from '@/lib/billing/paynkolay-billing';
 import { moveLapsedOwnersToFree } from '@/lib/free-tier-server';
 import { runPlanEndingReminders } from '@/lib/plan-ending-reminders';
 import { applyModulesAfterPaidTrials } from '@/lib/plan-modules';
+import { isCatchUpDay, runAttendanceWeekly } from '@/lib/attendance-weekly';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -18,6 +19,7 @@ export const maxDuration = 300;
 //      (lifetime), upgrade_suggestion (30-day cooldown); idempotent through
 //      LifecycleEmailLog
 //   2. trial reminders — 3 days and 1 day before the trial ends
+// On Tuesdays also the weekly staff hours mails Monday's run did not get out.
 // The trial reminders used to be a separate cron an hour later.
 //
 // Each job is isolated: if one throws, the other still runs and the error is
@@ -74,11 +76,19 @@ async function handleCron(req: NextRequest) {
     return null;
   });
 
-  const steps = 6;
-  if (errors.length === steps) {
+  const attendance = isCatchUpDay(new Date())
+    ? await runAttendanceWeekly({ deadline: Date.now() + 60_000 }).catch((err) => {
+        console.error('[lifecycle-emails cron] staff hours mails failed', { code: err instanceof Error ? err.name : 'unknown' });
+        errors.push('attendance_weekly');
+        return null;
+      })
+    : null;
+
+  // Everything that runs every day has failed.
+  if (errors.filter((step) => step !== 'attendance_weekly').length === 6) {
     return NextResponse.json({ error: 'cron_failed', failed: errors }, { status: 500 });
   }
-  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, planEnding, lapsedCardPeriods, freePlan, paidTrialModules, failed: errors });
+  return NextResponse.json({ ok: errors.length === 0, lifecycle, trialReminders, planEnding, lapsedCardPeriods, freePlan, paidTrialModules, attendance, failed: errors });
 }
 
 export const GET = withCronGuard('/api/cron/lifecycle-emails', handleCron);

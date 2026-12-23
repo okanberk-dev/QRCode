@@ -9,6 +9,8 @@ import { isExternalPlatformField, isExternalReviewProvider } from '@/lib/restaur
 import { normalizeGoogleReviewInput } from '@/lib/restaurant-google-input';
 import { writePanelAuditLog } from '@/lib/audit-log';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
+import { forgetAttendanceInLog } from '@/lib/attendance-log';
+import { noteDoorChange } from '@/lib/attendance-pauses';
 import { withServerTiming } from '@/lib/server-timing';
 
 // Field → provider mapping shared with /api/restaurants POST. Keeps the
@@ -751,6 +753,7 @@ export async function PUT(
     // URL changed (pause/resume, slug rename — old slug must 404 promptly).
     if (isActive !== undefined && isActive !== currentRest.isActive) {
       revalidatePublicMenu(restaurant.slug);
+      await noteDoorChange({ id });
     }
     if (slug !== undefined && slug !== currentRest.slug) {
       revalidatePublicMenu(currentRest.slug);
@@ -858,6 +861,10 @@ export async function DELETE(
     // The public menu page is ISR-cached for an hour; drop it now so a
     // deleted business stops being served.
     revalidatePublicMenu(currentRest.slug);
+    // Staff hours went with the business: their names and times leave the activity log too.
+    await forgetAttendanceInLog([id]).catch((err) =>
+      console.error('[restaurants:delete] staff not removed from the activity log', { restaurantId: id, error: (err as Error).name }),
+    );
 
     // Append-only audit log (CLAUDE.md §37.2 C — destructive action audit
     // zorunluluğu). Try/catch ile sarılı: AdminAuditLog tablosu drift /

@@ -152,8 +152,8 @@ export function AccountDangerZone({
               </p>
               <p className="mt-1 max-w-[520px] text-[13px] leading-[1.55] text-[#525252]">
                 {isTr
-                  ? "Hesabınızı silmek tüm işletme, yorum, QR, abonelik ve oturum geçmişini kalıcı olarak kaldırır. Yasal zorunluluk gereği mali kayıtlar anonimleştirilerek 10 yıl saklanır. Silme işlemi 30 günlük bekleme süresinin sonunda yapılır; bu süre içinde istediğiniz an vazgeçebilirsiniz."
-                  : "Deleting your account permanently removes all businesses, reviews, QR codes, subscription and session history. Financial records are kept anonymised for 10 years as required by law. The deletion runs at the end of a 30-day waiting period; you can cancel at any time before then."}
+                  ? "Hesabınızı silmek bütün işletmeleri, yorumları, QR kodlarını, personelin mesai kayıtlarını, abonelik ve oturum geçmişini kalıcı olarak kaldırır. Saklamanız gerekenleri önce “Verilerimi indir” düğmesiyle alın. Yasal zorunluluk gereği mali kayıtlar anonimleştirilerek 10 yıl saklanır. Silme işlemi 30 günlük bekleme süresinin sonunda yapılır; bu süre içinde istediğiniz an vazgeçebilirsiniz."
+                  : "Deleting your account permanently removes all businesses, reviews, QR codes, staff hours, subscription and session history. Download what you have to keep with “Export my data” first. Financial records are kept anonymised for 10 years as required by law. The deletion runs at the end of a 30-day waiting period; you can cancel at any time before then."}
               </p>
             </div>
           </div>

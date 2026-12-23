@@ -83,7 +83,7 @@ node scripts/cron.mjs <YOL>
 
 | Görev | Yol | Zaman (UTC) |
 |---|---|---|
-| weekly-digest | `/api/cron/weekly-digest` | `0 9 * * 1` |
+| weekly-digest (ardından haftalık mesai raporu) | `/api/cron/weekly-digest` | `0 9 * * 1` |
 | anonymize-ips | `/api/cron/anonymize-ips` | `0 3 * * 0` |
 | monthly-newsletter | `/api/cron/monthly-newsletter` | `0 12 1 * *` |
 | platform-link-retest | `/api/cron/platform-link-retest` | `0 4 * * *` |
@@ -98,6 +98,14 @@ node scripts/cron.mjs <YOL>
 | rating-drop-alert | `/api/cron/rating-drop-alert` | `0 11 * * 1` |
 | billing-renewals | `/api/cron/billing-renewals` | `25 * * * *` (saatlik) |
 | google-reviews-refresh | `/api/cron/google-reviews-refresh` | `*/15 * * * *` |
+
+`weekly-digest` biten haftanın mesai raporlarını da gönderir (CLAUDE.md §68). O gün gönderilemeyen ya da süresi yetmeyen
+raporlar salı günü `lifecycle-emails` ile gider; ayrı bir görev gerekmez. Beklemeden göndermek için aşağıdaki komutu
+çalıştırın (yol tırnak içinde: `?` kabukta özel karakterdir). Bir işletmeye aynı hafta için ikinci e-posta gitmez.
+
+```sh
+node scripts/cron.mjs '/api/cron/weekly-digest?only=attendance'
+```
 
 `google-reviews-refresh` (zaman aşımı 330 sn): Google yorum widget'ının merkezi yenileme kuyruğu (CLAUDE.md §53). Her
 çalışmada önce yarım kalan toplu Google yanıt işlerini sürdürür (CLAUDE.md §54), sonra sırası gelen en çok 20 işletmenin

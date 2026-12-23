@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BadgeCheck, ClipboardList, Gift, Plug, Sparkles, TrendingUp, UtensilsCrossed } from 'lucide-react';
+import { BadgeCheck, ClipboardList, Clock, Gift, Plug, Sparkles, TrendingUp, UtensilsCrossed } from 'lucide-react';
 import type { BadgeKind } from '@/components/ui';
 import type { ModuleOverviewRow, ModuleRowStatus } from '@/lib/module-overview';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -24,6 +24,8 @@ export function moduleIcon(key: PlanModuleKey, size = 18): ReactNode {
       return <Gift {...props} />;
     case 'externalPlatforms':
       return <Plug {...props} />;
+    case 'attendance':
+      return <Clock {...props} />;
   }
 }
 

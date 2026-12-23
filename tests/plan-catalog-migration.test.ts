@@ -111,8 +111,16 @@ test('migration sets contact_sales for every tier', () => {
 });
 
 test('module_addons seed matches MODULE_ADDON_CATALOG', () => {
-  const seed = readFileSync(join(MIGRATIONS, '20261209090000_module_addons', 'migration.sql'), 'utf8');
-  assert.ok(/ON CONFLICT \("key"\) DO NOTHING/.test(seed), 'seed must not overwrite edited prices');
+  // The first seed and every later one that adds a module.
+  const seed = readdirSync(MIGRATIONS)
+    .filter((dir) => dir >= '20261209090000' && existsSync(join(MIGRATIONS, dir, 'migration.sql')))
+    .map((dir) => readFileSync(join(MIGRATIONS, dir, 'migration.sql'), 'utf8'))
+    .flatMap((sql) => sql.match(/INSERT INTO "module_addons"[\s\S]*?;/g) ?? [])
+    .map((insert) => {
+      assert.ok(/ON CONFLICT \("key"\) DO NOTHING/.test(insert), 'seed must not overwrite edited prices');
+      return insert;
+    })
+    .join('\n');
   for (const row of MODULE_ADDON_CATALOG) {
     const n = (v: number | null) => (v == null ? 'NULL' : String(v));
     const line = `(${sqlString(row.key)}, ${n(row.priceTry)}, ${n(row.priceUsd)}, ${row.isActive ? 'TRUE' : 'FALSE'}, ${row.sortOrder})`;

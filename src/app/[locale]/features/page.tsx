@@ -28,12 +28,12 @@ const META = {
   tr: {
     title: 'Özellikler: QR geri bildirim, Pulse AI ve analitik',
     description:
-      'QR geri bildirim gelen kutusu, Pulse AI yanıt taslakları, analitik, QR Menü, anketler ve Denetim Merkezi; 10 yorum platformunun bağlantısı tek panelde.',
+      'QR geri bildirim gelen kutusu, Pulse AI taslakları, analitik, QR Menü, sadakat kartı, anketler ve mesai takibi; 10 yorum platformunun bağlantısı tek panelde.',
   },
   en: {
     title: 'Features: QR feedback, Pulse AI and analytics',
     description:
-      'A QR feedback inbox, Pulse AI reply drafts, analytics, QR Menu, surveys and the Audit Center, with links to 10 review platforms managed in one panel.',
+      'A QR feedback inbox, Pulse AI reply drafts, analytics, QR Menu, loyalty card, surveys and staff hours, with links to 10 review platforms in one panel.',
   },
 } as const;
 
@@ -58,7 +58,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
       breadcrumb: 'Özellikler',
       primary: 'Ücretsiz deneyin',
       title: 'QR geri bildirim ve yorum yönetimi özellikleri',
-      lead: 'QR kodla gelen geri bildirimleri toplayın, yanıtlayın ve ölçün; menünüzü, anketlerinizi ve denetimlerinizi de aynı panelden yönetin.',
+      lead: 'QR kodla gelen geri bildirimleri toplayın, yanıtlayın ve ölçün; menünüzü, anketlerinizi ve ekibinizin mesaisini de aynı panelden yönetin.',
       secondary: { href: `${base}/how-it-works`, label: 'Nasıl çalıştığını görün' },
       listName: 'Buaze özellikleri',
       feedback: {
@@ -66,8 +66,8 @@ function getCopy(locale: FeatureLocale): HubCopy {
         lead: 'Müşteri QR kodunuzu okutup puan verir. Her müşteri herkese açık yorum bağlantısını görür; belirlediğiniz eşiğin altındaki puanlarda önce size yazabilir.',
       },
       tools: {
-        title: 'Menü, anket ve denetim araçları',
-        lead: 'QR Menü, Anketler ve Denetim Merkezi aynı hesapta çalışır; ücretsiz QR kod oluşturucuyu ise hesap açmadan kullanabilirsiniz.',
+        title: 'Menü, sadakat, anket ve ekip araçları',
+        lead: 'QR Menü, Sadakat kartı, Anketler, Mesai takibi ve Denetim Merkezi aynı hesapta çalışır; ücretsiz QR kod oluşturucu ile Google profil analizini ise hesap açmadan kullanabilirsiniz.',
       },
       freeBadge: 'Hesap açmadan kullanılır',
       faq: {
@@ -75,7 +75,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
         items: [
           {
             q: 'Ücretsiz denemede hangi özellikleri kullanabilirim?',
-            a: '14 günlük denemede yorum yönetimi, Pulse AI, analitik, QR Menü, Anketler ve sadakat kartı açıktır; kredi kartı istenmez. Google yorumlarına panelden yanıt vermek ise Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
+            a: '14 günlük denemede yorum yönetimi, Pulse AI, analitik, QR Menü, Anketler, sadakat kartı ve mesai takibi açıktır; kredi kartı istenmez. Google yorumlarına panelden yanıt vermek ise Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
           },
           {
             q: 'Panelde hangi yorumları görürüm?',
@@ -100,7 +100,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
     breadcrumb: 'Features',
     primary: 'Start free trial',
     title: 'QR feedback and review management features',
-    lead: 'Collect, answer and measure the feedback that comes in through your QR codes, and run your menu, surveys and audits from the same panel.',
+    lead: 'Collect, answer and measure the feedback that comes in through your QR codes, and run your menu, surveys and staff hours from the same panel.',
     secondary: { href: `${base}/how-it-works`, label: 'See how it works' },
     listName: 'Buaze features',
     feedback: {
@@ -108,8 +108,8 @@ function getCopy(locale: FeatureLocale): HubCopy {
       lead: 'The customer scans your QR code and gives a rating. Every customer sees the public review link; below your threshold they can write to you first.',
     },
     tools: {
-      title: 'Menu, survey and audit tools',
-      lead: 'QR Menu, Surveys and the Audit Center run in the same account; the free QR code generator works without one.',
+      title: 'Menu, loyalty, survey and team tools',
+      lead: 'QR Menu, the loyalty card, Surveys, staff hours and the Audit Center run in the same account; the free QR code generator and the Google profile check work without one.',
     },
     freeBadge: 'Works without an account',
     faq: {
@@ -117,7 +117,7 @@ function getCopy(locale: FeatureLocale): HubCopy {
       items: [
         {
           q: 'Which features can I use during the free trial?',
-          a: 'The 14-day trial includes review management, Pulse AI, analytics, QR Menu, Surveys and the loyalty card, and no credit card is required. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
+          a: 'The 14-day trial includes review management, Pulse AI, analytics, QR Menu, Surveys, the loyalty card and staff hours, and no credit card is required. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
         },
         {
           q: 'Which reviews do I see in the panel?',

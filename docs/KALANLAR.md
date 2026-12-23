@@ -2,7 +2,7 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-12-22
+Son güncelleme: 2026-12-23
 
 ## Site yenilemesi (2026-12-22, CLAUDE.md §62, §67, §38.309)
 
@@ -31,6 +31,14 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [x] **Alt sayfaların tek tek denetimi** (2026-11-30). TR + EN pazarlama sayfaları canlıda tarandı (taşma, konsol, görsel, H1, bağlantılar); analitik raporlar ve çok şubeli işletmeler sayfalarına yeni ürün ekranları, Google uyumu sayfasına akış ekranı (CLAUDE.md §38.290).
 - [x] **Ürünü anlatan yeni blog yazıları** (2026-11-30). Üç rehber TR + EN: yapay zekâ ile yorum yanıtı, çok şubeli işletmelerde yorum yönetimi, Google yorum linki (CLAUDE.md §38.289). Denetim kontrol listesi yazılmadı: Denetim Merkezi menüde yalnız verisi olan hesaplara görünüyor (§57).
 - [ ] Açık PR'lar: #748 ve #752 eski depo geçmişinde, kapatılabilir; #781 (Claude review workflow) Anthropic kredisi/anahtarı olmadan çalışmıyor — kullanıcı kararı.
+
+## Mesai takibi (2026-12-23, CLAUDE.md §68)
+
+- [ ] Gerçek telefonla dene: iPhone (Safari) ve Android'de kapıda okutma, konum izni, "yaklaşık konum" uyarısı; Android Chrome'da NFC etiketine yazma; afişi ve numara fişlerini kâğıda basma. Otomasyon tarayıcısında hepsi denendi, gerçek cihaz ve yazıcı denenmedi.
+- [ ] Personel aydınlatma metni ile Veri İşleyici Sözleşmesi'ne, gizlilik ve çerez politikasına eklenen cümleleri bir avukat okusun (özellikle raporlu günler: sağlık verisi).
+- [ ] Sadakat üyesi ve müşteri hesabı aydınlatma metinleri, bu verileri almayan servisleri de (yapay zekâ, analitik) alıcı olarak sayıyor. Yayındaki metin olduğu için dokunulmadı; değişiklik hukuki karar.
+- [ ] Çerez politikasında sadakat kartı çerezi (`bzc_<işletme>`, 400 gün) yazmıyor.
+- Önerilip yapılmayanlar: haftalık vardiya planı (kim hangi gün hangi saatte), fazla mesai özeti, geç kalma için anlık bildirim, mesai takibini tek başına satma (fiyat kararı ister).
 
 ## Owner paneli yenilemesi (2026-12-22, CLAUDE.md §38.310)
 

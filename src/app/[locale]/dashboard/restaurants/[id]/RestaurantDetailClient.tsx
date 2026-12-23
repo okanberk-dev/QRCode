@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import {
   BadgeCheck,
   ChevronRight,
+  Clock,
   ExternalLink,
   MessageSquare,
   Plug,
@@ -45,6 +46,8 @@ interface RestaurantSummary {
   feedbacks: number;
   menuItems: number;
   qrGenerations: number;
+  /** People on record in "Mesai takibi"; unknown when a team member opens the page. */
+  staff?: number;
   /** Review-link summary for the "Platform bağlantıları" row. */
   platformLinks: PlatformLinkSummary;
 }
@@ -211,6 +214,20 @@ export default function RestaurantDetailClient({ initialData }: RestaurantDetail
       icon: UtensilsCrossed,
       count: data.menuItems,
     },
+    // The menu opens staff hours for active businesses only; the kept records
+    // of a paused one are reached from here (CLAUDE.md §68).
+    ...(!data.isActive && data.staff
+      ? [
+          {
+            id: 'attendance',
+            label: isTr ? 'Mesai kayıtları' : 'Staff hours',
+            note: isTr ? 'Personelin giriş çıkışları, tablo olarak indirilebilir' : 'Times in and out, to read or download as a table',
+            href: `/${locale}/dashboard/attendance${scope}`,
+            icon: Clock,
+            count: data.staff,
+          },
+        ]
+      : []),
   ];
 
   return (

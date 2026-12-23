@@ -28,6 +28,8 @@ const COPY = {
     perMonth: '/ay',
     includedIn: (names: string) => `${names} paketinde dahil`,
     includedInMany: (names: string) => `${names} paketlerinde dahil`,
+    membership: 'Mesai takibi ücretli her üyeliğe dahildir: hangi modülü eklerseniz ekleyin, ek ücret ödemeden açılır.',
+    membershipLink: 'Mesai takibini inceleyin',
     notes: [
       'Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır.',
       '14 günlük ücretsiz denemede tüm ek modüller açıktır; deneme bitince yalnız eklediğiniz modüller için ödersiniz.',
@@ -41,6 +43,8 @@ const COPY = {
     perMonth: '/mo',
     includedIn: (names: string) => `Included in the ${names} plan`,
     includedInMany: (names: string) => `Included in the ${names} plans`,
+    membership: 'Staff hours are included in every paid membership: whichever module you add, they turn on at no extra cost.',
+    membershipLink: 'Explore staff hours',
     notes: [
       'A module you add turns on for every business in your account.',
       'Every add-on module is on during the 14-day free trial; after it you pay only for the modules you add.',
@@ -59,6 +63,7 @@ const MODULE_PAGE: Record<PlanModuleKey, { photo: SiteImageName; href: string }>
   loyalty: { photo: 'sadakat-karti', href: '/features/loyalty' },
   externalPlatforms: { photo: 'cok-platform', href: '/integrations' },
   googleReviews: { photo: 'google-profil', href: '/features/google-reviews' },
+  attendance: { photo: 'mesai-kapi', href: '/features/attendance' },
 };
 
 export default function ModuleAddonsTable({
@@ -125,6 +130,15 @@ export default function ModuleAddonsTable({
           className="rt-checklist rt-checklist--cols mt-14 max-w-[1120px] text-[var(--rt-ink-700)]"
           style={{ '--rt-col-min': '420px' } as React.CSSProperties}
         >
+          {/* Never sold on its own, so it has no card above. */}
+          <li>
+            <span>
+              {copy.membership}{' '}
+              <Link href={`/${locale}${MODULE_PAGE.attendance.href}`} className="rt-link">
+                {copy.membershipLink}
+              </Link>
+            </span>
+          </li>
           {copy.notes.map((note) => (
             <li key={note}>{note}</li>
           ))}

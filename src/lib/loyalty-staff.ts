@@ -16,6 +16,7 @@
 import { headers } from 'next/headers';
 import { NextRequest } from 'next/server';
 import { getPanelActorFromRequest } from '@/lib/auth';
+import { hasPanelCookie } from '@/lib/panel-cookie';
 import { prisma } from '@/lib/prisma';
 import { SITE_URL } from '@/lib/site';
 import {
@@ -36,11 +37,6 @@ export type CardViewMode = 'staff' | 'customer';
 export function pickCardView(opts: { staffAccess: boolean; viewParam?: string | null }): CardViewMode {
   if (opts.viewParam === 'customer') return 'customer';
   return opts.staffAccess ? 'staff' : 'customer';
-}
-
-/** True when the request carries a panel session cookie (cheap pre-check, no crypto). */
-export function hasPanelCookie(cookieHeader: string | null | undefined): boolean {
-  return /(?:^|;\s*)(?:user_token|admin_token)=[^;\s]/.test(cookieHeader ?? '');
 }
 
 export interface StaffCard {

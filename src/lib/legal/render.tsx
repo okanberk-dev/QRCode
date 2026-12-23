@@ -9,6 +9,7 @@ import { legalLinkHref } from './public-pages';
  *   ### H3 başlığı          → <h3 id="slug">  (hover anchor link)
  *   "- " bullet liste       → <ul><li>
  *   "1. " numbered liste    → <ol><li>
+ *   | a | b | + |---|---|   → <table>  (ilk satır başlık)
  *   `**bold**` inline       → <strong>
  *   `'inline-term'`         → <code>          (tek-tırnak içine alınmış teknik terim)
  *   `[metin](/yol)`         → <a href="/{locale}/yol">  (yalnız site içi yol)
@@ -70,6 +71,17 @@ function renderInline(text: string, baseKey: string, locale: 'tr' | 'en'): React
     out.push(text.slice(lastIdx));
   }
   return out;
+}
+
+const TABLE_RULE = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
+
+/** A row of cells followed by the |---|---| line: a table starts here. */
+function startsTable(lines: string[], i: number): boolean {
+  return lines[i].startsWith('|') && TABLE_RULE.test(lines[i + 1] ?? '');
+}
+
+function tableCells(line: string): string[] {
+  return line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 }
 
 function slugify(input: string): string {
@@ -202,6 +214,42 @@ export function renderLegalContentWithToc(
       continue;
     }
 
+    if (startsTable(lines, i)) {
+      const head = tableCells(line);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].startsWith('|')) {
+        rows.push(tableCells(lines[i]));
+        i++;
+      }
+      const id = `table-${key++}`;
+      blocks.push(
+        <div key={id} className="legal-table">
+          <table>
+            <thead>
+              <tr>
+                {head.map((cell, c) => (
+                  <th key={c} scope="col">
+                    {renderInline(cell, `${id}-h-${c}`, locale)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) => (
+                    <td key={c}>{renderInline(cell, `${id}-${r}-${c}`, locale)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+
     // Paragraph — boş olmayan ardışık satırları birleştir
     const paraLines: string[] = [line];
     i++;
@@ -211,7 +259,8 @@ export function renderLegalContentWithToc(
       !lines[i].startsWith('## ') &&
       !lines[i].startsWith('### ') &&
       !lines[i].startsWith('- ') &&
-      !/^\d+\.\s+/.test(lines[i])
+      !/^\d+\.\s+/.test(lines[i]) &&
+      !startsTable(lines, i)
     ) {
       paraLines.push(lines[i]);
       i++;

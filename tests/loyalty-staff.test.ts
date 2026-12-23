@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { hasPanelCookie, pickCardView, staffPanelHref } from '../src/lib/loyalty-staff';
+import { hasPanelCookie } from '../src/lib/panel-cookie';
+import { pickCardView, staffPanelHref } from '../src/lib/loyalty-staff';
 
 test('pickCardView: staff mode needs access, ?view=customer always wins', () => {
   assert.equal(pickCardView({ staffAccess: true }), 'staff');

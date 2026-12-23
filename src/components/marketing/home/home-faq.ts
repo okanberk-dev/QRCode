@@ -25,12 +25,12 @@ export const HOME_DEFINITION: Record<'tr' | 'en', HomeFaqItem & { more: string }
   tr: {
     q: 'Buaze nedir?',
     a: 'Buaze, işletmelerin QR kodla müşteri geri bildirimi ve Google yorumu toplamasını sağlayan bir yazılımdır. Müşteri masadaki ya da kasadaki kodu okutup puan verir; işletme bütün geri bildirimleri, uyarıları ve 10 yorum platformundaki bağlantılarını tek panelden yönetir.',
-    more: 'Restoran, kafe, otel, klinik, kuaför ve mağazalar kullanabilir. QR kod akışı, geri bildirim kutusu, uyarılar ve analitik ücretsiz Genel pakettedir; dijital menü, Pulse AI yanıt taslakları, anket ve sadakat kartı gibi modüller tek tek eklenir. Buaze yorum silmez, gizlemez ve yorum karşılığında ödül sunmaz.',
+    more: 'Restoran, kafe, otel, klinik, kuaför ve mağazalar kullanabilir. QR kod akışı, geri bildirim kutusu, uyarılar ve analitik ücretsiz Genel pakettedir; dijital menü, Pulse AI yanıt taslakları, anket ve sadakat kartı gibi modüller tek tek eklenir. Kapıdaki QR kodla personel giriş çıkışını tutan mesai takibi, ücretli her üyeliğe dahildir. Buaze yorum silmez, gizlemez ve yorum karşılığında ödül sunmaz.',
   },
   en: {
     q: 'What is Buaze?',
     a: 'Buaze is software that lets businesses collect customer feedback and Google reviews with QR codes. The customer scans the code on the table or at the counter and gives a rating; the business handles all feedback, alerts and its links on 10 review platforms from one panel.',
-    more: 'Restaurants, cafés, hotels, clinics, salons and shops can use it. The QR flow, the feedback inbox, alerts and analytics are in the free General plan; modules such as the digital menu, Pulse AI reply drafts, surveys and the loyalty card are added one by one. Buaze does not delete or hide reviews and offers no reward for them.',
+    more: 'Restaurants, cafés, hotels, clinics, salons and shops can use it. The QR flow, the feedback inbox, alerts and analytics are in the free General plan; modules such as the digital menu, Pulse AI reply drafts, surveys and the loyalty card are added one by one. Staff hours, where the team checks in and out with a QR code at the door, come with every paid membership. Buaze does not delete or hide reviews and offers no reward for them.',
   },
 };
 
@@ -58,7 +58,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Buaze ücretli mi, deneme süresi var mı?',
-      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez; deneme süresince Pulse AI, AI analitik, dijital menü, anketler ve sadakat kartı da açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Genel bir işletmeyi kapsar; yeni işletme eklemek aylık ücretlidir; dönem ortasında modülleri ya da işletme sayısını değiştirirseniz kalan günlerinizin değeri yeni döneme aktarılır. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Güncel fiyatlar fiyatlandırma sayfasındadır.',
+      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez; deneme süresince Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı ve mesai takibi de açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz; mesai takibi ücretli her üyeliğe dahildir. Genel bir işletmeyi kapsar; yeni işletme eklemek aylık ücretlidir; dönem ortasında modülleri ya da işletme sayısını değiştirirseniz kalan günlerinizin değeri yeni döneme aktarılır. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Güncel fiyatlar fiyatlandırma sayfasındadır.',
     },
   ],
   en: [
@@ -84,7 +84,7 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'How much does it cost, and is there a free trial?',
-      a: 'You can try Buaze free for 14 days, with no credit card at sign-up; Pulse AI, AI analytics, the digital menu, surveys and the loyalty card are switched on during the trial too. When the trial ends your account continues on the free General plan (your businesses stay open; Google links, the feedback inbox, alerts and analytics); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. General includes one business; adding a new one has a monthly price; if you change your modules or the number of businesses in the middle of a period, the value of your remaining days moves to the new period. Card payments are taken in Turkish lira and nothing is charged automatically; each payment opens one month or one year. Current prices are on the pricing page.',
+      a: 'You can try Buaze free for 14 days, with no credit card at sign-up; Pulse AI, AI analytics, the digital menu, surveys, the loyalty card and staff hours are switched on during the trial too. When the trial ends your account continues on the free General plan (your businesses stay open; Google links, the feedback inbox, alerts and analytics); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price; staff hours come with every paid membership. General includes one business; adding a new one has a monthly price; if you change your modules or the number of businesses in the middle of a period, the value of your remaining days moves to the new period. Card payments are taken in Turkish lira and nothing is charged automatically; each payment opens one month or one year. Current prices are on the pricing page.',
     },
   ],
 };

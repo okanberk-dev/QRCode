@@ -80,7 +80,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         steps: [
           {
             title: '14 gün tüm ek modüller açık',
-            body: 'Kart bilgisi vermeden deneyin: menü, Pulse AI, sadakat kartı, anketler ve diğer platformlar dahil.',
+            body: 'Kart bilgisi vermeden deneyin: menü, Pulse AI, sadakat kartı, anketler, mesai takibi ve diğer platformlar dahil.',
           },
           {
             title: 'Sonra Genel pakette devam',
@@ -88,7 +88,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
           },
           {
             title: 'Modülleri tek tek ekleyin',
-            body: 'Yalnız kullandığınız modül için ödersiniz. Eklediğiniz modül tüm işletmelerinizde açılır.',
+            body: 'Yalnız kullandığınız modül için ödersiniz. Eklediğiniz modül tüm işletmelerinizde açılır; mesai takibi de ek ücret olmadan yanında gelir.',
           },
         ],
       },
@@ -184,7 +184,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
       steps: [
         {
           title: 'Every add-on module on for 14 days',
-          body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys and other platforms included.',
+          body: 'Try it without a card: the menu, Pulse AI, the loyalty card, surveys, staff hours and other platforms included.',
         },
         {
           title: 'Then the General plan',
@@ -192,7 +192,7 @@ function buildCopy(locale: 'tr' | 'en', menuEverywhere: boolean) {
         },
         {
           title: 'Add modules one by one',
-          body: 'Pay only for the modules you use. A module you add turns on for all your businesses.',
+          body: 'Pay only for the modules you use. A module you add turns on for all your businesses, and staff hours come with it at no extra cost.',
         },
       ],
     },
@@ -282,9 +282,9 @@ function planDifferenceAnswer(locale: 'tr' | 'en'): string {
   const [genel, scale] = (['genel', 'scale'] as const).map((key) => PLAN_CATALOG.find((p) => p.key === key)!);
   const n = SELF_SERVE_MAX_BUSINESSES;
   if (locale === 'tr') {
-    return `${genel.nameTr} paketi ücretsizdir: QR geri bildirim, Google yorum sayfasına yönlendirme, uyarılar, e-postayla yanıt, analitik ve müşteri listesi. Dijital QR menü, Pulse AI yanıt taslakları, yapay zekâ içgörüleri, anketler, dijital sadakat kartı ve diğer ${REVIEW_PLATFORM_COUNT - 1} yorum platformu ayrı modüllerdir; her birini aylık ücretle tek tek eklersiniz ve eklediğiniz modül tüm işletmelerinizde açılır. Bir işletme ücretsizdir, ek işletmeler aylık ücretlidir ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi tüm modülleri, sınırsız şubeyi, Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve birebir kurulum desteğini kapsar; fiyatı görüşmede şube sayınıza göre belirlenir. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm ek modüller açıktır.`;
+    return `${genel.nameTr} paketi ücretsizdir: QR geri bildirim, Google yorum sayfasına yönlendirme, uyarılar, e-postayla yanıt, analitik ve müşteri listesi. Dijital QR menü, Pulse AI yanıt taslakları, yapay zekâ içgörüleri, anketler, dijital sadakat kartı ve diğer ${REVIEW_PLATFORM_COUNT - 1} yorum platformu ayrı modüllerdir; her birini aylık ücretle tek tek eklersiniz ve eklediğiniz modül tüm işletmelerinizde açılır. Mesai takibi ayrı satılmaz, ücretli her üyeliğe dahildir. Bir işletme ücretsizdir, ek işletmeler aylık ücretlidir ve ${n} işletmeye kadar kartla ödenir. ${scale.nameTr} paketi tüm modülleri, sınırsız şubeyi, Google yorumlarına panelden yanıtı (Google erişimi açıldığında) ve birebir kurulum desteğini kapsar; fiyatı görüşmede şube sayınıza göre belirlenir. 14 günlük denemede Google yorumlarına panelden yanıt dışındaki tüm ek modüller açıktır.`;
   }
-  return `${genel.nameEn} is free: QR feedback, links to your Google review page, alerts, e-mail replies, analytics and the customer list. The digital QR menu, Pulse AI reply drafts, AI insights, surveys, the digital loyalty card and the other ${REVIEW_PLATFORM_COUNT - 1} review platforms are separate modules; you add each one for a monthly price, and a module you add turns on for all your businesses. One business is free; extra businesses have a monthly price and can be paid by card for up to ${n} businesses. ${scale.nameEn} includes every module, unlimited branches, replying to Google reviews from the panel (once Google opens access) and one-to-one onboarding; its price is agreed in a meeting, based on your branches. During the 14-day trial every add-on module is on except replying to Google reviews from the panel.`;
+  return `${genel.nameEn} is free: QR feedback, links to your Google review page, alerts, e-mail replies, analytics and the customer list. The digital QR menu, Pulse AI reply drafts, AI insights, surveys, the digital loyalty card and the other ${REVIEW_PLATFORM_COUNT - 1} review platforms are separate modules; you add each one for a monthly price, and a module you add turns on for all your businesses. Staff hours are not sold separately; they come with every paid membership. One business is free; extra businesses have a monthly price and can be paid by card for up to ${n} businesses. ${scale.nameEn} includes every module, unlimited branches, replying to Google reviews from the panel (once Google opens access) and one-to-one onboarding; its price is agreed in a meeting, based on your branches. During the 14-day trial every add-on module is on except replying to Google reviews from the panel.`;
 }
 
 /**
@@ -374,7 +374,7 @@ function buildFaqs(
     return [
       {
         q: 'Ücretsiz deneme için kredi kartı gerekiyor mu?',
-        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm ek modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır, müşterileriniz yalnız Google yorum sayfanıza yönlendirilir; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları, siz tek tek ekleyene kadar kapanır. Birden çok işletmeniz varsa hepsi açık kalır; yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
+        a: 'Hayır. Hesabınızı açtığınızda 14 günlük ücretsiz deneme başlar ve kart bilgisi istenmez. Deneme süresince tüm ek modüller açıktır (Google yorumlarına panelden yanıt hariç). Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır, müşterileriniz yalnız Google yorum sayfanıza yönlendirilir; menü, Pulse AI, sadakat kartı, anketler ve diğer yorum platformları siz tek tek ekleyene kadar, mesai takibi ise ilk ödemenize kadar kapanır. Birden çok işletmeniz varsa hepsi açık kalır; yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
       },
       {
         q: 'Ücretsiz Genel pakette neler var?',
@@ -394,6 +394,10 @@ function buildFaqs(
       },
       ...(extras ? [{ q: 'Pakete işletme ekleyebilir miyim?', a: extras }] : []),
       ...(addons ? [{ q: 'Modülleri ayrı satın alabilir miyim?', a: addons }] : []),
+      {
+        q: 'Mesai takibi hangi pakette var?',
+        a: 'Ücretli her üyelikte, ek ücret olmadan. Genel pakete tek bir modül ya da ek işletme eklediğinizde tüm işletmelerinizde açılır; Franchise paketine de dahildir. Ayrı satılmaz. 14 günlük denemede açıktır; deneme bitince hiçbir şey eklemezseniz kapanır ve giriş çıkış kayıtlarınız silinmez.',
+      },
       {
         q: 'Dönem ortasında modül eklersem ya da çıkarırsam ne olur?',
         a: 'Kartla ödediğiniz dönem sürerken modülleri ya da işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok 365 gün). Aynı seçimi yeniden öderseniz yeni süre mevcut dönemin sonuna eklenir.',
@@ -419,7 +423,7 @@ function buildFaqs(
   return [
     {
       q: 'Do I need a credit card for the free trial?',
-      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every add-on module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: your businesses stay open and customers are sent only to your Google review page; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one. If you have more businesses, they all stay open; adding a new one is paid. Your data is not deleted.',
+      a: 'No. Your 14-day free trial starts when you create your account, and no card details are needed. Every add-on module is on during the trial (except replying to Google reviews from the panel). When the trial ends your account continues on the free General plan: your businesses stay open and customers are sent only to your Google review page; the menu, Pulse AI, the loyalty card, surveys and other review platforms turn off until you add them one by one, and staff hours until your first payment. If you have more businesses, they all stay open; adding a new one is paid. Your data is not deleted.',
     },
     {
       q: 'What does the free General plan include?',
@@ -439,6 +443,10 @@ function buildFaqs(
     },
     ...(extras ? [{ q: 'Can I add businesses to a plan?', a: extras }] : []),
     ...(addons ? [{ q: 'Can I buy modules on their own?', a: addons }] : []),
+    {
+      q: 'Which plan includes staff hours?',
+      a: 'Every paid membership, at no extra cost. They turn on for all your businesses when you add a single module or an extra business to the General plan, and they are included in Franchise. They are not sold separately. They are on during the 14-day trial; if you add nothing afterwards they turn off, and your check-in records are not deleted.',
+    },
     {
       q: 'What happens if I add or remove a module in the middle of a period?',
       a: 'If you change your modules or the number of businesses while a card-paid period is running, the value of the days you have not used is added to the new period as extra days (up to 365 days). If you pay for the same choice again, the new period is added to the end of the current one.',

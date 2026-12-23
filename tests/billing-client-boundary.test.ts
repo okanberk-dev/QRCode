@@ -78,4 +78,9 @@ test('production Sentry config keeps local variables off and the scrubbers on', 
   assert.match(server, /scrubSentryEvent\(event\)/);
   const edge = readFileSync(join(ROOT, 'sentry.edge.config.ts'), 'utf8');
   assert.match(edge, /beforeSendLog:\s*scrubSentryLog/);
+  // The browser sees addresses with keys in them (/mesai, /l, reset links).
+  const browser = readFileSync(join(ROOT, 'src/lib/sentry-browser.ts'), 'utf8');
+  assert.match(browser, /beforeSendLog:\s*scrubSentryLog/);
+  assert.match(browser, /beforeSendTransaction:\s*\(event\) => scrubSentryEvent\(event\)/);
+  assert.match(browser, /return scrubSentryEvent\(event\);/);
 });

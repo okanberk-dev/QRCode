@@ -3,8 +3,16 @@ import { prisma } from '@/lib/prisma';
 import { after } from 'next/server';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
-import { PLAN_MODULES, moduleSwitches, normalizeModuleKeys, type PlanModuleField } from '@/lib/plan-modules-catalog';
+import {
+  MEMBERSHIP_MODULES,
+  PLAN_MODULES,
+  isMembershipModule,
+  moduleSwitches,
+  normalizeModuleKeys,
+  type PlanModuleField,
+} from '@/lib/plan-modules-catalog';
 import { readModuleOverrides, switchesWithOverrides } from '@/lib/module-overrides';
+import { noteDoorChange, syncDoorPauses } from '@/lib/attendance-pauses';
 import { FREE_TIER } from '@/lib/free-tier';
 
 /**
@@ -33,15 +41,39 @@ export {
 } from '@/lib/plan-modules-catalog';
 
 /**
- * Modules an active subscriber gets: the plan's own modules plus the paid
- * add-on modules (src/lib/module-addons.ts), catalogue order.
+ * Modules an active subscriber gets: the plan's own modules, the paid add-on
+ * modules (src/lib/module-addons.ts) and the ones every subscription brings
+ * (MEMBERSHIP_MODULES), catalogue order.
  */
 export function ownerModuleKeys(planKeys: readonly string[], addonKeys: readonly string[] | null | undefined): string[] {
-  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? [])]);
+  return normalizeModuleKeys([...planKeys, ...(addonKeys ?? []), ...MEMBERSHIP_MODULES]);
 }
 
 /** `User.plan` values of a paying owner (card or admin-billed). */
 export const PAID_USER_PLANS = ['monthly', 'yearly', 'enterprise'] as const;
+
+export function isPaidUserPlan(plan: string | null | undefined): boolean {
+  return (PAID_USER_PLANS as readonly string[]).includes(plan ?? '');
+}
+
+/**
+ * Opens what every paid membership includes (MEMBERSHIP_MODULES) where no
+ * package decides the modules: a contract an admin billed without a package,
+ * a plan whose switches are set by hand. Only opens, never closes; a switch an
+ * admin pinned keeps its value. Returns the number of businesses changed.
+ */
+export async function openMembershipModules(userId: string): Promise<number> {
+  const opened = new Set<string>();
+  for (const { key, field } of PLAN_MODULES) {
+    if (!isMembershipModule(key)) continue;
+    const closed = await prisma.restaurant.findMany({ where: { userId, [field]: false }, select: { id: true, moduleOverrides: true } });
+    const ids = closed.filter((r) => !(key in readModuleOverrides(r.moduleOverrides))).map((r) => r.id);
+    if (ids.length > 0) await prisma.restaurant.updateMany({ where: { id: { in: ids } }, data: { [field]: true } });
+    ids.forEach((id) => opened.add(id));
+  }
+  if (opened.size > 0) await noteDoorChange({ userId });
+  return opened.size;
+}
 
 /**
  * True while the owner's 14-day trial has days left. An owner who pays during
@@ -55,12 +87,13 @@ export function trialStillRunning(trialEndsAt: Date | null | undefined, now: Dat
 
 /**
  * Applies the owner's current plan (and the add-on modules paid by card) to
- * all of their businesses. No-op when the owner has no plan, the plan does
- * not manage modules, or the owner's trial is still running (the trial
- * switches stay until the trial end). Returns the number of businesses updated.
+ * all of their businesses. No-op when the owner has no paid plan or the trial
+ * is still running (the trial switches stay until the trial end). A paid
+ * subscription whose package does not manage modules only opens what every
+ * membership includes. Returns the number of businesses updated.
  */
 export async function applyPlanModulesForOwner(userId: string, now: Date = new Date()): Promise<number> {
-  const owner = await prisma.user.findUnique({ where: { id: userId }, select: { trialEndsAt: true } });
+  const owner = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, trialEndsAt: true } });
   if (trialStillRunning(owner?.trialEndsAt, now)) return 0;
   const sub = await prisma.billingSubscription.findUnique({
     where: { userId },
@@ -71,8 +104,10 @@ export async function applyPlanModulesForOwner(userId: string, now: Date = new D
       subscriptionPlan: { select: { modulesManaged: true, moduleKeys: true } },
     },
   });
-  const plan = sub?.subscriptionPlan;
-  if (!plan || !plan.modulesManaged || sub?.status !== 'active') return 0;
+  if (sub?.status !== 'active') return 0;
+  const plan = sub.subscriptionPlan;
+  // An 'active' row can also belong to an owner an admin put on the free plan.
+  if (!plan?.modulesManaged) return isPaidUserPlan(owner?.plan) ? openMembershipModules(userId) : 0;
   // Add-ons are sold and paid by card only; an admin-billed (manual) subscription gets the plan's modules.
   const addons = sub.source === 'paynkolay' ? sub.addonModules : [];
   return applyModuleKeysForOwner(userId, ownerModuleKeys(plan.moduleKeys, addons));
@@ -136,6 +171,7 @@ export async function applyModuleSwitchesInTx(
       await tx.feedbackAiDraft.deleteMany({ where: { feedback: { restaurantId: { in: w.ids } } } });
     }
   }
+  await syncDoorPauses({ userId }, new Date(), tx);
   return rows.map((r) => ({ id: r.id, slug: r.slug }));
 }
 
@@ -182,7 +218,7 @@ export async function applyModulesAfterPaidTrial(userId: string, now: Date = new
     const user = users[0];
     if (!user || !user.trial_ends_at || trialStillRunning(user.trial_ends_at, now)) return null;
     // Unpaid trials are the free plan sweep's (moveLapsedOwnerToFree).
-    if (!(PAID_USER_PLANS as readonly string[]).includes(user.plan ?? '')) return null;
+    if (!isPaidUserPlan(user.plan)) return null;
     const plan =
       sub && sub.status === 'active' && sub.subscription_plan_id
         ? await tx.subscriptionPlan.findUnique({

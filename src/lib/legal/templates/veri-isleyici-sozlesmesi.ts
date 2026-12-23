@@ -11,11 +11,11 @@
 export const VERI_ISLEYICI_SOZLESMESI_TR = {
   title: 'Veri İşleyici Sözleşmesi (DPA)',
   description:
-    'KVKK m.12 kapsamında {{COMPANY_NAME}} ile işletme arasında, müşteri verilerinin işlenmesine dair yazılı veri işleyici sözleşmesi.',
+    'KVKK m.12 kapsamında {{COMPANY_NAME}} ile işletme arasında, müşteri ve çalışan verilerinin işlenmesine dair yazılı veri işleyici sözleşmesi.',
   effectiveLabel: 'Yürürlük tarihi',
   content: `## 1. Taraflar
 
-**Veri Sorumlusu** ("İşletme"): Platforma kayıtlı, müşterilerinden geri bildirim toplayan restoran / işletme sahibi.
+**Veri Sorumlusu** ("İşletme"): Platforma kayıtlı, müşterilerinden geri bildirim toplayan ya da platformun diğer modüllerini kullanan restoran / işletme sahibi.
 
 **Veri İşleyen** ("Buaze"): {{COMPANY_NAME}}
 - Adres: {{COMPANY_ADDRESS}}
@@ -30,14 +30,16 @@ export const VERI_ISLEYICI_SOZLESMESI_TR = {
 
 ## 3. İşleme amacı, kapsamı ve süresi
 
-- **Amaç:** İşletmenin müşterilerinden alınan geri bildirimlerin toplanması, raporlanması ve hizmetin sunulması.
-- **Kapsam:** İşletmenin platforma yüklediği müşteri kimlik, iletişim, yorum ve teknik veriler.
-- **Süre:** Aboneliğin devamı süresince ve KVKK Aydınlatma Metni m. 6'daki saklama süreleri çerçevesinde.
+- **Amaç:** İşletmenin müşterilerinden alınan geri bildirimlerin toplanması ve raporlanması; İşletme mesai takibini kullanıyorsa çalışanlarının giriş ve çıkış saatlerinin kaydedilmesi ve raporlanması; hizmetin sunulması.
+- **İlgili kişiler:** İşletmenin müşterileri ve mesai takibi kullanılıyorsa çalışanları.
+- **Kapsam (müşteriler):** İşletmenin platforma yüklediği müşteri kimlik, iletişim, yorum ve teknik veriler.
+- **Kapsam (çalışanlar):** ad, soyad, görev ve personel numarası; İşletme eklediyse telefon numarası; giriş ve çıkış saatleri, planlanan mesai ve çalışma süresi; İşletmenin izinli ya da raporlu olarak işaretlediği günler; İşletmenin düzeltmeleri ve notları; giriş çıkış anında kapıya metre cinsinden uzaklık; telefonu tanımak için bırakılan rastgele çerez. Telefonun konumu yalnız o anda kapının konumuyla karşılaştırılır, koordinatları saklanmaz. Parmak izi, yüz ya da başka bir biyometrik veri işlenmez.
+- **Süre:** Aboneliğin devamı süresince ve KVKK Aydınlatma Metni m. 6'daki saklama süreleri çerçevesinde. Çalışanların mesai kayıtları, İşletme silene ya da hesabı kapanana kadar saklanır.
 
 ## 4. İşletmenin (Veri Sorumlusu) yükümlülükleri
 
 - KVKK m. 5 ve m. 6 kapsamında işleme için hukuki sebebi (sözleşme, açık rıza, meşru menfaat vb.) sağlamak,
-- KVKK m. 10 kapsamında müşterilere aydınlatma yapmak,
+- KVKK m. 10 kapsamında müşterilere, mesai takibi kullanılıyorsa çalışanlara da aydınlatma yapmak (platformdaki hazır metin: [Personel Mesai Takibi Aydınlatma Metni](/mesai-aydinlatma)),
 - KVKK m. 11 kapsamında ilgili kişi haklarını kullanmasını sağlamak (Buaze gerektiğinde teknik destek verir),
 - Veri Sorumluları Sicili (VERBİS) kayıt yükümlülüğü varsa kaydı tamamlamak,
 - Buaze'ye yalnızca bu sözleşme amaçlarıyla sınırlı veri sağlamak.
@@ -107,11 +109,11 @@ Sözleşme Türk hukukuna tabidir. {{COMPANY_COURT_CITY}} mahkemeleri ve icra da
 export const VERI_ISLEYICI_SOZLESMESI_EN = {
   title: 'Data Processing Agreement (DPA)',
   description:
-    'Written data processing agreement under KVKK Art. 12 between {{COMPANY_NAME}} and the business regarding processing of customer data.',
+    'Written data processing agreement under KVKK Art. 12 between {{COMPANY_NAME}} and the business regarding processing of customer and staff data.',
   effectiveLabel: 'Effective from',
   content: `## 1. Parties
 
-**Data Controller** ("Business"): The restaurant / business operator registered on the platform that collects feedback from its customers.
+**Data Controller** ("Business"): The restaurant / business operator registered on the platform that collects feedback from its customers or uses the platform's other modules.
 
 **Data Processor** ("Buaze"): {{COMPANY_NAME}}
 - Address: {{COMPANY_ADDRESS}}
@@ -126,14 +128,16 @@ export const VERI_ISLEYICI_SOZLESMESI_EN = {
 
 ## 3. Purpose, scope and duration
 
-- **Purpose:** Collect, report and surface customer feedback for the Business.
-- **Scope:** Customer identity, contact, comment and technical data uploaded to the platform by the Business.
-- **Duration:** During the active subscription and in line with the retention periods set out in Section 6 of the KVKK Privacy Notice.
+- **Purpose:** Collect, report and surface customer feedback for the Business; where the Business uses staff hours, record and report when its staff arrive and leave.
+- **Data subjects:** The customers of the Business and, where staff hours is used, its staff.
+- **Scope (customers):** Customer identity, contact, comment and technical data uploaded to the platform by the Business.
+- **Scope (staff):** first and last name, job and staff number; phone number, if the Business added it; times of arrival and departure, planned hours and time worked; days the Business marked as a day off or sick leave; corrections and notes made by the Business; distance to the door in metres at check-in and check-out; a random cookie that recognises the phone. The position of the phone is compared with the location of the door only at that moment and its coordinates are not stored. No fingerprint, face or other biometric data is processed.
+- **Duration:** During the active subscription and in line with the retention periods set out in Section 6 of the KVKK Privacy Notice. Staff hours records are kept until the Business deletes them or its account is closed.
 
 ## 4. Business obligations (data controller)
 
 - Provide a lawful basis for processing under KVKK Art. 5/6 (contract, explicit consent, legitimate interest).
-- Inform customers as required by KVKK Art. 10.
+- Inform customers and, where staff hours is used, staff as required by KVKK Art. 10 (ready text on the platform: [Staff Hours Privacy Notice](/mesai-aydinlatma)).
 - Enable customers to exercise their rights under KVKK Art. 11 (Buaze provides reasonable technical assistance).
 - Register with VERBIS where applicable.
 - Provide Buaze only with data needed for the agreed purposes.

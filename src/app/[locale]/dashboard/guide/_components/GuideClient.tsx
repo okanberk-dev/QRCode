@@ -8,6 +8,7 @@ import {
   Building2,
   ClipboardCheck,
   ClipboardList,
+  Clock,
   CreditCard,
   Gift,
   LayoutGrid,
@@ -50,6 +51,7 @@ const ICON: Record<string, ReactNode> = {
   analytics: <TrendingUp size={18} />,
   branches: <Store size={18} />,
   loyalty: <Gift size={18} />,
+  attendance: <Clock size={18} />,
   menu: <UtensilsCrossed size={18} />,
   surveys: <ClipboardList size={18} />,
   audits: <ClipboardCheck size={18} />,
@@ -105,7 +107,7 @@ export default function GuideClient({
 }: {
   locale: Locale;
   articles: readonly GuideArticle[];
-  /** Tasks this business does not use (a clinic has no menu or loyalty card in its menu). */
+  /** Tasks this business does not use (a clinic has no menu or loyalty card in its menu; hours are for managers). */
   hidden: readonly string[];
 }) {
   const t = COPY[locale];

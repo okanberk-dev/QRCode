@@ -783,6 +783,13 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-table--stack tbody td { padding-block: 12px; }
   .rt-table.rt-table--stack tbody tr td[data-on="true"] { margin-bottom: 0; }
 }
+/* Below 1024 px the text would run over the card in the photo: the photo goes under it. */
+@media (max-width: 1023px) {
+  .rt-closing { padding-block: 56px 420px; }
+  .rt-closing__media { inset: auto 0 0; height: 440px; }
+  .rt-closing__media img { object-position: 82% 100%; }
+  .rt-closing::before { inset: auto 0 0; height: 440px; background: linear-gradient(180deg, rgb(var(--rt-hero-bg)) 0%, rgb(var(--rt-hero-bg) / .5) 26%, rgb(var(--rt-hero-bg) / 0) 56%); }
+}
 @media (max-width: 767px) {
   .rt-hero { align-items: start; min-height: 0; }
   .rt-hero__content { padding-block: 40px 372px; gap: 22px; }
@@ -837,10 +844,6 @@ textarea.rt-input { min-height: 140px; resize: vertical; }
   .rt-faqd summary { padding: 20px 0; }
   .rt-faqd summary h3 { font-size: 18px; line-height: 26px; }
   .rt-faqd details > p { padding: 0 8px 24px 0; font-size: 16px; line-height: 26px; }
-  .rt-closing { padding-block: 56px 420px; }
-  .rt-closing__media { inset: auto 0 0; height: 440px; }
-  .rt-closing__media img { object-position: 82% 100%; }
-  .rt-closing::before { inset: auto 0 0; height: 440px; background: linear-gradient(180deg, rgb(var(--rt-hero-bg)) 0%, rgb(var(--rt-hero-bg) / .5) 26%, rgb(var(--rt-hero-bg) / 0) 56%); }
   .rt-site-footer { padding: 12px; }
   .rt-footer-card { padding: 40px 20px 28px; border-radius: 34px; }
   .rt-footer-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }

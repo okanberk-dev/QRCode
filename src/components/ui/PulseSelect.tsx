@@ -113,19 +113,22 @@ export function PulseSelect({
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Only the list closes, not the dialog it stands in.
+        e.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();
       }
     };
     const onReposition = () => computePos();
     document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
+    // Capture: a <Modal> around it listens on the document too, and first.
+    document.addEventListener("keydown", onKey, true);
     // `capture: true` — nested scrollable ancestor'larda da yakala.
     window.addEventListener("scroll", onReposition, true);
     window.addEventListener("resize", onReposition);
     return () => {
       document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("scroll", onReposition, true);
       window.removeEventListener("resize", onReposition);
     };
