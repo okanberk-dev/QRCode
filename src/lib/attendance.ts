@@ -439,7 +439,7 @@ export interface DayCell<S extends ReportShift = ReportShift> {
   leave: LeaveKind | null;
   /** Worked on a day that was not planned. */
   extra: boolean;
-  /** Put on the list that day after the planned hours had begun: nothing was expected yet. */
+  /** Put on the list after the planned hours had begun, that day or later: nobody could scan for them yet. */
   joined: boolean;
   /** The door took no scans when the shift began (see DoorPause): nothing is held against anyone. */
   paused: boolean;
@@ -573,17 +573,19 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       const holiday = employed && holidays.has(day);
       const hours = employed && !holiday ? weekdayHours(day, person.hours, input.business) : null;
       const plan = hours ? planFrom(midnights.get(day)!, hours) : null;
+      const shifts = shiftsBy.get(key) ?? [];
       return dayCell(
         day,
         plan,
-        shiftsBy.get(key) ?? [],
+        shifts,
         // Days off marked ahead end with the job.
         employed ? leaveBy.get(key) ?? null : null,
         input.graceMinutes,
         input.now,
         {
           // On that day, or after midnight while the shift of the evening before still ran.
-          joined: plan !== null && addedAt !== undefined && plan.start < addedAt && (addedOn === day || addedAt < plan.end),
+          // A first day further back: the days before count where hours were entered for them.
+          joined: plan !== null && addedAt !== undefined && plan.start < addedAt && (addedOn === day || addedAt < plan.end || shifts.length === 0),
           paused: plan !== null && closedAt(plan.start, pauses, input.now),
           holiday,
         },

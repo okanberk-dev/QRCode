@@ -191,13 +191,11 @@ export function listToRows(draft: PeopleDraft): PeopleDraft {
 const later = (a: string, b: string) => (a > b ? a : b);
 const earlier = (a: string, b: string) => (a < b ? a : b);
 
-/** The days that can be the first one, a year back and 60 days ahead as on the server; not after a day they already worked. */
-export function firstDayChoice(today: string, person?: Pick<PanelStaff, 'startedOn' | 'records'>): { min: string; max: string } {
+/** The days that can be the first one, a year back and 60 days ahead as on the server. The day it is now stays within reach, whatever it is. */
+export function firstDayChoice(today: string, person?: Pick<PanelStaff, 'startedOn'>): { min: string; max: string } {
   const min = shiftDayKey(today, -366);
   const max = shiftDayKey(today, ATTENDANCE_LIMITS.leaveDaysMax);
-  if (!person) return { min, max };
-  // The day it is now stays within reach, whatever it is.
-  return { min: earlier(min, person.startedOn), max: later(earlier(max, person.records?.firstShift ?? max), person.startedOn) };
+  return person ? { min: earlier(min, person.startedOn), max: later(max, person.startedOn) } : { min, max };
 }
 
 /**

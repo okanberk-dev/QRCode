@@ -54,13 +54,18 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
     );
   }
 
+  // What is being saved cannot be called off any more.
+  const close = () => {
+    if (!people.busy) onClose();
+  };
+
   return (
     <Modal
       key="form"
       title={t.people.add}
-      onClose={onClose}
+      onClose={close}
       size={760}
-      closeGuard={() => people.dirty}
+      closeGuard={() => people.dirty && !people.busy}
       closeConfirm={t.leave}
       footer={
         <div className="w-full">
@@ -70,7 +75,7 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
             </p>
           )}
           <div className="flex gap-2 sm:justify-end">
-            <button type="button" className="bz-btn max-sm:flex-1" onClick={onClose}>
+            <button type="button" className="bz-btn max-sm:flex-1" onClick={close} disabled={people.busy}>
               {t.cancel}
             </button>
             <button type="button" className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" disabled={people.busy} onClick={() => void save()}>

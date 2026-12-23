@@ -551,7 +551,16 @@ export function dayNotes(day: PanelDay, locale: PanelLocale): { text: string; al
           },
         ]
       : []),
-    ...(day.joined ? [{ text: tr ? 'Bu gün eklendi, geç kalma sayılmaz.' : 'Added on this day, so nothing counts as late.', alert: false }] : []),
+    ...(day.joined
+      ? [
+          {
+            text: tr
+              ? 'Çalışma saati başlarken henüz listede değildi, gelmedi ya da geç sayılmaz.'
+              : 'Not on the list yet when the hours began, so nothing counts as late or absent.',
+            alert: false,
+          },
+        ]
+      : []),
     ...(day.paused && !day.leave
       ? [
           {
@@ -599,7 +608,7 @@ export function daySummary(day: PanelDay, today: string, locale: PanelLocale): s
       return day.day >= today && day.plan ? t.plannedHours(day.plan.text) : '';
     default:
       if (day.holiday) return t.holiday;
-      if (day.joined) return tr ? 'Bu gün eklendi' : 'Added on this day';
+      if (day.joined) return tr ? 'Henüz listede değildi' : 'Not on the list yet';
       if (day.paused) return tr ? 'Okutma kapalıydı' : 'Scanning was off';
       return tr ? 'Çalışma günü değil' : 'Not a working day';
   }

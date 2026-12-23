@@ -52,12 +52,14 @@ interface Props {
   locale: PanelLocale;
   restaurantId: string;
   view: TodayView;
+  /** Everyone on the list, also who is not due today. */
+  staffCount: number;
   onOpenDay: (open: OpenDay) => void;
   onAddStaff: () => void;
   onError: (text: string | null) => void;
 }
 
-export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddStaff, onError }: Props) {
+export default function TodayTab({ locale, restaurantId, view, staffCount, onOpenDay, onAddStaff, onError }: Props) {
   const t = COPY[locale];
   const router = useRouter();
   // The row stays dimmed until the new state is on the page, not only until it is saved.
@@ -66,7 +68,7 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
   const [refreshing, startRefresh] = useTransition();
   useLiveRefresh();
 
-  if (view.people.length === 0) {
+  if (staffCount === 0) {
     return (
       <div className="bz-card p-5 sm:p-6">
         <EmptyState
@@ -148,20 +150,22 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
 
       {drawsLine && <Hours axis={view.axis} now={view.now} label={t.nowAt(clockText(view.now))} />}
 
-      <ul aria-label={t.peopleToday} className={drawsLine ? '' : 'mt-5'}>
-        {view.people.map((person) => (
-          <PersonRow
-            key={person.id}
-            locale={locale}
-            person={person}
-            view={view}
-            drawsLine={drawsLine}
-            busy={saving === person.id || (refreshing && touched === person.id)}
-            onOpen={(add) => onOpenDay({ staffId: person.id, day: person.day.day, add })}
-            onLeave={(kind) => void markLeave(person, kind)}
-          />
-        ))}
-      </ul>
+      {view.people.length > 0 && (
+        <ul aria-label={t.peopleToday} className={drawsLine ? '' : 'mt-5'}>
+          {view.people.map((person) => (
+            <PersonRow
+              key={person.id}
+              locale={locale}
+              person={person}
+              view={view}
+              drawsLine={drawsLine}
+              busy={saving === person.id || (refreshing && touched === person.id)}
+              onOpen={(add) => onOpenDay({ staffId: person.id, day: person.day.day, add })}
+              onLeave={(kind) => void markLeave(person, kind)}
+            />
+          ))}
+        </ul>
+      )}
 
       {drawsLine && (
         <div aria-hidden="true" className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-[#737373] max-sm:px-1 lg:ml-[210px]">

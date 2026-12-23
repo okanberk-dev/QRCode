@@ -124,19 +124,17 @@ test('a broken phone in a pasted list is pointed at too, and becomes a row to co
   assert.deepEqual([rows.mode, elif.phone], ['rows', '0532 123 45']);
 });
 
-test('the first day: a year back, 60 days ahead, never after a day they worked', () => {
+test('the first day: a year back, 60 days ahead', () => {
   const today = '2026-12-23';
   assert.deepEqual(firstDayChoice(today), { min: '2025-12-22', max: '2027-02-21' });
-  const worked = { firstShift: '2026-12-03', lastShift: '2026-12-21', last: '2026-12-22', insideSince: null };
-  assert.deepEqual(firstDayChoice(today, { startedOn: '2026-12-01', records: worked }), { min: '2025-12-22', max: '2026-12-03' });
+  assert.deepEqual(firstDayChoice(today, { startedOn: '2026-12-01' }), { min: '2025-12-22', max: '2027-02-21' });
   // What is stored stays within reach, also when it could not be chosen any more.
-  assert.deepEqual(firstDayChoice(today, { startedOn: '2024-05-01', records: null }), { min: '2024-05-01', max: '2027-02-21' });
-  assert.equal(firstDayChoice(today, { startedOn: '2026-12-10', records: worked }).max, '2026-12-10');
+  assert.deepEqual(firstDayChoice(today, { startedOn: '2024-05-01' }), { min: '2024-05-01', max: '2027-02-21' });
 });
 
 test('the last day: from the last day they were here to today, proposed where the records end', () => {
   const today = '2026-12-23';
-  const person = { startedOn: '2026-12-01', endedOn: null, records: { firstShift: '2026-12-03', lastShift: '2026-12-18', last: '2026-12-21', insideSince: null } };
+  const person = { startedOn: '2026-12-01', endedOn: null, records: { lastShift: '2026-12-18', last: '2026-12-21', insideSince: null } };
   assert.deepEqual(lastDayChoice(person, today), { min: '2026-12-18', max: today, usual: '2026-12-21' });
   assert.deepEqual(lastDayChoice({ ...person, endedOn: '2026-12-19' }, today)?.usual, '2026-12-19', 'what was chosen before');
   // Here today, tonight already in tomorrow's shift, never here, not begun yet.

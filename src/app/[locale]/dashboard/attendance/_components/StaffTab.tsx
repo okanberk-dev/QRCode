@@ -28,8 +28,9 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
   useEffect(() => setStaff(data.staff ?? []), [data.staff]);
   const [note, setNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<PanelStaff | null>(null);
-  /** Leaves now, or has left and gets another last day. */
-  const [leaving, setLeaving] = useState<PanelStaff | null>(null);
+  /** Leaves now, or has left and gets another last day. By id: the dialog follows the page. */
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const leaving = staff.find((person) => person.id === leavingId);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [showLeft, setShowLeft] = useState(false);
@@ -158,7 +159,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
                       <PulseMenuItem icon={<Hash size={15} />} onSelect={() => afterMenuCloses(() => askNewNumber(person))}>
                         {t.newNumber}
                       </PulseMenuItem>
-                      <PulseMenuItem icon={<LogOut size={15} />} onSelect={() => afterMenuCloses(() => setLeaving(person))}>
+                      <PulseMenuItem icon={<LogOut size={15} />} onSelect={() => afterMenuCloses(() => setLeavingId(person.id))}>
                         {t.left}
                       </PulseMenuItem>
                       <PulseMenuItem icon={<Trash2 size={15} />} danger onSelect={() => afterMenuCloses(() => askDelete(person))}>
@@ -193,14 +194,17 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
               <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <span className="min-w-0 flex-1 basis-[160px]">
                   <span className="line-clamp-2 break-words text-[14px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
-                  <span className="block truncate text-[13px] text-[#737373]">{person.endedOn ? t.lastDay(person.endedOn) : person.title}</span>
+                  <span className="block truncate text-[13px] text-[#737373]">
+                    {/* Entered ahead and never came: there was no last day. */}
+                    {person.endedOn && person.endedOn >= person.startedOn ? t.lastDay(person.endedOn) : person.title}
+                  </span>
                 </span>
                 <span className="flex gap-2 max-sm:w-full">
                   <button type="button" className="bz-btn max-sm:flex-1" disabled={state.busy !== null} onClick={() => void patch(person, { archived: false }, (next) => t.backDone(next.name))}>
                     {t.bringBack}
                   </button>
                   {canChangeLastDay(person) && (
-                    <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.changeLastDay(person.name)} title={t.lastDayLabel} onClick={() => setLeaving(person)}>
+                    <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.changeLastDay(person.name)} title={t.lastDayLabel} onClick={() => setLeavingId(person.id)}>
                       <Pencil size={16} aria-hidden="true" />
                     </button>
                   )}
@@ -232,7 +236,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
           person={leaving}
           today={data.currentDay}
           onSaved={(person, out) => saved(person, leaving.archived ? t.saved : t.leftDone(person.name, out))}
-          onClose={() => setLeaving(null)}
+          onClose={() => setLeavingId(null)}
         />
       )}
       {adding && <AddStaffDialog locale={locale} data={data} onClose={() => setAdding(false)} />}

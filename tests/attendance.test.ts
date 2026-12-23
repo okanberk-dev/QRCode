@@ -369,9 +369,13 @@ describe('the report', () => {
     assert.equal(report({ staff: added('08:30'), now: noon })[0].days[1].state, 'late');
     // The next day is an ordinary one.
     assert.equal(report({ staff: added('11:00'), now: at('2026-12-23', '12:00') })[0].days[2].state, 'late');
-    // With a first day further back the day they were put on the list still asks nothing; the days before do.
-    const [back] = report({ staff: [{ ...added('11:00')[0], startedOn: '2026-12-21' }], now: at('2026-12-22', '19:00') });
-    assert.deepEqual(back.days.slice(0, 2).map((d) => [d.state, d.joined]), [['absent', false], ['off', true]]);
+    // With a first day further back nothing is held against them before they were on the list either:
+    // nobody could scan for them. Hours entered for such a day count like on any other.
+    const earlier = { staff: [{ ...added('11:00')[0], startedOn: '2026-12-21' }], now: at('2026-12-22', '19:00') };
+    const [back] = report(earlier);
+    assert.deepEqual([back.days.slice(0, 2).map((d) => [d.state, d.joined]), back.totals.plannedMinutes], [[['off', true], ['off', true]], 0]);
+    const [entered] = report({ ...earlier, shifts: [shift('a', '2026-12-21', at('2026-12-21', '09:40'), at('2026-12-21', '18:00'))] });
+    assert.deepEqual([entered.days[0].state, entered.days[0].joined, entered.days[0].late, entered.totals.plannedMinutes], ['done', false, 40, 540]);
   });
 
   test('out before the planned end is a break until the day is over, then an early leave', () => {

@@ -151,11 +151,10 @@ describe('numbers typed on the tablet', () => {
     assert.equal(await findByNumber('burst-a', 'x', [{ ...limit[0], key: 'burst-other' }]), 'WRONG_CODE', 'another address is not stopped by it');
   });
 
-  it('the tablet says a minute, the phone ten: that is how long each is stopped', () => {
+  it('both say ten minutes, the longest either of them stops', () => {
     for (const locale of ['tr', 'en'] as const) {
       const t = doorCopy(locale);
-      assert.doesNotMatch(t.screenErrors.TOO_MANY_TRIES, /10/);
-      assert.match(t.errors.TOO_MANY_TRIES, /10/);
+      for (const text of [t.screenErrors.TOO_MANY_TRIES, t.errors.TOO_MANY_TRIES]) assert.match(text, /10/);
     }
   });
 });

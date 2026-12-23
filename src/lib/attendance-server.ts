@@ -459,9 +459,9 @@ async function lockPerson(tx: Prisma.TransactionClient, restaurantId: string, st
   return row;
 }
 
-/** A first day after a record of theirs, or a last day before one, cannot be true. */
-async function refuseShiftsOn(tx: Prisma.TransactionClient, staffId: string, day: Prisma.StringFilter): Promise<void> {
-  if (await tx.staffShift.findFirst({ where: { staffId, day }, select: { id: true } })) throw new AttendanceError('BAD_DAY');
+/** A last day before a record of theirs cannot be true. */
+async function refuseShiftsAfter(tx: Prisma.TransactionClient, staffId: string, day: string): Promise<void> {
+  if (await tx.staffShift.findFirst({ where: { staffId, day: { gt: day } }, select: { id: true } })) throw new AttendanceError('BAD_DAY');
 }
 
 export async function updateStaff(restaurantId: string, staffId: string, patch: StaffPatch, now: Date = new Date()): Promise<StaffView> {
@@ -479,13 +479,12 @@ export async function updateStaff(restaurantId: string, staffId: string, patch: 
     const endedOn = patch.endedOn ?? current.endedOn;
     if (startedOn !== current.startedOn) {
       checkFirstDay(startedOn, today);
-      await refuseShiftsOn(tx, staffId, { lt: startedOn });
       data.startedOn = startedOn;
     }
     if (endedOn !== current.endedOn) {
       // Not archived: a colleague brought them back in the meantime, and there is no last day to change.
       if (!current.archived || endedOn === null || endedOn > today) throw new AttendanceError('BAD_DAY');
-      await refuseShiftsOn(tx, staffId, { gt: endedOn });
+      await refuseShiftsAfter(tx, staffId, endedOn);
       data.endedOn = endedOn;
     }
     if ((data.startedOn || data.endedOn) && endedOn !== null && endedOn < startedOn) throw new AttendanceError('BAD_DAY');
@@ -504,7 +503,8 @@ export async function updateStaff(restaurantId: string, staffId: string, patch: 
  * Somebody has left. `lastDay` is what the owner says: they often get to this
  * days later, and every day in between would read "did not come". Without it,
  * the last day there is something of them. Whoever is still checked in is
- * checked out now, or they never could be: their number stops working.
+ * checked out now, or they never could be: their number stops working. Open
+ * for so long that the way out was probably forgotten, it is a missing one.
  */
 export async function markLeft(
   restaurantId: string,
@@ -522,22 +522,24 @@ export async function markLeft(
       orderBy: { inAt: 'desc' },
       select: { id: true, inAt: true, outAt: true, flags: true },
     });
-    const inside = open !== null && doorState(open, now).kind === 'in';
-    if (inside) {
+    const state = doorState(open, now);
+    const inside = state.kind === 'in' && !state.ask;
+    if (open && state.kind === 'in') {
       await tx.staffShift.update({
         where: { id: open.id },
-        data: { outAt: now, outVia: 'manual', editedAt: now, editedBy },
+        data: inside ? { outAt: now, outVia: 'manual', editedAt: now, editedBy } : { flags: { push: 'no_out' } },
         select: { id: true },
       });
     }
     const known = (await loadStaffRecords(restaurantId, now, tx, staffId)).get(staffId);
     // Tonight's shift can belong to tomorrow; then that is their last day.
     const latest = known && known.lastShift !== null && known.lastShift > today ? known.lastShift : today;
-    const endedOn = lastDay ?? known?.last ?? (current.startedOn < latest ? current.startedOn : latest);
+    // What there is of them from before their first day (a trial shift) is no last day of somebody who has begun since.
+    const usual = known && (known.last >= current.startedOn || current.startedOn > today) ? known.last : current.startedOn < latest ? current.startedOn : latest;
+    const endedOn = lastDay ?? usual;
     // Entered ahead of time and never came: then no day of theirs counts.
     if (endedOn > latest || (endedOn < current.startedOn && current.startedOn <= today)) throw new AttendanceError('BAD_DAY');
-    await refuseShiftsOn(tx, staffId, { gt: endedOn });
-    await tx.staffDevice.deleteMany({ where: { staffId } });
+    await refuseShiftsAfter(tx, staffId, endedOn);
     const row = await tx.staffMember.update({ where: { id: staffId }, data: { archivedAt: now, endedOn }, select: STAFF_SELECT });
     return { staff: toStaffView(row), checkedOutAt: inside ? now : null };
   });
@@ -555,6 +557,13 @@ export async function bringBack(restaurantId: string, staffId: string, now: Date
     const { hours, endedOn } = toStaffView(found);
     // Taken back the same day it was a mistake, and nothing changes.
     const undone = dayKeyInZone(found.archivedAt, resolveDisplayTimeZone()) === today;
+    if (undone) {
+      // They are still at work: the way out that markLeft wrote goes too.
+      await tx.staffShift.updateMany({
+        where: { staffId, outVia: 'manual', outAt: found.archivedAt },
+        data: { outAt: null, outVia: null, editedAt: null, editedBy: null },
+      });
+    }
     // Back at noon: hours that began in the morning are not held against them.
     const planned = hoursOn(today, { hours: hours.hours, history: [] }, settings.hours);
     const begun = planned !== null && planOn(today, planned, resolveDisplayTimeZone()).start < now;
@@ -569,16 +578,15 @@ export async function bringBack(restaurantId: string, staffId: string, now: Date
 }
 
 export interface StaffRecords {
-  /** The first and the last day with a scan or an entered time. */
-  firstShift: string | null;
+  /** The last day with a scan or an entered time. */
   lastShift: string | null;
   /** The last day there is something of them, a day off or a sick day too. */
   last: string;
-  /** Since when they are at work now. */
+  /** Since when they are at work now; null when the way out was probably forgotten. */
   insideSince: Date | null;
 }
 
-/** What is known of each person, for choosing their first and last day. People without anything are left out. */
+/** What is known of each person, for choosing their last day. People without anything are left out. */
 export async function loadStaffRecords(
   restaurantId: string,
   now: Date = new Date(),
@@ -587,22 +595,22 @@ export async function loadStaffRecords(
 ): Promise<Map<string, StaffRecords>> {
   const where = { restaurantId, ...(staffId ? { staffId } : {}) };
   const [shifts, leaves, open] = await Promise.all([
-    db.staffShift.groupBy({ by: ['staffId'], where, _min: { day: true }, _max: { day: true } }),
+    db.staffShift.groupBy({ by: ['staffId'], where, _max: { day: true } }),
     db.staffLeave.groupBy({ by: ['staffId'], where: { ...where, day: { lte: dayKeyInZone(now, resolveDisplayTimeZone()) } }, _max: { day: true } }),
     db.staffShift.findMany({ where: { ...where, outAt: null }, orderBy: { inAt: 'asc' }, select: { staffId: true, inAt: true, outAt: true, flags: true } }),
   ]);
   const records = new Map<string, StaffRecords>();
   for (const row of shifts) {
-    records.set(row.staffId, { firstShift: row._min.day, lastShift: row._max.day, last: row._max.day!, insideSince: null });
+    records.set(row.staffId, { lastShift: row._max.day, last: row._max.day!, insideSince: null });
   }
   for (const row of leaves) {
-    const known = records.get(row.staffId) ?? { firstShift: null, lastShift: null, last: row._max.day!, insideSince: null };
+    const known = records.get(row.staffId) ?? { lastShift: null, last: row._max.day!, insideSince: null };
     records.set(row.staffId, { ...known, last: known.last > row._max.day! ? known.last : row._max.day! });
   }
   for (const row of open) {
     const state = doorState(row, now);
     const known = records.get(row.staffId);
-    if (known && state.kind === 'in') known.insideSince = state.since;
+    if (known && state.kind === 'in' && !state.ask) known.insideSince = state.since;
   }
   return records;
 }
@@ -655,7 +663,14 @@ export async function loadAttendanceReport(
 ): Promise<AttendanceReport> {
   const [people, shifts, leaves] = await prisma.$transaction([
     prisma.staffMember.findMany({
-      where: { restaurantId, startedOn: { lte: range.to }, OR: [{ archivedAt: null }, { endedOn: { gte: range.from } }] },
+      where: {
+        restaurantId,
+        OR: [
+          { startedOn: { lte: range.to }, OR: [{ archivedAt: null }, { endedOn: { gte: range.from } }] },
+          // Came before the first day that was entered for them.
+          { shifts: { some: { day: { gte: range.from, lte: range.to } } } },
+        ],
+      },
       select: STAFF_SELECT,
     }),
     prisma.staffShift.findMany({

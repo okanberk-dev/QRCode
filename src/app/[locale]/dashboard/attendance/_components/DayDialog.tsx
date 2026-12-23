@@ -145,7 +145,10 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
   return (
     <Modal
       title={`${name}, ${dayLongText(day.day, locale)}`}
-      onClose={onClose}
+      onClose={() => {
+        // What is being saved cannot be called off any more.
+        if (!saving) onClose();
+      }}
       size={560}
       closeGuard={() => changed && !saving}
       closeConfirm={{ title: t.discardTitle, body: t.discardBody, confirm: t.discard, cancel: t.keep }}

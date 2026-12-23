@@ -152,6 +152,11 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     [workspace?.restaurants],
   );
   const queryRestaurantId = searchParams.get('restaurantId') ?? searchParams.get('restaurant');
+  // The staff hours of a paused business open by its id (CLAUDE.md §68), although it is not one to switch to.
+  const pausedOnScreen =
+    (pathname === `/${locale}/dashboard/attendance` &&
+      workspace?.restaurants?.find((restaurant) => !restaurant.isActive && restaurant.id === queryRestaurantId)) ||
+    null;
   // `/restaurants/<id>/…` pages are about the business in the path. That id
   // must win over `?restaurantId` and the remembered business, otherwise the
   // topbar showed business A while the page edited business B.
@@ -242,13 +247,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     // there reads the query — only fix a query that contradicts the path.
     if (pathRestaurantIdRaw && (!queryRestaurantId || !pathRestaurantId)) return;
     if (queryRestaurantId === next) return;
-    // The staff hours of a paused business open by its id (CLAUDE.md §68).
-    if (
-      pathname === `/${locale}/dashboard/attendance` &&
-      workspace?.restaurants?.some((restaurant) => !restaurant.isActive && restaurant.id === queryRestaurantId)
-    ) {
-      return;
-    }
+    if (pausedOnScreen) return;
     const nextSearch = setRestaurantParam(searchParams.toString(), next);
     const nextUrl = nextSearch ? `${pathname}?${nextSearch}` : pathname;
     // Without ?restaurantId every business-scoped server page already rendered
@@ -613,7 +612,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       <span className="pn-brand-word">buaze</span>
     </Link>
   );
-  const switcherCaption = activeRestaurant
+  const switcherCaption = pausedOnScreen
+    ? isTr ? 'Duraklatıldı' : 'Paused'
+    : activeRestaurant
     ? detectSector(activeRestaurant.category) === 'clinic'
       ? isTr ? 'Klinik modu' : 'Clinic mode'
       : categoryLabel(activeRestaurant.category)
@@ -722,7 +723,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="sidebar"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               caption={switcherCaption}
               categoryLabel={categoryLabel}
@@ -737,7 +739,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="collapsed"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               categoryLabel={categoryLabel}
               manageHref={`/${locale}/dashboard/restaurants`}
@@ -800,7 +803,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               locale={locale}
               variant="sidebar"
               businesses={workspaceRestaurants}
-              activeId={activeRestaurantId}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
               onSelect={selectRestaurantScope}
               caption={switcherCaption}
               categoryLabel={categoryLabel}

@@ -5746,7 +5746,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Kapalı olduğunuz günler',
             paragraphs: [
               'Her hafta kapalı olduğunuz günü çalışma saatlerinden kapatırsınız. Resmî tatil ya da tadilat gibi günler için **Ayarlar** sekmesindeki **Tatil günleri** takviminde o günlere dokunun; ileriki günleri de seçebilirsiniz. Tatil gününde kimse gelmedi ya da geç görünmez, gelen olursa saati yine yazılır.',
-              'Önceden seçmediyseniz sonradan da işaretleyebilirsiniz: kimsenin gelmediği bir çalışma günü **Rapor** sekmesindeki **Kontrol edin** listesine düşer, yanındaki **Tatil olarak işaretle** düğmesi yeter.',
+              'Geçmiş bir günü sonradan da işaretleyebilirsiniz. Birden çok kişinin beklendiği bir gün kimse gelmediyse o gün **Rapor** sekmesindeki **Kontrol edin** listesine düşer; yanındaki **Tatil olarak işaretle** düğmesi aynı işi görür.',
             ],
           },
           {
@@ -5837,7 +5837,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Days you are closed',
             paragraphs: [
               'A day you are closed every week is switched off in the working hours. For public holidays, renovation and the like, tap the days in the **Closed days** calendar on the **Settings** tab; you can choose days ahead as well. On a closed day nobody shows as absent or late, and whoever comes still has their time recorded.',
-              'You can also mark a day afterwards: a working day on which nobody came appears in the **Please check** list on the **Report** tab, with a **Mark as closed** button next to it.',
+              'You can mark a past day too. If several people were expected on a day and nobody came, it appears in the **Please check** list on the **Report** tab; the **Mark as closed** button next to it does the same.',
             ],
           },
           {
@@ -5947,7 +5947,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Haftalık e-posta, tablo ve yazdırma',
             paragraphs: [
-              'Her pazartesi geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz. Kapıdaki kod hiç okutulmuyorsa bir kez uyarı gelir, okutulmaya başlayana kadar yeni e-posta gönderilmez. Planlı bir gün kimse gelmediyse e-posta bunu da yazar; kapalıydıysanız o günü tatil olarak işaretleyin.',
+              'Her pazartesi geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz. Kapıdaki kod hiç okutulmuyorsa bir kez uyarı gelir, okutulmaya başlayana kadar yeni e-posta gönderilmez. Birden çok kişinin beklendiği bir gün kimse gelmediyse e-posta bunu da yazar; kapalıydıysanız o günü tatil olarak işaretleyin.',
               '**Tabloyu indir** seçili hafta ya da ay için her kişinin her gününü ayrı satırda verir: planlanan saatler, giriş, çıkış, çalışma, geç kalma, erken çıkış ve notunuz. En altta kişi başına toplamlar yer alır. Dosya Excel’de açılır ve bordroyu hazırlayan kişiye gönderilebilir. Aynı görünümü **Yazdır** ile kâğıda alabilirsiniz.',
             ],
           },
@@ -6038,7 +6038,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The weekly e-mail, the table and printing',
             paragraphs: [
-              'Every Monday last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab. If nobody scans the code at the door, you get one warning and then no more e-mails until scanning starts again. If nobody came on a planned day, the e-mail says so too; if you were closed, mark that day as closed.',
+              'Every Monday last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab. If nobody scans the code at the door, you get one warning and then no more e-mails until scanning starts again. If several people were expected on a day and nobody came, the e-mail says so too; if you were closed, mark that day as closed.',
               '**Download table** gives one row per person and day for the week or month you selected: planned hours, check-in, check-out, time worked, minutes late, minutes early and your note. Totals per person are at the bottom. The file opens in Excel and can go to whoever prepares the payroll. **Print** puts the same view on paper.',
             ],
           },

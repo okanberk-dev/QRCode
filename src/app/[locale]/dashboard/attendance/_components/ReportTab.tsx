@@ -128,7 +128,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
           {!isAhead(view) && (
             <div className="grid gap-2.5 lg:grid-cols-2">
               <LateCard locale={locale} view={view} />
-              <ChecksCard locale={locale} restaurantId={restaurantId} view={view} onOpenDay={onOpenDay} onError={onError} />
+              <ChecksCard locale={locale} restaurantId={restaurantId} view={view} onOpenDay={onOpenDay} />
             </div>
           )}
           <section className="bz-card hidden p-6 lg:block" aria-label={view.period === 'week' ? t.gridWeek : t.gridMonth}>
@@ -234,31 +234,31 @@ function ChecksCard({
   restaurantId,
   view,
   onOpenDay,
-  onError,
 }: {
   locale: PanelLocale;
   restaurantId: string;
   view: ReportView;
   onOpenDay: (open: OpenDay) => void;
-  onError: (text: string | null) => void;
 }) {
   const t = COPY[locale];
   const router = useRouter();
   const [open, setOpen] = useState(false);
   // The row goes when the report is there without it.
   const [marking, setMarking] = useState<string | null>(null);
+  /** Said at the row: on a phone the top of the page is out of sight here. */
+  const [failed, setFailed] = useState<{ from: string; text: string } | null>(null);
   const [refreshing, startRefresh] = useTransition();
   const empty = dayRanges(view.emptyDays);
 
   const markHoliday = async (range: { from: string; to: string }) => {
     setMarking(range.from);
-    onError(null);
+    setFailed(null);
     try {
       await attendanceRequest(restaurantId, 'holidays', { method: 'POST', body: { ...range, closed: true } });
       startRefresh(() => router.refresh());
     } catch (err) {
       setMarking(null);
-      onError(attendanceErrorText(err, locale));
+      setFailed({ from: range.from, text: attendanceErrorText(err, locale) });
     }
   };
 
@@ -280,6 +280,11 @@ function ChecksCard({
                   {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
                   {t.markHoliday}
                 </button>
+                {failed?.from === range.from && (
+                  <p role="alert" className="basis-full text-[13px] text-[#D92D20]">
+                    {failed.text}
+                  </p>
+                )}
               </li>
             );
           })}

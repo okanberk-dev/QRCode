@@ -71,12 +71,17 @@ export function EditStaffDialog({
     }
   };
 
+  // What is being saved cannot be called off any more.
+  const close = () => {
+    if (!busy) onClose();
+  };
+
   return (
     <Modal
       title={person.name}
-      onClose={onClose}
+      onClose={close}
       size={560}
-      closeGuard={() => dirty}
+      closeGuard={() => dirty && !busy}
       closeConfirm={t.leave}
       footer={
         <div className="w-full">
@@ -86,7 +91,7 @@ export function EditStaffDialog({
             </p>
           )}
           <div className="flex gap-2 sm:justify-end">
-            <button type="button" className="bz-btn max-sm:flex-1" onClick={onClose}>
+            <button type="button" className="bz-btn max-sm:flex-1" onClick={close} disabled={busy}>
               {t.cancel}
             </button>
             <button type="button" className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" disabled={busy} onClick={() => void save()}>

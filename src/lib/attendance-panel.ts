@@ -40,12 +40,12 @@ export interface PanelStaff {
   startedOn: string;
   endedOn: string | null;
   archived: boolean;
-  /** What there is of them, for choosing the first and the last day; null = nothing yet, or not asked for. */
+  /** What there is of them, for choosing the last day; null = nothing yet, or not asked for. */
   records: PanelRecords | null;
 }
 
 export interface PanelRecords {
-  firstShift: string | null;
+  /** The last day with a scan or an entered time. */
   lastShift: string | null;
   /** The last day there is something of them, a day off too. */
   last: string;

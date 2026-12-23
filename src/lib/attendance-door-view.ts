@@ -96,7 +96,7 @@ function dayNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string
  */
 function planNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string | null; attention: boolean } {
   if (cell.plan && !cell.paused) return { note: null, attention: false };
-  return dayNote({ ...cell, state: 'off', leave: null, late: 0, early: 0 }, locale);
+  return dayNote({ ...cell, state: 'off', leave: null, late: 0, early: 0, joined: false }, locale);
 }
 
 export function toDoorPerson(input: {

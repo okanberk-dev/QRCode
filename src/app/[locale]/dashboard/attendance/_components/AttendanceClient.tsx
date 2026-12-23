@@ -154,6 +154,8 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
     <div className="mx-auto w-full max-w-[1280px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader title={t.title} description={t.description} actions={actions} />
       {children}
+      {/* Here, so that a link stopped by the guard is asked about whatever the page shows. */}
+      {confirm}
     </div>
   );
 
@@ -245,6 +247,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
                   locale={locale}
                   restaurantId={data.restaurantId}
                   view={data.today}
+                  staffCount={data.staffCount}
                   onOpenDay={showDay}
                   onAddStaff={() => setDialog('staff')}
                   onError={setError}
@@ -293,7 +296,6 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
           onClose={() => setOpenDay(null)}
         />
       )}
-      {confirm}
     </>,
     <>
       <button type="button" className="bz-btn" onClick={() => setDialog('poster')}>

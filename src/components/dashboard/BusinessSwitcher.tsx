@@ -41,6 +41,8 @@ interface BusinessSwitcherProps {
   locale: 'tr' | 'en';
   businesses: SwitcherBusiness[];
   activeId: string | null;
+  /** On screen now although it is not one to switch to: a paused business. `activeId` is null then. */
+  outside?: SwitcherBusiness | null;
   onSelect: (id: string) => void;
   variant: BusinessSwitcherVariant;
   /** Small caption under the name in the sidebar trigger (sector / mode). */
@@ -103,6 +105,7 @@ export function BusinessSwitcher({
   locale,
   businesses,
   activeId,
+  outside = null,
   onSelect,
   variant,
   caption,
@@ -127,7 +130,7 @@ export function BusinessSwitcher({
 
   useEffect(() => setMounted(true), []);
 
-  const active = businesses.find((business) => business.id === activeId) ?? null;
+  const active = outside ?? businesses.find((business) => business.id === activeId) ?? null;
   const showSearch = businesses.length >= SWITCHER_SEARCH_MIN;
   const groups = useMemo(() => groupSwitcherBusinesses(businesses, query, recent), [businesses, query, recent]);
   const flat = useMemo(() => [...groups.recent, ...groups.all], [groups]);

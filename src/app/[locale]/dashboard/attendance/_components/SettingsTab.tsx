@@ -62,8 +62,12 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
   // Saves that are still on their way. What the page reads in between knows
   // nothing of them and would turn a switch back for a moment.
   const waiting = useRef(0);
+  // Closed days are tapped quickly one after the other: what the server said last, and the taps it has not answered yet.
+  const holidays = useRef({ said: initial.holidays, tapped: [] as { day: string; closed: boolean }[] });
   useEffect(() => {
-    if (waiting.current === 0) setSettings(initial);
+    if (waiting.current > 0) return;
+    setSettings(initial);
+    holidays.current.said = initial.holidays;
   }, [initial]);
 
   // The notice on the first tab leads here.
@@ -95,12 +99,23 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
   };
   // Typed hours are taken over only once they are saved: a refused save must leave them in the form.
   const saveHours = (body: Pick<PanelSettings, 'hours' | 'graceMinutes'>) =>
-    send('hours', 'settings', { method: 'PUT', body }, (saved) => saved && setSettings((now) => ({ ...now, hours: saved.hours, graceMinutes: saved.graceMinutes })));
+    send('hours', 'settings', { method: 'PUT', body }, (saved) => {
+      if (!saved) return;
+      setSettings((now) => ({ ...now, hours: saved.hours, graceMinutes: saved.graceMinutes }));
+      // Told to the page here as well: another tab may be open by now, and the form gone.
+      onDraft(null);
+    });
   const toggleHoliday = (day: string) => {
     const closed = !settings.holidays.includes(day);
-    const put = (on: boolean) => setSettings((now) => ({ ...now, holidays: holidaysAfter(now.holidays, [day], on) }));
-    put(closed);
-    void send('holidays', 'holidays', { method: 'POST', body: { from: day, to: day, closed } }, (saved) => !saved && put(!closed));
+    const { tapped } = holidays.current;
+    const show = () => setSettings((now) => ({ ...now, holidays: tapped.reduce((days, tap) => holidaysAfter(days, [tap.day], tap.closed), holidays.current.said) }));
+    tapped.push({ day, closed });
+    show();
+    void send('holidays', 'holidays', { method: 'POST', body: { from: day, to: day, closed } }, (saved) => {
+      tapped.shift();
+      if (saved) holidays.current.said = saved.holidays;
+      show();
+    });
   };
   const renew = async (which: 'door' | 'screen') => {
     const answer = await run(which, () => attendanceRequest<{ settings: PanelSettings }>(data.restaurantId, 'door', { method: 'POST', body: { which } }));
@@ -119,7 +134,6 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
           key={data.restaurantId}
           locale={locale}
           settings={settings}
-          busy={state.busy === 'hours'}
           kept={draft}
           onDraft={onDraft}
           onSave={saveHours}
@@ -335,7 +349,6 @@ function QuietButton({ children, onClick, disabled }: { children: ReactNode; onC
 function HoursCard({
   locale,
   settings,
-  busy,
   kept,
   onDraft,
   onSave,
@@ -343,7 +356,6 @@ function HoursCard({
 }: {
   locale: PanelLocale;
   settings: PanelSettings;
-  busy: boolean;
   /** What was typed before another tab was opened. */
   kept: HoursDraft | null;
   onDraft: (draft: HoursDraft | null) => void;
@@ -361,19 +373,30 @@ function HoursCard({
   const hours = draftHours(week);
   const dirty = hours === null || !sameHours(hours, settings.hours) || grace !== settings.graceMinutes;
   useEffect(() => onDraft(dirty ? draft : null), [dirty, draft, onDraft]);
+
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (!hours) return;
+    setSaving(true);
+    await onSave({ hours, graceMinutes: grace });
+    setSaving(false);
+  };
   return (
     <Card title={t.hours.title} className="order-1">
-      <HoursEditor locale={locale} value={week} onChange={(next) => setDraft((now) => ({ ...now, week: next }))} />
-      <GraceChoice locale={locale} value={grace} onChange={(next) => setDraft((now) => ({ ...now, grace: next }))} className="mt-5 border-t border-pn-line pt-5" />
+      {/* The answer puts the saved hours in the form, so nothing can be typed until it is there. */}
+      <fieldset disabled={saving} className="min-w-0">
+        <HoursEditor locale={locale} value={week} onChange={(next) => setDraft((now) => ({ ...now, week: next }))} />
+        <GraceChoice locale={locale} value={grace} onChange={(next) => setDraft((now) => ({ ...now, grace: next }))} className="mt-5 border-t border-pn-line pt-5" />
+      </fieldset>
       <p className="mt-5 text-[13px] leading-[1.45] text-[#737373]">{t.hours.fromToday}</p>
       {dirty && (
         <button
           type="button"
           className="bz-btn-primary mt-4 inline-flex items-center justify-center max-sm:w-full"
-          disabled={busy || hours === null}
-          onClick={() => hours && void onSave({ hours, graceMinutes: grace })}
+          disabled={saving || hours === null}
+          onClick={() => void save()}
         >
-          {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+          {saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {t.save}
         </button>
       )}

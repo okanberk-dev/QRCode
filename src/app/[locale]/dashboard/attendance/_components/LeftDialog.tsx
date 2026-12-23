@@ -3,10 +3,11 @@
 // "İşten ayrıldı": the person's last day, chosen among the days that can be
 // one. The same dialog changes that day later, for somebody who has left.
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
-import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
 import { chosenDayText } from './attendance-copy';
 import { DayField } from './MonthCalendar';
 import { setupCopy } from './setup-copy';
@@ -29,8 +30,11 @@ export function LeftDialog({
   onClose: () => void;
 }) {
   const t = setupCopy(locale);
+  const router = useRouter();
   const choice = lastDayChoice(person, today);
-  const [day, setDay] = useState(choice?.usual ?? null);
+  const [picked, setPicked] = useState<string | null>(null);
+  // The page may have been read again since: a day that can be the last one no more gives way.
+  const day = choice && (picked && picked >= choice.min && picked <= choice.max ? picked : choice.usual);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inside = person.archived ? null : (person.records?.insideSince ?? null);
@@ -49,13 +53,19 @@ export function LeftDialog({
     } catch (err) {
       setError(attendanceErrorText(err, locale));
       setBusy(false);
+      // They came in since the page was opened, or it is another day by now.
+      if (err instanceof AttendanceRequestError && err.code === 'BAD_DAY') router.refresh();
     }
+  };
+  // What is being saved cannot be called off any more.
+  const close = () => {
+    if (!busy) onClose();
   };
 
   return (
     <Modal
       title={person.archived ? person.name : t.leftTitle(person.name)}
-      onClose={onClose}
+      onClose={close}
       size={480}
       footer={
         <div className="w-full">
@@ -65,7 +75,7 @@ export function LeftDialog({
             </p>
           )}
           <div className="flex gap-2 sm:justify-end">
-            <button type="button" className="bz-btn max-sm:flex-1" onClick={onClose}>
+            <button type="button" className="bz-btn max-sm:flex-1" onClick={close} disabled={busy}>
               {t.cancel}
             </button>
             <button type="button" className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" disabled={busy} onClick={() => void save()}>
@@ -87,7 +97,7 @@ export function LeftDialog({
               {t.lastDayLabel}: <span className="font-medium">{chosenDayText(day, today, locale)}</span>
             </p>
           ) : (
-            <DayField locale={locale} label={t.lastDayLabel} hint={t.lastDayHint} value={day} onChange={setDay} min={choice.min} max={choice.max} today={today} />
+            <DayField locale={locale} label={t.lastDayLabel} hint={t.lastDayHint} value={day} onChange={setPicked} min={choice.min} max={choice.max} today={today} />
           ))}
       </div>
     </Modal>

@@ -133,7 +133,7 @@ const TR = {
   screenFull: 'Tam ekran',
   /** Said differently on the tablet, which everyone uses. */
   screenErrors: {
-    TOO_MANY_TRIES: 'Çok fazla yanlış numara yazıldı. Bir dakika sonra tekrar deneyin.',
+    TOO_MANY_TRIES: 'Çok fazla yanlış numara yazıldı. Biraz sonra tekrar deneyin, en geç 10 dakika içinde açılır.',
     OFFLINE: 'Bağlantı kurulamadı. Tekrar deneyin.',
     NO_KEYPAD: 'Numarayla giriş kapatıldı. Kodu telefonunuzla okutun.',
     OLD_LINK: 'Bu tabletin bağlantısı değişti. Yöneticinize haber verin.',
@@ -271,7 +271,7 @@ const EN: DoorCopy = {
   screenDoneOut: (name) => `Goodbye ${name}`,
   screenFull: 'Full screen',
   screenErrors: {
-    TOO_MANY_TRIES: 'Too many wrong numbers. Try again in a minute.',
+    TOO_MANY_TRIES: 'Too many wrong numbers. Try again a little later, it opens again within 10 minutes.',
     OFFLINE: 'No connection. Try again.',
     NO_KEYPAD: 'Checking in by number is off. Scan the code with your phone.',
     OLD_LINK: 'The link of this tablet has changed. Tell your manager.',
