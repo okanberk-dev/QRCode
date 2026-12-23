@@ -8,13 +8,14 @@ import { APSwitch, PulseSelect, useConfirmDialog } from '@/components/ui';
 import { dayRanges, holidaysAfter, OVERTIME_HOURS, weekdayOf } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings } from '@/lib/attendance-panel';
 import { shiftDayKey } from '@/lib/period-window';
+import { rangeWords } from '@/lib/staff-words';
 import { attendanceRequest } from './attendance-client';
 import { NfcTag, PrintSign } from './DoorCode';
 import { HoursEditor } from './HoursEditor';
 import { MonthCalendar } from './MonthCalendar';
 import { PlacePicker } from './PlaceCard';
 import { BusyButton, Choices, CopyButton, SaveNote, useSave } from './setup-kit';
-import { rangeText, setupCopy } from './setup-copy';
+import { setupCopy } from './setup-copy';
 import { draftHours, sameHours, weekDraft, type DayDraft } from './setup-text';
 
 const GRACE_CHOICES = [0, 5, 10, 15];
@@ -452,7 +453,7 @@ function HolidaysCard({
         onPick={onToggle}
         label={t.title}
       />
-      {coming.length > 0 && <p className="mt-3 text-[14px] leading-[1.5] text-pn-ink">{t.coming(coming.map((range) => rangeText(range, locale)).join(', '))}</p>}
+      {coming.length > 0 && <p className="mt-3 text-[14px] leading-[1.5] text-pn-ink">{t.coming(coming.map((range) => rangeWords(range, locale)).join(', '))}</p>}
       {note}
     </Card>
   );

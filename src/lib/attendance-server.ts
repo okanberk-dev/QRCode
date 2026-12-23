@@ -56,7 +56,7 @@ import {
   type StaffReport,
   type WeekHours,
 } from '@/lib/attendance';
-import { newDoorKey } from '@/lib/attendance-door';
+import { newDoorKey, newPhoneToken, phoneTokenHash } from '@/lib/attendance-door';
 import { forgetStaffInLog } from '@/lib/attendance-log';
 import { syncDoorPauses } from '@/lib/attendance-pauses';
 
@@ -71,6 +71,7 @@ export type AttendanceErrorCode =
   | 'IN_FUTURE'
   | 'BAD_TIMES'
   | 'BAD_DAY'
+  | 'EMAIL_TAKEN'
   | 'NOT_FOUND';
 
 const STATUS: Record<AttendanceErrorCode, number> = {
@@ -84,6 +85,7 @@ const STATUS: Record<AttendanceErrorCode, number> = {
   IN_FUTURE: 400,
   BAD_TIMES: 400,
   BAD_DAY: 409,
+  EMAIL_TAKEN: 409,
   NOT_FOUND: 404,
 };
 
@@ -135,6 +137,8 @@ export const ATTENDANCE_SETTINGS_SELECT = {
   shiftTypes: true,
   overtimeHours: true,
   overtimeBreaks: true,
+  requestsOpen: true,
+  requestMails: true,
   createdAt: true,
 } satisfies Prisma.AttendanceSettingsSelect;
 
@@ -171,6 +175,10 @@ export interface AttendanceSettingsView {
   /** Ready shifts for the plan. */
   shiftTypes: ShiftType[];
   overtime: OvertimeRule;
+  /** Staff can ask for days off and corrections in their panel. */
+  requestsOpen: boolean;
+  /** The business gets an e-mail for each request. */
+  requestMails: boolean;
   createdAt: Date;
 }
 
@@ -195,6 +203,8 @@ export function toSettingsView(row: SettingsRow): AttendanceSettingsView {
     weeklyReport: row.weeklyReport,
     shiftTypes: readShiftTypes(row.shiftTypes),
     overtime: { weekHours: row.overtimeHours, breaks: row.overtimeBreaks },
+    requestsOpen: row.requestsOpen,
+    requestMails: row.requestMails,
     createdAt: row.createdAt,
   };
 }
@@ -226,6 +236,8 @@ export interface SettingsPatch {
   radiusMeters?: number;
   shiftTypes?: ShiftType[];
   overtime?: Partial<OvertimeRule>;
+  requestsOpen?: boolean;
+  requestMails?: boolean;
 }
 
 /** Creates the settings on the first save (the setup wizard), else changes only what was sent. */
@@ -245,6 +257,8 @@ export async function saveAttendanceSettings(restaurantId: string, patch: Settin
       ...(patch.shiftTypes !== undefined ? { shiftTypes: patch.shiftTypes.map(({ name, start, end }) => ({ name, start, end })) } : {}),
       ...(patch.overtime?.weekHours !== undefined ? { overtimeHours: patch.overtime.weekHours } : {}),
       ...(patch.overtime?.breaks !== undefined ? { overtimeBreaks: patch.overtime.breaks } : {}),
+      ...(patch.requestsOpen !== undefined ? { requestsOpen: patch.requestsOpen } : {}),
+      ...(patch.requestMails !== undefined ? { requestMails: patch.requestMails } : {}),
     };
     if (!existing) {
       await tx.attendanceSettings.create({
@@ -344,6 +358,7 @@ const STAFF_FIELDS = {
   name: true,
   title: true,
   phone: true,
+  email: true,
   code: true,
   hours: true,
   hoursHistory: true,
@@ -374,6 +389,7 @@ export interface StaffView {
   name: string;
   title: string | null;
   phone: string | null;
+  email: string | null;
   code: string;
   hours: HoursSource;
   startedOn: string;
@@ -388,6 +404,7 @@ export function toStaffView(row: StaffRow): StaffView {
     name: row.name,
     title: row.title,
     phone: row.phone,
+    email: row.email,
     code: row.code,
     hours: {
       hours: readWeekHours(row.hours),
@@ -422,6 +439,7 @@ const random = () => randomInt(0, 1_000_000_000) / 1_000_000_000;
 
 export interface NewStaff extends StaffLine {
   phone?: string | null;
+  email?: string | null;
   /** When they begin, for somebody who is entered ahead of time. */
   startedOn?: string;
 }
@@ -429,6 +447,15 @@ export interface NewStaff extends StaffLine {
 /** How far a first day may lie in the past or ahead. */
 function checkFirstDay(day: string, today: string): void {
   if (day < shiftDayKey(today, -366) || day > shiftDayKey(today, ATTENDANCE_LIMITS.leaveDaysMax)) throw new AttendanceError('BAD_DAY');
+}
+
+/** An address belongs to one person of the business: it is what they sign in with. */
+async function refuseTakenEmail(tx: Prisma.TransactionClient, restaurantId: string, email: string, staffId: string | null, data: Record<string, unknown> = {}): Promise<void> {
+  const other = await tx.staffMember.findFirst({
+    where: { restaurantId, email, archivedAt: null, ...(staffId ? { id: { not: staffId } } : {}) },
+    select: { name: true },
+  });
+  if (other) throw new AttendanceError('EMAIL_TAKEN', { ...data, name: other.name });
 }
 
 /** Adds people and gives each one a free number. */
@@ -447,15 +474,16 @@ export async function addStaff(restaurantId: string, people: readonly NewStaff[]
     }
     const taken = new Set(existing.map((s) => s.code));
     const created: StaffRow[] = [];
-    for (const person of people) {
+    for (const [index, person] of people.entries()) {
       if (person.startedOn) checkFirstDay(person.startedOn, today);
+      if (person.email) await refuseTakenEmail(tx, restaurantId, person.email, null, { index });
       // "Today" on the form is the running shift, as without a day.
       const startedOn = !person.startedOn || person.startedOn === today ? firstDay : person.startedOn;
       const code = newStaffCode(taken, random);
       taken.add(code);
       created.push(
         await tx.staffMember.create({
-          data: { restaurantId, name: person.name, title: person.title, phone: person.phone ?? null, code, startedOn, createdAt: now },
+          data: { restaurantId, name: person.name, title: person.title, phone: person.phone ?? null, email: person.email ?? null, code, startedOn, createdAt: now },
           select: staffNow(now),
         }),
       );
@@ -469,6 +497,7 @@ export interface StaffPatch {
   name?: string;
   title?: string | null;
   phone?: string | null;
+  email?: string | null;
   /** A new free number; the phones that knew the old one have to type it again. */
   newCode?: true;
   /** Null = the business hours. */
@@ -511,12 +540,16 @@ async function refuseShiftsAfter(tx: Prisma.TransactionClient, staffId: string, 
 export async function updateStaff(restaurantId: string, staffId: string, patch: StaffPatch, now: Date = new Date()): Promise<StaffView> {
   const today = dayKeyInZone(now, resolveDisplayTimeZone());
   const row = await prisma.$transaction(async (tx) => {
-    if (patch.newCode) await lockSettings(tx, restaurantId);
+    if (patch.newCode || patch.email) await lockSettings(tx, restaurantId);
     const current = toStaffView(await lockPerson(tx, restaurantId, staffId, now));
+    const newEmail = patch.email !== undefined && patch.email !== current.email;
+    if (newEmail && patch.email) await refuseTakenEmail(tx, restaurantId, patch.email, staffId);
     const data: Prisma.StaffMemberUpdateInput = {
       ...(patch.name !== undefined ? { name: patch.name } : {}),
       ...(patch.title !== undefined ? { title: patch.title } : {}),
       ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+      // The invitation that went to the old address must not let its reader in.
+      ...(newEmail ? { email: patch.email, linkVersion: { increment: 1 } } : {}),
       ...(patch.newCode ? { code: await freeCode(tx, restaurantId) } : {}),
     };
     const startedOn = patch.startedOn ?? current.startedOn;
@@ -538,8 +571,8 @@ export async function updateStaff(restaurantId: string, staffId: string, patch: 
       const addedOn = dayKeyInZone(current.addedAt, resolveDisplayTimeZone());
       data.hoursHistory = historyJson(historyAfterChange(current.hours, today, startedOn > addedOn ? startedOn : addedOn));
     }
-    // A new number also forgets the phones that knew the old one.
-    if (patch.newCode) await tx.staffDevice.deleteMany({ where: { staffId } });
+    // A new number also forgets the phones that knew the old one. Whoever signed in did so without it.
+    if (patch.newCode) await tx.staffDevice.deleteMany({ where: { staffId, signedInAt: null } });
     return tx.staffMember.update({ where: { id: staffId }, data, select: staffNow(now) });
   });
   return toStaffView(row);
@@ -588,7 +621,13 @@ export async function markLeft(
     // Entered ahead of time and never came: then no day of theirs counts.
     if (endedOn > latest || (endedOn < current.startedOn && current.startedOn <= today)) throw new AttendanceError('BAD_DAY');
     await refuseShiftsAfter(tx, staffId, endedOn);
-    const row = await tx.staffMember.update({ where: { id: staffId }, data: { archivedAt: now, endedOn }, select: staffNow(now) });
+    // Their panel closes with the job: phones are signed out, open invitations end.
+    await tx.staffDevice.updateMany({ where: { staffId }, data: { signedInAt: null } });
+    const row = await tx.staffMember.update({
+      where: { id: staffId },
+      data: { archivedAt: now, endedOn, linkVersion: { increment: 1 } },
+      select: staffNow(now),
+    });
     return { staff: toStaffView(row), checkedOutAt: inside ? now : null };
   });
 }
@@ -715,13 +754,15 @@ export async function loadAttendanceReport(
   settings: AttendanceSettingsView,
   range: { from: string; to: string },
   now: Date = new Date(),
-  /** `overtime`: count the time over the weekly limit; whole weeks or months only. */
-  options: { overtime?: boolean } = {},
+  /** `overtime`: count the time over the weekly limit; whole weeks or months only. `staffId`: this person alone. */
+  options: { overtime?: boolean; staffId?: string } = {},
 ): Promise<AttendanceReport> {
+  const only = options.staffId ? { staffId: options.staffId } : {};
   const [people, shifts, leaves] = await prisma.$transaction([
     prisma.staffMember.findMany({
       where: {
         restaurantId,
+        ...(options.staffId ? { id: options.staffId } : {}),
         OR: [
           { startedOn: { lte: range.to }, OR: [{ archivedAt: null }, { endedOn: { gte: range.from } }] },
           // Came before the first day that was entered for them.
@@ -731,12 +772,12 @@ export async function loadAttendanceReport(
       select: staffWithPlan(range),
     }),
     prisma.staffShift.findMany({
-      where: { restaurantId, day: { gte: options.overtime ? overtimeFrom(range.from) : range.from, lte: range.to } },
+      where: { restaurantId, ...only, day: { gte: options.overtime ? overtimeFrom(range.from) : range.from, lte: range.to } },
       select: SHIFT_SELECT,
       orderBy: { inAt: 'asc' },
     }),
     prisma.staffLeave.findMany({
-      where: { restaurantId, day: { gte: range.from, lte: range.to } },
+      where: { restaurantId, ...only, day: { gte: range.from, lte: range.to } },
       select: { staffId: true, day: true, kind: true },
     }),
   ]);
@@ -856,6 +897,8 @@ export interface ScanInput {
   via: 'qr' | 'nfc' | 'screen';
   /** The remembered phone; null on the door screen. */
   deviceId: string | null;
+  /** They signed in on it with their own link or password: another phone than before is no surprise. */
+  signedIn?: boolean;
   /** Metres to the business when the position was checked. */
   distance: number | null;
   /** The position was asked for but the phone could not say it precisely. */
@@ -894,7 +937,7 @@ export async function recordScan(input: ScanInput): Promise<ScanResult> {
 
     const flags: ShiftFlag[] = [];
     if (input.unclearPlace) flags.push('unclear_place');
-    if (deviceId) {
+    if (deviceId && !input.signedIn) {
       const [sameDevice, anyDevice] = await Promise.all([
         tx.staffShift.findFirst({ where: { staffId, OR: [{ inDeviceId: deviceId }, { outDeviceId: deviceId }] }, select: { id: true } }),
         tx.staffShift.findFirst({ where: { staffId, OR: [{ inDeviceId: { not: null } }, { outDeviceId: { not: null } }] }, select: { id: true } }),
@@ -960,7 +1003,10 @@ export async function findStaffByCode(restaurantId: string, code: string): Promi
 }
 
 export interface KnownPhone {
+  /** Stands for the phone in the records, whoever uses it. */
   deviceId: string;
+  /** They signed in to their panel on it (CLAUDE.md §69), so it is theirs without a scan. */
+  signedIn: boolean;
   staff: StaffView;
 }
 
@@ -968,20 +1014,33 @@ export interface KnownPhone {
 export async function findPhone(restaurantId: string, tokenHash: string): Promise<KnownPhone | null> {
   const row = await prisma.staffDevice.findUnique({
     where: { tokenHash },
-    select: { id: true, restaurantId: true, staff: { select: { ...staffNow(new Date()), restaurantId: true } } },
+    select: { id: true, phoneId: true, signedInAt: true, restaurantId: true, staff: { select: { ...staffNow(new Date()), restaurantId: true } } },
   });
   if (!row || row.restaurantId !== restaurantId || row.staff.restaurantId !== restaurantId || row.staff.archivedAt !== null) return null;
-  return { deviceId: row.id, staff: toStaffView(row.staff) };
+  return { deviceId: row.phoneId ?? row.id, signedIn: row.signedInAt !== null, staff: toStaffView(row.staff) };
 }
 
-/** May this phone go on using its token here? One made for another business belongs there. */
-export async function isPhoneTokenFree(restaurantId: string, tokenHash: string): Promise<boolean> {
-  const row = await prisma.staffDevice.findUnique({ where: { tokenHash }, select: { restaurantId: true } });
-  return row === null || row.restaurantId === restaurantId;
+/**
+ * The token a phone goes on with once somebody has typed their number on it.
+ * Usually its own: a phone that changes hands keeps its row, so the report can
+ * tell. One made for another business stays there. And one a colleague is
+ * signed in to their panel with stays theirs: four digits typed at the door
+ * must never open somebody's panel, so this person gets a token beside it
+ * (`phoneId` keeps the two together in the records).
+ */
+export async function claimPhoneToken(restaurantId: string, staffId: string, token: string | null): Promise<{ token: string; phoneId: string | null }> {
+  if (!token) return { token: newPhoneToken(), phoneId: null };
+  const row = await prisma.staffDevice.findUnique({
+    where: { tokenHash: phoneTokenHash(token) },
+    select: { id: true, phoneId: true, restaurantId: true, staffId: true, signedInAt: true },
+  });
+  if (row && row.restaurantId !== restaurantId) return { token: newPhoneToken(), phoneId: null };
+  if (row && row.signedInAt && row.staffId !== staffId) return { token: newPhoneToken(), phoneId: row.phoneId ?? row.id };
+  return { token, phoneId: null };
 }
 
 /** Has this phone already recorded a scan of this person (and so been at the door with them)? */
-export async function hasScannedWith({ deviceId, staff }: KnownPhone): Promise<boolean> {
+export async function hasScannedWith({ deviceId, staff }: Pick<KnownPhone, 'deviceId' | 'staff'>): Promise<boolean> {
   const shift = await prisma.staffShift.findFirst({
     where: { staffId: staff.id, OR: [{ inDeviceId: deviceId }, { outDeviceId: deviceId }] },
     select: { id: true },
@@ -989,15 +1048,19 @@ export async function hasScannedWith({ deviceId, staff }: KnownPhone): Promise<b
   return shift !== null;
 }
 
-/** Remembers whose phone it is: a phone that changes hands keeps its row, so the report can tell. */
-export async function rememberPhone(restaurantId: string, staffId: string, tokenHash: string): Promise<string> {
-  const row = await prisma.staffDevice.upsert({
-    where: { tokenHash },
-    create: { restaurantId, staffId, tokenHash },
-    update: { staffId, lastSeenAt: new Date() },
-    select: { id: true },
+/** Remembers whose phone it is (see claimPhoneToken); returns what stands for the phone in the records. */
+export async function rememberPhone(restaurantId: string, staffId: string, tokenHash: string, phoneId: string | null = null): Promise<string> {
+  return prisma.$transaction(async (tx) => {
+    // Whoever it belongs to now, nobody else stays signed in with it.
+    await tx.staffDevice.updateMany({ where: { tokenHash, NOT: { staffId } }, data: { signedInAt: null } });
+    const row = await tx.staffDevice.upsert({
+      where: { tokenHash },
+      create: { restaurantId, staffId, tokenHash, phoneId },
+      update: { staffId, lastSeenAt: new Date() },
+      select: { id: true, phoneId: true },
+    });
+    return row.phoneId ?? row.id;
   });
-  return row.id;
 }
 
 export async function forgetPhone(tokenHash: string): Promise<void> {

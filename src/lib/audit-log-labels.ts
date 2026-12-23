@@ -164,6 +164,8 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   'owner.attendance.staff_add': { tr: 'Personel eklendi', en: 'Staff added' },
   'owner.attendance.staff_update': { tr: 'Personel bilgisi güncellendi', en: 'Staff member updated' },
   'owner.attendance.staff_delete': { tr: 'Personel ve kayıtları silindi', en: 'Staff member and records deleted' },
+  'owner.attendance.staff_access': { tr: 'Personelin panel girişi değiştirildi', en: 'Staff panel access changed' },
+  'owner.attendance.request': { tr: 'Personel isteği yanıtlandı', en: 'Staff request answered' },
   'owner.attendance.shift_save': { tr: 'Mesai saati elle düzeltildi', en: 'Staff hours corrected by hand' },
   'owner.attendance.shift_delete': { tr: 'Mesai kaydı silindi', en: 'Staff hours record deleted' },
   'owner.attendance.leave': { tr: 'İzin günü işaretlendi', en: 'Day off marked' },

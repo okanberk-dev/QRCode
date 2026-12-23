@@ -15,6 +15,9 @@ import { readWeekHours, type WeekHours } from '@/lib/attendance';
 import type { PlacePassHolder } from '@/lib/attendance-door';
 import { staffPhone } from '@/lib/attendance-phone';
 import { AttendanceError, canManageAttendance } from '@/lib/attendance-server';
+import { staffEmail } from '@/lib/staff-access';
+import { StaffAccountError } from '@/lib/staff-account';
+import { StaffRequestError } from '@/lib/staff-requests';
 
 export interface AttendanceBusiness {
   id: string;
@@ -33,6 +36,8 @@ export type AttendanceAuditAction =
   | 'staff_add'
   | 'staff_update'
   | 'staff_delete'
+  | 'staff_access'
+  | 'request'
   | 'shift_save'
   | 'shift_delete'
   | 'leave'
@@ -46,7 +51,8 @@ export interface AttendanceCall<P> {
   business: AttendanceBusiness;
   /**
    * Activity log entry of this business. Names are fine (with the ids, so
-   * forgetStaffInLog finds them), phone and staff numbers are not.
+   * forgetStaffInLog finds them); phone and staff numbers, addresses and
+   * passwords are not.
    */
   audit: (action: AttendanceAuditAction, details?: Record<string, unknown>) => Promise<void>;
 }
@@ -82,7 +88,8 @@ const refuse = (code: string, status: number, data: Record<string, unknown> = {}
   NextResponse.json({ error: code, code, ...data }, { status });
 
 function failure(err: unknown): NextResponse {
-  if (err instanceof AttendanceError) return refuse(err.code, err.status, err.data);
+  if (err instanceof AttendanceError || err instanceof StaffAccountError) return refuse(err.code, err.status, err.data);
+  if (err instanceof StaffRequestError) return refuse(err.code, err.status);
   if (err instanceof AttendanceInputError) return refuse(err.code, 400, err.data);
   if (err instanceof InvalidBody) return err.response;
   console.error('[attendance] panel request failed', { error: err instanceof Error ? err.name : 'unknown' });
@@ -181,4 +188,12 @@ export function readPhone(value: string | null | undefined, data: Record<string,
   const phone = staffPhone(value);
   if (!phone) throw new AttendanceInputError('INVALID_PHONE', data);
   return phone;
+}
+
+/** "Ayse@Example.com" → "ayse@example.com"; empty → null. */
+export function readEmail(value: string | null | undefined, data: Record<string, unknown> = {}): string | null {
+  if (!value?.trim()) return null;
+  const email = staffEmail(value);
+  if (!email) throw new AttendanceInputError('INVALID_EMAIL', data);
+  return email;
 }

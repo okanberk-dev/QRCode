@@ -11,7 +11,7 @@ import { prisma } from '@/lib/prisma';
 export async function forgetStaffInLog(staffId: string, db: Prisma.TransactionClient = prisma): Promise<void> {
   await db.$executeRaw`
     UPDATE "admin_audit_logs"
-    SET "payload" = "payload" - ARRAY['staffName', 'day', 'in', 'out', 'before']
+    SET "payload" = "payload" - ARRAY['staffName', 'day', 'until', 'in', 'out', 'before']
     WHERE "action" LIKE 'owner.attendance.%' AND "payload" ->> 'staffId' = ${staffId}`;
   // Entries about several people at once keep the others: names and ids are in the same order.
   await db.$executeRaw`

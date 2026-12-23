@@ -6,7 +6,7 @@ import { Modal } from '@/components/ui';
 import type { PanelLocale, PlanHours, PlanPerson, PlanView } from '@/lib/attendance-panel';
 import { personMessage, planCopy, teamMessage } from './plan-copy';
 import { CopyButton } from './setup-kit';
-import { whatsAppLink } from './setup-text';
+import { whatsAppLink } from '@/lib/staff-words';
 
 export default function PlanShareDialog({
   locale,

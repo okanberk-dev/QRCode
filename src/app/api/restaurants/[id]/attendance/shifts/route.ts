@@ -1,7 +1,7 @@
 // A manager adds or corrects a stay by hand (CLAUDE.md §68).
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { ATTENDANCE_LIMITS, clockAt, clockText, isDayKey } from '@/lib/attendance';
+import { ATTENDANCE_LIMITS, cleanNote, clockAt, clockText, isDayKey } from '@/lib/attendance';
 import { AttendanceInputError, attendanceRoute, readBody, whoClicked } from '@/lib/attendance-gate';
 import { AttendanceError, saveShift } from '@/lib/attendance-server';
 import { prisma } from '@/lib/prisma';
@@ -27,10 +27,6 @@ const Body = z
   })
   .strict()
   .refine(({ shiftId, seen }) => (shiftId === null) === (seen === null), 'an existing record needs what was seen of it');
-
-function cleanNote(note: string | null): string | null {
-  return note?.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim() || null;
-}
 
 export const POST = attendanceRoute<{ id: string }>({ name: 'shift', perMinute: 60, change: true }, async ({ req, actor, business, audit }) => {
   const { staffId, shiftId, day, start, end, note, seen } = await readBody(req, Body);

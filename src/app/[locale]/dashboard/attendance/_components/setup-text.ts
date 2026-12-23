@@ -1,7 +1,7 @@
 /**
  * Pure helpers of the staff list, the setup and the printed sheets
- * (CLAUDE.md §68): the week as the form holds it, the message that carries
- * someone's number, the week in words. No React, no browser API.
+ * (CLAUDE.md §68): the week as the form holds it, the people typed into it,
+ * the week in words. No React, no browser API.
  */
 import { ATTENDANCE_LIMITS, clockText, parseClock, parseStaffLines } from '@/lib/attendance';
 import type { PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
@@ -90,29 +90,6 @@ export function weekText(hours: WeekJson, locale: PanelLocale): string {
   const inARow = open.length > 2 && last - first === open.length - 1;
   const days = open.length === 7 ? (locale === 'tr' ? 'Her gün' : 'Every day') : inARow ? `${names[first]} – ${names[last]}` : open.map((day) => names[day.index]).join(', ');
   return `${days}, ${open[0].text}`;
-}
-
-// ─── the number, sent to its owner ────────────────────────────────────────
-
-/** "Örnek Kafe'de", "Bistro Park'ta": the suffix follows the last vowel and the last consonant. */
-function inBusiness(name: string): string {
-  const word = name.trim().toLocaleLowerCase('tr');
-  const last = word.at(-1) ?? '';
-  const vowel = [...word].reverse().find((letter) => 'aıoueiöü'.includes(letter));
-  // A name that ends in a digit or a sign has no safe suffix.
-  if (!vowel || !/\p{L}/u.test(last)) return `${name.trim()} işletmesinde`;
-  return `${name.trim()}'${'fstkçşhp'.includes(last) ? 't' : 'd'}${'aıou'.includes(vowel) ? 'a' : 'e'}`;
-}
-
-export function inviteMessage(person: { name: string; code: string }, businessName: string, locale: PanelLocale): string {
-  const first = person.name.trim().split(/\s+/)[0];
-  return locale === 'tr'
-    ? `Merhaba ${first}, ${inBusiness(businessName)} giriş çıkışlar artık kapıdaki QR kodla yapılıyor. Personel numaranız: ${person.code}. Kapıdaki kodu telefonunuzun kamerasıyla okutun, numaranızı bir kez yazın.`
-    : `Hello ${first}, at ${businessName.trim()} you now check in and out with the QR code at the door. Your staff number is ${person.code}. Scan the code at the door with your phone camera and type your number once.`;
-}
-
-export function whatsAppLink(phone: string, message: string): string {
-  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 }
 
 // ─── adding people ────────────────────────────────────────────────────────

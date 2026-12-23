@@ -840,6 +840,11 @@ const cleanText = (value: string, max: number): string =>
     .trim()
     .slice(0, max);
 
+/** What somebody typed about a day, on one line; null when nothing is left. */
+export function cleanNote(value: string | null): string | null {
+  return cleanText(value ?? '', ATTENDANCE_LIMITS.noteMax) || null;
+}
+
 export function cleanStaffName(value: string): string {
   return cleanText(value, ATTENDANCE_LIMITS.nameMax);
 }

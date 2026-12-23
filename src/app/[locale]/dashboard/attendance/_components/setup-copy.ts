@@ -2,20 +2,7 @@
 // sheets of "Mesai takibi" (CLAUDE.md §68). One action has one name in all
 // of them.
 import type { PanelLocale } from '@/lib/attendance-panel';
-
-const dayText = (day: string, locale: PanelLocale): string => {
-  // A day key has no time zone: read and written in UTC it stays the same day.
-  const date = new Date(`${day}T00:00:00Z`);
-  const thisYear = day.startsWith(String(new Date().getUTCFullYear()));
-  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', ...(thisYear ? {} : { year: 'numeric' }), timeZone: 'UTC' }).format(date);
-};
-
-/** "29 Ekim", "24 – 25 Aralık", "31 Aralık – 1 Ocak 2027". */
-export const rangeText = ({ from, to }: { from: string; to: string }, locale: PanelLocale): string => {
-  if (from === to) return dayText(from, locale);
-  const first = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : dayText(from, locale);
-  return `${first} – ${dayText(to, locale)}`;
-};
+import { dayWords as dayText } from '@/lib/staff-words';
 
 const TR = {
   save: 'Kaydet',

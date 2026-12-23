@@ -31,6 +31,8 @@ const Body = z
       })
       .strict()
       .optional(),
+    requestsOpen: z.boolean().optional(),
+    requestMails: z.boolean().optional(),
   })
   .strict();
 

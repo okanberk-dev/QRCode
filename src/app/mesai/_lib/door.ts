@@ -107,7 +107,7 @@ export async function findKnownPhone(door: Door, cookieValue: string | undefined
 /** The time card of the person whose phone this is; `day` is the working day a scan was just counted for. */
 export async function loadDoorPerson(door: Door, phone: KnownPhone, now: Date, locale: DoorLocale, day: string | null = null): Promise<DoorPerson> {
   const { staff } = phone;
-  const [week, proven] = await Promise.all([loadOwnWeek(door.settings, staff, now, day), hasScannedWith(phone)]);
+  const [week, proven] = await Promise.all([loadOwnWeek(door.settings, staff, now, day), phone.signedIn || hasScannedWith(phone)]);
   return toDoorPerson({ name: staff.name, title: staff.title, ...week, locale, proven });
 }
 

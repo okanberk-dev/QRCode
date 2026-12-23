@@ -383,6 +383,7 @@ model Restaurant {
   staffLeaves              StaffLeave[]
   staffDayPlans              StaffDayPlan[]
   staffDevices             StaffDevice[]
+  staffRequests            StaffRequest[]
 
   // Stage 17 §38.87 — Hot path: getScopedRestaurantIds her dashboard
   // request'inde `prisma.restaurant.findMany({ where: { userId } })`
@@ -3136,21 +3137,29 @@ model AttendanceSettings {
   overtimeHours Int       @default(45) @map("overtime_hours")
   /// Take the legal break off days without one in the records.
   overtimeBreaks Boolean  @default(true) @map("overtime_breaks")
+  /// Staff can ask for days off and corrections in their panel.
+  requestsOpen Boolean    @default(true) @map("requests_open")
+  /// An e-mail to the business for each request.
+  requestMails Boolean    @default(true) @map("request_mails")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
   @@map("attendance_settings")
 }
 
-/// A person who works at the business. Not a login: they only have a number.
+/// A person who works at the business. A number for the door is enough; with an
+/// invitation or a password they can also open their own panel (/personel).
+/// Never a panel user: `User` and `TeamMember` are separate (CLAUDE.md §69).
 model StaffMember {
   id           String        @id @default(cuid())
   restaurantId String        @map("restaurant_id")
   restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   name         String
   title        String?
-  /// Only to send the person their number (WhatsApp); optional.
+  /// To send the person their invitation (WhatsApp) and to sign in with; optional.
   phone        String?
+  /// Lower case; for the invitation, signing in and a new password. Optional.
+  email        String?
   /// The staff number typed on a new phone or on the door screen (4-6 digits).
   code         String
   /// Own hours; NULL = the business hours. Read with readWeekHours().
@@ -3161,15 +3170,30 @@ model StaffMember {
   endedOn      String?       @map("ended_on")
   /// Left the business: no more scans, records stay.
   archivedAt   DateTime?     @map("archived_at")
+  // Signing in to the staff panel (/personel, CLAUDE.md §69).
+  passwordHash String?       @map("password_hash")
+  passwordAt   DateTime?     @map("password_at")
+  /// The business chose the password and handed it over.
+  passwordGiven Boolean      @default(false) @map("password_given")
+  /// Part of every invitation and reset link: one more ends all that are open.
+  linkVersion  Int           @default(0) @map("link_version")
+  invitedAt    DateTime?     @map("invited_at")
+  /// mail | link | qr
+  invitedVia   String?       @map("invited_via")
+  /// The first time they signed in themselves.
+  joinedAt     DateTime?     @map("joined_at")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   shifts       StaffShift[]
   leaves       StaffLeave[]
   plans        StaffDayPlan[]
   devices      StaffDevice[]
+  requests     StaffRequest[]
 
   @@unique([restaurantId, code])
   @@index([restaurantId, archivedAt])
+  @@index([email])
+  @@index([phone])
   @@map("staff_members")
 }
 
@@ -3253,12 +3277,55 @@ model StaffDevice {
   staffId      String      @map("staff_id")
   staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
   tokenHash    String      @unique @map("token_hash")
+  /// Signed in to the staff panel on this phone, with a link or a password
+  /// (CLAUDE.md §69). Null = it only typed a staff number at the door.
+  signedInAt   DateTime?   @map("signed_in_at")
+  /// "iPhone, Safari", for the list of signed-in phones.
+  label        String?
+  /// The row that stands for this phone in the records: a colleague who types
+  /// a number on a phone somebody is signed in on gets a row of their own.
+  phoneId      String?     @map("phone_id")
   createdAt    DateTime    @default(now()) @map("created_at")
   lastSeenAt   DateTime    @default(now()) @map("last_seen_at")
 
   @@index([staffId])
   @@index([restaurantId])
   @@map("staff_devices")
+}
+
+/// What a staff member asks for in their panel (CLAUDE.md §69): days off, sick
+/// days or a corrected time. The manager approves or declines; approving
+/// writes StaffLeave / StaffShift.
+model StaffRequest {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  staffId      String      @map("staff_id")
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  /// leave | sick | time
+  kind         String
+  /// First and last day ("2026-12-28"); the same day for `time`.
+  from         String
+  to           String
+  /// Only for `time`: the StaffShift it is about; null = one that is missing.
+  shiftId      String?     @map("shift_id")
+  /// Only for `time`: when they came and left, minutes after midnight of `from`.
+  start        Int?
+  end          Int?
+  note         String?
+  /// open | approved | declined | withdrawn
+  status       String      @default("open")
+  /// What the manager wrote back.
+  answer       String?
+  decidedAt    DateTime?   @map("decided_at")
+  decidedBy    String?     @map("decided_by")
+  /// The person has seen the decision in their panel.
+  seenAt       DateTime?   @map("seen_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@index([restaurantId, status])
+  @@index([staffId, createdAt])
+  @@map("staff_requests")
 }
 
 // Buaze customer account (CLAUDE.md §61): the businesses' end customers —

@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       else unclearPlace = true;
     }
 
-    const scan = { settings: door.settings, staffId: phone.staff.id, intent, via, deviceId: phone.deviceId, distance, unclearPlace, now };
+    const scan = { settings: door.settings, staffId: phone.staff.id, intent, via, deviceId: phone.deviceId, signedIn: phone.signedIn, distance, unclearPlace, now };
     const result = await recordScan(scan).catch((err: unknown) => {
       // Already in, or already out: the tap before was saved and only its
       // answer got lost, or it was made on the tablet. The page shows where

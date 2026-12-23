@@ -32,6 +32,8 @@ import {
 } from '@/lib/attendance';
 import { countDays, dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { NO_ACCESS, type StaffAccess } from '@/lib/staff-access';
+import type { OpenRequestView } from '@/lib/staff-request-rules';
 
 export type PanelLocale = 'tr' | 'en';
 export type ScanVia = 'qr' | 'nfc' | 'screen' | 'manual';
@@ -42,11 +44,14 @@ export interface PanelStaff {
   name: string;
   title: string | null;
   phone: string | null;
+  email: string | null;
   code: string;
   hours: (number[] | null)[] | null;
   startedOn: string;
   endedOn: string | null;
   archived: boolean;
+  /** How they get into their own panel (CLAUDE.md §69). */
+  access: StaffAccess;
   /** What there is of them, for choosing the last day; null = nothing yet, or not asked for. */
   records: PanelRecords | null;
 }
@@ -133,6 +138,7 @@ export function toPanelStaff(
     name: string;
     title: string | null;
     phone: string | null;
+    email: string | null;
     code: string;
     hours: { hours: WeekHours | null };
     startedOn: string;
@@ -140,6 +146,7 @@ export function toPanelStaff(
     archived: boolean;
   },
   records?: Omit<PanelRecords, 'insideSince' | 'forgottenSince'> & { insideSince: Date | null; forgottenSince: Date | null },
+  access: StaffAccess = NO_ACCESS,
 ): PanelStaff {
   const { hours, ...rest } = staff;
   return {
@@ -147,11 +154,13 @@ export function toPanelStaff(
     name: rest.name,
     title: rest.title,
     phone: rest.phone,
+    email: rest.email,
     code: rest.code,
     hours: hours.hours ? weekHoursJson(hours.hours) : null,
     startedOn: rest.startedOn,
     endedOn: rest.endedOn,
     archived: rest.archived,
+    access,
     records: records
       ? { ...records, insideSince: records.insideSince && clockAt(records.insideSince), forgottenSince: records.forgottenSince && clockAt(records.forgottenSince) }
       : null,
@@ -512,6 +521,9 @@ export interface PanelSettings {
   weeklyReport: boolean;
   shiftTypes: ShiftType[];
   overtime: OvertimeRule;
+  /** Staff can ask for days off and corrections; the business gets a mail for each. */
+  requestsOpen: boolean;
+  requestMails: boolean;
   doorMode: 'print' | 'screen';
   keypad: boolean;
   /** Printed code, NFC tag and door screen addresses. */
@@ -546,6 +558,8 @@ export interface AttendancePageData {
   currentDay: string;
   tab: AttendanceTab;
   today: TodayView | null;
+  /** What staff ask for and nobody has answered; only on the today tab. */
+  requests: OpenRequestView[];
   report: ReportView | null;
   plan: PlanView | null;
   /** Also there while the module is off, next to the report: people can still be deleted. */

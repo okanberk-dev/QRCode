@@ -3,9 +3,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { cleanStaffName, cleanStaffTitle, clockAt, isDayKey } from '@/lib/attendance';
-import { AttendanceInputError, attendanceRoute, readBody, readHours, readPhone, whoClicked } from '@/lib/attendance-gate';
+import { AttendanceInputError, attendanceRoute, readBody, readEmail, readHours, readPhone, whoClicked } from '@/lib/attendance-gate';
 import { toPanelStaff } from '@/lib/attendance-panel';
-import { bringBack, deleteStaff, markLeft, updateStaff, type StaffPatch } from '@/lib/attendance-server';
+import { bringBack, deleteStaff, markLeft, updateStaff, type StaffPatch, type StaffView } from '@/lib/attendance-server';
+import { loadStaffAccess } from '@/lib/staff-account';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ const Change = z
     name: z.string().max(200).optional(),
     title: z.string().max(200).nullable().optional(),
     phone: z.string().max(40).nullable().optional(),
+    email: z.string().max(300).nullable().optional(),
     newCode: z.literal(true).optional(),
     hours: z.array(z.array(z.number()).nullable()).nullable().optional(),
     startedOn: Day.optional(),
@@ -28,6 +30,9 @@ const Change = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, 'nothing to change');
 const Body = z.union([Left, Back, Change]);
+
+const asPanelStaff = async (restaurantId: string, staff: StaffView) =>
+  toPanelStaff(staff, undefined, (await loadStaffAccess(restaurantId, new Date(), [staff.id])).get(staff.id));
 
 export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, change: true }, async ({ req, params, actor, business, audit }) => {
   const body = await readBody(req, Body);
@@ -42,21 +47,22 @@ export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, cha
       archived: body.archived,
       ...(checkedOutAt ? { out: clockAt(checkedOutAt) } : {}),
     });
-    return NextResponse.json({ staff: toPanelStaff(staff), checkedOutAt: checkedOutAt && clockAt(checkedOutAt) });
+    return NextResponse.json({ staff: await asPanelStaff(business.id, staff), checkedOutAt: checkedOutAt && clockAt(checkedOutAt) });
   }
 
-  const { name, title, phone, hours, ...rest } = body;
+  const { name, title, phone, email, hours, ...rest } = body;
   const patch: StaffPatch = {
     ...rest,
     ...(name !== undefined ? { name: cleanStaffName(name) } : {}),
     ...(title !== undefined ? { title: cleanStaffTitle(title) } : {}),
     ...(phone !== undefined ? { phone: readPhone(phone) } : {}),
+    ...(email !== undefined ? { email: readEmail(email) } : {}),
     ...(hours !== undefined ? { hours: hours && readHours(hours) } : {}),
   };
   if (patch.name === '') throw new AttendanceInputError('INVALID_NAME');
   const staff = await updateStaff(business.id, params.staffId, patch);
   await audit('staff_update', { staffId: staff.id, staffName: staff.name, fields: Object.keys(patch) });
-  return NextResponse.json({ staff: toPanelStaff(staff) });
+  return NextResponse.json({ staff: await asPanelStaff(business.id, staff) });
 });
 
 // Also while the module is off: the employer has to be able to answer a

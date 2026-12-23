@@ -87,7 +87,7 @@ describe('today', () => {
 
 describe('a person of the list', () => {
   test('brings what there is of them, with the clock of the business', () => {
-    const can = { id: 'can', name: 'Can', title: null, phone: null, code: '4821', hours: { hours: null }, startedOn: '2026-12-01', endedOn: null, archived: false };
+    const can = { id: 'can', name: 'Can', title: null, phone: null, email: null, code: '4821', hours: { hours: null }, startedOn: '2026-12-01', endedOn: null, archived: false };
     assert.equal(toPanelStaff(can).records, null);
     const records = { lastShift: '2026-12-22', last: '2026-12-22' };
     assert.deepEqual(toPanelStaff(can, { ...records, insideSince: at('2026-12-22', '09:41'), forgottenSince: null }).records, { ...records, insideSince: '09:41', forgottenSince: null });

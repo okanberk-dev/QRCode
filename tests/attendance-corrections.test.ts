@@ -188,10 +188,15 @@ describe('staff hours: corrections, nights and closed times (database)', { skip 
   it('a phone token of another business is worth nothing here', async () => {
     const door = await import('../src/lib/attendance-door');
     const [a, b] = [await shop(), await shop()];
-    const hash = door.phoneTokenHash(door.newPhoneToken());
+    const token = door.newPhoneToken();
+    const hash = door.phoneTokenHash(token);
     await srv.rememberPhone(a.id, a.person.id, hash);
-    assert.deepEqual([await srv.isPhoneTokenFree(a.id, hash), await srv.isPhoneTokenFree(b.id, hash)], [true, false]);
-    assert.equal(await srv.isPhoneTokenFree(b.id, door.phoneTokenHash(door.newPhoneToken())), true);
+    assert.deepEqual(await srv.claimPhoneToken(a.id, a.person.id, token), { token, phoneId: null });
+    const elsewhere = await srv.claimPhoneToken(b.id, b.person.id, token);
+    assert.notEqual(elsewhere.token, token);
+    assert.equal(elsewhere.phoneId, null, 'nothing connects the two businesses');
+    const unknown = door.newPhoneToken();
+    assert.deepEqual(await srv.claimPhoneToken(b.id, b.person.id, unknown), { token: unknown, phoneId: null });
     // Even a row that ended up with somebody of the other business shows nobody.
     await prisma.staffDevice.update({ where: { tokenHash: hash }, data: { staffId: b.person.id } });
     assert.deepEqual([await srv.findPhone(a.id, hash), await srv.findPhone(b.id, hash)], [null, null]);

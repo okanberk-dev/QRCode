@@ -122,3 +122,7 @@ export type { OpsMailFailureAlertParams, OpsOpenAiBillingAlertParams } from './o
 // (src/lib/attendance-weekly.ts, CLAUDE.md §68). Render-only.
 export { renderAttendanceWeekly } from './attendance-weekly';
 export type { AttendanceWeeklyParams } from './attendance-weekly';
+// Staff panel (CLAUDE.md §69): invitation, new password, requests and their
+// answers. Render-only.
+export { renderStaffInvite, renderStaffReset, renderStaffRequest, renderStaffAnswer } from './staff-panel';
+export type { StaffInviteParams, StaffRequestMailParams } from './staff-panel';

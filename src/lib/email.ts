@@ -32,6 +32,10 @@ import {
   renderBillingPeriodEnded,
   renderBillingCardRetention,
   renderAttendanceWeekly,
+  renderStaffAnswer,
+  renderStaffInvite,
+  renderStaffRequest,
+  renderStaffReset,
   type AttendanceWeeklyParams,
   type BillingRenewalUpcomingParams,
   type BillingPeriodEndedParams,
@@ -1095,5 +1099,36 @@ export async function sendAttendanceWeeklyEmail(params: {
     html: rendered.html,
     text: rendered.text,
     logMetadata: { restaurantId, week: report.from },
+  });
+}
+
+// ─── Staff panel (CLAUDE.md §69) ───────────────────────────────────────────
+// Who may be written to, and how often: src/lib/staff-mails.ts.
+
+type StaffMail =
+  | { template: 'staff-invite'; params: Parameters<typeof renderStaffInvite>[0] }
+  | { template: 'staff-reset'; params: Parameters<typeof renderStaffReset>[0] }
+  | { template: 'staff-request'; params: Parameters<typeof renderStaffRequest>[0] }
+  | { template: 'staff-answer'; params: Parameters<typeof renderStaffAnswer>[0] };
+
+export async function sendStaffPanelEmail(mail: StaffMail & { to: string; locale: 'tr' | 'en'; replyTo?: string; restaurantId?: string }): Promise<boolean> {
+  const { to, locale, replyTo, restaurantId } = mail;
+  const rendered =
+    mail.template === 'staff-invite'
+      ? renderStaffInvite(mail.params, locale)
+      : mail.template === 'staff-reset'
+        ? renderStaffReset(mail.params, locale)
+        : mail.template === 'staff-request'
+          ? renderStaffRequest(mail.params, locale)
+          : renderStaffAnswer(mail.params, locale);
+  return sendResendEmail({
+    template: mail.template,
+    locale,
+    to,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text,
+    ...(replyTo ? { replyTo } : {}),
+    ...(restaurantId ? { logMetadata: { restaurantId } } : {}),
   });
 }

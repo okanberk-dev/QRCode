@@ -4,9 +4,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { validateBody } from '@/lib/api/validate';
-import { isPhoneTokenFree, rememberPhone } from '@/lib/attendance-server';
-import { isDoorPass, newPhoneToken, phoneCookieName, phoneTokenHash, readPhoneToken } from '@/lib/attendance-door';
-import { doorError, loadDoorPerson, openDoorRequest, refuse, setPhoneCookie } from '../../_lib/door';
+import { claimPhoneToken, rememberPhone } from '@/lib/attendance-server';
+import { isDoorPass, phoneCookieName, phoneTokenHash, readPhoneToken } from '@/lib/attendance-door';
+import { doorError, findKnownPhone, loadDoorPerson, openDoorRequest, refuse, setPhoneCookie } from '../../_lib/door';
 import { findByNumber } from '../../_lib/find-by-number';
 
 export const dynamic = 'force-dynamic';
@@ -37,12 +37,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     const staff = await findByNumber(door.business.id, code, limitsOf(door.business.id, ip));
     if (staff === 'TOO_MANY_TRIES') return refuse(staff, 429);
     if (staff === 'WRONG_CODE') return refuse(staff, 404);
-    // A phone that changes hands keeps its token, so the report can tell. A
-    // token copied here from another business stays there.
-    const known = readPhoneToken(req.cookies.get(phoneCookieName(slug))?.value);
-    const token = known && (await isPhoneTokenFree(door.business.id, phoneTokenHash(known))) ? known : newPhoneToken();
-    const deviceId = await rememberPhone(door.business.id, staff.id, phoneTokenHash(token));
-    const person = await loadDoorPerson(door, { deviceId, staff }, now, lang);
+    const { token, phoneId } = await claimPhoneToken(door.business.id, staff.id, readPhoneToken(req.cookies.get(phoneCookieName(slug))?.value));
+    await rememberPhone(door.business.id, staff.id, phoneTokenHash(token), phoneId);
+    const phone = await findKnownPhone(door, token);
+    if (!phone) return refuse('STAFF_GONE', 404);
+    const person = await loadDoorPerson(door, phone, now, lang);
     const res = NextResponse.json({ person }, { headers: { 'Cache-Control': 'no-store' } });
     setPhoneCookie(res, req, slug, token);
     return res;

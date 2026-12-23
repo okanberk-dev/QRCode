@@ -4,7 +4,7 @@ import { Send } from 'lucide-react';
 import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
 import { CopyButton, StaffCode } from './setup-kit';
 import { setupCopy } from './setup-copy';
-import { inviteMessage, whatsAppLink } from './setup-text';
+import { inviteMessage, whatsAppLink } from '@/lib/staff-words';
 
 type NumberOwner = Pick<PanelStaff, 'id' | 'name' | 'title' | 'phone' | 'code'>;
 

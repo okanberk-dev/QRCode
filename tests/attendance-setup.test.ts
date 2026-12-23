@@ -8,17 +8,16 @@ import {
   emptyRow,
   endsNextDay,
   firstDayChoice,
-  inviteMessage,
   lastDayChoice,
   listToRows,
   readClock,
   slipSheets,
   weekDraft,
   weekText,
-  whatsAppLink,
   type PeopleDraft,
 } from '../src/app/[locale]/dashboard/attendance/_components/setup-text';
-import { rangeText, setupCopy } from '../src/app/[locale]/dashboard/attendance/_components/setup-copy';
+import { setupCopy } from '../src/app/[locale]/dashboard/attendance/_components/setup-copy';
+import { inviteMessage, rangeWords, whatsAppLink } from '../src/lib/staff-words';
 import { DEFAULT_WEEK_HOURS, weekHoursJson } from '../src/lib/attendance';
 
 const WEEK = weekHoursJson(DEFAULT_WEEK_HOURS);
@@ -147,9 +146,9 @@ test('the last day: from the last day they were here to today, proposed where th
 
 test('days in a row are written as one', () => {
   const year = new Date().getUTCFullYear();
-  assert.equal(rangeText({ from: `${year}-10-29`, to: `${year}-10-29` }, 'tr'), '29 Ekim');
-  assert.equal(rangeText({ from: `${year}-12-24`, to: `${year}-12-26` }, 'tr'), '24 – 26 Aralık');
-  assert.equal(rangeText({ from: `${year}-12-31`, to: `${year + 1}-01-01` }, 'en'), `31 December – 1 January ${year + 1}`);
+  assert.equal(rangeWords({ from: `${year}-10-29`, to: `${year}-10-29` }, 'tr'), '29 Ekim');
+  assert.equal(rangeWords({ from: `${year}-12-24`, to: `${year}-12-26` }, 'tr'), '24 – 26 Aralık');
+  assert.equal(rangeWords({ from: `${year}-12-31`, to: `${year + 1}-01-01` }, 'en'), `31 December – 1 January ${year + 1}`);
 });
 
 test('lines after the limit are reported, not dropped', () => {
