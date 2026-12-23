@@ -51,6 +51,8 @@ export interface PanelRecords {
   last: string;
   /** "09:41" while they are at work. */
   insideSince: string | null;
+  /** The same, when it is so long ago that the way out was probably forgotten. */
+  forgottenSince: string | null;
 }
 
 /** One stay. `start` / `end` are minutes after midnight of its working day (over 1440 = the next day). */
@@ -130,7 +132,7 @@ export function toPanelStaff(
     endedOn: string | null;
     archived: boolean;
   },
-  records?: Omit<PanelRecords, 'insideSince'> & { insideSince: Date | null },
+  records?: Omit<PanelRecords, 'insideSince' | 'forgottenSince'> & { insideSince: Date | null; forgottenSince: Date | null },
 ): PanelStaff {
   const { hours, ...rest } = staff;
   return {
@@ -143,7 +145,9 @@ export function toPanelStaff(
     startedOn: rest.startedOn,
     endedOn: rest.endedOn,
     archived: rest.archived,
-    records: records ? { ...records, insideSince: records.insideSince && clockAt(records.insideSince) } : null,
+    records: records
+      ? { ...records, insideSince: records.insideSince && clockAt(records.insideSince), forgottenSince: records.forgottenSince && clockAt(records.forgottenSince) }
+      : null,
   };
 }
 
@@ -332,6 +336,7 @@ const EMPTY_TOTALS: StaffTotals = {
   absentCount: 0,
   missingOutCount: 0,
   leaveCount: 0,
+  sickCount: 0,
 };
 
 /** Days off can be marked this far ahead, so the report opens these days too. */

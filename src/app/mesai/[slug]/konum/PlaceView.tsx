@@ -22,6 +22,8 @@ export default function PlaceView({ locale, slug, businessName, pass }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  // To the metre, as the owner's page shows it; `distanceText` rounds to tens.
+  const exact = (meters: number) => (meters < 1000 ? `${Math.round(meters)} m` : distanceText(meters, locale));
   const [over, setOver] = useState<null | 'expired' | 'closed'>(pass === null ? 'expired' : null);
 
   async function save() {
@@ -31,12 +33,12 @@ export default function PlaceView({ locale, slug, businessName, pass }: Props) {
     const found = await readPhonePosition();
     if (found === 'refused') setError(t.placeRefused);
     else if (found === 'unavailable') setError(t.placeNotFound);
-    else if (found.accuracy > PLACE_MAX_ACCURACY_M) setError(t.placeRough(distanceText(found.accuracy, locale)));
+    else if (found.accuracy > PLACE_MAX_ACCURACY_M) setError(t.placeRough(exact(found.accuracy)));
     else {
       const res = await send(`/mesai/${slug}/konum/save`, { pass, ...found });
       if (res.ok) {
         haptic([14, 50, 26]);
-        setSaved(distanceText(found.accuracy, locale));
+        setSaved(exact(found.accuracy));
       } else if (res.code === 'PASS_EXPIRED') setOver('expired');
       else if (res.code === 'CLOSED') setOver('closed');
       else setError(t.errors[res.code] ?? t.errors.DEFAULT);

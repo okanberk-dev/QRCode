@@ -40,6 +40,9 @@ test('matchesQuery: empty query matches, otherwise any field', () => {
   assert.equal(matchesQuery(['a', null], ''), true);
   assert.equal(matchesQuery([null, 'Üsküdar şubesi'], 'uskudar'), true);
   assert.equal(matchesQuery(['Beşiktaş'], 'kadikoy'), false);
+  // Every word somewhere, in any order and in any field.
+  assert.equal(matchesQuery(['Mesai takibi', 'giriş', 'personel'], 'personel giriş'), true);
+  assert.equal(matchesQuery(['Mesai takibi', 'giriş'], 'personel giriş'), false);
 });
 
 test('snippetAround keeps the match visible in long comments', () => {

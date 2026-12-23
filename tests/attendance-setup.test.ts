@@ -134,7 +134,7 @@ test('the first day: a year back, 60 days ahead', () => {
 
 test('the last day: from the last day they were here to today, proposed where the records end', () => {
   const today = '2026-12-23';
-  const person = { startedOn: '2026-12-01', endedOn: null, records: { lastShift: '2026-12-18', last: '2026-12-21', insideSince: null } };
+  const person = { startedOn: '2026-12-01', endedOn: null, records: { lastShift: '2026-12-18', last: '2026-12-21', insideSince: null, forgottenSince: null } };
   assert.deepEqual(lastDayChoice(person, today), { min: '2026-12-18', max: today, usual: '2026-12-21' });
   assert.deepEqual(lastDayChoice({ ...person, endedOn: '2026-12-19' }, today)?.usual, '2026-12-19', 'what was chosen before');
   // Here today, tonight already in tomorrow's shift, never here, not begun yet.
@@ -182,7 +182,7 @@ test('ten slips on a sheet, everyone once', () => {
 test('texts: both languages say the same things, without signs we do not use', () => {
   const walk = (value: unknown, path: string, out: Map<string, string>) => {
     if (typeof value === 'string') out.set(path, value);
-    else if (typeof value === 'function') out.set(path, String((value as (...args: unknown[]) => unknown)(path.endsWith('lastDay') ? '2026-12-22' : path.endsWith('savedFacts') ? '2026-12-22' : 'Ayşe', 12)));
+    else if (typeof value === 'function') out.set(path, String((value as (...args: unknown[]) => unknown)(/(lastDay|startsOn|savedFacts)$/.test(path) ? '2026-12-22' : 'Ayşe', 12)));
     else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) walk(child, `${path}.${key}`, out);
   };
   const [tr, en] = (['tr', 'en'] as const).map((locale) => {

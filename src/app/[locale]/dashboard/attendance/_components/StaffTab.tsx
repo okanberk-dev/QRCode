@@ -85,7 +85,11 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
     const choice = lastDayChoice(person, data.currentDay);
     return choice !== null && choice.min < choice.max;
   };
-  const hoursOf = (person: PanelStaff) => (person.hours ? weekText(person.hours, locale) : t.businessHours);
+  const hoursOf = (person: PanelStaff) => {
+    // Somebody entered ahead: when they begin matters more than their hours.
+    if (person.startedOn > data.currentDay) return t.startsOn(person.startedOn);
+    return person.hours ? weekText(person.hours, locale) : t.businessHours;
+  };
 
   return (
     <div className="space-y-2.5">

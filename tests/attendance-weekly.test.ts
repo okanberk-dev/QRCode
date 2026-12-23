@@ -52,6 +52,7 @@ const ZERO = {
   absentCount: 0,
   missingOutCount: 0,
   leaveCount: 0,
+  sickCount: 0,
 };
 
 const stay = (id: string, staffId: string, day: string, from: string, to: string | null): PanelShiftSource & ReportShift => ({
@@ -170,7 +171,7 @@ describe('what it says', () => {
   it('the text version carries every name, the button and where to switch it off', () => {
     const { text } = renderAttendanceWeekly(ATTENDANCE_WEEK, 'tr');
     assert.ok(text.includes('- Can Aydın: Salı, Cuma'));
-    assert.ok(text.includes('- Deniz Şahin: Gün 3, Çalışma 26 sa 55 dk, Geç 0, Gelmedi 0, 3 gün izinli'));
+    assert.ok(text.includes('- Deniz Şahin: Gün 3, Çalışma 26 sa 55 dk, Geç 0, Gelmedi 0, 3 gün izinli ya da raporlu'));
     assert.ok(text.includes(`Raporu aç: ${ATTENDANCE_WEEK.reportUrl}`));
     assert.ok(text.trimEnd().endsWith(ATTENDANCE_WEEK.settingsUrl));
   });

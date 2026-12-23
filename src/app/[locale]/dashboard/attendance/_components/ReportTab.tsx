@@ -7,12 +7,13 @@ import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronRight, Loader2, Printer } from 'lucide-react';
+import { ChevronRight, Printer } from 'lucide-react';
 import { InfoTip } from '@/components/ui';
 import { dayRanges, durationText, type ReportPeriod } from '@/lib/attendance';
 import type { PanelLocale, ReportView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
 import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { BusyButton } from './setup-kit';
 import { checkText, COPY, countedText, emptyDaysText, isAhead, periodText, reportSentence } from './attendance-copy';
 import { attendanceHref } from './attendance-url';
 import { MarkLegend } from './day-mark';
@@ -276,10 +277,9 @@ function ChecksCard({
             return (
               <li key={range.from} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-[14px] leading-[1.45]">
                 <span className="min-w-0 flex-1 basis-[200px]">{emptyDaysText(range, locale)}</span>
-                <button type="button" className="bz-btn bz-btn-sm inline-flex items-center" disabled={busy} aria-busy={busy || undefined} onClick={() => void markHoliday(range)}>
-                  {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                <BusyButton className="bz-btn bz-btn-sm inline-flex items-center" busy={busy} spinner={14} onClick={() => void markHoliday(range)}>
                   {t.markHoliday}
-                </button>
+                </BusyButton>
                 {failed?.from === range.from && (
                   <p role="alert" className="basis-full text-[13px] text-[#D92D20]">
                     {failed.text}

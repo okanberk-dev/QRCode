@@ -86,6 +86,7 @@ export default function TodayTab({ locale, restaurantId, view, staffCount, onOpe
   }
 
   const markLeave = async (person: TodayPerson, kind: LeaveKind | null) => {
+    if (saving === person.id) return;
     setSaving(person.id);
     setTouched(person.id);
     onError(null);
@@ -281,7 +282,7 @@ function PersonRow({
           trigger={
             <button
               type="button"
-              disabled={busy}
+              aria-busy={busy || undefined}
               aria-label={t.more(person.name)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-[#EDEDED] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=open]:bg-[#EDEDED] data-[state=open]:text-pn-ink"
             >

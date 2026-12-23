@@ -14,6 +14,7 @@
 // ve aynı sayfadaki `#hash` bağlantılarına dokunulmaz.
 
 import { useEffect, useRef } from 'react';
+import { announceBlockedLeave } from '@/components/panel/leave-blocked';
 
 export function useUnsavedGuard({
   active,
@@ -57,6 +58,7 @@ export function useUnsavedGuard({
 
       e.preventDefault();
       e.stopPropagation();
+      announceBlockedLeave();
       blockedRef.current(`${url.pathname}${url.search}${url.hash}`);
     };
 

@@ -23,7 +23,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   try {
     const staff = await findStaffAtScreen(business.id, code);
     if (staff instanceof NextResponse) return staff;
-    return NextResponse.json(await whoAtScreen(staff), { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json(await whoAtScreen(settings, staff), { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return doorError(err);
   }

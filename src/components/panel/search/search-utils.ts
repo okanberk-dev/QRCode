@@ -58,11 +58,16 @@ export function findMatch(text: string, query: string): [number, number] | null 
   return [map[at], map[at + q.length - 1] + 1];
 }
 
-/** True when any of the fields contains the query (empty query matches). */
+/**
+ * True when every word of the query is in one of the fields, whatever their
+ * order ("personel giriş" finds a page with the keywords "giriş" and
+ * "personel"). An empty query matches.
+ */
 export function matchesQuery(fields: ReadonlyArray<string | null | undefined>, query: string): boolean {
-  const q = foldQuery(query);
-  if (!q) return true;
-  return fields.some((field) => !!field && foldForSearch(field).includes(q));
+  const folded = fields.flatMap((field) => (field ? [foldForSearch(field)] : []));
+  return foldQuery(query)
+    .split(' ')
+    .every((word) => !word || folded.some((field) => field.includes(word)));
 }
 
 /**

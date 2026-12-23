@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, Copy, ExternalLink, Loader2 } from 'lucide-react';
+import { ChevronDown, Copy, ExternalLink } from 'lucide-react';
 import { APSwitch, useConfirmDialog } from '@/components/ui';
 import { dayRanges, holidaysAfter, weekdayOf } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings } from '@/lib/attendance-panel';
@@ -13,7 +13,7 @@ import { NfcTag, PrintSign } from './DoorCode';
 import { HoursEditor } from './HoursEditor';
 import { MonthCalendar } from './MonthCalendar';
 import { PlacePicker } from './PlaceCard';
-import { Choices, CopyButton, SaveNote, useSave } from './setup-kit';
+import { BusyButton, Choices, CopyButton, SaveNote, useSave } from './setup-kit';
 import { rangeText, setupCopy } from './setup-copy';
 import { draftHours, sameHours, weekDraft, type DayDraft } from './setup-text';
 
@@ -194,7 +194,7 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
           />
           <div className="border-t border-pn-line pt-3">
             <QuietButton
-              disabled={busy}
+              busy={busy}
               onClick={() =>
                 ask({
                   title: t.screen.renewTitle,
@@ -246,7 +246,7 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
           </div>
           <div className="mt-5 border-t border-pn-line pt-3">
             <QuietButton
-              disabled={busy}
+              busy={busy}
               onClick={() =>
                 ask({
                   title: t.door.renewTitle,
@@ -333,16 +333,16 @@ function Card({ title, children, id, innerRef, className = '' }: { title: string
 }
 
 /** Something that breaks what already hangs on the door: a text, not a button that asks to be pressed. */
-function QuietButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled: boolean }) {
+function QuietButton({ children, onClick, busy }: { children: ReactNode; onClick: () => void; busy: boolean }) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
+    <BusyButton
+      busy={busy}
+      spinner={0}
       onClick={onClick}
-      className="inline-flex min-h-[44px] items-center rounded-full text-[14px] font-medium text-pn-ink underline decoration-[#BDBDBD] underline-offset-4 transition-colors duration-200 hover:decoration-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
+      className="inline-flex min-h-[44px] items-center rounded-full text-[14px] font-medium text-pn-ink underline decoration-[#BDBDBD] underline-offset-4 transition-colors duration-200 hover:decoration-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
     >
       {children}
-    </button>
+    </BusyButton>
   );
 }
 
@@ -390,15 +390,9 @@ function HoursCard({
       </fieldset>
       <p className="mt-5 text-[13px] leading-[1.45] text-[#737373]">{t.hours.fromToday}</p>
       {dirty && (
-        <button
-          type="button"
-          className="bz-btn-primary mt-4 inline-flex items-center justify-center max-sm:w-full"
-          disabled={saving || hours === null}
-          onClick={() => void save()}
-        >
-          {saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+        <BusyButton className="bz-btn-primary mt-4 inline-flex items-center justify-center max-sm:w-full" busy={saving} disabled={hours === null} onClick={() => void save()}>
           {t.save}
-        </button>
+        </BusyButton>
       )}
       {note}
     </Card>

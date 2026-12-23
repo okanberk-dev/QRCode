@@ -2,6 +2,7 @@
 
 // Small shared pieces of the staff list, the settings and the setup wizard.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 import type { PanelLocale } from '@/lib/attendance-panel';
 import { qrMatrixPath, type QrMatrix } from '@/lib/print-kit';
 import { attendanceErrorText } from './attendance-client';
@@ -12,6 +13,44 @@ export const CODE_FONT = 'var(--font-jetbrains-mono), ui-monospace, Menlo, monos
 /** A menu hands the focus back to its button when it closes; a dialog opened at once would lose it. */
 export function afterMenuCloses(open: () => void): void {
   window.setTimeout(open, 120);
+}
+
+/**
+ * A button that saves. While it does it ignores further taps instead of being
+ * disabled: a disabled button loses the keyboard focus, and the next Tab would
+ * start at the top of the page.
+ */
+export function BusyButton({
+  busy,
+  disabled = false,
+  onClick,
+  className = '',
+  spinner = 16,
+  children,
+}: {
+  busy: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  className?: string;
+  /** Size of the turning circle; 0 = none. */
+  spinner?: number;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled && !busy}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
+      onClick={() => {
+        if (!busy) onClick();
+      }}
+      className={`${className} ${busy ? 'cursor-progress opacity-60' : ''}`}
+    >
+      {busy && spinner > 0 && <Loader2 size={spinner} className="animate-spin" aria-hidden="true" />}
+      {children}
+    </button>
+  );
 }
 
 /** A staff number: monospaced, so the digits can be read out one by one. */

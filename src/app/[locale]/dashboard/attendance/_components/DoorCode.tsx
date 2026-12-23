@@ -23,11 +23,12 @@ export function PrintSign({ locale, data, settings, children }: { locale: PanelL
   const qr = useQrShape(settings.doorUrl, 'Q');
   return (
     <div className="flex gap-5 max-sm:gap-4">
+      {/* Faded while the phone is to scan the other code beside it, the one for the door's place. */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t.poster.open}
-        className="shrink-0 self-start rounded-[8px] transition-transform duration-200 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-4 max-sm:hidden"
+        className="shrink-0 self-start rounded-[8px] transition-transform duration-200 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-4 max-sm:hidden [body:has([data-place-code])_&]:opacity-15 [body:has([data-place-code])_&]:blur-[3px]"
       >
         {qr ? (
           <PosterPreview format="a4" width={PREVIEW_WIDTH} data={{ locale, businessName: data.restaurantName, qr, nfcSpot: false, geoNote: settings.geoCheck }} />

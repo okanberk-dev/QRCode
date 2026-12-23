@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { APSwitch, Field, Modal } from '@/components/ui';
 import { ATTENDANCE_LIMITS } from '@/lib/attendance';
 import type { PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
@@ -11,6 +10,7 @@ import { attendanceErrorText, attendanceRequest } from './attendance-client';
 import { HoursEditor } from './HoursEditor';
 import { DayField } from './MonthCalendar';
 import { setupCopy } from './setup-copy';
+import { BusyButton } from './setup-kit';
 import { draftHours, firstDayChoice, sameHours, weekDraft } from './setup-text';
 
 export function EditStaffDialog({
@@ -94,15 +94,15 @@ export function EditStaffDialog({
             <button type="button" className="bz-btn max-sm:flex-1" onClick={close} disabled={busy}>
               {t.cancel}
             </button>
-            <button type="button" className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" disabled={busy} onClick={() => void save()}>
-              {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            <BusyButton className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" busy={busy} onClick={() => void save()}>
               {t.save}
-            </button>
+            </BusyButton>
           </div>
         </div>
       }
     >
-      <div className="space-y-4">
+      {/* What is typed while it saves would be lost with the dialog. */}
+      <fieldset disabled={busy} className="min-w-0 space-y-4">
         <Field label={t.people.name} error={nameError}>
           <input className="bz-input w-full" value={name} maxLength={ATTENDANCE_LIMITS.nameMax} autoComplete="off" autoCapitalize="words" onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -123,7 +123,7 @@ export function EditStaffDialog({
             </div>
           )}
         </div>
-      </div>
+      </fieldset>
     </Modal>
   );
 }
