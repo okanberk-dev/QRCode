@@ -48,7 +48,7 @@ export default async function StaffDoorPage({ params, searchParams }: PageProps)
     findKnownPhone(door, (await cookies()).get(phoneCookieName(slug))?.value),
     pass ? findDoorManager(door) : null,
   ]);
-  const person = phone ? await loadDoorPerson(door, phone.staff, now, locale) : null;
+  const person = phone ? await loadDoorPerson(door, phone, now, locale) : null;
 
   return (
     <DoorView

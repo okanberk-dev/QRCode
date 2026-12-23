@@ -703,6 +703,15 @@ export async function findPhone(restaurantId: string, tokenHash: string): Promis
   return { deviceId: row.id, staff: toStaffView(row.staff) };
 }
 
+/** Has this phone already recorded a scan of this person (and so been at the door with them)? */
+export async function hasScannedWith({ deviceId, staff }: KnownPhone): Promise<boolean> {
+  const shift = await prisma.staffShift.findFirst({
+    where: { staffId: staff.id, OR: [{ inDeviceId: deviceId }, { outDeviceId: deviceId }] },
+    select: { id: true },
+  });
+  return shift !== null;
+}
+
 /** Remembers whose phone it is: a phone that changes hands keeps its row, so the report can tell. */
 export async function rememberPhone(restaurantId: string, staffId: string, tokenHash: string): Promise<string> {
   const row = await prisma.staffDevice.upsert({

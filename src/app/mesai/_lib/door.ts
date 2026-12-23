@@ -18,11 +18,11 @@ import {
   AttendanceError,
   canManageAttendance,
   findPhone,
+  hasScannedWith,
   loadOwnWeek,
   toSettingsView,
   type AttendanceSettingsView,
   type KnownPhone,
-  type StaffView,
 } from '@/lib/attendance-server';
 import {
   PHONE_COOKIE_MAX_AGE,
@@ -102,9 +102,11 @@ export async function findKnownPhone(door: Door, cookieValue: string | undefined
   return token ? findPhone(door.business.id, phoneTokenHash(token)) : null;
 }
 
-export async function loadDoorPerson(door: Door, staff: StaffView, now: Date, locale: DoorLocale): Promise<DoorPerson> {
-  const week = await loadOwnWeek(door.settings, staff, now);
-  return toDoorPerson({ name: staff.name, title: staff.title, ...week, locale });
+/** The time card of the person whose phone this is. */
+export async function loadDoorPerson(door: Door, phone: KnownPhone, now: Date, locale: DoorLocale): Promise<DoorPerson> {
+  const { staff } = phone;
+  const [week, proven] = await Promise.all([loadOwnWeek(door.settings, staff, now), hasScannedWith(phone)]);
+  return toDoorPerson({ name: staff.name, title: staff.title, ...week, locale, proven });
 }
 
 // ─── handlers ─────────────────────────────────────────────────────────────

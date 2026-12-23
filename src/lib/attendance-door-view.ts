@@ -43,6 +43,12 @@ export interface DoorPerson {
   total: string | null;
   /** Time worked on the active day, null before the first minute. */
   activeTotal: string | null;
+  /**
+   * The phone only typed a number so far: a four-digit number can be guessed,
+   * so earlier hours, days off and sick days stay out until this phone has
+   * recorded something at the door. False when there is nothing to hold back.
+   */
+  held: boolean;
 }
 
 export function firstNameOf(name: string): string {
@@ -71,6 +77,9 @@ function dayNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string
   return { note: null, attention: false };
 }
 
+/** Says something about the person, not only about the plan. */
+const isPersonal = (cell: DayCell<ReportShift>): boolean => cell.shifts.length > 0 || cell.leave !== null || cell.state === 'absent';
+
 export function toDoorPerson(input: {
   name: string;
   title: string | null;
@@ -78,9 +87,11 @@ export function toDoorPerson(input: {
   activeDay: string;
   report: StaffReport<ReportShift>;
   locale: DoorLocale;
+  /** This phone has recorded a scan of this person before. */
+  proven: boolean;
   timeZone?: string;
 }): DoorPerson {
-  const { state, activeDay, report, locale } = input;
+  const { state, activeDay, report, locale, proven } = input;
   const timeZone = input.timeZone ?? resolveDisplayTimeZone();
   const active = report.days.find((cell) => cell.day === activeDay) ?? null;
   const plan = active?.plan ?? null;
@@ -88,10 +99,14 @@ export function toDoorPerson(input: {
     name: input.name,
     firstName: firstNameOf(input.name),
     title: input.title,
-    state: state.kind === 'in' ? { kind: 'in', since: clockAt(state.since, timeZone), ask: state.ask } : { kind: 'out' },
+    // The question about a forgotten way out needs the time; without it a phone that is new does not learn it.
+    state: state.kind === 'in' ? { kind: 'in', since: proven || state.ask ? clockAt(state.since, timeZone) : '', ask: state.ask } : { kind: 'out' },
     plan: plan ? `${clockAt(plan.start, timeZone)} – ${clockAt(plan.end, timeZone)}` : null,
     week: report.days.map((cell) => {
       const ahead = cell.day > activeDay && cell.shifts.length === 0;
+      if (!proven && isPersonal(cell)) {
+        return { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead, in: null, out: null, note: null, attention: false };
+      }
       return {
         day: cell.day,
         label: weekdayLabel(cell.day, locale),
@@ -105,7 +120,8 @@ export function toDoorPerson(input: {
           : dayNote(cell, locale)),
       };
     }),
-    total: report.totals.minutes > 0 ? durationText(report.totals.minutes, locale) : null,
-    activeTotal: active && active.minutes > 0 ? durationText(active.minutes, locale) : null,
+    total: proven && report.totals.minutes > 0 ? durationText(report.totals.minutes, locale) : null,
+    activeTotal: proven && active && active.minutes > 0 ? durationText(active.minutes, locale) : null,
+    held: !proven && report.days.some(isPersonal),
   };
 }

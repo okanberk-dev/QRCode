@@ -147,6 +147,8 @@ describe('staff hours (database)', { skip }, () => {
 
     await scan(ayse.id, 'in', at('2026-12-22', '09:00'), { deviceId: phone, distance: 12 });
     // Can uses Ayşe's phone the same day.
+    assert.equal(await srv.hasScannedWith({ deviceId: phone, staff: ayse }), true);
+    assert.equal(await srv.hasScannedWith({ deviceId: phone, staff: can }), false, 'the phone has not been at the door with him yet');
     assert.equal(await srv.rememberPhone(restaurantId, can.id, hash), phone);
     await scan(can.id, 'in', at('2026-12-22', '09:02'), { deviceId: phone });
     // Ayşe leaves with a phone she never used before.
@@ -253,7 +255,7 @@ describe('staff hours (database)', { skip }, () => {
     const now = at('2026-12-22', '12:00');
     const week = await srv.loadOwnWeek(settings, mehmet, now);
     assert.deepEqual([week.state.kind, week.activeDay, week.report.days[0].day, week.report.days.length], ['in', '2026-12-22', '2026-12-21', 7]);
-    const card = view.toDoorPerson({ name: mehmet.name, title: mehmet.title, ...week, locale: 'tr' });
+    const card = view.toDoorPerson({ name: mehmet.name, title: mehmet.title, ...week, locale: 'tr', proven: true });
     assert.deepEqual([card.firstName, card.plan, card.state], ['Mehmet', '09:00 – 18:00', { kind: 'in', since: '08:58', ask: false }]);
     assert.deepEqual(
       card.week.slice(0, 3).map((d) => [d.label, d.in, d.out, d.note, d.active]),
@@ -263,7 +265,12 @@ describe('staff hours (database)', { skip }, () => {
         ['Çar', null, null, '09:00 – 18:00', false],
       ],
     );
-    assert.equal(card.activeTotal, '3 sa 2 dk');
+    assert.deepEqual([card.activeTotal, card.held], ['3 sa 2 dk', false]);
+    // A phone that only typed the number (it may have been guessed) learns the plan and the button, no hours.
+    const stranger = view.toDoorPerson({ name: mehmet.name, title: mehmet.title, ...week, locale: 'tr', proven: false });
+    assert.deepEqual([stranger.held, stranger.total, stranger.activeTotal, stranger.state], [true, null, null, { kind: 'in', since: '', ask: false }]);
+    assert.ok(!JSON.stringify(stranger).includes('09:20') && !JSON.stringify(stranger).includes('08:58') && !JSON.stringify(stranger).includes('geç'));
+    assert.equal(stranger.week[2].note, '09:00 – 18:00', 'the plan of a coming day is not about the person');
     // Sunday evening: nothing planned, the card still shows the week it belongs to.
     const sunday = await srv.loadOwnWeek(settings, mehmet, at('2026-12-27', '20:00'));
     assert.deepEqual([sunday.activeDay, sunday.report.days[6].day], ['2026-12-27', '2026-12-27']);

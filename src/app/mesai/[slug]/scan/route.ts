@@ -72,7 +72,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       unclearPlace,
       now,
     });
-    const person = await loadDoorPerson(door, phone.staff, now, lang);
+    const person = await loadDoorPerson(door, phone, now, lang);
     return NextResponse.json(
       { kind: result.kind, at: clockAt(result.at), day: result.day, person },
       { headers: { 'Cache-Control': 'no-store' } },

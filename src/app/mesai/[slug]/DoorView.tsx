@@ -466,6 +466,7 @@ function TimeCard({ t, person, done }: { t: DoorCopy; person: DoorPerson; done: 
           <CardRow key={day.day} day={day} stamped={done && done.day === day.day ? done.kind : null} />
         ))}
       </div>
+      {person.held && <p className="mt-1 border-t border-[var(--ms-line)] px-2.5 pt-3 text-[14px] leading-[1.45] text-[var(--ms-muted)]">{t.held}</p>}
       {person.total && (
         <p className="mt-1 flex items-baseline justify-between gap-3 border-t border-[var(--ms-line)] px-2.5 pt-3 text-[14px]">
           <span className="text-[var(--ms-muted)]">{t.weekTotal}</span>
