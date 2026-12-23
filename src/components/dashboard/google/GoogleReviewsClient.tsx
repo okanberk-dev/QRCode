@@ -10,6 +10,7 @@ import type { InboxPage } from '@/components/dashboard/google/inbox/inbox-client
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { GoogleConnectFlashBanner } from '@/components/dashboard/google/GoogleConnectFlashBanner';
 import { GoogleHealthCard } from '@/components/dashboard/google/GoogleHealthCard';
+import { GoogleGoalCard } from '@/components/dashboard/google/GoogleGoalCard';
 import { GoogleCompetitorsCard } from '@/components/dashboard/google/GoogleCompetitorsCard';
 import { GoogleReplySection } from '@/components/dashboard/google/GoogleReplySection';
 import { GoogleReviewsBodySkeleton, PlacesProfileSkeleton } from '@/components/dashboard/google/GoogleReviewsSkeleton';
@@ -353,6 +354,12 @@ export function GoogleReviewsClient({
                 restaurant={activeRestaurant}
                 locale={locale === 'en' ? 'en' : 'tr'}
                 pickerAnchorId={PROFILE_ANCHOR_ID}
+              />
+              <GoogleGoalCard
+                key={`goal-${activeRestaurant.id}`}
+                restaurant={activeRestaurant}
+                locale={locale === 'en' ? 'en' : 'tr'}
+                canWrite={canWrite !== false}
               />
               <div id={PROFILE_ANCHOR_ID} className="scroll-mt-24">
                 {profileSection}

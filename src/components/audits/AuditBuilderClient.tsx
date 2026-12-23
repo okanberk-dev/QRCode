@@ -817,6 +817,7 @@ export default function AuditBuilderClient({
             auditLocale={auditLocale}
             kind={kind}
             startKind={startKind}
+            sector={sector}
             questions={questions}
             onChange={setQuestions}
             answeredIds={answeredIds}

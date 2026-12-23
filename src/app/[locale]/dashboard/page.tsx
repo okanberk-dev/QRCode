@@ -51,6 +51,7 @@ import SinceBuazeCard from '@/components/dashboard/SinceBuazeCard';
 import ModulesHomeCard from '@/components/dashboard/modules/ModulesHomeCard';
 import { PanelPushPrompt } from '@/components/dashboard/notifications/PanelPushControls';
 import { loadModuleOverview } from '@/lib/module-overview-server';
+import { readRatingGoal } from '@/lib/google-goal';
 import { buildSinceBuaze } from '@/lib/since-buaze';
 
 export async function generateMetadata({
@@ -492,6 +493,7 @@ async function renderDashboardPage({
                   baseAt: sinceBaseline?.capturedAt ?? null,
                   currentRating: sinceGoogleCache?.averageRating ?? sinceBusiness?.currentGoogleRating ?? null,
                   currentCount: sinceGoogleCache?.fetchedAt ? sinceGoogleCache.totalReviewCount : null,
+                  goal: readRatingGoal(sinceBusiness?.googleRatingGoal),
                 }
               : null,
           qr: sinceStats

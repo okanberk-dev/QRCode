@@ -76,3 +76,12 @@ test('no Google baseline (Places only): no Google rows', () => {
   assert.ok(view);
   assert.ok(!view.rows.some((r) => r.key.startsWith('google')));
 });
+
+test('the Google row names the goal, and says when it is reached', () => {
+  const google = { baseRating: 4.1, baseCount: 80, baseAt: null, currentRating: 4.4, currentCount: 120 };
+  const row = (goal: number | null) =>
+    buildSinceBuaze(input({ google: { ...google, goal } }), true)?.rows.find((r) => r.key === 'googleRating')?.sub;
+  assert.equal(row(4.6), 'Hedefiniz 4,6');
+  assert.equal(row(4.4), 'Hedefinize ulaştınız: 4,4');
+  assert.equal(row(null), 'Google bağlantısından bugüne');
+});

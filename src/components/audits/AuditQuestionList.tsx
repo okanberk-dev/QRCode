@@ -9,6 +9,8 @@
 //   • Hızlı ekleme: metin + tür çipleri; Enter maddeyi varsayılanlarla ekler ve
 //     odak kutuda kalır → 6 maddelik kontrol listesi = 6 × (yaz + Enter).
 //     "Seçenekli" seçenek istediği için editörü hemen açar.
+//   • Hazır maddeler (`SuggestedItems`): sektöre göre, dokununca eklenir; boş
+//     listede açık, dolu listede kapalı gelir. `sector` verilmezse görünmez.
 //   • Satır tek sıradır: sürükle, numara, yerinde düzenlenen metin (otomatik
 //     boy), Evet/Hayır'da uygun cevap seçici (diğerlerinde cevap türü),
 //     "Detay", sil. Zorunluluk, ağırlık, seçenekler "Detay"dadır; satırda
@@ -52,8 +54,10 @@ import type { Locale } from '@/lib/translations';
 import { humanQuestionType, type AuditKind } from '@/lib/audits/kind';
 import { getYesNoDefaultOptions } from '@/lib/audits/options';
 import { makeDefaultQuestion, type AuditBuilderQuestion } from '@/lib/audits/question-normalize';
+import type { AuditSector } from '@/lib/audits/types';
 import AuditQuestionEditor from './AuditQuestionEditor';
 import ChipRadioGroup from './ChipRadioGroup';
+import SuggestedItems from './SuggestedItems';
 import {
   QUICK_ADD_TYPES,
   applyDraftToQuestion,
@@ -76,6 +80,8 @@ export interface AuditQuestionListProps {
   kind: AuditKind;
   /** Hızlı ekleme çipinin başlangıç değeri (oluşturmada seçilen tür). */
   startKind: AuditKind;
+  /** Hazır maddeler bu sektöre göre seçilir; verilmezse bölüm görünmez. */
+  sector?: AuditSector;
   questions: AuditBuilderQuestion[];
   onChange: (next: AuditBuilderQuestion[]) => void;
   /** Yanıt almış sorular (kalıcı id'ler). */
@@ -427,6 +433,7 @@ export default function AuditQuestionList({
   auditLocale,
   kind,
   startKind,
+  sector,
   questions,
   onChange,
   answeredIds,
@@ -489,6 +496,26 @@ export default function AuditQuestionList({
     if (quickType === 'single') setEditingKey(created.clientKey);
     else focusQuickInput();
   }, [text, quickType, auditLocale, max, isTr, noun, focusQuickInput]);
+
+  // Hazır maddeler: odak dokunulan satırda kalır, bu yüzden kutuya taşınmaz.
+  const addReady = useCallback(
+    (items: AuditBuilderQuestion[]) => {
+      if (items.length === 0) return;
+      const next = [...qRef.current, ...items].slice(0, max);
+      onChangeRef.current(next);
+      setAnnounce(isTr ? `Eklendi. Toplam ${next.length}.` : `Added. ${next.length} in total.`);
+    },
+    [isTr, max],
+  );
+  const dropReady = useCallback(
+    (key: string) => {
+      const target = qRef.current.find((q) => q.clientKey === key);
+      if (!target || isLocked(target)) return;
+      onChangeRef.current(qRef.current.filter((q) => q.clientKey !== key));
+      setAnnounce(isTr ? `${noun} listeden çıkarıldı.` : `${noun} removed from the list.`);
+    },
+    [isLocked, isTr, noun],
+  );
 
   const onPrompt = useCallback(
     (key: string, value: string) => patch(key, (q) => ({ ...q, prompt: value })),
@@ -632,6 +659,20 @@ export default function AuditQuestionList({
           </p>
         )}
       </div>
+
+      {sector && (
+        <SuggestedItems
+          locale={locale}
+          auditLocale={auditLocale}
+          sector={sector}
+          kind={startKind}
+          questions={questions}
+          max={max}
+          onAdd={addReady}
+          onRemove={dropReady}
+          isLocked={isLocked}
+        />
+      )}
 
       {hasYesNo && (
         <p className="px-1 text-[13px] leading-[1.45] text-[#737373]">

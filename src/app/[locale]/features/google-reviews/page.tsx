@@ -86,6 +86,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider; yorum metinleri ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
           },
           {
+            title: 'Google puan hedefi',
+            body: 'Ulaşmak istediğiniz puanı seçersiniz; Buaze hedefe en az kaç yeni yorum kaldığını hesaplar ve son 30 günde kaç müşterinin Google yorum sayfasını açtığını gösterir. Müşteriden belirli bir puan istenmez.',
+          },
+          {
             title: 'Yakındaki işletmeler',
             body: 'Tek düğmeyle 1,5 km içindeki aynı türden popüler işletmelerin Google puanı ve yorum sayısı sizinkiyle yan yana görünür; ortalamaya göre nerede olduğunuz yazar. Bilgi Google Maps’ten canlı alınır, kaydedilmez.',
           },
@@ -216,6 +220,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           title: 'Analyse with AI',
           body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only numbers and yes / no facts go to the AI; review texts and contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
+        },
+        {
+          title: 'Google rating goal',
+          body: 'Pick the rating you want to reach; Buaze works out the fewest new reviews left and shows how many customers opened your Google review page in the last 30 days. Customers are never asked for a certain rating.',
         },
         {
           title: 'Nearby businesses',

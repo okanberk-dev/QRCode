@@ -31,7 +31,7 @@ export const FEATURE_GUIDES: Record<string, GuideSet> = {
       tr: ['google-isletme-profili-nasil-optimize-edilir', 'google-yorum-linki-nasil-alinir'],
       en: ['google-business-profile-optimization-checklist', 'how-to-get-a-google-review-link'],
     },
-    help: ['google-review-link', 'nearby-business-comparison'],
+    help: ['google-review-link', 'google-rating-goal', 'nearby-business-comparison'],
   },
   'pulse-ai': {
     posts: {
