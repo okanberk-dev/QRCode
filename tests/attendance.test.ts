@@ -213,6 +213,16 @@ describe('the report', () => {
     assert.equal(r.days[1].late, 0);
   });
 
+  test('someone who comes in on a day off is not late, does not leave early and had nothing planned', () => {
+    const day = { from: '2026-12-22', to: '2026-12-22' };
+    const shifts = [shift('a', '2026-12-22', at('2026-12-22', '13:00'), at('2026-12-22', '16:00'))];
+    const [r] = report({ ...day, shifts, leaves: [{ staffId: 'a', day: '2026-12-22', kind: 'leave' }] });
+    assert.deepEqual([r.days[0].state, r.days[0].late, r.days[0].early, r.days[0].minutes], ['done', 0, 0, 180]);
+    assert.deepEqual([r.totals.plannedMinutes, r.totals.lateCount, r.totals.earlyCount, r.totals.minutes], [0, 0, 0, 180]);
+    // The same day without the day off counts.
+    assert.equal(report({ ...day, shifts })[0].days[0].late, 240);
+  });
+
   test('nothing is expected before the first or after the last day of a person', () => {
     const [r] = report({ staff: [{ id: 'a', startedOn: '2026-12-23', endedOn: '2026-12-24', hours: plain(null) }] });
     assert.deepEqual(r.days.map((d) => d.state), ['off', 'off', 'absent', 'absent', 'off', 'off', 'off']);
@@ -243,13 +253,17 @@ describe('the report', () => {
   test('someone who comes back is not absent for the time they were away', () => {
     const own: WeekHours = [{ start: 600, end: 960 }, ...Array.from({ length: 6 }, () => null)];
     const source: HoursSource = { hours: own, history: [] };
-    const history = historyAfterReturn(source, '2026-12-08', '2026-12-22');
+    const history = historyAfterReturn(source, '2026-12-08', '2026-12-21');
     const back: HoursSource = { hours: own, history };
     assert.deepEqual(hoursOn('2026-12-07', back, plain(DAY)), { start: 600, end: 960 }, 'before leaving: own hours');
     assert.equal(hoursOn('2026-12-14', back, plain(DAY)), null, 'away: nothing expected, not the business hours');
     assert.deepEqual(hoursOn('2026-12-28', back, plain(DAY)), { start: 600, end: 960 });
     // Back the next day: nothing to remember.
-    assert.deepEqual(historyAfterReturn(source, '2026-12-21', '2026-12-22'), []);
+    assert.deepEqual(historyAfterReturn(source, '2026-12-21', '2026-12-21'), []);
+    // Back at noon: that day is not expected any more either, the next one is.
+    const noon: HoursSource = { hours: own, history: historyAfterReturn(source, '2026-12-08', '2026-12-28') };
+    assert.equal(hoursOn('2026-12-28', noon, plain(DAY)), null);
+    assert.deepEqual(hoursOn('2027-01-04', noon, plain(DAY)), { start: 600, end: 960 });
   });
 
   test('a night shift is one day, late at 17:20', () => {

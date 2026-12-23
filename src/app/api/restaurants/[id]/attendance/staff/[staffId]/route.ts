@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { cleanStaffName, cleanStaffTitle } from '@/lib/attendance';
 import { AttendanceInputError, attendanceRoute, readBody, readHours, readPhone } from '@/lib/attendance-gate';
 import { toPanelStaff } from '@/lib/attendance-panel';
-import { AttendanceError, deleteStaff, renewStaffCode, updateStaff, type StaffPatch } from '@/lib/attendance-server';
+import { AttendanceError, deleteStaff, updateStaff, type StaffPatch } from '@/lib/attendance-server';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ const Body = z
   .refine((body) => Object.keys(body).length > 0, 'nothing to change');
 
 export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, change: true }, async ({ req, params, business, audit }) => {
-  const { newCode, ...body } = await readBody(req, Body);
+  const body = await readBody(req, Body);
   const patch: StaffPatch = {};
   if (body.name !== undefined) {
     patch.name = cleanStaffName(body.name);
@@ -35,13 +35,13 @@ export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, cha
   if (body.phone !== undefined) patch.phone = readPhone(body.phone);
   if (body.hours !== undefined) patch.hours = body.hours && readHours(body.hours);
   if (body.archived !== undefined) patch.archived = body.archived;
+  if (body.newCode) patch.newCode = true;
 
-  let person = await updateStaff(business.id, params.staffId, patch);
-  if (newCode) person = await renewStaffCode(business.id, params.staffId);
+  const person = await updateStaff(business.id, params.staffId, patch);
   await audit('staff_update', {
     staffId: person.id,
     staffName: person.name,
-    fields: [...Object.keys(patch), ...(newCode ? ['newCode'] : [])],
+    fields: Object.keys(patch),
     ...(patch.archived !== undefined ? { archived: patch.archived } : {}),
   });
   return NextResponse.json({ staff: toPanelStaff(person) });

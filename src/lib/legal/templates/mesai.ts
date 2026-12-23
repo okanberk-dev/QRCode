@@ -81,7 +81,7 @@ Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Bu
 - **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether you scanned with a new phone and whether one phone was used for two people on the same day
 - **Distance:** if the Business uses the location check, how many metres your phone was from the door when you checked in or out
 
-**No fingerprint, face or other biometric data is taken.** Your location is not tracked: it is read once, only when you tap "Check in" or "Check out", compared with the place of the door and not stored; only the distance between them is noted.
+**No fingerprint, face or other biometric data is taken.** Your location is not tracked: it is read once, only when you tap "Check in" or "Check out", compared with the location of the door and not stored; only the distance between them is noted.
 
 ## 3. Purposes and legal grounds
 

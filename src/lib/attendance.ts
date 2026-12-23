@@ -129,15 +129,15 @@ export function historyAfterChange(source: HoursSource, today: string, validSinc
 /**
  * The history of a person who comes back after leaving: up to their last day
  * the hours they had, while they were away no working day at all (otherwise
- * every day in between would read "did not come").
+ * every day in between would read "did not come"). `awayUntil` is the last day
+ * nothing was expected: today itself when their hours had already begun.
  */
-export function historyAfterReturn(source: HoursSource, endedOn: string, today: string): HoursVersion[] {
-  const yesterday = shiftDayKey(today, -1);
-  if (endedOn >= yesterday) return source.history;
+export function historyAfterReturn(source: HoursSource, endedOn: string, awayUntil: string): HoursVersion[] {
+  if (endedOn >= awayUntil) return source.history;
   const before = source.history.filter((entry) => entry.until < endedOn);
   const onLastDay = versionOn(source, endedOn);
   const away: WeekHours = Array.from({ length: 7 }, () => null);
-  return [...before, { until: endedOn, hours: onLastDay }, { until: yesterday, hours: away }].slice(-ATTENDANCE_LIMITS.historyMax);
+  return [...before, { until: endedOn, hours: onLastDay }, { until: awayUntil, hours: away }].slice(-ATTENDANCE_LIMITS.historyMax);
 }
 
 function versionOn(source: HoursSource, day: string): WeekHours | null {
@@ -434,7 +434,8 @@ function dayCell<S extends ReportShift>(
     if (shift.outAt) cell.minutes += wholeMinutes(shift.inAt, shift.outAt);
     else if (shift === last && inside) cell.minutes += wholeMinutes(shift.inAt, now);
   }
-  if (plan) {
+  // Somebody who came in on a day off cannot be late for it.
+  if (plan && !leave) {
     const late = wholeMinutes(plan.start, cell.firstIn);
     if (late > graceMinutes && !joined) cell.late = late;
     if (cell.lastOut && now >= plan.end) {
@@ -489,7 +490,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
     };
     for (const cell of cells) {
       totals.minutes += cell.minutes;
-      if (cell.plan && !cell.joined && cell.day <= today && cell.state !== 'leave') totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
+      if (cell.plan && !cell.joined && !cell.leave && cell.day <= today) totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
       if (cell.shifts.length > 0) totals.workedDays += 1;
       if (cell.late > 0) {
         totals.lateCount += 1;

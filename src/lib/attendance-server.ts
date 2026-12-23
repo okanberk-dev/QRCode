@@ -12,7 +12,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { PanelActor } from '@/lib/auth';
 import { canWriteRestaurant, getTeamMemberRole } from '@/lib/panel-access';
-import { dayKeyInZone, zonedDayStart } from '@/lib/period-window';
+import { dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { SITE_URL } from '@/lib/site';
 import {
@@ -26,6 +26,7 @@ import {
   hoursOn,
   newStaffCode,
   periodRange,
+  planOn,
   readHoursHistory,
   readShiftFlags,
   readWeekHours,
@@ -48,7 +49,6 @@ export type AttendanceErrorCode =
   | 'STAFF_GONE'
   | 'ALREADY_IN'
   | 'NOT_IN'
-  | 'CODE_TAKEN'
   | 'TOO_MANY_STAFF'
   | 'OVERLAP'
   | 'IN_FUTURE'
@@ -61,7 +61,6 @@ const STATUS: Record<AttendanceErrorCode, number> = {
   STAFF_GONE: 404,
   ALREADY_IN: 409,
   NOT_IN: 409,
-  CODE_TAKEN: 409,
   TOO_MANY_STAFF: 400,
   OVERLAP: 409,
   IN_FUTURE: 400,
@@ -218,6 +217,7 @@ export async function saveAttendanceSettings(restaurantId: string, patch: Settin
           doorKey: newDoorKey(),
           screenKey: newDoorKey(),
           hours: weekJson(patch.hours ?? DEFAULT_WEEK_HOURS),
+          createdAt: now,
           ...data,
         },
         select: ATTENDANCE_SETTINGS_SELECT,
@@ -347,9 +347,8 @@ export interface NewStaff extends StaffLine {
 export async function addStaff(restaurantId: string, people: readonly NewStaff[], now: Date = new Date()): Promise<StaffView[]> {
   const startedOn = dayKeyInZone(now, resolveDisplayTimeZone());
   const rows = await prisma.$transaction(async (tx) => {
-    // The settings row is the business's lock: two managers adding people at once get different numbers.
-    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "attendance_settings" WHERE "restaurant_id" = ${restaurantId} FOR UPDATE`;
-    if (locked.length === 0) throw new AttendanceError('NOT_SET_UP');
+    // Two managers adding people at once get different numbers.
+    await lockSettings(tx, restaurantId);
     const existing = await tx.staffMember.findMany({ where: { restaurantId }, select: { code: true, archivedAt: true } });
     if (existing.filter((s) => s.archivedAt === null).length + people.length > ATTENDANCE_LIMITS.staffMax) {
       throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
@@ -375,70 +374,70 @@ export interface StaffPatch {
   name?: string;
   title?: string | null;
   phone?: string | null;
-  code?: string;
+  /** A new free number; the phones that knew the old one have to type it again. */
+  newCode?: true;
   /** Null = the business hours. */
   hours?: WeekHours | null;
   archived?: boolean;
 }
 
+/**
+ * Locks the settings row, the lock of the whole business: numbers are given
+ * and people are counted one request after the other. Returns the row.
+ */
+async function lockSettings(tx: Prisma.TransactionClient, restaurantId: string): Promise<SettingsRow> {
+  await tx.$queryRaw`SELECT "id" FROM "attendance_settings" WHERE "restaurant_id" = ${restaurantId} FOR UPDATE`;
+  const row = await tx.attendanceSettings.findUnique({ where: { restaurantId }, select: ATTENDANCE_SETTINGS_SELECT });
+  if (!row) throw new AttendanceError('NOT_SET_UP');
+  return row;
+}
+
+async function freeCode(tx: Prisma.TransactionClient, restaurantId: string): Promise<string> {
+  const taken = await tx.staffMember.findMany({ where: { restaurantId }, select: { code: true } });
+  return newStaffCode(new Set(taken.map((s) => s.code)), random);
+}
+
 export async function updateStaff(restaurantId: string, staffId: string, patch: StaffPatch, now: Date = new Date()): Promise<StaffView> {
   const today = dayKeyInZone(now, resolveDisplayTimeZone());
-  try {
-    const row = await prisma.$transaction(async (tx) => {
-      const found = await tx.staffMember.findFirst({ where: { id: staffId, restaurantId }, select: STAFF_SELECT });
-      if (!found) throw new AttendanceError('NOT_FOUND');
-      const current = toStaffView(found);
-      let source = current.hours;
-      const data: Prisma.StaffMemberUpdateInput = {
-        ...(patch.name !== undefined ? { name: patch.name } : {}),
-        ...(patch.title !== undefined ? { title: patch.title } : {}),
-        ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
-        ...(patch.code !== undefined ? { code: patch.code } : {}),
-      };
-      if (patch.archived === true && !current.archived) {
-        // Their last day is today when they were here today, else yesterday.
-        const here = await tx.staffShift.findFirst({ where: { staffId, day: today }, select: { id: true } });
-        data.archivedAt = now;
-        data.endedOn = here ? today : addDays(today, -1);
-      }
-      if (patch.archived === false && current.archived) {
-        source = { hours: source.hours, history: historyAfterReturn(source, current.endedOn ?? today, today) };
-        data.archivedAt = null;
-        data.endedOn = null;
-        data.hoursHistory = historyJson(source.history);
-      }
-      if (patch.hours !== undefined && !sameWeekHours(patch.hours, source.hours)) {
-        data.hours = patch.hours ? weekJson(patch.hours) : Prisma.DbNull;
-        data.hoursHistory = historyJson(historyAfterChange(source, today, current.startedOn));
-      }
-      // A new number (or leaving) also forgets the phones that knew the old one.
-      if ((patch.code !== undefined && patch.code !== current.code) || data.archivedAt) {
-        await tx.staffDevice.deleteMany({ where: { staffId } });
-      }
-      return tx.staffMember.update({ where: { id: staffId }, data, select: STAFF_SELECT });
-    });
-    return toStaffView(row);
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') throw new AttendanceError('CODE_TAKEN');
-    throw err;
-  }
-}
-
-function addDays(day: string, days: number): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-/** Gives the person a new free number; the phones that knew the old one have to type it again. */
-export async function renewStaffCode(restaurantId: string, staffId: string): Promise<StaffView> {
   const row = await prisma.$transaction(async (tx) => {
-    // Same lock as addStaff: nobody else is given this number at the same moment.
-    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "attendance_settings" WHERE "restaurant_id" = ${restaurantId} FOR UPDATE`;
-    if (locked.length === 0) throw new AttendanceError('NOT_SET_UP');
-    const existing = await tx.staffMember.findMany({ where: { restaurantId }, select: { id: true, code: true } });
-    if (!existing.some((s) => s.id === staffId)) throw new AttendanceError('NOT_FOUND');
-    const code = newStaffCode(new Set(existing.map((s) => s.code)), random);
-    await tx.staffDevice.deleteMany({ where: { staffId } });
-    return tx.staffMember.update({ where: { id: staffId }, data: { code }, select: STAFF_SELECT });
+    const settings = patch.newCode || patch.archived === false ? await lockSettings(tx, restaurantId) : null;
+    const found = await tx.staffMember.findFirst({ where: { id: staffId, restaurantId }, select: STAFF_SELECT });
+    if (!found) throw new AttendanceError('NOT_FOUND');
+    const current = toStaffView(found);
+    let source = current.hours;
+    const data: Prisma.StaffMemberUpdateInput = {
+      ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.title !== undefined ? { title: patch.title } : {}),
+      ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+      ...(patch.newCode ? { code: await freeCode(tx, restaurantId) } : {}),
+    };
+    if (patch.archived === true && !current.archived) {
+      // Their last day is today when they were here today, else yesterday.
+      const here = await tx.staffShift.findFirst({ where: { staffId, day: today }, select: { id: true } });
+      data.archivedAt = now;
+      data.endedOn = here ? today : shiftDayKey(today, -1);
+    }
+    if (settings && patch.archived === false && current.archived) {
+      const active = await tx.staffMember.count({ where: { restaurantId, archivedAt: null } });
+      if (active >= ATTENDANCE_LIMITS.staffMax) throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
+      // Back at noon: hours that began in the morning are not held against
+      // them. Taken back the same day it was a mistake, and nothing changes.
+      const undone = found.archivedAt !== null && dayKeyInZone(found.archivedAt, resolveDisplayTimeZone()) === today;
+      const hours = hoursOn(today, { hours: source.hours, history: [] }, toSettingsView(settings).hours);
+      const begun = hours !== null && planOn(today, hours, resolveDisplayTimeZone()).start < now;
+      const awayUntil = begun && !undone ? today : shiftDayKey(today, -1);
+      source = { hours: source.hours, history: historyAfterReturn(source, current.endedOn ?? today, awayUntil) };
+      data.archivedAt = null;
+      data.endedOn = null;
+      data.hoursHistory = historyJson(source.history);
+    }
+    if (patch.hours !== undefined && !sameWeekHours(patch.hours, source.hours)) {
+      data.hours = patch.hours ? weekJson(patch.hours) : Prisma.DbNull;
+      data.hoursHistory = historyJson(historyAfterChange(source, today, current.startedOn));
+    }
+    // A new number (or leaving) also forgets the phones that knew the old one.
+    if (patch.newCode || data.archivedAt) await tx.staffDevice.deleteMany({ where: { staffId } });
+    return tx.staffMember.update({ where: { id: staffId }, data, select: STAFF_SELECT });
   });
   return toStaffView(row);
 }

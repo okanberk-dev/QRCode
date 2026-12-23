@@ -5900,7 +5900,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Gelmedi:** planlı bir çalışma günü bitti, giriş yok ve o gün izinli ya da raporlu işaretlenmemiş.',
               '**Çıkış yok:** giriş okutuldu, çıkış okutulmadı. Girişin üzerinden 20 saat geçince ya da kişi yeniden giriş yapınca çıkış unutulmuş sayılır.',
               '**Çalışma:** giriş ile çıkış arasındaki süre. Gün içinde birkaç kez çıkıp giren kişinin süreleri toplanır.',
-              '**İzinli gün:** izinli ya da raporlu işaretlediğiniz günler; planlanan süreye eklenmez.',
+              '**İzinli gün:** izinli ya da raporlu işaretlediğiniz günler; planlanan süreye eklenmez. O gün yine de gelen olursa süresi yazılır, geç kalma sayılmaz.',
             ],
           },
           {
@@ -5929,7 +5929,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Haftalık e-posta, tablo ve yazdırma',
             paragraphs: [
-              'Her pazartesi sabahı geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz.',
+              'Her pazartesi sabahı geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz. Kapıdaki kod hiç okutulmuyorsa bir kez uyarı gelir, okutulmaya başlayana kadar yeni e-posta gönderilmez.',
               '**Tabloyu indir** seçili hafta ya da ay için her kişinin her gününü ayrı satırda verir: planlanan saatler, giriş, çıkış, çalışma, geç kalma, erken çıkış ve notunuz. En altta kişi başına toplamlar yer alır. Dosya Excel’de açılır ve bordroyu hazırlayan kişiye gönderilebilir. Aynı görünümü **Yazdır** ile kâğıda alabilirsiniz.',
             ],
           },
@@ -5973,7 +5973,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Reading the staff hours report and correcting times',
       excerpt:
-        'What late, left early, did not come and no scan out mean, how to correct a forgotten check-out, days off, the weekly e-mail and the table to download.',
+        'What late, left early, absent and no scan out mean, how to correct a forgotten check-out, days off, the weekly e-mail and the table to download.',
       tags: ['staff hours report', 'late arrival', 'timesheet', 'day off', 'report', 'missing check-out', 'csv'],
       body: {
         lead: 'The staff hours page answers two questions: who is in right now, and who worked how much this week? The **Today** tab answers the first, the **Report** tab the second. This guide explains how the numbers are counted and how to correct a missing record.',
@@ -5985,10 +5985,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Late:** the first check-in is after the planned start. A delay within the tolerance you chose in the settings does not count; past it, the whole delay is noted.',
               '**Left early:** the last check-out is before the planned end. The same tolerance applies, and it is not counted before the planned end has passed.',
-              '**Did not come:** a planned working day is over, nobody checked in and the day is not marked as a day off or sick day.',
+              '**Absent:** a planned working day is over, the person did not check in and the day is not marked as a day off or sick day.',
               '**No scan out:** the person checked in but not out. After 20 hours, or once the person checks in again, the check-out counts as forgotten.',
               '**Worked:** the time between checking in and checking out. When someone goes out and comes back during the day, the times add up.',
-              '**Days off:** days you marked as a day off or sick; they are not part of the planned time.',
+              '**Days off:** days you marked as a day off or sick; they are not part of the planned time. If the person comes in anyway, the time is counted but never as late.',
             ],
           },
           {
@@ -6003,7 +6003,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Days off and sick days',
             paragraphs: [
-              'Open the day and choose **Day off** or **Sick**; it no longer counts as “did not come”. If it lasts several days, pick the **Last day** as well. For today, the same choices are in the row menu on the **Today** tab.',
+              'Open the day and choose **Day off** or **Sick**; it no longer counts as absent. If it lasts several days, pick the **Last day** as well. For today, the same choices are in the row menu on the **Today** tab.',
             ],
           },
           {
@@ -6017,7 +6017,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The weekly e-mail, the table and printing',
             paragraphs: [
-              'Every Monday morning last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab.',
+              'Every Monday morning last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab. If nobody scans the code at the door, you get one warning and then no more e-mails until scanning starts again.',
               '**Download table** gives one row per person and day for the week or month you selected: planned hours, check-in, check-out, time worked, minutes late, minutes early and your note. Totals per person are at the bottom. The file opens in Excel and can go to whoever prepares the payroll. **Print** puts the same view on paper.',
             ],
           },

@@ -35,7 +35,6 @@ export async function attendanceRequest<T>(
 
 const ERRORS: Record<string, { tr: string; en: string }> = {
   NOT_SET_UP: { tr: 'Önce çalışma saatlerini kaydedin.', en: 'Save the working hours first.' },
-  CODE_TAKEN: { tr: 'Bu numara başka bir personelde. Yeniden deneyin.', en: 'Someone else has this number. Try again.' },
   TOO_MANY_STAFF: { tr: 'En çok 300 personel eklenebilir.', en: 'You can add up to 300 people.' },
   OVERLAP: { tr: 'Bu saatler aynı kişinin başka bir kaydıyla çakışıyor.', en: 'These times overlap another record of the same person.' },
   IN_FUTURE: { tr: 'Henüz gelmemiş bir saat yazılamaz.', en: 'A time that has not come yet cannot be entered.' },

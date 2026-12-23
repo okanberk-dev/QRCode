@@ -22,11 +22,22 @@ export function lastFullWeek(now: Date, timeZone: string = resolveDisplayTimeZon
 }
 
 /**
- * Nothing planned and nobody there: no mail. While the owner has paused the
- * scans the plan alone says nothing either, everyone would read "did not come".
+ * A week with records is always worth a mail. A planned week without any is
+ * worth one warning ("is the code still at the door?"), not one every Monday:
+ * `usedBefore` = somebody scanned in the week before, or the business had just
+ * been set up. While the owner has paused the scans the plan says nothing,
+ * everyone would read "did not come".
  */
-export function worthSending(view: Pick<ReportView, 'sum'>, scansOn: boolean): boolean {
-  return view.sum.workedDays > 0 || (scansOn && view.sum.plannedMinutes > 0);
+export function worthSending(view: Pick<ReportView, 'sum'>, scansOn: boolean, usedBefore: boolean): boolean {
+  return view.sum.workedDays > 0 || (scansOn && usedBefore && view.sum.plannedMinutes > 0);
+}
+
+/** Was the door in use in the week before `week`? New businesses count as if. */
+async function wasUsedBefore(restaurantId: string, setUpOn: string, week: string): Promise<boolean> {
+  const before = shiftDayKey(week, -7);
+  if (setUpOn >= before) return true;
+  const shift = await prisma.staffShift.findFirst({ where: { restaurantId, day: { gte: before, lt: week } }, select: { id: true } });
+  return shift !== null;
 }
 
 export function weeklyReportEmail(business: { notificationEmail: string | null; user: { email: string } | null }): string | null {
@@ -84,7 +95,7 @@ export interface AttendanceWeeklyResult {
   sent: number;
   /** This week's mail went out in an earlier run. */
   alreadySent: number;
-  /** Nothing planned and nothing worked. */
+  /** Nothing planned and nothing worked, or nobody has scanned for weeks. */
   nothingToReport: number;
   noAddress: number;
   failed: number;
@@ -184,7 +195,9 @@ export async function runAttendanceWeekly(
     try {
       const settings = toSettingsView(row);
       const view = buildReportView(await loadAttendanceReport(restaurantId, settings, range, now), 'week', week, now);
-      if (!worthSending(view, settings.isActive)) {
+      const usedBefore =
+        view.sum.workedDays > 0 || (await wasUsedBefore(restaurantId, dayKeyInZone(settings.createdAt, resolveDisplayTimeZone()), week));
+      if (!worthSending(view, settings.isActive, usedBefore)) {
         result.nothingToReport += 1;
         continue;
       }

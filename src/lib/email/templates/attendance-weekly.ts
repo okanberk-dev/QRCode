@@ -63,8 +63,12 @@ export function weekdayNames(days: readonly string[], locale: Locale): string {
   return [...new Set(days)].sort().map((day) => weekday.format(dayDate(day))).join(', ');
 }
 
+/** Long business names would push the finding out of the inbox line. */
+const shortName = (name: string) => (name.length > 32 ? `${name.slice(0, 31).trimEnd()}…` : name);
+
 interface Copy {
-  topic: string;
+  /** "Örnek Kafe mesai raporu": an owner of three businesses gets three mails. */
+  topic: (business: string) => string;
   /** "geçen hafta 7 geç kalma": the subject after the topic, and the title. */
   finding: (p: AttendanceWeeklyParams) => string;
   sentence: (p: AttendanceWeeklyParams) => string;
@@ -85,7 +89,7 @@ interface Copy {
 
 const COPY: Record<Locale, Copy> = {
   tr: {
-    topic: 'Mesai raporu',
+    topic: (business) => `${business} mesai raporu`,
     finding: (p) => {
       if (p.workedDays === 0) return 'geçen hafta hiç giriş kaydı yok';
       return p.lateCount === 0 ? 'geçen hafta geç kalan olmadı' : `geçen hafta ${p.lateCount} geç kalma`;
@@ -112,7 +116,7 @@ const COPY: Record<Locale, Copy> = {
     offAfter: ' “Haftalık rapor” bölümünden kapatabilirsiniz.',
   },
   en: {
-    topic: 'Staff hours',
+    topic: (business) => `${business} staff hours`,
     finding: (p) => {
       if (p.workedDays === 0) return 'no arrivals recorded last week';
       if (p.lateCount === 0) return 'nobody was late last week';
@@ -199,7 +203,7 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
   const finding = copy.finding(params);
   const sentence = copy.sentence(params);
   const place = `${params.restaurantName}, ${weekRangeText(params.from, params.to, lang)}`;
-  const subject = `${copy.topic}: ${finding}`;
+  const subject = `${copy.topic(shortName(params.restaurantName))}: ${finding}`;
 
   // Without a single record the lists would only repeat that nobody came.
   const recorded = params.workedDays > 0;

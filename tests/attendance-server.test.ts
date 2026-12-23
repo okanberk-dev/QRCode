@@ -160,9 +160,10 @@ describe('staff hours (database)', { skip }, () => {
     assert.equal(shift.inDistance, 12);
 
     // A new number forgets the phones that knew the old one.
-    await srv.updateStaff(restaurantId, can.id, { code: '739105' });
+    const renewed = await srv.updateStaff(restaurantId, can.id, { newCode: true, title: 'Barista' });
+    assert.notEqual(renewed.code, can.code);
+    assert.equal(renewed.title, 'Barista');
     assert.equal(await srv.findPhone(restaurantId, hash), null);
-    await assert.rejects(srv.updateStaff(restaurantId, ayse.id, { code: '739105' }), refuses('CODE_TAKEN'));
   });
 
   it('a manager adds, corrects and deletes times; two records never overlap', async () => {
@@ -220,10 +221,22 @@ describe('staff hours (database)', { skip }, () => {
     const during = await srv.loadAttendanceReport(restaurantId, settings, week, at('2026-12-28', '09:00'));
     assert.deepEqual(during.reports.find((r) => r.staffId === can.id)!.days.map((d) => d.state).slice(1), ['missing_out', 'off', 'off', 'off', 'off', 'off']);
 
-    const back = await srv.updateStaff(restaurantId, can.id, { archived: false }, at('2026-12-26', '10:00'));
+    const states = async () => {
+      const after = await srv.loadAttendanceReport(restaurantId, settings, week, at('2026-12-28', '09:00'));
+      return after.reports.find((r) => r.staffId === can.id)!.days.map((d) => d.state).slice(1);
+    };
+    // Back on Friday before the day begins: expected that day.
+    const back = await srv.updateStaff(restaurantId, can.id, { archived: false }, at('2026-12-25', '08:00'));
     assert.equal(back.archived, false);
-    const after = await srv.loadAttendanceReport(restaurantId, settings, week, at('2026-12-28', '09:00'));
-    assert.deepEqual(after.reports.find((r) => r.staffId === can.id)!.days.map((d) => d.state).slice(1), ['missing_out', 'off', 'off', 'off', 'absent', 'off']);
+    assert.deepEqual(await states(), ['missing_out', 'off', 'off', 'absent', 'absent', 'off']);
+    // Left and taken back within the day was a mistake: the day counts as before.
+    await srv.updateStaff(restaurantId, can.id, { archived: true }, at('2026-12-25', '12:00'));
+    await srv.updateStaff(restaurantId, can.id, { archived: false }, at('2026-12-25', '12:05'));
+    assert.deepEqual(await states(), ['missing_out', 'off', 'off', 'absent', 'absent', 'off']);
+    // Left on Thursday evening, back on Saturday at noon: that morning is not held against them.
+    await srv.updateStaff(restaurantId, can.id, { archived: true }, at('2026-12-25', '07:00'));
+    await srv.updateStaff(restaurantId, can.id, { archived: false }, at('2026-12-26', '12:00'));
+    assert.deepEqual(await states(), ['missing_out', 'off', 'off', 'off', 'off', 'off']);
   });
 
   it('own hours apply from the day they are set', async () => {

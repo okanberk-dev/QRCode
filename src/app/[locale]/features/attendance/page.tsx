@@ -211,7 +211,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'A location check',
-          body: 'When the button is tapped, the phone’s position is read once and compared with the place of the door; from far away nothing is recorded. The position is not stored, only the distance to the door in metres. Staff have to allow location access for this.',
+          body: 'When the button is tapped, the phone’s position is read once and compared with the location of the door; from far away nothing is recorded. The position is not stored, only the distance to the door in metres. Staff have to allow location access for this.',
         },
         {
           title: 'NFC tag',
@@ -260,7 +260,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         { title: 'Enter the working hours', body: 'Type the start and end for each day of the week and how many minutes do not count as late. People with different hours get their own.' },
         { title: 'Add your staff', body: 'Type the names or paste your list. Everyone gets a staff number, which you send by WhatsApp or print as a slip.' },
-        { title: 'Put the code by the door', body: 'Print the poster and hang it at the door your staff use. Stand in front of it and save the place of the door once with your phone.' },
+        { title: 'Put the code by the door', body: 'Print the poster and hang it at the door your staff use. Stand in front of it and save the location of the door once with your phone.' },
         { title: 'Read the report', body: 'Follow the day in the panel, look at the summary on Monday morning and download the table at the end of the month.' },
       ],
     },
@@ -288,7 +288,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           q: 'Can staff scan the code from home?',
-          a: 'With the location check on and the place of the door saved, a scan from a phone that is far from the door is not recorded, so a photo of the code is not enough. No method rules out misuse completely. That is why the report also points out one phone used for two people and scans from a new phone.',
+          a: 'With the location check on and the location of the door saved, a scan from a phone that is far from the door is not recorded, so a photo of the code is not enough. No method rules out misuse completely. That is why the report also points out one phone used for two people and scans from a new phone.',
         },
         {
           q: 'Does the QR code change every day, and do I have to print it again?',
@@ -300,7 +300,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Is the location of my staff stored or tracked during the day?',
-          a: 'No. The phone’s position is read once, only when “Check in” or “Check out” is tapped, and compared with the place of the door. The position is not saved; only the distance to the door in metres is. The phone is not tracked at any other time.',
+          a: 'No. The phone’s position is read once, only when “Check in” or “Check out” is tapped, and compared with the location of the door. The position is not saved; only the distance to the door in metres is. The phone is not tracked at any other time.',
         },
         {
           q: 'What happens when someone forgets to check out?',
@@ -324,7 +324,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'I have several branches. How does it work?',
-          a: 'Each business has its own door code, place of the door, working hours and staff list. Switch between your businesses in the panel to see the day and the report of each one.',
+          a: 'Each business has its own door code, location of the door, working hours and staff list. Switch between your businesses in the panel to see the day and the report of each one.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },

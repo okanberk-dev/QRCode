@@ -67,7 +67,7 @@ describe('staff hours download', () => {
     // Days ahead are left out, except the known day off.
     assert.match(rows[4], /"2026-12-25";"Cuma";.*"Raporlu";""$/);
     // Can started on Tuesday: Monday is not his.
-    assert.match(rows[5], /^"Can Demir";"";"2026-12-22";.*"510";"0";"30";"Geldi, izinli";""$/);
+    assert.match(rows[5], /^"Can Demir";"";"2026-12-22";.*"510";"0";"0";"Geldi, izinli";""$/);
     assert.equal(rows[7], '');
     assert.equal(
       rows[8],

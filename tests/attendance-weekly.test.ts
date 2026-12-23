@@ -33,10 +33,11 @@ describe('who gets it', () => {
 
   it('only for a week with something planned or worked; a paused door needs records', () => {
     const sum = { ...ZERO };
-    assert.equal(worthSending({ sum }, true), false);
-    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540 } }, true), true);
-    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540 } }, false), false);
-    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540, workedDays: 1 } }, false), true);
+    assert.equal(worthSending({ sum }, true, true), false);
+    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540 } }, true, true), true);
+    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540 } }, true, false), false, 'nobody has scanned for weeks: said once is enough');
+    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540 } }, false, true), false);
+    assert.equal(worthSending({ sum: { ...sum, plannedMinutes: 540, workedDays: 1 } }, false, false), true);
   });
 });
 
@@ -117,15 +118,17 @@ describe('what it says', () => {
   const once = { lateCount: 1, lateMinutes: 12, late: [{ name: 'Can Aydın', count: 1, minutes: 12 }] };
   const none = { ...nobody, workedDays: 0, minutes: 0, missingOut: [] };
 
-  it('the subject names the finding', () => {
-    assert.equal(subject({}, 'tr'), 'Mesai raporu: geçen hafta 7 geç kalma');
-    assert.equal(subject({}, 'en'), 'Staff hours: 7 late arrivals last week');
-    assert.equal(subject(once, 'tr'), 'Mesai raporu: geçen hafta 1 geç kalma');
-    assert.equal(subject(once, 'en'), 'Staff hours: 1 late arrival last week');
-    assert.equal(subject(nobody, 'tr'), 'Mesai raporu: geçen hafta geç kalan olmadı');
-    assert.equal(subject(nobody, 'en'), 'Staff hours: nobody was late last week');
-    assert.equal(subject(none, 'tr'), 'Mesai raporu: geçen hafta hiç giriş kaydı yok');
-    assert.equal(subject(none, 'en'), 'Staff hours: no arrivals recorded last week');
+  it('the subject names the business and the finding', () => {
+    assert.equal(subject({}, 'tr'), 'Örnek Kafe mesai raporu: geçen hafta 7 geç kalma');
+    assert.equal(subject({}, 'en'), 'Örnek Kafe staff hours: 7 late arrivals last week');
+    assert.equal(subject(once, 'tr'), 'Örnek Kafe mesai raporu: geçen hafta 1 geç kalma');
+    assert.equal(subject(once, 'en'), 'Örnek Kafe staff hours: 1 late arrival last week');
+    assert.equal(subject(nobody, 'tr'), 'Örnek Kafe mesai raporu: geçen hafta geç kalan olmadı');
+    assert.equal(subject(nobody, 'en'), 'Örnek Kafe staff hours: nobody was late last week');
+    assert.equal(subject(none, 'tr'), 'Örnek Kafe mesai raporu: geçen hafta hiç giriş kaydı yok');
+    assert.equal(subject(none, 'en'), 'Örnek Kafe staff hours: no arrivals recorded last week');
+    const long = subject({ restaurantName: 'Anadolu Lezzetleri Ev Yemekleri ve Kahvaltı Salonu' }, 'tr');
+    assert.equal(long, 'Anadolu Lezzetleri Ev Yemekleri… mesai raporu: geçen hafta 7 geç kalma');
   });
 
   it('the sentence under it adds what the subject leaves out', () => {
@@ -285,7 +288,7 @@ describe('one mail per business and week (database)', { skip }, () => {
       await prisma.mailDeliveryLog.deleteMany({ where: { recipient: `gercek-${suffix}@example.com` } });
     }
     assert.equal(posted.length, 1);
-    assert.deepEqual([posted[0].to, posted[0].subject], [`gercek-${suffix}@example.com`, 'Mesai raporu: geçen hafta 1 geç kalma']);
+    assert.deepEqual([posted[0].to, posted[0].subject], [`gercek-${suffix}@example.com`, 'Mesai gercek mesai raporu: geçen hafta 1 geç kalma']);
     assert.ok(posted[0].text.includes('Mesai gercek, 14 – 20 Aralık') && posted[0].text.includes('Can Aydın 20 dk geç kaldı.'));
   });
 
@@ -323,5 +326,17 @@ describe('one mail per business and week (database)', { skip }, () => {
     await prisma.attendanceSettings.update({ where: { restaurantId: paused }, data: { isActive: false } });
     const quiet = await run([paused]);
     assert.deepEqual([quiet.businesses, quiet.sent, quiet.nothingToReport], [1, 0, 1]);
+  });
+
+  it('nobody scans any more: one warning, then no mail until somebody does', async () => {
+    const id = await business('susan');
+    const sentIn = async (day: string) => (await run([id], { now: at(day, '12:00') })).sent;
+    assert.equal(await sentIn('2026-12-21'), 1, 'the week of the last scan');
+    assert.equal(await sentIn('2026-12-28'), 1, 'the first week without one');
+    assert.equal(await sentIn('2027-01-04'), 0);
+    assert.equal(await sentIn('2027-01-11'), 0);
+    const [person] = await srv.loadStaff(id);
+    await prisma.staffShift.create({ data: { restaurantId: id, staffId: person.id, day: '2027-01-12', inAt: at('2027-01-12', '09:00'), outAt: at('2027-01-12', '18:00'), inVia: 'qr', outVia: 'qr' } });
+    assert.equal(await sentIn('2027-01-18'), 1);
   });
 });
