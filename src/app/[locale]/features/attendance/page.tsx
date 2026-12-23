@@ -5,7 +5,8 @@ import { buildFeatureMetadata, isFeatureLocale, type FeatureLocale } from '@/lib
 import { relatedFeatureLinks } from '../_components/feature-catalog';
 
 // /features/attendance — staff hours ("Mesai takibi", CLAUDE.md §68). Facts
-// from src/lib/attendance.ts (tolerance, night shifts, forgotten check-out,
+// from src/lib/attendance.ts (tolerance, night shifts, shift plan, overtime above
+// the weekly hours, forgotten check-out,
 // the marks a record carries), attendance-door.ts (fixed code, 30-second code
 // on a tablet), attendance-server.ts (position compared at the tap, only the
 // distance kept; same phone / new phone notes) and /mesai/<slug> (number typed
@@ -83,8 +84,16 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'İşletmenin saatleri herkes için geçerlidir; yarı zamanlı ya da vardiyalı çalışana kendi gün ve saatlerini verirsiniz. Bitişi ertesi güne sarkan vardiyalar tek gün olarak hesaplanır.',
           },
           {
+            title: 'Değişen haftalar için vardiya planı',
+            body: 'Sık kullandığınız vardiyalara ad verir, seçip günlere dokunursunuz. Geçen haftayı kopyalayabilir, planı WhatsApp’tan gönderebilir ya da yazdırabilirsiniz. Geç kalma o günün planına göre hesaplanır.',
+          },
+          {
             title: 'Personel kendi haftasını görür',
             body: 'Okutunca telefonda o haftanın giriş ve çıkış saatleri ile toplam çalışma süresi görünür. Böylece bir yanlışlık varsa ay sonunu beklemeden söyleyebilir.',
+          },
+          {
+            title: 'Fazla mesai özeti',
+            body: 'Haftalık çalışma süresini (varsayılan 45 saat) aşan zaman kişi başına toplanır. Mola için okutulmayan günlerden mola süresi düşülür; süreyi ve molayı ayarlardan değiştirirsiniz.',
           },
           {
             title: 'Haftalık rapor e-postası',
@@ -173,7 +182,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Maaş ya da fazla mesai ücreti hesaplıyor mu?',
-            a: 'Hayır. Buaze giriş, çıkış, gecikme ve çalışma süresini tutar; ücret, prim ya da yasal fazla çalışma hesabı yapmaz. İndirdiğiniz tabloyu bordronuzu hazırlayan kişiye verirsiniz.',
+            a: 'Ücret hesaplamaz. Haftalık çalışma süresini aşan zamanı kişi başına gösterir; bu bir ön bilgidir, ücret, prim ve yasal fazla çalışma hesabının yerini tutmaz. İndirdiğiniz tabloyu bordronuzu hazırlayan kişiye verirsiniz.',
           },
           {
             q: 'Birden çok şubem var, nasıl kullanırım?',
@@ -230,8 +239,16 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           body: 'The business hours apply to everyone; part-time and shift workers can have their own days and hours. A shift that ends on the next day counts as one day.',
         },
         {
+          title: 'A shift plan for changing weeks',
+          body: 'Name the shifts you use often, pick one and tap the days. You can copy last week, send the plan by WhatsApp or print it. Late arrivals are counted against the plan of that day.',
+        },
+        {
           title: 'Staff see their own week',
           body: 'After a scan the phone shows that week’s times in and out and the total time worked. If something is wrong they can say so without waiting for the end of the month.',
+        },
+        {
+          title: 'A summary of overtime',
+          body: 'Time above your weekly hours (45 unless you change it) is added up for each person. A break is taken off on days without a scan for one; both the hours and the break can be changed in the settings.',
         },
         {
           title: 'Weekly report by e-mail',
@@ -320,7 +337,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Does it calculate pay or overtime?',
-          a: 'No. Buaze keeps check-ins, check-outs, lateness and hours worked; it does not calculate wages, bonuses or legal overtime. You give the table you download to whoever prepares your payroll.',
+          a: 'It does not calculate pay. It shows the time above your weekly hours for each person; that is a first look and does not replace the calculation of wages, bonuses or legal overtime. You give the table you download to whoever prepares your payroll.',
         },
         {
           q: 'I have several branches. How does it work?',

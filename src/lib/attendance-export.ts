@@ -18,7 +18,7 @@ export interface AttendanceCsvInput {
 
 const COPY = {
   tr: {
-    header: ['Ad soyad', 'Görev', 'Tarih', 'Gün', 'Planlanan giriş', 'Planlanan çıkış', 'Giriş', 'Çıkış', 'Çalışma (dk)', 'Geç (dk)', 'Erken çıkış (dk)', 'Durum', 'Not'],
+    header: ['Ad soyad', 'Görev', 'Tarih', 'Gün', 'Planlanan giriş', 'Planlanan çıkış', 'Giriş', 'Çıkış', 'Çalışma (dk)', 'Geç (dk)', 'Erken çıkış (dk)', 'Fazla mesai (dk)', 'Durum', 'Not'],
     states: {
       done: 'Geldi',
       inside: 'İçeride',
@@ -49,7 +49,7 @@ const COPY = {
     },
   },
   en: {
-    header: ['Name', 'Job', 'Date', 'Day', 'Planned start', 'Planned end', 'In', 'Out', 'Worked (min)', 'Late (min)', 'Left early (min)', 'Status', 'Note'],
+    header: ['Name', 'Job', 'Date', 'Day', 'Planned start', 'Planned end', 'In', 'Out', 'Worked (min)', 'Late (min)', 'Left early (min)', 'Overtime (min)', 'Status', 'Note'],
     states: {
       done: 'Came in',
       inside: 'Inside',
@@ -128,6 +128,8 @@ function dayRow(person: PanelPerson, day: PanelDay, copy: Copy, locale: PanelLoc
     came ? day.minutes : null,
     came ? day.late : null,
     came ? day.early : null,
+    // Counted by the week, so it stands in the line with the totals.
+    null,
     statusOf(day, copy, locale),
     noteOf(day, copy),
   ];
@@ -149,6 +151,7 @@ function totalRow(person: PanelPerson, copy: Copy): Cell[] {
     totals.minutes,
     totals.lateMinutes,
     totals.earlyMinutes,
+    totals.overtimeMinutes,
     counts.join(', '),
     copy.planned(totals.plannedMinutes),
   ];

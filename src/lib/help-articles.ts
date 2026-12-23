@@ -106,6 +106,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'qr-platform-table-links': '2026-12-22',
   'staff-hours-setup': '2026-12-23',
   'staff-hours-report': '2026-12-23',
+  'staff-shift-plan': '2026-12-23',
   'staff-hours-for-staff': '2026-12-23',
   'export-and-pii': '2026-12-23',
   'data-retention-anonymization': '2026-12-23',
@@ -6045,6 +6046,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Gelmedi:** planlı bir çalışma günü bitti, giriş yok ve o gün tatil, izin ya da rapor olarak işaretlenmemiş. Kişinin ilk gününden önce ve son gününden sonra, okutma durdurulmuşken, modül kapalıyken ya da işletmeniz duraklatılmışken başlayan mesailerde kimse gelmedi sayılmaz.',
               '**Çıkış yok:** giriş okutuldu, çıkış okutulmadı. Girişin üzerinden 20 saat geçince ya da kişi yeniden giriş yapınca çıkış unutulmuş sayılır.',
               '**Çalışma:** giriş ile çıkış arasındaki süre. Gün içinde birkaç kez çıkıp giren kişinin süreleri toplanır.',
+              '**Fazla mesai:** bir haftada, ayarlarda seçtiğiniz haftalık süreyi (varsayılan 45 saat) aşan çalışma. Mola için okutulmayan günlerden mola süresi düşülür.',
               '**İzinli gün:** çalışma günlerinden izinli ya da raporlu yazılanlar. İznin içine düşen kapalı günler sayılmaz, planlanan süreye de bir şey eklenmez. O gün yine de gelen olursa süresi yazılır, geç kalma sayılmaz.',
             ],
           },
@@ -6101,7 +6103,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Rapor fazla mesai ücretini hesaplar mı?',
-            a: 'Hayır. Rapor çalışılan ve planlanan süreyi yan yana gösterir; ücret, fazla çalışma ve bordro hesabını siz ya da muhasebeciniz yapar.',
+            a: 'Ücretini hesaplamaz. Haftalık çalışma süresini aşan zamanı kişi başına **Fazla mesai** olarak yazar; ücret ve bordro hesabını siz ya da muhasebeciniz yapar. Hesabın ayrıntıları [vardiya planı rehberinde](/tr/help/staff-shift-plan).',
           },
           {
             q: 'İşten ayrılan birini silmeli miyim?',
@@ -6136,6 +6138,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Absent:** a planned working day is over, the person did not check in and the day is not marked as closed, day off or sick. Nobody counts as absent before their first day or after their last one, or for a shift that began while scanning was stopped, the module was off or your business was paused.',
               '**No scan out:** the person checked in but not out. After 20 hours, or once the person checks in again, the check-out counts as forgotten.',
               '**Worked:** the time between checking in and checking out. When someone goes out and comes back during the day, the times add up.',
+              '**Overtime:** work in one week above the weekly hours you chose in the settings (45 hours unless you change it). A break is taken off on days without a scan for one.',
               '**Days off:** working days marked as day off or sick. Closed days inside the time off are not counted, and nothing is added to the planned time. If the person comes in anyway, the time is counted but never as late.',
             ],
           },
@@ -6192,7 +6195,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Does the report work out overtime pay?',
-            a: 'No. The report shows time worked next to time planned; pay, overtime and payroll are up to you or your accountant.',
+            a: 'Not the pay. It shows the time above your weekly hours as **Overtime** for each person; pay and payroll are up to you or your accountant. The [guide to the shift plan](/en/help/staff-shift-plan) explains how it is worked out.',
           },
           {
             q: 'Should I delete someone who has left?',
@@ -6205,6 +6208,147 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'What happens to my records if staff hours turns off?',
             a: 'They are not deleted. While the module is off no new records are taken, but you can keep downloading the table and, when asked to, delete a person with all their records. When a paid membership starts, it carries on where it left off.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 95, 'staff-shift-plan', {
+    tr: {
+      title: 'Vardiya planı yapmak ve fazla mesaiyi görmek',
+      excerpt:
+        'Haftanın vardiyalarını tek dokunuşla yazma, geçen haftayı kopyalama, planı personele gönderme ve haftalık fazla mesainin nasıl hesaplandığı bu rehberde.',
+      tags: ['vardiya planı', 'vardiya çizelgesi', 'fazla mesai', 'mesai takibi', 'personel', 'haftalık plan', 'mola'],
+      body: {
+        lead: 'Her hafta aynı saatte çalışan personel için **Çalışma saatleri** yeter. Saatler haftadan haftaya değişiyorsa **Mesai takibi → Vardiya planı** sekmesinde o haftanın günlerini tek tek yazarsınız. Geç kalma, gelmedi ve erken çıkış artık o plana göre hesaplanır.',
+        keyInsight:
+          'Plan yazmadığınız günde kişinin her zamanki saati geçerlidir. Bu yüzden yalnız değişen günlere dokunmanız yeter.',
+        sections: [
+          {
+            title: 'Haftayı planlamak',
+            ordered: true,
+            items: [
+              '**Vardiya ekle**’ye dokunup sık kullandığınız saatlere ad verin: Sabah 08:00 – 16:00, Akşam 16:00 – 00:00 gibi. En çok 8 vardiya tutabilirsiniz.',
+              'Bir vardiyayı seçin, sonra tablodaki günlere dokunun. Kişinin adına dokunursanız vardiya, bugünden haftanın sonuna kadar bütün iş günlerine yazılır.',
+              'Çalışılmayan gün için **Boş gün**’ü, yazdığınızı kaldırmak için **Her zamanki saat**’i seçip güne dokunun.',
+              'Tek bir güne farklı saat yazmak için hiçbir vardiya seçili değilken güne dokunun ve **Başka saat**’i seçin.',
+            ],
+          },
+          {
+            title: 'Kaydetme ve geçen haftayı kopyalama',
+            paragraphs: [
+              'Kaydet düğmesi yoktur: her dokunuş birkaç saniye içinde kendiliğinden kaydedilir. Yanlış dokunursanız **Geri al** son değişikliği döndürür.',
+              'Oklarla sonraki haftaya geçip **Geçen haftayı kopyala**’ya dokunursanız önceki haftanın planı aynı günlere yazılır. Geçmiş günlere dokunulmaz. Tatil, izinli ve raporlu günler plandan önce gelir; o günlere vardiya yazılamaz.',
+            ],
+          },
+          {
+            title: 'Planı personele ulaştırmak',
+            items: [
+              '**Personele gönder:** herkesin haftasını WhatsApp grubunuza ya da her kişiye kendi haftasını gönderirsiniz. Mesaj WhatsApp’ta hazır açılır, siz gönderirsiniz.',
+              '**Yazdır:** haftanın çizelgesini duvara asmak için kâğıda alırsınız. İzinli ve raporlu günler kâğıtta ve mesajda yalnız “Boş” yazar.',
+              '**Personelin telefonu:** kapıdaki kodu okutan kişi bu haftayı, planladıysanız gelecek haftayı da kendi ekranında görür.',
+            ],
+          },
+          {
+            title: 'Fazla mesai nasıl hesaplanır?',
+            paragraphs: [
+              'Rapor, her kişinin pazartesiden pazara çalıştığı süreyi toplar ve seçtiğiniz haftalık süreyi aşan kısmı **Fazla mesai** olarak yazar. Süre 45 saat olarak gelir; **Ayarlar → Fazla mesai** bölümünden 30, 35, 40, 45 ya da 48 saat seçebilir veya hesaplamayı kapatabilirsiniz.',
+              '**Mola süresini düş** açıkken mola için kod okutulmayan günden 4 saate kadar 15 dakika, 7,5 saate kadar yarım saat, daha uzun günde 1 saat düşülür. Molada okutuluyorsa okutulan süre kullanılır. Personeliniz molada da ücretli sayılıyorsa bu seçeneği kapatın.',
+              'Ay raporunda bir hafta, pazar gününün düştüğü aya yazılır; böylece hiçbir hafta iki kez sayılmaz. Aynı süre haftalık e-postada ve indirdiğiniz tablonun toplam satırında da vardır.',
+            ],
+          },
+        ],
+        checklist: [
+          'Sık kullandığınız vardiyalara ad verdiniz.',
+          'Gelecek haftanın değişen günlerini yazdınız.',
+          'Planı personele gönderdiniz ya da yazdırdınız.',
+          'Haftalık çalışma süresini ayarlarda kontrol ettiniz.',
+        ],
+        faq: [
+          {
+            q: 'Plan ne kadar ileriye yazılabilir?',
+            a: 'En çok 60 gün sonrasına kadar. Geçmiş haftaları da iki ay geriye doğru açıp düzeltebilirsiniz; geç kalma ve gelmedi sayıları yeni plana göre yeniden hesaplanır.',
+          },
+          {
+            q: 'Vardiyanın saatini değiştirirsem eski plan bozulur mu?',
+            a: 'Hayır. Vardiya, güne dokunduğunuz andaki saatle yazılır. Sonradan vardiyayı değiştirmek ya da silmek önceden yazdığınız günleri değiştirmez.',
+          },
+          {
+            q: 'Fazla mesai süresi bordroda aynen kullanılabilir mi?',
+            a: 'Bir ön bilgi olarak kullanın. Buaze ücret hesaplamaz ve bordro hazırlamaz; denkleştirme, gece çalışması ya da resmî tatil gibi kuralları bilmez. Son hesabı siz ya da muhasebeciniz yapar.',
+          },
+          {
+            q: 'Gece yarısını geçen vardiya hangi güne yazılır?',
+            a: 'Başladığı güne. 18:00 – 02:00 vardiyasını cuma gününe yazarsanız cumartesi 02:00’deki çıkış da cumaya sayılır.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Planning shifts and seeing overtime',
+      excerpt:
+        'Write the shifts of a week with one tap, copy last week, send the plan to your staff, and see how weekly overtime is worked out, step by step.',
+      tags: ['shift plan', 'rota', 'overtime', 'staff hours', 'staff', 'weekly plan', 'break'],
+      body: {
+        lead: 'For people who work the same hours every week, the **Working hours** are enough. If hours change from week to week, write the days of that week under **Staff hours → Shift plan**. Late, absent and left early are then counted against that plan.',
+        keyInsight: 'On days you do not plan, the usual hours of the person apply. So you only need to tap the days that change.',
+        sections: [
+          {
+            title: 'Planning the week',
+            ordered: true,
+            items: [
+              'Tap **Add a shift** and name the hours you use often, such as Morning 08:00 – 16:00 and Evening 16:00 – 00:00. You can keep up to 8 shifts.',
+              'Pick a shift, then tap the days in the table. If you tap a name, the shift is written on all working days of that person from today to the end of the week.',
+              'For a day without work pick **Day off**; to remove what you wrote pick **Usual hours**, then tap the day.',
+              'To give a single day other hours, tap it while no shift is picked and choose **Other hours**.',
+            ],
+          },
+          {
+            title: 'Saving, and copying last week',
+            paragraphs: [
+              'There is no save button: every tap is saved by itself within a few seconds. If you tapped the wrong day, **Undo** takes the last change back.',
+              'Go to the next week with the arrows and tap **Copy last week** to write the plan of the week before on the same days. Days that are over stay as they are. Closed days, days off and sick days come before the plan; no shift can be written there.',
+            ],
+          },
+          {
+            title: 'Getting the plan to your staff',
+            items: [
+              '**Send to staff:** send everybody’s week to your WhatsApp group, or each person their own week. The message opens in WhatsApp ready to send; you press send.',
+              '**Print:** put the week on paper for the wall. Time off and sick days only say “Off” on paper and in messages.',
+              '**The phone of your staff:** whoever scans the code at the door sees this week, and next week too once you have planned it.',
+            ],
+          },
+          {
+            title: 'How is overtime worked out?',
+            paragraphs: [
+              'The report adds up what each person worked from Monday to Sunday and shows the time above your weekly hours as **Overtime**. The limit starts at 45 hours; under **Settings → Overtime** you can choose 30, 35, 40, 45 or 48 hours, or switch it off.',
+              'With **Take off the break** on, days without a scan for a break lose 15 minutes up to 4 hours, half an hour up to 7.5 hours and one hour above that. If people scan for their break, the scanned time is used. Switch it off if breaks are paid time at your business.',
+              'In a month report, a week belongs to the month its Sunday falls in, so no week is counted twice. The same time is in the weekly e-mail and in the total line of the table you download.',
+            ],
+          },
+        ],
+        checklist: [
+          'The shifts you use often have a name.',
+          'The days of next week that change are written.',
+          'The plan was sent to your staff or printed.',
+          'You checked the weekly hours in the settings.',
+        ],
+        faq: [
+          {
+            q: 'How far ahead can I plan?',
+            a: 'Up to 60 days ahead. You can also open past weeks, about two months back, and correct them; late and absent are then counted again with the new plan.',
+          },
+          {
+            q: 'Does changing a shift change the days I planned before?',
+            a: 'No. A day keeps the hours the shift had when you tapped it. Changing or deleting a shift later does not touch the days you wrote before.',
+          },
+          {
+            q: 'Can I use the overtime for payroll as it is?',
+            a: 'Use it as a first look. Buaze does not calculate pay or prepare payroll, and it does not know rules such as averaging hours, night work or public holidays. The final calculation is up to you or your accountant.',
+          },
+          {
+            q: 'Which day does a shift past midnight belong to?',
+            a: 'The day it starts. If you write 18:00 – 02:00 on Friday, the check-out at 02:00 on Saturday counts for Friday.',
           },
         ],
       },

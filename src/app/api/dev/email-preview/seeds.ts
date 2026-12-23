@@ -287,7 +287,7 @@ export const SEEDS = {
   },
   'attendance-weekly': (): AttendanceWeeklyParams => {
     const page = `${APP_URL}/tr/dashboard/attendance?restaurantId=ornek`;
-    const person = (name: string, workedDays: number, minutes: number, lateCount = 0, absentCount = 0, leaveCount = 0, missingOutCount = 0) => ({
+    const person = (name: string, workedDays: number, minutes: number, lateCount = 0, absentCount = 0, leaveCount = 0, missingOutCount = 0, overtimeMinutes = 0) => ({
       name,
       workedDays,
       minutes,
@@ -295,6 +295,7 @@ export const SEEDS = {
       absentCount,
       leaveCount,
       missingOutCount,
+      overtimeMinutes,
     });
     return {
       restaurantName: 'Örnek Kafe',
@@ -316,11 +317,11 @@ export const SEEDS = {
       ],
       emptyDays: [],
       people: [
-        person('Ayşe Örnek', 6, 3210, 1),
+        person('Ayşe Örnek', 6, 3210, 1, 0, 0, 0, 150),
         person('Can Örnek', 6, 2130, 2, 0, 0, 2),
         person('Deniz Örnek', 3, 1615, 0, 0, 3),
         person('Elif Örnek', 5, 2145, 0, 1, 0, 1),
-        person('Mehmet Örnek', 6, 4230, 4),
+        person('Mehmet Örnek', 6, 4230, 4, 0, 0, 0, 1170),
       ],
       reportUrl: `${page}&tab=report&period=week&day=2026-12-14`,
       settingsUrl: `${page}&tab=settings`,

@@ -240,6 +240,7 @@ export default function DoorView(props: Props) {
           <>
             {message && <ScanMessage t={t} problem={message} person={person} />}
             {person && <TimeCard t={t} person={person} done={done} />}
+            {person && <NextWeek t={t} days={person.next} />}
           </>
         )}
 
@@ -555,6 +556,28 @@ function TimeCard({ t, person, done }: { t: DoorCopy; person: DoorPerson; done: 
           <span className="font-semibold">{person.total}</span>
         </p>
       )}
+    </section>
+  );
+}
+
+/** The shift plan of the week after, so nobody has to ask for it. */
+function NextWeek({ t, days }: { t: DoorCopy; days: DoorDay[] }) {
+  if (days.length === 0) return null;
+  return (
+    <section className="ms-card" aria-labelledby="ms-next">
+      <h2 id="ms-next" className="px-2.5 pb-2 text-[17px] leading-[1.25]">
+        {t.nextWeek}
+      </h2>
+      <dl>
+        {days.map((day) => (
+          <div key={day.day} className="flex min-h-[37px] items-center justify-between gap-3 border-t border-[var(--ms-line)] px-2.5 text-[14px]">
+            <dt>
+              {day.label} {Number(day.day.slice(8))}
+            </dt>
+            <dd className="tabular-nums text-[var(--ms-muted)]">{day.note}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

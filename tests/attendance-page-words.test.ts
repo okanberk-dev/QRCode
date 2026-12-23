@@ -49,8 +49,9 @@ test('month suffixes, periods and names', () => {
 function view(late: [string, number, number][], extra: Partial<ReportView> = {}): ReportView {
   return {
     period: 'week', from: '2026-12-21', to: '2026-12-27', previous: '2026-12-20', next: null, today: '2026-12-23', days: [], people: [], checks: [], emptyDays: [],
-    sum: { minutes: 0, plannedMinutes: 0, workedDays: 5, lateCount: 0, lateMinutes: 0, earlyCount: 0, earlyMinutes: 0, absentCount: 0, missingOutCount: 0, leaveCount: 0, sickCount: 0 },
+    sum: { minutes: 0, plannedMinutes: 0, workedDays: 5, lateCount: 0, lateMinutes: 0, earlyCount: 0, earlyMinutes: 0, absentCount: 0, missingOutCount: 0, leaveCount: 0, sickCount: 0, overtimeMinutes: 0 },
     late: late.map(([name, count, minutes]) => ({ id: name, name, count, minutes })),
+    overtime: [],
     ...extra,
   };
 }

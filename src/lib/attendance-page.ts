@@ -11,6 +11,7 @@ import {
   doorUrl,
   loadAttendanceReport,
   loadAttendanceSettings,
+  loadPlannedStaff,
   loadStaff,
   loadStaffRecords,
   screenUrl,
@@ -18,9 +19,11 @@ import {
 } from '@/lib/attendance-server';
 import {
   ATTENDANCE_TABS,
+  buildPlanView,
   buildReportView,
   buildTodayView,
   lastPlannedDay,
+  plannableDays,
   toPanelStaff,
   type AttendancePageData,
   type AttendanceTab,
@@ -34,6 +37,8 @@ export function toPanelSettings(slug: string, settings: AttendanceSettingsView):
     holidays: [...settings.hours.holidays],
     graceMinutes: settings.graceMinutes,
     weeklyReport: settings.weeklyReport,
+    shiftTypes: settings.shiftTypes,
+    overtime: settings.overtime,
     doorMode: settings.doorMode,
     keypad: settings.keypad,
     doorUrl: doorUrl(slug, settings.doorKey),
@@ -94,6 +99,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
     tab: query.tab,
     today: null,
     report: null,
+    plan: null,
     staff: null,
     noticeGaps: null,
   };
@@ -108,8 +114,14 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
     return { ...base, today: buildTodayView(source, now) };
   }
   if (query.tab === 'report') {
-    const source = await loadAttendanceReport(restaurantId, settings, periodRange(query.period, query.day), now);
+    const source = await loadAttendanceReport(restaurantId, settings, periodRange(query.period, query.day), now, { overtime: true });
     return { ...base, report: buildReportView(source, query.period, query.day, now) };
+  }
+  if (query.tab === 'plan') {
+    // An old address opens this week, not one that can no longer be planned.
+    const planDay = query.day < plannableDays(base.currentDay).from ? base.currentDay : query.day;
+    const { staff, leaves } = await loadPlannedStaff(restaurantId, periodRange('week', planDay));
+    return { ...base, plan: buildPlanView(staff, leaves, settings.hours, planDay, base.currentDay) };
   }
   return base;
 }

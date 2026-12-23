@@ -19,6 +19,7 @@ const TR = {
   inColumn: 'Giriş',
   outColumn: 'Çıkış',
   weekTotal: 'Bu hafta',
+  nextWeek: 'Gelecek hafta',
   held: 'Önceki saatleriniz, bu telefonla ilk kaydınızı yapınca görünür.',
 
   checkIn: 'Giriş yap',
@@ -161,6 +162,7 @@ const EN: DoorCopy = {
   inColumn: 'In',
   outColumn: 'Out',
   weekTotal: 'This week',
+  nextWeek: 'Next week',
   held: 'Your earlier hours appear once you have checked in or out with this phone.',
 
   checkIn: 'Check in',

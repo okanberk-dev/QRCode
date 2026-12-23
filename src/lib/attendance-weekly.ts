@@ -93,6 +93,7 @@ export function weeklyMailParams(input: {
       absentCount: totals.absentCount,
       leaveCount: totals.leaveCount,
       missingOutCount: totals.missingOutCount,
+      overtimeMinutes: totals.overtimeMinutes,
     })),
     reportUrl: `${page}&tab=report&period=week&day=${view.from}`,
     settingsUrl: `${page}&tab=settings`,
@@ -213,7 +214,7 @@ export async function runAttendanceWeekly(
     let claimed = false;
     try {
       const settings = toSettingsView(row);
-      const view = buildReportView(await loadAttendanceReport(restaurantId, settings, range, asOf), 'week', week, asOf);
+      const view = buildReportView(await loadAttendanceReport(restaurantId, settings, range, asOf, { overtime: true }), 'week', week, asOf);
       const usedBefore =
         view.sum.workedDays > 0 || (await wasUsedBefore(restaurantId, dayKeyInZone(settings.createdAt, resolveDisplayTimeZone()), week));
       if (!worthSending(view, settings.isActive, usedBefore)) {

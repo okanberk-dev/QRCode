@@ -196,8 +196,8 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'operations',
     name: { tr: 'Mesai takibi', en: 'Staff hours' },
     summary: {
-      tr: 'Personel kapıdaki QR kodu kendi telefonuyla okutup giriş ve çıkış yapar. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Kimin içeride olduğunu, geç kalanları ve çalışma sürelerini panelde görür, her pazartesi özetini e-postayla alırsınız. Ücretli her üyelikte ek ücret olmadan vardır.',
-      en: 'Staff scan the QR code at the door with their own phone to check in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. You see who is in, who was late and the hours worked in the panel, with a summary by e-mail every Monday. It comes with every paid membership at no extra cost.',
+      tr: 'Personel kapıdaki QR kodu kendi telefonuyla okutup giriş ve çıkış yapar. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Değişen vardiyaları haftalık planda yazar, kimin içeride olduğunu, geç kalanları, çalışma sürelerini ve fazla mesaiyi panelde görür, her pazartesi özetini e-postayla alırsınız. Ücretli her üyelikte ek ücret olmadan vardır.',
+      en: 'Staff scan the QR code at the door with their own phone to check in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. You plan changing shifts week by week and see who is in, who was late, the hours worked and the overtime in the panel, with a summary by e-mail every Monday. It comes with every paid membership at no extra cost.',
     },
     short: {
       tr: 'Kapıdaki QR kodla personel giriş çıkışı; geç kalanlar ve haftalık rapor.',

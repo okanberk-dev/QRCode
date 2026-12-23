@@ -915,7 +915,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
             ? [{ href: `/${locale}/dashboard/loyalty`, label: copy.loyalty, keywords: ['sadakat', 'damga', 'puan', 'kart', 'ödül', 'loyalty', 'stamp', 'points', 'reward', 'kasa'] }]
             : []),
           ...(showAttendance
-            ? [{ href: `/${locale}/dashboard/attendance`, label: copy.attendance, keywords: ['mesai takibi', 'personel', 'çalışan', 'giriş', 'çıkış', 'geç kalma', 'geç kalan', 'vardiya', 'puantaj', 'pdks', 'izin', 'rapor', 'tatil', 'devamsızlık', 'staff', 'attendance', 'shift', 'late', 'hours', 'check in', 'clock in', 'holiday', 'sick'] }]
+            ? [{ href: `/${locale}/dashboard/attendance`, label: copy.attendance, keywords: ['mesai takibi', 'personel', 'çalışan', 'giriş', 'çıkış', 'geç kalma', 'geç kalan', 'vardiya', 'vardiya planı', 'fazla mesai', 'puantaj', 'pdks', 'izin', 'rapor', 'tatil', 'devamsızlık', 'staff', 'attendance', 'shift', 'rota', 'overtime', 'late', 'hours', 'check in', 'clock in', 'holiday', 'sick'] }]
             : []),
           // Stage 98 — Surveys command palette (CLAUDE.md §42).
           ...(showSurveys

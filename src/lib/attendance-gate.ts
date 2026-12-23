@@ -36,6 +36,7 @@ export type AttendanceAuditAction =
   | 'shift_save'
   | 'shift_delete'
   | 'leave'
+  | 'plan'
   | 'export';
 
 export interface AttendanceCall<P> {

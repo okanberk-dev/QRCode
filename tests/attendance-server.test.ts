@@ -482,6 +482,47 @@ describe('staff hours (database)', { skip }, () => {
     assert.deepEqual([sunday.activeDay, sunday.report.days[6].day], ['2026-12-27', '2026-12-27']);
   });
 
+  it('the shift plan: saved, seen by the scan, the report and the phone, copied over, and taken back', async () => {
+    const [person, late] = await srv.addStaff(restaurantId, [{ name: 'Plan Bir', title: null }, { name: 'Plan İki', title: null, startedOn: '2026-12-22' }], at('2026-12-20', '08:00'));
+    const saved = await srv.savePlan(restaurantId, [
+      { staffId: person.id, day: '2026-12-22', hours: { start: 600, end: 700 } },
+      // The last word for a day counts.
+      { staffId: person.id, day: '2026-12-22', hours: { start: 960, end: 0 } },
+      { staffId: person.id, day: '2026-12-23', hours: 'off' },
+      { staffId: late.id, day: '2026-12-21', hours: 'off' },
+    ]);
+    assert.equal(saved.saved, 2, 'a day before the first one is left out');
+    await assert.rejects(srv.savePlan(otherId, [{ staffId: person.id, day: '2026-12-22', hours: 'off' }]), refuses('NOT_FOUND'));
+
+    const now = at('2026-12-23', '01:00');
+    await scan(person.id, 'in', at('2026-12-22', '16:10'));
+    await scan(person.id, 'out', now);
+    const range = { from: '2026-12-21', to: '2026-12-27' };
+    const mine = async () => (await srv.loadAttendanceReport(restaurantId, settings, range, now, { overtime: true })).reports.find((r) => r.staffId === person.id)!;
+    assert.equal((await mine()).days[1].late, 10);
+    assert.equal((await mine()).days[2].plan, null);
+
+    await srv.savePlan(restaurantId, [{ staffId: person.id, day: '2026-12-23', hours: null }]);
+    assert.ok((await mine()).days[2].plan, 'back to the usual hours');
+    const planned = await srv.loadPlannedStaff(restaurantId, { from: '2026-12-28', to: '2027-01-03' });
+    assert.equal(planned.staff.find((s) => s.id === person.id)!.hours.days!.get('2026-12-22')!.start, 960, 'last week comes along');
+  });
+
+  it('shifts planned for the time somebody was away are not held against them', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Plan Üç', title: null }], at('2026-12-01', '08:00'));
+    await srv.savePlan(restaurantId, ['2026-12-10', '2026-12-13', '2026-12-20'].map((day) => ({ staffId: person.id, day, hours: { start: 540, end: 1080 } })));
+    await srv.markLeft(restaurantId, person.id, '2026-12-08', 'test', at('2026-12-09', '10:00'));
+    await srv.bringBack(restaurantId, person.id, at('2026-12-15', '08:00'));
+    const left = await prisma.staffDayPlan.findMany({ where: { staffId: person.id }, select: { day: true } });
+    assert.deepEqual(left.map((row) => row.day), ['2026-12-20']);
+  });
+
+  it('ready shifts and the overtime rule are kept with the settings', async () => {
+    const saved = await srv.saveAttendanceSettings(restaurantId, { shiftTypes: [{ name: 'Sabah', start: 480, end: 960 }], overtime: { weekHours: 40 } });
+    assert.deepEqual(saved.shiftTypes, [{ name: 'Sabah', start: 480, end: 960 }]);
+    assert.deepEqual(saved.overtime, { weekHours: 40, breaks: true });
+  });
+
   it('deleting a person deletes their records', async () => {
     const [ayse] = await srv.loadStaff(restaurantId);
     await assert.rejects(srv.deleteStaff(otherId, ayse.id), refuses('NOT_FOUND'));

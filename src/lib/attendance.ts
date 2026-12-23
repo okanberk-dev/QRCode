@@ -28,6 +28,9 @@ export const ATTENDANCE_LIMITS = {
   holidaysMax: 400,
   historyMax: 60,
   pausesMax: 60,
+  /** Ready shifts ("Sabah 08:00 – 16:00") for the plan. */
+  shiftTypesMax: 8,
+  shiftNameMax: 20,
 } as const;
 
 /** The code on the door screen is replaced this often. */
@@ -67,6 +70,11 @@ export interface HoursSource {
   /** Null on a person: the business hours apply. */
   hours: WeekHours | null;
   history: HoursVersion[];
+  /**
+   * Single days planned otherwise than the week (the shift plan); null = off
+   * that day. They come before the person's own hours, never before a closed day.
+   */
+  days?: ReadonlyMap<string, DayHours | null>;
 }
 
 /** The week of the business, and the single days it stays closed. */
@@ -162,6 +170,8 @@ export function weekdayOf(day: string): number {
 }
 
 function weekdayHours(day: string, person: HoursSource | null, business: HoursSource): DayHours | null {
+  const single = person?.days?.get(day);
+  if (single !== undefined) return single;
   const week = (person && versionOn(person, day)) ?? versionOn(business, day);
   return week ? week[weekdayOf(day)] : null;
 }
@@ -169,6 +179,34 @@ function weekdayHours(day: string, person: HoursSource | null, business: HoursSo
 /** The hours planned for a person on a day; null = not a working day. */
 export function hoursOn(day: string, person: HoursSource | null, business: BusinessHours): DayHours | null {
   return business.holidays?.includes(day) ? null : weekdayHours(day, person, business);
+}
+
+/** The same without the shift plan: what a day goes back to. */
+export function usualHoursOn(day: string, person: HoursSource, business: BusinessHours): DayHours | null {
+  return hoursOn(day, { hours: person.hours, history: person.history }, business);
+}
+
+/** One stored day of the shift plan; both ends null = off. Anything else is not a plan. */
+export function readDayPlan(start: number | null, end: number | null): DayHours | null | undefined {
+  if (start === null && end === null) return null;
+  return isMinute(start) && isMinute(end) && start !== end ? { start, end } : undefined;
+}
+
+/** A ready shift the owner taps into the plan. */
+export interface ShiftType extends DayHours {
+  name: string;
+}
+
+/** Stored JSON (`[{ name, start, end }]`) → ready shifts. */
+export function readShiftTypes(value: unknown): ShiftType[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .flatMap((entry): ShiftType[] => {
+      const { name, start, end } = (entry ?? {}) as Record<string, unknown>;
+      const text = typeof name === 'string' ? cleanText(name, ATTENDANCE_LIMITS.shiftNameMax) : '';
+      return text && isMinute(start) && isMinute(end) && start !== end ? [{ name: text, start, end }] : [];
+    })
+    .slice(0, ATTENDANCE_LIMITS.shiftTypesMax);
 }
 
 export function dayMinutes(hours: DayHours): number {
@@ -364,6 +402,35 @@ export function periodRange(period: ReportPeriod, day: string): { from: string; 
   return { from, to: shiftDayKey(next.toISOString().slice(0, 10), -1) };
 }
 
+// ─── overtime ─────────────────────────────────────────────────────────────
+
+/** Time over the weekly limit. The number for the owner, not a payroll. */
+export interface OvertimeRule {
+  /** Hours of a week that are not overtime; 0 = nothing is counted. */
+  weekHours: number;
+  /** Take the legal break off days without one in the records (see breakMinutes). */
+  breaks: boolean;
+}
+
+export const OVERTIME_HOURS = [0, 30, 35, 40, 45, 48] as const;
+export const DEFAULT_OVERTIME: OvertimeRule = { weekHours: 45, breaks: true };
+
+/** Law 4857, art. 68: a quarter of an hour up to 4 hours, half an hour up to 7.5, then one hour. */
+export function breakMinutes(minutes: number): number {
+  if (minutes <= 0) return 0;
+  if (minutes <= 4 * 60) return 15;
+  return minutes <= 7.5 * 60 ? 30 : 60;
+}
+
+/** Working time of a day: `minutes` inside, `outside` of them already spent on a break that was scanned. */
+export function workMinutes(minutes: number, outside: number, rule: OvertimeRule): number {
+  return rule.breaks ? minutes - Math.max(0, breakMinutes(minutes) - outside) : minutes;
+}
+
+export function overtimeMinutes(weekMinutes: number, rule: OvertimeRule): number {
+  return rule.weekHours > 0 ? Math.max(0, weekMinutes - rule.weekHours * 60) : 0;
+}
+
 // ─── the report ───────────────────────────────────────────────────────────
 
 /**
@@ -468,6 +535,8 @@ export interface StaffTotals {
   leaveCount: number;
   /** The sick days among them: payroll treats those differently. */
   sickCount: number;
+  /** Over the weekly limit, for the weeks that end in the period. */
+  overtimeMinutes: number;
 }
 
 export interface StaffReport<S extends ReportShift = ReportShift> {
@@ -483,6 +552,8 @@ export interface ReportInput<S extends ReportShift = ReportShift> {
   shifts: readonly S[];
   leaves: readonly ReportLeave[];
   pauses?: readonly DoorPause[];
+  /** With it, `shifts` begin on the Monday of the week `from` is in (see overtimeFrom). */
+  overtime?: OvertimeRule;
   from: string;
   to: string;
   now: Date;
@@ -557,6 +628,25 @@ function dayCell<S extends ReportShift>(
   return cell;
 }
 
+/** The first day whose records the overtime of a period needs: a week belongs to the month its Sunday is in. */
+export function overtimeFrom(from: string): string {
+  return weekStartOf(from);
+}
+
+/** Inside and between the stays of one day. A stay without a way out counts only while the person is in. */
+function dayTime(shifts: readonly ReportShift[], now: Date): { minutes: number; outside: number } {
+  const ordered = [...shifts].sort((a, b) => a.inAt.getTime() - b.inAt.getTime());
+  let minutes = 0;
+  let outside = 0;
+  ordered.forEach((shift, i) => {
+    const end = shift.outAt ?? (i === ordered.length - 1 && !isForgotten(shift, now) ? now : null);
+    if (end) minutes += wholeMinutes(shift.inAt, end);
+    const next = ordered[i + 1];
+    if (shift.outAt && next) outside += wholeMinutes(shift.outAt, next.inAt);
+  });
+  return { minutes, outside };
+}
+
 /** Every person's days between two day keys (both included), in input order. */
 export function buildReport<S extends ReportShift>(input: ReportInput<S>): StaffReport<S>[] {
   const timeZone = input.timeZone ?? resolveDisplayTimeZone();
@@ -573,6 +663,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
 
   const pauses = input.pauses ?? [];
   const holidays = new Set(input.business.holidays);
+  const sundays = input.overtime ? days.filter((day) => weekdayOf(day) === 6) : [];
   return input.staff.map((person) => {
     const { addedAt } = person;
     const addedOn = addedAt && dayKeyInZone(addedAt, timeZone);
@@ -612,7 +703,16 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       missingOutCount: 0,
       leaveCount: 0,
       sickCount: 0,
+      overtimeMinutes: 0,
     };
+    for (const sunday of sundays) {
+      const rule = input.overtime!;
+      const week = daysBetween(weekStartOf(sunday), sunday).reduce((sum, day) => {
+        const { minutes, outside } = dayTime(shiftsBy.get(`${person.id}|${day}`) ?? [], input.now);
+        return sum + workMinutes(minutes, outside, rule);
+      }, 0);
+      totals.overtimeMinutes += overtimeMinutes(week, rule);
+    }
     for (const cell of cells) {
       totals.minutes += cell.minutes;
       if (cell.plan && !cell.joined && !cell.paused && !cell.leave && cell.day <= today) totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
@@ -643,6 +743,11 @@ export function lateRanking<S extends ReportShift>(reports: readonly StaffReport
   return reports
     .filter((report) => report.totals.lateCount > 0)
     .sort((a, b) => b.totals.lateCount - a.totals.lateCount || b.totals.lateMinutes - a.totals.lateMinutes);
+}
+
+/** People over the weekly limit, most first. */
+export function overtimeRanking<S extends ReportShift>(reports: readonly StaffReport<S>[]): StaffReport<S>[] {
+  return reports.filter((report) => report.totals.overtimeMinutes > 0).sort((a, b) => b.totals.overtimeMinutes - a.totals.overtimeMinutes);
 }
 
 // ─── the door ─────────────────────────────────────────────────────────────

@@ -67,6 +67,11 @@ function Totals({ person, locale }: { person: PanelPerson; locale: PanelLocale }
   return (
     <>
       <span className={`block whitespace-nowrap text-[14px] tabular-nums ${totals.minutes > 0 ? 'font-medium text-pn-ink' : 'text-[#737373]'}`}>{durationText(totals.minutes, locale)}</span>
+      {totals.overtimeMinutes > 0 && (
+        <span className="block text-[12px] tabular-nums text-[#525252]">
+          {locale === 'tr' ? `${durationText(totals.overtimeMinutes, 'tr')} fazla` : `${durationText(totals.overtimeMinutes, 'en')} over`}
+        </span>
+      )}
       {totals.lateCount > 0 && (
         <span className={`block text-[12px] tabular-nums ${RED}`}>
           {locale === 'tr' ? `${t.times(totals.lateCount)} geç` : `late ${t.times(totals.lateCount)}`}

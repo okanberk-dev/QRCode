@@ -69,6 +69,7 @@ describe('staff hours API (route + database)', { skip }, () => {
     ['DELETE', `shifts/${shiftId}`],
     ['POST', 'leave', { staffIds: [staffId], from: today, to: today, kind: 'leave' }],
     ['POST', 'holidays', { from: today, to: today, closed: false }],
+    ['PUT', 'plan', { changes: [{ staffId, day: today, hours: [480, 960] }] }],
   ];
   const READS: [Method, string][] = [
     ['GET', 'place'],
@@ -101,6 +102,7 @@ describe('staff hours API (route + database)', { skip }, () => {
       'shifts/*': await import('../src/app/api/restaurants/[id]/attendance/shifts/[shiftId]/route'),
       leave: await import('../src/app/api/restaurants/[id]/attendance/leave/route'),
       holidays: await import('../src/app/api/restaurants/[id]/attendance/holidays/route'),
+      plan: await import('../src/app/api/restaurants/[id]/attendance/plan/route'),
       export: await import('../src/app/api/restaurants/[id]/attendance/export/route'),
     } as unknown as typeof handlers;
 
@@ -446,6 +448,49 @@ describe('staff hours API (route + database)', { skip }, () => {
     assert.deepEqual((await mark({ closed: false })).body.settings.holidays, []);
   });
 
+  it('plan: single days written, off, back to the usual hours; shift names and overtime are settings', async () => {
+    const { shiftDayKey } = await import('../src/lib/period-window');
+    const person = await addPerson({ name: 'Planlı Kişi' });
+    const day = (n: number) => shiftDayKey(today, n);
+    const put = (...changes: unknown[]) => call<{ saved: number; error?: string; code?: string }>('PUT', 'plan', { changes });
+    const rows = async () =>
+      (await prisma.staffDayPlan.findMany({ where: { staffId: person.id }, orderBy: { day: 'asc' } })).map((row) => [row.day, row.start, row.end]);
+
+    const three = await put(...([[480, 960], 'off', [1320, 360]] as const).map((hours, n) => ({ staffId: person.id, day: day(n + 1), hours })));
+    assert.deepEqual([three.status, three.body.saved], [200, 3]);
+    assert.deepEqual(await rows(), [[day(1), 480, 960], [day(2), null, null], [day(3), 1320, 360]]);
+    // Written again it is replaced, and null leaves nothing behind.
+    await put({ staffId: person.id, day: day(1), hours: [600, 900] }, { staffId: person.id, day: day(2), hours: null });
+    assert.deepEqual(await rows(), [[day(1), 600, 900], [day(3), 1320, 360]]);
+
+    for (const [change, code] of [
+      [{ day: day(400), hours: 'off' }, 'BAD_DAY'],
+      [{ day: day(-400), hours: 'off' }, 'BAD_DAY'],
+      [{ day: day(1), hours: [540, 540] }, 'BAD_TIMES'],
+      [{ day: day(1), hours: [540, 5000] }, 'BAD_TIMES'],
+    ] as const) {
+      const res = await put({ staffId: person.id, ...change });
+      assert.deepEqual([res.status, res.body.code], [400, code], JSON.stringify(change));
+    }
+    for (const change of [{ day: 'yarın', hours: 'off' }, { day: day(1) }, { day: day(1), hours: 'tatil' }, { day: day(1), hours: [540] }]) {
+      assert.equal((await put({ staffId: person.id, ...change })).body.error, 'validation_error', JSON.stringify(change));
+    }
+    assert.equal((await put()).body.error, 'validation_error');
+    assert.deepEqual(await rows(), [[day(1), 600, 900], [day(3), 1320, 360]]);
+    // The log says how much was planned, not for whom.
+    assert.ok(!JSON.stringify(await logs('plan')).includes('Planlı Kişi'));
+
+    const save = (body: unknown) => call<{ settings: PanelSettings; error?: string; code?: string }>('PUT', 'settings', body);
+    const shifts = [{ name: 'Sabah', start: 480, end: 960 }];
+    assert.deepEqual((await save({ shiftTypes: shifts, overtime: { weekHours: 40 } })).body.settings.shiftTypes, shifts);
+    assert.deepEqual((await save({ overtime: { breaks: false } })).body.settings.overtime, { weekHours: 40, breaks: false });
+    for (const body of [{ shiftTypes: [{ name: '', start: 480, end: 960 }] }, { shiftTypes: [{ name: 'Sabah', start: 480, end: 480 }] }, { overtime: { weekHours: 41 } }]) {
+      assert.equal((await save(body)).status, 400, JSON.stringify(body));
+    }
+    assert.equal((await call('DELETE', `staff/${person.id}`)).status, 200);
+    assert.deepEqual(await rows(), []);
+  });
+
   // ── rules for every route ──────────────────────────────────────────────
 
   it('unknown fields are refused on every route with a body', async () => {
@@ -471,6 +516,7 @@ describe('staff hours API (route + database)', { skip }, () => {
       ['DELETE', `shifts/${foreign.shiftId}`],
       ['POST', 'leave', { staffIds: [foreign.staffId], from: today, to: today, kind: 'leave' }],
       ['POST', 'leave', { staffIds: [mine.id, foreign.staffId], from: today, to: today, kind: 'leave' }],
+      ['PUT', 'plan', { changes: [{ staffId: foreign.staffId, day: today, hours: 'off' }] }],
     ];
     const state = () =>
       Promise.all([
@@ -478,6 +524,7 @@ describe('staff hours API (route + database)', { skip }, () => {
         prisma.staffShift.findUnique({ where: { id: foreign.shiftId } }),
         prisma.staffShift.count({ where: { staffId: { in: [foreign.staffId, mine.id] } } }),
         prisma.staffLeave.count({ where: { staffId: { in: [foreign.staffId, mine.id] } } }),
+        prisma.staffDayPlan.count({ where: { staffId: { in: [foreign.staffId, mine.id] } } }),
       ]);
     const was = await state();
     for (const [method, path, body] of tries) {
