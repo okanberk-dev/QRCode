@@ -25,6 +25,7 @@ import { COPY } from './attendance-copy';
 import { attendanceHref } from './attendance-url';
 import DayDialog from './DayDialog';
 import KeptRecords from './KeptRecords';
+import PlanTab from './PlanTab';
 import ReportTab from './ReportTab';
 import TodayTab from './TodayTab';
 
@@ -276,8 +277,21 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
               restaurantName={data.restaurantName}
               view={data.report}
               graceMinutes={settings.graceMinutes}
+              overtime={settings.overtime}
               onOpenDay={showDay}
               onError={setError}
+            />
+          )}
+          {data.tab === 'plan' && data.plan && settings && (
+            <PlanTab
+              key={data.restaurantId}
+              locale={locale}
+              restaurantId={data.restaurantId}
+              restaurantName={data.restaurantName}
+              view={data.plan}
+              shiftTypes={settings.shiftTypes}
+              overtime={settings.overtime}
+              onAddStaff={() => setDialog('staff')}
             />
           )}
           {data.tab === 'staff' && <StaffTab key={data.restaurantId} locale={locale} data={data} />}

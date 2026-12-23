@@ -190,6 +190,15 @@ const TR = {
     where: (email: string | null) =>
       email ? `Her pazartesi ${email} adresine gelir.` : 'Her pazartesi işletmenin bildirim e-postasına gelir.',
   },
+  overtime: {
+    title: 'Fazla mesai',
+    limit: 'Haftalık çalışma süresi',
+    limitHint: 'Pazartesiden pazara bu süreyi aşan çalışma raporda fazla mesai olarak yazılır.',
+    none: 'Fazla mesai hesaplama',
+    hours: (n: number) => `${n} saat`,
+    breaks: 'Mola süresini düş',
+    breaksHint: 'Mola için kod okutulmayan günde 4 saate kadar 15 dakika, 7,5 saate kadar yarım saat, daha uzun günde 1 saat düşülür.',
+  },
   screen: {
     title: 'Kapıda tablet',
     lead: 'Girişte duran bir tablet kodu kendisi gösterir ve 30 saniyede bir değiştirir. Zorunlu değildir.',
@@ -440,6 +449,15 @@ const EN: SetupCopy = {
     title: 'Weekly report',
     on: 'Send the report by email',
     where: (email) => (email ? `Arrives every Monday at ${email}.` : 'Arrives every Monday at the notification email of the business.'),
+  },
+  overtime: {
+    title: 'Overtime',
+    limit: 'Working hours of a week',
+    limitHint: 'Work above this from Monday to Sunday is shown as overtime in the report.',
+    none: 'Do not count overtime',
+    hours: (n) => `${n} hours`,
+    breaks: 'Take off the break',
+    breaksHint: 'On days without a scan for a break, 15 minutes are taken off up to 4 hours, half an hour up to 7.5 hours and one hour above that.',
   },
   screen: {
     title: 'Tablet at the door',

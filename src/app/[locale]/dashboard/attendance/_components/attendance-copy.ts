@@ -86,7 +86,7 @@ export const COPY = {
     description: 'Personel kapıdaki kodu girerken ve çıkarken okutur. Kim geldi, kim gecikti burada görürsünüz.',
     printDoor: 'Kapı kodunu yazdır',
     addStaff: 'Personel ekle',
-    tabs: { today: 'Bugün', report: 'Rapor', staff: 'Personel', settings: 'Ayarlar' },
+    tabs: { today: 'Bugün', plan: 'Vardiya planı', report: 'Rapor', staff: 'Personel', settings: 'Ayarlar' },
     tabsLabel: 'Mesai takibi bölümleri',
     noBusiness: 'Önce bir işletme ekleyin',
     noBusinessBody: 'Mesai takibi bir işletmeye bağlıdır.',
@@ -133,6 +133,11 @@ export const COPY = {
     sickShift: 'Bu vardiyada raporlu',
     clearLeave: 'İzni kaldır',
     clearSick: 'Raporu kaldır',
+
+    overtimeTitle: 'Fazla mesai',
+    overtimeEmpty: (hours: number) => `Haftada ${hours} saati aşan yok.`,
+    overtimeInfo: (hours: number, breaks: boolean) =>
+      `Pazartesiden pazara ${hours} saati aşan çalışma. ${breaks ? 'Mola için kod okutulmadıysa yasal ara dinlenmesi düşülür. ' : ''}Ay sınırındaki hafta, pazar gününün olduğu ayda sayılır. Bordro yerine geçmez.`,
 
     week: 'Hafta',
     month: 'Ay',
@@ -208,7 +213,7 @@ export const COPY = {
     description: 'Staff scan the code at the door on the way in and out. See here who has arrived and who is late.',
     printDoor: 'Print the door code',
     addStaff: 'Add staff',
-    tabs: { today: 'Today', report: 'Report', staff: 'Staff', settings: 'Settings' },
+    tabs: { today: 'Today', plan: 'Shift plan', report: 'Report', staff: 'Staff', settings: 'Settings' },
     tabsLabel: 'Sections of staff hours',
     noBusiness: 'Add a business first',
     noBusinessBody: 'Staff hours belong to a business.',
@@ -254,6 +259,11 @@ export const COPY = {
     sickShift: 'Sick for this shift',
     clearLeave: 'Remove day off',
     clearSick: 'Remove sick day',
+
+    overtimeTitle: 'Overtime',
+    overtimeEmpty: (hours: number) => `Nobody worked more than ${hours} hours a week.`,
+    overtimeInfo: (hours: number, breaks: boolean) =>
+      `Work above ${hours} hours from Monday to Sunday. ${breaks ? 'Without a scan for a break, the legal break is taken off. ' : ''}A week that crosses two months counts in the month of its Sunday. This is not a payroll.`,
 
     week: 'Week',
     month: 'Month',

@@ -138,7 +138,7 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         tr: {
           title: 'Personelin giriş çıkışını görmek',
           body: 'Personel kapıdaki kodu telefonuyla okutur. Kim içeride, kim gecikti ve haftalık toplamlar tek sayfada.',
-          words: 'mesai vardiya puantaj geç kalma personel çalışma saati nfc',
+          words: 'mesai vardiya planı fazla mesai puantaj geç kalma personel çalışma saati nfc',
         },
         en: {
           title: 'See when staff come and go',

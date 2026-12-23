@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Copy, ExternalLink } from 'lucide-react';
-import { APSwitch, useConfirmDialog } from '@/components/ui';
-import { dayRanges, holidaysAfter, weekdayOf } from '@/lib/attendance';
+import { APSwitch, PulseSelect, useConfirmDialog } from '@/components/ui';
+import { dayRanges, holidaysAfter, OVERTIME_HOURS, weekdayOf } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings } from '@/lib/attendance-panel';
 import { shiftDayKey } from '@/lib/period-window';
 import { attendanceRequest } from './attendance-client';
@@ -29,6 +29,7 @@ const KEYS = {
   door: ['door'],
   place: ['geoCheck', 'geoStrict', 'radiusMeters'],
   report: ['weeklyReport'],
+  overtime: ['overtime'],
   screen: ['keypad', 'doorMode', 'screen'],
   active: ['isActive'],
 } as const;
@@ -151,6 +152,28 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
             className="min-h-[44px]"
           />
           {note('report')}
+        </Card>
+
+        <Card title={t.overtime.title} className="order-4">
+          <p className="text-[14px] font-medium text-pn-ink">{t.overtime.limit}</p>
+          <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-[#737373]">{t.overtime.limitHint}</p>
+          <PulseSelect
+            value={String(settings.overtime.weekHours)}
+            onChange={(value) => void save('overtime', { overtime: { ...settings.overtime, weekHours: Number(value) } })}
+            options={OVERTIME_HOURS.map((hours) => ({ value: String(hours), label: hours === 0 ? t.overtime.none : t.overtime.hours(hours) }))}
+            ariaLabel={t.overtime.limit}
+            className="max-w-[260px]"
+          />
+          {settings.overtime.weekHours > 0 && (
+            <APSwitch
+              checked={settings.overtime.breaks}
+              onChange={(breaks) => void save('overtime', { overtime: { ...settings.overtime, breaks } })}
+              label={t.overtime.breaks}
+              sublabel={t.overtime.breaksHint}
+              className="mt-4 min-h-[44px]"
+            />
+          )}
+          {note('overtime')}
         </Card>
 
         <ScreenCard locale={locale} open={settings.doorMode === 'screen'}>

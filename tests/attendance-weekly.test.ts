@@ -53,6 +53,7 @@ const ZERO = {
   missingOutCount: 0,
   leaveCount: 0,
   sickCount: 0,
+  overtimeMinutes: 0,
 };
 
 const stay = (id: string, staffId: string, day: string, from: string, to: string | null): PanelShiftSource & ReportShift => ({

@@ -167,6 +167,7 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   'owner.attendance.shift_save': { tr: 'Mesai saati elle düzeltildi', en: 'Staff hours corrected by hand' },
   'owner.attendance.shift_delete': { tr: 'Mesai kaydı silindi', en: 'Staff hours record deleted' },
   'owner.attendance.leave': { tr: 'İzin günü işaretlendi', en: 'Day off marked' },
+  'owner.attendance.plan': { tr: 'Vardiya planı güncellendi', en: 'Shift plan updated' },
   'owner.attendance.export': { tr: 'Mesai tablosu indirildi', en: 'Staff hours table downloaded' },
   'owner.restaurant.update': { tr: 'İşletme bilgileri güncellendi', en: 'Business details updated' },
   'owner.team.invite': { tr: 'Ekip üyesi davet edildi', en: 'Team member invited' },

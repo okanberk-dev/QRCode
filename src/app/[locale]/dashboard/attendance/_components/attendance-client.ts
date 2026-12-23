@@ -15,10 +15,11 @@ export class AttendanceRequestError extends Error {
 export async function attendanceRequest<T>(
   restaurantId: string,
   path: string,
-  init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown },
+  init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; /** Goes through although the page is being left. */ keepalive?: boolean },
 ): Promise<T> {
   const res = await send(`/api/restaurants/${restaurantId}/attendance/${path}`, {
     method: init.method,
+    ...(init.keepalive ? { keepalive: true } : {}),
     ...(init.body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(init.body) }),
   });
   if (!res.ok) throw await refusal(res);
@@ -81,6 +82,7 @@ const ERRORS: Record<string, { tr: string; en: string }> = {
   BAD_DAY: { tr: 'Bu gün, kişinin kayıtlarıyla uyuşmuyor. Başka bir gün seçin.', en: 'This day does not fit the records of this person. Choose another day.' },
   IN_FUTURE: { tr: 'Henüz gelmemiş bir saat yazılamaz.', en: 'A time that has not come yet cannot be entered.' },
   BAD_TIMES: { tr: 'Giriş ve çıkış saatini kontrol edin.', en: 'Check the times in and out.' },
+  BAD_SHIFT: { tr: 'Her vardiyanın adını ve saatlerini yazın.', en: 'Enter a name and the hours of every shift.' },
   INVALID_NAME: { tr: 'Personelin adını yazın.', en: 'Enter the name of the person.' },
   INVALID_PHONE: { tr: 'Telefon numarasını kontrol edin.', en: 'Check the phone number.' },
   NOT_FOUND: { tr: 'Bu kayıt bulunamadı, silinmiş olabilir. Sayfayı yenileyin.', en: 'This record was not found, it may have been deleted. Reload the page.' },

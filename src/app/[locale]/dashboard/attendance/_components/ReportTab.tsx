@@ -3,13 +3,12 @@
 // "Rapor": a week or a month. One sentence, five calm figures, who came late,
 // what to check, then every person's days (CLAUDE.md §68). The period is in
 // the address; the arrows are links.
-import { useEffect, useState, useTransition, type ReactNode } from 'react';
-import { createPortal, flushSync } from 'react-dom';
+import { useState, useTransition, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronRight, Printer } from 'lucide-react';
 import { InfoTip } from '@/components/ui';
-import { dayRanges, durationText, type ReportPeriod } from '@/lib/attendance';
+import { dayRanges, durationText, type OvertimeRule, type ReportPeriod } from '@/lib/attendance';
 import type { PanelLocale, ReportView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
 import { attendanceErrorText, attendanceRequest } from './attendance-client';
@@ -19,6 +18,7 @@ import { attendanceHref } from './attendance-url';
 import { MarkLegend } from './day-mark';
 import { DownloadButton } from './DownloadButton';
 import PeriodStepper from './PeriodStepper';
+import { PrintSheet, usePrinting } from './print-sheet';
 import { MonthTable, PersonCards, WeekTable } from './ReportGrid';
 
 interface Props {
@@ -27,6 +27,7 @@ interface Props {
   restaurantName: string;
   view: ReportView;
   graceMinutes: number;
+  overtime: OvertimeRule;
   onOpenDay: (open: OpenDay) => void;
   onError: (text: string | null) => void;
 }
@@ -57,7 +58,7 @@ function figuresOf(view: ReportView, locale: PanelLocale): Figure[] {
   ];
 }
 
-export default function ReportTab({ locale, restaurantId, restaurantName, view, graceMinutes, onOpenDay, onError }: Props) {
+export default function ReportTab({ locale, restaurantId, restaurantName, view, graceMinutes, overtime, onOpenDay, onError }: Props) {
   const t = COPY[locale];
   const printing = usePrinting();
   const nobody = view.people.length === 0;
@@ -127,9 +128,10 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
       {!nobody && (
         <>
           {!isAhead(view) && (
-            <div className="grid gap-2.5 lg:grid-cols-2">
+            <div className={`grid gap-2.5 lg:grid-cols-2 ${overtime.weekHours > 0 ? 'xl:grid-cols-3' : ''}`}>
               <LateCard locale={locale} view={view} />
-              <ChecksCard locale={locale} restaurantId={restaurantId} view={view} onOpenDay={onOpenDay} />
+              {overtime.weekHours > 0 && <OvertimeCard locale={locale} view={view} rule={overtime} />}
+              <ChecksCard locale={locale} restaurantId={restaurantId} view={view} onOpenDay={onOpenDay} wide={overtime.weekHours > 0} />
             </div>
           )}
           <section className="bz-card hidden p-6 lg:block" aria-label={view.period === 'week' ? t.gridWeek : t.gridMonth}>
@@ -196,10 +198,35 @@ function MoreToggle({ locale, total, open, onToggle }: { locale: PanelLocale; to
   );
 }
 
+/** Names with a bar for how much, the longest first: who came late, who worked over the limit. */
+function Ranking({ rows, locale }: { rows: { id: string; name: string; share: number; before?: string; value: string }[]; locale: PanelLocale }) {
+  const [open, setOpen] = useState(false);
+  const most = Math.max(1, ...rows.map((row) => row.share));
+  return (
+    <>
+      <ul className="mt-3 space-y-1">
+        {(open ? rows : rows.slice(0, SHOWN)).map((row) => (
+          <li key={row.id} className="py-2">
+            <div className="flex items-baseline gap-3 text-[14px]">
+              <span className="min-w-0 flex-1 truncate font-medium text-pn-ink" title={row.name}>
+                {row.name}
+              </span>
+              {row.before && <span className="shrink-0 tabular-nums text-[#737373]">{row.before}</span>}
+              <span className="min-w-[64px] shrink-0 text-right tabular-nums text-pn-ink">{row.value}</span>
+            </div>
+            <span aria-hidden="true" className="pn-share mt-2">
+              <span style={{ width: `${Math.max(2, (row.share / most) * 100)}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <MoreToggle locale={locale} total={rows.length} open={open} onToggle={() => setOpen((v) => !v)} />
+    </>
+  );
+}
+
 function LateCard({ locale, view }: { locale: PanelLocale; view: ReportView }) {
   const t = COPY[locale];
-  const [open, setOpen] = useState(false);
-  const most = Math.max(1, ...view.late.map((row) => row.count));
   return (
     <section className="bz-card p-5 sm:p-6" aria-labelledby="attendance-late">
       <h2 id="attendance-late" className="pn-card-title">
@@ -208,24 +235,28 @@ function LateCard({ locale, view }: { locale: PanelLocale; view: ReportView }) {
       {view.late.length === 0 ? (
         <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.lateEmpty}</p>
       ) : (
-        <ul className="mt-3 space-y-1">
-          {(open ? view.late : view.late.slice(0, SHOWN)).map((row) => (
-            <li key={row.id} className="py-2">
-              <div className="flex items-baseline gap-3 text-[14px]">
-                <span className="min-w-0 flex-1 truncate font-medium text-pn-ink" title={row.name}>
-                  {row.name}
-                </span>
-                <span className="shrink-0 tabular-nums text-[#737373]">{durationText(row.minutes, locale)}</span>
-                <span className="w-[64px] shrink-0 text-right tabular-nums text-pn-ink">{t.times(row.count)}</span>
-              </div>
-              <span aria-hidden="true" className="pn-share mt-2">
-                <span style={{ width: `${Math.max(2, (row.count / most) * 100)}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Ranking
+          locale={locale}
+          rows={view.late.map(({ id, name, count, minutes }) => ({ id, name, share: count, before: durationText(minutes, locale), value: t.times(count) }))}
+        />
       )}
-      <MoreToggle locale={locale} total={view.late.length} open={open} onToggle={() => setOpen((v) => !v)} />
+    </section>
+  );
+}
+
+function OvertimeCard({ locale, view, rule }: { locale: PanelLocale; view: ReportView; rule: OvertimeRule }) {
+  const t = COPY[locale];
+  return (
+    <section className="bz-card p-5 sm:p-6" aria-labelledby="attendance-overtime">
+      <h2 id="attendance-overtime" className="pn-card-title flex items-center gap-1.5">
+        {t.overtimeTitle}
+        <InfoTip text={t.overtimeInfo(rule.weekHours, rule.breaks)} label={t.overtimeTitle} isTr={locale === 'tr'} />
+      </h2>
+      {view.overtime.length === 0 ? (
+        <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.overtimeEmpty(rule.weekHours)}</p>
+      ) : (
+        <Ranking locale={locale} rows={view.overtime.map(({ id, name, minutes }) => ({ id, name, share: minutes, value: durationText(minutes, locale) }))} />
+      )}
     </section>
   );
 }
@@ -235,11 +266,14 @@ function ChecksCard({
   restaurantId,
   view,
   onOpenDay,
+  wide,
 }: {
   locale: PanelLocale;
   restaurantId: string;
   view: ReportView;
   onOpenDay: (open: OpenDay) => void;
+  /** The third card of a row of two takes the whole row. */
+  wide: boolean;
 }) {
   const t = COPY[locale];
   const router = useRouter();
@@ -264,7 +298,7 @@ function ChecksCard({
   };
 
   return (
-    <section className="bz-card p-5 sm:p-6" aria-labelledby="attendance-checks">
+    <section className={`bz-card p-5 sm:p-6 ${wide ? 'lg:col-span-2 xl:col-span-1' : ''}`} aria-labelledby="attendance-checks">
       <h2 id="attendance-checks" className="pn-card-title">
         {t.checksTitle}
       </h2>
@@ -304,51 +338,5 @@ function ChecksCard({
       )}
       <MoreToggle locale={locale} total={view.checks.length} open={open} onToggle={() => setOpen((v) => !v)} />
     </section>
-  );
-}
-
-// ─── print ────────────────────────────────────────────────────────────────
-
-const PRINT_HOST_ID = 'bz-hours-print';
-const PRINT_CSS = `
-@page { size: A4 landscape; margin: 11mm 12mm; }
-@media screen { #${PRINT_HOST_ID} { display: none; } }
-@media print {
-  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
-  body > *:not(#${PRINT_HOST_ID}) { display: none !important; }
-  #${PRINT_HOST_ID} * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}`;
-
-/**
- * True while the browser prints this page, from the button or with Ctrl+P.
- * The poster and the number slips print through their own host; then this one
- * stays out of the way.
- */
-function usePrinting(): boolean {
-  const [printing, setPrinting] = useState(false);
-  useEffect(() => {
-    const before = () => {
-      if (document.getElementById('bz-print-kit')) return;
-      // The sheet has to be on the page before the browser takes its picture.
-      flushSync(() => setPrinting(true));
-    };
-    const after = () => setPrinting(false);
-    window.addEventListener('beforeprint', before);
-    window.addEventListener('afterprint', after);
-    return () => {
-      window.removeEventListener('beforeprint', before);
-      window.removeEventListener('afterprint', after);
-    };
-  }, []);
-  return printing;
-}
-
-function PrintSheet({ children }: { children: ReactNode }) {
-  return createPortal(
-    <div id={PRINT_HOST_ID} className="text-pn-ink">
-      <style>{PRINT_CSS}</style>
-      {children}
-    </div>,
-    document.body,
   );
 }

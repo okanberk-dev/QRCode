@@ -381,6 +381,7 @@ model Restaurant {
   staffMembers             StaffMember[]
   staffShifts              StaffShift[]
   staffLeaves              StaffLeave[]
+  staffDayPlans              StaffDayPlan[]
   staffDevices             StaffDevice[]
 
   // Stage 17 §38.87 — Hot path: getScopedRestaurantIds her dashboard
@@ -3129,6 +3130,12 @@ model AttendanceSettings {
   holidays     Json       @default("[]")
   /// Monday e-mail with last week's report.
   weeklyReport Boolean    @default(true) @map("weekly_report")
+  /// Ready shifts for the plan ([{ name, start, end }]). Read with readShiftTypes().
+  shiftTypes   Json       @default("[]") @map("shift_types")
+  /// Hours of a week that are not overtime; 0 = overtime is not counted.
+  overtimeHours Int       @default(45) @map("overtime_hours")
+  /// Take the legal break off days without one in the records.
+  overtimeBreaks Boolean  @default(true) @map("overtime_breaks")
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
@@ -3158,6 +3165,7 @@ model StaffMember {
   updatedAt    DateTime      @updatedAt @map("updated_at")
   shifts       StaffShift[]
   leaves       StaffLeave[]
+  plans        StaffDayPlan[]
   devices      StaffDevice[]
 
   @@unique([restaurantId, code])
@@ -3201,6 +3209,24 @@ model StaffShift {
 }
 
 /// A day off the manager entered: not counted as absent.
+/// The shift plan: one day of one person that differs from their usual week.
+model StaffDayPlan {
+  id           String      @id @default(cuid())
+  restaurantId String      @map("restaurant_id")
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  staffId      String      @map("staff_id")
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  day          String
+  /// Minutes after midnight, an end at or before the start is on the next day; both null = off.
+  start        Int?
+  end          Int?
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@unique([staffId, day])
+  @@index([restaurantId, day])
+  @@map("staff_day_plans")
+}
+
 model StaffLeave {
   id           String      @id @default(cuid())
   restaurantId String      @map("restaurant_id")

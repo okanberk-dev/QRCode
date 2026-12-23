@@ -15,7 +15,7 @@ export const runtime = 'nodejs';
 // - restaurants (tam alanlar, BrandSettings dahil)
 // - feedbacks (her restoran için)
 // - menüCategories + menüItems (deletedAt: null)
-// - staffMembers: personel, giriş çıkışları ve izinli günleri (§68). Personel
+// - staffMembers: personel, giriş çıkışları, vardiya planı ve izinli günleri (§68). Personel
 //   numarası, telefon belirteçleri, kapı ve tablet anahtarı BİLEREK hariç.
 // - apiKeys (secretHash hariç)
 // - notificationPreferences
@@ -68,6 +68,8 @@ export async function POST(req: NextRequest) {
               startedOn: true,
               endedOn: true,
               leaves: { select: { day: true, kind: true }, orderBy: { day: 'asc' } },
+              // Dakika, gece yarısından sayılır; ikisi de boşsa o gün iş yok.
+              plans: { select: { day: true, start: true, end: true }, orderBy: { day: 'asc' } },
             },
             orderBy: { createdAt: 'asc' },
           },

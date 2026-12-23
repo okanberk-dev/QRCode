@@ -12,6 +12,7 @@ export const weeklyPerson = (name: string, over: Partial<AttendanceWeeklyPerson>
   absentCount: 0,
   leaveCount: 0,
   missingOutCount: 0,
+  overtimeMinutes: 0,
   ...over,
 });
 

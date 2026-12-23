@@ -56,22 +56,22 @@ const lines = (locale: 'tr' | 'en') => attendanceCsv({ report, employment: staff
 describe('staff hours download', () => {
   it('Turkish: one line per person and working day, then the totals', () => {
     const csv = attendanceCsv({ report, employment: staff, locale: 'tr' });
-    assert.ok(csv.startsWith('\uFEFF"Ad soyad";"Görev";"Tarih";"Gün";"Planlanan giriş";"Planlanan çıkış";"Giriş";"Çıkış";"Çalışma (dk)";"Geç (dk)";"Erken çıkış (dk)";"Durum";"Not"\r\n'));
+    assert.ok(csv.startsWith('\uFEFF"Ad soyad";"Görev";"Tarih";"Gün";"Planlanan giriş";"Planlanan çıkış";"Giriş";"Çıkış";"Çalışma (dk)";"Geç (dk)";"Erken çıkış (dk)";"Fazla mesai (dk)";"Durum";"Not"\r\n'));
     const rows = lines('tr');
     assert.equal(
       rows[1],
-      `"'=Ayşe ""Yıldız""";"Garson";"2026-12-21";"Pazartesi";"09:00";"18:00";"09:20";"18:00";"460";"20";"0";"Geldi";"Giriş çıkışlar: 09:20 – 13:00, 14:00 – 18:00. Elle düzeltildi. Geç; ""trafik"""`,
+      `"'=Ayşe ""Yıldız""";"Garson";"2026-12-21";"Pazartesi";"09:00";"18:00";"09:20";"18:00";"460";"20";"0";"";"Geldi";"Giriş çıkışlar: 09:20 – 13:00, 14:00 – 18:00. Elle düzeltildi. Geç; ""trafik"""`,
     );
-    assert.match(rows[2], /"2026-12-22";"Salı";"09:00";"18:00";"09:00";"";"0";"0";"0";"Çıkış yok";""$/);
-    assert.match(rows[3], /"2026-12-23";"Çarşamba";"09:00";"18:00";"";"";"";"";"";"Henüz gelmedi";""$/);
+    assert.match(rows[2], /"2026-12-22";"Salı";"09:00";"18:00";"09:00";"";"0";"0";"0";"";"Çıkış yok";""$/);
+    assert.match(rows[3], /"2026-12-23";"Çarşamba";"09:00";"18:00";"";"";"";"";"";"";"Henüz gelmedi";""$/);
     // Days ahead are left out, except the known day off.
     assert.match(rows[4], /"2026-12-25";"Cuma";.*"Raporlu";""$/);
     // Can started on Tuesday: Monday is not his.
-    assert.match(rows[5], /^"Can Demir";"";"2026-12-22";.*"510";"0";"0";"Geldi, izinli";""$/);
+    assert.match(rows[5], /^"Can Demir";"";"2026-12-22";.*"510";"0";"0";"";"Geldi, izinli";""$/);
     assert.equal(rows[7], '');
     assert.equal(
       rows[8],
-      `"'=Ayşe ""Yıldız""";"Garson";"Toplam";"";"";"";"";"";"460";"20";"0";"2 gün geldi, 1 kez geç kaldı, 1 gün çıkış yok, 1 gün raporlu";"Planlanan 1620 dk"`,
+      `"'=Ayşe ""Yıldız""";"Garson";"Toplam";"";"";"";"";"";"460";"20";"0";"0";"2 gün geldi, 1 kez geç kaldı, 1 gün çıkış yok, 1 gün raporlu";"Planlanan 1620 dk"`,
     );
     assert.equal(rows.length, 11, 'two totals and the final line break');
   });
@@ -79,7 +79,7 @@ describe('staff hours download', () => {
   it('English: the same rows with commas and English words', () => {
     const rows = lines('en');
     assert.match(rows[0], /^"Name","Job","Date","Day","Planned start"/);
-    assert.match(rows[1], /"Monday","09:00","18:00","09:20","18:00","460","20","0","Came in","Stays: /);
+    assert.match(rows[1], /"Monday","09:00","18:00","09:20","18:00","460","20","0","","Came in","Stays: /);
     assert.match(rows[2], /"No scan out",""$/);
     assert.match(rows[8], /"Total".*"came in on 2 days, late 1 time, no scan out on 1 day, sick on 1 day","Planned 1620 min"$/);
     assert.equal(rows.length, lines('tr').length);
@@ -108,13 +108,13 @@ describe('staff hours download', () => {
       TZ,
     );
     const rows = (locale: 'tr' | 'en') => attendanceCsv({ report: closed, employment: staff, locale }).slice(1).split('\r\n');
-    assert.match(rows('tr')[1], /"2026-12-21";"Pazartesi";"";"";"";"";"";"";"";"Tatil";""$/);
-    assert.match(rows('tr')[2], /"2026-12-22";"Salı";"";"";"10:00";"12:00";"120";"0";"0";"Geldi, tatil";""$/);
+    assert.match(rows('tr')[1], /"2026-12-21";"Pazartesi";"";"";"";"";"";"";"";"";"Tatil";""$/);
+    assert.match(rows('tr')[2], /"2026-12-22";"Salı";"";"";"10:00";"12:00";"120";"0";"0";"";"Geldi, tatil";""$/);
     assert.match(rows('en')[1], /"Closed",""$/);
   });
 
-  it('every line has the thirteen columns', () => {
-    for (const row of lines('tr')) if (row) assert.equal(row.match(/"(?:[^"]|"")*"/g)?.length, 13, row);
+  it('every line has the fourteen columns', () => {
+    for (const row of lines('tr')) if (row) assert.equal(row.match(/"(?:[^"]|"")*"/g)?.length, 14, row);
   });
 
   it('file name', () => {

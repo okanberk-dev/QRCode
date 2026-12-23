@@ -41,6 +41,8 @@ export interface DoorPerson {
   /** The business is closed on the active day. */
   holiday: boolean;
   week: DoorDay[];
+  /** The week after, once a shift is planned there; empty until then. */
+  next: DoorDay[];
   /** "24 sa 10 dk", or null before the first hour. */
   total: string | null;
   /** Time worked on the active day, null before the first minute. */
@@ -105,6 +107,7 @@ export function toDoorPerson(input: {
   state: DoorState;
   activeDay: string;
   report: StaffReport<ReportShift>;
+  next?: StaffReport<ReportShift> | null;
   locale: DoorLocale;
   /** This phone has recorded a scan of this person before. */
   proven: boolean;
@@ -114,6 +117,19 @@ export function toDoorPerson(input: {
   const timeZone = input.timeZone ?? resolveDisplayTimeZone();
   const active = report.days.find((cell) => cell.day === activeDay) ?? null;
   const plan = active?.plan ?? null;
+  const row = (cell: DayCell<ReportShift>): DoorDay => {
+    const ahead = cell.day > activeDay && (!proven || cell.shifts.length === 0);
+    const base = { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead };
+    // "09:00" of a coming day helps more than an empty row.
+    const planned = { note: cell.plan ? `${clockAt(cell.plan.start, timeZone)} – ${clockAt(cell.plan.end, timeZone)}` : null, attention: false };
+    if (!proven) return { ...base, in: null, out: null, ...(ahead && cell.plan ? planned : planNote(cell, locale)) };
+    return {
+      ...base,
+      in: cell.firstIn ? clockAt(cell.firstIn, timeZone) : null,
+      out: cell.lastOut ? clockAt(cell.lastOut, timeZone) : null,
+      ...(ahead && cell.plan && cell.state !== 'leave' ? planned : dayNote(cell, locale)),
+    };
+  };
   return {
     name: input.name,
     firstName: firstNameOf(input.name),
@@ -121,19 +137,8 @@ export function toDoorPerson(input: {
     state: state.kind === 'in' ? { kind: 'in', since: proven ? clockAt(state.since, timeZone) : '', ask: state.ask } : { kind: 'out' },
     holiday: active?.holiday ?? false,
     plan: plan ? `${clockAt(plan.start, timeZone)} – ${clockAt(plan.end, timeZone)}` : null,
-    week: report.days.map((cell): DoorDay => {
-      const ahead = cell.day > activeDay && (!proven || cell.shifts.length === 0);
-      const base = { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead };
-      // "09:00" of a coming day helps more than an empty row.
-      const planned = { note: cell.plan ? `${clockAt(cell.plan.start, timeZone)} – ${clockAt(cell.plan.end, timeZone)}` : null, attention: false };
-      if (!proven) return { ...base, in: null, out: null, ...(ahead && cell.plan ? planned : planNote(cell, locale)) };
-      return {
-        ...base,
-        in: cell.firstIn ? clockAt(cell.firstIn, timeZone) : null,
-        out: cell.lastOut ? clockAt(cell.lastOut, timeZone) : null,
-        ...(ahead && cell.plan && cell.state !== 'leave' ? planned : dayNote(cell, locale)),
-      };
-    }),
+    week: report.days.map(row),
+    next: input.next?.days.map(row) ?? [],
     total: proven && report.totals.minutes > 0 ? durationText(report.totals.minutes, locale) : null,
     activeTotal: proven && active && active.minutes > 0 ? durationText(active.minutes, locale) : null,
     proven,

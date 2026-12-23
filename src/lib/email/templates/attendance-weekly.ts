@@ -20,6 +20,8 @@ export interface AttendanceWeeklyPerson {
   absentCount: number;
   leaveCount: number;
   missingOutCount: number;
+  /** Over the weekly limit in the settings. */
+  overtimeMinutes: number;
 }
 
 export interface AttendanceWeeklyParams {
@@ -82,6 +84,7 @@ interface Copy {
   peopleTitle: string;
   columns: { name: string; days: string; hours: string; late: string; absent: string };
   leave: (n: number) => string;
+  overtime: (time: string) => string;
   morePeople: (n: number) => string;
   emptyDays: (weekdays: string, n: number) => string;
   cta: string;
@@ -112,6 +115,7 @@ const COPY: Record<Locale, Copy> = {
     peopleTitle: 'Bütün ekip',
     columns: { name: 'Kişi', days: 'Gün', hours: 'Çalışma', late: 'Geç', absent: 'Gelmedi' },
     leave: (n) => `${n} gün izinli ya da raporlu`,
+    overtime: (time) => `${time} fazla mesai`,
     morePeople: (n) => `${n} kişi daha raporda.`,
     emptyDays: (weekdays, n) => `${weekdays} ${n > 1 ? 'günleri' : 'günü'} kimse gelmedi. Kapalıydıysanız raporda tatil olarak işaretleyin, o zaman gelmedi sayılmaz.`,
     cta: 'Raporu aç',
@@ -141,6 +145,7 @@ const COPY: Record<Locale, Copy> = {
     peopleTitle: 'The whole team',
     columns: { name: 'Person', days: 'Days', hours: 'Hours', late: 'Late', absent: 'Absent' },
     leave: (n) => `${n} ${n === 1 ? 'day' : 'days'} off or sick`,
+    overtime: (time) => `${time} of overtime`,
     morePeople: (n) => `${n} more in the report.`,
     emptyDays: (weekdays) => `Nobody came on ${weekdays}. If you were closed, mark it as closed in the report, then nobody counts as absent.`,
     cta: 'Open the report',
@@ -205,6 +210,10 @@ const section = (parts: string[]) => lcSection(parts.join(''), { padding: '20px 
 export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: Locale = 'tr'): { subject: string; html: string; text: string } {
   const lang: Locale = locale === 'en' ? 'en' : 'tr';
   const copy = COPY[lang];
+  const extras = (person: AttendanceWeeklyPerson): string[] => [
+    ...(person.overtimeMinutes > 0 ? [copy.overtime(durationText(person.overtimeMinutes, lang))] : []),
+    ...(person.leaveCount > 0 ? [copy.leave(person.leaveCount)] : []),
+  ];
   const finding = copy.finding(params);
   const sentence = copy.sentence(params);
   const place = `${params.restaurantName}, ${weekRangeText(params.from, params.to, lang)}`;
@@ -280,7 +289,9 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
           ...people.map((person) =>
             row([
               {
-                html: `${escapeHtml(person.name)}${person.leaveCount > 0 ? `<div style="font-size:12px;font-weight:400;color:${PULSE.n500};">${escapeHtml(copy.leave(person.leaveCount))}</div>` : ''}`,
+                html: `${escapeHtml(person.name)}${extras(person)
+                  .map((text) => `<div style="font-size:12px;font-weight:400;color:${PULSE.n500};">${escapeHtml(text)}</div>`)
+                  .join('')}`,
                 grow: true,
                 weight: 500,
               },
@@ -327,7 +338,7 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
               `${copy.columns.hours} ${durationText(p.minutes, lang)}`,
               `${copy.columns.late} ${p.lateCount}`,
               `${copy.columns.absent} ${p.absentCount}`,
-              ...(p.leaveCount > 0 ? [copy.leave(p.leaveCount)] : []),
+              ...extras(p),
             ].join(', '),
           ),
           ...[morePeople, emptyDays].filter((l): l is string => l !== null),

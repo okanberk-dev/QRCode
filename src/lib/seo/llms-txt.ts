@@ -332,8 +332,9 @@ the check-in button is tapped, the phone's position is read once and compared wi
 the door; it needs location permission and the position is not stored, only the distance. An
 optional tablet at the door shows a changing code and can take the staff number of people without
 a phone. The owner sets the working hours, the days the business is closed and a tolerance for
-lateness, and sees who is in, late arrivals, missing check-outs and hours worked, with a summary
-e-mail every Monday and a table to download. No fingerprint or other biometric data is taken, and
+lateness, plans changing shifts week by week (named shifts, copy last week, send by WhatsApp or
+print), and sees who is in, late arrivals, missing check-outs, hours worked and the time above the
+weekly hours (45 by default), with a summary e-mail every Monday and a table to download. No fingerprint or other biometric data is taken, and
 it does not calculate payroll. It is included in every paid membership and in the 14-day trial,
 not in the free General plan.
 → https://www.buaze.com/en/features/attendance
