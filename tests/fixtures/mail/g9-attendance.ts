@@ -36,11 +36,11 @@ export const ATTENDANCE_WEEK: AttendanceWeeklyParams = {
   ],
   emptyDays: [],
   people: [
-    weeklyPerson('Ayşe Yılmaz', { minutes: 3210, lateCount: 1 }),
+    weeklyPerson('Ayşe Yılmaz', { minutes: 3210, lateCount: 1, overtimeMinutes: 150 }),
     weeklyPerson('Can Aydın', { minutes: 2130, lateCount: 2, missingOutCount: 2 }),
     weeklyPerson('Deniz Şahin', { workedDays: 3, minutes: 1615, leaveCount: 3 }),
     weeklyPerson('Elif Demir', { workedDays: 5, minutes: 2145, absentCount: 1, missingOutCount: 1 }),
-    weeklyPerson('Mehmet Kaya', { minutes: 4230, lateCount: 4 }),
+    weeklyPerson('Mehmet Kaya', { minutes: 4230, lateCount: 4, overtimeMinutes: 1170 }),
   ],
   reportUrl: `${PAGE}&tab=report&period=week&day=2026-12-14`,
   settingsUrl: `${PAGE}&tab=settings`,
