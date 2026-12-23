@@ -93,6 +93,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body:
             'Her kliniği ayrı işletme olarak eklersiniz. İşletmeler tablosunda son 30 günün yorum sayısını, ortalama puanı ve bekleyen düşük puanları yan yana görür, ekip üyelerine yalnızca ilgili kliniğe erişim verirsiniz.',
         },
+        {
+          title: 'Ekibin mesaisi, parmak izi olmadan',
+          body:
+            'Klinik çalışanları kapıdaki QR kodu kendi telefonlarıyla okutup giriş ve çıkış yapar. Parmak izi ya da yüz verisi alınmaz; telefonun yeri yalnız düğmeye dokunulunca kapının yeriyle karşılaştırılır ve saklanmaz.',
+        },
       ],
     },
     platforms: {
@@ -248,6 +253,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           title: 'Several clinics in one account',
           body:
             'You add each clinic as a separate business. The businesses table shows last-30-day review counts, average rating and pending low ratings side by side, and you can give team members access to their own clinic only.',
+        },
+        {
+          title: 'Staff hours without fingerprints',
+          body:
+            'Clinic staff scan the QR code at the door with their own phone to check in and out. No fingerprint or face data is taken; the phone’s position is compared with the door only when the button is tapped, and it is not stored.',
         },
       ],
     },

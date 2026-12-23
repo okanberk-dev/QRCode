@@ -38,6 +38,8 @@ Kayıt: `SITE_IMAGES` (`media.ts`). Özellik ve sektör sayfalarının görselle
 | `sadakat-karti.jpg` + EN | 1600×1200 | Kafe tezgâhında damgaları dolan dijital sadakat kartı açık bir telefon, QR kart ve NFC etiketi | Sadakat kartı özelliği |
 | `anket-telefon.jpg` + EN | 1600×1200 | Saksı çiçeği ve kahvenin arasında, kısa müşteri anketi açık bir telefon | Anket özelliği |
 | `denetim-listesi.jpg` + EN | 1600×1200 | Paslanmaz tezgâhta, maddeleri işaretlenmiş günlük açılış kontrol listesi | Denetim Merkezi özelliği |
+| `mesai-kapi.jpg` + EN | 1600×1200 | Kafenin personel kapısının yanında, duvarda asılı “Girerken ve çıkarken okutun” yazan QR kodlu afiş ve üzerindeki NFC etiketi | Mesai takibi özelliği, fiyat sayfasındaki modül listesi |
+| `mesai-telefon.jpg` + EN | 1600×1200 | Personelin haftalık giriş çıkış saatlerini gösteren mesai sayfası açık bir telefon | Özellikler sayfası, menü, ana sayfa özellik kartı |
 | `subeler-maket.jpg` | 1600×1200 | Limon yeşili tenteli üç şube maketi ve önlerinden geçen nabız çizgisi | Çok şubeli işletmeler özelliği |
 | `sektor-restoran.jpg` + EN | 1600×1200 | Restoran masasında tabak, su bardağı ve limonların yanında QR kodlu puan kartı | Restoranlar ve kafeler |
 | `sektor-otel.jpg` + EN | 1600×1200 | Otel odasında, oda kartı ve vazonun yanında “Konaklamanızı puanlayın” yazan QR kart | Oteller |
@@ -56,6 +58,12 @@ Kayıt: `SITE_IMAGES` (`media.ts`). Özellik ve sektör sayfalarının görselle
 | `zarf.jpg` | 1600×1200 | Limon yeşili mühürlü siyah zarf | İletişim |
 | `zaman.jpg` | 1600×1200 | Bir dilimi limon yeşiliyle işaretlenmiş siyah masa saati ve yanında üç blok | Zaman kazancı hesaplayıcı (ROI) |
 
+`mesai-kapi` panelin yazdırdığı kapı afişini gösterir
+(`dashboard/attendance/_components/DoorPoster.tsx`, A4, NFC yeri açık). Afişin
+düzeni ya da metni değişirse `textures.cjs`'teki `mesai-poster` de değişir ve görsel
+yeniden çizilir. `mesai-telefon` ekranı `/mesai/<işletme>` sayfasının kendisidir;
+sayfa saati gösterdiği için durum çubuğunun saati `statusbar.cjs`'te aynı yazılır.
+
 Yeni bir görsel eklemek: `scenes.py`'ye sahne → `render.sh <ad>` → `SITE_IMAGES`'a
 kayıt → `node scripts/generate-page-facts.mjs`.
 
@@ -73,12 +81,12 @@ kapak fotoğrafını paylaşır.
 Model, ışık ve dokular [Poly Haven](https://polyhaven.com/license) kütüphanesinden,
 CC0 lisansıyla (atıf gerekmez, ticari kullanım serbest).
 
-- Işık (HDRI): brown_photostudio_02, comfy_cafe, decor_shop, hospital_room, hotel_room, kiara_interior, photo_studio_loft_hall, relax_inn_seaview_suite, studio_small_09, warm_bar, warm_restaurant, warm_restaurant_night, white_studio_05
+- Işık (HDRI): brown_photostudio_02, comfy_cafe, decor_shop, hospital_room, hotel_room, kiara_interior, photo_studio_loft_hall, relax_inn_seaview_suite, studio_small_09, warm_bar, warm_restaurant, warm_restaurant_night, white_studio_05, wooden_lounge
 - Model: BarberShopChair_01, clipboard, croissant, food_lime_01, lemon, potted_plant_04, round_spectacles, wooden_bowl_01, wooden_cutting_board
-- Doku: black_oak_veneer, brown_leather, smoked_walnut_veneer, terrazzo_tiles, walnut_veneer, white_oak_veneer, white_plaster_02
+- Doku: black_oak_veneer, brown_leather, rough_linen, smoked_walnut_veneer, terrazzo_tiles, walnut_veneer, white_oak_veneer, white_plaster_02
 
-Kart standı, telefon, fincan, tabak, kalem, POS cihazı, poşet, bina maketi ve
-zincir betiklerde bizim çizdiğimiz parçalardır.
+Kart standı, telefon, fincan, tabak, kalem, POS cihazı, poşet, bina maketi, zincir,
+duvar karosu, kapı, önlük, anahtarlık ve katlı keten betiklerde bizim çizdiğimiz parçalardır.
 
 ## Platform logoları (`public/platforms/*.svg`)
 

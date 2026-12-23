@@ -467,7 +467,7 @@ function membershipNote(kind: 'trial' | 'locked', input: ModuleOverviewInput, pr
     const how = cheapest
       ? `Herhangi bir modül eklemeniz yeter; en uygunu ${cheapest.name}, aylık ${cheapest.price}.`
       : 'Herhangi bir modül eklemeniz yeter.';
-    return kind === 'trial' ? `Deneme bitince ücretli her üyelikte dahildir. ${how}` : `Ücretli her üyelikte dahildir. ${how}`;
+    return kind === 'trial' ? `Deneme bitince ücretli her üyeliğe dahildir. ${how}` : `Ücretli her üyeliğe dahildir. ${how}`;
   }
   const how = cheapest
     ? `Adding any module is enough; the cheapest is ${cheapest.name}, ${cheapest.price}/mo.`

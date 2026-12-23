@@ -117,3 +117,8 @@ export type { ImpersonationStartParams } from './impersonation-start';
 // and OpenAI billing failure. Not DB-driven, not in SUPPORTED_MAIL_KEYS.
 export { renderOpsMailFailureAlert, renderOpsOpenAiBillingAlert } from './ops-alert';
 export type { OpsMailFailureAlertParams, OpsOpenAiBillingAlertParams } from './ops-alert';
+
+// Staff hours of the last full week, every Monday to the owner
+// (src/lib/attendance-weekly.ts, CLAUDE.md §68). Render-only.
+export { renderAttendanceWeekly } from './attendance-weekly';
+export type { AttendanceWeeklyParams } from './attendance-weekly';

@@ -12,6 +12,7 @@
     "sadakat-karti",
     "anket-telefon",
     "denetim-listesi",
+    "mesai-telefon",
     "subeler-maket",
     "esit-baglanti",
     "adisyon-kabi",
@@ -37,12 +38,17 @@
     "sadakat-karti",
     "anket-telefon",
     "denetim-listesi",
+    "mesai-telefon",
     "subeler-maket",
     "adisyon-kabi",
+    "yorum-linki",
     "cok-platform"
   ],
   "features/analytics-reports": [
     "analitik-bloklar"
+  ],
+  "features/attendance": [
+    "mesai-kapi"
   ],
   "features/audit-center": [
     "denetim-listesi"

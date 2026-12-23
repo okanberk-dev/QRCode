@@ -307,6 +307,7 @@ export interface StaffView {
   startedOn: string;
   endedOn: string | null;
   archived: boolean;
+  addedAt: Date;
 }
 
 export function toStaffView(row: StaffRow): StaffView {
@@ -320,6 +321,7 @@ export function toStaffView(row: StaffRow): StaffView {
     startedOn: row.startedOn,
     endedOn: row.endedOn,
     archived: row.archivedAt !== null,
+    addedAt: row.createdAt,
   };
 }
 
@@ -359,7 +361,7 @@ export async function addStaff(restaurantId: string, people: readonly NewStaff[]
       taken.add(code);
       created.push(
         await tx.staffMember.create({
-          data: { restaurantId, name: person.name, title: person.title, phone: person.phone ?? null, code, startedOn },
+          data: { restaurantId, name: person.name, title: person.title, phone: person.phone ?? null, code, startedOn, createdAt: now },
           select: STAFF_SELECT,
         }),
       );
@@ -424,6 +426,21 @@ export async function updateStaff(restaurantId: string, staffId: string, patch: 
 
 function addDays(day: string, days: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Gives the person a new free number; the phones that knew the old one have to type it again. */
+export async function renewStaffCode(restaurantId: string, staffId: string): Promise<StaffView> {
+  const row = await prisma.$transaction(async (tx) => {
+    // Same lock as addStaff: nobody else is given this number at the same moment.
+    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "attendance_settings" WHERE "restaurant_id" = ${restaurantId} FOR UPDATE`;
+    if (locked.length === 0) throw new AttendanceError('NOT_SET_UP');
+    const existing = await tx.staffMember.findMany({ where: { restaurantId }, select: { id: true, code: true } });
+    if (!existing.some((s) => s.id === staffId)) throw new AttendanceError('NOT_FOUND');
+    const code = newStaffCode(new Set(existing.map((s) => s.code)), random);
+    await tx.staffDevice.deleteMany({ where: { staffId } });
+    return tx.staffMember.update({ where: { id: staffId }, data: { code }, select: STAFF_SELECT });
+  });
+  return toStaffView(row);
 }
 
 /** Deletes the person with every record of theirs. */

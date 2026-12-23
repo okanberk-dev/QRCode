@@ -28,7 +28,8 @@ test('guides point at help articles that exist in both languages', () => {
 test('guides point at posts of the right language that are not redirected', () => {
   for (const [page, set] of sets) {
     for (const locale of ['tr', 'en'] as const) {
-      assert.ok(set.posts[locale].length > 0, `${page}: no ${locale} post`);
+      // A subject no post covers has to be covered by the help center instead.
+      assert.ok(set.posts[locale].length > 0 || set.help.length > 1, `${page}: no ${locale} post and too few help articles`);
       assert.equal(new Set(set.posts[locale]).size, set.posts[locale].length, `${page}: duplicate ${locale} post`);
       for (const slug of set.posts[locale]) {
         assert.ok(knownPost(locale, slug), `${page}: unknown ${locale} post ${slug}`);

@@ -30,6 +30,7 @@ const ALL_TYPE_LABEL: Record<string, string> = {
   free_plan_started: 'Ücretsiz Pakete Geçiş',
   week1_return: 'İlk Hafta Dönüş Hatırlatması',
   rating_drop_alert: 'Puan Düşüşü Uyarısı',
+  attendance_weekly: 'Haftalık Mesai Raporu',
   inactive_reactivation: 'Tekrar Canlandırma (kaldırıldı)',
   first_feedback_celebration: 'İlk Yorum Kutlaması (kaldırıldı)',
   qr_no_scans_reminder: 'QR Taranmıyor (kaldırıldı)',

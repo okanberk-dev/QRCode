@@ -446,7 +446,7 @@ describe('free plan notice: what turned off (finding 16)', () => {
     assert.deepEqual(freePlanOffItems('en', ['aiAnalytics', 'googleReviews']), ['AI analytics', 'Replying to Google reviews from the panel']);
     assert.deepEqual(freePlanOffItems('en', ['pulseAi', 'aiAnalytics']), ['Pulse AI reply drafts and AI analytics']);
     assert.equal(FREE_PLAN_OFF_ITEMS.tr.length, 6, 'preview: what a trial owner loses');
-    assert.match(freePlanOffItems('tr', ['attendance'])[0], /^Mesai takibi \(ücretli her üyelikte dahildir/);
+    assert.match(freePlanOffItems('tr', ['attendance'])[0], /^Mesai takibi \(ücretli her üyeliğe dahildir/);
   });
 
   it('a Başlangıç owner is not told that Pulse AI, surveys or the loyalty card turned off', async () => {

@@ -5,7 +5,8 @@ import type { BlogFigureKey } from '@/lib/blog-figures';
 
 /**
  * "Yorumların ötesinde" — a tabbed tour of the tools beyond reviews: loyalty
- * card (CLAUDE.md §60), QR menu (§12), surveys and the Audit Center. Each
+ * card (CLAUDE.md §60), QR menu (§12), surveys, staff hours (§68) and the
+ * Audit Center. Each
  * tab pairs a short description with an animated sample screen of the real
  * panel (src/components/product-scenes; generic sample data, labelled).
  * Numbers are only ones the product guarantees (12 badges, 5 / 6 question
@@ -25,14 +26,14 @@ type Tool = {
 
 const COPY = {
   tr: {
-    title: 'Sadakat kartı, menü, anket ve denetim de aynı panelde',
-    lead: 'Düzenli gelenleri dijital damga ya da puan kartıyla ödüllendirin, menünüzü QR koda taşıyın, müşterilerinize puandan fazlasını sorun, ekibinizin kontrol listelerini telefondan yürütün.',
+    title: 'Sadakat kartı, menü, anket ve mesai takibi de aynı panelde',
+    lead: 'Düzenli gelenleri dijital damga ya da puan kartıyla ödüllendirin, menünüzü QR koda taşıyın, müşterilerinize puandan fazlasını sorun, ekibinizin giriş çıkışını ve kontrol listelerini telefondan izleyin.',
     tabsLabel: 'Araçlar',
     all: 'Tüm özellikler',
   },
   en: {
-    title: 'Loyalty card, menu, surveys and audits live there too',
-    lead: "Reward your regulars with a digital stamp or points card, put your menu behind a QR code, ask customers more than a rating, and run your team's checklists from a phone.",
+    title: 'Loyalty card, menu, surveys and staff hours live there too',
+    lead: "Reward your regulars with a digital stamp or points card, put your menu behind a QR code, ask customers more than a rating, and follow your team's hours and checklists from a phone.",
     tabsLabel: 'Tools',
     all: 'All features',
   },
@@ -84,6 +85,20 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         link: "Anketler'i inceleyin",
         href: `${b}/features/surveys`,
         figure: 'survey',
+      },
+      {
+        id: 'attendance',
+        tab: 'Mesai takibi',
+        name: 'Mesai takibi',
+        body: 'Personel kapıdaki QR kodu girerken ve çıkarken kendi telefonuyla okutur. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Kimin içeride olduğunu ve kimin geciktiğini gün çizelgesinde görürsünüz.',
+        points: [
+          'Uygulama yok; personel numarası yalnız ilk seferde yazılır',
+          'Geç kalanlar, eksik çıkışlar ve çalışma süreleri',
+          'Her pazartesi e-posta özeti, tablo olarak indirme',
+        ],
+        link: 'Mesai takibini inceleyin',
+        href: `${b}/features/attendance`,
+        figure: 'staff-hours',
       },
       {
         id: 'audits',
@@ -144,6 +159,20 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       link: 'Explore Surveys',
       href: `${b}/features/surveys`,
       figure: 'survey',
+    },
+    {
+      id: 'attendance',
+      tab: 'Staff hours',
+      name: 'Staff hours',
+      body: 'Staff scan the QR code at the door with their own phone on the way in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. The day line shows who is in and who is late.',
+      points: [
+        'No app; staff type their number only the first time',
+        'Late arrivals, missing check-outs and hours worked',
+        'A summary by e-mail every Monday and a table to download',
+      ],
+      link: 'Explore staff hours',
+      href: `${b}/features/attendance`,
+      figure: 'staff-hours',
     },
     {
       id: 'audits',

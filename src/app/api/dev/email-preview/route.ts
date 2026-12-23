@@ -15,6 +15,7 @@ import {
   renderFreePlanStarted,
   renderContactAdmin,
   renderVerifyEmail,
+  renderAttendanceWeekly,
 } from '@/lib/email/templates';
 import { renderRoiCustomerReport } from '@/lib/email/templates/roi-customer-report';
 import { renderRoiAdminNotification } from '@/lib/email/templates/roi-admin-notification';
@@ -145,5 +146,7 @@ export async function renderTemplate(
       return renderRoiCustomerReport(SEEDS['roi-customer-report'](), locale);
     case 'roi-admin-notification':
       return renderRoiAdminNotification(SEEDS['roi-admin-notification'](), locale);
+    case 'attendance-weekly':
+      return renderAttendanceWeekly(SEEDS['attendance-weekly'](), locale);
   }
 }

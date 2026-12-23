@@ -218,6 +218,20 @@ describe('the report', () => {
     assert.deepEqual(r.days.map((d) => d.state), ['off', 'off', 'absent', 'absent', 'off', 'off', 'off']);
   });
 
+  test('hours that had begun before a person was added do not count on that first day', () => {
+    const added = (time: string) => [{ id: 'a', startedOn: '2026-12-22', endedOn: null, hours: plain(null), addedAt: at('2026-12-22', time) }];
+    const noon = at('2026-12-22', '12:00');
+    const [late] = report({ staff: added('11:00'), now: noon });
+    assert.deepEqual([late.days[1].state, late.days[1].joined, late.totals.plannedMinutes], ['off', true, 0]);
+    assert.notEqual(late.days[1].plan, null, 'the hours are still shown');
+    const [came] = report({ staff: added('11:00'), now: noon, shifts: [shift('a', '2026-12-22', at('2026-12-22', '11:20'), null)] });
+    assert.deepEqual([came.days[1].state, came.days[1].late, came.days[1].extra], ['inside', 0, false]);
+    // Added before the hours began: expected like everybody else.
+    assert.equal(report({ staff: added('08:30'), now: noon })[0].days[1].state, 'late');
+    // The next day is an ordinary one.
+    assert.equal(report({ staff: added('11:00'), now: at('2026-12-23', '12:00') })[0].days[2].state, 'late');
+  });
+
   test('out before the planned end is a break until the day is over, then an early leave', () => {
     const shifts = [shift('a', '2026-12-21', at('2026-12-21', '09:00'), at('2026-12-21', '15:00'))];
     const during = report({ from: '2026-12-21', to: '2026-12-21', shifts, now: at('2026-12-21', '15:30') })[0].days[0];

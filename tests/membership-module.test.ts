@@ -97,7 +97,7 @@ describe('membership module on the Modüller page', () => {
     const row = attendance(overview({ user: { plan: 'trial', trialEndsAt: new Date(NOW.getTime() + 86_400_000) } }));
     assert.equal(row.status, 'trial');
     assert.equal(row.membership, true);
-    assert.match(row.note ?? '', /^Deneme bitince ücretli her üyelikte dahildir\. Herhangi bir modül eklemeniz yeter; en uygunu Google dışı platformlar, aylık ₺\s?99\.$/);
+    assert.match(row.note ?? '', /^Deneme bitince ücretli her üyeliğe dahildir\. Herhangi bir modül eklemeniz yeter; en uygunu Google dışı platformlar, aylık ₺\s?99\.$/);
     assert.deepEqual(row.cta, { kind: 'plans', label: 'Modülleri gör', href: '/tr/dashboard/modules' });
     assert.equal(moduleSource(row), 'trial');
   });
@@ -106,7 +106,7 @@ describe('membership module on the Modüller page', () => {
     const row = attendance(overview({}));
     assert.equal(row.status, 'locked');
     assert.equal(row.priceLabel, null);
-    assert.match(row.note ?? '', /^Ücretli her üyelikte dahildir\. .*Google dışı platformlar, aylık ₺\s?99\.$/);
+    assert.match(row.note ?? '', /^Ücretli her üyeliğe dahildir\. .*Google dışı platformlar, aylık ₺\s?99\.$/);
     const en = attendance(overview({ locale: 'en' }));
     assert.match(en.note ?? '', /comes with every paid membership.*Non-Google platforms, \$2\/mo/);
   });

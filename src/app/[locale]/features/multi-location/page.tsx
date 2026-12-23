@@ -166,7 +166,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       },
       related: {
         title: 'Çok şubeli kullanımla birlikte çalışır',
-        items: relatedFeatureLinks(['analytics-reports', 'platform-links', 'loyalty'], locale),
+        items: relatedFeatureLinks(['analytics-reports', 'loyalty', 'attendance'], locale),
       },
       ctaTitle: 'Şubelerinizi tek hesapta toplayın',
     };
@@ -289,7 +289,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     },
     related: {
       title: 'Works together with multi-location use',
-      items: relatedFeatureLinks(['analytics-reports', 'platform-links', 'loyalty'], locale),
+      items: relatedFeatureLinks(['analytics-reports', 'loyalty', 'attendance'], locale),
     },
     ctaTitle: 'Bring your locations into one account',
   };

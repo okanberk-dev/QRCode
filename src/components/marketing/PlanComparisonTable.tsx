@@ -51,7 +51,7 @@ interface Row {
 const COPY = {
   tr: {
     title: 'Ne ücretsiz, ne modül?',
-    lead: 'Çekirdek özellikler ücretsiz Genel pakette vardır; diğer her şey tek tek eklenen bir modüldür.',
+    lead: 'Çekirdek özellikler ücretsiz Genel pakette vardır, diğerleri tek tek eklenen modüllerdir. Mesai takibi ücretli her üyeliğe dahildir.',
     leadContact: (name: string) => ` ${name} paketinin fiyatı görüşmede şube sayınıza göre belirlenir.`,
     caption: 'Paket karşılaştırması: işletme sayısı ve her paketteki özellikler',
     feature: 'Özellik',
@@ -66,7 +66,7 @@ const COPY = {
     extraBusinesses: 'Ek işletme',
     extraCell: (max: number, price: string) => `En çok +${max}, her biri ${price}/ay`,
     addable: (price: string) => `Eklenebilir, ${price}/ay`,
-    withAnyModule: 'Her modülle dahil',
+    withAnyModule: 'Her modülle birlikte',
     noLimit: 'Sınırsız',
     yes: 'Var',
     no: 'Yok',
@@ -78,7 +78,7 @@ const COPY = {
   },
   en: {
     title: 'What is free, what is a module?',
-    lead: 'The core features are in the free General plan; everything else is a module you add one by one.',
+    lead: 'The core features are in the free General plan; the others are modules you add one by one. Staff hours come with every paid membership.',
     leadContact: (name: string) => ` The ${name} price is agreed in a meeting, based on your branches.`,
     caption: 'Plan comparison: number of businesses and the features in each plan',
     feature: 'Feature',

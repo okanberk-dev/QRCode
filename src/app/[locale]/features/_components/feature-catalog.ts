@@ -7,9 +7,9 @@ import type { SiteImageName } from '@/components/marketing/ritim/media';
  * features" block, so a surface is described the same way everywhere.
  *
  * Paths are relative to /{locale}. Platform links live on /integrations and
- * the free generator on /solutions/qr-generator (no /features page of their
- * own). Panel QR codes (/features/qr-codes) are the tracked codes made in the
- * panel, not the static generator.
+ * the two free tools under /solutions (no /features page of their own). Panel
+ * QR codes (/features/qr-codes) are the tracked codes made in the panel, not
+ * the static generator.
  */
 
 export type FeatureId =
@@ -21,10 +21,12 @@ export type FeatureId =
   | 'menu'
   | 'surveys'
   | 'loyalty'
+  | 'attendance'
   | 'audit-center'
   | 'multi-location'
   | 'platform-links'
-  | 'qr-generator';
+  | 'qr-generator'
+  | 'google-profile-check';
 
 type Localized = { tr: string; en: string };
 
@@ -188,6 +190,22 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     linkLabel: { tr: 'Sadakat kartını inceleyin', en: 'Explore the loyalty card' },
   },
   {
+    id: 'attendance',
+    path: '/features/attendance',
+    photo: 'mesai-telefon',
+    group: 'operations',
+    name: { tr: 'Mesai takibi', en: 'Staff hours' },
+    summary: {
+      tr: 'Personel kapıdaki QR kodu kendi telefonuyla okutup giriş ve çıkış yapar. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Kimin içeride olduğunu, geç kalanları ve çalışma sürelerini panelde görür, her pazartesi özetini e-postayla alırsınız. Ücretli her üyelikte ek ücret olmadan vardır.',
+      en: 'Staff scan the QR code at the door with their own phone to check in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. You see who is in, who was late and the hours worked in the panel, with a summary by e-mail every Monday. It comes with every paid membership at no extra cost.',
+    },
+    short: {
+      tr: 'Kapıdaki QR kodla personel giriş çıkışı; geç kalanlar ve haftalık rapor.',
+      en: 'Staff check in and out with the QR code at the door; late arrivals and a weekly report.',
+    },
+    linkLabel: { tr: 'Mesai takibini inceleyin', en: 'Explore staff hours' },
+  },
+  {
     id: 'audit-center',
     path: '/features/audit-center',
     photo: 'denetim-listesi',
@@ -234,6 +252,22 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
       en: 'A static QR code without an account; 4 card themes, PNG download and PDF printing.',
     },
     linkLabel: { tr: 'QR kod oluşturun', en: 'Create a QR code' },
+  },
+  {
+    id: 'google-profile-check',
+    path: '/solutions/google-profile-check',
+    photo: 'yorum-linki',
+    group: 'free',
+    name: { tr: 'Ücretsiz Google profil analizi', en: 'Free Google profile check' },
+    summary: {
+      tr: 'İşletmenizin adını yazın; Google puanınızı, yorum sayınızı ve telefon, saat, fotoğraf gibi altı temel bilgiden hangisinin eksik olduğunu görün. Google yorum bağlantınız da raporun altında hazır durur.',
+      en: 'Type the name of your business to see your Google rating, your review count and which of six basics, such as phone, hours and photos, are missing. Your Google review link is ready below the report.',
+    },
+    short: {
+      tr: 'Hesap açmadan Google puanı, yorum sayısı ve altı maddelik profil kontrolü.',
+      en: 'Your Google rating, review count and a six-point profile check, without an account.',
+    },
+    linkLabel: { tr: 'Profilinizi analiz edin', en: 'Check your profile' },
   },
 ];
 

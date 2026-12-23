@@ -131,6 +131,21 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
           words: 'google business profile rating maps competitor',
         },
       },
+      {
+        id: 'attendance',
+        path: '/attendance',
+        article: 'staff-hours-setup',
+        tr: {
+          title: 'Personelin giriş çıkışını görmek',
+          body: 'Personel kapıdaki kodu telefonuyla okutur. Kim içeride, kim gecikti ve haftalık toplamlar tek sayfada.',
+          words: 'mesai vardiya puantaj geç kalma personel çalışma saati nfc',
+        },
+        en: {
+          title: 'See when staff come and go',
+          body: 'Staff scan the code at the door with their phone. Who is inside, who is late and the weekly totals are on one page.',
+          words: 'attendance shift hours late staff check in out nfc',
+        },
+      },
     ],
   },
   {

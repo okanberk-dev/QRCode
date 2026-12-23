@@ -104,17 +104,17 @@ export const HELP_CATEGORIES: readonly HelpCategoryMeta[] = [
     slug: 'team-roles',
     tr: {
       title: 'Ekip ve roller',
-      desc: 'Davet, yönetici, personel ve görüntüleyici rolleri, birden çok işletme.',
+      desc: 'Davet, yönetici, personel ve görüntüleyici rolleri, birden çok işletme ve mesai takibi.',
       seoTitle: 'Ekip ve roller: davet, yetki ve çoklu işletme',
       seoDescription:
-        'Ekip arkadaşlarını e-postayla davet etme (davet 7 gün geçerli), yönetici, personel ve görüntüleyici rolleri, işletme erişimi ve çok şubeli işletmeler.',
+        'Ekip arkadaşlarını davet etme, yönetici, personel ve görüntüleyici rolleri, çok şubeli işletmeler, personelin QR kodla giriş çıkışı ve mesai raporu.',
     },
     en: {
       title: 'Team and roles',
-      desc: 'Invites, the manager, staff and viewer roles, and several businesses.',
+      desc: 'Invites, the manager, staff and viewer roles, several businesses and staff hours.',
       seoTitle: 'Team and roles: invites, permissions and businesses',
       seoDescription:
-        'Inviting teammates by e-mail (invites last 7 days), the manager, staff and viewer roles, choosing which businesses they see and running several branches.',
+        'Inviting teammates, the manager, staff and viewer roles, running several branches, staff checking in and out with a QR code and the staff hours report.',
     },
   },
   {

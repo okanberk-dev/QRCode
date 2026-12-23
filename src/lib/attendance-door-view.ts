@@ -60,7 +60,7 @@ export function weekdayLabel(day: string, locale: DoorLocale): string {
 
 function dayNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string | null; attention: boolean } {
   const tr = locale === 'tr';
-  if (cell.state === 'missing_out') return { note: tr ? 'Çıkış yok' : 'No way out', attention: true };
+  if (cell.state === 'missing_out') return { note: tr ? 'Çıkış yok' : 'No scan out', attention: true };
   if (cell.late > 0) return { note: tr ? `${durationText(cell.late, 'tr')} geç` : `${durationText(cell.late, 'en')} late`, attention: true };
   if (cell.early > 0) return { note: tr ? `${durationText(cell.early, 'tr')} erken` : `${durationText(cell.early, 'en')} early`, attention: true };
   if (cell.state === 'leave') {

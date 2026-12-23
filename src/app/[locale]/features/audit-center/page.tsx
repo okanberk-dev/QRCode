@@ -158,7 +158,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       },
       related: {
         title: 'Denetim Merkezi ile birlikte çalışır',
-        items: relatedFeatureLinks(['surveys', 'menu', 'review-management'], locale),
+        items: relatedFeatureLinks(['attendance', 'surveys', 'multi-location'], locale),
       },
       ctaTitle: 'İlk kontrol listenizi hazırlayın',
     };
@@ -279,7 +279,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     },
     related: {
       title: 'Works together with the Audit Center',
-      items: relatedFeatureLinks(['surveys', 'menu', 'review-management'], locale),
+      items: relatedFeatureLinks(['attendance', 'surveys', 'multi-location'], locale),
     },
     ctaTitle: 'Create your first checklist',
   };

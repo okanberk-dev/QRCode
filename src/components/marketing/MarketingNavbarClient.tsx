@@ -177,6 +177,7 @@ export default function MarketingNavbarClient({ locale, logoUrl }: MarketingNavb
             { href: `${base}/features/menu`, label: isTr ? 'QR Menü' : 'QR Menu' },
             { href: `${base}/features/loyalty`, label: isTr ? 'Sadakat kartı' : 'Loyalty card' },
             { href: `${base}/features/surveys`, label: isTr ? 'Anketler' : 'Surveys' },
+            { href: `${base}/features/attendance`, label: isTr ? 'Mesai takibi' : 'Staff hours' },
             { href: `${base}/features/audit-center`, label: isTr ? 'Denetim Merkezi' : 'Audit Center' },
             { href: `${base}/features/multi-location`, label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location' },
             { href: `${base}/features`, label: isTr ? 'Tüm özellikler' : 'All features' },

@@ -314,7 +314,11 @@ export default async function DashboardLayout({
           )
           .catch(() => null),
   ]);
-  const tools = toolVisibility({ ...toolUsage, surveysEnabled: surveysOnBusiness !== null });
+  const tools = {
+    ...toolVisibility({ ...toolUsage, surveysEnabled: surveysOnBusiness !== null }),
+    // §68 — the same people `canManageAttendance` lets in.
+    attendance: !isTeamMember || teamRole === 'owner' || teamRole === 'manager',
+  };
 
   return (
     <>

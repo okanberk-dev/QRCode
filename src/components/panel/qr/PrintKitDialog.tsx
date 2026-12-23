@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Info, Loader2, Plus, Printer } from 'lucide-react';
 import { APSwitch, Field, Modal, PulseSelect } from '@/components/ui';
@@ -25,6 +25,7 @@ import {
   type QrMatrix,
   type WifiSecurity,
 } from '@/lib/print-kit';
+import { PX_PER_MM, usePrintHost } from '@/components/panel/print/usePrintHost';
 import { KitCard, KitPrintout, type KitCardData, type KitQr } from './PrintKitSheets';
 
 export interface PrintKitTarget {
@@ -58,19 +59,6 @@ interface PrintKitDialogProps {
 type QrModule = { create: (text: string, opts: { errorCorrectionLevel: 'L' | 'M' | 'Q' | 'H' }) => { modules: QrMatrix } };
 
 const INK = '#111110';
-const MM = 3.7795; // px per mm at 96 dpi
-const PRINT_HOST_ID = 'bz-print-kit';
-const PRINT_STYLE_ID = 'bz-print-kit-style';
-
-const PRINT_CSS = `
-@page { size: A4 portrait; margin: 0; }
-@media screen { #${PRINT_HOST_ID} { position: fixed; left: -10000px; top: 0; } }
-@media print {
-  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
-  body > *:not(#${PRINT_HOST_ID}) { display: none !important; }
-  #${PRINT_HOST_ID} { display: block !important; position: static !important; }
-  #${PRINT_HOST_ID} * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}`;
 
 function drawQr(lib: QrModule, text: string): { d: string; size: number } | null {
   try {
@@ -121,10 +109,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
   const [kit, setKit] = useState<PrintKitSaved>(() => loadSaved(restaurant.id, locale));
   const [qrLib, setQrLib] = useState<QrModule | null>(null);
   const [libError, setLibError] = useState(false);
-  const [printHost, setPrintHost] = useState<HTMLElement | null>(null);
-  // Latest callback without re-running the print effect on every parent render.
-  const onPrintedRef = useRef(onPrinted);
-  onPrintedRef.current = onPrinted;
+  const { host: printHost, print } = usePrintHost(onPrinted);
 
   useEffect(() => {
     let cancelled = false;
@@ -196,48 +181,9 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
   const data = cards?.[0] ?? null;
   const sheetCount = kitSheets(kit.format, picked.length).length;
 
-  // Print: render the sheet into a body-level host, hide everything else
-  // for print, open the dialog, clean up afterwards.
-  useEffect(() => {
-    if (!printHost) return;
-    let done = false;
-    const style = document.createElement('style');
-    style.id = PRINT_STYLE_ID;
-    style.textContent = PRINT_CSS;
-    document.head.appendChild(style);
-    const cleanup = () => {
-      if (done) return;
-      done = true;
-      style.remove();
-      printHost.remove();
-      setPrintHost(null);
-      onPrintedRef.current?.();
-    };
-    window.addEventListener('afterprint', cleanup, { once: true });
-    const raf = window.requestAnimationFrame(() =>
-      window.requestAnimationFrame(() => {
-        window.print();
-        // Browsers without `afterprint` (or a blocked dialog): clean up anyway.
-        window.setTimeout(cleanup, 60_000);
-      }),
-    );
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener('afterprint', cleanup);
-      if (!done) {
-        done = true;
-        style.remove();
-        printHost.remove();
-      }
-    };
-  }, [printHost]);
-
   const startPrint = () => {
     if (!data || wifiIssue || wordingIssue || printHost) return;
-    const host = document.createElement('div');
-    host.id = PRINT_HOST_ID;
-    document.body.appendChild(host);
-    setPrintHost(host);
+    print();
   };
 
   const update = (patch: Partial<PrintKitSaved>) => setKit((prev) => ({ ...prev, ...patch }));
@@ -246,9 +192,9 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
   // Preview scale: one card, fitted into the preview pane.
   const maxW = 330;
   const maxH = 360;
-  const scale = Math.min(1.35, maxW / (spec.cellW * MM), maxH / (spec.cellH * MM));
-  const previewW = Math.round(spec.cellW * MM * scale);
-  const previewH = Math.round(spec.cellH * MM * scale);
+  const scale = Math.min(1.35, maxW / (spec.cellW * PX_PER_MM), maxH / (spec.cellH * PX_PER_MM));
+  const previewW = Math.round(spec.cellW * PX_PER_MM * scale);
+  const previewH = Math.round(spec.cellH * PX_PER_MM * scale);
 
   const wordingText =
     wordingIssue === 'stars'

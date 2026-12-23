@@ -1,7 +1,7 @@
 from lib import *
 SC={}
 def sc(f): SC[f.__name__.replace('_','-')]=f; return f
-W43=(1600,1200)
+W43=(1600,1200); NFC=(.8137,.4940)
 # ---- shared materials
 def walnut(rep=.55,val=.55,rot=0): return mat_tex('wal','walnut_veneer',rep,rough_mul=.8,val=val,coat=.15,rot=rot)
 def black_oak(rep=.6,val=.5): return mat_tex('bo','black_oak_veneer',rep,rough_mul=.85,rough_add=.05,val=val,coat=.10)
@@ -147,12 +147,96 @@ def sadakat_karti():
 def anket_telefon():
     world('relax_inn_seaview_suite',.50,.62,bg=.9,sat=.7); table(oak(.7,.95),1.6,.8,loc=(0,.12)); phone_up('survey',(.0,-.030,0),9,lean=22,es=1.0); model('potted_plant_04',.62,(-.150,.085,0),(0,0,30)); put(cup(dark_cer()),(.135,.045,0),(0,0,-50)); 
     area((-.8,-.4,.9),(0,0,.05),.5,8,(1,.98,.94)); area((.8,.5,.6),(0,0,.05),.4,4,(1,.93,.82)); cam((-.02,-.58,.225),(-.004,0,.064),52,2.9,focus=(0,-.04,.07)); return dict(size=W43)
+def linen(col=(.030,.030,.031,1),rep=.16):
+    def f():
+        m=mat_tex('ln','rough_linen',rep,rough_mul=.3,rough_add=.68,tint=col,tint_f=1.0,nor=1.3,sat=0); I=m.node_tree.nodes['Principled BSDF'].inputs; I['Specular IOR Level'].default_value=.12; I['Sheen Weight'].default_value=.35; I['Sheen Roughness'].default_value=.6; return m
+    return M('ln%s'%(col[0],),f)
+def key(m,L=.052):
+    """flat key: round bow with a hole look, blade with cut teeth"""
+    p=[(.0100*math.cos(math.radians(a)),.0100*math.sin(math.radians(a))) for a in range(20,341,16)]; teeth=[(.0092,-.0034),(L*.42,-.0034),(L*.47,-.0012),(L*.53,-.0032),(L*.60,-.0008),(L*.67,-.0030),(L*.74,-.0010),(L*.82,-.0026),(L*.92,-.0002),(L*.92,.0026),(L*.86,.0034),(.0092,.0034)]
+    b=slab('ky',.1,.1,.0021,.001,m,bevel=.0004,pts=p+teeth); h=put(lathe('kh',[(0,0),(.0030,0),(.0030,.00012),(0,.00012)],M('khm',lambda:mat('khm',(.004,.004,.004,1),.9)),32,0),(-.0052,0,.0021)); return empty('key',kids=[b,h])
+def keys(loc,rz=0):
+    """key ring with two keys and a lime fob"""
+    br=M('brs',lambda:mat('brs',(.62,.62,.63,1),.24,1)); r=.0125; ring=tube('rg',[(r*math.cos(2*math.pi*i/48),r*math.sin(2*math.pi*i/48),0) for i in range(48)],.00085,br,cyc=True); ring.location=(0,0,.0034)
+    ks=[ring,put(key(br,.047),(.0165,-.0040,.0008),(0,2,-14)),put(key(br,.044),(.0125,-.0125,.0032),(0,3,-46))]
+    f=slab('fob',.054,.026,.0040,.0085,lime(.4,.25),bevel=.0012,seg=4); ks+=[put(f,(-.0370,.0080,0),(0,0,-12)),put(lathe('fh',[(0,0),(.0026,0),(.0026,.00012),(0,.00012)],M('khm',lambda:mat('khm',(.004,.004,.004,1),.9)),32,0),(-.0155,.0035,.0040))]; return put(empty('keys',kids=ks),loc,(0,0,rz))
+def folded(w,d,n,m,h=.0105,loc=(0,0,0),rz=0,t=.0016,seed=4):
+    """cloth folded back and forth n times; the round folds face the camera"""
+    from mathutils import noise; pts=[]; r=h/2
+    for i in range(n):
+        a,b=(-d/2,d/2) if i%2==0 else (d/2,-d/2); e=.004*math.sin(i*2.3+seed); b+=e*(1 if b>0 else -1); a=pts[-1][0] if pts else a
+        for k in range(15): pts.append((a+(b-a)*k/14,i*h))
+        if i<n-1:
+            for k in range(1,8): q=math.pi*k/8; pts.append((b+math.sin(q)*r*1.25*(1 if b>0 else -1),i*h+r-math.cos(q)*r))
+    me=bpy.data.meshes.new('cl'); bm=bmesh.new(); L=bm.loops.layers.uv.new('UVMap'); nx=64; g=[]
+    for u,(y,z) in enumerate(pts):
+        row=[]
+        for i in range(nx+1):
+            x=(i/nx-.5)*w; f=noise.noise(Vector((x*14,y*14+u*.02,seed+z*30))); f2=noise.noise(Vector((x*46,y*38,seed*3+z*60))); edge=1-min(1,abs(abs(x)-w/2)/.02); sag=min(1,z/(n*h))
+            row.append(bm.verts.new((x+.0016*noise.noise(Vector((u*.13,z*90,seed))),y+.0030*f*(.3+sag),z+(.0034*f+.0012*f2)*(.3+sag)-.0022*edge*sag+.0014)))
+        g.append(row)
+    for a in range(len(g)-1):
+        for i in range(nx):
+            fc=bm.faces.new((g[a][i],g[a][i+1],g[a+1][i+1],g[a+1][i])); fc.smooth=True
+            for lp,(p,q) in zip(fc.loops,((a,i),(a,i+1),(a+1,i+1),(a+1,i))): lp[L].uv=(q/nx*w,p*.0075)
+    bm.to_mesh(me); bm.free(); o=link(bpy.data.objects.new('cl',me)); me.materials.append(m); k=o.modifiers.new('t','SOLIDIFY'); k.thickness=t; k.offset=1; k=o.modifiers.new('s','SUBSURF'); k.levels=0; k.render_levels=1; return put(o,loc,(0,0,rz))
+@sc
+def mesai_telefon():
+    world('wooden_lounge',.80,.85,bg=1.45,sat=.7); table(oak(.7,1.0),1.8,.8,loc=(0,.12)); phone_up('mesai',(.0,-.030,0),-8,lean=20,es=1.08,refl=0)
+    folded(.170,.105,5,linen((.50,.45,.37,1)),loc=(.158,.065,0),rz=-14); keys((.0990,-.067,0),-9)
+    c=lathe('pc',[(0,0),(.0265,0),(.0268,.001),(.0395,.108),(.0400,.110),(0,.110)],white(.6),96,1); ld=lathe('lid',[(0,.120),(.032,.120),(.034,.1185),(.0355,.113),(.0418,.1125),(.0424,.110),(.0418,.107),(.0405,.107)],ink(.35),96,2); put(empty('pcup',kids=[c,ld]),(-.150,.085,0))
+    area((-.8,-.4,.9),(0,0,.05),.5,8,(1,.97,.92)); area((.8,.5,.6),(0,0,.05),.4,4,(1,.92,.80)); cam((.02,-.50,.200),(.006,0,.0655),58,2.9,focus=(0,-.04,.07)); return dict(size=W43)
 @sc
 def denetim_listesi():
     world('kiara_interior',.62,.50,sat=.4); st=M('ss',lambda:mat('ss',(.50,.51,.52,1),.34,1,bump=.10,bscale=60)); table(st,2.4,2.0,r=.01); model('clipboard',1,(0,.0,0),(0,0,-7)); curl('checklist',.196,1754/1240,(0,-.012,.0138),-7,amp=.003,p=5); put(pen(ink(.3),lime(.4)),(.122,-.055,.0044),(0,0,72))
     model('wooden_cutting_board',.62,(-.235,.120,0),(0,0,64)); model('food_lime_01',.9,(-.215,.085,.030),(80,10,30)); model('food_lime_01',.85,(-.200,.150,.028),(90,30,120))
     area((-.8,-.35,1.0),(0,0,0),.30,20,(1,.97,.92)); area((.8,.6,.8),(0,0,0),.6,4)
     cam((.03,-.44,.58),(-.012,.004,.0),50,5.0,focus=(0,-.02,.01)); return dict(size=W43)
+# ================= STAFF HOURS
+def drape(w,L,m,loc,rz=0,seed=2,folds=4,amp=.026,t=.0014,neck=.065):
+    """cloth hanging from one hook: gathered at the top, folds opening downwards"""
+    from mathutils import noise; me=bpy.data.meshes.new('dr'); bm=bmesh.new(); U=bm.loops.layers.uv.new('UVMap'); nx,nz=150,150; g=[]
+    for j in range(nz+1):
+        v=j/nz; op=neck+(1-neck)*(1-math.exp(-3.6*v))*(.80+.20*v); row=[]
+        for i in range(nx+1):
+            u=i/nx-.5; a=abs(u)*2; ph=u*folds*2*math.pi+noise.noise(Vector((u*2.2,v*1.3,seed)))*2.0; dep=amp*(.55+.45*math.sin(u*9+seed))*(1-.45*v)
+            x=u*w*op+.004*math.sin(ph*.5+1)*v; y=-(dep*(1+math.sin(ph))*.5+.0035)-.010*(1-v)**3-.0022*noise.noise(Vector((u*11,v*9,seed+4))); z=-v*L-(.045*(a**1.6))*(1-v*.55)*min(1,v*6)-.004*noise.noise(Vector((u*4,seed,1)))*v
+            row.append(bm.verts.new((x,y,z)))
+        g.append(row)
+    for a in range(nz):
+        for i in range(nx):
+            fc=bm.faces.new((g[a][i],g[a+1][i],g[a+1][i+1],g[a][i+1])); fc.smooth=True
+            for lp,(p,q) in zip(fc.loops,((a,i),(a+1,i),(a+1,i+1),(a,i+1))): lp[U].uv=(q/nx*w,-p/nz*L)
+    bm.to_mesh(me); bm.free(); o=link(bpy.data.objects.new('dr',me)); me.materials.append(m); k=o.modifiers.new('t','SOLIDIFY'); k.thickness=t; k.offset=0; return put(o,loc,(0,0,rz))
+def hook(m,loc):
+    """round wall hook, wall on y=0"""
+    return put(empty('hk',kids=[put(lathe('hp',[(0,0),(.0150,0),(.0165,.0012),(.0165,.0040),(.0150,.0052),(0,.0052)],m,64,1),(0,0,0),(90,0,0)),tube('hs',[(0,-.004,0),(0,-.030,-.004),(0,-.040,.010),(0,-.040,.024)],.0042,m,kind='BEZIER'),put(lathe('hb',[(0,-.0075),(.0052,-.0053),(.0075,0),(.0052,.0053),(0,.0075)],m,32,1),(0,-.040,.027))]),loc)
+def tiles(x0,x1,z0,z1,w=.150,h=.075,g=.0024,t=.007):
+    """hand-made wall tiles in running bond, each one a little out of plane; the wall faces -Y, tile face on y=0"""
+    ms=[mat('tl%d'%i,c,.10,coat=.55,coat_r=.05,bump=.22,bscale=26) for i,c in enumerate(((.74,.72,.67,1),(.70,.68,.63,1),(.77,.755,.71,1),(.72,.70,.655,1)))]
+    r=0; z=z0
+    while z<z1:
+        x=x0-(w/2 if r%2 else 0)
+        while x<x1:
+            e=min(x+w,x1); q=random.choice(ms)
+            if e-x<.02: break
+            o=slab('tl',e-x-g,h-g,t,.0022,q,bevel=.0016,seg=3); o.location=((x+e)/2,0,z+h/2); o.rotation_euler=(math.radians(90+random.uniform(-.45,.45)),0,random.uniform(-.0045,.0045)); o.location.y=t+random.uniform(-.0004,.0004); x+=w
+        z+=h; r+=1
+    put(slab('gr',x1-x0,z1-z0,.01,.001,mat('gr',(.50,.48,.44,1),.95,bump=.3,bscale=900),bevel=0),((x0+x1)/2,.0125,(z0+z1)/2),(90,0,0))
+@sc
+def mesai_kapi():
+    world('warm_restaurant',.42,.42,sat=.6); tiles(-.75,.185,.70,1.85)
+    # door: walnut leaf in a black frame, lever handle, key plate
+    fr=ink(.5); put(slab('jm',.046,1.6,.030,.002,fr,bevel=.0015),(.208,.018,1.25),(90,0,0)); put(slab('jm2',.020,1.6,.012,.002,fr,bevel=.001),(.240,.022,1.25),(90,0,0))
+    dr=mat_tex('dr','walnut_veneer',.62,rough_mul=.8,val=.72,coat=.12,rot=0); put(slab('lf',.92,1.6,.040,.003,dr,bevel=.002,uv='m'),(.712,.052,1.25),(90,0,0)); bs=M('bsm',lambda:mat('bsm',(.012,.012,.0125,1),.32,.0,coat=.35))
+    put(slab('kp',.040,.150,.004,.020,bs,bevel=.0012),(.305,.012,1.170),(90,0,0)); put(lathe('rs',[(0,0),(.0115,0),(.0115,.046),(0,.046)],bs,48,1),(.305,.010,1.205),(90,0,0)); put(slab('lv',.135,.0190,.0115,.0094,bs,bevel=.0040,seg=5),(.359,-.026,1.205),(90,0,0)); put(lathe('kh',[(0,0),(.0072,0),(.0080,.0008),(.0080,.0018),(0,.0018)],steel(),40,1),(.305,.0082,1.130),(90,0,0))
+    # poster on the tiles, held by black tape; the NFC sticker sits on its marked spot
+    P=(-.052,1.290); w,h=.210,.2965; tp=ink(.75,0); po=sheet('po',w,h,mat_img('po',TEX+'mesai-poster.png',.62,spec=.25),zf=lambda u,v:.0012+.0050*max(0,(u-.72)/.28)**2*max(0,(.30-v)/.30)**2+.0006*math.sin(u*5)*math.sin(v*4),nx=80,ny=100,t=.00014); put(po,(P[0],0,P[1]),(90,0,-0)); R3=math.radians
+    for dx,dz,a in ((-w/2,h/2,45),(w/2,h/2,-45),(-w/2,-h/2,-45)): put(slab('tp',.046,.0125,.00022,.0002,tp,bevel=0),(P[0]+dx*.985,-.0020,P[1]+dz*.985),(90,-a,0))
+    put(slab('nfc',.0385,.0385,.0008,.0191,lime(),face=mat_img('nf',TEX+'nfc.png',.42,.2),bevel=.0002),(P[0]+(NFC[0]-.5)*w,-.0020,P[1]+(.5-NFC[1])*h),(90,0,0))
+    hook(bs,(-.318,0,1.500)); drape(.27,.62,linen((.11,.112,.112,1),.20),(-.318,-.014,1.517),0); tube('lp',[(-.318+.0085*math.sin(q/48*2*math.pi),-.030-.012*math.cos(q/48*2*math.pi),1.514+.0125*math.cos(q/48*2*math.pi)) for q in range(48)],.0022,lime(.7,0),cyc=True)
+    blind((-1.9,-1.7,2.45),(-.05,0,1.28),360,30,n=9,gap=.125,th=.044,dist=1.0,rot=8).data.shadow_soft_size=.032; area((-1.0,-1.6,1.9),(0,0,1.3),.9,30,(1,.96,.90)); area((1.3,-1.2,1.2),(.1,0,1.2),.6,7,(.88,.94,1))
+    cam((.19,-.95,1.325),(.010,0,1.292),48,4.0,focus=(-.04,0,1.29)); return dict(size=W43)
 # ================= SECTORS
 def plate(): return lathe('plate',[(0,.004),(.070,.004),(.085,.007),(.125,.0165),(.133,.0200),(.135,.0195),(.128,.0135),(.088,.0020),(.060,0),(0,0)],dark_cer())
 @sc
@@ -162,7 +246,7 @@ def sektor_restoran():
 @sc
 def sektor_otel():
     world('hotel_room',.60,.55,bg=.80,sat=.8); table(walnut(.5,.62),1.6,.9,loc=(0,.16)); cstand('card-lime-oda',(.0,.0,0),7); flat('key',.0856,540/856,(-.118,-.075,0),-16,t=.0008,r=.0032,rough=.35,coat=.4); put(glass(.105,.032,.55),(.120,.055,0))
-    v=lathe('vs',[(0,0),(.026,0),(.030,.002),(.044,.030),(.050,.062),(.040,.098),(.020,.122),(.0165,.138),(.019,.148),(.0165,.148),(.0145,.138),(.015,.12),(0,.11)],white_cer()); put(v,(-.150,.085,0)); 
+    v=lathe('vs',[(0,0),(.026,0),(.030,.002),(.044,.030),(.050,.062),(.040,.098),(.020,.122),(.0165,.138),(.019,.148),(.0165,.148),(.0145,.138),(.015,.12),(0,.11)],white_cer()); put(v,(-.150,.085,0));
     for a,h,l in ((8,.24,-12),(-16,.20,14),(20,.21,30)): tube('stm',[(-.150,.085,.12),(-.150+.004*a/8,.085,.18),(-.150+math.sin(math.radians(l))*.06,.085+.01,h+.03)],.0009,M('dry',lambda:mat('dry',(.35,.24,.12,1),.9)),kind='BEZIER'); put(lathe('hd',[(0,-.022),(.0065,-.014),(.0075,.0),(.004,.016),(0,.022)],M('dry2',lambda:mat('dry2',(.55,.42,.25,1),.95,bump=.8,bscale=700)),24,2),(-.150+math.sin(math.radians(l))*.066,.097,h+.045),(0,l,0))
     area((-.7,-.5,.8),(0,0,.05),.35,8,(1,.92,.80)); area((.7,.4,.5),(0,0,.1),.3,5,(1,.82,.60)); cam((.0,-.72,.245),(-.004,0,.085),50,2.9,focus=(0,0,.09)); return dict(size=W43)
 @sc

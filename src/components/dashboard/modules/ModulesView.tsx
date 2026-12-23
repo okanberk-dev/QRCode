@@ -207,7 +207,7 @@ function listIntro(data: ModuleOverview, locale: 'tr' | 'en'): { title: string; 
 /** A module that comes with every paid membership: free as soon as one other module is picked. */
 function membershipPrice(withPick: boolean, isTr: boolean): string {
   if (withPick) return isTr ? 'Dahil' : 'Included';
-  return isTr ? 'Her modülle dahil' : 'With any module';
+  return isTr ? 'Her modülle birlikte' : 'With any module';
 }
 
 /** Price or place of a module that is not picked here. */

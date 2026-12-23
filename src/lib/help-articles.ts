@@ -72,7 +72,7 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'quick-start': '2026-12-22',
-  'dashboard-tour': '2026-12-22',
+  'dashboard-tour': '2026-12-23',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-22',
@@ -87,22 +87,27 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'handle-negative-feedback': '2026-11-29',
   'reply-workflow-ai': '2026-11-29',
   'notification-emails': '2026-12-22',
-  'csv-export-bi': '2026-12-22',
+  'csv-export-bi': '2026-12-23',
   'phone-notifications': '2026-12-20',
   'google-review-link': '2026-12-14',
   'delivery-platform-links': '2026-11-30',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
-  'role-permissions': '2026-12-01',
-  'plans-trial-upgrade': '2026-12-22',
-  'invoices-cancelation': '2026-12-14',
+  'role-permissions': '2026-12-23',
+  'plans-trial-upgrade': '2026-12-23',
+  'invoices-cancelation': '2026-12-23',
   'annual-vs-monthly-plans': '2026-12-02',
-  'kvkk-consent-data': '2026-11-29',
+  'kvkk-consent-data': '2026-12-23',
   'security-best-practices': '2026-11-29',
   'incident-response-basics': '2026-11-29',
   'brand-colors-logo': '2026-12-22',
   'first-restaurant-setup': '2026-12-22',
   'qr-platform-table-links': '2026-12-22',
+  'staff-hours-setup': '2026-12-23',
+  'staff-hours-report': '2026-12-23',
+  'staff-hours-for-staff': '2026-12-23',
+  'export-and-pii': '2026-12-23',
+  'data-retention-anonymization': '2026-12-23',
 };
 
 /* ------------------------------------------------------------------ */
@@ -526,6 +531,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puanlar, ortalamanın gidişi, yanıt süresi, yoğun saatler ve puan dağılımı. Raporu CSV olarak indirebilirsiniz.',
               '**Müşteriler:** puan verirken e-posta ya da telefon bırakan müşterileriniz, son yazdıkları ve müşteri grupları (VIP, düzenli, yeni, risk, kayıp).',
               '**Anketler** ve **Denetim Merkezi:** QR ile açılan kısa anketler ve ekibiniz için kontrol listeleri.',
+              '**Mesai takibi:** personelin kapıdaki kodu okutarak giriş çıkışı; o an kim içeride, kim geç kaldı ve haftalık rapor.',
             ],
           },
           {
@@ -585,6 +591,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analytics:** ratings, how the average moved, reply time, busy hours and the rating split for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
               '**Customers:** customers who left an e-mail or phone number with their rating, the last thing they wrote and their group (VIP, regular, new, at risk, lost).',
               '**Surveys** and **Audit Center:** short surveys opened by QR, and checklists for your team.',
+              '**Staff hours:** staff checking in and out with the code at the door; who is in right now, who was late and the weekly report.',
             ],
           },
           {
@@ -2292,12 +2299,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     tr: {
       title: 'Verileri CSV olarak dışa aktarma',
       excerpt:
-        'Geri bildirimleri, analitik raporunu, müşteri listesini ve anket ile denetim yanıtlarını CSV olarak indirip Excel veya Google E-Tablolar’da inceleyebilirsiniz.',
+        'Geri bildirimleri, analitik raporunu, müşteri listesini, anket ve denetim yanıtlarını ve mesai kayıtlarını CSV olarak indirip Excel’de inceleyebilirsiniz.',
       tags: ['csv', 'dışa aktarma', 'excel', 'rapor', 'tablo'],
       body: {
         lead: 'Paneldeki raporların ötesine geçmek ya da verileri muhasebe ve operasyon tablolarıyla birleştirmek istediğinizde CSV dışa aktarımı en hızlı yoldur.',
         keyInsight:
-          'Yorumlar, Analitik, Müşteriler, Anketler ve Denetim Merkezi sayfalarından CSV indirebilirsiniz; dosyalar Türkçe karakterler bozulmadan açılacak biçimde hazırlanır.',
+          'Yorumlar, Analitik, Müşteriler, Anketler, Denetim Merkezi ve Mesai takibi sayfalarından CSV indirebilirsiniz; dosyalar Türkçe karakterler bozulmadan açılacak biçimde hazırlanır.',
         sections: [
           {
             title: 'Neler dışa aktarılabilir?',
@@ -2306,6 +2313,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analitik sayfası (Raporu indir):** seçili dönemdeki her geri bildirim için puan, yorum, yanıt durumu ve yanıt süresi; KVKK onayı veren müşterilerin e-posta adresi ya da telefonu da yer alır.',
               '**Müşteriler sayfası (Tabloyu indir):** ekrandaki müşterilerin adı, iletişim bilgisi, grubu, puan sayısı, ortalaması ve son yazdığı.',
               '**Anket ve denetim yanıtları:** her anketin ve denetimin kendi sayfasından.',
+              '**Mesai takibi (Rapor sekmesi, Tabloyu indir):** seçili hafta ya da ay için her kişinin her günü: planlanan saatler, giriş, çıkış, çalışma, geç kalma, erken çıkış ve not. Saatler Türkiye saatiyledir.',
             ],
           },
           {
@@ -2313,7 +2321,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Dosyayı doğrudan Excel veya Google E-Tablolar ile açın; Türkçe karakterler korunur.',
               'Puan sütununu sayı olarak biçimlendirin.',
-              'Tarih sütunları uluslararası biçimdedir (yıl-ay-gün); saatler UTC’dir, Türkiye saati için 3 saat ekleyin.',
+              'Tarih sütunları uluslararası biçimdedir (yıl-ay-gün). Mesai tablosu dışındaki dosyalarda saatler UTC’dir, Türkiye saati için 3 saat ekleyin.',
               'Tablo programının sıralama ve gruplama araçlarıyla sonuçlara platform veya masa bazında bakın.',
             ],
           },
@@ -2349,12 +2357,12 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
     en: {
       title: 'Exporting your data as CSV',
       excerpt:
-        'Download your feedback, the analytics report, your customer list and survey and audit responses as CSV and work with them in Excel or Google Sheets.',
+        'Download your feedback, the analytics report, your customer list, survey and audit responses and staff hours as CSV and work with them in Excel.',
       tags: ['csv', 'export', 'excel', 'report', 'spreadsheet'],
       body: {
         lead: 'When you want to go beyond the panel’s reports or combine your data with finance and operations sheets, a CSV export is the quickest way.',
         keyInsight:
-          'You can download CSV files from the Reviews, Analytics, Customers, Surveys and Audit Center pages; the files are prepared so Turkish characters open correctly.',
+          'You can download CSV files from the Reviews, Analytics, Customers, Surveys, Audit Center and Staff hours pages; the files are prepared so Turkish characters open correctly.',
         sections: [
           {
             title: 'What can be exported?',
@@ -2363,6 +2371,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analytics page (Download report):** rating, comment, reply status and reply time for each piece of feedback in the selected period, plus the e-mail address or phone number of customers who gave KVKK consent.',
               '**Customers page (Download table):** the customers on screen with their name, contact details, group, number of ratings, average and last comment.',
               '**Survey and audit responses:** from each survey’s and audit’s own page.',
+              '**Staff hours (Report tab, Download table):** every person’s every day in the selected week or month: planned hours, check-in, check-out, time worked, minutes late, minutes early and note. Times are in Turkey time.',
             ],
           },
           {
@@ -2370,7 +2379,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               'Open the file directly in Excel or Google Sheets; Turkish characters are kept intact.',
               'Format the rating column as a number.',
-              'Date columns use the international format (year-month-day); times are in UTC, so add 3 hours for Turkey time.',
+              'Date columns use the international format (year-month-day). Except in the staff hours table, times are in UTC, so add 3 hours for Turkey time.',
               'Use your spreadsheet’s sort and group tools to look at results by platform or table.',
             ],
           },
@@ -3203,15 +3212,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Ekipte herkesin aynı yetkiye ihtiyacı yoktur. Rolleri doğru seçmek, verileri korur ve günlük işi sadeleştirir.',
         keyInsight:
-          'Yönetici ve personel, erişebildikleri işletmelerde yanıt yazabilir ve ayarları değiştirebilir; görüntüleyici yalnızca görür. Faturalandırma, ekip daveti ve işletme silme hesap sahibine aittir.',
+          'Yönetici ve personel, erişebildikleri işletmelerde yanıt yazabilir ve ayarları değiştirebilir; görüntüleyici yalnızca görür. Mesai kayıtları yalnız hesap sahibine ve yöneticilere açıktır. Faturalandırma, ekip daveti ve işletme silme hesap sahibine aittir.',
         sections: [
           {
             title: 'Roller',
             items: [
               '**Hesap sahibi:** hesabı açan kişidir. Tüm işletmelere erişir, ekip davet eder, faturalandırmayı yönetir ve işletme silebilir.',
-              '**Yönetici:** erişebildiği işletmelerde geri bildirimlere yanıt yazar, QR kodu oluşturur ve ayarları değiştirir.',
-              '**Personel:** yöneticiyle aynı işlemleri yapabilir; ekibinizde görev ayrımını göstermek için kullanılır.',
-              '**Görüntüleyici:** erişebildiği işletmelerdeki verileri görür, değişiklik yapamaz ve yanıt yazamaz.',
+              '**Yönetici:** erişebildiği işletmelerde geri bildirimlere yanıt yazar, QR kodu oluşturur, ayarları değiştirir, sadakat kartının kurallarını ve [mesai takibini](/tr/help/staff-hours-report) yönetir.',
+              '**Personel:** günlük işlerin çoğunu yöneticiyle aynı şekilde yapar, kasada damga ekler. Mesai kayıtlarını göremez, sadakat kartının kurallarını değiştiremez, üyelerin telefonunu maskeli görür.',
+              '**Görüntüleyici:** erişebildiği işletmelerdeki verileri görür, değişiklik yapamaz ve yanıt yazamaz. Mesai kayıtları ona da kapalıdır.',
             ],
           },
           {
@@ -3238,7 +3247,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Yönetici ile personel arasında yetki farkı var mı?',
-            a: 'Şu an iki rol aynı işlemleri yapabilir. Ekip içinde görev ayrımını göstermek için ikisini ayrı kullanabilirsiniz.',
+            a: 'Evet, iki yerde: çalışanların mesai kayıtlarını ve sadakat kartının kurallarını yalnız yöneticiler yönetir. Yanıt yazmak, QR kodu oluşturmak ve işletme ayarları gibi günlük işlerde iki rol aynıdır.',
           },
           {
             q: 'Ekip üyelerim faturalandırmayı yönetebilir mi?',
@@ -3247,6 +3256,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Görüntüleyici yanıt yazabilir mi?',
             a: 'Hayır. Görüntüleyici yalnızca görür.',
+          },
+          {
+            q: 'Kapıda kod okutan çalışanları ekibe davet etmem gerekir mi?',
+            a: 'Hayır. Mesai takibindeki çalışanların Buaze hesabı olmaz ve paneli görmezler; onlara yalnız bir personel numarası verirsiniz. Ekip daveti, panelde iş yapacak kişiler içindir.',
           },
         ],
       },
@@ -3259,15 +3272,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       body: {
         lead: 'Not everyone on the team needs the same permissions. Choosing roles carefully protects your data and keeps daily work simple.',
         keyInsight:
-          'Managers and staff can reply and change settings in the businesses they can access; viewers can only look. Billing, team invites and deleting a business belong to the account owner.',
+          'Managers and staff can reply and change settings in the businesses they can access; viewers can only look. Staff hours are open only to the account owner and managers. Billing, team invites and deleting a business belong to the account owner.',
         sections: [
           {
             title: 'Roles',
             items: [
               '**Account owner:** the person who created the account. Has access to all businesses, invites the team, manages billing and can delete a business.',
-              '**Manager:** replies to feedback, creates QR codes and changes settings in the businesses they can access.',
-              '**Staff:** can do the same as a manager; useful for showing who does what in your team.',
-              '**Viewer:** sees the data in the businesses they can access but cannot change anything or reply.',
+              '**Manager:** replies to feedback, creates QR codes, changes settings, and runs the loyalty card rules and [staff hours](/en/help/staff-hours-report) in the businesses they can access.',
+              '**Staff:** does most of the daily work the same way as a manager and adds stamps at the counter. Cannot see staff hours, cannot change the loyalty card rules and sees members’ phone numbers masked.',
+              '**Viewer:** sees the data in the businesses they can access but cannot change anything or reply. Staff hours are closed to them too.',
             ],
           },
           {
@@ -3294,7 +3307,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Is there a difference in permissions between manager and staff?',
-            a: 'At the moment both roles can do the same things. You can use them separately to show how work is divided in your team.',
+            a: 'Yes, in two places: only managers handle employees’ staff hours and the rules of the loyalty card. For daily work such as replying, creating QR codes and business settings the two roles are the same.',
           },
           {
             q: 'Can team members manage billing?',
@@ -3303,6 +3316,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'Can a viewer reply to feedback?',
             a: 'No. A viewer can only look.',
+          },
+          {
+            q: 'Do I have to invite employees who scan the code at the door to the team?',
+            a: 'No. Employees in staff hours have no Buaze account and do not see the panel; you only give them a staff number. Team invites are for people who will work in the panel.',
           },
         ],
       },
@@ -3748,7 +3765,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'İşletmenizi, yorum bağlantılarınızı ve ilk QR kodunuzu kurun.',
               'QR kodunu gerçek müşterilerle kullanın ve geri bildirimlerin nasıl geldiğini görün.',
               'Ekibinizi davet edip yanıt akışını deneyin.',
-              'Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı ve diğer yorum platformları deneme boyunca açıktır; hangisini kullandığınıza bakarak ekleyeceğiniz modülleri seçin.',
+              'Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı, diğer yorum platformları ve mesai takibi deneme boyunca açıktır; hangisini kullandığınıza bakarak ekleyeceğiniz modülleri seçin.',
               'Deneme bitimine 3 gün ve 1 gün kala hatırlatma e-postası gelir.',
             ],
           },
@@ -3758,12 +3775,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Panelde **Modüller** sayfasında her modülün aylık fiyatı ve **Ekleyin** düğmesi vardır. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme seçtiğiniz modüller için bir ay ya da bir yıl açar. Güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
               'Genel pakette bir işletme ücretsizdir; her ek işletme aylık ücretlidir ve yıllık ödemede 10 ayın fiyatıdır. Kartla 10 işletmeye kadar ödeme yapılır; daha fazla şube ya da franchise yapısı için [görüşme planlayın](/tr/contact?konu=franchise), Franchise paketinin fiyatını şube sayınıza göre birlikte belirleriz.',
               'Modülleri tek tek eklersiniz: yalnız Pulse AI, yalnız sadakat kartı ya da hepsi. Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır. Deneme sırasında ödeme yaparsanız deneme sonuna kadar tüm modüller açık kalır; seçtiğiniz modüllerin dönemi deneme bitince başlar.',
+              '[Mesai takibi](/tr/help/staff-hours-setup) ayrı satılmaz: ücretli her üyeliğe dahildir. En düşük fiyatlı modülü ekleseniz bile ek ücret ödemeden açılır.',
             ],
           },
           {
             title: 'Deneme biterse',
             paragraphs: [
-              'Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik çalışır. Yeni işletme eklemek ücretlidir. Eklemediğiniz modüller kapanır; istediğiniz zaman Modüller sayfasından ekleyip yeniden açabilirsiniz.',
+              'Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik çalışır. Yeni işletme eklemek ücretlidir. Eklemediğiniz modüller kapanır; istediğiniz zaman Modüller sayfasından ekleyip yeniden açabilirsiniz. Mesai takibi de kapanır: yeni giriş çıkış alınmaz, eski kayıtlar silinmez ve tablo olarak indirilebilir.',
               `Birden çok işletmeniz varsa hepsi Genel pakette açık kalır; Genel bir işletmeyi kapsadığı için yeni işletme eklemek ve modül almak, ek işletmeleri kartla ödemenizi gerektirir. Verileriniz silinmez. Sorularınız için [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
             ],
           },
@@ -3781,7 +3799,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Genel ve Franchise arasındaki fark ne?',
-            a: `Genel ücretsizdir; modülleri tek tek ve aylık ücretle eklersiniz. Franchise tüm modülleri, sınırsız şubeyi ve birebir kurulumu kapsar; fiyatı görüşmede belirlenir. Fiyatlar fiyatlandırma sayfasındadır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+            a: `Genel ücretsizdir; modülleri tek tek ve aylık ücretle eklersiniz, ilk modülle birlikte mesai takibi de açılır. Franchise tüm modülleri, sınırsız şubeyi ve birebir kurulumu kapsar; fiyatı görüşmede belirlenir. Fiyatlar fiyatlandırma sayfasındadır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
           },
           {
             q: 'Fiyatlar hangi para biriminde?',
@@ -3806,7 +3824,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Set up your business, your review links and your first QR code.',
               'Use the QR code with real customers and see how feedback comes in.',
               'Invite your team and try the reply flow.',
-              'Pulse AI, AI analytics, the digital menu, surveys, the loyalty card and other review platforms are on throughout the trial; pick the modules to add by what you actually use.',
+              'Pulse AI, AI analytics, the digital menu, surveys, the loyalty card, other review platforms and staff hours are on throughout the trial; pick the modules to add by what you actually use.',
               'A reminder e-mail arrives 3 days and 1 day before the trial ends.',
             ],
           },
@@ -3816,12 +3834,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'The **Modules** page in the panel shows each module’s monthly price and an **Add** button. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year for the modules you pick. Current prices are on the [pricing page](/en/pricing).',
               'One business is free on the General plan; each extra business has a monthly price and costs 10 months with yearly payment. You can pay by card for up to 10 businesses; for more branches or a franchise, [book a meeting](/en/contact?konu=franchise) and we agree the Franchise price with you, based on your branches.',
               'You add modules one by one: just Pulse AI, just the loyalty card or all of them. A module you add switches on for every business in your account. If you pay during the trial, every module stays on until the trial ends and the period of the modules you pick starts then.',
+              '[Staff hours](/en/help/staff-hours-setup) is not sold separately: it is included in every paid membership. Even the lowest-priced module switches it on at no extra cost.',
             ],
           },
           {
             title: 'If the trial ends',
             paragraphs: [
-              'When the trial ends, your account continues on the free General plan: your businesses stay open, with Google links, the feedback inbox, alerts and analytics. Adding a new business is paid. The modules you have not added turn off; you can add them from the Modules page at any time to switch them back on.',
+              'When the trial ends, your account continues on the free General plan: your businesses stay open, with Google links, the feedback inbox, alerts and analytics. Adding a new business is paid. The modules you have not added turn off; you can add them from the Modules page at any time to switch them back on. Staff hours turns off too: no new check-ins are taken, earlier records are not deleted and can still be downloaded as a table.',
               `If you have more businesses, they all stay open on the General plan; as General includes one business, adding a new one or buying a module means paying for the extra businesses by card. Your data is not deleted. For questions, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
             ],
           },
@@ -3839,7 +3858,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'How do General and Franchise differ?',
-            a: `General is free; you add modules one by one for a monthly price. Franchise includes every module, unlimited branches and one-to-one onboarding; its price is agreed in a meeting. Prices are on the pricing page. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
+            a: `General is free; you add modules one by one for a monthly price, and staff hours comes with the first one. Franchise includes every module, unlimited branches and one-to-one onboarding; its price is agreed in a meeting. Prices are on the pricing page. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
           },
           {
             q: 'Which currency are prices in?',
@@ -3876,7 +3895,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'İptalden önce',
             items: [
-              'İhtiyacınız olan raporları CSV olarak indirin.',
+              'İhtiyacınız olan raporları CSV olarak indirin. Mesai kayıtlarının tablosu, dönem bittikten sonra da indirilebilir.',
               'Basılı QR kodlarının dönem sonunda nasıl kullanılacağına karar verin.',
               'Ekip erişimlerini gözden geçirin.',
             ],
@@ -3929,7 +3948,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Before you cancel',
             items: [
-              'Download the reports you need as CSV.',
+              'Download the reports you need as CSV. The staff hours table can still be downloaded after the period ends.',
               'Decide what happens to printed QR codes at the end of the period.',
               'Review team access.',
             ],
@@ -4096,6 +4115,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Veri sorumlusu kimdir?',
             paragraphs: [
               'Müşterilerinizin bıraktığı veriler için veri sorumlusu işletmenizdir; Buaze bu verileri sizin adınıza işler. Bu ilişki [Veri İşleyici Sözleşmesi](/tr/veri-isleyici-sozlesmesi)’nde düzenlenir; Buaze’nin kendi aydınlatma metni [KVKK sayfasında](/tr/kvkk). Pulse AI yanıt taslakları ve öne çıkan konular için yorum metinleri yapay zekâ hizmet sağlayıcımıza (Anthropic, yedek olarak OpenAI) gönderilir; alt işleyicilerin listesi aynı sözleşmededir.',
+              '[Mesai takibini](/tr/help/staff-hours-setup) kullanıyorsanız personelinizin giriş çıkış kayıtlarının veri sorumlusu da işletmenizdir. Konum saklanmaz, biyometrik veri alınmaz; personeliniz için hazır [aydınlatma metni](/tr/mesai-aydinlatma) kendi sayfalarında açılır.',
             ],
           },
         ],
@@ -4145,6 +4165,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Who is the data controller?',
             paragraphs: [
               'Your business is the data controller for the data your customers leave; Buaze processes it on your behalf. This relationship is set out in the [Data Processing Agreement](/en/veri-isleyici-sozlesmesi); Buaze’s own privacy notice is on the [KVKK page](/en/kvkk). For Pulse AI reply drafts and highlighted topics, comment text is sent to our AI provider (Anthropic, with OpenAI as a backup); the list of sub-processors is in the same agreement.',
+              'If you use [staff hours](/en/help/staff-hours-setup), your business is also the data controller of your staff’s check-in and check-out records. No location is stored and no biometric data is taken; a ready [privacy notice](/en/mesai-aydinlatma) for your staff opens on their own page.',
             ],
           },
         ],
@@ -4297,6 +4318,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analitik** raporu: yorum metinleri ve KVKK onayı veren müşterilerin e-posta adresi ya da telefonu.',
               '**Yorumlar** dışa aktarımı: yorum metinleri ve masa etiketleri.',
               '**Anket ve denetim** dışa aktarımları: verilen yanıtlar.',
+              '**Mesai takibi** tablosu: personelin adı, görevi, giriş çıkış saatleri, izinli ve raporlu günleri. Yalnız hesap sahibi ve yöneticiler indirebilir.',
               '**Verilerimi indir:** hesabınızın verilerini içeren dosya (saatte bir kez indirilebilir).',
             ],
           },
@@ -4328,7 +4350,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Ekip üyelerim dışa aktarma yapabilir mi?',
-            a: 'Evet, erişebildikleri işletmeler için; görüntüleyici rolündeki üyeler de dosya indirebilir. Bu yüzden müşteri verisine erişimi, işletme seçimiyle yalnızca gereken kişilere verin ve dışa aktarmayı kimlerin yapacağını ekibinizle önceden konuşun.',
+            a: 'Evet, erişebildikleri işletmeler için; görüntüleyici rolündeki üyeler de dosya indirebilir. Bu yüzden müşteri verisine erişimi, işletme seçimiyle yalnızca gereken kişilere verin ve dışa aktarmayı kimlerin yapacağını ekibinizle önceden konuşun. Mesai tablosu bunun dışındadır: onu yalnız hesap sahibi ve yöneticiler indirebilir.',
           },
         ],
       },
@@ -4350,6 +4372,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'The **Analytics** report: comments and the e-mail address or phone number of customers who gave KVKK consent.',
               'The **Reviews** export: comments and table labels.',
               '**Survey and audit** exports: the answers given.',
+              'The **Staff hours** table: names, jobs, check-in and check-out times, days off and sick days. Only the account owner and managers can download it.',
               '**Export my data:** the file with your account’s data (can be downloaded once an hour).',
             ],
           },
@@ -4381,7 +4404,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Can my team members export data?',
-            a: 'Yes, for the businesses they can access; members with the viewer role can download files too. So give access to businesses with customer data only to the people who need it, and agree with your team in advance who will export data.',
+            a: 'Yes, for the businesses they can access; members with the viewer role can download files too. So give access to businesses with customer data only to the people who need it, and agree with your team in advance who will export data. The staff hours table is the exception: only the account owner and managers can download it.',
           },
         ],
       },
@@ -4513,6 +4536,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**IP adresleri:** geri bildirim kayıtlarındaki IP adresleri 90 gün sonra otomatik olarak anonimleştirilir.',
               '**Geri bildirimler:** işletmeniz ya da hesabınız silinene kadar saklanır.',
+              '**Mesai kayıtları:** siz kaydı ya da kişiyi silene, işletmeniz veya hesabınız silinene kadar saklanır. Mesai takibi kapansa da silinmez; iş hukukundan doğan talepler için kayıtları yıllarca saklamanız gerekebilir.',
               '**Veritabanı:** AB’de (Frankfurt) bulunur; e-posta gönderimi ve yapay zekâ gibi hizmetlerde ABD’deki alt işleyiciler kullanılır. Liste [Veri İşleyici Sözleşmesi](/tr/veri-isleyici-sozlesmesi)’ndedir.',
             ],
           },
@@ -4525,13 +4549,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Hesabı silme',
             paragraphs: [
-              'Hesabınızı **Hesabım → Güvenlik** bölümündeki **Hesabı sil** düğmesiyle silebilirsiniz; onay için hesap e-postanızı yazmanız istenir. Silme planlandığında onay e-postası gelir ve 30 gün içinde istediğiniz zaman vazgeçebilirsiniz. Süre dolduğunda hesabınız ve işletmelerinize ait geri bildirimler, QR kodları ve menüler dahil veriler silinir; yasal saklama yükümlülüğü olan fatura kayıtları kimliksizleştirilerek saklanır.',
+              'Hesabınızı **Hesabım → Güvenlik** bölümündeki **Hesabı sil** düğmesiyle silebilirsiniz; onay için hesap e-postanızı yazmanız istenir. Silme planlandığında onay e-postası gelir ve 30 gün içinde istediğiniz zaman vazgeçebilirsiniz. Süre dolduğunda hesabınız ve işletmelerinize ait geri bildirimler, QR kodları, menüler ve mesai kayıtları dahil veriler silinir; yasal saklama yükümlülüğü olan fatura kayıtları kimliksizleştirilerek saklanır.',
             ],
           },
         ],
         checklist: [
           'Kendi saklama politikanız yazılı.',
-          'Silmeden önce gereken raporlar indirildi.',
+          'Silmeden önce gereken raporlar ve mesai tabloları indirildi.',
           'Müşteri talepleri için bir süreç belirlendi.',
         ],
         faq: [
@@ -4565,6 +4589,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**IP addresses:** IP addresses in feedback records are anonymised automatically after 90 days.',
               '**Feedback:** kept until your business or your account is deleted.',
+              '**Staff hours:** kept until you delete the record or the person, or your business or account is deleted. They are not deleted when staff hours turns off; you may need to keep these records for years because of employment claims.',
               '**Database:** located in the EU (Frankfurt); some services, such as e-mail delivery and AI, use sub-processors in the US. The list is in the [Data Processing Agreement](/en/veri-isleyici-sozlesmesi).',
             ],
           },
@@ -4577,13 +4602,13 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Deleting your account',
             paragraphs: [
-              'You can delete your account with **Delete account** under **Account → Security**; to confirm, you type your account e-mail. When deletion is scheduled, you receive a confirmation e-mail and can cancel at any time within 30 days. After that, your account and your businesses’ data, including feedback, QR codes and menus, are deleted; invoice records that must be kept by law are kept with personal details removed.',
+              'You can delete your account with **Delete account** under **Account → Security**; to confirm, you type your account e-mail. When deletion is scheduled, you receive a confirmation e-mail and can cancel at any time within 30 days. After that, your account and your businesses’ data, including feedback, QR codes, menus and staff hours, are deleted; invoice records that must be kept by law are kept with personal details removed.',
             ],
           },
         ],
         checklist: [
           'Your own retention policy is written down.',
-          'Reports you need were downloaded before deleting.',
+          'The reports and staff hours tables you need were downloaded before deleting.',
           'There is a process for customer requests.',
         ],
         faq: [
@@ -5683,6 +5708,536 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'What happens to the responses if I delete an audit?',
             a: 'An audit with responses is archived instead of deleted: its links close and the responses stay under **Archived**.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 80, 'staff-hours-setup', {
+    tr: {
+      title: 'Mesai takibini kurmak: kapı kodu, personel, konum',
+      excerpt:
+        'Çalışma saatlerini girin, personelinizi ekleyin, kapı kodunu bir kez yazdırıp asın ve kapının yerini telefonunuzla kaydedin. Adım adım kurulum.',
+      tags: ['mesai takibi', 'personel giriş çıkış', 'pdks', 'puantaj', 'kapı kodu', 'nfc', 'konum', 'tablet'],
+      body: {
+        lead: 'Mesai takibinde personeliniz işe gelirken ve çıkarken kapıdaki QR kodu kendi telefonuyla okutur; saat kendiliğinden yazılır. Kod sabittir: bir kez yazdırıp asarsınız. Personelin uygulama indirmesi ya da panele girmesi gerekmez, her birine bir personel numarası verilir.',
+        keyInsight:
+          'Panelde **Araçlar → Mesai takibi**’ni açın; kurulum üç adımdır: çalışma saatleri, personel ve kapı. En son, kapının önünde durup konumu telefonunuzla kaydedin.',
+        sections: [
+          {
+            title: 'Kurulumu adım adım yapın',
+            ordered: true,
+            items: [
+              '**Çalışma saatleri:** haftanın her günü için başlangıç ve bitişi yazın, kapalı olduğunuz günleri kapatın. Mesai gece yarısından sonra bitiyorsa bitişi olduğu gibi yazın (örneğin 18:00 ve 02:00); ertesi gün sayılır. Kaç dakikaya kadar geç sayılmayacağını da burada seçersiniz.',
+              '**Personel:** adları tek tek yazın ya da listenizi yapıştırın (her satıra bir kişi, virgülden sonra görevi). Herkese otomatik olarak bir personel numarası verilir.',
+              '**Kapı:** kapı kodunu yazdırıp girişte herkesin göreceği bir yere asın, sonra kapının konumunu kaydedin.',
+              'Kodu panele giriş yaptığınız telefonla okutun. **Kod çalışıyor** yazısını görüyorsanız kurulum tamamdır.',
+            ],
+          },
+          {
+            title: 'Personel numaralarını dağıtmak',
+            paragraphs: [
+              '**Personel** sekmesinde her adın yanında numarası ve **Numarayı gönder** düğmesi vardır. Telefon numarasını eklediyseniz WhatsApp’ta hazır bir mesaj açılır, eklemediyseniz mesaj kopyalanır. Telefon numarası isteğe bağlıdır ve yalnız bu mesaj için kullanılır.',
+              'Numaraları elden vermek isterseniz **Numara fişlerini yazdır** ile her kişi için kesip verebileceğiniz bir fiş alırsınız. Personel numarasını yalnız ilk okutmada yazar; telefonu sonraki okutmalarda tanınır. İlk okutma ve konum izni için personelinize [bu rehberi](/tr/help/staff-hours-for-staff) gönderebilirsiniz.',
+              'Vardiyası farklı olan biri için **Düzenle**’yi açıp kendi çalışma saatlerini girin; diğer herkes için işletme saatleri geçerlidir.',
+            ],
+          },
+          {
+            title: 'Kodu yazdırmak ve NFC etiketi',
+            paragraphs: [
+              '**Kapı kodunu yazdır** ile A4, A5 ya da 9 cm çıkartma seçersiniz. Kod değişmediği için kâğıt yıprandığında aynı kodu yeniden yazdırmanız yeterlidir.',
+              'Kodun yanına NFC etiketi de koyabilirsiniz: personel telefonunu etikete yaklaştırınca aynı sayfa açılır. Etiketi panelden yazmak için **Ayarlar** sekmesini Android telefonda Chrome ile açın. Başka bir cihazdaysanız NFC bağlantısını kopyalayıp NFC Tools gibi bir uygulamayla etikete adres (URL) olarak yazın. Etiketi kilitlerseniz kimse üzerine başka bir şey yazamaz.',
+              'Kodu yenilemeniz yalnız kötüye kullanıldığını düşünüyorsanız gerekir. Yenilediğinizde kapıdaki kâğıt ve NFC etiketi çalışmaz; ikisini de yeniden hazırlamanız gerekir.',
+            ],
+          },
+          {
+            title: 'Kapının konumunu kaydetmek',
+            paragraphs: [
+              'Kod sabit olduğu için fotoğrafı çekilebilir. Konum kontrolü bunu işe yaramaz hâle getirir: personel giriş ya da çıkış düğmesine dokununca telefonunun yeri bir kez okunur ve kapıya yakın değilse kayıt yapılmaz. Kapının yeri kaydedilene kadar bu kontrol çalışmaz, bu yüzden kurulumu bu adımla bitirin.',
+              'Panel telefonunuzda açıksa kapının önünde durup **Konumu kaydet**’e dokunun. Panel bilgisayardaysa aynı düğmeye basınca çıkan QR kodu telefonunuzla okutun, açılan sayfadaki düğmeye kapının önünde dokunun; bu bağlantı 30 dakika geçerlidir. Telefon yerini net bulamazsa kapının dışına çıkıp birkaç saniye bekleyin ve tekrar deneyin.',
+              'İzin verilen uzaklığı 100, 150, 300 ya da 500 metre seçebilirsiniz. İşletmeniz bodrum katta ya da büyük bir binanın içindeyse telefonlar yerini net bulamayabilir; o zaman **Konum net değilse de kaydet**’i açın. Böyle kayıtlar raporda ayrıca gösterilir.',
+            ],
+          },
+          {
+            title: 'Telefonu olmayan personel',
+            paragraphs: [
+              '**Ayarlar** sekmesindeki **Kapıda tablet** bölümünden bağlantıyı kopyalayıp girişteki bir tablette açın. Ekrandaki kod 30 saniyede bir değişir; telefonu olmayan kişi **Telefonum yok**’a dokunup personel numarasını yazar. Tablet isteğe bağlıdır, basılı kodla birlikte kullanılabilir.',
+              'Tablet de yoksa giriş ve çıkış saatini panelden siz ekleyebilirsiniz.',
+            ],
+          },
+        ],
+        checklist: [
+          'Çalışma saatleri ve kapalı günler doğru.',
+          'Kapı kodu girişte, göz hizasında asılı.',
+          'Kapının konumu kapının önünde kaydedildi.',
+          'Kod kendi telefonunuzla denendi.',
+          'Herkes numarasını aldı ve kayıtların tutulduğunu biliyor.',
+        ],
+        faq: [
+          {
+            q: 'Kodu ara ara değiştirmem gerekir mi?',
+            a: 'Hayır. Kod sabittir. Uzaktan okutulmasını kodun değişmesi değil, konum kontrolü önler.',
+          },
+          {
+            q: 'Personelin konumu izlenir mi?',
+            a: 'Hayır. Konum yalnız giriş ya da çıkış düğmesine dokununca bir kez okunur ve saklanmaz; yalnız kapıya kaç metre uzakta olduğu yazılır. Parmak izi, yüz ya da başka bir biyometrik veri alınmaz.',
+          },
+          {
+            q: 'Personelimi bilgilendirmem gerekir mi?',
+            a: 'Evet. Kayıtların veri sorumlusu işletmenizdir, bu yüzden personelinize kayıtların neden tutulduğunu baştan söyleyin. Personelin sayfasında işletmenizin adıyla hazır bir **Aydınlatma metni** bağlantısı vardır; genel hâli [bu sayfadadır](/tr/mesai-aydinlatma).',
+          },
+          {
+            q: 'Mesai takibi hangi pakette?',
+            a: '14 günlük denemede açıktır, sonra ücretli her üyeliğe dahildir: hangi modülü eklerseniz ekleyin, ek ücret ödemeden açılır. Ücretsiz Genel pakette kapalıdır; kapandığında kayıtlarınız silinmez ve tabloyu yine indirebilirsiniz. Fiyatlar [fiyat sayfasında](/tr/pricing).',
+          },
+          {
+            q: 'Birden çok şubem varsa ne yapmalıyım?',
+            a: 'Her işletmenin kendi personel listesi, çalışma saatleri, kapı kodu ve konumu vardır. Kenar çubuğundan şubeyi seçip kurulumu her biri için bir kez yapın.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Setting up staff hours: door code, people, location',
+      excerpt:
+        'Enter your working hours, add your staff, print the door code once and save where the door is with your phone. A step-by-step setup for staff hours.',
+      tags: ['staff hours', 'time clock', 'attendance', 'check in', 'door code', 'nfc', 'location', 'tablet'],
+      body: {
+        lead: 'With staff hours, your people scan the QR code at the door with their own phone when they arrive and when they leave, and the time is written down by itself. The code is fixed: you print it once and put it up. Staff do not install an app or sign in to the panel; each person gets a staff number.',
+        keyInsight:
+          'Open **Tools → Staff hours** in the panel; the setup has three steps: working hours, staff and the door. Finish by standing at the door and saving its location with your phone.',
+        sections: [
+          {
+            title: 'The setup, step by step',
+            ordered: true,
+            items: [
+              '**Working hours:** enter the start and end for each day of the week and switch off the days you are closed. If a shift ends after midnight, type the end as it is (18:00 and 02:00, for example); it counts as the next day. You also choose here how many minutes do not count as late.',
+              '**Staff:** type the names one by one or paste your list (one person per line, the job after a comma). Everyone gets a staff number automatically.',
+              '**The door:** print the door code, put it up where everyone sees it on the way in, then save the location of the door.',
+              'Scan the code with the phone you are signed in to the panel with. When you see **The code works**, the setup is done.',
+            ],
+          },
+          {
+            title: 'Handing out the staff numbers',
+            paragraphs: [
+              'On the **Staff** tab each name has its number and a **Send the number** button. If you added a phone number, a ready message opens in WhatsApp; if not, the message is copied. The phone number is optional and used only for this message.',
+              'To hand the numbers out on paper, **Print the number slips** gives you a slip to cut out for each person. Staff type the number only at the first scan; after that their phone is recognised. You can send your staff [this guide](/en/help/staff-hours-for-staff) about the first scan and location access.',
+              'For someone with a different shift, open **Edit** and enter their own working hours; the business hours apply to everyone else.',
+            ],
+          },
+          {
+            title: 'Printing the code, and the NFC tag',
+            paragraphs: [
+              'With **Print the door code** you choose A4, A5 or a 9 cm sticker. The code does not change, so when the paper wears out you simply print the same code again.',
+              'You can put an NFC tag next to the code: holding a phone to the tag opens the same page. To write the tag from the panel, open the **Settings** tab in Chrome on an Android phone. On any other device, copy the NFC link and write it to the tag as a web address (URL) with an app such as NFC Tools. A locked tag cannot be overwritten by anyone.',
+              'You only need to renew the code if you think it is being misused. The paper and the NFC tag at the door then stop working, and both have to be made again.',
+            ],
+          },
+          {
+            title: 'Saving the location of the door',
+            paragraphs: [
+              'Because the code is fixed, someone could take a photo of it. The location check makes that photo useless: when a person taps the button to check in or out, the phone’s position is read once, and nothing is recorded if it is not near the door. The check does not work until the location of the door is saved, so finish the setup with this step.',
+              'If the panel is open on your phone, stand at the door and tap **Save the location**. If it is open on a computer, press the same button, scan the QR code that appears with your phone and tap the button on the page that opens while you stand at the door; that link is good for 30 minutes. If the phone cannot find its position precisely, step outside the door, wait a few seconds and try again.',
+              'You can allow a distance of 100, 150, 300 or 500 metres. In a basement or deep inside a large building phones may not find their position precisely; then switch on **Also record scans when the position is unclear**. The report points those records out.',
+            ],
+          },
+          {
+            title: 'Staff without a phone',
+            paragraphs: [
+              'Copy the link under **Tablet at the door** on the **Settings** tab and open it on a tablet at the entrance. The code on the screen changes every 30 seconds; a person without a phone taps **I have no phone** and types their staff number. The tablet is optional and works alongside the printed code.',
+              'Without a tablet, you can add the times yourself in the panel.',
+            ],
+          },
+        ],
+        checklist: [
+          'Working hours and closed days are right.',
+          'The door code hangs at the entrance at eye level.',
+          'The location of the door was saved while standing at the door.',
+          'You tried the code with your own phone.',
+          'Everyone has their number and knows that records are kept.',
+        ],
+        faq: [
+          {
+            q: 'Do I have to change the code from time to time?',
+            a: 'No. The code is fixed. What stops it from being scanned from afar is the location check, not a changing code.',
+          },
+          {
+            q: 'Is the location of my staff tracked?',
+            a: 'No. The position is read once, only when someone taps the button to check in or out, and it is not stored; only the distance to the door in metres is noted. No fingerprint, face or other biometric data is taken.',
+          },
+          {
+            q: 'Do I have to inform my staff?',
+            a: 'Yes. Your business is the data controller of these records, so tell your staff from the start why they are kept. Their page has a **Privacy notice** link with your business’s name already in it; the general version is on [this page](/en/mesai-aydinlatma).',
+          },
+          {
+            q: 'Which plan includes staff hours?',
+            a: 'It is on during the 14-day trial and then included in every paid membership: add any module and it is on at no extra cost. It is off on the free General plan; when it turns off your records are not deleted and you can still download the table. Prices are on the [pricing page](/en/pricing).',
+          },
+          {
+            q: 'What if I have several branches?',
+            a: 'Each business has its own staff list, working hours, door code and location. Pick the branch in the sidebar and do the setup once for each.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 90, 'staff-hours-report', {
+    tr: {
+      title: 'Mesai raporunu okumak ve kayıtları düzeltmek',
+      excerpt:
+        'Geç kalma, erken çıkış, gelmedi ve çıkış yok ne demek? Unutulan çıkışı düzeltme, izinli günler, haftalık e-posta ve tabloyu indirme bu rehberde.',
+      tags: ['mesai raporu', 'geç kalma', 'puantaj', 'izin', 'rapor', 'eksik çıkış', 'csv'],
+      body: {
+        lead: 'Mesai takibi sayfası iki soruya cevap verir: şu an kim içeride ve bu hafta kim ne kadar çalıştı? **Bugün** sekmesi ilkine, **Rapor** sekmesi ikincisine bakar. Bu rehber sayıların nasıl hesaplandığını ve eksik bir kaydı nasıl düzelteceğinizi anlatır.',
+        keyInsight:
+          'Haftada bir **Rapor** sekmesindeki **Kontrol edin** listesini bitirin. Çıkışı okutulmamış bir gün düzeltilmeden o süre çalışma süresine eklenmez.',
+        sections: [
+          {
+            title: 'Sayılar ne anlama gelir?',
+            items: [
+              '**Geç kalma:** ilk girişin planlanan başlangıçtan sonra olması. Ayarlarda seçtiğiniz tolerans içindeki gecikme sayılmaz; tolerans aşılırsa gecikmenin tamamı yazılır.',
+              '**Erken çıkış:** son çıkışın planlanan bitişten önce olması. Aynı tolerans geçerlidir ve planlanan bitiş saati geçmeden hesaplanmaz.',
+              '**Gelmedi:** planlı bir çalışma günü bitti, giriş yok ve o gün izinli ya da raporlu işaretlenmemiş.',
+              '**Çıkış yok:** giriş okutuldu, çıkış okutulmadı. Girişin üzerinden 20 saat geçince ya da kişi yeniden giriş yapınca çıkış unutulmuş sayılır.',
+              '**Çalışma:** giriş ile çıkış arasındaki süre. Gün içinde birkaç kez çıkıp giren kişinin süreleri toplanır.',
+              '**İzinli gün:** izinli ya da raporlu işaretlediğiniz günler; planlanan süreye eklenmez.',
+            ],
+          },
+          {
+            title: 'Unutulan çıkışı düzeltmek',
+            ordered: true,
+            items: [
+              '**Kontrol edin** listesindeki satıra ya da tablodaki güne tıklayın; o günün kayıtları açılır.',
+              'Çıkış saatini yazın. İsterseniz neden düzelttiğinizi anlatan kısa bir not ekleyin.',
+              '**Kaydet**’e basın; süreler hemen yeniden hesaplanır.',
+            ],
+          },
+          {
+            title: 'İzinli ve raporlu günler',
+            paragraphs: [
+              'Günü açıp **İzinli** ya da **Raporlu** seçin; o gün artık “gelmedi” sayılmaz. Birkaç gün sürecekse **Son gün**’ü de seçin. Bugün için aynı seçenekler **Bugün** sekmesindeki satır menüsünde de vardır.',
+            ],
+          },
+          {
+            title: '“Kontrol edin” notları suçlama değildir',
+            items: [
+              '**Aynı telefon:** iki kişi aynı gün aynı telefonla okutmuş. Telefonu evde kalan biri arkadaşınınkini kullanmış olabilir; önce sorun.',
+              '**Yeni telefon:** kişi daha önce kullanmadığı bir telefondan okutmuş. Telefon değiştiyse yapmanız gereken bir şey yoktur.',
+              '**Konum net değil:** telefon kapıda olduğunu kesin söyleyememiş. Yalnız **Konum net değilse de kaydet** açıkken görünür.',
+            ],
+          },
+          {
+            title: 'Haftalık e-posta, tablo ve yazdırma',
+            paragraphs: [
+              'Her pazartesi sabahı geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz.',
+              '**Tabloyu indir** seçili hafta ya da ay için her kişinin her gününü ayrı satırda verir: planlanan saatler, giriş, çıkış, çalışma, geç kalma, erken çıkış ve notunuz. En altta kişi başına toplamlar yer alır. Dosya Excel’de açılır ve bordroyu hazırlayan kişiye gönderilebilir. Aynı görünümü **Yazdır** ile kâğıda alabilirsiniz.',
+            ],
+          },
+          {
+            title: 'Saatleri değiştirirseniz',
+            paragraphs: [
+              'Çalışma saatlerindeki değişiklik o günden başlayarak geçerlidir. Geçmiş haftalar o günkü saatlerle hesaplanmaya devam eder; yoksa bugün yapılan bir değişiklik geçen ay zamanında gelen birini geç kalmış gösterirdi.',
+            ],
+          },
+        ],
+        checklist: [
+          'Kontrol edin listesinde bekleyen satır kalmadı.',
+          'İzinli ve raporlu günler işaretlendi.',
+          'Ay kapanmadan tablo indirildi.',
+          'Düzeltilen saatler personelle konuşuldu.',
+        ],
+        faq: [
+          {
+            q: 'Mesai kayıtlarını kimler görür?',
+            a: 'Hesap sahibi ile yönetici rolündeki ekip arkadaşlarınız, erişebildikleri işletmeler için görür. Personel ve görüntüleyici rolündeki ekip üyeleri sayfayı açamaz. Çalışanlarınız kendi telefonlarında yalnız kendi haftalarını görür.',
+          },
+          {
+            q: 'Rapor fazla mesai ücretini hesaplar mı?',
+            a: 'Hayır. Rapor çalışılan ve planlanan süreyi yan yana gösterir; ücret, fazla çalışma ve bordro hesabını siz ya da muhasebeciniz yapar.',
+          },
+          {
+            q: 'İşten ayrılan birini silmeli miyim?',
+            a: 'Silmek yerine **İşten ayrıldı**’yı seçin: kişi artık okutamaz, geçmiş kayıtları durur. Silerseniz bütün giriş çıkış kayıtları da silinir; iş hukukundan doğan talepler yıllar sonra da gelebildiği için kayıtları saklamak daha güvenlidir.',
+          },
+          {
+            q: 'Okutmayı bir süre durdurabilir miyim?',
+            a: 'Evet. **Ayarlar** sekmesinin sonundaki **Okutmayı durdur** ile giriş çıkış kaydı durur, geçmiş kayıtlar kalır. Aynı yerden yeniden başlatırsınız.',
+          },
+          {
+            q: 'Mesai takibi kapanırsa kayıtlarım ne olur?',
+            a: 'Silinmez. Modül kapalıyken yeni kayıt alınmaz, ama tabloyu indirmeye devam edebilirsiniz. Ücretli bir üyelik başladığında kaldığı yerden sürer.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Reading the staff hours report and correcting times',
+      excerpt:
+        'What late, left early, did not come and no scan out mean, how to correct a forgotten check-out, days off, the weekly e-mail and the table to download.',
+      tags: ['staff hours report', 'late arrival', 'timesheet', 'day off', 'report', 'missing check-out', 'csv'],
+      body: {
+        lead: 'The staff hours page answers two questions: who is in right now, and who worked how much this week? The **Today** tab answers the first, the **Report** tab the second. This guide explains how the numbers are counted and how to correct a missing record.',
+        keyInsight:
+          'Once a week, clear the **Please check** list on the **Report** tab. Until a day without a check-out is corrected, that time is not added to the hours worked.',
+        sections: [
+          {
+            title: 'What do the numbers mean?',
+            items: [
+              '**Late:** the first check-in is after the planned start. A delay within the tolerance you chose in the settings does not count; past it, the whole delay is noted.',
+              '**Left early:** the last check-out is before the planned end. The same tolerance applies, and it is not counted before the planned end has passed.',
+              '**Did not come:** a planned working day is over, nobody checked in and the day is not marked as a day off or sick day.',
+              '**No scan out:** the person checked in but not out. After 20 hours, or once the person checks in again, the check-out counts as forgotten.',
+              '**Worked:** the time between checking in and checking out. When someone goes out and comes back during the day, the times add up.',
+              '**Days off:** days you marked as a day off or sick; they are not part of the planned time.',
+            ],
+          },
+          {
+            title: 'Correcting a forgotten check-out',
+            ordered: true,
+            items: [
+              'Click the line in the **Please check** list, or the day in the table; the records of that day open.',
+              'Type the time the person left. Add a short note about the reason if you like.',
+              'Press **Save**; the totals are worked out again at once.',
+            ],
+          },
+          {
+            title: 'Days off and sick days',
+            paragraphs: [
+              'Open the day and choose **Day off** or **Sick**; it no longer counts as “did not come”. If it lasts several days, pick the **Last day** as well. For today, the same choices are in the row menu on the **Today** tab.',
+            ],
+          },
+          {
+            title: 'The notes to check are not accusations',
+            items: [
+              '**Same phone:** two people scanned with one phone on the same day. Someone may have left theirs at home and borrowed a colleague’s; ask first.',
+              '**New phone:** the person scanned with a phone they had not used before. If they changed phones, there is nothing to do.',
+              '**Unclear location:** the phone could not say for certain that it was at the door. It appears only while **Also record scans when the position is unclear** is on.',
+            ],
+          },
+          {
+            title: 'The weekly e-mail, the table and printing',
+            paragraphs: [
+              'Every Monday morning last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab.',
+              '**Download table** gives one row per person and day for the week or month you selected: planned hours, check-in, check-out, time worked, minutes late, minutes early and your note. Totals per person are at the bottom. The file opens in Excel and can go to whoever prepares the payroll. **Print** puts the same view on paper.',
+            ],
+          },
+          {
+            title: 'If you change the hours',
+            paragraphs: [
+              'A change to the working hours applies from that day on. Past weeks are still counted with the hours that were valid then; otherwise a change made today would turn someone who was on time last month into a late arrival.',
+            ],
+          },
+        ],
+        checklist: [
+          'Nothing is waiting in the list to check.',
+          'Days off and sick days are marked.',
+          'The table was downloaded before the month was closed.',
+          'Corrected times were discussed with the person.',
+        ],
+        faq: [
+          {
+            q: 'Who can see the staff records?',
+            a: 'The account owner and team members with the manager role, for the businesses they can access. Team members with the staff or viewer role cannot open the page. On their own phone, your employees see only their own week.',
+          },
+          {
+            q: 'Does the report work out overtime pay?',
+            a: 'No. The report shows time worked next to time planned; pay, overtime and payroll are up to you or your accountant.',
+          },
+          {
+            q: 'Should I delete someone who has left?',
+            a: 'Choose **No longer works here** instead: the person can no longer scan and the past records stay. Deleting removes every record of that person too; as employment claims can come up years later, keeping the records is safer.',
+          },
+          {
+            q: 'Can I stop scanning for a while?',
+            a: 'Yes. **Stop scanning** at the end of the **Settings** tab stops new records and keeps the past ones. You start it again in the same place.',
+          },
+          {
+            q: 'What happens to my records if staff hours turns off?',
+            a: 'They are not deleted. While the module is off no new records are taken, but you can keep downloading the table. When a paid membership starts, it carries on where it left off.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 100, 'staff-hours-for-staff', {
+    tr: {
+      title: 'Personel için: kapı kodunu okutmak ve konum izni',
+      excerpt:
+        'İlk okutma, iPhone ve Android’de konum izni, yaklaşık konum sorunu, yeni telefon, unutulan çıkış ve kayıtlarınızı kimin gördüğü: çalışanlar için rehber.',
+      tags: ['personel', 'giriş çıkış', 'konum izni', 'kesin konum', 'iphone', 'android', 'personel numarası', 'yeni telefon'],
+      body: {
+        lead: 'İş yerinizde giriş ve çıkış kapıdaki QR kodla kaydediliyorsa bu rehber sizin için. Uygulama indirmeniz ya da hesap açmanız gerekmez; telefonunuzun kamerası ve yöneticinizin verdiği personel numarası yeter.',
+        keyInsight:
+          'Gelince kodu okutup **Giriş yap**’a, giderken yeniden okutup **Çıkış yap**’a dokunun. Telefonunuz konumunuzu sorarsa izin verin: kapıda olduğunuz böyle anlaşılır.',
+        sections: [
+          {
+            title: 'İlk okutma',
+            ordered: true,
+            items: [
+              'Telefonunuzun kamerasını kapıdaki koda tutun ve çıkan bağlantıya dokunun. Kapıda NFC etiketi varsa telefonunuzu etikete yaklaştırmanız da olur.',
+              'Personel numaranızı yazıp **Devam et**’e dokunun. Telefonunuz sizi hatırlar, numarayı bir daha sormaz.',
+              '**Giriş yap**’a dokunun. Telefonunuz konumunuza erişmek için izin isterse **İzin ver**’i seçin.',
+              '**Girişiniz kaydedildi** yazısını görünce sayfayı kapatabilirsiniz. Çıkarken kodu yeniden okutup **Çıkış yap**’a dokunun.',
+            ],
+          },
+          {
+            title: 'Konum izni: iPhone',
+            ordered: true,
+            items: [
+              '**Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri**’ni açın ve Konum Servisleri’nin açık olduğuna bakın.',
+              'Aynı listede **Safari Web Siteleri**’ne dokunun ve **Uygulamayı Kullanırken**’i seçin. Kod başka bir tarayıcıda açılıyorsa onun adına dokunun.',
+              '**Kesin Konum**’u açın.',
+              'Kapıya dönüp kodu yeniden okutun.',
+            ],
+          },
+          {
+            title: 'Konum izni: Android',
+            ordered: true,
+            items: [
+              'Sayfa açıkken adres çubuğundaki simgeye dokunun, **İzinler → Konum**’u açıp izin verin.',
+              'Olmazsa telefonun **Ayarlar → Konum → Uygulama konum izinleri** bölümünde **Chrome**’u (ya da kullandığınız tarayıcıyı) açın ve uygulamayı kullanırken izin verin.',
+              'Aynı ekranda **Kesin konumu kullan**’ı açın.',
+              'Kapıya dönüp kodu yeniden okutun. Menü adları telefonun markasına göre biraz değişebilir.',
+            ],
+          },
+          {
+            title: 'Yaklaşık konum neden yetmez?',
+            paragraphs: [
+              'İzin yalnız yaklaşık konum içinse telefon yerinizi birkaç kilometrelik bir alan olarak söyler. Bu, kapıda olduğunuzu göstermez ve sayfa **Telefonunuz yalnız yaklaşık konum veriyor** der. Yukarıdaki kesin konum adımı bunu çözer.',
+              'Kapıda olduğunuz hâlde uzakta görünüyorsanız dışarıya, gökyüzünü gören bir yere çıkıp birkaç saniye bekleyin, Wi-Fi’yi açık tutun ve tekrar deneyin.',
+            ],
+          },
+          {
+            title: 'Yeni telefon ya da ortak telefon',
+            paragraphs: [
+              'Yeni telefonunuzla kodu okutup aynı personel numarasını bir kez yazın. Numaranızı unuttuysanız yöneticinize sorun. Tarayıcının verilerini silerseniz ya da gizli sekme kullanırsanız numara yeniden sorulur.',
+              'Telefon başka birini gösteriyorsa **Ben … değilim** bağlantısına dokunup kendi numaranızı yazın. Telefonunuzu birine vereceksiniz ya da işten ayrıldıysanız **Bu telefonda beni unut**’a dokunun.',
+            ],
+          },
+          {
+            title: 'Çıkışı okutmayı unuttuysanız',
+            paragraphs: [
+              'Yöneticinize kaçta çıktığınızı söyleyin; saati panelden ekler. Sonraki okutmada sayfa son girişinizi gösterip ne yaptığınızı sorarsa, işe yeni geldiyseniz **Yeni giriş yapıyorum**’a dokunun. Eve gittikten sonra okutmaya çalışmayın: kapıdan uzakta kayıt yapılmaz.',
+            ],
+          },
+        ],
+        checklist: [
+          'Personel numaranızı biliyorsunuz.',
+          'Tarayıcınızın konum izni ve kesin konum açık.',
+          'Hem gelirken hem çıkarken okutuyorsunuz.',
+          'Unuttuğunuz bir okutmayı aynı gün yöneticinize söylüyorsunuz.',
+        ],
+        faq: [
+          {
+            q: 'Kayıtlarımı kimler görür?',
+            a: 'İşletme sahibi ile yöneticileriniz görür. İş arkadaşlarınız görmez. Siz de kodu okuttuğunuz sayfada kendi haftanızı görürsünüz. Kayıtları iş yeriniz tutar, Buaze bu iş için yazılımı sağlar; ayrıntılar sayfadaki **Aydınlatma metni** bağlantısındadır.',
+          },
+          {
+            q: 'Konumum gün boyu izleniyor mu?',
+            a: 'Hayır. Konumunuz yalnız **Giriş yap** ya da **Çıkış yap**’a dokununca bir kez okunur ve saklanmaz; yalnız kapıya kaç metre uzakta olduğunuz yazılır.',
+          },
+          {
+            q: 'Konum izni vermek istemiyorum, ne yapabilirim?',
+            a: 'Yöneticinizle konuşun. Saatinizi panelden elle ekleyebilir; kapıda tablet varsa numaranızı orada yazarak da giriş yapabilirsiniz.',
+          },
+          {
+            q: 'Molada da okutmam gerekir mi?',
+            a: 'Bunu iş yeriniz belirler. Molaya çıkarken ve dönerken okutursanız dışarıda geçen süre çalışma sürenize eklenmez.',
+          },
+          {
+            q: 'Yazılan saat yanlışsa ne olur?',
+            a: 'Yöneticinize söyleyin; giriş ve çıkış saatini düzeltebilir. Düzeltilen saat kendi sayfanızda da görünür. Saat telefonunuzdan değil Buaze’nin sunucusundan alınır, telefonunuzun saati yanlış olsa bile kayıt doğru yazılır.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'For staff: scanning the door code, location access',
+      excerpt:
+        'Your first scan, location access on iPhone and Android, approximate location, a new phone, a forgotten check-out and who sees your records: a guide for staff.',
+      tags: ['staff', 'check in', 'location access', 'precise location', 'iphone', 'android', 'staff number', 'new phone'],
+      body: {
+        lead: 'If your workplace records arrivals and departures with the QR code at the door, this guide is for you. There is no app to install and no account to open; your phone camera and the staff number your manager gives you are enough.',
+        keyInsight:
+          'Scan the code when you arrive and tap **Check in**; scan it again when you leave and tap **Check out**. If your phone asks for your location, allow it: that is how it shows that you are at the door.',
+        sections: [
+          {
+            title: 'Your first scan',
+            ordered: true,
+            items: [
+              'Point your phone camera at the code at the door and tap the link that appears. If there is an NFC tag at the door, you can hold your phone to the tag instead.',
+              'Type your staff number and tap **Continue**. Your phone remembers you and will not ask again.',
+              'Tap **Check in**. If your phone asks for access to your location, choose **Allow**.',
+              'Once you see **You are checked in**, you can close the page. When you leave, scan the code again and tap **Check out**.',
+            ],
+          },
+          {
+            title: 'Location access: iPhone',
+            ordered: true,
+            items: [
+              'Open **Settings → Privacy & Security → Location Services** and make sure Location Services is on.',
+              'In the same list, tap **Safari Websites** and choose **While Using the App**. If the code opens in another browser, tap that browser’s name.',
+              'Turn on **Precise Location**.',
+              'Go back to the door and scan the code again.',
+            ],
+          },
+          {
+            title: 'Location access: Android',
+            ordered: true,
+            items: [
+              'With the page open, tap the icon in the address bar, open **Permissions → Location** and allow it.',
+              'If that does not help, open **Settings → Location → App location permissions** on the phone, choose **Chrome** (or the browser you use) and allow it while using the app.',
+              'On the same screen, turn on **Use precise location**.',
+              'Go back to the door and scan the code again. Menu names can differ slightly from phone to phone.',
+            ],
+          },
+          {
+            title: 'Why is an approximate location not enough?',
+            paragraphs: [
+              'If you allow only an approximate location, the phone describes where you are as an area a few kilometres wide. That does not show that you are at the door, and the page says **Your phone gives only an approximate location**. The precise location step above solves it.',
+              'If you are at the door but seem to be far away, step outside where the phone can see the sky, wait a few seconds, keep Wi-Fi on and try again.',
+            ],
+          },
+          {
+            title: 'A new phone or a shared phone',
+            paragraphs: [
+              'Scan the code with your new phone and type the same staff number once. If you have forgotten it, ask your manager. If you clear your browser’s data or use a private tab, the number is asked for again.',
+              'If the phone shows someone else, tap the **I am not …** link and type your own number. If you are giving your phone away or have left the job, tap **Forget me on this phone**.',
+            ],
+          },
+          {
+            title: 'If you forgot to check out',
+            paragraphs: [
+              'Tell your manager when you left; they add the time in the panel. If the page shows your last check-in at the next scan and asks what you are doing, tap **I am arriving** when you have just come to work. Do not try to scan from home: nothing is recorded away from the door.',
+            ],
+          },
+        ],
+        checklist: [
+          'You know your staff number.',
+          'Location access and precise location are on for your browser.',
+          'You scan both when you arrive and when you leave.',
+          'You tell your manager about a missed scan the same day.',
+        ],
+        faq: [
+          {
+            q: 'Who sees my records?',
+            a: 'The business owner and your managers. Your colleagues do not. You see your own week on the page where you scan the code. Your workplace keeps the records and Buaze provides the software for it; the details are behind the **Privacy notice** link on the page.',
+          },
+          {
+            q: 'Is my location tracked during the day?',
+            a: 'No. Your location is read once, only when you tap **Check in** or **Check out**, and it is not stored; only how many metres you are from the door is noted.',
+          },
+          {
+            q: 'I do not want to give location access; what can I do?',
+            a: 'Talk to your manager. They can add your times by hand in the panel, and if there is a tablet at the door you can check in there by typing your number.',
+          },
+          {
+            q: 'Do I have to scan for breaks too?',
+            a: 'Your workplace decides that. If you scan when you go on a break and when you come back, the time outside is not added to your hours.',
+          },
+          {
+            q: 'What if the time shown is wrong?',
+            a: 'Tell your manager; they can correct your check-in and check-out times, and the corrected time appears on your own page too. The time comes from Buaze’s server, not from your phone, so it is right even if your phone’s clock is wrong.',
           },
         ],
       },

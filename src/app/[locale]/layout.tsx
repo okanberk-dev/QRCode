@@ -210,6 +210,7 @@ export default async function LocaleLayout({
               'Online itibar yönetimi',
               'QR menü',
               'Dijital sadakat kartı',
+              'QR kodlu personel mesai takibi',
               'Müşteri memnuniyeti anketi',
             ]
           : [
@@ -218,6 +219,7 @@ export default async function LocaleLayout({
               'Online reputation management',
               'QR code menus',
               'Digital loyalty cards',
+              'Staff time tracking with QR codes',
               'Customer satisfaction surveys',
             ],
     },

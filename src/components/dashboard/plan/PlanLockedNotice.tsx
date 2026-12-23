@@ -153,7 +153,7 @@ function noticeCopy(
       return {
         title,
         body: tr
-          ? `${label} ücretli her üyelikte dahildir. Herhangi bir modül eklediğinizde bütün işletmelerinizde açılır.`
+          ? `${label} ücretli her üyeliğe dahildir. Herhangi bir modül eklediğinizde bütün işletmelerinizde açılır.`
           : `${label} ${plural ? 'come' : 'comes'} with every paid membership. Add any module and ${
               plural ? 'they turn' : 'it turns'
             } on for all your businesses.`,

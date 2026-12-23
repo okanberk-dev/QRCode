@@ -1,8 +1,8 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import { sheetStyle } from '@/components/panel/print/usePrintHost';
 import {
-  A4,
   PRINT_KIT_FORMATS,
   kitSheets,
   sheetMargins,
@@ -284,18 +284,7 @@ export function KitPrintout({ format, cards }: { format: PrintKitFormat; cards: 
 function KitSheet({ format, cards, last }: { format: PrintKitFormat; cards: KitCardData[]; last: boolean }) {
   const spec = PRINT_KIT_FORMATS[format];
   const margin = sheetMargins(format);
-  const sheet: CSSProperties = {
-    width: `${A4.w}mm`,
-    // A hair under A4, and no break after the last sheet: rounding at 297 mm
-    // with a 0 margin can spill a blank extra page.
-    height: `${A4.h - 0.5}mm`,
-    boxSizing: 'border-box',
-    background: '#FFFFFF',
-    position: 'relative',
-    breakInside: 'avoid',
-    breakAfter: last ? 'auto' : 'page',
-    overflow: 'hidden',
-  };
+  const sheet = sheetStyle(last);
 
   if (format === 'table_tent') {
     return (

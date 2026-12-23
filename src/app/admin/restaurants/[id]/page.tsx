@@ -1029,7 +1029,7 @@ export default function RestaurantDetailPage() {
             icon={<Clock size={17} strokeWidth={2.2} />}
             eyebrow="Personel"
             title="Mesai takibi"
-            description="Ücretli her üyelikte dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz, panel sayfası salt okunur olur. Kayıtlar silinmez."
+            description="Ücretli her üyeliğe dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz, panel sayfası salt okunur olur. Kayıtlar silinmez."
             checked={attendanceEnabled}
             loading={featureSaving === 'attendanceEnabled'}
             onChange={(next) => saveFeatureSetting({ attendanceEnabled: next })}

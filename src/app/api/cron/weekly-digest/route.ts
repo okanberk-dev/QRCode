@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withCronGuard } from '@/lib/cron-guard';
+import { runAttendanceWeekly } from '@/lib/attendance-weekly';
 import { runWeeklyDigest, sendWeeklyDigestOpsSummary } from '@/lib/weekly-digest-runner';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,11 @@ export const dynamic = 'force-dynamic';
 // checklist (CLAUDE.md §38.11) and prevents a future edge-runtime drift.
 export const runtime = 'nodejs';
 export const maxDuration = 300;
+
+// No staff hours mail is started after this point. `?only=attendance` sends
+// what was left over or failed without repeating the digest: each business
+// gets one staff hours mail per week, however often it runs.
+const MAIL_BUDGET_MS = 240_000;
 
 /**
  * Weekly digest cron — Pazartesi 09:00 UTC.
@@ -21,6 +27,9 @@ export const maxDuration = 300;
  * JSON wrap yapar. CLAUDE.md §21.13: cron logic'i lib'a, route handler
  * thin (Next.js `route.ts` non-HTTP export'lara izin vermez).
  *
+ * The same run then sends "Haftalık mesai raporu" (src/lib/attendance-weekly.ts)
+ * to businesses that use staff hours. Neither mail stops the other.
+ *
  * Security: `Authorization: Bearer ${CRON_SECRET}` zorunlu.
  */
 async function handleCron(req: NextRequest) {
@@ -30,6 +39,19 @@ async function handleCron(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const startedAt = Date.now();
+  const sendAttendance = () =>
+    runAttendanceWeekly({ deadline: startedAt + MAIL_BUDGET_MS }).catch((error: unknown) => {
+      console.error('[attendance-weekly] run failed', error);
+      return null;
+    });
+
+  if (req.nextUrl.searchParams.get('only') === 'attendance') {
+    const attendance = await sendAttendance();
+    return NextResponse.json({ ok: attendance !== null, attendance }, { status: attendance ? 200 : 500 });
+  }
+
+  let digest: Record<string, unknown> | null = null;
   try {
     const result = await runWeeklyDigest();
     // Ops summary from the same run (real per-restaurant delivery status).
@@ -38,8 +60,7 @@ async function handleCron(req: NextRequest) {
     const summaryMailSent = await sendWeeklyDigestOpsSummary(result);
     // recipient detaylarını cron response'unda göstermeyelim (Vercel logs
     // KVKK riski + log payload size). Sadece counts.
-    return NextResponse.json({
-      ok: true,
+    digest = {
       sent: result.sent,
       skipped: result.skipped,
       optedOut: result.optedOut,
@@ -48,11 +69,16 @@ async function handleCron(req: NextRequest) {
       recipientCount: result.recipients.length,
       summaryMailSent,
       durationMs: result.durationMs,
-    });
+    };
   } catch (error) {
     console.error('[WEEKLY_DIGEST]', error);
-    return NextResponse.json({ error: 'Digest failed' }, { status: 500 });
   }
+
+  const attendance = await sendAttendance();
+  if (!digest || !attendance) {
+    return NextResponse.json({ error: digest ? 'Attendance mail failed' : 'Digest failed', ...digest, attendance }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, ...digest, attendance });
 }
 
 export const GET = withCronGuard('/api/cron/weekly-digest', handleCron);

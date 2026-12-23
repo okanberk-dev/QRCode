@@ -5,7 +5,8 @@
  * whole topic from either side.
  *
  * Help articles share one slug in both languages; posts have one slug per
- * language. A post that is not published is left out by the component.
+ * language. A post that is not published is left out by the component, and a
+ * subject without posts lists its help articles only.
  * `tests/related-guides.test.ts` checks that every address exists.
  */
 export interface GuideSet {
@@ -53,6 +54,11 @@ export const FEATURE_GUIDES: Record<string, GuideSet> = {
   loyalty: {
     posts: { tr: ['dijital-sadakat-karti-nasil-kurulur'], en: ['digital-loyalty-card-guide'] },
     help: ['loyalty-card-setup'],
+  },
+  attendance: {
+    // No post covers staff hours yet; an unrelated one would not help the reader.
+    posts: { tr: [], en: [] },
+    help: ['staff-hours-setup', 'staff-hours-report', 'staff-hours-for-staff'],
   },
   surveys: {
     posts: { tr: ['musteri-memnuniyeti-anketi-nasil-hazirlanir'], en: ['customer-satisfaction-survey-questions'] },

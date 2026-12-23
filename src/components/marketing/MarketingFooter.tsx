@@ -94,6 +94,7 @@ export default async function MarketingFooter({ locale, newsletter = true }: Mar
         { label: isTr ? 'QR Menü' : 'QR Menu', href: `${base}/features/menu` },
         { label: isTr ? 'Anketler' : 'Surveys', href: `${base}/features/surveys` },
         { label: isTr ? 'Sadakat kartı' : 'Loyalty card', href: `${base}/features/loyalty` },
+        { label: isTr ? 'Mesai takibi' : 'Staff hours', href: `${base}/features/attendance` },
         { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: `${base}/features/audit-center` },
         { label: isTr ? 'Analitik ve raporlar' : 'Analytics and reports', href: `${base}/features/analytics-reports` },
         { label: isTr ? 'Çok şubeli işletmeler' : 'Multi-location', href: `${base}/features/multi-location` },

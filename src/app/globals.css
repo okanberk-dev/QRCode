@@ -1209,6 +1209,26 @@ select.bz-input option:checked {
 .prose-legal li + li {
   margin-top: 6px;
 }
+/* Tables of the legal texts (render.tsx); the marketing site styles the cells itself. */
+.legal-table {
+  overflow-x: auto;
+}
+.prose-legal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.prose-legal :is(th, td) {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid #ebebeb;
+  text-align: left;
+  vertical-align: top;
+}
+.prose-legal th {
+  border-bottom-color: #111110;
+  font-weight: 600;
+}
 @media (min-width: 640px) {
   .prose-legal {
     font-size: 15px;

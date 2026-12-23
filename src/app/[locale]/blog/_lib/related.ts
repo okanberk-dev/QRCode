@@ -8,6 +8,7 @@ const FIGURE_FEATURE: Record<BlogFigureKey, FeatureId> = {
   'google-profile': 'google-reviews',
   'platform-links': 'platform-links',
   'loyalty-card': 'loyalty',
+  'staff-hours': 'attendance',
   'qr-menu': 'menu',
   'menu-analytics': 'menu',
   survey: 'surveys',

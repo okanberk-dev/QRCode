@@ -20,6 +20,7 @@ const TEMPLATES = [
   { key: 'verify-email', label: 'E-posta onayı', desc: 'Davet sonrası zorunlu e-posta doğrulaması' },
   { key: 'roi-customer-report', label: 'ROI raporu (müşteri)', desc: 'Tahmini zaman tasarrufu + özet + PDF' },
   { key: 'roi-admin-notification', label: 'ROI talebi (yönetici)', desc: 'Satış ekibine ROI hesabı bildirimi' },
+  { key: 'attendance-weekly', label: 'Haftalık mesai raporu', desc: 'Geçen haftanın geç kalanları, çıkış okutmayanlar ve ekibin saatleri' },
 ] as const;
 
 // /api/admin/dev/send-test answers with machine codes; the page used to print
@@ -75,7 +76,7 @@ export default function MailPreviewIndex() {
       <PageHeader
         eyebrow="MAIL ÖNİZLEME"
         title="Mail önizleme"
-        description="13 e-posta şablonu örnek verilerle oluşturulur. Yeni sekmede görüntüle ya da kendi e-posta adresine test gönder."
+        description={`${TEMPLATES.length} e-posta şablonu örnek verilerle oluşturulur. Yeni sekmede görüntüle ya da kendi e-posta adresine test gönder.`}
         actions={
           <div className="inline-flex rounded-[20px] border border-pn-line bg-pn-canvas p-1 text-[13px] font-medium">
             {(['tr', 'en'] as const).map((opt) => (

@@ -45,7 +45,7 @@ const TR = {
   scanLead: 'Giriş ve çıkış yalnız kapıdaki kodla kaydedilir. Telefonunuzun kamerasını koda tutun.',
   oldTitle: 'Bu kod değişti',
   oldLead: 'Kapıdaki güncel QR kodu okutun. Kapıda eski kod asılıysa yöneticinize haber verin.',
-  screenTitle: 'Kod artık kapıdaki ekranda',
+  screenTitle: 'Kod artık kapıdaki tablette',
   screenLead: 'Kapıdaki tablette görünen QR kodu okutun.',
   expiredTitle: 'Kodun süresi doldu',
   expiredLead: 'Kapıdaki kodu yeniden okutun.',
@@ -121,7 +121,7 @@ const TR = {
   screenDoneOut: (name: string) => `Güle güle ${name}`,
   screenFull: 'Tam ekran',
   screenOldTitle: 'Bu bağlantı değişti',
-  screenOldLead: 'Buaze panelinde Mesai takibi sayfasını açın, Ayarlar sekmesindeki yeni kapı ekranı bağlantısını bu tablette açın.',
+  screenOldLead: 'Buaze panelinde Mesai takibi sayfasını açın, Ayarlar sekmesindeki yeni tablet bağlantısını bu tablette açın.',
 };
 
 export type DoorCopy = typeof TR;
@@ -169,7 +169,7 @@ const EN: DoorCopy = {
   scanLead: 'You check in and out only with the code at the door. Point your phone camera at it.',
   oldTitle: 'This code has changed',
   oldLead: 'Scan the current QR code at the door. If the old one is still hanging there, tell your manager.',
-  screenTitle: 'The code is now on the door screen',
+  screenTitle: 'The code is now on the tablet',
   screenLead: 'Scan the QR code shown on the tablet at the door.',
   expiredTitle: 'This code has expired',
   expiredLead: 'Scan the code at the door again.',
@@ -209,16 +209,16 @@ const EN: DoorCopy = {
   managerTitle: 'The code works',
   managerLead: 'Your staff see this page when they scan the code. Only you see this note.',
   managerLeadNoPlace: 'Now save where the door is: a photo of the code will be worth nothing from afar.',
-  managerPlace: 'Save the place of the door',
-  managerPlaceAgain: 'Save the place of the door again',
+  managerPlace: 'Save the location of the door',
+  managerPlaceAgain: 'Save the location of the door again',
   managerPanel: 'Open in the panel',
 
-  placeHtmlTitle: (business) => `Place of the door | ${business}`,
+  placeHtmlTitle: (business) => `Location of the door | ${business}`,
   placeTitle: 'Save where the door is',
-  placeLead: 'Stand in front of the code you put up and tap the button. Staff can check in and out only near this place.',
-  placeSave: 'Save this place',
+  placeLead: 'Stand in front of the code you put up and tap the button. Staff can check in and out only near this spot.',
+  placeSave: 'Save the location',
   placeSaving: 'Reading the location…',
-  placeDoneTitle: 'The place of the door is saved',
+  placeDoneTitle: 'The location of the door is saved',
   placeDoneLead: (accuracy) => `Your phone read it within ${accuracy}. A code scanned from afar no longer records anything.`,
   placeTry: 'You can scan the code now to try it.',
   placeRough: (accuracy) => `The location is not precise yet (off by ${accuracy}). Step outside the door, wait a few seconds and tap again.`,
@@ -242,7 +242,7 @@ const EN: DoorCopy = {
   screenDoneOut: (name) => `Goodbye ${name}`,
   screenFull: 'Full screen',
   screenOldTitle: 'This link has changed',
-  screenOldLead: 'Open Staff hours in the Buaze panel and open the new door screen link from the Settings tab on this tablet.',
+  screenOldLead: 'Open Staff hours in the Buaze panel and open the new tablet link from the Settings tab on this tablet.',
 };
 
 export function doorCopy(locale: DoorLocale): DoorCopy {

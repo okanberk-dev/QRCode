@@ -23,6 +23,7 @@ Hizmetin temel işleyişi için şarttır; reddedilemez. Örnekler:
 - Oturum tanımlayıcısı ('user_token', 'admin_token') — giriş yaptığınızda hesabınızı tutan çerez.
 - CSRF koruma çerezi — formların güvenliği için.
 - Çerez tercih kaydı — onayınızın hatırlanması için.
+- Personel telefonu ('bzm_' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.
 
 Hukuki dayanak: KVKK m. 5/2-(c) sözleşmenin ifası ve m. 5/2-(f) meşru menfaat.
 
@@ -64,6 +65,7 @@ Bu hizmetlerin gizlilik politikalarına ilgili sağlayıcının web sitesinden u
 
 - Oturum çerezleri: tarayıcı kapatıldığında silinir.
 - Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).
+- Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.
 - reCAPTCHA çerezleri: Google politikalarına göre değişir (genellikle 6 ay).
 
 ## 5. Çerez tercihlerinizi nasıl yönetirsiniz?
@@ -100,6 +102,7 @@ Required for the basic operation of the service; cannot be refused. Examples:
 - Session identifiers ('user_token', 'admin_token') — keep you signed in.
 - CSRF protection cookies — secure form submissions.
 - Cookie preference record — remembers your consent.
+- Staff phone ('bzm_' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.
 
 Legal basis: KVKK Art. 5/2-(c) performance of the contract and Art. 5/2-(f) legitimate interests.
 
@@ -141,6 +144,7 @@ You can access the privacy policies of these providers from their websites.
 
 - Session cookies: deleted when the browser closes.
 - Persistent cookies: up to 12 months (may be shorter depending on usage).
+- Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.
 - reCAPTCHA cookies: subject to Google's policies (usually 6 months).
 
 ## 5. How to manage your preferences

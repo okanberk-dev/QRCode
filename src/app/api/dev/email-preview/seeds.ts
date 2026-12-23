@@ -20,6 +20,7 @@ import type { ContactAdminParams } from '@/lib/email/templates/contact-admin';
 import type { VerifyEmailParams } from '@/lib/email/templates/verify-email';
 import type { RoiCustomerReportParams } from '@/lib/email/templates/roi-customer-report';
 import type { RoiAdminNotificationParams } from '@/lib/email/templates/roi-admin-notification';
+import type { AttendanceWeeklyParams } from '@/lib/email/templates/attendance-weekly';
 import { computeRoi, normalizeRoiInputs } from '@/lib/roi/roi-model';
 import { buildRoiTemplateInsight } from '@/lib/roi/generate-insight';
 
@@ -39,6 +40,7 @@ export const PREVIEW_TEMPLATES = [
   'verify-email',
   'roi-customer-report',
   'roi-admin-notification',
+  'attendance-weekly',
 ] as const;
 
 export type PreviewTemplate = (typeof PREVIEW_TEMPLATES)[number];
@@ -281,6 +283,46 @@ export const SEEDS = {
       aiSource: 'template',
       panelUrl: `${APP_URL}/admin/customers`,
       ip: '88.247.123.42',
+    };
+  },
+  'attendance-weekly': (): AttendanceWeeklyParams => {
+    const page = `${APP_URL}/tr/dashboard/attendance?restaurantId=ornek`;
+    const person = (name: string, workedDays: number, minutes: number, lateCount = 0, absentCount = 0, leaveCount = 0, missingOutCount = 0) => ({
+      name,
+      workedDays,
+      minutes,
+      lateCount,
+      absentCount,
+      leaveCount,
+      missingOutCount,
+    });
+    return {
+      restaurantName: 'Örnek Kafe',
+      from: '2026-12-14',
+      to: '2026-12-20',
+      graceMinutes: 5,
+      lateCount: 7,
+      lateMinutes: 124,
+      minutes: 13_330,
+      workedDays: 26,
+      late: [
+        { name: 'Mehmet Örnek', count: 4, minutes: 81 },
+        { name: 'Can Örnek', count: 2, minutes: 31 },
+        { name: 'Ayşe Örnek', count: 1, minutes: 12 },
+      ],
+      missingOut: [
+        { name: 'Elif Örnek', days: ['2026-12-19'] },
+        { name: 'Can Örnek', days: ['2026-12-15', '2026-12-18'] },
+      ],
+      people: [
+        person('Ayşe Örnek', 6, 3210, 1),
+        person('Can Örnek', 6, 2130, 2, 0, 0, 2),
+        person('Deniz Örnek', 3, 1615, 0, 0, 3),
+        person('Elif Örnek', 5, 2145, 0, 1, 0, 1),
+        person('Mehmet Örnek', 6, 4230, 4),
+      ],
+      reportUrl: `${page}&tab=report&period=week&day=2026-12-14`,
+      settingsUrl: `${page}&tab=settings`,
     };
   },
 } satisfies Record<PreviewTemplate, () => unknown>;

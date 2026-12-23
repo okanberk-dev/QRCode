@@ -10,6 +10,7 @@
  * Only what the product really records is listed here: a change to
  * src/lib/attendance-server.ts that stores something new changes this text too.
  */
+import { HOSTING } from '../subprocessors';
 
 export const MESAI_AYDINLATMA_TR = {
   title: 'Personel Mesai Takibi Aydınlatma Metni',
@@ -49,7 +50,7 @@ Kayıtlar, kapıdaki QR kodu telefonunuzla okuttuğunuzda ya da telefonunuzu kap
 
 ## 5. Aktarım
 
-- Kayıtlar, yazılım hizmeti için veri işleyen sıfatıyla Buaze'ye ve Buaze'nin altyapı sağlayıcılarına aktarılır. Altyapı sağlayıcıları: {{SUBPROCESSOR_TRANSFER_LIST}}. Yurt dışına aktarım KVKK m. 9'daki güvencelere uygun yapılır.
+- Kayıtlar, yazılım hizmeti için veri işleyen sıfatıyla Buaze'ye aktarılır. Buaze'nin kullandığı sunucuda saklanır: ${HOSTING.provider}, ${HOSTING.region.tr}. İşletmenin haftalık mesai raporu, e-posta hizmeti sağlayıcısı Resend (ABD) üzerinden gönderilir. Kayıtlar yapay zekâ hizmetlerine gönderilmez. Yurt dışına aktarım KVKK m. 9'daki güvencelere uygun yapılır.
 - İşletme, kayıtları muhasebe ve bordro hizmeti aldığı kişilerle, kanunen yetkili kurumlarla ve iş uyuşmazlığında yargı mercileriyle paylaşabilir.
 - Kayıtlarınız başka işletmelerle paylaşılmaz ve satılmaz.
 
@@ -96,7 +97,7 @@ A record is made electronically when you scan the QR code at the door with your 
 
 ## 5. Transfers
 
-- Records are transferred to Buaze as processor and to its infrastructure providers: {{SUBPROCESSOR_TRANSFER_LIST}}. Transfers abroad follow the safeguards of KVKK Art. 9.
+- Records are transferred to Buaze as processor and kept on the server it uses: ${HOSTING.provider}, ${HOSTING.region.en}. The weekly staff hours report of the Business is sent through the e-mail provider Resend (USA). Records are not sent to artificial intelligence services. Transfers abroad follow the safeguards of KVKK Art. 9.
 - The Business may share records with its accounting and payroll providers, with authorities entitled by law and with courts in an employment dispute.
 - Your records are never shared with other businesses or sold.
 

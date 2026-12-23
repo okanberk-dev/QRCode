@@ -7,6 +7,7 @@
 // helper'lar idempotency garantisini sağlar.
 
 import * as Sentry from '@sentry/nextjs';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 export type LifecycleEmailType =
@@ -28,6 +29,9 @@ export type LifecycleEmailType =
   // First-week return reminder (CLAUDE.md §19.5, src/lib/week1-return.ts):
   // once per owner who has not opened the panel since their first day.
   | 'week1_return'
+  // Weekly staff hours: one per business and week (src/lib/attendance-weekly.ts,
+  // claimed with claimOnce before the send).
+  | 'attendance_weekly'
   // Retired 2026-11 (CLAUDE.md §21.39) — nothing sends these any more; the
   // literals stay so older LifecycleEmailLog rows remain filterable in the
   // admin log viewer.
@@ -98,4 +102,39 @@ export async function recordSent(params: RecordSentParams): Promise<void> {
       },
     });
   }
+}
+
+/**
+ * Once per occasion, also when two runs overlap: the log row is written
+ * BEFORE the send and its id names the occasion (business + week), so the
+ * database lets only one run through. After a failed send `releaseClaim`
+ * takes the row back and the next run may try again.
+ */
+export interface OnceKey {
+  type: LifecycleEmailType;
+  restaurantId: string;
+  /** What makes the occasion unique, e.g. the Monday of the week. */
+  occasion: string;
+}
+
+export function onceId(key: OnceKey): string {
+  return `${key.type}:${key.restaurantId}:${key.occasion}`;
+}
+
+/** False when this occasion was already claimed. */
+export async function claimOnce(key: OnceKey, log: { userId?: string | null; metadata?: Prisma.InputJsonObject } = {}): Promise<boolean> {
+  try {
+    await prisma.lifecycleEmailLog.create({
+      data: { id: onceId(key), type: key.type, restaurantId: key.restaurantId, userId: log.userId ?? null, metadata: log.metadata },
+      select: { id: true },
+    });
+    return true;
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') return false;
+    throw err;
+  }
+}
+
+export async function releaseClaim(key: OnceKey): Promise<void> {
+  await prisma.lifecycleEmailLog.deleteMany({ where: { id: onceId(key) } });
 }

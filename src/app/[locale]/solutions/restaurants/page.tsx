@@ -96,6 +96,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           body:
             'Kafe ve restoranlar için uygulamasız damga ya da puan kartı. Müşteri masadaki QR ya da NFC etiketiyle katılır; siz kartını telefonunuzun kamerasıyla okutup damga eklersiniz. Şubelerinizi ana işletmenin kartına bağlarsanız tek kart hepsinde geçerli olur. Kart yalnız ziyaretle dolar, yorumla bağlantısı yoktur.',
         },
+        {
+          title: 'Mutfak ve servisin mesaisi',
+          body:
+            'Personel kapıdaki QR kodu girerken ve çıkarken kendi telefonuyla okutur; geç kalanları ve çalışma sürelerini panelde görürsünüz. Gece yarısını geçen kapanış vardiyası başladığı güne yazılır. Mesai takibi ücretli her üyeliğe dahildir.',
+        },
       ],
     },
     platforms: {
@@ -255,6 +260,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
           title: 'A loyalty card for regulars',
           body:
             'An app-free stamp or points card for cafés and restaurants. Customers join with the QR or an NFC tag on the table; you scan their card with your phone’s camera to add a stamp. Link your branches to the main business’s card and one card works at all of them. The card fills with visits only and is not linked to reviews.',
+        },
+        {
+          title: 'Hours for the kitchen and the floor',
+          body:
+            'Staff scan the QR code at the staff door with their own phone on the way in and out; you see late arrivals and hours worked in the panel. A closing shift past midnight is recorded on the day it began. Staff hours come with every paid membership.',
         },
       ],
     },

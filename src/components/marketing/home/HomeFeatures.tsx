@@ -87,10 +87,10 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
         href: `${b}/features/surveys`,
       },
       {
-        title: tr ? 'Ücretsiz QR oluşturucu' : 'Free QR generator',
-        text: tr ? 'Hesap açmadan statik QR kod; PNG ve A5 PDF.' : 'A static QR code without an account; PNG and A5 PDF.',
-        photo: 'adisyon-kabi',
-        href: `${b}/solutions/qr-generator`,
+        title: tr ? 'Mesai takibi' : 'Staff hours',
+        text: tr ? 'Kapıdaki QR kodla giriş çıkış, geç kalanlar, haftalık rapor.' : 'In and out with the QR code at the door, late arrivals, a weekly report.',
+        photo: 'mesai-telefon',
+        href: `${b}/features/attendance`,
       },
     ],
   };

@@ -138,6 +138,24 @@ export const SITE_IMAGES = {
       en: 'A daily opening checklist with ticked items on a steel counter',
     },
   },
+  'mesai-kapi': {
+    w: 1600,
+    h: 1200,
+    en: true,
+    alt: {
+      tr: 'Kafenin personel kapısının yanında, duvarda asılı “Girerken ve çıkarken okutun” yazan QR kodlu afiş',
+      en: 'A “Scan on your way in and out” QR poster on the wall beside the staff door of a café',
+    },
+  },
+  'mesai-telefon': {
+    w: 1600,
+    h: 1200,
+    en: true,
+    alt: {
+      tr: 'Personelin haftalık giriş çıkış saatlerini gösteren mesai sayfası açık bir telefon',
+      en: 'A phone showing a staff member’s time card with the arrival and leaving times of the week',
+    },
+  },
   'subeler-maket': {
     w: 1600,
     h: 1200,
@@ -317,6 +335,7 @@ export const FEATURE_IMAGE: Record<string, SiteImageName> = {
   menu: 'qr-menu',
   loyalty: 'sadakat-karti',
   surveys: 'anket-telefon',
+  attendance: 'mesai-kapi',
   'audit-center': 'denetim-listesi',
   'multi-location': 'subeler-maket',
   integrations: 'cok-platform',

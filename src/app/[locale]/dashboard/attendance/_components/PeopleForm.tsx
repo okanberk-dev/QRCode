@@ -1,0 +1,199 @@
+'use client';
+
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Plus, X } from 'lucide-react';
+import { ATTENDANCE_LIMITS } from '@/lib/attendance';
+import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
+import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
+import { Choices } from './setup-kit';
+import { setupCopy } from './setup-copy';
+import { checkPeople, emptyPeople, emptyRow, listToRows, type PeopleDraft, type PersonRow, type RowIssue } from './setup-text';
+
+/**
+ * Names in rows (Enter goes to the next one, and adds it when it is missing)
+ * or as a pasted list. The caller keeps the draft, so nothing typed is lost
+ * when the form is left and opened again.
+ */
+export function PeopleForm({
+  locale,
+  value,
+  onChange,
+  issues,
+}: {
+  locale: PanelLocale;
+  value: PeopleDraft;
+  onChange: (next: PeopleDraft) => void;
+  /** Rows to correct, by row id; shown after a first try to save. */
+  issues: ReadonlyMap<number, RowIssue>;
+}) {
+  const t = setupCopy(locale).people;
+  const box = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const change = (id: number, patch: Partial<PersonRow>) => onChange({ ...value, rows: value.rows.map((row) => (row.id === id ? { ...row, ...patch } : row)) });
+  const canAdd = value.rows.length < ATTENDANCE_LIMITS.bulkMax;
+
+  const focusName = (index: number) =>
+    // After React has drawn a row that was just added.
+    window.requestAnimationFrame(() => box.current?.querySelectorAll<HTMLInputElement>('[data-field="name"]')[index]?.focus());
+  const add = () => {
+    if (!canAdd) return;
+    onChange({ ...value, rows: [...value.rows, emptyRow()] });
+    focusName(value.rows.length);
+  };
+  const next = (index: number) => (index + 1 < value.rows.length ? focusName(index + 1) : add());
+
+  const listed = value.mode === 'list' ? checkPeople({ ...value, rows: [] }).people.length : 0;
+
+  return (
+    <div ref={box}>
+      <Choices
+        label={t.how}
+        value={value.mode}
+        onChange={(mode) => onChange(mode === 'rows' ? listToRows(value) : { ...value, mode })}
+        options={[
+          { value: 'rows', label: t.asRows },
+          { value: 'list', label: t.asList },
+        ]}
+      />
+
+      {value.mode === 'list' ? (
+        <div className="mt-4">
+          <label htmlFor={listId} className="block text-[14px] leading-[1.5] text-[#525252]">
+            {t.listHint}
+          </label>
+          <textarea
+            id={listId}
+            className="bz-input mt-2 min-h-[200px] w-full"
+            value={value.list}
+            onChange={(event) => onChange({ ...value, list: event.target.value })}
+            placeholder={t.listExample}
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <p role="status" className="mt-2 text-[13px] text-[#737373]">
+            {listed > 0 ? t.listCount(listed) : ''}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div aria-hidden="true" className="mt-4 hidden gap-2 pb-1.5 pr-[52px] text-[13px] text-[#737373] sm:grid sm:grid-cols-[1.3fr_1fr_1fr]">
+            <span>{t.name}</span>
+            <span>{t.titleOptional}</span>
+            <span>{t.phoneOptional}</span>
+          </div>
+          <p className="mt-3 pb-2 text-[13px] text-[#737373] sm:hidden">{t.optional}</p>
+          <ul className="space-y-2">
+            {value.rows.map((row, index) => {
+              const issue = issues.get(row.id) ?? null;
+              const field = (key: 'name' | 'title' | 'phone') => ({
+                value: row[key],
+                onChange: (event: { target: { value: string } }) => change(row.id, { [key]: event.target.value }),
+                onKeyDown: (event: KeyboardEvent) => {
+                  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  next(index);
+                },
+                'aria-label': `${t[key]}, ${t.row(index + 1)}`,
+                'aria-invalid': issue === key || undefined,
+                autoComplete: 'off',
+                className: `bz-input w-full min-w-0 sm:placeholder:text-transparent ${issue === key ? '!border-[#D92D20]' : ''}`,
+              });
+              return (
+                <li key={row.id} className="rounded-[18px] max-sm:bg-pn-canvas max-sm:p-2">
+                  {/* Phones: the name with the remove button, job and phone under them. */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 sm:grid-cols-[1.3fr_1fr_1fr_44px]">
+                    <div className="max-sm:col-span-2">
+                      <input {...field('name')} data-field="name" maxLength={ATTENDANCE_LIMITS.nameMax} placeholder={t.name} autoCapitalize="words" enterKeyHint="next" />
+                    </div>
+                    <input {...field('title')} maxLength={ATTENDANCE_LIMITS.titleMax} placeholder={t.title} enterKeyHint="next" />
+                    <div className="max-sm:col-span-2">
+                      <input {...field('phone')} type="tel" inputMode="tel" maxLength={20} placeholder={t.phone} enterKeyHint="next" />
+                    </div>
+                    <button
+                      type="button"
+                      className="bz-btn-icon-lg max-sm:col-start-3 max-sm:row-start-1"
+                      aria-label={t.removeRow(index + 1)}
+                      disabled={value.rows.length === 1}
+                      style={value.rows.length === 1 ? { visibility: 'hidden' } : undefined}
+                      onClick={() => onChange({ ...value, rows: value.rows.filter((other) => other.id !== row.id) })}
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                  {issue && (
+                    <p role="alert" className="px-2 pt-1.5 text-[13px] text-[#D92D20]">
+                      {t.issues[issue]}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {canAdd && (
+            <button type="button" className="bz-btn mt-2 inline-flex items-center" onClick={add}>
+              <Plus size={16} aria-hidden="true" />
+              {t.addRow}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The form's draft and its save, for the dialog and the setup wizard. */
+export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
+  const t = setupCopy(locale).people;
+  const [draft, setDraft] = useState<PeopleDraft>(emptyPeople);
+  const [tried, setTried] = useState(false);
+  const [refused, setRefused] = useState<ReadonlyMap<number, RowIssue>>(new Map());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const check = checkPeople(draft);
+
+  /** Saves everyone in the form; null when something has to be corrected first. */
+  const submit = async (): Promise<PanelStaff[] | null> => {
+    setTried(true);
+    setError(null);
+    setRefused(new Map());
+    if (check.issues.size > 0) return null;
+    if (check.people.length === 0) {
+      setError(t.nobody);
+      return null;
+    }
+    if (check.tooMany) {
+      setError(t.tooMany);
+      return null;
+    }
+    setBusy(true);
+    try {
+      const { staff } = await attendanceRequest<{ staff: PanelStaff[] }>(restaurantId, 'staff', { method: 'POST', body: { people: check.people } });
+      setDraft(emptyPeople());
+      setTried(false);
+      return staff;
+    } catch (err) {
+      const index = err instanceof AttendanceRequestError && err.code === 'INVALID_PHONE' ? err.data.index : null;
+      const row = typeof index === 'number' ? check.rowIds[index] : undefined;
+      if (row !== undefined) setRefused(new Map([[row, 'phone']]));
+      else setError(attendanceErrorText(err, locale));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const change = (next: PeopleDraft) => {
+    setDraft(next);
+    setError(null);
+    if (refused.size > 0) setRefused(new Map());
+  };
+  return {
+    form: { value: draft, onChange: change, issues: tried ? new Map([...check.issues, ...refused]) : refused },
+    count: check.people.length,
+    /** Something is typed that has not been saved. */
+    dirty: check.people.length > 0 || check.issues.size > 0,
+    busy,
+    error,
+    submit,
+  };
+}

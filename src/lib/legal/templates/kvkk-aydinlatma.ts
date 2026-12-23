@@ -40,6 +40,8 @@ Platformu kullanmanıza bağlı olarak aşağıdaki kişisel veriler işlenebili
 - İşlem güvenliği verisi: IP adresi, tarayıcı / cihaz bilgisi, oturum belirteçleri, zaman damgaları
 - Pazarlama verisi (ayrıca açık rıza ile): iletişim tercihleri, kampanya etkileşim verileri
 
+Bir iş yerinin mesai takibinde tutulan çalışan kayıtlarının veri sorumlusu o iş yeridir; Buaze bu kayıtlarda veri işleyendir. Hangi verilerin işlendiği [Personel Mesai Takibi Aydınlatma Metni](/mesai-aydinlatma) içinde açıklanır.
+
 ## 3. İşleme amaçları
 
 Kişisel verileriniz, KVKK m. 4 ilkelerine uygun olarak aşağıdaki amaçlarla işlenir:
@@ -153,6 +155,8 @@ Depending on your use of the Platform, the following categories may be processed
 - Customer transaction data: visit date, table number, branch / location, rating, review text
 - Operational security data: IP address, browser / device info, session tokens, timestamps
 - Marketing data (subject to separate explicit consent): communication preferences, campaign interactions
+
+For staff records kept with staff hours, the workplace is the data controller and Buaze is its data processor. The data processed is described in the [Staff Hours Privacy Notice](/mesai-aydinlatma).
 
 ## 3. Purposes of processing
 

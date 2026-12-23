@@ -289,6 +289,12 @@ export interface ReportStaff {
   /** Nothing is expected after this day (person archived). */
   endedOn: string | null;
   hours: HoursSource;
+  /**
+   * When they were put on the list. Hours that had already begun by then are
+   * not held against them on their first day: nobody is late for a door code
+   * that was printed an hour ago.
+   */
+  addedAt?: Date;
 }
 
 export interface ReportShift {
@@ -339,6 +345,8 @@ export interface DayCell<S extends ReportShift = ReportShift> {
   leave: LeaveKind | null;
   /** Worked on a day that was not planned. */
   extra: boolean;
+  /** Put on the list that day after the planned hours had begun: nothing was expected yet. */
+  joined: boolean;
   shifts: S[];
 }
 
@@ -388,6 +396,7 @@ function dayCell<S extends ReportShift>(
   leave: LeaveKind | null,
   graceMinutes: number,
   now: Date,
+  joined: boolean,
 ): DayCell<S> {
   const cell: DayCell<S> = {
     day,
@@ -400,11 +409,12 @@ function dayCell<S extends ReportShift>(
     early: 0,
     leave,
     extra: false,
+    joined,
     shifts,
   };
   if (shifts.length === 0) {
     if (leave) cell.state = 'leave';
-    else if (plan) {
+    else if (plan && !joined) {
       if (now.getTime() <= plan.start.getTime() + graceMinutes * MINUTE) cell.state = 'waiting';
       else cell.state = now < plan.end ? 'late' : 'absent';
     }
@@ -426,7 +436,7 @@ function dayCell<S extends ReportShift>(
   }
   if (plan) {
     const late = wholeMinutes(plan.start, cell.firstIn);
-    if (late > graceMinutes) cell.late = late;
+    if (late > graceMinutes && !joined) cell.late = late;
     if (cell.lastOut && now >= plan.end) {
       const early = wholeMinutes(cell.lastOut, plan.end);
       if (early > graceMinutes) cell.early = early;
@@ -454,13 +464,15 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       const key = `${person.id}|${day}`;
       const employed = day >= person.startedOn && (person.endedOn === null || day <= person.endedOn);
       const hours = employed ? hoursOn(day, person.hours, input.business) : null;
+      const plan = hours ? planFrom(midnights.get(day)!, hours) : null;
       return dayCell(
         day,
-        hours ? planFrom(midnights.get(day)!, hours) : null,
+        plan,
         shiftsBy.get(key) ?? [],
         leaveBy.get(key) ?? null,
         input.graceMinutes,
         input.now,
+        day === person.startedOn && plan !== null && person.addedAt !== undefined && plan.start < person.addedAt,
       );
     });
     const totals: StaffTotals = {
@@ -477,7 +489,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
     };
     for (const cell of cells) {
       totals.minutes += cell.minutes;
-      if (cell.plan && cell.day <= today && cell.state !== 'leave') totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
+      if (cell.plan && !cell.joined && cell.day <= today && cell.state !== 'leave') totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
       if (cell.shifts.length > 0) totals.workedDays += 1;
       if (cell.late > 0) {
         totals.lateCount += 1;

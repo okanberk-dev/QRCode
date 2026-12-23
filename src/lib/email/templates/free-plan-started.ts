@@ -53,7 +53,7 @@ const OFF_LINES: readonly { keys: readonly PlanModuleKey[]; tr: string; en: stri
   { keys: ['loyalty'], tr: 'Sadakat kartı', en: 'Loyalty card' },
   {
     keys: ['attendance'],
-    tr: 'Mesai takibi (ücretli her üyelikte dahildir; herhangi bir modül eklediğinizde açılır)',
+    tr: 'Mesai takibi (ücretli her üyeliğe dahildir; herhangi bir modül eklediğinizde açılır)',
     en: 'Staff hours (included in every paid membership; any module you add turns it on)',
   },
   { keys: ['googleReviews'], tr: 'Google yorumlarına panelden yanıt', en: 'Replying to Google reviews from the panel' },

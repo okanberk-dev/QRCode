@@ -6,7 +6,7 @@ import Link from '@/components/navigation/IntentLink';
 import { useIdlePrefetch } from '@/components/navigation/useIdlePrefetch';
 import nextDynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
+import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -112,7 +112,7 @@ interface UserDashboardShellProps {
    */
   paletteRestaurants?: Array<{ id: string; name: string; slug: string; category: string; primaryColor?: string | null }>;
   /** §57 — secondary tools shown in the menu (feature-visibility). */
-  tools?: { surveys: boolean; audits: boolean };
+  tools?: { surveys: boolean; audits: boolean; attendance: boolean };
   children: React.ReactNode;
 }
 
@@ -296,6 +296,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       `${base}/surveys`,
       `${base}/audits`,
       `${base}/loyalty`,
+      `${base}/attendance`,
       `${base}/qr`,
       `${base}/menu`,
       `${base}/restaurants`,
@@ -361,6 +362,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   // §57 — surveys / audits in "Araçlar"; decided from live usage below.
   const showSurveys = tools?.surveys ?? true;
   const showAudits = tools?.audits ?? true;
+  // §68 — colleagues' hours: only for people who may see them.
+  const showAttendance = tools?.attendance ?? true;
 
   // Cmd/Ctrl+K toggles the command palette anywhere in the dashboard.
   // We listen on window since the user may not have a focused input.
@@ -408,6 +411,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       audits: isTr ? 'Denetim Merkezi' : 'Audit Center',
       // CLAUDE.md §60 — stamp / points card for restaurants, cafés, barbers.
       loyalty: isTr ? 'Sadakat kartı' : 'Loyalty card',
+      // CLAUDE.md §68 — staff check in and out at the door.
+      attendance: isTr ? 'Mesai takibi' : 'Staff hours',
       groupSetup: isTr ? 'Yapılandırma' : 'Setup',
       groupInsight: isTr ? 'İçgörü' : 'Insight',
       groupInfo: isTr ? 'Bilgi' : 'Info',
@@ -437,6 +442,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       : []),
     ...(!isClinicMode
       ? [{ href: `/${locale}/dashboard/loyalty`, icon: Gift, label: copy.loyalty }]
+      : []),
+    ...(showAttendance
+      ? [{ href: `/${locale}/dashboard/attendance`, icon: Clock, label: copy.attendance }]
       : []),
     ...(showSurveys
       ? [{ href: `/${locale}/dashboard/surveys`, icon: ClipboardList, label: copy.surveys }]
@@ -892,6 +900,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           { href: `/${locale}/dashboard/customers`, label: copy.customers, keywords: ['müşteri', 'customer', 'crm'] },
           ...(!isClinicMode
             ? [{ href: `/${locale}/dashboard/loyalty`, label: copy.loyalty, keywords: ['sadakat', 'damga', 'puan', 'kart', 'ödül', 'loyalty', 'stamp', 'points', 'reward', 'kasa'] }]
+            : []),
+          ...(showAttendance
+            ? [{ href: `/${locale}/dashboard/attendance`, label: copy.attendance, keywords: ['mesai', 'personel', 'giriş', 'çıkış', 'geç', 'vardiya', 'puantaj', 'staff', 'attendance', 'shift', 'late', 'hours', 'check in'] }]
             : []),
           // Stage 98 — Surveys command palette (CLAUDE.md §42).
           ...(showSurveys

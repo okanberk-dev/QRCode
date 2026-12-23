@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { verifyJwt } from '@/lib/auth';
 import { getStaticHelpArticles } from '@/lib/help-articles';
 import { detectSector } from '@/lib/sector-platforms';
+import { actorFromUserPayload, getTeamMemberRole } from '@/lib/panel-access';
 import { getPanelRestaurants } from '../_lib/panel-data';
 import GuideClient, { type GuideArticle } from './_components/GuideClient';
 
@@ -16,7 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: (await params).locale === 'en' ? 'Guide' : 'Kılavuz' };
 }
 
-/** A clinic has no menu or loyalty card in its panel menu, so the guide does not send it there. */
+/**
+ * A clinic has no menu or loyalty card in its panel menu, and staff hours are
+ * for owners and managers (§68), so the guide does not send anyone there.
+ */
 async function hiddenTasks(restaurantId: string | undefined): Promise<string[]> {
   try {
     const token = (await cookies()).get('user_token')?.value;
@@ -28,7 +32,11 @@ async function hiddenTasks(restaurantId: string | undefined): Promise<string[]> 
       typeof payload.email === 'string' ? payload.email : null,
     );
     const active = restaurants.find((r) => r.id === restaurantId) ?? restaurants[0];
-    return active && detectSector(active.category) === 'clinic' ? ['menu', 'loyalty'] : [];
+    const role = payload.role === 'team_member' ? await getTeamMemberRole(actorFromUserPayload({ userId: payload.userId, role: payload.role, email: payload.email })) : 'owner';
+    return [
+      ...(active && detectSector(active.category) === 'clinic' ? ['menu', 'loyalty'] : []),
+      ...(role === 'owner' || role === 'manager' ? [] : ['attendance']),
+    ];
   } catch {
     return [];
   }

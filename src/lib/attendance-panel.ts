@@ -70,6 +70,8 @@ export interface PanelDay {
   leave: LeaveKind | null;
   /** Worked on a day that was not planned. */
   extra: boolean;
+  /** Put on the list that day, after the planned hours had begun. */
+  joined: boolean;
   shifts: PanelShift[];
   /** Names of people who used the same phone that day. */
   sharedWith: string[];
@@ -143,6 +145,7 @@ function toPanelDay(cell: DayCell<PanelShiftSource>, names: ReadonlyMap<string, 
     early: cell.early,
     leave: cell.leave,
     extra: cell.extra,
+    joined: cell.joined,
     shifts: cell.shifts.map((shift) => ({
       id: shift.id,
       in: clockAt(shift.inAt, timeZone),
