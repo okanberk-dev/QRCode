@@ -5,13 +5,16 @@
 ALTER TABLE "restaurants" ADD COLUMN "attendance_enabled" BOOLEAN NOT NULL DEFAULT true;
 
 -- The free plan does not include it: closed for owners who are on it now
--- (src/lib/plan-modules-catalog.ts MEMBER_MODULES opens it with the first payment).
+-- (src/lib/plan-modules-catalog.ts MEMBERSHIP_MODULES opens it with the first payment).
 UPDATE "restaurants" SET "attendance_enabled" = false
 WHERE "user_id" IN (
   SELECT u."id" FROM "users" u
   WHERE u."plan" IN ('free', 'expired')
     AND NOT EXISTS (
-      SELECT 1 FROM "billing_subscriptions" s WHERE s."user_id" = u."id" AND s."status" IN ('active', 'past_due')
+      SELECT 1 FROM "billing_subscriptions" s
+      WHERE s."user_id" = u."id"
+        -- An 'active' row without a package is what an admin leaves behind by setting an owner to the free plan.
+        AND (s."status" = 'past_due' OR (s."status" = 'active' AND s."subscription_plan_id" IS NOT NULL))
     )
 );
 
@@ -20,11 +23,25 @@ INSERT INTO "module_addons" ("key", "price_try", "price_usd", "is_active", "sort
 VALUES ('attendance', NULL, NULL, FALSE, 80)
 ON CONFLICT ("key") DO NOTHING;
 
+-- The mail about a planned account deletion names staff hours now. A stored
+-- copy of the old default would hide that; an admin's own wording stays.
+UPDATE "mail_templates" SET "content" = "content" - 'note'
+WHERE "key" = 'account-deletion-scheduled' AND "content"->>'note' IN (
+  $q$Süre dolduğunda restoran kayıtları, yorumlar, QR'lar ve abonelik geçmişin kalıcı olarak silinir. KVKK m.7 gereği mali kayıtlar anonim biçimde 10 yıl saklanır.$q$,
+  $q$When the window closes, your restaurant records, reviews, QR codes and subscription history are permanently deleted. Per KVKK Article 7 financial records are retained anonymised for 10 years.$q$
+);
+UPDATE "mail_templates" SET "content" = "content" - 'intro'
+WHERE "key" = 'account-deletion-scheduled' AND "content"->>'intro' IN (
+  $q$Hesap silme talebini aldık. Aşağıdaki tarihte verin kalıcı olarak silinecek. İstediğin zaman vazgeçebilirsin.$q$,
+  $q$We received your deletion request. Your data will be permanently removed on the date below — you can cancel any time.$q$
+);
+
 -- CreateTable
 CREATE TABLE "attendance_settings" (
     "id" TEXT NOT NULL,
     "restaurant_id" TEXT NOT NULL,
     "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "pauses" JSONB NOT NULL DEFAULT '[]',
     "door_key" TEXT NOT NULL,
     "door_mode" TEXT NOT NULL DEFAULT 'print',
     "screen_key" TEXT NOT NULL,

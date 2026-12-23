@@ -5,6 +5,7 @@ import { renderEyebrow, renderP, renderButton, renderBadge, spacer } from '../co
 import { LC_TABLE, lcPage, lcSection, lcHero, lcTextLink, lcSubLine, lcMapStrings, lcFootnote } from './lifecycle-ui';
 import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
+import { STAFF_HOURS_LAPSE } from '@/lib/free-tier';
 import { formatPlanPrice, isPerBusinessPlan } from '@/lib/plan-offer';
 import { orderPlansForMail, planHighlights, planPeriodLabel, type MailPlan } from '../plan-offer-mail';
 
@@ -35,7 +36,8 @@ export interface TrialEndingParams {
   modules?: readonly { name: string; price: string }[];
   /**
    * Module keys that are on now and turn off at the trial end (modulesClosingOn).
-   * The price list names only these; undefined = every module sold.
+   * The price list names only these; undefined = every module sold. Staff
+   * hours have no price: a line under the list says what turns them on again.
    */
   closingModules?: readonly string[];
 }
@@ -201,6 +203,7 @@ export async function renderTrialEnding(
     ? `<div style="border:1px solid ${PULSE.line};border-radius:16px;padding:6px 20px;"><table ${LC_TABLE} width="100%" style="width:100%;">${moduleRows}</table></div>`
     : '';
   const planCards = moduleTable || plans.map(planCard).join(spacer(12));
+  const staffHours = freeBase && (params.closingModules?.includes('attendance') ?? true) ? STAFF_HOURS_LAPSE[loc] : '';
 
   const content = lcPage([
     lcHero({
@@ -221,6 +224,7 @@ export async function renderTrialEnding(
       : []),
     lcSection(
       `${planCards ? `${renderEyebrow(copy.plansEyebrow)}${spacer(14)}${planCards}${spacer(16)}` : ''}
+       ${staffHours ? `${renderP(staffHours, { size: 13, color: PULSE.n700 })}${spacer(6)}` : ''}
        ${renderP(copy.carryNote, { size: 13, color: PULSE.n700 })}
        ${spacer(6)}
        ${renderP(copy.paymentNote, { size: 13, color: PULSE.n500 })}`,
@@ -254,7 +258,7 @@ export async function renderTrialEnding(
   const text = [
     `${copyText.titleA}\n${copyText.titleB}`,
     textStats,
-    textPlans,
+    [textPlans, staffHours].filter(Boolean).join('\n\n'),
     `${copyText.carryNote}\n${copyText.paymentNote}`,
     `${copyText.cta} ${params.upgradeUrl}\n${copyText.comparisonLink}: ${comparisonUrl}`,
     copyText.dataNote,

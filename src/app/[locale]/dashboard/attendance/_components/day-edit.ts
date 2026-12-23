@@ -35,8 +35,13 @@ export function startMinutes(draft: Pick<StayDraft, 'start' | 'stored'>, plan: P
   return clock;
 }
 
+const sameTimes = (draft: Pick<StayDraft, 'start' | 'end' | 'stored'>): boolean =>
+  draft.stored !== null && draft.start === draft.stored.in && draft.end === (draft.stored.out ?? '');
+
 /** The first time after `start` when the clock shows `end`; null = empty. */
-export function endMinutes(draft: Pick<StayDraft, 'end'>, start: number): number | null {
+export function endMinutes(draft: Pick<StayDraft, 'start' | 'end' | 'stored'>, start: number): number | null {
+  // Nobody touched the times: sent as stored, the server then changes only the note.
+  if (draft.stored && sameTimes(draft)) return draft.stored.end;
   const clock = parseClock(draft.end);
   if (clock === null) return null;
   let end = clock;
@@ -47,20 +52,17 @@ export function endMinutes(draft: Pick<StayDraft, 'end'>, start: number): number
 
 export function isChanged(draft: StayDraft): boolean {
   if (draft.removed) return draft.id !== null;
-  if (!draft.stored) return true;
-  return draft.start !== draft.stored.in || draft.end !== (draft.stored.out ?? '') || draft.note.trim() !== (draft.stored.note ?? '');
+  return !sameTimes(draft) || draft.note.trim() !== (draft.stored?.note ?? '');
 }
 
 export type StayProblem = 'in' | 'out' | 'same';
 
-/** `openAllowed`: today a stay may still be running. */
+/** `openAllowed`: the stay may still be running. */
 export function stayProblem(draft: StayDraft, openAllowed: boolean): StayProblem | null {
   if (draft.removed) return null;
+  // Stored times are no mistake of this form: in and out within one minute, a forgotten way out.
+  if (sameTimes(draft)) return null;
   if (parseClock(draft.start) === null) return 'in';
-  if (parseClock(draft.end) === null) {
-    if (openAllowed) return null;
-    // A forgotten way out stays as it is until somebody fills it in.
-    return draft.stored && !draft.stored.out && !isChanged(draft) ? null : 'out';
-  }
+  if (parseClock(draft.end) === null) return openAllowed ? null : 'out';
   return draft.start === draft.end ? 'same' : null;
 }

@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { clockAt } from '@/lib/attendance';
 import { DOOR_PASS_MS, doorPassLeft, issueDoorPass, issuePlacePass, phoneCookieName } from '@/lib/attendance-door';
+import { whoClicked } from '@/lib/attendance-gate';
 import { placeToCheck } from '@/lib/attendance-server';
 import { pickPublicLocale } from '@/lib/public-locale';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
@@ -74,7 +75,7 @@ export default async function StaffDoorPage({ params, searchParams }: PageProps)
         manager
           ? {
               placeSaved: door.settings.place !== null,
-              placeHref: `/mesai/${door.business.slug}/konum?s=${issuePlacePass(door.business.id, manager, now)}`,
+              placeHref: `/mesai/${door.business.slug}/konum?s=${issuePlacePass(door.business.id, whoClicked(manager), now)}`,
               panelHref: manager.source === 'admin' ? `/admin/restaurants/${door.business.id}` : `/${locale}/dashboard/attendance?restaurantId=${door.business.id}`,
             }
           : null

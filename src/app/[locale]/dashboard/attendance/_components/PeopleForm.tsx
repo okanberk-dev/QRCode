@@ -42,7 +42,7 @@ export function PeopleForm({
   };
   const next = (index: number) => (index + 1 < value.rows.length ? focusName(index + 1) : add());
 
-  const listed = value.mode === 'list' ? checkPeople({ ...value, rows: [] }).people.length : 0;
+  const listed = value.mode === 'list' ? checkPeople(value) : null;
 
   return (
     <div ref={box}>
@@ -70,8 +70,8 @@ export function PeopleForm({
             autoCorrect="off"
             spellCheck={false}
           />
-          <p role="status" className="mt-2 text-[13px] text-[#737373]">
-            {listed > 0 ? t.listCount(listed) : ''}
+          <p role="status" className={`mt-2 text-[13px] ${listed?.tooMany ? 'text-[#D92D20]' : 'text-[#737373]'}`}>
+            {listed?.tooMany ? t.tooMany : listed && listed.people.length > 0 ? t.listCount(listed.people.length) : ''}
           </p>
         </div>
       ) : (
@@ -156,7 +156,11 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
     setTried(true);
     setError(null);
     setRefused(new Map());
-    if (check.issues.size > 0) return null;
+    if (check.issues.size > 0) {
+      // The row to correct has to be in sight.
+      setDraft(listToRows(draft));
+      return null;
+    }
     if (check.people.length === 0) {
       setError(t.nobody);
       return null;

@@ -32,6 +32,7 @@ const COPY = {
     sick: 'Raporlu',
     extra: 'plan dışı',
     joined: 'Bu gün eklendi',
+    paused: 'Okutma kapalı',
     byHand: 'Elle düzeltildi',
     stays: 'Giriş çıkışlar',
     total: 'Toplam',
@@ -60,6 +61,7 @@ const COPY = {
     sick: 'Sick',
     extra: 'not planned',
     joined: 'Added on this day',
+    paused: 'Scanning was off',
     byHand: 'Corrected by hand',
     stays: 'Stays',
     total: 'Total',
@@ -84,8 +86,9 @@ function weekday(day: string, locale: PanelLocale): string {
 
 function statusOf(day: PanelDay, copy: Copy): string {
   const off = day.leave === 'sick' ? copy.sick : copy.leave;
-  if (day.state === 'leave') return off;
-  if (day.joined && day.state === 'off') return copy.joined;
+  // A closed Sunday inside a holiday is not counted as a used day, and says so.
+  if (day.state === 'leave') return day.plan ? off : `${off}, ${copy.states.off.toLocaleLowerCase(copy === COPY.tr ? 'tr' : 'en')}`;
+  if (day.state === 'off' && (day.joined || day.paused)) return day.joined ? copy.joined : copy.paused;
   const words: string[] = [copy.states[day.state]];
   if (day.leave) words.push(off.toLocaleLowerCase('tr'));
   else if (day.extra) words.push(copy.extra);

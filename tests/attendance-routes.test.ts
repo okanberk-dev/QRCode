@@ -65,7 +65,7 @@ describe('staff hours API (route + database)', { skip }, () => {
     ['POST', 'staff', { people: [{ name: 'Deneme' }] }],
     ['PATCH', `staff/${staffId}`, { title: 'Şef' }],
     ['DELETE', `staff/${staffId}`],
-    ['POST', 'shifts', { staffId, shiftId: null, day: yesterday, start: 540, end: 600, note: null }],
+    ['POST', 'shifts', { staffId, shiftId: null, day: yesterday, start: 540, end: 600, note: null, seen: null }],
     ['DELETE', `shifts/${shiftId}`],
     ['POST', 'leave', { staffIds: [staffId], from: today, to: today, kind: 'leave' }],
   ];
@@ -134,7 +134,7 @@ describe('staff hours API (route + database)', { skip }, () => {
     const shift = await call<{ id: string }>(
       'POST',
       'shifts',
-      { staffId, shiftId: null, day: yesterday, start: 540, end: 1080, note: null },
+      { staffId, shiftId: null, day: yesterday, start: 540, end: 1080, note: null, seen: null },
       { as: 'other', shop: shops.b },
     );
     foreign = { staffId, shiftId: shift.body.id };
@@ -240,9 +240,13 @@ describe('staff hours API (route + database)', { skip }, () => {
     assert.equal((await call('PUT', 'place', { lat: 41, lng: 29, accuracy: 101 })).status, 400);
     assert.equal((await call('PUT', 'place', { lat: 91, lng: 29, accuracy: 10 })).status, 400);
     const saved = await call<{ settings: PanelSettings }>('PUT', 'place', { lat: 41.0369, lng: 28.985, accuracy: 12.4 });
-    assert.deepEqual(saved.body.settings.place, { lat: 41.0369, lng: 28.985, accuracy: 12, setOn: today });
+    const { setAt, ...place } = saved.body.settings.place!;
+    assert.deepEqual(place, { lat: 41.0369, lng: 28.985, accuracy: 12, setOn: today });
     assert.deepEqual((await call('GET', 'place')).body, { place: saved.body.settings.place });
-    assert.deepEqual((await logs('place')).map((p) => [p.accuracy, 'lat' in p]), [[12, false]]);
+    // Saved again at the same spot: the waiting computer can still tell.
+    const again = await call<{ settings: PanelSettings }>('PUT', 'place', { lat: 41.0369, lng: 28.985, accuracy: 12.4 });
+    assert.ok(again.body.settings.place!.setAt! > setAt!);
+    assert.deepEqual((await logs('place')).map((p) => [p.accuracy, 'lat' in p]), [[12, false], [12, false]]);
   });
 
   // ── people ─────────────────────────────────────────────────────────────
@@ -296,9 +300,24 @@ describe('staff hours API (route + database)', { skip }, () => {
     assert.equal((await call('PATCH', path, { phone: '12' })).body.code, 'INVALID_PHONE');
     assert.equal((await call('PATCH', path, { hours: [] })).body.code, 'BAD_TIMES');
 
+    // Marked off together with somebody else, corrected by hand: all of it is in the log.
+    const other = await addPerson({ name: 'Zehra Koç' });
+    await call('POST', 'leave', { staffIds: [person.id, other.id], from: today, to: today, kind: 'leave' });
+    await call('POST', 'shifts', { staffId: person.id, shiftId: null, day: yesterday, start: 540, end: 1080, note: null, seen: null });
+    const about = async (id: string) => {
+      const rows = await prisma.adminAuditLog.findMany({ where: { targetId: users.owner.id, action: { startsWith: 'owner.attendance.' } } });
+      return rows.map((row) => JSON.stringify(row.payload)).filter((text) => text.includes(id));
+    };
+    assert.ok((await about(person.id)).some((text) => text.includes('Can Demir') && text.includes('09:00')));
+
     assert.deepEqual((await call('DELETE', path)).body, { ok: true });
     assert.equal((await call('DELETE', path)).status, 404);
-    assert.deepEqual((await logs('staff_delete')).map((p) => p.staffName), ['Can Demirci']);
+    const left = await about(person.id);
+    assert.ok(left.length >= 4, 'that something was changed stays');
+    assert.ok(!left.some((text) => /Can Demir|09:00|18:00/.test(text)), left.join('\n'));
+    const [leave] = await logs('leave');
+    assert.deepEqual([leave.staffIds, leave.staffNames], [[other.id], ['Zehra Koç']], 'the other person of that entry stays');
+    assert.deepEqual((await logs('staff_delete')).map((p) => Object.keys(p).sort()), [['restaurantId', 'restaurantName', 'staffId']]);
   });
 
   it('a new number while people are being added is never given twice', async () => {
@@ -317,14 +336,16 @@ describe('staff hours API (route + database)', { skip }, () => {
   it('shifts: added, corrected, past midnight, overlapping, deleted', async () => {
     const person = await addPerson({ name: 'Deniz Ak' });
     const save = (over: Record<string, unknown>) =>
-      call<{ id: string; code?: string }>('POST', 'shifts', { staffId: person.id, shiftId: null, day: yesterday, start: 540, end: 1080, note: null, ...over });
+      call<{ id: string; code?: string }>('POST', 'shifts', { staffId: person.id, shiftId: null, day: yesterday, start: 540, end: 1080, note: null, seen: null, ...over });
     const { dayKeyInZone, shiftDayKey } = await import('../src/lib/period-window');
     const { id } = (await save({ note: ' Telefonu\nbozuktu ' })).body;
     const row = await prisma.staffShift.findUniqueOrThrow({ where: { id } });
     assert.deepEqual([row.note, row.inVia, row.editedBy, row.day], ['Telefonu bozuktu', 'manual', users.owner.id, yesterday]);
 
     assert.deepEqual((await save({ start: 600, end: 700 })).body.code, 'OVERLAP');
-    assert.equal((await save({ shiftId: id, start: 560 })).body.id, id);
+    assert.equal((await save({ shiftId: id, start: 560 })).status, 400, 'an existing record needs what was seen of it');
+    assert.deepEqual([(await save({ shiftId: id, start: 560, seen: { start: 540, end: null } })).body.code], ['CHANGED']);
+    assert.equal((await save({ shiftId: id, start: 560, seen: { start: 540, end: 1080 } })).body.id, id);
     const [entry] = await logs('shift_save');
     assert.deepEqual([entry.staffName, entry.in, entry.out, entry.before], ['Deniz Ak', '09:20', '18:00', { in: '09:00', out: '18:00' }]);
 
@@ -343,7 +364,7 @@ describe('staff hours API (route + database)', { skip }, () => {
       [{ start: 1500, end: 20 }, 'BAD_TIMES'],
       [{ day: shiftDayKey(today, 1) }, 'IN_FUTURE'],
       [{ day: shiftDayKey(yesterday, -3), end: null }, 'BAD_TIMES'],
-      [{ shiftId: 'nobody' }, 'NOT_FOUND'],
+      [{ shiftId: 'nobody', seen: { start: 540, end: 1080 } }, 'NOT_FOUND'],
     ];
     for (const [over, code] of refused) assert.equal((await save(over)).body.code, code, JSON.stringify(over));
     assert.equal((await save({ day: '2026-02-30' })).status, 400);
@@ -389,14 +410,15 @@ describe('staff hours API (route + database)', { skip }, () => {
 
   it('ids of another business are not found on any route, and nothing there changes', async () => {
     const mine = await addPerson({ name: 'Kendi' });
-    const shift = { shiftId: null, day: yesterday, start: 60, end: 120, note: null };
+    const shift = { shiftId: null, day: yesterday, start: 60, end: 120, note: null, seen: null };
+    const known = { ...shift, shiftId: foreign.shiftId, seen: { start: 540, end: 1080 } };
     const tries: [Method, string, unknown?][] = [
       ['PATCH', `staff/${foreign.staffId}`, { name: 'Ele geçirildi' }],
       ['PATCH', `staff/${foreign.staffId}`, { newCode: true }],
       ['DELETE', `staff/${foreign.staffId}`],
       ['POST', 'shifts', { ...shift, staffId: foreign.staffId }],
-      ['POST', 'shifts', { ...shift, staffId: foreign.staffId, shiftId: foreign.shiftId }],
-      ['POST', 'shifts', { ...shift, staffId: mine.id, shiftId: foreign.shiftId }],
+      ['POST', 'shifts', { ...known, staffId: foreign.staffId }],
+      ['POST', 'shifts', { ...known, staffId: mine.id }],
       ['DELETE', `shifts/${foreign.shiftId}`],
       ['POST', 'leave', { staffIds: [foreign.staffId], from: today, to: today, kind: 'leave' }],
       ['POST', 'leave', { staffIds: [mine.id, foreign.staffId], from: today, to: today, kind: 'leave' }],
@@ -433,13 +455,14 @@ describe('staff hours API (route + database)', { skip }, () => {
     assert.ok(typeof written[0].from === 'string' && typeof written[0].people === 'number' && !JSON.stringify(written).includes(NAME));
   });
 
-  it('module off: every change is refused, reading and the download stay', async () => {
+  it('module off: every change is refused; reading, the download and deleting stay', async () => {
     const shop = shops.off;
     await call('PUT', 'settings', { hours: HOURS }, { shop });
     const person = await addPerson({ name: 'Kayıtlı Kişi' }, shop);
-    const shift = await call<{ id: string }>('POST', 'shifts', { staffId: person.id, shiftId: null, day: yesterday, start: 540, end: 1080, note: null }, { shop });
+    const shift = await call<{ id: string }>('POST', 'shifts', { staffId: person.id, shiftId: null, day: yesterday, start: 540, end: 1080, note: null, seen: null }, { shop });
     await prisma.restaurant.update({ where: { id: shop }, data: { attendanceEnabled: false } });
-    for (const [method, path, body] of everyWrite(person.id, shift.body.id)) {
+    const deletes = (method: Method) => method === 'DELETE';
+    for (const [method, path, body] of everyWrite(person.id, shift.body.id).filter(([method]) => !deletes(method))) {
       const res = await call(method, path, body, { shop });
       assert.deepEqual([res.status, res.body.error, res.body.code], [403, 'ATTENDANCE_DISABLED', 'ATTENDANCE_DISABLED'], `${method} ${path}`);
     }
@@ -447,6 +470,10 @@ describe('staff hours API (route + database)', { skip }, () => {
     const csv = await call('GET', `export?day=${yesterday}`, undefined, { shop });
     assert.equal(csv.status, 200);
     assert.match(csv.text, /"Kayıtlı Kişi";"";"\d{4}-\d{2}-\d{2}";"[^"]+";[^\n]*"09:00";"18:00";"540"/);
+    // Somebody asks for their data to be deleted: no module has to be bought for that.
+    assert.equal((await call('DELETE', `shifts/${shift.body.id}`, undefined, { shop })).status, 200);
+    assert.equal((await call('DELETE', `staff/${person.id}`, undefined, { shop })).status, 200);
+    assert.equal(await prisma.staffMember.count({ where: { restaurantId: shop } }), 0);
   });
 
   it('too many requests: 429 with the time to wait', async () => {

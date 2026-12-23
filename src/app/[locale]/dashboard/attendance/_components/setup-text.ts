@@ -126,7 +126,7 @@ export interface PersonRow {
 export interface PeopleDraft {
   mode: 'rows' | 'list';
   rows: PersonRow[];
-  /** One person per line, job after a comma. */
+  /** One person per line, job and phone after commas. */
   list: string;
 }
 
@@ -153,6 +153,9 @@ export interface PeopleCheck {
   tooMany: boolean;
 }
 
+/** parseStaffLines stops at the limit; the lines after it must not disappear silently. */
+const isCut = (list: string, listed: number) => listed === ATTENDANCE_LIMITS.bulkMax && list.split(/\r?\n/).filter((line) => line.trim()).length > listed;
+
 /** Everyone in the form: the filled rows, then the pasted list. */
 export function checkPeople(draft: PeopleDraft): PeopleCheck {
   const issues = new Map<number, RowIssue>();
@@ -162,18 +165,18 @@ export function checkPeople(draft: PeopleDraft): PeopleCheck {
     else if (row.phone.trim() && !normalizePhone(row.phone)) issues.set(row.id, 'phone');
   }
   const listed = parseStaffLines(draft.list);
-  // parseStaffLines stops at the limit; the lines after it must not disappear silently.
-  const cut = listed.length === ATTENDANCE_LIMITS.bulkMax && draft.list.split(/\r?\n/).filter((line) => line.trim()).length > listed.length;
   const people = [
     ...filled.map((row) => ({ name: row.name.trim(), title: row.title.trim() || null, phone: row.phone.trim() || null })),
-    ...listed.map((line) => ({ ...line, phone: null })),
+    ...listed,
   ];
-  return { people, issues, rowIds: filled.map((row) => row.id), tooMany: cut || people.length > ATTENDANCE_LIMITS.bulkMax };
+  return { people, issues, rowIds: filled.map((row) => row.id), tooMany: isCut(draft.list, listed.length) || people.length > ATTENDANCE_LIMITS.bulkMax };
 }
 
-/** The pasted list becomes rows, so a phone number can be added to a line. */
+/** The pasted list becomes rows, where every field can be corrected. A list over the limit stays a list: it has to be shortened first. */
 export function listToRows(draft: PeopleDraft): PeopleDraft {
-  const lines = parseStaffLines(draft.list).map((line) => ({ ...emptyRow(), name: line.name, title: line.title ?? '' }));
+  const listed = parseStaffLines(draft.list);
+  if (isCut(draft.list, listed.length)) return draft;
+  const lines = listed.map((line) => ({ ...emptyRow(), name: line.name, title: line.title ?? '', phone: line.phone ?? '' }));
   if (lines.length === 0) return { ...draft, mode: 'rows' };
   return { mode: 'rows', rows: [...draft.rows.filter((row) => !isBlank(row)), ...lines], list: '' };
 }

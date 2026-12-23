@@ -10,7 +10,7 @@ import { EmptyState, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/compon
 import { clockText, type LeaveKind } from '@/lib/attendance';
 import type { PanelLocale, TodayPerson, TodayView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
-import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { attendanceErrorText, attendanceRequest, serverAnswers } from './attendance-client';
 import { COPY, statusText } from './attendance-copy';
 import { linePercent, lineTicks, type LineAxis } from './day-line';
 import { afterMenuCloses } from './setup-kit';
@@ -27,18 +27,21 @@ function useLiveRefresh() {
   const router = useRouter();
   const last = useRef(0);
   useEffect(() => {
+    let stopped = false;
     last.current = performance.now();
-    const refresh = () => {
+    const refresh = async () => {
       if (document.visibilityState !== 'visible') return;
       last.current = performance.now();
-      router.refresh();
+      // The page stays open all day: a short outage must not take it (or an open dialog) away.
+      if ((await serverAnswers()) && !stopped) router.refresh();
     };
-    const timer = window.setInterval(refresh, REFRESH_MS);
+    const timer = window.setInterval(() => void refresh(), REFRESH_MS);
     const onShow = () => {
-      if (performance.now() - last.current > 5_000) refresh();
+      if (performance.now() - last.current > 5_000) void refresh();
     };
     document.addEventListener('visibilitychange', onShow);
     return () => {
+      stopped = true;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onShow);
     };
@@ -87,7 +90,7 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
     try {
       await attendanceRequest(restaurantId, 'leave', {
         method: 'POST',
-        body: { staffIds: [person.id], from: view.day, to: view.day, kind },
+        body: { staffIds: [person.id], from: person.day.day, to: person.day.day, kind },
       });
       startRefresh(() => router.refresh());
     } catch (err) {
@@ -98,7 +101,7 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
   };
 
   const { counts } = view;
-  const allOff = view.people.every((p) => (p.group === 'off' && !p.day.joined) || p.group === 'leave');
+  const allOff = view.people.every((p) => (p.group === 'off' && !p.day.joined && !p.day.paused) || p.group === 'leave');
   const figures = [
     ...(counts.late > 0 ? [{ key: 'late', text: t.running(counts.late), alert: true }] : []),
     ...(counts.waiting > 0 ? [{ key: 'waiting', text: t.waiting(counts.waiting), alert: false }] : []),
@@ -224,11 +227,12 @@ function PersonRow({
   onLeave: (kind: LeaveKind | null) => void;
 }) {
   const t = COPY[locale];
-  const status = statusText(person, view.day, locale);
+  const status = statusText(person, locale);
   // Nothing is expected from somebody who is off today, whatever their hours say.
   const hasLane = person.group !== 'leave' && (person.plan !== null || person.bars.length > 0);
-  // The person on a night shift from yesterday is off / sick today, not yesterday.
-  const leaveToday = person.day.day === view.day ? person.day.leave : null;
+  // The menu speaks about the shift the row shows; last night's is not "today".
+  const { leave } = person.day;
+  const isToday = person.day.day === view.day;
   return (
     <li
       aria-busy={busy || undefined}
@@ -284,15 +288,15 @@ function PersonRow({
           <PulseMenuItem icon={<Clock size={16} />} onSelect={() => afterMenuCloses(() => onOpen(true))}>
             {t.addTime}
           </PulseMenuItem>
-          {(leaveToday || person.bars.length === 0) && <PulseMenuDivider />}
-          {leaveToday ? (
-            <PulseMenuItem onSelect={() => onLeave(null)}>{leaveToday === 'sick' ? t.clearSick : t.clearLeave}</PulseMenuItem>
+          {(leave || person.bars.length === 0) && <PulseMenuDivider />}
+          {leave ? (
+            <PulseMenuItem onSelect={() => onLeave(null)}>{leave === 'sick' ? t.clearSick : t.clearLeave}</PulseMenuItem>
           ) : (
             // Somebody who came is not off today; half days are corrected by their times.
             person.bars.length === 0 && (
               <>
-                <PulseMenuItem onSelect={() => onLeave('leave')}>{t.offToday}</PulseMenuItem>
-                <PulseMenuItem onSelect={() => onLeave('sick')}>{t.sickToday}</PulseMenuItem>
+                <PulseMenuItem onSelect={() => onLeave('leave')}>{isToday ? t.offToday : t.offShift}</PulseMenuItem>
+                <PulseMenuItem onSelect={() => onLeave('sick')}>{isToday ? t.sickToday : t.sickShift}</PulseMenuItem>
               </>
             )
           )}

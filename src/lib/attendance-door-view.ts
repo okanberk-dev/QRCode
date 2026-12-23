@@ -73,6 +73,7 @@ function dayNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string
     return { note: cell.leave === 'sick' ? (tr ? 'Raporlu' : 'Sick leave') : tr ? 'İzinli' : 'Day off', attention: false };
   }
   if (cell.state === 'absent') return { note: tr ? 'Kayıt yok' : 'No record', attention: true };
+  if (cell.state === 'off' && cell.paused) return { note: tr ? 'Okutma kapalı' : 'Scanning off', attention: false };
   if (cell.state === 'off') return { note: tr ? 'Çalışma yok' : 'Not working', attention: false };
   return { note: null, attention: false };
 }
@@ -102,22 +103,21 @@ export function toDoorPerson(input: {
     // The question about a forgotten way out needs the time; without it a phone that is new does not learn it.
     state: state.kind === 'in' ? { kind: 'in', since: proven || state.ask ? clockAt(state.since, timeZone) : '', ask: state.ask } : { kind: 'out' },
     plan: plan ? `${clockAt(plan.start, timeZone)} – ${clockAt(plan.end, timeZone)}` : null,
-    week: report.days.map((cell) => {
+    week: report.days.map((cell): DoorDay => {
       const ahead = cell.day > activeDay && cell.shifts.length === 0;
+      const base = { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead };
+      // "09:00" of a coming day helps more than an empty row.
+      const planned = { note: cell.plan ? `${clockAt(cell.plan.start, timeZone)} – ${clockAt(cell.plan.end, timeZone)}` : null, attention: false };
       if (!proven && isPersonal(cell)) {
-        return { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead, in: null, out: null, note: null, attention: false };
+        // A coming day off has to look like the other coming days: a blank row gives it away.
+        const coming = cell.plan ? planned : dayNote({ ...cell, state: 'off', leave: null }, locale);
+        return { ...base, in: null, out: null, ...(ahead ? coming : { note: null, attention: false }) };
       }
       return {
-        day: cell.day,
-        label: weekdayLabel(cell.day, locale),
-        active: cell.day === activeDay,
-        ahead,
+        ...base,
         in: cell.firstIn ? clockAt(cell.firstIn, timeZone) : null,
         out: cell.lastOut ? clockAt(cell.lastOut, timeZone) : null,
-        // "09:00" of a coming day helps more than an empty row.
-        ...(ahead && cell.plan && cell.state !== 'leave'
-          ? { note: `${clockAt(cell.plan.start, timeZone)} – ${clockAt(cell.plan.end, timeZone)}`, attention: false }
-          : dayNote(cell, locale)),
+        ...(ahead && cell.plan && cell.state !== 'leave' ? planned : dayNote(cell, locale)),
       };
     }),
     total: proven && report.totals.minutes > 0 ? durationText(report.totals.minutes, locale) : null,

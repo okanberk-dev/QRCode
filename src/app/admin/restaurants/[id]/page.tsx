@@ -91,6 +91,8 @@ export default function RestaurantDetailPage() {
   const [confirmDialog, askConfirm] = useConfirmDialog();
   // Google link as loaded — sent back only when the admin edits it.
   const loadedGoogleRef = useRef('');
+  // The address printed on this business's codes; a new one breaks them all.
+  const [savedSlug, setSavedSlug] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     slug: '',
@@ -215,6 +217,7 @@ export default function RestaurantDetailPage() {
         if (res.ok) {
           const data = await res.json();
           loadedGoogleRef.current = data.googlePlaceId || data.googleReviewUrl || '';
+          setSavedSlug(data.slug || '');
           setFormData({
             name: data.name || '',
             slug: data.slug || '',
@@ -365,6 +368,7 @@ export default function RestaurantDetailPage() {
 
       if (typeof data.suspendedByAdmin === 'boolean') setSuspendedByAdmin(data.suspendedByAdmin);
       loadedGoogleRef.current = formData.googlePlaceId;
+      setSavedSlug(formData.slug);
       setSuccess('İşletme başarıyla güncellendi.');
       setTimeout(() => setSuccess(''), 3000);
     } catch {
@@ -503,7 +507,7 @@ export default function RestaurantDetailPage() {
   const handleDelete = () => {
     askConfirm({
       title: 'İşletmeyi kalıcı olarak sil?',
-      body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü ve analitik verileri de silinir.',
+      body: 'DİKKAT: Bu işletme kalıcı olarak silinecek ve geri alınamayacak. QR, yorum, menü, analitik ve personelin mesai kayıtları da silinir. İşletme sahibine önce mesai tablosunu indirmesini söyleyin; bu kayıtları yıllarca saklaması gerekebilir.',
       confirmLabel: 'Kalıcı sil',
       cancelLabel: 'Vazgeç',
       variant: 'danger',
@@ -1029,7 +1033,7 @@ export default function RestaurantDetailPage() {
             icon={<Clock size={17} strokeWidth={2.2} />}
             eyebrow="Personel"
             title="Mesai takibi"
-            description="Ücretli her üyeliğe dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz, panel sayfası salt okunur olur. Kayıtlar silinmez."
+            description="Ücretli her üyeliğe dahildir. Kapalıyken kapıdaki QR kod giriş çıkış almaz; panelde yalnız kayıt tablosu indirilebilir, kişiler ve kayıtları silinebilir. Kapatmak kayıtları silmez."
             checked={attendanceEnabled}
             loading={featureSaving === 'attendanceEnabled'}
             onChange={(next) => saveFeatureSetting({ attendanceEnabled: next })}
@@ -1089,8 +1093,15 @@ export default function RestaurantDetailPage() {
                     onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))}
                     className="min-w-0 flex-1 bg-transparent px-3.5 py-3 font-mono text-[14px] text-pn-ink outline-none placeholder:text-[#A3A3A3]"
                     style={{ fontFamily: 'var(--font-mono)' }}
+                    aria-describedby={formData.slug !== savedSlug ? 'slug-note' : undefined}
                   />
                 </div>
+                {formData.slug !== savedSlug && (
+                  <p id="slug-note" role="status" className="text-[12px] leading-relaxed text-[#B45309]">
+                    Adres değişince yazdırılmış bütün QR kodları (değerlendirme, menü, sadakat kartı, mesai kapı kodu) ve NFC
+                    etiketleri çalışmaz; yeniden hazırlanmaları gerekir. Personel telefonunda numarasını bir kez daha yazar.
+                  </p>
+                )}
               </div>
             </div>
 

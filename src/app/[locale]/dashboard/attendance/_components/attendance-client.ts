@@ -17,26 +17,66 @@ export async function attendanceRequest<T>(
   path: string,
   init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown },
 ): Promise<T> {
-  let res: Response;
+  const res = await send(`/api/restaurants/${restaurantId}/attendance/${path}`, {
+    method: init.method,
+    ...(init.body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(init.body) }),
+  });
+  if (!res.ok) throw await refusal(res);
+  return (await res.json().catch(() => ({}))) as T;
+}
+
+async function send(url: string, init: RequestInit = {}): Promise<Response> {
   try {
-    res = await fetch(`/api/restaurants/${restaurantId}/attendance/${path}`, {
-      method: init.method,
-      cache: 'no-store',
-      ...(init.body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(init.body) }),
-    });
+    return await fetch(url, { cache: 'no-store', ...init });
   } catch {
     throw new AttendanceRequestError('OFFLINE');
   }
+}
+
+async function refusal(res: Response): Promise<AttendanceRequestError> {
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (res.ok) return data as T;
   const code = typeof data.code === 'string' ? data.code : res.status === 429 ? 'RATE_LIMIT' : res.status === 401 ? 'SIGNED_OUT' : res.status === 403 ? 'FORBIDDEN' : 'DEFAULT';
-  throw new AttendanceRequestError(code, data);
+  return new AttendanceRequestError(code, data);
+}
+
+/** Saves the table of a period. A plain download link would say nothing when the server refuses. */
+export async function downloadTable(url: string): Promise<void> {
+  const res = await send(url);
+  if (!res.ok) {
+    const { code } = await refusal(res);
+    throw new AttendanceRequestError(code in ERRORS && code !== 'DEFAULT' ? code : 'NO_DOWNLOAD');
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'mesai.csv';
+  const file = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = file;
+  link.download = name;
+  link.click();
+  // Safari still reads the file after the click.
+  window.setTimeout(() => URL.revokeObjectURL(file), 60_000);
+}
+
+/**
+ * Is the server there? When a refresh fails, Next loads the whole page
+ * instead: without a connection that is the browser's error page, and what
+ * was on the screen (or typed) is gone.
+ */
+export async function serverAnswers(): Promise<boolean> {
+  if (!navigator.onLine) return false;
+  return fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(5_000) }).then(
+    (res) => res.ok,
+    () => false,
+  );
 }
 
 const ERRORS: Record<string, { tr: string; en: string }> = {
   NOT_SET_UP: { tr: 'Önce çalışma saatlerini kaydedin.', en: 'Save the working hours first.' },
   TOO_MANY_STAFF: { tr: 'En çok 300 personel eklenebilir.', en: 'You can add up to 300 people.' },
   OVERLAP: { tr: 'Bu saatler aynı kişinin başka bir kaydıyla çakışıyor.', en: 'These times overlap another record of the same person.' },
+  CHANGED: {
+    tr: 'Bu kayıt siz düzenlerken değişti. Güncel saatlere bakıp düzeltmenizi yeniden yapın.',
+    en: 'This record changed while you were editing. Look at the current times and make your correction again.',
+  },
   IN_FUTURE: { tr: 'Henüz gelmemiş bir saat yazılamaz.', en: 'A time that has not come yet cannot be entered.' },
   BAD_TIMES: { tr: 'Giriş ve çıkış saatini kontrol edin.', en: 'Check the times in and out.' },
   INVALID_NAME: { tr: 'Personelin adını yazın.', en: 'Enter the name of the person.' },
@@ -47,6 +87,7 @@ const ERRORS: Record<string, { tr: string; en: string }> = {
   SIGNED_OUT: { tr: 'Oturumunuz kapanmış. Yeniden giriş yapın.', en: 'You have been signed out. Sign in again.' },
   RATE_LIMIT: { tr: 'Çok hızlı denediniz. Bir dakika sonra tekrar deneyin.', en: 'Too many tries. Try again in a minute.' },
   OFFLINE: { tr: 'Bağlantı yok. İnternetinizi kontrol edip tekrar deneyin.', en: 'No connection. Check your internet and try again.' },
+  NO_DOWNLOAD: { tr: 'Tablo indirilemedi. Tekrar deneyin.', en: 'The table could not be downloaded. Try again.' },
   DEFAULT: { tr: 'Kaydedilemedi. Tekrar deneyin.', en: 'Could not save. Try again.' },
 };
 

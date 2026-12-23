@@ -226,7 +226,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
 }
 
 function Status({ note, state, locale }: { note: string | null; state: ReturnType<typeof useSave>['state']; locale: PanelLocale }) {
-  if (state.failed) return <SaveNote state={state} keys={['person']} locale={locale} className="mt-2" />;
+  if (state.failed.person) return <SaveNote state={state} keys={['person']} locale={locale} className="mt-2" />;
   return (
     <p role="status" className="mt-2 text-[14px] text-[#23863A] empty:hidden">
       {note}

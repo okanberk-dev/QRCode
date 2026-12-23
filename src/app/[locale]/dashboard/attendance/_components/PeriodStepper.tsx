@@ -9,7 +9,7 @@ import { attendanceHref } from './attendance-url';
 const ARROW =
   'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-9 sm:w-9';
 
-/** "‹ 21 – 27 Aralık ›": the period before and after; no arrow into the future. */
+/** "‹ 21 – 27 Aralık ›": the period before and after; ahead as far as days off can be marked. */
 export default function PeriodStepper({ locale, restaurantId, view }: { locale: PanelLocale; restaurantId: string; view: ReportView }) {
   const t = COPY[locale];
   const href = (day: string) => attendanceHref(locale, restaurantId, { tab: 'report', period: view.period, day });

@@ -1,5 +1,5 @@
-import type { PanelDay, PanelLocale } from '@/lib/attendance-panel';
-import { COPY } from './attendance-copy';
+import type { PanelDay, PanelLocale, ReportView } from '@/lib/attendance-panel';
+import { COPY, isAhead } from './attendance-copy';
 
 type MarkKind = 'worked' | 'problem' | 'leave' | 'plan' | 'none';
 
@@ -27,7 +27,7 @@ const LOOK: Record<MarkKind, string> = {
   problem: 'border-[1.5px] border-[#D92D20] text-[#D92D20]',
   leave: 'bg-[#CFCFCF] text-pn-ink',
   plan: 'border-[1.5px] border-[#D9D9D9] text-[#737373]',
-  none: 'text-[#9A9A9A]',
+  none: 'text-[#737373]',
 };
 
 /**
@@ -47,14 +47,19 @@ export function DayMark({ kind, late, number, className = '' }: { kind: MarkKind
   );
 }
 
-export function MarkLegend({ locale, withPlan, className = '' }: { locale: PanelLocale; withPlan: boolean; className?: string }) {
-  const { legend } = COPY[locale];
+/** Only the marks that can be on the page: nothing has been worked in a period that lies ahead. */
+export function MarkLegend({ locale, view, className = '' }: { locale: PanelLocale; view: ReportView; className?: string }) {
+  const { legend, workday } = COPY[locale];
   const items: { kind: MarkKind; late: boolean; text: string }[] = [
-    { kind: 'worked', late: false, text: legend.worked },
-    { kind: 'worked', late: true, text: legend.late },
-    { kind: 'problem', late: false, text: legend.problem },
+    ...(isAhead(view)
+      ? []
+      : [
+          { kind: 'worked' as const, late: false, text: legend.worked },
+          { kind: 'worked' as const, late: true, text: legend.late },
+          { kind: 'problem' as const, late: false, text: legend.problem },
+        ]),
     { kind: 'leave', late: false, text: legend.leave },
-    ...(withPlan ? [{ kind: 'plan' as const, late: false, text: legend.plan }] : []),
+    ...(view.today < view.to ? [{ kind: 'plan' as const, late: false, text: isAhead(view) ? workday : legend.plan }] : []),
   ];
   return (
     <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#737373] ${className}`}>

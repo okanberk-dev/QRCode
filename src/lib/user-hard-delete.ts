@@ -43,6 +43,7 @@
 //   BillingInvoice.userId    → null
 //   AdminAuditLog.actorId    → null  (+ PII fields in payload redacted)
 //   AdminAuditLog.targetId   → null  (+ PII fields in payload redacted)
+//   AdminAuditLog rows of staff hours → only the business id stays
 //
 // Deleted (userId is PK, cannot null):
 //   BillingSubscription      → deleted
@@ -63,6 +64,7 @@
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { forgetAttendanceInLog } from '@/lib/attendance-log';
 import { loadProviderVaultDeps, purgeProviderCards, type VaultDeps } from '@/lib/billing/card-vault';
 import { billingLog } from '@/lib/billing/redact';
 import { IN_FLIGHT_STATES } from '@/lib/billing/renewal-policy';
@@ -202,6 +204,11 @@ export async function executeUserHardDelete(
   consentPurgeAfter.setUTCFullYear(consentPurgeAfter.getUTCFullYear() + CONSENT_RETENTION_YEARS);
 
   return db.$transaction(async (tx) => {
+    const ownedRestaurants = await tx.restaurant.findMany({ where: { userId }, select: { id: true } });
+    const restaurantIds = ownedRestaurants.map((r) => r.id);
+    // Staff hours are deleted with the account: names and corrected times leave the log with them.
+    await forgetAttendanceInLog(restaurantIds, tx);
+
     // Audit logs — anonymize PII before the cascade wipes the User row.
     // actorId is nullable (Stage A migration); payload may contain email
     // snapshots from past admin.members.* writes which we redact here.
@@ -268,11 +275,6 @@ export async function executeUserHardDelete(
     // then failed for that user on every run (KVKK erasure never fulfilled).
     // /api/restaurants/[id] DELETE already orders these explicitly; the account
     // wipe now does the same.
-    const ownedRestaurants = await tx.restaurant.findMany({
-      where: { userId },
-      select: { id: true },
-    });
-    const restaurantIds = ownedRestaurants.map((r) => r.id);
     if (restaurantIds.length > 0) {
       await tx.menuItem.deleteMany({ where: { restaurantId: { in: restaurantIds } } });
       await tx.menuCategory.deleteMany({ where: { restaurantId: { in: restaurantIds } } });

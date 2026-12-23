@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { validateBody } from '@/lib/api/validate';
 import { blockKey, isBlocked, rateLimit } from '@/lib/rate-limit';
 import { isStaffCode } from '@/lib/attendance';
-import { findStaffByCode, rememberPhone } from '@/lib/attendance-server';
+import { findStaffByCode, isPhoneTokenFree, rememberPhone } from '@/lib/attendance-server';
 import { isDoorPass, newPhoneToken, phoneCookieName, phoneTokenHash, readPhoneToken } from '@/lib/attendance-door';
 import { doorError, loadDoorPerson, openDoorRequest, refuse, setPhoneCookie } from '../../_lib/door';
 
@@ -47,8 +47,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       if (!wrongAll.allowed) blockKey(wrongAllKey, WRONG_WINDOW_MS);
       return refuse('WRONG_CODE', 404);
     }
-    // A phone that changes hands keeps its token, so the report can tell.
-    const token = readPhoneToken(req.cookies.get(phoneCookieName(slug))?.value) ?? newPhoneToken();
+    // A phone that changes hands keeps its token, so the report can tell. A
+    // token copied here from another business stays there.
+    const known = readPhoneToken(req.cookies.get(phoneCookieName(slug))?.value);
+    const token = known && (await isPhoneTokenFree(door.business.id, phoneTokenHash(known))) ? known : newPhoneToken();
     const deviceId = await rememberPhone(door.business.id, staff.id, phoneTokenHash(token));
     const person = await loadDoorPerson(door, { deviceId, staff }, now, lang);
     const res = NextResponse.json({ person }, { headers: { 'Cache-Control': 'no-store' } });

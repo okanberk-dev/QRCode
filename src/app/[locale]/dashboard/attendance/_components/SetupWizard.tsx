@@ -174,9 +174,9 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
 
       <WizardFooter
         top={
-          (state.failed || (people.error && step === 1)) && (
+          (state.failed.hours || (people.error && step === 1)) && (
             <>
-              {state.failed && <SaveNote state={state} keys={['hours']} locale={locale} />}
+              {state.failed.hours && <SaveNote state={state} keys={['hours']} locale={locale} />}
               {people.error && step === 1 && (
                 <p role="alert" className="text-[13px] text-[#D92D20]">
                   {people.error}

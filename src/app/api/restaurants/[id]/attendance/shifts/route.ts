@@ -22,15 +22,18 @@ const Body = z
     start: Minute,
     end: Minute.nullable(),
     note: z.string().max(ATTENDANCE_LIMITS.noteMax).nullable(),
+    /** The record as the dialog showed it, null for a new one: one that has changed since is not overwritten. */
+    seen: z.object({ start: Minute, end: Minute.nullable() }).strict().nullable(),
   })
-  .strict();
+  .strict()
+  .refine(({ shiftId, seen }) => (shiftId === null) === (seen === null), 'an existing record needs what was seen of it');
 
 function cleanNote(note: string | null): string | null {
   return note?.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim() || null;
 }
 
 export const POST = attendanceRoute<{ id: string }>({ name: 'shift', perMinute: 60, change: true }, async ({ req, actor, business, audit }) => {
-  const { staffId, shiftId, day, start, end, note } = await readBody(req, Body);
+  const { staffId, shiftId, day, start, end, note, seen } = await readBody(req, Body);
   if (end !== null) {
     // An end at or before the start is on the next day; one stay is never longer than a day.
     const until = end > start ? end : end + DAY;
@@ -43,7 +46,7 @@ export const POST = attendanceRoute<{ id: string }>({ name: 'shift', perMinute: 
       : null,
   ]);
   if (!person || (shiftId && !before)) throw new AttendanceError('NOT_FOUND');
-  const id = await saveShift(business.id, staffId, shiftId, { day, start, end, note: cleanNote(note) }, whoClicked(actor).id);
+  const id = await saveShift(business.id, staffId, shiftId, { day, start, end, note: cleanNote(note), seen }, whoClicked(actor).id);
   await audit('shift_save', {
     staffId,
     staffName: person.name,

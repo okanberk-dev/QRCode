@@ -40,6 +40,7 @@ export interface Door {
   business: { id: string; slug: string; name: string };
   ownerId: string | null;
   settings: AttendanceSettingsView;
+  moduleOn: boolean;
   /** False while the module is off, the business is paused or the owner stopped scans. */
   open: boolean;
 }
@@ -64,6 +65,7 @@ export const loadDoor = cache(async (slug: string): Promise<Door | null> => {
     business: { id: row.id, slug: row.slug, name: row.name },
     ownerId: row.userId,
     settings,
+    moduleOn: row.attendanceEnabled,
     open: row.isActive && row.attendanceEnabled && settings.isActive,
   };
 });
@@ -102,10 +104,10 @@ export async function findKnownPhone(door: Door, cookieValue: string | undefined
   return token ? findPhone(door.business.id, phoneTokenHash(token)) : null;
 }
 
-/** The time card of the person whose phone this is. */
-export async function loadDoorPerson(door: Door, phone: KnownPhone, now: Date, locale: DoorLocale): Promise<DoorPerson> {
+/** The time card of the person whose phone this is; `day` is the working day a scan was just counted for. */
+export async function loadDoorPerson(door: Door, phone: KnownPhone, now: Date, locale: DoorLocale, day: string | null = null): Promise<DoorPerson> {
   const { staff } = phone;
-  const [week, proven] = await Promise.all([loadOwnWeek(door.settings, staff, now), hasScannedWith(phone)]);
+  const [week, proven] = await Promise.all([loadOwnWeek(door.settings, staff, now, day), hasScannedWith(phone)]);
   return toDoorPerson({ name: staff.name, title: staff.title, ...week, locale, proven });
 }
 

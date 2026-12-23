@@ -99,6 +99,7 @@ export function DangerZone({ restaurant, locale = "tr" }: DangerZoneProps) {
         >
           <div className="space-y-4">
             <AlertBanner kind="danger">{t.deleteWarning}</AlertBanner>
+            <p className="text-[13px] leading-relaxed text-[#525252]">{t.deleteHours}</p>
             <p className="text-[13px] text-[#525252]">
               {t.deleteConfirmPrompt}
               <span className="bz-mono ml-1 break-all">{restaurant.name}</span>
@@ -148,10 +149,12 @@ const COPY = {
     nameMismatch: "İşletme adı eşleşmiyor.",
     deleteFailed: "Silinemedi.",
     deleteTitle: "İşletmeyi kalıcı olarak sil",
-    deleteBody: "Tüm yorumlar, menü, QR kodlar ve ayarlar kalıcı olarak silinir. Bu işlem geri alınamaz.",
+    deleteBody: "Tüm yorumlar, menü, QR kodlar, mesai kayıtları ve ayarlar kalıcı olarak silinir. Bu işlem geri alınamaz.",
     deleteCta: "İşletmeyi sil",
     deleteWarning:
-      "Bu işlem geri alınamaz. Tüm yorumlar, menü kategorileri, ürünler, QR geçmişi ve ayarlar silinir.",
+      "Bu işlem geri alınamaz. Tüm yorumlar, menü kategorileri, ürünler, QR geçmişi, personelin mesai kayıtları ve ayarlar silinir.",
+    deleteHours:
+      "Mesai takibini kullandıysanız silmeden önce kayıtları indirin: Mesai takibi sayfasından tablo olarak ya da Hesabım sayfasındaki “Verilerimi indir” düğmesiyle. İş hukukundan doğan talepler için bu kayıtları yıllarca saklamanız gerekebilir.",
     deleteConfirmPrompt: "Onaylamak için işletme adını yazın:",
     nameLabel: "İşletme adı",
     cancel: "İptal",
@@ -162,10 +165,12 @@ const COPY = {
     nameMismatch: "The business name doesn't match.",
     deleteFailed: "Could not delete.",
     deleteTitle: "Delete business permanently",
-    deleteBody: "All reviews, menu, QR codes and settings are permanently deleted. This cannot be undone.",
+    deleteBody: "All reviews, menu, QR codes, staff hours and settings are permanently deleted. This cannot be undone.",
     deleteCta: "Delete business",
     deleteWarning:
-      "This cannot be undone. All reviews, menu categories, items, QR history and settings will be deleted.",
+      "This cannot be undone. All reviews, menu categories, items, QR history, staff hours and settings will be deleted.",
+    deleteHours:
+      "If you have used staff hours, download the records before you delete: as a table on the Staff hours page or with “Export my data” on the Account page. You may need these records for years because of employment claims.",
     deleteConfirmPrompt: "Type the business name to confirm:",
     nameLabel: "Business name",
     cancel: "Cancel",

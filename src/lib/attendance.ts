@@ -9,7 +9,7 @@
  * first scan in only. What was planned for a day comes from the hours in
  * force on THAT day: changing the hours never rewrites past weeks.
  */
-import { dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
+import { dayKeyInZone, perTimeZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export const ATTENDANCE_LIMITS = {
@@ -25,6 +25,7 @@ export const ATTENDANCE_LIMITS = {
   radiusMax: 1000,
   leaveDaysMax: 60,
   historyMax: 60,
+  pausesMax: 60,
 } as const;
 
 /** The code on the door screen is replaced this often. */
@@ -40,6 +41,8 @@ const EARLY_WINDOW_MS = 4 * HOUR;
 export const OPEN_NORMAL_MS = 12 * HOUR;
 /** From here on nobody is still at work: the check-out was forgotten. */
 export const OPEN_FORGOTTEN_MS = 20 * HOUR;
+/** Just gone, or back to finish something: up to here it is still the working day that ended. */
+const AFTER_WORK_MS = 3 * HOUR;
 
 // ─── hours ────────────────────────────────────────────────────────────────
 
@@ -174,12 +177,20 @@ export function planOn(day: string, hours: DayHours, timeZone: string): Plan {
   return planFrom(zonedDayStart(day, timeZone).getTime(), hours);
 }
 
+/** The last stay that was scanned out. */
+export interface LastStay {
+  day: string;
+  outAt: Date;
+}
+
 /**
  * The working day a scan belongs to. A night shift that began yesterday still
  * owns a scan after midnight; coming in a little early for tomorrow's 00:30
- * shift belongs to tomorrow. Without a matching plan: the calendar day.
+ * shift belongs to tomorrow. Without a matching plan it is the working day the
+ * person has just left (out at 01:12 after a 16:00 – 01:00 shift, back in to
+ * finish something), and otherwise the calendar day.
  */
-export function dayForScan(at: Date, plannedOn: (day: string) => DayHours | null, timeZone: string): string {
+export function dayForScan(at: Date, plannedOn: (day: string) => DayHours | null, timeZone: string, last: LastStay | null = null): string {
   const today = dayKeyInZone(at, timeZone);
   let best: { day: string; distance: number } | null = null;
   for (const offset of [-1, 0, 1]) {
@@ -191,8 +202,53 @@ export function dayForScan(at: Date, plannedOn: (day: string) => DayHours | null
     const distance = Math.abs(at.getTime() - plan.start.getTime());
     if (!best || distance < best.distance) best = { day, distance };
   }
-  return best?.day ?? today;
+  if (best) return best.day;
+  return last && at.getTime() - last.outAt.getTime() < AFTER_WORK_MS ? last.day : today;
 }
+
+// ─── times without scans ──────────────────────────────────────────────────
+
+/**
+ * A time the door took no scans: the owner had stopped them, the module was
+ * off or the business was paused. Nothing is expected of anyone whose shift
+ * began in it, or every day in between would read "did not come".
+ */
+export interface DoorPause {
+  from: Date;
+  /** Null while it lasts. */
+  to: Date | null;
+}
+
+/** Stored JSON (`[{ from, to }]`, ISO times) → pauses, oldest first. */
+export function readPauses(value: unknown): DoorPause[] {
+  if (!Array.isArray(value)) return [];
+  const moment = (text: unknown) => (typeof text === 'string' && !Number.isNaN(Date.parse(text)) ? new Date(text) : null);
+  return value
+    .flatMap((entry): DoorPause[] => {
+      const { from, to } = (entry ?? {}) as { from?: unknown; to?: unknown };
+      const start = moment(from);
+      const end = moment(to);
+      if (!start || (to !== null && !end)) return [];
+      return [{ from: start, to: end }];
+    })
+    .sort((a, b) => a.from.getTime() - b.from.getTime());
+}
+
+export function pausesJson(pauses: readonly DoorPause[]): { from: string; to: string | null }[] {
+  return pauses.map(({ from, to }) => ({ from: from.toISOString(), to: to?.toISOString() ?? null }));
+}
+
+/** The pauses after the door opened or closed; the same list when nothing changed. */
+export function pausesAfter(pauses: DoorPause[], open: boolean, now: Date): DoorPause[] {
+  const last = pauses.at(-1);
+  const running = last !== undefined && last.to === null;
+  if (open && running) return [...pauses.slice(0, -1), { from: last.from, to: now }];
+  if (!open && !running) return [...pauses, { from: now, to: null }].slice(-ATTENDANCE_LIMITS.pausesMax);
+  return pauses;
+}
+
+const closedAt = (at: Date, pauses: readonly DoorPause[], now: Date): boolean =>
+  pauses.some(({ from, to }) => at >= from && (to === null ? at <= now : at < to));
 
 // ─── clock text ───────────────────────────────────────────────────────────
 
@@ -204,8 +260,10 @@ export function clockText(minutes: number): string {
 
 /** A moment as "09:05" in the business's time zone, the same in both languages. */
 export function clockAt(at: Date, timeZone: string = resolveDisplayTimeZone()): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+  return clockFormat(timeZone).format(at);
 }
+
+const clockFormat = perTimeZone((timeZone) => new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
 
 /** "09:00 – 18:00". */
 export function hoursText(hours: DayHours): string {
@@ -347,6 +405,8 @@ export interface DayCell<S extends ReportShift = ReportShift> {
   extra: boolean;
   /** Put on the list that day after the planned hours had begun: nothing was expected yet. */
   joined: boolean;
+  /** The door took no scans when the shift began (see DoorPause): nothing is held against anyone. */
+  paused: boolean;
   shifts: S[];
 }
 
@@ -375,6 +435,7 @@ export interface ReportInput<S extends ReportShift = ReportShift> {
   graceMinutes: number;
   shifts: readonly S[];
   leaves: readonly ReportLeave[];
+  pauses?: readonly DoorPause[];
   from: string;
   to: string;
   now: Date;
@@ -387,7 +448,9 @@ export function isForgotten(shift: Pick<ReportShift, 'inAt' | 'outAt' | 'flags'>
   return (shift.flags?.includes('no_out') ?? false) || now.getTime() - shift.inAt.getTime() >= OPEN_FORGOTTEN_MS;
 }
 
-const wholeMinutes = (from: Date, to: Date): number => Math.max(0, Math.floor((to.getTime() - from.getTime()) / MINUTE));
+/** Minutes between two clock times as they are shown (08:55 – 18:02 is 547), whatever the seconds were. */
+const wholeMinutes = (from: Date, to: Date): number =>
+  Math.max(0, Math.floor(to.getTime() / MINUTE) - Math.floor(from.getTime() / MINUTE));
 
 function dayCell<S extends ReportShift>(
   day: string,
@@ -396,7 +459,7 @@ function dayCell<S extends ReportShift>(
   leave: LeaveKind | null,
   graceMinutes: number,
   now: Date,
-  joined: boolean,
+  excused: { joined: boolean; paused: boolean },
 ): DayCell<S> {
   const cell: DayCell<S> = {
     day,
@@ -409,13 +472,14 @@ function dayCell<S extends ReportShift>(
     early: 0,
     leave,
     extra: false,
-    joined,
+    ...excused,
     shifts,
   };
+  const expected = !excused.joined && !excused.paused;
   if (shifts.length === 0) {
     if (leave) cell.state = 'leave';
-    else if (plan && !joined) {
-      if (now.getTime() <= plan.start.getTime() + graceMinutes * MINUTE) cell.state = 'waiting';
+    else if (plan && expected) {
+      if (wholeMinutes(plan.start, now) <= graceMinutes) cell.state = 'waiting';
       else cell.state = now < plan.end ? 'late' : 'absent';
     }
     return cell;
@@ -437,7 +501,7 @@ function dayCell<S extends ReportShift>(
   // Somebody who came in on a day off cannot be late for it.
   if (plan && !leave) {
     const late = wholeMinutes(plan.start, cell.firstIn);
-    if (late > graceMinutes && !joined) cell.late = late;
+    if (late > graceMinutes && expected) cell.late = late;
     if (cell.lastOut && now >= plan.end) {
       const early = wholeMinutes(cell.lastOut, plan.end);
       if (early > graceMinutes) cell.early = early;
@@ -460,6 +524,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
   }
   const leaveBy = new Map(input.leaves.map((leave) => [`${leave.staffId}|${leave.day}`, leave.kind]));
 
+  const pauses = input.pauses ?? [];
   return input.staff.map((person) => {
     const cells = days.map((day) => {
       const key = `${person.id}|${day}`;
@@ -470,10 +535,14 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
         day,
         plan,
         shiftsBy.get(key) ?? [],
-        leaveBy.get(key) ?? null,
+        // Days off marked ahead end with the job.
+        employed ? leaveBy.get(key) ?? null : null,
         input.graceMinutes,
         input.now,
-        day === person.startedOn && plan !== null && person.addedAt !== undefined && plan.start < person.addedAt,
+        {
+          joined: day === person.startedOn && plan !== null && person.addedAt !== undefined && plan.start < person.addedAt,
+          paused: plan !== null && closedAt(plan.start, pauses, input.now),
+        },
       );
     });
     const totals: StaffTotals = {
@@ -490,7 +559,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
     };
     for (const cell of cells) {
       totals.minutes += cell.minutes;
-      if (cell.plan && !cell.joined && !cell.leave && cell.day <= today) totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
+      if (cell.plan && !cell.joined && !cell.paused && !cell.leave && cell.day <= today) totals.plannedMinutes += wholeMinutes(cell.plan.start, cell.plan.end);
       if (cell.shifts.length > 0) totals.workedDays += 1;
       if (cell.late > 0) {
         totals.lateCount += 1;
@@ -502,7 +571,9 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       }
       if (cell.state === 'absent') totals.absentCount += 1;
       if (cell.state === 'missing_out') totals.missingOutCount += 1;
-      if (cell.state === 'leave') totals.leaveCount += 1;
+      // A day off counts where there was work to be off from: a closed Sunday
+      // in the middle of a holiday is not a used day.
+      if (cell.state === 'leave' && cell.plan) totals.leaveCount += 1;
     }
     return { staffId: person.id, days: cells, totals };
   });
@@ -611,17 +682,34 @@ export function cleanStaffTitle(value: string | null | undefined): string | null
   return cleanText(value ?? '', ATTENDANCE_LIMITS.titleMax) || null;
 }
 
-/** "Ayşe Yılmaz, Garson" per line → people (blank lines skipped, same name once). */
-export function parseStaffLines(text: string): StaffLine[] {
+/** "12. ", "- ", "• " or a column of numbers in front of the names. */
+const LINE_MARK = /^\s*(?:\d{1,3}(?:[.)]|\s*\t)|[-–*•])\s*/;
+
+/** The phone number in a line, however it is grouped. */
+function phoneIn(line: string): string | null {
+  const found = /\+?\(?\d(?:[ ()./-]{0,3}\d){9,14}/.exec(line)?.[0];
+  if (!found) return null;
+  // A national id is as long: a phone number begins with +, 0 or 90, or it is the ten digits from the 5.
+  return /^(?:\+|\(?0)/.test(found) || /^(?:90)?5\d{9}$/.test(found.replace(/\D/g, '')) ? found : null;
+}
+
+/**
+ * "Ayşe Yılmaz, Garson, 0532 123 45 67" per line → people (blank lines
+ * skipped, same name once). Lists come from everywhere: numbered, with
+ * dashes, with columns from a table.
+ */
+export function parseStaffLines(text: string): (StaffLine & { phone: string | null })[] {
   const seen = new Set<string>();
-  const out: StaffLine[] = [];
+  const out: (StaffLine & { phone: string | null })[] = [];
   for (const line of text.split(/\r?\n/)) {
-    const [first, ...rest] = line.split(/[,;\t]/);
+    const entry = line.replace(LINE_MARK, '');
+    const phone = phoneIn(entry);
+    const [first, ...rest] = (phone ? entry.replace(phone, '') : entry).split(/[,;\t]|\s[-–]\s/);
     const name = cleanStaffName(first ?? '');
     const key = name.toLocaleLowerCase('tr');
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, title: cleanStaffTitle(rest.join(' ')) });
+    out.push({ name, title: cleanStaffTitle(rest.join(' ')), phone });
     if (out.length >= ATTENDANCE_LIMITS.bulkMax) break;
   }
   return out;

@@ -10,9 +10,10 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-// No staff hours mail is started after this point. `?only=attendance` sends
-// what was left over or failed without repeating the digest: each business
-// gets one staff hours mail per week, however often it runs.
+// No staff hours mail is started after this point. What was left over or
+// failed goes out on Tuesday with the daily mails (lifecycle-emails), or at
+// once with `?only=attendance`: each business gets one staff hours mail per
+// week, however often it runs.
 const MAIL_BUDGET_MS = 240_000;
 
 /**

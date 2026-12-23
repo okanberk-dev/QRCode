@@ -11,6 +11,7 @@ import {
 import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 import { renderTrialEnding } from '../src/lib/email/templates/trial-ending';
+import { STAFF_HOURS_LAPSE } from '../src/lib/free-tier';
 import { renderUpgradeSuggestion } from '../src/lib/email/templates/upgrade-suggestion';
 import { planChangePeriodStart } from '../src/lib/billing/paynkolay-billing';
 
@@ -177,26 +178,29 @@ describe('conversion mail rendering', () => {
       priceMonthly: 0,
       features: ['Tek işletme'],
     };
-    const { html, text } = await renderTrialEnding(
-      {
-        firstName: 'Mert',
-        daysLeft: 3,
-        usage: { reviews: null, avgRating: null, aiReplies: null },
-        upgradeUrl: 'https://www.buaze.com/tr/dashboard/modules',
-        plans: [genel],
-        modules: [
-          { name: 'Pulse AI yanıt taslakları', price: '₺249' },
-          { name: 'Sadakat kartı', price: '₺299' },
-        ],
-      },
-      'tr',
-    );
+    const params = {
+      firstName: 'Mert',
+      daysLeft: 3,
+      usage: { reviews: null, avgRating: null, aiReplies: null },
+      upgradeUrl: 'https://www.buaze.com/tr/dashboard/modules',
+      plans: [genel],
+      modules: [
+        { name: 'Pulse AI yanıt taslakları', price: '₺249' },
+        { name: 'Sadakat kartı', price: '₺299' },
+      ],
+    };
+    const { html, text } = await renderTrialEnding({ ...params, closingModules: ['pulseAi', 'loyalty', 'attendance'] }, 'tr');
     assert.match(html, /Modül fiyatları \(aylık\)/);
     assert.match(html, /Sadakat kartı/);
     assert.match(html, /₺299/);
     assert.doesNotMatch(html, /Önerilen/, 'no plan card');
     assert.match(text, /Pulse AI yanıt taslakları: ₺249/);
     assert.match(html, /ücretsiz Genel pakette/);
+    // Staff hours have no price of their own: under the list, and only when they turn off.
+    assert.ok(html.indexOf(STAFF_HOURS_LAPSE.tr) > html.indexOf('₺299'));
+    assert.ok(text.includes(STAFF_HOURS_LAPSE.tr));
+    const kept = await renderTrialEnding({ ...params, closingModules: ['pulseAi', 'loyalty'] }, 'tr');
+    assert.ok(!(kept.html + kept.text).includes(STAFF_HOURS_LAPSE.tr));
   });
 
   it('upgrade suggestion under the Genel model offers one module with its price', async () => {

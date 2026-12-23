@@ -4319,7 +4319,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Yorumlar** dışa aktarımı: yorum metinleri ve masa etiketleri.',
               '**Anket ve denetim** dışa aktarımları: verilen yanıtlar.',
               '**Mesai takibi** tablosu: personelin adı, görevi, giriş çıkış saatleri, izinli ve raporlu günleri. Yalnız hesap sahibi ve yöneticiler indirebilir.',
-              '**Verilerimi indir:** hesabınızın verilerini içeren dosya (saatte bir kez indirilebilir).',
+              '**Verilerimi indir:** hesabınızın verilerini, geri bildirimleri ve personelinizin mesai kayıtlarını içeren dosya (saatte bir kez indirilebilir).',
             ],
           },
           {
@@ -4373,7 +4373,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'The **Reviews** export: comments and table labels.',
               '**Survey and audit** exports: the answers given.',
               'The **Staff hours** table: names, jobs, check-in and check-out times, days off and sick days. Only the account owner and managers can download it.',
-              '**Export my data:** the file with your account’s data (can be downloaded once an hour).',
+              '**Export my data:** the file with your account’s data, including feedback and your staff’s records (can be downloaded once an hour).',
             ],
           },
           {
@@ -4536,14 +4536,14 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**IP adresleri:** geri bildirim kayıtlarındaki IP adresleri 90 gün sonra otomatik olarak anonimleştirilir.',
               '**Geri bildirimler:** işletmeniz ya da hesabınız silinene kadar saklanır.',
-              '**Mesai kayıtları:** siz kaydı ya da kişiyi silene, işletmeniz veya hesabınız silinene kadar saklanır. Mesai takibi kapansa da silinmez; iş hukukundan doğan talepler için kayıtları yıllarca saklamanız gerekebilir.',
+              '**Mesai kayıtları:** siz kaydı ya da kişiyi silene, işletmeniz veya hesabınız silinene kadar saklanır. Mesai takibi kapansa da silinmez; iş hukukundan doğan talepler için bu kayıtları yıllarca saklamanız gerekebilir.',
               '**Veritabanı:** AB’de (Frankfurt) bulunur; e-posta gönderimi ve yapay zekâ gibi hizmetlerde ABD’deki alt işleyiciler kullanılır. Liste [Veri İşleyici Sözleşmesi](/tr/veri-isleyici-sozlesmesi)’ndedir.',
             ],
           },
           {
             title: 'Verilerinizi indirme',
             paragraphs: [
-              '**Hesabım** sayfasındaki **Verilerimi indir** düğmesiyle hesabınızın verilerini bir dosya olarak indirebilirsiniz; bu işlem saatte bir kez yapılabilir.',
+              '**Hesabım** sayfasındaki **Verilerimi indir** düğmesiyle hesabınızın verilerini bir dosya olarak indirebilirsiniz; bu işlem saatte bir kez yapılabilir. Dosyada bütün işletmelerinizin geri bildirimleri, menüleri ve personelinizin giriş çıkış kayıtları ile izinli günleri vardır.',
             ],
           },
           {
@@ -4596,7 +4596,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Downloading your data',
             paragraphs: [
-              'Use **Export my data** on the **Account** page to download your account’s data as a file; this can be done once an hour.',
+              'Use **Export my data** on the **Account** page to download your account’s data as a file; this can be done once an hour. The file holds the feedback and menus of all your businesses and the check-in records and days off of your staff.',
             ],
           },
           {
@@ -5729,7 +5729,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               '**Çalışma saatleri:** haftanın her günü için başlangıç ve bitişi yazın, kapalı olduğunuz günleri kapatın. Mesai gece yarısından sonra bitiyorsa bitişi olduğu gibi yazın (örneğin 18:00 ve 02:00); ertesi gün sayılır. Kaç dakikaya kadar geç sayılmayacağını da burada seçersiniz.',
-              '**Personel:** adları tek tek yazın ya da listenizi yapıştırın (her satıra bir kişi, virgülden sonra görevi). Herkese otomatik olarak bir personel numarası verilir.',
+              '**Personel:** adları tek tek yazın ya da listenizi yapıştırın (her satıra bir kişi, virgülden sonra isterseniz görevi ve telefonu). Herkese otomatik olarak bir personel numarası verilir.',
               '**Kapı:** kapı kodunu yazdırıp girişte herkesin göreceği bir yere asın, sonra kapının konumunu kaydedin.',
               'Kodu panele giriş yaptığınız telefonla okutun. **Kod çalışıyor** yazısını görüyorsanız kurulum tamamdır.',
             ],
@@ -5812,7 +5812,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               '**Working hours:** enter the start and end for each day of the week and switch off the days you are closed. If a shift ends after midnight, type the end as it is (18:00 and 02:00, for example); it counts as the next day. You also choose here how many minutes do not count as late.',
-              '**Staff:** type the names one by one or paste your list (one person per line, the job after a comma). Everyone gets a staff number automatically.',
+              '**Staff:** type the names one by one or paste your list (one person per line, with the job and phone number after commas if you like). Everyone gets a staff number automatically.',
               '**The door:** print the door code, put it up where everyone sees it on the way in, then save the location of the door.',
               'Scan the code with the phone you are signed in to the panel with. When you see **The code works**, the setup is done.',
             ],
@@ -5897,10 +5897,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Geç kalma:** ilk girişin planlanan başlangıçtan sonra olması. Ayarlarda seçtiğiniz tolerans içindeki gecikme sayılmaz; tolerans aşılırsa gecikmenin tamamı yazılır.',
               '**Erken çıkış:** son çıkışın planlanan bitişten önce olması. Aynı tolerans geçerlidir ve planlanan bitiş saati geçmeden hesaplanmaz.',
-              '**Gelmedi:** planlı bir çalışma günü bitti, giriş yok ve o gün izinli ya da raporlu işaretlenmemiş.',
+              '**Gelmedi:** planlı bir çalışma günü bitti, giriş yok ve o gün izinli ya da raporlu işaretlenmemiş. Okutma durdurulmuşken, modül kapalıyken ya da işletmeniz duraklatılmışken başlayan mesailerde kimse gelmedi sayılmaz.',
               '**Çıkış yok:** giriş okutuldu, çıkış okutulmadı. Girişin üzerinden 20 saat geçince ya da kişi yeniden giriş yapınca çıkış unutulmuş sayılır.',
               '**Çalışma:** giriş ile çıkış arasındaki süre. Gün içinde birkaç kez çıkıp giren kişinin süreleri toplanır.',
-              '**İzinli gün:** izinli ya da raporlu işaretlediğiniz günler; planlanan süreye eklenmez. O gün yine de gelen olursa süresi yazılır, geç kalma sayılmaz.',
+              '**İzinli gün:** çalışma günlerinden izinli ya da raporlu yazılanlar. İznin içine düşen kapalı günler sayılmaz, planlanan süreye de bir şey eklenmez. O gün yine de gelen olursa süresi yazılır, geç kalma sayılmaz.',
             ],
           },
           {
@@ -5916,6 +5916,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'İzinli ve raporlu günler',
             paragraphs: [
               'Günü açıp **İzinli** ya da **Raporlu** seçin; o gün artık “gelmedi” sayılmaz. Birkaç gün sürecekse **Son gün**’ü de seçin. Bugün için aynı seçenekler **Bugün** sekmesindeki satır menüsünde de vardır.',
+              '**Rapor** sekmesinde önümüzdeki haftaları da açabilirsiniz (en çok 60 gün sonrası). Yaklaşan bir izni oradan yazar, vazgeçilen bir izni aynı günden kaldırırsınız.',
             ],
           },
           {
@@ -5929,7 +5930,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Haftalık e-posta, tablo ve yazdırma',
             paragraphs: [
-              'Her pazartesi sabahı geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz. Kapıdaki kod hiç okutulmuyorsa bir kez uyarı gelir, okutulmaya başlayana kadar yeni e-posta gönderilmez.',
+              'Her pazartesi geçen haftanın raporu işletmenizin bildirim e-postasına gelir; **Ayarlar** sekmesindeki **Haftalık rapor** bölümünden kapatabilirsiniz. Kapıdaki kod hiç okutulmuyorsa bir kez uyarı gelir, okutulmaya başlayana kadar yeni e-posta gönderilmez.',
               '**Tabloyu indir** seçili hafta ya da ay için her kişinin her gününü ayrı satırda verir: planlanan saatler, giriş, çıkış, çalışma, geç kalma, erken çıkış ve notunuz. En altta kişi başına toplamlar yer alır. Dosya Excel’de açılır ve bordroyu hazırlayan kişiye gönderilebilir. Aynı görünümü **Yazdır** ile kâğıda alabilirsiniz.',
             ],
           },
@@ -5937,6 +5938,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Saatleri değiştirirseniz',
             paragraphs: [
               'Çalışma saatlerindeki değişiklik o günden başlayarak geçerlidir. Geçmiş haftalar o günkü saatlerle hesaplanmaya devam eder; yoksa bugün yapılan bir değişiklik geçen ay zamanında gelen birini geç kalmış gösterirdi.',
+              'Geç sayılma süresi bütün günlere uygulanır. Onu değiştirirseniz geçmiş haftalardaki geç kalma sayıları da değişir.',
             ],
           },
         ],
@@ -5957,15 +5959,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'İşten ayrılan birini silmeli miyim?',
-            a: 'Silmek yerine **İşten ayrıldı**’yı seçin: kişi artık okutamaz, geçmiş kayıtları durur. Silerseniz bütün giriş çıkış kayıtları da silinir; iş hukukundan doğan talepler yıllar sonra da gelebildiği için kayıtları saklamak daha güvenlidir.',
+            a: 'Silmek yerine **İşten ayrıldı**’yı seçin: kişi artık okutamaz, geçmiş kayıtları durur. Silerseniz bütün giriş çıkış kayıtları da silinir; hesap etkinlik günlüğündeki adı ve düzeltilen saatleri de kalmaz. İş hukukundan doğan talepler için bu kayıtları yıllarca saklamanız gerekebilir.',
           },
           {
             q: 'Okutmayı bir süre durdurabilir miyim?',
-            a: 'Evet. **Ayarlar** sekmesinin sonundaki **Okutmayı durdur** ile giriş çıkış kaydı durur, geçmiş kayıtlar kalır. Aynı yerden yeniden başlatırsınız.',
+            a: 'Evet. **Ayarlar** sekmesinin sonundaki **Okutmayı durdur** ile giriş çıkış kaydı durur, geçmiş kayıtlar kalır ve bu sürede kimse gelmedi sayılmaz. Aynı yerden yeniden başlatırsınız.',
           },
           {
             q: 'Mesai takibi kapanırsa kayıtlarım ne olur?',
-            a: 'Silinmez. Modül kapalıyken yeni kayıt alınmaz, ama tabloyu indirmeye devam edebilirsiniz. Ücretli bir üyelik başladığında kaldığı yerden sürer.',
+            a: 'Silinmez. Modül kapalıyken yeni kayıt alınmaz, ama tabloyu indirmeye devam edebilir, istenirse bir kişiyi ya da kaydı silebilirsiniz. Ücretli bir üyelik başladığında kaldığı yerden sürer.',
           },
         ],
       },
@@ -5985,10 +5987,10 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Late:** the first check-in is after the planned start. A delay within the tolerance you chose in the settings does not count; past it, the whole delay is noted.',
               '**Left early:** the last check-out is before the planned end. The same tolerance applies, and it is not counted before the planned end has passed.',
-              '**Absent:** a planned working day is over, the person did not check in and the day is not marked as a day off or sick day.',
+              '**Absent:** a planned working day is over, the person did not check in and the day is not marked as a day off or sick day. Nobody counts as absent for a shift that began while scanning was stopped, the module was off or your business was paused.',
               '**No scan out:** the person checked in but not out. After 20 hours, or once the person checks in again, the check-out counts as forgotten.',
               '**Worked:** the time between checking in and checking out. When someone goes out and comes back during the day, the times add up.',
-              '**Days off:** days you marked as a day off or sick; they are not part of the planned time. If the person comes in anyway, the time is counted but never as late.',
+              '**Days off:** working days marked as day off or sick. Closed days inside the time off are not counted, and nothing is added to the planned time. If the person comes in anyway, the time is counted but never as late.',
             ],
           },
           {
@@ -6004,6 +6006,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Days off and sick days',
             paragraphs: [
               'Open the day and choose **Day off** or **Sick**; it no longer counts as absent. If it lasts several days, pick the **Last day** as well. For today, the same choices are in the row menu on the **Today** tab.',
+              'You can also open the coming weeks on the **Report** tab, up to 60 days ahead. Enter time off there before it starts, and take it back on the same day if plans change.',
             ],
           },
           {
@@ -6017,7 +6020,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'The weekly e-mail, the table and printing',
             paragraphs: [
-              'Every Monday morning last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab. If nobody scans the code at the door, you get one warning and then no more e-mails until scanning starts again.',
+              'Every Monday last week’s report arrives at your business’s notification e-mail address; you can switch it off under **Weekly report** on the **Settings** tab. If nobody scans the code at the door, you get one warning and then no more e-mails until scanning starts again.',
               '**Download table** gives one row per person and day for the week or month you selected: planned hours, check-in, check-out, time worked, minutes late, minutes early and your note. Totals per person are at the bottom. The file opens in Excel and can go to whoever prepares the payroll. **Print** puts the same view on paper.',
             ],
           },
@@ -6025,6 +6028,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'If you change the hours',
             paragraphs: [
               'A change to the working hours applies from that day on. Past weeks are still counted with the hours that were valid then; otherwise a change made today would turn someone who was on time last month into a late arrival.',
+              'The late tolerance applies to every day. If you change it, the late arrivals of past weeks are counted again too.',
             ],
           },
         ],
@@ -6045,15 +6049,15 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Should I delete someone who has left?',
-            a: 'Choose **No longer works here** instead: the person can no longer scan and the past records stay. Deleting removes every record of that person too; as employment claims can come up years later, keeping the records is safer.',
+            a: 'Choose **No longer works here** instead: the person can no longer scan and the past records stay. Deleting removes every record of that person too, and the account activity log forgets their name and corrected times. You may need these records for years because of employment claims.',
           },
           {
             q: 'Can I stop scanning for a while?',
-            a: 'Yes. **Stop scanning** at the end of the **Settings** tab stops new records and keeps the past ones. You start it again in the same place.',
+            a: 'Yes. **Stop scanning** at the end of the **Settings** tab stops new records, keeps the past ones and counts nobody as absent in the meantime. You start it again in the same place.',
           },
           {
             q: 'What happens to my records if staff hours turns off?',
-            a: 'They are not deleted. While the module is off no new records are taken, but you can keep downloading the table. When a paid membership starts, it carries on where it left off.',
+            a: 'They are not deleted. While the module is off no new records are taken, but you can keep downloading the table and delete a person or a record when asked to. When a paid membership starts, it carries on where it left off.',
           },
         ],
       },

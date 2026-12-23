@@ -19,8 +19,11 @@ import {
   newStaffCode,
   parseClock,
   parseStaffLines,
+  pausesAfter,
+  pausesJson,
   periodRange,
   readHoursHistory,
+  readPauses,
   readWeekHours,
   sharedPhones,
   shortStaffName,
@@ -134,6 +137,59 @@ describe('days', () => {
     // No plan at all: the calendar day.
     assert.equal(dayForScan(at('2026-12-27', '11:00'), (day) => hoursOn(day, null, plain(DAY)), TZ), '2026-12-27');
   });
+
+  test('back a few minutes after closing time is still the evening that ended', () => {
+    const night = (day: string) => hoursOn(day, plain(NIGHT), plain(DAY));
+    const left = { day: '2026-12-22', outAt: at('2026-12-23', '02:03') };
+    assert.equal(dayForScan(at('2026-12-23', '02:10'), night, TZ, left), '2026-12-22');
+    // Hours later it is a new day, and the next evening belongs to itself.
+    assert.equal(dayForScan(at('2026-12-23', '05:10'), night, TZ, left), '2026-12-23');
+    assert.equal(dayForScan(at('2026-12-23', '16:50'), night, TZ, left), '2026-12-23');
+  });
+});
+
+describe('times without scans', () => {
+  const stopped = at('2026-12-21', '15:00');
+  const started = at('2026-12-24', '10:00');
+
+  test('a pause opens once, closes once and survives the database', () => {
+    const none = readPauses(null);
+    assert.equal(pausesAfter(none, true, stopped), none, 'open and nothing written down: nothing to do');
+    const running = pausesAfter(none, false, stopped);
+    assert.deepEqual(running, [{ from: stopped, to: null }]);
+    assert.equal(pausesAfter(running, false, started), running, 'closed twice is one pause');
+    const over = pausesAfter(running, true, started);
+    assert.deepEqual(readPauses(JSON.parse(JSON.stringify(pausesJson(over)))), [{ from: stopped, to: started }]);
+    assert.deepEqual(readPauses([{ from: 'x', to: null }, null, { from: stopped.toISOString(), to: 'x' }]), []);
+  });
+
+  test('nobody is absent, late or planned for a shift that began while the door took no scans', () => {
+    const [r] = report({
+      pauses: [{ from: stopped, to: started }],
+      shifts: [
+        shift('a', '2026-12-21', at('2026-12-21', '09:00'), at('2026-12-21', '14:00')),
+        shift('a', '2026-12-24', at('2026-12-24', '10:05'), at('2026-12-24', '18:00')),
+      ],
+    });
+    // Monday began before the pause; Tuesday and Wednesday lie in it; on
+    // Thursday nobody could scan at nine; Friday is an ordinary day again.
+    assert.deepEqual(r.days.slice(0, 5).map((d) => [d.state, d.paused, d.late]), [
+      ['done', false, 0],
+      ['off', true, 0],
+      ['off', true, 0],
+      ['done', true, 0],
+      ['absent', false, 0],
+    ]);
+    assert.notEqual(r.days[1].plan, null, 'the hours are still shown');
+    assert.equal(r.totals.absentCount, 2, 'Friday and Saturday');
+    assert.equal(r.totals.plannedMinutes, 540 + 540 + 360);
+  });
+
+  test('a pause that still runs excuses what has begun, not what is ahead', () => {
+    const now = at('2026-12-22', '09:30');
+    const [r] = report({ pauses: [{ from: stopped, to: null }], now });
+    assert.deepEqual(r.days.slice(1, 3).map((d) => [d.state, d.paused]), [['off', true], ['waiting', false]]);
+  });
 });
 
 describe('the report', () => {
@@ -197,6 +253,20 @@ describe('the report', () => {
     assert.equal(r.days[0].minutes, 120);
   });
 
+  test('the time worked is the difference of the two times shown, whatever the seconds were', () => {
+    const seconds = (day: string, clock: string) => new Date(`${day}T${clock}+03:00`);
+    const [r] = report({
+      to: '2026-12-22',
+      shifts: [
+        shift('a', '2026-12-21', seconds('2026-12-21', '08:55:40'), seconds('2026-12-21', '18:02:10')),
+        shift('a', '2026-12-22', seconds('2026-12-22', '09:05:59'), seconds('2026-12-22', '17:54:30')),
+      ],
+    });
+    assert.equal(r.days[0].minutes, 547);
+    // 09:05 is within five minutes, 17:54 is six minutes early.
+    assert.deepEqual([r.days[1].late, r.days[1].early], [0, 6]);
+  });
+
   test('leave is neither absent nor planned, a day off worked is extra', () => {
     const [r] = report({
       from: '2026-12-26',
@@ -221,6 +291,16 @@ describe('the report', () => {
     assert.deepEqual([r.totals.plannedMinutes, r.totals.lateCount, r.totals.earlyCount, r.totals.minutes], [0, 0, 0, 180]);
     // The same day without the day off counts.
     assert.equal(report({ ...day, shifts })[0].days[0].late, 240);
+  });
+
+  test('days off count where there was work, and end with the job', () => {
+    const off = (day: string) => ({ staffId: 'a', day, kind: 'leave' as const });
+    const week = ['21', '22', '23', '24', '25', '26', '27'].map((d) => off(`2026-12-${d}`));
+    const [r] = report({ leaves: week });
+    assert.deepEqual([r.days[6].state, r.totals.leaveCount], ['leave', 6], 'a closed Sunday is not a used day');
+    const [left] = report({ leaves: week, staff: [{ id: 'a', startedOn: '2026-12-01', endedOn: '2026-12-22', hours: plain(null) }] });
+    assert.deepEqual(left.days.map((d) => d.state), ['leave', 'leave', 'off', 'off', 'off', 'off', 'off']);
+    assert.equal(left.totals.leaveCount, 2);
   });
 
   test('nothing is expected before the first or after the last day of a person', () => {
@@ -359,10 +439,35 @@ describe('the door', () => {
 describe('the staff list', () => {
   test('one person per line, the job after a comma', () => {
     assert.deepEqual(parseStaffLines('Ayşe Yılmaz, Garson\n\n  Mehmet   Kaya\nayşe yılmaz\nCan;Mutfak'), [
-      { name: 'Ayşe Yılmaz', title: 'Garson' },
-      { name: 'Mehmet Kaya', title: null },
-      { name: 'Can', title: 'Mutfak' },
+      { name: 'Ayşe Yılmaz', title: 'Garson', phone: null },
+      { name: 'Mehmet Kaya', title: null, phone: null },
+      { name: 'Can', title: 'Mutfak', phone: null },
     ]);
+  });
+
+  test('one person per line: numbers and dashes in front are not part of the name', () => {
+    const names = (text: string) => parseStaffLines(text).map(({ name, title }) => [name, title]);
+    assert.deepEqual(names('1. Ali Can - Garson\n2) Elif Su\n- Derya Ay, Kasa\n• Can Er\n4\tEce Tan\tAşçı\n5.Umut'), [
+      ['Ali Can', 'Garson'],
+      ['Elif Su', null],
+      ['Derya Ay', 'Kasa'],
+      ['Can Er', null],
+      ['Ece Tan', 'Aşçı'],
+      ['Umut', null],
+    ]);
+    assert.deepEqual(names('Ayşe Yılmaz-Kaya'), [['Ayşe Yılmaz-Kaya', null]]);
+  });
+
+  test('one person per line: a phone number is no job', () => {
+    const phones = (text: string) => parseStaffLines(text).map(({ name, title, phone }) => [name, title, phone]);
+    assert.deepEqual(phones('- Derya Ay, 0533 222 11 00\nAli Can 0532-111-22-33, Garson\nElif, Kasa, +90 (532) 123 45 67\nCan\t5321234567\tBarista'), [
+      ['Derya Ay', null, '0533 222 11 00'],
+      ['Ali Can', 'Garson', '0532-111-22-33'],
+      ['Elif', 'Kasa', '+90 (532) 123 45 67'],
+      ['Can', 'Barista', '5321234567'],
+    ]);
+    // A date or a national id stays where it was.
+    assert.deepEqual(phones('Ece, 12.05.2024\nUmut, 12345678901'), [['Ece', '12.05.2024', null], ['Umut', '12345678901', null]]);
   });
 
   test('numbers are free, four digits and not the first ones people try', () => {

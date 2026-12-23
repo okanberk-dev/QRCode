@@ -88,7 +88,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Haftalık rapor e-postası',
-            body: 'Her pazartesi sabahı geçen haftanın özeti e-postanıza gelir: geç kalanlar, gelmeyenler, eksik çıkışlar ve çalışma süreleri. İstemezseniz kapatırsınız.',
+            body: 'Her pazartesi geçen haftanın özeti e-postanıza gelir: geç kalanlar, gelmeyenler, eksik çıkışlar ve çalışma süreleri. İstemezseniz kapatırsınız.',
           },
           {
             title: 'Puantaj için tablo',
@@ -114,7 +114,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           { title: 'Çalışma saatlerini yazın', body: 'Haftanın günleri için başlangıç ve bitiş saatini, bir de geç kalma toleransını girin. Saati farklı olan kişiye kendi saatlerini verirsiniz.' },
           { title: 'Personeli ekleyin', body: 'Adları tek tek yazın ya da listenizi yapıştırın. Her kişiye bir personel numarası verilir; numarayı WhatsApp’tan gönderir ya da fiş olarak yazdırırsınız.' },
           { title: 'Kodu kapıya asın', body: 'Afişi yazdırıp personelin girip çıktığı kapıya asın. Kapının önünde durup telefonunuzla konumunu bir kez kaydedin.' },
-          { title: 'Raporu okuyun', body: 'Günü panelden izleyin, pazartesi sabahı gelen özete bakın, ay sonunda tabloyu indirin.' },
+          { title: 'Raporu okuyun', body: 'Günü panelden izleyin, her pazartesi gelen özete bakın, ay sonunda tabloyu indirin.' },
         ],
       },
       facts: {
@@ -165,7 +165,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Parmak izi alınıyor mu, KVKK açısından nasıl işler?',
-            a: 'Parmak izi, yüz ya da başka bir biyometrik veri alınmaz. Kayıtların veri sorumlusu işletmenizdir, Buaze sizin adınıza işler. Personel, giriş ekranındaki bağlantıdan işletmenizin adıyla hazırlanan aydınlatma metnini açabilir ve kendi saatlerini telefonunda görebilir. Ekibinizi baştan bilgilendirmenizi öneririz.',
+            a: 'Parmak izi, yüz ya da başka bir biyometrik veri alınmaz. Kayıtların veri sorumlusu işletmenizdir, Buaze sizin adınıza işler. Personel, giriş ekranındaki bağlantıdan işletmenizin adıyla hazırlanan aydınlatma metnini açabilir ve o haftaki saatlerini telefonunda görebilir. Ekibinizi baştan bilgilendirmenizi öneririz.',
           },
           {
             q: 'Mesai takibi ücretli mi?',
@@ -235,7 +235,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Weekly report by e-mail',
-          body: 'Every Monday morning a summary of last week arrives by e-mail: late arrivals, no-shows, missing check-outs and hours worked. You can turn it off.',
+          body: 'Every Monday a summary of last week arrives by e-mail: late arrivals, no-shows, missing check-outs and hours worked. You can turn it off.',
         },
         {
           title: 'A table for your timesheets',
@@ -261,7 +261,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         { title: 'Enter the working hours', body: 'Type the start and end for each day of the week and how many minutes do not count as late. People with different hours get their own.' },
         { title: 'Add your staff', body: 'Type the names or paste your list. Everyone gets a staff number, which you send by WhatsApp or print as a slip.' },
         { title: 'Put the code by the door', body: 'Print the poster and hang it at the door your staff use. Stand in front of it and save the location of the door once with your phone.' },
-        { title: 'Read the report', body: 'Follow the day in the panel, look at the summary on Monday morning and download the table at the end of the month.' },
+        { title: 'Read the report', body: 'Follow the day in the panel, look at the summary that comes every Monday and download the table at the end of the month.' },
       ],
     },
     facts: {
@@ -312,7 +312,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Are fingerprints taken, and what about data protection?',
-          a: 'No fingerprint, face or other biometric data is taken. Your business is the data controller of these records and Buaze processes them for you. Staff can open a privacy notice prepared in your business’s name from the check-in screen and see their own times on their phone. We recommend telling your team before you start.',
+          a: 'No fingerprint, face or other biometric data is taken. Your business is the data controller of these records and Buaze processes them for you. Staff can open a privacy notice prepared in your business’s name from the check-in screen and see their own times of the week on their phone. We recommend telling your team before you start.',
         },
         {
           q: 'Does it cost extra?',

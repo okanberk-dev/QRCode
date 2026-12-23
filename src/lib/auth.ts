@@ -443,6 +443,31 @@ export async function getAdminFromRequest(req: NextRequest) {
   return payload;
 }
 
+/** The `impersonating` claim of a support token, when it is well formed. */
+function readImpersonation(payload: jose.JWTPayload): { adminId: string; sessionId: string } | null {
+  const claim = payload.impersonating as { adminId?: unknown; sessionId?: unknown } | null | undefined;
+  return claim && typeof claim === 'object' && typeof claim.adminId === 'string' && typeof claim.sessionId === 'string'
+    ? { adminId: claim.adminId, sessionId: claim.sessionId }
+    : null;
+}
+
+/** Is the support session this token was made for still running? Throws when the database cannot be asked. */
+async function isSupportSessionOpen(payload: jose.JWTPayload): Promise<boolean> {
+  const support = readImpersonation(payload);
+  if (!support) return false;
+  const session = await prisma.impersonationSession.findUnique({
+    where: { id: support.sessionId },
+    select: { adminId: true, targetUserId: true, endedAt: true, endsAt: true },
+  });
+  return (
+    session !== null &&
+    session.adminId === support.adminId &&
+    session.targetUserId === payload.userId &&
+    session.endedAt === null &&
+    session.endsAt.getTime() > Date.now()
+  );
+}
+
 /**
  * Layout-friendly verifier — same gate as `getUserFromRequest` minus the
  * NextRequest dependency. Server components use `cookies()` from
@@ -487,6 +512,9 @@ export async function verifyUserTokenForLayout(
       where: { tokenHash },
       select: { revokedAt: true },
     });
+
+    // A support token ends with its support session, on pages like in the API.
+    if (payload.impersonating && !(await isSupportSessionOpen(payload))) return null;
 
     if (session) {
       if (session.revokedAt !== null) return null;
@@ -621,40 +649,14 @@ async function resolvePanelActor(req: NextRequest): Promise<PanelActor | null> {
   // Güvenlik: ImpersonationSession DB row'u hâlâ aktif (ended_at null + ends_at
   // gelecekte) olmalı — aksi halde claim ignore edilir (forge / expired token
   // koruma).
-  const impersonating = userPayload.impersonating as
-    | { adminId?: unknown; sessionId?: unknown }
-    | undefined;
   let realAdminId: string | null = null;
   let impersonationSessionId: string | null = null;
-  if (
-    impersonating &&
-    typeof impersonating === 'object' &&
-    typeof impersonating.adminId === 'string' &&
-    typeof impersonating.sessionId === 'string'
-  ) {
+  const support = readImpersonation(userPayload);
+  if (support) {
     try {
-      const session = await prisma.impersonationSession.findUnique({
-        where: { id: impersonating.sessionId },
-        select: {
-          id: true,
-          adminId: true,
-          targetUserId: true,
-          endedAt: true,
-          endsAt: true,
-        },
-      });
-      const stillActive =
-        !!session &&
-        session.adminId === impersonating.adminId &&
-        session.targetUserId === userPayload.userId &&
-        session.endedAt === null &&
-        session.endsAt.getTime() > Date.now();
-      if (stillActive) {
-        realAdminId = impersonating.adminId;
-        impersonationSessionId = impersonating.sessionId;
-      } else {
-        return null;
-      }
+      if (!(await isSupportSessionOpen(userPayload))) return null;
+      realAdminId = support.adminId;
+      impersonationSessionId = support.sessionId;
     } catch (err) {
       // DB error → fail closed. An impersonation token must never degrade
       // into a plain owner token in the admin browser.

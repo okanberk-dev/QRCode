@@ -148,7 +148,8 @@
   position: sticky;
   bottom: 0;
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to bottom, rgba(246, 246, 246, 0), #f6f6f6 22%);
+  /* Solid from where its content starts: the card runs under it. */
+  background: linear-gradient(to bottom, rgba(246, 246, 246, 0), #f6f6f6 14px);
 }
 
 .ms-button {

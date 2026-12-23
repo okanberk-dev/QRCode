@@ -15,6 +15,8 @@ export const runtime = 'nodejs';
 // - restaurants (tam alanlar, BrandSettings dahil)
 // - feedbacks (her restoran için)
 // - menüCategories + menüItems (deletedAt: null)
+// - staffMembers: personel, giriş çıkışları ve izinli günleri (§68). Personel
+//   numarası, telefon belirteçleri, kapı ve tablet anahtarı BİLEREK hariç.
 // - apiKeys (secretHash hariç)
 // - notificationPreferences
 //
@@ -57,11 +59,34 @@ export async function POST(req: NextRequest) {
           menuCategories: { where: { deletedAt: null } },
           menuItems: { where: { deletedAt: null } },
           feedbacks: true,
+          staffMembers: {
+            select: {
+              id: true,
+              name: true,
+              title: true,
+              phone: true,
+              startedOn: true,
+              endedOn: true,
+              leaves: { select: { day: true, kind: true }, orderBy: { day: 'asc' } },
+            },
+            orderBy: { createdAt: 'asc' },
+          },
         },
       },
     },
   });
   if (!user) return ApiErrors.notFound('Kullanıcı bulunamadı');
+
+  // Person by person: years of check-ins of a large team in one query took
+  // over a gigabyte of memory.
+  for (const person of user.restaurants.flatMap((restaurant) => restaurant.staffMembers)) {
+    const shifts = await prisma.staffShift.findMany({
+      where: { staffId: person.id },
+      select: { day: true, inAt: true, outAt: true, note: true },
+      orderBy: { inAt: 'asc' },
+    });
+    Object.assign(person, { shifts });
+  }
 
   // Notification preferences ayrı sorgu (User'da relation yok).
   const notifications = await (prisma as { notificationPreference?: { findUnique: (a: unknown) => Promise<unknown> } }).notificationPreference?.findUnique?.({

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
+import { scrubSentryEvent, scrubSentryLog } from './billing/redact';
 
 /**
  * Browser error tracking: the SDK, its options and the noise filters. Loaded
@@ -105,8 +106,12 @@ export function initSentry(): void {
         return null;
       }
 
-      return event;
+      return scrubSentryEvent(event);
     },
+    // Some addresses carry a key (?k= on the staff pages, card and reset
+    // links): no query leaves the browser, as in the server and edge configs.
+    beforeSendTransaction: (event) => scrubSentryEvent(event),
+    beforeSendLog: scrubSentryLog,
   });
 
   // On-error replay is only worth its weight where owners/admins work. Load

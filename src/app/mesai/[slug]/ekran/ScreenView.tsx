@@ -8,7 +8,9 @@ import { SCREEN_CODE_SECONDS } from '@/lib/attendance';
 import { qrMatrixPath } from '@/lib/print-kit';
 import { haptic, playSound, unlockAudio } from '@/lib/loyalty-sound';
 import { doorCopy, type DoorCopy } from '../../_lib/copy';
+import { send, type Sent } from '../../_lib/send';
 import { Clock } from '../DoorView';
+import { ASK_LIMIT_MS, startScreenLoop, type ScreenState } from './screen-loop';
 
 /**
  * The tablet at the door (CLAUDE.md §68). The code on it is asked from the
@@ -20,68 +22,107 @@ import { Clock } from '../DoorView';
 interface Props {
   locale: DoorLocale;
   slug: string;
-  screenKey: string;
+  /** The key from the address, until the browser has shown that it keeps it in a cookie. */
+  sentKey: string | null;
   businessName: string;
   codeBase: string;
-  code: string;
-  leftMs: number;
+  first: ScreenState;
   serverNow: number;
   clock: string;
   timeZone: string;
   keypad: boolean;
 }
 
+type Ask = (path: 'code' | 'lookup' | 'scan', body?: Record<string, unknown>, options?: Parameters<typeof send>[2]) => Promise<Sent>;
+
 export default function ScreenView(props: Props) {
-  const { locale, slug, screenKey, codeBase } = props;
+  const { locale, slug, first, sentKey } = props;
   const t = doorCopy(locale);
-  const [current, setCurrent] = useState<{ code: string; leftMs: number } | null>({ code: props.code, leftMs: props.leftMs });
+  const [screen, setScreen] = useState<ScreenState>(first);
+  const [serverNow, setServerNow] = useState(props.serverNow);
+  const [keypad, setKeypad] = useState(props.keypad);
   const [pad, setPad] = useState(false);
   const closePad = useCallback(() => setPad(false), []);
+  const keyRef = useRef(sentKey);
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  // Ask for the next code when this one ends; try again every few seconds while offline.
+  const ask = useCallback<Ask>(
+    (path, body, options) => send(`/mesai/${slug}/ekran/${path}`, { ...(keyRef.current && { k: keyRef.current }), ...body }, options),
+    [slug],
+  );
+
+  // The cookie works: nobody can read the key off the tablet any more.
+  const forgetKey = useCallback(() => {
+    keyRef.current = null;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('k')) return;
+    url.searchParams.delete('k');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}`);
+  }, []);
+
   useEffect(() => {
-    let stopped = false;
-    let timer = 0;
-    const load = async () => {
-      try {
-        const res = await fetch(`/mesai/${slug}/ekran/code?k=${screenKey}`, { cache: 'no-store' });
-        if (stopped) return;
-        // The link was renewed or the module closed: the page itself knows what to say.
-        if (res.status === 403 || res.status === 404) return window.location.reload();
-        if (!res.ok) throw new Error(String(res.status));
-        const next = (await res.json()) as { code: string; leftMs: number };
-        if (stopped) return;
-        setCurrent({ code: next.code, leftMs: next.leftMs });
-        timer = window.setTimeout(load, next.leftMs + 150);
-      } catch {
-        if (stopped) return;
-        setCurrent(null);
-        timer = window.setTimeout(load, 4_000);
+    // Opened with the cookie, or with a key that is worth nothing.
+    if (!keyRef.current) forgetKey();
+    let tried = false;
+    const askCode = async (signal: AbortSignal): Promise<ScreenState> => {
+      let res = await ask('code', {}, { limitMs: ASK_LIMIT_MS, signal });
+      // The first answer brings the cookie, the second one tells whether it came back. A browser
+      // that keeps no cookies goes on with the key.
+      if (res.ok && keyRef.current && !res.data.kept && !tried) {
+        tried = true;
+        const again = await ask('code', {}, { limitMs: ASK_LIMIT_MS / 2, signal });
+        if (again.ok) res = again;
       }
+      if (!res.ok) {
+        if (res.code === 'CLOSED') return { kind: 'closed' };
+        return { kind: res.code === 'OLD_LINK' || res.code === 'NOT_FOUND' ? 'old' : 'offline' };
+      }
+      if (res.data.kept) forgetKey();
+      setServerNow(Number(res.data.now));
+      setKeypad(res.data.keypad === true);
+      return { kind: 'code', code: String(res.data.code), leftMs: Number(res.data.leftMs) };
     };
-    timer = window.setTimeout(load, props.leftMs + 150);
-    // A tablet that slept wakes up with an old code on the screen.
+    const loop = startScreenLoop({
+      first,
+      firstMs: keyRef.current || first.kind !== 'code' ? 0 : first.leftMs + 150,
+      ask: askCode,
+      show: (next) => {
+        setScreen(next);
+        if (next.kind === 'closed' || next.kind === 'old') setPad(false);
+      },
+    });
     const wake = () => {
-      if (document.visibilityState !== 'visible') return;
-      window.clearTimeout(timer);
-      void load();
+      if (document.visibilityState === 'visible') loop.wake();
     };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('online', wake);
     return () => {
-      stopped = true;
-      window.clearTimeout(timer);
+      loop.stop();
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener('online', wake);
     };
-  }, [slug, screenKey, props.leftMs]);
+  }, [ask, first, forgetKey]);
 
   useKeepAwake();
 
+  if (screen.kind === 'closed' || screen.kind === 'old') {
+    const [title, lead] = screen.kind === 'closed' ? [t.closedTitle, t.closedLead] : [t.screenOldTitle, t.screenOldLead];
+    return (
+      <div className="ms-page ms-screen">
+        <span />
+        <main className="mx-auto grid max-w-[640px] content-center gap-4 px-8 text-center" role="status">
+          <h1 className="text-[clamp(28px,5vmin,48px)] leading-[1.15]">{title}</h1>
+          <p className="text-[clamp(16px,2.6vmin,24px)] leading-[1.5] text-white/70">{lead}</p>
+        </main>
+        <span />
+      </div>
+    );
+  }
+
+  const code = screen.kind === 'code' ? screen.code : null;
   return (
     <div className="ms-page ms-screen">
       <header className="flex items-center justify-between gap-6 px-[4vmin] pt-[3vmin]">
@@ -91,14 +132,14 @@ export default function ScreenView(props: Props) {
 
       <main className="ms-screen-body">
         <div className="min-w-0">
-          <Clock initial={props.clock} serverNow={props.serverNow} timeZone={props.timeZone} />
+          <Clock initial={props.clock} serverNow={serverNow} timeZone={props.timeZone} />
           <h1 className="mt-[4.5vmin] text-balance text-[clamp(24px,4.4vmin,54px)] leading-[1.1]">
-            {current ? t.screenScan : t.screenOffline}
+            {code ? t.screenScan : t.screenOffline}
           </h1>
           <p className="mt-[1.6vmin] max-w-[34ch] text-[clamp(15px,2.3vmin,24px)] leading-[1.45] text-white/70">
-            {current ? t.screenScanLead : t.screenOfflineLead}
+            {code ? t.screenScanLead : t.screenOfflineLead}
           </p>
-          {props.keypad && (
+          {keypad && (
             <button
               type="button"
               className="ms-button mt-[3.4vmin] !min-h-[56px] !w-fit px-7 !text-[17px]"
@@ -113,14 +154,14 @@ export default function ScreenView(props: Props) {
           )}
         </div>
         <div className="grid justify-items-center gap-[2vmin]">
-          <div className="ms-screen-code">{current && <DoorQr value={`${codeBase}${current.code}`} label={t.screenScan} />}</div>
-          <TimeLeft key={current?.code ?? 'none'} leftMs={current?.leftMs ?? 0} />
+          <div className="ms-screen-code">{code && <DoorQr value={`${props.codeBase}${code}`} label={t.screenScan} />}</div>
+          <TimeLeft key={code ?? 'none'} leftMs={screen.kind === 'code' ? screen.leftMs : 0} />
         </div>
       </main>
 
       <footer className="px-[4vmin] pb-[2.4vmin] text-[clamp(12px,1.7vmin,16px)] text-white/45">Buaze</footer>
 
-      {pad && <NumberPad t={t} slug={slug} screenKey={screenKey} onClose={closePad} />}
+      {pad && <NumberPad t={t} ask={ask} onClose={closePad} />}
     </div>
   );
 }
@@ -196,67 +237,65 @@ function FullScreenButton({ label }: { label: string }) {
 
 type PadStep =
   | { kind: 'code' }
-  | { kind: 'who'; name: string; state: { kind: 'out' } | { kind: 'in'; since: string; ask: boolean } }
+  | { kind: 'who'; name: string; state: { kind: 'out' } | { kind: 'in'; since: string; ask: boolean }; note: string | null }
   | { kind: 'done'; did: 'in' | 'out'; name: string; at: string };
 
 /** Gives the screen back to the next person. */
 const IDLE_MS = 20_000;
 const DONE_MS = 3_500;
 
-function NumberPad({ t, slug, screenKey, onClose }: { t: DoorCopy; slug: string; screenKey: string; onClose: () => void }) {
+function NumberPad({ t, ask, onClose }: { t: DoorCopy; ask: Ask; onClose: () => void }) {
   const [code, setCode] = useState('');
   const [step, setStep] = useState<PadStep>({ kind: 'code' });
-  const [busy, setBusy] = useState(false);
+  /** What is being asked right now; the button that was touched says so. */
+  const [busy, setBusy] = useState<null | 'who' | 'in' | 'out'>(null);
   const [error, setError] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // Not while a request runs: the person is waiting for its answer.
   useEffect(() => {
+    if (busy) return;
     const timer = window.setTimeout(onClose, step.kind === 'done' ? DONE_MS : IDLE_MS);
     return () => window.clearTimeout(timer);
-  }, [onClose, step, code, error]);
+  }, [onClose, busy, step, code, error]);
 
   useEffect(() => {
     boxRef.current?.focus();
   }, []);
 
-  const post = useCallback(
-    async (path: 'lookup' | 'scan', body: Record<string, unknown>) => {
-      setBusy(true);
-      setError(null);
-      try {
-        const res = await fetch(`/mesai/${slug}/ekran/${path}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ k: screenKey, ...body }),
-        });
-        const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-        if (res.ok) return data;
-        const failed = typeof data.code === 'string' ? data.code : 'DEFAULT';
-        setError(t.errors[failed] ?? t.errors.DEFAULT);
-      } catch {
-        setError(t.errors.OFFLINE);
-      } finally {
-        setBusy(false);
-      }
-      return null;
-    },
-    [slug, screenKey, t],
-  );
+  async function post(what: 'who' | 'in' | 'out'): Promise<Sent> {
+    setBusy(what);
+    setError(null);
+    const res = await (what === 'who' ? ask('lookup', { code }) : ask('scan', { code, intent: what }));
+    setBusy(null);
+    if (!res.ok) setError(t.screenErrors[res.code] ?? t.errors[res.code] ?? t.errors.DEFAULT);
+    return res;
+  }
+
+  const showWho = (data: Record<string, unknown>, note: string | null = null) =>
+    setStep({ kind: 'who', name: String(data.name), state: data.state as Extract<PadStep, { kind: 'who' }>['state'], note });
 
   async function lookup() {
     if (busy || code.length < 4) return;
-    const data = await post('lookup', { code });
-    if (!data) return setCode('');
-    setStep({ kind: 'who', name: String(data.name), state: data.state as Extract<PadStep, { kind: 'who' }>['state'] });
+    const res = await post('who');
+    if (res.ok) showWho(res.data);
+    else if (res.code === 'WRONG_CODE') setCode('');
   }
 
   async function scan(intent: 'in' | 'out') {
     if (busy) return;
-    const data = await post('scan', { code, intent });
-    if (!data) return;
+    const res = await post(intent);
+    if (!res.ok) {
+      // Counted before on the person's phone: nothing went wrong, and the answer says where they stand now.
+      if (res.data.state) {
+        setError(null);
+        showWho(res.data, res.code === 'ALREADY_IN' ? t.savedInAgain : t.savedOutAgain);
+      }
+      return;
+    }
     playSound('stamp');
     haptic([14, 50, 26]);
-    setStep({ kind: 'done', did: data.kind as 'in' | 'out', name: String(data.name), at: String(data.at) });
+    setStep({ kind: 'done', did: res.data.kind as 'in' | 'out', name: String(res.data.name), at: String(res.data.at) });
   }
 
   const press = (digit: string) => {
@@ -298,16 +337,17 @@ function NumberPad({ t, slug, screenKey, onClose }: { t: DoorCopy; slug: string;
           {step.state.kind === 'in' && (
             <p className="text-[clamp(16px,2.5vmin,24px)] text-white/70">{t.screenSince(step.state.since)}</p>
           )}
+          {step.note && <p role="status" className="text-[clamp(16px,2.5vmin,24px)] font-medium">{step.note}</p>}
           {error && <p role="alert" className="ms-alert">{error}</p>}
           <div className="mt-2 grid gap-3">
             {step.state.kind === 'in' && (
-              <button type="button" className="ms-button" data-kind="quiet" disabled={busy} onClick={() => scan('out')}>
-                {t.checkOut}
+              <button type="button" className="ms-button" data-kind="quiet" disabled={busy !== null} onClick={() => scan('out')}>
+                {busy === 'out' ? t.saving : t.checkOut}
               </button>
             )}
             {(step.state.kind === 'out' || step.state.ask) && (
-              <button type="button" className="ms-button" data-kind="in" disabled={busy} onClick={() => scan('in')}>
-                {t.checkIn}
+              <button type="button" className="ms-button" data-kind="in" disabled={busy !== null} onClick={() => scan('in')}>
+                {busy === 'in' ? t.saving : t.checkIn}
               </button>
             )}
           </div>
@@ -323,7 +363,7 @@ function NumberPad({ t, slug, screenKey, onClose }: { t: DoorCopy; slug: string;
           </p>
           {/* Its place is kept, so an error never moves the keys under a finger. */}
           <div className="grid min-h-[56px] place-items-center text-balance text-[15px] leading-[1.4] text-[#ffb4a9]">
-            {error && <p role="alert">{error}</p>}
+            {busy ? <p className="text-white/70">{t.numberBusy}</p> : error && <p role="alert">{error}</p>}
           </div>
           <div className="mx-auto mb-[2vmin] mt-1 grid w-[min(58vmin,330px)] grid-cols-3 gap-[1.8vmin]">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
@@ -340,7 +380,7 @@ function NumberPad({ t, slug, screenKey, onClose }: { t: DoorCopy; slug: string;
             <button
               type="button"
               className="ms-key !bg-[var(--ms-lime)] !text-[var(--ms-ink)] disabled:!bg-white/10 disabled:!text-white/30"
-              disabled={busy || code.length < 4}
+              disabled={busy !== null || code.length < 4}
               aria-label={t.numberSubmit}
               onClick={lookup}
             >

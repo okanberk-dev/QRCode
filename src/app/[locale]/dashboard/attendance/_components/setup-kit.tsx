@@ -86,25 +86,26 @@ export interface SaveState {
   busy: string | null;
   /** What was saved last; cleared after a moment. */
   done: string | null;
-  failed: { key: string; text: string } | null;
+  /** What went wrong, by control; stays until that control is saved again. */
+  failed: Readonly<Record<string, string>>;
 }
 
 /** Runs one save at a time and says next to the control how it went. */
 export function useSave(locale: PanelLocale) {
-  const [state, setState] = useState<SaveState>({ busy: null, done: null, failed: null });
+  const [state, setState] = useState<SaveState>({ busy: null, done: null, failed: {} });
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const run = useCallback(
     async <T,>(key: string, job: () => Promise<T>): Promise<T | null> => {
       window.clearTimeout(timer.current);
-      setState({ busy: key, done: null, failed: null });
+      setState(({ failed: { [key]: _again, ...failed } }) => ({ busy: key, done: null, failed }));
       try {
         const result = await job();
-        setState({ busy: null, done: key, failed: null });
+        setState((now) => ({ ...now, busy: null, done: key }));
         timer.current = window.setTimeout(() => setState((now) => ({ ...now, done: null })), 3_000);
         return result;
       } catch (err) {
-        setState({ busy: null, done: null, failed: { key, text: attendanceErrorText(err, locale) } });
+        setState((now) => ({ busy: null, done: null, failed: { ...now.failed, [key]: attendanceErrorText(err, locale) } }));
         return null;
       }
     },
@@ -115,7 +116,7 @@ export function useSave(locale: PanelLocale) {
 
 /** "Kaydedildi" or what went wrong, for the controls named in `keys`. */
 export function SaveNote({ state, keys, locale, className = '' }: { state: SaveState; keys: readonly string[]; locale: PanelLocale; className?: string }) {
-  const failed = state.failed && keys.includes(state.failed.key) ? state.failed.text : null;
+  const failed = keys.map((key) => state.failed[key]).find(Boolean) ?? null;
   const done = state.done !== null && keys.includes(state.done);
   return (
     <p role="status" className={`text-[13px] leading-[1.45] empty:hidden ${failed ? 'text-[#D92D20]' : 'text-[#23863A]'} ${className}`}>

@@ -10,8 +10,9 @@ import { sendAttendanceWeeklyEmail } from '@/lib/email';
 import { claimOnce, onceId, releaseClaim, type OnceKey } from '@/lib/email/lifecycle';
 import { notifyOpsOfMailFailure } from '@/lib/email/ops-alert';
 import type { AttendanceWeeklyParams } from '@/lib/email/templates/attendance-weekly';
-import { periodRange, weekStartOf } from '@/lib/attendance';
+import { periodRange, weekStartOf, weekdayOf } from '@/lib/attendance';
 import { buildReportView, type ReportView } from '@/lib/attendance-panel';
+import { syncDoorPauses } from '@/lib/attendance-pauses';
 import { ATTENDANCE_SETTINGS_SELECT, loadAttendanceReport, toSettingsView } from '@/lib/attendance-server';
 import { dayKeyInZone, shiftDayKey } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
@@ -19,6 +20,15 @@ import { resolveDisplayTimeZone } from '@/lib/timezone';
 /** The Monday of the last week that is over, by the business's own calendar. */
 export function lastFullWeek(now: Date, timeZone: string = resolveDisplayTimeZone()): string {
   return shiftDayKey(weekStartOf(dayKeyInZone(now, timeZone)), -7);
+}
+
+/**
+ * On Tuesday the daily mail job runs this once more, for what failed on
+ * Monday or was not reached in time. Each business gets one mail per week, so
+ * only the missing ones go out.
+ */
+export function isCatchUpDay(now: Date, timeZone: string = resolveDisplayTimeZone()): boolean {
+  return weekdayOf(dayKeyInZone(now, timeZone)) === 1;
 }
 
 /**
@@ -99,7 +109,7 @@ export interface AttendanceWeeklyResult {
   nothingToReport: number;
   noAddress: number;
   failed: number;
-  /** Not reached before the deadline; `/api/cron/weekly-digest?only=attendance` sends these. */
+  /** Not reached before the deadline; sent on Tuesday (isCatchUpDay) or by `/api/cron/weekly-digest?only=attendance`. */
   leftOver: number;
   durationMs: number;
 }
@@ -134,8 +144,16 @@ export async function runAttendanceWeekly(
   const io = { ...DEFAULT_IO, ...options.io };
   const week = lastFullWeek(now);
   const range = periodRange('week', week);
+  // The mail goes out at noon on Monday, when a way out forgotten on Sunday
+  // evening is not 20 hours old yet and would count as time still running.
+  // Read as of a day later, a week that is over is over for everyone.
+  const asOf = new Date(now.getTime() + 24 * 60 * 60_000);
   const onceKey = (restaurantId: string): OnceKey => ({ type: 'attendance_weekly', restaurantId, occasion: week });
 
+  // Whatever opened or closed a door without saying so is written down here.
+  await syncDoorPauses(options.restaurantIds ? { id: { in: options.restaurantIds } } : {}, now).catch((err: unknown) =>
+    console.error('[attendance-weekly] pauses not checked', { error: err instanceof Error ? err.name : 'unknown' }),
+  );
   const rows = await prisma.attendanceSettings.findMany({
     where: {
       weeklyReport: true,
@@ -194,7 +212,7 @@ export async function runAttendanceWeekly(
     let claimed = false;
     try {
       const settings = toSettingsView(row);
-      const view = buildReportView(await loadAttendanceReport(restaurantId, settings, range, now), 'week', week, now);
+      const view = buildReportView(await loadAttendanceReport(restaurantId, settings, range, asOf), 'week', week, asOf);
       const usedBefore =
         view.sum.workedDays > 0 || (await wasUsedBefore(restaurantId, dayKeyInZone(settings.createdAt, resolveDisplayTimeZone()), week));
       if (!worthSending(view, settings.isActive, usedBefore)) {

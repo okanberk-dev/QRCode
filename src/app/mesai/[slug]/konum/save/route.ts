@@ -8,6 +8,7 @@ import { isCrossSiteRequest } from '@/lib/request-origin';
 import { writePanelAuditLog } from '@/lib/audit-log';
 import { PLACE_MAX_ACCURACY_M } from '@/lib/attendance';
 import { readPlacePass } from '@/lib/attendance-door';
+import { mayStillManage } from '@/lib/attendance-gate';
 import { saveDoorPlace } from '@/lib/attendance-server';
 import { doorError, loadDoor, refuse } from '../../../_lib/door';
 
@@ -30,12 +31,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   const parsed = validateBody<z.infer<typeof Body>>(Body, await req.json().catch(() => null));
   if (!parsed.ok) return parsed.response;
   const { pass, ...place } = parsed.data;
-  // Works while the door is closed too: the owner may still be setting things up.
+  // Works while scans are stopped too: the owner may still be setting things up.
   const door = await loadDoor(slug);
   if (!door) return refuse('NOT_FOUND', 404);
   const holder = readPlacePass(door.business.id, pass, new Date());
   if (!holder) return refuse('PASS_EXPIRED', 403);
+  if (!door.moduleOn) return refuse('CLOSED', 403);
   try {
+    if (!(await mayStillManage(holder, door.business.id))) return refuse('PASS_EXPIRED', 403);
     await saveDoorPlace(door.business.id, place);
     await writePanelAuditLog(holder, 'owner.attendance.place', door.ownerId, {
       restaurantId: door.business.id,

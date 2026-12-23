@@ -6,7 +6,7 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { durationText, weekdayOf } from '@/lib/attendance';
 import type { PanelDay, PanelLocale, PanelPerson, ReportView } from '@/lib/attendance-panel';
-import { COPY, dayLongText, daySummary, dayNumber, leaveText, WEEKDAY_NAMES, weekdayShort } from './attendance-copy';
+import { COPY, dayLongText, daySummary, dayNumber, isAhead, leaveText, WEEKDAY_NAMES, weekdayShort } from './attendance-copy';
 import { DayMark, markOf } from './day-mark';
 import type { OpenDay } from './AttendanceClient';
 
@@ -36,7 +36,7 @@ function WeekCell({ day, locale }: { day: PanelDay; locale: PanelLocale }): Reac
   if (day.state === 'leave') return <span className="text-[#737373]">{leaveText(day.leave, locale)}</span>;
   if (day.state === 'absent') return <span className={RED}>{t.absent}</span>;
   if (day.state === 'late') return <span className={RED}>{t.lateNow}</span>;
-  if (day.state === 'waiting' && day.plan) return <span className="text-[#9A9A9A]">{day.plan.text.slice(0, 5)}</span>;
+  if (day.state === 'waiting' && day.plan) return <span className="text-[#737373]">{day.plan.text.slice(0, 5)}</span>;
   return <span className="text-[#C4C4C4]">–</span>;
 }
 
@@ -64,7 +64,7 @@ function Totals({ person, locale }: { person: PanelPerson; locale: PanelLocale }
   const { totals } = person;
   return (
     <>
-      <span className={`block whitespace-nowrap text-[14px] tabular-nums ${totals.minutes > 0 ? 'font-medium text-pn-ink' : 'text-[#9A9A9A]'}`}>{durationText(totals.minutes, locale)}</span>
+      <span className={`block whitespace-nowrap text-[14px] tabular-nums ${totals.minutes > 0 ? 'font-medium text-pn-ink' : 'text-[#737373]'}`}>{durationText(totals.minutes, locale)}</span>
       {totals.lateCount > 0 && (
         <span className={`block text-[12px] tabular-nums ${RED}`}>
           {locale === 'tr' ? `${t.times(totals.lateCount)} geç` : `late ${t.times(totals.lateCount)}`}
@@ -103,7 +103,7 @@ export function WeekTable({ locale, view, onOpenDay, print = false }: GridProps)
             </th>
           ))}
           <th scope="col" className="pb-3 pl-3 text-right text-[13px] font-normal text-[#737373]">
-            {t.total}
+            {!isAhead(view) && t.total}
           </th>
         </tr>
       </thead>
@@ -132,7 +132,7 @@ export function WeekTable({ locale, view, onOpenDay, print = false }: GridProps)
               </td>
             ))}
             <td className="py-2.5 pl-3 text-right align-top">
-              <Totals person={person} locale={locale} />
+              {!isAhead(view) && <Totals person={person} locale={locale} />}
             </td>
           </tr>
         ))}
@@ -202,14 +202,14 @@ export function MonthTable({ locale, view, onOpenDay, print = false }: GridProps
             <th
               key={day}
               scope="col"
-              className={`pb-2 text-center text-[12px] ${day === view.today ? 'font-medium text-pn-ink' : weekdayOf(day) > 4 ? 'font-normal text-[#B0B0B0]' : 'font-normal text-[#737373]'}`}
+              className={`pb-2 text-center text-[12px] ${day === view.today ? 'font-medium text-pn-ink' : 'font-normal text-[#737373]'}`}
             >
               <span aria-hidden="true">{dayNumber(day)}</span>
               <span className="sr-only">{dayLongText(day, locale)}</span>
             </th>
           ))}
           <th scope="col" className="pb-2 pl-3 text-right text-[13px] font-normal text-[#737373]">
-            {t.total}
+            {!isAhead(view) && t.total}
           </th>
         </tr>
       </thead>
@@ -239,7 +239,7 @@ export function MonthTable({ locale, view, onOpenDay, print = false }: GridProps
               </td>
             ))}
             <td className="py-2 pl-3 text-right align-middle">
-              <Totals person={person} locale={locale} />
+              {!isAhead(view) && <Totals person={person} locale={locale} />}
             </td>
           </tr>
         ))}
@@ -280,9 +280,11 @@ export function PersonCards({ locale, view, onOpenDay }: GridProps) {
             <div className="min-w-0">
               <PersonHead person={person} locale={locale} />
             </div>
-            <div className="shrink-0 text-right">
-              <Totals person={person} locale={locale} />
-            </div>
+            {!isAhead(view) && (
+              <div className="shrink-0 text-right">
+                <Totals person={person} locale={locale} />
+              </div>
+            )}
           </div>
           <div className="mt-3 grid grid-cols-7">
             {WEEKDAY_NAMES[locale].map((weekday) => (

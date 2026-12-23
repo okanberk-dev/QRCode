@@ -12,6 +12,7 @@ import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
 import { writeAdminAuditLog } from '@/lib/audit-log';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
+import { noteDoorChange } from '@/lib/attendance-pauses';
 import {
   RESTAURANT_FEATURE_KEYS,
   RESTAURANT_FEATURE_SELECT,
@@ -140,6 +141,7 @@ export async function PATCH(
     if ('menuEnabled' in data || 'menuPublished' in data) {
       revalidatePublicMenu(before.slug);
     }
+    if ('attendanceEnabled' in data) await noteDoorChange({ id });
 
     if (data.pulseAiEnabled === false) {
       try {

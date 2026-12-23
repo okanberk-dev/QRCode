@@ -1,17 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { PanelDay, PanelShift, ReportView } from '../src/lib/attendance-panel';
+import type { PanelDay, PanelShift, ReportView, TodayPerson } from '../src/lib/attendance-panel';
 import { lineTicks, linePercent } from '../src/app/[locale]/dashboard/attendance/_components/day-line';
 import { draftOf, endMinutes, isChanged, startMinutes, stayProblem, type StayDraft } from '../src/app/[locale]/dashboard/attendance/_components/day-edit';
 import {
   atClockTr,
   checkText,
   COPY,
+  dayNotes,
+  daySummary,
   howText,
   listNames,
   onDayText,
   periodText,
   reportSentence,
+  statusText,
 } from '../src/app/[locale]/dashboard/attendance/_components/attendance-copy';
 
 /** The owner's page of staff hours (CLAUDE.md §68): what it says and what it sends. */
@@ -64,6 +67,15 @@ test('the report sentence for nobody, 1, 2 and many people', () => {
   assert.equal(reportSentence({ ...empty, sum: { ...empty.sum, workedDays: 0 } }, 'tr'), 'Bu hafta giriş çıkış kaydı yok.');
 });
 
+test('a period that lies ahead says so, whatever is marked in it', () => {
+  const ahead = view([], { from: '2026-12-28', to: '2027-01-03' });
+  ahead.sum = { ...ahead.sum, workedDays: 0, leaveCount: 4 };
+  assert.equal(reportSentence(ahead, 'tr'), '28 Aralık – 3 Ocak haftası henüz başlamadı.');
+  assert.equal(reportSentence(ahead, 'en'), 'The week 28 December – 3 January has not begun yet.');
+  assert.equal(reportSentence({ ...ahead, period: 'month', from: '2027-01-01', to: '2027-01-31' }, 'tr'), 'Ocak ayı henüz başlamadı.');
+  assert.equal(reportSentence({ ...ahead, period: 'month', from: '2027-01-01', to: '2027-01-31' }, 'en'), 'January has not begun yet.');
+});
+
 test('checks name everybody without a suffix on a name', () => {
   assert.equal(checkText({ kind: 'missing_out', staffId: 'x', name: 'Elif', day: '2026-12-19', others: [] }, 'tr'), "Elif 19 Aralık'ta çıkış okutmadı");
   assert.equal(checkText({ kind: 'shared_phone', staffId: 'x', name: 'Ayşe', day: '2026-12-22', others: ['Can'] }, 'tr'), "Ayşe ve Can 22 Aralık'ta aynı telefonu kullandı");
@@ -75,6 +87,32 @@ const shift = (patch: Partial<PanelShift> = {}): PanelShift => ({
 const evening: PanelDay['plan'] = { start: 960, end: 1500, text: '16:00 – 01:00' };
 const day: PanelDay['plan'] = { start: 540, end: 1080, text: '09:00 – 18:00' };
 const typed = (start: string, end: string): StayDraft => ({ key: 'n', id: null, start, end, note: '', removed: false, stored: null });
+
+const panelDay = (patch: Partial<PanelDay> = {}): PanelDay => ({
+  day: '2026-12-23', state: 'off', plan: null, in: null, out: null, minutes: 0, late: 0, early: 0, leave: null, extra: false, joined: false, paused: false, shifts: [], sharedWith: [], ...patch,
+});
+const person = (group: TodayPerson['group'], day: Partial<PanelDay>, rest: Partial<TodayPerson> = {}): TodayPerson => ({
+  id: 'p', name: 'Ayşe', title: null, group, day: panelDay({ state: group, ...day }), plan: null, bars: [], waitingFor: 0, ...rest,
+});
+
+test('night shifts: "yesterday" is said about the time, not about the working day', () => {
+  // On the list of 23 December, the shift of the 22nd: in at 22:02 the evening before, or only at 00:10.
+  const night = { day: '2026-12-22', plan: { start: 1320, end: 1800, text: '22:00 – 06:00' } };
+  assert.equal(statusText(person('inside', { ...night, in: '22:02' }, { bars: [{ start: -118, end: null }] }), 'tr').main, "Dün 22:02'de geldi");
+  assert.equal(statusText(person('inside', { ...night, in: '00:10' }, { bars: [{ start: 10, end: null }] }), 'tr').main, "00:10'da geldi");
+  const missed = statusText(person('late', night, { plan: { start: -120, end: 360 }, waitingFor: 210 }), 'tr');
+  assert.deepEqual([missed.main, missed.detail], ['3 sa 30 dk gecikti', "Dün 22:00'de bekleniyordu"]);
+  // Came at 23:40 for the shift that begins at midnight: that is tonight.
+  assert.equal(statusText(person('inside', { day: '2026-12-24', in: '23:40' }, { bars: [{ start: 1420, end: null }] }), 'en').main, 'Arrived at 23:40');
+});
+
+test('while scanning was off nobody is called absent or off work', () => {
+  const paused = panelDay({ paused: true, plan: { start: 540, end: 1080, text: '09:00 – 18:00' } });
+  assert.equal(statusText(person('off', paused), 'tr').main, 'Okutma kapalıydı');
+  assert.equal(daySummary(paused, '2026-12-23', 'en'), 'Scanning was off');
+  assert.equal(dayNotes(paused, 'tr').length, 1);
+  assert.deepEqual(dayNotes({ ...paused, state: 'leave', leave: 'leave' }, 'tr'), []);
+});
 
 test('clock fields become minutes of the working day', () => {
   assert.equal(startMinutes(typed('09:05', ''), day), 545);
@@ -98,7 +136,16 @@ test('what counts as a change and as a mistake', () => {
   assert.equal(isChanged({ ...stored, removed: true }), true);
   const forgotten = draftOf(shift({ out: null, end: null, outVia: null }));
   assert.equal(stayProblem(forgotten, false), null);
+  assert.equal(stayProblem({ ...forgotten, note: 'Sordum, 18:00’de çıkmış' }, false), null);
   assert.equal(stayProblem({ ...forgotten, start: '16:10' }, false), 'out');
+  // In and out within one minute (somebody tried the page): not a mistake of whoever opens the day later.
+  const sameMinute = draftOf(shift({ in: '08:55', out: '08:55', start: 535, end: 535 }));
+  assert.equal(stayProblem(sameMinute, false), null);
+  // With a note only, the times go back exactly as they are.
+  assert.equal(stayProblem({ ...sameMinute, note: 'Deneme' }, false), null);
+  assert.equal(endMinutes(sameMinute, 535), 535);
+  assert.equal(stayProblem({ ...sameMinute, start: '08:50' }, false), null);
+  assert.equal(stayProblem({ ...sameMinute, start: '08:50', end: '08:50' }, false), 'same');
   assert.equal(stayProblem(typed('09:00', ''), true), null);
   assert.equal(stayProblem(typed('09:00', ''), false), 'out');
   assert.equal(stayProblem(typed('', '18:00'), false), 'in');

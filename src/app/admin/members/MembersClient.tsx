@@ -297,7 +297,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
     askConfirm({
       title: `"${memberLabel}" kalıcı olarak silinsin mi?`,
       body:
-        'Tüm restoran kayıtları, yorumlar, menüler, QR analitiği ve oturumlar GERİ ALINAMAYACAK biçimde silinir. Faturalandırma kayıtları KVKK m.7 gereği saklanır ama kullanıcı bağlantısı kopartılır. Audit log girdileri de anonimleştirilir.',
+        'Bütün işletmeler, yorumlar, menüler, QR analitiği, personelin mesai kayıtları ve oturumlar GERİ ALINAMAYACAK biçimde silinir. Faturalandırma kayıtları KVKK m.7 gereği saklanır ama kullanıcı bağlantısı kopartılır. Audit log girdileri de anonimleştirilir.',
       confirmLabel: 'Devam et',
       cancelLabel: 'Vazgeç',
       variant: 'danger',
@@ -1005,7 +1005,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
         >
           <div className="space-y-4">
             <AlertBanner kind="danger">
-              Bu işlem GERİ ALINAMAZ. Kullanıcı ve tüm restoran verileri (yorumlar, menüler, QR kayıtları, analitikler, oturumlar) kalıcı olarak silinir.
+              Bu işlem GERİ ALINAMAZ. Kullanıcı ve bütün işletme verileri (yorumlar, menüler, QR kayıtları, analitikler, mesai kayıtları, oturumlar) kalıcı olarak silinir.
             </AlertBanner>
             <p className="text-sm text-[#525252]">
               Onaylamak için kullanıcının e-postasını birebir yazın:

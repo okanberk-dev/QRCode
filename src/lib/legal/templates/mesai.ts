@@ -31,6 +31,7 @@ Mesai takibinin yazılımı, İşletme adına veri işleyen sıfatıyla {{COMPAN
 - **Kimlik:** ad, soyad, görev ve personel numaranız
 - **İletişim:** (İşletme eklediyse) cep telefonu numaranız
 - **Çalışma kaydı:** giriş ve çıkış saatleri, planlanan mesai, çalışma süresi, geç kalma ve erken çıkış, izinli ya da raporlu olduğunuz günler, yöneticinin düzelttiği saatler ve yazdığı not
+- **Değişiklik kaydı:** bir yönetici sizi listeye eklediğinde ya da saatinizi, izinli gününüzü veya bilgilerinizi değiştirdiğinde ya da sildiğinde, İşletme hesabının etkinlik günlüğüne değişikliği kimin ne zaman yaptığı, adınız, ilgili gün ve önceki ve yeni saatler yazılır
 - **Telefon:** sizi bir sonraki okutmada tanımak için telefonunuza bırakılan rastgele bir çerez; yeni bir telefondan okutup okutmadığınız ve aynı telefonun aynı gün iki kişi için kullanılıp kullanılmadığı
 - **Uzaklık:** İşletme konum kontrolü kullanıyorsa, giriş ya da çıkış anında telefonunuzun kapıya metre cinsinden uzaklığı
 
@@ -56,11 +57,11 @@ Kayıtlar, kapıdaki QR kodu telefonunuzla okuttuğunuzda ya da telefonunuzu kap
 
 ## 6. Saklama süresi
 
-Kayıtlar iş ilişkisi boyunca ve sonrasında, iş hukukundan doğan alacaklar için öngörülen zamanaşımı süresince (kural olarak 5 yıl) saklanabilir. İşletme kayıtları daha önce de silebilir.
+Kayıtlar iş ilişkisi boyunca ve sonrasında, iş hukukundan doğan alacaklar için öngörülen zamanaşımı süresince (kural olarak 5 yıl) saklanabilir. İşletme kayıtları daha önce de silebilir. İşletme sizi personel listesinden sildiğinde bütün kayıtlarınızla birlikte etkinlik günlüğündeki adınız ve saatleriniz de silinir.
 
 ## 7. Haklarınız (KVKK m. 11)
 
-Kendi giriş çıkış kayıtlarınızı telefonunuzdan görebilirsiniz. Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış kayıtların düzeltilmesini, silinmesini veya yok edilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep etme haklarına sahipsiniz.
+Bu haftaki giriş çıkış kayıtlarınızı telefonunuzdan görebilir, daha eskilerini İşletmeden isteyebilirsiniz. Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış kayıtların düzeltilmesini, silinmesini veya yok edilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep etme haklarına sahipsiniz.
 
 Başvurularınızı İşletmeye ({{ISLETME_ILETISIM}}) iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz sonuçlandırılır.`,
 };
@@ -78,6 +79,7 @@ Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Bu
 - **Identity:** your first and last name, job and staff number
 - **Contact:** your mobile number, if the Business added it
 - **Work records:** the times you arrive and leave, planned hours, time worked, late arrivals and early departures, days off and sick days, times corrected by a manager and their note
+- **Changes:** when a manager adds you to the list or changes or deletes your times, days off or details, the activity log of the Business's account notes who did it and when, your name, the day, and the old and new times
 - **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether you scanned with a new phone and whether one phone was used for two people on the same day
 - **Distance:** if the Business uses the location check, how many metres your phone was from the door when you checked in or out
 
@@ -103,11 +105,11 @@ A record is made electronically when you scan the QR code at the door with your 
 
 ## 6. Retention
 
-Records may be kept during the employment and afterwards for the limitation period of employment claims (as a rule 5 years). The Business may delete them earlier.
+Records may be kept during the employment and afterwards for the limitation period of employment claims (as a rule 5 years). The Business may delete them earlier. When the Business deletes you from its staff list, all your records go, and with them your name and times in the activity log.
 
 ## 7. Your rights (KVKK Art. 11)
 
-You can see your own arrival and departure records on your phone. You may learn whether your data is processed, ask for information, know the third parties it is transferred to, ask for incomplete or wrong records to be corrected, deleted or destroyed, object to a result against you that arises solely from automated analysis, and claim compensation for damage caused by unlawful processing.
+You can see this week's arrival and departure records on your phone and ask the Business for older ones. You may learn whether your data is processed, ask for information, know the third parties it is transferred to, ask for incomplete or wrong records to be corrected, deleted or destroyed, object to a result against you that arises solely from automated analysis, and claim compensation for damage caused by unlawful processing.
 
 Send your request to the Business ({{ISLETME_ILETISIM}}). Requests are answered free of charge within 30 days.`,
 };

@@ -10,7 +10,7 @@ import { Modal, PulseSelect } from '@/components/ui';
 import { ATTENDANCE_LIMITS, clockText, type LeaveKind } from '@/lib/attendance';
 import { shiftDayKey } from '@/lib/period-window';
 import type { PanelDay, PanelLocale } from '@/lib/attendance-panel';
-import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { AttendanceRequestError, attendanceErrorText, attendanceRequest, serverAnswers } from './attendance-client';
 import { ClockField } from './ClockField';
 import { COPY, dayLongText, dayNotes, howText } from './attendance-copy';
 import { draftOf, endMinutes, isChanged, startMinutes, stayProblem, type StayDraft } from './day-edit';
@@ -26,15 +26,21 @@ interface Props {
   today: string;
   /** Open with an empty record to fill in. */
   addFirst: boolean;
+  /** Why the dialog was opened again with other times. */
+  notice: string | null;
+  /** The records are not the ones shown here any more; the dialog waits to be opened again. */
+  onOutdated: (text: string) => void;
   onClose: () => void;
 }
 
 type Kind = LeaveKind | 'none';
 
+const hasCode = (err: unknown, ...codes: string[]) => err instanceof AttendanceRequestError && codes.includes(err.code);
+
 /** An added record nobody typed anything into is not a change and not a mistake. */
 const isBlank = (stay: StayDraft) => stay.id === null && !stay.start && !stay.end && !stay.note.trim();
 
-export default function DayDialog({ locale, restaurantId, staffId, name, archived, day, today, addFirst, onClose }: Props) {
+export default function DayDialog({ locale, restaurantId, staffId, name, archived, day, today, addFirst, notice, onOutdated, onClose }: Props) {
   const t = COPY[locale];
   const router = useRouter();
   const newKeys = useRef(0);
@@ -56,9 +62,10 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
     if (saved && !refreshing) close.current();
   }, [saved, refreshing]);
 
-  const future = day.day > today;
-  // A night shift of yesterday can still be running this morning.
-  const openAllowed = day.day === today || day.state === 'inside';
+  // Tomorrow's shift can have begun tonight: then its records are there.
+  const future = day.day > today && day.shifts.length === 0;
+  // Last night's shift can still be running, with or without a scan.
+  const openAllowed = day.day >= today || day.state === 'inside' || day.state === 'late';
   const kindChanged = kind !== storedKind;
   const changed = kindChanged || stays.some((stay) => isChanged(stay) && !isBlank(stay));
   const problems = new Map(stays.map((stay) => [stay.key, isBlank(stay) ? null : stayProblem(stay, openAllowed)]));
@@ -76,40 +83,62 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
   const remove = (stay: StayDraft) =>
     stay.id === null ? setStays((all) => all.filter((other) => other.key !== stay.key)) : patch(stay.key, { removed: true });
 
+  const saveStay = async (stay: StayDraft) => {
+    const start = startMinutes(stay, day.plan) ?? 0;
+    const end = endMinutes(stay, start);
+    const note = stay.note.trim() || null;
+    const seen = stay.stored && { start: stay.stored.start, end: stay.stored.end };
+    const { id } = await attendanceRequest<{ id: string }>(restaurantId, 'shifts', {
+      method: 'POST',
+      body: { staffId, shiftId: stay.id, day: day.day, start, end, note, seen },
+    });
+    // Saved ones are not sent twice when a later one is refused.
+    patch(stay.key, { id, stored: { in: stay.start, out: stay.end || null, start, end, note } });
+  };
+
   const save = async () => {
     setChecked(true);
     if (saving || [...problems.values()].some(Boolean)) return;
     setSaving(true);
     setError(null);
+    let written = false;
     try {
       for (const stay of stays.filter((s) => s.removed && s.id)) {
         await attendanceRequest(restaurantId, `shifts/${stay.id}`, { method: 'DELETE' });
+        written = true;
         setStays((all) => all.filter((other) => other.key !== stay.key));
       }
-      for (const stay of stays.filter((s) => !s.removed && isChanged(s) && !isBlank(s))) {
-        const start = startMinutes(stay, day.plan) ?? 0;
-        const end = endMinutes(stay, start);
-        const note = stay.note.trim() || null;
-        const { id } = await attendanceRequest<{ id: string }>(restaurantId, 'shifts', {
-          method: 'POST',
-          body: { staffId, shiftId: stay.id, day: day.day, start, end, note },
-        });
-        // Saved ones are not sent twice when a later one is refused.
-        patch(stay.key, { id, stored: { in: stay.start, out: stay.end || null, start, end, note } });
+      let left = stays.filter((s) => !s.removed && isChanged(s) && !isBlank(s));
+      while (left.length > 0) {
+        // One that moves into the old time of the next is refused until the next has moved too.
+        const refused: { stay: StayDraft; err: unknown }[] = [];
+        for (const stay of left) {
+          try {
+            await saveStay(stay);
+            written = true;
+          } catch (err) {
+            if (!hasCode(err, 'OVERLAP')) throw err;
+            refused.push({ stay, err });
+          }
+        }
+        if (refused.length === left.length) throw refused[0].err;
+        left = refused.map(({ stay }) => stay);
       }
       if (kindChanged) {
         await attendanceRequest(restaurantId, 'leave', {
           method: 'POST',
-          body: { staffIds: [staffId], from: day.day, to: kind === 'none' || until < day.day ? day.day : until, kind: kind === 'none' ? null : kind },
+          body: { staffIds: [staffId], from: day.day, to: until, kind: kind === 'none' ? null : kind },
         });
         setStoredKind(kind);
       }
       setSaved(true);
       startRefresh(() => router.refresh());
     } catch (err) {
+      // Changed or deleted by somebody else in the meantime.
+      if (hasCode(err, 'CHANGED', 'NOT_FOUND')) return onOutdated(attendanceErrorText(new AttendanceRequestError('CHANGED'), locale));
       setError(attendanceErrorText(err, locale));
       setSaving(false);
-      router.refresh();
+      if (written && (await serverAnswers())) router.refresh();
     }
   };
 
@@ -139,6 +168,11 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
       }
     >
       <div className="space-y-5">
+        {notice && !saved && (
+          <p role="status" className="rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">
+            {notice}
+          </p>
+        )}
         <div className="space-y-1 text-[14px] leading-[1.5]">
           <p className="tabular-nums text-[#525252]">{day.plan ? t.plannedHours(day.plan.text) : t.notPlanned}</p>
           {notes.map((note) => (
@@ -161,7 +195,8 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
                 { value: 'sick', label: t.sick },
               ]}
             />
-            {kindChanged && kind !== 'none' && (
+            {kindChanged && (
+              // Also for the way back: a holiday entered in one go is taken back in one go.
               // Days with their weekday; the browser's own date field follows its own language.
               <div className="flex items-center gap-2.5 text-[14px] text-[#525252] max-sm:w-full">
                 <span aria-hidden="true" className="shrink-0">
@@ -199,7 +234,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
                     <TimeField
                       label={t.in}
                       placeholder={t.clockHint}
-                      hint={start !== null && start >= 1440 ? t.nextDay : null}
+                      hint={start === null ? null : start >= 1440 ? t.nextDay : start < 0 ? t.dayBefore : null}
                       value={stay.start}
                       invalid={problem === 'in' || problem === 'same'}
                       autoFocus={stay.id === null}

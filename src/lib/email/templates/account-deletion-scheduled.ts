@@ -55,8 +55,8 @@ export async function renderAccountDeletionScheduled(
     title: 'Hesabın',
     titleAccent: '30 gün içinde silinecek',
     intro: firstName
-      ? `Merhaba <span style="color:${PULSE.graphite};font-weight:500;">${firstName}</span>, hesap silme talebini aldık. Aşağıdaki tarihte verin kalıcı olarak silinecek. İstediğin zaman vazgeçebilirsin.`
-      : 'Hesap silme talebini aldık. Aşağıdaki tarihte verin kalıcı olarak silinecek. İstediğin zaman vazgeçebilirsin.',
+      ? `Merhaba <span style="color:${PULSE.graphite};font-weight:500;">${firstName}</span>, hesap silme talebini aldık. Aşağıdaki tarihte verin kalıcı olarak silinecek; saklaman gerekenleri önce panelden indir. İstediğin zaman vazgeçebilirsin.`
+      : 'Hesap silme talebini aldık. Aşağıdaki tarihte verin kalıcı olarak silinecek; saklaman gerekenleri önce panelden indir. İstediğin zaman vazgeçebilirsin.',
     cardEyebrow: 'Silme detayı',
     statusText: '30 gün geri sayım · İptal hakkı saklı',
     metaAccountLabel: 'Hesap',
@@ -64,7 +64,7 @@ export async function renderAccountDeletionScheduled(
     metaCountdownLabel: 'Kalan süre',
     metaCountdownValue: `${params.daysRemaining} gün`,
     cta: 'Hesap silmeyi iptal et →',
-    note: 'Süre dolduğunda restoran kayıtları, yorumlar, QR\'lar ve abonelik geçmişin kalıcı olarak silinir. KVKK m.7 gereği mali kayıtlar anonim biçimde 10 yıl saklanır.',
+    note: 'Süre dolduğunda işletmelerin, yorumlar, QR kodları, mesai kayıtları ve abonelik geçmişin kalıcı olarak silinir. KVKK m.7 gereği mali kayıtlar anonim biçimde 10 yıl saklanır.',
     notYouTitle: 'Sen bunu yapmadıysan?',
     notYouBody: 'Yukarıdaki "İptal" butonuna hemen tıkla. Aksiyon olmadan hesabın 30 gün içinde silinir.',
   } : {
@@ -72,8 +72,8 @@ export async function renderAccountDeletionScheduled(
     title: 'Your account',
     titleAccent: 'will be deleted in 30 days',
     intro: firstName
-      ? `Hi <span style="color:${PULSE.graphite};font-weight:500;">${firstName}</span>, we received your deletion request. Your data will be permanently removed on the date below — you can cancel any time.`
-      : 'We received your deletion request. Your data will be permanently removed on the date below — you can cancel any time.',
+      ? `Hi <span style="color:${PULSE.graphite};font-weight:500;">${firstName}</span>, we received your deletion request. Your data will be permanently removed on the date below, so download what you have to keep first. You can cancel any time.`
+      : 'We received your deletion request. Your data will be permanently removed on the date below, so download what you have to keep first. You can cancel any time.',
     cardEyebrow: 'Deletion detail',
     statusText: '30-day countdown · Cancel any time',
     metaAccountLabel: 'Account',
@@ -81,7 +81,7 @@ export async function renderAccountDeletionScheduled(
     metaCountdownLabel: 'Time remaining',
     metaCountdownValue: `${params.daysRemaining} days`,
     cta: 'Cancel account deletion →',
-    note: 'When the window closes, your restaurant records, reviews, QR codes and subscription history are permanently deleted. Per KVKK Article 7 financial records are retained anonymised for 10 years.',
+    note: 'When the window closes, your businesses, reviews, QR codes, staff hours and subscription history are permanently deleted. Per KVKK Article 7 financial records are kept anonymised for 10 years.',
     notYouTitle: "Didn't request this?",
     notYouBody: 'Click the "Cancel" button above immediately. Without action your account will be deleted in 30 days.',
   };

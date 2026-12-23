@@ -95,11 +95,11 @@ const draftWith = (rows: Partial<PeopleDraft['rows'][number]>[], list = ''): Peo
 });
 
 test('rows and the pasted list are saved together, blank rows are not', () => {
-  const draft = draftWith([{ name: ' Ayşe ', title: 'Garson', phone: '0532 123 45 67' }, {}], 'Can, Aşçı\n\nElif');
+  const draft = draftWith([{ name: ' Ayşe ', title: 'Garson', phone: '0532 123 45 67' }, {}], 'Can, Aşçı, 0533 222 11 00\n\nElif');
   const { people, issues, rowIds } = checkPeople(draft);
   assert.deepEqual(people, [
     { name: 'Ayşe', title: 'Garson', phone: '0532 123 45 67' },
-    { name: 'Can', title: 'Aşçı', phone: null },
+    { name: 'Can', title: 'Aşçı', phone: '0533 222 11 00' },
     { name: 'Elif', title: null, phone: null },
   ]);
   assert.equal(issues.size, 0);
@@ -121,9 +121,16 @@ test('lines after the limit are reported, not dropped', () => {
 });
 
 test('switching from the list to rows keeps both', () => {
-  const next = listToRows({ ...draftWith([{ name: 'Ayşe' }, {}], 'Can, Aşçı'), mode: 'list' });
-  assert.deepEqual(next.rows.map((row) => [row.name, row.title]), [['Ayşe', ''], ['Can', 'Aşçı']]);
+  const next = listToRows({ ...draftWith([{ name: 'Ayşe' }, {}], 'Can, Aşçı, 0533 222 11 00'), mode: 'list' });
+  assert.deepEqual(next.rows.map((row) => [row.name, row.title, row.phone]), [['Ayşe', '', ''], ['Can', 'Aşçı', '0533 222 11 00']]);
   assert.equal(next.list, '');
+});
+
+test('a list over the limit stays a list, nobody is dropped on the way to rows', () => {
+  const list = Array.from({ length: 60 }, (_, i) => `Kişi ${i}`).join('\n');
+  const draft: PeopleDraft = { ...draftWith([{}], list), mode: 'list' };
+  assert.equal(listToRows(draft), draft);
+  assert.equal(checkPeople(listToRows(draft)).tooMany, true);
 });
 
 test('ten slips on a sheet, everyone once', () => {

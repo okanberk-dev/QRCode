@@ -28,11 +28,18 @@ const KEYS = {
   active: ['isActive'],
 } as const;
 
-export default function SettingsTab({ locale, data }: { locale: PanelLocale; data: AttendancePageData }) {
-  return data.settings ? <Settings locale={locale} data={data} initial={data.settings} /> : null;
+interface Props {
+  locale: PanelLocale;
+  data: AttendancePageData;
+  /** True while changed working hours wait for "Kaydet"; everything else here saves at once. */
+  onUnsaved: (unsaved: boolean) => void;
 }
 
-function Settings({ locale, data, initial }: { locale: PanelLocale; data: AttendancePageData; initial: PanelSettings }) {
+export default function SettingsTab({ data, ...props }: Props) {
+  return data.settings ? <Settings {...props} data={data} initial={data.settings} /> : null;
+}
+
+function Settings({ locale, data, initial, onUnsaved }: Props & { initial: PanelSettings }) {
   const t = setupCopy(locale);
   const router = useRouter();
   const [confirm, ask] = useConfirmDialog();
@@ -82,6 +89,7 @@ function Settings({ locale, data, initial }: { locale: PanelLocale; data: Attend
           settings={settings}
           busy={state.busy === 'hours'}
           onSave={(patch) => save('hours', patch)}
+          onUnsaved={onUnsaved}
           note={note('hours')}
         />
 
@@ -218,7 +226,7 @@ function Settings({ locale, data, initial }: { locale: PanelLocale; data: Attend
             checked={settings.geoCheck}
             onChange={(geoCheck) => void save('geoCheck', { geoCheck })}
             label={t.place.check}
-            sublabel={t.place.checkHint}
+            sublabel={settings.geoCheck && !settings.place ? t.place.checkIdle : t.place.checkHint}
             className="min-h-[44px]"
           />
           {settings.geoCheck && (
@@ -291,12 +299,14 @@ function HoursCard({
   settings,
   busy,
   onSave,
+  onUnsaved,
   note,
 }: {
   locale: PanelLocale;
   settings: PanelSettings;
   busy: boolean;
   onSave: (patch: Pick<PanelSettings, 'hours' | 'graceMinutes'>) => Promise<boolean>;
+  onUnsaved: (unsaved: boolean) => void;
   note: ReactNode;
 }) {
   const t = setupCopy(locale);
@@ -314,6 +324,10 @@ function HoursCard({
 
   const hours = draftHours(week);
   const dirty = hours === null || !sameHours(hours, settings.hours) || grace !== settings.graceMinutes;
+  useEffect(() => {
+    onUnsaved(dirty);
+    return () => onUnsaved(false);
+  }, [dirty, onUnsaved]);
   return (
     <Card title={t.hours.title} className="order-1">
       <HoursEditor locale={locale} value={week} onChange={setWeek} />

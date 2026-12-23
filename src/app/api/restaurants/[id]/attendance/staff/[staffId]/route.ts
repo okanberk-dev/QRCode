@@ -5,8 +5,7 @@ import { z } from 'zod';
 import { cleanStaffName, cleanStaffTitle } from '@/lib/attendance';
 import { AttendanceInputError, attendanceRoute, readBody, readHours, readPhone } from '@/lib/attendance-gate';
 import { toPanelStaff } from '@/lib/attendance-panel';
-import { AttendanceError, deleteStaff, updateStaff, type StaffPatch } from '@/lib/attendance-server';
-import { prisma } from '@/lib/prisma';
+import { deleteStaff, updateStaff, type StaffPatch } from '@/lib/attendance-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,10 +46,11 @@ export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, cha
   return NextResponse.json({ staff: toPanelStaff(person) });
 });
 
-export const DELETE = attendanceRoute<Params>({ name: 'staff-delete', perMinute: 30, change: true }, async ({ params, business, audit }) => {
-  const person = await prisma.staffMember.findFirst({ where: { id: params.staffId, restaurantId: business.id }, select: { name: true } });
-  if (!person) throw new AttendanceError('NOT_FOUND');
+// Also while the module is off: the employer has to be able to answer a
+// request for deletion without buying anything.
+export const DELETE = attendanceRoute<Params>({ name: 'staff-delete', perMinute: 30, change: false }, async ({ params, business, audit }) => {
   await deleteStaff(business.id, params.staffId);
-  await audit('staff_delete', { staffId: params.staffId, staffName: person.name });
+  // Without the name: nothing about the person is left, in the log neither.
+  await audit('staff_delete', { staffId: params.staffId });
   return NextResponse.json({ ok: true });
 });

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { DEFAULT_WEEK_HOURS, buildReport, type ReportShift } from '../src/lib/attendance';
 import { buildReportView, type PanelShiftSource } from '../src/lib/attendance-panel';
-import { lastFullWeek, runAttendanceWeekly, weeklyMailParams, weeklyReportEmail, worthSending } from '../src/lib/attendance-weekly';
+import { isCatchUpDay, lastFullWeek, runAttendanceWeekly, weeklyMailParams, weeklyReportEmail, worthSending } from '../src/lib/attendance-weekly';
 import { renderAttendanceWeekly, shownPeople, weekRangeText, weekdayNames } from '../src/lib/email/templates/attendance-weekly';
 import { ATTENDANCE_WEEK, weeklyPerson } from './fixtures/mail/g9-attendance';
 
@@ -189,6 +189,14 @@ const url = process.env.TEST_DATABASE_URL?.trim();
 const liveRef = process.env.BILLING_LIVE_DB_REF?.trim();
 const skip = !url ? 'TEST_DATABASE_URL not set' : liveRef && url.includes(liveRef) ? 'refusing the production database' : false;
 
+describe('what Monday did not get out', () => {
+  it('goes out on Tuesday, by the business’s own calendar', () => {
+    const days = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-27'].map((day) => isCatchUpDay(at(day, '11:00')));
+    assert.deepEqual(days, [false, true, false, false]);
+    assert.equal(isCatchUpDay(new Date('2026-12-21T22:30:00Z')), true, 'already Tuesday in Istanbul');
+  });
+});
+
 describe('one mail per business and week (database)', { skip }, () => {
   const suffix = randomBytes(5).toString('hex');
   const now = at('2026-12-21', '12:00');
@@ -326,6 +334,16 @@ describe('one mail per business and week (database)', { skip }, () => {
     await prisma.attendanceSettings.update({ where: { restaurantId: paused }, data: { isActive: false } });
     const quiet = await run([paused]);
     assert.deepEqual([quiet.businesses, quiet.sent, quiet.nothingToReport], [1, 0, 1]);
+  });
+
+  it('a way out forgotten on Sunday evening is listed and adds no time, although the mail leaves on Monday at noon', async () => {
+    const id = await business('pazar', { shift: false });
+    const [person] = await srv.loadStaff(id);
+    await prisma.staffShift.create({ data: { restaurantId: id, staffId: person.id, day: '2026-12-20', inAt: at('2026-12-20', '16:02'), inVia: 'qr' } });
+    const mails: { minutes: number; missingOut: { name: string; days: string[] }[] }[] = [];
+    const send = async ({ report }: { report: (typeof mails)[number] }) => mails.push(report) > 0;
+    await run([id], { io: { send, sleep: async () => {} } });
+    assert.deepEqual(mails.map((m) => [m.minutes, m.missingOut]), [[0, [{ name: 'Can Aydın', days: ['2026-12-20'] }]]]);
   });
 
   it('nobody scans any more: one warning, then no mail until somebody does', async () => {

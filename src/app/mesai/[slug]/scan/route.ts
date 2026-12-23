@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
 import { checkDistance, clockAt } from '@/lib/attendance';
-import { placeToCheck, recordScan } from '@/lib/attendance-server';
+import { AttendanceError, placeToCheck, recordScan } from '@/lib/attendance-server';
 import { isDoorPass, phoneCookieName } from '@/lib/attendance-door';
 import { doorError, findKnownPhone, loadDoorPerson, openDoorRequest, refuse } from '../../_lib/door';
 
@@ -62,21 +62,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       else unclearPlace = true;
     }
 
-    const result = await recordScan({
-      settings: door.settings,
-      staffId: phone.staff.id,
-      intent,
-      via,
-      deviceId: phone.deviceId,
-      distance,
-      unclearPlace,
-      now,
+    const scan = { settings: door.settings, staffId: phone.staff.id, intent, via, deviceId: phone.deviceId, distance, unclearPlace, now };
+    const result = await recordScan(scan).catch((err: unknown) => {
+      // Already in, or already out: the tap before was saved and only its
+      // answer got lost, or it was made on the tablet. The page shows where
+      // the person stands instead of the same button again.
+      if (err instanceof AttendanceError && (err.code === 'ALREADY_IN' || err.code === 'NOT_IN')) return err;
+      throw err;
     });
-    const person = await loadDoorPerson(door, phone, now, lang);
-    return NextResponse.json(
-      { kind: result.kind, at: clockAt(result.at), day: result.day, person },
-      { headers: { 'Cache-Control': 'no-store' } },
-    );
+    if (result instanceof AttendanceError) {
+      return refuse(result.code, result.status, { person: await loadDoorPerson(door, phone, now, lang) });
+    }
+    const person = await loadDoorPerson(door, phone, now, lang, result.day);
+    // Counted before on another phone or the tablet: a phone that only typed the number does not learn when.
+    const at = result.repeated && person.held ? '' : clockAt(result.at);
+    return NextResponse.json({ kind: result.kind, at, day: result.day, person }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return doorError(err);
   }

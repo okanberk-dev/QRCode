@@ -18,6 +18,7 @@ import {
   ATTENDANCE_TABS,
   buildReportView,
   buildTodayView,
+  lastPlannedDay,
   toPanelStaff,
   type AttendancePageData,
   type AttendanceTab,
@@ -44,6 +45,7 @@ export function toPanelSettings(slug: string, settings: AttendanceSettingsView):
           lng: settings.place.lng,
           accuracy: settings.place.accuracy,
           setOn: settings.place.setAt ? dayKeyInZone(settings.place.setAt, resolveDisplayTimeZone()) : null,
+          setAt: settings.place.setAt?.toISOString() ?? null,
         }
       : null,
   };
@@ -52,7 +54,7 @@ export function toPanelSettings(slug: string, settings: AttendanceSettingsView):
 export interface AttendanceQuery {
   tab: AttendanceTab;
   period: ReportPeriod;
-  /** Any day of the period; never in the future. */
+  /** Any day of the period; ahead only as far as days off can be marked. */
   day: string;
 }
 
@@ -62,7 +64,7 @@ export function readAttendanceQuery(params: { tab?: string; period?: string; day
   return {
     tab: ATTENDANCE_TABS.find((tab) => tab === params.tab) ?? 'today',
     period: params.period === 'month' ? 'month' : 'week',
-    day: isDayKey(params.day) && params.day <= today ? params.day : today,
+    day: isDayKey(params.day) && params.day <= lastPlannedDay(today) ? params.day : today,
   };
 }
 
@@ -70,7 +72,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
   const [business, settings, staffCount] = await Promise.all([
     prisma.restaurant.findUnique({
       where: { id: restaurantId },
-      select: { id: true, name: true, slug: true, attendanceEnabled: true, notificationEmail: true, user: { select: { email: true } } },
+      select: { id: true, name: true, slug: true, isActive: true, attendanceEnabled: true, notificationEmail: true, user: { select: { email: true } } },
     }),
     loadAttendanceSettings(restaurantId),
     prisma.staffMember.count({ where: { restaurantId, archivedAt: null } }),
@@ -81,6 +83,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
     restaurantName: business.name,
     slug: business.slug,
     reportEmail: business.notificationEmail || business.user?.email || null,
+    businessActive: business.isActive,
     moduleEnabled: business.attendanceEnabled,
     settings: settings ? toPanelSettings(business.slug, settings) : null,
     staffCount,
@@ -93,7 +96,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
   if (query.tab === 'staff') return { ...base, staff: (await loadStaff(restaurantId)).map(toPanelStaff) };
   if (query.tab === 'today') {
     const today = dayKeyInZone(now, resolveDisplayTimeZone());
-    const source = await loadAttendanceReport(restaurantId, settings, { from: shiftDayKey(today, -1), to: today }, now);
+    const source = await loadAttendanceReport(restaurantId, settings, { from: shiftDayKey(today, -1), to: shiftDayKey(today, 1) }, now);
     return { ...base, today: buildTodayView(source, now) };
   }
   if (query.tab === 'report') {

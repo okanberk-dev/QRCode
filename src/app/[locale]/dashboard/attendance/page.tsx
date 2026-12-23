@@ -5,12 +5,13 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/translations';
-import { verifyJwt, isAdminRole } from '@/lib/auth';
+import { isAdminRole, verifyUserTokenForLayout } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { actorFromUserPayload, getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
 import { resolveActiveRestaurantId } from '@/lib/active-business';
-import { canManageAttendance } from '@/lib/attendance-server';
+import { canManageAttendance, loadStaff } from '@/lib/attendance-server';
 import { loadAttendancePage, readAttendanceQuery } from '@/lib/attendance-page';
+import { toPanelStaff } from '@/lib/attendance-panel';
 import AttendanceClient from './_components/AttendanceClient';
 import { COPY } from './_components/attendance-copy';
 
@@ -35,17 +36,22 @@ export default async function AttendancePage({ params, searchParams }: PageProps
 
   const token = (await cookies()).get('user_token')?.value;
   if (!token) redirect(next);
-  const payload = await verifyJwt(token);
+  // The same check as the API: a session that was ended gets nothing, not
+  // even in the body of the redirect.
+  const payload = await verifyUserTokenForLayout(token);
   if (!payload || typeof payload.userId !== 'string') redirect(next);
   if (isAdminRole(typeof payload.role === 'string' ? payload.role : '')) redirect(next);
 
   const tokenPayload = { userId: payload.userId, role: payload.role, email: payload.email };
   const scopedIds = await getScopedRestaurantIdsForUserPayload(tokenPayload);
-  const restaurants = await prisma.restaurant.findMany({
-    where: { id: { in: scopedIds }, isActive: true },
-    select: { id: true, name: true },
+  const businesses = await prisma.restaurant.findMany({
+    where: { id: { in: scopedIds } },
+    select: { id: true, name: true, isActive: true },
     orderBy: { createdAt: 'asc' },
   });
+  // Paused businesses are listed only when there is no other: their records can still be downloaded.
+  const running = businesses.filter((business) => business.isActive);
+  const restaurants = (running.length > 0 ? running : businesses).map(({ id, name }) => ({ id, name }));
   const activeId = resolveActiveRestaurantId({
     restaurants,
     queryRestaurantId: one('restaurantId') ?? one('restaurant'),
@@ -54,12 +60,13 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   const allowed = activeId ? await canManageAttendance(actorFromUserPayload(tokenPayload), activeId) : false;
   const query = readAttendanceQuery({ tab: one('tab'), period: one('period'), day: one('day') });
   let data = activeId && allowed ? await loadAttendancePage(activeId, query) : null;
-  // Module off: the page is the notice and the download of past months.
+  // Module off: the page is the notice, the download of past months and the
+  // people whose records can be deleted.
   if (activeId && data && !data.moduleEnabled && data.settings) {
     data = await loadAttendancePage(activeId, { tab: 'report', period: 'month', day: query.day });
+    const staff = (await loadStaff(activeId)).map(toPanelStaff);
     // Set up but never used: there is nothing to keep or to download.
-    const anyone = await prisma.staffMember.findFirst({ where: { restaurantId: activeId }, select: { id: true } });
-    if (data && !anyone) data = { ...data, report: null };
+    if (data) data = staff.length > 0 ? { ...data, staff } : { ...data, report: null };
   }
 
   return <AttendanceClient locale={locale} restaurants={restaurants} activeId={activeId} allowed={allowed} data={data} />;

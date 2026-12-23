@@ -6,14 +6,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Link from 'next/link';
-import { ChevronRight, Download, Printer } from 'lucide-react';
+import { ChevronRight, Printer } from 'lucide-react';
 import { InfoTip } from '@/components/ui';
 import { durationText, type ReportPeriod } from '@/lib/attendance';
 import type { PanelLocale, ReportView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
-import { checkText, COPY, countedText, periodText, reportSentence } from './attendance-copy';
-import { attendanceHref, exportHref } from './attendance-url';
+import { checkText, COPY, countedText, isAhead, periodText, reportSentence } from './attendance-copy';
+import { attendanceHref } from './attendance-url';
 import { MarkLegend } from './day-mark';
+import { DownloadButton } from './DownloadButton';
 import PeriodStepper from './PeriodStepper';
 import { MonthTable, PersonCards, WeekTable } from './ReportGrid';
 
@@ -24,6 +25,7 @@ interface Props {
   view: ReportView;
   graceMinutes: number;
   onOpenDay: (open: OpenDay) => void;
+  onError: (text: string | null) => void;
 }
 
 const SHOWN = 6;
@@ -41,16 +43,18 @@ function figuresOf(view: ReportView, locale: PanelLocale): Figure[] {
   const { sum } = view;
   const d = (minutes: number) => durationText(minutes, locale);
   const counted = (n: number, text: (n: number) => string) => (n === 0 ? '0' : text(n));
+  const leave: Figure = { key: 'leave', label: t.leaveDays, value: counted(sum.leaveCount, t.days), caption: null, empty: sum.leaveCount === 0 };
+  if (isAhead(view)) return [leave];
   return [
     { key: 'worked', label: t.worked, value: d(sum.minutes), caption: sum.plannedMinutes > 0 ? t.planned(d(sum.plannedMinutes)) : null, empty: sum.minutes === 0 },
     { key: 'late', label: t.late, value: counted(sum.lateCount, t.times), caption: sum.lateCount > 0 ? d(sum.lateMinutes) : null, empty: sum.lateCount === 0 },
     { key: 'early', label: t.early, value: counted(sum.earlyCount, t.times), caption: sum.earlyCount > 0 ? d(sum.earlyMinutes) : null, empty: sum.earlyCount === 0 },
     { key: 'absent', label: t.absent, value: counted(sum.absentCount, t.days), caption: null, empty: sum.absentCount === 0 },
-    { key: 'leave', label: t.leaveDays, value: counted(sum.leaveCount, t.days), caption: null, empty: sum.leaveCount === 0 },
+    leave,
   ];
 }
 
-export default function ReportTab({ locale, restaurantId, restaurantName, view, graceMinutes, onOpenDay }: Props) {
+export default function ReportTab({ locale, restaurantId, restaurantName, view, graceMinutes, onOpenDay, onError }: Props) {
   const t = COPY[locale];
   const printing = usePrinting();
   const nobody = view.people.length === 0;
@@ -79,10 +83,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
         <PeriodStepper locale={locale} restaurantId={restaurantId} view={view} />
         {!nobody && (
           <div className="flex gap-2 max-sm:w-full sm:ml-auto">
-            <a href={exportHref(restaurantId, view.period, view.from, locale)} download className="bz-btn max-sm:flex-1 max-sm:justify-center">
-              <Download size={16} aria-hidden="true" />
-              {t.download}
-            </a>
+            <DownloadButton locale={locale} restaurantId={restaurantId} view={view} onError={onError} className="max-sm:flex-1 max-sm:justify-center" />
             <button type="button" className="bz-btn max-sm:flex-1 max-sm:justify-center" onClick={() => window.print()}>
               <Printer size={16} aria-hidden="true" />
               {t.print}
@@ -109,7 +110,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
                   <InfoTip text={countedText(figure.key, graceMinutes, locale)} label={figure.label} isTr={locale === 'tr'} />
                 </dt>
                 <dd className="ml-auto text-right sm:ml-0 sm:mt-1.5 sm:text-left">
-                  <span className={`block whitespace-nowrap text-[18px] font-medium leading-[1.2] tracking-[-0.015em] tabular-nums sm:text-[24px] ${figure.empty ? 'text-[#9A9A9A]' : 'text-pn-ink'}`}>
+                  <span className={`block whitespace-nowrap text-[18px] font-medium leading-[1.2] tracking-[-0.015em] tabular-nums sm:text-[24px] ${figure.empty ? 'text-[#737373]' : 'text-pn-ink'}`}>
                     {figure.value}
                   </span>
                   {figure.caption && <span className="block text-[13px] leading-[1.4] tabular-nums text-[#737373] sm:mt-1">{figure.caption}</span>}
@@ -122,13 +123,15 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
 
       {!nobody && (
         <>
-          <div className="grid gap-2.5 lg:grid-cols-2">
-            <LateCard locale={locale} view={view} />
-            <ChecksCard locale={locale} view={view} onOpenDay={onOpenDay} />
-          </div>
+          {!isAhead(view) && (
+            <div className="grid gap-2.5 lg:grid-cols-2">
+              <LateCard locale={locale} view={view} />
+              <ChecksCard locale={locale} view={view} onOpenDay={onOpenDay} />
+            </div>
+          )}
           <section className="bz-card hidden p-6 lg:block" aria-label={view.period === 'week' ? t.gridWeek : t.gridMonth}>
             <GridHead title={view.period === 'week' ? t.gridWeek : t.gridMonth}>
-              {view.period === 'month' && <MarkLegend locale={locale} withPlan={view.today < view.to} />}
+              {view.period === 'month' && <MarkLegend locale={locale} view={view} />}
             </GridHead>
             <div className={view.period === 'week' ? 'overflow-x-auto' : undefined}>
               <Grid locale={locale} view={view} onOpenDay={onOpenDay} />
@@ -137,7 +140,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
           <section className="lg:hidden" aria-label={t.gridMonth}>
             <div className="px-1 pb-3 pt-4">
               <h2 className="pn-card-title">{t.gridMonth}</h2>
-              <MarkLegend locale={locale} withPlan={view.today < view.to} className="mt-2.5" />
+              <MarkLegend locale={locale} view={view} className="mt-2.5" />
             </div>
             <PersonCards locale={locale} view={view} onOpenDay={onOpenDay} />
           </section>
@@ -164,7 +167,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
             ))}
           </dl>
           <Grid locale={locale} view={view} onOpenDay={onOpenDay} print />
-          {view.period === 'month' && <MarkLegend locale={locale} withPlan={view.today < view.to} className="mt-4 !text-[11px]" />}
+          {view.period === 'month' && <MarkLegend locale={locale} view={view} className="mt-4 !text-[11px]" />}
         </PrintSheet>
       )}
     </div>

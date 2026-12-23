@@ -42,7 +42,7 @@ const TR = {
     grace: 'Kaç dakikaya kadar geç sayılmasın?',
     graceHint: 'Bu süre içinde gelen kişi raporda geç görünmez.',
     minutes: (n: number) => `${n} dk`,
-    fromToday: 'Değişiklik bugünden itibaren geçerlidir. Geçmiş günler eski saatlerle hesaplanmaya devam eder.',
+    fromToday: 'Saat değişikliği bugünden itibaren geçerlidir, geçmiş günler eski saatlerle hesaplanır. Geç sayılma süresi bütün günlere uygulanır.',
   },
 
   // staff list
@@ -76,9 +76,14 @@ const TR = {
   delete: 'Sil',
   deletePerson: (name: string) => `${name}, sil`,
   deleteTitle: (name: string) => `${name} silinsin mi?`,
-  deleteBody: 'Bütün giriş çıkış kayıtları da silinir ve geri getirilemez. İşveren bu kayıtları yıllarca saklamak zorundadır.',
+  deleteBody: 'Bütün giriş çıkış kayıtları da silinir ve geri getirilemez. İş hukukundan doğan talepler için bu kayıtları yıllarca saklamanız gerekebilir.',
   deleteInstead: 'Kişi işten ayrıldıysa silmek yerine "İşten ayrıldı"yı seçin.',
   deleteDone: (name: string) => `${name} silindi.`,
+  // while the module is off
+  kept: {
+    people: (n: number) => `Kayıtlı personel (${n})`,
+    lead: 'Bilgilerinin silinmesini isteyen biri olursa buradan silebilirsiniz.',
+  },
   ownHours: 'Kendi çalışma saatleri',
   ownHoursHint: 'Kapalıyken işletme saatleri geçerlidir.',
 
@@ -96,8 +101,8 @@ const TR = {
     row: (n: number) => `${n}. kişi`,
     addRow: 'Satır ekle',
     removeRow: (n: number) => `${n}. satırı kaldır`,
-    listHint: 'Her satıra bir kişi yazın. Görevi virgülden sonra ekleyebilirsiniz.',
-    listExample: 'Ayşe Yılmaz, Garson\nMehmet Demir, Aşçı',
+    listHint: 'Her satıra bir kişi yazın. Görevi ve telefonu virgülle ekleyebilirsiniz.',
+    listExample: 'Ayşe Yılmaz, Garson, 0532 123 45 67\nMehmet Demir, Aşçı',
     listCount: (n: number) => `${n} kişi eklenecek.`,
     issues: { name: 'Ad soyad yazın.', phone: 'Telefon numarasını kontrol edin. Örnek: 0532 123 45 67' },
     nobody: 'Önce en az bir ad yazın.',
@@ -129,6 +134,7 @@ const TR = {
     title: 'Konum kontrolü',
     check: 'Yalnız kapıdayken kaydet',
     checkHint: 'Kodun fotoğrafını çeken evden okutamaz. Telefonun yeri okutunca bir kez okunur, saklanmaz.',
+    checkIdle: 'Kapının konumu kayıtlı değil, kontrol henüz çalışmıyor.',
     needPhone: 'Kapının yerini telefonunuz bulur. Düğmeye basınca çıkan kodu telefonunuzla okutun.',
     standThere: 'Kapının önünde durun ve düğmeye dokunun.',
     save: 'Konumu kaydet',
@@ -160,7 +166,7 @@ const TR = {
     title: 'Haftalık rapor',
     on: 'Raporu e-postayla gönder',
     where: (email: string | null) =>
-      email ? `Her pazartesi sabahı ${email} adresine gelir.` : 'Her pazartesi sabahı işletmenin bildirim e-postasına gelir.',
+      email ? `Her pazartesi ${email} adresine gelir.` : 'Her pazartesi işletmenin bildirim e-postasına gelir.',
   },
   screen: {
     title: 'Kapıda tablet',
@@ -183,7 +189,7 @@ const TR = {
     lead: 'Durdurunca kimse giriş çıkış yapamaz. Personeliniz ve kayıtlarınız durur, istediğiniz zaman yeniden başlatırsınız.',
     stop: 'Durdur',
     confirmTitle: 'Okutma durdurulsun mu?',
-    confirmBody: 'Yeniden başlatana kadar giriş ve çıkış kaydedilmez.',
+    confirmBody: 'Yeniden başlatana kadar giriş ve çıkış kaydedilmez. Bu sürede işe başlaması gerekenler raporda gelmedi ya da geç görünmez.',
     pausedTitle: 'Okutma durduruldu',
     pausedLead: 'Şu an giriş ve çıkış kaydedilmiyor.',
     start: 'Yeniden başlat',
@@ -226,7 +232,7 @@ const TR = {
     codeLabel: 'Kapı kodu',
     steps: ['Telefonunuzun kamerasını koda tutun.', 'İlk seferde personel numaranızı yazın.', 'Giriş yap ya da Çıkış yap düğmesine dokunun.'],
     tap: 'Telefonunuzu buraya yaklaştırın',
-    geo: 'Telefonunuz kapıda olduğunuzu doğrulamak için konumunuzu bir kez sorar.',
+    geo: 'Giriş yap ya da Çıkış yap düğmesine dokununca telefonunuzun konumu okunur, saklanmaz.',
   },
   slip: {
     number: 'Personel numaranız',
@@ -267,7 +273,7 @@ const EN: SetupCopy = {
     grace: 'How many minutes late is still on time?',
     graceHint: 'Anyone who arrives within this time is not marked late.',
     minutes: (n) => `${n} min`,
-    fromToday: 'A change applies from today. Past days keep the hours they had.',
+    fromToday: 'New hours apply from today; past days keep the hours they had. The late tolerance applies to every day.',
   },
 
   headcount: (n) => (n === 1 ? '1 person' : `${n} people`),
@@ -300,9 +306,13 @@ const EN: SetupCopy = {
   delete: 'Delete',
   deletePerson: (name) => `Delete ${name}`,
   deleteTitle: (name) => `Delete ${name}?`,
-  deleteBody: 'Every record of their hours is deleted too and cannot be restored. Employers have to keep these records for years.',
+  deleteBody: 'Every record of their hours is deleted too and cannot be restored. You may need these records for years because of employment claims.',
   deleteInstead: 'If they left the job, choose "No longer works here" instead.',
   deleteDone: (name) => `${name} was deleted.`,
+  kept: {
+    people: (n) => `People on record (${n})`,
+    lead: 'If someone asks you to delete their data, you can do it here.',
+  },
   ownHours: 'Their own working hours',
   ownHoursHint: 'While this is off, the business hours apply.',
 
@@ -320,8 +330,8 @@ const EN: SetupCopy = {
     row: (n) => `person ${n}`,
     addRow: 'Add a row',
     removeRow: (n) => `Remove row ${n}`,
-    listHint: 'Write one person per line. You can add the job after a comma.',
-    listExample: 'Ayşe Yılmaz, Waiter\nMehmet Demir, Cook',
+    listHint: 'Write one person per line. You can add the job and the phone number after a comma.',
+    listExample: 'Ayşe Yılmaz, Waiter, 0532 123 45 67\nMehmet Demir, Cook',
     listCount: (n) => (n === 1 ? '1 person will be added.' : `${n} people will be added.`),
     issues: { name: 'Enter the name.', phone: 'Check the phone number. Example: 0532 123 45 67' },
     nobody: 'Enter at least one name first.',
@@ -352,6 +362,7 @@ const EN: SetupCopy = {
     title: 'Location check',
     check: 'Only record scans at the door',
     checkHint: 'Nobody can scan a photo of the code from home. The phone’s position is read once at the scan and is not stored.',
+    checkIdle: 'The location of the door is not saved, so nothing is checked yet.',
     needPhone: 'Your phone saves where the door is. Press the button, then scan the code that appears.',
     standThere: 'Stand in front of the door and tap the button.',
     save: 'Save the location',
@@ -382,7 +393,7 @@ const EN: SetupCopy = {
   report: {
     title: 'Weekly report',
     on: 'Send the report by email',
-    where: (email) => (email ? `Arrives every Monday morning at ${email}.` : 'Arrives every Monday morning at the notification email of the business.'),
+    where: (email) => (email ? `Arrives every Monday at ${email}.` : 'Arrives every Monday at the notification email of the business.'),
   },
   screen: {
     title: 'Tablet at the door',
@@ -405,7 +416,7 @@ const EN: SetupCopy = {
     lead: 'While it is stopped nobody can check in or out. Your staff and records stay, and you can start again at any time.',
     stop: 'Stop',
     confirmTitle: 'Stop scanning?',
-    confirmBody: 'Nothing is recorded until you start again.',
+    confirmBody: 'Nothing is recorded until you start again. Anyone whose hours begin in that time does not show as absent or late in the report.',
     pausedTitle: 'Scanning is stopped',
     pausedLead: 'Check-ins and check-outs are not being recorded.',
     start: 'Start again',
@@ -446,7 +457,7 @@ const EN: SetupCopy = {
     codeLabel: 'Door code',
     steps: ['Point your phone camera at the code.', 'The first time, type your staff number.', 'Tap Check in or Check out.'],
     tap: 'Hold your phone here',
-    geo: 'Your phone asks for your location once to confirm that you are at the door.',
+    geo: "Your phone's location is read when you tap Check in or Check out. It is not stored.",
   },
   slip: {
     number: 'Your staff number',

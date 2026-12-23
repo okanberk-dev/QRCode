@@ -42,7 +42,10 @@ export interface AttendanceCall<P> {
   params: P;
   actor: PanelActor;
   business: AttendanceBusiness;
-  /** Activity log entry of this business. Names are fine, phone and staff numbers are not. */
+  /**
+   * Activity log entry of this business. Names are fine (with the ids, so
+   * forgetStaffInLog finds them), phone and staff numbers are not.
+   */
   audit: (action: AttendanceAuditAction, details?: Record<string, unknown>) => Promise<void>;
 }
 
@@ -50,7 +53,7 @@ export interface AttendanceRouteOptions {
   /** Name of the request budget. */
   name: string;
   perMinute: number;
-  /** Reading stays possible while the module is off: the records belong to the employer. */
+  /** Reading, downloading and deleting stay possible while the module is off: the records belong to the employer. */
   change: boolean;
 }
 
@@ -140,6 +143,28 @@ export async function readBody<T>(req: NextRequest, schema: ZodType<T>): Promise
 /** The person who really clicked: during a support session that is the admin. */
 export function whoClicked(actor: PanelActor): PlacePassHolder {
   return actor.realAdminId ? { id: actor.realAdminId, source: 'admin' } : { id: actor.id, source: actor.source };
+}
+
+/**
+ * May whoever asked for a place link still manage this business? They may
+ * have left the team since: the link alone must not move the door.
+ */
+export async function mayStillManage(holder: PlacePassHolder, restaurantId: string): Promise<boolean> {
+  const row =
+    holder.source === 'admin'
+      ? await prisma.adminUser.findUnique({ where: { id: holder.id }, select: { id: true, role: true, restaurantId: true, email: true } })
+      : await prisma.user.findFirst({ where: { id: holder.id, isActive: true }, select: { id: true, role: true, email: true } });
+  if (!row) return false;
+  const actor: PanelActor = {
+    id: row.id,
+    role: row.role,
+    restaurantId: 'restaurantId' in row ? row.restaurantId : null,
+    username: null,
+    email: row.email,
+    plan: null,
+    source: holder.source,
+  };
+  return canManageAttendance(actor, restaurantId);
 }
 
 export function readHours(value: unknown): WeekHours {

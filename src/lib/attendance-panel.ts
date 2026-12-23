@@ -5,6 +5,7 @@
  * is counted here a second time.
  */
 import {
+  ATTENDANCE_LIMITS,
   clockAt,
   clockText,
   daysBetween,
@@ -22,7 +23,7 @@ import {
   type StaffTotals,
   type WeekHours,
 } from '@/lib/attendance';
-import { dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
+import { countDays, dayKeyInZone, shiftDayKey, zonedDayStart } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export type PanelLocale = 'tr' | 'en';
@@ -72,6 +73,8 @@ export interface PanelDay {
   extra: boolean;
   /** Put on the list that day, after the planned hours had begun. */
   joined: boolean;
+  /** Scanning was stopped (or the module off) when the shift began: nobody could check in. */
+  paused: boolean;
   shifts: PanelShift[];
   /** Names of people who used the same phone that day. */
   sharedWith: string[];
@@ -146,6 +149,7 @@ function toPanelDay(cell: DayCell<PanelShiftSource>, names: ReadonlyMap<string, 
     leave: cell.leave,
     extra: cell.extra,
     joined: cell.joined,
+    paused: cell.paused,
     shifts: cell.shifts.map((shift) => ({
       id: shift.id,
       in: clockAt(shift.inAt, timeZone),
@@ -212,17 +216,29 @@ export interface TodayView {
   counts: { inside: number; late: number; waiting: number; left: number };
 }
 
-/** `source` covers yesterday and today: a night shift that is still running belongs to yesterday. */
+/**
+ * Which day a person is in now. Usually today's; a night shift belongs to the
+ * day it began on, and whoever comes at 23:40 for a shift that starts at
+ * midnight is already in tomorrow's.
+ */
+function currentDay(days: readonly PanelDay[], today: string): PanelDay | undefined {
+  const now = days.find((d) => d.day === today);
+  const inside = days.find((d) => d.day !== today && d.state === 'inside');
+  // Nobody came for last night's shift, and it is not over yet.
+  const missed = now?.shifts.length === 0 ? days.find((d) => d.day < today && d.state === 'late') : undefined;
+  return inside ?? missed ?? now;
+}
+
+/** `source` covers yesterday to tomorrow (see currentDay). */
 export function buildTodayView(source: PanelSource, now: Date, timeZone: string = resolveDisplayTimeZone()): TodayView {
   const today = dayKeyInZone(now, timeZone);
   const minute = Math.floor((now.getTime() - zonedDayStart(today, timeZone).getTime()) / 60_000);
   const people = toPeople(source, timeZone)
     .filter((person) => !person.archived)
     .flatMap((person): TodayPerson[] => {
-      const running = person.days.find((d) => d.day < today && d.state === 'inside');
-      const day = running ?? person.days.find((d) => d.day === today);
+      const day = currentDay(person.days, today);
       if (!day) return [];
-      const shift = day.day === today ? 0 : -24 * 60;
+      const shift = (countDays(today, day.day) - 1) * 24 * 60;
       const plan = day.plan ? { start: day.plan.start + shift, end: day.plan.end + shift } : null;
       return [
         {
@@ -270,7 +286,7 @@ export interface ReportView {
   period: ReportPeriod;
   from: string;
   to: string;
-  /** Any day of the period before / after; `next` is null when it has not begun. */
+  /** Any day of the period before / after; `next` goes as far as days off can be marked ahead. */
   previous: string;
   next: string | null;
   today: string;
@@ -294,6 +310,11 @@ const EMPTY_TOTALS: StaffTotals = {
   missingOutCount: 0,
   leaveCount: 0,
 };
+
+/** Days off can be marked this far ahead, so the report opens these days too. */
+export function lastPlannedDay(today: string): string {
+  return shiftDayKey(today, ATTENDANCE_LIMITS.leaveDaysMax);
+}
 
 export function buildReportView(source: PanelSource, period: ReportPeriod, day: string, now: Date, timeZone: string = resolveDisplayTimeZone()): ReportView {
   const { from, to } = periodRange(period, day);
@@ -329,7 +350,7 @@ export function buildReportView(source: PanelSource, period: ReportPeriod, day: 
     from,
     to,
     previous: shiftDayKey(from, -1),
-    next: after <= today ? after : null,
+    next: after <= lastPlannedDay(today) ? after : null,
     today,
     days: daysBetween(from, to),
     people,
@@ -361,7 +382,8 @@ export interface PanelSettings {
   geoCheck: boolean;
   geoStrict: boolean;
   radiusMeters: number;
-  place: { lat: number; lng: number; accuracy: number | null; setOn: string | null } | null;
+  /** `setAt` tells two saves of one day apart, for the computer that waits for the phone. */
+  place: { lat: number; lng: number; accuracy: number | null; setOn: string | null; setAt: string | null } | null;
 }
 
 export type AttendanceTab = 'today' | 'report' | 'staff' | 'settings';
@@ -374,6 +396,8 @@ export interface AttendancePageData {
   slug: string;
   /** Where the weekly mail goes. */
   reportEmail: string | null;
+  /** False while the whole business is paused: the door takes no scans then either. */
+  businessActive: boolean;
   moduleEnabled: boolean;
   /** Null until the setup is finished: the page shows the wizard. */
   settings: PanelSettings | null;
@@ -382,5 +406,6 @@ export interface AttendancePageData {
   tab: AttendanceTab;
   today: TodayView | null;
   report: ReportView | null;
+  /** Also there while the module is off, next to the report: people can still be deleted. */
   staff: PanelStaff[] | null;
 }

@@ -141,34 +141,34 @@ WHERE "key" = 'kvkk-aydinlatma'
 UPDATE "legal_documents"
 SET "content" = replace("content",
   '- Çerez tercih kaydı — onayınızın hatırlanması için.',
-  '- Çerez tercih kaydı — onayınızın hatırlanması için.' || E'\n' || '- Personel telefonu (''bzm_'' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.')
+  '- Çerez tercih kaydı — onayınızın hatırlanması için.' || E'\n' || '- Personel telefonu (''bzm_'' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.' || E'\n' || '- Mesai tableti (''bzt_'' ve işletmenin sayfa adı) — kapıya konan tabletin giriş kodunu göstermesini sağlar. Yalnız o tabletin sayfasına gönderilir ve sayfadaki betikler onu okuyamaz.')
 WHERE "key" = 'cerez-politikasi'
   AND position('- Çerez tercih kaydı — onayınızın hatırlanması için.' in "content") > 0
-  AND position('- Çerez tercih kaydı — onayınızın hatırlanması için.' || E'\n' || '- Personel telefonu (''bzm_'' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.' in "content") = 0;
+  AND position('- Çerez tercih kaydı — onayınızın hatırlanması için.' || E'\n' || '- Personel telefonu (''bzm_'' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.' || E'\n' || '- Mesai tableti (''bzt_'' ve işletmenin sayfa adı) — kapıya konan tabletin giriş kodunu göstermesini sağlar. Yalnız o tabletin sayfasına gönderilir ve sayfadaki betikler onu okuyamaz.' in "content") = 0;
 
 UPDATE "legal_documents"
 SET "content" = replace("content",
   '- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).',
-  '- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).' || E'\n' || '- Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.')
+  '- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).' || E'\n' || '- Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.' || E'\n' || '- Mesai tableti çerezi: tabletin son kullanımından sonra en fazla 400 gün.')
 WHERE "key" = 'cerez-politikasi'
   AND position('- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).' in "content") > 0
-  AND position('- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).' || E'\n' || '- Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.' in "content") = 0;
+  AND position('- Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).' || E'\n' || '- Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.' || E'\n' || '- Mesai tableti çerezi: tabletin son kullanımından sonra en fazla 400 gün.' in "content") = 0;
 
 UPDATE "legal_documents"
 SET "content" = replace("content",
   '- Cookie preference record — remembers your consent.',
-  '- Cookie preference record — remembers your consent.' || E'\n' || '- Staff phone (''bzm_'' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.')
+  '- Cookie preference record — remembers your consent.' || E'\n' || '- Staff phone (''bzm_'' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.' || E'\n' || '- Door tablet (''bzt_'' and the page name of the business) — lets the tablet at the door show the check-in code. It is sent only to that tablet''s page, and scripts on the page cannot read it.')
 WHERE "key" = 'cerez-politikasi'
   AND position('- Cookie preference record — remembers your consent.' in "content") > 0
-  AND position('- Cookie preference record — remembers your consent.' || E'\n' || '- Staff phone (''bzm_'' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.' in "content") = 0;
+  AND position('- Cookie preference record — remembers your consent.' || E'\n' || '- Staff phone (''bzm_'' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.' || E'\n' || '- Door tablet (''bzt_'' and the page name of the business) — lets the tablet at the door show the check-in code. It is sent only to that tablet''s page, and scripts on the page cannot read it.' in "content") = 0;
 
 UPDATE "legal_documents"
 SET "content" = replace("content",
   '- Persistent cookies: up to 12 months (may be shorter depending on usage).',
-  '- Persistent cookies: up to 12 months (may be shorter depending on usage).' || E'\n' || '- Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.')
+  '- Persistent cookies: up to 12 months (may be shorter depending on usage).' || E'\n' || '- Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.' || E'\n' || '- Door tablet cookie: up to 400 days after the tablet was last used.')
 WHERE "key" = 'cerez-politikasi'
   AND position('- Persistent cookies: up to 12 months (may be shorter depending on usage).' in "content") > 0
-  AND position('- Persistent cookies: up to 12 months (may be shorter depending on usage).' || E'\n' || '- Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.' in "content") = 0;
+  AND position('- Persistent cookies: up to 12 months (may be shorter depending on usage).' || E'\n' || '- Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.' || E'\n' || '- Door tablet cookie: up to 400 days after the tablet was last used.' in "content") = 0;
 
 UPDATE "legal_documents"
 SET "content" = replace("content",

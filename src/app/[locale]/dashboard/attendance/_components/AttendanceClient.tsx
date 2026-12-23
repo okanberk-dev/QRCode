@@ -4,11 +4,11 @@
 // that matters most and the dialogs opened from more than one place. The data
 // comes from the server; after a save the page is asked for again, so nothing
 // here keeps its own copy of a record.
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Clock, Download } from 'lucide-react';
-import { AlertBanner, EmptyState, PageHeader, Tabs } from '@/components/ui';
+import { Clock } from 'lucide-react';
+import { AlertBanner, EmptyState, PageHeader, Tabs, useConfirmDialog } from '@/components/ui';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
@@ -19,11 +19,11 @@ import SettingsTab from './SettingsTab';
 import SetupWizard from './SetupWizard';
 import StaffTab from './StaffTab';
 import { AttendanceSkeleton } from './AttendanceSkeleton';
-import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
 import { COPY } from './attendance-copy';
-import { attendanceHref, exportHref } from './attendance-url';
+import { attendanceHref } from './attendance-url';
 import DayDialog from './DayDialog';
-import PeriodStepper from './PeriodStepper';
+import KeptRecords from './KeptRecords';
 import ReportTab from './ReportTab';
 import TodayTab from './TodayTab';
 
@@ -68,7 +68,11 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   const [dialog, setDialog] = useState<'poster' | 'staff' | null>(null);
   // The day as it was when it was opened: the minute-by-minute refresh behind
   // the dialog must not change (or close) what is being typed.
-  const [openDay, setOpenDay] = useState<(OpenDay & FoundDay) | null>(null);
+  const [openDay, setOpenDay] = useState<(OpenDay & FoundDay & { times: number; notice: string | null }) | null>(null);
+  // Somebody scanned (or a colleague saved) while the dialog was open: it is
+  // opened again with the day as it is now, once the page knows it.
+  const [outdated, setOutdated] = useState<string | null>(null);
+  const [reloading, startReload] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [restarting, setRestarting] = useState(false);
   // The wizard saves the settings in its first step and stays until it is finished.
@@ -87,13 +91,36 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   useEffect(() => {
     setDialog(null);
     setOpenDay(null);
+    setOutdated(null);
     setError(null);
   }, [activeId]);
 
+  useEffect(() => {
+    if (!outdated || reloading || !openDay || !data) return;
+    const found = findDay(data, openDay);
+    setOutdated(null);
+    setOpenDay(found && { ...openDay, ...found, add: false, times: openDay.times + 1, notice: outdated });
+    if (!found) setError(outdated);
+  }, [outdated, reloading, openDay, data]);
+
+  const [confirm, ask] = useConfirmDialog();
+  // Changed working hours that are not saved yet; leaving the tab would drop them.
+  const unsaved = useRef(false);
+  const onUnsaved = useCallback((is: boolean) => {
+    unsaved.current = is;
+  }, []);
+
   const goTo = (next: AttendanceTab, hash = '') => {
     if (!data) return;
-    setTarget(next);
-    startTransition(() => router.push(`${attendanceHref(locale, data.restaurantId, { tab: next })}${hash}`, { scroll: hash !== '' }));
+    const go = () => {
+      // Without a connection the browser would replace the panel by its error page.
+      if (!navigator.onLine) return setError(attendanceErrorText(new AttendanceRequestError('OFFLINE'), locale));
+      setError(null);
+      setTarget(next);
+      startTransition(() => router.push(`${attendanceHref(locale, data.restaurantId, { tab: next })}${hash}`, { scroll: hash !== '' }));
+    };
+    if (!unsaved.current) return go();
+    ask({ title: t.leaveTitle, body: t.leaveBody, confirmLabel: t.leaveDo, cancelLabel: t.keep, onConfirm: go });
   };
 
   const restart = async () => {
@@ -117,6 +144,12 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
     </div>
   );
 
+  const errorBanner = error && (
+    <AlertBanner kind="danger" onDismiss={() => setError(null)}>
+      {error}
+    </AlertBanner>
+  );
+
   if (restaurants.length === 0) {
     return shell(
       <EmptyState
@@ -138,15 +171,9 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
     return shell(
       <div className="space-y-2.5">
         <PlanLockedNotice module="attendance" locale={locale} businessName={data.restaurantName} showForViewers />
-        {data.report && (
-          <section className="bz-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-            <h2 className="pn-card-title min-w-0 flex-1">{t.recordsKept}</h2>
-            <PeriodStepper locale={locale} restaurantId={data.restaurantId} view={data.report} />
-            <a href={exportHref(data.restaurantId, 'month', data.report.from, locale)} download className="bz-btn">
-              <Download size={16} aria-hidden="true" />
-              {t.download}
-            </a>
-          </section>
+        {errorBanner}
+        {data.report && data.staff && (
+          <KeptRecords locale={locale} restaurantId={data.restaurantId} view={data.report} staff={data.staff} onError={setError} />
         )}
       </div>,
     );
@@ -170,12 +197,14 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   const settings = data.settings;
   const showDay = (open: OpenDay) => {
     const found = findDay(data, open);
-    if (found) setOpenDay({ ...open, ...found });
+    if (found) setOpenDay({ ...open, ...found, times: 1, notice: null });
   };
   const notice =
-    settings && !settings.isActive ? (
+    settings && !data.businessActive ? (
+      <Notice text={t.businessPaused} action={t.businessStatus} href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=status`} />
+    ) : settings && !settings.isActive ? (
       <Notice text={t.paused} action={t.restart} busy={restarting} onAction={() => void restart()} />
-    ) : settings && settings.geoCheck && !settings.place && tab === 'today' ? (
+    ) : settings && settings.geoCheck && !settings.place && settings.doorMode === 'print' && tab === 'today' ? (
       <Notice text={t.noPlace} action={t.savePlace} onAction={() => goTo('settings', '#konum')} />
     ) : null;
 
@@ -188,11 +217,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
         items={ATTENDANCE_TABS.map((id) => ({ id, label: t.tabs[id] }))}
         className="no-scrollbar max-sm:-mx-4 max-sm:max-w-[100vw] max-sm:overflow-x-auto max-sm:px-4"
       />
-      {error && (
-        <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-          {error}
-        </AlertBanner>
-      )}
+      {errorBanner}
       {notice}
       {target && target !== data.tab ? (
         <AttendanceSkeleton />
@@ -221,10 +246,11 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
               view={data.report}
               graceMinutes={settings.graceMinutes}
               onOpenDay={showDay}
+              onError={setError}
             />
           )}
           {data.tab === 'staff' && <StaffTab key={data.restaurantId} locale={locale} data={data} />}
-          {data.tab === 'settings' && <SettingsTab key={data.restaurantId} locale={locale} data={data} />}
+          {data.tab === 'settings' && <SettingsTab key={data.restaurantId} locale={locale} data={data} onUnsaved={onUnsaved} />}
         </>
       )}
 
@@ -232,7 +258,8 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
       {dialog === 'staff' && <AddStaffDialog locale={locale} data={data} onClose={() => setDialog(null)} />}
       {openDay && (
         <DayDialog
-          key={`${openDay.staffId}|${openDay.day}`}
+          // Opened again, it starts from the times of now.
+          key={`${openDay.staffId}|${openDay.day}|${openDay.times}`}
           locale={locale}
           restaurantId={data.restaurantId}
           staffId={openDay.staffId}
@@ -241,9 +268,15 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
           day={openDay.record}
           today={data.today?.day ?? data.report?.today ?? openDay.day}
           addFirst={openDay.add}
+          notice={openDay.notice}
+          onOutdated={(text) => {
+            setOutdated(text);
+            startReload(() => router.refresh());
+          }}
           onClose={() => setOpenDay(null)}
         />
       )}
+      {confirm}
     </>,
     <>
       <button type="button" className="bz-btn" onClick={() => setDialog('poster')}>
@@ -257,19 +290,21 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
 }
 
 /** One sentence the owner has to act on, with the button that settles it. */
-function Notice({ text, action, busy = false, onAction }: { text: string; action: string; busy?: boolean; onAction: () => void }) {
+function Notice({ text, action, busy = false, ...to }: { text: string; action: string; busy?: boolean } & ({ href: string } | { onAction: () => void })) {
+  const look =
+    'inline-flex min-h-11 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-medium transition-[background-color,transform] duration-200 hover:bg-[#FFFBEF] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 sm:min-h-10 sm:self-auto';
   return (
     <div role="status" className="flex flex-col gap-3 rounded-[20px] bg-[#FFF4D6] px-5 py-3.5 text-[14px] leading-[1.5] text-pn-ink sm:flex-row sm:items-center sm:justify-between">
       <p className="min-w-0">{text}</p>
-      <button
-        type="button"
-        onClick={onAction}
-        disabled={busy}
-        aria-busy={busy || undefined}
-        className="inline-flex min-h-11 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-medium transition-[background-color,transform] duration-200 hover:bg-[#FFFBEF] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 sm:min-h-10 sm:self-auto"
-      >
-        {action}
-      </button>
+      {'href' in to ? (
+        <Link href={to.href} className={look}>
+          {action}
+        </Link>
+      ) : (
+        <button type="button" onClick={to.onAction} disabled={busy} aria-busy={busy || undefined} className={look}>
+          {action}
+        </button>
+      )}
     </div>
   );
 }

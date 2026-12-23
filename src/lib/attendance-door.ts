@@ -141,3 +141,17 @@ export function readPhoneToken(value: string | null | undefined): string | null 
 export function phoneTokenHash(token: string): string {
   return createHash('sha256').update(`buaze-attendance-phone:${token}`).digest('hex');
 }
+
+// ─── the tablet ───────────────────────────────────────────────────────────
+
+/**
+ * The tablet keeps its key in a cookie: the address bar of a device that
+ * hangs at the door is read (and photographed) by everyone who walks past.
+ */
+export function screenCookieName(slug: string): string {
+  return `bzt_${slug}`;
+}
+
+export function screenCookiePath(slug: string): string {
+  return `/mesai/${slug}/ekran`;
+}

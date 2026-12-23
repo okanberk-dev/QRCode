@@ -826,7 +826,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         }
       />
 
-      <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
+      {/* `relative`: what a page positions absolutely (sr-only texts too) scrolls
+          in here; otherwise it stretches the locked frame around it. */}
+      <div className="relative flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
         <main
           ref={mainRef}
           id="panel-main-content"

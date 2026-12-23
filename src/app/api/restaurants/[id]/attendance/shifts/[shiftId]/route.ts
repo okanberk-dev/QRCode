@@ -1,4 +1,5 @@
-// Deletes one stay (CLAUDE.md §68).
+// Deletes one stay (CLAUDE.md §68). Also while the module is off: the
+// employer has to be able to answer a request for deletion.
 import { NextResponse } from 'next/server';
 import { clockAt } from '@/lib/attendance';
 import { attendanceRoute } from '@/lib/attendance-gate';
@@ -8,7 +9,7 @@ import { prisma } from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 
 export const DELETE = attendanceRoute<{ id: string; shiftId: string }>(
-  { name: 'shift-delete', perMinute: 60, change: true },
+  { name: 'shift-delete', perMinute: 60, change: false },
   async ({ params, business, audit }) => {
     const shift = await prisma.staffShift.findFirst({
       where: { id: params.shiftId, restaurantId: business.id },

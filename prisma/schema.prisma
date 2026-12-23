@@ -3088,6 +3088,10 @@ model AttendanceSettings {
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   /// Off = the door takes no scans (paused by the owner); records stay.
   isActive     Boolean    @default(true) @map("is_active")
+  /// When the door took no scans, for whatever reason ([{ from, to }], ISO
+  /// times): nobody is absent from a shift that began then. Read with
+  /// readPauses(), kept by src/lib/attendance-pauses.ts.
+  pauses       Json       @default("[]")
   /// Secret inside the printed QR code. A new one makes printed codes useless.
   doorKey      String     @map("door_key")
   /// print = printed code; screen = a tablet at the door, its code changes.

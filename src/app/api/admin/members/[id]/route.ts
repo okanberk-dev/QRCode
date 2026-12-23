@@ -10,7 +10,7 @@ import {
   isMoveToFreePlan,
 } from '@/lib/admin-billing-rules';
 import { FREE_PLAN, FREE_TIER } from '@/lib/free-tier';
-import { applyModuleSwitchesInTx } from '@/lib/plan-modules';
+import { applyModuleSwitchesInTx, isPaidUserPlan, openMembershipModules } from '@/lib/plan-modules';
 import { revalidatePublicMenu } from '@/lib/restaurant-revalidate';
 
 // GET /api/admin/members/[id] — full detail for the member detail page.
@@ -131,6 +131,12 @@ export async function PUT(
     }
     const user = outcome.user;
     for (const slug of outcome.slugs) revalidatePublicMenu(slug);
+    // A paid plan set here has no package: what every membership includes opens all the same.
+    if (data.plan !== undefined && isPaidUserPlan(user.plan)) {
+      await openMembershipModules(id).catch((err) =>
+        console.error('[MEMBERS PUT] membership modules not opened', { userId: id, error: (err as Error).name }),
+      );
+    }
 
     // Force-logout the owner when the admin flips them to inactive.
     // Without this the owner's existing user_token cookie keeps working

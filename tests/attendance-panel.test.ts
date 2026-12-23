@@ -39,6 +39,33 @@ describe('today', () => {
     assert.deepEqual(view.counts, { inside: 1, late: 0, waiting: 2, left: 0 });
   });
 
+  test('nobody came for last night’s shift: late until it is over, not expected this evening', () => {
+    const person = (now: Date, shifts: ReturnType<typeof stay>[] = []) => {
+      const view = buildTodayView(source(shifts, '2026-12-21', '2026-12-23', now), now, TZ);
+      const { group, day, waitingFor, plan } = view.people.find((p) => p.id === 'gece')!;
+      return [group, day.day, waitingFor, plan?.start];
+    };
+    assert.deepEqual(person(at('2026-12-21', '23:50')), ['late', '2026-12-21', 350, 1080]);
+    assert.deepEqual(person(at('2026-12-22', '00:10')), ['late', '2026-12-21', 370, -360]);
+    assert.deepEqual(person(at('2026-12-22', '02:10')), ['waiting', '2026-12-22', 0, 1080]);
+    // Already here for tonight: last night is a matter for the report.
+    assert.equal(person(at('2026-12-22', '01:30'), [stay('gece', '2026-12-22', at('2026-12-22', '01:00'), null)])[1], '2026-12-22');
+  });
+
+  test('whoever comes before midnight for a shift that starts at midnight is inside', () => {
+    const desk: WeekHours = Array.from({ length: 7 }, () => ({ start: 0, end: 480 }));
+    const now = at('2026-12-22', '23:45');
+    const shifts = [stay('desk', '2026-12-22', at('2026-12-21', '23:55'), at('2026-12-22', '08:00')), stay('desk', '2026-12-23', at('2026-12-22', '23:40'), null)];
+    const reports = buildReport<PanelShiftSource>({
+      staff: [{ id: 'desk', startedOn: '2026-12-01', endedOn: null, hours: plain(desk) }],
+      business: plain(DAY), graceMinutes: 5, shifts, leaves: [], from: '2026-12-21', to: '2026-12-23', now, timeZone: TZ,
+    });
+    const view = buildTodayView({ staff: [{ id: 'desk', name: 'Gece masası', title: null, archived: false }], reports, shared: new Map() }, now, TZ);
+    assert.deepEqual(view.counts, { inside: 1, late: 0, waiting: 0, left: 0 });
+    const [person] = view.people;
+    assert.deepEqual([person.day.day, person.bars, person.plan], ['2026-12-23', [{ start: 1420, end: null }], { start: 1440, end: 1920 }]);
+  });
+
   test('late people wait at the top with the minutes since they were due', () => {
     const now = at('2026-12-22', '09:25');
     const view = buildTodayView(source([stay('can', '2026-12-22', at('2026-12-22', '08:55'), null)], '2026-12-21', '2026-12-22', now), now, TZ);
@@ -56,7 +83,7 @@ describe('the report', () => {
       stay('can', '2026-12-22', at('2026-12-22', '08:58'), at('2026-12-22', '18:01'), 'ayse', ['new_phone']),
     ];
     const view = buildReportView(source(shifts, '2026-12-21', '2026-12-27', now, [{ staffId: 'can', day: '2026-12-21', kind: 'sick' }]), 'week', '2026-12-23', now, TZ);
-    assert.deepEqual([view.from, view.to, view.previous, view.next, view.days.length], ['2026-12-21', '2026-12-27', '2026-12-20', null, 7]);
+    assert.deepEqual([view.from, view.to, view.previous, view.next, view.days.length], ['2026-12-21', '2026-12-27', '2026-12-20', '2026-12-28', 7]);
     assert.deepEqual(view.late, [{ id: 'ayse', name: 'Ayşe', count: 2, minutes: 32 }]);
     assert.equal(view.sum.lateCount, 2);
     assert.equal(view.sum.minutes, 520 + 543);
@@ -71,9 +98,12 @@ describe('the report', () => {
     assert.equal(view.people[2].days[0].plan?.end, 1560);
   });
 
-  test('last month can be followed by this month, this month by nothing yet', () => {
+  test('goes on as far ahead as days off can be marked, 60 days', () => {
     const now = at('2026-12-23', '12:00');
-    const month = buildReportView(source([], '2026-11-01', '2026-11-30', now), 'month', '2026-11-15', now, TZ);
-    assert.deepEqual([month.from, month.to, month.previous, month.next], ['2026-11-01', '2026-11-30', '2026-10-31', '2026-12-01']);
+    const month = (day: string, from: string, to: string) => buildReportView(source([], from, to, now), 'month', day, now, TZ);
+    const november = month('2026-11-15', '2026-11-01', '2026-11-30');
+    assert.deepEqual([november.from, november.to, november.previous, november.next], ['2026-11-01', '2026-11-30', '2026-10-31', '2026-12-01']);
+    assert.equal(month('2027-01-05', '2027-01-01', '2027-01-31').next, '2027-02-01');
+    assert.equal(month('2027-02-05', '2027-02-01', '2027-02-28').next, null);
   });
 });

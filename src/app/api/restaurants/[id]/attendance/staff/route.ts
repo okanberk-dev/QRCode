@@ -25,6 +25,6 @@ export const POST = attendanceRoute<{ id: string }>({ name: 'staff-add', perMinu
     return { name, title: cleanStaffTitle(person.title), phone: readPhone(person.phone, { index }) };
   });
   const added = await addStaff(business.id, people);
-  await audit('staff_add', { count: added.length, staffNames: added.map((person) => person.name) });
+  await audit('staff_add', { count: added.length, staffIds: added.map((person) => person.id), staffNames: added.map((person) => person.name) });
   return NextResponse.json({ staff: added.map(toPanelStaff) });
 });

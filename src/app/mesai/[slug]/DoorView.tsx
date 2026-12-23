@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ScanLine } from 'lucide-react';
+import { Check, ScanLine } from 'lucide-react';
 import type { DoorDay, DoorPerson, DoorLocale } from '@/lib/attendance-door-view';
 import { readPhonePosition, type PhonePosition } from '@/lib/geo-client';
 import { haptic, playSound, unlockAudio } from '@/lib/loyalty-sound';
 import { distanceText, doorCopy, type DoorCopy } from '../_lib/copy';
+import { send, type Sent } from '../_lib/send';
 
 /**
  * The staff member's page on their own phone (CLAUDE.md §68).
@@ -40,17 +41,48 @@ interface Props {
 
 type Done = { kind: 'in' | 'out'; at: string; day: string };
 type Failure = { code: string; text: string };
+/** The code that was scanned, as long as it is good. */
+type Opened = { pass: string; via: 'qr' | 'nfc'; ms: number };
 
 const PASS_ENDED = 'PASS_EXPIRED';
 
+/**
+ * The pass of this tab, so that reading the privacy notice (or saving the
+ * door's place) and coming back does not need a second scan: the address no
+ * longer has the code. Never longer than the pass itself, and gone with the
+ * record.
+ */
+const keptPassKey = (slug: string) => `buaze:mesai-pass:${slug}`;
+
+function keepPass(slug: string, opened: Opened | null): void {
+  try {
+    if (opened) sessionStorage.setItem(keptPassKey(slug), JSON.stringify({ pass: opened.pass, via: opened.via, until: Date.now() + opened.ms }));
+    else sessionStorage.removeItem(keptPassKey(slug));
+  } catch {
+    // Storage is off: one more scan.
+  }
+}
+
+function readKeptPass(slug: string): Opened | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(keptPassKey(slug)) ?? 'null') as { pass: string; via: 'qr' | 'nfc'; until: number } | null;
+    return kept && kept.until > Date.now() ? { pass: kept.pass, via: kept.via, ms: kept.until - Date.now() } : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function DoorView(props: Props) {
-  const { slug, locale, businessName, pass, problem, geoCheck } = props;
+  const { slug, locale, businessName, problem, geoCheck } = props;
   const t = doorCopy(locale);
+  const [opened, setOpened] = useState<Opened | null>(props.pass ? { pass: props.pass, via: props.via, ms: props.passMs } : null);
   const [person, setPerson] = useState<DoorPerson | null>(props.person);
   const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState<null | 'saving' | 'locating'>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
+  /** The tap changed nothing because the record was there already. */
+  const [noted, setNoted] = useState<'ALREADY_IN' | 'NOT_IN' | null>(null);
   const [ended, setEnded] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
 
@@ -69,11 +101,21 @@ export default function DoorView(props: Props) {
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}`);
   }, []);
 
+  // Came back to the page without a code.
   useEffect(() => {
-    if (!pass) return;
-    const timer = window.setTimeout(() => setEnded(true), props.passMs);
+    if (problem === 'none') setOpened(readKeptPass(slug));
+  }, [slug, problem]);
+
+  useEffect(() => {
+    if (!opened) return;
+    keepPass(slug, opened);
+    const timer = window.setTimeout(() => setEnded(true), opened.ms);
     return () => window.clearTimeout(timer);
-  }, [pass, props.passMs]);
+  }, [slug, opened]);
+
+  useEffect(() => {
+    if (done || ended) keepPass(slug, null);
+  }, [slug, done, ended]);
 
   useEffect(() => {
     if (failure) alertRef.current?.focus();
@@ -81,28 +123,13 @@ export default function DoorView(props: Props) {
 
   const errorText = useCallback((code: string) => t.errors[code] ?? t.errors.DEFAULT, [t]);
 
-  const post = useCallback(
-    async (path: string, body: unknown): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; code: string; data: Record<string, unknown> }> => {
-      try {
-        const res = await fetch(`/mesai/${slug}/${path}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-        if (res.ok) return { ok: true, data };
-        return { ok: false, code: typeof data.code === 'string' ? data.code : 'DEFAULT', data };
-      } catch {
-        return { ok: false, code: 'OFFLINE', data: {} };
-      }
-    },
-    [slug],
-  );
+  const post = useCallback((path: string, body: unknown) => send(`/mesai/${slug}/${path}`, body), [slug]);
 
   async function scan(intent: 'in' | 'out') {
-    if (!pass || busy) return;
+    if (!opened || busy) return;
     unlockAudio();
     setFailure(null);
+    setNoted(null);
     let place: PhonePosition | null = null;
     let placeUnavailable = false;
     if (geoCheck) {
@@ -117,7 +144,7 @@ export default function DoorView(props: Props) {
       else place = found;
     }
     setBusy('saving');
-    const res = await post('scan', { pass, intent, via: props.via, lang: locale, place, placeUnavailable });
+    const res = await post('scan', { pass: opened.pass, intent, via: opened.via, lang: locale, place, placeUnavailable });
     setBusy(null);
     if (res.ok) {
       setPerson(res.data.person as DoorPerson);
@@ -127,6 +154,10 @@ export default function DoorView(props: Props) {
       return;
     }
     if (res.code === PASS_ENDED) return setEnded(true);
+    if ((res.code === 'ALREADY_IN' || res.code === 'NOT_IN') && res.data.person) {
+      setPerson(res.data.person as DoorPerson);
+      return setNoted(res.code);
+    }
     if (res.code === 'UNKNOWN_PHONE') {
       setPerson(null);
       setTyping(true);
@@ -142,7 +173,7 @@ export default function DoorView(props: Props) {
     window.location.reload();
   }
 
-  const canScan = pass !== null && !ended;
+  const canScan = opened !== null && !ended;
   const askNumber = canScan && !done && (person === null || typing);
   const message = done ? null : ended ? 'expired' : canScan ? null : problem ?? 'none';
   const hasActions = !askNumber && person !== null && (done !== null || canScan);
@@ -164,7 +195,7 @@ export default function DoorView(props: Props) {
       <header className="mx-auto flex w-full max-w-[460px] items-center justify-between gap-4 px-5 pt-[calc(12px+env(safe-area-inset-top,0px))]">
         <p className="min-w-0 truncate text-[15px] font-semibold">{businessName}</p>
         {/* A full load: the server writes every time and day in the new language. */}
-        <LanguageLink locale={locale} label={t.otherLanguage} pass={canScan && !done ? pass : null} via={props.via} />
+        <LanguageLink locale={locale} label={t.otherLanguage} opened={canScan && !done ? opened : null} />
       </header>
 
       <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col px-4">
@@ -181,10 +212,11 @@ export default function DoorView(props: Props) {
         {askNumber ? (
           <NumberStep
             t={t}
-            pass={pass!}
+            pass={opened!.pass}
             locale={locale}
             post={post}
             errorText={errorText}
+            firstError={failure?.code === 'UNKNOWN_PHONE' ? failure.text : null}
             keepLabel={person ? t.keepMe(person.firstName) : null}
             onKeep={() => setTyping(false)}
             onKnown={(next) => {
@@ -196,7 +228,7 @@ export default function DoorView(props: Props) {
           />
         ) : (
           <>
-            {message && <ScanMessage t={t} problem={message} />}
+            {message && <ScanMessage t={t} problem={message} person={person} />}
             {person && <TimeCard t={t} person={person} done={done} />}
           </>
         )}
@@ -209,6 +241,7 @@ export default function DoorView(props: Props) {
           <div className="ms-actions -mx-4 mt-3">
             {/* Beside the button that failed: the bar sticks to the bottom and would cover it anywhere else. */}
             {alert && <div className="mb-3">{alert}</div>}
+            {noted && !done && <SavedNote t={t} noted={noted} person={person} />}
             {done ? (
               <DonePanel t={t} done={done} person={person} />
             ) : person.state.kind === 'in' && person.state.ask ? (
@@ -228,7 +261,7 @@ export default function DoorView(props: Props) {
                 onClick={() => scan(person.state.kind === 'in' ? 'out' : 'in')}
               />
             )}
-            {!done && geoCheck && <p className="mt-2.5 px-3 text-center text-[13px] leading-[1.45] text-[var(--ms-muted)]">{t.placeHint}</p>}
+            {!done && !noted && geoCheck && <p className="mt-2.5 px-3 text-center text-[13px] leading-[1.45] text-[var(--ms-muted)]">{t.placeHint}</p>}
           </div>
         )}
       </main>
@@ -281,12 +314,12 @@ function busyLabel(t: DoorCopy, busy: null | 'saving' | 'locating'): string {
   return busy === 'locating' ? t.locating : t.saving;
 }
 
-function LanguageLink({ locale, label, pass, via }: { locale: DoorLocale; label: string; pass: string | null; via: 'qr' | 'nfc' }) {
+function LanguageLink({ locale, label, opened }: { locale: DoorLocale; label: string; opened: Opened | null }) {
   const other = locale === 'en' ? 'tr' : 'en';
   return (
     <a
       className="ms-link shrink-0"
-      href={`?lang=${other}${pass ? `&p=${pass}${via === 'nfc' ? '&via=nfc' : ''}` : ''}`}
+      href={`?lang=${other}${opened ? `&p=${opened.pass}${opened.via === 'nfc' ? '&via=nfc' : ''}` : ''}`}
       hrefLang={other}
       lang={other}
     >
@@ -319,6 +352,7 @@ function NumberStep({
   locale,
   post,
   errorText,
+  firstError,
   keepLabel,
   onKeep,
   onKnown,
@@ -327,8 +361,10 @@ function NumberStep({
   t: DoorCopy;
   pass: string;
   locale: DoorLocale;
-  post: (path: string, body: unknown) => Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; code: string }>;
+  post: (path: string, body: unknown) => Promise<Sent>;
   errorText: (code: string) => string;
+  /** Why the page asks for the number again. */
+  firstError: string | null;
   keepLabel: string | null;
   onKeep: () => void;
   onKnown: (person: DoorPerson) => void;
@@ -336,7 +372,7 @@ function NumberStep({
 }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(firstError);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function submit(event: FormEvent) {
@@ -418,7 +454,7 @@ function DonePanel({ t, done, person }: { t: DoorCopy; done: Done; person: DoorP
     <div className="ms-done" data-kind={done.kind} role="status">
       <p className="text-[19px] font-semibold leading-[1.25]">
         {done.kind === 'in' ? t.doneIn : t.doneOut}
-        <span className="ms-time ml-2.5 text-[19px]">{done.at}</span>
+        {done.at && <span className="ms-time ml-2.5 text-[19px]">{done.at}</span>}
       </p>
       <p className="mt-1 text-[15px] leading-[1.45] opacity-80">
         {done.kind === 'in' ? t.doneInLead(person.firstName) : t.doneOutLead(person.firstName, person.activeTotal)}
@@ -427,18 +463,47 @@ function DonePanel({ t, done, person }: { t: DoorCopy; done: Done; person: DoorP
   );
 }
 
-function ScanMessage({ t, problem }: { t: DoorCopy; problem: DoorProblem }) {
-  const [title, lead] = {
-    none: [t.scanTitle, t.scanLead],
-    old: [t.oldTitle, t.oldLead],
-    screen: [t.screenTitle, t.screenLead],
-    expired: [t.expiredTitle, t.expiredLead],
-    closed: [t.closedTitle, t.closedLead],
-  }[problem];
+/** The time of the last way out this week: "18:04", or "Pzt 18:04" when it belongs to an earlier day. */
+function lastOut(person: DoorPerson): string | null {
+  const last = [...person.week].reverse().find((day) => day.in !== null || day.out !== null);
+  if (!last?.out) return null;
+  return last.active ? last.out : `${last.label} ${last.out}`;
+}
+
+function SavedNote({ t, noted, person }: { t: DoorCopy; noted: 'ALREADY_IN' | 'NOT_IN'; person: DoorPerson }) {
+  const out = lastOut(person);
+  const [title, lead] =
+    noted === 'ALREADY_IN'
+      ? [t.savedIn(person.state.kind === 'in' ? person.state.since : ''), t.savedInAgain]
+      : out
+        ? [t.savedOut(out), t.savedOutAgain]
+        : [t.notIn, t.notInLead];
+  return (
+    <div role="status" className="mb-3 rounded-[20px] bg-white px-[18px] py-3.5 text-[15px] leading-[1.45]">
+      <p className="font-semibold">{title}</p>
+      <p className="text-[var(--ms-muted)]">{lead}</p>
+    </div>
+  );
+}
+
+function ScanMessage({ t, problem, person }: { t: DoorCopy; problem: DoorProblem; person: DoorPerson | null }) {
+  // Opened without a code just after a scan (reloaded, another language): what
+  // is on record comes first, or the person scans again and undoes it.
+  const saved = problem === 'none' ? savedToday(t, person) : null;
+  const [title, lead] =
+    saved ??
+    {
+      none: [t.scanTitle, t.scanLead],
+      old: [t.oldTitle, t.oldLead],
+      screen: [t.screenTitle, t.screenLead],
+      expired: [t.expiredTitle, t.expiredLead],
+      closed: [t.closedTitle, t.closedLead],
+    }[problem];
+  const Icon = saved ? Check : ScanLine;
   return (
     <section className="mb-3 flex items-start gap-4 rounded-[28px] bg-white p-5" role={problem === 'none' ? undefined : 'status'}>
       <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ms-ink)] text-[var(--ms-lime)]">
-        <ScanLine size={20} strokeWidth={2} aria-hidden="true" />
+        <Icon size={20} strokeWidth={2} aria-hidden="true" />
       </span>
       <div>
         <h1 className="text-[20px] leading-[1.2]">{title}</h1>
@@ -448,12 +513,19 @@ function ScanMessage({ t, problem }: { t: DoorCopy; problem: DoorProblem }) {
   );
 }
 
+function savedToday(t: DoorCopy, person: DoorPerson | null): [string, string] | null {
+  if (person?.state.kind === 'in') return person.state.ask ? null : [t.savedIn(person.state.since), t.savedInLead];
+  const out = person?.week.find((day) => day.active)?.out;
+  return out ? [t.savedOut(out), t.savedOutLead] : null;
+}
+
 function TimeCard({ t, person, done }: { t: DoorCopy; person: DoorPerson; done: Done | null }) {
   return (
     <section className="ms-card" aria-label={t.cardTitle}>
-      <div className="flex items-baseline justify-between gap-3 px-2.5 pb-2">
-        <h1 className="min-w-0 truncate text-[19px]">{person.name}</h1>
-        {person.title && <p className="shrink-0 text-[14px] text-[var(--ms-muted)]">{person.title}</p>}
+      {/* The whole name: it says whose hours the button records. */}
+      <div className="px-2.5 pb-2">
+        <h1 className="break-words text-[19px] leading-[1.25]">{person.name}</h1>
+        {person.title && <p className="truncate text-[14px] text-[var(--ms-muted)]">{person.title}</p>}
       </div>
       <div className="ms-rows" role="table" aria-label={t.cardTitle}>
         <div className="ms-row" data-head="" role="row">
@@ -463,7 +535,7 @@ function TimeCard({ t, person, done }: { t: DoorCopy; person: DoorPerson; done: 
           <span role="columnheader" />
         </div>
         {person.week.map((day) => (
-          <CardRow key={day.day} day={day} stamped={done && done.day === day.day ? done.kind : null} />
+          <CardRow key={day.day} day={day} done={done?.day === day.day ? done : null} />
         ))}
       </div>
       {person.held && <p className="mt-1 border-t border-[var(--ms-line)] px-2.5 pt-3 text-[14px] leading-[1.45] text-[var(--ms-muted)]">{t.held}</p>}
@@ -477,9 +549,12 @@ function TimeCard({ t, person, done }: { t: DoorCopy; person: DoorPerson; done: 
   );
 }
 
-function CardRow({ day, stamped }: { day: DoorDay; stamped: 'in' | 'out' | null }) {
-  const cell = (value: string | null, isStamped: boolean): ReactNode => {
-    if (value) return <span className={`ms-time ${isStamped ? 'ms-stamp' : ''}`}>{value}</span>;
+function CardRow({ day, done }: { day: DoorDay; done: Done | null }) {
+  const cell = (kind: 'in' | 'out'): ReactNode => {
+    const value = day[kind];
+    // The row shows the first way in: the stamp of a second one that day does not belong on it.
+    const stamped = done?.kind === kind && done.at === value;
+    if (value) return <span className={`ms-time ${stamped ? 'ms-stamp' : ''}`}>{value}</span>;
     return day.active ? <span className="ms-slot" aria-hidden="true" /> : null;
   };
   return (
@@ -487,8 +562,8 @@ function CardRow({ day, stamped }: { day: DoorDay; stamped: 'in' | 'out' | null 
       <span role="rowheader" className={day.active ? 'font-semibold' : ''}>
         {day.label}
       </span>
-      <span role="cell">{cell(day.in, stamped === 'in')}</span>
-      <span role="cell">{cell(day.out, stamped === 'out')}</span>
+      <span role="cell">{cell('in')}</span>
+      <span role="cell">{cell('out')}</span>
       <span role="cell" className="ms-note" data-attention={day.attention ? '' : undefined}>
         {day.note}
       </span>

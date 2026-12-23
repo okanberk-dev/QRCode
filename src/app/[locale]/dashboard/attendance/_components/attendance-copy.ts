@@ -88,10 +88,15 @@ export const COPY = {
     recordsKept: 'Kayıtlarınız duruyor.',
     download: 'Tabloyu indir',
     print: 'Yazdır',
+    businessPaused: 'İşletme duraklatıldı, kapıdaki kod giriş çıkış kaydetmiyor.',
+    businessStatus: 'Durumu değiştir',
     paused: 'Okutma durduruldu, giriş çıkış kaydedilmiyor.',
     restart: 'Yeniden başlat',
     noPlace: 'Kapının konumu kayıtlı değil. Kodun fotoğrafını çeken uzaktan da okutabilir.',
     savePlace: 'Konumu kaydet',
+    leaveTitle: 'Kaydetmeden çıkılsın mı?',
+    leaveBody: 'Çalışma saatlerinde yaptığınız değişiklikler kaybolur.',
+    leaveDo: 'Çık',
 
     noStaff: 'Personelinizi ekleyin',
     noStaffBody: 'Her kişiye bir numara verilir. Kapıdaki kodu okutup numarasını bir kez yazan, artık tek dokunuşla giriş çıkış yapar.',
@@ -112,6 +117,9 @@ export const COPY = {
     addTime: 'Saat ekle',
     offToday: 'Bugün izinli',
     sickToday: 'Bugün raporlu',
+    // The row can stand for last night's shift: then "today" would be the wrong day.
+    offShift: 'Bu vardiyada izinli',
+    sickShift: 'Bu vardiyada raporlu',
     clearLeave: 'İzni kaldır',
     clearSick: 'Raporu kaldır',
 
@@ -158,6 +166,7 @@ export const COPY = {
     in: 'Giriş',
     out: 'Çıkış',
     nextDay: 'ertesi gün',
+    dayBefore: 'önceki gün',
     note: 'Not',
     noteOptional: 'Not (isteğe bağlı)',
     clockHint: 'ss:dd',
@@ -193,10 +202,15 @@ export const COPY = {
     recordsKept: 'Your records are kept.',
     download: 'Download table',
     print: 'Print',
+    businessPaused: 'The business is paused, so the code at the door records nobody.',
+    businessStatus: 'Change the status',
     paused: 'Scanning is stopped, nobody is being recorded.',
     restart: 'Start again',
     noPlace: 'The location of the door is not saved. Someone with a photo of the code could scan it from anywhere.',
     savePlace: 'Save the location',
+    leaveTitle: 'Leave without saving?',
+    leaveBody: 'The changes you made to the working hours will be lost.',
+    leaveDo: 'Leave',
 
     noStaff: 'Add your staff',
     noStaffBody: 'Everyone gets a number. They scan the code at the door, type it once, and from then on check in and out with one tap.',
@@ -217,6 +231,8 @@ export const COPY = {
     addTime: 'Add times',
     offToday: 'Day off today',
     sickToday: 'Sick today',
+    offShift: 'Day off for this shift',
+    sickShift: 'Sick for this shift',
     clearLeave: 'Remove day off',
     clearSick: 'Remove sick day',
 
@@ -262,6 +278,7 @@ export const COPY = {
     in: 'In',
     out: 'Out',
     nextDay: 'next day',
+    dayBefore: 'day before',
     note: 'Note',
     noteOptional: 'Note (optional)',
     clockHint: 'hh:mm',
@@ -298,8 +315,8 @@ export interface StatusText {
   detailAlert: boolean;
 }
 
-/** Where a person stands today, in words. `today` tells a night shift that began yesterday apart. */
-export function statusText(person: TodayPerson, today: string, locale: PanelLocale): StatusText {
+/** Where a person stands now, in words. Their day can be yesterday's or tomorrow's: a night shift. */
+export function statusText(person: TodayPerson, locale: PanelLocale): StatusText {
   const tr = locale === 'tr';
   const { day } = person;
   const d = (minutes: number) => durationText(minutes, locale);
@@ -307,18 +324,19 @@ export function statusText(person: TodayPerson, today: string, locale: PanelLoca
   const marks =
     [...(day.late > 0 ? [`${d(day.late)} ${tr ? 'geç' : 'late'}`] : []), ...(day.early > 0 ? [`${d(day.early)} ${tr ? 'erken' : 'early'}`] : [])].join(', ') || null;
   const plan = day.plan ? day.plan.text.slice(0, 5) : null;
+  // Both count from this midnight, whatever day the shift belongs to.
+  const cameYesterday = (person.bars[0]?.start ?? 0) < 0;
+  const dueYesterday = (person.plan?.start ?? 0) < 0;
   switch (person.group) {
-    case 'inside': {
-      const yesterday = day.day < today;
+    case 'inside':
       return {
         main: tr
-          ? `${yesterday ? 'Dün ' : ''}${atClockTr(day.in ?? '')} geldi`
-          : `Arrived at ${day.in}${yesterday ? ' yesterday' : ''}`,
+          ? `${cameYesterday ? 'Dün ' : ''}${atClockTr(day.in ?? '')} geldi`
+          : `Arrived at ${day.in}${cameYesterday ? ' yesterday' : ''}`,
         detail: marks,
         tone: 'ink',
         detailAlert: day.late > 0,
       };
-    }
     case 'done':
       return {
         main: tr ? `${atClockTr(day.out ?? '')} çıktı` : `Left at ${day.out}`,
@@ -329,7 +347,7 @@ export function statusText(person: TodayPerson, today: string, locale: PanelLoca
     case 'late':
       return {
         main: tr ? `${d(person.waitingFor)} gecikti` : `${d(person.waitingFor)} late`,
-        detail: plan ? (tr ? `${atClockTr(plan)} bekleniyordu` : `Expected at ${plan}`) : null,
+        detail: plan ? (tr ? `${dueYesterday ? 'Dün ' : ''}${atClockTr(plan)} bekleniyordu` : `Expected at ${plan}${dueYesterday ? ' yesterday' : ''}`) : null,
         tone: 'alert',
         detailAlert: false,
       };
@@ -344,6 +362,7 @@ export function statusText(person: TodayPerson, today: string, locale: PanelLoca
     default:
       // Added this morning, after their hours had begun: nobody is late yet.
       if (day.joined) return { main: tr ? 'Bugün eklendi' : 'Added today', detail: null, tone: 'quiet', detailAlert: false };
+      if (day.paused) return { main: tr ? 'Okutma kapalıydı' : 'Scanning was off', detail: null, tone: 'quiet', detailAlert: false };
       return { main: tr ? 'Bugün çalışmıyor' : 'Not working today', detail: null, tone: 'quiet', detailAlert: false };
   }
 }
@@ -368,8 +387,18 @@ function periodWhen(view: ReportView, locale: PanelLocale): string {
   return view.period === 'week' ? `in the week ${periodText(view, locale)}` : `in ${MONTHS.en[monthOf(view.from)]}`;
 }
 
+/** A period that lies ahead: only its days off are known (and a shift that begins tonight, once somebody came for it). */
+export function isAhead(view: ReportView): boolean {
+  return view.from > view.today && view.sum.workedDays === 0;
+}
+
 /** The one sentence on top of the report. */
 export function reportSentence(view: ReportView, locale: PanelLocale): string {
+  if (isAhead(view)) {
+    const name = view.period === 'week' ? periodText(view, locale) : MONTHS[locale][monthOf(view.from)];
+    if (locale === 'tr') return `${name} ${view.period === 'week' ? 'haftası' : 'ayı'} henüz başlamadı.`;
+    return `${view.period === 'week' ? `The week ${name}` : name} has not begun yet.`;
+  }
   const when = periodWhen(view, locale);
   const tr = locale === 'tr';
   const { late, sum } = view;
@@ -439,7 +468,7 @@ export function countedText(key: 'worked' | 'late' | 'early' | 'absent' | 'leave
         ? 'Çalışma günü olduğu halde hiç giriş okutulmayan, izin ya da rapor da yazılmayan günler.'
         : 'Working days without a single scan and without a day off or sick day.';
     case 'leave':
-      return tr ? 'İzinli ve raporlu yazılan günler.' : 'Days marked as day off or sick.';
+      return tr ? 'Çalışma günlerinden izinli ya da raporlu yazılanlar.' : 'Working days marked as day off or sick.';
   }
 }
 
@@ -482,6 +511,16 @@ export function dayNotes(day: PanelDay, locale: PanelLocale): { text: string; al
     ...(day.state === 'absent' ? [{ text: tr ? 'Bu gün gelmedi.' : 'Absent on this day.', alert: true }] : []),
     ...(day.extra ? [{ text: tr ? 'Çalışma günü olmadığı halde çalıştı.' : 'Worked on a day without working hours.', alert: false }] : []),
     ...(day.joined ? [{ text: tr ? 'Bu gün eklendi, geç kalma sayılmaz.' : 'Added on this day, so nothing counts as late.', alert: false }] : []),
+    ...(day.paused && !day.leave
+      ? [
+          {
+            text: tr
+              ? 'Çalışma saati başlarken okutma kapalıydı, gelmedi ya da geç sayılmaz.'
+              : 'Scanning was off when the shift began, so nothing counts as late or absent.',
+            alert: false,
+          },
+        ]
+      : []),
     ...(day.sharedWith.length > 0
       ? [
           {
@@ -519,6 +558,7 @@ export function daySummary(day: PanelDay, today: string, locale: PanelLocale): s
       return day.day >= today && day.plan ? t.plannedHours(day.plan.text) : '';
     default:
       if (day.joined) return tr ? 'Bu gün eklendi' : 'Added on this day';
+      if (day.paused) return tr ? 'Okutma kapalıydı' : 'Scanning was off';
       return tr ? 'Çalışma günü değil' : 'Not a working day';
   }
 }
