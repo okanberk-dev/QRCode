@@ -77,7 +77,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'menu-from-photo': '2026-12-20',
   'loyalty-card-setup': '2026-12-22',
   'customer-survey-setup': '2026-12-22',
-  'audit-center': '2026-12-22',
+  'audit-center': '2026-12-23',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
   'qr-print-materials': '2026-12-20',
@@ -93,6 +93,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'delivery-platform-links': '2026-11-30',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
+  'google-rating-goal': '2026-12-23',
   'role-permissions': '2026-12-23',
   'plans-trial-upgrade': '2026-12-23',
   'invoices-cancelation': '2026-12-23',
@@ -5132,6 +5133,132 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
       },
     },
   }),
+  ...pair('integrations', 75, 'google-rating-goal', {
+    tr: {
+      title: 'Google puanını yükseltmek için kaç yorum gerekir?',
+      excerpt:
+        'Google puan hedefinizi seçin, hedefe kaç yeni yorum kaldığını görün. Hesabın nasıl yapıldığı, örnek tablo ve Google kurallarına uygun yollar.',
+      tags: ['google', 'puan', 'hedef', 'yorum sayısı', 'ortalama', 'hesaplama'],
+      body: {
+        lead: 'Kaç yorum gerektiği iki şeye bağlıdır: bugünkü yorum sayınız ve hedefinizle aranızdaki fark. 100 yorumla 4,3 puanı olan bir işletmenin ortalaması, 40 yeni 5 yıldızlı yorumla 4,5’e çıkar. Yorum sayınız çoğaldıkça puan daha yavaş değişir.',
+        keyInsight:
+          '**Google İşletme Profili** sayfasındaki **Google puan hedefi** kartında hedefinizi seçin; kalan yorum sayısını Buaze hesaplar.',
+        sections: [
+          {
+            title: 'Hesap nasıl yapılır?',
+            paragraphs: [
+              'Gereken yorum = yorum sayınız × (hedef − bugünkü puan) ÷ (5 − hedef). Sonuç, gelen her yorum 5 yıldız olursa gereken en az sayıdır; araya daha düşük puan girerse sayı artar.',
+            ],
+            items: [
+              '50 yorum, 4,2 puan: 4,5 için 30 yeni yorum.',
+              '100 yorum, 4,3 puan: 4,5 için 40 yeni yorum.',
+              '200 yorum, 4,4 puan: 4,6 için 100 yeni yorum.',
+              '500 yorum, 4,5 puan: 4,7 için yaklaşık 334 yeni yorum.',
+            ],
+          },
+          {
+            title: 'Hedefi panelde koymak',
+            ordered: true,
+            items: [
+              'Panelde **Google İşletme Profili** sayfasını açın ve Google’daki işletmeniz seçili değilse seçin.',
+              '**Google puan hedefi** kartında bir puana dokunun; her seçeneğin altında gereken yorum sayısı yazar.',
+              'Kart bundan sonra hedefe kaç yorum kaldığını ve son 30 günde kaç müşterinin Google yorum sayfasını açtığını gösterir. Hedefi istediğiniz zaman değiştirir ya da kaldırırsınız.',
+            ],
+          },
+          {
+            title: 'Puanı doğru yoldan yükseltmek',
+            items: [
+              'QR kodunu müşterinin beklediği yere koyun: masa, kasa, hesap kabı. Yorum sayısı düzenli arttıkça puan bugünkü hizmetinizi gösterir.',
+              'Düşük puanlarda tekrar eden konuyu bulun ve düzeltin; yeni yorumların ortalaması hedefin altındaysa hedefe hiç varılmaz.',
+              'Her yoruma kısa ve kişisel bir yanıt yazın.',
+            ],
+          },
+        ],
+        policyNote: `Buaze müşteriye belirli bir puan dayatmaz ve yorum karşılığında indirim, hediye veya ödül sunmaz. Materyallerinizde de yorum karşılığı teklif vermeyin; [Google’ın yorum kuralları](${GOOGLE_POLICY_URL}) bunu yasaklar.`,
+        checklist: [
+          'Hedefiniz bugünkü puanınızın bir iki adım üstünde.',
+          'QR kodları müşterinin göreceği yerde.',
+          'Düşük puanların nedeni her hafta konuşuluyor.',
+        ],
+        faq: [
+          {
+            q: 'Müşteriden 5 yıldız isteyebilir miyim?',
+            a: 'Hayır. Yorum istemek serbesttir; belli bir yıldız istemek ya da karşılığında indirim, hediye vermek Google kurallarına aykırıdır ve yorumların silinmesine yol açabilir.',
+          },
+          {
+            q: 'Puanım neden bir anda değişmedi?',
+            a: 'Google puanı tek ondalıkla gösterir. Ortalama 4,31’den 4,34’e çıktığında ekranda yine 4,3 görürsünüz.',
+          },
+          {
+            q: 'Hedefim hangi pakette var?',
+            a: 'Her pakette. Yalnızca Google’daki işletmenizin seçili olması gerekir.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'How many reviews does it take to raise your Google rating?',
+      excerpt:
+        'Pick a Google rating goal and see how many new reviews are left. How the number is worked out, example figures and ways that follow Google’s rules.',
+      tags: ['google', 'rating', 'goal', 'review count', 'average', 'calculation'],
+      body: {
+        lead: 'It depends on two things: how many reviews you have today and how far you are from the goal. A business with 100 reviews and a 4.3 rating reaches an average of 4.5 with 40 new 5-star reviews. The more reviews you have, the slower the rating moves.',
+        keyInsight:
+          'Pick your goal on the **Google rating goal** card of the **Google Business Profile** page; Buaze works out how many reviews are left.',
+        sections: [
+          {
+            title: 'How is it worked out?',
+            paragraphs: [
+              'Reviews needed = your review count × (goal − current rating) ÷ (5 − goal). That is the fewest you need if every new review has 5 stars; lower ratings in between raise the number.',
+            ],
+            items: [
+              '50 reviews, rated 4.2: 30 new reviews for 4.5.',
+              '100 reviews, rated 4.3: 40 new reviews for 4.5.',
+              '200 reviews, rated 4.4: 100 new reviews for 4.6.',
+              '500 reviews, rated 4.5: about 334 new reviews for 4.7.',
+            ],
+          },
+          {
+            title: 'Setting the goal in the panel',
+            ordered: true,
+            items: [
+              'Open **Google Business Profile** in the panel and pick your business on Google if it is not selected yet.',
+              'Tap a rating on the **Google rating goal** card; the number of reviews it takes is written under each one.',
+              'From then on the card shows how many reviews are left and how many customers opened your Google review page in the last 30 days. Change or remove the goal at any time.',
+            ],
+          },
+          {
+            title: 'Raising the rating the right way',
+            items: [
+              'Put the QR code where customers wait: the table, the till, the bill folder. With a steady flow of reviews the rating shows the service you give today.',
+              'Find the topic that keeps coming up in low ratings and fix it; if new reviews average below the goal, you will never reach it.',
+              'Write a short, personal reply to every review.',
+            ],
+          },
+        ],
+        policyNote: `Buaze does not push customers towards a particular rating and does not offer discounts, gifts or rewards for reviews. Do not offer anything in return for a review on your materials either; [Google’s review policy](${GOOGLE_POLICY_URL}) forbids it.`,
+        checklist: [
+          'The goal is a step or two above your rating today.',
+          'QR codes are where customers see them.',
+          'The reasons for low ratings are talked through every week.',
+        ],
+        faq: [
+          {
+            q: 'May I ask a customer for 5 stars?',
+            a: 'No. Asking for a review is fine; asking for a certain number of stars, or giving a discount or gift in return, is against Google’s rules and can get reviews removed.',
+          },
+          {
+            q: 'Why did my rating not move right away?',
+            a: 'Google shows one decimal. When the average goes from 4.31 to 4.34 you still see 4.3.',
+          },
+          {
+            q: 'Which plan includes the goal?',
+            a: 'All of them. Your business on Google only has to be selected.',
+          },
+        ],
+      },
+    },
+  }),
   ...pair('getting-started', 70, 'menu-from-photo', {
     tr: {
       title: 'Menüyü fotoğraftan oluşturmak',
@@ -5582,6 +5709,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Kendi listenizi hazırlamak',
             paragraphs: [
+              'Boş listeyle uğraşmanız gerekmez: ikinci adımdaki **Hazır maddelerden ekleyin** bölümü, işletmenizin türüne göre konu konu (mutfak, açılış, tuvalet, kapanış, güvenlik) maddeler gösterir. Dokunduğunuz madde listeye girer, yeniden dokununca çıkar; metnini istediğiniz gibi değiştirirsiniz.',
               '**Yeni denetim** üç adımdır: tür ve ad, maddeler, yayınlama. **Kontrol listesi** “yapıldı mı?” sorularıyla, **Test** doğru cevabı olan sorularla başlar; ikisini aynı denetimde karıştırabilirsiniz.',
               'Altı madde tipi vardır: Evet/Hayır, 1-5 puan, seçim, çoklu seçim, not ve fotoğraf. Fotoğraf ve not maddeleri kanıt içindir; puana ancak yanıtı açıp siz puan verirseniz katılır.',
               'İsterseniz geçme puanı koyarsınız; altında kalan yanıtlar **Kaldı** diye işaretlenir.',
@@ -5658,6 +5786,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Preparing your own list',
             paragraphs: [
+              'You do not have to start from an empty page: **Add from ready items** in the second step shows items by topic (kitchen, opening, restrooms, closing, safety) for your kind of business. Tap an item to add it, tap again to take it out, and change its text as you like.',
               '**New audit** has three steps: type and name, items, publishing. A **Checklist** starts with “was it done?” questions, a **Test** with questions that have a right answer; you can mix both in one audit.',
               'There are six item types: Yes/No, 1-5 rating, choice, multiple choice, note and photo. Photo and note items are evidence; they count towards the score only when you open the response and score them yourself.',
               'You can set a pass mark; answers below it are marked **Failed**.',

@@ -252,6 +252,10 @@ model Restaurant {
   // hedefler tipik (örn. fine dining 4.7 hedefler).
   targetRating Float? @map("target_rating")
 
+  /// Google puan hedefi (src/lib/google-goal.ts); null = hedef yok. Yalnız sahibin
+  /// seçtiği sayı saklanır, Google'dan okunan puan değil (§5.1.2).
+  googleRatingGoal Float? @map("google_rating_goal")
+
   getirYemekUrl           String?   @map("getir_yemek_url")
   yemekSepetiUrl          String?   @map("yemek_sepeti_url")
   trendyolYemekUrl        String?   @map("trendyol_yemek_url")

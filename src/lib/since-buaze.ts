@@ -28,6 +28,8 @@ export interface SinceBuazeInput {
     baseAt: Date | null;
     currentRating: number | null;
     currentCount: number | null;
+    /** The owner's Google rating goal (src/lib/google-goal.ts). */
+    goal?: number | null;
   } | null;
   qr: { firstAvg: number | null; firstCount: number; lastAvg: number | null; lastCount: number } | null;
   totals: { ratings: number; redirects: number };
@@ -107,7 +109,17 @@ export function buildSinceBuaze(input: SinceBuazeInput, isTr: boolean, timeZone?
       label: isTr ? 'Google puanı' : 'Google rating',
       value: `${fmtRating(from, isTr)} → ${fmtRating(to, isTr)}`,
       change: ratingPill(from, to, isTr),
-      sub: isTr ? 'Google bağlantısından bugüne' : 'Since you connected Google',
+      sub: g.goal
+        ? round1(to) >= g.goal
+          ? isTr
+            ? `Hedefinize ulaştınız: ${fmtRating(g.goal, isTr)}`
+            : `You reached your goal: ${fmtRating(g.goal, isTr)}`
+          : isTr
+            ? `Hedefiniz ${fmtRating(g.goal, isTr)}`
+            : `Your goal is ${fmtRating(g.goal, isTr)}`
+        : isTr
+          ? 'Google bağlantısından bugüne'
+          : 'Since you connected Google',
     });
     if (g.baseAt) dates.push(g.baseAt);
   }

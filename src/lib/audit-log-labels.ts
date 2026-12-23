@@ -146,6 +146,8 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   'owner.google.review.reply_delete': { tr: 'Google yorum yanıtı silindi', en: 'Google review reply deleted' },
   'owner.google.review.bulk_reply_start': { tr: 'Google yorumlarına toplu yanıt başlatıldı', en: 'Bulk Google reply started' },
   'owner.google.review.bulk_reply_sent': { tr: 'Google yorumuna toplu yanıtla yanıt verildi', en: 'Google review replied (bulk)' },
+  'owner.google.goal.update': { tr: 'Google puan hedefi değiştirildi', en: 'Google rating goal changed' },
+  'owner.google.auto_reply.update': { tr: 'Google otomatik yanıt ayarı değiştirildi', en: 'Google auto-reply setting changed' },
   'owner.google.reply_settings.update': { tr: 'Google yanıt ayarları güncellendi', en: 'Google reply settings updated' },
   'owner.survey.create': { tr: 'Anket oluşturuldu', en: 'Survey created' },
   'owner.survey.publish': { tr: 'Anket yayınlandı', en: 'Survey published' },

@@ -42,6 +42,7 @@ const PANEL_RESTAURANT_SELECT = {
   externalPlatformsEnabled: true,
   initialGoogleRating: true,
   currentGoogleRating: true,
+  googleRatingGoal: true,
   aiAnalyticsEnabled: true,
   pulseAiEnabled: true,
   surveysEnabled: true,

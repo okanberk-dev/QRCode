@@ -84,12 +84,12 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'feedback',
     name: { tr: 'Google yorumları', en: 'Google reviews' },
     summary: {
-      tr: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve profil kontrol listesi görünür. Google işletme sağlığı bunları tek bir skorda toplar; “AI ile analiz et” AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Yakındaki aynı türden işletmelerin Google puanını ve yorum sayısını tek düğmeyle sizinkiyle karşılaştırırsınız. Google yorum bağlantınız otomatik oluşur ve QR akışınıza eklenir.',
-      en: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count, up to 5 reviews Google shares and a profile checklist. Google profile health brings them into one score, and “Analyse with AI” prepares a short to-do list with the AI analytics module. One button compares your Google rating and review count with nearby businesses of the same kind. Your Google review link is created automatically and added to your QR flow.',
+      tr: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız, Google’ın paylaştığı en fazla 5 yorum ve profil kontrol listesi görünür. Google işletme sağlığı bunları tek bir skorda toplar; “AI ile analiz et” AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Bir Google puan hedefi seçip kaç yeni yorum kaldığını görürsünüz. Yakındaki aynı türden işletmelerin Google puanını ve yorum sayısını tek düğmeyle sizinkiyle karşılaştırırsınız. Google yorum bağlantınız otomatik oluşur ve QR akışınıza eklenir.',
+      en: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count, up to 5 reviews Google shares and a profile checklist. Google profile health brings them into one score, and “Analyse with AI” prepares a short to-do list with the AI analytics module. Pick a Google rating goal and see how many new reviews are left. One button compares your Google rating and review count with nearby businesses of the same kind. Your Google review link is created automatically and added to your QR flow.',
     },
     short: {
-      tr: 'Google puanı, işletme sağlığı skoru ve yakındaki işletmelerle karşılaştırma.',
-      en: 'Google rating, a profile health score and a comparison with nearby businesses.',
+      tr: 'Google puanı, puan hedefi, işletme sağlığı skoru ve yakındaki işletmelerle karşılaştırma.',
+      en: 'Google rating, a rating goal, a profile health score and a comparison with nearby businesses.',
     },
     linkLabel: { tr: 'Google yorumlarını inceleyin', en: 'Explore Google reviews' },
   },

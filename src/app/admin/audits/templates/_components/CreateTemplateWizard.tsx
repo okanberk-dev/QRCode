@@ -376,6 +376,7 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
               auditLocale={form.locale}
               kind={kind}
               startKind="checklist"
+              sector={form.sector}
               questions={questions}
               onChange={setQuestions}
               errors={showQuestionErrors ? questionErrors : undefined}

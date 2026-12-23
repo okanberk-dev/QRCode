@@ -81,7 +81,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Hazır şablonlar ve CSV',
-            body: '6 sektör için hazırlanmış şablonlardan birini seçip düzenleyin; bir denetimin tüm yanıtlarını CSV olarak indirin.',
+            body: '6 sektör için hazırlanmış şablonlardan birini seçip düzenleyin ya da boş listeye işletmenizin türüne göre hazır maddeleri tek dokunuşla ekleyin; bir denetimin tüm yanıtlarını CSV olarak indirin.',
           },
         ],
       },
@@ -202,7 +202,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Ready templates and CSV',
-          body: 'Pick and edit a template prepared for one of 6 sectors, and export all the answers to an audit as CSV.',
+          body: 'Pick and edit a template prepared for one of 6 sectors, or fill an empty list by tapping ready items for your kind of business, and export all the answers to an audit as CSV.',
         },
       ],
     },
