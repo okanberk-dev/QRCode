@@ -6,9 +6,11 @@ import { draftOf, endMinutes, isChanged, startMinutes, stayProblem, type StayDra
 import {
   atClockTr,
   checkText,
+  chosenDayText,
   COPY,
   dayNotes,
   daySummary,
+  emptyDaysText,
   howText,
   listNames,
   onDayText,
@@ -16,6 +18,7 @@ import {
   reportSentence,
   statusText,
 } from '../src/app/[locale]/dashboard/attendance/_components/attendance-copy';
+import { markOf } from '../src/app/[locale]/dashboard/attendance/_components/day-mark';
 
 /** The owner's page of staff hours (CLAUDE.md §68): what it says and what it sends. */
 
@@ -45,7 +48,7 @@ test('month suffixes, periods and names', () => {
 
 function view(late: [string, number, number][], extra: Partial<ReportView> = {}): ReportView {
   return {
-    period: 'week', from: '2026-12-21', to: '2026-12-27', previous: '2026-12-20', next: null, today: '2026-12-23', days: [], people: [], checks: [],
+    period: 'week', from: '2026-12-21', to: '2026-12-27', previous: '2026-12-20', next: null, today: '2026-12-23', days: [], people: [], checks: [], emptyDays: [],
     sum: { minutes: 0, plannedMinutes: 0, workedDays: 5, lateCount: 0, lateMinutes: 0, earlyCount: 0, earlyMinutes: 0, absentCount: 0, missingOutCount: 0, leaveCount: 0 },
     late: late.map(([name, count, minutes]) => ({ id: name, name, count, minutes })),
     ...extra,
@@ -89,7 +92,7 @@ const day: PanelDay['plan'] = { start: 540, end: 1080, text: '09:00 – 18:00' }
 const typed = (start: string, end: string): StayDraft => ({ key: 'n', id: null, start, end, note: '', removed: false, stored: null });
 
 const panelDay = (patch: Partial<PanelDay> = {}): PanelDay => ({
-  day: '2026-12-23', state: 'off', plan: null, in: null, out: null, minutes: 0, late: 0, early: 0, leave: null, extra: false, joined: false, paused: false, shifts: [], sharedWith: [], ...patch,
+  day: '2026-12-23', state: 'off', plan: null, in: null, out: null, minutes: 0, late: 0, early: 0, leave: null, extra: false, joined: false, paused: false, holiday: false, shifts: [], sharedWith: [], ...patch,
 });
 const person = (group: TodayPerson['group'], day: Partial<PanelDay>, rest: Partial<TodayPerson> = {}): TodayPerson => ({
   id: 'p', name: 'Ayşe', title: null, group, day: panelDay({ state: group, ...day }), plan: null, bars: [], waitingFor: 0, ...rest,
@@ -112,6 +115,37 @@ test('while scanning was off nobody is called absent or off work', () => {
   assert.equal(daySummary(paused, '2026-12-23', 'en'), 'Scanning was off');
   assert.equal(dayNotes(paused, 'tr').length, 1);
   assert.deepEqual(dayNotes({ ...paused, state: 'leave', leave: 'leave' }, 'tr'), []);
+});
+
+test('a closed day is called closed everywhere, and work on it is named', () => {
+  const closed = panelDay({ holiday: true });
+  assert.deepEqual([statusText(person('off', closed), 'tr').main, statusText(person('off', closed), 'en').main], ['Tatil', 'Closed']);
+  assert.equal(daySummary(closed, '2026-12-23', 'tr'), 'Tatil');
+  assert.deepEqual(dayNotes(closed, 'tr'), [], 'the line about the hours says it already');
+  const worked = panelDay({ holiday: true, extra: true, state: 'done', in: '10:00', out: '14:00' });
+  assert.deepEqual(dayNotes(worked, 'tr').map((note) => note.text), ['Tatil gününde çalıştı.']);
+  assert.deepEqual(dayNotes(worked, 'en').map((note) => note.text), ['Worked on a closed day.']);
+});
+
+test('days nobody came, one or several in a row', () => {
+  assert.equal(emptyDaysText({ from: '2026-10-29', to: '2026-10-29' }, 'tr'), '29 Ekim Perşembe günü kimse gelmedi');
+  assert.equal(emptyDaysText({ from: '2026-10-29', to: '2026-10-29' }, 'en'), 'Nobody came on Thursday 29 October');
+  assert.equal(emptyDaysText({ from: '2026-10-29', to: '2026-10-31' }, 'tr'), '29 – 31 Ekim arasında kimse gelmedi');
+  assert.equal(emptyDaysText({ from: '2026-12-31', to: '2027-01-01' }, 'en'), 'Nobody came on 31 December – 1 January');
+});
+
+test('a chosen day in words: today by name, another year with its number', () => {
+  assert.equal(chosenDayText('2026-12-23', '2026-12-23', 'tr'), 'Bugün, 23 Aralık Çarşamba');
+  assert.equal(chosenDayText('2026-12-23', '2026-12-23', 'en'), 'Today, Wednesday 23 December');
+  assert.equal(chosenDayText('2027-01-04', '2026-12-23', 'tr'), '4 Ocak 2027 Pazartesi');
+  assert.equal(chosenDayText('2025-12-24', '2026-12-23', 'en'), 'Wednesday 24 December 2025');
+});
+
+test('the squares show late and early apart, and neither where nobody was', () => {
+  assert.deepEqual(markOf(panelDay({ state: 'done', late: 12, early: 30 })), { kind: 'worked', late: true, early: true });
+  assert.deepEqual(markOf(panelDay({ state: 'done', early: 30 })), { kind: 'worked', late: false, early: true });
+  assert.deepEqual(markOf(panelDay({ state: 'missing_out', late: 12 })), { kind: 'problem', late: false, early: false });
+  assert.deepEqual(markOf(panelDay({ holiday: true })), { kind: 'none', late: false, early: false });
 });
 
 test('clock fields become minutes of the working day', () => {

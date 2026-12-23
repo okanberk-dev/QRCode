@@ -330,11 +330,12 @@ The owner prints the code once and it stays the same; an NFC tag can carry the s
 type their number the first time and the phone remembers it; there is no app to install. When
 the check-in button is tapped, the phone's position is read once and compared with the place of
 the door; it needs location permission and the position is not stored, only the distance. An
-optional tablet at the door serves people without a phone. The owner sets the working hours and
-a tolerance for lateness, and sees who is in, late arrivals, missing check-outs and hours worked,
-with a summary e-mail every Monday and a table to download. No fingerprint or other biometric
-data is taken, and it does not calculate payroll. It is included in every paid membership and in
-the 14-day trial, not in the free General plan.
+optional tablet at the door shows a changing code and can take the staff number of people without
+a phone. The owner sets the working hours, the days the business is closed and a tolerance for
+lateness, and sees who is in, late arrivals, missing check-outs and hours worked, with a summary
+e-mail every Monday and a table to download. No fingerprint or other biometric data is taken, and
+it does not calculate payroll. It is included in every paid membership and in the 14-day trial,
+not in the free General plan.
 → https://www.buaze.com/en/features/attendance
 
 ## Review platforms whose links Buaze manages

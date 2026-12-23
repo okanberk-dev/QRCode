@@ -49,14 +49,14 @@ export default async function AttendancePage({ params, searchParams }: PageProps
     select: { id: true, name: true, isActive: true },
     orderBy: { createdAt: 'asc' },
   });
-  // Paused businesses are listed only when there is no other: their records can still be downloaded.
+  // A paused business is not in the panel's switcher, but its records are kept
+  // and have to stay within reach: from its own page (which links here with its
+  // id), and when there is no other.
+  const asked = one('restaurantId') ?? one('restaurant');
+  const paused = businesses.filter((business) => !business.isActive && business.id === asked);
   const running = businesses.filter((business) => business.isActive);
-  const restaurants = (running.length > 0 ? running : businesses).map(({ id, name }) => ({ id, name }));
-  const activeId = resolveActiveRestaurantId({
-    restaurants,
-    queryRestaurantId: one('restaurantId') ?? one('restaurant'),
-    storedRestaurantId: null,
-  });
+  const restaurants = [paused, running, businesses].find((list) => list.length > 0)?.map(({ id, name }) => ({ id, name })) ?? [];
+  const activeId = resolveActiveRestaurantId({ restaurants, queryRestaurantId: asked, storedRestaurantId: null });
   const allowed = activeId ? await canManageAttendance(actorFromUserPayload(tokenPayload), activeId) : false;
   const query = readAttendanceQuery({ tab: one('tab'), period: one('period'), day: one('day') });
   let data = activeId && allowed ? await loadAttendancePage(activeId, query) : null;
@@ -64,7 +64,7 @@ export default async function AttendancePage({ params, searchParams }: PageProps
   // people whose records can be deleted.
   if (activeId && data && !data.moduleEnabled && data.settings) {
     data = await loadAttendancePage(activeId, { tab: 'report', period: 'month', day: query.day });
-    const staff = (await loadStaff(activeId)).map(toPanelStaff);
+    const staff = (await loadStaff(activeId)).map((person) => toPanelStaff(person));
     // Set up but never used: there is nothing to keep or to download.
     if (data) data = staff.length > 0 ? { ...data, staff } : { ...data, report: null };
   }

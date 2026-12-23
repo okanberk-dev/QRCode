@@ -68,6 +68,7 @@ describe('staff hours API (route + database)', { skip }, () => {
     ['POST', 'shifts', { staffId, shiftId: null, day: yesterday, start: 540, end: 600, note: null, seen: null }],
     ['DELETE', `shifts/${shiftId}`],
     ['POST', 'leave', { staffIds: [staffId], from: today, to: today, kind: 'leave' }],
+    ['POST', 'holidays', { from: today, to: today, closed: false }],
   ];
   const READS: [Method, string][] = [
     ['GET', 'place'],
@@ -99,6 +100,7 @@ describe('staff hours API (route + database)', { skip }, () => {
       shifts: await import('../src/app/api/restaurants/[id]/attendance/shifts/route'),
       'shifts/*': await import('../src/app/api/restaurants/[id]/attendance/shifts/[shiftId]/route'),
       leave: await import('../src/app/api/restaurants/[id]/attendance/leave/route'),
+      holidays: await import('../src/app/api/restaurants/[id]/attendance/holidays/route'),
       export: await import('../src/app/api/restaurants/[id]/attendance/export/route'),
     } as unknown as typeof handlers;
 
@@ -184,6 +186,7 @@ describe('staff hours API (route + database)', { skip }, () => {
       ['POST', 'door', { which: 'door' }],
       ['POST', 'place', {}],
       ['PUT', 'place', { lat: 41, lng: 29, accuracy: 10 }],
+      ['POST', 'holidays', { from: today, to: today, closed: true }],
       ['GET', 'export', undefined],
     ] as [Method, string, unknown][]) {
       const res = await call(method, path, body);
@@ -291,7 +294,7 @@ describe('staff hours API (route + database)', { skip }, () => {
     assert.notEqual(renewed.code, person.code);
     assert.equal(await prisma.staffDevice.count({ where: { staffId: person.id } }), 0);
     const [entry] = await logs('staff_update');
-    assert.deepEqual(entry.fields, ['phone', 'newCode']);
+    assert.deepEqual((entry.fields as string[]).sort(), ['newCode', 'phone']);
     assert.ok(![person.code, renewed.code, '5321234567'].some((secret) => JSON.stringify({ ...entry, staffId: '', restaurantId: '', restaurantName: '' }).includes(secret)));
 
     assert.equal((await patch({ archived: true })).archived, true);
@@ -318,6 +321,38 @@ describe('staff hours API (route + database)', { skip }, () => {
     const [leave] = await logs('leave');
     assert.deepEqual([leave.staffIds, leave.staffNames], [[other.id], ['Zehra Koç']], 'the other person of that entry stays');
     assert.deepEqual((await logs('staff_delete')).map((p) => Object.keys(p).sort()), [['restaurantId', 'restaurantName', 'staffId']]);
+  });
+
+  it('staff: the first day of a list, the last day said when someone leaves and corrected later', async () => {
+    const { shiftDayKey } = await import('../src/lib/period-window');
+    const from = shiftDayKey(today, -10);
+    const added = await call<{ staff: PanelStaff[] }>('POST', 'staff', { people: [{ name: 'İlk Gün' }, { name: 'Son Gün' }], startedOn: from });
+    assert.deepEqual(added.body.staff.map((s) => s.startedOn), [from, from]);
+    const [first, last] = added.body.staff;
+    assert.equal((await call('POST', 'staff', { people: [{ name: 'X' }], startedOn: shiftDayKey(today, 400) })).body.code, 'BAD_DAY');
+    assert.equal((await call('POST', 'staff', { people: [{ name: 'X' }], startedOn: 'dün' })).status, 400);
+    await call('POST', 'shifts', { staffId: last.id, shiftId: null, day: shiftDayKey(today, -5), start: 540, end: 1080, note: null, seen: null });
+
+    const change = (id: string, body: unknown) => call<{ staff: PanelStaff; checkedOutAt?: string | null; code?: string }>('PATCH', `staff/${id}`, body);
+    assert.equal((await change(first.id, { startedOn: shiftDayKey(today, -20) })).body.staff.startedOn, shiftDayKey(today, -20));
+    assert.equal((await change(first.id, { endedOn: today })).body.code, 'BAD_DAY', 'still on the list: there is no last day to correct');
+    assert.equal((await change(last.id, { archived: true, endedOn: shiftDayKey(today, -6) })).body.code, 'BAD_DAY', 'they worked the day after');
+    const left = await change(last.id, { archived: true, endedOn: shiftDayKey(today, -4) });
+    assert.deepEqual([left.body.staff.archived, left.body.staff.endedOn, left.body.checkedOutAt], [true, shiftDayKey(today, -4), null]);
+    assert.equal((await change(last.id, { endedOn: shiftDayKey(today, -5) })).body.staff.endedOn, shiftDayKey(today, -5));
+
+    // Someone inside: checked out with this very moment, and the answer says so.
+    await prisma.staffShift.create({ data: { restaurantId: shops.a, staffId: first.id, day: today, inAt: new Date(Date.now() - 3600_000), inVia: 'qr' } });
+    const gone = await change(first.id, { archived: true });
+    assert.match(String(gone.body.checkedOutAt), /^\d{2}:\d{2}$/);
+    const [entry] = await logs('staff_update');
+    assert.deepEqual([entry.fields, entry.archived, entry.out], [['archived'], true, gone.body.checkedOutAt]);
+
+    // One thing at a time: leaving is not mixed with other changes.
+    for (const body of [{ archived: true, name: 'Y' }, { archived: false, endedOn: today }, { archived: false, phone: null }, { startedOn: '2026-13-01' }]) {
+      assert.equal((await change(first.id, body)).status, 400, JSON.stringify(body));
+    }
+    for (const { id } of [first, last]) assert.equal((await call('DELETE', `staff/${id}`)).status, 200);
   });
 
   it('a new number while people are being added is never given twice', async () => {
@@ -395,6 +430,20 @@ describe('staff hours API (route + database)', { skip }, () => {
     for (const over of [{ to: shiftDayKey(today, 60) }, { to: yesterday }, { staffIds: [] }, { staffIds: 'all' }, { kind: 'holiday' }, { from: 'today' }]) {
       assert.equal((await mark(over)).status, 400, JSON.stringify(over));
     }
+  });
+
+  it('closed days: marked, taken back, at most 60 at once, in the log', async () => {
+    const { shiftDayKey } = await import('../src/lib/period-window');
+    const day = (n: number) => shiftDayKey(today, n);
+    const mark = (over: Record<string, unknown> = {}) =>
+      call<{ settings: PanelSettings; error?: string }>('POST', 'holidays', { from: day(3), to: day(5), closed: true, ...over });
+    assert.deepEqual((await mark()).body.settings.holidays, [day(3), day(4), day(5)]);
+    assert.deepEqual((await mark({ from: day(4), to: day(4), closed: false })).body.settings.holidays, [day(3), day(5)]);
+    assert.deepEqual((await logs('holidays')).map((p) => [p.from, p.to, p.closed]), [[day(4), day(4), false], [day(3), day(5), true]]);
+    for (const over of [{ to: day(2) }, { from: day(0), to: day(60) }, { from: 'bugün' }, { closed: 'evet' }]) {
+      assert.equal((await mark(over)).body.error, 'validation_error', JSON.stringify(over));
+    }
+    assert.deepEqual((await mark({ closed: false })).body.settings.holidays, []);
   });
 
   // ── rules for every route ──────────────────────────────────────────────

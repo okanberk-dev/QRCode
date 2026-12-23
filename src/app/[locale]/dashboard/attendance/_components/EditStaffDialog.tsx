@@ -5,17 +5,20 @@ import { Loader2 } from 'lucide-react';
 import { APSwitch, Field, Modal } from '@/components/ui';
 import { ATTENDANCE_LIMITS } from '@/lib/attendance';
 import type { PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
-import { formatPhoneForDisplay, normalizePhone } from '@/lib/loyalty';
+import { staffPhone } from '@/lib/attendance-phone';
+import { formatPhoneForDisplay } from '@/lib/loyalty';
 import { attendanceErrorText, attendanceRequest } from './attendance-client';
 import { HoursEditor } from './HoursEditor';
+import { DayField } from './MonthCalendar';
 import { setupCopy } from './setup-copy';
-import { draftHours, sameHours, weekDraft } from './setup-text';
+import { draftHours, firstDayChoice, sameHours, weekDraft } from './setup-text';
 
 export function EditStaffDialog({
   locale,
   restaurantId,
   person,
   businessHours,
+  today,
   onSaved,
   onClose,
 }: {
@@ -24,6 +27,7 @@ export function EditStaffDialog({
   person: PanelStaff;
   /** What a person without own hours works; the start of their own hours. */
   businessHours: PanelSettings['hours'];
+  today: string;
   onSaved: (person: PanelStaff) => void;
   onClose: () => void;
 }) {
@@ -31,13 +35,14 @@ export function EditStaffDialog({
   const [name, setName] = useState(person.name);
   const [title, setTitle] = useState(person.title ?? '');
   const [phone, setPhone] = useState(formatPhoneForDisplay(person.phone));
+  const [startedOn, setStartedOn] = useState(person.startedOn);
   const [own, setOwn] = useState(person.hours !== null);
   const [week, setWeek] = useState(() => weekDraft(person.hours ?? businessHours));
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const typed = phone.trim() ? normalizePhone(phone) : null;
+  const typed = phone.trim() ? staffPhone(phone) : null;
   const nameError = tried && !name.trim() ? t.people.issues.name : null;
   const phoneError = tried && phone.trim() && !typed ? t.people.issues.phone : null;
   const hours = own ? draftHours(week) : null;
@@ -45,6 +50,7 @@ export function EditStaffDialog({
     ...(name.trim() !== person.name ? { name: name.trim() } : {}),
     ...(title.trim() !== (person.title ?? '') ? { title: title.trim() || null } : {}),
     ...(typed !== person.phone ? { phone: typed } : {}),
+    ...(startedOn !== person.startedOn ? { startedOn } : {}),
     ...(own !== (person.hours !== null) || (own && !sameHours(hours, person.hours)) ? { hours } : {}),
   };
   const dirty = Object.keys(patch).length > 0;
@@ -103,6 +109,7 @@ export function EditStaffDialog({
             <input className="bz-input w-full" type="tel" inputMode="tel" value={phone} maxLength={24} autoComplete="off" onChange={(event) => setPhone(event.target.value)} />
           </Field>
         </div>
+        <DayField locale={locale} label={t.firstDay} hint={t.firstDayHint} value={startedOn} onChange={setStartedOn} {...firstDayChoice(today, person)} today={today} />
         <div className="sm:rounded-[18px] sm:bg-pn-canvas sm:p-4">
           <APSwitch size="sm" checked={own} onChange={setOwn} label={t.ownHours} sublabel={t.ownHoursHint} className="min-h-[44px]" />
           {own && (

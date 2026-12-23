@@ -204,6 +204,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
           restaurantId={data.restaurantId}
           person={editing}
           businessHours={settings.hours}
+          today={data.currentDay}
           onSaved={(person) => setAdded((all) => all.map((other) => (other.id === person.id ? person : other)))}
           onClose={() => setEditing(null)}
         />

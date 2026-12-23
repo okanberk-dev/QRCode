@@ -73,7 +73,7 @@ function readKeptPass(slug: string): Opened | null {
 }
 
 export default function DoorView(props: Props) {
-  const { slug, locale, businessName, problem, geoCheck } = props;
+  const { slug, locale, businessName, problem } = props;
   const t = doorCopy(locale);
   const [opened, setOpened] = useState<Opened | null>(props.pass ? { pass: props.pass, via: props.via, ms: props.passMs } : null);
   const [person, setPerson] = useState<DoorPerson | null>(props.person);
@@ -84,6 +84,7 @@ export default function DoorView(props: Props) {
   /** The tap changed nothing because the record was there already. */
   const [noted, setNoted] = useState<'ALREADY_IN' | 'NOT_IN' | null>(null);
   const [ended, setEnded] = useState(false);
+  const [geoCheck, setGeoCheck] = useState(props.geoCheck);
   const alertRef = useRef<HTMLDivElement>(null);
 
   // The page's language is a choice of the visitor, not of the address.
@@ -130,9 +131,13 @@ export default function DoorView(props: Props) {
     unlockAudio();
     setFailure(null);
     setNoted(null);
+    await record(opened, intent, geoCheck);
+  }
+
+  async function record(code: Opened, intent: 'in' | 'out', askPlace: boolean): Promise<void> {
     let place: PhonePosition | null = null;
     let placeUnavailable = false;
-    if (geoCheck) {
+    if (askPlace) {
       setBusy('locating');
       const found = await readPhonePosition();
       if (found === 'refused') {
@@ -144,7 +149,12 @@ export default function DoorView(props: Props) {
       else place = found;
     }
     setBusy('saving');
-    const res = await post('scan', { pass: opened.pass, intent, via: opened.via, lang: locale, place, placeUnavailable });
+    const res = await post('scan', { pass: code.pass, intent, via: code.via, lang: locale, place, placeUnavailable });
+    if (!res.ok && res.code === 'PLACE_REQUIRED' && !askPlace) {
+      // The check was switched on after this page was opened: the phone has not been asked yet.
+      setGeoCheck(true);
+      return record(code, intent, true);
+    }
     setBusy(null);
     if (res.ok) {
       setPerson(res.data.person as DoorPerson);
@@ -203,7 +213,7 @@ export default function DoorView(props: Props) {
           <Clock initial={props.clock} serverNow={props.serverNow} timeZone={props.timeZone} />
           <p className="mt-3 text-[15px] leading-[1.4] text-[var(--ms-muted)]">
             {props.dateLabel}
-            {person && !askNumber && <span className="block">{person.plan ? t.shift(person.plan) : t.noShift}</span>}
+            {person && !askNumber && <span className="block">{person.plan ? t.shift(person.plan) : person.holiday ? t.holiday : t.noShift}</span>}
           </p>
         </div>
 

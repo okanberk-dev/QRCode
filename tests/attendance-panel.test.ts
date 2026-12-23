@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildReport, sharedPhones, type HoursSource, type ReportLeave, type WeekHours } from '../src/lib/attendance';
-import { buildReportView, buildTodayView, type PanelShiftSource, type PanelSource } from '../src/lib/attendance-panel';
+import { buildReportView, buildTodayView, toPanelStaff, type PanelShiftSource, type PanelSource } from '../src/lib/attendance-panel';
 
 // What the owner sees (CLAUDE.md §68). 2026-12-21 is a Monday, Istanbul is UTC+3.
 const TZ = 'Europe/Istanbul';
@@ -21,10 +21,10 @@ const stay = (staffId: string, day: string, inAt: Date, outAt: Date | null, devi
   inDistance: 12, outDistance: null, note: null, editedAt: null, flags,
 });
 
-function source(shifts: ReturnType<typeof stay>[], from: string, to: string, now: Date, leaves: ReportLeave[] = []): PanelSource {
+function source(shifts: ReturnType<typeof stay>[], from: string, to: string, now: Date, leaves: ReportLeave[] = [], holidays: string[] = []): PanelSource {
   const reports = buildReport<PanelShiftSource>({
     staff: PEOPLE.map((p) => ({ id: p.id, startedOn: '2026-12-01', endedOn: null, hours: plain(p.hours) })),
-    business: plain(DAY), graceMinutes: 5, shifts, leaves, from, to, now, timeZone: TZ,
+    business: { ...plain(DAY), holidays }, graceMinutes: 5, shifts, leaves, from, to, now, timeZone: TZ,
   });
   return { staff: PEOPLE.map((p) => ({ id: p.id, name: p.name, title: null, archived: false })), reports, shared: sharedPhones(shifts) };
 }
@@ -72,6 +72,26 @@ describe('today', () => {
     assert.deepEqual(view.people.map((p) => [p.id, p.group, p.waitingFor]), [['ayse', 'late', 25], ['can', 'inside', 0], ['gece', 'waiting', 0]]);
     assert.equal(view.people[1].day.shifts[0].inDistance, 12);
   });
+
+  test('on a closed day nobody is waited for, and whoever comes is inside', () => {
+    const now = at('2026-12-22', '12:00');
+    const today = (shifts: ReturnType<typeof stay>[]) => buildTodayView(source(shifts, '2026-12-21', '2026-12-23', now, [], ['2026-12-22']), now, TZ);
+    const quiet = today([]);
+    assert.deepEqual([quiet.holiday, quiet.people.map((p) => p.group)], [true, ['off', 'off', 'off']]);
+    const came = today([stay('can', '2026-12-22', at('2026-12-22', '10:00'), null)]);
+    assert.deepEqual([came.counts, came.people[0].day.late], [{ inside: 1, late: 0, waiting: 0, left: 0 }, 0]);
+    // Yesterday's closed day is not today's.
+    assert.equal(buildTodayView(source([], '2026-12-21', '2026-12-23', now, [], ['2026-12-21']), now, TZ).holiday, false);
+  });
+});
+
+describe('a person of the list', () => {
+  test('brings what there is of them, with the clock of the business', () => {
+    const can = { id: 'can', name: 'Can', title: null, phone: null, code: '4821', hours: { hours: null }, startedOn: '2026-12-01', endedOn: null, archived: false };
+    assert.equal(toPanelStaff(can).records, null);
+    const records = { firstShift: '2026-12-01', lastShift: '2026-12-22', last: '2026-12-22' };
+    assert.deepEqual(toPanelStaff(can, { ...records, insideSince: at('2026-12-22', '09:41') }).records, { ...records, insideSince: '09:41' });
+  });
 });
 
 describe('the report', () => {
@@ -96,6 +116,21 @@ describe('the report', () => {
     assert.deepEqual([ayse[0].in, ayse[0].out, ayse[0].late, ayse[0].plan?.text], ['09:20', '18:00', 20, '09:00 – 18:00']);
     // Midnight is the end of a night shift's own day, not the start of the next.
     assert.equal(view.people[2].days[0].plan?.end, 1560);
+  });
+
+  test('a day nobody came although several were expected is pointed out', () => {
+    const now = at('2026-12-26', '12:00');
+    const empty = (shifts: ReturnType<typeof stay>[], leaves: ReportLeave[] = [], holidays: string[] = []) =>
+      buildReportView(source(shifts, '2026-12-21', '2026-12-27', now, leaves, holidays), 'week', '2026-12-23', now, TZ).emptyDays;
+    const day = (staffId: string, key: string) => stay(staffId, key, at(key, '09:00'), at(key, '18:00'));
+    const week = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'];
+    assert.deepEqual(empty([]), week, 'today and tomorrow are not over yet');
+    const without = (...days: string[]) => week.filter((key) => !days.includes(key)).map((key) => day('ayse', key));
+    assert.deepEqual(empty(without('2026-12-23', '2026-12-24')), ['2026-12-23', '2026-12-24']);
+    // One person missing on their own is not a closed business; a closed day has been entered.
+    const alone: ReportLeave[] = ['can', 'gece'].map((staffId) => ({ staffId, day: '2026-12-23', kind: 'leave' as const }));
+    assert.deepEqual(empty(without('2026-12-23'), alone), []);
+    assert.deepEqual(empty(without('2026-12-23'), [], ['2026-12-23']), []);
   });
 
   test('goes on as far ahead as days off can be marked, 60 days', () => {

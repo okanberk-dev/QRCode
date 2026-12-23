@@ -30,6 +30,7 @@ function WeekCell({ day, locale }: { day: PanelDay; locale: PanelLocale }): Reac
         {day.late > 0 && <span className={`block text-[12px] ${RED}`}>{lateShort(day.late, locale)}</span>}
         <span className={`block ${day.early > 0 ? RED : ''}`}>{open}</span>
         {day.early > 0 && <span className={`block text-[12px] ${RED}`}>{earlyShort(day.early, locale)}</span>}
+        {day.holiday && <span className="block text-[12px] text-[#737373]">{t.holiday}</span>}
       </>
     );
   }
@@ -37,6 +38,7 @@ function WeekCell({ day, locale }: { day: PanelDay; locale: PanelLocale }): Reac
   if (day.state === 'absent') return <span className={RED}>{t.absent}</span>;
   if (day.state === 'late') return <span className={RED}>{t.lateNow}</span>;
   if (day.state === 'waiting' && day.plan) return <span className="text-[#737373]">{day.plan.text.slice(0, 5)}</span>;
+  if (day.holiday) return <span className="text-[#737373]">{t.holiday}</span>;
   return <span className="text-[#C4C4C4]">–</span>;
 }
 
@@ -68,6 +70,11 @@ function Totals({ person, locale }: { person: PanelPerson; locale: PanelLocale }
       {totals.lateCount > 0 && (
         <span className={`block text-[12px] tabular-nums ${RED}`}>
           {locale === 'tr' ? `${t.times(totals.lateCount)} geç` : `late ${t.times(totals.lateCount)}`}
+        </span>
+      )}
+      {totals.earlyCount > 0 && (
+        <span className={`block text-[12px] tabular-nums ${RED}`}>
+          {locale === 'tr' ? `${t.times(totals.earlyCount)} erken` : `early ${t.times(totals.earlyCount)}`}
         </span>
       )}
     </>

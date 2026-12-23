@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { newDoorKey, screenCookieName, screenCookiePath } from '../src/lib/attendance-door';
 import { QUIET_MS, RETRY_MS, startScreenLoop, type ScreenState } from '../src/app/mesai/[slug]/ekran/screen-loop';
 import { findStaffAtScreen, whereKeyIs } from '../src/app/mesai/[slug]/ekran/screen-door';
+import { findByNumber } from '../src/app/mesai/_lib/find-by-number';
 import { doorCopy } from '../src/app/mesai/_lib/copy';
 import { send } from '../src/app/mesai/_lib/send';
 
@@ -135,6 +136,19 @@ describe('numbers typed on the tablet', () => {
     assert.deepEqual([statuses[0], statuses.at(-1)], [404, 429]);
     const elsewhere = await findStaffAtScreen('screen-test-other', '12');
     assert.ok(elsewhere instanceof NextResponse && elsewhere.status === 404, 'another business is not affected');
+  });
+
+  it('sent all at once they are answered one after the other', async () => {
+    const limit = [{ key: 'burst-test', max: 10, windowMs: 60_000, blockMs: 60_000 }];
+    const burst = (business: string) => Promise.all(Array.from({ length: 40 }, () => findByNumber(business, 'x', limit)));
+    const answers = await burst('burst-a');
+    assert.deepEqual(
+      ['WRONG_CODE', 'TOO_MANY_TRIES'].map((kind) => answers.filter((answer) => answer === kind).length),
+      [11, 29],
+      'ten and the one that was too many, not all forty',
+    );
+    assert.equal(answers.indexOf('TOO_MANY_TRIES'), 11);
+    assert.equal(await findByNumber('burst-a', 'x', [{ ...limit[0], key: 'burst-other' }]), 'WRONG_CODE', 'another address is not stopped by it');
   });
 
   it('the tablet says a minute, the phone ten: that is how long each is stopped', () => {

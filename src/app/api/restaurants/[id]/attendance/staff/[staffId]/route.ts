@@ -2,48 +2,61 @@
 // delete with every record.
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { cleanStaffName, cleanStaffTitle } from '@/lib/attendance';
-import { AttendanceInputError, attendanceRoute, readBody, readHours, readPhone } from '@/lib/attendance-gate';
+import { cleanStaffName, cleanStaffTitle, clockAt, isDayKey } from '@/lib/attendance';
+import { AttendanceInputError, attendanceRoute, readBody, readHours, readPhone, whoClicked } from '@/lib/attendance-gate';
 import { toPanelStaff } from '@/lib/attendance-panel';
-import { deleteStaff, updateStaff, type StaffPatch } from '@/lib/attendance-server';
+import { bringBack, deleteStaff, markLeft, updateStaff, type StaffPatch } from '@/lib/attendance-server';
 
 export const dynamic = 'force-dynamic';
 
 type Params = { id: string; staffId: string };
 
-const Body = z
+const Day = z.string().refine(isDayKey, 'not a day');
+const Left = z.object({ archived: z.literal(true), endedOn: Day.optional() }).strict();
+const Back = z.object({ archived: z.literal(false) }).strict();
+const Change = z
   .object({
     name: z.string().max(200).optional(),
     title: z.string().max(200).nullable().optional(),
     phone: z.string().max(40).nullable().optional(),
     newCode: z.literal(true).optional(),
     hours: z.array(z.array(z.number()).nullable()).nullable().optional(),
-    archived: z.boolean().optional(),
+    startedOn: Day.optional(),
+    /** Of somebody who has left already. */
+    endedOn: Day.optional(),
   })
   .strict()
   .refine((body) => Object.keys(body).length > 0, 'nothing to change');
+const Body = z.union([Left, Back, Change]);
 
-export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, change: true }, async ({ req, params, business, audit }) => {
+export const PATCH = attendanceRoute<Params>({ name: 'staff', perMinute: 60, change: true }, async ({ req, params, actor, business, audit }) => {
   const body = await readBody(req, Body);
-  const patch: StaffPatch = {};
-  if (body.name !== undefined) {
-    patch.name = cleanStaffName(body.name);
-    if (!patch.name) throw new AttendanceInputError('INVALID_NAME');
+  if ('archived' in body) {
+    const { staff, checkedOutAt } = body.archived
+      ? await markLeft(business.id, params.staffId, body.endedOn ?? null, whoClicked(actor).id)
+      : { staff: await bringBack(business.id, params.staffId), checkedOutAt: null };
+    await audit('staff_update', {
+      staffId: staff.id,
+      staffName: staff.name,
+      fields: ['archived'],
+      archived: body.archived,
+      ...(checkedOutAt ? { out: clockAt(checkedOutAt) } : {}),
+    });
+    return NextResponse.json({ staff: toPanelStaff(staff), checkedOutAt: checkedOutAt && clockAt(checkedOutAt) });
   }
-  if (body.title !== undefined) patch.title = cleanStaffTitle(body.title);
-  if (body.phone !== undefined) patch.phone = readPhone(body.phone);
-  if (body.hours !== undefined) patch.hours = body.hours && readHours(body.hours);
-  if (body.archived !== undefined) patch.archived = body.archived;
-  if (body.newCode) patch.newCode = true;
 
-  const person = await updateStaff(business.id, params.staffId, patch);
-  await audit('staff_update', {
-    staffId: person.id,
-    staffName: person.name,
-    fields: Object.keys(patch),
-    ...(patch.archived !== undefined ? { archived: patch.archived } : {}),
-  });
-  return NextResponse.json({ staff: toPanelStaff(person) });
+  const { name, title, phone, hours, ...rest } = body;
+  const patch: StaffPatch = {
+    ...rest,
+    ...(name !== undefined ? { name: cleanStaffName(name) } : {}),
+    ...(title !== undefined ? { title: cleanStaffTitle(title) } : {}),
+    ...(phone !== undefined ? { phone: readPhone(phone) } : {}),
+    ...(hours !== undefined ? { hours: hours && readHours(hours) } : {}),
+  };
+  if (patch.name === '') throw new AttendanceInputError('INVALID_NAME');
+  const staff = await updateStaff(business.id, params.staffId, patch);
+  await audit('staff_update', { staffId: staff.id, staffName: staff.name, fields: Object.keys(patch) });
+  return NextResponse.json({ staff: toPanelStaff(staff) });
 });
 
 // Also while the module is off: the employer has to be able to answer a

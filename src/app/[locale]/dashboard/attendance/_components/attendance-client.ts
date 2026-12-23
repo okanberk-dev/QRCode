@@ -63,7 +63,8 @@ export async function downloadTable(url: string): Promise<void> {
  */
 export async function serverAnswers(): Promise<boolean> {
   if (!navigator.onLine) return false;
-  return fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(5_000) }).then(
+  // Safari 15 has no AbortSignal.timeout; there the request just takes as long as it takes.
+  return fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout?.(5_000) }).then(
     (res) => res.ok,
     () => false,
   );
@@ -77,6 +78,7 @@ const ERRORS: Record<string, { tr: string; en: string }> = {
     tr: 'Bu kayıt siz düzenlerken değişti. Güncel saatlere bakıp düzeltmenizi yeniden yapın.',
     en: 'This record changed while you were editing. Look at the current times and make your correction again.',
   },
+  BAD_DAY: { tr: 'Bu gün, kişinin kayıtlarıyla uyuşmuyor. Başka bir gün seçin.', en: 'This day does not fit the records of this person. Choose another day.' },
   IN_FUTURE: { tr: 'Henüz gelmemiş bir saat yazılamaz.', en: 'A time that has not come yet cannot be entered.' },
   BAD_TIMES: { tr: 'Giriş ve çıkış saatini kontrol edin.', en: 'Check the times in and out.' },
   INVALID_NAME: { tr: 'Personelin adını yazın.', en: 'Enter the name of the person.' },

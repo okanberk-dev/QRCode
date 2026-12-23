@@ -30,7 +30,7 @@ Mesai takibinin yazılımı, İşletme adına veri işleyen sıfatıyla {{COMPAN
 
 - **Kimlik:** ad, soyad, görev ve personel numaranız
 - **İletişim:** (İşletme eklediyse) cep telefonu numaranız
-- **Çalışma kaydı:** giriş ve çıkış saatleri, planlanan mesai, çalışma süresi, geç kalma ve erken çıkış, izinli ya da raporlu olduğunuz günler, yöneticinin düzelttiği saatler ve yazdığı not
+- **Çalışma kaydı:** işe başladığınız ve ayrıldığınız gün, giriş ve çıkış saatleri, planlanan mesai, çalışma süresi, geç kalma ve erken çıkış, izinli ya da raporlu olduğunuz günler, yöneticinin düzelttiği saatler ve yazdığı not
 - **Değişiklik kaydı:** bir yönetici sizi listeye eklediğinde ya da saatinizi, izinli gününüzü veya bilgilerinizi değiştirdiğinde ya da sildiğinde, İşletme hesabının etkinlik günlüğüne değişikliği kimin ne zaman yaptığı, adınız, ilgili gün ve önceki ve yeni saatler yazılır
 - **Telefon:** sizi bir sonraki okutmada tanımak için telefonunuza bırakılan rastgele bir çerez; yeni bir telefondan okutup okutmadığınız ve aynı telefonun aynı gün iki kişi için kullanılıp kullanılmadığı
 - **Uzaklık:** İşletme konum kontrolü kullanıyorsa, giriş ya da çıkış anında telefonunuzun kapıya metre cinsinden uzaklığı
@@ -78,7 +78,7 @@ Your arrival and departure records are processed by **{{ISLETME_ADI}}** (the "Bu
 
 - **Identity:** your first and last name, job and staff number
 - **Contact:** your mobile number, if the Business added it
-- **Work records:** the times you arrive and leave, planned hours, time worked, late arrivals and early departures, days off and sick days, times corrected by a manager and their note
+- **Work records:** your first and last day at the Business, the times you arrive and leave, planned hours, time worked, late arrivals and early departures, days off and sick days, times corrected by a manager and their note
 - **Changes:** when a manager adds you to the list or changes or deletes your times, days off or details, the activity log of the Business's account notes who did it and when, your name, the day, and the old and new times
 - **Phone:** a random cookie left on your phone so that it is recognised at the next scan; whether you scanned with a new phone and whether one phone was used for two people on the same day
 - **Distance:** if the Business uses the location check, how many metres your phone was from the door when you checked in or out

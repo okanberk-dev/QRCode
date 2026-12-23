@@ -6,6 +6,7 @@ const TR = {
   htmlTitle: (business: string) => `Mesai | ${business}`,
   otherLanguage: 'English',
   noShift: 'Bugün için planlı mesai yok',
+  holiday: 'Bugün tatil',
   shift: (hours: string) => `Mesai ${hours}`,
 
   numberTitle: 'Personel numaranızı yazın',
@@ -26,7 +27,7 @@ const TR = {
   locating: 'Konum doğrulanıyor…',
   placeHint: 'Kapıda olduğunuz konumunuzdan anlaşılır. Konumunuz saklanmaz, yalnız uzaklığınız yazılır.',
 
-  askTitle: (since: string) => `Son girişiniz ${since}, çıkışınız yok.`,
+  askTitle: (since: string) => (since ? `Son girişiniz ${since}, çıkışınız yok.` : 'Son girişinizin çıkışı yok.'),
   askLead: 'Şimdi hangisini yapıyorsunuz?',
   askOut: 'Çıkış yapıyorum',
   askIn: 'Yeni giriş yapıyorum',
@@ -147,6 +148,7 @@ const EN: DoorCopy = {
   htmlTitle: (business) => `Staff hours | ${business}`,
   otherLanguage: 'Türkçe',
   noShift: 'No shift planned for today',
+  holiday: 'Closed today',
   shift: (hours) => `Shift ${hours}`,
 
   numberTitle: 'Type your staff number',
@@ -167,7 +169,7 @@ const EN: DoorCopy = {
   locating: 'Checking your location…',
   placeHint: 'Your location shows that you are at the door. It is not stored; only the distance is noted.',
 
-  askTitle: (since) => `You last checked in at ${since} and never checked out.`,
+  askTitle: (since) => (since ? `You last checked in at ${since} and never checked out.` : 'You never checked out the last time.'),
   askLead: 'What are you doing now?',
   askOut: 'I am leaving',
   askIn: 'I am arriving',

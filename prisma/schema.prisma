@@ -3098,8 +3098,9 @@ model AttendanceSettings {
   doorMode     String     @default("print") @map("door_mode")
   /// Secret in the door screen's link.
   screenKey    String     @map("screen_key")
-  /// The door screen takes a staff number from people without a phone.
-  keypad       Boolean    @default(true)
+  /// The door screen takes a staff number from people without a phone. Off
+  /// until the owner wants it: the tablet asks for no position.
+  keypad       Boolean    @default(false)
   /// The code never changes, so a photo of it could be scanned from home:
   /// the phone has to be at the door. Only the distance is stored.
   geoCheck     Boolean    @default(true) @map("geo_check")
@@ -3120,6 +3121,8 @@ model AttendanceSettings {
   hours        Json
   /// Earlier hours ([{ until, hours }]), so a change never rewrites past weeks.
   hoursHistory Json       @default("[]") @map("hours_history")
+  /// Days the business is closed for everyone (["2027-01-01"]). Read with readHolidays().
+  holidays     Json       @default("[]")
   /// Monday e-mail with last week's report.
   weeklyReport Boolean    @default(true) @map("weekly_report")
   createdAt    DateTime   @default(now()) @map("created_at")

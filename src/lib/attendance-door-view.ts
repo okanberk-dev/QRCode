@@ -38,15 +38,23 @@ export interface DoorPerson {
   state: { kind: 'out' } | { kind: 'in'; since: string; ask: boolean };
   /** "09:00 – 18:00" for the active day; null = not a working day. */
   plan: string | null;
+  /** The business is closed on the active day. */
+  holiday: boolean;
   week: DoorDay[];
   /** "24 sa 10 dk", or null before the first hour. */
   total: string | null;
   /** Time worked on the active day, null before the first minute. */
   activeTotal: string | null;
   /**
-   * The phone only typed a number so far: a four-digit number can be guessed,
-   * so earlier hours, days off and sick days stay out until this phone has
-   * recorded something at the door. False when there is nothing to hold back.
+   * This phone has recorded something at the door for this person before.
+   * Until then it only typed a number, and a four-digit number can be
+   * guessed: earlier times, days off and sick days stay out.
+   */
+  proven: boolean;
+  /**
+   * The card says that earlier hours appear after the first scan. Goes by the
+   * week's plan alone: shown only to people who have records or a sick day, the
+   * sentence itself would tell.
    */
   held: boolean;
 }
@@ -73,13 +81,23 @@ function dayNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string
     return { note: cell.leave === 'sick' ? (tr ? 'Raporlu' : 'Sick leave') : tr ? 'İzinli' : 'Day off', attention: false };
   }
   if (cell.state === 'absent') return { note: tr ? 'Kayıt yok' : 'No record', attention: true };
+  if (cell.state === 'off' && cell.holiday) return { note: tr ? 'Tatil' : 'Closed', attention: false };
+  // Added that day after the hours had begun: the hours stand above, "not working" would contradict them.
+  if (cell.state === 'off' && cell.joined) return { note: null, attention: false };
   if (cell.state === 'off' && cell.paused) return { note: tr ? 'Okutma kapalı' : 'Scanning off', attention: false };
   if (cell.state === 'off') return { note: tr ? 'Çalışma yok' : 'Not working', attention: false };
   return { note: null, attention: false };
 }
 
-/** Says something about the person, not only about the plan. */
-const isPersonal = (cell: DayCell<ReportShift>): boolean => cell.shifts.length > 0 || cell.leave !== null || cell.state === 'absent';
+/**
+ * The day as the plan alone has it, for a phone that only typed a number: a
+ * working day looks the same whether its owner came, was ill or stayed away,
+ * and so does a closed one.
+ */
+function planNote(cell: DayCell<ReportShift>, locale: DoorLocale): { note: string | null; attention: boolean } {
+  if (cell.plan && !cell.paused) return { note: null, attention: false };
+  return dayNote({ ...cell, state: 'off', leave: null, late: 0, early: 0 }, locale);
+}
 
 export function toDoorPerson(input: {
   name: string;
@@ -100,19 +118,15 @@ export function toDoorPerson(input: {
     name: input.name,
     firstName: firstNameOf(input.name),
     title: input.title,
-    // The question about a forgotten way out needs the time; without it a phone that is new does not learn it.
-    state: state.kind === 'in' ? { kind: 'in', since: proven || state.ask ? clockAt(state.since, timeZone) : '', ask: state.ask } : { kind: 'out' },
+    state: state.kind === 'in' ? { kind: 'in', since: proven ? clockAt(state.since, timeZone) : '', ask: state.ask } : { kind: 'out' },
+    holiday: active?.holiday ?? false,
     plan: plan ? `${clockAt(plan.start, timeZone)} – ${clockAt(plan.end, timeZone)}` : null,
     week: report.days.map((cell): DoorDay => {
-      const ahead = cell.day > activeDay && cell.shifts.length === 0;
+      const ahead = cell.day > activeDay && (!proven || cell.shifts.length === 0);
       const base = { day: cell.day, label: weekdayLabel(cell.day, locale), active: cell.day === activeDay, ahead };
       // "09:00" of a coming day helps more than an empty row.
       const planned = { note: cell.plan ? `${clockAt(cell.plan.start, timeZone)} – ${clockAt(cell.plan.end, timeZone)}` : null, attention: false };
-      if (!proven && isPersonal(cell)) {
-        // A coming day off has to look like the other coming days: a blank row gives it away.
-        const coming = cell.plan ? planned : dayNote({ ...cell, state: 'off', leave: null }, locale);
-        return { ...base, in: null, out: null, ...(ahead ? coming : { note: null, attention: false }) };
-      }
+      if (!proven) return { ...base, in: null, out: null, ...(ahead && cell.plan ? planned : planNote(cell, locale)) };
       return {
         ...base,
         in: cell.firstIn ? clockAt(cell.firstIn, timeZone) : null,
@@ -122,6 +136,7 @@ export function toDoorPerson(input: {
     }),
     total: proven && report.totals.minutes > 0 ? durationText(report.totals.minutes, locale) : null,
     activeTotal: proven && active && active.minutes > 0 ? durationText(active.minutes, locale) : null,
-    held: !proven && report.days.some(isPersonal),
+    proven,
+    held: !proven && report.days.some((cell) => cell.day < activeDay && cell.plan !== null),
   };
 }

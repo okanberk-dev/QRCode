@@ -29,8 +29,9 @@ describe('staff page handlers (route + database)', { skip }, () => {
   let prisma: import('@prisma/client').PrismaClient;
   let srv: typeof import('../src/lib/attendance-server');
   let door: typeof import('../src/lib/attendance-door');
+  let Prisma: typeof import('@prisma/client').Prisma;
   let Req: typeof import('next/server').NextRequest;
-  let handlers: Record<'identify' | 'scan' | 'konum/save', Handler>;
+  let handlers: Record<'identify' | 'scan' | 'konum/save' | 'ekran/code' | 'ekran/lookup' | 'ekran/scan', Handler>;
   let owner = '';
   let manager = '';
 
@@ -39,6 +40,7 @@ describe('staff page handlers (route + database)', { skip }, () => {
     process.env.DIRECT_URL = url;
     process.env.JWT_SECRET ??= 'test-secret';
     ({ prisma } = await import('../src/lib/prisma'));
+    ({ Prisma } = await import('@prisma/client'));
     ({ NextRequest: Req } = await import('next/server'));
     srv = await import('../src/lib/attendance-server');
     door = await import('../src/lib/attendance-door');
@@ -46,6 +48,9 @@ describe('staff page handlers (route + database)', { skip }, () => {
       identify: (await import('../src/app/mesai/[slug]/identify/route')).POST,
       scan: (await import('../src/app/mesai/[slug]/scan/route')).POST,
       'konum/save': (await import('../src/app/mesai/[slug]/konum/save/route')).POST,
+      'ekran/code': (await import('../src/app/mesai/[slug]/ekran/code/route')).POST,
+      'ekran/lookup': (await import('../src/app/mesai/[slug]/ekran/lookup/route')).POST,
+      'ekran/scan': (await import('../src/app/mesai/[slug]/ekran/scan/route')).POST,
     };
     const user = async (label: string, role: string) => {
       const email = `mesai-door-${label}-${suffix}@example.test`;
@@ -57,12 +62,13 @@ describe('staff page handlers (route + database)', { skip }, () => {
     const member = await user('manager', 'team_member');
     manager = member.id;
     await prisma.teamMember.create({ data: { ownerId: owner, email: member.email, role: 'manager', status: 'active' }, select: { id: true } });
+    const { dayKeyInZone, shiftDayKey } = await import('../src/lib/period-window');
     for (const n of ['a', 'b']) {
       const slug = `mesai-door-${n}-${suffix}`;
       const { id } = await prisma.restaurant.create({ data: { name: `Kapı ${n}`, slug, userId: owner }, select: { id: true } });
       // Open around the clock: these handlers use the real time.
       await srv.saveAttendanceSettings(id, { hours: Array.from({ length: 7 }, () => ({ start: 0, end: 1439 })) });
-      const [person] = await srv.addStaff(id, [{ name: 'Elif Koç', title: 'Barista' }]);
+      const [person] = await srv.addStaff(id, [{ name: 'Elif Koç', title: 'Barista', startedOn: shiftDayKey(dayKeyInZone(new Date(), 'Europe/Istanbul'), -30) }]);
       shops.push({ id, slug, personId: person.id, code: person.code });
     }
   });
@@ -97,6 +103,12 @@ describe('staff page handlers (route + database)', { skip }, () => {
     await prisma.staffShift.update({ where: { id: last.id }, data: { inAt: back(last.inAt)!, outAt: back(last.outAt) } });
   };
   const clock = /\d{2}:\d{2}/;
+  /** "Your earlier hours appear after the first scan" is said from Tuesday on: on Monday the week has no earlier day. */
+  const saysHeld = async () => {
+    const { dayKeyInZone } = await import('../src/lib/period-window');
+    const { weekdayOf } = await import('../src/lib/attendance');
+    return weekdayOf(dayKeyInZone(new Date(), 'Europe/Istanbul')) > 0;
+  };
 
   it('the answer to a tap got lost: the next tap shows what is on record', async () => {
     const [shop] = shops;
@@ -125,9 +137,10 @@ describe('staff page handlers (route + database)', { skip }, () => {
     await tap(shop, 'in', phone);
     // Another phone, right after the tap and later.
     const other = await identify(shop);
-    assert.deepEqual([other.body.person?.held, other.body.person?.state], [true, { kind: 'in', since: '', ask: false }]);
+    const held = await saysHeld();
+    assert.deepEqual([other.body.person?.held, other.body.person?.state], [held, { kind: 'in', since: '', ask: false }]);
     const repeated = await tap(shop, 'in', other.phone);
-    assert.deepEqual([repeated.status, repeated.body.at, repeated.body.person?.held], [200, '', true]);
+    assert.deepEqual([repeated.status, repeated.body.at, repeated.body.person?.held], [200, '', held]);
     await age(shop, 10);
     const later = await tap(shop, 'in', other.phone);
     assert.equal(later.status, 409);
@@ -146,6 +159,72 @@ describe('staff page handlers (route + database)', { skip }, () => {
     const { body } = await identify(shop);
     for (const day of body.person!.week.filter((d) => coming.includes(d.day))) assert.deepEqual([day.note, day.ahead], ['00:00 – 23:59', true], day.day);
     assert.ok(!JSON.stringify(body).includes('Raporlu'));
+  });
+
+  it('the card says the same to a guessed number, whether that person was here, ill or away', async () => {
+    const [, shop] = shops;
+    const { dayKeyInZone, shiftDayKey } = await import('../src/lib/period-window');
+    const { weekdayOf } = await import('../src/lib/attendance');
+    const yesterday = shiftDayKey(dayKeyInZone(new Date(), 'Europe/Istanbul'), -1);
+    const everyDay = Array.from({ length: 7 }, () => ({ start: 0, end: 1439 }));
+    const card = async () => {
+      const { person } = (await identify(shop)).body;
+      return JSON.stringify({ ...person, state: null });
+    };
+    // Yesterday a working day, a day off, a holiday, and before their first day.
+    const prepare = {
+      'working day': () => srv.saveAttendanceSettings(shop.id, { hours: everyDay }),
+      'day off': () => prisma.staffMember.update({ where: { id: shop.personId }, data: { hours: everyDay.map((range, i) => (i === weekdayOf(yesterday) ? null : range)) } }),
+      holiday: () => srv.setHolidays(shop.id, [yesterday], true),
+      'not here yet': () => prisma.staffMember.update({ where: { id: shop.personId }, data: { startedOn: shiftDayKey(yesterday, 1) } }),
+    };
+    for (const [kind, set] of Object.entries(prepare)) {
+      await set();
+      const away = await card();
+      await srv.setLeave(shop.id, [shop.personId], [yesterday], 'sick');
+      assert.equal(await card(), away, `${kind}: ill`);
+      await srv.setLeave(shop.id, [shop.personId], [yesterday], null);
+      const inAt = new Date(Date.now() - 24 * 3600_000);
+      await prisma.staffShift.create({
+        data: { restaurantId: shop.id, staffId: shop.personId, day: yesterday, inAt, outAt: new Date(inAt.getTime() + 60_000), inVia: 'qr', outVia: 'qr' },
+      });
+      assert.equal(await card(), away, `${kind}: here`);
+      await prisma.staffShift.deleteMany({ where: { staffId: shop.personId } });
+    }
+    await srv.setHolidays(shop.id, [yesterday], false);
+    await prisma.staffMember.update({ where: { id: shop.personId }, data: { hours: Prisma.DbNull, startedOn: shiftDayKey(yesterday, -30) } });
+  });
+
+  it('forty numbers sent at once are not forty tries', async () => {
+    const [, shop] = shops;
+    const wrong = shop.code === '9876' ? '6789' : '9876';
+    const answers = await Promise.all(Array.from({ length: 40 }, () => post('identify', shop, { pass: pass(shop), code: wrong, lang: 'tr' })));
+    const count = (code: string) => answers.filter((answer) => answer.body.code === code).length;
+    assert.deepEqual([count('WRONG_CODE'), count('TOO_MANY_TRIES')], [11, 29]);
+    const { resetRateLimit } = await import('../src/lib/rate-limit');
+    for (const key of [`attendance:wrong:${shop.id}:unknown`, `attendance:wrong:${shop.id}`]) resetRateLimit(`${key}:blocked`);
+  });
+
+  it('the tablet: numbers can be typed on it only once the owner says so', async () => {
+    const [other, shop] = shops;
+    const { screenKey: k } = (await srv.loadAttendanceSettings(shop.id))!;
+    const foreign = (await srv.loadAttendanceSettings(other.id))!.screenKey;
+    assert.deepEqual([(await post('ekran/code', shop, { k })).body.keypad, (await post('ekran/code', shop, { k: foreign })).body.code], [false, 'OLD_LINK']);
+    const lookup = (key = k) => post('ekran/lookup', shop, { k: key, code: shop.code });
+    const scan = (intent: 'in' | 'out') => post('ekran/scan', shop, { k, code: shop.code, intent });
+    for (const answer of [await lookup(), await scan('in')]) assert.deepEqual([answer.status, answer.body.code], [403, 'NO_KEYPAD']);
+
+    await srv.saveAttendanceSettings(shop.id, { keypad: true });
+    assert.equal((await post('ekran/code', shop, { k })).body.keypad, true);
+    assert.equal((await lookup(foreign)).body.code, 'OLD_LINK');
+    assert.deepEqual((await lookup()).body, { name: 'Elif K.', state: { kind: 'out' } });
+    const came = await scan('in');
+    assert.deepEqual([came.status, came.body.kind, came.body.name], [200, 'in', 'Elif K.']);
+    await age(shop, 10);
+    const again = await scan('in');
+    assert.deepEqual([again.status, again.body.code, (again.body.state as { kind: string }).kind], [409, 'ALREADY_IN', 'in']);
+    await srv.saveAttendanceSettings(shop.id, { keypad: false });
+    await prisma.staffShift.deleteMany({ where: { staffId: shop.personId } });
   });
 
   it('a token copied from another business stays there', async () => {

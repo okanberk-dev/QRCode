@@ -23,10 +23,12 @@ import {
   doorState,
   historyAfterChange,
   historyAfterReturn,
+  holidaysAfter,
   hoursOn,
   newStaffCode,
   periodRange,
   planOn,
+  readHolidays,
   readHoursHistory,
   readPauses,
   readShiftFlags,
@@ -34,6 +36,7 @@ import {
   sameWeekHours,
   sharedPhones,
   weekHoursJson,
+  type BusinessHours,
   type DoorPause,
   type DoorState,
   type HoursSource,
@@ -59,7 +62,7 @@ export type AttendanceErrorCode =
   | 'CHANGED'
   | 'IN_FUTURE'
   | 'BAD_TIMES'
-  | 'ALREADY_OPEN'
+  | 'BAD_DAY'
   | 'NOT_FOUND';
 
 const STATUS: Record<AttendanceErrorCode, number> = {
@@ -72,7 +75,7 @@ const STATUS: Record<AttendanceErrorCode, number> = {
   CHANGED: 409,
   IN_FUTURE: 400,
   BAD_TIMES: 400,
-  ALREADY_OPEN: 409,
+  BAD_DAY: 409,
   NOT_FOUND: 404,
 };
 
@@ -119,6 +122,7 @@ export const ATTENDANCE_SETTINGS_SELECT = {
   graceMinutes: true,
   hours: true,
   hoursHistory: true,
+  holidays: true,
   weeklyReport: true,
   createdAt: true,
 } satisfies Prisma.AttendanceSettingsSelect;
@@ -151,7 +155,7 @@ export interface AttendanceSettingsView {
   place: DoorPlace | null;
   radiusMeters: number;
   graceMinutes: number;
-  hours: HoursSource & { hours: WeekHours };
+  hours: BusinessHours & { hours: WeekHours; holidays: readonly string[] };
   weeklyReport: boolean;
   createdAt: Date;
 }
@@ -173,7 +177,7 @@ export function toSettingsView(row: SettingsRow): AttendanceSettingsView {
         : null,
     radiusMeters: row.radiusMeters,
     graceMinutes: row.graceMinutes,
-    hours: { hours: readWeekHours(row.hours) ?? DEFAULT_WEEK_HOURS, history: readHoursHistory(row.hoursHistory) },
+    hours: { hours: readWeekHours(row.hours) ?? DEFAULT_WEEK_HOURS, history: readHoursHistory(row.hoursHistory), holidays: readHolidays(row.holidays) },
     weeklyReport: row.weeklyReport,
     createdAt: row.createdAt,
   };
@@ -250,6 +254,23 @@ export async function saveAttendanceSettings(restaurantId: string, patch: Settin
     // The door opened, closed, or was set up while the business is paused.
     await syncDoorPauses({ id: restaurantId }, now, tx);
     return tx.attendanceSettings.findUniqueOrThrow({ where: { restaurantId }, select: ATTENDANCE_SETTINGS_SELECT });
+  });
+  return toSettingsView(row);
+}
+
+/**
+ * Closes the business on some days, or takes that back. Everybody is covered,
+ * people who are added later too, and nobody's sick days are touched.
+ */
+export async function setHolidays(restaurantId: string, days: readonly string[], closed: boolean): Promise<AttendanceSettingsView> {
+  const row = await prisma.$transaction(async (tx) => {
+    // Two days tapped quickly are two requests: the second one has to see the first.
+    const { hours } = toSettingsView(await lockSettings(tx, restaurantId));
+    return tx.attendanceSettings.update({
+      where: { restaurantId },
+      data: { holidays: holidaysAfter(hours.holidays, days, closed) },
+      select: ATTENDANCE_SETTINGS_SELECT,
+    });
   });
   return toSettingsView(row);
 }
@@ -357,6 +378,13 @@ const random = () => randomInt(0, 1_000_000_000) / 1_000_000_000;
 
 export interface NewStaff extends StaffLine {
   phone?: string | null;
+  /** When they begin, for somebody who is entered ahead of time. */
+  startedOn?: string;
+}
+
+/** How far a first day may lie in the past or ahead. */
+function checkFirstDay(day: string, today: string): void {
+  if (day < shiftDayKey(today, -366) || day > shiftDayKey(today, ATTENDANCE_LIMITS.leaveDaysMax)) throw new AttendanceError('BAD_DAY');
 }
 
 /** Adds people and gives each one a free number. */
@@ -368,7 +396,7 @@ export async function addStaff(restaurantId: string, people: readonly NewStaff[]
     // Added after midnight while the evening shift is still running: a scan
     // now belongs to yesterday, so that is the day they start.
     const running = dayForScan(now, (day) => hoursOn(day, null, hours), resolveDisplayTimeZone());
-    const startedOn = running < today ? running : today;
+    const firstDay = running < today ? running : today;
     const existing = await tx.staffMember.findMany({ where: { restaurantId }, select: { code: true, archivedAt: true } });
     if (existing.filter((s) => s.archivedAt === null).length + people.length > ATTENDANCE_LIMITS.staffMax) {
       throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
@@ -376,6 +404,9 @@ export async function addStaff(restaurantId: string, people: readonly NewStaff[]
     const taken = new Set(existing.map((s) => s.code));
     const created: StaffRow[] = [];
     for (const person of people) {
+      if (person.startedOn) checkFirstDay(person.startedOn, today);
+      // "Today" on the form is the running shift, as without a day.
+      const startedOn = !person.startedOn || person.startedOn === today ? firstDay : person.startedOn;
       const code = newStaffCode(taken, random);
       taken.add(code);
       created.push(
@@ -398,7 +429,10 @@ export interface StaffPatch {
   newCode?: true;
   /** Null = the business hours. */
   hours?: WeekHours | null;
-  archived?: boolean;
+  /** The first day something is expected of them. */
+  startedOn?: string;
+  /** The last one, of somebody who has left (see markLeft). */
+  endedOn?: string;
 }
 
 /**
@@ -417,49 +451,160 @@ async function freeCode(tx: Prisma.TransactionClient, restaurantId: string): Pro
   return newStaffCode(new Set(taken.map((s) => s.code)), random);
 }
 
+/** The person, locked: a scan at the same moment waits (recordScan locks the same row). */
+async function lockPerson(tx: Prisma.TransactionClient, restaurantId: string, staffId: string): Promise<StaffRow> {
+  await tx.$queryRaw`SELECT "id" FROM "staff_members" WHERE "id" = ${staffId} AND "restaurant_id" = ${restaurantId} FOR UPDATE`;
+  const row = await tx.staffMember.findFirst({ where: { id: staffId, restaurantId }, select: STAFF_SELECT });
+  if (!row) throw new AttendanceError('NOT_FOUND');
+  return row;
+}
+
+/** A first day after a record of theirs, or a last day before one, cannot be true. */
+async function refuseShiftsOn(tx: Prisma.TransactionClient, staffId: string, day: Prisma.StringFilter): Promise<void> {
+  if (await tx.staffShift.findFirst({ where: { staffId, day }, select: { id: true } })) throw new AttendanceError('BAD_DAY');
+}
+
 export async function updateStaff(restaurantId: string, staffId: string, patch: StaffPatch, now: Date = new Date()): Promise<StaffView> {
   const today = dayKeyInZone(now, resolveDisplayTimeZone());
   const row = await prisma.$transaction(async (tx) => {
-    const settings = patch.newCode || patch.archived === false ? await lockSettings(tx, restaurantId) : null;
-    const found = await tx.staffMember.findFirst({ where: { id: staffId, restaurantId }, select: STAFF_SELECT });
-    if (!found) throw new AttendanceError('NOT_FOUND');
-    const current = toStaffView(found);
-    let source = current.hours;
+    if (patch.newCode) await lockSettings(tx, restaurantId);
+    const current = toStaffView(await lockPerson(tx, restaurantId, staffId));
     const data: Prisma.StaffMemberUpdateInput = {
       ...(patch.name !== undefined ? { name: patch.name } : {}),
       ...(patch.title !== undefined ? { title: patch.title } : {}),
       ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
       ...(patch.newCode ? { code: await freeCode(tx, restaurantId) } : {}),
     };
-    if (patch.archived === true && !current.archived) {
-      // Their last day is today when they were here today, else yesterday.
-      const here = await tx.staffShift.findFirst({ where: { staffId, day: today }, select: { id: true } });
-      data.archivedAt = now;
-      data.endedOn = here ? today : shiftDayKey(today, -1);
+    const startedOn = patch.startedOn ?? current.startedOn;
+    const endedOn = patch.endedOn ?? current.endedOn;
+    if (startedOn !== current.startedOn) {
+      checkFirstDay(startedOn, today);
+      await refuseShiftsOn(tx, staffId, { lt: startedOn });
+      data.startedOn = startedOn;
     }
-    if (settings && patch.archived === false && current.archived) {
-      const active = await tx.staffMember.count({ where: { restaurantId, archivedAt: null } });
-      if (active >= ATTENDANCE_LIMITS.staffMax) throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
-      // Back at noon: hours that began in the morning are not held against
-      // them. Taken back the same day it was a mistake, and nothing changes.
-      const undone = found.archivedAt !== null && dayKeyInZone(found.archivedAt, resolveDisplayTimeZone()) === today;
-      const hours = hoursOn(today, { hours: source.hours, history: [] }, toSettingsView(settings).hours);
-      const begun = hours !== null && planOn(today, hours, resolveDisplayTimeZone()).start < now;
-      const awayUntil = begun && !undone ? today : shiftDayKey(today, -1);
-      source = { hours: source.hours, history: historyAfterReturn(source, current.endedOn ?? today, awayUntil) };
-      data.archivedAt = null;
-      data.endedOn = null;
-      data.hoursHistory = historyJson(source.history);
+    if (endedOn !== current.endedOn) {
+      // Not archived: a colleague brought them back in the meantime, and there is no last day to change.
+      if (!current.archived || endedOn === null || endedOn > today) throw new AttendanceError('BAD_DAY');
+      await refuseShiftsOn(tx, staffId, { gt: endedOn });
+      data.endedOn = endedOn;
     }
-    if (patch.hours !== undefined && !sameWeekHours(patch.hours, source.hours)) {
+    if ((data.startedOn || data.endedOn) && endedOn !== null && endedOn < startedOn) throw new AttendanceError('BAD_DAY');
+    if (patch.hours !== undefined && !sameWeekHours(patch.hours, current.hours.hours)) {
       data.hours = patch.hours ? weekJson(patch.hours) : Prisma.DbNull;
-      data.hoursHistory = historyJson(historyAfterChange(source, today, current.startedOn));
+      data.hoursHistory = historyJson(historyAfterChange(current.hours, today, startedOn));
     }
-    // A new number (or leaving) also forgets the phones that knew the old one.
-    if (patch.newCode || data.archivedAt) await tx.staffDevice.deleteMany({ where: { staffId } });
+    // A new number also forgets the phones that knew the old one.
+    if (patch.newCode) await tx.staffDevice.deleteMany({ where: { staffId } });
     return tx.staffMember.update({ where: { id: staffId }, data, select: STAFF_SELECT });
   });
   return toStaffView(row);
+}
+
+/**
+ * Somebody has left. `lastDay` is what the owner says: they often get to this
+ * days later, and every day in between would read "did not come". Without it,
+ * the last day there is something of them. Whoever is still checked in is
+ * checked out now, or they never could be: their number stops working.
+ */
+export async function markLeft(
+  restaurantId: string,
+  staffId: string,
+  lastDay: string | null,
+  editedBy: string,
+  now: Date = new Date(),
+): Promise<{ staff: StaffView; checkedOutAt: Date | null }> {
+  const today = dayKeyInZone(now, resolveDisplayTimeZone());
+  return prisma.$transaction(async (tx) => {
+    const current = toStaffView(await lockPerson(tx, restaurantId, staffId));
+    if (current.archived) return { staff: current, checkedOutAt: null };
+    const open = await tx.staffShift.findFirst({
+      where: { staffId, outAt: null },
+      orderBy: { inAt: 'desc' },
+      select: { id: true, inAt: true, outAt: true, flags: true },
+    });
+    const inside = open !== null && doorState(open, now).kind === 'in';
+    if (inside) {
+      await tx.staffShift.update({
+        where: { id: open.id },
+        data: { outAt: now, outVia: 'manual', editedAt: now, editedBy },
+        select: { id: true },
+      });
+    }
+    const known = (await loadStaffRecords(restaurantId, now, tx, staffId)).get(staffId);
+    // Tonight's shift can belong to tomorrow; then that is their last day.
+    const latest = known && known.lastShift !== null && known.lastShift > today ? known.lastShift : today;
+    const endedOn = lastDay ?? known?.last ?? (current.startedOn < latest ? current.startedOn : latest);
+    // Entered ahead of time and never came: then no day of theirs counts.
+    if (endedOn > latest || (endedOn < current.startedOn && current.startedOn <= today)) throw new AttendanceError('BAD_DAY');
+    await refuseShiftsOn(tx, staffId, { gt: endedOn });
+    await tx.staffDevice.deleteMany({ where: { staffId } });
+    const row = await tx.staffMember.update({ where: { id: staffId }, data: { archivedAt: now, endedOn }, select: STAFF_SELECT });
+    return { staff: toStaffView(row), checkedOutAt: inside ? now : null };
+  });
+}
+
+/** Somebody who had left is back; the days they were away expect nothing of them. */
+export async function bringBack(restaurantId: string, staffId: string, now: Date = new Date()): Promise<StaffView> {
+  const today = dayKeyInZone(now, resolveDisplayTimeZone());
+  const row = await prisma.$transaction(async (tx) => {
+    const settings = toSettingsView(await lockSettings(tx, restaurantId));
+    const found = await lockPerson(tx, restaurantId, staffId);
+    if (found.archivedAt === null) return found;
+    const active = await tx.staffMember.count({ where: { restaurantId, archivedAt: null } });
+    if (active >= ATTENDANCE_LIMITS.staffMax) throw new AttendanceError('TOO_MANY_STAFF', { max: ATTENDANCE_LIMITS.staffMax });
+    const { hours, endedOn } = toStaffView(found);
+    // Taken back the same day it was a mistake, and nothing changes.
+    const undone = dayKeyInZone(found.archivedAt, resolveDisplayTimeZone()) === today;
+    // Back at noon: hours that began in the morning are not held against them.
+    const planned = hoursOn(today, { hours: hours.hours, history: [] }, settings.hours);
+    const begun = planned !== null && planOn(today, planned, resolveDisplayTimeZone()).start < now;
+    const history = undone ? hours.history : historyAfterReturn(hours, endedOn ?? today, begun ? today : shiftDayKey(today, -1));
+    return tx.staffMember.update({
+      where: { id: staffId },
+      data: { archivedAt: null, endedOn: null, hoursHistory: historyJson(history) },
+      select: STAFF_SELECT,
+    });
+  });
+  return toStaffView(row);
+}
+
+export interface StaffRecords {
+  /** The first and the last day with a scan or an entered time. */
+  firstShift: string | null;
+  lastShift: string | null;
+  /** The last day there is something of them, a day off or a sick day too. */
+  last: string;
+  /** Since when they are at work now. */
+  insideSince: Date | null;
+}
+
+/** What is known of each person, for choosing their first and last day. People without anything are left out. */
+export async function loadStaffRecords(
+  restaurantId: string,
+  now: Date = new Date(),
+  db: Prisma.TransactionClient = prisma,
+  staffId?: string,
+): Promise<Map<string, StaffRecords>> {
+  const where = { restaurantId, ...(staffId ? { staffId } : {}) };
+  const [shifts, leaves, open] = await Promise.all([
+    db.staffShift.groupBy({ by: ['staffId'], where, _min: { day: true }, _max: { day: true } }),
+    db.staffLeave.groupBy({ by: ['staffId'], where: { ...where, day: { lte: dayKeyInZone(now, resolveDisplayTimeZone()) } }, _max: { day: true } }),
+    db.staffShift.findMany({ where: { ...where, outAt: null }, orderBy: { inAt: 'asc' }, select: { staffId: true, inAt: true, outAt: true, flags: true } }),
+  ]);
+  const records = new Map<string, StaffRecords>();
+  for (const row of shifts) {
+    records.set(row.staffId, { firstShift: row._min.day, lastShift: row._max.day, last: row._max.day!, insideSince: null });
+  }
+  for (const row of leaves) {
+    const known = records.get(row.staffId) ?? { firstShift: null, lastShift: null, last: row._max.day!, insideSince: null };
+    records.set(row.staffId, { ...known, last: known.last > row._max.day! ? known.last : row._max.day! });
+  }
+  for (const row of open) {
+    const state = doorState(row, now);
+    const known = records.get(row.staffId);
+    if (known && state.kind === 'in') known.insideSince = state.since;
+  }
+  return records;
 }
 
 /** Deletes the person with every record of theirs, in the activity log too. */
@@ -857,8 +1002,8 @@ export async function saveShift(
       // A record without a way out only blocks the time after it while the person is really still in.
       const state = doorState(other, now);
       const until = other.outAt ?? (state.kind === 'in' ? now : other.inAt);
-      // By the minute, as the owner reads them: out at 08:55 and in at 08:55 touch, they do not overlap.
-      if (other.inAt < (outAt ?? now) && minuteOf(until) > minuteOf(inAt)) throw new AttendanceError('OVERLAP');
+      // By the minute on both sides, as the owner reads them: out at 08:55 and in at 08:55 touch, they do not overlap.
+      if (minuteOf(other.inAt) < minuteOf(outAt ?? now) && minuteOf(until) > minuteOf(inAt)) throw new AttendanceError('OVERLAP');
     }
     const changed = inAt !== existing?.inAt || outAt !== existing?.outAt;
     const data = { day: times.day, inAt, outAt, note: times.note, ...(changed ? { editedAt: now, editedBy } : {}) };

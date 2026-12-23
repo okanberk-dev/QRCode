@@ -23,21 +23,20 @@ export function plainLegalValue(value: string | null | undefined): string {
   return (value ?? '').replace(/[\r\n]+/g, ' ').replace(/[*#\[\]`|<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 240);
 }
 
+/**
+ * Customers find a neutral phrase where a detail is missing (it is on the
+ * join page or at the counter). Staff know where they work: their notice
+ * leaves the line out (an empty value, see `fill`).
+ */
 export function businessLegalVars(b: LegalBusinessInfo, locale: LegalLocale, key?: LegalDocumentKey): Record<string, string> {
   const tr = locale !== 'en';
-  const contact = [b.portal.legalEmail, b.phone].map(plainLegalValue).filter(Boolean).join(' · ');
-  // Staff ask the people they work for, customers ask at the counter.
-  const ask =
-    key === 'mesai-aydinlatma'
-      ? genericBusinessVars(locale, key).ISLETME_ILETISIM
-      : tr
-        ? 'işletmenin kasası ve iletişim bilgileri'
-        : 'the business’s counter and contact details';
+  const staff = key === 'mesai-aydinlatma';
+  const contact = [b.portal.legalEmail, b.phone].map(plainLegalValue).filter(Boolean).join(staff ? ', ' : ' · ');
   return {
     ISLETME_ADI: plainLegalValue(b.portal.legalName) || plainLegalValue(b.name) || (tr ? 'İşletme' : 'The business'),
     ISLETME_ADRESI:
-      plainLegalValue(b.portal.legalAddress) || plainLegalValue(b.address) || (tr ? 'İşletmenin adresi' : 'the business’s address'),
-    ISLETME_ILETISIM: contact || ask,
+      plainLegalValue(b.portal.legalAddress) || plainLegalValue(b.address) || (staff ? '' : tr ? 'İşletmenin adresi' : 'the business’s address'),
+    ISLETME_ILETISIM: contact || (staff ? '' : tr ? 'işletmenin kasası ve iletişim bilgileri' : 'the business’s counter and contact details'),
   };
 }
 
@@ -57,6 +56,21 @@ export function genericBusinessVars(locale: LegalLocale, key?: LegalDocumentKey)
   };
 }
 
+/** Takes out what a missing detail stands in: its line in a list, "(…)" after a word, a short "Address: …." sentence. */
+function withoutDetail(text: string, name: string): string {
+  const mark = `\\{\\{${name}\\}\\}`;
+  return text
+    .replace(new RegExp(`^[-*] [^\\n]*${mark}[^\\n]*(?:\\n|$)`, 'gm'), '')
+    .replace(new RegExp(` \\(${mark}\\)`, 'g'), '')
+    .replace(new RegExp(` [^.:\\n]+: ${mark}\\.`, 'g'), '');
+}
+
+/** The text with the details in place, and without the places of the ones that are empty. */
+export function fillLegalText(text: string, vars: Record<string, string>): string {
+  const missing = Object.keys(vars).filter((name) => vars[name] === '');
+  return substituteLegalVariables(missing.reduce(withoutDetail, text), vars);
+}
+
 export async function loadLoyaltyLegal(
   key: LegalDocumentKey,
   locale: LegalLocale,
@@ -66,8 +80,8 @@ export async function loadLoyaltyLegal(
   const vars = business ? businessLegalVars(business, locale, key) : genericBusinessVars(locale, key);
   return {
     ...doc,
-    title: substituteLegalVariables(doc.title, vars),
-    description: substituteLegalVariables(doc.description, vars),
-    content: substituteLegalVariables(doc.content, vars),
+    title: fillLegalText(doc.title, vars),
+    description: fillLegalText(doc.description, vars),
+    content: fillLegalText(doc.content, vars),
   };
 }

@@ -4,11 +4,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import { validateBody } from '@/lib/api/validate';
-import { blockKey, isBlocked, rateLimit } from '@/lib/rate-limit';
-import { isStaffCode } from '@/lib/attendance';
-import { findStaffByCode, isPhoneTokenFree, rememberPhone } from '@/lib/attendance-server';
+import { isPhoneTokenFree, rememberPhone } from '@/lib/attendance-server';
 import { isDoorPass, newPhoneToken, phoneCookieName, phoneTokenHash, readPhoneToken } from '@/lib/attendance-door';
 import { doorError, loadDoorPerson, openDoorRequest, refuse, setPhoneCookie } from '../../_lib/door';
+import { findByNumber } from '../../_lib/find-by-number';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,11 +15,12 @@ const Body = z
   .object({ pass: z.string().max(80), code: z.string().trim().max(12), lang: z.enum(['tr', 'en']) })
   .strict();
 
-const WRONG_MAX = 10;
-const WRONG_WINDOW_MS = 10 * 60_000;
-/** For the whole business, whatever the address: phones that are known already are not affected. */
-const WRONG_MAX_ALL = 60;
-const WRONG_WINDOW_ALL_MS = 60 * 60_000;
+const TEN_MINUTES = 10 * 60_000;
+/** By address, and for the whole business whatever the address; phones that are known already are not affected. */
+const limitsOf = (restaurantId: string, ip: string) => [
+  { key: `attendance:wrong:${restaurantId}:${ip}`, max: 10, windowMs: TEN_MINUTES, blockMs: TEN_MINUTES },
+  { key: `attendance:wrong:${restaurantId}`, max: 60, windowMs: 60 * 60_000, blockMs: TEN_MINUTES },
+];
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -33,20 +33,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   const now = new Date();
   if (!isDoorPass(door.business.id, pass, now)) return refuse('PASS_EXPIRED', 403);
 
-  const wrongKey = `attendance:wrong:${door.business.id}:${ip}`;
-  const wrongAllKey = `attendance:wrong:${door.business.id}`;
-  if (isBlocked(wrongKey) || isBlocked(wrongAllKey)) return refuse('TOO_MANY_TRIES', 429);
   try {
-    const staff = isStaffCode(code) ? await findStaffByCode(door.business.id, code) : null;
-    if (!staff) {
-      const [wrong, wrongAll] = await Promise.all([
-        rateLimit(wrongKey, WRONG_MAX, WRONG_WINDOW_MS),
-        rateLimit(wrongAllKey, WRONG_MAX_ALL, WRONG_WINDOW_ALL_MS),
-      ]);
-      if (!wrong.allowed) blockKey(wrongKey, WRONG_WINDOW_MS);
-      if (!wrongAll.allowed) blockKey(wrongAllKey, WRONG_WINDOW_MS);
-      return refuse('WRONG_CODE', 404);
-    }
+    const staff = await findByNumber(door.business.id, code, limitsOf(door.business.id, ip));
+    if (staff === 'TOO_MANY_TRIES') return refuse(staff, 429);
+    if (staff === 'WRONG_CODE') return refuse(staff, 404);
     // A phone that changes hands keeps its token, so the report can tell. A
     // token copied here from another business stays there.
     const known = readPhoneToken(req.cookies.get(phoneCookieName(slug))?.value);

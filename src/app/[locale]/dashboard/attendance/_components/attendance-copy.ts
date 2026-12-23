@@ -42,6 +42,14 @@ export function dayLongText(day: string, locale: PanelLocale): string {
   return locale === 'tr' ? `${dayText(day, locale)} ${weekday}` : `${weekday} ${dayText(day, locale)}`;
 }
 
+/** A day in a form: "Bugün, 23 Aralık Çarşamba", "3 Ocak 2025 Cuma". The year only when it is another one. */
+export function chosenDayText(day: string, today: string, locale: PanelLocale): string {
+  const weekday = WEEKDAYS[locale][weekdayOf(day)];
+  const date = `${dayText(day, locale)}${day.slice(0, 4) === today.slice(0, 4) ? '' : ` ${day.slice(0, 4)}`}`;
+  const text = locale === 'tr' ? `${date} ${weekday}` : `${weekday} ${date}`;
+  return day === today ? `${locale === 'tr' ? 'Bugün' : 'Today'}, ${text}` : text;
+}
+
 /** "22 Aralık'ta" / "on 22 December". */
 export function onDayText(day: string, locale: PanelLocale): string {
   return locale === 'tr' ? `${dayText(day, locale)}'${MONTH_AT[monthOf(day)]}` : `on ${dayText(day, locale)}`;
@@ -88,12 +96,14 @@ export const COPY = {
     recordsKept: 'Kayıtlarınız duruyor.',
     download: 'Tabloyu indir',
     print: 'Yazdır',
-    businessPaused: 'İşletme duraklatıldı, kapıdaki kod giriş çıkış kaydetmiyor.',
+    businessPaused: (business: string) => `${business} duraklatıldı, kapıdaki kod giriş çıkış kaydetmiyor.`,
     businessStatus: 'Durumu değiştir',
     paused: 'Okutma durduruldu, giriş çıkış kaydedilmiyor.',
     restart: 'Yeniden başlat',
     noPlace: 'Kapının konumu kayıtlı değil. Kodun fotoğrafını çeken uzaktan da okutabilir.',
     savePlace: 'Konumu kaydet',
+    unsavedHours: 'Çalışma saatlerinde kaydetmediğiniz bir değişiklik var.',
+    openSettings: 'Ayarları aç',
     leaveTitle: 'Kaydetmeden çıkılsın mı?',
     leaveBody: 'Çalışma saatlerinde yaptığınız değişiklikler kaybolur.',
     leaveDo: 'Çık',
@@ -101,6 +111,7 @@ export const COPY = {
     noStaff: 'Personelinizi ekleyin',
     noStaffBody: 'Her kişiye bir numara verilir. Kapıdaki kodu okutup numarasını bir kez yazan, artık tek dokunuşla giriş çıkış yapar.',
     allOff: 'Bugün kimse çalışmıyor',
+    holidayToday: 'Bugün tatil',
     allOffBody: 'Yine de gelen olursa kapıdaki kodu okutması yeterlidir, kaydı burada görünür.',
     nobodyInside: 'İçeride kimse yok',
     inside: (_n: number) => 'kişi içeride',
@@ -140,6 +151,7 @@ export const COPY = {
     lateEmpty: 'Bu dönemde geç kalan yok.',
     checksTitle: 'Kontrol edin',
     checksEmpty: 'Kontrol edilecek bir şey yok.',
+    markHoliday: 'Tatil olarak işaretle',
     showAll: (n: number) => `Hepsini göster (${n})`,
     showLess: 'Daha az göster',
     gridWeek: 'Gün gün saatler',
@@ -154,7 +166,8 @@ export const COPY = {
     sick: 'Raporlu',
     leftJob: 'Ayrıldı',
     // Not "Henüz gelmedi": next to "gelmedi" that reads as a person who is missing.
-    legend: { worked: 'Çalıştı', late: 'Geç kaldı', problem: 'Çıkış yok ya da gelmedi', leave: 'İzinli ya da raporlu', plan: 'Sıradaki gün' },
+    holiday: 'Tatil',
+    legend: { worked: 'Çalıştı', late: 'Geç kaldı', early: 'Erken çıktı', problem: 'Çıkış yok ya da gelmedi', leave: 'İzinli ya da raporlu', plan: 'Sıradaki gün' },
     reportOf: (business: string) => `${business}, mesai raporu`,
 
     workday: 'Çalışma günü',
@@ -162,6 +175,9 @@ export const COPY = {
     dayKind: 'Günün durumu',
     plannedHours: (text: string) => `Çalışma saati ${text}`,
     notPlanned: 'Bu gün için çalışma saati yok.',
+    onHoliday: 'Bu gün tatil olarak işaretli.',
+    monthBefore: 'Önceki ay',
+    monthAfter: 'Sonraki ay',
     leaveUntil: 'Son gün',
     in: 'Giriş',
     out: 'Çıkış',
@@ -202,12 +218,14 @@ export const COPY = {
     recordsKept: 'Your records are kept.',
     download: 'Download table',
     print: 'Print',
-    businessPaused: 'The business is paused, so the code at the door records nobody.',
+    businessPaused: (business: string) => `${business} is paused, so the code at the door records nobody.`,
     businessStatus: 'Change the status',
     paused: 'Scanning is stopped, nobody is being recorded.',
     restart: 'Start again',
     noPlace: 'The location of the door is not saved. Someone with a photo of the code could scan it from anywhere.',
     savePlace: 'Save the location',
+    unsavedHours: 'You changed the working hours and have not saved them.',
+    openSettings: 'Open settings',
     leaveTitle: 'Leave without saving?',
     leaveBody: 'The changes you made to the working hours will be lost.',
     leaveDo: 'Leave',
@@ -215,6 +233,7 @@ export const COPY = {
     noStaff: 'Add your staff',
     noStaffBody: 'Everyone gets a number. They scan the code at the door, type it once, and from then on check in and out with one tap.',
     allOff: 'Nobody works today',
+    holidayToday: 'Closed today',
     allOffBody: 'If someone comes in anyway, they just scan the code at the door and show up here.',
     nobodyInside: 'Nobody is inside',
     inside: (n: number) => `${people(n)} inside`,
@@ -253,6 +272,7 @@ export const COPY = {
     lateEmpty: 'Nobody was late in this period.',
     checksTitle: 'Please check',
     checksEmpty: 'Nothing to check.',
+    markHoliday: 'Mark as closed',
     showAll: (n: number) => `Show all (${n})`,
     showLess: 'Show fewer',
     gridWeek: 'Hours by day',
@@ -266,7 +286,8 @@ export const COPY = {
     leave: 'Day off',
     sick: 'Sick',
     leftJob: 'Left the job',
-    legend: { worked: 'Worked', late: 'Late', problem: 'No scan out or absent', leave: 'Day off or sick', plan: 'Coming day' },
+    holiday: 'Closed',
+    legend: { worked: 'Worked', late: 'Late', early: 'Left early', problem: 'No scan out or absent', leave: 'Day off or sick', plan: 'Coming day' },
     reportOf: (business: string) => `${business}, staff hours`,
 
     workday: 'Working day',
@@ -274,6 +295,9 @@ export const COPY = {
     dayKind: 'What kind of day',
     plannedHours: (text: string) => `Working hours ${text}`,
     notPlanned: 'No working hours on this day.',
+    onHoliday: 'This day is marked as closed.',
+    monthBefore: 'Previous month',
+    monthAfter: 'Next month',
     leaveUntil: 'Last day',
     in: 'In',
     out: 'Out',
@@ -360,6 +384,7 @@ export function statusText(person: TodayPerson, locale: PanelLocale): StatusText
     case 'leave':
       return { main: leaveText(day.leave, locale), detail: null, tone: 'quiet', detailAlert: false };
     default:
+      if (day.holiday) return { main: COPY[locale].holiday, detail: null, tone: 'quiet', detailAlert: false };
       // Added this morning, after their hours had begun: nobody is late yet.
       if (day.joined) return { main: tr ? 'Bugün eklendi' : 'Added today', detail: null, tone: 'quiet', detailAlert: false };
       if (day.paused) return { main: tr ? 'Okutma kapalıydı' : 'Scanning was off', detail: null, tone: 'quiet', detailAlert: false };
@@ -422,6 +447,13 @@ export function reportSentence(view: ReportView, locale: PanelLocale): string {
     : `${late.length} people were late ${when}, ${first.name} most often.`;
 }
 
+/** Days nobody came although people were expected: "29 Ekim Perşembe günü kimse gelmedi." */
+export function emptyDaysText({ from, to }: { from: string; to: string }, locale: PanelLocale): string {
+  if (from === to) return locale === 'tr' ? `${dayLongText(from, locale)} günü kimse gelmedi` : `Nobody came on ${dayLongText(from, locale)}`;
+  const days = periodText({ period: 'week', from, to }, locale);
+  return locale === 'tr' ? `${days} arasında kimse gelmedi` : `Nobody came on ${days}`;
+}
+
 export function checkText(check: ReportCheck, locale: PanelLocale): string {
   const tr = locale === 'tr';
   const on = onDayText(check.day, locale);
@@ -445,8 +477,8 @@ export function countedText(key: 'worked' | 'late' | 'early' | 'absent' | 'leave
   switch (key) {
     case 'worked':
       return tr
-        ? 'Giriş ile çıkış arasındaki süre. Çıkışı olmayan kayıtlar eklenmez. Planlanan süre bugüne kadar olan çalışma saatleridir, izinli günler sayılmaz.'
-        : 'Time between the way in and the way out. Records without a way out are not added. Planned time is the working hours up to today, without days off.';
+        ? 'Giriş ile çıkış arasındaki süre. Çıkışı olmayan kayıtlar eklenmez. Planlanan süre bugüne kadar olan çalışma saatleridir, izinli günler ve tatiller sayılmaz.'
+        : 'Time between the way in and the way out. Records without a way out are not added. Planned time is the working hours up to today, without days off and closed days.';
     case 'late':
       return grace > 0
         ? tr
@@ -465,8 +497,8 @@ export function countedText(key: 'worked' | 'late' | 'early' | 'absent' | 'leave
           : 'Days when someone left before their hours ended.';
     case 'absent':
       return tr
-        ? 'Çalışma günü olduğu halde hiç giriş okutulmayan, izin ya da rapor da yazılmayan günler.'
-        : 'Working days without a single scan and without a day off or sick day.';
+        ? 'Çalışma günü olduğu halde hiç giriş okutulmayan, izin ya da rapor da yazılmayan günler. Tatil günleri sayılmaz.'
+        : 'Working days without a single scan and without a day off or sick day. Closed days do not count.';
     case 'leave':
       return tr ? 'Çalışma günlerinden izinli ya da raporlu yazılanlar.' : 'Working days marked as day off or sick.';
   }
@@ -509,7 +541,16 @@ export function dayNotes(day: PanelDay, locale: PanelLocale): { text: string; al
     ...dayMarks(day, locale).map((text) => ({ text: cap(text), alert: true })),
     ...(day.state === 'missing_out' ? [{ text: tr ? 'Çıkış okutulmadı.' : 'The way out was not scanned.', alert: true }] : []),
     ...(day.state === 'absent' ? [{ text: tr ? 'Bu gün gelmedi.' : 'Absent on this day.', alert: true }] : []),
-    ...(day.extra ? [{ text: tr ? 'Çalışma günü olmadığı halde çalıştı.' : 'Worked on a day without working hours.', alert: false }] : []),
+    ...(day.extra
+      ? [
+          {
+            text: day.holiday
+              ? tr ? 'Tatil gününde çalıştı.' : 'Worked on a closed day.'
+              : tr ? 'Çalışma günü olmadığı halde çalıştı.' : 'Worked on a day without working hours.',
+            alert: false,
+          },
+        ]
+      : []),
     ...(day.joined ? [{ text: tr ? 'Bu gün eklendi, geç kalma sayılmaz.' : 'Added on this day, so nothing counts as late.', alert: false }] : []),
     ...(day.paused && !day.leave
       ? [
@@ -557,6 +598,7 @@ export function daySummary(day: PanelDay, today: string, locale: PanelLocale): s
     case 'waiting':
       return day.day >= today && day.plan ? t.plannedHours(day.plan.text) : '';
     default:
+      if (day.holiday) return t.holiday;
       if (day.joined) return tr ? 'Bu gün eklendi' : 'Added on this day';
       if (day.paused) return tr ? 'Okutma kapalıydı' : 'Scanning was off';
       return tr ? 'Çalışma günü değil' : 'Not a working day';

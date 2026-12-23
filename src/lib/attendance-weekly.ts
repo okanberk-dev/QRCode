@@ -84,6 +84,7 @@ export function weeklyMailParams(input: {
     late: view.late.map(({ name, count, minutes }) => ({ name, count, minutes })),
     // The report's order of people, not the order of the days.
     missingOut: view.people.flatMap((person) => missing.get(person.id) ?? []),
+    emptyDays: view.emptyDays,
     people: view.people.map(({ name, totals }) => ({
       name,
       workedDays: totals.workedDays,

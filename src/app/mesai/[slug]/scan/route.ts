@@ -75,7 +75,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     }
     const person = await loadDoorPerson(door, phone, now, lang, result.day);
     // Counted before on another phone or the tablet: a phone that only typed the number does not learn when.
-    const at = result.repeated && person.held ? '' : clockAt(result.at);
+    const at = result.repeated && !person.proven ? '' : clockAt(result.at);
     return NextResponse.json({ kind: result.kind, at, day: result.day, person }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return doorError(err);

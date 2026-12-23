@@ -1,0 +1,95 @@
+'use client';
+
+// "İşten ayrıldı": the person's last day, chosen among the days that can be
+// one. The same dialog changes that day later, for somebody who has left.
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Modal } from '@/components/ui';
+import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
+import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { chosenDayText } from './attendance-copy';
+import { DayField } from './MonthCalendar';
+import { setupCopy } from './setup-copy';
+import { lastDayChoice } from './setup-text';
+
+export function LeftDialog({
+  locale,
+  restaurantId,
+  person,
+  today,
+  onSaved,
+  onClose,
+}: {
+  locale: PanelLocale;
+  restaurantId: string;
+  person: PanelStaff;
+  today: string;
+  /** `out` = "17:02" when they were still inside and were checked out with it. */
+  onSaved: (person: PanelStaff, out: string | null) => void;
+  onClose: () => void;
+}) {
+  const t = setupCopy(locale);
+  const choice = lastDayChoice(person, today);
+  const [day, setDay] = useState(choice?.usual ?? null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inside = person.archived ? null : (person.records?.insideSince ?? null);
+
+  const save = async () => {
+    if (person.archived && day === person.endedOn) return onClose();
+    setBusy(true);
+    setError(null);
+    try {
+      const answer = await attendanceRequest<{ staff: PanelStaff; checkedOutAt?: string | null }>(restaurantId, `staff/${person.id}`, {
+        method: 'PATCH',
+        body: { ...(person.archived ? {} : { archived: true }), ...(day ? { endedOn: day } : {}) },
+      });
+      onSaved(answer.staff, answer.checkedOutAt ?? null);
+      onClose();
+    } catch (err) {
+      setError(attendanceErrorText(err, locale));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal
+      title={person.archived ? person.name : t.leftTitle(person.name)}
+      onClose={onClose}
+      size={480}
+      footer={
+        <div className="w-full">
+          {error && (
+            <p role="alert" className="mb-2 text-[13px] text-[#D92D20]">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2 sm:justify-end">
+            <button type="button" className="bz-btn max-sm:flex-1" onClick={onClose}>
+              {t.cancel}
+            </button>
+            <button type="button" className="bz-btn-primary inline-flex items-center justify-center max-sm:flex-1" disabled={busy} onClick={() => void save()}>
+              {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+              {person.archived ? t.save : t.left}
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <div className="space-y-5">
+        {!person.archived && <p className="text-[14px] leading-[1.55] text-[#525252]">{t.leftBody}</p>}
+        {inside && <p className="rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">{t.leftInside(inside)}</p>}
+        {choice &&
+          day &&
+          (choice.min === choice.max ? (
+            // They were here today: no other day can be the last one.
+            <p className="text-[14px] text-pn-ink">
+              {t.lastDayLabel}: <span className="font-medium">{chosenDayText(day, today, locale)}</span>
+            </p>
+          ) : (
+            <DayField locale={locale} label={t.lastDayLabel} hint={t.lastDayHint} value={day} onChange={setDay} min={choice.min} max={choice.max} today={today} />
+          ))}
+      </div>
+    </Modal>
+  );
+}

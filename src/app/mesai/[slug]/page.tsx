@@ -47,7 +47,8 @@ export default async function StaffDoorPage({ params, searchParams }: PageProps)
 
   const [phone, manager] = await Promise.all([
     findKnownPhone(door, (await cookies()).get(phoneCookieName(slug))?.value),
-    pass ? findDoorManager(door) : null,
+    // Without a code too: the pass may still be in this tab (back from saving the door's place).
+    door.open ? findDoorManager(door) : null,
   ]);
   const person = phone ? await loadDoorPerson(door, phone, now, locale) : null;
 

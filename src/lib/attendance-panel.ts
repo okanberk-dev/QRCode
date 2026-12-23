@@ -40,6 +40,17 @@ export interface PanelStaff {
   startedOn: string;
   endedOn: string | null;
   archived: boolean;
+  /** What there is of them, for choosing the first and the last day; null = nothing yet, or not asked for. */
+  records: PanelRecords | null;
+}
+
+export interface PanelRecords {
+  firstShift: string | null;
+  lastShift: string | null;
+  /** The last day there is something of them, a day off too. */
+  last: string;
+  /** "09:41" while they are at work. */
+  insideSince: string | null;
 }
 
 /** One stay. `start` / `end` are minutes after midnight of its working day (over 1440 = the next day). */
@@ -75,6 +86,8 @@ export interface PanelDay {
   joined: boolean;
   /** Scanning was stopped (or the module off) when the shift began: nobody could check in. */
   paused: boolean;
+  /** The business is closed that day. */
+  holiday: boolean;
   shifts: PanelShift[];
   /** Names of people who used the same phone that day. */
   sharedWith: string[];
@@ -105,17 +118,20 @@ export interface PanelSource {
   shared: ReadonlyMap<string, readonly string[]>;
 }
 
-export function toPanelStaff(staff: {
-  id: string;
-  name: string;
-  title: string | null;
-  phone: string | null;
-  code: string;
-  hours: { hours: WeekHours | null };
-  startedOn: string;
-  endedOn: string | null;
-  archived: boolean;
-}): PanelStaff {
+export function toPanelStaff(
+  staff: {
+    id: string;
+    name: string;
+    title: string | null;
+    phone: string | null;
+    code: string;
+    hours: { hours: WeekHours | null };
+    startedOn: string;
+    endedOn: string | null;
+    archived: boolean;
+  },
+  records?: Omit<PanelRecords, 'insideSince'> & { insideSince: Date | null },
+): PanelStaff {
   const { hours, ...rest } = staff;
   return {
     id: rest.id,
@@ -127,6 +143,7 @@ export function toPanelStaff(staff: {
     startedOn: rest.startedOn,
     endedOn: rest.endedOn,
     archived: rest.archived,
+    records: records ? { ...records, insideSince: records.insideSince && clockAt(records.insideSince) } : null,
   };
 }
 
@@ -150,6 +167,7 @@ function toPanelDay(cell: DayCell<PanelShiftSource>, names: ReadonlyMap<string, 
     extra: cell.extra,
     joined: cell.joined,
     paused: cell.paused,
+    holiday: cell.holiday,
     shifts: cell.shifts.map((shift) => ({
       id: shift.id,
       in: clockAt(shift.inAt, timeZone),
@@ -208,6 +226,8 @@ export interface TodayPerson {
 
 export interface TodayView {
   day: string;
+  /** The business is closed today. */
+  holiday: boolean;
   /** Minutes after midnight now. */
   now: number;
   /** The part of the day the line shows, whole hours. */
@@ -263,6 +283,7 @@ export function buildTodayView(source: PanelSource, now: Date, timeZone: string 
   const count = (group: TodayGroup) => people.filter((p) => p.group === group).length;
   return {
     day: today,
+    holiday: people.some((p) => p.day.day === today && p.day.holiday),
     now: minute,
     axis: { from: Math.floor((from - 20) / 60) * 60, to: Math.ceil((to + 20) / 60) * 60 },
     people,
@@ -295,6 +316,8 @@ export interface ReportView {
   sum: StaffTotals;
   /** Who came late, most often first. */
   late: { id: string; name: string; count: number; minutes: number }[];
+  /** Days nobody came although several people were expected: a holiday that was not entered, most likely. */
+  emptyDays: string[];
   checks: ReportCheck[];
 }
 
@@ -344,6 +367,7 @@ export function buildReportView(source: PanelSource, period: ReportPeriod, day: 
     }
   }
   checks.sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name, 'tr'));
+  const days = daysBetween(from, to);
   const after = shiftDayKey(to, 1);
   return {
     period,
@@ -352,7 +376,7 @@ export function buildReportView(source: PanelSource, period: ReportPeriod, day: 
     previous: shiftDayKey(from, -1),
     next: after <= lastPlannedDay(today) ? after : null,
     today,
-    days: daysBetween(from, to),
+    days,
     people,
     sum,
     late: lateRanking(source.reports).map((r) => ({
@@ -361,6 +385,10 @@ export function buildReportView(source: PanelSource, period: ReportPeriod, day: 
       count: r.totals.lateCount,
       minutes: r.totals.lateMinutes,
     })),
+    emptyDays: days.filter((_, i) => {
+      const cells = people.map((person) => person.days[i]);
+      return cells.filter((cell) => cell.state === 'absent').length > 1 && cells.every((cell) => cell.shifts.length === 0 && cell.state !== 'late' && cell.state !== 'waiting');
+    }),
     checks,
   };
 }
@@ -371,6 +399,8 @@ export interface PanelSettings {
   isActive: boolean;
   /** Monday first, `[start, end]` in minutes after midnight, null = closed. */
   hours: (number[] | null)[];
+  /** Days the business is closed for everyone, in order. */
+  holidays: string[];
   graceMinutes: number;
   weeklyReport: boolean;
   doorMode: 'print' | 'screen';
@@ -403,9 +433,13 @@ export interface AttendancePageData {
   settings: PanelSettings | null;
   /** People who work here now; the page asks for the first one when it is 0. */
   staffCount: number;
+  /** The day it is now at the business; first, last and closed days are chosen around it. */
+  currentDay: string;
   tab: AttendanceTab;
   today: TodayView | null;
   report: ReportView | null;
   /** Also there while the module is off, next to the report: people can still be deleted. */
   staff: PanelStaff[] | null;
+  /** What the privacy notice for staff cannot name yet; only on the settings tab. */
+  noticeGaps: { address: boolean; contact: boolean } | null;
 }

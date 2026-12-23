@@ -10,6 +10,13 @@ const dayText = (day: string, locale: PanelLocale): string => {
   return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', ...(thisYear ? {} : { year: 'numeric' }), timeZone: 'UTC' }).format(date);
 };
 
+/** "29 Ekim", "24 – 25 Aralık", "31 Aralık – 1 Ocak 2027". */
+export const rangeText = ({ from, to }: { from: string; to: string }, locale: PanelLocale): string => {
+  if (from === to) return dayText(from, locale);
+  const first = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : dayText(from, locale);
+  return `${first} – ${dayText(to, locale)}`;
+};
+
 const TR = {
   save: 'Kaydet',
   saved: 'Kaydedildi',
@@ -44,6 +51,11 @@ const TR = {
     minutes: (n: number) => `${n} dk`,
     fromToday: 'Saat değişikliği bugünden itibaren geçerlidir, geçmiş günler eski saatlerle hesaplanır. Geç sayılma süresi bütün günlere uygulanır.',
   },
+  holidays: {
+    title: 'Tatil günleri',
+    lead: 'Kapalı olduğunuz günlere dokunun. O günlerde kimse gelmedi ya da geç görünmez, gelen olursa yine kaydedilir.',
+    coming: (days: string) => `Sıradaki tatil: ${days}`,
+  },
 
   // staff list
   headcount: (n: number) => `${n} kişi`,
@@ -68,9 +80,16 @@ const TR = {
   left: 'İşten ayrıldı',
   leftTitle: (name: string) => `${name} işten ayrıldı mı?`,
   leftBody: 'Numarası artık çalışmaz ve listeden çıkar. Eski kayıtları raporda durur, isterseniz sonra geri alabilirsiniz.',
-  leftDone: (name: string) => `${name} ayrılanlara taşındı.`,
+  leftInside: (since: string) => `Şu an içeride, girişi ${since}. Çıkışı şimdiki saatle yazılır.`,
+  leftDone: (name: string, out: string | null) => (out ? `${name} ayrılanlara taşındı, çıkışı ${out} olarak yazıldı.` : `${name} ayrılanlara taşındı.`),
   leftList: (n: number) => `Ayrılanlar (${n})`,
   lastDay: (day: string) => `Son günü ${dayText(day, 'tr')}`,
+  lastDayLabel: 'Son günü',
+  lastDayHint: 'Bu günden sonrası raporda gelmedi sayılmaz.',
+  changeLastDay: (name: string) => `${name}, son gününü değiştir`,
+  firstDay: 'İlk günü',
+  firstDayHint: 'Bu günden önce gelmedi ya da geç sayılmaz.',
+  firstDayForAll: 'Şimdi eklediğiniz herkes için geçerlidir.',
   bringBack: 'Geri al',
   backDone: (name: string) => `${name} yeniden listede.`,
   delete: 'Sil',
@@ -104,7 +123,7 @@ const TR = {
     listHint: 'Her satıra bir kişi yazın. Görevi ve telefonu virgülle ekleyebilirsiniz.',
     listExample: 'Ayşe Yılmaz, Garson, 0532 123 45 67\nMehmet Demir, Aşçı',
     listCount: (n: number) => `${n} kişi eklenecek.`,
-    issues: { name: 'Ad soyad yazın.', phone: 'Telefon numarasını kontrol edin. Örnek: 0532 123 45 67' },
+    issues: { name: 'Ad soyad yazın.', phone: 'Telefon numarasını kontrol edin. Örnek: 0532 123 45 67. Yurt dışı numaralarını ülke koduyla yazın.' },
     nobody: 'Önce en az bir ad yazın.',
     tooMany: 'Bir seferde en çok 50 kişi eklenebilir. Kalanları sonra ekleyin.',
     added: (n: number) => (n === 1 ? '1 kişi eklendi' : `${n} kişi eklendi`),
@@ -170,17 +189,18 @@ const TR = {
   },
   screen: {
     title: 'Kapıda tablet',
-    lead: 'Telefonu olmayanlar için. İsteğe bağlıdır.',
+    lead: 'Girişte duran bir tablet kodu kendisi gösterir ve 30 saniyede bir değiştirir. Zorunlu değildir.',
     openIt: 'Tablet sayfasını aç',
     copy: 'Bağlantıyı kopyala',
     keypad: 'Numara yazarak giriş',
-    keypadHint: 'Telefonu olmayan kişi tablette numarasını yazıp giriş çıkış yapar.',
+    keypadHint: 'Telefonu olmayan kişi tablette numarasını yazar. Tablet konum sormaz, bu sayfayı yalnız kapıdaki tablette açın.',
     only: 'Yalnız tabletteki kod geçerli olsun',
-    onlyHint: 'Tabletteki kod 30 saniyede bir değişir. Açıkken kapıdaki kâğıt ve NFC etiketi çalışmaz.',
+    onlyHint: 'Açıkken kapıdaki kâğıt ve NFC etiketi çalışmaz.',
     onlyTitle: 'Yalnız tablet geçerli olsun mu?',
     onlyBody: 'Kapıdaki kâğıt ve NFC etiketi hemen çalışmaz olur. Tablet kapıda açık durmalıdır.',
     onlyDo: 'Yalnız tablet',
     renew: 'Tablet bağlantısını yenile',
+    renewWhen: 'Bağlantıyı bilen biri işten ayrılınca yenileyin.',
     renewTitle: 'Tablet bağlantısı yenilensin mi?',
     renewBody: 'Kapıdaki tablet hemen durur. Yeni bağlantıyı tablette yeniden açmanız gerekir.',
   },
@@ -193,6 +213,14 @@ const TR = {
     pausedTitle: 'Okutma durduruldu',
     pausedLead: 'Şu an giriş ve çıkış kaydedilmiyor.',
     start: 'Yeniden başlat',
+  },
+  notice: {
+    title: 'Aydınlatma metni',
+    lead: 'Hangi bilginin neden tutulduğunu personelinize anlatır. Kapıdaki kodu okutunca açılan sayfada bağlantısı vardır.',
+    open: 'Metni aç',
+    gaps: (missing: { address: boolean; contact: boolean }) =>
+      `Metinde işletmenizin ${missing.address && missing.contact ? 'adresi ve iletişim bilgisi' : missing.address ? 'adresi' : 'iletişim bilgisi'} yazmıyor.`,
+    fill: 'Bilgileri ekle',
   },
 
   // wizard
@@ -275,6 +303,11 @@ const EN: SetupCopy = {
     minutes: (n) => `${n} min`,
     fromToday: 'New hours apply from today; past days keep the hours they had. The late tolerance applies to every day.',
   },
+  holidays: {
+    title: 'Closed days',
+    lead: 'Tap the days you are closed. Nobody shows as absent or late on these days, and whoever comes is still recorded.',
+    coming: (days) => `Coming up: ${days}`,
+  },
 
   headcount: (n) => (n === 1 ? '1 person' : `${n} people`),
   search: 'Search staff',
@@ -298,9 +331,16 @@ const EN: SetupCopy = {
   left: 'No longer works here',
   leftTitle: (name) => `Has ${name} left?`,
   leftBody: 'Their number stops working and they leave this list. Their past records stay in the report, and you can bring them back later.',
-  leftDone: (name) => `${name} was moved to the people who left.`,
+  leftInside: (since) => `They have been inside since ${since}. The way out is saved with the time it is now.`,
+  leftDone: (name, out) => (out ? `${name} was moved to the people who left, with ${out} as the time out.` : `${name} was moved to the people who left.`),
   leftList: (n) => `People who left (${n})`,
   lastDay: (day) => `Last day ${dayText(day, 'en')}`,
+  lastDayLabel: 'Last day',
+  lastDayHint: 'Days after it do not show as absent in the report.',
+  changeLastDay: (name) => `Change the last day of ${name}`,
+  firstDay: 'First day',
+  firstDayHint: 'Nothing before it shows as absent or late.',
+  firstDayForAll: 'It applies to everyone you add now.',
   bringBack: 'Bring back',
   backDone: (name) => `${name} is on the list again.`,
   delete: 'Delete',
@@ -333,7 +373,7 @@ const EN: SetupCopy = {
     listHint: 'Write one person per line. You can add the job and the phone number after a comma.',
     listExample: 'Ayşe Yılmaz, Waiter, 0532 123 45 67\nMehmet Demir, Cook',
     listCount: (n) => (n === 1 ? '1 person will be added.' : `${n} people will be added.`),
-    issues: { name: 'Enter the name.', phone: 'Check the phone number. Example: 0532 123 45 67' },
+    issues: { name: 'Enter the name.', phone: 'Check the phone number. Example: 0532 123 45 67. Numbers from abroad need the country code.' },
     nobody: 'Enter at least one name first.',
     tooMany: 'You can add up to 50 people at a time. Add the rest afterwards.',
     added: (n) => (n === 1 ? '1 person added' : `${n} people added`),
@@ -397,17 +437,18 @@ const EN: SetupCopy = {
   },
   screen: {
     title: 'Tablet at the door',
-    lead: 'For people without a phone. Optional.',
+    lead: 'A tablet at the entrance shows the code itself and changes it every 30 seconds. You do not need one.',
     openIt: 'Open the tablet page',
     copy: 'Copy the link',
     keypad: 'Check in by typing the number',
-    keypadHint: 'Someone without a phone types their number on the tablet.',
+    keypadHint: 'Someone without a phone types their number on the tablet. The tablet does not ask for the location, so open the page only at the door.',
     only: 'Only accept the code on the tablet',
-    onlyHint: 'The code on the tablet changes every 30 seconds. While this is on, the paper and the NFC tag at the door do not work.',
+    onlyHint: 'While this is on, the paper and the NFC tag at the door do not work.',
     onlyTitle: 'Only accept the tablet?',
     onlyBody: 'The paper and the NFC tag at the door stop working at once. The tablet has to stay on at the door.',
     onlyDo: 'Tablet only',
     renew: 'Renew the tablet link',
+    renewWhen: 'Renew it when someone who knows the link leaves.',
     renewTitle: 'Renew the tablet link?',
     renewBody: 'The tablet at the door stops at once. You have to open the new link on it.',
   },
@@ -420,6 +461,14 @@ const EN: SetupCopy = {
     pausedTitle: 'Scanning is stopped',
     pausedLead: 'Check-ins and check-outs are not being recorded.',
     start: 'Start again',
+  },
+  notice: {
+    title: 'Privacy notice',
+    lead: 'Tells your staff which data is kept and why. The page that opens at the door has a link to it.',
+    open: 'Open the notice',
+    gaps: (missing) =>
+      `The notice does not show ${missing.address && missing.contact ? 'the address or a contact' : missing.address ? 'the address' : 'a contact'} of your business.`,
+    fill: 'Add the details',
   },
 
   wizard: {

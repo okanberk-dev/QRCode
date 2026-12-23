@@ -85,6 +85,34 @@ describe('staff hours download', () => {
     assert.equal(rows.length, lines('tr').length);
   });
 
+  it('closed days: named, not planned, and work on them is there', () => {
+    const closed = buildReportView(
+      {
+        staff,
+        shared: new Map(),
+        reports: buildReport<PanelShiftSource>({
+          staff,
+          business: { ...business, holidays: ['2026-12-21', '2026-12-22'] },
+          graceMinutes: 5,
+          shifts: [shift('a', '2026-12-22', at('2026-12-22', '10:00'), at('2026-12-22', '12:00'))],
+          leaves: [],
+          from: '2026-12-21',
+          to: '2026-12-27',
+          now: NOW,
+          timeZone: TZ,
+        }),
+      },
+      'week',
+      '2026-12-23',
+      NOW,
+      TZ,
+    );
+    const rows = (locale: 'tr' | 'en') => attendanceCsv({ report: closed, employment: staff, locale }).slice(1).split('\r\n');
+    assert.match(rows('tr')[1], /"2026-12-21";"Pazartesi";"";"";"";"";"";"";"";"Tatil";""$/);
+    assert.match(rows('tr')[2], /"2026-12-22";"Salı";"";"";"10:00";"12:00";"120";"0";"0";"Geldi, tatil";""$/);
+    assert.match(rows('en')[1], /"Closed",""$/);
+  });
+
   it('every line has the thirteen columns', () => {
     for (const row of lines('tr')) if (row) assert.equal(row.match(/"(?:[^"]|"")*"/g)?.length, 13, row);
   });

@@ -24,6 +24,8 @@ export const ATTENDANCE_LIMITS = {
   radiusMin: 50,
   radiusMax: 1000,
   leaveDaysMax: 60,
+  /** Closed days kept in the settings, years of them. */
+  holidaysMax: 400,
   historyMax: 60,
   pausesMax: 60,
 } as const;
@@ -65,6 +67,12 @@ export interface HoursSource {
   /** Null on a person: the business hours apply. */
   hours: WeekHours | null;
   history: HoursVersion[];
+}
+
+/** The week of the business, and the single days it stays closed. */
+export interface BusinessHours extends HoursSource {
+  /** Public holidays and the like, as day keys: nobody is expected on them, whatever their own hours say. */
+  holidays?: readonly string[];
 }
 
 export const DEFAULT_WEEK_HOURS: WeekHours = [
@@ -153,10 +161,14 @@ export function weekdayOf(day: string): number {
   return (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
 
-/** The hours planned for a person on a day; null = not a working day. */
-export function hoursOn(day: string, person: HoursSource | null, business: HoursSource): DayHours | null {
+function weekdayHours(day: string, person: HoursSource | null, business: HoursSource): DayHours | null {
   const week = (person && versionOn(person, day)) ?? versionOn(business, day);
   return week ? week[weekdayOf(day)] : null;
+}
+
+/** The hours planned for a person on a day; null = not a working day. */
+export function hoursOn(day: string, person: HoursSource | null, business: BusinessHours): DayHours | null {
+  return business.holidays?.includes(day) ? null : weekdayHours(day, person, business);
 }
 
 export function dayMinutes(hours: DayHours): number {
@@ -204,6 +216,30 @@ export function dayForScan(at: Date, plannedOn: (day: string) => DayHours | null
   }
   if (best) return best.day;
   return last && at.getTime() - last.outAt.getTime() < AFTER_WORK_MS ? last.day : today;
+}
+
+// ─── closed days ──────────────────────────────────────────────────────────
+
+/** Stored JSON (`["2027-01-01"]`) → day keys in order. */
+export function readHolidays(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter(isDayKey))].sort() : [];
+}
+
+/** The closed days after some were added or taken back; the oldest ones go when the list is full. */
+export function holidaysAfter(holidays: readonly string[], days: readonly string[], closed: boolean): string[] {
+  const rest = holidays.filter((day) => !days.includes(day));
+  return closed ? readHolidays([...rest, ...days]).slice(-ATTENDANCE_LIMITS.holidaysMax) : rest;
+}
+
+/** Days that follow each other as one range: a holiday of four days is one line. */
+export function dayRanges(days: readonly string[]): { from: string; to: string }[] {
+  const ranges: { from: string; to: string }[] = [];
+  for (const day of days) {
+    const last = ranges.at(-1);
+    if (last && shiftDayKey(last.to, 1) === day) last.to = day;
+    else ranges.push({ from: day, to: day });
+  }
+  return ranges;
 }
 
 // ─── times without scans ──────────────────────────────────────────────────
@@ -349,8 +385,8 @@ export interface ReportStaff {
   hours: HoursSource;
   /**
    * When they were put on the list. Hours that had already begun by then are
-   * not held against them on their first day: nobody is late for a door code
-   * that was printed an hour ago.
+   * not held against them on that day: nobody is late for a door code that
+   * was printed an hour ago.
    */
   addedAt?: Date;
 }
@@ -407,6 +443,8 @@ export interface DayCell<S extends ReportShift = ReportShift> {
   joined: boolean;
   /** The door took no scans when the shift began (see DoorPause): nothing is held against anyone. */
   paused: boolean;
+  /** The business is closed for everyone (see BusinessHours); whoever came anyway has their time, and no lateness. */
+  holiday: boolean;
   shifts: S[];
 }
 
@@ -431,7 +469,7 @@ export interface StaffReport<S extends ReportShift = ReportShift> {
 
 export interface ReportInput<S extends ReportShift = ReportShift> {
   staff: readonly ReportStaff[];
-  business: HoursSource;
+  business: BusinessHours;
   graceMinutes: number;
   shifts: readonly S[];
   leaves: readonly ReportLeave[];
@@ -459,7 +497,7 @@ function dayCell<S extends ReportShift>(
   leave: LeaveKind | null,
   graceMinutes: number,
   now: Date,
-  excused: { joined: boolean; paused: boolean },
+  excused: { joined: boolean; paused: boolean; holiday: boolean },
 ): DayCell<S> {
   const cell: DayCell<S> = {
     day,
@@ -525,11 +563,15 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
   const leaveBy = new Map(input.leaves.map((leave) => [`${leave.staffId}|${leave.day}`, leave.kind]));
 
   const pauses = input.pauses ?? [];
+  const holidays = new Set(input.business.holidays);
   return input.staff.map((person) => {
+    const { addedAt } = person;
+    const addedOn = addedAt && dayKeyInZone(addedAt, timeZone);
     const cells = days.map((day) => {
       const key = `${person.id}|${day}`;
       const employed = day >= person.startedOn && (person.endedOn === null || day <= person.endedOn);
-      const hours = employed ? hoursOn(day, person.hours, input.business) : null;
+      const holiday = employed && holidays.has(day);
+      const hours = employed && !holiday ? weekdayHours(day, person.hours, input.business) : null;
       const plan = hours ? planFrom(midnights.get(day)!, hours) : null;
       return dayCell(
         day,
@@ -540,8 +582,10 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
         input.graceMinutes,
         input.now,
         {
-          joined: day === person.startedOn && plan !== null && person.addedAt !== undefined && plan.start < person.addedAt,
+          // On that day, or after midnight while the shift of the evening before still ran.
+          joined: plan !== null && addedAt !== undefined && plan.start < addedAt && (addedOn === day || addedAt < plan.end),
           paused: plan !== null && closedAt(plan.start, pauses, input.now),
+          holiday,
         },
       );
     });
@@ -685,18 +729,26 @@ export function cleanStaffTitle(value: string | null | undefined): string | null
 /** "12. ", "- ", "• " or a column of numbers in front of the names. */
 const LINE_MARK = /^\s*(?:\d{1,3}(?:[.)]|\s*\t)|[-–*•])\s*/;
 
-/** The phone number in a line, however it is grouped. */
+/**
+ * The phone number in a line, however it is grouped. One with a digit too
+ * few or too many is found as well, so the form can say that it is wrong.
+ */
 function phoneIn(line: string): string | null {
-  const found = /\+?\(?\d(?:[ ()./-]{0,3}\d){9,14}/.exec(line)?.[0];
+  const found = /\+?\(?\d(?:[ ()./-]{0,3}\d){6,14}/.exec(line)?.[0];
   if (!found) return null;
-  // A national id is as long: a phone number begins with +, 0 or 90, or it is the ten digits from the 5.
+  // A date or a national id can be as long: a phone number begins with +, 0 or 90, or it is the ten digits from the 5.
+  if (/^\d{1,2}[./-]\d{1,2}[./-]\d{4}$/.test(found)) return null;
   return /^(?:\+|\(?0)/.test(found) || /^(?:90)?5\d{9}$/.test(found.replace(/\D/g, '')) ? found : null;
 }
 
+/** Copied along from another list; nothing here needs it, so it is not kept. (No lookbehind: tablets with an older Safari read this file too.) */
+const NATIONAL_ID = /(^|\D)[1-9]\d{10}(?!\d)/g;
+
 /**
- * "Ayşe Yılmaz, Garson, 0532 123 45 67" per line → people (blank lines
- * skipped, same name once). Lists come from everywhere: numbered, with
- * dashes, with columns from a table.
+ * "Ayşe Yılmaz, Garson, 0532 123 45 67" per line → people. Blank lines are
+ * skipped, and a line that says the same as an earlier one; two people with
+ * one name are two people when their job or phone differs. Lists come from
+ * everywhere: numbered, with dashes, with columns from a table.
  */
 export function parseStaffLines(text: string): (StaffLine & { phone: string | null })[] {
   const seen = new Set<string>();
@@ -704,12 +756,13 @@ export function parseStaffLines(text: string): (StaffLine & { phone: string | nu
   for (const line of text.split(/\r?\n/)) {
     const entry = line.replace(LINE_MARK, '');
     const phone = phoneIn(entry);
-    const [first, ...rest] = (phone ? entry.replace(phone, '') : entry).split(/[,;\t]|\s[-–]\s/);
+    const [first, ...rest] = (phone ? entry.replace(phone, '') : entry).replace(NATIONAL_ID, '$1').split(/[,;\t]|\s[-–]\s/);
     const name = cleanStaffName(first ?? '');
-    const key = name.toLocaleLowerCase('tr');
+    const title = cleanStaffTitle(rest.join(' '));
+    const key = [name, title ?? '', phone?.replace(/\D/g, '') ?? ''].join('|').toLocaleLowerCase('tr');
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, title: cleanStaffTitle(rest.join(' ')), phone });
+    out.push({ name, title, phone });
     if (out.length >= ATTENDANCE_LIMITS.bulkMax) break;
   }
   return out;

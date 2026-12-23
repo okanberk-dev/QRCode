@@ -298,13 +298,19 @@ function NumberPad({ t, ask, onClose }: { t: DoorCopy; ask: Ask; onClose: () => 
     setStep({ kind: 'done', did: res.data.kind as 'in' | 'out', name: String(res.data.name), at: String(res.data.at) });
   }
 
+  // The scan is on its way and will be saved: leaving now would look as if it had been called off.
+  const saving = busy === 'in' || busy === 'out';
+  const cancel = () => {
+    if (!saving) onClose();
+  };
+
   const press = (digit: string) => {
     setError(null);
     setCode((value) => (value.length < 6 ? value + digit : value));
   };
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === 'Escape') return onClose();
+    if (event.key === 'Escape') return cancel();
     if (step.kind !== 'code') return;
     if (/^\d$/.test(event.key)) press(event.key);
     else if (event.key === 'Backspace') setCode((value) => value.slice(0, -1));
@@ -351,7 +357,7 @@ function NumberPad({ t, ask, onClose }: { t: DoorCopy; ask: Ask; onClose: () => 
               </button>
             )}
           </div>
-          <button type="button" className="ms-link justify-center !text-white/70" onClick={onClose}>
+          <button type="button" className="ms-link justify-center !text-white/70 disabled:opacity-40" disabled={saving} onClick={cancel}>
             {t.screenPadBack}
           </button>
         </div>
@@ -387,7 +393,7 @@ function NumberPad({ t, ask, onClose }: { t: DoorCopy; ask: Ask; onClose: () => 
               <Check size={30} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </div>
-          <button type="button" className="ms-link justify-center !text-white/70" onClick={onClose}>
+          <button type="button" className="ms-link justify-center !text-white/70" onClick={cancel}>
             {t.screenPadBack}
           </button>
         </div>

@@ -2,10 +2,9 @@
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { prisma } from '@/lib/prisma';
 import { loadLoyaltyLegal } from '@/lib/legal/loyalty-legal';
 import { renderLegalContentWithToc } from '@/lib/legal/render';
-import { readLoyaltyPortal } from '@/lib/loyalty-portal';
+import { loadStaffNoticeInfo } from '@/lib/legal/staff-notice';
 import { pickPublicLocale } from '@/lib/public-locale';
 import { loadDoor } from '../../_lib/door';
 
@@ -25,17 +24,7 @@ export default async function StaffNoticePage({ params, searchParams }: PageProp
   const door = await loadDoor((await params).slug);
   if (!door) notFound();
   const locale = pickPublicLocale((await searchParams).lang, (await headers()).get('accept-language'));
-  const business = await prisma.restaurant.findUniqueOrThrow({
-    where: { id: door.business.id },
-    select: { name: true, address: true, city: true, phone: true, loyaltyProgram: { select: { portal: true } } },
-  });
-  const doc = await loadLoyaltyLegal('mesai-aydinlatma', locale, {
-    name: business.name,
-    address: [business.address, business.city].filter(Boolean).join(', ') || null,
-    phone: business.phone,
-    // The registered name and address, when the owner entered them for the loyalty card.
-    portal: readLoyaltyPortal(business.loyaltyProgram?.portal ?? null),
-  });
+  const doc = await loadLoyaltyLegal('mesai-aydinlatma', locale, await loadStaffNoticeInfo(door.business.id));
   const { blocks } = renderLegalContentWithToc(doc.content, locale);
   return (
     <div className="ms-page" lang={locale}>

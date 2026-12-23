@@ -314,6 +314,7 @@ export const SEEDS = {
         { name: 'Elif Örnek', days: ['2026-12-19'] },
         { name: 'Can Örnek', days: ['2026-12-15', '2026-12-18'] },
       ],
+      emptyDays: [],
       people: [
         person('Ayşe Örnek', 6, 3210, 1),
         person('Can Örnek', 6, 2130, 2, 0, 0, 2),

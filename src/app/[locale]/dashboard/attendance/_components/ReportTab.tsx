@@ -3,15 +3,17 @@
 // "Rapor": a week or a month. One sentence, five calm figures, who came late,
 // what to check, then every person's days (CLAUDE.md §68). The period is in
 // the address; the arrows are links.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useTransition, type ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Link from 'next/link';
-import { ChevronRight, Printer } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ChevronRight, Loader2, Printer } from 'lucide-react';
 import { InfoTip } from '@/components/ui';
-import { durationText, type ReportPeriod } from '@/lib/attendance';
+import { dayRanges, durationText, type ReportPeriod } from '@/lib/attendance';
 import type { PanelLocale, ReportView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
-import { checkText, COPY, countedText, isAhead, periodText, reportSentence } from './attendance-copy';
+import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { checkText, COPY, countedText, emptyDaysText, isAhead, periodText, reportSentence } from './attendance-copy';
 import { attendanceHref } from './attendance-url';
 import { MarkLegend } from './day-mark';
 import { DownloadButton } from './DownloadButton';
@@ -126,7 +128,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
           {!isAhead(view) && (
             <div className="grid gap-2.5 lg:grid-cols-2">
               <LateCard locale={locale} view={view} />
-              <ChecksCard locale={locale} view={view} onOpenDay={onOpenDay} />
+              <ChecksCard locale={locale} restaurantId={restaurantId} view={view} onOpenDay={onOpenDay} onError={onError} />
             </div>
           )}
           <section className="bz-card hidden p-6 lg:block" aria-label={view.period === 'week' ? t.gridWeek : t.gridMonth}>
@@ -227,18 +229,60 @@ function LateCard({ locale, view }: { locale: PanelLocale; view: ReportView }) {
   );
 }
 
-function ChecksCard({ locale, view, onOpenDay }: { locale: PanelLocale; view: ReportView; onOpenDay: (open: OpenDay) => void }) {
+function ChecksCard({
+  locale,
+  restaurantId,
+  view,
+  onOpenDay,
+  onError,
+}: {
+  locale: PanelLocale;
+  restaurantId: string;
+  view: ReportView;
+  onOpenDay: (open: OpenDay) => void;
+  onError: (text: string | null) => void;
+}) {
   const t = COPY[locale];
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  // The row goes when the report is there without it.
+  const [marking, setMarking] = useState<string | null>(null);
+  const [refreshing, startRefresh] = useTransition();
+  const empty = dayRanges(view.emptyDays);
+
+  const markHoliday = async (range: { from: string; to: string }) => {
+    setMarking(range.from);
+    onError(null);
+    try {
+      await attendanceRequest(restaurantId, 'holidays', { method: 'POST', body: { ...range, closed: true } });
+      startRefresh(() => router.refresh());
+    } catch (err) {
+      setMarking(null);
+      onError(attendanceErrorText(err, locale));
+    }
+  };
+
   return (
     <section className="bz-card p-5 sm:p-6" aria-labelledby="attendance-checks">
       <h2 id="attendance-checks" className="pn-card-title">
         {t.checksTitle}
       </h2>
-      {view.checks.length === 0 ? (
+      {view.checks.length === 0 && empty.length === 0 ? (
         <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.checksEmpty}</p>
       ) : (
         <ul className="pn-list mt-2">
+          {empty.map((range) => {
+            const busy = marking === range.from && (refreshing || view.emptyDays.includes(range.from));
+            return (
+              <li key={range.from} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5 text-[14px] leading-[1.45]">
+                <span className="min-w-0 flex-1 basis-[200px]">{emptyDaysText(range, locale)}</span>
+                <button type="button" className="bz-btn bz-btn-sm inline-flex items-center" disabled={busy} aria-busy={busy || undefined} onClick={() => void markHoliday(range)}>
+                  {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                  {t.markHoliday}
+                </button>
+              </li>
+            );
+          })}
           {(open ? view.checks : view.checks.slice(0, SHOWN)).map((check) => (
             <li key={`${check.kind}|${check.staffId}|${check.day}`}>
               <button

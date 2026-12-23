@@ -151,8 +151,8 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
   const [error, setError] = useState<string | null>(null);
   const check = checkPeople(draft);
 
-  /** Saves everyone in the form; null when something has to be corrected first. */
-  const submit = async (): Promise<PanelStaff[] | null> => {
+  /** Saves everyone in the form; null when something has to be corrected first. Without `startedOn` they start now. */
+  const submit = async (startedOn?: string): Promise<PanelStaff[] | null> => {
     setTried(true);
     setError(null);
     setRefused(new Map());
@@ -171,7 +171,7 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
     }
     setBusy(true);
     try {
-      const { staff } = await attendanceRequest<{ staff: PanelStaff[] }>(restaurantId, 'staff', { method: 'POST', body: { people: check.people } });
+      const { staff } = await attendanceRequest<{ staff: PanelStaff[] }>(restaurantId, 'staff', { method: 'POST', body: { people: check.people, startedOn } });
       setDraft(emptyPeople());
       setTried(false);
       return staff;

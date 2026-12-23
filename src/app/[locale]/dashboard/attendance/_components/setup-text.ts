@@ -4,8 +4,9 @@
  * someone's number, the week in words. No React, no browser API.
  */
 import { ATTENDANCE_LIMITS, clockText, parseClock, parseStaffLines } from '@/lib/attendance';
-import type { PanelLocale, PanelSettings } from '@/lib/attendance-panel';
-import { normalizePhone } from '@/lib/loyalty';
+import type { PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
+import { staffPhone } from '@/lib/attendance-phone';
+import { shiftDayKey } from '@/lib/period-window';
 
 type WeekJson = PanelSettings['hours'];
 
@@ -162,9 +163,13 @@ export function checkPeople(draft: PeopleDraft): PeopleCheck {
   const filled = draft.rows.filter((row) => !isBlank(row));
   for (const row of filled) {
     if (!row.name.trim()) issues.set(row.id, 'name');
-    else if (row.phone.trim() && !normalizePhone(row.phone)) issues.set(row.id, 'phone');
+    else if (row.phone.trim() && !staffPhone(row.phone)) issues.set(row.id, 'phone');
   }
   const listed = parseStaffLines(draft.list);
+  // Pasted lines have no row yet; with something to correct the list becomes rows (see submit), and these get their own ids.
+  listed.forEach((line, index) => {
+    if (line.phone && !staffPhone(line.phone)) issues.set(-1 - index, 'phone');
+  });
   const people = [
     ...filled.map((row) => ({ name: row.name.trim(), title: row.title.trim() || null, phone: row.phone.trim() || null })),
     ...listed,
@@ -179,6 +184,36 @@ export function listToRows(draft: PeopleDraft): PeopleDraft {
   const lines = listed.map((line) => ({ ...emptyRow(), name: line.name, title: line.title ?? '', phone: line.phone ?? '' }));
   if (lines.length === 0) return { ...draft, mode: 'rows' };
   return { mode: 'rows', rows: [...draft.rows.filter((row) => !isBlank(row)), ...lines], list: '' };
+}
+
+// ─── first and last day ───────────────────────────────────────────────────
+
+const later = (a: string, b: string) => (a > b ? a : b);
+const earlier = (a: string, b: string) => (a < b ? a : b);
+
+/** The days that can be the first one, a year back and 60 days ahead as on the server; not after a day they already worked. */
+export function firstDayChoice(today: string, person?: Pick<PanelStaff, 'startedOn' | 'records'>): { min: string; max: string } {
+  const min = shiftDayKey(today, -366);
+  const max = shiftDayKey(today, ATTENDANCE_LIMITS.leaveDaysMax);
+  if (!person) return { min, max };
+  // The day it is now stays within reach, whatever it is.
+  return { min: earlier(min, person.startedOn), max: later(earlier(max, person.records?.firstShift ?? max), person.startedOn) };
+}
+
+/**
+ * The days that can be the last one: not before the first day, not before a
+ * day they were here, and never ahead of today (a shift that began tonight
+ * can already belong to tomorrow). `usual` = the last day there is something
+ * of them. Null = entered ahead and never began.
+ */
+export function lastDayChoice(
+  person: Pick<PanelStaff, 'startedOn' | 'endedOn' | 'records'>,
+  today: string,
+): { min: string; max: string; usual: string } | null {
+  if (person.startedOn > today) return null;
+  const min = later(person.records?.lastShift ?? person.startedOn, person.startedOn);
+  const max = later(today, min);
+  return { min, max, usual: earlier(max, later(min, person.endedOn ?? person.records?.last ?? min)) };
 }
 
 // ─── number slips ─────────────────────────────────────────────────────────

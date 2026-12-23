@@ -174,7 +174,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
           </p>
         )}
         <div className="space-y-1 text-[14px] leading-[1.5]">
-          <p className="tabular-nums text-[#525252]">{day.plan ? t.plannedHours(day.plan.text) : t.notPlanned}</p>
+          <p className="tabular-nums text-[#525252]">{day.plan ? t.plannedHours(day.plan.text) : day.holiday ? t.onHoliday : t.notPlanned}</p>
           {notes.map((note) => (
             <p key={note.text} className={note.alert ? 'text-[#D92D20]' : 'text-[#525252]'}>
               {note.text}
@@ -190,7 +190,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
               onChange={setKind}
               disabled={saving}
               options={[
-                { value: 'none', label: day.plan ? t.workday : t.freeDay },
+                { value: 'none', label: day.plan ? t.workday : day.holiday ? t.holiday : t.freeDay },
                 { value: 'leave', label: t.leave },
                 { value: 'sick', label: t.sick },
               ]}

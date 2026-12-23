@@ -108,6 +108,12 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
     ...(counts.left > 0 ? [{ key: 'left', text: t.left(counts.left), alert: false }] : []),
   ];
   const drawsLine = !allOff;
+  // Only what the lines above show: on a closed day nothing is planned and nobody is late.
+  const legend = [
+    { text: t.legendPlan, mark: 'h-3 bg-[var(--pn-share-track,#ECECEC)]', drawn: view.people.some((p) => p.plan) },
+    { text: t.legendReal, mark: 'h-[7px] bg-pn-accent', drawn: view.people.some((p) => p.bars.length > 0) },
+    { text: t.legendLate, mark: 'h-[7px]', background: HATCH, drawn: view.people.some((p) => stripesUntil(p, view.now) !== null) },
+  ].filter((item) => item.drawn);
 
   return (
     <section className="bz-card px-4 pb-4 pt-5 sm:p-6" aria-labelledby="attendance-now">
@@ -115,7 +121,7 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
         {allOff ? (
           <div>
             <h2 id="attendance-now" className="text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-pn-ink sm:text-[30px]">
-              {t.allOff}
+              {view.holiday ? t.holidayToday : t.allOff}
             </h2>
             <p className="mt-2 max-w-xl text-[14px] leading-[1.55] text-[#737373]">{t.allOffBody}</p>
           </div>
@@ -159,18 +165,12 @@ export default function TodayTab({ locale, restaurantId, view, onOpenDay, onAddS
 
       {drawsLine && (
         <div aria-hidden="true" className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-[#737373] max-sm:px-1 lg:ml-[210px]">
-          <span className="inline-flex items-center gap-2">
-            <span className="h-3 w-7 rounded-full bg-[var(--pn-share-track,#ECECEC)]" />
-            {t.legendPlan}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="h-[7px] w-7 rounded-full bg-pn-accent" />
-            {t.legendReal}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <span className="h-[7px] w-7 rounded-full" style={{ background: HATCH }} />
-            {t.legendLate}
-          </span>
+          {legend.map(({ text, mark, background }) => (
+            <span key={text} className="inline-flex items-center gap-2">
+              <span className={`w-7 rounded-full ${mark}`} style={{ background }} />
+              {text}
+            </span>
+          ))}
         </div>
       )}
     </section>
@@ -306,6 +306,13 @@ function PersonRow({
   );
 }
 
+/** Where the red stripes end: planned to be here and not here until then. Null = none. */
+function stripesUntil({ plan, bars, day, group }: TodayPerson, now: number): number | null {
+  if (!plan) return null;
+  const until = bars.length > 0 ? (day.late > 0 ? bars[0].start : null) : group === 'late' ? now : group === 'absent' ? plan.end : null;
+  return until !== null && until > plan.start ? until : null;
+}
+
 /**
  * Pale band = planned, black = at work, red stripes = planned and not here.
  * Whoever is inside now ends in a lime cap on the "now" line. The status words
@@ -313,8 +320,8 @@ function PersonRow({
  */
 function Lane({ person, axis, now, visible }: { person: TodayPerson; axis: LineAxis; now: number; visible: boolean }) {
   const at = (minute: number) => linePercent(minute, axis);
-  const { plan, bars, day, group } = person;
-  const lateUntil = !plan ? null : bars.length > 0 ? (day.late > 0 ? bars[0].start : null) : group === 'late' ? now : group === 'absent' ? plan.end : null;
+  const { plan, bars, group } = person;
+  const lateUntil = stripesUntil(person, now);
   return (
     <div aria-hidden="true" className="relative h-full">
       {visible && plan && (
@@ -323,7 +330,7 @@ function Lane({ person, axis, now, visible }: { person: TodayPerson; axis: LineA
           style={{ left: `${at(plan.start)}%`, width: `${at(plan.end) - at(plan.start)}%` }}
         />
       )}
-      {visible && plan && lateUntil !== null && lateUntil > plan.start && (
+      {visible && plan && lateUntil !== null && (
         <span
           className="absolute top-1/2 h-2 -translate-y-1/2 lg:h-2.5"
           style={{ left: `calc(${at(plan.start)}% + 3px)`, width: `max(2px, calc(${at(lateUntil) - at(plan.start)}% - 4px))`, background: HATCH }}

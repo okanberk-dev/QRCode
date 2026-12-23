@@ -31,6 +31,7 @@ const COPY = {
     leave: 'İzinli',
     sick: 'Raporlu',
     extra: 'plan dışı',
+    holiday: 'Tatil',
     joined: 'Bu gün eklendi',
     paused: 'Okutma kapalı',
     byHand: 'Elle düzeltildi',
@@ -60,6 +61,7 @@ const COPY = {
     leave: 'Day off',
     sick: 'Sick',
     extra: 'not planned',
+    holiday: 'Closed',
     joined: 'Added on this day',
     paused: 'Scanning was off',
     byHand: 'Corrected by hand',
@@ -80,18 +82,23 @@ const COPY = {
 type Copy = (typeof COPY)[PanelLocale];
 type Cell = string | number | null;
 
-function weekday(day: string, locale: PanelLocale): string {
-  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
-}
+/** Made once: a formatter per row took half a second for a large team's month. */
+const WEEKDAY: Record<PanelLocale, Intl.DateTimeFormat> = {
+  tr: new Intl.DateTimeFormat('tr-TR', { weekday: 'long', timeZone: 'UTC' }),
+  en: new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }),
+};
+const weekday = (day: string, locale: PanelLocale): string => WEEKDAY[locale].format(new Date(`${day}T00:00:00Z`));
 
-function statusOf(day: PanelDay, copy: Copy): string {
+function statusOf(day: PanelDay, copy: Copy, locale: PanelLocale): string {
   const off = day.leave === 'sick' ? copy.sick : copy.leave;
-  // A closed Sunday inside a holiday is not counted as a used day, and says so.
-  if (day.state === 'leave') return day.plan ? off : `${off}, ${copy.states.off.toLocaleLowerCase(copy === COPY.tr ? 'tr' : 'en')}`;
+  const small = (text: string) => text.toLocaleLowerCase(locale);
+  // A closed day inside somebody's time off is not counted as a used day, and says so.
+  if (day.state === 'leave') return day.plan ? off : `${off}, ${small(day.holiday ? copy.holiday : copy.states.off)}`;
+  if (day.state === 'off' && day.holiday) return copy.holiday;
   if (day.state === 'off' && (day.joined || day.paused)) return day.joined ? copy.joined : copy.paused;
   const words: string[] = [copy.states[day.state]];
-  if (day.leave) words.push(off.toLocaleLowerCase('tr'));
-  else if (day.extra) words.push(copy.extra);
+  if (day.leave) words.push(small(off));
+  else if (day.extra) words.push(day.holiday ? small(copy.holiday) : copy.extra);
   return words.join(', ');
 }
 
@@ -119,7 +126,7 @@ function dayRow(person: PanelPerson, day: PanelDay, copy: Copy, locale: PanelLoc
     came ? day.minutes : null,
     came ? day.late : null,
     came ? day.early : null,
-    statusOf(day, copy),
+    statusOf(day, copy, locale),
     noteOf(day, copy),
   ];
 }

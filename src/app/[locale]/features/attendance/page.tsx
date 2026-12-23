@@ -95,8 +95,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Haftanın ya da ayın tablosunu indirirsiniz: kişi ve gün başına planlanan saat, giriş, çıkış, çalışma süresi ve gecikme. Muhasebecinize gönderebilir ya da yazdırabilirsiniz.',
           },
           {
-            title: 'İzin, rapor ve düzeltme',
-            body: 'İzinli ya da raporlu günleri işaretlersiniz, o gün “gelmedi” yazmaz. Unutulan bir girişi ya da çıkışı elle eklersiniz; elle eklendiği kayıtta görünür.',
+            title: 'Tatil, izin ve düzeltme',
+            body: 'Kapalı olduğunuz günleri takvimden bir kez seçer, izinli ya da raporlu günleri kişiye işaretlersiniz; o günlere “gelmedi” yazılmaz. Unutulan bir girişi ya da çıkışı elle eklersiniz; elle eklendiği kayıtta görünür.',
           },
           {
             title: 'Dikkat isteyen kayıtlar',
@@ -104,7 +104,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Kapıda tablet (isteğe bağlı)',
-            body: 'Telefonu olmayan personel için kapıya bir tablet koyabilirsiniz: numarasını yazıp giriş çıkış yapar. Tabletteki kod 30 saniyede bir değişir; isterseniz yalnız o kodu geçerli kılarsınız.',
+            body: 'Kapıya bir tablet koyabilirsiniz: ekrandaki kod 30 saniyede bir değişir, isterseniz yalnız o kodu geçerli kılarsınız. Telefonu olmayan personel için numara yazarak girişi açarsınız.',
           },
         ],
       },
@@ -149,7 +149,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Telefonu olmayan ya da konumunu açmak istemeyen personel ne yapacak?',
-            a: 'Kapıya koyduğunuz bir tablette numarasını yazarak giriş çıkış yapabilir. Tablet yoksa saatini siz ya da yönetici panelden elle eklersiniz; kayıtta elle eklendiği görünür.',
+            a: 'Kapıya bir tablet koyup numara yazarak girişi açarsanız orada numarasını yazarak girip çıkar. Tablet yoksa saatini siz ya da yönetici panelden elle eklersiniz; kayıtta elle eklendiği görünür.',
           },
           {
             q: 'Personelin konumu saklanıyor mu, gün boyu izleniyor mu?',
@@ -242,8 +242,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           body: 'Download the week or the month as a table: planned hours, in, out, time worked and minutes late for each person and day. Send it to your accountant or print it.',
         },
         {
-          title: 'Leave, sick days and corrections',
-          body: 'Mark days off and sick days so they do not read as a no-show. Add a forgotten check-in or check-out by hand; the record says it was added by hand.',
+          title: 'Closed days, leave and corrections',
+          body: 'Choose the days you are closed once in a calendar and mark days off and sick days per person; none of them reads as a no-show. Add a forgotten check-in or check-out by hand; the record says it was added by hand.',
         },
         {
           title: 'Records worth a look',
@@ -251,7 +251,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'A tablet at the door (optional)',
-          body: 'For staff without a phone you can put a tablet at the door: they type their number to check in and out. The code on the tablet changes every 30 seconds, and you can make it the only valid one.',
+          body: 'You can put a tablet at the door: the code on it changes every 30 seconds, and you can make it the only valid one. For staff without a phone you switch on checking in by number.',
         },
       ],
     },
@@ -296,7 +296,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'What about staff without a phone, or who do not want to share their location?',
-          a: 'They can type their number on a tablet at the door. Without a tablet, you or a manager add their times by hand in the panel, and the record shows that they were added by hand.',
+          a: 'If you put a tablet at the door and switch on checking in by number, they type their number there. Without a tablet, you or a manager add their times by hand in the panel, and the record shows that they were added by hand.',
         },
         {
           q: 'Is the location of my staff stored or tracked during the day?',

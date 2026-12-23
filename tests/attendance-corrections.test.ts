@@ -101,6 +101,21 @@ describe('staff hours: corrections, nights and closed times (database)', { skip 
     await assert.rejects(srv.saveShift(id, person.id, null, { day: '2026-12-21', start: 534, end: 536, note: null }, 'u1', at('2026-12-21', '20:00')), refuses('OVERLAP'));
   });
 
+  it('two stays that touch in one minute: the first one can be corrected too', async () => {
+    const { id, person, scan, stays } = await shop();
+    await scan('in', at('2026-12-21', '08:50'));
+    await scan('out', at('2026-12-21', '08:55:40'));
+    await scan('in', at('2026-12-21', '08:55:52'));
+    const [first] = await stays();
+    // Came earlier than the scan says; the way out stays at 08:55, seconds before the second way in.
+    await srv.saveShift(id, person.id, first.id, { day: '2026-12-21', start: 520, end: 535, note: null, seen: { start: 530, end: 535 } }, 'u1', at('2026-12-21', '20:00'));
+    assert.deepEqual((await stays())[0].inAt, at('2026-12-21', '08:40'));
+    await assert.rejects(
+      srv.saveShift(id, person.id, first.id, { day: '2026-12-21', start: 520, end: 536, note: null, seen: { start: 520, end: 535 } }, 'u1', at('2026-12-21', '20:00')),
+      refuses('OVERLAP'),
+    );
+  });
+
   it('“new check-in” tapped by mistake: the first record can go on', async () => {
     const { id, scan, stays } = await shop();
     await scan('in', at('2026-12-21', '09:00'));

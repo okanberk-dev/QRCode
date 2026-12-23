@@ -9,11 +9,11 @@ import type { ZodType } from 'zod';
 import { validateBody } from '@/lib/api/validate';
 import { getPanelActorFromRequest, type PanelActor } from '@/lib/auth';
 import { writePanelAuditLog } from '@/lib/audit-log';
-import { normalizePhone } from '@/lib/loyalty';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
 import { readWeekHours, type WeekHours } from '@/lib/attendance';
 import type { PlacePassHolder } from '@/lib/attendance-door';
+import { staffPhone } from '@/lib/attendance-phone';
 import { AttendanceError, canManageAttendance } from '@/lib/attendance-server';
 
 export interface AttendanceBusiness {
@@ -27,6 +27,7 @@ export interface AttendanceBusiness {
 export type AttendanceAuditAction =
   | 'setup'
   | 'settings'
+  | 'holidays'
   | 'place'
   | 'door_renew'
   | 'staff_add'
@@ -176,7 +177,7 @@ export function readHours(value: unknown): WeekHours {
 /** "0532 123 45 67" → "+905321234567"; empty → null. */
 export function readPhone(value: string | null | undefined, data: Record<string, unknown> = {}): string | null {
   if (!value?.trim()) return null;
-  const phone = normalizePhone(value);
+  const phone = staffPhone(value);
   if (!phone) throw new AttendanceInputError('INVALID_PHONE', data);
   return phone;
 }

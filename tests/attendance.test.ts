@@ -5,12 +5,14 @@ import {
   checkDistance,
   clockText,
   dayForScan,
+  dayRanges,
   distanceMeters,
   doorState,
   readShiftFlags,
   durationText,
   historyAfterChange,
   historyAfterReturn,
+  holidaysAfter,
   hoursOn,
   isDayKey,
   isEasyCode,
@@ -22,6 +24,7 @@ import {
   pausesAfter,
   pausesJson,
   periodRange,
+  readHolidays,
   readHoursHistory,
   readPauses,
   readWeekHours,
@@ -192,6 +195,52 @@ describe('times without scans', () => {
   });
 });
 
+describe('closed days', () => {
+  test('are kept in order, once each, and never without a limit', () => {
+    assert.deepEqual(readHolidays(['2026-12-31', 'x', '2026-10-29', '2026-12-31', null]), ['2026-10-29', '2026-12-31']);
+    assert.deepEqual(readHolidays({}), []);
+    const some = holidaysAfter(['2026-10-29'], ['2027-01-01', '2026-12-31'], true);
+    assert.deepEqual(some, ['2026-10-29', '2026-12-31', '2027-01-01']);
+    assert.deepEqual(holidaysAfter(some, ['2026-12-31', '2026-12-30'], false), ['2026-10-29', '2027-01-01']);
+    const years = Array.from({ length: 500 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
+    const kept = holidaysAfter([], years, true);
+    assert.deepEqual([kept.length, kept.at(-1)], [400, years.at(-1)], 'the oldest go first');
+    assert.deepEqual(dayRanges(some), [{ from: '2026-10-29', to: '2026-10-29' }, { from: '2026-12-31', to: '2027-01-01' }]);
+    assert.deepEqual(dayRanges([]), []);
+  });
+
+  test('nobody is expected then, not even with hours of their own', () => {
+    const business = { ...plain(DAY), holidays: ['2026-12-23'] };
+    assert.equal(hoursOn('2026-12-23', null, business), null);
+    assert.equal(hoursOn('2026-12-23', plain(NIGHT), business), null);
+    assert.deepEqual(hoursOn('2026-12-24', null, business), { start: 540, end: 1080 });
+    // Whoever comes anyway is recorded on that day.
+    assert.equal(dayForScan(at('2026-12-23', '10:00'), (day) => hoursOn(day, null, business), TZ), '2026-12-23');
+  });
+
+  test('do not count as absent, planned or late; work on them does', () => {
+    const [r] = report({
+      business: { ...plain(DAY), holidays: ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-27'] },
+      shifts: [shift('a', '2026-12-22', at('2026-12-22', '11:00'), at('2026-12-22', '13:00'))],
+      leaves: [{ staffId: 'a', day: '2026-12-23', kind: 'sick' }],
+    });
+    assert.deepEqual(r.days.map((d) => [d.state, d.holiday]), [
+      ['off', true],
+      ['done', true],
+      ['leave', true],
+      ['absent', false],
+      ['absent', false],
+      ['absent', false],
+      ['off', true],
+    ]);
+    assert.deepEqual([r.days[1].late, r.days[1].early, r.days[1].extra, r.days[1].minutes], [0, 0, true, 120]);
+    assert.deepEqual([r.totals.plannedMinutes, r.totals.leaveCount, r.totals.absentCount, r.totals.workedDays], [540 + 540 + 360, 0, 3, 1]);
+    // Before their first day a person has no closed day either.
+    const [later] = report({ business: { ...plain(DAY), holidays: ['2026-12-21'] }, staff: [{ id: 'a', startedOn: '2026-12-23', endedOn: null, hours: plain(null) }] });
+    assert.equal(later.days[0].holiday, false);
+  });
+});
+
 describe('the report', () => {
   test('late counts from the planned start and only past the tolerance', () => {
     const [r] = report({
@@ -320,6 +369,9 @@ describe('the report', () => {
     assert.equal(report({ staff: added('08:30'), now: noon })[0].days[1].state, 'late');
     // The next day is an ordinary one.
     assert.equal(report({ staff: added('11:00'), now: at('2026-12-23', '12:00') })[0].days[2].state, 'late');
+    // With a first day further back the day they were put on the list still asks nothing; the days before do.
+    const [back] = report({ staff: [{ ...added('11:00')[0], startedOn: '2026-12-21' }], now: at('2026-12-22', '19:00') });
+    assert.deepEqual(back.days.slice(0, 2).map((d) => [d.state, d.joined]), [['absent', false], ['off', true]]);
   });
 
   test('out before the planned end is a break until the day is over, then an early leave', () => {
@@ -438,11 +490,16 @@ describe('the door', () => {
 
 describe('the staff list', () => {
   test('one person per line, the job after a comma', () => {
-    assert.deepEqual(parseStaffLines('Ayşe Yılmaz, Garson\n\n  Mehmet   Kaya\nayşe yılmaz\nCan;Mutfak'), [
+    assert.deepEqual(parseStaffLines('Ayşe Yılmaz, Garson\n\n  Mehmet   Kaya\nayşe yılmaz, garson\nCan;Mutfak'), [
       { name: 'Ayşe Yılmaz', title: 'Garson', phone: null },
       { name: 'Mehmet Kaya', title: null, phone: null },
       { name: 'Can', title: 'Mutfak', phone: null },
     ]);
+  });
+
+  test('two people of one name are two people; only the same line twice is a repeat', () => {
+    const list = parseStaffLines('Ali Can, Garson\nAli Can, Aşçı\nAli Can\nAli Can, Garson\nAli Can, Garson, 0532 123 45 67');
+    assert.deepEqual(list.map(({ title, phone }) => [title, phone]), [['Garson', null], ['Aşçı', null], [null, null], ['Garson', '0532 123 45 67']]);
   });
 
   test('one person per line: numbers and dashes in front are not part of the name', () => {
@@ -466,8 +523,10 @@ describe('the staff list', () => {
       ['Elif', 'Kasa', '+90 (532) 123 45 67'],
       ['Can', 'Barista', '5321234567'],
     ]);
-    // A date or a national id stays where it was.
-    assert.deepEqual(phones('Ece, 12.05.2024\nUmut, 12345678901'), [['Ece', '12.05.2024', null], ['Umut', '12345678901', null]]);
+    // A number with a digit missing is a phone to correct, not a job.
+    assert.deepEqual(phones('Ece, 0532 123 45'), [['Ece', null, '0532 123 45']]);
+    // A date stays where it was; a national id is no business of this list.
+    assert.deepEqual(phones('Ece, 12.05.2024\nUmut, 12345678901\nCan 12345678901, Garson'), [['Ece', '12.05.2024', null], ['Umut', null, null], ['Can', 'Garson', null]]);
   });
 
   test('numbers are free, four digits and not the first ones people try', () => {

@@ -1,17 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Copy, ExternalLink, Loader2 } from 'lucide-react';
 import { APSwitch, useConfirmDialog } from '@/components/ui';
+import { dayRanges, holidaysAfter, weekdayOf } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings } from '@/lib/attendance-panel';
+import { shiftDayKey } from '@/lib/period-window';
 import { attendanceRequest } from './attendance-client';
 import { NfcTag, PrintSign } from './DoorCode';
 import { HoursEditor } from './HoursEditor';
+import { MonthCalendar } from './MonthCalendar';
 import { PlacePicker } from './PlaceCard';
 import { Choices, CopyButton, SaveNote, useSave } from './setup-kit';
-import { setupCopy } from './setup-copy';
-import { draftHours, sameHours, weekDraft } from './setup-text';
+import { rangeText, setupCopy } from './setup-copy';
+import { draftHours, sameHours, weekDraft, type DayDraft } from './setup-text';
 
 const GRACE_CHOICES = [0, 5, 10, 15];
 const RADIUS_CHOICES = [100, 150, 300, 500];
@@ -21,6 +25,7 @@ const withCurrent = (choices: number[], current: number) => (choices.includes(cu
 /** Which card says that a change was saved. */
 const KEYS = {
   hours: ['hours'],
+  holidays: ['holidays'],
   door: ['door'],
   place: ['geoCheck', 'geoStrict', 'radiusMeters'],
   report: ['weeklyReport'],
@@ -28,24 +33,38 @@ const KEYS = {
   active: ['isActive'],
 } as const;
 
+/** Changed working hours that wait for "Kaydet"; everything else here saves at once. */
+export interface HoursDraft {
+  week: DayDraft[];
+  grace: number;
+  /** The saved hours it was made from. */
+  stored: string;
+}
+
 interface Props {
   locale: PanelLocale;
   data: AttendancePageData;
-  /** True while changed working hours wait for "Kaydet"; everything else here saves at once. */
-  onUnsaved: (unsaved: boolean) => void;
+  /** The page keeps it, so opening another tab loses nothing. */
+  draft: HoursDraft | null;
+  onDraft: (draft: HoursDraft | null) => void;
 }
 
 export default function SettingsTab({ data, ...props }: Props) {
   return data.settings ? <Settings {...props} data={data} initial={data.settings} /> : null;
 }
 
-function Settings({ locale, data, initial, onUnsaved }: Props & { initial: PanelSettings }) {
+function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: PanelSettings }) {
   const t = setupCopy(locale);
   const router = useRouter();
   const [confirm, ask] = useConfirmDialog();
   const { state, run } = useSave(locale);
   const [settings, setSettings] = useState(initial);
-  useEffect(() => setSettings(initial), [initial]);
+  // Saves that are still on their way. What the page reads in between knows
+  // nothing of them and would turn a switch back for a moment.
+  const waiting = useRef(0);
+  useEffect(() => {
+    if (waiting.current === 0) setSettings(initial);
+  }, [initial]);
 
   // The notice on the first tab leads here.
   const placeCard = useRef<HTMLElement>(null);
@@ -53,22 +72,35 @@ function Settings({ locale, data, initial, onUnsaved }: Props & { initial: Panel
     if (window.location.hash === '#konum') placeCard.current?.scrollIntoView({ block: 'start' });
   }, []);
 
-  // The switch moves at once; the saves behind it run one after the other and
-  // each answer touches only what it changed.
+  // Saves run one after the other; the page is read again after the last one.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const save = (key: string, patch: Partial<PanelSettings>): Promise<boolean> => {
-    const only = (from: PanelSettings) => Object.fromEntries(Object.keys(patch).map((name) => [name, from[name as keyof PanelSettings]]));
-    const before = only(settings);
-    setSettings((now) => ({ ...now, ...patch }));
+  const send = (key: string, path: string, init: Parameters<typeof attendanceRequest>[2], settle: (saved: PanelSettings | null) => void): Promise<boolean> => {
+    waiting.current += 1;
     const job = queue.current.then(async () => {
-      const answer = await run(key, () => attendanceRequest<{ settings: PanelSettings }>(data.restaurantId, 'settings', { method: 'PUT', body: patch }));
-      const after = answer ? only(answer.settings) : before;
-      setSettings((now) => ({ ...now, ...after }));
-      if (answer) router.refresh();
+      const answer = await run(key, () => attendanceRequest<{ settings: PanelSettings }>(data.restaurantId, path, init));
+      settle(answer && answer.settings);
+      waiting.current -= 1;
+      if (answer && waiting.current === 0) router.refresh();
       return answer !== null;
     });
     queue.current = job;
     return job;
+  };
+  /** The switch moves at once, and each answer touches only what it changed. */
+  const save = (key: string, patch: Partial<PanelSettings>): Promise<boolean> => {
+    const only = (from: PanelSettings) => Object.fromEntries(Object.keys(patch).map((name) => [name, from[name as keyof PanelSettings]]));
+    const before = only(settings);
+    setSettings((now) => ({ ...now, ...patch }));
+    return send(key, 'settings', { method: 'PUT', body: patch }, (saved) => setSettings((now) => ({ ...now, ...(saved ? only(saved) : before) })));
+  };
+  // Typed hours are taken over only once they are saved: a refused save must leave them in the form.
+  const saveHours = (body: Pick<PanelSettings, 'hours' | 'graceMinutes'>) =>
+    send('hours', 'settings', { method: 'PUT', body }, (saved) => saved && setSettings((now) => ({ ...now, hours: saved.hours, graceMinutes: saved.graceMinutes })));
+  const toggleHoliday = (day: string) => {
+    const closed = !settings.holidays.includes(day);
+    const put = (on: boolean) => setSettings((now) => ({ ...now, holidays: holidaysAfter(now.holidays, [day], on) }));
+    put(closed);
+    void send('holidays', 'holidays', { method: 'POST', body: { from: day, to: day, closed } }, (saved) => !saved && put(!closed));
   };
   const renew = async (which: 'door' | 'screen') => {
     const answer = await run(which, () => attendanceRequest<{ settings: PanelSettings }>(data.restaurantId, 'door', { method: 'POST', body: { which } }));
@@ -88,10 +120,13 @@ function Settings({ locale, data, initial, onUnsaved }: Props & { initial: Panel
           locale={locale}
           settings={settings}
           busy={state.busy === 'hours'}
-          onSave={(patch) => save('hours', patch)}
-          onUnsaved={onUnsaved}
+          kept={draft}
+          onDraft={onDraft}
+          onSave={saveHours}
           note={note('hours')}
         />
+
+        <HolidaysCard locale={locale} settings={settings} today={data.currentDay} onToggle={toggleHoliday} note={note('holidays')} />
 
         <Card title={t.report.title} className="order-4">
           <APSwitch
@@ -159,11 +194,12 @@ function Settings({ locale, data, initial, onUnsaved }: Props & { initial: Panel
             >
               {t.screen.renew}
             </QuietButton>
+            <p className="text-[13px] leading-[1.45] text-[#737373]">{t.screen.renewWhen}</p>
             {note('screen')}
           </div>
         </ScreenCard>
 
-        <Card title={settings.isActive ? t.pause.title : t.pause.pausedTitle} className="order-6">
+        <Card title={settings.isActive ? t.pause.title : t.pause.pausedTitle} className="order-7">
           <p className="text-[14px] leading-[1.55] text-[#525252]">{settings.isActive ? t.pause.lead : t.pause.pausedLead}</p>
           <button
             type="button"
@@ -265,6 +301,8 @@ function Settings({ locale, data, initial, onUnsaved }: Props & { initial: Panel
           )}
           {note('place')}
         </Card>
+
+        <NoticeCard locale={locale} data={data} />
       </div>
       {confirm}
     </div>
@@ -298,40 +336,35 @@ function HoursCard({
   locale,
   settings,
   busy,
+  kept,
+  onDraft,
   onSave,
-  onUnsaved,
   note,
 }: {
   locale: PanelLocale;
   settings: PanelSettings;
   busy: boolean;
-  onSave: (patch: Pick<PanelSettings, 'hours' | 'graceMinutes'>) => Promise<boolean>;
-  onUnsaved: (unsaved: boolean) => void;
+  /** What was typed before another tab was opened. */
+  kept: HoursDraft | null;
+  onDraft: (draft: HoursDraft | null) => void;
+  onSave: (hours: Pick<PanelSettings, 'hours' | 'graceMinutes'>) => Promise<boolean>;
   note: ReactNode;
 }) {
   const t = setupCopy(locale);
-  const [week, setWeek] = useState(() => weekDraft(settings.hours));
-  const [grace, setGrace] = useState(settings.graceMinutes);
-  // Saved hours replace the draft only when they really changed, not with every refresh of the page.
   const stored = JSON.stringify([settings.hours, settings.graceMinutes]);
-  const seen = useRef(stored);
-  useEffect(() => {
-    if (seen.current === stored) return;
-    seen.current = stored;
-    setWeek(weekDraft(settings.hours));
-    setGrace(settings.graceMinutes);
-  }, [stored, settings.hours, settings.graceMinutes]);
+  const fromStored = (): HoursDraft => ({ week: weekDraft(settings.hours), grace: settings.graceMinutes, stored });
+  const [draft, setDraft] = useState<HoursDraft>(() => (kept?.stored === stored ? kept : fromStored()));
+  // Saved hours replace the draft only when they really changed, not with every refresh of the page.
+  if (draft.stored !== stored) setDraft(fromStored());
+  const { week, grace } = draft;
 
   const hours = draftHours(week);
   const dirty = hours === null || !sameHours(hours, settings.hours) || grace !== settings.graceMinutes;
-  useEffect(() => {
-    onUnsaved(dirty);
-    return () => onUnsaved(false);
-  }, [dirty, onUnsaved]);
+  useEffect(() => onDraft(dirty ? draft : null), [dirty, draft, onDraft]);
   return (
     <Card title={t.hours.title} className="order-1">
-      <HoursEditor locale={locale} value={week} onChange={setWeek} />
-      <GraceChoice locale={locale} value={grace} onChange={setGrace} className="mt-5 border-t border-pn-line pt-5" />
+      <HoursEditor locale={locale} value={week} onChange={(next) => setDraft((now) => ({ ...now, week: next }))} />
+      <GraceChoice locale={locale} value={grace} onChange={(next) => setDraft((now) => ({ ...now, grace: next }))} className="mt-5 border-t border-pn-line pt-5" />
       <p className="mt-5 text-[13px] leading-[1.45] text-[#737373]">{t.hours.fromToday}</p>
       {dirty && (
         <button
@@ -345,6 +378,68 @@ function HoursCard({
         </button>
       )}
       {note}
+    </Card>
+  );
+}
+
+function HolidaysCard({
+  locale,
+  settings,
+  today,
+  onToggle,
+  note,
+}: {
+  locale: PanelLocale;
+  settings: PanelSettings;
+  today: string;
+  onToggle: (day: string) => void;
+  note: ReactNode;
+}) {
+  const t = setupCopy(locale).holidays;
+  // One month is in sight at a time, so the days ahead are written out as well.
+  const coming = dayRanges(settings.holidays).filter((range) => range.to >= today);
+  return (
+    <Card title={t.title} className="order-1">
+      <p className="mb-4 text-[14px] leading-[1.55] text-[#525252]">{t.lead}</p>
+      <MonthCalendar
+        locale={locale}
+        startAt={today}
+        min={shiftDayKey(today, -365)}
+        max={shiftDayKey(today, 730)}
+        today={today}
+        isOn={(day) => settings.holidays.includes(day)}
+        isPale={(day) => settings.hours[weekdayOf(day)] === null}
+        onPick={onToggle}
+        label={t.title}
+      />
+      {coming.length > 0 && <p className="mt-3 text-[14px] leading-[1.5] text-pn-ink">{t.coming(coming.map((range) => rangeText(range, locale)).join(', '))}</p>}
+      {note}
+    </Card>
+  );
+}
+
+/** What the staff can read about their data, and what the owner still has to fill in for it. */
+function NoticeCard({ locale, data }: { locale: PanelLocale; data: AttendancePageData }) {
+  const t = setupCopy(locale).notice;
+  const gaps = data.noticeGaps;
+  return (
+    <Card title={t.title} className="order-6">
+      <p className="text-[14px] leading-[1.55] text-[#525252]">{t.lead}</p>
+      {gaps && (gaps.address || gaps.contact) && (
+        <p className="mt-4 rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.5] text-pn-ink">
+          {t.gaps(gaps)}{' '}
+          <Link
+            href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=general`}
+            className="font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+          >
+            {t.fill}
+          </Link>
+        </p>
+      )}
+      <a className="bz-btn mt-4 inline-flex items-center justify-center max-sm:w-full" href={`/mesai/${data.slug}/aydinlatma`} target="_blank" rel="noopener noreferrer">
+        <ExternalLink size={16} aria-hidden="true" />
+        {t.open}
+      </a>
     </Card>
   );
 }

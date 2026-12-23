@@ -106,6 +106,10 @@ describe('from the report to the mail', () => {
     );
   });
 
+  it('names the days nobody came', () => {
+    assert.deepEqual(params.emptyDays, ['2026-12-17']);
+  });
+
   it('opens that week’s report and the settings of that business', () => {
     assert.equal(params.reportUrl, 'https://www.buaze.com/en/dashboard/attendance?restaurantId=r1&tab=report&period=week&day=2026-12-14');
     assert.equal(params.settingsUrl, 'https://www.buaze.com/en/dashboard/attendance?restaurantId=r1&tab=settings');
@@ -148,6 +152,14 @@ describe('what it says', () => {
     assert.ok(!calm.html.includes('Geç kalanlar') && !calm.html.includes('Çıkış okutmayanlar') && calm.html.includes('Bütün ekip'));
     const empty = renderAttendanceWeekly({ ...ATTENDANCE_WEEK, ...none }, 'tr');
     assert.ok(!empty.html.includes('Bütün ekip') && empty.html.includes('Raporu aç'));
+  });
+
+  it('a day nobody came: was it a closed day?', () => {
+    const text = (emptyDays: string[], locale: 'tr' | 'en') => renderAttendanceWeekly({ ...ATTENDANCE_WEEK, emptyDays }, locale).text;
+    assert.ok(text(['2026-12-17'], 'tr').includes('Perşembe günü kimse gelmedi. Kapalıydıysanız raporda tatil olarak işaretleyin'));
+    assert.ok(text(['2026-12-17', '2026-12-18'], 'tr').includes('Perşembe, Cuma günleri kimse gelmedi.'));
+    assert.ok(text(['2026-12-17'], 'en').includes('Nobody came on Thursday. If you were closed, mark it as closed in the report'));
+    assert.ok(!text([], 'tr').includes('kimse gelmedi'));
   });
 
   it('the tolerance is mentioned only when there is one', () => {

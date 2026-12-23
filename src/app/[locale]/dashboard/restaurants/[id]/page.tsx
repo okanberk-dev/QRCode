@@ -23,6 +23,8 @@ interface RestaurantSummary {
   feedbacks: number;
   menuItems: number;
   qrGenerations: number;
+  /** People on record in "Mesai takibi", those who left too. */
+  staff: number;
   /** Review-link summary for the "Platform bağlantıları" strip. */
   platformLinks: PlatformLinkSummary;
 }
@@ -69,6 +71,7 @@ export default async function DashboardRestaurantDetailPage({
                   feedbacks: true,
                   menuItems: true,
                   qrGenerations: true,
+                  staffMembers: true,
                 },
               },
             },
@@ -97,6 +100,7 @@ export default async function DashboardRestaurantDetailPage({
             feedbacks: restaurant._count.feedbacks,
             menuItems: restaurant._count.menuItems,
             qrGenerations: restaurant._count.qrGenerations,
+            staff: restaurant._count.staffMembers,
             platformLinks: summarizeReviewPlatformLinks(restaurant, checks),
           };
         } else {

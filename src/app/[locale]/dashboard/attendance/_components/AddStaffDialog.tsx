@@ -5,16 +5,19 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import type { AttendancePageData, PanelLocale, PanelStaff } from '@/lib/attendance-panel';
+import { DayField } from './MonthCalendar';
 import { PeopleForm, usePeopleForm } from './PeopleForm';
 import { NumberList } from './SendNumber';
 import { PrintSlipsButton } from './StaffSlips';
 import { setupCopy } from './setup-copy';
+import { firstDayChoice } from './setup-text';
 
 /** Add people, then hand out the numbers they were given. */
 export default function AddStaffDialog({ locale, data, onClose }: { locale: PanelLocale; data: AttendancePageData; onClose: () => void }) {
   const t = setupCopy(locale);
   const router = useRouter();
   const people = usePeopleForm(locale, data.restaurantId);
+  const [firstDay, setFirstDay] = useState(data.currentDay);
   const [added, setAdded] = useState<PanelStaff[] | null>(null);
   const form = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -23,7 +26,7 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
   }, []);
 
   const save = async () => {
-    const staff = await people.submit();
+    const staff = await people.submit(firstDay === data.currentDay ? undefined : firstDay);
     if (!staff) return;
     setAdded(staff);
     router.refresh();
@@ -80,6 +83,17 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
     >
       <div ref={form}>
         <PeopleForm locale={locale} {...people.form} />
+        <div className="mt-5 border-t border-pn-line pt-5">
+          <DayField
+            locale={locale}
+            label={t.firstDay}
+            hint={`${t.firstDayHint} ${t.firstDayForAll}`}
+            value={firstDay}
+            onChange={setFirstDay}
+            {...firstDayChoice(data.currentDay)}
+            today={data.currentDay}
+          />
+        </div>
       </div>
     </Modal>
   );

@@ -156,6 +156,7 @@ export const ACTION_LABELS: Record<string, { tr: string; en: string }> = {
   // Staff hours (CLAUDE.md §68)
   'owner.attendance.setup': { tr: 'Mesai takibi kuruldu', en: 'Staff hours set up' },
   'owner.attendance.settings': { tr: 'Mesai takibi ayarları güncellendi', en: 'Staff hours settings updated' },
+  'owner.attendance.holidays': { tr: 'Tatil günleri güncellendi', en: 'Closed days updated' },
   'owner.attendance.place': { tr: 'Kapının konumu kaydedildi', en: 'Location of the staff door saved' },
   'owner.attendance.door_renew': { tr: 'Kapı kodu yenilendi', en: 'Staff door code renewed' },
   'owner.attendance.staff_add': { tr: 'Personel eklendi', en: 'Staff added' },

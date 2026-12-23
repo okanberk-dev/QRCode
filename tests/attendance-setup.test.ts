@@ -7,7 +7,9 @@ import {
   draftHours,
   emptyRow,
   endsNextDay,
+  firstDayChoice,
   inviteMessage,
+  lastDayChoice,
   listToRows,
   readClock,
   slipSheets,
@@ -16,7 +18,7 @@ import {
   whatsAppLink,
   type PeopleDraft,
 } from '../src/app/[locale]/dashboard/attendance/_components/setup-text';
-import { setupCopy } from '../src/app/[locale]/dashboard/attendance/_components/setup-copy';
+import { rangeText, setupCopy } from '../src/app/[locale]/dashboard/attendance/_components/setup-copy';
 import { DEFAULT_WEEK_HOURS, weekHoursJson } from '../src/lib/attendance';
 
 const WEEK = weekHoursJson(DEFAULT_WEEK_HOURS);
@@ -111,6 +113,45 @@ test('a row without a name or with a broken phone is pointed at', () => {
   const { issues } = checkPeople(draft);
   assert.equal(issues.get(draft.rows[0].id), 'name');
   assert.equal(issues.get(draft.rows[1].id), 'phone');
+});
+
+test('a broken phone in a pasted list is pointed at too, and becomes a row to correct', () => {
+  const draft: PeopleDraft = { ...draftWith([{}], 'Can, Aşçı, 0533 222 11 00\nElif, Kasa, 0532 123 45'), mode: 'list' };
+  assert.deepEqual([...checkPeople(draft).issues.values()], ['phone']);
+  const rows = listToRows(draft);
+  const elif = rows.rows.find((row) => row.name === 'Elif')!;
+  assert.equal(checkPeople(rows).issues.get(elif.id), 'phone');
+  assert.deepEqual([rows.mode, elif.phone], ['rows', '0532 123 45']);
+});
+
+test('the first day: a year back, 60 days ahead, never after a day they worked', () => {
+  const today = '2026-12-23';
+  assert.deepEqual(firstDayChoice(today), { min: '2025-12-22', max: '2027-02-21' });
+  const worked = { firstShift: '2026-12-03', lastShift: '2026-12-21', last: '2026-12-22', insideSince: null };
+  assert.deepEqual(firstDayChoice(today, { startedOn: '2026-12-01', records: worked }), { min: '2025-12-22', max: '2026-12-03' });
+  // What is stored stays within reach, also when it could not be chosen any more.
+  assert.deepEqual(firstDayChoice(today, { startedOn: '2024-05-01', records: null }), { min: '2024-05-01', max: '2027-02-21' });
+  assert.equal(firstDayChoice(today, { startedOn: '2026-12-10', records: worked }).max, '2026-12-10');
+});
+
+test('the last day: from the last day they were here to today, proposed where the records end', () => {
+  const today = '2026-12-23';
+  const person = { startedOn: '2026-12-01', endedOn: null, records: { firstShift: '2026-12-03', lastShift: '2026-12-18', last: '2026-12-21', insideSince: null } };
+  assert.deepEqual(lastDayChoice(person, today), { min: '2026-12-18', max: today, usual: '2026-12-21' });
+  assert.deepEqual(lastDayChoice({ ...person, endedOn: '2026-12-19' }, today)?.usual, '2026-12-19', 'what was chosen before');
+  // Here today, tonight already in tomorrow's shift, never here, not begun yet.
+  const at = (lastShift: string) => ({ ...person, records: { ...person.records, lastShift, last: lastShift } });
+  assert.deepEqual(lastDayChoice(at(today), today), { min: today, max: today, usual: today });
+  assert.deepEqual(lastDayChoice(at('2026-12-24'), today), { min: '2026-12-24', max: '2026-12-24', usual: '2026-12-24' });
+  assert.deepEqual(lastDayChoice({ ...person, records: null }, today), { min: '2026-12-01', max: today, usual: '2026-12-01' });
+  assert.equal(lastDayChoice({ ...person, startedOn: '2027-01-04', records: null }, today), null);
+});
+
+test('days in a row are written as one', () => {
+  const year = new Date().getUTCFullYear();
+  assert.equal(rangeText({ from: `${year}-10-29`, to: `${year}-10-29` }, 'tr'), '29 Ekim');
+  assert.equal(rangeText({ from: `${year}-12-24`, to: `${year}-12-26` }, 'tr'), '24 – 26 Aralık');
+  assert.equal(rangeText({ from: `${year}-12-31`, to: `${year + 1}-01-01` }, 'en'), `31 December – 1 January ${year + 1}`);
 });
 
 test('lines after the limit are reported, not dropped', () => {

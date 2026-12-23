@@ -8,10 +8,11 @@ import type { AttendancePageData, PanelLocale, PanelStaff } from '@/lib/attendan
 import AddStaffDialog from './AddStaffDialog';
 import { attendanceRequest } from './attendance-client';
 import { EditStaffDialog } from './EditStaffDialog';
+import { LeftDialog } from './LeftDialog';
 import { SendNumber } from './SendNumber';
 import { afterMenuCloses, SaveNote, StaffCode, useSave } from './setup-kit';
 import { setupCopy } from './setup-copy';
-import { weekText } from './setup-text';
+import { lastDayChoice, weekText } from './setup-text';
 import { PrintSlipsButton } from './StaffSlips';
 
 /** From here on a list is searched, not read. */
@@ -27,6 +28,8 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
   useEffect(() => setStaff(data.staff ?? []), [data.staff]);
   const [note, setNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<PanelStaff | null>(null);
+  /** Leaves now, or has left and gets another last day. */
+  const [leaving, setLeaving] = useState<PanelStaff | null>(null);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState('');
   const [showLeft, setShowLeft] = useState(false);
@@ -40,7 +43,8 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
   }, [here, query]);
 
   const saved = (person: PanelStaff, text: string) => {
-    setStaff((all) => all.map((other) => (other.id === person.id ? person : other)));
+    // The answer of a save says nothing about the records; those of the page stay until it is read again.
+    setStaff((all) => all.map((other) => (other.id === person.id ? { ...person, records: other.records } : other)));
     setNote(text);
     router.refresh();
   };
@@ -59,14 +63,6 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
       cancelLabel: t.cancel,
       onConfirm: () => patch(person, { newCode: true }, (next) => t.newNumberDone(next.name, next.code)),
     });
-  const askLeft = (person: PanelStaff) =>
-    ask({
-      title: t.leftTitle(person.name),
-      body: t.leftBody,
-      confirmLabel: t.left,
-      cancelLabel: t.cancel,
-      onConfirm: () => patch(person, { archived: true }, (next) => t.leftDone(next.name)),
-    });
   const askDelete = (person: PanelStaff) =>
     ask({
       title: t.deleteTitle(person.name),
@@ -84,6 +80,10 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
       },
     });
 
+  const canChangeLastDay = (person: PanelStaff) => {
+    const choice = lastDayChoice(person, data.currentDay);
+    return choice !== null && choice.min < choice.max;
+  };
   const hoursOf = (person: PanelStaff) => (person.hours ? weekText(person.hours, locale) : t.businessHours);
 
   return (
@@ -158,7 +158,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
                       <PulseMenuItem icon={<Hash size={15} />} onSelect={() => afterMenuCloses(() => askNewNumber(person))}>
                         {t.newNumber}
                       </PulseMenuItem>
-                      <PulseMenuItem icon={<LogOut size={15} />} onSelect={() => afterMenuCloses(() => askLeft(person))}>
+                      <PulseMenuItem icon={<LogOut size={15} />} onSelect={() => afterMenuCloses(() => setLeaving(person))}>
                         {t.left}
                       </PulseMenuItem>
                       <PulseMenuItem icon={<Trash2 size={15} />} danger onSelect={() => afterMenuCloses(() => askDelete(person))}>
@@ -199,6 +199,11 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
                   <button type="button" className="bz-btn max-sm:flex-1" disabled={state.busy !== null} onClick={() => void patch(person, { archived: false }, (next) => t.backDone(next.name))}>
                     {t.bringBack}
                   </button>
+                  {canChangeLastDay(person) && (
+                    <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.changeLastDay(person.name)} title={t.lastDayLabel} onClick={() => setLeaving(person)}>
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
+                  )}
                   <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.deletePerson(person.name)} onClick={() => askDelete(person)}>
                     <Trash2 size={16} aria-hidden="true" />
                   </button>
@@ -215,8 +220,19 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
           restaurantId={data.restaurantId}
           person={editing}
           businessHours={data.settings.hours}
+          today={data.currentDay}
           onSaved={(person) => saved(person, t.saved)}
           onClose={() => setEditing(null)}
+        />
+      )}
+      {leaving && (
+        <LeftDialog
+          locale={locale}
+          restaurantId={data.restaurantId}
+          person={leaving}
+          today={data.currentDay}
+          onSaved={(person, out) => saved(person, leaving.archived ? t.saved : t.leftDone(person.name, out))}
+          onClose={() => setLeaving(null)}
         />
       )}
       {adding && <AddStaffDialog locale={locale} data={data} onClose={() => setAdding(false)} />}

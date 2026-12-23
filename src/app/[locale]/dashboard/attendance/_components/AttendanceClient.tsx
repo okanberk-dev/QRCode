@@ -10,12 +10,13 @@ import { useRouter } from 'next/navigation';
 import { Clock } from 'lucide-react';
 import { AlertBanner, EmptyState, PageHeader, Tabs, useConfirmDialog } from '@/components/ui';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
+import { useUnsavedGuard } from '@/components/audits/useUnsavedGuard';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import { ATTENDANCE_TABS, type AttendancePageData, type AttendanceTab, type PanelDay, type PanelLocale } from '@/lib/attendance-panel';
 import AddStaffDialog from './AddStaffDialog';
 import DoorPosterDialog from './DoorPosterDialog';
-import SettingsTab from './SettingsTab';
+import SettingsTab, { type HoursDraft } from './SettingsTab';
 import SetupWizard from './SetupWizard';
 import StaffTab from './StaffTab';
 import { AttendanceSkeleton } from './AttendanceSkeleton';
@@ -104,23 +105,35 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   }, [outdated, reloading, openDay, data]);
 
   const [confirm, ask] = useConfirmDialog();
-  // Changed working hours that are not saved yet; leaving the tab would drop them.
-  const unsaved = useRef(false);
-  const onUnsaved = useCallback((is: boolean) => {
-    unsaved.current = is;
-  }, []);
+  // Changed working hours that are not saved yet, by business. They are there
+  // again when the settings are opened again; only leaving the page loses them.
+  const drafts = useRef(new Map<string, HoursDraft>());
+  const [unsaved, setUnsaved] = useState(false);
+  const businessId = data?.restaurantId ?? '';
+  const keepDraft = useCallback(
+    (draft: HoursDraft | null) => {
+      if (draft) drafts.current.set(businessId, draft);
+      else drafts.current.delete(businessId);
+      setUnsaved(drafts.current.size > 0);
+    },
+    [businessId],
+  );
+  useUnsavedGuard({
+    active: unsaved,
+    onBlocked: (href) => {
+      // Another week of the report is still this page.
+      if (href.split(/[?#]/)[0] === window.location.pathname) return router.push(href, { scroll: false });
+      ask({ title: t.leaveTitle, body: t.leaveBody, confirmLabel: t.leaveDo, cancelLabel: t.keep, onConfirm: () => router.push(href) });
+    },
+  });
 
   const goTo = (next: AttendanceTab, hash = '') => {
     if (!data) return;
-    const go = () => {
-      // Without a connection the browser would replace the panel by its error page.
-      if (!navigator.onLine) return setError(attendanceErrorText(new AttendanceRequestError('OFFLINE'), locale));
-      setError(null);
-      setTarget(next);
-      startTransition(() => router.push(`${attendanceHref(locale, data.restaurantId, { tab: next })}${hash}`, { scroll: hash !== '' }));
-    };
-    if (!unsaved.current) return go();
-    ask({ title: t.leaveTitle, body: t.leaveBody, confirmLabel: t.leaveDo, cancelLabel: t.keep, onConfirm: go });
+    // Without a connection the browser would replace the panel by its error page.
+    if (!navigator.onLine) return setError(attendanceErrorText(new AttendanceRequestError('OFFLINE'), locale));
+    setError(null);
+    setTarget(next);
+    startTransition(() => router.push(`${attendanceHref(locale, data.restaurantId, { tab: next })}${hash}`, { scroll: hash !== '' }));
   };
 
   const restart = async () => {
@@ -201,9 +214,11 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   };
   const notice =
     settings && !data.businessActive ? (
-      <Notice text={t.businessPaused} action={t.businessStatus} href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=status`} />
+      <Notice text={t.businessPaused(data.restaurantName)} action={t.businessStatus} href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=status`} />
     ) : settings && !settings.isActive ? (
       <Notice text={t.paused} action={t.restart} busy={restarting} onAction={() => void restart()} />
+    ) : unsaved && drafts.current.has(data.restaurantId) && tab !== 'settings' ? (
+      <Notice text={t.unsavedHours} action={t.openSettings} onAction={() => goTo('settings')} />
     ) : settings && settings.geoCheck && !settings.place && settings.doorMode === 'print' && tab === 'today' ? (
       <Notice text={t.noPlace} action={t.savePlace} onAction={() => goTo('settings', '#konum')} />
     ) : null;
@@ -250,7 +265,9 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
             />
           )}
           {data.tab === 'staff' && <StaffTab key={data.restaurantId} locale={locale} data={data} />}
-          {data.tab === 'settings' && <SettingsTab key={data.restaurantId} locale={locale} data={data} onUnsaved={onUnsaved} />}
+          {data.tab === 'settings' && (
+            <SettingsTab key={data.restaurantId} locale={locale} data={data} draft={drafts.current.get(data.restaurantId) ?? null} onDraft={keepDraft} />
+          )}
         </>
       )}
 

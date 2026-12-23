@@ -33,6 +33,7 @@ export const ATTENDANCE_WEEK: AttendanceWeeklyParams = {
     { name: 'Can Aydın', days: ['2026-12-18', '2026-12-15'] },
     { name: 'Elif Demir', days: ['2026-12-19'] },
   ],
+  emptyDays: [],
   people: [
     weeklyPerson('Ayşe Yılmaz', { minutes: 3210, lateCount: 1 }),
     weeklyPerson('Can Aydın', { minutes: 2130, lateCount: 2, missingOutCount: 2 }),
@@ -56,6 +57,7 @@ const fixture = (variant: string, params: Partial<AttendanceWeeklyParams>, stres
 export const FIXTURES_G9: MailFixture[] = [
   fixture('', {}),
   fixture('nobody-late', { lateCount: 0, lateMinutes: 0, late: [], missingOut: [], people: ATTENDANCE_WEEK.people.map((p) => ({ ...p, lateCount: 0, missingOutCount: 0 })) }),
+  fixture('empty-day', { emptyDays: ['2026-12-17', '2026-12-18'] }),
   fixture('no-records', {
     workedDays: 0,
     minutes: 0,

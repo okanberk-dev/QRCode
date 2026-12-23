@@ -242,6 +242,13 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     // there reads the query — only fix a query that contradicts the path.
     if (pathRestaurantIdRaw && (!queryRestaurantId || !pathRestaurantId)) return;
     if (queryRestaurantId === next) return;
+    // The staff hours of a paused business open by its id (CLAUDE.md §68).
+    if (
+      pathname === `/${locale}/dashboard/attendance` &&
+      workspace?.restaurants?.some((restaurant) => !restaurant.isActive && restaurant.id === queryRestaurantId)
+    ) {
+      return;
+    }
     const nextSearch = setRestaurantParam(searchParams.toString(), next);
     const nextUrl = nextSearch ? `${pathname}?${nextSearch}` : pathname;
     // Without ?restaurantId every business-scoped server page already rendered

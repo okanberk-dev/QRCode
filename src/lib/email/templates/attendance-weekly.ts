@@ -37,6 +37,8 @@ export interface AttendanceWeeklyParams {
   late: { name: string; count: number; minutes: number }[];
   /** People with a day that has a way in but no way out. */
   missingOut: { name: string; days: string[] }[];
+  /** Days nobody came although people were expected: a closed day that was not entered, most likely. */
+  emptyDays: string[];
   people: AttendanceWeeklyPerson[];
   reportUrl: string;
   settingsUrl: string;
@@ -81,6 +83,7 @@ interface Copy {
   columns: { name: string; days: string; hours: string; late: string; absent: string };
   leave: (n: number) => string;
   morePeople: (n: number) => string;
+  emptyDays: (weekdays: string, n: number) => string;
   cta: string;
   offBefore: string;
   offLink: string;
@@ -110,6 +113,7 @@ const COPY: Record<Locale, Copy> = {
     columns: { name: 'Kişi', days: 'Gün', hours: 'Çalışma', late: 'Geç', absent: 'Gelmedi' },
     leave: (n) => `${n} gün izinli`,
     morePeople: (n) => `${n} kişi daha raporda.`,
+    emptyDays: (weekdays, n) => `${weekdays} ${n > 1 ? 'günleri' : 'günü'} kimse gelmedi. Kapalıydıysanız raporda tatil olarak işaretleyin, o zaman gelmedi sayılmaz.`,
     cta: 'Raporu aç',
     offBefore: 'Bu e-posta her pazartesi gelir. İstemiyorsanız ',
     offLink: 'Mesai takibi ayarlarındaki',
@@ -138,6 +142,7 @@ const COPY: Record<Locale, Copy> = {
     columns: { name: 'Person', days: 'Days', hours: 'Hours', late: 'Late', absent: 'Absent' },
     leave: (n) => `${n} ${n === 1 ? 'day' : 'days'} on leave`,
     morePeople: (n) => `${n} more in the report.`,
+    emptyDays: (weekdays) => `Nobody came on ${weekdays}. If you were closed, mark it as closed in the report, then nobody counts as absent.`,
     cta: 'Open the report',
     offBefore: 'This e-mail comes every Monday. You can switch it off under “Weekly report” in the ',
     offLink: 'staff hours settings',
@@ -214,6 +219,7 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
   const moreLate = more(params.late.length, late.length);
   const moreMissing = more(params.missingOut.length, missing.length);
   const morePeople = more(params.people.length, people.length);
+  const emptyDays = people.length > 0 && params.emptyDays.length > 0 ? copy.emptyDays(weekdayNames(params.emptyDays, lang), params.emptyDays.length) : null;
   const grace = params.graceMinutes > 0 ? copy.grace(params.graceMinutes) : null;
 
   const note = (...lines: (string | null)[]) => {
@@ -285,7 +291,7 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
             ]),
           ),
         ]),
-        note(morePeople),
+        note(morePeople, emptyDays),
       ]),
     );
   }
@@ -324,7 +330,7 @@ export function renderAttendanceWeekly(params: AttendanceWeeklyParams, locale: L
               ...(p.leaveCount > 0 ? [copy.leave(p.leaveCount)] : []),
             ].join(', '),
           ),
-          ...(morePeople ? [morePeople] : []),
+          ...[morePeople, emptyDays].filter((l): l is string => l !== null),
         ]
       : []),
     '',

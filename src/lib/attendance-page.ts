@@ -6,11 +6,13 @@ import { prisma } from '@/lib/prisma';
 import { dayKeyInZone, shiftDayKey } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { isDayKey, periodRange, weekHoursJson, type ReportPeriod } from '@/lib/attendance';
+import { loadStaffNoticeInfo, staffNoticeGaps } from '@/lib/legal/staff-notice';
 import {
   doorUrl,
   loadAttendanceReport,
   loadAttendanceSettings,
   loadStaff,
+  loadStaffRecords,
   screenUrl,
   type AttendanceSettingsView,
 } from '@/lib/attendance-server';
@@ -29,6 +31,7 @@ export function toPanelSettings(slug: string, settings: AttendanceSettingsView):
   return {
     isActive: settings.isActive,
     hours: weekHoursJson(settings.hours.hours),
+    holidays: [...settings.hours.holidays],
     graceMinutes: settings.graceMinutes,
     weeklyReport: settings.weeklyReport,
     doorMode: settings.doorMode,
@@ -87,16 +90,21 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
     moduleEnabled: business.attendanceEnabled,
     settings: settings ? toPanelSettings(business.slug, settings) : null,
     staffCount,
+    currentDay: dayKeyInZone(now, resolveDisplayTimeZone()),
     tab: query.tab,
     today: null,
     report: null,
     staff: null,
+    noticeGaps: null,
   };
   if (!settings) return base;
-  if (query.tab === 'staff') return { ...base, staff: (await loadStaff(restaurantId)).map(toPanelStaff) };
+  if (query.tab === 'settings') return { ...base, noticeGaps: staffNoticeGaps(await loadStaffNoticeInfo(restaurantId)) };
+  if (query.tab === 'staff') {
+    const [staff, records] = await Promise.all([loadStaff(restaurantId), loadStaffRecords(restaurantId, now)]);
+    return { ...base, staff: staff.map((person) => toPanelStaff(person, records.get(person.id))) };
+  }
   if (query.tab === 'today') {
-    const today = dayKeyInZone(now, resolveDisplayTimeZone());
-    const source = await loadAttendanceReport(restaurantId, settings, { from: shiftDayKey(today, -1), to: shiftDayKey(today, 1) }, now);
+    const source = await loadAttendanceReport(restaurantId, settings, { from: shiftDayKey(base.currentDay, -1), to: shiftDayKey(base.currentDay, 1) }, now);
     return { ...base, today: buildTodayView(source, now) };
   }
   if (query.tab === 'report') {

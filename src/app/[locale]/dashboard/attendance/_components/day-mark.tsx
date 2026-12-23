@@ -3,22 +3,29 @@ import { COPY, isAhead } from './attendance-copy';
 
 type MarkKind = 'worked' | 'problem' | 'leave' | 'plan' | 'none';
 
-export function markOf(day: PanelDay): { kind: MarkKind; late: boolean } {
-  const late = day.late > 0;
+export interface Mark {
+  kind: MarkKind;
+  late: boolean;
+  early: boolean;
+}
+
+const plain = (kind: MarkKind): Mark => ({ kind, late: false, early: false });
+
+export function markOf(day: PanelDay): Mark {
   switch (day.state) {
     case 'done':
     case 'inside':
-      return { kind: 'worked', late };
+      return { kind: 'worked', late: day.late > 0, early: day.early > 0 };
     case 'missing_out':
     case 'absent':
     case 'late':
-      return { kind: 'problem', late: false };
+      return plain('problem');
     case 'leave':
-      return { kind: 'leave', late: false };
+      return plain('leave');
     case 'waiting':
-      return { kind: 'plan', late: false };
+      return plain('plan');
     default:
-      return { kind: 'none', late: false };
+      return plain('none');
   }
 }
 
@@ -30,42 +37,44 @@ const LOOK: Record<MarkKind, string> = {
   none: 'text-[#737373]',
 };
 
+const DOT = 'absolute -right-[3px] h-2 w-2 rounded-full ring-2 ring-white max-sm:ring-[#F6F6F6]';
+
 /**
- * A day as a small square: filled = worked, red dot = came late, red outline =
- * no way out or did not come, grey = day off, pale outline = still to come,
- * nothing = not a working day. `number` writes the date into it (phones).
+ * A day as a small square: filled = worked, red dot on top = came late, red
+ * ring below = left early, red outline = no way out or did not come, grey =
+ * day off, pale outline = still to come, nothing = not a working day.
+ * `number` writes the date into it (phones).
  */
-export function DayMark({ kind, late, number, className = '' }: { kind: MarkKind; late: boolean; number?: number; className?: string }) {
+export function DayMark({ kind, late, early, number, className = '' }: Mark & { number?: number; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={`relative inline-flex items-center justify-center tabular-nums ${number === undefined ? 'h-[18px] w-[18px] rounded-[5px] @max-[900px]/month:h-3.5 @max-[900px]/month:w-3.5 @max-[900px]/month:rounded-[4px]' : 'h-8 w-8 rounded-[10px] text-[13px] font-medium'} ${LOOK[kind]} ${className}`}
     >
       {number ?? (kind === 'none' ? <span className="h-[3px] w-[3px] rounded-full bg-[#C4C4C4]" /> : null)}
-      {late && <span className="absolute -right-[3px] -top-[3px] h-2 w-2 rounded-full bg-[#D92D20] ring-2 ring-white max-sm:ring-[#F6F6F6]" />}
+      {late && <span className={`${DOT} -top-[3px] bg-[#D92D20]`} />}
+      {early && <span className={`${DOT} -bottom-[3px] border-2 border-[#D92D20] bg-white`} />}
     </span>
   );
 }
 
-/** Only the marks that can be on the page: nothing has been worked in a period that lies ahead. */
+/** Explains the marks that are on the page, and only those. */
 export function MarkLegend({ locale, view, className = '' }: { locale: PanelLocale; view: ReportView; className?: string }) {
   const { legend, workday } = COPY[locale];
-  const items: { kind: MarkKind; late: boolean; text: string }[] = [
-    ...(isAhead(view)
-      ? []
-      : [
-          { kind: 'worked' as const, late: false, text: legend.worked },
-          { kind: 'worked' as const, late: true, text: legend.late },
-          { kind: 'problem' as const, late: false, text: legend.problem },
-        ]),
-    { kind: 'leave', late: false, text: legend.leave },
-    ...(view.today < view.to ? [{ kind: 'plan' as const, late: false, text: isAhead(view) ? workday : legend.plan }] : []),
-  ];
+  const marks = view.people.flatMap((person) => person.days.map(markOf));
+  const items = [
+    { ...plain('worked'), text: legend.worked, there: marks.some((mark) => mark.kind === 'worked') },
+    { ...plain('worked'), late: true, text: legend.late, there: marks.some((mark) => mark.late) },
+    { ...plain('worked'), early: true, text: legend.early, there: marks.some((mark) => mark.early) },
+    { ...plain('problem'), text: legend.problem, there: marks.some((mark) => mark.kind === 'problem') },
+    { ...plain('leave'), text: legend.leave, there: marks.some((mark) => mark.kind === 'leave') },
+    { ...plain('plan'), text: isAhead(view) ? workday : legend.plan, there: marks.some((mark) => mark.kind === 'plan') },
+  ].filter((item) => item.there);
   return (
     <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#737373] ${className}`}>
       {items.map((item) => (
         <li key={item.text} className="inline-flex items-center gap-2">
-          <DayMark kind={item.kind} late={item.late} className="!h-3.5 !w-3.5 !rounded-[4px]" />
+          <DayMark kind={item.kind} late={item.late} early={item.early} className="!h-3.5 !w-3.5 !rounded-[4px]" />
           {item.text}
         </li>
       ))}
