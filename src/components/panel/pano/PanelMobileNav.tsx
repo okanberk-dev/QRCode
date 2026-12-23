@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import Link from '@/components/navigation/IntentLink';
+import { onBlockedLeave } from '@/components/panel/leave-blocked';
 import type { RailSection } from './PanelRail';
 import type { PanoNavChild, PanoNavEntry } from './PanelTopNav';
 
@@ -99,6 +101,16 @@ export function PanelMobileNav({ brand, actions, tabs, sections, menuTop, menuFo
     setOpen(false);
     if (returnFocus) openerRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // The question about unsaved work opens right after this: the menu has to be
+  // gone by then, with the page's scrolling and the focus given back.
+  useEffect(() => {
+    if (!open) return;
+    return onBlockedLeave(() => {
+      flushSync(() => setOpen(false));
+      openerRef.current?.focus({ preventScroll: true });
+    });
+  }, [open]);
 
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     if (open) {

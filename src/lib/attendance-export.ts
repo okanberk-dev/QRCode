@@ -45,6 +45,7 @@ const COPY = {
       absentCount: (n: number) => `${n} gün gelmedi`,
       missingOutCount: (n: number) => `${n} gün çıkış yok`,
       leaveCount: (n: number) => `${n} gün izinli`,
+      sickCount: (n: number) => `${n} gün raporlu`,
     },
   },
   en: {
@@ -75,6 +76,7 @@ const COPY = {
       absentCount: (n: number) => `absent on ${n} ${n === 1 ? 'day' : 'days'}`,
       missingOutCount: (n: number) => `no scan out on ${n} ${n === 1 ? 'day' : 'days'}`,
       leaveCount: (n: number) => `off on ${n} ${n === 1 ? 'day' : 'days'}`,
+      sickCount: (n: number) => `sick on ${n} ${n === 1 ? 'day' : 'days'}`,
     },
   },
 } as const;
@@ -132,7 +134,8 @@ function dayRow(person: PanelPerson, day: PanelDay, copy: Copy, locale: PanelLoc
 }
 
 function totalRow(person: PanelPerson, copy: Copy): Cell[] {
-  const { totals } = person;
+  // Sick days stand on their own here: whoever does the payroll treats them differently.
+  const totals = { ...person.totals, leaveCount: person.totals.leaveCount - person.totals.sickCount };
   const counts = (Object.keys(copy.counts) as (keyof Copy['counts'])[]).flatMap((key) => (totals[key] > 0 ? [copy.counts[key](totals[key])] : []));
   return [
     person.name,

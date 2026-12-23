@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
     } catch (err) {
       // Counted before, on the person's phone: the tablet offers the other button.
       if (err instanceof AttendanceError && (err.code === 'ALREADY_IN' || err.code === 'NOT_IN')) {
-        return refuse(err.code, err.status, await whoAtScreen(staff));
+        return refuse(err.code, err.status, await whoAtScreen(settings, staff));
       }
       throw err;
     }

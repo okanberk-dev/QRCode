@@ -126,9 +126,9 @@ describe('staff hours (database)', { skip }, () => {
   it('a forgotten way out: next morning starts a new record and the old one stays open', async () => {
     const mehmet = (await srv.loadStaff(restaurantId)).find((s) => s.name === 'Mehmet Kaya')!;
     await scan(mehmet.id, 'in', at('2026-12-21', '09:20'));
-    assert.deepEqual(await srv.loadDoorState(mehmet.id, at('2026-12-21', '22:00')), { kind: 'in', since: at('2026-12-21', '09:20'), ask: true });
+    assert.deepEqual(await srv.loadDoorState(settings, mehmet, at('2026-12-21', '22:00')), { kind: 'in', since: at('2026-12-21', '09:20'), ask: true });
     // 23 hours later the door simply offers the way in.
-    assert.deepEqual(await srv.loadDoorState(mehmet.id, at('2026-12-22', '08:58')), { kind: 'out' });
+    assert.deepEqual(await srv.loadDoorState(settings, mehmet, at('2026-12-22', '08:58')), { kind: 'out' });
     await scan(mehmet.id, 'in', at('2026-12-22', '08:58'));
     const report = await srv.loadAttendanceReport(restaurantId, settings, { from: '2026-12-21', to: '2026-12-22' }, at('2026-12-22', '09:30'));
     const own = report.reports.find((r) => r.staffId === mehmet.id)!;
@@ -250,8 +250,8 @@ describe('staff hours (database)', { skip }, () => {
     await srv.saveShift(restaurantId, person.id, null, { day: '2026-12-16', start: 540, end: 1080, note: null }, 'u1', at('2026-12-16', '20:00'));
     await srv.setLeave(restaurantId, [person.id], ['2026-12-18'], 'sick');
     const now = at('2026-12-22', '10:00');
-    const records = (await srv.loadStaffRecords(restaurantId, now)).get(person.id);
-    assert.deepEqual(records, { lastShift: '2026-12-16', last: '2026-12-18', insideSince: null });
+    const records = (await srv.loadStaffRecords(settings, now)).get(person.id);
+    assert.deepEqual(records, { lastShift: '2026-12-16', last: '2026-12-18', insideSince: null, forgottenSince: null });
     assert.equal((await srv.markLeft(restaurantId, person.id, null, 'u1', now)).staff.endedOn, '2026-12-18', 'the sick day was still theirs');
     const change = (endedOn: string) => srv.updateStaff(restaurantId, person.id, { endedOn }, now);
     assert.equal((await change('2026-12-21')).endedOn, '2026-12-21');
@@ -265,7 +265,7 @@ describe('staff hours (database)', { skip }, () => {
     const [person] = await srv.addStaff(restaurantId, [{ name: 'Naz Er', title: null }], at('2026-12-22', '08:00'));
     await scan(person.id, 'in', at('2026-12-22', '09:00'));
     const now = at('2026-12-22', '14:30');
-    assert.deepEqual((await srv.loadStaffRecords(restaurantId, now)).get(person.id)?.insideSince, at('2026-12-22', '09:00'));
+    assert.deepEqual((await srv.loadStaffRecords(settings, now)).get(person.id)?.insideSince, at('2026-12-22', '09:00'));
     const { staff, checkedOutAt } = await srv.markLeft(restaurantId, person.id, null, 'u1', now);
     assert.deepEqual([staff.endedOn, checkedOutAt], ['2026-12-22', now]);
     const row = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id } });
@@ -278,7 +278,7 @@ describe('staff hours (database)', { skip }, () => {
     const [person] = await srv.addStaff(restaurantId, [{ name: 'Oya Tan', title: null }], at('2026-12-21', '08:00'));
     await scan(person.id, 'in', at('2026-12-21', '14:00'));
     const now = at('2026-12-22', '09:30');
-    assert.equal((await srv.loadStaffRecords(restaurantId, now)).get(person.id)?.insideSince, null, 'nobody is shown as inside for that');
+    assert.equal((await srv.loadStaffRecords(settings, now)).get(person.id)?.insideSince, null, 'nobody is shown as inside for that');
     const { staff, checkedOutAt } = await srv.markLeft(restaurantId, person.id, null, 'u1', now);
     assert.deepEqual([staff.endedOn, checkedOutAt], ['2026-12-21', null]);
     const report = await srv.loadAttendanceReport(restaurantId, settings, { from: '2026-12-21', to: '2026-12-22' }, now);
@@ -299,6 +299,78 @@ describe('staff hours (database)', { skip }, () => {
     assert.equal(out.kind, 'out');
     const row = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id } });
     assert.deepEqual([row.inAt, row.outAt, row.outVia, row.editedAt], [at('2026-12-21', '09:00'), at('2026-12-21', '18:02'), 'qr', null]);
+    await srv.deleteStaff(restaurantId, person.id);
+  });
+
+  const week = (hours: { start: number; end: number } | null) => Array.from({ length: 7 }, () => hours);
+
+  it('a shift planned for thirteen hours is not a forgotten one before it ends', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Uzun Gün', title: null }], at('2026-12-21', '08:00'));
+    const long = await srv.updateStaff(restaurantId, person.id, { hours: week({ start: 600, end: 1380 }) }, at('2026-12-21', '08:01'));
+    await scan(person.id, 'in', at('2026-12-21', '09:55'));
+    const now = at('2026-12-21', '22:30');
+    assert.deepEqual(await srv.loadDoorState(settings, long, now), { kind: 'in', since: at('2026-12-21', '09:55'), ask: false });
+    assert.deepEqual((await srv.loadStaffRecords(settings, now)).get(person.id)?.insideSince, at('2026-12-21', '09:55'));
+    assert.deepEqual((await srv.markLeft(restaurantId, person.id, null, 'u1', now)).checkedOutAt, now);
+    await srv.deleteStaff(restaurantId, person.id);
+  });
+
+  it('left long after the planned end: no time is made up, and taking it back lets them go on', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Geç Kalan', title: null }], at('2026-12-21', '07:00'));
+    await scan(person.id, 'in', at('2026-12-21', '08:00'));
+    const now = at('2026-12-21', '21:00');
+    const known = (await srv.loadStaffRecords(settings, now)).get(person.id);
+    assert.deepEqual([known?.insideSince, known?.forgottenSince], [null, at('2026-12-21', '08:00')], 'the dialog says that the way out is missing');
+    assert.equal((await srv.markLeft(restaurantId, person.id, null, 'u1', now)).checkedOutAt, null);
+    await srv.bringBack(restaurantId, person.id, at('2026-12-21', '21:01'));
+    assert.equal((await scan(person.id, 'out', at('2026-12-21', '21:30'))).kind, 'out');
+    const row = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id } });
+    assert.deepEqual([row.outAt, row.flags], [at('2026-12-21', '21:30'), []]);
+    await srv.deleteStaff(restaurantId, person.id);
+  });
+
+  it('left before midnight by mistake and taken back after it: the night shift goes on', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Gece Vardiyası', title: null }], at('2026-12-21', '10:00'));
+    await srv.updateStaff(restaurantId, person.id, { hours: week({ start: 960, end: 60 }) }, at('2026-12-21', '10:01'));
+    await scan(person.id, 'in', at('2026-12-21', '16:00'));
+    await srv.markLeft(restaurantId, person.id, null, 'u1', at('2026-12-21', '23:50'));
+    await srv.bringBack(restaurantId, person.id, at('2026-12-22', '00:10'));
+    assert.equal((await scan(person.id, 'out', at('2026-12-22', '01:05'))).day, '2026-12-21');
+    // The next morning it was no slip of the finger: the way out stays.
+    await scan(person.id, 'in', at('2026-12-22', '16:00'));
+    await srv.markLeft(restaurantId, person.id, null, 'u1', at('2026-12-22', '23:50'));
+    await srv.bringBack(restaurantId, person.id, at('2026-12-23', '09:00'));
+    const last = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id }, orderBy: { inAt: 'desc' } });
+    assert.deepEqual(last.outAt, at('2026-12-22', '23:50'));
+    await srv.deleteStaff(restaurantId, person.id);
+  });
+
+  it('own hours given right after somebody was entered count for the days entered for them before', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Sonradan Yazılan', title: null, startedOn: '2026-12-21' }], at('2026-12-23', '08:00'));
+    await srv.updateStaff(restaurantId, person.id, { hours: week({ start: 600, end: 1140 }) }, at('2026-12-23', '08:01'));
+    for (const day of ['2026-12-21', '2026-12-22']) {
+      await srv.saveShift(restaurantId, person.id, null, { day, start: 600, end: 1140, note: null }, 'u1', at('2026-12-23', '08:05'));
+    }
+    const { reports } = await srv.loadAttendanceReport(restaurantId, settings, { from: '2026-12-21', to: '2026-12-22' }, at('2026-12-23', '08:06'));
+    const { totals } = reports.find((r) => r.staffId === person.id)!;
+    assert.deepEqual([totals.lateCount, totals.minutes, totals.plannedMinutes], [0, 1080, 1080]);
+    // Changed on a later day, the days before keep what was in force.
+    await srv.updateStaff(restaurantId, person.id, { hours: week({ start: 480, end: 1020 }) }, at('2026-12-28', '08:00'));
+    const later = await srv.loadAttendanceReport(restaurantId, settings, { from: '2026-12-21', to: '2026-12-22' }, at('2026-12-28', '08:01'));
+    assert.equal(later.reports.find((r) => r.staffId === person.id)!.totals.lateCount, 0);
+    await srv.deleteStaff(restaurantId, person.id);
+  });
+
+  it('a time corrected by hand still says so after leaving was taken back', async () => {
+    const [person] = await srv.addStaff(restaurantId, [{ name: 'Suna Ok', title: null }], at('2026-12-21', '08:00'));
+    await scan(person.id, 'in', at('2026-12-21', '09:20'));
+    const { id } = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id } });
+    const corrected = at('2026-12-21', '11:00');
+    await srv.saveShift(restaurantId, person.id, id, { day: '2026-12-21', start: 540, end: null, note: null }, 'u0', corrected);
+    await srv.markLeft(restaurantId, person.id, null, 'u1', at('2026-12-21', '14:00'));
+    await srv.bringBack(restaurantId, person.id, at('2026-12-21', '14:01'));
+    const row = await prisma.staffShift.findFirstOrThrow({ where: { staffId: person.id } });
+    assert.deepEqual([row.inAt, row.outAt, row.outVia, row.editedAt, row.editedBy], [at('2026-12-21', '09:00'), null, null, corrected, 'u0']);
     await srv.deleteStaff(restaurantId, person.id);
   });
 

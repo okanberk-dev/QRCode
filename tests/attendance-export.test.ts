@@ -71,7 +71,7 @@ describe('staff hours download', () => {
     assert.equal(rows[7], '');
     assert.equal(
       rows[8],
-      `"'=Ayşe ""Yıldız""";"Garson";"Toplam";"";"";"";"";"";"460";"20";"0";"2 gün geldi, 1 kez geç kaldı, 1 gün çıkış yok, 1 gün izinli";"Planlanan 1620 dk"`,
+      `"'=Ayşe ""Yıldız""";"Garson";"Toplam";"";"";"";"";"";"460";"20";"0";"2 gün geldi, 1 kez geç kaldı, 1 gün çıkış yok, 1 gün raporlu";"Planlanan 1620 dk"`,
     );
     assert.equal(rows.length, 11, 'two totals and the final line break');
   });
@@ -81,7 +81,7 @@ describe('staff hours download', () => {
     assert.match(rows[0], /^"Name","Job","Date","Day","Planned start"/);
     assert.match(rows[1], /"Monday","09:00","18:00","09:20","18:00","460","20","0","Came in","Stays: /);
     assert.match(rows[2], /"No scan out",""$/);
-    assert.match(rows[8], /"Total".*"came in on 2 days, late 1 time, no scan out on 1 day, off on 1 day","Planned 1620 min"$/);
+    assert.match(rows[8], /"Total".*"came in on 2 days, late 1 time, no scan out on 1 day, sick on 1 day","Planned 1620 min"$/);
     assert.equal(rows.length, lines('tr').length);
   });
 

@@ -49,7 +49,7 @@ test('month suffixes, periods and names', () => {
 function view(late: [string, number, number][], extra: Partial<ReportView> = {}): ReportView {
   return {
     period: 'week', from: '2026-12-21', to: '2026-12-27', previous: '2026-12-20', next: null, today: '2026-12-23', days: [], people: [], checks: [], emptyDays: [],
-    sum: { minutes: 0, plannedMinutes: 0, workedDays: 5, lateCount: 0, lateMinutes: 0, earlyCount: 0, earlyMinutes: 0, absentCount: 0, missingOutCount: 0, leaveCount: 0 },
+    sum: { minutes: 0, plannedMinutes: 0, workedDays: 5, lateCount: 0, lateMinutes: 0, earlyCount: 0, earlyMinutes: 0, absentCount: 0, missingOutCount: 0, leaveCount: 0, sickCount: 0 },
     late: late.map(([name, count, minutes]) => ({ id: name, name, count, minutes })),
     ...extra,
   };
@@ -58,6 +58,11 @@ function view(late: [string, number, number][], extra: Partial<ReportView> = {})
 test('the report sentence for nobody, 1, 2 and many people', () => {
   assert.equal(reportSentence(view([]), 'tr'), 'Bu hafta geç kalan olmadı.');
   assert.equal(reportSentence(view([]), 'en'), 'Nobody was late this week.');
+  // Nobody late because nobody came is no good news.
+  const away = view([]);
+  away.sum = { ...away.sum, absentCount: 4 };
+  assert.equal(reportSentence(away, 'tr'), 'Bu hafta geç kalan olmadı, 4 gün devamsızlık var.');
+  assert.equal(reportSentence(away, 'en'), 'Nobody was late this week, but there were 4 days of absence.');
   assert.equal(reportSentence(view([['Mehmet', 3, 72]]), 'tr'), 'Bu hafta yalnız Mehmet geç kaldı.');
   assert.equal(reportSentence(view([['Mehmet', 3, 72]]), 'en'), 'Only Mehmet was late this week.');
   assert.equal(reportSentence(view([['Mehmet', 3, 72], ['Can', 1, 9]]), 'tr'), 'Bu hafta Mehmet ve Can geç kaldı.');

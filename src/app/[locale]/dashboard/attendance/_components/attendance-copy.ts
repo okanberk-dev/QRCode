@@ -431,6 +431,11 @@ export function reportSentence(view: ReportView, locale: PanelLocale): string {
     if (sum.workedDays === 0 && sum.absentCount === 0) {
       return tr ? `${when} giriş çıkış kaydı yok.` : `No times were recorded ${when}.`;
     }
+    // "Nobody was late" alone would hide a week in which people stayed away.
+    if (sum.absentCount > 0) {
+      const days = `${sum.absentCount} ${sum.absentCount === 1 ? 'day' : 'days'}`;
+      return tr ? `${when} geç kalan olmadı, ${sum.absentCount} gün devamsızlık var.` : `Nobody was late ${when}, but there ${sum.absentCount === 1 ? 'was' : 'were'} ${days} of absence.`;
+    }
     return tr ? `${when} geç kalan olmadı.` : `Nobody was late ${when}.`;
   }
   const [first, second] = late;

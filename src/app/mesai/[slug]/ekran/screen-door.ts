@@ -4,7 +4,7 @@
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import { clockAt, shortStaffName } from '@/lib/attendance';
-import { loadDoorState, type StaffView } from '@/lib/attendance-server';
+import { loadDoorState, type AttendanceSettingsView, type StaffView } from '@/lib/attendance-server';
 import { PHONE_COOKIE_MAX_AGE, isDoorKey, sameSecret, screenCookieName, screenCookiePath } from '@/lib/attendance-door';
 import { refuse } from '../../_lib/door';
 import { findByNumber } from '../../_lib/find-by-number';
@@ -52,8 +52,8 @@ export async function findStaffAtScreen(restaurantId: string, code: string): Pro
 }
 
 /** Other people can see the tablet: a short name, and nothing about past hours. */
-export async function whoAtScreen(staff: StaffView) {
-  const state = await loadDoorState(staff.id);
+export async function whoAtScreen(settings: AttendanceSettingsView, staff: StaffView) {
+  const state = await loadDoorState(settings, staff);
   return {
     name: shortStaffName(staff.name),
     state: state.kind === 'in' ? { kind: 'in' as const, since: clockAt(state.since), ask: state.ask } : { kind: 'out' as const },

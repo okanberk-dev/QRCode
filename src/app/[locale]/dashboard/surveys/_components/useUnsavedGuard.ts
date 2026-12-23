@@ -17,6 +17,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { announceBlockedLeave } from '@/components/panel/leave-blocked';
 import { useConfirmDialog } from '@/components/ui';
 
 type GuardLocale = 'tr' | 'en';
@@ -93,6 +94,7 @@ export function useUnsavedGuard(dirty: boolean, locale: GuardLocale): UnsavedGua
 
       event.preventDefault();
       event.stopPropagation();
+      announceBlockedLeave();
       askRef.current(`${url.pathname}${url.search}${url.hash}`);
     };
 

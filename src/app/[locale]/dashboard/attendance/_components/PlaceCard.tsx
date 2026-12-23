@@ -177,7 +177,7 @@ function PlaceCode({ locale, url, onCancel }: { locale: PanelLocale; url: string
   const t = setupCopy(locale);
   const shape = useQrShape(url);
   return (
-    <div className="flex flex-wrap items-center gap-5 rounded-[18px] bg-pn-canvas p-4">
+    <div data-place-code="" className="flex flex-wrap items-center gap-5 rounded-[18px] bg-pn-canvas p-4">
       <div className="flex h-[176px] w-[176px] items-center justify-center rounded-[14px] bg-white p-3">
         {shape ? <QrImage shape={shape} size="152px" label={t.place.codeLabel} /> : <Loader2 size={18} className="animate-spin text-[#9A9A9A]" aria-label={t.loading} />}
       </div>

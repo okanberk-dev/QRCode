@@ -188,6 +188,14 @@ describe('times without scans', () => {
     assert.equal(r.totals.plannedMinutes, 540 + 540 + 360);
   });
 
+  test('leaving early is not held against anyone either on such a day', () => {
+    const [r] = report({
+      pauses: [{ from: stopped, to: started }],
+      shifts: [shift('a', '2026-12-24', at('2026-12-24', '10:05'), at('2026-12-24', '15:00'))],
+    });
+    assert.deepEqual([r.days[3].early, r.totals.earlyCount, r.totals.minutes], [0, 0, 295]);
+  });
+
   test('a pause that still runs excuses what has begun, not what is ahead', () => {
     const now = at('2026-12-22', '09:30');
     const [r] = report({ pauses: [{ from: stopped, to: null }], now });

@@ -189,6 +189,12 @@ export function planOn(day: string, hours: DayHours, timeZone: string): Plan {
   return planFrom(zonedDayStart(day, timeZone).getTime(), hours);
 }
 
+/** When the planned hours of a day are over; null = not a working day. */
+export function planEndOn(day: string, person: HoursSource | null, business: BusinessHours, timeZone: string = resolveDisplayTimeZone()): Date | null {
+  const hours = hoursOn(day, person, business);
+  return hours ? planOn(day, hours, timeZone).end : null;
+}
+
 /** The last stay that was scanned out. */
 export interface LastStay {
   day: string;
@@ -458,7 +464,10 @@ export interface StaffTotals {
   earlyMinutes: number;
   absentCount: number;
   missingOutCount: number;
+  /** Days off and sick days together. */
   leaveCount: number;
+  /** The sick days among them: payroll treats those differently. */
+  sickCount: number;
 }
 
 export interface StaffReport<S extends ReportShift = ReportShift> {
@@ -536,10 +545,10 @@ function dayCell<S extends ReportShift>(
     if (shift.outAt) cell.minutes += wholeMinutes(shift.inAt, shift.outAt);
     else if (shift === last && inside) cell.minutes += wholeMinutes(shift.inAt, now);
   }
-  // Somebody who came in on a day off cannot be late for it.
-  if (plan && !leave) {
+  // Somebody who came in on a day off cannot be late for it, and nobody for hours the door missed.
+  if (plan && !leave && expected) {
     const late = wholeMinutes(plan.start, cell.firstIn);
-    if (late > graceMinutes && expected) cell.late = late;
+    if (late > graceMinutes) cell.late = late;
     if (cell.lastOut && now >= plan.end) {
       const early = wholeMinutes(cell.lastOut, plan.end);
       if (early > graceMinutes) cell.early = early;
@@ -602,6 +611,7 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       absentCount: 0,
       missingOutCount: 0,
       leaveCount: 0,
+      sickCount: 0,
     };
     for (const cell of cells) {
       totals.minutes += cell.minutes;
@@ -619,7 +629,10 @@ export function buildReport<S extends ReportShift>(input: ReportInput<S>): Staff
       if (cell.state === 'missing_out') totals.missingOutCount += 1;
       // A day off counts where there was work to be off from: a closed Sunday
       // in the middle of a holiday is not a used day.
-      if (cell.state === 'leave' && cell.plan) totals.leaveCount += 1;
+      if (cell.state === 'leave' && cell.plan) {
+        totals.leaveCount += 1;
+        if (cell.leave === 'sick') totals.sickCount += 1;
+      }
     }
     return { staffId: person.id, days: cells, totals };
   });
@@ -640,9 +653,11 @@ export type DoorState =
   /** `ask`: open for so long that it may be a forgotten check-out. */
   | { kind: 'in'; since: Date; ask: boolean };
 
-export function doorState(open: Pick<ReportShift, 'inAt' | 'outAt' | 'flags'> | null, now: Date): DoorState {
+/** `planEnd`: a stay is not too long before the hours planned for that day are over (see planEndOn). */
+export function doorState(open: Pick<ReportShift, 'inAt' | 'outAt' | 'flags'> | null, now: Date, planEnd: Date | null = null): DoorState {
   if (!open || open.outAt || isForgotten(open, now)) return { kind: 'out' };
-  return { kind: 'in', since: open.inAt, ask: now.getTime() - open.inAt.getTime() >= OPEN_NORMAL_MS };
+  const long = now.getTime() - open.inAt.getTime() >= OPEN_NORMAL_MS;
+  return { kind: 'in', since: open.inAt, ask: long && (planEnd === null || now >= planEnd) };
 }
 
 /**

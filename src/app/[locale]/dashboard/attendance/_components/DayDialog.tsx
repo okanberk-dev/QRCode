@@ -5,7 +5,7 @@
 // time never collides with a record that is about to go.
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Modal, PulseSelect } from '@/components/ui';
 import { ATTENDANCE_LIMITS, clockText, type LeaveKind } from '@/lib/attendance';
 import { shiftDayKey } from '@/lib/period-window';
@@ -14,7 +14,7 @@ import { AttendanceRequestError, attendanceErrorText, attendanceRequest, serverA
 import { ClockField } from './ClockField';
 import { COPY, dayLongText, dayNotes, howText } from './attendance-copy';
 import { draftOf, endMinutes, isChanged, startMinutes, stayProblem, type StayDraft } from './day-edit';
-import { Choices } from './setup-kit';
+import { BusyButton, Choices } from './setup-kit';
 
 interface Props {
   locale: PanelLocale;
@@ -157,16 +157,9 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
           <button type="button" className="bz-btn max-sm:flex-1 max-sm:justify-center" onClick={onClose} disabled={saving}>
             {t.cancel}
           </button>
-          <button
-            type="button"
-            className="bz-btn-primary max-sm:flex-1 max-sm:justify-center"
-            onClick={() => void save()}
-            disabled={!changed || saving}
-            aria-busy={saving || undefined}
-          >
-            {saving && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+          <BusyButton className="bz-btn-primary max-sm:flex-1 max-sm:justify-center" onClick={() => void save()} disabled={!changed} busy={saving} spinner={15}>
             {t.save}
-          </button>
+          </BusyButton>
         </>
       }
     >
@@ -205,7 +198,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
                 <span aria-hidden="true" className="shrink-0">
                   {t.leaveUntil}
                 </span>
-                <PulseSelect value={until} onChange={setUntil} options={lastDays} ariaLabel={t.leaveUntil} className="min-w-0 flex-1 sm:w-[190px]" />
+                <PulseSelect value={until} onChange={setUntil} options={lastDays} disabled={saving} ariaLabel={t.leaveUntil} className="min-w-0 flex-1 sm:w-[190px]" />
               </div>
             )}
           </div>

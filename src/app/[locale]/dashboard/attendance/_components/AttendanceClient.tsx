@@ -4,7 +4,7 @@
 // that matters most and the dialogs opened from more than one place. The data
 // comes from the server; after a save the page is asked for again, so nothing
 // here keeps its own copy of a record.
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Clock } from 'lucide-react';
@@ -57,6 +57,13 @@ function findDay(data: AttendancePageData, open: OpenDay): FoundDay | null {
   return person && day ? { name: person.name, archived: person.archived, record: day } : null;
 }
 
+/**
+ * Changed working hours that are not saved yet, by business. Kept outside the
+ * page: whoever leaves with the browser's back button or the search is not
+ * asked, and finds them again. Only "leave without saving" drops them.
+ */
+const DRAFTS = new Map<string, HoursDraft>();
+
 export default function AttendanceClient({ locale, restaurants, activeId, allowed, data }: Props) {
   const t = COPY[locale];
   const router = useRouter();
@@ -105,16 +112,13 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
   }, [outdated, reloading, openDay, data]);
 
   const [confirm, ask] = useConfirmDialog();
-  // Changed working hours that are not saved yet, by business. They are there
-  // again when the settings are opened again; only leaving the page loses them.
-  const drafts = useRef(new Map<string, HoursDraft>());
-  const [unsaved, setUnsaved] = useState(false);
+  const [unsaved, setUnsaved] = useState(() => DRAFTS.size > 0);
   const businessId = data?.restaurantId ?? '';
   const keepDraft = useCallback(
     (draft: HoursDraft | null) => {
-      if (draft) drafts.current.set(businessId, draft);
-      else drafts.current.delete(businessId);
-      setUnsaved(drafts.current.size > 0);
+      if (draft) DRAFTS.set(businessId, draft);
+      else DRAFTS.delete(businessId);
+      setUnsaved(DRAFTS.size > 0);
     },
     [businessId],
   );
@@ -123,7 +127,16 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
     onBlocked: (href) => {
       // Another week of the report is still this page.
       if (href.split(/[?#]/)[0] === window.location.pathname) return router.push(href, { scroll: false });
-      ask({ title: t.leaveTitle, body: t.leaveBody, confirmLabel: t.leaveDo, cancelLabel: t.keep, onConfirm: () => router.push(href) });
+      ask({
+        title: t.leaveTitle,
+        body: t.leaveBody,
+        confirmLabel: t.leaveDo,
+        cancelLabel: t.keep,
+        onConfirm: () => {
+          DRAFTS.clear();
+          router.push(href);
+        },
+      });
     },
   });
 
@@ -219,7 +232,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
       <Notice text={t.businessPaused(data.restaurantName)} action={t.businessStatus} href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=status`} />
     ) : settings && !settings.isActive ? (
       <Notice text={t.paused} action={t.restart} busy={restarting} onAction={() => void restart()} />
-    ) : unsaved && drafts.current.has(data.restaurantId) && tab !== 'settings' ? (
+    ) : unsaved && DRAFTS.has(data.restaurantId) && tab !== 'settings' ? (
       <Notice text={t.unsavedHours} action={t.openSettings} onAction={() => goTo('settings')} />
     ) : settings && settings.geoCheck && !settings.place && settings.doorMode === 'print' && tab === 'today' ? (
       <Notice text={t.noPlace} action={t.savePlace} onAction={() => goTo('settings', '#konum')} />
@@ -269,7 +282,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
           )}
           {data.tab === 'staff' && <StaffTab key={data.restaurantId} locale={locale} data={data} />}
           {data.tab === 'settings' && (
-            <SettingsTab key={data.restaurantId} locale={locale} data={data} draft={drafts.current.get(data.restaurantId) ?? null} onDraft={keepDraft} />
+            <SettingsTab key={data.restaurantId} locale={locale} data={data} draft={DRAFTS.get(data.restaurantId) ?? null} onDraft={keepDraft} />
           )}
         </>
       )}

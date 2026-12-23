@@ -100,7 +100,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
   if (!settings) return base;
   if (query.tab === 'settings') return { ...base, noticeGaps: staffNoticeGaps(await loadStaffNoticeInfo(restaurantId)) };
   if (query.tab === 'staff') {
-    const [staff, records] = await Promise.all([loadStaff(restaurantId), loadStaffRecords(restaurantId, now)]);
+    const [staff, records] = await Promise.all([loadStaff(restaurantId), loadStaffRecords(settings, now)]);
     return { ...base, staff: staff.map((person) => toPanelStaff(person, records.get(person.id))) };
   }
   if (query.tab === 'today') {
