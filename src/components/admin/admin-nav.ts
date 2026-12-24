@@ -24,8 +24,8 @@ import {
 import type { AdminAction, AdminResource } from '@/lib/rbac-constants';
 
 /**
- * Single source of truth for the admin panel navigation. The Pano top bar,
- * the mobile drawer (AdminPanoChrome) and the Cmd+K palette all read this list — they used to
+ * Single source of truth for the admin panel navigation. The side menu,
+ * the phone menu (AdminPanoChrome) and the Cmd+K palette all read this list — they used to
  * keep three hand-synced copies, which drifted (the bottom bar had no entry
  * for `staff`, the palette and the bottom bar were Turkish-only).
  *
@@ -77,7 +77,7 @@ export const ADMIN_NAV: readonly AdminNavEntry[] = [
     type: 'item',
     href: '/admin/dashboard',
     icon: LayoutDashboard,
-    label: { tr: 'Dashboard', en: 'Dashboard' },
+    label: { tr: 'Panel', en: 'Dashboard' },
     // Platform-wide figures (MRR, plans, every business). A manager is
     // scoped to one business, so it is not offered there; staff needs the
     // analytics grant, like the BI API.

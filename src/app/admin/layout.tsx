@@ -160,10 +160,10 @@ export default async function AdminLayout({
   return (
     <RootHtml lang={adminLocale}>
       <AdminTranslationProvider initialLocale={adminLocale}>
-        {/* Pano shell (docs/design/DASHBOARD_DESIGN.md): icon rail on the
-            left, pill tabs on top, canvas background. From lg up the page
-            scrolls in its own column under the tabs — vertical only,
-            horizontal clipped, stable gutter (CLAUDE.md §42.5.1). */}
+        {/* Pano shell (docs/design/DASHBOARD_DESIGN.md): the menu on the left,
+            the page on the canvas beside it. From lg up the page scrolls in
+            its own column, vertical only, horizontal clipped, stable gutter
+            (CLAUDE.md §42.5.1). */}
         <div className="bz-panel relative flex min-h-[100dvh] flex-col bg-pn-canvas lg:h-screen lg:overflow-hidden">
           {impersonationActive && <ImpersonationBanner />}
           {showSidebar && (

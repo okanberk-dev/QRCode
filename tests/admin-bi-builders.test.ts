@@ -16,15 +16,15 @@ import {
 } from '../src/lib/admin-bi';
 import type { AdminPlanRow } from '../src/lib/subscription-plans';
 
-function tier(id: string, name: string, priceUsd: number): AdminPlanRow {
+function tier(id: string, name: string, priceTry: number): AdminPlanRow {
   return {
     id,
     nameTr: name,
     nameEn: name,
     descriptionTr: '',
     descriptionEn: '',
-    priceTry: 0,
-    priceUsd,
+    priceTry,
+    priceUsd: null,
     priceYearlyTry: null,
     priceYearlyUsd: null,
     period: 'month',
@@ -56,7 +56,7 @@ function sub(userId: string, extra: Partial<RevenueSubscription> = {}): RevenueS
     plan: 'monthly',
     status: 'active',
     amount: null,
-    currency: 'USD',
+    currency: 'TRY',
     billingCycle: 'monthly',
     subscriptionPlanId: null,
     ...extra,

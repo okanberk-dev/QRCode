@@ -24,7 +24,7 @@ import AdminOperationalSignals, {
 import {
   REVENUE_SUBSCRIPTION_SELECT,
   buildPlanDistribution,
-  formatUsd,
+  formatTry,
   summarizeRevenue,
 } from '@/lib/admin-bi';
 import { toAdminRow } from '@/lib/subscription-plans';
@@ -225,10 +225,10 @@ export default async function AdminDashboardPage() {
     ? Math.round(trialDaysLeft.reduce((a, b) => a + b, 0) / trialDaysLeft.length)
     : null;
 
-  // MRR (USD) — canonical tier price / admin override per active subscription.
+  // Monthly revenue (TL): what each active subscriber pays, else the plan's price.
   // 30-day comparison is a proxy: subscriptions of owners that already existed
   // 30 days ago (no subscription start history — same assumption as before).
-  const mrr = summarizeRevenue(subscriptions, tiersById).mrrUsd;
+  const mrr = summarizeRevenue(subscriptions, tiersById).mrrTry;
   const ownerCreatedAt = new Map(owners.map((o) => [o.id, o.createdAt]));
   const mrrThirtyDaysAgo = summarizeRevenue(
     subscriptions.filter((s) => {
@@ -236,7 +236,7 @@ export default async function AdminDashboardPage() {
       return created ? created < thirtyDaysAgo : false;
     }),
     tiersById,
-  ).mrrUsd;
+  ).mrrTry;
   const mrrDeltaPct = mrrThirtyDaysAgo > 0
     ? Math.round(((mrr - mrrThirtyDaysAgo) / mrrThirtyDaysAgo) * 1000) / 10
     : 0;
@@ -248,7 +248,7 @@ export default async function AdminDashboardPage() {
     mrr === 0 && mrrThirtyDaysAgo === 0
       ? 'Henüz ödeyen yok'
       : mrrThirtyDaysAgo === 0
-        ? `+${formatUsd(mrr)}`
+        ? `+${formatTry(mrr)}`
         : `${mrrDeltaPct >= 0 ? '+' : ''}${mrrDeltaPct}%`;
   const mrrDeltaSuffix =
     mrr === 0 && mrrThirtyDaysAgo === 0
@@ -369,7 +369,7 @@ export default async function AdminDashboardPage() {
         />
         <StatCard
           label="Aylık gelir (tahmini)"
-          value={formatUsd(mrr)}
+          value={formatTry(mrr)}
           delta={mrrDelta}
           deltaKind={mrrDeltaKind}
           deltaSuffix={mrrDeltaSuffix}

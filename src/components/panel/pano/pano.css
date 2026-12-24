@@ -990,7 +990,10 @@
   .pn-side[data-collapsed="true"] :is(.pn-side-label, .pn-side-new, .pn-side-open-only) { display: none; }
   .pn-side[data-collapsed="true"] .pn-side-folded-only { display: revert; }
   .pn-side[data-collapsed="true"] .pn-side-folded-only.pn-side-list { display: flex; }
-  .pn-side[data-collapsed="true"] .pn-side-heading { height: 1px; margin: 0 10px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
+  /* The heading is only a line here, but its text still made the section as
+     wide as the word and pushed the buttons off centre. */
+  .pn-side[data-collapsed="true"] .pn-side-section { width: 48px; }
+  .pn-side[data-collapsed="true"] .pn-side-heading { height: 1px; margin: 0 4px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
   .pn-side[data-collapsed="true"] .pn-side-scroll { margin-right: 0; padding-right: 0; align-items: center; }
   .pn-side[data-collapsed="true"] .pn-side-item { width: 48px; padding: 7px; justify-content: center; }
   .pn-side[data-collapsed="true"] .pn-side-foot--user { flex-direction: column; gap: 6px; }
@@ -1003,7 +1006,8 @@
     .pn-side[data-collapsed="auto"] :is(.pn-side-label, .pn-side-new, .pn-side-open-only) { display: none; }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only { display: revert; }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only.pn-side-list { display: flex; }
-    .pn-side[data-collapsed="auto"] .pn-side-heading { height: 1px; margin: 0 10px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
+    .pn-side[data-collapsed="auto"] .pn-side-section { width: 48px; }
+    .pn-side[data-collapsed="auto"] .pn-side-heading { height: 1px; margin: 0 4px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
     .pn-side[data-collapsed="auto"] .pn-side-scroll { margin-right: 0; padding-right: 0; align-items: center; }
     .pn-side[data-collapsed="auto"] .pn-side-item { width: 48px; padding: 7px; justify-content: center; }
     .pn-side[data-collapsed="auto"] .pn-side-foot--user { flex-direction: column; gap: 6px; }

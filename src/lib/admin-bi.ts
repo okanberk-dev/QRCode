@@ -10,7 +10,7 @@
 // (subscriptionPlanId + billingCycle + admin `amount` override) →
 // `resolveBillingAmount`. `User.plan` tier değil, lifecycle kovası
 // (trial | monthly | yearly | enterprise | free) — tier adıyla eşleştirme
-// yapılmaz. Fiyatlandırma USD-only (§38.225).
+// yapılmaz. Gelir TL'dir: kart yalnız TL çeker (§15.2).
 //
 // /admin/dashboard + /admin/plans + BI section aynı helper'ları kullanır,
 // üç yüzey aynı MRR / plan dağılımını gösterir.
@@ -75,36 +75,37 @@ export function isPaidSubscription(sub: Pick<RevenueSubscription, 'plan' | 'stat
 }
 
 /**
- * Monthly recurring USD of one subscription (§15.2 precedence):
- *   1. Admin `amount` override (USD only — per billing cycle, yearly ÷ 12)
- *   2. Tier-derived canonical price via `resolveBillingAmount`
- *   3. Otherwise unpriced (`null`) — e.g. a legacy TRY override with no tier.
+ * Monthly recurring lira of one subscription (§15.2 precedence):
+ *   1. What the owner really pays for the period (`amount` in TRY: extra
+ *      businesses and older add-on modules included; a year ÷ 12)
+ *   2. The plan's list price via `resolveBillingAmount`
+ *   3. Otherwise unpriced (`null`): e.g. an old dollar invoice without a plan.
  */
-export function subscriptionMonthlyUsd(
+export function subscriptionMonthlyTry(
   sub: RevenueSubscription,
   tier: AdminPlanRow | null,
 ): number | null {
   const cycle = normalizeCycle(sub.billingCycle);
   const override = sub.amount == null ? null : Number(sub.amount.toString());
   const currency = (sub.currency || '').toUpperCase();
-  if (override != null && Number.isFinite(override) && override > 0 && currency === 'USD') {
+  if (override != null && Number.isFinite(override) && override > 0 && currency === 'TRY') {
     const effectiveCycle = cycle ?? (tier?.period === 'year' ? 'yearly' : 'monthly');
     return effectiveCycle === 'yearly' ? override / 12 : override;
   }
-  // A contact-sales plan (Franchise) has no list price: unpriced unless the admin set a USD amount.
+  // A contact-sales plan (Franchise) has no list price: unpriced unless the invoice has a lira amount.
   if (tier && !tier.contactSales) {
-    const resolved = resolveBillingAmount(tier, cycle, 'USD');
+    const resolved = resolveBillingAmount(tier, cycle, 'TRY');
     return resolved.amountMonthly;
   }
   return null;
 }
 
 export interface RevenueSummary {
-  /** Monthly recurring revenue in USD (major unit, 2-decimal rounded). */
-  mrrUsd: number;
+  /** Monthly recurring revenue in lira (2-decimal rounded). */
+  mrrTry: number;
   /** Subscriptions with status `active` on a paid bucket. */
   activeSubscriptions: number;
-  /** Active paid subscriptions without a USD price (no tier + non-USD override). */
+  /** Active paid subscriptions without a lira price (no plan and no TRY amount). */
   unpricedSubscriptions: number;
   /** Paid subscriptions (active + past_due) per SubscriptionPlan id. */
   usageByPlanId: Record<string, number>;
@@ -131,12 +132,12 @@ export function summarizeRevenue(
     }
     if ((sub.status || 'active').toLowerCase() !== 'active') continue;
     activeSubscriptions += 1;
-    const monthly = subscriptionMonthlyUsd(sub, tier);
+    const monthly = subscriptionMonthlyTry(sub, tier);
     if (monthly == null) unpricedSubscriptions += 1;
     else mrr += monthly;
   }
   return {
-    mrrUsd: Math.round(mrr * 100) / 100,
+    mrrTry: Math.round(mrr * 100) / 100,
     activeSubscriptions,
     unpricedSubscriptions,
     usageByPlanId,
@@ -235,15 +236,9 @@ export function buildPlanDistribution({
   return { buckets: [...buckets, ...extras.filter((b) => b.count > 0)], counts };
 }
 
-/** "$1,234" / "$12.50" — admin money display (USD-only, §38.225). */
-export function formatUsd(value: number): string {
-  const whole = Math.abs(value - Math.round(value)) < 0.005;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(value);
+/** "1.234 TL": admin money display, whole liras (the figure is an estimate). */
+export function formatTry(value: number): string {
+  return `${Math.round(value).toLocaleString('tr-TR')} TL`;
 }
 
 // ─── MRR trend ────────────────────────────────────────────────────────
@@ -251,7 +246,7 @@ export function formatUsd(value: number): string {
 export interface MrrPoint {
   /** ISO YYYY-MM (e.g. 2026-04). */
   month: string;
-  /** Total MRR for this month (USD major unit). */
+  /** Total monthly revenue in lira. */
   total: number;
   /**
    * Per-tier breakdown keyed by lower-cased tier name (`starter`, `growth`,
@@ -312,7 +307,7 @@ export function buildMrrTrend(input: {
     const owner = ownersById.get(sub.userId);
     if (!owner) continue;
     const tier = sub.subscriptionPlanId ? tiersById.get(sub.subscriptionPlanId) ?? null : null;
-    const monthly = subscriptionMonthlyUsd(sub, tier);
+    const monthly = subscriptionMonthlyTry(sub, tier);
     if (monthly == null) continue;
     const key = tier ? (tier.nameTr || tier.nameEn).toLowerCase() : 'other';
     priced.push({ owner, key, monthly });
@@ -680,10 +675,10 @@ export function buildBiCsv(
 ): string {
   const lines: string[] = [];
 
-  // Section 1: MRR trend (USD, per-tier columns from the snapshot keys)
+  // Section 1: monthly revenue (TL, per-plan columns from the snapshot keys)
   const planKeys = biMrrPlanKeys(snapshot.mrr);
-  lines.push('# AYLIK TEKRARLAYAN GELİR (USD)');
-  lines.push(['Ay', 'Toplam (USD)', ...planKeys.map(biMrrPlanLabel)].map(csvCell).join(','));
+  lines.push('# AYLIK TEKRARLAYAN GELİR (TL)');
+  lines.push(['Ay', 'Toplam (TL)', ...planKeys.map(biMrrPlanLabel)].map(csvCell).join(','));
   for (const p of snapshot.mrr) {
     lines.push([
       p.month,

@@ -137,12 +137,11 @@ Sayfa başlığı başka boyda yazılmaz; kendi h1'ini çizen sayfa
 │ ◆ buaze    🔔 │  Yorumlar                     [Dışa aktar] [● Ana iş] │
 │ [K] Moda    ⌄ │  Bugün 4 puan geldi.                                  │
 │ ⌕ Ara     ⌘K │  ┌──────────────┐┌──────────────┐                     │
-│ Genel         │  │     kart     ││     kart     │                     │
-│ ▪ Panel       │  └──────────────┘└──────────────┘                     │
-│   Yorumlar  3 │  ┌──────────────────────────────┐                     │
-│   QR kodları  │  │             kart             │                     │
-│   Analitik    │  └──────────────────────────────┘                     │
-│ Yönetim …     │                                                       │
+│ ▪ Panel       │  │     kart     ││     kart     │                     │
+│   Yorumlar  3 │  └──────────────┘└──────────────┘                     │
+│   QR kodları  │  ┌──────────────────────────────┐                     │
+│   Analitik    │  │             kart             │                     │
+│ Yönetim …     │  └──────────────────────────────┘                     │
 │ Araçlar …     │                                                       │
 │ (A) Ayşe  ⌄ ⇤│                                                       │
 └───────────────┴─────────────────────────────────────────────────────┘
@@ -150,15 +149,17 @@ Sayfa başlığı başka boyda yazılmaz; kendi h1'ini çizen sayfa
 - **Sol menü** (`PanelRail`): beyaz, 28 px köşeli, tuvalden 10 px içeride
   yüzen panel. Yukarıdan aşağı: logo + bildirim, işletme seçici (owner),
   arama alanı (⌘K / Ctrl K), başlıklı bölümler, altta kullanıcı kartı ve
-  menüyü daraltma. Owner bölümleri: Genel (Panel, Yorumlar, QR kodları,
-  Analitik), Yönetim, Araçlar; admin: `admin-nav.ts`'teki her grup bir bölüm.
+  menüyü daraltma. İlk bölüm günlük sayfalardır ve başlık taşımaz (owner:
+  Panel, Yorumlar, QR kodları, Analitik; admin: Panel, Yorumlar, İşletmeler);
+  sonra owner'da Yönetim ve Araçlar, admin'de `admin-nav.ts`'teki her grup.
   Satır = 34 px ikon kutusu + ad; hover gri, bulunduğunuz sayfa siyah + beyaz
   yazı + lime ikon. "Yorumlar" okunmamış düşük puan sayısını taşır.
   Kullanıcı kartı menüsünü açar: Hesabım, Faturalama, Bildirimler, Yardım,
   Çıkış.
 - **Daraltma** (`panel-menu.ts`): 1440 px'ten genişte açık, altında daraltılmış
   başlar; kişinin seçimi `localStorage` `buaze:panel:sidebar`'da kalır.
-  Daraltılmış menüde ad ipucunda görünür ve **üst satır** (`PanelTopNav`,
+  Daraltılmış menüde ad ipucunda görünür (admin'de her grup tek düğmedir,
+  sayfaları yana açılır) ve **üst satır** (`PanelTopNav`,
   `data-folded-only`) belirir: günlük sayfaların hapları, arama, bildirim.
   Menü açıkken üst satır çizilmez, sayfa yukarıdan başlar.
 - Pencere 950 px'ten kısaysa satırlar sıklaşır; yine sığmazsa liste kendi

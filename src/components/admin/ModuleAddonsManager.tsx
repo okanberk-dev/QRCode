@@ -1,18 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Loader2, Puzzle } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import { APSwitch, AlertBanner } from '@/components/ui';
-import { moduleBody } from '@/lib/module-addon-copy';
 import { isMembershipModule, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
- * Add-on module prices on /admin/plans (CLAUDE.md §5.2, §15.2): per module the
- * monthly TL and USD price and whether it is sold. GET/PUT
- * /api/admin/module-addons (superadmin, audit-logged, revalidates /pricing).
- * An empty or 0 TL price means "not sold". Yearly = 10 months. A package's own
- * modules are never sold to its owners; running subscriptions keep their
- * add-ons and pay the new price from their next payment.
+ * What owners who once bought single modules renew them for (CLAUDE.md §15.2).
+ * Modules are no longer sold one by one; the page shows this only while
+ * somebody still pays for one, folded away. GET/PUT /api/admin/module-addons
+ * (superadmin, audit-logged). An empty price or a closed switch means the
+ * module is not renewed. A year costs ten months.
  */
 
 export interface ModuleAddonAdminRow {
@@ -27,7 +25,7 @@ export interface ModuleAddonAdminRow {
 
 interface Draft {
   key: PlanModuleKey;
-  nameTr: string;
+  name: string;
   priceTry: string;
   priceUsd: string;
   isActive: boolean;
@@ -38,16 +36,18 @@ const MAX_USD = 10_000;
 
 /** Membership modules (staff hours) come with every subscription: no price to set. */
 function toDraft(rows: readonly ModuleAddonAdminRow[]): Draft[] {
-  return rows.filter((r) => !isMembershipModule(r.key)).map((r) => ({
-    key: r.key,
-    nameTr: r.nameTr,
-    priceTry: r.priceTry != null && r.priceTry > 0 ? String(r.priceTry) : '',
-    priceUsd: r.priceUsd != null && r.priceUsd > 0 ? String(r.priceUsd) : '',
-    isActive: r.isActive,
-  }));
+  return rows
+    .filter((r) => !isMembershipModule(r.key))
+    .map((r) => ({
+      key: r.key,
+      name: r.nameTr,
+      priceTry: r.priceTry ? String(r.priceTry) : '',
+      priceUsd: r.priceUsd ? String(r.priceUsd) : '',
+      isActive: r.isActive,
+    }));
 }
 
-/** '' → null; a whole number in range → it; anything else → undefined (invalid). */
+/** '' → null; a whole number in range → it; anything else → undefined (cannot be saved). */
 function parsePrice(value: string, max: number): number | null | undefined {
   const v = value.trim();
   if (v === '') return null;
@@ -56,35 +56,31 @@ function parsePrice(value: string, max: number): number | null | undefined {
   return n <= max ? n : undefined;
 }
 
-function sameDraft(a: Draft[], b: Draft[]): boolean {
-  return a.length === b.length && a.every((d, i) => {
-    const o = b[i];
-    return d.key === o.key && d.priceTry.trim() === o.priceTry.trim() && d.priceUsd.trim() === o.priceUsd.trim() && d.isActive === o.isActive;
-  });
-}
-
-export default function ModuleAddonsManager({ initialAddons }: { initialAddons: ModuleAddonAdminRow[] }) {
+export default function ModuleAddonsManager({
+  initialAddons,
+  inUse,
+}: {
+  initialAddons: ModuleAddonAdminRow[];
+  /** Subscribers who still pay for a single module. */
+  inUse: number;
+}) {
   const [saved, setSaved] = useState<Draft[]>(() => toDraft(initialAddons));
-  const [draft, setDraft] = useState<Draft[]>(() => toDraft(initialAddons));
+  const [draft, setDraft] = useState<Draft[]>(saved);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ kind: 'success' | 'danger'; message: string } | null>(null);
 
-  const dirty = !sameDraft(draft, saved);
-  const errors = useMemo(
-    () =>
-      draft.map((d) => ({
-        priceTry: parsePrice(d.priceTry, MAX_TRY) === undefined,
-        priceUsd: parsePrice(d.priceUsd, MAX_USD) === undefined,
-      })),
-    [draft],
-  );
-  const invalid = errors.some((e) => e.priceTry || e.priceUsd);
+  if (inUse === 0) return null;
 
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const wrong = draft.find((d) => parsePrice(d.priceTry, MAX_TRY) === undefined || parsePrice(d.priceUsd, MAX_USD) === undefined);
   const update = (key: PlanModuleKey, patch: Partial<Draft>) =>
     setDraft((prev) => prev.map((d) => (d.key === key ? { ...d, ...patch } : d)));
 
   const save = async () => {
-    if (invalid || saving) return;
+    if (wrong) {
+      setNotice({ kind: 'danger', message: `${wrong.name} için tam sayı yazın.` });
+      return;
+    }
     setSaving(true);
     setNotice(null);
     try {
@@ -101,138 +97,94 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
         }),
       });
       if (!res.ok) throw new Error(`save ${res.status}`);
-      const json = (await res.json()) as { addons?: ModuleAddonAdminRow[] };
-      const next = toDraft(json.addons ?? []);
+      const next = toDraft(((await res.json()) as { addons?: ModuleAddonAdminRow[] }).addons ?? []);
       setSaved(next);
       setDraft(next);
-      setNotice({
-        kind: 'success',
-        message: 'Modül fiyatları kaydedildi. Yeni fiyat, bu modülleri kullanan sahiplerin bir sonraki ödemesinden itibaren geçerlidir.',
-      });
+      setNotice({ kind: 'success', message: 'Kaydedildi. Aboneler bir sonraki ödemelerinde yeni fiyatı öder.' });
     } catch {
-      setNotice({ kind: 'danger', message: 'Modül fiyatları kaydedilemedi. Lütfen tekrar deneyin.' });
+      setNotice({ kind: 'danger', message: 'Kaydedilemedi. Tekrar deneyin.' });
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <section aria-labelledby="module-addons-title" className="bz-card mt-4 p-5 sm:p-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-pn-olive"
-          >
-            <Puzzle size={17} strokeWidth={2} />
-          </span>
-          <div className="min-w-0">
-            <h2 id="module-addons-title" className="pn-card-title">
-              Modül eklentileri
-            </h2>
-            <p className="mt-1 max-w-[720px] text-[13px] leading-[1.55] text-pn-muted">
-              Modüller artık tek başına satılmaz. Bu fiyatlar yalnız daha önce tek tek modül almış sahiplerin üyelik
-              uzatırken ödediği tutardır; yıllık ödemede 10 ayın fiyatı alınır. Fiyatı değiştirirseniz bir sonraki
-              ödemelerinde yeni fiyatı öderler; fiyatı siler ya da modülü kapatırsanız modülü o ödemede kaybederler.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={save}
-          disabled={!dirty || invalid || saving}
-          className="bz-btn-primary inline-flex shrink-0 items-center gap-2 self-start disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {saving ? <Loader2 size={14} className="animate-spin" aria-hidden /> : null}
-          {saving ? 'Kaydediliyor…' : 'Kaydet'}
-        </button>
-      </div>
+    <details className="group bz-card px-5 sm:px-6">
+      <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
+        <h2 className="pn-card-title min-w-0 flex-1">Eski modül fiyatları</h2>
+        <span className="shrink-0 text-[14px] text-pn-muted">{inUse} abone ödüyor</span>
+        <ChevronDown
+          size={18}
+          aria-hidden="true"
+          className="shrink-0 text-pn-muted transition-transform duration-150 group-open:rotate-180"
+        />
+      </summary>
 
-      {notice ? (
-        <div className="mt-4">
-          <AlertBanner kind={notice.kind} onDismiss={() => setNotice(null)}>
-            {notice.message}
-          </AlertBanner>
-        </div>
-      ) : null}
+      <div className="pb-6">
+        <p className="max-w-[68ch] text-[14px] leading-[1.55] text-pn-muted">
+          Modüller artık tek tek satılmıyor. Eskiden almış olanlar bu fiyatla yeniler; yıllıkta 10 ay ödenir. Fiyatı
+          siler ya da yenilemeyi kapatırsanız modül, o abonenin bir sonraki ödemesinde kapanır.
+        </p>
 
-      <ul className="mt-5 space-y-2">
-        {draft.map((d, i) => {
-          const err = errors[i];
-          const tryId = `addon-${d.key}-try`;
-          const usdId = `addon-${d.key}-usd`;
-          const sold = d.isActive && (parsePrice(d.priceTry, MAX_TRY) ?? 0) > 0;
-          return (
-            <li
-              key={d.key}
-              className="pn-row flex-col items-stretch gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_140px_120px_auto] lg:items-center lg:gap-4"
-            >
-              <div className="min-w-0">
-                <p className="text-[14px] font-medium text-pn-ink">{d.nameTr}</p>
-                <p className="mt-0.5 text-[12px] leading-[1.45] text-pn-muted">
-                  {moduleBody(d.key, 'tr')}
-                  {d.key === 'googleReviews' ? ' Google erişimi açılmadan satışa açmayın.' : ''}
-                </p>
-                <p className={`mt-1 text-[12px] ${sold ? 'text-pn-ink' : 'text-pn-muted'}`}>
-                  {sold ? 'Satışta' : 'Satılmıyor'}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-3 lg:contents">
-                <div>
-                  <label htmlFor={tryId} className="mb-1 block text-[12px] text-pn-muted">
-                    Aylık TL
-                  </label>
-                  <input
-                    id={tryId}
-                    inputMode="numeric"
-                    value={d.priceTry}
-                    onChange={(e) => update(d.key, { priceTry: e.target.value })}
-                    placeholder="Satılmıyor"
-                    aria-invalid={err.priceTry || undefined}
-                    aria-describedby={err.priceTry ? `${tryId}-err` : undefined}
-                    className="bz-input w-full tabular-nums"
-                  />
-                  {err.priceTry ? (
-                    <p id={`${tryId}-err`} className="mt-1 text-[12px] text-pn-negative">
-                      0–{MAX_TRY.toLocaleString('tr-TR')} arası tam sayı
-                    </p>
-                  ) : null}
-                </div>
-                <div>
-                  <label htmlFor={usdId} className="mb-1 block text-[12px] text-pn-muted">
-                    Aylık USD
-                  </label>
-                  <input
-                    id={usdId}
-                    inputMode="numeric"
-                    value={d.priceUsd}
-                    onChange={(e) => update(d.key, { priceUsd: e.target.value })}
-                    placeholder="—"
-                    aria-invalid={err.priceUsd || undefined}
-                    aria-describedby={err.priceUsd ? `${usdId}-err` : undefined}
-                    className="bz-input w-full tabular-nums"
-                  />
-                  {err.priceUsd ? (
-                    <p id={`${usdId}-err`} className="mt-1 text-[12px] text-pn-negative">
-                      0–{MAX_USD.toLocaleString('tr-TR')} arası tam sayı
-                    </p>
-                  ) : null}
-                </div>
-              </div>
+        <ul className="pn-list mt-4">
+          {draft.map((d) => (
+            <li key={d.key} className="pn-list-row flex-wrap !gap-x-4 !gap-y-3 !py-4">
+              <span className="min-w-0 flex-1 basis-[220px] text-[15px] text-pn-ink">{d.name}</span>
+              <Price
+                label={`${d.name}, ayda TL`}
+                unit="TL"
+                value={d.priceTry}
+                wrong={parsePrice(d.priceTry, MAX_TRY) === undefined}
+                onChange={(priceTry) => update(d.key, { priceTry })}
+              />
+              <Price
+                label={`${d.name}, ayda dolar`}
+                unit="$"
+                value={d.priceUsd}
+                wrong={parsePrice(d.priceUsd, MAX_USD) === undefined}
+                onChange={(priceUsd) => update(d.key, { priceUsd })}
+              />
               <APSwitch
                 size="sm"
                 checked={d.isActive}
-                onChange={(next) => update(d.key, { isActive: next })}
-                label="Satışta"
-                ariaLabel={`${d.nameTr} satışta`}
+                onChange={(isActive) => update(d.key, { isActive })}
+                label="Yenilenir"
+                ariaLabel={`${d.name} yenilenebilir`}
               />
             </li>
-          );
-        })}
-      </ul>
-      <p className="mt-3 text-[12px] leading-[1.5] text-pn-muted">
-        USD fiyatı İngilizce sayfada bilgi için gösterilir; kartla ödeme her zaman TL fiyattan alınır.
-      </p>
-    </section>
+          ))}
+        </ul>
+
+        {notice && (
+          <div className="mt-4">
+            <AlertBanner kind={notice.kind} onDismiss={() => setNotice(null)}>
+              {notice.message}
+            </AlertBanner>
+          </div>
+        )}
+
+        <button type="button" onClick={save} disabled={!dirty || saving} aria-busy={saving || undefined} className="bz-btn mt-4 inline-flex items-center gap-2">
+          {saving && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+          Fiyatları kaydet
+        </button>
+      </div>
+    </details>
+  );
+}
+
+function Price({ label, unit, value, wrong, onChange }: { label: string; unit: string; value: string; wrong: boolean; onChange: (value: string) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-[14px] text-pn-muted">
+      <span className="sr-only">{label}</span>
+      <input
+        inputMode="numeric"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={wrong || undefined}
+        className="bz-input w-[92px] text-right tabular-nums"
+      />
+      <span aria-hidden="true">{unit}</span>
+    </label>
   );
 }

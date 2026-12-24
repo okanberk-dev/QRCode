@@ -135,15 +135,7 @@ function flattenMrr(rows: MrrPoint[], keys: string[]): MrrFlatRow[] {
   });
 }
 
-function formatUsd(value: number): string {
-  const whole = Math.abs(value - Math.round(value)) < 0.005;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(value);
-}
+const formatTry = (value: number) => `${Math.round(value).toLocaleString('tr-TR')} TL`;
 
 export function AdminBiSection() {
   const [range, setRange] = useState<Range>('90d');
@@ -243,16 +235,16 @@ export function AdminBiSection() {
 
       {snapshot && !loading && (
         <div className="grid gap-2.5 lg:grid-cols-2">
-          {/* 1. MRR TREND — area chart, tier stacked (USD, §15.2 canonical billing) */}
+          {/* 1. Monthly revenue: area per plan, in lira (§15.2) */}
           <div className="bz-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h3 className="pn-card-title text-pn-ink">Aylık tekrarlayan gelir</h3>
               <span className="pn-change pn-change--flat">
-                {formatUsd(snapshot.mrr[snapshot.mrr.length - 1]?.total ?? 0)}
+                {formatTry(snapshot.mrr[snapshot.mrr.length - 1]?.total ?? 0)}
               </span>
             </div>
             <p className="mt-1 text-[13px] text-pn-muted">
-              Son {snapshot.months} ay · tahmini, aktif aboneliklerin paket fiyatlarından (USD)
+              Son {snapshot.months} ay · tahmini, aktif abonelerin ödediği tutardan
             </p>
             {mrrKeys.length === 0 ? (
               <div className="mt-4 flex h-[200px] w-full items-center justify-center rounded-[16px] bg-pn-canvas text-[14px] text-pn-muted">
@@ -274,11 +266,11 @@ export function AdminBiSection() {
                       axisLine={false}
                       tickLine={false}
                       width={40}
-                      tickFormatter={(v) => `$${Number(v ?? 0).toLocaleString('en-US')}`}
+                      tickFormatter={(v) => Number(v ?? 0).toLocaleString('tr-TR')}
                     />
                     <Tooltip
                       cursor={{ fill: 'rgba(198,242,78,0.06)' }}
-                      formatter={(v, name) => [formatUsd(Number(v ?? 0)), mrrPlanLabel(String(name ?? ''))]}
+                      formatter={(v, name) => [formatTry(Number(v ?? 0)), mrrPlanLabel(String(name ?? ''))]}
                     />
                     {mrrKeys.map((key, i) => (
                       <Area

@@ -11,8 +11,8 @@ import {
   buildBiCsv,
   buildPlanDistribution,
   classifyOwnerPlan,
-  formatUsd,
-  subscriptionMonthlyUsd,
+  formatTry,
+  subscriptionMonthlyTry,
   summarizeRevenue,
   type RevenueSubscription,
 } from '../src/lib/admin-bi';
@@ -20,15 +20,15 @@ import type { AdminPlanRow } from '../src/lib/subscription-plans';
 import { calculateNPS, calculateNPSFromCounts } from '../src/lib/analytics-nps';
 import { buildActivationFunnel } from '../src/lib/activation-funnel';
 
-function tier(id: string, name: string, priceUsd: number, extra: Partial<AdminPlanRow> = {}): AdminPlanRow {
+function tier(id: string, name: string, priceTry: number, extra: Partial<AdminPlanRow> = {}): AdminPlanRow {
   return {
     id,
     nameTr: name,
     nameEn: name,
     descriptionTr: '',
     descriptionEn: '',
-    priceTry: 0,
-    priceUsd,
+    priceTry,
+    priceUsd: null,
     priceYearlyTry: null,
     priceYearlyUsd: null,
     period: 'month',
@@ -61,37 +61,38 @@ function sub(userId: string, extra: Partial<RevenueSubscription> = {}): RevenueS
     plan: 'monthly',
     status: 'active',
     amount: null,
-    currency: 'USD',
+    currency: 'TRY',
     billingCycle: null,
     subscriptionPlanId: null,
     ...extra,
   };
 }
 
-const starter = tier('t-starter', 'Starter', 1);
-const growth = tier('t-growth', 'Growth', 40);
-const scale = tier('t-scale', 'Scale', 100, { priceYearlyUsd: 960 });
+const starter = tier('t-starter', 'Starter', 499);
+const growth = tier('t-growth', 'Growth', 600);
+const scale = tier('t-scale', 'Scale', 900, { priceYearlyTry: 9000 });
 const tiersById = new Map([starter, growth, scale].map((t) => [t.id, t]));
 
-test('subscriptionMonthlyUsd: tier price drives MRR (card payment writes plan="monthly")', () => {
-  assert.equal(subscriptionMonthlyUsd(sub('u1', { subscriptionPlanId: 't-growth' }), growth), 40);
+test('subscriptionMonthlyTry: the plan price stands in when no amount was written', () => {
+  assert.equal(subscriptionMonthlyTry(sub('u1', { subscriptionPlanId: 't-growth' }), growth), 600);
 });
 
-test('subscriptionMonthlyUsd: yearly cycle uses the yearly total / 12', () => {
+test('subscriptionMonthlyTry: a year counts as a twelfth a month', () => {
   assert.equal(
-    subscriptionMonthlyUsd(sub('u1', { subscriptionPlanId: 't-scale', billingCycle: 'yearly' }), scale),
-    80,
+    subscriptionMonthlyTry(sub('u1', { subscriptionPlanId: 't-scale', billingCycle: 'yearly' }), scale),
+    750,
   );
 });
 
-test('subscriptionMonthlyUsd: USD admin override wins; yearly override is divided by 12', () => {
-  assert.equal(subscriptionMonthlyUsd(sub('u1', { amount: 25, subscriptionPlanId: 't-growth' }), growth), 25);
-  assert.equal(subscriptionMonthlyUsd(sub('u1', { amount: 120, billingCycle: 'yearly' }), null), 10);
+test('subscriptionMonthlyTry: what the owner pays wins, extra businesses included', () => {
+  assert.equal(subscriptionMonthlyTry(sub('u1', { amount: 1600, subscriptionPlanId: 't-growth' }), growth), 1600);
+  assert.equal(subscriptionMonthlyTry(sub('u1', { amount: 12000, billingCycle: 'yearly' }), null), 1000);
 });
 
-test('subscriptionMonthlyUsd: non-USD override falls back to the tier, or unpriced', () => {
-  assert.equal(subscriptionMonthlyUsd(sub('u1', { amount: 999, currency: 'TRY', subscriptionPlanId: 't-growth' }), growth), 40);
-  assert.equal(subscriptionMonthlyUsd(sub('u1', { amount: 999, currency: 'TRY' }), null), null);
+test('subscriptionMonthlyTry: an old dollar invoice counts at the plan price, or not at all', () => {
+  assert.equal(subscriptionMonthlyTry(sub('u1', { amount: 25, currency: 'USD', subscriptionPlanId: 't-growth' }), growth), 600);
+  assert.equal(subscriptionMonthlyTry(sub('u1', { amount: 25, currency: 'USD' }), null), null);
+  assert.equal(subscriptionMonthlyTry(sub('u1', { subscriptionPlanId: 't-f' }), tier('t-f', 'Franchise', 0, { contactSales: true })), null);
 });
 
 test('summarizeRevenue: MRR only counts active paid subscriptions; usage counts tier holders', () => {
@@ -102,11 +103,11 @@ test('summarizeRevenue: MRR only counts active paid subscriptions; usage counts 
       sub('c', { subscriptionPlanId: 't-growth', status: 'past_due' }),
       sub('d', { subscriptionPlanId: 't-growth', status: 'canceled', plan: 'free' }),
       sub('e', { plan: 'trial' }),
-      sub('f', { amount: 50, currency: 'TRY' }),
+      sub('f', { amount: 50, currency: 'USD' }),
     ],
     tiersById,
   );
-  assert.equal(summary.mrrUsd, 140);
+  assert.equal(summary.mrrTry, 1500);
   assert.equal(summary.activeSubscriptions, 3);
   assert.equal(summary.unpricedSubscriptions, 1);
   assert.deepEqual(summary.usageByPlanId, { 't-growth': 2, 't-scale': 1 });
@@ -158,10 +159,10 @@ test('buildPlanDistribution: tier buckets + lifecycle buckets, never "free" coun
   });
 });
 
-test('formatUsd: whole dollars without decimals, cents with two', () => {
-  assert.equal(formatUsd(0), '$0');
-  assert.equal(formatUsd(1234), '$1,234');
-  assert.equal(formatUsd(12.5), '$12.50');
+test('formatTry: whole liras, Turkish thousands', () => {
+  assert.equal(formatTry(0), '0 TL');
+  assert.equal(formatTry(1234), '1.234 TL');
+  assert.equal(formatTry(12.5), '13 TL');
 });
 
 test('calculateNPSFromCounts matches calculateNPS (single NPS definition)', () => {
@@ -179,7 +180,7 @@ test('calculateNPSFromCounts matches calculateNPS (single NPS definition)', () =
   assert.equal(fromCounts.npsScore, -20);
 });
 
-test('buildBiCsv: USD header, per-tier columns from snapshot keys (untiered last), NPS 5/4/1-3★ + window', () => {
+test('buildBiCsv: TL header, per-tier columns from snapshot keys (untiered last), NPS 5/4/1-3★ + window', () => {
   const csv = buildBiCsv({
     range: '90d',
     months: 2,
@@ -201,10 +202,10 @@ test('buildBiCsv: USD header, per-tier columns from snapshot keys (untiered last
   });
   assert.ok(csv.startsWith('\ufeff'), 'UTF-8 BOM for Excel');
   const lines = csv.slice(1).split('\n');
-  assert.equal(lines[1], '"Ay","Toplam (USD)","Growth","Scale","Diğer"');
+  assert.equal(lines[1], '"Ay","Toplam (TL)","Growth","Scale","Diğer"');
   assert.equal(lines[2], '"2026-09","40","30","0","10"');
   assert.equal(lines[3], '"2026-10","141","40","100","1"');
-  assert.ok(!csv.includes('TRY'), 'no TRY header over USD values');
+  assert.ok(!csv.includes('USD'), 'no dollar header over lira values');
   assert.ok(lines.includes('"Memnun (5★)","Orta (4★)","Memnun değil (1–3★)","Toplam","Memnuniyet farkı","Pencere (gün)"'));
   assert.ok(lines.includes('"3","2","5","10","-20","90"'));
   assert.ok(lines.includes('# KURULUM ADIMLARI (son 90 günde kaydolan işletme sahipleri)'));
@@ -231,6 +232,6 @@ test('buildBiCsv: no paid subscriptions → only month + total columns', () => {
     generatedAt: '2026-10-11T00:00:00.000Z',
   });
   const lines = csv.slice(1).split('\n');
-  assert.equal(lines[1], '"Ay","Toplam (USD)"');
+  assert.equal(lines[1], '"Ay","Toplam (TL)"');
   assert.equal(lines[2], '"2026-10","0"');
 });

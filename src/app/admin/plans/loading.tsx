@@ -1,81 +1,57 @@
-import {
-  SkBox,
-  SkPageHeader,
-  SkPageShell,
-  SkStatGrid,
-} from '@/components/ui/skeletons/PageSkeleton';
+import { SkBox, SkPageHeader, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
 
-/**
- * Admin plans — clones page.tsx (CLAUDE.md §40.10): header, 4 KPI cards,
- * plan distribution + recently paid (1fr / 1.4fr), PlansManager header +
- * tier card grid, payment integration note.
- */
+/** Clones page.tsx (CLAUDE.md §40.10): title, four numbers in one card, the plans, who is on which. */
 export default function Loading() {
   return (
-    <SkPageShell max={1440} space={4}>
+    <SkPageShell max={1440} space={3}>
       <SkPageHeader titleWidth="w-44" />
-      <SkStatGrid count={4} />
 
-      <div className="grid gap-3.5 lg:grid-cols-[1fr_1.4fr]">
-        <div className="bz-card p-5 sm:p-6 space-y-3">
-          <SkBox className="h-3 w-24" />
-          <SkBox className="h-5 w-36" />
-          <div className="space-y-3 pt-1">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="space-y-1.5">
-                <div className="flex justify-between">
-                  <SkBox className="h-3 w-20" />
-                  <SkBox className="h-3 w-6" />
-                </div>
-                <SkBox className="h-1.5 w-full" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="bz-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-pn-line px-5 py-4">
-            <SkBox className="h-3 w-44" />
-            <SkBox className="h-3 w-10" />
-          </div>
+      <div className="bz-card overflow-hidden p-0">
+        <div className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 px-5 py-3">
-              <SkBox className="h-8 w-8 rounded-full" />
-              <div className="flex-1 space-y-1">
-                <SkBox className="h-4 w-40" />
-                <SkBox className="h-3 w-52 max-w-full" />
-              </div>
-              <SkBox className="h-6 w-16" />
+            <div key={i} className="bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-6">
+              <SkBox className="my-1 h-4 w-20" />
+              <SkBox className="mt-2 h-7 w-24 sm:h-8" />
+              <SkBox className="mt-3 h-3 w-28 max-w-full" />
             </div>
           ))}
         </div>
       </div>
 
-      <div className="space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
-            <SkBox className="h-6 w-40" />
-            <SkBox className="h-4 w-72 max-w-full" />
-          </div>
-          <SkBox className="h-9 w-28" />
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3 pt-3">
+          <SkBox className="h-6 w-40" />
+          <SkBox className="h-11 w-32 rounded-full" />
         </div>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-[28px] border border-pn-line bg-white p-6 sm:p-7 space-y-3">
-              <SkBox className="h-4 w-24" />
-              <SkBox className="h-10 w-32" />
-              <SkBox className="h-3 w-full" />
-              <div className="space-y-2 pt-2">
-                <SkBox className="h-3 w-3/4" />
-                <SkBox className="h-3 w-2/3" />
-                <SkBox className="h-3 w-3/4" />
-                <SkBox className="h-3 w-1/2" />
+            <div key={i} className="bz-card p-5 sm:p-6">
+              <SkBox className="h-6 w-28" />
+              <SkBox className="mt-2 h-3 w-20" />
+              <SkBox className="mt-5 h-9 w-32" />
+              <div className="mt-5 space-y-3">
+                {Array.from({ length: 4 }).map((__, j) => (
+                  <SkBox key={j} className="h-4 w-3/4" />
+                ))}
               </div>
+              <SkBox className="mt-6 h-11 w-24 rounded-full" />
             </div>
           ))}
         </div>
       </div>
 
-      <SkBox className="h-16 w-full rounded-[20px]" />
+      <div className="grid gap-3 lg:grid-cols-2">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <div key={i} className="bz-card p-5 sm:p-6">
+            <SkBox className="h-6 w-40" />
+            <div className="mt-5 space-y-5">
+              {Array.from({ length: 4 }).map((__, j) => (
+                <SkBox key={j} className="h-4 w-full" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </SkPageShell>
   );
 }

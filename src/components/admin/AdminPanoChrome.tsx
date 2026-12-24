@@ -6,12 +6,12 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { LogOut, User } from 'lucide-react';
 import Link from '@/components/navigation/IntentLink';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
-import ViewportMount from '@/components/ui/ViewportMount';
 import { SearchTrigger } from '@/components/panel/search/SearchTrigger';
 import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTopNav';
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { lowRatingBadge, useLowRatingCount } from '@/components/notifications/useLowRatingCount';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
+import { ShownWith } from '@/components/panel/pano/panel-menu';
 import type { ReactNode } from 'react';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
 import type { AdminPanelProfile } from '@/lib/admin-profile';
@@ -21,14 +21,14 @@ import { initialOf } from '@/lib/initial';
 
 const NotificationBell = nextDynamic(() => import('@/components/notifications/NotificationBell'), {
   ssr: false,
-  loading: () => <span aria-hidden className="inline-flex h-[46px] w-[46px] shrink-0" />,
+  loading: () => <span aria-hidden className="inline-flex h-10 w-10 shrink-0" />,
 });
 const AdminCommandPalette = nextDynamic(() => import('@/components/admin/AdminCommandPalette'), {
   ssr: false,
   loading: () => null,
 });
 
-/** Top-level tabs promoted out of the "Operasyon" group (daily pages). */
+/** Daily pages: first in the menu, not inside the "Operasyon" group. */
 const PROMOTED = new Set(['/admin/reviews', '/admin/restaurants']);
 const PROFILE_HREF = '/admin/profile';
 
@@ -42,10 +42,12 @@ interface AdminPanoChromeProps {
 }
 
 /**
- * Admin panel chrome in the Pano design (docs/design/DASHBOARD_DESIGN.md §5.1,
- * §7): single pages as pill tabs on top, page groups as named sections in the
- * sidebar, the dock and its menu sheet below 1024px. Navigation comes from `admin-nav.ts` (role + staff grants already
- * applied); the profile page lives in the avatar menu and the rail footer.
+ * Admin panel chrome in the Pano design (docs/design/DASHBOARD_DESIGN.md §5.1),
+ * the same shell as the owner panel: one menu with the daily pages, the page
+ * groups, search and the bell; a top row only while the menu is folded; the
+ * dock and its menu sheet below 1024px. Navigation comes from `admin-nav.ts`
+ * (role + staff grants already applied); profile and sign-out open from the
+ * card at the foot.
  */
 export default function AdminPanoChrome({ announcements = [], profile, role, permissions, children }: AdminPanoChromeProps) {
   const pathname = usePathname();
@@ -116,14 +118,18 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
   };
   const openSearch = () => window.dispatchEvent(new CustomEvent('buaze:admin-search-open'));
 
-  const topEntries = entries.filter((entry) => entry.type === 'link');
-  // Sidebar: every page group with its pages visible (folded, each group is
-  // one button that opens its pages).
-  const railSections: RailSection[] = entries.flatMap((entry) =>
+  const topEntries = entries.flatMap((entry) => (entry.type === 'link' ? [entry] : []));
+  // Every page group with its pages visible (folded, each group is one button
+  // that opens its pages).
+  const groups: RailSection[] = entries.flatMap((entry) =>
     entry.type === 'group'
       ? [{ id: entry.id, label: entry.label, icon: entry.icon, collapse: 'menu' as const, items: entry.children }]
       : [],
   );
+  const daily: RailSection = {
+    id: 'daily',
+    items: topEntries.map(({ href, label, icon, active, badge, badgeLabel }) => ({ href, label, icon, active, badge, badgeLabel })),
+  };
   const profileLabel = isEn ? 'Profile' : 'Profilim';
   const railBrand = (
     <Link href="/admin/dashboard" className="pn-brand" aria-label="Buaze" title="Buaze">
@@ -137,7 +143,25 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
       <span className="pn-brand-word">buaze</span>
     </Link>
   );
-
+  const bell = (align: 'start' | 'end') => (
+    <NotificationBell locale={navLocale} announcements={announcements} panelBase="/admin" notificationsSettingsHref={null} align={align} />
+  );
+  const accountMenu = (
+    <>
+      {profile?.email && <p className="truncate px-3.5 pb-1.5 pt-2.5 text-[13px] text-pn-muted">{profile.email}</p>}
+      <DropdownMenu.Item asChild>
+        <Link href={PROFILE_HREF} className="bz-menu-item">
+          <User size={17} aria-hidden="true" />
+          <span className="flex-1">{profileLabel}</span>
+        </Link>
+      </DropdownMenu.Item>
+      <DropdownMenu.Separator className="bz-menu-divider" />
+      <DropdownMenu.Item className="bz-menu-item danger" onSelect={() => void handleLogout()}>
+        <LogOut size={17} aria-hidden="true" />
+        <span className="flex-1">{t('logout')}</span>
+      </DropdownMenu.Item>
+    </>
+  );
 
   return (
     <>
@@ -145,62 +169,36 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
       <div className="flex min-h-0 flex-1">
       <PanelRail
         brand={railBrand}
-        sections={railSections}
-        ariaLabel={isEn ? 'Admin sections' : 'Yönetim bölümleri'}
-        user={{
-          name: displayName,
-          sub: roleLabel,
-          initial: displayName.charAt(0).toLocaleUpperCase(isEn ? 'en-US' : 'tr-TR'),
-          href: PROFILE_HREF,
-          label: profileLabel,
-        }}
+        brandAction={
+          <ShownWith menu="open" fallback={<span aria-hidden className="inline-flex h-10 w-10" />}>
+            {bell('start')}
+          </ShownWith>
+        }
+        search={<SearchTrigger locale={navLocale} variant="menu" onOpen={openSearch} />}
+        sections={[daily, ...groups]}
+        ariaLabel={isEn ? 'Side menu' : 'Yan menü'}
+        user={{ name: displayName, sub: roleLabel, initial, href: PROFILE_HREF, label: profileLabel, menu: accountMenu }}
         labels={{ fold: isEn ? 'Collapse menu' : 'Menüyü daralt', unfold: isEn ? 'Expand menu' : 'Menüyü genişlet' }}
       />
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
       <PanelTopNav
         entries={topEntries}
+        foldedOnly
         ariaLabel={isEn ? 'Admin menu' : 'Yönetim menüsü'}
         moreLabel={isEn ? 'More' : 'Diğer'}
         actions={
           <>
-            <SearchTrigger locale={navLocale} variant="pill" onOpen={openSearch} />
-            <ViewportMount query="(min-width: 1024px)" fallback={<span aria-hidden className="inline-flex h-[46px] w-[46px] shrink-0" />}>
-              <NotificationBell locale={navLocale} announcements={announcements} panelBase="/admin" notificationsSettingsHref={null} />
-            </ViewportMount>
-            <DropdownMenu.Root modal={false}>
-              <DropdownMenu.Trigger asChild>
-                <button type="button" className="pn-avatar-btn" aria-label={`${displayName} — ${isEn ? 'account menu' : 'hesap menüsü'}`}>
-                  {initial}
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={14} collisionPadding={12} className="bz-menu z-[70] min-w-[240px] focus:outline-none">
-                  <div className="px-3.5 pb-2 pt-2.5">
-                    <p className="truncate text-[15px] font-medium text-pn-ink">{displayName}</p>
-                    <p className="truncate text-[13px] text-pn-muted">{roleLabel}</p>
-                  </div>
-                  <DropdownMenu.Separator className="bz-menu-divider" />
-                  <DropdownMenu.Item asChild>
-                    <Link href={PROFILE_HREF} className="bz-menu-item">
-                      <User size={17} aria-hidden="true" />
-                      <span className="flex-1">{isEn ? 'Profile' : 'Profilim'}</span>
-                    </Link>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Separator className="bz-menu-divider" />
-                  <DropdownMenu.Item className="bz-menu-item danger" onSelect={() => void handleLogout()}>
-                    <LogOut size={17} aria-hidden="true" />
-                    <span className="flex-1">{t('logout')}</span>
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
+            <SearchTrigger locale={navLocale} variant="pill-xl" onOpen={openSearch} />
+            <ShownWith menu="folded" fallback={<span aria-hidden className="inline-flex h-[46px] w-[46px] shrink-0" />}>
+              {bell('end')}
+            </ShownWith>
           </>
         }
       />
       <PanelMobileNav
         brand={brand}
         tabs={topEntries}
-        sections={railSections}
+        sections={groups}
         labels={{
           open: isEn ? 'Open menu' : 'Menüyü aç',
           close: isEn ? 'Close menu' : 'Menüyü kapat',
@@ -212,9 +210,9 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
         actions={
           <>
             <SearchTrigger locale={navLocale} variant="icon" onOpen={openSearch} />
-            <ViewportMount query="(max-width: 1023.98px)" fallback={<span aria-hidden className="inline-flex h-11 w-11 shrink-0" />}>
-              <NotificationBell locale={navLocale} announcements={announcements} panelBase="/admin" notificationsSettingsHref={null} />
-            </ViewportMount>
+            <ShownWith menu="phone" fallback={<span aria-hidden className="inline-flex h-11 w-11 shrink-0" />}>
+              {bell('end')}
+            </ShownWith>
           </>
         }
         menuFoot={

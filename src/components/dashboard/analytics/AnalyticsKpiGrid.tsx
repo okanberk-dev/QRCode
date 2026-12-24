@@ -6,8 +6,8 @@ import type { ChangeText, ChangeTone } from '@/lib/feedback-metrics';
 /**
  * The period's headline numbers (owner + admin analytics): one card with a
  * cell per number and hairlines between them, four across on desktop and two
- * by two on phones. Every cell has the same four lines (name, number, change
- * and what it compares with, one plain sentence), so they read across.
+ * by two on phones. Every cell reads the same: name, number with its change
+ * beside it, then a grey line (give either `subtitle` or `changeNote`).
  */
 export interface KpiSpec {
   label: string;
@@ -39,32 +39,36 @@ function ChangePill({ change, isTr }: { change: ChangeText; isTr: boolean }) {
   );
 }
 
-export function AnalyticsKpiGrid({ kpis, isTr = true }: { kpis: KpiSpec[]; isTr?: boolean }) {
-  // The change line keeps its height in every cell, so the sentences under it
-  // line up; a card without a single change leaves the line out.
-  const hasChange = kpis.some((kpi) => kpi.change || kpi.changeNote);
+export function AnalyticsKpiGrid({
+  kpis,
+  isTr = true,
+  label = isTr ? 'Dönem özeti' : 'Period summary',
+}: {
+  kpis: KpiSpec[];
+  isTr?: boolean;
+  /** What a screen reader calls the card. */
+  label?: string;
+}) {
   return (
-    <section className="bz-card overflow-hidden p-0" aria-label={isTr ? 'Dönem özeti' : 'Period summary'}>
+    <section className="bz-card overflow-hidden p-0" aria-label={label}>
       {/* The 1px gaps over the line colour are the hairlines. */}
       <dl className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="flex min-w-0 flex-col bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
-            <dt className="flex min-h-[24px] items-center gap-1 text-[13px] text-pn-muted sm:text-[14px]">
-              {kpi.label}
+          <div key={kpi.label} className="flex min-w-0 flex-col bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-6">
+            <dt className="flex min-h-[24px] items-center gap-1 text-[14px] text-pn-muted">
+              <span className="min-w-0 leading-[1.3]">{kpi.label}</span>
               {kpi.info && <InfoTip text={kpi.info} label={kpi.label} isTr={isTr} />}
             </dt>
-            <dd className="pn-num mt-2.5 text-[32px] leading-none text-pn-ink sm:text-[40px]">
+            <dd className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
               {/* Whole number and decimal in one colour: in a rating the
                   decimal is the part that moves. */}
-              <PanoNumber value={kpi.value} locale={isTr ? 'tr' : 'en'} plain />
+              <span className="pn-num text-[28px] leading-none text-pn-ink sm:text-[32px]">
+                <PanoNumber value={kpi.value} locale={isTr ? 'tr' : 'en'} plain />
+              </span>
+              {kpi.change && <ChangePill change={kpi.change} isTr={isTr} />}
             </dd>
-            {hasChange && (
-              <dd className="mt-3 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-pn-muted">
-                {kpi.change && <ChangePill change={kpi.change} isTr={isTr} />}
-                {kpi.changeNote && <span>{kpi.changeNote}</span>}
-              </dd>
-            )}
-            {kpi.subtitle && <dd className={`${hasChange ? 'mt-2' : 'mt-3'} text-[13px] leading-[1.45] text-pn-muted`}>{kpi.subtitle}</dd>}
+            {kpi.changeNote && <dd className="mt-2 text-[13px] leading-[1.45] text-pn-muted">{kpi.changeNote}</dd>}
+            {kpi.subtitle && <dd className="mt-2 text-[13px] leading-[1.45] text-pn-muted">{kpi.subtitle}</dd>}
           </div>
         ))}
       </dl>

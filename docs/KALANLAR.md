@@ -6,7 +6,7 @@ Son güncelleme: 2026-12-24
 
 ## Paneller, personel paneli ve fiyatlar (2026-12-24, CLAUDE.md §38.314–317)
 
-- [ ] **Yayından önce**: `20261226090000_standard_premium_plans` göçünü üretim veritabanının bir kopyasında bir kez çalıştır; paket başına aktif aboneyi say (Genel, Başlangıç, Büyüme abonesi kendi fiyatıyla kalır).
+- [ ] **Yayından önce**: paket başına aktif aboneyi say (Genel, Başlangıç, Büyüme abonesi kendi fiyatıyla kalır). Göçler, bugünkü canlı sürümün boş veritabanı + varsayılan metinleri + örnek abonelerle denendi: abonelikler ve modül şalterleri değişmedi, 38 hukuki metnin hepsi yeni metinle aynı oldu. Üretim yedeğinin bir kopyasında da bir kez çalıştırmak en güvenlisi (yönetimden düzenlenmiş metin varsa göç ona dokunmaz).
 - [ ] Kartla ödemeyi canlıda bir kez dene (Standart aylık, Premium yıllık, 1 ek işletme). Yerelde PayNKolay ayarı olmadığı için yalnız ödeme sayfasına kadar denendi.
 - [ ] Gerçek telefonla dene: personel davetini WhatsApp ve e-postadan açma, sahibin ekranındaki QR ile giriş, panelden "Kapıdaki kodu okut"; `/hesap` ve `/l`'de Google ile giriş (yerelde Firebase anahtarı yok), "Kasada göster" açıkken ekranın sönmemesi, kart bildirimleri ve sesler.
 - [ ] **Karar**: KVKK Kurulu'nun 2026/266 sayılı kararı (uyum için son tarih 28.02.2027), sadakat kartının kasada yalnız telefon numarasıyla kullanılmasında ek doğrulama ister. Seçenekler: kasada yalnız QR / kart kodu, ya da telefonla aramaya müşterinin ayrıca izin vermesi. Bugün telefonla arama açık; değişiklik yapılmadı.
