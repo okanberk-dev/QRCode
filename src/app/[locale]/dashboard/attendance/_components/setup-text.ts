@@ -123,6 +123,21 @@ export const emptyPeople = (): PeopleDraft => ({ mode: 'rows', rows: [emptyRow()
 
 const isBlank = (row: PersonRow) => !row.name.trim() && !row.title.trim() && !row.contact.trim();
 
+/** A draft that was kept on this device; null when there is nothing in it to go on with. */
+export function readPeopleDraft(kept: unknown): PeopleDraft | null {
+  const from = (kept && typeof kept === 'object' ? kept : {}) as Partial<Record<keyof PeopleDraft, unknown>>;
+  const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '');
+  const rows = (Array.isArray(from.rows) ? from.rows : [])
+    .slice(0, ATTENDANCE_LIMITS.bulkMax)
+    .map((row) => (row ?? {}) as Partial<Record<keyof PersonRow, unknown>>)
+    // New row numbers: the kept ones could meet those of this page.
+    .map((row): PersonRow => ({ ...emptyRow(), name: text(row.name, ATTENDANCE_LIMITS.nameMax), title: text(row.title, ATTENDANCE_LIMITS.titleMax), contact: text(row.contact, 300) }))
+    .filter((row) => !isBlank(row));
+  const list = text(from.list, 20_000);
+  if (rows.length === 0 && !list.trim()) return null;
+  return { mode: from.mode === 'list' ? 'list' : 'rows', rows: rows.length > 0 ? rows : [emptyRow(), emptyRow()], list };
+}
+
 /** One field for both: "0532 123 45 67", "ayse@example.com" or the two of them. `ok` is false when something in it is neither. */
 export function readContact(text: string): { phone: string | null; email: string | null; ok: boolean } {
   const address = /[^\s,;]*@[^\s,;]*/.exec(text)?.[0] ?? null;

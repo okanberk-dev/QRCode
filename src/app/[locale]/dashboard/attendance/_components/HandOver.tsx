@@ -202,7 +202,7 @@ function Row({ locale, businessName, slug, item, onSent, onRetry }: { locale: Pa
       )}
       {message && (
         <span className="flex gap-2 max-sm:w-full">
-          <WhatsAppButton href={whatsAppLink(person.phone, message)} label={t.whatsApp} whose={person.name} onOpen={onSent} className="max-sm:flex-1" />
+          <WhatsAppButton href={whatsAppLink(person.phone, message)} label={t.whatsApp} whose={person.name} onOpen={onSent} className="max-sm:flex-1 max-sm:px-3" />
           <CopyIconButton text={message} label={`${t.copyMessage}, ${person.name}`} done={t.copied} onCopied={onSent} />
         </span>
       )}

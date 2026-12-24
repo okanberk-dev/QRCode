@@ -12,7 +12,8 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 're
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDown, ArrowUp, CornerDownLeft, Loader2, Search as SearchIcon, SearchX, X } from 'lucide-react';
 import { avatarInk } from '@/lib/avatar-ink';
-import { businessAvatarColor, findMatch, initialOf } from './search-utils';
+import { initialOf } from '@/lib/initial';
+import { businessAvatarColor, findMatch } from './search-utils';
 
 export function paletteOptionId(listId: string, index: number): string {
   return `${listId}-opt-${index}`;
@@ -363,7 +364,7 @@ export function PaletteAvatar({ name, color }: { name: string | null | undefined
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-medium transition-shadow duration-200 group-aria-selected:shadow-[0_0_0_2px_#FFFFFF,0_0_0_4px_var(--color-pn-accent)]"
         style={{ backgroundColor: fill, color: avatarInk(fill) }}
       >
-        {initialOf(name)}
+        {initialOf(name, '·')}
       </span>
     );
   }
@@ -372,7 +373,7 @@ export function PaletteAvatar({ name, color }: { name: string | null | undefined
       aria-hidden="true"
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F4FBDC] text-[15px] font-medium text-pn-ink transition-colors duration-200 group-aria-selected:bg-pn-accent group-aria-selected:text-white"
     >
-      {initialOf(name)}
+      {initialOf(name, '·')}
     </span>
   );
 }

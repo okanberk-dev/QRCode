@@ -17,6 +17,7 @@ import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementB
 import type { AdminPanelProfile } from '@/lib/admin-profile';
 import { useAdminTranslation } from './AdminTranslationProvider';
 import { adminRoleLabel, getActiveAdminHref, getAdminNav, toAdminNavRole } from './admin-nav';
+import { initialOf } from '@/lib/initial';
 
 const NotificationBell = nextDynamic(() => import('@/components/notifications/NotificationBell'), {
   ssr: false,
@@ -102,7 +103,7 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
 
   const displayName =
     profile?.name || profile?.username || profile?.email?.split('@')[0] || (isEn ? 'User' : 'Kullanıcı');
-  const initial = displayName.trim().charAt(0).toUpperCase() || '·';
+  const initial = initialOf(displayName, '·');
   const roleLabel = adminRoleLabel(navRole, navLocale);
 
   const handleLogout = async () => {

@@ -32,10 +32,15 @@
   --color-pn-ink-2: #1C1C1B;
   --color-pn-ink-3: #2B2B2A;
 
-  --pn-text-2: #737373;
-  --pn-text-3: #9A9A9A;
-  --pn-positive: #23863A;
-  --pn-negative: #D92D20;
+  /* Readable on white, on the grey canvas and on grey cards (4.5:1). */
+  --pn-text-2: #666666;
+  --pn-text-3: #737373;
+  /* Edge of something you type in or tick: seen on white and on grey (3:1). */
+  --pn-control: #8C8C8C;
+  --pn-positive: #1E7A33;
+  --pn-negative: #C9271B;
+  /* The one focus ring: a gap, then black. */
+  --pn-ring: 0 0 0 2px #FFF, 0 0 0 4px var(--color-pn-ink);
   /* Deep black for dark blocks; Pulse lime for highlights (the brand accent). */
   --pn-deep: #000000;
   --pn-green: #C6F24E;
@@ -140,7 +145,7 @@
     border: 0;
   }
   :root:has(.bz-panel) .bz-btn-primary:hover { background: var(--color-pn-accent-hover); transform: none; }
-  :root:has(.bz-panel) .bz-btn-primary:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-canvas), 0 0 0 5px var(--color-pn-accent); }
+  :root:has(.bz-panel) .bz-btn-primary:focus-visible { box-shadow: var(--pn-ring); }
   :root:has(.bz-panel) .bz-btn-primary:disabled { background: #EDEDF0; color: #A0A0A6; }
 
   /* "lime" is the historical class name; in Pano it is the green highlight pill (black text). */
@@ -150,7 +155,7 @@
     border: 0;
   }
   :root:has(.bz-panel) .bz-btn-lime:hover { background: #A8D62E; }
-  :root:has(.bz-panel) .bz-btn-lime:focus-visible { box-shadow: 0 0 0 3px #FFF, 0 0 0 5px var(--color-pn-accent); }
+  :root:has(.bz-panel) .bz-btn-lime:focus-visible { box-shadow: var(--pn-ring); }
   :root:has(.bz-panel) .bz-btn-lime:disabled { background: #EDEDF0; color: #A0A0A6; }
 
   /* Secondary pill: white on the canvas, grey inside a white surface. */
@@ -163,10 +168,10 @@
   :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost):hover:not(:disabled) { background: #EDEDED; }
   :root:has(.bz-panel) :is(.bz-card, .bz-menu, [role="dialog"]) :is(.bz-btn, .bz-btn-ghost) { background: var(--color-pn-canvas); }
   :root:has(.bz-panel) :is(.bz-card, .bz-menu, [role="dialog"]) :is(.bz-btn, .bz-btn-ghost):hover:not(:disabled) { background: #EBEBEB; }
-  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost):focus-visible { border-color: var(--color-pn-ink); box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost, .bz-btn-danger, .bz-btn-on-dark):focus-visible { box-shadow: var(--pn-ring); }
   :root:has(.bz-panel) :is(.bz-btn, .bz-btn-ghost):disabled { background: #F5F5F7; color: #A0A0A6; }
 
-  :root:has(.bz-panel) .bz-btn-danger { background: #FFF; color: #D92D20; border: 1px solid #F6CFCC; }
+  :root:has(.bz-panel) .bz-btn-danger { background: #FFF; color: var(--pn-negative); border: 1px solid #F6CFCC; }
   :root:has(.bz-panel) .bz-btn-danger:hover:not(:disabled) { background: #FEF3F2; border-color: #F1A9A3; color: #B42318; }
 
   /* On a dark surface: translucent white pill. */
@@ -196,7 +201,7 @@
   :root:has(.bz-panel) :is(.bz-card, .bz-menu, [role="dialog"]) :is(.bz-btn-icon, .bz-btn-icon-lg) { background: var(--color-pn-canvas); }
   :root:has(.bz-panel) :is(.bz-card, .bz-menu, [role="dialog"]) :is(.bz-btn-icon, .bz-btn-icon-lg):hover { background: #EBEBEB; }
   :root:has(.bz-panel) :is(.bz-btn-icon, .bz-btn-icon-lg):active { transform: scale(0.94); }
-  :root:has(.bz-panel) :is(.bz-btn-icon, .bz-btn-icon-lg):focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); border-color: var(--color-pn-ink); }
+  :root:has(.bz-panel) :is(.bz-btn-icon, .bz-btn-icon-lg):focus-visible { box-shadow: var(--pn-ring); }
   :root:has(.bz-panel) .bz-btn-icon-on-dark {
     background: rgba(255, 255, 255, 0.14);
     border-color: transparent;
@@ -229,7 +234,7 @@
   :root:has(.bz-panel) .bz-badge--dark { background: var(--pn-deep); color: #FFF; border-color: var(--pn-deep); }
   /* Soft status pills (reference "+7.5%" / "-11%"); "ok" stays green. */
   :root:has(.bz-panel) .bz-badge--ok { background: #E7F6EA; color: var(--pn-positive); border-color: transparent; }
-  :root:has(.bz-panel) .bz-badge--danger { background: #FDECEC; color: #D92D20; border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--danger { background: #FDECEC; color: var(--pn-negative); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--warn { background: #FFF4D6; color: #8A5A00; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--info { background: var(--color-pn-accent-soft); color: #3F4F00; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--dark .dot { background: var(--pn-green); }
@@ -239,7 +244,7 @@
     min-height: 46px;
     padding: 11px 18px;
     border-radius: 999px;
-    border: 1px solid var(--color-pn-line);
+    border: 1px solid var(--pn-control);
     background: #FFF;
     color: var(--color-pn-ink);
     font-family: var(--font-body);
@@ -248,9 +253,9 @@
   }
   :root:has(.bz-panel) textarea.bz-input { border-radius: 18px; min-height: 92px; padding: 14px 18px; }
   :root:has(.bz-panel) .bz-input::placeholder { color: var(--pn-text-3); }
-  :root:has(.bz-panel) .bz-input:hover:not(:disabled):not(:focus) { border-color: #D6D6D6; }
-  :root:has(.bz-panel) .bz-input:focus { border-color: var(--color-pn-ink); box-shadow: 0 0 0 4px var(--color-pn-accent-soft); }
-  :root:has(.bz-panel) .bz-input:disabled { background: var(--color-pn-canvas); color: var(--pn-text-2); }
+  :root:has(.bz-panel) .bz-input:hover:not(:disabled):not(:focus) { border-color: var(--color-pn-ink); }
+  :root:has(.bz-panel) .bz-input:focus { border-color: var(--color-pn-ink); box-shadow: 0 0 0 1px var(--color-pn-ink); }
+  :root:has(.bz-panel) .bz-input:disabled { border-color: var(--color-pn-line-strong); background: #F1F1F1; color: var(--pn-text-2); }
   :root:has(.bz-panel) select.bz-input { padding-right: 42px; background-position: right 18px center; }
   :root:has(.bz-panel) select.bz-input:hover:not(:disabled) { background-color: #FFF; box-shadow: none; }
 
@@ -273,12 +278,12 @@
     font-weight: 500;
     color: var(--color-pn-ink);
     background: #FFF;
-    transition: background-color 260ms var(--pn-ease), color 260ms var(--pn-ease);
+    transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease);
   }
   /* Inside a white surface the idle tabs have no fill (reference "All / Unread"). */
   :root:has(.bz-panel) :is(.bz-card, .bz-menu, [role="dialog"]) .bz-tab { background: transparent; }
   :root:has(.bz-panel) .bz-tab:hover:not([aria-selected="true"]) { background: #EDEDED; }
-  :root:has(.bz-panel) .bz-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-pn-accent-soft), inset 0 0 0 1px var(--color-pn-ink); }
+  :root:has(.bz-panel) .bz-tab:focus-visible { outline: none; box-shadow: var(--pn-ring); }
   :root:has(.bz-panel) .bz-tab[aria-selected="true"] { background: var(--color-pn-accent); color: #FFF; font-weight: 500; box-shadow: none; }
   :root:has(.bz-panel) .bz-tab[aria-selected="true"]::after { content: none; }
   :root:has(.bz-panel) .bz-tab-vertical {
@@ -397,7 +402,7 @@
   }
   .pn-icon-btn:hover { background: #EDEDED; }
   .pn-icon-btn:active { transform: scale(0.94); }
-  .pn-icon-btn:focus-visible { border-color: var(--color-pn-ink); box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  .pn-icon-btn:focus-visible { box-shadow: var(--pn-ring); }
   /* Notification dot, top-right. */
   .pn-dot {
     position: absolute;
@@ -423,12 +428,12 @@
     color: var(--color-pn-ink);
     border: 0;
     transition:
-      background-color 260ms var(--pn-ease),
-      color 260ms var(--pn-ease),
+      background-color 200ms var(--pn-ease),
+      color 200ms var(--pn-ease),
       transform 120ms var(--pn-ease);
     outline: none;
   }
-  .pn-arrow-btn > svg { transition: transform 260ms var(--pn-ease); }
+  .pn-arrow-btn > svg { transition: transform 200ms var(--pn-ease); }
   .pn-arrow-btn:hover,
   .pn-arrow-btn:focus-visible,
   a:hover > .pn-arrow-btn { background: var(--color-pn-accent); color: #FFF; }
@@ -597,7 +602,7 @@
     border-radius: 999px;
     outline: none;
   }
-  .pn-brand:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  .pn-brand:focus-visible { box-shadow: var(--pn-ring); }
   .pn-brand-word {
     font-family: var(--font-heading);
     font-size: 24px;
@@ -639,7 +644,7 @@
     color: var(--color-pn-ink);
     white-space: nowrap;
     cursor: pointer;
-    transition: color 300ms var(--pn-ease-slide);
+    transition: color 200ms var(--pn-ease-slide);
     outline: none;
   }
   .pn-nav-item::before {
@@ -659,7 +664,7 @@
   .pn-nav-item > svg { transition: transform 200ms var(--pn-ease); }
   .pn-nav-item[data-state="open"] > svg { transform: rotate(180deg); }
   .pn-nav-item:hover:not([data-active="true"])::before { background: #EDEDED; }
-  .pn-nav-item:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft), inset 0 0 0 1px var(--color-pn-ink); }
+  .pn-nav-item:focus-visible { box-shadow: var(--pn-ring); }
   .pn-nav-item[data-active="true"] { color: #FFF; }
   /* Before the pill is measured (SSR / no JS) the active item carries the
      black fill itself. */
@@ -678,8 +683,8 @@
     transform: translateX(var(--pn-pill-x, 0px));
     width: var(--pn-pill-w, 0px);
     transition:
-      transform 420ms var(--pn-ease-slide),
-      width 420ms var(--pn-ease-slide),
+      transform 260ms var(--pn-ease-slide),
+      width 260ms var(--pn-ease-slide),
       opacity 200ms var(--pn-ease);
   }
   .pn-nav[data-pill="on"] .pn-nav-pill { opacity: 1; }
@@ -704,7 +709,7 @@
     padding: 0 10px 12px;
     border-radius: 28px;
     background: #FFF;
-    transition: width 320ms var(--pn-ease-slide), padding 320ms var(--pn-ease-slide);
+    transition: width 240ms var(--pn-ease-slide), padding 240ms var(--pn-ease-slide);
   }
   .pn-side-brand {
     display: flex;
@@ -883,7 +888,7 @@
   }
   .pn-side-mini:hover { background: var(--color-pn-ink); color: #FFF; }
   .pn-side-mini:active { transform: scale(0.94); }
-  .pn-side-mini:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px var(--color-pn-ink); }
+  .pn-side-mini:focus-visible { box-shadow: var(--pn-ring); }
   .pn-side-folded-only { display: none; }
 
   /* Folded: an explicit choice, or the default below 1440px. */
@@ -975,7 +980,7 @@
   }
   a.pn-crumb { color: var(--pn-text-2); transition: color 180ms var(--pn-ease); }
   a.pn-crumb:hover { color: var(--color-pn-ink); }
-  a.pn-crumb:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  a.pn-crumb:focus-visible { box-shadow: var(--pn-ring); }
   /* Phones: one "‹ parent" link with a full touch target. */
   .pn-crumb-back {
     display: inline-flex;
@@ -990,7 +995,7 @@
     color: var(--pn-text-2);
     outline: none;
   }
-  .pn-crumb-back:focus-visible { box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  .pn-crumb-back:focus-visible { box-shadow: var(--pn-ring); }
   @media (min-width: 640px) { .pn-crumb-back { display: none; } }
   .pn-avatar-btn {
     display: inline-flex;
@@ -1007,12 +1012,12 @@
     font-weight: 600;
     border: 0;
     cursor: pointer;
-    transition: transform 120ms var(--pn-ease), box-shadow 200ms var(--pn-ease);
+    transition: transform 120ms var(--pn-ease), background-color 200ms var(--pn-ease);
     outline: none;
   }
-  .pn-avatar-btn:hover { box-shadow: 0 0 0 4px var(--color-pn-accent-soft); }
+  .pn-avatar-btn:hover { background: var(--color-pn-accent-hover); }
   .pn-avatar-btn:active { transform: scale(0.94); }
-  .pn-avatar-btn:focus-visible { box-shadow: 0 0 0 3px #FFF, 0 0 0 5px var(--color-pn-ink); }
+  .pn-avatar-btn:focus-visible { box-shadow: var(--pn-ring); }
 
   /* Selector pill (business switcher, date range) — 46px white pill. */
   .pn-select-pill {
@@ -1034,7 +1039,7 @@
     outline: none;
   }
   .pn-select-pill:hover { background: #EDEDED; }
-  .pn-select-pill:focus-visible { border-color: var(--color-pn-ink); box-shadow: 0 0 0 3px var(--color-pn-accent-soft); }
+  .pn-select-pill:focus-visible { box-shadow: var(--pn-ring); }
 
   /* ── Mobile bar ─────────────────────────────────────────────────────── */
   .pn-mobilebar-wrap {
@@ -1079,7 +1084,7 @@
 }
 :root:has(.bz-panel) .bg-pn-canvas:has(> button[aria-pressed], > button[role="tab"], > [role="radio"]) > :is(button, [role="radio"]) {
   border-radius: 999px;
-  transition: background-color 260ms var(--pn-ease), color 260ms var(--pn-ease);
+  transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease);
 }
 /* Only items sitting directly in a track (canvas strip, tablist, group or
    radiogroup that is not a card grid): white choice cards that mark their
@@ -1113,9 +1118,11 @@
   50% { background-color: #E6E6E6; }
 }
 
-/* iOS zooms into any focused field under 16px. */
+/* iOS zooms into any focused field under 16px; a finger needs 44px. */
 @media (max-width: 639.98px) {
   :root:has(.bz-panel) :is(input, textarea, select).bz-input { font-size: 16px; }
+  :root:has(.bz-panel) .bz-btn-icon { width: 44px; height: 44px; }
+  :root:has(.bz-panel) :is(.bz-tab, .bz-btn-sm) { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1142,10 +1149,10 @@
   html:has(.bz-panel) { scrollbar-gutter: auto; }
 }
 
-/* Tight grid (§4.1): 10px between cards wherever cards sit side by side or
+/* Tight grid (§4.1): 12px between cards wherever cards sit side by side or
    stack, whatever gap / space-y the page wrote. */
-:root:has(.bz-panel) :is(.grid, .flex):has(> .bz-card) { gap: 10px; }
-:root:has(.bz-panel) [class*="space-y-"] > .bz-card:not(:last-child) { margin-block-end: 10px; }
+:root:has(.bz-panel) :is(.grid, .flex):has(> .bz-card) { gap: 12px; }
+:root:has(.bz-panel) [class*="space-y-"] > .bz-card:not(:last-child) { margin-block-end: 12px; }
 /* An empty state inside a card is the card's content, not a second box. */
 :root:has(.bz-panel) .bz-card [data-empty-state] { padding: 24px 0; background: transparent; }
 :root:has(.bz-panel) .bz-card [data-empty-icon] { background: var(--color-pn-canvas); }
@@ -1181,36 +1188,47 @@
 :root:has(.bz-panel) .pn-alert .pn-alert-dot { animation: none; background: currentColor !important; }
 
 /* Checkbox in the panels: black box with a white tick. */
-:root:has(.bz-panel) .ap-check-box { border-radius: 7px; border-color: #D6D6D6; }
+:root:has(.bz-panel) .ap-check-box { border-radius: 7px; border-color: var(--pn-control); }
 :root:has(.bz-panel) .ap-check-box:is([data-state="on"], [data-state="mixed"]) {
   background: var(--color-pn-accent);
   border-color: var(--color-pn-accent);
   color: #FFF;
 }
 
-/* Switch (APSwitch). */
+/* Switch (APSwitch). Off is an outline with a grey knob, on is black with a
+   white one: told apart without colour, and seen on every surface. */
 .pn-switch {
   position: relative;
   flex-shrink: 0;
   border: 0;
   padding: 0;
   border-radius: 999px;
-  background: #E5E5EA;
-  transition: background-color 260ms var(--pn-ease);
+  background: #FFF;
+  transition: background-color 200ms var(--pn-ease);
+}
+.pn-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--pn-control);
+  border-radius: inherit;
+  transition: border-color 200ms var(--pn-ease);
 }
 .pn-switch.is-on { background: var(--color-pn-accent); }
-.pn-switch:focus-visible { outline: none; box-shadow: 0 0 0 3px #FFF, 0 0 0 5px var(--color-pn-accent); }
+.pn-switch.is-on::before { border-color: var(--color-pn-accent); }
+.pn-switch:focus-visible { outline: none; box-shadow: var(--pn-ring); }
 .pn-switch-knob {
   position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: #FFF;
-  color: var(--color-pn-ink);
-  transition: transform 260ms var(--pn-ease), background-color 260ms var(--pn-ease);
+  background: var(--pn-control);
+  color: #FFF;
+  transform: translateX(var(--pn-knob-x, 0)) scale(0.75);
+  transition: transform 200ms var(--pn-ease), background-color 200ms var(--pn-ease);
 }
-.pn-switch.is-on .pn-switch-knob { background: #FFF; color: var(--color-pn-accent); }
+.pn-switch.is-on .pn-switch-knob { background: #FFF; color: var(--color-pn-accent); transform: translateX(var(--pn-knob-x, 0)); }
 
 /* Count inside a tab pill. */
 .pn-tab-count {
@@ -1230,7 +1248,7 @@
 
 /* Charts (recharts) in the panels — §5.13: grey 12px ticks, dashed hairline
    grid, axis lines off. */
-:root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #9A9A9A; font-size: 12px; font-family: var(--font-body); }
+:root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #737373; font-size: 12px; font-family: var(--font-body); }
 :root:has(.bz-panel) .recharts-cartesian-axis-line { display: none; }
 /* Solid: a dashed line means a target or a limit. */
 :root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #F0F0F0; stroke-dasharray: none; }
@@ -1371,7 +1389,7 @@
     background: var(--color-pn-accent);
     transform: translateX(calc(var(--i) * 100%));
     transition:
-      transform 420ms var(--pn-ease-slide),
+      transform 260ms var(--pn-ease-slide),
       opacity 200ms var(--pn-ease),
       scale 200ms var(--pn-ease);
   }
@@ -1389,7 +1407,7 @@
     font-weight: 500;
     line-height: 1.2;
     outline: none;
-    transition: color 240ms var(--pn-ease), background-color 240ms var(--pn-ease), transform 120ms var(--pn-ease);
+    transition: color 200ms var(--pn-ease), background-color 200ms var(--pn-ease), transform 120ms var(--pn-ease);
   }
   .pn-dock-tab { position: relative; border-radius: 999px; }
   .pn-dock-menu { flex: 0 0 var(--pn-dock-h); border: 0; padding: 0; cursor: pointer; }
@@ -1397,11 +1415,11 @@
   .pn-dock-menu:active { transform: scale(0.94); }
   .pn-dock-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
   .pn-dock-tab[data-on]:focus-visible { box-shadow: inset 0 0 0 2px var(--pn-green); }
-  .pn-dock-menu:focus-visible { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px var(--color-pn-ink); }
+  .pn-dock-menu:focus-visible { box-shadow: var(--pn-ring); }
   .pn-dock-tab[data-on] { color: #FFF; }
   .pn-dock-tab[data-on] .pn-dock-icon > svg { color: var(--pn-green); }
   .pn-dock-icon { position: relative; display: inline-flex; }
-  .pn-dock-icon > svg { transition: color 240ms var(--pn-ease); }
+  .pn-dock-icon > svg { transition: color 200ms var(--pn-ease); }
   .pn-dock-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 2px; }
   .pn-dock-count {
     position: absolute;
@@ -1434,7 +1452,7 @@
     height: 1.8px;
     border-radius: 2px;
     background: currentColor;
-    transition: transform 320ms var(--pn-ease-slide), width 320ms var(--pn-ease-slide);
+    transition: transform 240ms var(--pn-ease-slide), width 240ms var(--pn-ease-slide);
   }
   .pn-dock-glyph::before { top: 6.6px; width: 14px; }
   .pn-dock-glyph::after { top: 11.6px; width: 9px; }
@@ -1470,7 +1488,7 @@
     background: #FFF;
     outline: none;
     transform-origin: calc(100% - 31px) 100%;
-    animation: pn-menu-in 340ms var(--pn-ease-pop) both;
+    animation: pn-menu-in 240ms var(--pn-ease-pop) both;
   }
   .pn-menu > * { flex-shrink: 0; }
   .pn-menu-label { padding: 0 6px 7px; font-size: 13px; line-height: 1.3; color: var(--pn-text-2); }

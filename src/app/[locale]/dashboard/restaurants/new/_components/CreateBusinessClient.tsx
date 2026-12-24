@@ -56,6 +56,7 @@ import {
   type IntegrationProvider,
 } from '@/lib/integration-domains';
 import type { Locale } from '@/lib/translations';
+import { initialOf } from '@/lib/initial';
 
 interface Props {
   locale: Locale;
@@ -943,7 +944,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                   style={{ background: formData.primaryColor || '#111110', color: avatarInk }}
                   aria-hidden="true"
                 >
-                  {(formData.name || 'B').charAt(0).toUpperCase()}
+                  {initialOf(formData.name, 'B')}
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-[18px] font-medium leading-6 text-pn-ink">

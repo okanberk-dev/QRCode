@@ -1,3 +1,5 @@
+import { initialOf } from "@/lib/initial";
+
 interface AvatarProps {
   name?: string | null;
   size?: number;
@@ -7,7 +9,7 @@ interface AvatarProps {
 }
 
 export function Avatar({ name, size = 32, color = "var(--color-pn-accent)", fg = "#FFFFFF", className = "" }: AvatarProps) {
-  const initial = (name || "?").trim().charAt(0).toUpperCase();
+  const initial = initialOf(name);
   return (
     <div
       className={`bz-avatar ${className}`}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ExternalLink, Loader2, MessageSquare, Store, UtensilsCrossed } from 'lucide-react';
 import { Badge, EmptyState } from '@/components/ui';
 import { readableOn } from '@/lib/audits/kind';
+import { initialOf } from '@/lib/initial';
 
 interface RestaurantRow {
   id: string;
@@ -88,7 +89,7 @@ export default function MemberRestaurantsPanel({ userId }: Props) {
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[20px] text-[14px] font-medium"
             style={{ background: r.primaryColor || '#111110', color: readableOn(r.primaryColor || '#111110') }}
           >
-            {r.name.charAt(0).toUpperCase()}
+            {initialOf(r.name)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">

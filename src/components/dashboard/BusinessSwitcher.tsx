@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { avatarInk } from '@/lib/avatar-ink';
+import { initialOf } from '@/lib/initial';
 import Link from 'next/link';
 import { Building2, Check, ChevronDown, ChevronsUpDown, Plus, Search, Store } from 'lucide-react';
 import {
@@ -58,10 +59,6 @@ interface BusinessSwitcherProps {
 
 const PANEL_WIDTH = 300;
 
-function initialOf(name: string, locale: 'tr' | 'en'): string {
-  return name.trim().charAt(0).toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US') || '•';
-}
-
 function readRecent(): string[] {
   try {
     return parseRecentBusinesses(window.localStorage.getItem(RECENT_BUSINESS_STORAGE_KEY));
@@ -81,11 +78,9 @@ function writeRecent(ids: string[]) {
 function BusinessChip({
   business,
   size = 28,
-  locale,
 }: {
   business: Pick<SwitcherBusiness, 'name' | 'primaryColor'> | null;
   size?: number;
-  locale: 'tr' | 'en';
 }) {
   // The business colour is owner data; the initial is white wherever white
   // reads on it, ink on light colours (lib/avatar-ink.ts).
@@ -96,7 +91,7 @@ function BusinessChip({
       className="flex shrink-0 items-center justify-center rounded-full text-[12px] font-medium"
       style={{ width: size, height: size, background: fill, color: avatarInk(fill) }}
     >
-      {business ? initialOf(business.name, locale) : <Building2 size={14} strokeWidth={2} />}
+      {business ? initialOf(business.name, '•') : <Building2 size={14} strokeWidth={2} />}
     </span>
   );
 }
@@ -254,7 +249,7 @@ export function BusinessSwitcher({
         title={activeName}
         className={`pn-icon-btn mx-auto ${className}`}
       >
-        <BusinessChip business={active} size={26} locale={locale} />
+        <BusinessChip business={active} size={26} />
       </button>
     );
   } else if (variant === 'sidebar') {
@@ -268,7 +263,7 @@ export function BusinessSwitcher({
         aria-label={`${label}: ${activeName}`}
         className={`flex w-full items-center gap-3 rounded-[18px] bg-pn-canvas py-2 pl-2 pr-3.5 text-left transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.98] ${className}`}
       >
-        <BusinessChip business={active} size={40} locale={locale} />
+        <BusinessChip business={active} size={40} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-medium leading-tight text-pn-ink">{activeName}</span>
           {caption && <span className="mt-0.5 block truncate text-[13px] text-[#9A9A9A]">{caption}</span>}
@@ -289,7 +284,7 @@ export function BusinessSwitcher({
           variant === 'mobile' ? 'max-w-[150px]' : 'max-w-[150px] xl:max-w-[240px]'
         } ${className}`}
       >
-        <BusinessChip business={active} size={30} locale={locale} />
+        <BusinessChip business={active} size={30} />
         <span className="min-w-0 truncate">{activeName}</span>
         <ChevronDown size={16} className="shrink-0 text-[#737373]" aria-hidden="true" />
       </button>
@@ -317,7 +312,7 @@ export function BusinessSwitcher({
         onClick={() => choose(business.id)}
         className={`bz-menu-item cursor-pointer ${selected ? 'is-selected' : ''} ${highlighted ? 'bg-pn-canvas' : ''}`}
       >
-        <BusinessChip business={business} locale={locale} />
+        <BusinessChip business={business} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-medium text-pn-ink">{business.name}</span>
           <span className="mt-0.5 block truncate text-[12px] text-[#737373]">{meta}</span>

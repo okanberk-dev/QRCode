@@ -2,13 +2,15 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Plus, X } from 'lucide-react';
+import { useWizardDraft } from '@/components/ui/useWizardDraft';
+import { WizardDraftNote } from '@/components/ui/WizardSteps';
 import { ATTENDANCE_LIMITS } from '@/lib/attendance';
 import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
 import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
 import type { HandOverWay } from './HandOver';
 import { Choices } from './setup-kit';
 import { setupCopy } from './setup-copy';
-import { checkPeople, emptyPeople, emptyRow, listToRows, type PeopleDraft, type PersonRow, type RowIssue } from './setup-text';
+import { checkPeople, emptyPeople, emptyRow, listToRows, readPeopleDraft, type PeopleDraft, type PersonRow, type RowIssue } from './setup-text';
 
 /**
  * Names in rows (Enter goes to the next one, and adds it when it is missing)
@@ -20,10 +22,13 @@ export function PeopleForm({
   value,
   onChange,
   issues,
+  onRestart,
 }: {
   locale: PanelLocale;
   value: PeopleDraft;
   onChange: (next: PeopleDraft) => void;
+  /** There are names here from last time; this empties the form. */
+  onRestart?: () => void;
   /** Rows to correct, by row id; shown after a first try to save. */
   issues: ReadonlyMap<number, RowIssue>;
 }) {
@@ -47,6 +52,7 @@ export function PeopleForm({
 
   return (
     <div ref={box}>
+      {onRestart && <WizardDraftNote locale={locale} onRestart={onRestart} />}
       <Choices
         label={t.how}
         value={value.mode}
@@ -159,6 +165,19 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const check = checkPeople(draft);
+  const dirty = check.people.length > 0 || check.issues.size > 0;
+  // A list of twelve names survives a phone call and a closed tab.
+  const kept = useWizardDraft({
+    name: `staff:${restaurantId}`,
+    version: 1,
+    value: draft,
+    active: dirty,
+    restore: (value) => {
+      const read = readPeopleDraft(value);
+      if (read) setDraft(read);
+      return read !== null;
+    },
+  });
 
   /** Saves everyone in the form; null when something has to be corrected first. Without `startedOn` they start now. */
   const submit = async (startedOn?: string): Promise<PanelStaff[] | null> => {
@@ -181,6 +200,7 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
     setBusy(true);
     try {
       const { staff } = await attendanceRequest<{ staff: PanelStaff[] }>(restaurantId, 'staff', { method: 'POST', body: { people: check.people, startedOn } });
+      kept.clear();
       setDraft(emptyPeople());
       setTried(false);
       return staff;
@@ -201,14 +221,21 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
     setError(null);
     if (refused.size > 0) setRefused(new Map());
   };
+  const startOver = () => {
+    kept.clear();
+    setTried(false);
+    change(emptyPeople());
+  };
   return {
-    form: { value: draft, onChange: change, issues: tried ? new Map([...check.issues, ...refused]) : refused },
+    form: { value: draft, onChange: change, issues: tried ? new Map([...check.issues, ...refused]) : refused, onRestart: kept.restored ? startOver : undefined },
     /** How they get into their panel. */
     way,
     setWay,
     count: check.people.length,
     /** Something is typed that has not been saved. */
-    dirty: check.people.length > 0 || check.issues.size > 0,
+    dirty,
+    /** The owner chose to leave without saving. */
+    forget: kept.clear,
     busy,
     error,
     submit,

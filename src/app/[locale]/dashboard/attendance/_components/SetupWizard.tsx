@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Pencil } from 'lucide-react';
+import { useConfirmDialog } from '@/components/ui';
 import { WIZARD_BACK_CLASS, WIZARD_NEXT_CLASS, WizardFooter, WizardPanel, WizardSteps } from '@/components/ui/WizardSteps';
+import { useStepHistory } from '@/components/ui/useStepHistory';
 import { DEFAULT_WEEK_HOURS, weekHoursJson } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
 import { accessCopy } from './access-copy';
@@ -82,6 +84,14 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
   // The page that opens must already know the people and the place: until the
   // refreshed data is here it would ask for both again.
   const [finishing, setFinishing] = useState(false);
+  const busy = state.busy !== null || people.busy || placing || finishing;
+  const { leave } = useStepHistory({
+    step,
+    // Only back: a step forward is saved first, by its button.
+    goTo: (to) => {
+      if (to < step && !busy) go(to);
+    },
+  });
   const fresh = data.settings !== null && data.staffCount >= added.length && (!settings?.place || data.settings.place !== null);
   const close = useRef(onFinished);
   close.current = onFinished;
@@ -90,18 +100,24 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
     const done = () => {
       // Read from its top; on a computer a column scrolls, on a phone the window.
       for (let box: Element | null = root.current; box; box = box.parentElement) box.scrollTop = 0;
-      close.current();
+      // Going back from the page that opens must not find the steps again.
+      void leave().then(() => close.current());
     };
     if (fresh) return done();
     const timer = window.setTimeout(done, 6_000);
     return () => window.clearTimeout(timer);
-  }, [finishing, fresh]);
+  }, [finishing, fresh, leave]);
+  const [confirm, ask] = useConfirmDialog();
   const finish = () => {
-    setFinishing(true);
-    if (!fresh) router.refresh();
+    const end = () => {
+      setFinishing(true);
+      if (!fresh) router.refresh();
+    };
+    if (!handOver.unhanded) return end();
+    const { title, body, confirm: yes, cancel } = a.handOver.notHanded;
+    ask({ title, body, confirmLabel: yes, cancelLabel: cancel, onConfirm: end });
   };
 
-  const busy = state.busy !== null || people.busy || placing || finishing;
   const next = [saveHours, savePeople, finish][step];
 
   return (
@@ -147,8 +163,33 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
 
       {settings && (
         <div hidden={step !== 2}>
-          <div className="grid gap-2.5 lg:grid-cols-2 lg:items-start">
-            <WizardPanel title={w.signTitle} headingId="setup-sign" headingRef={(el) => void (headings.current[2] = el)}>
+          {/* Their way in comes first: a password is shown only here. */}
+          <div className={`grid gap-3 lg:grid-cols-2 lg:items-start ${handOver.items.length > 0 ? 'lg:grid-rows-[auto_1fr]' : ''}`}>
+            {handOver.items.length > 0 && (
+              <WizardPanel
+                title={w.numbersTitle}
+                description={a.handOver.lead[people.way]}
+                headingId="setup-numbers"
+                headingRef={(el) => void (headings.current[2] = el)}
+                className="lg:col-start-2"
+              >
+                <HandOverList locale={locale} businessName={data.restaurantName} slug={data.slug} handOver={handOver} />
+                <PrintSlipsButton
+                  people={slipsOf(handOver.items, data.slug)}
+                  businessName={data.restaurantName}
+                  locale={locale}
+                  disabled={handOver.working}
+                  onPrinted={handOver.markPrinted}
+                  className="bz-btn mt-3 inline-flex items-center justify-center max-sm:w-full"
+                />
+              </WizardPanel>
+            )}
+            <WizardPanel
+              title={w.signTitle}
+              headingId="setup-sign"
+              headingRef={(el) => void (handOver.items.length === 0 && (headings.current[2] = el))}
+              className="lg:col-start-1 lg:row-span-2 lg:row-start-1"
+            >
               <PrintSign locale={locale} data={data} settings={settings}>
                 <p>{t.door.fixed}</p>
               </PrintSign>
@@ -156,33 +197,18 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
                 <NfcTag locale={locale} url={settings.nfcUrl} />
               </div>
             </WizardPanel>
-            <div className="grid gap-2.5">
-              <WizardPanel title={w.placeTitle} description={w.placeLead} headingId="setup-place">
-                <PlacePicker
-                  locale={locale}
-                  restaurantId={data.restaurantId}
-                  place={settings.place}
-                  onBusy={setPlacing}
-                  onSaved={(place) => {
-                    setSettings((now) => now && { ...now, place, geoCheck: true });
-                    router.refresh();
-                  }}
-                />
-              </WizardPanel>
-              {handOver.items.length > 0 && (
-                <WizardPanel title={w.numbersTitle} description={a.handOver.lead[people.way]} headingId="setup-numbers">
-                  <HandOverList locale={locale} businessName={data.restaurantName} slug={data.slug} handOver={handOver} />
-                  <PrintSlipsButton
-                    people={slipsOf(handOver.items, data.slug)}
-                    businessName={data.restaurantName}
-                    locale={locale}
-                    disabled={handOver.working}
-                    onPrinted={handOver.markPrinted}
-                    className="bz-btn mt-3 inline-flex items-center justify-center max-sm:w-full"
-                  />
-                </WizardPanel>
-              )}
-            </div>
+            <WizardPanel title={w.placeTitle} description={w.placeLead} headingId="setup-place" className="lg:col-start-2">
+              <PlacePicker
+                locale={locale}
+                restaurantId={data.restaurantId}
+                place={settings.place}
+                onBusy={setPlacing}
+                onSaved={(place) => {
+                  setSettings((now) => now && { ...now, place, geoCheck: true });
+                  router.refresh();
+                }}
+              />
+            </WizardPanel>
           </div>
         </div>
       )}
@@ -213,6 +239,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
         </button>
       </WizardFooter>
 
+      {confirm}
       {editing && settings && (
         <EditStaffDialog
           locale={locale}

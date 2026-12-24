@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Users } from 'lucide-react';
 import { Badge, type BadgeKind, EmptyState } from '@/components/ui';
+import { initialOf } from '@/lib/initial';
 
 interface TeamRow {
   id: string;
@@ -97,7 +98,7 @@ export default function MemberTeamPanel({ userId }: Props) {
         return (
           <div key={m.id} className="p-4 sm:p-5 flex items-center gap-3 flex-wrap">
             <div className="bz-avatar shrink-0" style={{ width: 36, height: 36 }}>
-              {(m.name || m.email).charAt(0).toUpperCase()}
+              {initialOf(m.name || m.email)}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">

@@ -39,7 +39,9 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
 
   // What is being saved cannot be called off any more.
   const close = () => {
-    if (!people.busy) onClose();
+    if (people.busy) return;
+    people.forget();
+    onClose();
   };
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => {

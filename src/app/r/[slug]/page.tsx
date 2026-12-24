@@ -17,6 +17,7 @@ import {
 } from '@/lib/whatsapp';
 import RecaptchaNotice from '@/components/RecaptchaNotice';
 import { PlatformChip, PLATFORMS } from '@/components/ui';
+import { initialOf } from '@/lib/initial';
 
 // Yüksek puan akışında reCAPTCHA token'ı için üst sınır. Redirect timeout'u
 // 1500 ms; token bu süre içinde gelmezse feedback POST'u token'sız (backend
@@ -551,7 +552,7 @@ function ReviewContent() {
     }
   };
 
-  const initial = restaurant.name.charAt(0).toUpperCase();
+  const initial = initialOf(restaurant.name);
   // Only the QR label the owner chose (it may be a table, a room or a desk),
   // otherwise the address; no invented context.
   const headerMeta = tableParam || restaurant.address || 'Buaze';
@@ -1324,7 +1325,7 @@ function RedirectingOverlay({
   // High rating → platform hand-off. Business initial → animated dots →
   // official platform chip, then a short progress bar. Generic "management"
   // thanks card (no owner name; the customer filled no form, so no name).
-  const initial = restaurantName.charAt(0).toUpperCase();
+  const initial = initialOf(restaurantName);
   return (
     <div className="bz-fade-in fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-[#111110] px-6 text-center text-white">
       {/* Soft light behind the hand-off cards — decorative */}

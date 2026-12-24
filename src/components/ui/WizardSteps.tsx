@@ -18,8 +18,12 @@
 //   • WizardFooter  — the action bar: grey "Geri" pill left, black primary
 //                     pill right. Sticky at the bottom on phones (white,
 //                     hairline, safe area), a floating white bar from 640px.
+//   • WizardDraftNote — "Kaldığınız yerden…" line over a restored draft.
+//   • WizardDone    — the last screen: what exists now and the one next thing.
 //
 // Visual only: steps, validation and keyboard behaviour live in the callers.
+// The phone's back gesture: `useStepHistory`; a half-finished form that is
+// still there tomorrow: `useWizardDraft`.
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Check } from 'lucide-react';
@@ -440,6 +444,64 @@ export function WizardFooter({
       {top && <div className={`mb-2.5 sm:mb-2 ${variant === 'float' ? 'px-2 pt-1' : 'sm:px-2 sm:pt-1'}`}>{top}</div>}
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">{children}</div>
     </div>
+  );
+}
+
+// ─── A restored draft, a finished wizard ────────────────────────────────
+
+/** Over the steps, when `useWizardDraft` brought something back. */
+export function WizardDraftNote({ locale, onRestart }: { locale: WizardLocale; onRestart: () => void }) {
+  return (
+    <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-5 text-[#666666]">
+      <span>{locale === 'tr' ? 'Kaldığınız yerden devam ediyorsunuz.' : 'You are continuing where you left off.'}</span>
+      <button
+        type="button"
+        onClick={onRestart}
+        className="-mx-2 inline-flex min-h-[44px] items-center rounded-full px-2 font-medium text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
+      >
+        {locale === 'tr' ? 'Baştan başla' : 'Start over'}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * What a wizard leaves behind: a title that says what exists now ("Kartınız yayında"),
+ * the thing itself (a QR card, a preview) and one main action. Every wizard ends here.
+ */
+export function WizardDone({
+  title,
+  description,
+  children,
+  actions,
+  headingRef,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  /** The result to look at. */
+  children?: ReactNode;
+  /** One `bz-btn-primary` first, then quiet ones. */
+  actions?: ReactNode;
+  headingRef?: (el: HTMLHeadingElement | null) => void;
+}) {
+  return (
+    <section className="bz-card px-5 py-8 sm:px-10 sm:py-10">
+      <div className="mx-auto flex max-w-[560px] flex-col items-center text-center">
+        <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-pn-accent text-[#C6F24E]">
+          <Check size={26} strokeWidth={2.4} />
+        </span>
+        <h2
+          ref={headingRef}
+          tabIndex={headingRef ? -1 : undefined}
+          className="mt-5 text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-pn-ink outline-none [text-wrap:balance]"
+        >
+          {title}
+        </h2>
+        {description && <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.55] text-[#666666]">{description}</p>}
+        {children && <div className="mt-7 w-full">{children}</div>}
+        {actions && <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-2 max-sm:flex-col max-sm:items-stretch">{actions}</div>}
+      </div>
+    </section>
   );
 }
 

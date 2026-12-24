@@ -196,7 +196,7 @@ const EN: AccessCopy = {
     done: { invite: 'The invitations are ready', password: 'The passwords are ready' },
   },
 
-  whatsApp: 'Send over WhatsApp',
+  whatsApp: 'Send on WhatsApp',
   copyMessage: 'Copy the message',
   copyLink: 'Copy the link',
   copied: 'Copied',

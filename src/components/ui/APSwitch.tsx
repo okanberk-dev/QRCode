@@ -2,15 +2,15 @@
 
 /**
  * Panel switch (Pano, docs/design/DASHBOARD_DESIGN.md §5.3): a pill track —
- * black with a lime knob when on, light grey with a white knob when off. The
- * knob slides 260ms. Canonical switch of the panels (owner + admin).
+ * black with a white knob when on, an outline with a smaller grey knob when
+ * off. Canonical switch of the panels (owner + admin).
  *
  * A11y: native button with role="switch" + aria-checked; Space / Enter
  * toggle; visible focus ring.
  */
 
 import { Loader2, Lock } from 'lucide-react';
-import { type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 export type APSwitchSize = 'sm' | 'md' | 'lg';
 
@@ -66,13 +66,7 @@ export function APSwitch({
       <span
         aria-hidden="true"
         className="pn-switch-knob"
-        style={{
-          top: pad,
-          left: pad,
-          width: knob,
-          height: knob,
-          transform: `translateX(${checked ? travel : 0}px)`,
-        }}
+        style={{ top: pad, left: pad, width: knob, height: knob, '--pn-knob-x': `${checked ? travel : 0}px` } as CSSProperties}
       >
         {loading ? (
           <Loader2 size={knob * 0.55} className="animate-spin" />

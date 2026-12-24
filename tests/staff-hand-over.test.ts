@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { accessCopy, accessText } from '../src/app/[locale]/dashboard/attendance/_components/access-copy';
 import { passwordWay, signInName, signInUrl, type AccessPerson } from '../src/app/[locale]/dashboard/attendance/_components/access-client';
 import { slipsOf, type HandOverItem } from '../src/app/[locale]/dashboard/attendance/_components/HandOver';
+import { readPeopleDraft } from '../src/app/[locale]/dashboard/attendance/_components/setup-text';
 import { NO_ACCESS, type StaffAccess } from '../src/lib/staff-access';
 import { staffPhone, staffPhoneText } from '../src/lib/attendance-phone';
 import { SITE_URL } from '../src/lib/site';
@@ -59,4 +60,18 @@ test('a slip carries the way that was prepared, and only the number when there i
     undefined,
     undefined,
   ]);
+});
+
+test('names typed last time come back with new row numbers, without empty rows', () => {
+  const draft = readPeopleDraft({ mode: 'rows', rows: [{ id: 1, name: 'Zeynep Arslan', title: 'Barista', contact: '0532' }, { id: 2, name: ' ', title: '', contact: '' }], list: '' });
+  assert.equal(draft?.rows.length, 1);
+  assert.equal(draft?.rows[0].name, 'Zeynep Arslan');
+  assert.ok((draft?.rows[0].id ?? 0) > 0);
+  assert.equal(readPeopleDraft({ mode: 'list', rows: [], list: 'Ayşe\nMehmet' })?.mode, 'list');
+});
+
+test('anything else kept on the device is no draft', () => {
+  for (const value of [null, undefined, 'x', 3, [], {}, { rows: 'x' }, { rows: [null, 5] }, { mode: 'list', rows: [], list: '  ' }]) {
+    assert.equal(readPeopleDraft(value), null);
+  }
 });

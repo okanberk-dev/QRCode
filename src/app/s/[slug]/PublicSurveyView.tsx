@@ -65,6 +65,7 @@ import {
   type ResolvedSurveyAccent,
 } from '@/lib/survey-accent';
 import { contrastRatio } from '@/lib/qr-colors';
+import { initialOf } from '@/lib/initial';
 
 // Buaze chrome for the public survey: purple hero (intro / thanks) + white
 // question screens. The owner's accent (resolveSurveyAccent) still paints the
@@ -824,7 +825,7 @@ function IntroScreen({
                 lineHeight: 1,
               }}
             >
-              {brand.trim().charAt(0).toUpperCase()}
+              {initialOf(brand)}
             </span>
             <span className="bz-survey-eyebrow min-w-0 truncate" style={{ color: '#fff' }}>
               {brand}

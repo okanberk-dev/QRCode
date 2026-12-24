@@ -13,6 +13,7 @@ import {
 import { AlertBanner, ColorPicker, Eyebrow, PulseSelect } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import { compressImage } from '@/lib/client-image';
+import { initialOf } from '@/lib/initial';
 
 interface BrandIdentityCardProps {
   restaurantId: string;
@@ -213,7 +214,7 @@ export default function BrandIdentityCard({
   const removeLogo = () => setForm((prev) => ({ ...prev, logoUrl: null }));
   const removeFavicon = () => setForm((prev) => ({ ...prev, faviconUrl: null }));
 
-  const initial1 = (restaurantName?.charAt(0) || 'B').toUpperCase();
+  const initial1 = initialOf(restaurantName, 'B');
   const previewFontFamily = FONT_FAMILY_MAP[form.accentFont] || FONT_FAMILY_MAP['Space Grotesk'];
 
   if (loading) {

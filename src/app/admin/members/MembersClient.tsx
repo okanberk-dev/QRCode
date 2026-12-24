@@ -40,6 +40,7 @@ import {
 } from '@/components/ui';
 import MemberBillingModal from '@/components/admin/MemberBillingModal';
 import MemberCreateModal from '@/components/admin/MemberCreateModal';
+import { initialOf } from '@/lib/initial';
 
 interface Member {
   id: string;
@@ -674,7 +675,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                       <td className="px-3 py-4 sm:px-5">
                         <div className="flex items-center gap-3">
                           <div className="bz-avatar" style={{ width: 36, height: 36 }}>
-                            {(m.name || m.email).charAt(0).toUpperCase()}
+                            {initialOf(m.name || m.email)}
                           </div>
                           <div className="min-w-0 flex-1">
                             <Link

@@ -114,11 +114,6 @@ export function formatPaletteDate(value: string | number, locale: SearchLocale, 
   }).format(ts);
 }
 
-export function initialOf(name: string | null | undefined): string {
-  const first = (name ?? '').trim().charAt(0);
-  return first ? first.toLocaleUpperCase('tr-TR') : '·';
-}
-
 const HEX = /^#[0-9a-f]{6}$/i;
 /** The old Buaze default brand colour; a business that kept it chose nothing. */
 const LEGACY_DEFAULT_BRAND = '#C6F24E';
