@@ -9,6 +9,7 @@ import {
   formatRelativeTime,
   isPlatformLinkVisible,
   describeRouting,
+  platformRowText,
   sortPlatformLinkStatuses,
   summarizePlatformLinks,
   type LatestCheckLite,
@@ -336,4 +337,17 @@ test('platform-link-status: the routing rule in words', () => {
     describeRouting(row({ googleReviewUrl: GOOGLE_URL, defaultRedirectPlatform: 'yemeksepeti' }), {}, 'tr'),
     /Seçtiğiniz Yemeksepeti şu an kullanılamıyor/,
   );
+});
+
+test('platform-link-status: a list row says the state and what to do in one line', () => {
+  const at = (reason: PlatformLinkStatus['reason']) => ({ reason }) as PlatformLinkStatus;
+  assert.equal(platformRowText(at('tested_ok'), 1041, 'tr'), 'Çalışıyor, 30 günde 1.041 müşteri');
+  assert.equal(platformRowText(at('tested_ok'), 1, 'en'), 'Works, 1 customer in 30 days');
+  assert.equal(platformRowText(at('tested_ok'), 0, 'tr'), 'Çalışıyor');
+  assert.equal(platformRowText(at('untested'), undefined, 'tr'), 'Henüz kontrol edilmedi');
+  // Everything broken names the remedy, whatever the number of opens.
+  for (const reason of ['test_failed', 'url_error', 'url_warning'] as const) {
+    assert.match(platformRowText(at(reason), 41, 'tr'), /düzeltin$/);
+    assert.match(platformRowText(at(reason), 41, 'en'), /fix (it|the link)$/);
+  }
 });

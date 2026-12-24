@@ -153,8 +153,8 @@ test('thank-you message: present in both languages and within the limit', () => 
     assert.ok(text.length > 0 && text.length <= THANK_YOU_MAX);
     assert.equal(instantiateTemplate(SURVEY_TEMPLATES[0], locale).thankYouMessage, text);
   }
-  assert.equal(SURVEY_TEMPLATE_THANK_YOU.tr, 'Görüşlerin bizim için çok değerli, teşekkürler!');
-  assert.equal(SURVEY_TEMPLATE_THANK_YOU.en, 'Your feedback means a lot to us — thank you!');
+  assert.equal(SURVEY_TEMPLATE_THANK_YOU.tr, 'Görüşleriniz bizim için çok değerli, teşekkürler.');
+  assert.equal(SURVEY_TEMPLATE_THANK_YOU.en, 'Your feedback means a lot to us, thank you.');
 });
 
 test('every sector gets at least three templates and its own template comes first', () => {
@@ -313,7 +313,7 @@ test('instantiateTemplate: English output and a caller-supplied id factory', () 
     ['seed-1', 'seed-2', 'seed-3', 'seed-4'],
   );
   assert.deepEqual(out.questions[2].options, ['Very fast', 'Reasonable', 'A bit long', 'Too long']);
-  assert.equal(out.thankYouMessage, 'Your feedback means a lot to us — thank you!');
+  assert.equal(out.thankYouMessage, 'Your feedback means a lot to us, thank you.');
 });
 
 test('a template becomes a valid create body once instantiated', () => {

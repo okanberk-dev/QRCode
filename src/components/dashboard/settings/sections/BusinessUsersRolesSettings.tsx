@@ -1,22 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  Loader2,
-  Mail,
-  Plus,
-  RefreshCcw,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MoreHorizontal } from "lucide-react";
 import {
   AlertBanner,
   Avatar,
-  Badge,
   Field,
   Modal,
+  PulseMenu,
+  PulseMenuDivider,
+  PulseMenuItem,
   PulseSelect,
-  type BadgeKind,
   useConfirmDialog,
 } from "@/components/ui";
 import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
@@ -54,22 +48,10 @@ const ROLE_LABELS: Record<"tr" | "en", Record<TeamRow["role"], string>> = {
   tr: { owner: "Sahip", manager: "Yönetici", staff: "Personel", viewer: "Görüntüleyici" },
   en: { owner: "Owner", manager: "Manager", staff: "Staff", viewer: "Viewer" },
 };
-const ROLE_BADGE_KIND: Record<TeamRow["role"], BadgeKind> = {
-  owner: "lime",
-  manager: "info",
-  staff: "ghost",
-  viewer: "off",
-};
 const STATUS_LABELS: Record<"tr" | "en", Record<TeamRow["status"], string>> = {
-  tr: { invited: "Davetli", active: "Aktif", revoked: "İptal edildi" },
-  en: { invited: "Invited", active: "Active", revoked: "Revoked" },
+  tr: { invited: "Davet edildi, henüz katılmadı", active: "Aktif", revoked: "Davet iptal edildi" },
+  en: { invited: "Invited, not joined yet", active: "Active", revoked: "Invite revoked" },
 };
-const STATUS_BADGE_KIND: Record<TeamRow["status"], BadgeKind> = {
-  invited: "warn",
-  active: "ok",
-  revoked: "off",
-};
-
 function formatRelative(iso: string | null, locale: "tr" | "en"): string {
   if (!iso) return "—";
   const isTr = locale !== "en";
@@ -84,11 +66,7 @@ function formatRelative(iso: string | null, locale: "tr" | "en"): string {
   return isTr ? `${day} gün önce` : `${day}d ago`;
 }
 
-/**
- * §38.51 — Online status heuristic. Tasarım kaynağı:
- * .design-owner-2026/page-account.jsx team item green dot bottom-right.
- * 5-dakika eşik: TeamMember.lastSeenAt >= now - 5min → online.
- */
+/** Seen in the last five minutes = online now. */
 const ONLINE_THRESHOLD_MS = 5 * 60 * 1000;
 function isOnlineByLastSeen(iso: string | null): boolean {
   if (!iso) return false;
@@ -111,14 +89,9 @@ function describeTeamError(data: unknown, copy: TeamCopy, fallback: string): str
 }
 
 /**
- * Section 5 — Kullanıcılar & Roller (Faz 4 — workspace level).
- *
- * TeamMember CRUD UI:
- *  - Tablo: Avatar + email/name + role Badge + status Badge + lastSeenAt
- *    + locations sayısı + Actions (rol değiştir, locations multi-select,
- *    daveti yenile, kaldır)
- *  - "Üye davet et" Modal: email + role + locations multi-select
- *  - lastInvitedAt cooldown: "Daveti yenile" 1 saatte 1 (server enforce)
+ * Hesabım → Ekip ve roller: who works in this workspace, as what, and for which
+ * businesses. Only the account owner may invite and edit (the API refuses the
+ * others too); a resend is possible once an hour (server rule).
  */
 export function BusinessUsersRolesSettings({
   restaurants,
@@ -147,6 +120,8 @@ export function BusinessUsersRolesSettings({
   // Invite modal
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const [inviteRole, setInviteRole] = useState<typeof VALID_ROLES[number]>("manager");
   const [inviteLocations, setInviteLocations] = useState<string[]>([]);
   const [inviting, setInviting] = useState(false);
@@ -205,8 +180,9 @@ export function BusinessUsersRolesSettings({
 
   const handleInvite = async () => {
     if (inviting) return;
-    if (!inviteEmail.trim()) {
-      setError(t.emailRequired);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())) {
+      setEmailError(t.emailRequired);
+      emailRef.current?.focus();
       return;
     }
     setInviting(true);
@@ -322,10 +298,68 @@ export function BusinessUsersRolesSettings({
     });
   };
 
+  const openInvite = () => {
+    setError(null);
+    setEmailError(null);
+    setInviteOpen(true);
+  };
+  const closeInvite = () => {
+    setInviteOpen(false);
+    setError(null);
+  };
+  const closeEdit = () => {
+    setEditOpen(null);
+    setError(null);
+  };
+
+  const places = (m: TeamRow): string => {
+    const ids = m.locations ?? [];
+    if (ids.length === 0) return t.allLocations;
+    if (ids.length === 1) return restaurants.find((r) => r.id === ids[0])?.name ?? t.someLocations(1);
+    return t.someLocations(ids.length);
+  };
+
+  const locationPicker = (selected: string[], onChange: (next: string[]) => void) =>
+    restaurants.length < 2 ? null : (
+      <fieldset>
+        <legend className="text-[14px] font-medium text-pn-ink">{t.locationAccess}</legend>
+        <p className="mt-1 text-[13px] leading-[1.45] text-pn-muted">{t.locationHint}</p>
+        <div className="mt-1 max-h-[232px] overflow-y-auto">
+          {restaurants.map((r) => (
+            <label key={r.id} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-[14px] text-pn-ink">
+              <input
+                type="checkbox"
+                className="h-5 w-5 shrink-0 accent-[var(--color-pn-ink)]"
+                checked={selected.includes(r.id)}
+                onChange={(e) =>
+                  onChange(e.target.checked ? [...new Set([...selected, r.id])] : selected.filter((x) => x !== r.id))
+                }
+              />
+              <span className="min-w-0">{r.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    );
+
+  const rolePicker = (value: typeof VALID_ROLES[number], onChange: (next: typeof VALID_ROLES[number]) => void) => (
+    <Field label={t.role} hint={t.roleHints[value]}>
+      <PulseSelect
+        value={value}
+        onChange={(next) => onChange(next as typeof VALID_ROLES[number])}
+        options={VALID_ROLES.map((r) => ({ value: r, label: roleLabels[r] }))}
+        ariaLabel={t.role}
+        className="w-full"
+      />
+    </Field>
+  );
+
+  const dialogError = error && (inviteOpen || editOpen) ? <AlertBanner kind="danger">{error}</AlertBanner> : null;
+
   return (
-    <div className="space-y-5">
+    <>
       {confirmEl}
-      {error && (
+      {error && !dialogError && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {error}
         </AlertBanner>
@@ -336,377 +370,202 @@ export function BusinessUsersRolesSettings({
         </AlertBanner>
       )}
 
-      <SettingsCard
-        icon={<Users size={18} />}
-        title={t.cardTitle}
-        description={t.cardDesc}
-        actions={
-          canManageTeam ? (
-            // Phones get a full-width button in the body instead: in this
-            // header slot it squeezed the description to 2–3 words a line.
-            <button
-              type="button"
-              onClick={() => setInviteOpen(true)}
-              className="bz-btn-primary hidden h-8 items-center gap-1.5 rounded-full px-3 text-[12px] sm:inline-flex"
-            >
-              <Plus size={12} />
-              {t.invite}
-            </button>
-          ) : null
-        }
-      >
+      <SettingsCard>
+        <ul className="pn-list -my-3">
+          <li className="flex items-center gap-3 py-3.5">
+            <Avatar size={40} name={ownerName || ownerEmail} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-medium leading-[1.35] text-pn-ink">{ownerName || ownerEmail}</p>
+              <p className="mt-0.5 truncate text-[13px] leading-[1.45] text-pn-muted">
+                {roleLabels.owner}, {t.allLocations}
+              </p>
+            </div>
+          </li>
+          {loading ? (
+            <li className="flex items-center gap-3 py-3.5" aria-busy="true" aria-label={t.loading}>
+              <SkBox className="h-10 w-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <SkBox className="h-4 w-36" />
+                <SkBox className="h-3.5 w-48 max-w-full" />
+              </div>
+            </li>
+          ) : (
+            members.map((m) => {
+              const busy = busyId === m.id || resendingId === m.id;
+              return (
+                <li key={m.id} className="flex items-center gap-3 py-3.5" aria-busy={busy || undefined}>
+                  <Avatar size={40} name={m.name || m.email} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium leading-[1.35] text-pn-ink">{m.name || m.email}</p>
+                    <p className="mt-0.5 text-[13px] leading-[1.45] text-pn-muted">
+                      {roleLabels[m.role]}, {places(m)}
+                      {m.status === "active" && m.lastSeenAt && (
+                        <span className="max-sm:hidden">
+                          , {isOnlineByLastSeen(m.lastSeenAt) ? t.online : t.lastSeen(formatRelative(m.lastSeenAt, locale))}
+                        </span>
+                      )}
+                    </p>
+                    {m.status !== "active" && (
+                      <p className={`text-[13px] leading-[1.45] ${m.status === "invited" ? "text-pn-warn" : "text-pn-muted"}`}>
+                        {statusLabels[m.status]}
+                      </p>
+                    )}
+                  </div>
+                  {canManageTeam && (
+                    <PulseMenu
+                      trigger={
+                        <button type="button" className="pn-quiet-btn shrink-0" disabled={busy} aria-label={t.more(m.name || m.email)}>
+                          <MoreHorizontal size={18} aria-hidden="true" />
+                        </button>
+                      }
+                    >
+                      <PulseMenuItem onSelect={() => openEdit(m)}>{t.edit}</PulseMenuItem>
+                      {m.status !== "active" && <PulseMenuItem onSelect={() => handleResend(m)}>{t.resend}</PulseMenuItem>}
+                      <PulseMenuDivider />
+                      <PulseMenuItem danger onSelect={() => handleRemove(m)}>
+                        {t.removeAction}
+                      </PulseMenuItem>
+                    </PulseMenu>
+                  )}
+                </li>
+              );
+            })
+          )}
+        </ul>
         {canManageTeam && (
-          <button
-            type="button"
-            onClick={() => setInviteOpen(true)}
-            className="bz-btn-primary mb-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[13px] sm:hidden"
-          >
-            <Plus size={14} />
+          <button type="button" onClick={openInvite} className="bz-btn-primary mt-6">
             {t.invite}
           </button>
         )}
-        {/* Owner row (kendisi) */}
-        <div
-          className="flex items-center gap-3 p-3 mb-3"
-          style={{ background: "#F4FBDC", border: "1px solid #111110", borderRadius: 10 }}
-        >
-          {/* §38.51 — Owner her zaman online (mevcut session sahibi). */}
-          <div className="relative">
-            <Avatar size={36} name={ownerName || ownerEmail} />
-            <span
-              aria-label={t.online}
-              className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-pn-positive border-2 border-white"
-            />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="bz-h-tight text-[13px] truncate">
-                {ownerName || ownerEmail}
-              </span>
-              <Badge kind="lime" dot={false}>{roleLabels.owner}</Badge>
-            </div>
-            <div className="text-[12px] text-pn-muted truncate">{ownerEmail}</div>
-          </div>
-          <Badge kind="ok">{statusLabels.active}</Badge>
-        </div>
-
-        {loading ? (
-          <div className="space-y-2" aria-busy="true" aria-label={t.loading}>
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 p-3"
-                style={{ border: "1px solid #EBEBEB", borderRadius: 10 }}
-              >
-                <SkBox className="h-9 w-9 shrink-0 rounded-full" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <SkBox className="h-3.5 w-36" />
-                  <SkBox className="h-3 w-48 max-w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : members.length === 0 ? (
-          <p className="text-[13px] text-pn-muted py-2">{t.empty}</p>
-        ) : (
-          <div className="space-y-2">
-            {members.map((m) => {
-              const locCount = m.locations?.length ?? 0;
-              const totalLoc = restaurants.length;
-              const locLabel =
-                locCount === 0 ? t.allLocations : t.someLocations(locCount, totalLoc);
-              const online = isOnlineByLastSeen(m.lastSeenAt);
-              return (
-                <div
-                  key={m.id}
-                  className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap"
-                  style={{
-                    background: "#F6F6F6",
-                    border: "1px solid #EBEBEB",
-                    borderRadius: 10,
-                  }}
-                >
-                  {/* §38.51 — Online dot indicator (lastSeenAt < 5min) tasarım birebir. */}
-                  <div className="relative">
-                    <Avatar size={36} name={m.name || m.email} />
-                    {online && (
-                      <span
-                        aria-label={t.online}
-                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-pn-positive border-2 border-white"
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="bz-h-tight text-[13px] truncate">
-                        {m.name || m.email}
-                      </span>
-                      <Badge kind={ROLE_BADGE_KIND[m.role]} dot={false}>
-                        {roleLabels[m.role]}
-                      </Badge>
-                      <Badge kind={STATUS_BADGE_KIND[m.status]}>
-                        {statusLabels[m.status]}
-                      </Badge>
-                    </div>
-                    <div className="text-[12px] text-pn-muted mt-0.5 flex items-center gap-2 flex-wrap">
-                      <span className="bz-mono break-all">{m.email},</span>
-                      <span>
-                        {locLabel}
-                        {m.lastSeenAt && <>, {t.lastSeen(formatRelative(m.lastSeenAt, locale))}</>}
-                      </span>
-                    </div>
-                  </div>
-                  {canManageTeam && (
-                    <div className="flex w-full items-center justify-end gap-1 sm:w-auto">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(m)}
-                        className="bz-btn-ghost h-10 rounded-full px-3 text-[12px] sm:h-7 sm:px-2.5"
-                      >
-                        {t.edit}
-                      </button>
-                      {m.status !== "active" && (
-                        <button
-                          type="button"
-                          onClick={() => handleResend(m)}
-                          disabled={resendingId === m.id}
-                          className="bz-btn-icon h-10 w-10 sm:h-8 sm:w-8"
-                          aria-label={t.resendAria}
-                          title={t.resendAria}
-                        >
-                          {resendingId === m.id ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <RefreshCcw size={12} />
-                          )}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(m)}
-                        disabled={busyId === m.id}
-                        className="bz-btn-icon h-10 w-10 sm:h-8 sm:w-8"
-                        aria-label={t.removeConfirm}
-                        title={t.removeConfirm}
-                      >
-                        {busyId === m.id ? (
-                          <Loader2 size={12} className="animate-spin" />
-                        ) : (
-                          <Trash2 size={12} />
-                        )}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
       </SettingsCard>
 
-      {/* Invite modal */}
       {inviteOpen && (
         <Modal
           title={t.inviteTitle}
-          onClose={() => setInviteOpen(false)}
+          onClose={closeInvite}
           size={520}
+          closeGuard={() => inviteEmail.trim() !== ""}
+          footer={
+            <>
+              <button type="button" onClick={closeInvite} className="bz-btn">
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleInvite()}
+                disabled={inviting}
+                aria-busy={inviting || undefined}
+                className="bz-btn-primary"
+              >
+                {t.sendInvite}
+              </button>
+            </>
+          }
         >
-          <div className="space-y-4">
-            <Field label={t.email} required>
+          <div className="space-y-5">
+            {dialogError}
+            <Field label={t.email} hint={t.emailHint} error={emailError ?? undefined}>
               <input
-                className="bz-input"
+                ref={emailRef}
+                className="bz-input w-full"
                 type="email"
                 value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
-                placeholder={t.emailPlaceholder}
-                autoComplete="email"
+                onChange={(e) => {
+                  setInviteEmail(e.target.value);
+                  setEmailError(null);
+                }}
+                autoComplete="off"
                 inputMode="email"
-                enterKeyHint="send"
+                enterKeyHint="next"
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
               />
             </Field>
-            <Field label={t.role}>
-              <PulseSelect
-                value={inviteRole}
-                onChange={(value) => setInviteRole(value as typeof VALID_ROLES[number])}
-                options={VALID_ROLES.map((r) => ({
-                  value: r,
-                  label: roleLabels[r as TeamRow["role"]],
-                }))}
-                ariaLabel={t.inviteRoleAria}
-              />
-            </Field>
-            <fieldset>
-              <legend className="block text-[12px] font-medium text-pn-ink mb-1.5">{t.locationAccess}</legend>
-              <p className="text-[12px] text-pn-muted mb-2">{t.locationHint}</p>
-              {restaurants.length === 0 ? (
-                <p className="text-[12px] text-pn-muted">{t.noBusiness}</p>
-              ) : (
-                <div className="space-y-1 max-h-[180px] overflow-y-auto">
-                  {restaurants.map((r) => (
-                    <label key={r.id} className="flex min-h-[36px] items-center gap-2 text-[13px]">
-                      <input
-                        type="checkbox"
-                        checked={inviteLocations.includes(r.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setInviteLocations((prev) => [...new Set([...prev, r.id])]);
-                          } else {
-                            setInviteLocations((prev) => prev.filter((x) => x !== r.id));
-                          }
-                        }}
-                      />
-                      <span>{r.name}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </fieldset>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setInviteOpen(false)}
-                className="bz-btn-ghost"
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={handleInvite}
-                disabled={inviting || !inviteEmail.trim()}
-                className="bz-btn-primary inline-flex items-center gap-1.5"
-              >
-                {inviting ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
-                {t.sendInvite}
-              </button>
-            </div>
+            {rolePicker(inviteRole, setInviteRole)}
+            {locationPicker(inviteLocations, setInviteLocations)}
           </div>
         </Modal>
       )}
 
-      {/* Edit modal */}
       {editOpen && (
-        <Modal title={t.editTitle} onClose={() => setEditOpen(null)} size={520}>
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Avatar size={36} name={editOpen.name || editOpen.email} />
-              <div className="min-w-0">
-                <div className="bz-h-tight text-[14px] truncate">
-                  {editOpen.name || editOpen.email}
-                </div>
-                <div className="tabular-nums text-[12px] text-pn-muted truncate">
-                  {editOpen.email}
-                </div>
-              </div>
-            </div>
-            <Field label={t.role}>
-              <PulseSelect
-                value={editRole}
-                onChange={(value) => setEditRole(value as typeof VALID_ROLES[number])}
-                options={VALID_ROLES.map((r) => ({
-                  value: r,
-                  label: roleLabels[r as TeamRow["role"]],
-                }))}
-                ariaLabel={t.memberRoleAria}
-              />
-            </Field>
-            <fieldset>
-              <legend className="block text-[12px] font-medium text-pn-ink mb-1.5">{t.locationAccess}</legend>
-              <p className="text-[12px] text-pn-muted mb-2">{t.locationHint}</p>
-              {restaurants.length === 0 ? (
-                <p className="text-[12px] text-pn-muted">{t.noBusiness}</p>
-              ) : (
-                <div className="space-y-1 max-h-[180px] overflow-y-auto">
-                  {restaurants.map((r) => (
-                    <label key={r.id} className="flex min-h-[36px] items-center gap-2 text-[13px]">
-                      <input
-                        type="checkbox"
-                        checked={editLocations.includes(r.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setEditLocations((prev) => [...new Set([...prev, r.id])]);
-                          } else {
-                            setEditLocations((prev) => prev.filter((x) => x !== r.id));
-                          }
-                        }}
-                      />
-                      <span>{r.name}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </fieldset>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditOpen(null)}
-                className="bz-btn-ghost"
-              >
+        <Modal
+          title={editOpen.name || editOpen.email}
+          onClose={closeEdit}
+          size={520}
+          footer={
+            <>
+              <button type="button" onClick={closeEdit} className="bz-btn">
                 {t.cancel}
               </button>
               <button
                 type="button"
-                onClick={handleSaveEdit}
+                onClick={() => void handleSaveEdit()}
                 disabled={editSaving}
-                className="bz-btn-primary inline-flex items-center gap-1.5"
+                aria-busy={editSaving || undefined}
+                className="bz-btn-primary"
               >
-                {editSaving && <Loader2 size={14} className="animate-spin" />}
                 {t.save}
               </button>
-            </div>
+            </>
+          }
+        >
+          <div className="space-y-5">
+            {dialogError}
+            {editOpen.name && <p className="break-words text-[14px] text-pn-muted">{editOpen.email}</p>}
+            {rolePicker(editRole, setEditRole)}
+            {locationPicker(editLocations, setEditLocations)}
           </div>
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 
 const COPY = {
   tr: {
     loadFailed: "Ekip listesi yüklenemedi.",
-    emailRequired: "E-posta gerekli.",
+    emailRequired: "Geçerli bir e-posta yazın.",
     inviteFailed: "Davet gönderilemedi.",
     inviteSent: (email: string) => `Davet ${email} adresine gönderildi.`,
     genericError: "Bir hata oluştu.",
     updateFailed: "Güncellenemedi.",
     updated: (email: string) => `${email} güncellendi.`,
-    resendTitle: "Davet yenilensin mi?",
+    resendTitle: "Davet yeniden gönderilsin mi?",
     resendBody: (email: string) =>
-      `${email} adresine yeni bir davet bağlantısı gönderilir. 1 saat içinde yeniden yapılamaz.`,
-    resendConfirm: "Yenile",
-    resendAria: "Daveti yenile",
+      `${email} adresine yeni bir bağlantı gider. Bir saat içinde tekrar gönderilemez.`,
+    resendConfirm: "Gönder",
     tooSoon: (min: number) => `Çok erken, ${min} dk sonra tekrar deneyin.`,
     resendFailed: "Davet yenilenemedi.",
     resent: (email: string) => `${email} adresine yeni davet gönderildi.`,
-    removeTitle: "Üye kaldırılsın mı?",
-    removeBody: (email: string) => `${email} bu çalışma alanına artık erişemeyecek.`,
-    removeConfirm: "Kaldır",
+    removeTitle: "Ekipten çıkarılsın mı?",
+    removeBody: (email: string) => `${email} artık bu panele giremez.`,
+    removeConfirm: "Çıkar",
     removeFailed: "Üye kaldırılamadı.",
-    removed: (email: string) => `${email} kaldırıldı.`,
-    cardTitle: "Ekip üyeleri",
-    cardDesc: "Çalışma alanınıza kullanıcı davet edin, rol ve konum erişimini yönetin.",
+    removed: (email: string) => `${email} ekipten çıkarıldı.`,
     invite: "Üye davet et",
-    online: "çevrimiçi",
+    online: "şu an açık",
+    more: (name: string) => `${name}: diğer işlemler`,
+    resend: "Daveti yeniden gönder",
+    removeAction: "Ekipten çıkar",
+    emailHint: "Davet bağlantısı bu adrese gider.",
+    roleHints: {
+      manager: "Yanıtlar, düzenler, sadakat kartını ve mesai takibini yönetir.",
+      staff: "Yanıtlar, düzenler ve kasada damga verir. Mesai takibini görmez.",
+      viewer: "Yalnız görür, hiçbir şeyi değiştiremez.",
+    } as Record<string, string>,
     loading: "Yükleniyor",
-    empty: "Henüz ek üye yok. \"Üye davet et\" ile başlayın.",
-    allLocations: "tüm konumlar",
-    someLocations: (n: number, total: number) => `${n} / ${total} konum`,
+    allLocations: "tüm işletmeler",
+    someLocations: (n: number) => `${n} işletme`,
     lastSeen: (rel: string) => `son görülme ${rel}`,
     edit: "Düzenle",
-    inviteTitle: "Yeni üye davet et",
+    inviteTitle: "Üye davet et",
     email: "E-posta",
-    emailPlaceholder: "uye@isletmem.com",
     role: "Rol",
-    inviteRoleAria: "Davet edilecek üye rolü",
-    memberRoleAria: "Üye rolü",
-    locationAccess: "Konum erişimi",
-    locationHint: "Boş bırakırsanız tüm konumlara erişir; dilerseniz belirli konumları seçin:",
-    noBusiness: "Henüz işletme yok.",
-    cancel: "İptal",
+    locationAccess: "Hangi işletmeler?",
+    locationHint: "Hiçbirini seçmezseniz hepsini görür.",
+    cancel: "Vazgeç",
     sendInvite: "Daveti gönder",
-    editTitle: "Üyeyi düzenle",
     save: "Kaydet",
     errors: {
       validation_error: "Geçerli bir e-posta adresi girin.",
@@ -724,7 +583,7 @@ const COPY = {
   },
   en: {
     loadFailed: "Could not load the team list.",
-    emailRequired: "Email is required.",
+    emailRequired: "Enter a valid email.",
     inviteFailed: "Could not send the invite.",
     inviteSent: (email: string) => `Invite sent to ${email}.`,
     genericError: "Something went wrong.",
@@ -733,8 +592,7 @@ const COPY = {
     resendTitle: "Resend invite?",
     resendBody: (email: string) =>
       `A new invite link is sent to ${email}. You can't resend again within 1 hour.`,
-    resendConfirm: "Resend",
-    resendAria: "Resend invite",
+    resendConfirm: "Send",
     tooSoon: (min: number) => `Too soon, try again in ${min} min.`,
     resendFailed: "Could not resend the invite.",
     resent: (email: string) => `New invite sent to ${email}.`,
@@ -743,28 +601,29 @@ const COPY = {
     removeConfirm: "Remove",
     removeFailed: "Could not remove the member.",
     removed: (email: string) => `${email} removed.`,
-    cardTitle: "Team members",
-    cardDesc: "Invite people to your workspace and manage their role and location access.",
     invite: "Invite member",
-    online: "online",
+    online: "online now",
+    more: (name: string) => `${name}: more actions`,
+    resend: "Send the invite again",
+    removeAction: "Remove from team",
+    emailHint: "The invite link goes to this address.",
+    roleHints: {
+      manager: "Replies, edits, and runs the loyalty card and staff hours.",
+      staff: "Replies, edits and gives stamps at the till. Does not see staff hours.",
+      viewer: "Can only look, changes nothing.",
+    } as Record<string, string>,
     loading: "Loading",
-    empty: "No other members yet. Start with \"Invite member\".",
-    allLocations: "all locations",
-    someLocations: (n: number, total: number) => `${n} / ${total} locations`,
+    allLocations: "all businesses",
+    someLocations: (n: number) => (n === 1 ? "1 business" : `${n} businesses`),
     lastSeen: (rel: string) => `last seen ${rel}`,
     edit: "Edit",
-    inviteTitle: "Invite a new member",
+    inviteTitle: "Invite member",
     email: "Email",
-    emailPlaceholder: "member@mybusiness.com",
     role: "Role",
-    inviteRoleAria: "Role for the invited member",
-    memberRoleAria: "Member role",
-    locationAccess: "Location access",
-    locationHint: "Leave empty to grant access to all locations, or pick specific ones:",
-    noBusiness: "No businesses yet.",
+    locationAccess: "Which businesses?",
+    locationHint: "Pick none and they see all of them.",
     cancel: "Cancel",
     sendInvite: "Send invite",
-    editTitle: "Edit member",
     save: "Save",
     errors: {
       validation_error: "Enter a valid email address.",

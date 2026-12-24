@@ -17,7 +17,7 @@
 
 import dynamic from 'next/dynamic';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Loader2, RotateCcw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import '@/app/s/[slug]/survey.css';
 import type { PublicSurveyData } from '@/app/s/[slug]/PublicSurveyView';
 import { deriveSurveyType } from '@/lib/surveys';
@@ -108,8 +108,8 @@ export default function SurveyPhonePreview({ locale, form, business }: Props) {
   return (
     // 360 px wide at most; on a short screen (laptop) the phone shrinks so the
     // frame and the "restart" button stay clear of the sticky action bar
-    // (sticky top 88 + caption 26 + restart row 52 + action bar 69 + gap 8).
-    <div className="mx-auto w-full max-w-[clamp(280px,calc((100dvh_-_243px)*9/16),360px)]">
+    // (sticky top 16 + restart row 52 + action bar 72 + gaps).
+    <div className="mx-auto w-full max-w-[clamp(280px,calc((100dvh_-_200px)*9/16),360px)]">
       <div
         className="aspect-[9/16] w-full overflow-hidden rounded-[32px] border-8 border-pn-ink bg-pn-ink"
         data-testid="survey-phone-preview"
@@ -119,11 +119,10 @@ export default function SurveyPhonePreview({ locale, form, business }: Props) {
       <div className="mt-2 flex justify-center">
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-pn-muted hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1"
+className="inline-flex min-h-[44px] items-center text-[13px] text-pn-muted underline underline-offset-4 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
           onClick={() => setRuns((n) => n + 1)}
         >
-          <RotateCcw size={14} aria-hidden="true" />
-          {isTr ? 'Önizlemeyi baştan başlat' : 'Restart preview'}
+          {isTr ? 'Baştan oynat' : 'Play it again'}
         </button>
       </div>
     </div>

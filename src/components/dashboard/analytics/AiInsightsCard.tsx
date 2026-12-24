@@ -1,10 +1,8 @@
-import { AlertTriangle, Award, Sparkles, TrendingUp } from 'lucide-react';
 import { toSentenceCase } from '@/components/panel/pano/sentence-case';
 
-// AI insights card (owner + admin analytics). Fintora list card: white card,
-// a 40px black sparkle circle in the header, one grey row per insight (icon
-// circle + short title + explanation) and an optional quiet source footer.
-// No dark fill, gradient or glow.
+// AI insights (owner + admin analytics): the card title and up to three plain
+// rows, a short name and one sentence each. No colour, no icons: it is a note
+// next to the numbers, not a number.
 //
 // Server-friendly (data prop). When all three fields are empty the card is
 // hidden (extractStructuredInsight fail → fallback empty → nothing renders).
@@ -32,22 +30,16 @@ export function AiInsightsCard({
     {
       key: 'trend',
       label: isTr ? 'Eğilim' : 'Trend',
-      icon: TrendingUp,
-      circle: 'bg-pn-ink text-white',
       body: trend,
     },
     {
       key: 'win',
       label: isTr ? 'Güçlü yön' : 'Strength',
-      icon: Award,
-      circle: 'bg-pn-accent text-white',
       body: win,
     },
     {
       key: 'risk',
       label: isTr ? 'Dikkat' : 'Watch',
-      icon: AlertTriangle,
-      circle: 'bg-pn-negative-soft text-pn-negative',
       body: risk,
     },
   ].filter((r) => r.body.trim().length > 0);
@@ -62,41 +54,21 @@ export function AiInsightsCard({
 
   return (
     <section className="bz-card p-5 sm:p-6" aria-label={eyebrowLabel ? title : `${title}, ${subtitle}`}>
-      <header className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          <Sparkles size={18} strokeWidth={2} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="pn-card-title text-pn-ink">{title}</h2>
-          {subtitle && <p className="text-[13px] text-pn-muted">{subtitle}</p>}
-        </div>
+      <header className="pn-card-head">
+        <h2 className="pn-card-title text-pn-ink">{title}</h2>
+        {subtitle && <span className="shrink-0 text-[14px] text-pn-muted">{subtitle}</span>}
       </header>
-
-      <ul className="mt-4 space-y-2">
-        {rows.map((r) => {
-          const Icon = r.icon;
-          return (
-            <li key={r.key} className="flex items-start gap-3 rounded-[16px] bg-pn-canvas p-3">
-              <span
-                aria-hidden="true"
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${r.circle}`}
-              >
-                <Icon size={16} strokeWidth={2} />
-              </span>
-              <div className="min-w-0 pt-0.5">
-                <p className="text-[14px] font-medium text-pn-ink">{r.label}</p>
-                <p className="mt-0.5 text-[13px] leading-[1.55] text-pn-muted">{r.body}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <dl className="pn-list">
+        {rows.map((r) => (
+          <div key={r.key} className="py-3 first:pt-0 last:pb-0">
+            <dt className="text-[15px] font-medium text-pn-ink">{r.label}</dt>
+            <dd className="mt-0.5 text-[14px] leading-[1.55] text-pn-muted">{r.body}</dd>
+          </div>
+        ))}
+      </dl>
 
       {typeof sourceCount === 'number' && sourceCount > 0 && (
-        <p className="mt-4 text-[12px] text-pn-muted">
+        <p className="mt-3 text-[13px] text-pn-muted">
           {isTr ? `Kaynak: son ${sourceCount} yorum` : `Source: last ${sourceCount} reviews`}
         </p>
       )}

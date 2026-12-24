@@ -11,6 +11,7 @@ import {
   isBusinessLimitReached,
   ownerBusinessCount,
 } from '@/lib/plan-limits';
+import { PageHeader } from '@/components/ui';
 import CreateBusinessClient from './_components/CreateBusinessClient';
 
 export const dynamic = 'force-dynamic';
@@ -58,44 +59,42 @@ export default async function NewRestaurantPage({ params }: PageProps) {
     const firstPlan = limit.extra?.firstPlan;
     const addOneHref = extraBusinessCheckoutHref(limit, locale);
     return (
-      <div className="mx-auto max-w-[920px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
-        <div className="bz-card p-6 sm:p-8">
-          <h1 className="text-[20px] font-medium text-pn-ink">
-            {isTr ? 'İşletme sınırına ulaştınız' : 'You have reached your business limit'}
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-[14px] leading-[1.6] text-pn-muted">
-            {businessLimitMessage(limit, locale)}
-          </p>
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+      <div className="mx-auto w-full max-w-[920px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+        <PageHeader
+          trail={[{ label: isTr ? 'İşletmeler' : 'Businesses', href: `/${locale}/dashboard/restaurants` }]}
+          crumb={isTr ? 'İşletme ekle' : 'Add business'}
+          title={isTr ? 'İşletme ekle' : 'Add business'}
+        />
+        <section className="bz-card p-5 sm:p-6">
+          <h2 className="pn-card-title text-pn-ink">
+            {isTr ? 'Paketinizin işletme sınırına ulaştınız' : 'You have reached your plan’s business limit'}
+          </h2>
+          <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{businessLimitMessage(limit, locale)}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
             {addOneHref ? (
               // Raw anchor: an API route that answers with the payment hand-off page.
-              <a
-                href={addOneHref}
-                className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
-              >
+              <a href={addOneHref} className="bz-btn-primary">
                 {firstPlan
                   ? isTr
                     ? `${firstPlan.nameTr} paketini alın`
                     : `Get the ${firstPlan.nameEn} plan`
                   : isTr
-                    ? 'Ek işletme ekle'
-                    : 'Add a business'}
+                    ? 'Ek işletme alın'
+                    : 'Buy an extra business'}
               </a>
             ) : null}
             <Link
               href={limit.isFree ? `/${locale}/pricing` : `/${locale}/dashboard/account?section=billing`}
-              className={`${addOneHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]`}
+              className={
+                addOneHref
+                  ? 'inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4'
+                  : 'bz-btn-primary'
+              }
             >
-              {limit.isFree ? (isTr ? 'Paketleri karşılaştırın' : 'Compare plans') : isTr ? 'Paketi yükselt' : 'Upgrade plan'}
-            </Link>
-            <Link
-              href={`/${locale}/dashboard/restaurants`}
-              className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
-            >
-              {isTr ? 'İşletmelere dön' : 'Back to businesses'}
+              {isTr ? 'Paketleri karşılaştırın' : 'Compare plans'}
             </Link>
           </div>
-        </div>
+        </section>
       </div>
     );
   }

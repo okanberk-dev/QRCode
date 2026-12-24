@@ -2,8 +2,9 @@
 
 // Denetim Merkezi — owner liste sayfası (spec §3.1).
 //
-// İki sekme: "Denetimlerim" ve "Hazır şablonlar"; sekmeler, arama ve hazır
-// şablon süzgeçleri tek araç çubuğundadır. İstatistik kutusu, "Aktif işletme"
+// Denetim yokken sayfa sektörün hazır listeleridir (sekme yok, sonda "Boş
+// başlayın"). Denetim olunca iki sekme: "Denetimler" ve "Hazır şablonlar";
+// sekmeler, arama ve hazır şablon süzgeçleri tek araç çubuğundadır. İstatistik kutusu, "Aktif işletme"
 // kartı YOK: işletme seçimi kabuktaki tek anahtardır. Veri sunucudan gelir (ilk
 // boyamada iskelet yok); başka işletmeye geçince yalnız liste alanı iskelet
 // gösterir ve hiçbir zaman bir işletmenin satırları başka işletmenin başlığı
@@ -12,24 +13,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  BarChart3,
-  ClipboardCheck,
-  Copy as CopyIcon,
-  Eye,
-  Link2,
-  MoreHorizontal,
-  Pause,
-  Pencil,
-  Play,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { BarChart3, Copy as CopyIcon, Link2, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react';
 import {
   AlertBanner,
-  Badge,
   EmptyState,
   PageHeader,
   PulseMenu,
@@ -48,12 +34,12 @@ import { useActiveBusinessSelection } from './useActiveBusinessSelection';
 import ReadyTemplatesTab, { ReadyTemplatesFilters, useReadyTemplatesFilter } from './ReadyTemplatesTab';
 import ShareLinksModal from './ShareLinksModal';
 import Disclosure from './Disclosure';
+import { RowScore } from './row-parts';
 import {
   SEARCH_MIN_AUDITS,
   deleteConfirmCopy,
   formatResponseStamp,
   itemsCount,
-  kindLabel,
   matchesAuditQuery,
   pauseConfirmCopy,
   responsesCount,
@@ -198,6 +184,9 @@ export default function AuditListClient({
       : loadingRows || (rows ?? []).length > 0 || !hasCatalog
         ? 'mine'
         : 'ready';
+
+  // Hiç denetim yokken sayfa hazır listelerin kendisidir.
+  const firstTime = !loadingRows && !loadError && (rows ?? []).length === 0;
 
   const search = useDebouncedUrlInput(filters.values.q, (v) => filters.set('q', v));
   const showSearch = nonArchived.length >= SEARCH_MIN_AUDITS;
@@ -416,14 +405,13 @@ export default function AuditListClient({
   // ─── İşletme yok ──────────────────────────────────────────────────────
   if (restaurants.length === 0) {
     return (
-      <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+      <div className="mx-auto max-w-[1280px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         <PageHeader title={pageTitle} description={pageDescription} />
         <EmptyState
-          icon={<ClipboardCheck size={20} />}
           title={isTr ? 'Önce bir işletme ekleyin' : 'Add a business first'}
           body={isTr ? 'Denetimler bir işletmeye bağlıdır.' : 'Audits belong to a business.'}
           action={
-            <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary min-h-11 sm:min-h-9">
+            <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary">
               {isTr ? 'İşletmelere git' : 'Go to businesses'}
             </Link>
           }
@@ -433,14 +421,13 @@ export default function AuditListClient({
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div className="mx-auto max-w-[1280px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         title={pageTitle}
         description={pageDescription}
         actions={
           canWrite ? (
-            <Link href={newHref} className="bz-btn-primary min-h-11 gap-2 sm:min-h-9">
-              <Plus size={16} aria-hidden="true" />
+            <Link href={newHref} className="bz-btn-primary">
               {isTr ? 'Yeni denetim' : 'New audit'}
             </Link>
           ) : undefined
@@ -458,10 +445,11 @@ export default function AuditListClient({
         </AlertBanner>
       )}
 
-      {/* Tek araç çubuğu: sekmeler + (Denetimlerim) arama / (Hazır şablonlar) süzgeçler. */}
+      {/* Tek araç çubuğu: sekmeler + (Denetimler) arama / (Hazır şablonlar) süzgeçler. */}
+      {!firstTime && (
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
         <Tabs
-          className="shrink-0 [&_[role=tab]]:min-h-11 sm:[&_[role=tab]]:min-h-0"
+          className="shrink-0 self-start"
           ariaLabel={isTr ? 'Denetim Merkezi bölümleri' : 'Audit Center sections'}
           active={effectiveTab}
           onChange={setTab}
@@ -481,13 +469,13 @@ export default function AuditListClient({
           !loadingRows && (
             <div className="relative w-full min-w-0 sm:max-w-[360px] sm:flex-1">
               <Search
-                size={14}
+                size={18}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
               />
               <input
                 type="search"
-                className="bz-input pl-9"
+                className="bz-input !pl-11"
                 value={search.input}
                 onChange={(e) => search.setInput(e.target.value)}
                 placeholder={isTr ? 'Denetim ara' : 'Search audits'}
@@ -498,9 +486,10 @@ export default function AuditListClient({
           )
         )}
       </div>
+      )}
 
-      {effectiveTab === 'ready' ? (
-        <div role="tabpanel" aria-label={isTr ? 'Hazır şablonlar' : 'Ready-made templates'}>
+      {effectiveTab === 'ready' || (firstTime && hasCatalog) ? (
+        <div role={firstTime ? undefined : 'tabpanel'} aria-label={firstTime ? undefined : isTr ? 'Hazır şablonlar' : 'Ready-made templates'}>
           <ReadyTemplatesTab
             locale={locale}
             filter={readyFilter}
@@ -510,10 +499,11 @@ export default function AuditListClient({
             onUse={(id) => void handleUse(id)}
             copyEditHref={copyEditHref}
             hasBusiness={Boolean(activeId)}
+            blankHref={firstTime ? newHref : undefined}
           />
         </div>
       ) : (
-        <div role="tabpanel" aria-label={isTr ? 'Denetimler' : 'Audits'} className="space-y-4">
+        <div role={firstTime ? undefined : 'tabpanel'} aria-label={firstTime ? undefined : isTr ? 'Denetimler' : 'Audits'} className="space-y-3">
           {loadError && rows === undefined && (
             <AlertBanner
               kind="danger"
@@ -530,7 +520,7 @@ export default function AuditListClient({
                   setRetryTick((n) => n + 1);
                 }}
               >
-                {isTr ? 'Tekrar dene' : 'Try again'}
+                {isTr ? 'Yeniden dene' : 'Try again'}
               </button>
             </AlertBanner>
           )}
@@ -539,34 +529,29 @@ export default function AuditListClient({
             <AuditRowsSkeleton />
           ) : nonArchived.length === 0 ? (
             <EmptyState
-              icon={<ClipboardCheck size={20} />}
               title={
-                archived.length > 0
-                  ? isTr
-                    ? 'Etkin denetim yok'
-                    : 'No active audits'
-                  : isTr
-                    ? 'Henüz denetim yok'
-                    : 'No audits yet'
+                archived.length > 0 ? (isTr ? 'Etkin denetim yok' : 'No active audits') : isTr ? 'Henüz denetim yok' : 'No audits yet'
               }
               body={
                 !canWrite
                   ? isTr
                     ? 'Yeni bir denetim oluşturulunca burada görünür.'
                     : 'A new audit shows up here once it is created.'
-                  : hasCatalog
-                    ? isTr
-                      ? 'Hazır bir şablon seçin, linki hemen hazır olur. İsterseniz "Yeni denetim" ile kendi listenizi yazın.'
-                      : 'Pick a ready-made template and its link is ready right away. Or write your own list with "New audit".'
-                    : isTr
-                      ? 'İlk kontrol listenizi ya da testinizi "Yeni denetim" ile oluşturun, linkini ekibinizle paylaşın.'
-                      : 'Create your first checklist or test with "New audit" and share its link with your team.'
+                  : isTr
+                    ? 'Kontrol listenizi yazın, linkini ekibinizle paylaşın.'
+                    : 'Write your checklist and share its link with your team.'
               }
               action={
-                canWrite && hasCatalog ? (
-                  <button type="button" className="bz-btn min-h-11 sm:min-h-9" onClick={() => setTab('ready')}>
-                    {isTr ? 'Hazır şablonlara bak' : 'Browse ready-made templates'}
-                  </button>
+                canWrite ? (
+                  archived.length > 0 && hasCatalog ? (
+                    <button type="button" className="bz-btn" onClick={() => setTab('ready')}>
+                      {isTr ? 'Hazır şablonlara bak' : 'Browse ready-made templates'}
+                    </button>
+                  ) : (
+                    <Link href={newHref} className="bz-btn">
+                      {isTr ? 'Yeni denetim' : 'New audit'}
+                    </Link>
+                  )
                 ) : undefined
               }
             />
@@ -574,24 +559,22 @@ export default function AuditListClient({
             <>
               {visible.length === 0 ? (
                 <EmptyState
-                  icon={<Search size={20} />}
                   title={isTr ? 'Eşleşen denetim yok' : 'No matching audits'}
-                  body={isTr ? 'Başka bir sözcükle arayın.' : 'Try another word.'}
                   action={
                     <button
                       type="button"
-                      className="bz-btn min-h-11 sm:min-h-9"
+                      className="bz-btn"
                       onClick={() => {
                         search.replaceInput('');
                         filters.set('q', '');
                       }}
                     >
-                      <X size={12} aria-hidden="true" /> {isTr ? 'Aramayı temizle' : 'Clear search'}
+                      {isTr ? 'Aramayı temizle' : 'Clear search'}
                     </button>
                   }
                 />
               ) : (
-                <ul className="bz-card pn-list px-5 py-2 sm:px-6">
+                <ul className="bz-card pn-list p-5 sm:p-6">
                   {visible.map((row) => (
                     <AuditRow
                       key={row.id}
@@ -600,7 +583,6 @@ export default function AuditListClient({
                       canWrite={canWrite}
                       busy={busyId === row.id}
                       detailHref={detailHref(row.id)}
-                      resultsHref={`${detailHref(row.id)}/results`}
                       onShare={(autoPublish) =>
                         activeId && setShareFor({ row, restaurantId: activeId, autoPublish })
                       }
@@ -626,33 +608,24 @@ export default function AuditListClient({
                 {isTr ? `Arşivlenenler (${archived.length})` : `Archived (${archived.length})`}
               </Disclosure>
               {archivedOpen && (
-                <ul id="audit-archived-list" className="bz-card pn-list mt-2 px-5 py-2 sm:px-6">
+                <ul id="audit-archived-list" className="bz-card pn-list mt-2 p-5 sm:p-6">
                   {archived.map((row) => (
-                    <li key={row.id} className="pn-list-row">
+                    <li key={row.id} className="relative flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                       <div className="min-w-0 flex-1">
-                        <Link
-                          href={detailHref(row.id)}
-                          className="block truncate text-[15px] font-medium text-pn-ink underline-offset-4 hover:underline"
-                        >
+                        <Link href={detailHref(row.id)} className={ROW_LINK}>
                           {row.title}
                         </Link>
                         <p className="mt-0.5 text-[13px] text-pn-muted">
                           {responsesCount(row._count.responses, locale)}
                         </p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Link
-                          href={`${detailHref(row.id)}/results`}
-                          className="bz-btn bz-btn-sm min-h-11 sm:min-h-9"
-                        >
-                          {isTr ? 'Sonuçlar' : 'Results'}
-                        </Link>
+                      <div className="relative z-10 flex shrink-0 items-center">
                         {canWrite && (
                           <PulseMenu
                             trigger={
                               <button
                                 type="button"
-                                className="bz-btn-icon h-11 w-11 sm:h-9 sm:w-9"
+                                className="pn-quiet-btn -my-2 -mr-3"
                                 aria-label={isTr ? `${row.title} için diğer işlemler` : `More actions for ${row.title}`}
                                 disabled={busyId === row.id}
                               >
@@ -702,26 +675,25 @@ export default function AuditListClient({
 
 // ─── Satır ──────────────────────────────────────────────────────────────
 
+/** Başlık bağlantısı bütün satırı kaplar; düğmeler üstünde kalır (z-10). */
+const ROW_LINK =
+  "line-clamp-2 break-words text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 before:absolute before:-inset-x-3 before:inset-y-0 before:rounded-[16px] before:content-[''] hover:underline focus-visible:outline-none focus-visible:before:outline focus-visible:before:outline-2 focus-visible:before:outline-pn-ink";
+
 /** Three placeholder rows in the same card as the real list. */
 function AuditRowsSkeleton() {
   return (
-    <div className="bz-card px-5 py-2 sm:px-6" aria-busy="true">
-      <ul className="pn-list">
-        {[0, 1, 2].map((i) => (
-          <li key={i} className="pn-list-row flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
-            <div className="min-w-0 basis-full space-y-2.5 sm:flex-1 sm:basis-0">
-              <SkBox className="h-4 w-64 max-w-full" />
-              <SkBox className="h-3.5 w-72 max-w-full" />
-            </div>
-            <SkBox className="h-6 w-20" />
-            <div className="ml-auto flex items-center gap-2">
-              <SkBox className="h-11 w-[132px] rounded-full sm:h-9" />
-              <SkBox className="h-11 w-11 rounded-full sm:h-9 sm:w-9" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="bz-card pn-list p-5 sm:p-6" aria-busy="true">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+          <div className="min-w-0 flex-1 space-y-2">
+            <SkBox className="h-4 w-56 max-w-full" />
+            <SkBox className="h-3.5 w-40 max-w-full" />
+          </div>
+          <SkBox className="h-10 w-28 rounded-full max-sm:hidden" />
+          <SkBox className="h-5 w-5 rounded-full" />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -731,7 +703,6 @@ function AuditRow({
   canWrite,
   busy,
   detailHref,
-  resultsHref,
   onShare,
   onResults,
   onEdit,
@@ -744,7 +715,6 @@ function AuditRow({
   canWrite: boolean;
   busy: boolean;
   detailHref: string;
-  resultsHref: string;
   onShare: (autoPublish: boolean) => void;
   onResults: () => void;
   onEdit: () => void;
@@ -753,92 +723,62 @@ function AuditRow({
   onDelete: () => void;
 }) {
   const isTr = locale === 'tr';
-  const noQuestions = row._count.questions === 0;
   const answers = row._count.responses;
   const live = row.status === 'live';
 
+  // Yayında ve yanıt alan denetim normal haldir: o satır son yanıtı yazar, diğerleri durumunu.
   const stamp = formatResponseStamp(row.lastResponseAt, locale);
-  const last = stamp
-    ? isTr
-      ? `son yanıt ${stamp.charAt(0).toLocaleLowerCase('tr-TR')}${stamp.slice(1)}`
-      : `last response ${stamp.charAt(0).toLowerCase()}${stamp.slice(1)}`
-    : null;
-  const meta = [kindLabel(row.kind, locale), itemsCount(row._count.questions, locale, row.kind), last]
-    .filter(Boolean)
-    .join(', ');
+  const lower = `${stamp.charAt(0).toLocaleLowerCase(isTr ? 'tr-TR' : 'en-US')}${stamp.slice(1)}`;
+  const count = answers > 0 ? responsesCount(answers, locale) : isTr ? 'henüz yanıt yok' : 'no responses yet';
+  const state = statusLabel(row.status, locale);
 
-  // Yayında ve yanıt alan denetim normal haldir: yalnız diğerleri rozet taşır.
-  const chip = !live ? (
-    <Badge kind={row.status === 'paused' ? 'warn' : 'ghost'} dot={false}>
-      {statusLabel(row.status, locale)}
-    </Badge>
-  ) : answers === 0 ? (
-    <Badge kind="lime">{statusLabel('live', locale)}</Badge>
-  ) : null;
+  // Satırın tek işi; telefonda "…" menüsünün ilk satırı.
+  const main = live
+    ? { label: isTr ? 'Linki paylaş' : 'Share link', icon: <Link2 size={14} />, run: () => onShare(false) }
+    : row._count.questions === 0
+      ? // Maddesi olmayan denetim yayınlanamaz: doğrudan düzenlemeye götürür.
+        { label: isTr ? 'Madde ekle' : 'Add items', icon: <Plus size={14} />, run: onEdit }
+      : {
+          label: row.status === 'paused' ? (isTr ? 'Yeniden başlat' : 'Restart') : isTr ? 'Yayınla' : 'Publish',
+          icon: <Play size={14} />,
+          run: () => onShare(true),
+        };
 
   return (
-    <li className="pn-list-row relative flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
-      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          {/* Başlık bağlantısı bütün satırı kaplar; düğmeler üstünde kalır (z-10). */}
-          <Link
-            href={detailHref}
-            className="min-w-0 truncate text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 after:absolute after:-inset-x-3 after:inset-y-0 after:rounded-[16px] after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-pn-ink"
-          >
-            {row.title}
-          </Link>
-          {chip}
-        </div>
-        <p className="mt-1 text-[13px] leading-snug text-pn-muted">{meta}</p>
+    <li className="relative flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+      <div className="min-w-0 flex-1">
+        <Link href={detailHref} className={ROW_LINK}>
+          {row.title}
+        </Link>
+        <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">
+          {live && stamp ? (
+            `${isTr ? 'Son yanıt' : 'Last response'} ${lower}, ${count}`
+          ) : (
+            <>
+              <span className={row.status === 'paused' ? 'text-pn-warn' : undefined}>{state}</span>
+              {row.status === 'draft' ? `, ${itemsCount(row._count.questions, locale, row.kind)}` : `, ${count}`}
+            </>
+          )}
+        </p>
       </div>
 
-      <p className="flex min-w-[88px] items-baseline gap-1.5 text-[13px] text-pn-muted sm:justify-end">
-        <span className="pn-num text-[22px] leading-none text-pn-ink">{answers}</span>
-        {isTr ? 'yanıt' : answers === 1 ? 'response' : 'responses'}
-      </p>
+      {row.lastScore !== null && (
+        <p className="shrink-0">
+          <span className="sr-only">{isTr ? 'Son yanıtın puanı ' : 'Score of the last response '}</span>
+          <RowScore score={row.lastScore} />
+        </p>
+      )}
 
-      <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2">
-        {!canWrite ? (
-          <Link href={resultsHref} className="bz-btn bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9">
-            {isTr ? 'Sonuçlar' : 'Results'}
-          </Link>
-        ) : live ? (
-          <button
-            type="button"
-            className="bz-btn bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
-            onClick={() => onShare(false)}
-            disabled={busy}
-          >
-            <Link2 size={14} aria-hidden="true" /> {isTr ? 'Linki paylaş' : 'Share link'}
+      {canWrite && (
+        <div className="relative z-10 flex shrink-0 items-center gap-1">
+          <button type="button" className="bz-btn bz-btn-sm min-h-10 max-sm:hidden" onClick={main.run} disabled={busy}>
+            {main.label}
           </button>
-        ) : noQuestions ? (
-          // Maddesi olmayan denetim yayınlanamaz: düğme doğrudan düzenlemeye götürür.
-          <button
-            type="button"
-            className="bz-btn bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
-            onClick={onEdit}
-            disabled={busy}
-          >
-            <Plus size={14} aria-hidden="true" /> {isTr ? 'Madde ekle' : 'Add items'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="bz-btn-primary bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
-            onClick={() => onShare(true)}
-            disabled={busy}
-          >
-            {row.status === 'paused' ? <Play size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-            {row.status === 'paused' ? (isTr ? 'Yeniden başlat' : 'Restart') : isTr ? 'Yayınla' : 'Publish'}
-          </button>
-        )}
-
-        {canWrite && (
           <PulseMenu
             trigger={
               <button
                 type="button"
-                className="bz-btn-icon h-11 w-11 sm:h-9 sm:w-9"
+                className="pn-quiet-btn -my-2 -mr-3"
                 aria-label={isTr ? `${row.title} için diğer işlemler` : `More actions for ${row.title}`}
                 disabled={busy}
               >
@@ -846,6 +786,11 @@ function AuditRow({
               </button>
             }
           >
+            <div className="sm:hidden">
+              <PulseMenuItem icon={main.icon} onSelect={main.run}>
+                {main.label}
+              </PulseMenuItem>
+            </div>
             <PulseMenuItem icon={<BarChart3 size={14} />} onSelect={onResults}>
               {isTr ? 'Sonuçları aç' : 'Open results'}
             </PulseMenuItem>
@@ -865,8 +810,8 @@ function AuditRow({
               {isTr ? 'Sil' : 'Delete'}
             </PulseMenuItem>
           </PulseMenu>
-        )}
-      </div>
+        </div>
+      )}
     </li>
   );
 }

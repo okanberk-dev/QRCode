@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, ChevronDown, ChevronRight, Clock, ShieldCheck } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { AlertBanner, EmptyState } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import { ACTION_LABELS } from '@/lib/audit-log-labels';
@@ -147,16 +147,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
   }, [isTr]);
 
   return (
-    <div className="space-y-4">
-      {/* The section description says who/what; this line keeps only the
-          retention + masking facts the KVKK note used to repeat it with. */}
-      <p className="inline-flex items-start gap-1.5 text-[12px] leading-[1.55] text-pn-muted">
-        <ShieldCheck size={13} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
-        {isTr
-          ? 'Son 2 yılın kaydı tutulur; e-posta ve telefon bilgileri gizlenerek gösterilir.'
-          : 'The last 2 years are kept; email and phone details are shown masked.'}
-      </p>
-
+    <>
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {error}
@@ -164,97 +155,83 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
       )}
 
       {loading ? (
-        <ol className="space-y-2" aria-busy="true">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <li key={i} className="rounded-[20px] border border-pn-line bg-white p-4 space-y-2">
-              <SkBox className="h-4 w-40" />
-              <SkBox className="h-3 w-24" />
-            </li>
+        <div className="bz-card space-y-5 p-5 sm:p-6" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-2">
+              <SkBox className="h-4 w-44" />
+              <SkBox className="h-3.5 w-32" />
+            </div>
           ))}
-        </ol>
-      ) : data.length === 0 ? (
+        </div>
+      ) : data.length === 0 && !error ? (
         <EmptyState
-          icon={<Activity size={20} strokeWidth={2} />}
-          title={isTr ? 'Henüz hesap aktivitesi yok' : 'No account activity yet'}
+          title={isTr ? 'Henüz kayıt yok' : 'Nothing recorded yet'}
           body={
             isTr
-              ? 'Hesabınızı oluşturduğunuzdan bu yana kayıtlı bir işlem yok. Şifre değişikliği, profil güncellemesi ve yönetici işlemleri burada listelenir.'
-              : 'Nothing recorded since your account was created. Password changes, profile updates and admin actions appear here.'
+              ? 'Şifre, profil ve ayar değişiklikleri burada görünür.'
+              : 'Password, profile and settings changes appear here.'
           }
         />
-      ) : (
-        <>
-        <ol className="space-y-2">
-          {data.slice(0, visible).map((entry) => {
-            const isExpanded = expandedId === entry.id;
-            const details = detailLines(entry.payload, isTr, restaurantName);
-            const hasDetails = details.length > 0;
-            const detailsId = `activity-details-${entry.id}`;
-            return (
-              <li
-                key={entry.id}
-                className="rounded-[20px] border border-pn-line bg-white p-4"
-              >
-                <div className="flex items-start justify-between gap-3 flex-wrap">
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[13px] font-medium text-pn-ink">
-                      {entryTitle(entry.action, isTr)}
-                    </span>
-                    <p className="mt-1 text-[12px] text-pn-muted">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock size={11} strokeWidth={2} />
-                        {relativeTime(entry.createdAt, isTr)}
-                      </span>
-                      {', '}
-                      {actorText(entry, isTr)}
-                    </p>
-                  </div>
-                  {hasDetails && (
+      ) : data.length > 0 ? (
+        <div className="bz-card px-5 py-2 sm:px-6">
+          <ol className="pn-list">
+            {data.slice(0, visible).map((entry) => {
+              const isExpanded = expandedId === entry.id;
+              const details = detailLines(entry.payload, isTr, restaurantName);
+              const detailsId = `activity-details-${entry.id}`;
+              const text = (
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block text-[15px] font-medium leading-[1.35] text-pn-ink">{entryTitle(entry.action, isTr)}</span>
+                  <span className="mt-0.5 block text-[13px] leading-[1.45] text-pn-muted">
+                    {relativeTime(entry.createdAt, isTr)}, {actorText(entry, isTr)}
+                  </span>
+                </span>
+              );
+              return (
+                <li key={entry.id}>
+                  {details.length > 0 ? (
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : entry.id)}
                       aria-expanded={isExpanded}
                       aria-controls={detailsId}
-                      className="-my-2 -mr-2 inline-flex min-h-[40px] items-center gap-1 rounded-full px-2 text-[12px] text-pn-muted hover:text-pn-ink"
+                      className="pn-list-row w-[calc(100%+24px)] !py-3"
                     >
-                      {isExpanded ? (
-                        <ChevronDown size={12} strokeWidth={2} />
-                      ) : (
-                        <ChevronRight size={12} strokeWidth={2} />
-                      )}
-                      {isTr ? (isExpanded ? 'Gizle' : 'Detay') : isExpanded ? 'Hide' : 'Detail'}
+                      {text}
+                      <ChevronDown
+                        size={18}
+                        aria-hidden="true"
+                        className={`shrink-0 text-pn-muted transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''}`}
+                      />
                     </button>
+                  ) : (
+                    <div className="py-3">{text}</div>
                   )}
-                </div>
-                {isExpanded && hasDetails && (
-                  <ul
-                    id={detailsId}
-                    className="mt-3 space-y-1 rounded-[14px] border border-pn-line bg-pn-canvas px-3 py-2.5 text-[12px] leading-[1.5] text-pn-muted"
-                  >
-                    {details.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        {data.length > visible && (
-          <div className="flex justify-center pt-1">
-            <button
-              type="button"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              className="bz-btn-ghost min-h-[40px] text-[13px]"
-            >
-              {isTr
-                ? `Daha fazla göster (${data.length - visible} kayıt daha)`
-                : `Show more (${data.length - visible} more)`}
-            </button>
-          </div>
-        )}
-        </>
+                  {isExpanded && details.length > 0 && (
+                    <ul id={detailsId} className="space-y-1 pb-4 text-[14px] leading-[1.5] text-pn-muted">
+                      {details.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ) : null}
+
+      {data.length > visible && (
+        <button type="button" onClick={() => setVisible((v) => v + PAGE_SIZE)} className="bz-btn w-full">
+          {isTr ? `${data.length - visible} kayıt daha göster` : `Show ${data.length - visible} more`}
+        </button>
       )}
-    </div>
+
+      <p className="px-1 pt-1 text-[13px] leading-[1.5] text-pn-muted">
+        {isTr
+          ? 'Son 2 yılın kaydı tutulur. E-posta ve telefonlar gizlenerek gösterilir.'
+          : 'The last 2 years are kept. Emails and phone numbers are shown masked.'}
+      </p>
+    </>
   );
 }

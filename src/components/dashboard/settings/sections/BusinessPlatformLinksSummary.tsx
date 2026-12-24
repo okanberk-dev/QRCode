@@ -4,20 +4,15 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import { ConnectedPlatformRow } from '@/components/dashboard/platforms/ConnectedPlatformRow';
-import { PlatformCard } from '@/components/dashboard/platforms/PlatformCard';
+import { SettingsCard } from '../SettingsCard';
 import { useFocusClearance } from '@/components/dashboard/platforms/useFocusClearance';
 import {
   computePlatformLinkStatuses,
-  describeLinkSummary,
   describeRouting,
   sortPlatformLinkStatuses,
-  summarizePlatformLinks,
   type LatestCheckLite,
   type PlatformLinkRow,
 } from '@/lib/platform-link-status';
-
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2';
 
 // WCAG 2.4.11 (focus not obscured): keyboard-focused controls keep clear of
 // the sticky topbar and the fixed mobile bottom nav — same pattern as the
@@ -35,8 +30,6 @@ interface BusinessPlatformLinksSummaryProps {
   locale: 'tr' | 'en';
   /** Latest check per provider; `null` while the parent is still loading them. */
   checks: Record<string, LatestCheckLite> | null;
-  /** Reference time for "2 saat önce" (SSR-stable). */
-  nowMs: number;
 }
 
 /**
@@ -48,7 +41,6 @@ export function BusinessPlatformLinksSummary({
   restaurant,
   locale,
   checks,
-  nowMs,
 }: BusinessPlatformLinksSummaryProps) {
   const isTr = locale === 'tr';
   useFocusClearance();
@@ -65,68 +57,45 @@ export function BusinessPlatformLinksSummary({
   const overviewHref = `/${locale}/dashboard/platforms?restaurantId=${encodeURIComponent(restaurant.id)}`;
 
   return (
-    <div className={`space-y-2.5 ${FOCUS_CLEARANCE}`} data-focus-clearance>
-      {restaurant.externalPlatformsEnabled === false && (
-        <PlanLockedNotice
-          module="externalPlatforms"
-          locale={locale}
-          variant="inline"
-          surface="white"
-          note={isTr ? 'Kayıtlı linkler korunur.' : 'Saved links are kept.'}
-        />
-      )}
-
-      <PlatformCard
-        titleId="bpls-review-title"
-        title={isTr ? 'Bağlı platformlar' : 'Connected platforms'}
-        description={describeLinkSummary(summarizePlatformLinks(linked), locale)}
-        headingLevel={3}
-        actions={
-          <Link
-            href={overviewHref}
-            className={`bz-btn-primary inline-flex min-h-[44px] w-full items-center justify-center sm:w-auto ${FOCUS_RING}`}
-          >
-            {isTr ? 'Düzenle' : 'Edit'}
-          </Link>
-        }
-      >
+    <div className={`space-y-3 ${FOCUS_CLEARANCE}`} data-focus-clearance>
+      <SettingsCard title={isTr ? 'Yorum sayfaları' : 'Review pages'}>
         {linked.length > 0 ? (
-          <ul className="pn-list -mb-2 -mt-2" aria-busy={checks === null || undefined}>
+          <ul className="pn-list -mt-3" aria-busy={checks === null || undefined}>
             {linked.map((status) => (
-              <ConnectedPlatformRow
-                key={status.platform.slug}
-                status={status}
-                locale={locale}
-                restaurantId={restaurant.id}
-                nowMs={nowMs}
-              />
+              <ConnectedPlatformRow key={status.platform.slug} status={status} locale={locale} restaurantId={restaurant.id} />
             ))}
           </ul>
         ) : (
-          <p className="text-[14px] leading-[1.6] text-pn-muted">
+          <p className="text-[14px] leading-[1.5] text-pn-muted">
             {isTr
               ? 'Yüksek puan veren müşterinin geçeceği bir yorum sayfası yok. Google ile başlayın.'
               : 'There is no review page for customers with a high rating yet. Start with Google.'}
           </p>
         )}
-      </PlatformCard>
+        <Link href={overviewHref} className="bz-btn-primary mt-4">
+          {isTr ? 'Platform bağlantılarını aç' : 'Open platform links'}
+        </Link>
+        {restaurant.externalPlatformsEnabled === false && (
+          <PlanLockedNotice
+            module="externalPlatforms"
+            locale={locale}
+            variant="inline"
+            className="mt-4"
+            note={isTr ? 'Kayıtlı bağlantılar korunur.' : 'Saved links are kept.'}
+          />
+        )}
+      </SettingsCard>
 
-      <PlatformCard
-        titleId="bpls-routing-title"
-        title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}
-        headingLevel={3}
-        actions={
-          <Link
-            href={`${overviewHref}#yonlendirme`}
-            aria-label={isTr ? 'Müşteri yönlendirmesini değiştir' : 'Change customer routing'}
-            className={`bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center text-[14px] sm:w-auto ${FOCUS_RING}`}
-          >
-            {isTr ? 'Değiştir' : 'Change'}
-          </Link>
-        }
-      >
-        <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(restaurant, checks, locale)}</p>
-      </PlatformCard>
+      <SettingsCard title={isTr ? 'Yüksek puandan sonra' : 'After a high rating'}>
+        <p className="max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{describeRouting(restaurant, checks, locale)}</p>
+        <Link
+          href={`${overviewHref}#yonlendirme`}
+          aria-label={isTr ? 'Müşteri yönlendirmesini değiştir' : 'Change customer routing'}
+          className="mt-2 inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
+        >
+          {isTr ? 'Değiştir' : 'Change'}
+        </Link>
+      </SettingsCard>
     </div>
   );
 }

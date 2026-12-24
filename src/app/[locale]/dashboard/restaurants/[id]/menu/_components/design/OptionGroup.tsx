@@ -14,7 +14,7 @@ export function DefaultDot({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-block h-1 w-1 shrink-0 rounded-full ${on ? 'bg-current opacity-70' : 'bg-[#A3A3A3]'}`}
+      className={`inline-block h-1 w-1 shrink-0 rounded-full ${on ? 'bg-current opacity-70' : 'bg-pn-line-strong'}`}
     />
   );
 }
@@ -22,7 +22,7 @@ export function DefaultDot({ on }: { on: boolean }) {
 /**
  * One generic roving radiogroup for the layout knobs (menu-design-final
  * §11.1): a segmented row; arrows move and select; the selected option is
- * graphite. The style's default carries a small dot and the accessible
+ * the white segment. The style's default carries a small dot and the accessible
  * suffix "(stil varsayılanı)"; choosing it deletes the override.
  */
 export function OptionGroup<V extends string>({
@@ -54,10 +54,10 @@ export function OptionGroup<V extends string>({
 
   return (
     <div className="min-w-0">
-      <p id={labelId} className="mb-2 text-[13px] font-medium text-pn-ink">
+      <p id={labelId} className="mb-1.5 text-[14px] text-pn-ink">
         {label}
       </p>
-      <div role="radiogroup" aria-labelledby={labelId} className="flex w-full gap-1 rounded-[20px] bg-[#F4F4F4] p-1">
+      <div role="radiogroup" aria-labelledby={labelId} className="pn-seg !flex w-full [&>*]:flex-1">
         {options.map((o, index) => {
           const on = index === selected;
           const isDefault = o.value === defaultValue;
@@ -75,11 +75,7 @@ export function OptionGroup<V extends string>({
               disabled={disabled}
               onClick={() => onChange(o.value)}
               onKeyDown={(e) => onKeyDown(e, index)}
-              className={`inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[9px] px-2 text-[13px] font-medium transition-colors duration-[160ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-60 pointer-fine:h-9 ${
-                on
-                  ? 'bg-pn-accent text-white shadow-[0_1px_2px_rgba(59,31,143,0.25)]'
-                  : 'text-pn-muted hover:bg-white hover:text-pn-ink'
-              }`}
+              className="pn-seg-item min-w-0 gap-1.5 !px-2"
             >
               <span className="truncate">{o.label}</span>
               {isDefault && <DefaultDot on={on} />}

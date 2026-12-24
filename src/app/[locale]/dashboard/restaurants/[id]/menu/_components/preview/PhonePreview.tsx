@@ -164,7 +164,7 @@ export function PhonePreview({
   );
 
   const note = hiddenNote ? (
-    <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[12px] text-[#525252]">
+    <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[13px] text-pn-muted">
       <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
       {hiddenNote}
     </p>

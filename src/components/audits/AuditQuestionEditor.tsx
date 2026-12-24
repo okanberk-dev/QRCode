@@ -14,7 +14,7 @@
 //                   kapalı (metin, açıklama, zorunluluk açık).
 
 import { useId, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Lock, Plus, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, Lock, Trash2 } from 'lucide-react';
 import { AlertBanner, APSwitch, Field, Modal, PulseSelect } from '@/components/ui';
 import { AUDIT_QUESTION_TYPES, type AuditQuestionType } from '@/lib/audits/types';
 import { AuditQuestionSchema, type AuditQuestionDraft } from '@/lib/audits/wizard-state';
@@ -252,7 +252,7 @@ function AuditQuestionEditorBody({
       title={dialogTitle}
       size={640}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
         {locked && (
           <AlertBanner kind="info" icon={<Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />}>
@@ -271,13 +271,14 @@ function AuditQuestionEditorBody({
           />
         </Field>
 
-        <Field label={promptLabel} required htmlFor={`${idBase}-prompt`}>
+        <Field label={promptLabel} htmlFor={`${idBase}-prompt`}>
           <textarea
             id={`${idBase}-prompt`}
             className="bz-input min-h-[64px]"
             value={q.prompt}
             onChange={(e) => setQ({ ...q, prompt: e.target.value })}
             maxLength={2000}
+            aria-required="true"
             autoFocus={!focusOptionsFirst.current}
           />
         </Field>
@@ -309,7 +310,7 @@ function AuditQuestionEditorBody({
                   />
                   <button
                     type="button"
-                    className="bz-btn-icon h-11 w-11 sm:h-8 sm:w-8"
+                    className="pn-quiet-btn"
                     onClick={() => removeOption(i)}
                     disabled={locked || (q.options ?? []).length <= 2}
                     aria-label={isTr ? 'Seçeneği sil' : 'Remove option'}
@@ -318,8 +319,8 @@ function AuditQuestionEditorBody({
                   </button>
                 </div>
               ))}
-              <button type="button" className="bz-btn-ghost" onClick={addOption} disabled={locked}>
-                <Plus size={14} /> {isTr ? 'Seçenek ekle' : 'Add option'}
+              <button type="button" className="bz-btn" onClick={addOption} disabled={locked}>
+                {isTr ? 'Seçenek ekle' : 'Add option'}
               </button>
             </div>
           </Field>
@@ -333,7 +334,7 @@ function AuditQuestionEditorBody({
             {q.type === 'multi' ? (
               <div className="space-y-1">
                 {effectiveOptions.length === 0 && (
-                  <p className="text-[12px] text-pn-muted">
+                  <p className="text-[13px] text-pn-muted">
                     {isTr ? 'Önce seçenekleri yazın.' : 'Write the options first.'}
                   </p>
                 )}
@@ -341,13 +342,13 @@ function AuditQuestionEditorBody({
                   const arr = Array.isArray(q.correctAnswer) ? q.correctAnswer : [];
                   const checked = arr.includes(opt);
                   return (
-                    <label key={opt} className="flex min-h-[44px] items-center gap-2 text-[13px] sm:min-h-0">
+                    <label key={opt} className="flex min-h-[44px] items-center gap-2 text-[14px]">
                       <input
                         type="checkbox"
                         checked={checked}
                         disabled={locked}
                         onChange={() => toggleMultiCorrect(opt)}
-                        className="h-4 w-4 accent-pn-ink"
+                        className="h-5 w-5 accent-pn-ink"
                       />
                       {opt}
                     </label>
@@ -417,15 +418,15 @@ function AuditQuestionEditorBody({
         )}
 
         <APSwitch
-          className="rounded-[16px] bg-pn-canvas px-4 py-3"
+          className="border-t border-pn-line pt-4"
           checked={q.isRequired}
           onChange={(v) => setQ({ ...q, isRequired: v })}
           label={t.audits_question_required}
           sublabel={isTr ? 'Kapatırsanız boş bırakılarak da gönderilebilir.' : 'When off, the form can be sent without an answer.'}
         />
 
-        <details className="group rounded-[16px] bg-pn-canvas px-4">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[16px] text-[14px] font-medium text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
+        <details className="group border-t border-pn-line pt-1">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[12px] text-[14px] font-medium text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
             {isTr ? 'Daha fazla ayar' : 'More options'}
             <ChevronDown
               size={16}
@@ -462,11 +463,11 @@ function AuditQuestionEditorBody({
         </details>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className="bz-btn-ghost" onClick={onClose}>
+          <button type="button" className="bz-btn" onClick={onClose}>
             {isTr ? 'Vazgeç' : 'Cancel'}
           </button>
           <button type="button" className="bz-btn-primary" onClick={handleSave}>
-            <Save size={14} /> {isTr ? 'Kaydet' : 'Save'}
+            {isTr ? 'Kaydet' : 'Save'}
           </button>
         </div>
       </div>

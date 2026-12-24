@@ -27,7 +27,7 @@ export const ServiceRow = memo(function ServiceRow({
     <li
       id={`menu-row-li-${item.id}`}
       data-item-id={item.id}
-      className="grid min-h-[60px] scroll-mt-[124px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-white px-4 py-2 lg:scroll-mt-[180px]"
+      className="grid min-h-[60px] scroll-mt-[124px] min-[100rem]:scroll-mt-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5"
     >
       <div className="min-w-0">
         <button

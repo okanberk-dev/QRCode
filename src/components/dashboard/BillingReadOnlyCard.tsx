@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { paymentResultMessage } from '@/lib/billing/payment-result-copy';
 import type { RenewalNoticeData } from '@/lib/billing/card-types';
-import { Check, Download, FileText, Receipt } from 'lucide-react';
+import { Check } from 'lucide-react';
 import SavedCardPanel from '@/components/dashboard/billing/SavedCardPanel';
 import RenewalNotice from '@/components/dashboard/billing/RenewalNotice';
 import { billingText } from '@/components/dashboard/billing/billing-copy';
-import { AlertBanner, Badge, Eyebrow, Modal } from '@/components/ui';
+import { AlertBanner, Badge, Modal } from '@/components/ui';
 import type { BadgeKind } from '@/components/ui/Badge';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
@@ -275,37 +275,29 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   };
 
   if (loading) {
-    // Shape-matching skeleton: plan hero + payment/address column + invoices.
+    // Same size as the cards below: plan, payment method, billing address, invoices.
     return (
-      <section id="billing" className="space-y-4 scroll-mt-20" aria-busy="true">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3.5">
-          <div className="bz-card p-5 sm:p-6 space-y-3">
-            <SkBox className="h-3 w-24" />
-            <SkBox className="h-9 w-40" />
-            <SkBox className="h-5 w-32 rounded-full" />
-            <div className="flex gap-2 pt-5">
-              <SkBox className="h-11 w-32 rounded-full sm:h-9" />
-              <SkBox className="h-11 w-32 rounded-full sm:h-9" />
-            </div>
+      <section id="billing" className="scroll-mt-20 space-y-3" aria-busy="true">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr]">
+          <div className="bz-card p-5 sm:p-6">
+            <SkBox className="h-4 w-24" />
+            <SkBox className="mt-2 h-8 w-36" />
+            <SkBox className="mt-3 h-6 w-32 rounded-full" />
+            <SkBox className="mt-4 h-4 w-full max-w-[380px]" />
+            <SkBox className="mt-6 h-11 w-32 rounded-full" />
           </div>
-          <div className="flex flex-col gap-3.5">
-            {/* Same shape as SavedCardPanel (card + meta line + actions), so nothing below jumps on load. */}
-            <div className="bz-card p-5">
-              <SkBox className="h-3 w-28" />
-              <SkBox className="mt-3 aspect-[1.586/1] w-full max-w-[340px] rounded-[14px]" />
-              <SkBox className="mt-3 h-3 w-56 max-w-full" />
-              <SkBox className="mt-4 h-11 w-32 rounded-full sm:h-8" />
-              <div className="mt-3 min-h-[18px]" />
-            </div>
-            <div className="bz-card p-5 space-y-3">
-              <SkBox className="h-3 w-24" />
-              <SkBox className="h-4 w-44 max-w-full" />
-            </div>
+          <div className="flex flex-col gap-3">
+            {[0, 1].map((i) => (
+              <div key={i} className="bz-card p-5 sm:p-6">
+                <SkBox className="h-6 w-36" />
+                <SkBox className="mt-3 h-4 w-44 max-w-full" />
+              </div>
+            ))}
           </div>
         </div>
-        <div className="bz-card p-5 space-y-3">
-          <SkBox className="h-4 w-24" />
-          <SkBox className="h-10 w-full" />
+        <div className="bz-card p-5 sm:p-6">
+          <SkBox className="h-6 w-28" />
+          <SkBox className="mt-3 h-4 w-full max-w-[420px]" />
         </div>
       </section>
     );
@@ -377,7 +369,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
   // faturalama"), so the old in-card eyebrow + title + "contact us" caption
   // (which contradicted the self-service upgrade button) are gone.
   return (
-    <section id="billing" className="space-y-4 scroll-mt-20">
+    <section id="billing" className="scroll-mt-20 space-y-3">
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {error}
@@ -404,11 +396,11 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
       ) : null}
 
       {/* ─── Top row: Plan hero + Payment method ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3">
         {/* Plan hero — white Pano card (DASHBOARD_DESIGN.md: no dark hero). */}
         <div className="bz-card p-5 sm:p-6">
-          <p className="text-[13px] text-pn-muted">{billingText('hero.currentPlan', locale)}</p>
-          <h3 className="bz-h-tight-2 mt-1.5 text-[32px] sm:text-[36px] text-pn-ink">{planName}</h3>
+          <p className="text-[14px] text-pn-muted">{billingText('hero.currentPlan', locale)}</p>
+          <h3 className="mt-1 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">{planName}</h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
             {currentExtras > 0 && !isTrial ? (
@@ -427,7 +419,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           ) : null}
 
           {isFree ? (
-            <p className="mt-4 max-w-[56ch] text-[13px] leading-[1.55] text-pn-muted">
+            <p className="mt-4 max-w-[56ch] text-[14px] leading-[1.5] text-pn-muted">
               {extrasCopy.freeLead(!modulesOn.has('externalPlatforms'))}
             </p>
           ) : null}
@@ -438,7 +430,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           {summary?.amount != null && !isTrial && !isFree ? (
             <div className="mt-4">
               <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="bz-h-tight-2 text-[28px] sm:text-[32px] text-pn-ink">
+                <span className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] tabular-nums text-pn-ink">
                   {formatCurrency(summary.amount, summary.currency, locale)}
                 </span>
                 <span className="text-[13px] text-pn-muted">
@@ -450,7 +442,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 </span>
               </div>
               {summary.billingCycle === 'yearly' && summary.yearlyTotal != null ? (
-                <div className="mt-1 text-[12px] text-pn-muted">
+                <div className="mt-1 text-[13px] text-pn-muted">
                   ≈ {formatCurrency(Math.round(summary.yearlyTotal / 12), summary.currency, locale)}{' '}
                   {billingText('price.perMonth', locale)}
                 </div>
@@ -459,7 +451,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           ) : null}
 
           {isFree ? null : (
-            <p className="mt-4 text-[13px] text-pn-muted">
+            <p className="mt-4 text-[14px] leading-[1.5] text-pn-muted">
               {isTrial
                 ? billingText('hero.trialPick', locale)
                 : summary?.renewsAt
@@ -499,24 +491,24 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             ) : null}
           </div>
           {isTrial || billedByUs ? null : (
-            <p className="mt-3 text-[12px] leading-[1.5] text-pn-muted">
+            <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">
               {isFree
                 ? extrasCopy.freeCaption
                 : billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
             </p>
           )}
           {addBusinessHref && !needsPayment ? (
-            <p className="mt-1.5 text-[12px] leading-[1.5] text-pn-muted">{extrasCopy.addBusinessHint}</p>
+            <p className="mt-1.5 text-[13px] leading-[1.5] text-pn-muted">{extrasCopy.addBusinessHint}</p>
           ) : null}
           {billedByUs ? (
-            <div className="mt-3 rounded-[16px] bg-pn-canvas p-3.5">
+            <div className="mt-3">
               <a
                 href={onContactPlan ? `/${locale}${FRANCHISE_CONTACT_PATH}` : `mailto:${SUPPORT_EMAIL}`}
-                className="text-[13px] font-medium text-pn-ink underline underline-offset-2"
+                className="inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
               >
                 {onContactPlan ? extrasCopy.contactRenew : extrasCopy.writeToUs}
               </a>
-              <p className="mt-1 text-[12px] leading-[1.5] text-pn-muted">{onContactPlan ? extrasCopy.contactRenewHint : extrasCopy.billedByUsHint}</p>
+              <p className="text-[13px] leading-[1.5] text-pn-muted">{onContactPlan ? extrasCopy.contactRenewHint : extrasCopy.billedByUsHint}</p>
             </div>
           ) : null}
           {extendHref && !needsPayment ? <div className="mt-1.5"><PreContractInfo locale={locale} /></div> : null}
@@ -524,10 +516,10 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           )}
           {isFree ? (
             <div className="mt-5 border-t border-pn-line pt-5">
-              <p className="text-[13px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
+              <p className="text-[14px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
               <ul className="mt-2.5 space-y-1.5">
                 {(isTr ? FREE_TIER.featuresTr : FREE_TIER.featuresEn).map((feat) => (
-                  <li key={feat} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted">
+                  <li key={feat} className="flex items-start gap-2 text-[14px] leading-[1.5] text-pn-muted">
                     <Check size={14} strokeWidth={2.25} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
                     {feat}
                   </li>
@@ -538,22 +530,22 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         </div>
 
         {/* Payment method + Billing address (right column stacked) */}
-        <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col gap-3">
           {cardStorage ? (
             summary?.viewerIsOwner ? (
               <SavedCardPanel locale={locale} renewable={renewable} onPickPlan={() => setPickerOpen(true)} />
             ) : (
-              <div className="bz-card p-5">
-                <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
-                <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
+              <div className="bz-card p-5 sm:p-6">
+                <h3 className="pn-card-title text-pn-ink">{billingText('pm.eyebrow', locale)}</h3>
+                <p className="mt-2 text-[14px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
               </div>
             )
           ) : (
-          <div className="bz-card p-5">
-            <Eyebrow>{isTr ? 'Ödeme yöntemi' : 'Payment method'}</Eyebrow>
+          <div className="bz-card p-5 sm:p-6">
+            <h3 className="pn-card-title text-pn-ink">{isTr ? 'Ödeme yöntemi' : 'Payment method'}</h3>
             {summary?.viewerIsOwner === false ? (
               // D9: the summary carries no card data for team members.
-              <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
+              <p className="mt-2 text-[14px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
             ) : summary?.paymentMethod ? (
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex h-9 w-12 items-center justify-center rounded-[10px] bg-[#1A1F71] text-[12px] font-medium text-white ">
@@ -569,22 +561,22 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-[13px] text-pn-muted">{billingText('pm.legacyNone', locale)}</p>
+              <p className="mt-2 text-[14px] leading-[1.5] text-pn-muted">{billingText('pm.legacyNone', locale)}</p>
             )}
           </div>
           )}
 
-          <div className="bz-card p-5">
-            <Eyebrow>{isTr ? 'Fatura adresi' : 'Billing address'}</Eyebrow>
+          <div className="bz-card p-5 sm:p-6">
+            <h3 className="pn-card-title text-pn-ink">{isTr ? 'Fatura adresi' : 'Billing address'}</h3>
             {summary?.billingAddress?.companyName ||
             summary?.billingAddress?.address ||
             summary?.billingAddress?.city ? (
-              <div className="mt-2.5 text-[13px] text-pn-ink leading-[1.6]">
+              <div className="mt-2 text-[14px] leading-[1.5] text-pn-ink">
                 {summary.billingAddress.companyName && (
                   <div className="font-medium">{summary.billingAddress.companyName}</div>
                 )}
                 {summary.billingAddress.taxNumber && (
-                  <div className="text-[12px] text-pn-muted">
+                  <div className="text-[13px] text-pn-muted">
                     {isTr ? 'VKN' : 'Tax No'}: {summary.billingAddress.taxNumber}
                   </div>
                 )}
@@ -598,7 +590,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-[13px] text-pn-muted">
+              <p className="mt-2 text-[14px] leading-[1.5] text-pn-muted">
                 {isTr ? 'Henüz fatura adresi eklenmedi.' : 'No billing address on file.'}
               </p>
             )}
@@ -624,14 +616,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 ? Math.min(100, Math.round((item.used / item.limit) * 100))
                 : null;
             return (
-              <div key={item.label} className="min-w-0 p-3 sm:p-5">
-                <div className="text-[12px] leading-tight text-pn-muted">{item.label}</div>
+              <div key={item.label} className="min-w-0 px-5 py-4 sm:px-6">
+                <div className="text-[14px] leading-tight text-pn-muted">{item.label}</div>
                 <div className="mt-1 flex items-baseline gap-1">
-                  <span className="bz-h-tight tabular-nums text-[20px] text-pn-ink">
+                  <span className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] tabular-nums text-pn-ink">
                     {item.used.toLocaleString(intLocale)}
                   </span>
                   {item.limit != null && (
-                    <span className="tabular-nums text-[12px] text-pn-muted">
+                    <span className="text-[14px] tabular-nums text-pn-muted">
                       / {item.limit.toLocaleString(intLocale)}
                     </span>
                   )}
@@ -650,7 +642,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       style={{
                         width: `${pct}%`,
                         // Reaching the plan's cap is normal; only going over it is a problem.
-                        background: item.limit != null && item.used > item.limit ? '#D92D20' : '#111110',
+                        background: item.limit != null && item.used > item.limit ? 'var(--pn-negative)' : 'var(--color-pn-ink)',
                       }}
                     />
                   </div>
@@ -663,32 +655,26 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
 
       {/* ─── Invoice list ─── */}
       <div className="bz-card">
-        <div className="flex items-center gap-2 border-b border-pn-line px-5 py-4">
-          <Receipt size={14} className="text-pn-ink" strokeWidth={2} />
-          <h3 className="text-[15px] font-medium text-pn-ink">
-            {isTr ? 'Faturalar' : 'Invoices'}
-          </h3>
-        </div>
+        <h3 className="pn-card-title px-5 pt-5 text-pn-ink sm:px-6 sm:pt-6">{isTr ? 'Faturalar' : 'Invoices'}</h3>
         {invoices.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 p-8 text-[13px] text-pn-muted">
-            <FileText size={14} className="text-pn-muted" strokeWidth={2} />
+          <p className="px-5 pb-5 pt-2 text-[14px] leading-[1.5] text-pn-muted sm:px-6 sm:pb-6">
             {isTr
               ? 'Henüz fatura yok. İlk faturanız oluşturulduğunda burada görünür.'
               : 'No invoices yet. Your first invoice will appear here.'}
-          </div>
+          </p>
         ) : (
           <>
             {/* Desktop table — scroll wrapper so a long description / invoice
                 number can't push the row past the card at md–lg widths. */}
-            <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
+            <div className="mt-3 hidden overflow-x-auto pb-3 md:block">
+            <table className="w-full text-left text-[14px]">
               <thead>
-                <tr className="border-b border-pn-line bg-pn-canvas text-[12px] text-pn-muted">
-                  <th className="px-5 py-3 font-medium">{isTr ? 'Tarih' : 'Date'}</th>
-                  <th className="px-5 py-3 font-medium">{isTr ? 'Fatura no' : 'Invoice'}</th>
-                  <th className="px-5 py-3 font-medium">{isTr ? 'Tutar' : 'Amount'}</th>
-                  <th className="px-5 py-3 font-medium">{isTr ? 'Durum' : 'Status'}</th>
-                  <th className="px-5 py-3 text-right" />
+                <tr className="border-b border-pn-line text-[13px] text-pn-muted">
+                  <th className="px-6 py-3 font-medium">{isTr ? 'Tarih' : 'Date'}</th>
+                  <th className="px-6 py-3 font-medium">{isTr ? 'Fatura no' : 'Invoice'}</th>
+                  <th className="px-6 py-3 font-medium">{isTr ? 'Tutar' : 'Amount'}</th>
+                  <th className="px-6 py-3 font-medium">{isTr ? 'Durum' : 'Status'}</th>
+                  <th className="px-6 py-3 text-right" />
                 </tr>
               </thead>
               <tbody>
@@ -697,37 +683,34 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     key={inv.id}
                     className="border-b border-pn-line last:border-0 hover:bg-pn-canvas/50"
                   >
-                    <td className="px-5 py-3.5 text-pn-muted">{dateFormat(inv.date)}</td>
-                    <td className="tabular-nums px-5 py-3.5 text-[12px] text-pn-muted">
+                    <td className="px-6 py-3.5 text-pn-muted">{dateFormat(inv.date)}</td>
+                    <td className="px-6 py-3.5 text-[13px] tabular-nums text-pn-muted">
                       {inv.invoiceNumber || inv.id.slice(0, 10).toUpperCase()}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-6 py-3.5">
                       <div className="font-medium text-pn-ink">
                         {formatCurrency(inv.amount, inv.currency || null, isTr ? 'tr' : 'en')}
                       </div>
                       {inv.description && (
-                        <div className="text-[12px] text-pn-muted mt-0.5">{inv.description}</div>
+                        <div className="mt-0.5 text-[13px] text-pn-muted">{inv.description}</div>
                       )}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-6 py-3.5">
                       <Badge kind={STATUS_KIND[inv.status]}>
                         {(isTr ? STATUS_LABELS_TR : STATUS_LABELS_EN)[inv.status]}
                       </Badge>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-6 py-3.5 text-right">
                       {inv.url ? (
                         <a
                           href={inv.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[12px] text-pn-muted hover:text-pn-ink"
+                          className="inline-flex min-h-[44px] items-center whitespace-nowrap text-[14px] text-pn-ink underline underline-offset-4"
                         >
                           {isTr ? 'PDF indir' : 'Download PDF'}
-                          <Download size={12} aria-hidden />
                         </a>
-                      ) : (
-                        <span className="text-[12px] text-pn-muted">—</span>
-                      )}
+                      ) : null}
                     </td>
                   </tr>
                 ))}
@@ -736,26 +719,26 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             </div>
 
             {/* Mobile cards */}
-            <div className="md:hidden divide-y divide-pn-line">
+            <div className="mt-2 divide-y divide-pn-line pb-2 md:hidden">
               {invoices.map((inv) => (
-                <div key={inv.id} className="p-4 flex items-center justify-between gap-3">
+                <div key={inv.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-medium text-pn-ink">
+                      <span className="text-[15px] font-medium text-pn-ink">
                         {formatCurrency(inv.amount, inv.currency || null, isTr ? 'tr' : 'en')}
                       </span>
                       <Badge kind={STATUS_KIND[inv.status]}>
                         {(isTr ? STATUS_LABELS_TR : STATUS_LABELS_EN)[inv.status]}
                       </Badge>
                     </div>
-                    <div className="mt-1 text-[12px] text-pn-muted flex items-center gap-2">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-pn-muted">
                       <span>{dateFormat(inv.date)},</span>
-                      <span className="bz-mono">
+                      <span className="tabular-nums">
                         {inv.invoiceNumber || inv.id.slice(0, 8).toUpperCase()}
                       </span>
                     </div>
                     {inv.description && (
-                      <div className="mt-0.5 text-[12px] text-pn-muted">{inv.description}</div>
+                      <div className="text-[13px] text-pn-muted">{inv.description}</div>
                     )}
                   </div>
                   {inv.url && (
@@ -763,9 +746,9 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       href={inv.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-pn-line px-3 py-1.5 text-[12px] text-pn-muted hover:text-pn-ink hover:border-pn-ink"
+                      aria-label={isTr ? `${dateFormat(inv.date)} faturası, PDF` : `Invoice of ${dateFormat(inv.date)}, PDF`}
+                      className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-end text-[14px] text-pn-ink underline underline-offset-4"
                     >
-                      <Download size={11} aria-hidden />
                       PDF
                     </a>
                   )}

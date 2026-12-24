@@ -1,6 +1,5 @@
 'use client';
 
-import { Lock, Sparkles } from 'lucide-react';
 import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
 import type { ModuleLock } from '@/lib/plan-upsell';
@@ -39,7 +38,6 @@ const MODULE_LABEL: Record<LockedModule, { tr: string; en: string }> = {
 
 const PLURAL_MODULES = new Set<LockedModule>(['surveys', 'externalPlatforms', 'attendance']);
 
-const AI_MODULES = new Set<LockedModule>(['pulseAi', 'aiAnalytics']);
 
 interface Copy {
   title: string;
@@ -144,7 +142,7 @@ interface PlanLockedNoticeProps {
    * with an empty page.
    */
   showForViewers?: boolean;
-  /** Inline variant background: gray inside white cards, white on gray ones. */
+  /** Inline variant: plain text inside a card (default), a card of its own on the canvas (`white`). */
   surface?: 'canvas' | 'white';
   className?: string;
 }
@@ -171,15 +169,12 @@ function NoticeSkeleton({ variant = 'card', className = '' }: { variant?: 'card'
 }
 
 function NoticeView({
-  module,
   variant = 'card',
   note,
   surface = 'canvas',
   className = '',
   copy,
 }: PlanLockedNoticeProps & { copy: Copy }) {
-  const Icon = AI_MODULES.has(module) ? Sparkles : Lock;
-
   const action = copy.action ? (
     <a
       href={copy.action.href}
@@ -193,41 +188,25 @@ function NoticeView({
     return (
       <div
         role="note"
-        className={`flex flex-col gap-3 rounded-[16px] p-3.5 sm:flex-row sm:items-center ${
-          surface === 'white' ? 'bg-white' : 'bg-pn-canvas'
+        className={`flex flex-col gap-3 sm:flex-row sm:items-center ${
+          surface === 'white' ? 'bz-card p-5' : ''
         } ${className}`}
       >
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-accent text-pn-olive"
-          >
-            <Icon size={15} strokeWidth={2} />
-          </span>
-          <p className="min-w-0 text-[13px] leading-[1.5] text-pn-ink">
-            {copy.body}
-            {note && <span className="block text-pn-muted">{note}</span>}
-          </p>
-        </div>
+        <p className="min-w-0 max-w-[62ch] flex-1 text-[14px] leading-[1.5] text-pn-muted">
+          {copy.body}
+          {note && <span className="block">{note}</span>}
+        </p>
         {action}
       </div>
     );
   }
 
   return (
-    <section role="note" className={`bz-card flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:p-6 ${className}`}>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-pn-olive"
-      >
-        <Icon size={18} strokeWidth={2} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h2 className="pn-card-title">{copy.title}</h2>
-        <p className="mt-1.5 text-[14px] leading-[1.55] text-pn-muted">{copy.body}</p>
-        {note && <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{note}</p>}
-        {action && <div className="mt-4">{action}</div>}
-      </div>
+    <section role="note" className={`bz-card p-5 sm:p-6 ${className}`}>
+      <h2 className="pn-card-title text-pn-ink">{copy.title}</h2>
+      <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{copy.body}</p>
+      {note && <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{note}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </section>
   );
 }

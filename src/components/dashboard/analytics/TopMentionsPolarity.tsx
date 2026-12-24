@@ -35,9 +35,9 @@ export function derivePolarity(pos: number | undefined): Polarity {
 }
 
 const MOOD: Record<Polarity, { tr: string; en: string; text: string; bar: string }> = {
-  positive: { tr: 'çoğunlukla olumlu', en: 'mostly positive', text: '#23863A', bar: 'var(--color-pn-ink)' },
-  neutral: { tr: 'karışık', en: 'mixed', text: '#737373', bar: '#A3A3A3' },
-  negative: { tr: 'çoğunlukla olumsuz', en: 'mostly negative', text: '#D92D20', bar: '#D92D20' },
+  positive: { tr: 'çoğunlukla olumlu', en: 'mostly positive', text: 'text-pn-positive', bar: 'var(--color-pn-ink)' },
+  neutral: { tr: 'karışık', en: 'mixed', text: 'text-pn-muted', bar: '#A3A3A3' },
+  negative: { tr: 'çoğunlukla olumsuz', en: 'mostly negative', text: 'text-pn-negative', bar: 'var(--color-pn-negative)' },
 };
 
 export function TopMentionsPolarity({
@@ -53,9 +53,11 @@ export function TopMentionsPolarity({
 
   return (
     <section className="bz-card flex h-full min-w-0 flex-col p-5 sm:p-6" aria-labelledby="top-mentions">
-      <h2 id="top-mentions" className="pn-card-title mb-4 text-pn-ink">
-        {isTr ? 'En çok bahsedilenler' : 'Most mentioned'}
-      </h2>
+      <header className="pn-card-head">
+        <h2 id="top-mentions" className="pn-card-title text-pn-ink">
+          {isTr ? 'En çok bahsedilenler' : 'Most mentioned'}
+        </h2>
+      </header>
       {items.length > 0 ? (
         <ul className="flex flex-1 flex-col gap-3.5">
           {items.map((t) => {
@@ -65,7 +67,7 @@ export function TopMentionsPolarity({
                 <span className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span className="min-w-0 truncate font-medium text-pn-ink">{t.theme}</span>
                   <span className="shrink-0 text-pn-muted">
-                    <span style={{ color: mood.text }}>{isTr ? mood.tr : mood.en}</span>,{' '}
+                    <span className={mood.text}>{isTr ? mood.tr : mood.en}</span>,{' '}
                     <span className="font-medium text-pn-ink">{t.count.toLocaleString(isTr ? 'tr-TR' : 'en-US')}</span>{' '}
                     {isTr ? 'kez' : t.count === 1 ? 'time' : 'times'}
                   </span>
@@ -85,8 +87,8 @@ export function TopMentionsPolarity({
               : `Topics need at least ${minComments} written comments; this period has ${commentCount}.`
             : state === 'working'
               ? isTr
-                ? 'Yorumlardaki konular çıkarılıyor. Birkaç dakika sonra bu sayfayı yeniden açtığınızda burada olur.'
-                : 'The topics in your comments are being worked out. They will be here when you open this page again in a few minutes.'
+                ? 'Yorumlardaki konular çıkarılıyor. Birkaç dakika sonra burada olur.'
+                : 'The topics in your comments are being worked out. They will be here in a few minutes.'
               : isTr
                 ? 'Bu dönemin yorumlarında öne çıkan bir konu yok.'
                 : 'No topic stands out in this period.'}

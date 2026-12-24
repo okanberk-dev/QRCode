@@ -28,7 +28,7 @@ export const dynamic = 'force-dynamic';
 // of the sticky topbar and the mobile bottom nav (WCAG 2.4.11 focus not
 // obscured) — browsers honour scroll-margin when scrolling focus into view.
 const PAGE_WRAPPER =
-  'mx-auto w-full max-w-[1280px] space-y-5 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 ' +
+  'mx-auto w-full max-w-[1280px] space-y-3 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 ' +
   '[&_:is(a,button,input,summary)]:scroll-mt-24 ' +
   '[&_:is(a,button,input,summary)]:scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+16px)]';
 
@@ -196,24 +196,19 @@ export default async function PlatformProviderPage({ params, searchParams }: Pag
           <PageHeader
             trail={[{ label: linksLabel, href: `/${locale}/dashboard/platforms` }]}
             title={platform.name}
-            description={
-              isTr
-                ? 'Platform linkini yönetmek için önce bir işletme ekleyin.'
-                : 'Add a business first to manage this platform link.'
-            }
           />
         </div>
-        <div className="bz-card p-10">
+        <div className="bz-card p-5 sm:p-6">
           <EmptyState
             icon={<Plug size={22} strokeWidth={1.5} />}
-            title={isTr ? 'Henüz işletmeniz yok' : 'No business yet'}
+            title={isTr ? 'Henüz işletme yok' : 'No business yet'}
             body={
               isTr
-                ? 'İlk işletmenizi ekledikten sonra platform bağlantılarını yönetebilirsiniz.'
-                : 'Add your first business to start managing platform links.'
+                ? 'Yorum sayfaları bir işletmeye bağlanır.'
+                : 'Review pages are connected to a business.'
             }
             action={
-              <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary">
+              <Link href={`/${locale}/dashboard/restaurants/new`} className="bz-btn-primary">
                 {isTr ? 'İşletme ekle' : 'Add business'}
               </Link>
             }

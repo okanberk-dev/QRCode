@@ -1,184 +1,134 @@
 'use client';
 
-// Surveys editor — phase A: pick a starting point.
-//
-// "Recommended for you" = the business sector's own template (when it has one)
-// plus the three universal ones, then "Start from blank". Everything else sits
-// in a closed "More templates" list. Choosing a card moves the page to the
-// editor (phase B) — the owner can still change every question there.
+// "Yeni anket", first screen: ready surveys to choose from. Every one shows all
+// its questions, because that is what the choice is made on, and has two ways
+// on: publish it as it is, or edit it first. The business's sector decides which
+// ones come first; the rest is behind one line, an empty survey comes last.
 
-import {
-  BedDouble,
-  ChevronDown,
-  Gauge,
-  PencilLine,
-  Smile,
-  Sparkles,
-  Star,
-  Stethoscope,
-  Store,
-  UtensilsCrossed,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 import type { SectorKey } from '@/lib/sector-platforms';
 import { estimateSurveySeconds, formatSurveyDuration } from '@/lib/surveys';
-import {
-  otherTemplatesForSector,
-  templatesForSector,
-  type SurveyTemplate,
-  type SurveyTemplateIcon,
-  type SurveyTemplateId,
-} from '@/lib/survey-templates';
+import { otherTemplatesForSector, templatesForSector, type SurveyTemplate, type SurveyTemplateId } from '@/lib/survey-templates';
 import type { EditorLocale } from './survey-editor-state';
-
-const TEMPLATE_ICONS: Record<SurveyTemplateIcon, LucideIcon> = {
-  Smile,
-  Gauge,
-  Star,
-  UtensilsCrossed,
-  BedDouble,
-  Stethoscope,
-  Sparkles,
-  Store,
-};
 
 export type TemplatePick = SurveyTemplateId | 'blank';
 
 interface Props {
   locale: EditorLocale;
   sector: SectorKey;
-  /** Localised sector name for the chip, e.g. "Restoran & Kafe". */
-  sectorLabel: string;
-  onPick: (pick: TemplatePick) => void;
+  onEdit: (pick: TemplatePick) => void;
+  onPublish: (pick: SurveyTemplateId) => void;
+  /** The one being published now. */
+  publishing: SurveyTemplateId | null;
+  /** Why publishing did not work, under the survey it was asked for. */
+  error: { pick: SurveyTemplateId; message: string } | null;
 }
 
-// White card on the canvas (grey on phones). The whole card is the button; the
-// first questions of the template stand in it, so the choice is made on content.
-const CARD =
-  'group flex h-full min-h-[132px] w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-pn-canvas sm:p-5';
-
-/** Questions shown on a card; the count line tells how many there are. */
-const SHOWN_QUESTIONS = 3;
-
-function TemplateCard({
-  template,
-  locale,
-  onPick,
-  inset = false,
-}: {
-  template: SurveyTemplate;
-  locale: EditorLocale;
-  onPick: (pick: TemplatePick) => void;
-  /** Inside a white panel: the tile turns grey (white on phones). */
-  inset?: boolean;
-}) {
-  const Icon = TEMPLATE_ICONS[template.icon] ?? Sparkles;
-  const count = template.questions.length;
-  const duration = formatSurveyDuration(estimateSurveySeconds(count), locale);
-  return (
-    <button
-      type="button"
-      className={inset ? `${CARD} !bg-pn-canvas max-sm:!bg-white` : CARD}
-      onClick={() => onPick(template.id)}
-    >
-      <span className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pn-ink ${
-            inset ? 'bg-white max-sm:bg-pn-canvas' : 'bg-pn-canvas max-sm:bg-white'
-          }`}
-        >
-          <Icon size={18} strokeWidth={1.8} />
-        </span>
-        <span className="min-w-0 text-[16px] font-medium leading-tight text-pn-ink">{template.title[locale]}</span>
-      </span>
-      <span className="block text-[13px] leading-[1.45] text-pn-muted">{template.description[locale]}</span>
-      <span className="flex flex-col gap-1.5 border-t border-pn-line pt-3">
-        {template.questions.slice(0, SHOWN_QUESTIONS).map((q) => (
-          <span key={q.text[locale]} className="block truncate text-[13px] text-pn-ink">
-            {q.text[locale]}
-          </span>
-        ))}
-      </span>
-      <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="text-[13px] text-pn-muted">
-          {locale === 'tr' ? `${count} soru, ${duration}` : `${count} ${count === 1 ? 'question' : 'questions'}, ${duration}`}
-        </span>
-        <span
-          aria-hidden="true"
-          className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white ${
-            inset ? 'bg-white max-sm:bg-pn-canvas' : 'bg-pn-canvas max-sm:bg-white'
-          }`}
-        >
-          {locale === 'tr' ? 'Kullan' : 'Use'}
-        </span>
-      </span>
-    </button>
-  );
-}
-
-export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPick }: Props) {
+export default function SurveyTemplatePicker({ locale, sector, onEdit, onPublish, publishing, error }: Props) {
   const isTr = locale === 'tr';
   const recommended = templatesForSector(sector);
   const others = otherTemplatesForSector(sector);
+  const card = (template: SurveyTemplate, first: boolean) => (
+    <ReadySurvey
+      key={template.id}
+      template={template}
+      first={first}
+      locale={locale}
+      busy={publishing === template.id}
+      disabled={publishing !== null}
+      error={error?.pick === template.id ? error.message : null}
+      onEdit={() => onEdit(template.id)}
+      onPublish={() => onPublish(template.id)}
+    />
+  );
 
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="survey-tpl-recommended" className="space-y-3">
-        <h2 id="survey-tpl-recommended" className="pn-card-title">
-          {isTr ? `${sectorLabel} için önerilenler` : `Recommended for ${sectorLabel}`}
-        </h2>
-
-        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {recommended.map((template) => (
-            <li key={template.id}>
-              <TemplateCard template={template} locale={locale} onPick={onPick} />
-            </li>
-          ))}
-          <li>
-            <button
-              type="button"
-              className="group flex h-full min-h-[132px] w-full flex-col justify-between gap-3 rounded-[24px] border border-dashed border-pn-line-strong p-4 text-left transition-[background-color,border-color,transform] duration-200 hover:border-pn-accent hover:bg-pn-accent-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:p-5"
-              onClick={() => onPick('blank')}
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
-              >
-                <PencilLine size={18} strokeWidth={1.8} />
-              </span>
-              <span>
-                <span className="block text-[16px] font-medium leading-tight text-pn-ink">
-                  {isTr ? 'Boş anketle başla' : 'Start from blank'}
-                </span>
-                <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">
-                  {isTr ? 'Kendi sorularınızı yazın.' : 'Write your own questions.'}
-                </span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </section>
+    <div>
+      <ul className="grid gap-3 md:grid-cols-2">{recommended.map((t, i) => card(t, i === 0))}</ul>
 
       {others.length > 0 && (
-        <details className="group/more rounded-[24px] bg-white max-sm:bg-pn-canvas">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 rounded-[24px] px-5 py-2 text-[15px] font-medium text-pn-ink marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
-            <span>{isTr ? `Diğer şablonlar (${others.length})` : `More templates (${others.length})`}</span>
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className="text-pn-muted transition-transform group-open/more:rotate-180"
-            />
+        <details className="group mt-3">
+          <summary className="inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 rounded-full px-1 text-[15px] text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
+            {isTr ? `${others.length} hazır anket daha` : `${others.length} more ready surveys`}
+            <ChevronDown size={17} aria-hidden="true" className="text-pn-muted transition-transform duration-150 group-open:rotate-180" />
           </summary>
-          <ul className="grid grid-cols-1 gap-2.5 border-t border-pn-line p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
-            {others.map((template) => (
-              <li key={template.id}>
-                <TemplateCard template={template} locale={locale} onPick={onPick} inset />
-              </li>
-            ))}
-          </ul>
+          <ul className="mt-2 grid gap-3 md:grid-cols-2">{others.map((t) => card(t, false))}</ul>
         </details>
       )}
+
+      <section className="bz-card mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-5 sm:p-6" aria-labelledby="survey-blank">
+        <div>
+          <h2 id="survey-blank" className="pn-card-title text-pn-ink">
+            {isTr ? 'Boş anket' : 'Empty survey'}
+          </h2>
+          <p className="mt-0.5 text-[14px] text-pn-muted">{isTr ? 'Soruları kendiniz yazın.' : 'Write the questions yourself.'}</p>
+        </div>
+        <button type="button" className="bz-btn max-sm:w-full" disabled={publishing !== null} onClick={() => onEdit('blank')}>
+          {isTr ? 'Boş başla' : 'Start empty'}
+        </button>
+      </section>
     </div>
+  );
+}
+
+function ReadySurvey({
+  template,
+  first,
+  locale,
+  busy,
+  disabled,
+  error,
+  onEdit,
+  onPublish,
+}: {
+  template: SurveyTemplate;
+  /** The one that fits best carries the black button. */
+  first: boolean;
+  locale: EditorLocale;
+  busy: boolean;
+  disabled: boolean;
+  error: string | null;
+  onEdit: () => void;
+  onPublish: () => void;
+}) {
+  const isTr = locale === 'tr';
+  const count = template.questions.length;
+  const duration = formatSurveyDuration(estimateSurveySeconds(count), locale);
+  const title = template.title[locale];
+  return (
+    <li className="bz-card flex min-w-0 flex-col p-5 sm:p-6">
+      <h2 className="pn-card-title text-pn-ink">{title}</h2>
+      <p className="mt-0.5 text-[13px] text-pn-muted">
+        {isTr ? `${count} soru, ${duration}` : `${count} ${count === 1 ? 'question' : 'questions'}, ${duration}`}
+      </p>
+      <ol className="pn-list mb-5 mt-3 flex-1">
+        {template.questions.map((q) => (
+          <li key={q.text[locale]} className="py-2.5 text-[14px] leading-[1.45] text-pn-ink">
+            {q.text[locale]}
+          </li>
+        ))}
+      </ol>
+      {error && (
+        <p role="alert" className="mb-3 text-[13px] leading-[1.45] text-pn-negative">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`${first ? 'bz-btn-primary' : 'bz-btn'} flex-1 whitespace-nowrap`}
+          disabled={disabled}
+          aria-busy={busy || undefined}
+          aria-label={isTr ? `${title}: olduğu gibi yayınla` : `${title}: publish as it is`}
+          onClick={onPublish}
+        >
+          {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+          {isTr ? 'Olduğu gibi yayınla' : 'Publish as it is'}
+        </button>
+        <button type="button" className="bz-btn" disabled={disabled} aria-label={isTr ? `${title}: düzenle` : `${title}: edit`} onClick={onEdit}>
+          {isTr ? 'Düzenle' : 'Edit'}
+        </button>
+      </div>
+    </li>
   );
 }

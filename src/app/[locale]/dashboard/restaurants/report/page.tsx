@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
 import { verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getScopedRestaurantIdsForUserPayload } from '@/lib/panel-access';
@@ -8,8 +9,9 @@ import { latestChecksForRestaurants } from '@/lib/platform-link-test';
 import { lastDaysWindow } from '@/lib/period-window';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { describeRatingChange, HAS_EMAIL, type ChangeText } from '@/lib/feedback-metrics';
-import { PageHeader } from '@/components/ui';
-import PrintButton from './PrintButton';
+import { EmptyState } from '@/components/ui';
+import { Segmented } from '@/components/ui/Segmented';
+import { ReportHeader } from './ReportHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -193,29 +195,27 @@ export default async function FranchiseReportPage({
   const t = isTr
     ? {
         title: 'Şube raporu',
-        description: `${range}. Ortalamanın yanındaki değişim önceki ${days} güne göredir.`,
         print: 'PDF olarak indir',
         businesses: 'İşletmeler',
         period: 'Dönem',
         days: (d: number) => `${d} gün`,
-        cols: ['Şube', 'Puan', 'Ortalama', 'Düşük puan', 'Yanıtlanan', 'QR okutma', 'Yorum sayfasına geçen', 'Bozuk link'],
+        cols: ['Şube', 'Puan', 'Ortalama', 'Düşük puan', 'Yanıtlanan', 'QR okutma', 'Yorum sayfasına geçen', 'Açılmayan bağlantı'],
         total: 'Toplam',
         paused: 'Devre dışı',
-        empty: 'Henüz işletmeniz yok.',
-        note: 'Düşük puan 1-3 yıldızdır. Yanıtlanan sütunu, e-posta bırakan düşük puanlı müşterilerden kaçına yanıt yazdığınızı gösterir.',
+        empty: 'Henüz işletme yok',
+        note: `Ortalamanın yanındaki değişim önceki ${days} güne göredir. Düşük puan 1-3 yıldızdır. Yanıtlanan, e-posta bırakan düşük puanlı müşterileri sayar.`,
       }
     : {
         title: 'Branch report',
-        description: `${range}. The change next to the average is against the previous ${days} days.`,
         print: 'Download as PDF',
         businesses: 'Businesses',
         period: 'Period',
         days: (d: number) => `${d} days`,
-        cols: ['Branch', 'Ratings', 'Average', 'Low ratings', 'Answered', 'QR scans', 'Went to a review page', 'Broken links'],
+        cols: ['Branch', 'Ratings', 'Average', 'Low ratings', 'Answered', 'QR scans', 'Went to a review page', 'Links not opening'],
         total: 'Total',
         paused: 'Disabled',
-        empty: 'No businesses yet.',
-        note: 'Low ratings are 1-3 stars. Answered shows how many of the low-rating customers who left an e-mail you replied to.',
+        empty: 'No business yet',
+        note: `The change next to the average is against the previous ${days} days. Low ratings are 1-3 stars. Answered counts low-rating customers who left an e-mail.`,
       };
 
   const change = (value: ChangeText | null) =>
@@ -226,37 +226,87 @@ export default async function FranchiseReportPage({
       </span>
     ) : null;
 
+  const phoneRow = (id: string, name: string, r: Omit<Row, 'id' | 'name' | 'isActive' | 'prevAvg'>, delta: ReactNode) => ({
+    id,
+    name,
+    line: isTr
+      ? `${nf.format(r.reviews)} puan, ${nf.format(r.scans)} okutma`
+      : `${nf.format(r.reviews)} ${r.reviews === 1 ? 'rating' : 'ratings'}, ${nf.format(r.scans)} ${r.scans === 1 ? 'scan' : 'scans'}`,
+    avg: fmtAvg(r.avg),
+    change: delta,
+    more: [
+      [t.cols[3], nf.format(r.low), false],
+      [t.cols[4], answered(r.replied, r.answerable), false],
+      [t.cols[6], nf.format(r.redirects), false],
+      [t.cols[7], nf.format(r.brokenLinks), r.brokenLinks > 0],
+    ] as Array<[string, string, boolean]>,
+  });
+  const phoneRows = [
+    ...rows.map((r) =>
+      phoneRow(r.id, r.isActive ? r.name : `${r.name} (${t.paused})`, r, change(describeRatingChange(r.avg, r.prevAvg, isTr))),
+    ),
+    ...(rows.length > 1
+      ? [phoneRow('total', t.total, { ...totals, avg: totals.reviews > 0 ? totals.ratingSum / totals.reviews : null }, null)]
+      : []),
+  ];
+
   return (
-    <div className="bz-print-area mx-auto max-w-[1440px] space-y-2.5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
-      <PageHeader
+    <div className="bz-print-area mx-auto max-w-[1440px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+      <ReportHeader
         trail={[{ label: t.businesses, href: `/${locale}/dashboard/restaurants` }]}
         title={t.title}
-        description={t.description}
-        actions={
-          <div className="bz-print-hide flex flex-wrap items-center gap-2">
-            <nav className="flex flex-wrap items-center gap-2" aria-label={t.period}>
-              {PERIODS.map((d) => (
-                <Link
-                  key={d}
-                  href={`/${locale}/dashboard/restaurants/report?days=${d}`}
-                  aria-current={d === days ? 'page' : undefined}
-                  className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
-                    d === days ? 'bg-pn-accent text-white' : 'bg-white text-pn-ink hover:bg-[#EDEDED]'
-                  }`}
-                >
-                  {t.days(d)}
-                </Link>
-              ))}
-            </nav>
-            <PrintButton label={t.print} />
-          </div>
-        }
+        subtitle={range}
+        print={rows.length > 0 ? t.print : null}
       />
+      {rows.length > 0 && (
+        <div className="bz-print-hide">
+          <Segmented
+            items={PERIODS.map((d) => ({
+              id: String(d),
+              label: t.days(d),
+              href: `/${locale}/dashboard/restaurants/report?days=${d}`,
+            }))}
+            value={String(days)}
+            ariaLabel={t.period}
+          />
+        </div>
+      )}
 
       {rows.length === 0 ? (
-        <p className="bz-card p-6 text-[14px] text-pn-muted">{t.empty}</p>
+        <div className="bz-card p-5 sm:p-6">
+          <EmptyState title={t.empty} />
+        </div>
       ) : (
-        <div className="bz-card overflow-x-auto">
+        <>
+        {/* Phones: average on the right, the rest one tap away. */}
+        <ul className="bz-card pn-list px-5 py-2 sm:px-6 lg:hidden print:hidden">
+          {phoneRows.map((r) => (
+            <li key={r.id}>
+              <details className="group">
+                <summary className="flex min-h-[64px] cursor-pointer list-none items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words text-[15px] leading-[1.3] font-medium text-pn-ink">{r.name}</span>
+                    <span className="mt-0.5 block text-[13px] text-pn-muted">{r.line}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-[15px] font-medium tabular-nums text-pn-ink">
+                    {r.avg}
+                    {r.change}
+                  </span>
+                  <ChevronDown size={18} className="shrink-0 text-pn-muted transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <dl className="pb-3 text-[14px]">
+                  {r.more.map(([label, value, bad]) => (
+                    <div key={label} className="flex justify-between gap-3 py-1.5">
+                      <dt className="text-pn-muted">{label}</dt>
+                      <dd className={`tabular-nums ${bad ? 'text-pn-negative' : 'text-pn-ink'}`}>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <div className="bz-card hidden overflow-x-auto lg:block print:block">
           <table className="bz-table w-full min-w-[900px]">
             <thead>
               <tr>
@@ -309,8 +359,9 @@ export default async function FranchiseReportPage({
             )}
           </table>
         </div>
+        </>
       )}
-      <p className="px-1 text-[13px] leading-[1.55] text-pn-muted">{t.note}</p>
+      <p className="max-w-[80ch] px-1 text-[13px] leading-[1.55] text-pn-muted">{t.note}</p>
     </div>
   );
 }

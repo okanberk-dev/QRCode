@@ -89,7 +89,7 @@ export function PasteSheet({
               <p className="text-[15px] font-medium text-pn-ink">{copy.paste.discardTitle}</p>
               <p className="text-[13px] text-pn-muted">{copy.paste.discardBody}</p>
               <div className="flex flex-wrap justify-end gap-2 pt-1">
-                <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
+                <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="bz-btn">
                   {copy.paste.keep}
                 </button>
                 <button
@@ -98,7 +98,7 @@ export function PasteSheet({
                     onDirtyChange(false);
                     onClose();
                   }}
-                  className="bz-btn min-h-[44px] border-[#FCA5A5] text-pn-negative sm:min-h-[36px]"
+                  className="bz-btn text-pn-negative"
                 >
                   {copy.paste.discard}
                 </button>
@@ -136,7 +136,7 @@ export function PasteSheet({
             }}
             disabled={photo.state.phase === 'reading'}
           />
-          <span className="text-[12px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
+          <span className="text-[13px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
         </div>
         <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
         {photoNote && photo.state.phase !== 'reading' && (

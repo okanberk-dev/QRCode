@@ -2,24 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  BarChart3,
-  Bot,
-  CheckSquare,
-  Inbox,
-  ExternalLink,
-  Loader2,
-  MoreHorizontal,
-  RefreshCw,
-  Search,
-  Settings2,
-  Star,
-  Unplug,
-  X,
-} from 'lucide-react';
-import { AlertBanner, EmptyState, PanelSelectionBar, PulseMenu, PulseMenuItem, PulseSelect } from '@/components/ui';
+import { createPortal } from 'react-dom';
+import { Bot, ExternalLink, RefreshCw, Settings2, Unplug } from 'lucide-react';
+import { AlertBanner, EmptyState, HeaderMore, PanelSelectionBar, type HeaderMoreItem } from '@/components/ui';
+import { InboxToolbar } from '@/components/dashboard/feedbacks/InboxToolbar';
+import type { InboxTab } from '@/components/dashboard/feedbacks/InboxStatusTabs';
+import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import { blockedReplyMessage, issuesFromBody } from '@/components/reply/ReplyRiskNotice';
 import { InboxReviewCard, type SendResult } from './InboxReviewCard';
+import { InboxFilters, inboxFilterCount } from './InboxFilters';
 import dynamic from 'next/dynamic';
 
 // Loaded only when opened (§56): they are not part of the first view.
@@ -80,8 +71,12 @@ export interface GoogleReviewsInboxProps {
   onConnectionProblem: () => void;
   /** First page of the default filter, prepared on the server (§56). */
   initialPage?: InboxPage | null;
-  /** Connected Google location name, shown in the summary line (§58). */
-  locationLabel?: string | null;
+  /**
+   * Places in the page's head for the state line and the "…" menu. Undefined:
+   * the inbox draws its own small head (Google İşletme Profili page).
+   */
+  headState?: HTMLElement | null;
+  headMenu?: HTMLElement | null;
   /** Show the snapshot health score inside "Analiz" (off on the profile page). */
   showHealthCard?: boolean;
 }
@@ -115,7 +110,8 @@ export function GoogleReviewsInbox({
   onDisconnect,
   onConnectionProblem,
   initialPage,
-  locationLabel,
+  headState,
+  headMenu,
   showHealthCard = true,
 }: GoogleReviewsInboxProps) {
   const isTr = locale === 'tr';
@@ -139,6 +135,7 @@ export function GoogleReviewsInbox({
   const [selectNotice, setSelectNotice] = useState<string | null>(null);
   const [bulkIds, setBulkIds] = useState<string[] | null>(null);
   const [resumeJobId, setResumeJobId] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [autoOpen, setAutoOpen] = useState(false);
   // Saved in the dialog; wins over the (possibly cached) summary.
@@ -287,7 +284,7 @@ export function GoogleReviewsInbox({
             err instanceof InboxLoadError
               ? inboxErrorMessage(err.code, locale)
               : isTr
-                ? 'Yorumlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.'
+                ? 'Yorumlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'
                 : "Couldn't load reviews. Check your connection and try again.",
           );
         }
@@ -323,7 +320,7 @@ export function GoogleReviewsInbox({
         refreshOtherFilters();
       } catch {
         setSyncState('error');
-        setSyncNotice(isTr ? "Google'a ulaşılamadı. Biraz sonra tekrar deneyin." : "Couldn't reach Google. Try again shortly.");
+        setSyncNotice(isTr ? "Google'a ulaşılamadı. Biraz sonra yeniden deneyin." : "Couldn't reach Google. Try again shortly.");
       }
     },
     [api, isTr, load, locale, onConnectionProblem],
@@ -555,8 +552,6 @@ export function GoogleReviewsInbox({
   }, [items, focusedId]);
 
   const setStatus = (status: InboxStatus) => setFilter((f) => ({ ...f, status }));
-  const toggleStar = (n: number) =>
-    setFilter((f) => ({ ...f, stars: f.stars.includes(n) ? f.stars.filter((s) => s !== n) : [...f.stars, n].sort() }));
   const clearFilters = () => {
     setQInput('');
     setFilter((f) => ({ ...DEFAULT_FILTER, status: f.status }));
@@ -574,9 +569,9 @@ export function GoogleReviewsInbox({
       setSelected(new Set(data.reviewIds as string[]));
       setSelectNotice(
         data.reviewIds.length === 0
-          ? isTr ? 'Bu filtrede toplu yanıtlanabilecek (4-5★, yanıtsız) yorum yok.' : 'No 4–5★ unanswered reviews in this filter.'
+          ? isTr ? 'Birlikte yanıtlanacak yorum yok: yanıtsız 4 ve 5 yıldızlı yorum bulunamadı.' : 'Nothing to answer together: no unanswered 4 or 5 star review.'
           : data.reviewIds.length >= (data.limit ?? 100)
-            ? isTr ? `İlk ${data.limit} yorum seçildi (tek seferde en çok ${data.limit}).` : `First ${data.limit} selected (max ${data.limit} at once).`
+            ? isTr ? `İlk ${data.limit} yorum seçildi; bir seferde en çok bu kadar.` : `The first ${data.limit} are selected, the most at once.`
             : null,
       );
     } catch {
@@ -592,175 +587,141 @@ export function GoogleReviewsInbox({
     await selectAllInFilter(f);
   };
 
-  const statusCounts: Record<InboxStatus, number | null> = {
-    unreplied: summary?.unreplied ?? null,
-    replied: summary?.replied ?? null,
-    all: summary?.stored ?? null,
-  };
   const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
+  const syncing = syncState === 'running' || Boolean(summary?.syncing);
+
+  // The state in one line: rating, how many, how many wait.
+  const stateLine = summary ? (
+    <>
+      {summary.averageRating != null &&
+        `${isTr ? 'Google puanı' : 'Google rating'} ${summary.averageRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })}. `}
+      {isTr
+        ? `${fmt(summary.totalReviewCount)} yorum${summary.unreplied > 0 ? ',' : '.'}`
+        : `${fmt(summary.totalReviewCount)} ${summary.totalReviewCount === 1 ? 'review' : 'reviews'}${summary.unreplied > 0 ? ',' : '.'}`}{' '}
+      {summary.unreplied > 0
+        ? isTr
+          ? `${fmt(summary.unreplied)} tanesi yanıt bekliyor.`
+          : `${fmt(summary.unreplied)} waiting for a reply.`
+        : isTr
+          ? 'Hepsi yanıtlandı.'
+          : 'All answered.'}
+    </>
+  ) : null;
+
+  const menuItems: HeaderMoreItem[] = [
+    {
+      id: 'auto',
+      icon: Bot,
+      label: `${isTr ? 'Otomatik yanıt' : 'Auto-reply'}: ${
+        autoReply?.enabled ? (isTr ? 'açık' : 'on') : isTr ? 'kapalı' : 'off'
+      }`,
+      onSelect: () => setAutoOpen(true),
+    },
+    { id: 'settings', icon: Settings2, label: isTr ? 'Yanıt ayarları' : 'Reply settings', onSelect: () => setSettingsOpen(true) },
+  ];
+  if (canWrite) {
+    menuItems.push({
+      id: 'sync',
+      icon: RefreshCw,
+      busy: syncing,
+      label: syncing
+        ? isTr
+          ? "Google'dan alınıyor"
+          : 'Reading from Google'
+        : isTr
+          ? `Google'dan yenile (${ago(summary?.fetchedAt ?? null, locale)})`
+          : `Refresh from Google (${ago(summary?.fetchedAt ?? null, locale)})`,
+      onSelect: () => void syncNow(true),
+    });
+  }
+  if (summary?.reviewsUrl) {
+    const url = summary.reviewsUrl;
+    menuItems.push({
+      id: 'google',
+      icon: ExternalLink,
+      label: isTr ? "Google'da aç" : 'Open on Google',
+      onSelect: () => window.open(url, '_blank', 'noopener'),
+    });
+  }
+  if (canWrite) {
+    menuItems.push({
+      id: 'disconnect',
+      icon: Unplug,
+      danger: true,
+      label: isTr ? 'Google bağlantısını kes' : 'Disconnect Google',
+      // The menu gives the focus back first, then the question opens.
+      onSelect: () => window.setTimeout(onDisconnect, 350),
+    });
+  }
+  const menu = <HeaderMore items={menuItems} />;
+
+  const tabs: InboxTab[] = [
+    { id: 'unreplied', label: isTr ? 'Yanıtsız' : 'Unanswered', count: summary?.unreplied || null },
+    { id: 'replied', label: isTr ? 'Yanıtlandı' : 'Answered', count: summary?.replied || null },
+    { id: 'all', label: isTr ? 'Tümü' : 'All', count: summary?.stored || null },
+    { id: 'analysis', label: isTr ? 'Analiz' : 'Analysis' },
+  ];
+  const filterCount = inboxFilterCount(filter);
+  const textButton =
+    'inline-flex min-h-11 shrink-0 items-center text-[14px] text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink';
 
   return (
-    <div className="space-y-4">
-      {/* Summary: rating + three numbers + actions */}
-      <section className="bz-card overflow-hidden">
-        {/* Actions sit on their own row, so the three numbers keep their width. */}
-        <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full bg-pn-accent text-white">
-              <span className="text-[22px] font-medium leading-none tabular-nums">
-                {summary?.averageRating != null
-                  ? summary.averageRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-                  : '–'}
-              </span>
-              <span className="mt-1 inline-flex gap-px" aria-hidden="true">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} size={8} fill={i <= Math.round(summary?.averageRating ?? 0) ? '#FFFFFF' : 'transparent'} color="#FFFFFF" />
-                ))}
-              </span>
-            </div>
-            {/* One line (§58): connected location · last sync · sync now. */}
-            <div className="min-w-0">
-              <p className="truncate text-[18px] font-medium text-pn-ink">
-                {locationLabel ?? (isTr ? 'Google puanı' : 'Google rating')}
-              </p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-pn-muted">
-                {syncState === 'running' || summary?.syncing ? (
-                  <span className="inline-flex items-center gap-1">
-                    <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-                    {isTr ? "Google'dan alınıyor" : 'Syncing from Google'}
-                  </span>
-                ) : (
-                  <>
-                    <span>{`${isTr ? 'Son senkron' : 'Last sync'}: ${ago(summary?.fetchedAt ?? null, locale)}`}</span>
-                    {canWrite && (
-                      <button
-                        type="button"
-                        onClick={() => void syncNow(true)}
-                        className="-my-2 inline-flex min-h-[44px] items-center font-medium text-pn-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover rounded sm:min-h-0 sm:my-0"
-                      >
-                        {isTr ? 'Şimdi senkronla' : 'Sync now'}
-                      </button>
-                    )}
-                  </>
-                )}
-              </p>
-            </div>
+    <div>
+      {headState === undefined ? (
+        <div className="mb-3 mt-8 flex items-start justify-between gap-4 lg:mt-10">
+          <div className="min-w-0">
+            <h2 className="pn-card-title text-pn-ink">{isTr ? 'Google yorumlarınız' : 'Your Google reviews'}</h2>
+            <p className="mt-0.5 min-h-[21px] text-[14px] text-pn-muted">{stateLine}</p>
           </div>
-          <dl className="grid grid-cols-3 gap-3">
-            {[
-              { label: isTr ? 'Toplam yorum' : 'Total reviews', value: summary ? fmt(summary.totalReviewCount) : '—', tone: '' },
-              {
-                label: isTr ? 'Yanıtsız' : 'Unreplied',
-                value: summary ? fmt(summary.unreplied) : '—',
-                tone: summary && summary.unreplied > 0 ? 'text-pn-warn' : '',
-              },
-              {
-                label: isTr ? 'Yanıt oranı' : 'Reply rate',
-                value: summary?.replyRate != null ? (isTr ? `%${summary.replyRate}` : `${summary.replyRate}%`) : '—',
-                tone: '',
-              },
-            ].map((t) => (
-              <div key={t.label} className="rounded-[18px] bg-pn-canvas px-4 py-3">
-                <dt className="text-[13px] text-pn-muted">{t.label}</dt>
-                <dd className={`mt-1 text-[20px] font-medium tabular-nums text-pn-ink ${t.tone}`}>{t.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
-            {canWrite && (
-              <button
-                type="button"
-                onClick={() => {
-                  setView('inbox');
-                  setSelectMode((v) => !v);
-                  setSelected(new Set());
-                  setSelectNotice(null);
-                }}
-                aria-pressed={selectMode}
-                className={`${selectMode ? 'bz-btn-primary' : 'bz-btn-ghost'} min-h-11 text-[13px] sm:min-h-10`}
-              >
-                <CheckSquare size={14} aria-hidden="true" />
-                {isTr ? 'Toplu yanıt' : 'Bulk reply'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setAutoOpen(true)}
-              className="bz-btn-ghost min-h-11 text-[13px] sm:min-h-10"
-              aria-label={
-                autoReply?.enabled
-                  ? isTr ? 'Otomatik yanıt: açık' : 'Auto-reply: on'
-                  : isTr ? 'Otomatik yanıt: kapalı' : 'Auto-reply: off'
-              }
-            >
-              <Bot size={14} aria-hidden="true" />
-              {isTr ? 'Otomatik yanıt' : 'Auto-reply'}
-              <span
-                aria-hidden="true"
-                className={`rounded-full px-1.5 text-[12px] font-medium ${
-                  autoReply?.enabled ? 'bg-pn-olive text-pn-ink' : 'bg-black/[0.06] text-pn-muted'
-                }`}
-              >
-                {autoReply?.enabled ? (isTr ? 'Açık' : 'On') : isTr ? 'Kapalı' : 'Off'}
-              </span>
-            </button>
-            <button type="button" onClick={() => setSettingsOpen(true)} className="bz-btn-ghost min-h-11 text-[13px] sm:min-h-10">
-              <Settings2 size={14} aria-hidden="true" />
-              {isTr ? 'Yanıt ayarları' : 'Reply settings'}
-            </button>
-            <PulseMenu
-              trigger={
-                <button type="button" className="bz-btn-ghost min-h-11 w-11 px-0 text-[13px] sm:min-h-10 sm:w-10" aria-label={isTr ? 'Diğer işlemler' : 'More actions'}>
-                  <MoreHorizontal size={14} aria-hidden="true" />
-                </button>
-              }
-            >
-              {canWrite && (
-                <PulseMenuItem icon={<RefreshCw size={14} />} disabled={syncState === 'running'} onSelect={() => void syncNow(true)}>
-                  {isTr ? "Yorumları Google'dan yenile" : 'Refresh reviews from Google'}
-                </PulseMenuItem>
-              )}
-              {summary?.reviewsUrl && (
-                <PulseMenuItem icon={<ExternalLink size={14} />} onSelect={() => window.open(summary.reviewsUrl!, '_blank', 'noopener')}>
-                  {isTr ? "Google'da tümünü gör" : 'See all on Google'}
-                </PulseMenuItem>
-              )}
-              {canWrite && (
-                <PulseMenuItem danger icon={<Unplug size={14} />} onSelect={() => window.setTimeout(onDisconnect, 350)}>
-                  {isTr ? 'Google bağlantısını kes' : 'Disconnect Google'}
-                </PulseMenuItem>
-              )}
-            </PulseMenu>
-          </div>
+          {menu}
         </div>
-        <div className="bz-tabs mx-4 mb-4 w-auto sm:mx-5" role="tablist" aria-label={isTr ? 'Bölüm' : 'Section'}>
-          <button type="button" role="tab" aria-selected={view === 'inbox'} onClick={() => setView('inbox')} className="bz-tab min-h-11 aria-selected:bg-pn-canvas aria-selected:text-pn-ink sm:min-h-0">
-            <Inbox size={13} aria-hidden="true" />
-            {isTr ? 'Yanıt kutusu' : 'Reply inbox'}
-            {summary && summary.unreplied > 0 && (
-              <span className="ml-1 rounded-full bg-pn-accent-soft px-1.5 text-[12px] font-medium tabular-nums text-pn-accent">{fmt(summary.unreplied)}</span>
-            )}
-          </button>
-          <button type="button" role="tab" aria-selected={view === 'analysis'} onClick={() => setView('analysis')} className="bz-tab min-h-11 aria-selected:bg-pn-canvas aria-selected:text-pn-ink sm:min-h-0">
-            <BarChart3 size={13} aria-hidden="true" />
-            {isTr ? 'Analiz' : 'Analysis'}
-          </button>
-        </div>
-      </section>
+      ) : (
+        <>
+          {headState && createPortal(stateLine, headState)}
+          {headMenu && createPortal(menu, headMenu)}
+        </>
+      )}
+
+      <InboxToolbar
+        isTr={isTr}
+        className="max-sm:-mx-4 sm:!static sm:!px-0"
+        tabs={tabs}
+        activeTab={view === 'analysis' ? 'analysis' : filter.status}
+        onTabChange={(id) => {
+          if (id === 'analysis') {
+            setView('analysis');
+            return;
+          }
+          setView('inbox');
+          if (id !== filter.status) setStatus(id as InboxStatus);
+        }}
+        listId="google-review-list"
+        search={qInput}
+        onSearchChange={(v) => setQInput(v.slice(0, 100))}
+        searchRef={searchRef}
+        allFiltersCount={filterCount}
+        onOpenAllFilters={() => setFiltersOpen(true)}
+        showClear={filterCount > 0}
+        onClear={clearFilters}
+        tabsOnly={view === 'analysis'}
+      />
 
       {syncNotice && (
-        <AlertBanner kind={syncState === 'error' ? 'warn' : 'success'} onDismiss={() => setSyncNotice(null)}>
+        <AlertBanner kind={syncState === 'error' ? 'warn' : 'success'} className="mb-3" onDismiss={() => setSyncNotice(null)}>
           {syncNotice}
         </AlertBanner>
       )}
 
       {resumeJobId && !bulkIds && (
-        <div className="flex flex-col gap-2 rounded-[20px] bg-pn-accent-soft p-3 pl-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[13px] text-pn-ink">{isTr ? 'Toplu yanıt gönderimi sürüyor.' : 'A bulk reply is being sent.'}</p>
-          <button type="button" onClick={() => setBulkIds([])} className="bz-btn-primary min-h-11 px-5 text-[13px] sm:min-h-10">
+        <p className="mb-2 flex flex-wrap items-center gap-x-3 text-[14px] text-pn-ink">
+          {isTr ? 'Toplu yanıtlar gönderiliyor.' : 'Bulk replies are being sent.'}
+          <button type="button" onClick={() => setBulkIds([])} className={textButton}>
             {isTr ? 'İlerlemeyi gör' : 'View progress'}
           </button>
-        </div>
+        </p>
       )}
 
       {view === 'analysis' && (
@@ -770,218 +731,176 @@ export function GoogleReviewsInbox({
           refreshKey={statsKey}
           profileSlot={profileSlot}
           showHealthCard={showHealthCard}
-          embedded
         />
       )}
 
-      <div className={view === 'inbox' ? 'space-y-4' : 'hidden'}>
-      {/* Filters */}
-      <div className="space-y-2">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-          <div className="bz-tabs w-full shrink-0 sm:w-auto" role="tablist" aria-label={isTr ? 'Yanıt durumu' : 'Reply status'}>
-            {(['unreplied', 'replied', 'all'] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="tab"
-                aria-selected={filter.status === s}
-                onClick={() => setStatus(s)}
-                className={`bz-tab min-h-11 sm:min-h-0 ${filter.status === s ? '' : 'max-sm:bg-pn-canvas'}`}
-              >
-                {s === 'unreplied' ? (isTr ? 'Yanıtsız' : 'Unanswered') : s === 'replied' ? (isTr ? 'Yanıtlandı' : 'Answered') : isTr ? 'Tümü' : 'All'}
-                {statusCounts[s] != null && (
-                  <span className={`ml-1 tabular-nums ${filter.status === s ? 'text-white/80' : 'text-pn-muted'}`}>
-                    {fmt(statusCounts[s]!)}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-          <label className="relative block w-full lg:max-w-[320px]">
-            <span className="sr-only">{isTr ? 'Yorumlarda ara' : 'Search reviews'}</span>
-            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" />
-            <input
-              ref={searchRef}
-              type="search"
-              className="bz-input border-0 pl-11 text-[16px] max-sm:bg-pn-canvas sm:text-[14px]"
-              placeholder={isTr ? 'İsim ya da metin ara' : 'Search name or text'}
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value.slice(0, 100))}
-              enterKeyHint="search"
-            />
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[5, 4, 3, 2, 1].map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={filter.stars.includes(n)}
-              onClick={() => toggleStar(n)}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:scale-[.97] sm:min-h-10 ${
-                filter.stars.includes(n) ? 'bg-pn-accent text-white' : 'bg-white text-pn-ink hover:bg-[#EDEDED] max-sm:bg-pn-canvas'
-              }`}
-            >
-              {n}
-              <Star size={11} aria-hidden="true" fill="currentColor" />
-            </button>
-          ))}
-          <PulseSelect
-            value={filter.text}
-            onChange={(v) => setFilter((f) => ({ ...f, text: v as InboxFilterState['text'] }))}
-            options={[
-              { value: 'all', label: isTr ? 'Metinli + metinsiz' : 'With + without text' },
-              { value: 'with', label: isTr ? 'Yalnız metinli' : 'With text' },
-              { value: 'without', label: isTr ? 'Yalnız metinsiz' : 'Without text' },
-            ]}
-            ariaLabel={isTr ? 'Metin filtresi' : 'Text filter'}
-            className="min-w-[170px]"
-          />
-          <span className="inline-flex flex-wrap items-center gap-1.5">
-            <label className="sr-only" htmlFor={`gr-from-${restaurantId}`}>{isTr ? 'Başlangıç tarihi' : 'From date'}</label>
-            <input
-              id={`gr-from-${restaurantId}`}
-              type="date"
-              className="bz-input h-11 w-[150px] text-[16px] sm:h-[32px] sm:text-[13px]"
-              value={filter.from}
-              max={filter.to || undefined}
-              onChange={(e) => setFilter((f) => ({ ...f, from: e.target.value }))}
-            />
-            <span aria-hidden="true" className="text-pn-muted">–</span>
-            <label className="sr-only" htmlFor={`gr-to-${restaurantId}`}>{isTr ? 'Bitiş tarihi' : 'To date'}</label>
-            <input
-              id={`gr-to-${restaurantId}`}
-              type="date"
-              className="bz-input h-11 w-[150px] text-[16px] sm:h-[32px] sm:text-[13px]"
-              value={filter.to}
-              min={filter.from || undefined}
-              onChange={(e) => setFilter((f) => ({ ...f, to: e.target.value }))}
-            />
-          </span>
-          {isFilterActive(filter) && (
-            <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-[13px] font-medium text-pn-muted transition-colors duration-200 hover:bg-white hover:text-pn-ink sm:min-h-10">
-              <X size={12} aria-hidden="true" />
-              {isTr ? 'Filtreleri temizle' : 'Clear filters'}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {selectMode && (
-        <div className="flex flex-col gap-2 rounded-[20px] bg-pn-accent-soft p-3 pl-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <p className="text-[13px] text-pn-ink sm:flex-1">
-            {isTr
-              ? 'Toplu yanıt yalnız yanıtsız 4-5 yıldızlı yorumlar için. 1-3 yıldızlı yorumları tek tek yanıtlayın.'
-              : 'Bulk replies are for unanswered 4–5 star reviews only. Answer 1–3 star reviews one by one.'}
-          </p>
-          <button type="button" onClick={() => void suggestBulk()} className="bz-btn-primary min-h-11 px-5 text-[13px] sm:min-h-10">
-            {isTr ? 'Önerilen: yanıtsız 4-5★' : 'Suggested: unanswered 4–5★'}
-          </button>
-          <button type="button" onClick={() => void selectAllInFilter()} className="bz-btn min-h-11 px-5 text-[13px] sm:min-h-10">
-            {isTr ? 'Tümünü seç (filtredekiler)' : 'Select all (in filter)'}
-          </button>
-          {selectNotice && <p className="w-full text-[12px] text-pn-warn">{selectNotice}</p>}
-        </div>
-      )}
-
-      {/* List */}
-      <section className="bz-card p-2 sm:p-3" aria-label={isTr ? 'Google yorumları' : 'Google reviews'} aria-busy={loading || undefined}>
-        {loadError ? (
-          <div className="space-y-3 p-3">
-            <AlertBanner kind="danger">{loadError}</AlertBanner>
-            <button type="button" className="bz-btn-ghost min-h-11" onClick={() => void load({ force: true })}>
-              <RefreshCw size={13} aria-hidden="true" />
-              {isTr ? 'Tekrar dene' : 'Try again'}
-            </button>
-          </div>
-        ) : loading && !list ? (
-          <div className="space-y-2" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex gap-3 rounded-[20px] bg-white p-4 sm:bg-pn-canvas">
-                <div className="h-10 w-10 shrink-0 rounded-full bg-pn-line" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3 w-40 rounded-full bg-pn-line" />
-                  <div className="h-3 w-full rounded-full bg-pn-line/70" />
-                  <div className="h-3 w-2/3 rounded-full bg-pn-line/70" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          <div className="p-3">
-            <EmptyState
-              title={
-                syncState === 'running' || summary?.needsSync
-                  ? isTr ? "Yorumlar Google'dan alınıyor" : 'Fetching reviews from Google'
-                  : filter.status === 'unreplied' && !isFilterActive(filter)
-                    ? isTr ? 'Yanıt bekleyen yorum yok' : 'No reviews waiting for a reply'
-                    : isTr ? 'Bu filtreye uyan yorum yok' : 'No reviews match this filter'
-              }
-              body={
-                syncState === 'running' || summary?.needsSync
-                  ? isTr ? 'Tüm yorumların alınması birkaç saniye sürebilir.' : 'Fetching every review can take a few seconds.'
-                  : filter.status === 'unreplied' && !isFilterActive(filter)
-                    ? isTr ? 'Yeni yorumlar geldikçe burada görünür.' : 'New reviews show up here as they arrive.'
-                    : isTr ? 'Filtreleri değiştirin ya da temizleyin.' : 'Change or clear the filters.'
-              }
-            />
-          </div>
-        ) : (
-          <>
-            <p className="px-2 pb-2 pt-1 text-[13px] text-pn-muted">
-              {isTr ? `${fmt(list?.matching ?? items.length)} yorum` : `${fmt(list?.matching ?? items.length)} reviews`}
-              {loading && <Loader2 size={11} className="ml-2 inline animate-spin" aria-hidden="true" />}
+      <div className={view === 'inbox' ? '' : 'hidden'}>
+        {selectMode && (
+          <div className="mb-2 flex flex-col gap-1 text-[14px] leading-[1.55] text-pn-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <p>
+              {selectNotice ??
+                (isTr
+                  ? 'Yanıtsız 4 ve 5 yıldızlı yorumlar birlikte yanıtlanır. 1–3 yıldızlılar tek tek.'
+                  : 'Unanswered 4 and 5 star reviews are answered together. 1–3 stars one by one.')}
             </p>
-            <div className="space-y-2">
-            {items.map((review) => (
-              <InboxReviewCard
-                key={review.reviewId}
-                review={review}
-                locale={locale}
-                businessName={restaurantName}
-                canWrite={canWrite}
-                aiEnabled={aiEnabled}
-                focused={focusedId === review.reviewId}
-                leaving={leaving.has(review.reviewId)}
-                flagged={flags.has(review.reviewName)}
-                selectMode={selectMode}
-                selected={selected.has(review.reviewId)}
-                openSignal={openSignals[review.reviewId] ?? 0}
-                onToggleSelect={() =>
-                  setSelected((prev) => {
-                    const n = new Set(prev);
-                    if (n.has(review.reviewId)) n.delete(review.reviewId);
-                    else n.add(review.reviewId);
-                    return n;
-                  })
-                }
-                onToggleFlag={() => toggleFlag(review.reviewName)}
-                onFocus={() => setFocusedId(review.reviewId)}
-                onDraft={() => draftFor(review)}
-                onSend={(text, opts) => sendReply(review, text, opts)}
-                onDelete={() => deleteReply(review)}
-              />
-            ))}
-            </div>
-            {nextCursor && (
-              <div ref={sentinelRef} className="flex justify-center p-3">
-                <button type="button" onClick={() => void load({ cursor: nextCursor })} disabled={loadingMore} className="bz-btn min-h-11 sm:min-h-9">
-                  {loadingMore && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-                  {isTr ? 'Daha fazla yükle' : 'Load more'}
+            <span className="flex flex-wrap gap-x-5">
+              <button type="button" onClick={() => void suggestBulk()} className={textButton}>
+                {isTr ? 'Hepsini seç' : 'Select all of them'}
+              </button>
+              {isFilterActive(filter) && (
+                <button type="button" onClick={() => void selectAllInFilter()} className={textButton}>
+                  {isTr ? 'Filtreye uyanları seç' : 'Select what matches the filter'}
                 </button>
-              </div>
-            )}
-          </>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectMode(false);
+                  setSelected(new Set());
+                  setSelectNotice(null);
+                }}
+                className={textButton}
+              >
+                {isTr ? 'Vazgeç' : 'Cancel'}
+              </button>
+            </span>
+          </div>
         )}
-      </section>
 
+        {/* White card from sm; on phones the rows stand on the white page. */}
+        <section
+          id="google-review-list"
+          className="max-sm:-mx-4 sm:rounded-[24px] sm:bg-white sm:py-1.5 sm:[&_.bz-btn]:bg-[#F6F6F6] sm:[&_.bz-btn:hover]:bg-[#EBEBEB]"
+          aria-label={isTr ? 'Google yorumları' : 'Google reviews'}
+          aria-busy={loading || undefined}
+        >
+          {loadError ? (
+            <div className="px-4 py-5 sm:px-6">
+              <p role="alert" className="text-[15px] text-pn-ink">
+                {loadError}
+              </p>
+              <button type="button" className="bz-btn mt-4" onClick={() => void load({ force: true })}>
+                {isTr ? 'Yeniden dene' : 'Try again'}
+              </button>
+            </div>
+          ) : loading && !list ? (
+            <div aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex gap-3 border-t border-pn-line px-4 py-4 first:border-t-0 sm:px-6">
+                  <SkBox className="h-10 w-10 shrink-0 rounded-full" />
+                  <div className="flex-1 space-y-2 pt-0.5">
+                    <SkBox className="h-4 w-40" />
+                    <SkBox className="h-3.5 w-full" />
+                    <SkBox className="h-3.5 w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="px-4 py-3">
+              {syncState === 'running' || summary?.needsSync ? (
+                <EmptyState
+                  title={isTr ? "Yorumlar Google'dan alınıyor" : 'Reading your reviews from Google'}
+                  body={isTr ? 'Birkaç saniye sürebilir.' : 'This can take a few seconds.'}
+                />
+              ) : isFilterActive(filter) ? (
+                <EmptyState
+                  title={isTr ? 'Eşleşen yorum yok' : 'No matching reviews'}
+                  action={
+                    <button type="button" className="bz-btn" onClick={clearFilters}>
+                      {isTr ? 'Filtreleri temizle' : 'Clear filters'}
+                    </button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  title={
+                    filter.status === 'unreplied'
+                      ? isTr
+                        ? 'Yanıt bekleyen yorum yok'
+                        : 'No reviews waiting for a reply'
+                      : isTr
+                        ? 'Henüz yorum yok'
+                        : 'No reviews yet'
+                  }
+                  body={isTr ? 'Yeni yorumlar geldikçe burada görünür.' : 'New reviews show up here as they arrive.'}
+                />
+              )}
+            </div>
+          ) : (
+            <>
+              {canWrite && !selectMode && filter.status === 'unreplied' && (
+                <div className="flex justify-end border-b border-pn-line px-4 sm:px-6">
+                  <button type="button" onClick={() => setSelectMode(true)} className={textButton}>
+                    {isTr ? 'Birlikte yanıtla' : 'Answer several at once'}
+                  </button>
+                </div>
+              )}
+              <ul className="pn-list">
+                {items.map((review) => (
+                  <li key={review.reviewId}>
+                    <InboxReviewCard
+                      review={review}
+                      locale={locale}
+                      businessName={restaurantName}
+                      canWrite={canWrite}
+                      aiEnabled={aiEnabled}
+                      focused={focusedId === review.reviewId}
+                      leaving={leaving.has(review.reviewId)}
+                      flagged={flags.has(review.reviewName)}
+                      selectMode={selectMode}
+                      selected={selected.has(review.reviewId)}
+                      openSignal={openSignals[review.reviewId] ?? 0}
+                      onToggleSelect={() =>
+                        setSelected((prev) => {
+                          const n = new Set(prev);
+                          if (n.has(review.reviewId)) n.delete(review.reviewId);
+                          else n.add(review.reviewId);
+                          return n;
+                        })
+                      }
+                      onToggleFlag={() => toggleFlag(review.reviewName)}
+                      onFocus={() => setFocusedId(review.reviewId)}
+                      onDraft={() => draftFor(review)}
+                      onSend={(text, opts) => sendReply(review, text, opts)}
+                      onDelete={() => deleteReply(review)}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {nextCursor && (
+                <div ref={sentinelRef} className="flex justify-center p-4">
+                  <button
+                    type="button"
+                    onClick={() => void load({ cursor: nextCursor })}
+                    disabled={loadingMore}
+                    aria-busy={loadingMore || undefined}
+                    className="bz-btn"
+                  >
+                    {isTr ? 'Daha eskileri göster' : 'Show older ones'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <p className="mt-3 hidden text-[13px] text-pn-muted lg:block">
+          {isTr
+            ? 'Klavyeyle: J ve K yorumlar arasında gezer, R yanıtlar, / arar, Ctrl ya da ⌘ + Enter gönderir (Shift ile sonrakine geçer).'
+            : 'With the keyboard: J and K move, R replies, / searches, Ctrl or ⌘ + Enter sends (with Shift it goes on to the next one).'}
+        </p>
       </div>
 
-      <p className={view === 'inbox' ? 'hidden px-1 text-[12px] text-pn-muted lg:block' : 'hidden'}>
-        {isTr
-          ? 'Kısayollar: yorumlar arasında gezinmek için J / K, yanıtlamak için R, aramak için /, göndermek için ⌘/Ctrl + Enter, gönderip sonrakine geçmek için ⌘/Ctrl + Shift + Enter'
-          : 'Shortcuts: J / K move, R reply, / search, ⌘/Ctrl + Enter send, ⌘/Ctrl + Shift + Enter send & next'}
-      </p>
+      {filtersOpen && (
+        <InboxFilters
+          filter={filter}
+          locale={locale}
+          onChange={(patch) => setFilter((f) => ({ ...f, ...patch }))}
+          onClear={clearFilters}
+          onClose={() => setFiltersOpen(false)}
+        />
+      )}
 
       <PanelSelectionBar
         count={selected.size}
@@ -993,7 +912,7 @@ export function GoogleReviewsInbox({
         actions={[
           {
             key: 'bulk-draft',
-            label: isTr ? 'Seçilenler için AI taslağı oluştur' : 'Create AI drafts for selected',
+            label: isTr ? 'AI taslaklarını yaz' : 'Write AI drafts',
             variant: 'primary',
             onClick: () => setBulkIds(Array.from(selected)),
           },

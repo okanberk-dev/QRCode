@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { MeasuredChart } from './MeasuredChart';
 import type { VolumePoint } from '@/lib/volume-series';
+import { formatQrRating } from '@/lib/qr-performance';
 
 const RatingTrendCanvas = dynamic(() => import('./RatingTrendCanvas'), {
   ssr: false,
@@ -46,16 +47,28 @@ export function RatingTrendCard({
 
   return (
     <section className={`bz-card flex min-w-0 flex-col p-5 sm:p-6 ${className}`} aria-label={title}>
-      <h2 className="pn-card-title text-pn-ink">{title}</h2>
-      <p className="mt-1 text-[13px] text-pn-muted">{unit}</p>
+      <header className="pn-card-head">
+        <div className="min-w-0">
+          <h2 className="pn-card-title text-pn-ink">{title}</h2>
+          {/* The target is named here: a label in the chart lands on the line. */}
+          {enough && (
+            <p className="mt-0.5 text-[14px] text-pn-muted">
+              {unit}
+              {isTr
+                ? `, kesikli çizgi hedefiniz: ${formatQrRating(target, 'tr')}`
+                : `, dashed line is your target: ${formatQrRating(target, 'en')}`}
+            </p>
+          )}
+        </div>
+      </header>
       {enough ? (
-        <MeasuredChart className="mt-4 h-[200px] w-full sm:h-[220px]">
+        <MeasuredChart className="h-[200px] w-full sm:h-[220px]">
           {({ width, height }) => (
             <RatingTrendCanvas width={width} height={height} points={points} target={target} isTr={isTr} />
           )}
         </MeasuredChart>
       ) : (
-        <p className="mt-4 text-[14px] leading-[1.55] text-pn-muted">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Çizgi için bu dönemde en az iki ayrı haftadan puan gerekir.'
             : 'The line needs ratings from at least two different weeks.'}

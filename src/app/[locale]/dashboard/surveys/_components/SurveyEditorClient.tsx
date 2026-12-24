@@ -2,9 +2,12 @@
 
 // Surveys — the single-page editor (create + edit; replaces the 5-step wizard).
 //
-// Create: phase A "pick a starting point" (templates) → phase B "edit + live
-// preview". `?template=<id>` goes straight to phase B. Edit: phase B only, with
-// the stored survey.
+// Create: phase A "pick a ready survey" (publish it as it is, or edit it) →
+// phase B "edit + live preview". `?template=<id>` goes straight to phase B; the
+// phone's back gesture returns to phase A. What is written is kept in this
+// browser until it is saved (`useWizardDraft`), so leaving never asks.
+// Edit: phase B only, with the stored survey; leaving asks when there are
+// unsaved changes.
 //
 // Lossless editing (CLAUDE.md data rule: answers must never vanish by accident):
 //   - stored questions keep their id and are updated IN PLACE on save;
@@ -24,32 +27,24 @@
 //
 // Layout: two columns from `lg` (form | sticky phone preview), one column below
 // with a "Preview" button that opens the same phone in a modal. The action bar
-// is sticky above the floating bottom nav on phones.
+// is sticky and carries every message about saving.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Loader2, Plus, Smartphone } from 'lucide-react';
+import { APSwitch, Field, Modal, PageHeader, PulseMenu, PulseMenuItem, useConfirmDialog } from '@/components/ui';
 import {
-  Check,
-  ChevronDown,
-  Loader2,
-  Plus,
-  Save,
-  Send,
-  Smartphone,
-} from 'lucide-react';
-import {
-  AlertBanner,
-  APSwitch,
-  Field,
-  Modal,
-  PageHeader,
-  useConfirmDialog,
-} from '@/components/ui';
-import { WIZARD_BACK_CLASS, WIZARD_BACK_DESKTOP_CLASS, WIZARD_NEXT_CLASS, WizardFooter } from '@/components/ui/WizardSteps';
+  WIZARD_BACK_CLASS,
+  WIZARD_BACK_DESKTOP_CLASS,
+  WIZARD_NEXT_CLASS,
+  WizardDraftNote,
+  WizardFooter,
+} from '@/components/ui/WizardSteps';
+import { useStepHistory } from '@/components/ui/useStepHistory';
+import { useWizardDraft } from '@/components/ui/useWizardDraft';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { detectSector } from '@/lib/sector-platforms';
-import { SECTORS } from '@/lib/sectors';
 import {
   estimateSurveySeconds,
   formatSurveyDuration,
@@ -62,8 +57,11 @@ import {
   SURVEY_TEMPLATE_THANK_YOU,
   getSurveyTemplate,
   instantiateTemplate,
+  type SurveyTemplateId,
 } from '@/lib/survey-templates';
 import { normaliseHex } from '@/lib/qr-colors';
+import Fold from './Fold';
+import { MENU_TOUCH } from './menu-touch';
 import QuestionCard, { QUESTION_TYPE_ICONS, type QuestionCardHandle } from './QuestionCard';
 import SurveyPhonePreview from './SurveyPhonePreview';
 import SurveyTemplatePicker, { type TemplatePick } from './SurveyTemplatePicker';
@@ -80,6 +78,7 @@ import {
   describeSaveError,
   duplicateEditorQuestion,
   editorSnapshot,
+  formFromKept,
   formFromStored,
   formFromTemplate,
   insertDuplicate,
@@ -203,8 +202,7 @@ export default function SurveyEditorClient({
     thanks: `${uid}-thanks`,
     couponCode: `${uid}-coupon-code`,
     couponLabel: `${uid}-coupon-label`,
-    settings: `${uid}-settings`,
-    addLabel: `${uid}-add-label`,
+    coupon: `${uid}-coupon`,
   };
 
   // ── Business ────────────────────────────────────────────────────────────
@@ -217,7 +215,6 @@ export default function SurveyEditorClient({
         null);
   const moduleOff = restaurant ? restaurant.surveysEnabled === false : false;
   const sector = detectSector(restaurant?.category);
-  const sectorLabel = SECTORS.find((s) => s.sectorKey === sector)?.display[locale] ?? '';
   const brandColor = restaurant?.primaryColor ?? '#C6F24E';
 
   // ── Form ────────────────────────────────────────────────────────────────
@@ -232,7 +229,10 @@ export default function SurveyEditorClient({
       : 'pick';
   });
   const [descriptionOpen, setDescriptionOpen] = useState(() => form.description.trim() !== '');
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** What the new survey started from. */
+  const [pick, setPick] = useState<TemplatePick>(() => (initialTemplate as TemplatePick | null) ?? 'blank');
+  const [publishing, setPublishing] = useState<SurveyTemplateId | null>(null);
+  const [publishError, setPublishError] = useState<{ pick: SurveyTemplateId; message: string } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const isDesktop = useIsDesktop();
 
@@ -242,7 +242,6 @@ export default function SurveyEditorClient({
   const [serverError, setServerError] = useState<SaveErrorInfo | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const inFlightRef = useRef(false);
-  const errorRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef(new Map<string, QuestionCardHandle>());
   const [pendingFocusId, setPendingFocusId] = useState<string | null>(null);
   const [confirmEl, askConfirm] = useConfirmDialog();
@@ -253,8 +252,36 @@ export default function SurveyEditorClient({
 
   // ── Derived ─────────────────────────────────────────────────────────────
   const baselineSnapshot = useMemo(() => editorSnapshot(initialForm), [initialForm]);
-  const dirty = phase === 'edit' && editorSnapshot(form) !== baselineSnapshot;
-  const { dialog: guardDialog, releaseGuard } = useUnsavedGuard(dirty, locale);
+  const dirty = editorSnapshot(form) !== baselineSnapshot;
+  // A new survey is kept in this browser; only changes to a stored one can be lost.
+  const { dialog: guardDialog, releaseGuard } = useUnsavedGuard(isEdit && dirty, locale);
+  const keptValue = useMemo(() => ({ pick, form }), [pick, form]);
+  const kept = useWizardDraft<{ pick: TemplatePick; form: EditorForm }>({
+    name: isEdit || !business.ready ? 'survey:off' : `survey:${restaurant?.id ?? ''}`,
+    version: 1,
+    value: keptValue,
+    active: !isEdit && business.ready && dirty,
+    restore: (value) => {
+      if (isEdit) return false;
+      // The address asks for another survey than the kept one.
+      if (initialTemplate && value?.pick !== initialTemplate) return false;
+      const restored = formFromKept(value?.form);
+      if (!restored) return false;
+      setPick(value.pick);
+      setForm(restored);
+      setDescriptionOpen(restored.description.trim() !== '');
+      setPhase('edit');
+    },
+  });
+  const { leave } = useStepHistory({
+    step: phase === 'edit' ? 1 : 0,
+    active: !isEdit,
+    goTo: (to) => {
+      if (inFlightRef.current) return;
+      setPhase(to === 0 ? 'pick' : 'edit');
+      setTemplateParam(to === 0 ? null : pick);
+    },
+  });
 
   const validation = useMemo(
     () =>
@@ -300,12 +327,12 @@ export default function SurveyEditorClient({
           cardRefs.current.get(target.localId)?.focusOption(target.index);
           break;
         case 'coupon':
-          setSettingsOpen(true);
+          document.getElementById(ids.coupon)?.setAttribute('open', '');
           window.requestAnimationFrame(() => reveal(document.getElementById(ids.couponLabel)));
           break;
       }
     },
-    [ids.title, ids.couponLabel, uid],
+    [ids.title, ids.coupon, ids.couponLabel, uid],
   );
 
   // A question that was just added gets the cursor.
@@ -314,12 +341,6 @@ export default function SurveyEditorClient({
     cardRefs.current.get(pendingFocusId)?.focusText();
     setPendingFocusId(null);
   }, [pendingFocusId, form.questions]);
-
-  // The server message must not stay below the fold.
-  useEffect(() => {
-    if (!serverError) return;
-    errorRef.current?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  }, [serverError]);
 
   // Desktop, fresh survey: start typing the title right away (never on touch
   // devices — it would pop the keyboard open).
@@ -343,7 +364,8 @@ export default function SurveyEditorClient({
     if (form.questions.length >= MAX_QUESTIONS_PER_SURVEY) return;
     const q = blankEditorQuestion(type);
     setForm((prev) => ({ ...prev, questions: [...prev.questions, q] }));
-    setPendingFocusId(q.localId);
+    // The closing menu puts the focus back on its button first.
+    window.setTimeout(() => setPendingFocusId(q.localId), 60);
     setAnnouncement(isTr ? 'Soru eklendi' : 'Question added');
   }
 
@@ -362,7 +384,7 @@ export default function SurveyEditorClient({
     if (!source) return;
     const copy = duplicateEditorQuestion(source);
     setForm((prev) => ({ ...prev, questions: insertDuplicate(prev.questions, index, copy) }));
-    setPendingFocusId(copy.localId);
+    window.setTimeout(() => setPendingFocusId(copy.localId), 60);
     setAnnouncement(isTr ? 'Soru çoğaltıldı' : 'Question duplicated');
   }
 
@@ -389,48 +411,86 @@ export default function SurveyEditorClient({
   }
 
   // ── Template flow (create) ──────────────────────────────────────────────
-  function pickTemplate(pick: TemplatePick) {
+  function pickTemplate(next: TemplatePick) {
+    const open = () => {
+      startFrom(next);
+      window.requestAnimationFrame(() => document.getElementById(`${uid}-top`)?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+    };
+    if (!dirty) {
+      open();
+      return;
+    }
+    // Back on the first screen with a survey half written: one is kept at a time.
+    askConfirm({
+      title: isTr ? 'Yarım kalan anket silinsin mi?' : 'Drop the unfinished survey?',
+      body: isTr ? 'Yazdıklarınızın yerine seçtiğiniz anket açılır.' : 'The survey you picked opens in place of what you wrote.',
+      variant: 'danger',
+      confirmLabel: isTr ? 'Sil ve devam et' : 'Drop it and go on',
+      cancelLabel: isTr ? 'Vazgeç' : 'Cancel',
+      onConfirm: open,
+    });
+  }
+
+  function startFrom(pick: TemplatePick) {
     const template = pick === 'blank' ? undefined : getSurveyTemplate(pick);
     const next = template
       ? formFromTemplate(instantiateTemplate(template, locale))
       : blankForm();
+    kept.clear();
+    setPick(pick);
     setInitialForm(next);
     setForm(next);
     setDescriptionOpen(false);
-    setSettingsOpen(false);
     setAttempted(false);
     setServerError(null);
     setPhase('edit');
     setTemplateParam(pick);
+  }
+
+  /** To the first screen; what was written stays kept. */
+  function backToTemplates() {
+    setPhase('pick');
+    setAttempted(false);
+    setServerError(null);
+    setTemplateParam(null);
     window.requestAnimationFrame(() => {
       document.getElementById(`${uid}-top`)?.scrollIntoView({ block: 'start', behavior: 'auto' });
     });
   }
 
-  function backToTemplates() {
-    const go = () => {
-      setPhase('pick');
-      setAttempted(false);
-      setServerError(null);
-      setTemplateParam(null);
-      window.requestAnimationFrame(() => {
-        document.getElementById(`${uid}-top`)?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  /** "Olduğu gibi yayınla": the ready survey goes live and its share screen opens. */
+  async function publishReady(id: SurveyTemplateId) {
+    const template = getSurveyTemplate(id);
+    if (!template || !restaurant || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setPublishing(id);
+    setPublishError(null);
+    let leaving = false;
+    try {
+      const res = await fetch('/api/surveys', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(buildCreateBody(formFromTemplate(instantiateTemplate(template, locale)), restaurant.id, true)),
       });
-    };
-    if (!dirty) {
-      go();
-      return;
+      const json = (await res.json().catch(() => null)) as { survey?: { id?: string }; error?: unknown; message?: unknown } | null;
+      const created = json?.survey?.id;
+      if (!res.ok || !created) {
+        setPublishError({ pick: id, message: describeSaveError(res.ok ? 500 : res.status, json, locale).message });
+        return;
+      }
+      leaving = true;
+      router.push(`/${locale}/dashboard/surveys/${created}?tab=share&new=1`);
+    } catch {
+      setPublishError({
+        pick: id,
+        message: isTr ? 'Bağlantı hatası. İnternetinizi kontrol edip tekrar deneyin.' : 'Connection error. Check your internet and try again.',
+      });
+    } finally {
+      if (!leaving) {
+        inFlightRef.current = false;
+        setPublishing(null);
+      }
     }
-    askConfirm({
-      title: isTr ? 'Şablon değişsin mi?' : 'Change the template?',
-      body: isTr
-        ? 'Şu ana kadar yaptığınız değişiklikler kaybolacak.'
-        : "The changes you've made so far will be lost.",
-      variant: 'danger',
-      confirmLabel: isTr ? 'Şablonu değiştir' : 'Change template',
-      cancelLabel: isTr ? 'Vazgeç' : 'Cancel',
-      onConfirm: go,
-    });
   }
 
   // ── Save ────────────────────────────────────────────────────────────────
@@ -476,7 +536,8 @@ export default function SurveyEditorClient({
           return;
         }
         leaving = true;
-        releaseGuard();
+        kept.clear();
+        await leave();
         router.push(`/${locale}/dashboard/surveys/${id}?tab=share&new=1`);
         return;
       }
@@ -544,36 +605,23 @@ export default function SurveyEditorClient({
   }
 
   // ── Render helpers ──────────────────────────────────────────────────────
-  const pageTitle = isEdit
-    ? (survey?.title ?? '')
-    : phase === 'pick'
-      ? isTr
-        ? 'Nasıl başlamak istersiniz?'
-        : 'How do you want to start?'
-      : isTr
-        ? 'Anketinizi kurun'
-        : 'Build your survey';
-  // The business is named when it could be another one: several businesses, or a
-  // survey opened from a list. The menu's business switcher changes it.
-  const forBusiness = restaurant && (isEdit || restaurants.length > 1) ? (isTr ? `${restaurant.name} için. ` : `For ${restaurant.name}. `) : '';
-  const pageDescription =
-    phase === 'pick'
-      ? isTr
-        ? `${forBusiness}Sorular ve teşekkür mesajı hazır gelir, hepsini düzenleyebilirsiniz.`
-        : `${forBusiness}Questions and the thank-you message come ready, and you can edit everything.`
-      : isTr
-        ? `${forBusiness}Önizleme müşterinin göreceği ekranı gösterir.`
-        : `${forBusiness}The preview shows what customers will see.`;
+  const pageTitle = isEdit ? (survey?.title ?? '') : isTr ? 'Yeni anket' : 'New survey';
+  const summary = isTr
+    ? `${questionCount} soru, ${duration}`
+    : `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}, ${duration}`;
+  // The business is named when it could be another one; the menu's switcher changes it.
+  const namesBusiness = !isEdit && restaurants.length > 1;
 
   const previewBusiness = restaurant
     ? { id: restaurant.id, name: restaurant.name, slug: restaurant.slug, primaryColor: restaurant.primaryColor }
     : null;
 
+  const publishes = lastAction === 'publish' || lastAction === 'saveAndPublish';
   const missingMessage =
     attempted && !validation.ok
       ? isTr
-        ? `${lastAction === 'publish' || lastAction === 'saveAndPublish' ? 'Yayınlamadan' : 'Kaydetmeden'} önce ${validation.count} eksik var`
-        : `${validation.count} ${validation.count === 1 ? 'thing' : 'things'} to fix before ${lastAction === 'publish' || lastAction === 'saveAndPublish' ? 'publishing' : 'saving'}`
+        ? `${publishes ? 'Yayınlamadan' : 'Kaydetmeden'} önce ${validation.count} eksik var.`
+        : `${validation.count} ${validation.count === 1 ? 'thing' : 'things'} to fix before ${publishes ? 'publishing' : 'saving'}.`
       : null;
 
   const canPublish = !moduleOff;
@@ -582,34 +630,45 @@ export default function SurveyEditorClient({
   // ── No business at all (should not happen: the page redirects) ──────────
   if (!restaurant) return null;
 
+  const shell = 'relative mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4';
+
   // ── Create + module off: only the notice ────────────────────────────────
   if (!isEdit && moduleOff) {
     return (
-      <div data-survey-editor="" className="relative mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
-        <PageHeader
-          trail={[{ label: isTr ? 'Anketler' : 'Surveys', href: listHref }]}
-          title={isTr ? 'Yeni anket' : 'New survey'}
-          description={restaurant.name}
-        />
-        <PlanLockedNotice
-          module="surveys"
-          locale={locale}
-          businessName={restaurant.name}
-          note={MODULE_OFF_NOTE[locale]}
-          showForViewers
-        />
-        <Link href={listHref} className="bz-btn inline-flex min-h-11 items-center justify-center">
+      <div data-survey-editor="" className={shell}>
+        <PageHeader trail={[{ label: isTr ? 'Anketler' : 'Surveys', href: listHref }]} title={pageTitle} subtitle={restaurant.name} />
+        <PlanLockedNotice module="surveys" locale={locale} businessName={restaurant.name} note={MODULE_OFF_NOTE[locale]} showForViewers />
+        <Link href={listHref} className="bz-btn mt-4">
           {isTr ? 'Anketlere dön' : 'Back to surveys'}
         </Link>
       </div>
     );
   }
 
+  const spinner = (action: SubmitAction) => submitting === action && <Loader2 size={16} className="animate-spin" aria-hidden="true" />;
+
   const stickyBar = (
     <WizardFooter
+      className="mt-5"
       top={
-        missingMessage ? (
-          <p role="status" aria-live="polite" className="text-[13px] font-medium text-pn-negative sm:text-right">
+        serverError ? (
+          <div role="alert" className="flex flex-wrap items-center gap-x-4 text-[13px] leading-[1.45] text-pn-negative">
+            <p className="min-w-0 flex-1 basis-[240px]">{serverError.message}</p>
+            {serverError.kind === 'stale' && (
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center text-pn-ink underline underline-offset-4"
+                onClick={() => {
+                  releaseGuard();
+                  window.location.reload();
+                }}
+              >
+                {isTr ? 'Sayfayı yenile' : 'Reload the page'}
+              </button>
+            )}
+          </div>
+        ) : missingMessage ? (
+          <p role="status" aria-live="polite" className="text-[13px] text-pn-negative sm:text-right">
             {missingMessage}
           </p>
         ) : undefined
@@ -621,12 +680,12 @@ export default function SurveyEditorClient({
 
       <button
         type="button"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-pn-canvas text-[14px] font-medium text-pn-ink transition-[background-color,transform] duration-200 hover:bg-[#EBEBEB] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto sm:px-5 [@media(min-width:1024px)_and_(min-height:740px)]:hidden"
+        className="bz-btn !bg-pn-canvas max-sm:!w-11 max-sm:!px-0 [@media(min-width:1024px)_and_(min-height:740px)]:!hidden"
         aria-label={isTr ? 'Önizle' : 'Preview'}
         onClick={() => setPreviewOpen(true)}
       >
-        <Smartphone size={16} aria-hidden="true" />
-        <span className="hidden sm:inline">{isTr ? 'Önizle' : 'Preview'}</span>
+        <Smartphone size={17} aria-hidden="true" />
+        <span className="max-sm:hidden">{isTr ? 'Önizle' : 'Preview'}</span>
       </button>
 
       {isEdit ? (
@@ -634,47 +693,25 @@ export default function SurveyEditorClient({
           <button
             type="button"
             id={`${uid}-save`}
-            className={`${showSaveAndPublish ? WIZARD_BACK_CLASS : WIZARD_NEXT_CLASS} whitespace-normal leading-tight sm:whitespace-nowrap`}
+            className={showSaveAndPublish ? WIZARD_BACK_CLASS : WIZARD_NEXT_CLASS}
             disabled={busy}
+            aria-busy={submitting === 'save' || undefined}
             onClick={() => void submit('save')}
           >
-            {submitting === 'save' ? (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Save size={15} aria-hidden="true" />
-            )}
-            {submitting === 'save'
-              ? isTr
-                ? 'Kaydediliyor'
-                : 'Saving'
-              : isPublished
-                ? isTr
-                  ? 'Değişiklikleri kaydet'
-                  : 'Save changes'
-                : isTr
-                  ? 'Kaydet'
-                  : 'Save'}
+            {spinner('save')}
+            {isTr ? 'Kaydet' : 'Save'}
           </button>
           {showSaveAndPublish && (
             <button
               type="button"
               id={`${uid}-save-publish`}
-              className={`${WIZARD_NEXT_CLASS} whitespace-normal leading-tight sm:whitespace-nowrap`}
+              className={WIZARD_NEXT_CLASS}
               disabled={busy}
+              aria-busy={submitting === 'saveAndPublish' || undefined}
               onClick={() => void submit('saveAndPublish')}
             >
-              {submitting === 'saveAndPublish' ? (
-                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Send size={15} aria-hidden="true" />
-              )}
-              {submitting === 'saveAndPublish'
-                ? isTr
-                  ? 'Yayınlanıyor'
-                  : 'Publishing'
-                : isTr
-                  ? 'Kaydet ve yayınla'
-                  : 'Save and publish'}
+              {spinner('saveAndPublish')}
+              <BarLabel short={isTr ? 'Yayınla' : 'Publish'} full={isTr ? 'Kaydet ve yayınla' : 'Save and publish'} />
             </button>
           )}
         </>
@@ -683,39 +720,31 @@ export default function SurveyEditorClient({
           <button
             type="button"
             id={`${uid}-draft`}
-            className={`${WIZARD_BACK_CLASS} whitespace-normal leading-tight sm:whitespace-nowrap`}
+            className={WIZARD_BACK_CLASS}
             disabled={busy}
+            aria-busy={submitting === 'draft' || undefined}
             onClick={() => void submit('draft')}
           >
-            {submitting === 'draft' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-            {submitting === 'draft' ? (
-              isTr ? 'Kaydediliyor' : 'Saving'
-            ) : (
-              <BarLabel short={isTr ? 'Taslak' : 'Draft'} full={isTr ? 'Taslak olarak kaydet' : 'Save as draft'} />
-            )}
+            {spinner('draft')}
+            <BarLabel short={isTr ? 'Taslak' : 'Draft'} full={isTr ? 'Taslak olarak kaydet' : 'Save as a draft'} />
           </button>
           <button
             type="button"
             id={`${uid}-publish`}
-            className={`${WIZARD_NEXT_CLASS} whitespace-normal leading-tight sm:whitespace-nowrap`}
+            className={WIZARD_NEXT_CLASS}
             disabled={busy}
+            aria-busy={submitting === 'publish' || undefined}
             onClick={() => void submit('publish')}
           >
-            {submitting === 'publish' ? (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Send size={15} aria-hidden="true" />
-            )}
-            {submitting === 'publish' ? (
-              isTr ? 'Yayınlanıyor' : 'Publishing'
-            ) : (
-              <BarLabel short={isTr ? 'Yayınla' : 'Publish'} full={isTr ? 'Yayınla ve paylaş' : 'Publish and share'} />
-            )}
+            {spinner('publish')}
+            {isTr ? 'Yayınla' : 'Publish'}
           </button>
         </>
       )}
     </WizardFooter>
   );
+
+  const editing = phase === 'edit';
 
   // `relative` on the wrapper: `sr-only` helpers and the switch internals are
   // absolutely positioned, and without a positioned ancestor inside the panel's
@@ -723,124 +752,96 @@ export default function SurveyEditorClient({
   // whole shell programmatically scrollable, and a focus() on a new question then
   // slides the sidebar and topbar up by ~200 px.
   return (
-    <div data-survey-editor="" className="relative mx-auto w-full max-w-[1280px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div data-survey-editor="" className={shell}>
       <div id={`${uid}-top`} className="scroll-mt-24">
-      <PageHeader
-        trail={[
-          { label: isTr ? 'Anketler' : 'Surveys', href: listHref },
-          ...(isEdit && detailHref ? [{ label: pageTitle, href: detailHref }] : []),
-        ]}
-        crumb={isEdit ? (isTr ? 'Düzenle' : 'Edit') : isTr ? 'Yeni anket' : 'New survey'}
-        actions={
-          !isEdit && phase === 'edit' ? (
-            <button type="button" className="bz-btn" onClick={backToTemplates}>
-              {isTr ? 'Şablonu değiştir' : 'Change template'}
-            </button>
-          ) : undefined
-        }
-        title={pageTitle}
-        description={pageDescription}
-      />
+        <PageHeader
+          trail={[
+            { label: isTr ? 'Anketler' : 'Surveys', href: listHref },
+            ...(isEdit && detailHref ? [{ label: pageTitle, href: detailHref }] : []),
+          ]}
+          crumb={isEdit ? (isTr ? 'Düzenle' : 'Edit') : undefined}
+          title={pageTitle}
+          subtitle={
+            editing ? (
+              <>
+                {namesBusiness && `${restaurant.name}, `}
+                <span data-testid="survey-summary">{summary}</span>
+                {isEdit && isPublished && (isTr ? '. Yayında: kaydettikleriniz müşterilere hemen yansır.' : '. Live: what you save reaches customers at once.')}
+              </>
+            ) : namesBusiness ? (
+              isTr ? (
+                `${restaurant.name} için`
+              ) : (
+                `For ${restaurant.name}`
+              )
+            ) : undefined
+          }
+          more={
+            !isEdit && editing
+              ? [{ id: 'change', label: isTr ? 'Başka anket seç' : 'Pick another survey', onSelect: backToTemplates }]
+              : undefined
+          }
+        />
       </div>
 
-      {isEdit && moduleOff && (
-        <PlanLockedNotice
-          module="surveys"
-          locale={locale}
-          variant="inline"
-          surface="white"
-          businessName={restaurant.name}
-          note={MODULE_OFF_NOTE[locale]}
-        />
-      )}
-
-      {isEdit && isPublished && (
-        <AlertBanner kind="lime">
-          {isTr
-            ? 'Bu anket yayında. Kaydettiğiniz değişiklikler müşterilere hemen yansır.'
-            : 'This survey is live. Changes you save reach customers immediately.'}
-          {responseCount > 0 &&
-            (isTr
-              ? ` Bu ankette ${responseCount} yanıt var; yanıtı olan soruların tipi değiştirilemez.`
-              : ` This survey has ${responseCount} responses; the type of answered questions can't change.`)}
-        </AlertBanner>
-      )}
-      {isEdit && !isPublished && responseCount > 0 && (
-        <AlertBanner kind="info">
-          {isTr
-            ? `Bu ankette ${responseCount} yanıt var; yanıtı olan soruların tipi değiştirilemez.`
-            : `This survey has ${responseCount} responses; the type of answered questions can't change.`}
-        </AlertBanner>
-      )}
-
-      {serverError && (
-        <div ref={errorRef} className="scroll-mt-24">
-          <AlertBanner kind={serverError.kind === 'stale' ? 'warn' : 'danger'} onDismiss={() => setServerError(null)}>
-            <span className="block">{serverError.message}</span>
-            {serverError.kind === 'stale' && (
+      {!editing ? (
+        <>
+          {dirty && (
+            <p className="mb-3 flex flex-wrap items-center gap-x-4 px-1 text-[14px] text-pn-muted">
+              {isTr ? 'Yarım kalan anketiniz duruyor.' : 'Your unfinished survey is still here.'}
               <button
                 type="button"
-                className="bz-btn-ghost mt-2 min-h-11"
+                className="inline-flex min-h-[44px] items-center text-pn-ink underline underline-offset-4"
                 onClick={() => {
-                  releaseGuard();
-                  window.location.reload();
+                  setPhase('edit');
+                  setTemplateParam(pick);
                 }}
               >
-                {isTr ? 'Sayfayı yenile' : 'Reload'}
+                {isTr ? 'Devam edin' : 'Go on with it'}
               </button>
-            )}
-          </AlertBanner>
-        </div>
-      )}
-
-      {phase === 'pick' ? (
-        <>
+            </p>
+          )}
           <SurveyTemplatePicker
             locale={locale}
             sector={sector}
-            sectorLabel={sectorLabel}
-            onPick={pickTemplate}
+            onEdit={pickTemplate}
+            onPublish={(id) => void publishReady(id)}
+            publishing={publishing}
+            error={publishError}
           />
         </>
       ) : (
         <>
+          {kept.restored && (
+            <div className="mb-3 px-1">
+              <WizardDraftNote
+                locale={locale}
+                onRestart={() => {
+                  startFrom(pick);
+                  backToTemplates();
+                }}
+              />
+            </div>
+          )}
           <div className="[@media(min-width:1024px)_and_(min-height:740px)]:grid [@media(min-width:1024px)_and_(min-height:740px)]:grid-cols-[minmax(0,1fr)_380px] [@media(min-width:1024px)_and_(min-height:740px)]:items-start [@media(min-width:1024px)_and_(min-height:740px)]:gap-6">
-            <div className="min-w-0 space-y-5">
+            <div className="min-w-0 space-y-3">
               {/* 1 · Title */}
-              <section className="bz-card space-y-5 p-5 sm:p-7" aria-label={isTr ? 'Anket başlığı' : 'Survey title'}>
-                <Field
-                  label={isTr ? 'Anket başlığı' : 'Survey title'}
-                  required
-                  htmlFor={ids.title}
-                  hint={
-                    isTr
-                      ? 'Müşterinin ilk göreceği başlık. Kısa ve net olsun.'
-                      : 'The first thing customers see. Keep it short and clear.'
-                  }
-                  error={attempted ? validation.titleError : null}
-                >
+              <section className="bz-card space-y-4 p-5 sm:p-6" aria-label={isTr ? 'Anketin başlığı' : 'Survey title'}>
+                <Field label={isTr ? 'Başlık' : 'Title'} htmlFor={ids.title} error={attempted ? validation.titleError : null}>
                   <input
                     id={ids.title}
-                    className="bz-input min-h-11 scroll-mt-24 scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+120px)] text-[16px] sm:text-[14px]"
+                    className="bz-input scroll-mt-24 scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+120px)]"
                     value={form.title}
                     maxLength={TITLE_MAX}
                     autoComplete="off"
                     enterKeyHint="next"
-                    placeholder={isTr ? 'Örn. Müşteri memnuniyet anketi' : 'e.g. Customer satisfaction survey'}
+                    placeholder={isTr ? 'Bugün nasıldı?' : 'How was it today?'}
                     onChange={(e) => patch({ title: e.target.value })}
                   />
-                  {form.title.length >= 100 && (
-                    <span aria-hidden="true" className="mt-1 block text-right text-[12px] tabular-nums text-pn-muted">
-                      {form.title.length}/{TITLE_MAX}
-                    </span>
-                  )}
                 </Field>
 
                 {descriptionOpen ? (
-                  <Field
-                    label={isTr ? 'Açıklama (isteğe bağlı)' : 'Description (optional)'}
-                    htmlFor={ids.description}
-                  >
+                  <Field label={isTr ? 'Açıklama (isteğe bağlı)' : 'Description (optional)'} htmlFor={ids.description}>
                     <textarea
                       id={ids.description}
                       className="bz-input min-h-[84px]"
@@ -852,42 +853,28 @@ export default function SurveyEditorClient({
                 ) : (
                   <button
                     type="button"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pn-canvas px-4 text-[14px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1"
+                    className="-my-2 inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                     onClick={() => {
                       setDescriptionOpen(true);
                       window.requestAnimationFrame(() => document.getElementById(ids.description)?.focus());
                     }}
                   >
-                    <Plus size={15} aria-hidden="true" />
-                    {isTr ? 'Açıklama ekle' : 'Add a description'}
+                    {form.description.trim() ? (isTr ? 'Açıklamayı düzenle' : 'Edit the description') : isTr ? 'Açıklama ekle' : 'Add a description'}
                   </button>
                 )}
               </section>
 
-              {/* 2 · Questions */}
-              <section aria-labelledby={`${uid}-questions-h`} className="space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <h2 id={`${uid}-questions-h`} className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">
-                    {isTr ? 'Sorular' : 'Questions'}
-                  </h2>
-                  <p className="text-[13px] text-pn-muted" data-testid="survey-summary">
-                    {isTr
-                      ? `${questionCount} soru, ${duration}`
-                      : `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}, ${duration}`}
-                  </p>
-                </div>
-                <p className="text-[14px] text-pn-muted">
-                  {isTr
-                    ? '3-5 soru en iyisidir, uzun anketler yarım bırakılır.'
-                    : '3-5 questions work best, long surveys get abandoned.'}
-                </p>
-                {attempted && validation.questionsError && (
-                  <p role="alert" className="text-[13px] font-medium text-pn-negative">
-                    {validation.questionsError}
+              {/* 2 · Questions: one card, one row per question. */}
+              <section aria-labelledby={`${uid}-questions-h`} className="bz-card p-5 sm:p-6">
+                <h2 id={`${uid}-questions-h`} className="pn-card-title text-pn-ink">
+                  {isTr ? 'Sorular' : 'Questions'}
+                </h2>
+                {responseCount > 0 && (
+                  <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">
+                    {isTr ? 'Yanıtı olan soruların tipi değişmez.' : 'The type of an answered question stays.'}
                   </p>
                 )}
-
-                <ol className="space-y-3">
+                <ol className="pn-list">
                   {form.questions.map((q, index) => (
                     <QuestionCard
                       key={q.localId}
@@ -908,168 +895,147 @@ export default function SurveyEditorClient({
                     />
                   ))}
                 </ol>
-
-                <div className="bz-card space-y-3 p-5 sm:p-6">
-                  <p id={ids.addLabel} className="text-[14px] font-medium text-pn-ink">
-                    {isTr ? 'Soru ekle' : 'Add a question'}
-                    {maxReached && (
-                      <span className="ml-2 font-normal text-pn-muted">
-                        {isTr
-                          ? `(en fazla ${MAX_QUESTIONS_PER_SURVEY} soru)`
-                          : `(up to ${MAX_QUESTIONS_PER_SURVEY} questions)`}
-                      </span>
-                    )}
+                {attempted && validation.questionsError && (
+                  <p role="alert" className="mt-2 text-[13px] text-pn-negative">
+                    {validation.questionsError}
                   </p>
-                  <div role="group" aria-labelledby={ids.addLabel} className="flex flex-wrap gap-2">
-                    {QUESTION_TYPE_MENU_ORDER.map((type, i) => {
+                )}
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <PulseMenu
+                    align="start"
+                    className={`min-w-[230px] ${MENU_TOUCH}`}
+                    trigger={
+                      <button id={`${uid}-add-first`} type="button" className="bz-btn" disabled={maxReached}>
+                        <Plus size={17} aria-hidden="true" />
+                        {isTr ? 'Soru ekle' : 'Add a question'}
+                      </button>
+                    }
+                  >
+                    {QUESTION_TYPE_MENU_ORDER.map((type) => {
                       const Icon = QUESTION_TYPE_ICONS[type];
                       return (
-                        <button
-                          key={type}
-                          id={i === 0 ? `${uid}-add-first` : undefined}
-                          type="button"
-                          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-pn-canvas px-4 text-[14px] font-medium text-pn-ink transition-[background-color,color,transform] duration-200 hover:bg-pn-accent hover:text-white active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-pn-canvas disabled:hover:text-pn-ink"
-                          disabled={maxReached}
-                          onClick={() => addQuestion(type)}
-                        >
-                          <Icon size={15} aria-hidden="true" />
+                        <PulseMenuItem key={type} icon={<Icon size={16} />} onSelect={() => addQuestion(type)}>
                           {QUESTION_TYPE_LABELS[type][locale]}
-                        </button>
+                        </PulseMenuItem>
                       );
                     })}
-                  </div>
+                  </PulseMenu>
+                  {(maxReached || questionCount > 5) && (
+                    <p className="min-w-0 flex-1 basis-[200px] text-[13px] leading-[1.45] text-pn-muted">
+                      {maxReached
+                        ? isTr
+                          ? `Bir ankette en çok ${MAX_QUESTIONS_PER_SURVEY} soru olur.`
+                          : `A survey takes ${MAX_QUESTIONS_PER_SURVEY} questions at most.`
+                        : isTr
+                          ? 'Uzun anketler yarım bırakılır, 3-5 soru yeter.'
+                          : 'Long surveys get abandoned, 3-5 questions are enough.'}
+                    </p>
+                  )}
                 </div>
+                {sector === 'clinic' && (
+                  <p className="mt-4 text-[13px] leading-[1.5] text-pn-muted">
+                    {isTr
+                      ? 'Teşhis ya da tedavi gibi sağlık bilgisi sormayın; KVKK’da özel nitelikli veridir.'
+                      : 'Do not ask about diagnosis or treatment; health data is a special category under KVKK.'}
+                  </p>
+                )}
                 <p className="sr-only" aria-live="polite" role="status">
                   {announcement}
                 </p>
-
-                {sector === 'clinic' && (
-                  <AlertBanner kind="info">
-                    {isTr
-                      ? "Sorularda teşhis, tedavi gibi sağlık verisi istemeyin (KVKK'da özel nitelikli veri)."
-                      : "Don't ask for health data such as diagnosis or treatment in questions (special-category data under KVKK)."}
-                  </AlertBanner>
-                )}
               </section>
 
-              {/* 3 · Appearance and settings */}
-              <section className="bz-card overflow-hidden">
-                <button
-                  type="button"
-                  className="flex min-h-[72px] w-full items-center justify-between gap-3 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-accent sm:px-7"
-                  aria-expanded={settingsOpen}
-                  aria-controls={ids.settings}
-                  onClick={() => setSettingsOpen((v) => !v)}
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">
-                      {isTr ? 'Görünüm ve ayarlar' : 'Appearance and settings'}
-                    </span>
-                    <span className="mt-1 block text-[14px] text-pn-muted">
-                      {isTr
-                        ? 'Renk, teşekkür mesajı, iletişim bilgisi, kupon'
-                        : 'Colour, thank-you message, contact details, coupon'}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${settingsOpen ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink'}`}
-                  >
-                    <ChevronDown size={18} className={`transition-transform ${settingsOpen ? 'rotate-180' : ''}`} />
-                  </span>
-                </button>
-
-                {settingsOpen && (
-                  <div id={ids.settings} className="space-y-5 border-t border-pn-line p-5 sm:p-7">
-                    <AccentPicker
-                      locale={locale}
-                      value={form.accentColor}
-                      brandColor={brandColor}
-                      onChange={(hex) => patch({ accentColor: hex })}
-                    />
-
-                    <Field
-                      label={isTr ? 'Teşekkür mesajı' : 'Thank-you message'}
-                      htmlFor={ids.thanks}
-                    >
-                      <textarea
-                        id={ids.thanks}
-                        className="bz-input min-h-[84px]"
-                        value={form.thankYouMessage}
-                        maxLength={THANK_YOU_MAX}
-                        placeholder={SURVEY_TEMPLATE_THANK_YOU[locale]}
-                        onChange={(e) => patch({ thankYouMessage: e.target.value })}
+              {/* 3 · Look and settings, each with what it is set to. */}
+              <section className="bz-card px-5 pb-2 pt-5 sm:px-6 sm:pt-6" aria-labelledby={`${uid}-settings-h`}>
+                <h2 id={`${uid}-settings-h`} className="pn-card-title mb-1 text-pn-ink">
+                  {isTr ? 'Ayarlar' : 'Settings'}
+                </h2>
+                <ul className="pn-list">
+                  <Fold
+                    label={isTr ? 'Renk' : 'Colour'}
+                    value={
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-5 w-5 rounded-full align-middle shadow-[inset_0_0_0_1px_rgba(17,17,16,0.12)]"
+                        style={{ background: normaliseHex(form.accentColor) ?? form.accentColor }}
                       />
-                    </Field>
-
+                    }
+                  >
+                    <AccentPicker locale={locale} value={form.accentColor} brandColor={brandColor} onChange={(hex) => patch({ accentColor: hex })} />
+                  </Fold>
+                  <Fold label={isTr ? 'Teşekkür mesajı' : 'Thank-you message'} value={form.thankYouMessage.trim() || SURVEY_TEMPLATE_THANK_YOU[locale]}>
+                    <textarea
+                      id={ids.thanks}
+                      className="bz-input min-h-[84px]"
+                      value={form.thankYouMessage}
+                      maxLength={THANK_YOU_MAX}
+                      placeholder={SURVEY_TEMPLATE_THANK_YOU[locale]}
+                      aria-label={isTr ? 'Teşekkür mesajı' : 'Thank-you message'}
+                      onChange={(e) => patch({ thankYouMessage: e.target.value })}
+                    />
+                  </Fold>
+                  <Fold
+                    id={ids.coupon}
+                    label={isTr ? 'Teşekkür kuponu' : 'Thank-you coupon'}
+                    value={form.couponCode.trim() || form.couponLabel.trim() || (isTr ? 'Yok' : 'None')}
+                  >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Field label={isTr ? 'Kupon kodu' : 'Coupon code'} htmlFor={ids.couponCode}>
+                        <input
+                          id={ids.couponCode}
+                          className="bz-input"
+                          value={form.couponCode}
+                          maxLength={40}
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          placeholder="TESEKKUR10"
+                          onChange={(e) => patch({ couponCode: e.target.value })}
+                        />
+                      </Field>
+                      <Field label={isTr ? 'Ne kazandırır' : 'What it gives'} htmlFor={ids.couponLabel} error={attempted ? validation.couponError : null}>
+                        <input
+                          id={ids.couponLabel}
+                          className="bz-input"
+                          value={form.couponLabel}
+                          maxLength={120}
+                          autoComplete="off"
+                          placeholder={isTr ? 'Bir sonraki ziyarette %10 indirim' : '10% off your next visit'}
+                          onChange={(e) => patch({ couponLabel: e.target.value })}
+                        />
+                      </Field>
+                    </div>
+                    <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">
+                      {isTr ? 'Teşekkür ekranında görünür. Geçerlilik gibi koşulları açıklamaya yazın.' : 'It shows on the thank-you screen. Put terms such as validity in the text.'}
+                    </p>
+                  </Fold>
+                  <li>
+                    <label className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 py-3">
+                    <span className="min-w-0">
+                      <span className="block text-[15px] text-pn-ink">{isTr ? 'İletişim bilgisi iste' : 'Ask for contact details'}</span>
+                      <span className="block text-[13px] leading-[1.45] text-pn-muted">
+                        {isTr ? 'Müşteri isterse bırakır; KVKK metni kendiliğinden görünür.' : 'Optional for the customer; the KVKK notice shows by itself.'}
+                      </span>
+                    </span>
                     <APSwitch
-                      className="min-h-[44px] w-full"
-                      size="md"
                       checked={form.collectContact}
                       onChange={(next) => patch({ collectContact: next })}
-                      label={isTr ? 'İletişim bilgisi iste' : 'Ask for contact details'}
-                      sublabel={
-                        isTr
-                          ? 'Müşteri isterse e-posta ve telefonunu bırakabilir (zorunlu değil). KVKK metinleri Buaze tarafından otomatik gösterilir.'
-                          : 'Customers may leave an email and phone if they want (optional). KVKK notices are shown automatically by Buaze.'
-                      }
+                      ariaLabel={isTr ? 'İletişim bilgisi iste' : 'Ask for contact details'}
                     />
-
-                    <fieldset className="space-y-3 rounded-[18px] bg-pn-canvas p-4">
-                      <legend className="float-left mb-1 w-full text-[14px] font-medium text-pn-ink">
-                        {isTr ? 'Teşekkür kuponu (isteğe bağlı)' : 'Thank-you coupon (optional)'}
-                      </legend>
-                      <p className="text-[12px] leading-[1.45] text-pn-muted">
-                        {isTr
-                          ? 'Kod, teşekkür ekranında kopyalanabilir kart olarak görünür. Koşulları açıklamaya yazın (örn. geçerlilik).'
-                          : 'The code appears as a copyable card on the thank-you screen. Put the terms in the description (e.g. validity).'}
-                      </p>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field label={isTr ? 'Kupon kodu' : 'Coupon code'} htmlFor={ids.couponCode}>
-                          <input
-                            id={ids.couponCode}
-                            className="bz-input min-h-11"
-                            value={form.couponCode}
-                            maxLength={40}
-                            autoComplete="off"
-                            autoCapitalize="characters"
-                            placeholder="TESEKKUR10"
-                            onChange={(e) => patch({ couponCode: e.target.value })}
-                          />
-                        </Field>
-                        <Field
-                          label={isTr ? 'Açıklama' : 'Description'}
-                          htmlFor={ids.couponLabel}
-                          error={attempted ? validation.couponError : null}
-                        >
-                          <input
-                            id={ids.couponLabel}
-                            className="bz-input min-h-11"
-                            value={form.couponLabel}
-                            maxLength={120}
-                            autoComplete="off"
-                            placeholder={isTr ? 'Bir sonraki ziyarette %10 indirim' : '10% off your next visit'}
-                            onChange={(e) => patch({ couponLabel: e.target.value })}
-                          />
-                        </Field>
-                      </div>
-                    </fieldset>
-                  </div>
-                )}
+                    </label>
+                  </li>
+                </ul>
               </section>
+
+              {isEdit && moduleOff && (
+                <PlanLockedNotice module="surveys" locale={locale} variant="inline" surface="white" businessName={restaurant.name} note={MODULE_OFF_NOTE[locale]} />
+              )}
             </div>
 
             {/* Desktop: live phone preview, sticky below the topbar */}
             <aside
-              className="hidden self-start [@media(min-width:1024px)_and_(min-height:740px)]:sticky [@media(min-width:1024px)_and_(min-height:740px)]:top-[88px] [@media(min-width:1024px)_and_(min-height:740px)]:block"
+              className="hidden self-start [@media(min-width:1024px)_and_(min-height:740px)]:sticky [@media(min-width:1024px)_and_(min-height:740px)]:top-4 [@media(min-width:1024px)_and_(min-height:740px)]:block"
               aria-label={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}
             >
-              <p className="mb-2 text-center text-[14px] font-medium text-pn-ink">
-                {isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}
-              </p>
-              {isDesktop && previewBusiness && (
-                <SurveyPhonePreview locale={locale} form={form} business={previewBusiness} />
-              )}
+              {isDesktop && previewBusiness && <SurveyPhonePreview locale={locale} form={form} business={previewBusiness} />}
             </aside>
           </div>
 
@@ -1079,11 +1045,7 @@ export default function SurveyEditorClient({
 
       {/* Phone preview in a modal below lg */}
       {previewOpen && previewBusiness && !isDesktop && (
-        <Modal
-          onClose={() => setPreviewOpen(false)}
-          size={420}
-          title={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}
-        >
+        <Modal onClose={() => setPreviewOpen(false)} size={420} title={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}>
           <SurveyPhonePreview locale={locale} form={form} business={previewBusiness} />
         </Modal>
       )}
@@ -1120,75 +1082,33 @@ function AccentPicker({
   onChange: (hex: string) => void;
 }) {
   const isTr = locale === 'tr';
-  const groupId = useId();
   const { swatches, brand } = accentChoices(brandColor);
   const current = normaliseHex(value) ?? value.toUpperCase();
   const custom = !isPresetAccent(value, brandColor);
 
   const ring =
-    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-1';
+    'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent';
+  const dot = 'block h-9 w-9 rounded-full shadow-[inset_0_0_0_1px_rgba(17,17,16,0.12)]';
+  const chosen = 'outline outline-2 outline-offset-2 outline-pn-ink';
 
   return (
-    <div>
-      <p id={groupId} className="mb-2 text-[14px] font-medium text-pn-ink">
-        {isTr ? 'Vurgu rengi' : 'Accent colour'}
-      </p>
-      <div role="radiogroup" aria-labelledby={groupId} className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
-        {swatches.map((s) => {
-          const selected = current === s.hex;
-          return (
-            <button
-              key={s.hex}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              aria-label={isTr ? s.tr : s.en}
-              title={isTr ? s.tr : s.en}
-              className={ring}
-              onClick={() => onChange(s.hex)}
-            >
-              <span
-                aria-hidden="true"
-                className={`flex h-7 w-7 items-center justify-center rounded-full border border-black/10 ${selected ? 'ring-2 ring-pn-accent ring-offset-2' : ''}`}
-                style={{ background: s.hex }}
-              >
-                {selected && <Check size={14} className="text-pn-ink mix-blend-multiply" strokeWidth={3} />}
-              </span>
-            </button>
-          );
-        })}
-
-        {brand && (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={current === brand}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-1 ${current === brand ? 'border-pn-accent bg-pn-accent-soft' : 'border-pn-line bg-white hover:bg-pn-canvas'}`}
-            onClick={() => onChange(brand)}
-          >
-            <span aria-hidden="true" className="h-5 w-5 rounded-full border border-black/10" style={{ background: brand }} />
-            {isTr ? 'Marka rengim' : 'My brand colour'}
-          </button>
-        )}
-
-        <label
-          className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3 text-[13px] font-medium focus-within:ring-2 focus-within:ring-pn-ink focus-within:ring-offset-1 ${custom ? 'border-pn-accent bg-pn-accent-soft' : 'border-pn-line bg-white hover:bg-pn-canvas'}`}
-        >
-          <span
-            aria-hidden="true"
-            className="h-5 w-5 rounded-full border border-black/10"
-            style={{ background: custom ? current : 'conic-gradient(#EF4444,#F59E0B,#10B981,#0EA5E9,#A855F7,#EF4444)' }}
-          />
-          {isTr ? 'Özel' : 'Custom'}
-          <input
-            type="color"
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            value={normaliseHex(value)?.toLowerCase() ?? '#c6f24e'}
-            aria-label={isTr ? 'Özel renk seç' : 'Pick a custom colour'}
-            onChange={(e) => onChange(e.target.value.toUpperCase())}
-          />
-        </label>
-      </div>
+    <div role="radiogroup" aria-label={isTr ? 'Renk' : 'Colour'} className="-m-1 flex flex-wrap items-center">
+      {[...swatches.map((c) => ({ hex: c.hex, name: isTr ? c.tr : c.en })), ...(brand ? [{ hex: brand, name: isTr ? 'Marka rengim' : 'My brand colour' }] : [])].map((c) => (
+        <button key={c.hex} type="button" role="radio" aria-checked={current === c.hex} aria-label={c.name} title={c.name} className={ring} onClick={() => onChange(c.hex)}>
+          <span aria-hidden="true" className={`${dot} ${current === c.hex ? chosen : ''}`} style={{ background: c.hex }} />
+        </button>
+      ))}
+      <label className="relative ml-1 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full px-1 text-[14px] text-pn-ink focus-within:ring-2 focus-within:ring-pn-accent">
+        {custom && <span aria-hidden="true" className={`${dot} ${chosen}`} style={{ background: current }} />}
+        <span className="underline underline-offset-4">{isTr ? 'Başka renk' : 'Another colour'}</span>
+        <input
+          type="color"
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          value={normaliseHex(value)?.toLowerCase() ?? '#c6f24e'}
+          aria-label={isTr ? 'Başka renk seç' : 'Pick another colour'}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
+      </label>
     </div>
   );
 }

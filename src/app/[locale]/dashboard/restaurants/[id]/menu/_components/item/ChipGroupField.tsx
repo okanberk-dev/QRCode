@@ -1,75 +1,85 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 /**
- * Labels (tinted like the public menu) or allergens (graphite when on) as
- * grouped toggle chips. Names are visible text, never `title` only.
+ * Labels or allergens: folded to one line that names what is chosen, open it
+ * is grouped toggle chips. Names are visible text, never `title` only.
  */
 export function ChipGroupField<K extends string>({
-  legend, groups, labelOf, tintOf, selected, onChange, disabled, hint, clearLabel, countLabel,
+  legend, groups, labelOf, selected, onChange, disabled, hint, clearLabel,
 }: {
   legend: string;
   groups: { label: string; items: K[] }[];
   labelOf: (key: K) => string;
-  /** Badge tints; allergens pass nothing (graphite). */
-  tintOf?: (key: K) => { bg: string; fg: string; border?: string };
   selected: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
   hint?: string;
   clearLabel?: string;
-  countLabel?: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
   const toggle = (key: string) => onChange(selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key]);
+  const chosen = groups
+    .flatMap((g) => g.items)
+    .filter((key) => selected.includes(key))
+    .map(labelOf)
+    .join(', ');
   return (
-    <fieldset disabled={disabled} className="min-w-0">
-      <legend className="mb-1.5 text-[12px] font-medium text-pn-ink">
-        {legend}
-        {countLabel && <span className="ml-1.5 font-normal text-pn-muted">({countLabel})</span>}
-      </legend>
-      {hint && <p className="mb-2 text-[12px] leading-relaxed text-pn-muted">{hint}</p>}
-      <div className="space-y-2.5">
-        {groups.map((group) => (
-          <div key={group.label}>
-            <p className="mb-1 text-[12px] text-pn-muted">{group.label}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {group.items.map((key) => {
-                const on = selected.includes(key);
-                const tint = tintOf?.(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(key)}
-                    style={on && tint ? { background: tint.bg, color: tint.fg, borderColor: tint.border ?? tint.bg } : undefined}
-                    className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors disabled:opacity-50 pointer-fine:h-8 ${
-                      on
-                        ? tint
-                          ? ''
-                          : 'border-pn-accent bg-pn-accent text-white'
-                        : 'border-pn-line-strong bg-white text-pn-muted hover:border-[#A3A3A3] hover:text-pn-ink'
-                    }`}
-                  >
-                    {on && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
-                    {labelOf(key)}
-                  </button>
-                );
-              })}
+    <div className="border-t border-pn-line pt-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={bodyId}
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+      >
+        <span className="min-w-0">
+          <span className="block text-[14px] text-pn-ink">{legend}</span>
+          {chosen && <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{chosen}</span>}
+        </span>
+        <ChevronDown size={18} strokeWidth={1.9} className={`shrink-0 text-pn-muted ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      <fieldset id={bodyId} hidden={!open} disabled={disabled} className="min-w-0 pb-3">
+        <legend className="sr-only">{legend}</legend>
+        {hint && <p className="mb-3 text-[13px] leading-relaxed text-pn-muted">{hint}</p>}
+        <div className="space-y-3">
+          {groups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1.5 text-[13px] text-pn-muted">{group.label}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {group.items.map((key) => {
+                  const on = selected.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggle(key)}
+                      className={`inline-flex h-11 items-center rounded-full px-4 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 disabled:opacity-50 pointer-fine:h-9 ${
+                        on ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED]'
+                      }`}
+                    >
+                      {labelOf(key)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-      {clearLabel && selected.length > 0 && (
-        <button
-          type="button"
-          onClick={() => onChange([])}
-          className="mt-2 min-h-11 text-[13px] font-medium text-pn-muted underline-offset-2 hover:underline pointer-fine:min-h-8"
-        >
-          {clearLabel}
-        </button>
-      )}
-    </fieldset>
+          ))}
+        </div>
+        {clearLabel && selected.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="mt-2 min-h-11 text-[14px] text-pn-muted underline underline-offset-4 hover:text-pn-ink"
+          >
+            {clearLabel}
+          </button>
+        )}
+      </fieldset>
+    </div>
   );
 }

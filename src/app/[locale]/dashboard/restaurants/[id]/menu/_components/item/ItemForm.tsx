@@ -2,7 +2,7 @@
 
 import { useId, type KeyboardEvent, type RefObject } from 'react';
 import type { MenuAllergen, MenuBadge } from '@/lib/validations';
-import { ALLERGEN_GROUPS, ALLERGEN_LABELS, BADGE_GROUPS, BADGE_LABELS, BADGE_TINTS } from '../menu-constants';
+import { ALLERGEN_GROUPS, ALLERGEN_LABELS, BADGE_GROUPS, BADGE_LABELS } from '../menu-constants';
 import { checkPrice, currencySymbol, priceEcho, type ItemFormValues } from '../menu-item-form';
 import { itemStatus, statusPatch } from '../menu-status';
 import type { CategoryShape } from '../menu-types';
@@ -74,21 +74,12 @@ export function ItemForm({
   const status = itemStatus(values);
 
   return (
-    <div className="max-w-[560px] space-y-6">
+    <div className="max-w-[560px] space-y-5">
       {notice}
-      <PhotoField
-        value={values.imageUrl}
-        onChange={(imageUrl) => onChange({ imageUrl })}
-        readOnly={readOnly}
-        onUploadingChange={onUploadingChange}
-        buttonRef={photoRef}
-      />
-
       <div className="grid gap-3 @min-[420px]:grid-cols-[1fr_160px]">
         <div className="min-w-0">
-          <label htmlFor={nameId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
+          <label htmlFor={nameId} className="mb-1.5 block text-[14px] text-pn-ink">
             {copy.item.name}
-            <span aria-hidden="true" className="ml-1 text-pn-negative">*</span>
           </label>
           <input
             id={nameId}
@@ -105,18 +96,17 @@ export function ItemForm({
             aria-required="true"
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? `${nameId}-err` : undefined}
-            className="bz-input h-11 font-body pointer-fine:h-10"
+            className="bz-input h-11 font-body"
           />
           {nameError && (
-            <p id={`${nameId}-err`} role="alert" className="mt-1.5 text-[12px] text-pn-negative">
+            <p id={`${nameId}-err`} role="alert" className="mt-1.5 text-[13px] text-pn-negative">
               {nameError}
             </p>
           )}
         </div>
         <div className="min-w-0">
-          <label htmlFor={priceId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
+          <label htmlFor={priceId} className="mb-1.5 block text-[14px] text-pn-ink">
             {copy.item.price}
-            <span aria-hidden="true" className="ml-1 text-pn-negative">*</span>
           </label>
           <div className="relative">
             <input
@@ -133,22 +123,30 @@ export function ItemForm({
               aria-required="true"
               aria-invalid={priceError ? true : undefined}
               aria-describedby={priceMessage ? `${priceId}-msg` : undefined}
-              className="bz-input h-11 pr-8 text-right tabular-nums pointer-fine:h-10"
+              className="bz-input h-11 pr-8 tabular-nums"
             />
             <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-pn-muted">
               {symbol}
             </span>
           </div>
           {priceMessage && (
-            <p id={`${priceId}-msg`} role={priceMessage.alert ? 'alert' : undefined} className={`mt-1.5 text-[12px] leading-snug ${priceMessage.tone}`}>
+            <p id={`${priceId}-msg`} role={priceMessage.alert ? 'alert' : undefined} className={`mt-1.5 text-[13px] leading-snug ${priceMessage.tone}`}>
               {priceMessage.text}
             </p>
           )}
         </div>
       </div>
 
+      <StatusField
+        value={status}
+        disabled={readOnly}
+        onChange={(next) => onChange(statusPatch(next, values))}
+        categoryVisible={category?.isVisible ?? true}
+        onShowCategory={readOnly || !category ? undefined : () => void actions.setCategoryVisible(category.id, true)}
+      />
+
       <div>
-        <label htmlFor={descId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
+        <label htmlFor={descId} className="mb-1.5 block text-[14px] text-pn-ink">
           {copy.item.description}
         </label>
         <textarea
@@ -163,14 +161,22 @@ export function ItemForm({
           className="bz-input peer resize-none font-body"
         />
         <p
-          className={`mt-1 text-right text-[12px] text-pn-muted ${values.description.length > 400 ? '' : 'hidden peer-focus:block'}`}
+          className={`mt-1 text-right text-[13px] text-pn-muted ${values.description.length > 400 ? '' : 'hidden peer-focus:block'}`}
         >
           {copy.fmt.descriptionCount(values.description.length, DESCRIPTION_MAX)}
         </p>
       </div>
 
+      <PhotoField
+        value={values.imageUrl}
+        onChange={(imageUrl) => onChange({ imageUrl })}
+        readOnly={readOnly}
+        onUploadingChange={onUploadingChange}
+        buttonRef={photoRef}
+      />
+
       <div>
-        <label htmlFor={categoryId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
+        <label htmlFor={categoryId} className="mb-1.5 block text-[14px] text-pn-ink">
           {copy.item.category}
         </label>
         {/* Native select: it works inside the Radix sheet (the portaled
@@ -191,26 +197,17 @@ export function ItemForm({
           ))}
         </select>
         {categories.length < 2 && (
-          <p id={`${categoryId}-hint`} className="mt-1.5 text-[12px] text-pn-muted">
+          <p id={`${categoryId}-hint`} className="mt-1.5 text-[13px] text-pn-muted">
             {copy.item.oneCategoryHint}
           </p>
         )}
       </div>
-
-      <StatusField
-        value={status}
-        disabled={readOnly}
-        onChange={(next) => onChange(statusPatch(next, values))}
-        categoryVisible={category?.isVisible ?? true}
-        onShowCategory={readOnly || !category ? undefined : () => void actions.setCategoryVisible(category.id, true)}
-      />
 
       <ChipGroupField<MenuBadge>
         legend={copy.item.badges}
         disabled={readOnly}
         groups={BADGE_GROUPS.map((g) => ({ label: g[lang], items: g.items }))}
         labelOf={(b) => BADGE_LABELS[b][lang]}
-        tintOf={(b) => BADGE_TINTS[b]}
         selected={values.badges}
         onChange={(badges) => onChange({ badges })}
       />
@@ -224,7 +221,6 @@ export function ItemForm({
         selected={values.allergens}
         onChange={(allergens) => onChange({ allergens })}
         clearLabel={copy.item.clearAll}
-        countLabel={values.allergens.length > 0 ? copy.fmt.allergenSelected(values.allergens.length) : undefined}
       />
     </div>
   );

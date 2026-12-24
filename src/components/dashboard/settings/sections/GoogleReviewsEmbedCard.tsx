@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy } from 'lucide-react';
-import { AlertBanner, Badge, Eyebrow } from '@/components/ui';
+import { AlertBanner } from '@/components/ui';
+import { Segmented } from '@/components/ui/Segmented';
+import { SettingsCard } from '../SettingsCard';
 import { ownerGoogleMessage } from '@/lib/google-owner-copy';
 
 const APP_URL =
@@ -20,8 +21,8 @@ interface StatusPayload {
 }
 
 /**
- * Google reviews widget code (CLAUDE.md §53). Shows "coming soon" for a
- * workspace outside GBP_ALLOWED_TENANTS; otherwise the iframe snippet for
+ * Google reviews widget code (CLAUDE.md §53). Renders nothing for a workspace
+ * outside GBP_ALLOWED_TENANTS; otherwise the iframe snippet for
  * `/embed/{slug}/google`, which reads the server cache only.
  */
 export default function GoogleReviewsEmbedCard({
@@ -72,86 +73,78 @@ export default function GoogleReviewsEmbedCard({
 
   const ready = Boolean(status.connected && status.selectedLocation && status.showcase?.fetchedAt);
 
-  return (
-    <section className="bz-card p-4 sm:p-5 space-y-3" aria-labelledby="google-embed-title">
-      <header className="flex flex-wrap items-center gap-2">
-        <Eyebrow>{isTr ? 'Google yorum kutusu' : 'Google review box'}</Eyebrow>
-        {status.tenantAllowed === false && (
-          <Badge kind="warn" dot={false}>{ownerGoogleMessage('reply_badge_coming_soon', locale)}</Badge>
-        )}
-      </header>
-      <h3 id="google-embed-title" className="sr-only">
-        {isTr ? 'Sitenizde Google yorumları' : 'Google reviews on your website'}
-      </h3>
+  // Only for workspaces Google access is open to: a card that says "soon" helps nobody.
+  if (status.tenantAllowed === false) return null;
 
-      {status.tenantAllowed === false ? (
-        <p className="text-[13px] leading-[1.6] text-pn-muted">
-          {ownerGoogleMessage('reply_coming_soon', locale)}
-        </p>
-      ) : !ready ? (
-        <p className="text-[13px] leading-[1.6] text-pn-muted">
+  return (
+    <SettingsCard
+      title={isTr ? 'Google yorum kutusu' : 'Google review box'}
+      description={
+        ready
+          ? isTr
+            ? 'Google ortalamanız ve son Google yorumlarınız sitenizde görünür, 6–12 saatte bir yenilenir.'
+            : 'Your Google average and latest Google reviews on your site, refreshed every 6–12 hours.'
+          : undefined
+      }
+    >
+      {!ready ? (
+        <p className="text-[14px] leading-[1.5] text-pn-muted">
           {isTr
-            ? 'Google hesabınızı bağlayıp konumunuzu seçtiğinizde yorumlarınız birkaç saat içinde hazırlanır ve kod burada görünür.'
-            : 'Once you connect your Google account and pick your location, your reviews are prepared within a few hours and the code appears here.'}{' '}
-          <Link href={`/${locale}/dashboard/google-reviews?restaurantId=${restaurantId}`} className="font-medium text-pn-ink underline">
-            {isTr ? 'Google Yorumları sayfası' : 'Google Reviews page'}
+            ? 'Google hesabınızı bağlayıp konumunuzu seçtiğinizde kod burada görünür.'
+            : 'The code appears here once you connect your Google account and pick your location.'}{' '}
+          <Link
+            href={`/${locale}/dashboard/google-reviews?restaurantId=${restaurantId}`}
+            className="text-pn-ink underline underline-offset-4"
+          >
+            {isTr ? 'Google yorumlarını açın' : 'Open Google reviews'}
           </Link>
         </p>
       ) : (
         <>
           {(status.connectionState === 'reconnect_required' || status.connectionState === 'broken') && (
-            <AlertBanner kind="warn">
-              {ownerGoogleMessage(
-                status.connectionState === 'reconnect_required'
-                  ? 'reply_reconnect_client_changed'
-                  : 'reply_connection_broken',
-                locale,
-              )}
-            </AlertBanner>
-          )}
-          <p className="text-[13px] text-pn-muted">
-            {isTr
-              ? 'Google ortalamanız, toplam yorum sayınız ve son yorumlarınız "Google yorumları" başlığıyla görünür. Yorumlar 6–12 saatte bir yenilenir.'
-              : 'Your Google average, total review count and latest reviews appear under a "Google reviews" heading. Reviews refresh every 6–12 hours.'}
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="inline-flex items-center gap-1 rounded-full border border-pn-line p-1" role="group" aria-label={isTr ? 'Tema' : 'Theme'}>
-              {(['light', 'dark'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTheme(t)}
-                  aria-pressed={theme === t}
-                  className={`min-h-[44px] rounded-[10px] px-2.5 py-1 text-[12px] font-medium sm:min-h-0 ${theme === t ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas'}`}
-                >
-                  {t === 'light' ? (isTr ? 'Açık' : 'Light') : isTr ? 'Koyu' : 'Dark'}
-                </button>
-              ))}
+            <div className="mb-4">
+              <AlertBanner kind="warn">
+                {ownerGoogleMessage(
+                  status.connectionState === 'reconnect_required'
+                    ? 'reply_reconnect_client_changed'
+                    : 'reply_connection_broken',
+                  locale,
+                )}
+              </AlertBanner>
             </div>
+          )}
+          <Segmented
+            ariaLabel={isTr ? 'Zemin' : 'Background'}
+            value={theme}
+            onChange={setTheme}
+            items={[
+              { id: 'light', label: isTr ? 'Açık' : 'Light' },
+              { id: 'dark', label: isTr ? 'Koyu' : 'Dark' },
+            ]}
+          />
+          <pre
+            tabIndex={0}
+            aria-label={isTr ? 'Google kutusunun kodu' : 'Google box code'}
+            className="mt-4 whitespace-pre-wrap break-all rounded-[16px] bg-pn-canvas p-4 text-[13px] leading-[1.55] text-pn-ink"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
+            {snippet}
+          </pre>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button type="button" onClick={copy} className="bz-btn">
+              <span aria-live="polite">{copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Kodu kopyala' : 'Copy code'}</span>
+            </button>
             <a
               href={`/embed/${slug}/google?theme=${theme}${isTr ? '' : '&lang=en'}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="bz-btn-ghost min-h-11 w-full sm:w-auto"
+              className="inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
             >
-              {isTr ? 'Önizle' : 'Preview'}
+              {isTr ? 'Önizlemeyi aç' : 'Open the preview'}
             </a>
-          </div>
-          <div className="relative">
-            <pre className="overflow-x-auto rounded-[14px] bg-pn-ink p-3 pr-12 text-[12px] leading-[1.5] text-white">
-              <code>{snippet}</code>
-            </pre>
-            <button
-              type="button"
-              onClick={copy}
-              className="absolute right-2 top-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:min-h-8 sm:min-w-8"
-              aria-label={isTr ? 'Kodu kopyala' : 'Copy code'}
-            >
-              {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-            </button>
           </div>
         </>
       )}
-    </section>
+    </SettingsCard>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { AlertTriangle, ImagePlus, Info, Loader2, Palette, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { AlertBanner } from '@/components/ui';
 import { MENU_FONT_VARIABLES } from '@/components/menu/menu-fonts';
 import { MENU_RENDERERS } from '@/components/menu/designs';
@@ -48,7 +48,7 @@ function SectionTitle({ id, children, aside }: { id: string; children: ReactNode
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
       <h3 id={id}>
-        <span className="text-[14px] font-medium text-pn-ink">{children}</span>
+        <span className="text-[15px] font-medium text-pn-ink">{children}</span>
       </h3>
       {aside}
     </div>
@@ -137,7 +137,7 @@ export function DesignPanel({
   useEffect(() => {
     if (presentation !== 'docked') return;
     const section = sectionRef.current;
-    if (section && section.getBoundingClientRect().top < 56) section.scrollIntoView({ block: 'start', behavior: 'auto' });
+    if (section && section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start', behavior: 'auto' });
     titleRef.current?.focus({ preventScroll: true });
   }, [presentation]);
 
@@ -201,7 +201,9 @@ export function DesignPanel({
   const designTab = (
     <div className="space-y-4">
       <section aria-labelledby="menu-design-gallery">
-        <SectionTitle id="menu-design-gallery">{copy.design.gallery}</SectionTitle>
+        <h3 id="menu-design-gallery" className="sr-only">
+          {copy.design.gallery}
+        </h3>
         <div role="radiogroup" aria-labelledby="menu-design-gallery" className="grid grid-cols-2 gap-3 @min-[520px]:grid-cols-3">
           {MENU_DESIGN_ORDER.map((id, index) => {
             const label = MENU_DESIGNS[id].label[lang];
@@ -227,14 +229,12 @@ export function DesignPanel({
             );
           })}
         </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-pn-muted">{def.summary[lang]}</p>
-        <p className="mt-1 text-[12px] text-pn-muted">{copy.design.galleryHint}</p>
+        <p className="mt-3 text-[14px] leading-relaxed text-pn-muted">{def.summary[lang]}</p>
       </section>
       {droppedFor === designId && (
-        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[20px] bg-pn-canvas px-3 py-2 ring-1 ring-pn-line">
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[16px] bg-pn-canvas px-4 py-2">
           <p className="min-w-0 flex-1 text-[13px] text-pn-ink">{copy.design.optionsReset}</p>
-          <button type="button" onClick={restoreDesign} disabled={locked} className="bz-btn-ghost min-h-11 px-3 pointer-fine:min-h-8">
-            <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
+          <button type="button" onClick={restoreDesign} disabled={locked} className="bz-btn">
             {copy.design.restoreOptions}
           </button>
         </div>
@@ -264,8 +264,7 @@ export function DesignPanel({
               onChange={(v) => setOption(opt.key, v)}
             >
               {needsMissing ? (
-                <div role="note" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[20px] bg-pn-canvas px-3 py-2 ring-1 ring-pn-line">
-                  <Info size={14} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
+                <div role="note" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[16px] bg-pn-canvas px-4 py-2">
                   <p className="min-w-0 flex-1 text-[13px] text-pn-ink">
                     {opt.needs === 'logo' ? copy.design.needsLogo : copy.design.needsCover}
                   </p>
@@ -273,14 +272,13 @@ export function DesignPanel({
                     type="button"
                     onClick={() => goToBrand(opt.needs === 'logo' ? 'logo' : 'cover')}
                     disabled={locked}
-                    className="bz-btn min-h-11 px-3 pointer-fine:min-h-8"
+                    className="bz-btn"
                   >
-                    <ImagePlus size={13} strokeWidth={2} aria-hidden="true" />
                     {opt.needs === 'logo' ? copy.design.addLogo : copy.design.addCover}
                   </button>
                 </div>
               ) : opt.hint ? (
-                <p className="mt-1.5 text-[12px] leading-snug text-pn-muted">{opt.hint[lang]}</p>
+                <p className="mt-1.5 text-[13px] leading-snug text-pn-muted">{opt.hint[lang]}</p>
               ) : null}
             </OptionGroup>
           );
@@ -294,9 +292,8 @@ export function DesignPanel({
             design.resetOptions();
           }}
           disabled={locked}
-          className="bz-btn-ghost min-h-11 pointer-fine:min-h-9"
+          className="bz-btn"
         >
-          <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
           {copy.design.resetAll}
         </button>
       )}
@@ -340,13 +337,13 @@ export function DesignPanel({
   const settings = (
     <TabsPrimitive.Root value={tab} onValueChange={(v) => setTab(v as TabId)} className={MENU_FONT_VARIABLES}>
       <div
-        className={`sticky z-10 -mx-4 bg-white px-4 pb-3 pt-1 sm:-mx-5 sm:px-5 ${
+        className={`sticky z-10 -mx-4 bg-white px-4 pb-3 pt-1 sm:-mx-6 sm:px-6 ${
           presentation === 'docked' ? 'top-0' : 'top-[-16px] pt-4'
         }`}
       >
         <TabsPrimitive.List
           aria-label={copy.design.title}
-          className="flex gap-1 overflow-x-auto rounded-[20px] bg-[#F4F4F4] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="pn-seg !flex w-full max-w-[420px] [&>*]:flex-1"
         >
           {TABS.map((id) => {
             const name = copy.design.tabs[id];
@@ -356,7 +353,7 @@ export function DesignPanel({
                 key={id}
                 value={id}
                 aria-label={isDirty ? copy.design.tabDirty(name) : name}
-                className="relative inline-flex h-11 min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium text-pn-muted transition-colors duration-[160ms] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=active]:bg-white data-[state=active]:text-pn-ink data-[state=active]:shadow-[0_1px_3px_rgba(10,10,10,0.12)] pointer-fine:h-9"
+                className="pn-seg-item gap-1.5"
               >
                 {name}
                 {isDirty && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pn-accent" aria-hidden="true" />}
@@ -382,19 +379,16 @@ export function DesignPanel({
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1">
-          <p role="status" className="text-[13px] font-medium text-pn-ink">
+          <p role="status" className="text-[14px] text-pn-ink">
             {dirty ? copy.design.dirty : copy.design.clean}
           </p>
           {dirty && isPublished && (
-            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-pn-muted">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pn-positive" aria-hidden="true" />
-              {copy.design.applyLiveHint}
-            </p>
+            <p className="mt-0.5 text-[13px] text-pn-muted">{copy.design.applyLiveHint}</p>
           )}
         </div>
         {dirty ? (
           <div className="flex w-full gap-2 sm:w-auto">
-            <button type="button" onClick={onRequestClose} disabled={applying} className="bz-btn-ghost min-h-11 flex-1 sm:flex-none pointer-fine:min-h-9">
+            <button type="button" onClick={onRequestClose} disabled={applying} className="bz-btn flex-1 sm:flex-none">
               {copy.design.discard}
             </button>
             <button
@@ -402,14 +396,13 @@ export function DesignPanel({
               onClick={() => void apply()}
               disabled={applying || uploading || Boolean(readOnly)}
               aria-busy={applying || undefined}
-              className="bz-btn-lime min-h-11 flex-1 sm:flex-none pointer-fine:min-h-9"
+              className="bz-btn-primary flex-1 sm:flex-none"
             >
-              {applying && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-              {applying ? copy.design.applying : copy.design.apply}
+              {copy.design.apply}
             </button>
           </div>
         ) : (
-          <button type="button" onClick={onRequestClose} className="bz-btn-ghost min-h-11 pointer-fine:min-h-9">
+          <button type="button" onClick={onRequestClose} className="bz-btn">
             {copy.design.close}
           </button>
         )}
@@ -433,7 +426,7 @@ export function DesignPanel({
             {copy.design.closeDirtyBody}
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            <button type="button" autoFocus onClick={leaveConfirm.onCancel} className="bz-btn-ghost min-h-11 flex-1">
+            <button type="button" autoFocus onClick={leaveConfirm.onCancel} className="bz-btn flex-1">
               {copy.design.closeDirtyCancel}
             </button>
             <button type="button" onClick={leaveConfirm.onConfirm} className="bz-btn-danger min-h-11 flex-1">
@@ -469,18 +462,17 @@ export function DesignPanel({
   }
 
   return (
-    <section ref={sectionRef} role="region" aria-labelledby="design-panel-title" className="bz-card relative scroll-mt-[72px] p-0">
-      <div className="flex items-center gap-2 border-b border-pn-line px-4 py-3 sm:px-5">
-        <Palette size={16} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
+    <section ref={sectionRef} role="region" aria-labelledby="design-panel-title" className="bz-card relative scroll-mt-4 p-0">
+      <div className="flex items-center gap-2 pb-1 pl-5 pr-3 pt-3 sm:pl-6">
         <h2 id="design-panel-title" ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 outline-none">
-          <span className="bz-h-tight [word-spacing:0.1em] text-[18px] text-pn-ink">{copy.design.title}</span>
+          <span className="pn-card-title">{copy.design.title}</span>
         </h2>
-        <button type="button" onClick={onRequestClose} aria-label={copy.design.close} className="bz-btn-icon h-8 w-8 shrink-0">
-          <X size={15} strokeWidth={2} />
+        <button type="button" onClick={onRequestClose} aria-label={copy.design.close} className="pn-quiet-btn">
+          <X size={18} strokeWidth={1.9} aria-hidden="true" />
         </button>
       </div>
-      <div className="@container px-4 pb-6 pt-3 sm:px-5">{settings}</div>
-      <div className="sticky bottom-0 z-10 rounded-b-xl border-t border-pn-line bg-white/95 px-4 py-3 backdrop-blur sm:px-5">
+      <div className="@container px-4 pb-6 pt-1 sm:px-6">{settings}</div>
+      <div className="sticky bottom-0 z-10 rounded-b-[24px] border-t border-pn-line bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         {applyBar}
       </div>
     </section>

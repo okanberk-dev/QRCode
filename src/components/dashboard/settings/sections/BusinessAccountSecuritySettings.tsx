@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { Check, Key, Loader2, Monitor, Smartphone, Globe, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertBanner, Field, Modal } from "@/components/ui";
 import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
 import type { Locale } from "@/lib/translations";
@@ -31,7 +30,7 @@ interface SessionsResponse {
  * heuristic — UA-Parser-JS gibi bir lib eklenmedi (CLAUDE.md §7).
  */
 function parseUserAgentLabel(ua: string | null, isTr = true): { device: string; browser: string } {
-  if (!ua) return { device: isTr ? 'Bilinmiyor' : 'Unknown', browser: '—' };
+  if (!ua) return { device: isTr ? 'Bilinmeyen cihaz' : 'Unknown device', browser: '' };
   // OS
   let device = 'Web';
   if (/iPhone|iPad/i.test(ua)) device = 'iOS';
@@ -62,17 +61,7 @@ function relativeTime(iso: string, isTr: boolean): string {
   return isTr ? `${month} ay önce` : `${month}mo ago`;
 }
 
-/**
- * Section — Güvenlik (Faz unified hub).
- *
- * §38.51 — 2-row pattern (tasarım .design-owner-2026/page-account.jsx birebir):
- *   - Şifre (her zaman)
- *   - Aktif oturumlar (yeni, /api/account/sessions UI restore)
- *
- * 2FA SKIP (kullanıcı kararı, CLAUDE.md §38.51) — backend `/api/account/2fa/*`
- * korundu, UI yok. Per-restaurant `BusinessSecuritySettings` (KVKK + isActive)
- * `/dashboard/restaurants/[id]/settings` altında — location-scoped.
- */
+/** Hesabım → Güvenlik: the password and the devices the account is signed in on. */
 export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccountSecuritySettingsProps) {
   const isTr = locale === "tr";
 
@@ -80,6 +69,10 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pwSaving, setPwSaving] = useState(false);
+  const [pwFieldErrors, setPwFieldErrors] = useState<{ current?: string; next?: string; again?: string }>({});
+  const currentRef = useRef<HTMLInputElement>(null);
+  const nextRef = useRef<HTMLInputElement>(null);
+  const againRef = useRef<HTMLInputElement>(null);
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwSuccess, setPwSuccess] = useState<string | null>(null);
 
@@ -188,12 +181,15 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
     e.preventDefault();
     setPwError(null);
     setPwSuccess(null);
-    if (newPassword.length < 8) {
-      setPwError(isTr ? "Yeni şifre en az 8 karakter olmalıdır." : "New password must be at least 8 chars.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPwError(isTr ? "Şifreler eşleşmiyor." : "Passwords don't match.");
+    const missing = {
+      current: currentPassword ? undefined : isTr ? "Şimdiki şifrenizi yazın." : "Enter your current password.",
+      next: newPassword.length >= 8 ? undefined : isTr ? "En az 8 karakter yazın." : "Enter at least 8 characters.",
+      again: newPassword === confirmPassword ? undefined : isTr ? "İki şifre aynı değil." : "The passwords do not match.",
+    };
+    setPwFieldErrors(missing);
+    const first = missing.current ? currentRef : missing.next ? nextRef : missing.again ? againRef : null;
+    if (first) {
+      first.current?.focus();
       return;
     }
     setPwSaving(true);
@@ -215,8 +211,8 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
         // account-deletion flow).
         setPwSuccess(
           isTr
-            ? "Şifreniz güncellendi. Güvenlik için tüm oturumlar kapatıldı, giriş sayfasına yönlendiriliyorsunuz."
-            : "Your password was updated. All sessions were signed out for security. Redirecting you to sign in.",
+            ? "Şifreniz değişti. Giriş sayfasına yönlendiriliyorsunuz."
+            : "Your password was changed. Taking you to the sign-in page.",
         );
         setCurrentPassword("");
         setNewPassword("");
@@ -234,108 +230,112 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
   };
 
   return (
-    <div className="space-y-5">
+    <>
       <SettingsCard
-        icon={<Key size={18} />}
-        title={isTr ? "Şifre değiştir" : "Change password"}
+        title={isTr ? "Şifre" : "Password"}
         description={
           isTr
-            ? "Yeni şifrenizi mevcut şifrenizle doğrulayın. Yeni şifre en az 8 karakter olmalı."
-            : "Confirm your current password to set a new one (min. 8 characters)."
+            ? "Değiştirdiğinizde bütün cihazlarda yeniden giriş yapılır."
+            : "Changing it signs you out on every device."
         }
       >
-        {pwError && (
-          <AlertBanner kind="danger" onDismiss={() => setPwError(null)}>
-            {pwError}
-          </AlertBanner>
-        )}
-        {pwSuccess && (
-          <div className="mb-3">
-            <AlertBanner kind="success" onDismiss={() => setPwSuccess(null)}>
-              {pwSuccess}
-            </AlertBanner>
-          </div>
-        )}
-        <form onSubmit={handlePasswordSubmit} className="space-y-3">
-          <Field label={isTr ? "Mevcut şifre" : "Current password"}>
+        <form onSubmit={handlePasswordSubmit} noValidate className="max-w-[420px] space-y-5">
+          <Field label={isTr ? "Şimdiki şifre" : "Current password"} error={pwFieldErrors.current}>
             <input
+              ref={currentRef}
               type="password"
-              required
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              onChange={(e) => {
+                setCurrentPassword(e.target.value);
+                setPwFieldErrors((prev) => ({ ...prev, current: undefined }));
+              }}
               className="bz-input w-full"
               autoComplete="current-password"
+              enterKeyHint="next"
             />
           </Field>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Field label={isTr ? "Yeni şifre" : "New password"}>
-              <input
-                type="password"
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="bz-input w-full"
-                autoComplete="new-password"
-                minLength={8}
-              />
-            </Field>
-            <Field label={isTr ? "Yeni şifre (tekrar)" : "Confirm new password"}>
-              <input
-                type="password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="bz-input w-full"
-                autoComplete="new-password"
-                minLength={8}
-              />
-            </Field>
-          </div>
-          <div className="flex justify-end pt-1">
-            <button type="submit" disabled={pwSaving} className="bz-btn-primary disabled:opacity-50">
-              {pwSaving ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                <Check size={14} strokeWidth={2} />
-              )}
-              {isTr ? "Şifreyi güncelle" : "Update password"}
-            </button>
-          </div>
+          <Field
+            label={isTr ? "Yeni şifre" : "New password"}
+            hint={isTr ? "En az 8 karakter." : "At least 8 characters."}
+            error={pwFieldErrors.next}
+          >
+            <input
+              ref={nextRef}
+              type="password"
+              value={newPassword}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                setPwFieldErrors((prev) => ({ ...prev, next: undefined }));
+              }}
+              className="bz-input w-full"
+              autoComplete="new-password"
+              enterKeyHint="next"
+            />
+          </Field>
+          <Field label={isTr ? "Yeni şifre, bir kez daha" : "New password, once more"} error={pwFieldErrors.again}>
+            <input
+              ref={againRef}
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setPwFieldErrors((prev) => ({ ...prev, again: undefined }));
+              }}
+              className="bz-input w-full"
+              autoComplete="new-password"
+              enterKeyHint="done"
+            />
+          </Field>
+          <button type="submit" disabled={pwSaving} aria-busy={pwSaving || undefined} className="bz-btn">
+            {isTr ? "Şifreyi değiştir" : "Change password"}
+          </button>
+          <p role="status" className={
+              pwError
+                ? "text-[14px] leading-[1.5] text-pn-negative"
+                : pwSuccess
+                  ? "text-[14px] leading-[1.5] text-pn-positive"
+                  : "sr-only"
+            }>
+            {pwError ?? pwSuccess ?? ""}
+          </p>
         </form>
       </SettingsCard>
 
-      {/* §38.51 — Aktif oturumlar (tasarım birebir 2-row pattern: Şifre + Sessions, 2FA skip) */}
       <SettingsCard
-        icon={<Monitor size={18} />}
-        title={isTr ? "Aktif oturumlar" : "Active sessions"}
+        title={isTr ? "Açık oturumlar" : "Active sessions"}
         description={
           sessionsSummary && sessionsSummary.count > 0
             ? isTr
-              ? `${sessionsSummary.count} cihaz: ${sessionsSummary.devices.join(", ")}`
-              : `${sessionsSummary.count} devices: ${sessionsSummary.devices.join(", ")}`
+              ? `${sessionsSummary.count} oturum: ${sessionsSummary.devices.join(", ")}`
+              : `${sessionsSummary.count} ${sessionsSummary.count === 1 ? "session" : "sessions"}: ${sessionsSummary.devices.join(", ")}`
             : isTr
-              ? "Hesabınıza bağlı tüm oturumları görüntüleyin ve gerekirse sonlandırın."
-              : "View all sessions linked to your account, revoke if needed."
+              ? "Hesabınızın açık olduğu cihazlar."
+              : "The devices your account is signed in on."
         }
       >
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={openSessionsModal}
-            className="bz-btn"
-          >
-            {isTr ? "Görüntüle" : "View"}
-          </button>
-        </div>
+        <button type="button" onClick={openSessionsModal} className="bz-btn">
+          {isTr ? "Oturumları gör" : "View sessions"}
+        </button>
       </SettingsCard>
 
-      {/* Sessions modal */}
       {sessionsModalOpen && (
         <Modal
-          title={isTr ? "Aktif oturumlar" : "Active sessions"}
+          title={isTr ? "Açık oturumlar" : "Active sessions"}
           onClose={() => setSessionsModalOpen(false)}
           size={560}
-          ariaLabel={isTr ? "Aktif oturumlar listesi" : "Active sessions list"}
+          footer={
+            !sessionsLoading && sessions.some((s) => !s.isCurrent) ? (
+              <button
+                type="button"
+                onClick={revokeOthers}
+                disabled={revoking === "others"}
+                aria-busy={revoking === "others" || undefined}
+                className="bz-btn"
+              >
+                {isTr ? "Diğer cihazlardan çık" : "Sign out other devices"}
+              </button>
+            ) : undefined
+          }
         >
           {sessionsError && (
             <div className="mb-3">
@@ -347,91 +347,54 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
 
           {sessionsLoading ? (
             // Placeholder rows shaped like the session list below.
-            <div role="status" aria-busy="true" className="flex flex-col divide-y divide-pn-line">
+            <div role="status" aria-busy="true" className="divide-y divide-pn-line">
               <span className="sr-only">{isTr ? "Oturumlar yükleniyor" : "Loading sessions"}</span>
               {[0, 1].map((i) => (
-                <div key={i} className="flex items-center gap-3 py-3">
-                  <SkBox className="h-9 w-9 shrink-0 rounded-full" />
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <SkBox className="h-3.5 w-40 max-w-full" />
-                    <SkBox className="h-3 w-28" />
-                  </div>
+                <div key={i} className="space-y-2 py-4">
+                  <SkBox className="h-4 w-40 max-w-full" />
+                  <SkBox className="h-3.5 w-28" />
                 </div>
               ))}
             </div>
           ) : sessions.length === 0 ? (
-            <p className="text-center text-[13px] text-pn-muted p-6">
-              {isTr ? "Aktif oturum yok." : "No active sessions."}
-            </p>
+            <p className="py-6 text-[14px] text-pn-muted">{isTr ? "Açık oturum yok." : "No active sessions."}</p>
           ) : (
-            <ol className="flex flex-col divide-y divide-pn-line">
+            <ul className="pn-list">
               {sessions.map((s) => {
                 const ua = parseUserAgentLabel(s.userAgent, isTr);
-                const Icon = ua.device === 'iOS' || ua.device === 'Android' ? Smartphone : ua.device === 'Web' ? Globe : Monitor;
                 return (
-                  <li key={s.id} className="flex items-center gap-3 py-3">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-pn-canvas border border-pn-line"
-                    >
-                      <Icon size={15} className="text-pn-muted" />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-medium text-pn-ink">
-                          {ua.device}, {ua.browser}
-                        </span>
-                        {s.isCurrent && (
-                          <span className="text-[13px] font-medium inline-flex items-center gap-1 rounded-full border border-pn-accent bg-pn-accent-soft px-1.5 py-0.5 text-[12px] text-pn-ink">
-                            <span aria-hidden="true" className="bz-pulse-dot" style={{ background: '#111110' }} />
-                            {isTr ? 'Bu cihaz' : 'This device'}
-                          </span>
-                        )}
-                      </div>
-                      <div className="tabular-nums text-[12px] text-pn-muted tabular-nums mt-0.5">
-                        {relativeTime(s.lastSeenAt, isTr)}, IP: {s.ipAddress ?? '—'}
-                      </div>
+                  <li key={s.id} className="flex items-center justify-between gap-4 py-3">
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-medium leading-[1.35] text-pn-ink">
+                        {[ua.device, ua.browser].filter(Boolean).join(", ")}
+                      </p>
+                      <p className="mt-0.5 break-words text-[13px] leading-[1.45] tabular-nums text-pn-muted">
+                        {s.isCurrent ? (isTr ? "Bu cihaz" : "This device") : relativeTime(s.lastSeenAt, isTr)}
+                        {s.ipAddress ? `, IP ${s.ipAddress}` : ""}
+                      </p>
                     </div>
                     {!s.isCurrent && (
                       <button
                         type="button"
                         onClick={() => revokeSession(s.id)}
                         disabled={revoking === s.id}
-                        className="bz-btn-danger bz-btn-sm text-[12px] disabled:opacity-50"
-                        aria-label={isTr ? 'Bu oturumu sonlandır' : 'Revoke this session'}
+                        aria-busy={revoking === s.id || undefined}
+                        aria-label={
+                          isTr ? `${ua.device}, ${ua.browser} oturumunu kapat` : `Sign out ${ua.device}, ${ua.browser}`
+                        }
+                        className="inline-flex min-h-[44px] shrink-0 items-center text-[14px] text-pn-negative underline underline-offset-4 disabled:opacity-50"
                       >
-                        {revoking === s.id ? (
-                          <Loader2 size={11} className="animate-spin" />
-                        ) : (
-                          <X size={11} strokeWidth={2.5} />
-                        )}
-                        {isTr ? 'Sonlandır' : 'Revoke'}
+                        {isTr ? "Kapat" : "Sign out"}
                       </button>
                     )}
                   </li>
                 );
               })}
-            </ol>
-          )}
-
-          {!sessionsLoading && sessions.filter((s) => !s.isCurrent).length > 0 && (
-            <div className="mt-4 flex justify-end pt-3 border-t border-pn-line">
-              <button
-                type="button"
-                onClick={revokeOthers}
-                disabled={revoking === 'others'}
-                className="bz-btn disabled:opacity-50"
-              >
-                {revoking === 'others' ? (
-                  <Loader2 size={13} className="animate-spin" />
-                ) : null}
-                {isTr ? 'Diğer cihazlardan çıkış' : 'Sign out other devices'}
-              </button>
-            </div>
+            </ul>
           )}
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 

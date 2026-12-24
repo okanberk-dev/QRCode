@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { AlertTriangle, ImagePlus, Link2, Loader2, X } from 'lucide-react';
+import { ImagePlus, Loader2 } from 'lucide-react';
 import { isImageFile, usePhotoUpload } from '../data/usePhotoUpload';
 import { useStudio } from '../studio/studio-context';
 
@@ -76,8 +76,8 @@ export function PhotoField({
 
   return (
     <div data-dropzone="">
-      <p className="mb-1.5 text-[12px] font-medium text-pn-ink">{copy.photo.label}</p>
-      <div className="flex flex-wrap items-start gap-3">
+      <p className="mb-1.5 text-[14px] text-pn-ink">{copy.photo.label}</p>
+      <div className="flex items-start gap-3">
         <button
           ref={buttonRef}
           type="button"
@@ -103,7 +103,7 @@ export function PhotoField({
             void pick(file);
           }}
           aria-label={shown ? copy.photo.change : copy.photo.add}
-          className={`relative aspect-[4/3] w-full max-w-[240px] overflow-hidden rounded-[20px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
+          className={`relative aspect-square w-[112px] shrink-0 overflow-hidden rounded-[20px] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
             shown ? 'border-transparent bg-pn-canvas' : 'border-dashed border-pn-line-strong bg-pn-canvas text-pn-muted hover:border-pn-ink'
           } ${over ? 'ring-2 ring-pn-accent' : ''}`}
         >
@@ -112,7 +112,6 @@ export function PhotoField({
           ) : (
             <span className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-[13px] font-medium">
               <ImagePlus size={22} strokeWidth={1.75} aria-hidden="true" />
-              {copy.photo.add}
             </span>
           )}
           {uploading && (
@@ -127,10 +126,9 @@ export function PhotoField({
             </span>
           )}
         </button>
-        <div className="min-w-[160px] flex-1 space-y-2">
+        <div className="min-w-0 flex-1 space-y-2">
           {error ? (
-            <p role="alert" className="flex items-start gap-1.5 text-[13px] font-medium text-pn-negative">
-              <AlertTriangle size={13} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p role="alert" className="flex items-start gap-1.5 text-[13px] text-pn-negative">
               {error}
             </p>
           ) : !shown ? (
@@ -138,20 +136,23 @@ export function PhotoField({
           ) : null}
           {!readOnly && (
             <div className="flex flex-wrap gap-2">
+              {!shown && !uploading && (
+                <button type="button" onClick={() => fileRef.current?.click()} className="bz-btn">
+                  {copy.photo.add}
+                </button>
+              )}
               {shown && !uploading && (
                 <>
-                  <button type="button" onClick={() => fileRef.current?.click()} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
+                  <button type="button" onClick={() => fileRef.current?.click()} className="bz-btn">
                     {copy.photo.change}
                   </button>
-                  <button type="button" onClick={remove} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
-                    <X size={13} strokeWidth={2} aria-hidden="true" />
+                  <button type="button" onClick={remove} className="bz-btn">
                     {copy.photo.remove}
                   </button>
                 </>
               )}
               {!linkOpen && (
-                <button type="button" onClick={() => setLinkOpen(true)} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
-                  <Link2 size={13} strokeWidth={2} aria-hidden="true" />
+                <button type="button" onClick={() => setLinkOpen(true)} className="bz-btn">
                   {copy.photo.addByLink}
                 </button>
               )}
@@ -161,7 +162,7 @@ export function PhotoField({
       </div>
       {linkOpen && !readOnly && (
         <label className="mt-3 block">
-          <span className="mb-1.5 block text-[12px] font-medium text-pn-ink">{copy.photo.link}</span>
+          <span className="mb-1.5 block text-[14px] text-pn-ink">{copy.photo.link}</span>
           <input
             type="url"
             inputMode="url"
@@ -193,7 +194,7 @@ export function PhotoField({
             }}
             className="bz-input"
           />
-          {linkError && <span role="alert" className="mt-1 block text-[12px] text-pn-negative">{linkError}</span>}
+          {linkError && <span role="alert" className="mt-1 block text-[13px] text-pn-negative">{linkError}</span>}
         </label>
       )}
       <input

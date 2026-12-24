@@ -9,7 +9,7 @@
 // sweeping line; on a read the corners lock in, the view flashes, a check
 // draws and the scan sound plays, then the dialog hands the value over.
 import { useEffect, useRef } from 'react';
-import { Camera, Keyboard, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useQrCamera } from '@/components/scan/useQrCamera';
 import { Modal } from '@/components/ui';
 import { haptic, playSound } from '@/lib/loyalty-sound';
@@ -70,7 +70,7 @@ export default function ScanDialog({
                     className="bzl-scan-sweep absolute inset-x-0 top-0 h-full"
                     style={{
                       background:
-                        'linear-gradient(180deg, rgba(166, 143, 235, 0) 0%, rgba(166, 143, 235, 0) 62%, rgba(166, 143, 235, 0.3) 94%, #C6F24E 100%)',
+                        'linear-gradient(180deg, rgba(198, 242, 78, 0) 0%, rgba(198, 242, 78, 0) 62%, rgba(198, 242, 78, 0.3) 94%, #C6F24E 100%)',
                     }}
                   />
                 </span>
@@ -116,36 +116,25 @@ export default function ScanDialog({
 function ScanHelp({ locale, denied }: { locale: 'tr' | 'en'; denied: boolean }) {
   const tr = locale === 'tr';
   return (
-    <div className="space-y-3">
-      <p className="text-[14px] text-pn-ink">
+    <div className="text-[15px] leading-[1.55] text-pn-ink">
+      <p>
         {denied
           ? tr
-            ? 'Kameraya izin verilmedi. Tarayıcı ayarlarından kamera iznini açabilir ya da aşağıdaki yollardan birini kullanabilirsiniz.'
-            : 'Camera access was denied. Allow it in the browser settings, or use one of the ways below.'
+            ? 'Kameraya izin verilmedi. İzni tarayıcı ayarlarından açabilirsiniz.'
+            : 'The camera is not allowed. You can allow it in the browser settings.'
           : tr
-            ? 'Bu tarayıcı kameraya erişemiyor.'
+            ? 'Bu tarayıcı kamerayı açamıyor.'
             : 'This browser cannot open the camera.'}
       </p>
-      <div className="flex gap-3 rounded-[18px] bg-pn-canvas p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-pn-accent text-white">
-          <Camera size={17} aria-hidden="true" />
-        </span>
-        <p className="text-[13px] leading-relaxed text-pn-ink">
-          <strong className="text-pn-ink">{tr ? 'Telefonun kamerasıyla okutun.' : 'Scan with the phone’s camera.'}</strong>{' '}
+      <p className="mt-4 font-medium">{tr ? 'Şöyle de olur' : 'Other ways'}</p>
+      <ul className="pn-list mt-1 text-[14px] text-pn-muted">
+        <li className="py-3">
           {tr
-            ? 'Bu telefonda panele giriş yaptıysanız müşterinin kartı doğrudan kasa modunda açılır: damga ve ödül oradan verilir.'
-            : 'If you are signed in to the panel on this phone, the customer’s card opens straight in staff mode: add stamps and give rewards there.'}
-        </p>
-      </div>
-      <div className="flex gap-3 rounded-[18px] bg-pn-canvas p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-white text-pn-muted ring-1 ring-pn-line">
-          <Keyboard size={17} aria-hidden="true" />
-        </span>
-        <p className="text-[13px] leading-relaxed text-pn-ink">
-          <strong className="text-pn-ink">{tr ? 'Ya da kodu yazın.' : 'Or type the code.'}</strong>{' '}
-          {tr ? 'Kartın altındaki 6 haneli kodu arama kutusuna yazın.' : 'Type the 6-character code under the card into the search box.'}
-        </p>
-      </div>
+            ? 'Kartı bu telefonun kendi kamerasıyla okutun. Panele girişliyseniz kart kasa ekranında açılır.'
+            : 'Scan the card with this phone’s own camera. If you are signed in, it opens on the counter screen.'}
+        </li>
+        <li className="py-3">{tr ? 'Kartın altındaki 6 haneli kodu arama alanına yazın.' : 'Type the 6 characters under the card into the search field.'}</li>
+      </ul>
     </div>
   );
 }

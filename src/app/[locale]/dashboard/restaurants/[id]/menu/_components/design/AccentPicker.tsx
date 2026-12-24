@@ -72,7 +72,7 @@ export function AccentPicker({
               <button
                 key={choice.key}
                 {...common}
-                className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 pointer-fine:h-9 ${
+                className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 pointer-fine:h-9 ${
                   on ? 'border-pn-accent bg-pn-accent text-white' : 'border-pn-line-strong bg-white text-pn-muted hover:border-[#A3A3A3] hover:text-pn-ink'
                 }`}
               >
@@ -103,7 +103,7 @@ export function AccentPicker({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label
-          className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full border border-dashed border-[#A3A3A3] px-3.5 text-[13px] font-medium text-pn-muted transition-colors focus-within:border-pn-ink focus-within:ring-2 focus-within:ring-pn-accent hover:border-pn-ink hover:text-pn-ink pointer-fine:min-h-9 ${
+          className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 overflow-hidden rounded-full border border-pn-line-strong px-3.5 text-[14px] text-pn-ink transition-colors focus-within:border-pn-ink focus-within:ring-2 focus-within:ring-pn-accent hover:border-pn-ink hover:text-pn-ink pointer-fine:min-h-9 ${
             disabled ? 'pointer-events-none opacity-60' : ''
           }`}
         >
@@ -118,7 +118,7 @@ export function AccentPicker({
           <Plus size={13} strokeWidth={2.25} aria-hidden="true" />
           {copy.design.custom}
         </label>
-        <span className="font-mono text-[12px] text-pn-muted">{effective.toUpperCase()}</span>
+        <span className="text-[13px] tabular-nums text-pn-muted">{effective.toUpperCase()}</span>
       </div>
       <p className="text-[13px] leading-relaxed text-pn-muted">{copy.design.accentHint}</p>
     </div>

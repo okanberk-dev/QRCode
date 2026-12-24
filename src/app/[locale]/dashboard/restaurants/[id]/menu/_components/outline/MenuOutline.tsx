@@ -4,7 +4,6 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   DndContext, DragOverlay, closestCorners, type DragEndEvent, type DragOverEvent, type DragStartEvent,
 } from '@dnd-kit/core';
-import { SearchX } from 'lucide-react';
 import type { MenuItemView } from '@/components/menu/PublicMenuView';
 import { EmptyState } from '@/components/ui';
 import type { PendingCreate, RowFeedback } from '../data/useMenuActions';
@@ -121,10 +120,9 @@ export const MenuOutline = memo(function MenuOutline({
       <h2 className="sr-only">{copy.outline.srTitle}</h2>
       {filterActive && sections.length === 0 ? (
         <EmptyState
-          icon={<SearchX size={20} strokeWidth={2} />}
           title={query.trim() ? copy.fmt.noResults(query.trim()) : copy.fmt.filterSummary(copy.outline.filters.all, 0)}
           action={
-            <button type="button" onClick={onClearSearch} className="bz-btn-ghost">
+            <button type="button" onClick={onClearSearch} className="bz-btn">
               {copy.outline.clearSearch}
             </button>
           }
@@ -139,7 +137,7 @@ export const MenuOutline = memo(function MenuOutline({
           onDragEnd={onDragEnd}
           onDragCancel={reset}
         >
-          <div className="space-y-4">
+          <div className="space-y-3">
             {sections.map(({ category, items }, position) => {
               const ids = working?.[category.id];
               const shown = ids ? ids.flatMap((id) => {

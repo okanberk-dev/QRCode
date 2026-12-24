@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
 
 interface UnsavedChangesBarProps {
   dirty: boolean;
@@ -28,13 +27,13 @@ const COPY = {
   tr: {
     dirty: "Kaydedilmemiş değişiklikler var.",
     save: "Kaydet",
-    reset: "Geri al",
+    reset: "Vazgeç",
     region: "Kaydedilmemiş değişiklikler",
   },
   en: {
     dirty: "You have unsaved changes.",
     save: "Save",
-    reset: "Reset",
+    reset: "Discard",
     region: "Unsaved changes",
   },
 } as const;
@@ -117,62 +116,33 @@ export function UnsavedChangesBar({
       aria-label={copy.region}
       className={
         visible
-          ? "sticky bottom-[calc(var(--dash-bottom-nav-h,96px)+12px)] z-30 pt-1 lg:bottom-4 bz-fade-in"
+          ? "sticky bottom-[calc(var(--dash-bottom-nav-h,96px)+12px)] z-30 pt-1 lg:bottom-4"
           : undefined
       }
     >
       {visible && (
-        <div
-          style={{
-            background: "#F6F6F6",
-            border: "1px solid #EBEBEB",
-            borderRadius: 16,
-            boxShadow: "0 12px 32px -8px rgba(10,10,10,0.18)",
-          }}
-        >
-          <div className="flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-3.5 flex-wrap">
-            {/* The message may wrap on phones (it used to truncate to
-                "Kaydedilme…"); the buttons then drop to their own line. */}
-            <div className="flex min-w-0 flex-1 basis-[180px] items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="shrink-0"
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 999,
-                  background: error ? "#DC2626" : dirty ? "#111110" : "#16A34A",
-                }}
-              />
-              <span className="tabular-nums text-[12px] text-pn-ink sm:truncate">
-                {error ? error : dirty ? (dirtyLabel ?? copy.dirty) : success}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 ml-auto">
-              <button
-                type="button"
-                onClick={onReset}
-                disabled={!dirty || saving}
-                className="bz-btn-ghost inline-flex min-h-[44px] items-center gap-1.5 sm:min-h-[36px]"
-                style={{ padding: "0 14px", borderRadius: 999, fontSize: 13 }}
-              >
-                <RotateCcw size={14} aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2 rounded-[24px] bg-white p-2 pl-5 shadow-[0_14px_36px_-16px_rgba(17,17,16,0.28)] ring-1 ring-pn-line sm:rounded-full">
+          {/* The message may wrap on phones; the buttons then drop to their own line. */}
+          <p className={`min-w-0 flex-1 basis-[180px] py-1.5 text-[14px] leading-[1.4] ${error ? "text-pn-negative" : "text-pn-ink"}`}>
+            {error ? error : dirty ? (dirtyLabel ?? copy.dirty) : success}
+          </p>
+          {(dirty || error) && (
+            <div className="ml-auto flex items-center gap-2">
+              <button type="button" onClick={onReset} disabled={!dirty || saving} className="bz-btn">
                 {resetLabel ?? copy.reset}
               </button>
               <button
                 type="button"
                 onClick={() => void onSave()}
                 disabled={!dirty || saving}
-                className="bz-btn-primary inline-flex min-h-[44px] items-center gap-1.5 sm:min-h-[36px]"
-                style={{ padding: "0 16px", borderRadius: 999, fontSize: 13 }}
+                aria-busy={saving || undefined}
+                className="bz-btn-primary"
                 aria-keyshortcuts="Meta+S Control+S"
               >
-                {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
                 {saveLabel ?? copy.save}
               </button>
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

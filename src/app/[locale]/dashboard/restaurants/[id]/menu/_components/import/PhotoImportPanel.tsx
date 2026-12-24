@@ -22,9 +22,9 @@ export function PhotoImportButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`bz-btn min-h-11 pointer-fine:min-h-9 ${className}`}
+      className={`bz-btn ${className}`}
     >
-      <Camera size={14} strokeWidth={2} aria-hidden="true" />
+      <Camera size={16} aria-hidden="true" />
       {label ?? copy.photoImport.button}
     </button>
   );
@@ -47,16 +47,14 @@ export function PhotoImportStatus({
   if (state.phase === 'reading') {
     return (
       <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-[18px] bg-pn-canvas p-3.5 sm:p-4">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white" aria-hidden="true">
-          <Loader2 size={17} strokeWidth={2} className="animate-spin motion-reduce:animate-none" />
-        </span>
+        <Loader2 size={18} strokeWidth={2} className="mt-0.5 shrink-0 animate-spin text-pn-ink motion-reduce:animate-none" aria-hidden="true" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-medium text-pn-ink">
             {state.isPdf ? p.readingPdf : state.files > 1 ? copy.fmt.photoImport.reading(state.files) : p.reading}
           </span>
           <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{p.readingHint}</span>
         </span>
-        <button type="button" onClick={onCancel} className="bz-btn bz-btn-sm min-h-11 shrink-0 pointer-fine:min-h-8">
+        <button type="button" onClick={onCancel} className="bz-btn shrink-0">
           {p.cancel}
         </button>
       </div>
@@ -68,7 +66,7 @@ export function PhotoImportStatus({
         <AlertCircle size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-pn-negative" aria-hidden="true" />
         <span className="min-w-0 flex-1 text-[13px] leading-snug text-pn-negative">{state.message}</span>
         <span className="flex shrink-0 items-center gap-1">
-          <button type="button" onClick={onRetry} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
+          <button type="button" onClick={onRetry} className="bz-btn">
             {p.retry}
           </button>
           <button

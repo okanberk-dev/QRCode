@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
-import { APSwitch, AlertBanner, Modal, PulseSelect } from '@/components/ui';
+import { APSwitch, Modal, PulseSelect } from '@/components/ui';
 import {
   DEFAULT_GOOGLE_REPLY_SETTINGS,
   MAX_BANNED_PHRASES,
@@ -77,13 +76,13 @@ export function ReplySettingsDialog({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.settings) {
-        setError(isTr ? 'Ayarlar kaydedilemedi. Alanları kontrol edip tekrar deneyin.' : 'Settings could not be saved. Check the fields and try again.');
+        setError(isTr ? 'Ayarlar kaydedilemedi. Alanları kontrol edip yeniden deneyin.' : 'Settings could not be saved. Check the fields and try again.');
         return;
       }
       onSaved(data.settings);
       onClose();
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'Connection error. Try again.');
     } finally {
       setSaving(false);
     }
@@ -101,39 +100,39 @@ export function ReplySettingsDialog({
           : { title: 'Discard changes?', body: 'Your changes will not be saved.', confirm: 'Discard', cancel: 'Keep editing' }
       }
       footer={
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onClose} className="bz-btn min-h-11 sm:min-h-10">
-            {isTr ? 'Vazgeç' : 'Cancel'}
-          </button>
-          <button
-            type="button"
-            onClick={() => void save()}
-            disabled={!settings || saving || !canWrite}
-            className="bz-btn-primary min-h-11 disabled:opacity-60 sm:min-h-9"
-          >
-            {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-            {isTr ? 'Kaydet' : 'Save'}
-          </button>
+        <div className="w-full space-y-3">
+          {error && (
+            <p role="alert" className="text-[14px] text-pn-negative">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => void save()}
+              disabled={!settings || saving || !canWrite}
+              aria-busy={saving || undefined}
+              className="bz-btn-primary max-sm:w-full"
+            >
+              {isTr ? 'Ayarları kaydet' : 'Save settings'}
+            </button>
+          </div>
         </div>
       }
     >
       {!settings ? (
-        <div className="flex items-center gap-2 py-6 text-[13px] text-pn-muted">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-          {isTr ? 'Yükleniyor' : 'Loading'}
-        </div>
+        !error && <p className="py-6 text-[14px] text-pn-muted">{isTr ? 'Yükleniyor' : 'Loading'}</p>
       ) : (
         <div className="space-y-4">
-          <p className="text-[13px] leading-[1.6] text-pn-muted">
+          <p className="text-[14px] leading-[1.55] text-pn-muted">
             {isTr
-              ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Otomatik yanıt kapalıyken taslaklar siz göndermeden yayınlanmaz.'
-              : "AI drafts follow these settings and always use the review's language (a Russian review gets a Russian reply). With auto-reply off, nothing is published until you send it."}
+              ? 'AI taslakları bu ayarlarla ve yorumun dilinde yazılır.'
+              : "AI drafts follow these settings and use the review's language."}
           </p>
-          {error && <AlertBanner kind="warn">{error}</AlertBanner>}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Ton' : 'Tone'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[14px] text-pn-ink">{isTr ? 'Ton' : 'Tone'}</span>
               <PulseSelect
                 value={settings.tone}
                 onChange={(v) => update('tone', v as GoogleReplySettings['tone'])}
@@ -143,10 +142,11 @@ export function ReplySettingsDialog({
                 ]}
                 ariaLabel={isTr ? 'Ton' : 'Tone'}
                 disabled={!canWrite}
+                className="w-full"
               />
             </label>
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Uzunluk' : 'Length'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[14px] text-pn-ink">{isTr ? 'Uzunluk' : 'Length'}</span>
               <PulseSelect
                 value={settings.length}
                 onChange={(v) => update('length', v as GoogleReplySettings['length'])}
@@ -157,10 +157,11 @@ export function ReplySettingsDialog({
                 ]}
                 ariaLabel={isTr ? 'Uzunluk' : 'Length'}
                 disabled={!canWrite}
+                className="w-full"
               />
             </label>
-            <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[14px] text-pn-ink">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
               <PulseSelect
                 value={settings.addressForm}
                 onChange={(v) => update('addressForm', v as GoogleReplySettings['addressForm'])}
@@ -170,6 +171,7 @@ export function ReplySettingsDialog({
                 ]}
                 ariaLabel={isTr ? 'Hitap şekli' : 'Address form'}
                 disabled={!canWrite}
+                className="w-full"
               />
             </label>
           </div>
@@ -182,41 +184,41 @@ export function ReplySettingsDialog({
             sublabel={isTr ? 'Google’da görünen ilk ad kullanılır, soyadı asla.' : 'Uses the first name shown on Google, never the surname.'}
           />
 
-          <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'İmza' : 'Signature'}</span>
+          <label className="block">
+            <span className="mb-1.5 block text-[14px] text-pn-ink">{isTr ? 'İmza (isteğe bağlı)' : 'Signature (optional)'}</span>
             <input
-              className="bz-input text-[16px] sm:text-[14px]"
+              className="bz-input w-full"
               value={settings.signature}
               maxLength={MAX_SIGNATURE_LENGTH}
               onChange={(e) => update('signature', e.target.value)}
-              placeholder={isTr ? 'ör. L’Affogato ekibi' : 'e.g. The L’Affogato team'}
+              placeholder={isTr ? 'Örnek: Moda Kahve ekibi' : 'Example: The Moda Kahve team'}
               disabled={!canWrite}
             />
           </label>
 
-          <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yasaklı ifadeler' : 'Banned phrases'}</span>
+          <label className="block">
+            <span className="mb-1.5 block text-[14px] text-pn-ink">{isTr ? 'Yasaklı ifadeler (isteğe bağlı)' : 'Banned phrases (optional)'}</span>
             <textarea
-              className="bz-input min-h-[88px] text-[16px] sm:text-[14px]"
+              className="bz-input min-h-[88px] w-full"
               value={banned}
               onChange={(e) => {
                 setBanned(e.target.value);
                 setDirty(true);
               }}
-              placeholder={isTr ? 'Her satıra bir ifade (ör. indirim, ücretsiz)' : 'One phrase per line (e.g. discount, free)'}
+              placeholder={isTr ? 'Her satıra bir ifade' : 'One phrase per line'}
               disabled={!canWrite}
             />
-            <span className="block text-[12px] text-pn-muted">
+            <span className="mt-1.5 block text-[13px] text-pn-muted">
               {isTr
                 ? `En çok ${MAX_BANNED_PHRASES} ifade. Bu ifadeleri içeren yanıt gönderilmez; AI da kullanmaz.`
                 : `Up to ${MAX_BANNED_PHRASES} phrases. A reply containing them cannot be sent; the AI avoids them too.`}
             </span>
           </label>
 
-          <p className="rounded-[16px] bg-pn-accent-soft px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
+          <p className="border-t border-pn-line pt-4 text-[13px] leading-[1.55] text-pn-muted">
             {isTr
-              ? 'Kayıtlı şablonlarda {ad} ve {işletme} kullanabilirsiniz; şablon seçilince müşterinin adı ve işletme adı yerleşir, metni göndermeden önce düzenleyebilirsiniz.'
-              : 'Saved templates can use {ad} (first name) and {işletme} (business name); they are filled in when you pick a template and you can edit before sending.'}
+              ? 'Şablonlarınızda {ad} ve {işletme} yazarsanız yerine müşterinin ve işletmenizin adı gelir.'
+              : 'In your templates, {ad} becomes the customer’s first name and {işletme} your business name.'}
           </p>
         </div>
       )}

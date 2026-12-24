@@ -58,7 +58,11 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
   };
 
   const save = async () => {
-    if (saving || !title.trim() || !body.trim()) return;
+    if (saving) return;
+    if (!title.trim() || !body.trim()) {
+      setError(isTr ? 'Şablonun adını ve metnini yazın.' : 'Write the name and the text of the template.');
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -82,7 +86,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
         setError(isTr ? 'Şablon kaydedilemedi.' : 'The template could not be saved.');
       }
     } catch {
-      setError(isTr ? 'Bağlantı hatası.' : 'Network error.');
+      setError(isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'Could not connect. Try again.');
     } finally {
       setSaving(false);
     }
@@ -100,7 +104,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
 
   // Fintora grey pill on a white surface; a caller on a grey row passes its
   // own `bg-*` (e.g. `bg-white`) through `triggerClassName`.
-  const triggerBg = /(^|\s)bg-/.test(triggerClassName) ? '' : 'bg-pn-canvas hover:bg-[#EDEDED]';
+  const triggerBg = /(^|\s)bg-/.test(triggerClassName) ? '' : 'bg-pn-canvas hover:bg-pn-line';
   const triggerHeight = /(^|\s)min-h-/.test(triggerClassName) ? '' : 'min-h-11 sm:min-h-9';
 
   return (
@@ -130,7 +134,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
         )}
         {loadError && (
           <PulseMenuItem onSelect={() => void load()}>
-            {isTr ? 'Yüklenemedi, tekrar dene' : 'Could not load, retry'}
+            {isTr ? 'Okunamadı, yeniden dene' : 'Could not load, try again'}
           </PulseMenuItem>
         )}
         {templates?.length === 0 && (
@@ -161,51 +165,52 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
           size={560}
         >
           <div className="space-y-3">
-            <label className="block text-[12px] font-medium text-pn-ink">
+            <label className="block text-[14px] text-pn-ink">
               {isTr ? 'Şablon adı' : 'Template name'}
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={80}
-                className="bz-input mt-1 w-full"
+                className="bz-input mt-1.5 w-full"
                 placeholder={isTr ? 'örn. Gecikme özrü' : 'e.g. Delay apology'}
               />
             </label>
-            <label className="block text-[12px] font-medium text-pn-ink">
+            <label className="block text-[14px] text-pn-ink">
               {isTr ? 'Metin' : 'Text'}
               <textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={2000}
                 rows={4}
-                className="bz-input mt-1 w-full"
+                className="bz-input mt-1.5 w-full"
               />
             </label>
-            {error && <p className="text-[12px] text-pn-negative" role="alert">{error}</p>}
+            {error && <p className="text-[14px] text-pn-negative" role="alert">{error}</p>}
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => void save()}
-                disabled={saving || !title.trim() || !body.trim()}
+                disabled={saving}
+                aria-busy={saving || undefined}
                 className="bz-btn-primary"
               >
-                {saving ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Şablonu kaydet' : 'Save template'}
+                {isTr ? 'Şablonu kaydet' : 'Save template'}
               </button>
             </div>
             <ul className="divide-y divide-pn-line border-t border-pn-line">
               {(templates ?? []).map((t) => (
                 <li key={t.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium text-pn-ink">{t.title}</p>
-                    <p className="line-clamp-2 text-[12px] text-pn-muted">{t.body}</p>
+                    <p className="truncate text-[15px] font-medium text-pn-ink">{t.title}</p>
+                    <p className="line-clamp-2 text-[14px] text-pn-muted">{t.body}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void remove(t.id)}
-                    className="bz-btn-icon shrink-0 text-pn-negative"
+                    className="pn-quiet-btn -mr-3 !text-pn-negative"
                     aria-label={isTr ? `${t.title} şablonunu sil` : `Delete ${t.title}`}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={17} aria-hidden="true" />
                   </button>
                 </li>
               ))}

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { AlertTriangle, Check, Loader2, Route } from 'lucide-react';
-import { PlatformChip, PLATFORMS, type PlatformId } from '@/components/ui';
+import { PLATFORMS, PulseSelect, type PlatformId } from '@/components/ui';
 
 // Maps the UI platform key (used by `<PlatformChip>` and the Pulse design
 // vocabulary) to the value stored in `Restaurant.defaultRedirectPlatform`
@@ -58,16 +57,6 @@ interface DefaultRedirectPickerProps {
 
 const AUTO_KEY = 'auto' as const;
 
-// Fintora choice pills: borderless, grey when idle (white on the grey phone
-// cards — the canvas token flips there), black with white text when picked.
-const CHIP_CLASS =
-  'inline-flex min-h-[44px] items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-[14px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 aria-disabled:cursor-wait';
-const CHIP_IDLE = 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED]';
-const CHIP_ON = 'bg-pn-accent text-white';
-// Round slot on the left of each pill (icon / logo).
-const CHIP_ICON =
-  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full';
-
 export default function DefaultRedirectPicker({
   restaurantId,
   enabledPlatforms,
@@ -81,7 +70,6 @@ export default function DefaultRedirectPicker({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [pendingId, setPendingId] = useState<PlatformId | typeof AUTO_KEY | null>(null);
   const savedTimer = useRef<number | null>(null);
 
   // Controlled resync — parent rows change after a save elsewhere on the page
@@ -105,11 +93,10 @@ export default function DefaultRedirectPicker({
     savedTimer.current = window.setTimeout(() => setSaved(false), SAVED_NOTICE_MS);
   };
 
-  const persistDefault = (next: string | null, uiKey: PlatformId | typeof AUTO_KEY | null) => {
+  const persistDefault = (next: string | null) => {
     if (isPending) return;
     const previous = selected;
     setSelected(next); // optimistic
-    setPendingId(uiKey);
     setError(null);
     setSaved(false);
 
@@ -124,7 +111,7 @@ export default function DefaultRedirectPicker({
           const data = await res.json().catch(() => null);
           setError(
             data?.error ||
-              (isTr ? 'Varsayılan kaydedilemedi.' : 'Could not save default.'),
+              (isTr ? 'Seçiminiz kaydedilemedi. Yeniden deneyin.' : 'Could not save your choice. Try again.'),
           );
           setSelected(previous); // revert
           return;
@@ -132,24 +119,10 @@ export default function DefaultRedirectPicker({
         onSaved?.(next);
         flashSaved();
       } catch {
-        setError(isTr ? 'Bağlantı hatası.' : 'Connection error.');
+        setError(isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'No connection. Try again.');
         setSelected(previous);
-      } finally {
-        setPendingId(null);
       }
     });
-  };
-
-  const handleSelect = (uiKey: PlatformId) => {
-    const storageValue = STORAGE_VALUE[uiKey];
-    if (selected === storageValue) return; // no-op
-    persistDefault(storageValue, uiKey);
-  };
-
-  const isAutomatic = selected === null || selected === '';
-  const handleAutomatic = () => {
-    if (isAutomatic) return;
-    persistDefault(null, AUTO_KEY);
   };
 
   // Detect orphan default: the stored value refers to a platform that is no
@@ -164,115 +137,51 @@ export default function DefaultRedirectPicker({
 
   return (
     <>
-      <div
-        role="group"
+      <PulseSelect
         aria-labelledby={labelId}
-        aria-label={labelId ? undefined : isTr ? 'Varsayılan platform' : 'Default platform'}
-        className="flex flex-wrap items-center gap-2"
-      >
-        <button
-          type="button"
-          onClick={handleAutomatic}
-          aria-disabled={isPending || undefined}
-          aria-pressed={isAutomatic}
-          className={`${CHIP_CLASS} ${isAutomatic ? CHIP_ON : CHIP_IDLE}`}
-        >
-          <span
-            aria-hidden="true"
-            className={`${CHIP_ICON} ${isAutomatic ? 'bg-white/20 text-white' : 'bg-white text-pn-accent max-sm:bg-pn-canvas'}`}
-          >
-            <Route size={15} />
-          </span>
-          {isTr ? 'Otomatik' : 'Automatic'}
-          {pendingId === AUTO_KEY && isPending ? (
-            <Loader2 size={12} strokeWidth={2.5} color="#FFFFFF" className="animate-spin" aria-hidden="true" />
-          ) : isAutomatic ? (
-            <Check size={12} strokeWidth={2.5} color="#FFFFFF" aria-hidden="true" />
-          ) : null}
-        </button>
-        {enabledPlatforms.map((uiKey) => {
-          const storageValue = STORAGE_VALUE[uiKey];
-          const isDefault = selected === storageValue;
-          const loading = pendingId === uiKey && isPending;
-          return (
-            <button
-              key={uiKey}
-              type="button"
-              onClick={() => handleSelect(uiKey)}
-              aria-disabled={isPending || undefined}
-              aria-pressed={isDefault}
-              className={`${CHIP_CLASS} ${isDefault ? CHIP_ON : CHIP_IDLE}`}
-            >
-              <span aria-hidden="true" className={`${CHIP_ICON} bg-white`}>
-                <PlatformChip id={uiKey} size={20} />
-              </span>
-              {PLATFORMS[uiKey].label}
-              {loading ? (
-                <Loader2 size={12} strokeWidth={2.5} color="#FFFFFF" className="animate-spin" aria-hidden="true" />
-              ) : isDefault ? (
-                <Check size={12} strokeWidth={2.5} color="#FFFFFF" aria-hidden="true" />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-      <p className="mt-3 text-[13px] leading-[1.55] text-pn-muted">
-        {enabledPlatforms.length === 0
-          ? isTr
-            ? 'Seçim yapabilmek için önce bir yorum platformu bağlayın.'
-            : 'Connect a review platform first to choose one.'
-          : isTr
-            ? 'Otomatik seçimde, bağlı platformlardan sektörünüze en uygun olanı açılır.'
-            : 'Automatic opens the connected platform that fits your sector best.'}
-      </p>
-      {/* Orphan default warning — stored platform is no longer usable
-          (URL removed / toggle off / locked). Surfaced as actionable amber
-          notice so the owner can either re-enable it or pick a new default. */}
-      {isOrphan && (
-        <div
-          role="alert"
-          className="mt-3 flex items-start gap-3 rounded-[18px] bg-pn-warn-soft px-4 py-3 text-pn-warn"
-        >
-          <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <div className="flex-1">
-            <div className="text-[14px] font-medium leading-tight">
-              {isTr
-                ? `Varsayılan "${orphanLabel}" şu an kullanılamıyor`
-                : `Default "${orphanLabel}" is currently unusable`}
-            </div>
-            <div className="mt-1 text-[13px] leading-snug text-pn-warn">
-              {isTr
-                ? 'Linki kaldırılmış ya da kapalı. Yüksek puan veren müşteriler şu an sıradaki bağlı platforma geçiyor. Linki yeniden ekleyin ya da başka bir platform seçin.'
-                : 'Its link was removed or switched off. Customers with a high rating go to the next connected platform for now. Add the link again or pick another platform.'}
-            </div>
-            <button
-              type="button"
-              onClick={() => persistDefault(null, AUTO_KEY)}
-              disabled={isPending}
-              className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-pn-warn transition-colors hover:bg-[#FFFBEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
-            >
-              {isTr ? 'Otomatik seçime dön' : 'Switch to automatic'}
-            </button>
-          </div>
-        </div>
+        ariaLabel={labelId ? undefined : isTr ? 'Önce açılacak yorum sayfası' : 'Review page that opens first'}
+        className="w-full"
+        value={selected || AUTO_KEY}
+        disabled={isPending || (enabledPlatforms.length === 0 && !isOrphan)}
+        onChange={(value) => {
+          const next = value === AUTO_KEY ? null : value;
+          if (next !== (selected || null)) persistDefault(next);
+        }}
+        options={[
+          { value: AUTO_KEY, label: isTr ? 'Otomatik' : 'Automatic' },
+          ...enabledPlatforms.map((id) => ({ value: STORAGE_VALUE[id], label: PLATFORMS[id].label })),
+          ...(isOrphan && selected
+            ? [{ value: selected, label: isTr ? `${orphanLabel} (kullanılamıyor)` : `${orphanLabel} (not available)` }]
+            : []),
+        ]}
+      />
+      {isOrphan ? (
+        // The stored platform cannot be used any more (link removed, switched
+        // off or locked): customers silently go to the next one, so say it.
+        <p role="alert" className="mt-2 text-[13px] leading-[1.5] text-pn-warn">
+          {isTr
+            ? `${orphanLabel} şu an kullanılamıyor; müşteriler sıradaki bağlı platforma geçiyor. Başka bir platform seçin ya da bağlantısını yeniden ekleyin.`
+            : `${orphanLabel} cannot be used right now; customers go to the next connected platform. Pick another one or add its link again.`}
+        </p>
+      ) : (
+        <p className="mt-2 text-[13px] leading-[1.5] text-pn-muted">
+          {enabledPlatforms.length === 0
+            ? isTr
+              ? 'Seçmek için önce bir yorum sayfası bağlayın.'
+              : 'Connect a review page first to choose one.'
+            : isTr
+              ? 'Otomatikte, sektörünüze en uygun bağlı platform açılır.'
+              : 'Automatic opens the connected platform that fits your sector best.'}
+        </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] font-medium text-pn-negative">
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
           {error}
         </p>
       )}
       {/* Always mounted so the change is announced; takes no space while empty. */}
-      <p
-        role="status"
-        aria-live="polite"
-        className="flex items-center gap-1 text-[13px] font-medium text-pn-positive [&:not(:empty)]:mt-2"
-      >
-        {saved && (
-          <>
-            <Check size={13} strokeWidth={2.5} aria-hidden="true" />
-            {isTr ? 'Kaydedildi' : 'Saved'}
-          </>
-        )}
+      <p role="status" aria-live="polite" className="text-[13px] text-pn-positive [&:not(:empty)]:mt-1">
+        {saved ? (isTr ? 'Kaydedildi' : 'Saved') : ''}
       </p>
     </>
   );

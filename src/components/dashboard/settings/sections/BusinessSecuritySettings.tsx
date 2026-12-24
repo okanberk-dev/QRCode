@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Power } from "lucide-react";
-import { AlertBanner, APSwitch } from "@/components/ui";
+import { APSwitch } from "@/components/ui";
 import { SettingsCard } from "../SettingsCard";
 import { UnsavedChangesBar } from "../UnsavedChangesBar";
 import {
@@ -129,46 +128,35 @@ export function BusinessSecuritySettings({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {suspended && <SuspendedByAdminNotice locale={locale} />}
-      {error && (
-        <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-          {error}
-        </AlertBanner>
-      )}
-      {success && (
-        <AlertBanner kind="success" onDismiss={() => setSuccess(null)}>
-          {success}
-        </AlertBanner>
-      )}
 
-      {/* isActive */}
-      <SettingsCard icon={<Power size={18} />} title={t.cardTitle} description={t.cardDesc}>
-        <div className="flex items-center gap-3">
+      <SettingsCard>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="pn-card-title text-pn-ink">{form.isActive ? t.stateActive : t.stateDisabled}</h3>
+            <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{t.cardDesc}</p>
+          </div>
           <APSwitch
             checked={form.isActive}
             onChange={(next) => set("isActive", next)}
             locked={suspended}
             ariaLabel={t.switchAria}
+            className="shrink-0"
           />
-          <span className="text-[13px] font-medium text-pn-ink">
-            {form.isActive ? t.stateActive : t.stateDisabled}
-          </span>
         </div>
-        {/* "Geçici kapalı" is a different control in another tab; point to
+        {/* "Geçici kapalı" is a different control in another section; point to
             it so an owner closing for a holiday does not disable the page. */}
-        <p className="mt-4 border-t border-pn-line pt-3 text-[13px] leading-[1.55] text-pn-muted">
+        <p className="mt-4 text-[14px] leading-[1.5] text-pn-muted">
           {t.closedHint}{" "}
-          {onOpenHours ? (
+          {onOpenHours && (
             <button
               type="button"
               onClick={onOpenHours}
-              className="inline-flex min-h-[44px] items-center font-medium text-pn-ink underline decoration-pn-accent decoration-2 underline-offset-2 hover:decoration-pn-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent rounded sm:min-h-0"
+              className="-my-3 inline-flex min-h-[44px] items-center text-pn-ink underline underline-offset-4"
             >
               {t.closedHintLink}
             </button>
-          ) : (
-            t.closedHintPlain
           )}
         </p>
       </SettingsCard>
@@ -189,29 +177,23 @@ export function BusinessSecuritySettings({
 const COPY = {
   tr: {
     saveFailed: "Kaydedilemedi.",
-    saved: "İşletme durumu güncellendi.",
-    cardTitle: "İşletme durumu",
-    cardDesc:
-      "Devre dışıyken müşteri sayfası \"aktif değil\" uyarısı gösterir ve yorum almaz. İstediğiniz zaman tekrar açabilirsiniz.",
-    switchAria: "İşletme aktif",
-    stateActive: "İşletme aktif",
-    stateDisabled: "İşletme devre dışı",
-    closedHint: "Tatil ya da tadilat için kısa süre kapatacaksanız geçici kapalı ayarını kullanın.",
-    closedHintLink: "Çalışma saatlerine git",
-    closedHintPlain: "Bu ayar Çalışma saatleri sekmesinde.",
+    saved: "Kaydedildi.",
+    cardDesc: "Kapattığınızda müşteri sayfası açılmaz ve puan alınmaz. İstediğiniz zaman yeniden açarsınız.",
+    switchAria: "İşletme açık",
+    stateActive: "İşletme açık",
+    stateDisabled: "İşletme durduruldu",
+    closedHint: "Tatil ya da tadilat için durdurmanız gerekmez.",
+    closedHintLink: "Geçici kapalı ayarına gidin",
   },
   en: {
     saveFailed: "Could not save.",
-    saved: "Business status updated.",
-    cardTitle: "Business status",
-    cardDesc:
-      "While disabled, the customer page shows a \"not active\" notice and stops taking reviews. You can turn it back on any time.",
-    switchAria: "Business active",
-    stateActive: "Business is active",
-    stateDisabled: "Business is disabled",
-    closedHint: "Closing for a holiday or renovation? Use the temporarily closed setting instead.",
-    closedHintLink: "Go to opening hours",
-    closedHintPlain: "It is in the Opening hours tab.",
+    saved: "Saved.",
+    cardDesc: "When off, the customer page does not open and takes no ratings. You can turn it back on any time.",
+    switchAria: "Business is on",
+    stateActive: "Business is on",
+    stateDisabled: "Business is paused",
+    closedHint: "You do not need this for a holiday or renovation.",
+    closedHintLink: "Go to temporarily closed",
   },
 };
 

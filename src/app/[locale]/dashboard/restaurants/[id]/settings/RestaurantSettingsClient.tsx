@@ -3,14 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Link2, MoreHorizontal, QrCode } from "lucide-react";
-import {
-  AlertBanner,
-  Badge,
-  PageHeader,
-  PulseMenu,
-  PulseMenuItem,
-} from "@/components/ui";
+import { AlertBanner, PageHeader } from "@/components/ui";
 import { SettingsLayout, type SettingsTab } from "@/components/dashboard/settings/SettingsLayout";
 import { SettingsSection } from "@/components/dashboard/settings/SettingsSection";
 import { BusinessGeneralSettings } from "@/components/dashboard/settings/sections/BusinessGeneralSettings";
@@ -27,24 +20,9 @@ import {
 } from "@/lib/platform-link-status";
 import SettingsLoading from "./loading";
 
-/**
- * Amber dot rendered next to a tab label when that section has unfilled
- * fields the owner should know about. Reuses the warning palette
- * (#D97706 / #FFFBEB) to stay consistent with `<AlertBanner kind="warn">`.
- * `label` overrides the default "N eksik alan" text for sections whose
- * issue is not a field count (e.g. no review platform connected).
- */
-function IncompleteDot({ count, isTr, label }: { count: number; isTr: boolean; label?: string }) {
-  const text =
-    label ?? (isTr ? `${count} eksik alan` : `${count} field${count > 1 ? 's' : ''} missing`);
-  return (
-    <span
-      role="status"
-      aria-label={text}
-      title={text}
-      className="inline-block h-1.5 w-1.5 rounded-full bg-[#D97706]"
-    />
-  );
+/** Small mark beside a section with something missing; the text is for screen readers. */
+function IncompleteDot({ text }: { text: string }) {
+  return <span role="img" aria-label={text} title={text} className="inline-block h-1.5 w-1.5 rounded-full bg-pn-warn" />;
 }
 
 export interface RestaurantPayload {
@@ -144,15 +122,15 @@ interface RestaurantSettingsClientProps {
    * `GET /integrations/checks` itself (impersonation / team-member path).
    */
   initialPlatformChecks?: Record<string, LatestCheckLite>;
-  /** Server render time — keeps "son kontrol 2 sa önce" SSR-stable. */
-  serverNow?: number;
 }
 
 /**
- * Per-restaurant Business Settings hub. Faz 1 — Genel + Marka.
- * Faz 2-4'te entegrasyonlar, operasyonel, güvenlik, danger zone eklenir;
- * workspace-level (faturalandırma / kullanıcılar / bildirim) `/dashboard/account`
- * rotasında yer alacak.
+ * Settings of one business: general details, platform links, brand, website,
+ * opening hours, status and deletion. Workspace settings (billing, team,
+ * notifications) are under `/dashboard/account`.
+ *
+ * `?section=` opens a section; on phones the page without it is the list of
+ * sections. `?section=integrations` (old name) opens the platform links.
  *
  * URL sync: `?section=general|platforms|brand|…` — `<SettingsLayout>` aktif
  * tab'ı kontrol eder, `replaceState` ile geri buton hijack'i önlenir.
@@ -166,7 +144,6 @@ interface RestaurantSettingsClientProps {
 export default function RestaurantSettingsClient({
   initialRestaurant,
   initialPlatformChecks,
-  serverNow,
 }: RestaurantSettingsClientProps) {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -183,17 +160,6 @@ export default function RestaurantSettingsClient({
   const [loading, setLoading] = useState(initialRestaurant === undefined);
   const skipFirstFetchRef = useRef(initialRestaurant !== undefined);
   const [error, setError] = useState<string | null>(null);
-  // "Linki kopyala" result. Shown as an overlay pill (no layout shift) and
-  // announced through an always-mounted live region.
-  const [copyNotice, setCopyNotice] = useState<{ text: string; ok: boolean } | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
-  useEffect(
-    () => () => {
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    },
-    [],
-  );
-
   const initialSection = useMemo<string>(
     () => resolveSectionId(searchParams.get("section")),
     [searchParams],
@@ -215,8 +181,6 @@ export default function RestaurantSettingsClient({
     initialPlatformChecks ?? null,
   );
   const checksRequestedRef = useRef(initialPlatformChecks !== undefined);
-  const [nowMs, setNowMs] = useState<number>(serverNow ?? 0);
-  useEffect(() => setNowMs(Date.now()), []);
 
   useEffect(() => {
     if (checksRequestedRef.current) return;
@@ -284,30 +248,33 @@ export default function RestaurantSettingsClient({
     };
   }, [restaurant, reviewLinkSummary]);
 
-  const sectionTabs = useMemo<SettingsTab[]>(() => {
-    const isTrLabel = locale === "tr";
-    return SECTION_IDS.map((id) => {
-      const issues = sectionIssues[id];
-      return {
-        id,
-        label: isTrLabel ? SECTION_LABELS[id].tr : SECTION_LABELS[id].en,
-        badge:
-          issues > 0 ? (
-            <IncompleteDot
-              count={issues}
-              isTr={isTrLabel}
-              label={
-                id === "platforms"
-                  ? isTrLabel
-                    ? "Yorum platformu bağlı değil"
-                    : "No review platform connected"
-                  : undefined
-              }
-            />
-          ) : undefined,
-      };
-    });
-  }, [locale, sectionIssues]);
+  const sectionTabs = useMemo<SettingsTab[]>(
+    () =>
+      SECTION_IDS.map((sectionId) => {
+        const issues = sectionIssues[sectionId];
+        const note =
+          issues === 0
+            ? undefined
+            : sectionId === "platforms"
+              ? locale === "tr"
+                ? "Yorum sayfası yok"
+                : "No review page"
+              : sectionId === "operations"
+                ? locale === "tr"
+                  ? "Yazılmadı"
+                  : "Not set"
+                : locale === "tr"
+                  ? `${issues} bilgi eksik`
+                  : `${issues} missing`;
+        return {
+          id: sectionId,
+          label: SECTION_LABELS[sectionId][locale],
+          note,
+          badge: note ? <IncompleteDot text={note} /> : undefined,
+        };
+      }),
+    [locale, sectionIssues],
+  );
 
   useEffect(() => {
     // §40.10 server-hydration — SSR data hazırsa ilk mount'taki fetch'i atla.
@@ -414,16 +381,12 @@ export default function RestaurantSettingsClient({
 
   if (error || !restaurant) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         <AlertBanner kind="danger">
           {error || (locale === "tr" ? "İşletme bulunamadı." : "Business not found.")}
         </AlertBanner>
         <div className="mt-4">
-          <Link
-            href={`/${locale}/dashboard/restaurants`}
-            className="bz-btn-ghost inline-flex items-center gap-1.5"
-          >
-            <ArrowLeft size={14} />
+          <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn">
             {locale === "tr" ? "İşletmelere dön" : "Back to businesses"}
           </Link>
         </div>
@@ -435,112 +398,19 @@ export default function RestaurantSettingsClient({
   const sectionTitle = (sectionId: SectionId) =>
     isTr ? SECTION_LABELS[sectionId].tr : SECTION_LABELS[sectionId].en;
 
-  // Public review surface URL — used by the quick action chips. Falls back
-  // to relative `/r/{slug}` when env app URL is missing or local-host
-  // shaped (operator running `npm run dev` shouldn't surface a misleading
-  // localhost link to copy).
-  const envAppUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
-  const safePublicBase =
-    envAppUrl && !/localhost|127\.0\.0\.1/i.test(envAppUrl) ? envAppUrl : "https://www.buaze.com";
-  const publicReviewUrl = `${safePublicBase}/r/${restaurant.slug}`;
-
-  const handleCopyPublicLink = async () => {
-    try {
-      await navigator.clipboard.writeText(publicReviewUrl);
-      setCopyNotice({ text: isTr ? "Link kopyalandı." : "Link copied.", ok: true });
-    } catch {
-      setCopyNotice({
-        text: isTr
-          ? "Link kopyalanamadı. Tarayıcı izin vermedi."
-          : "Could not copy the link. Your browser blocked it.",
-        ok: false,
-      });
-    }
-    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setCopyNotice(null), 2400);
-  };
-
-  // One primary action (QR oluştur) + a "Diğer" menu for the customer-page
-  // link actions. The status badge sits with the public URL under the title.
   const header = (
-    <div className="relative">
-      <PageHeader
-        trail={[
-          { label: isTr ? "İşletmeler" : "Businesses", href: `/${locale}/dashboard/restaurants` },
-          { label: restaurant.name, href: `/${locale}/dashboard/restaurants/${id}` },
-        ]}
-        crumb={isTr ? "Ayarlar" : "Settings"}
-        // Long names must wrap instead of overflowing at 375px.
-        title={<span className="break-words [overflow-wrap:anywhere]">{restaurant.name}</span>}
-        description={
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="tabular-nums text-[12px] text-pn-muted break-all">
-              /r/{restaurant.slug}
-            </span>
-            {/* Local badge: BusinessStatusBadge only has Turkish labels. */}
-            <Badge kind={restaurant.isActive ? "ok" : "off"} dot>
-              {restaurant.isActive
-                ? isTr
-                  ? "Aktif"
-                  : "Active"
-                : isTr
-                  ? "Devre dışı"
-                  : "Disabled"}
-            </Badge>
-          </span>
-        }
-        actions={
-          <>
-            <Link
-              href={`/${locale}/dashboard/qr?new=1&restaurantId=${restaurant.id}`}
-              className="bz-btn-primary min-h-[44px] sm:min-h-[36px]"
-            >
-              <QrCode size={14} strokeWidth={2.2} aria-hidden="true" />
-              {isTr ? "QR oluştur" : "Create QR"}
-            </Link>
-            <PulseMenu
-              trigger={
-                <button
-                  type="button"
-                  className="bz-btn-ghost min-h-[44px] min-w-[44px] justify-center sm:min-h-[36px] sm:min-w-0"
-                  aria-label={isTr ? "Diğer işlemler" : "More actions"}
-                >
-                  <MoreHorizontal size={14} strokeWidth={2} aria-hidden="true" />
-                  <span className="hidden sm:inline">{isTr ? "Diğer" : "More"}</span>
-                </button>
-              }
-              // Rows meet the 44px touch target on phones.
-              className="min-w-[220px]"
-            >
-              <PulseMenuItem
-                icon={<ExternalLink size={13} />}
-                onSelect={() => window.open(publicReviewUrl, "_blank", "noopener,noreferrer")}
-              >
-                {isTr ? "Müşteri sayfasını gör" : "View customer page"}
-              </PulseMenuItem>
-              <PulseMenuItem icon={<Link2 size={13} />} onSelect={() => void handleCopyPublicLink()}>
-                {isTr ? "Linki kopyala" : "Copy link"}
-              </PulseMenuItem>
-            </PulseMenu>
-          </>
-        }
-      />
-      <span role="status" aria-live="polite" className="sr-only">
-        {copyNotice?.text ?? ""}
-      </span>
-      {copyNotice && (
-        <p
-          aria-hidden="true"
-          className={`pointer-events-none absolute left-0 top-full z-10 mt-1 rounded-full px-3 py-1.5 text-[12px] font-medium sm:left-auto sm:right-0 ${
-            copyNotice.ok
-              ? "bg-pn-accent text-white"
-              : "border border-[#FECACA] bg-pn-negative-soft text-pn-negative"
-          }`}
-        >
-          {copyNotice.text}
-        </p>
-      )}
-    </div>
+    <PageHeader
+      trail={[
+        { label: isTr ? "İşletmeler" : "Businesses", href: `/${locale}/dashboard/restaurants` },
+        { label: restaurant.name, href: `/${locale}/dashboard/restaurants/${id}` },
+      ]}
+      crumb={isTr ? "Ayarlar" : "Settings"}
+      title={isTr ? "İşletme ayarları" : "Business settings"}
+      more={[
+        { id: "page", label: isTr ? "Müşteri sayfasını aç" : "Open the customer page", href: `/r/${restaurant.slug}` },
+        { id: "qr", label: isTr ? "QR kodları" : "QR codes", href: `/${locale}/dashboard/qr?restaurantId=${restaurant.id}` },
+      ]}
+    />
   );
 
   return (
@@ -549,17 +419,13 @@ export default function RestaurantSettingsClient({
       active={active}
       onChange={handleSectionChange}
       header={header}
+      backLabel={isTr ? "İşletme ayarları" : "Business settings"}
       ariaLabel={locale === "tr" ? "İşletme ayarları bölümleri" : "Business settings sections"}
     >
       <SettingsSection
         id="general"
         active={active === "general"}
         title={sectionTitle("general")}
-        description={
-          isTr
-            ? "İşletmenin adı, sayfa adresi ve iletişim bilgileri."
-            : "Your business name, page address and contact details."
-        }
       >
         <BusinessGeneralSettings restaurant={restaurant} locale={locale} onSaved={handleSaved} />
       </SettingsSection>
@@ -568,17 +434,11 @@ export default function RestaurantSettingsClient({
         id="platforms"
         active={active === "platforms"}
         title={sectionTitle("platforms")}
-        description={
-          isTr
-            ? "Bu işletmenin yorum platformu linkleri ve müşteri yönlendirmesi."
-            : "This business's review-platform links and customer routing."
-        }
       >
         <BusinessPlatformLinksSummary
           restaurant={restaurant}
           locale={locale}
           checks={platformChecks}
-          nowMs={nowMs}
         />
       </SettingsSection>
 
@@ -586,11 +446,6 @@ export default function RestaurantSettingsClient({
         id="brand"
         active={active === "brand"}
         title={sectionTitle("brand")}
-        description={
-          isTr
-            ? "Logo, kapak görseli, renkler, yazı tipi ve slogan: müşteri sayfasının görünümü."
-            : "Logo, cover image, colours, font and tagline: how your public page looks."
-        }
       >
         <BusinessBrandSettings
           restaurantId={restaurant.id}
@@ -603,11 +458,6 @@ export default function RestaurantSettingsClient({
         id="website"
         active={active === "website"}
         title={sectionTitle("website")}
-        description={
-          isTr
-            ? "Web sitenize yorum kutusu yerleştirin."
-            : "Embed a review box on your website."
-        }
       >
         <BusinessWebsiteSettings
           restaurantId={restaurant.id}
@@ -622,9 +472,6 @@ export default function RestaurantSettingsClient({
         id="operations"
         active={active === "operations"}
         title={sectionTitle("operations")}
-        description={
-          isTr ? "Çalışma saatleri ve geçici kapalı durumu." : "Opening hours and temporary closure."
-        }
       >
         <BusinessOperationalSettings restaurant={restaurant} locale={locale} onSaved={handleSaved} />
       </SettingsSection>
@@ -635,11 +482,6 @@ export default function RestaurantSettingsClient({
         id="status"
         active={active === "status"}
         title={sectionTitle("status")}
-        description={
-          isTr
-            ? "İşletmeyi geçici olarak devre dışı bırakın ya da kalıcı olarak silin."
-            : "Disable the business for a while, or delete it permanently."
-        }
       >
         <BusinessSecuritySettings
           restaurant={restaurant}

@@ -40,13 +40,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'first-restaurant-setup',
         tr: {
           title: 'İşletmenizi ekleyin',
-          body: "Google'da adıyla arayın; ad, adres ve Google yorum sayfanız oradan gelir. Yeni şubeyi de aynı yerden eklersiniz.",
-          words: 'şube restoran mağaza yeni ekle',
+          body: "Google'da adıyla arayın; ad, adres ve yorum sayfanız oradan gelir.",
+          words: 'şube restoran mağaza yeni ekle google',
         },
         en: {
           title: 'Add your business',
-          body: 'Search for it by name on Google; the name, address and Google review page come from there. New branches are added the same way.',
-          words: 'branch location new add',
+          body: 'Search for it by name on Google; the name, address and review page come from there.',
+          words: 'branch branches location new add google',
         },
       },
       {
@@ -55,12 +55,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'redirect-threshold',
         tr: {
           title: 'Yorum sayfalarını bağlayın',
-          body: 'Google, Yemeksepeti, Tripadvisor… hangilerini kullanıyorsanız ekleyin. Yüksek puan verene hangisinin açılacağını da burada seçersiniz.',
-          words: 'link bağlantı getir trendyol booking airbnb yönlendirme eşik yıldız',
+          body: 'Google, Yemeksepeti, Tripadvisor. Yüksek puanda hangisinin açılacağını da seçersiniz.',
+          words: 'hesap platform link bağlantı getir trendyol booking airbnb yönlendirme eşik yıldız',
         },
         en: {
           title: 'Connect your review pages',
-          body: 'Add the ones you use: Google, Yemeksepeti, Tripadvisor and more. Here you also choose which one opens after a high rating.',
+          body: 'Google, Yemeksepeti, Tripadvisor. You also choose which one opens after a high rating.',
           words: 'link getir trendyol booking airbnb redirect threshold stars',
         },
       },
@@ -70,12 +70,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'qr-placement-guide',
         tr: {
           title: 'QR kodunu oluşturup yerine koyun',
-          body: 'Masa kartı, çıkartma ya da adisyon kabı kartı olarak yazdırın. Her noktaya ayrı etiket verirseniz hangisinin işe yaradığını görürsünüz.',
-          words: 'karekod masa yazdır baskı kart çıkartma pdf indir',
+          body: 'Masa kartı, çıkartma ya da adisyon kabı kartı olarak yazdırın.',
+          words: 'karekod etiket masa yazdır baskı kart çıkartma pdf indir',
         },
         en: {
           title: 'Create the QR code and put it in place',
-          body: 'Print it as a table card, a sticker or a bill-holder card. Give every spot its own label to see which one works.',
+          body: 'Print it as a table card, a sticker or a bill-holder card.',
           words: 'table print card sticker pdf download',
         },
       },
@@ -92,12 +92,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'handle-negative-feedback',
         tr: {
           title: 'Düşük puana yanıt vermek',
-          body: "E-posta bırakan müşteriye Yorumlar'dan yazarsınız. Taslağı isterseniz Pulse AI hazırlar, siz onaylarsınız.",
+          body: "E-posta bırakan müşteriye yazarsınız; isterseniz taslağı Pulse AI hazırlar.",
           words: 'yorum şikayet cevap yanıtla yapay zeka şablon',
         },
         en: {
           title: 'Reply to a low rating',
-          body: 'Write to customers who left an e-mail from Reviews. If you like, Pulse AI drafts the reply and you approve it.',
+          body: 'Write to customers who left an e-mail; Pulse AI can draft the reply for you.',
           words: 'review complaint answer ai template',
         },
       },
@@ -107,13 +107,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'phone-notifications',
         tr: {
           title: 'Yeni yorumdan haberdar olmak',
-          body: '1-3 yıldız gelince e-posta alırsınız. Telefonunuza bildirim de açabilirsiniz; haftalık özet her pazartesi gelir.',
-          words: 'bildirim e-posta mail uyarı telefon rapor haftalık',
+          body: '1-3 yıldızda e-posta gelir, telefon bildirimi de açabilirsiniz.',
+          words: 'bildirim e-posta mail uyarı telefon rapor haftalık özet',
         },
         en: {
           title: 'Hear about new reviews',
-          body: 'You get an e-mail for 1-3 stars. You can also turn on phone notifications; the weekly summary comes every Monday.',
-          words: 'notification email alert phone report weekly',
+          body: 'You get an e-mail for 1-3 stars and can turn on phone notifications.',
+          words: 'notification email alert phone report weekly summary',
         },
       },
       {
@@ -122,12 +122,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'nearby-business-comparison',
         tr: {
           title: "Google'daki durumunuza bakmak",
-          body: 'Puanınız, son yorumlar, profilinizde eksik kalanlar ve yakınınızdaki işletmeler tek sayfada.',
+          body: 'Puanınız, son yorumlar, profilde eksik kalanlar ve yakındaki işletmeler.',
           words: 'google işletme profili puan harita rakip',
         },
         en: {
           title: 'Check how you look on Google',
-          body: 'Your rating, latest reviews, what is missing from your profile and the businesses near you, on one page.',
+          body: 'Your rating, latest reviews, what your profile lacks and nearby businesses.',
           words: 'google business profile rating maps competitor',
         },
       },
@@ -137,12 +137,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'staff-hours-setup',
         tr: {
           title: 'Personelin giriş çıkışını görmek',
-          body: 'Personel kapıdaki kodu telefonuyla okutur. Kim içeride, kim gecikti ve haftalık toplamlar tek sayfada.',
-          words: 'mesai vardiya planı fazla mesai puantaj geç kalma personel çalışma saati nfc',
+          body: 'Personel kapıdaki kodu okutur; kim içeride, kim gecikti görürsünüz.',
+          words: 'mesai haftalık toplam vardiya planı fazla mesai puantaj geç kalma personel çalışma saati nfc',
         },
         en: {
           title: 'See when staff come and go',
-          body: 'Staff scan the code at the door with their phone. Who is inside, who is late and the weekly totals are on one page.',
+          body: 'Staff scan the code at the door; you see who is inside and who is late.',
           words: 'attendance shift hours late staff check in out nfc',
         },
       },
@@ -159,12 +159,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'qr-point-report',
         tr: {
           title: 'Hangi QR puan getiriyor?',
-          body: 'QR sayfasında her etiketin yanında kaç kez okutulduğu ve kaç puan getirdiği yazar.',
-          words: 'masa okutma rapor performans tarama',
+          body: 'Her QR noktasının kaç kez okutulduğu ve kaç puan getirdiği.',
+          words: 'etiket masa okutma rapor performans tarama',
         },
         en: {
           title: 'Which QR brings ratings?',
-          body: 'On the QR page, every label shows how often it was scanned and how many ratings it brought.',
+          body: 'How often every QR was scanned and how many ratings it brought.',
           words: 'table scan report performance',
         },
       },
@@ -174,13 +174,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'weekly-review-ritual',
         tr: {
           title: 'Yoğun saatler, puan değişimi, konular',
-          body: 'Analitik, seçtiğiniz dönemi bir öncekiyle karşılaştırır. Raporu indirip ekibinizle paylaşabilirsiniz.',
-          words: 'analiz grafik istatistik trend dönem',
+          body: 'Seçtiğiniz dönemi öncekiyle karşılaştırın, raporu indirin.',
+          words: 'analitik paylaş analiz grafik istatistik trend dönem',
         },
         en: {
           title: 'Busy hours, rating changes, topics',
-          body: 'Analytics compares the period you pick with the one before. You can download the report and share it with your team.',
-          words: 'chart statistics trend period',
+          body: 'Compare the period you pick with the one before and download the report.',
+          words: 'analytics share chart statistics trend period',
         },
       },
       {
@@ -189,12 +189,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'multi-location-management',
         tr: {
           title: 'Şubeleri karşılaştırmak',
-          body: 'İşletmeler tablosu her şubenin son 30 gününü yan yana koyar; şube raporu yazdırmaya hazırdır.',
-          words: 'franchise zincir çok şubeli rapor tablo',
+          body: 'Her şubenin son 30 günü yan yana; rapor yazdırmaya hazır.',
+          words: 'işletmeler franchise zincir çok şubeli rapor tablo',
         },
         en: {
           title: 'Compare your branches',
-          body: 'The businesses table puts the last 30 days of every branch side by side; the branch report is ready to print.',
+          body: 'The last 30 days of every branch side by side; the report is ready to print.',
           words: 'franchise chain multi location report table',
         },
       },
@@ -211,13 +211,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'loyalty-card-setup',
         tr: {
           title: 'Sadakat kartı açmak',
-          body: 'Damga ya da puan kartı; müşteri uygulama indirmeden QR ile alır, siz kasada damga eklersiniz.',
-          words: 'damga puan ödül nfc kart üye',
+          body: 'Müşteri kartını QR ile alır, siz kasada damga ya da puan eklersiniz.',
+          words: 'uygulama damga puan ödül nfc kart üye',
         },
         en: {
           title: 'Open a loyalty card',
-          body: 'A stamp or points card customers get by QR without installing an app; you add stamps at the counter.',
-          words: 'stamp points reward nfc card member',
+          body: 'Customers get the card by QR; you add stamps or points at the counter.',
+          words: 'app stamp points reward nfc card member',
         },
       },
       {
@@ -226,12 +226,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'menu-from-photo',
         tr: {
           title: 'Dijital menü hazırlamak',
-          body: 'Basılı menünüzün fotoğrafını yükleyin; ürünler ve fiyatlar listeye dökülür, siz kontrol edip yayınlarsınız.',
+          body: 'Basılı menünün fotoğrafını yükleyin, listeyi kontrol edip yayınlayın.',
           words: 'qr menü ürün fiyat fotoğraf kategori',
         },
         en: {
           title: 'Prepare a digital menu',
-          body: 'Upload a photo of your printed menu; items and prices become a list you check and publish.',
+          body: 'Upload a photo of the printed menu, check the list and publish it.',
           words: 'qr menu item price photo category',
         },
       },
@@ -241,12 +241,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'customer-survey-setup',
         tr: {
           title: 'Kısa anket göndermek',
-          body: 'Hazır şablondan başlayın, linki ya da QR kodunu paylaşın; yanıtlar panelde toplanır.',
+          body: 'Hazır şablondan başlayın, linki ya da QR kodunu paylaşın.',
           words: 'soru form memnuniyet tavsiye',
         },
         en: {
           title: 'Send a short survey',
-          body: 'Start from a template and share the link or QR code; answers collect in the panel.',
+          body: 'Start from a template and share the link or QR code.',
           words: 'question form satisfaction recommend',
         },
       },
@@ -256,12 +256,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'audit-center',
         tr: {
           title: 'Şube denetimi yapmak',
-          body: 'Kontrol listesini hazırlayın, linki şubeye gönderin; sonuç puanıyla birlikte size döner.',
+          body: 'Kontrol listesinin linkini şubeye gönderin; sonuç puanıyla döner.',
           words: 'denetim merkezi kontrol listesi hijyen test eğitim checklist',
         },
         en: {
           title: 'Audit a branch',
-          body: 'Prepare a checklist and send the link to the branch; the result comes back with a score.',
+          body: 'Send the checklist link to the branch; the result comes back with a score.',
           words: 'audit center checklist hygiene test training',
         },
       },
@@ -278,7 +278,7 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'invite-team-members',
         tr: {
           title: 'Ekip arkadaşı davet etmek',
-          body: 'Yönetici, personel ya da yalnız görüntüleyen; hangi şubeleri göreceğini de siz seçersiniz.',
+          body: 'Yönetici, personel ya da görüntüleyen; göreceği şubeleri siz seçersiniz.',
           words: 'davet rol yetki personel kullanıcı üye',
         },
         en: {
@@ -293,12 +293,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'plans-trial-upgrade',
         tr: {
           title: 'Paket seçmek ya da değiştirmek',
-          body: 'Hangi modülün hangi pakette olduğuna bakın, toplamı görün, tek ödemeyle açın.',
-          words: 'modül ücret fiyat ödeme deneme abonelik',
+          body: 'Hangi modülün hangi pakette olduğuna ve toplam fiyata bakın.',
+          words: 'aç modül ücret fiyat ödeme deneme abonelik',
         },
         en: {
           title: 'Choose or change your plan',
-          body: 'See which plan has which module, check the total and turn it on with one payment.',
+          body: 'See which plan has which module and what it costs.',
           words: 'module price payment trial subscription',
         },
       },
@@ -308,13 +308,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'invoices-cancelation',
         tr: {
           title: 'Fatura ve ödeme bilgileri',
-          body: 'Geçmiş ödemeler, faturalar ve dönem bitiş tarihi. Kartınızdan kendiliğinden para çekilmez.',
-          words: 'fatura iptal kart yenileme uzat',
+          body: 'Geçmiş ödemeler, faturalar ve dönem bitiş tarihi.',
+          words: 'çekim otomatik fatura iptal kart yenileme uzat',
         },
         en: {
           title: 'Invoices and payments',
-          body: 'Past payments, invoices and the end date of your period. Your card is never charged by itself.',
-          words: 'invoice cancel card renew extend',
+          body: 'Past payments, invoices and the end date of your period.',
+          words: 'charge automatic invoice cancel card renew extend',
         },
       },
       {
@@ -323,12 +323,12 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         article: 'kvkk-consent-data',
         tr: {
           title: 'Müşteri verisi ve KVKK',
-          body: 'Formda hangi onayın alındığı, verinin ne kadar saklandığı ve silme isteği gelince ne yapacağınız.',
+          body: 'Hangi onay alınır, veri ne kadar saklanır, silme isteğinde ne yapılır.',
           words: 'kişisel veri gizlilik onay silme',
         },
         en: {
           title: 'Customer data and privacy law',
-          body: 'Which consent the form collects, how long data is kept and what to do with a deletion request.',
+          body: 'Which consent is collected, how long data is kept, how to delete it.',
           words: 'personal data privacy consent delete gdpr kvkk',
         },
       },

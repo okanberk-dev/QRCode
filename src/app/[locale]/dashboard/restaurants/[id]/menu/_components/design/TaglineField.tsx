@@ -48,7 +48,7 @@ export function TaglineField({
         />
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[12px] tabular-nums ${
+          className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] tabular-nums ${
             raw.length >= MENU_TAGLINE_MAX ? 'text-pn-negative' : 'text-pn-muted'
           }`}
         >

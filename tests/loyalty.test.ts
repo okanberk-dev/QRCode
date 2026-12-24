@@ -22,6 +22,7 @@ import {
   nextTier,
   normalizeMemberCode,
   normalizePhone,
+  nameQueryFor,
   parseLookupQuery,
   phoneLast4,
   readLoyaltyTiers,
@@ -82,6 +83,12 @@ describe('parseLookupQuery', () => {
     assert.deepEqual(parseLookupQuery('Ayşe'), { kind: 'text', text: 'Ayşe' });
     assert.deepEqual(parseLookupQuery('234567'), { kind: 'code', code: '234567' });
     assert.deepEqual(parseLookupQuery(' '), { kind: 'empty' });
+  });
+  it('a six-letter name reads like a code and is then looked up as a name', () => {
+    const query = parseLookupQuery('Zeynep');
+    assert.equal(query.kind, 'code');
+    assert.deepEqual(nameQueryFor(query, ' Zeynep '), { kind: 'text', text: 'Zeynep' });
+    assert.equal(nameQueryFor({ kind: 'text', text: 'Ayşe' }, 'Ayşe'), null);
   });
 });
 

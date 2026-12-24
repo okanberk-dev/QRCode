@@ -1,19 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, FileImage, FileText, Loader2, Printer } from 'lucide-react';
+import { Loader2, Printer } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import { copyToClipboard } from '@/lib/clipboard';
-import { formatQrPercent, formatQrRating, type QrPerformanceDays, type QrPointRow } from '@/lib/qr-performance';
+import { formatQrRating, qrTotalsText, type QrPerformanceDays, type QrPointRow } from '@/lib/qr-performance';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { QrGlyph } from './QrGlyph';
 import type { QrPointItem } from './QrPointsCard';
 import { QR_PLATFORM_LABELS, downloadQrPng, printQrPdf, qrCodeName, qrDownloadErrorMessage } from './qr-shared';
 
 /**
- * One QR code, large enough to scan from the screen, with everything the
- * owner can do with it: print the kit, download, copy the link, see the page
- * customers see. Its numbers for the period picked in the list sit beside it.
+ * One QR code, large enough to scan from the screen. Printing and the two
+ * downloads stay in reach at the bottom; its numbers for the period picked in
+ * the list and the page customers see stand beside it.
  */
 export function QrDetailDialog({
   item,
@@ -73,92 +73,99 @@ export function QrDetailDialog({
       });
   const platform = item.platform ? QR_PLATFORM_LABELS[item.platform] ?? item.platform : null;
   const lines: Array<[string, string]> = [
-    [tr ? 'Okutma' : 'Scans', String(stats?.scans ?? 0)],
-    [tr ? 'Puan' : 'Ratings', String(stats?.ratings ?? 0)],
-    [tr ? 'Puan verme oranı' : 'Rating rate', formatQrPercent(stats?.conversion ?? null, locale)],
     [tr ? 'Ortalama puan' : 'Average rating', formatQrRating(stats?.avgRating ?? null, locale)],
     [tr ? 'Açılan yorum sayfası' : 'Review pages opened', String(stats?.redirects ?? 0)],
     [tr ? '1-3 yıldız' : '1-3 stars', String(stats?.lowRatings ?? 0)],
   ];
+  const used = !!stats && (stats.scans > 0 || stats.ratings > 0);
 
   return (
-    <Modal title={name} onClose={onClose} size={760}>
-      <div className="grid gap-6 md:grid-cols-[264px_minmax(0,1fr)]">
+    <Modal
+      title={name}
+      onClose={onClose}
+      size={720}
+      footer={
+        <div className="flex w-full gap-2 sm:justify-end">
+          <button type="button" onClick={() => void run('png')} disabled={busy !== null} aria-busy={busy === 'png' || undefined} aria-label={tr ? 'PNG indir' : 'Download PNG'} className="bz-btn">
+            {busy === 'png' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+            PNG
+          </button>
+          <button type="button" onClick={() => void run('pdf')} disabled={busy !== null} aria-busy={busy === 'pdf' || undefined} aria-label={tr ? 'PDF indir' : 'Download PDF'} className="bz-btn">
+            {busy === 'pdf' && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+            PDF
+          </button>
+          <button type="button" onClick={onPrint} className="bz-btn-primary max-sm:flex-1">
+            <Printer size={16} aria-hidden="true" />
+            {tr ? 'Yazdır' : 'Print'}
+          </button>
+        </div>
+      }
+    >
+      <div className="grid gap-x-8 gap-y-6 md:grid-cols-[248px_minmax(0,1fr)]">
         <div>
-          <div className="mx-auto max-w-[264px] rounded-[24px] bg-pn-canvas p-4 max-sm:bg-pn-canvas">
-            <QrGlyph
-              url={item.qrUrl}
-              dark={item.darkColor}
-              light={item.lightColor}
-              label={tr ? `${name} QR kodu` : `${name} QR code`}
-              className="w-full rounded-[14px]"
-            />
-          </div>
+          <QrGlyph
+            url={item.qrUrl}
+            dark={item.darkColor}
+            light={item.lightColor}
+            label={tr ? `${name} QR kodu` : `${name} QR code`}
+            className="mx-auto w-full max-w-[220px] rounded-[16px] ring-1 ring-pn-line md:max-w-none"
+          />
           <p className="mt-3 text-center text-[13px] leading-[1.5] text-pn-muted">
             {tr ? 'Telefonunuzla ekrandan okutup deneyebilirsiniz.' : 'Scan it from the screen with your phone to try it.'}
-            {createdText && <span className="block">{tr ? `Oluşturuldu: ${createdText}` : `Created: ${createdText}`}</span>}
           </p>
         </div>
 
         <div className="min-w-0">
-          <p className="text-[14px] leading-[1.55] text-pn-muted">
-            {platform
-              ? tr
-                ? `Yüksek puanda ${platform} yorum sayfasını önerir.`
-                : `After a high rating it suggests the ${platform} review page.`
-              : tr
-                ? 'Yüksek puanda işletmenin varsayılan yorum sayfasını önerir.'
-                : "After a high rating it suggests the business's default review page."}
-          </p>
-
-          <h3 className="mt-5 text-[13px] font-normal text-pn-muted">{tr ? `Son ${days} gün` : `Last ${days} days`}</h3>
-          <dl className="mt-1.5 grid grid-cols-2 gap-x-6">
-            {lines.map(([label, value], i) => (
-              <div key={label} className={`flex items-baseline justify-between gap-3 py-2 text-[14px] ${i > 1 ? 'border-t border-pn-line' : ''}`}>
-                <dt className="min-w-0 text-pn-muted">{label}</dt>
-                <dd className="shrink-0 font-medium text-pn-ink">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-5 flex items-center gap-2 rounded-[16px] bg-pn-canvas py-1.5 pl-4 pr-1.5 max-sm:bg-pn-canvas">
-            <span className="min-w-0 flex-1 truncate text-[13px] text-pn-muted" title={item.qrUrl}>
-              {item.qrUrl.replace(/^https?:\/\/(www\.)?/, '')}
-            </span>
-            <button type="button" onClick={() => void copy()} className="bz-btn bz-btn-sm !bg-white max-sm:min-h-[44px]">
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              <span aria-live="polite">{copied ? (tr ? 'Kopyalandı' : 'Copied') : tr ? 'Kopyala' : 'Copy'}</span>
-            </button>
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" onClick={onPrint} className="bz-btn-primary max-sm:w-full">
-              <Printer size={16} aria-hidden="true" />
-              {tr ? 'Masa kartı ve çıkartma' : 'Table cards and stickers'}
-            </button>
-            <button type="button" onClick={() => void run('png')} disabled={busy !== null} className="bz-btn max-sm:flex-1">
-              {busy === 'png' ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <FileImage size={15} aria-hidden="true" />}
-              PNG
-            </button>
-            <button type="button" onClick={() => void run('pdf')} disabled={busy !== null} className="bz-btn max-sm:flex-1">
-              {busy === 'pdf' ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <FileText size={15} aria-hidden="true" />}
-              PDF
-            </button>
-            <a href={item.qrUrl} target="_blank" rel="noopener noreferrer" className="bz-btn max-sm:w-full">
-              {tr ? 'Müşteri sayfasını aç' : 'Open the customer page'}
-              <ExternalLink size={14} aria-hidden="true" />
-              <span className="sr-only">{tr ? '(yeni sekmede)' : '(new tab)'}</span>
-            </a>
-          </div>
           {error && (
-            <p role="alert" className="mt-3 text-[14px] text-pn-negative">
+            <p role="alert" className="mb-4 text-[14px] text-pn-negative">
               {error}
             </p>
+          )}
+          <h3 className="text-[15px] font-medium text-pn-ink">{tr ? `Son ${days} gün` : `Last ${days} days`}</h3>
+          <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
+            {used && stats ? qrTotalsText(stats, locale) : tr ? 'Bu dönemde okutma yok.' : 'No scans in this period.'}
+          </p>
+          {used && (
+            <dl className="mt-2">
+              {lines.map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-3 border-t border-pn-line py-2.5 text-[14px] first:border-t-0">
+                  <dt className="min-w-0 text-pn-muted">{label}</dt>
+                  <dd className="shrink-0 font-medium text-pn-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <h3 className="mt-6 text-[15px] font-medium text-pn-ink">{tr ? 'Müşterinin gördüğü sayfa' : 'The page customers see'}</h3>
+          <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
+            {tr
+              ? `Yüksek puanda ${platform ?? 'işletmenin varsayılan'} yorum sayfasını önerir.`
+              : platform
+                ? `After a high rating it suggests the ${platform} review page.`
+                : "After a high rating it suggests the business's default review page."}
+          </p>
+          <p className="mt-2 truncate text-[14px] text-pn-ink" title={item.qrUrl}>
+            {item.qrUrl.replace(/^https?:\/\/(www\.)?/, '')}
+          </p>
+          <div className="-mx-2 flex flex-wrap items-center">
+            <button type="button" onClick={() => void copy()} className={TEXT_LINK}>
+              <span aria-live="polite">{copied ? (tr ? 'Bağlantı kopyalandı' : 'Link copied') : tr ? 'Bağlantıyı kopyala' : 'Copy link'}</span>
+            </button>
+            <a href={item.qrUrl} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+              {tr ? 'Sayfayı aç' : 'Open the page'}
+              <span className="sr-only">{tr ? ' (yeni sekmede)' : ' (new tab)'}</span>
+            </a>
+          </div>
+          {createdText && (
+            <p className="mt-2 text-[13px] text-pn-muted">{tr ? `Oluşturuldu: ${createdText}` : `Created: ${createdText}`}</p>
           )}
         </div>
       </div>
     </Modal>
   );
 }
+
+const TEXT_LINK =
+  'inline-flex min-h-[44px] items-center rounded-full px-2 text-[14px] font-medium text-pn-ink underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-pn-accent';
 
 export default QrDetailDialog;

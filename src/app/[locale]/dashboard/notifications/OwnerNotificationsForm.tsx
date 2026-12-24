@@ -146,10 +146,10 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
   }> = [
     {
       key: 'lowRatingEmail',
-      label: { tr: 'Düşük puan uyarısı', en: 'Low-rating alert' },
+      label: { tr: 'Düşük puan uyarısı', en: 'Low rating alert' },
       desc: {
-        tr: '1-3 yıldızlı bir yorum geldiğinde size ve bildirim e-posta adresinize anında uyarı gönderilir. İtibar yönetimi için kritik.',
-        en: 'Sends an instant email to you and your notification address whenever a 1-3 star review arrives. Critical for reputation work.',
+        tr: '1–3 yıldızlı puan gelince hemen gönderilir.',
+        en: 'Sent as soon as a 1–3 star rating arrives.',
       },
     },
     {
@@ -157,126 +157,93 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
       label: { tr: 'Haftalık rapor', en: 'Weekly report' },
       desc: {
         // Cron `0 9 * * 1` UTC → Monday ~12:00 Istanbul, not "morning".
-        tr: 'Her pazartesi öğle saatlerinde (Türkiye saati) haftalık puan trendi, en çok tıklanan platform ve öne çıkan yorumlarla özet e-posta.',
-        en: 'Every Monday around noon (Istanbul time): an email with your weekly rating trend, top platform and standout reviews.',
+        tr: 'Pazartesi öğlen: haftanın puanları ve öne çıkan yorumlar.',
+        en: 'Monday around noon: the week’s ratings and standout reviews.',
       },
     },
     {
-      // Wave A5 — trial reminder opt-out. ON = receive (D-3 + D-1 reminders);
-      // OFF = silence the trial-ending mails entirely. The toggle persists
-      // beyond the trial period — once the owner upgrades the cron query
-      // skips them anyway (`plan: 'trial'` filter), so the value just sits
-      // dormant.
+      // ON = receive (D-3 + D-1 reminders); OFF = silence the trial mails.
       key: 'receiveTrialReminders',
-      label: { tr: 'Deneme süresi hatırlatmaları', en: 'Trial reminders' },
+      label: { tr: 'Deneme süresi hatırlatması', en: 'Trial reminder' },
       desc: {
-        tr: 'Deneme bitimine 3 gün ve 1 gün kala bilgilendirme e-postası. Kapatırsanız hiçbir hatırlatma gönderilmez.',
-        en: 'Heads-up email at 3 days and 1 day before your trial ends. Switch off to silence both reminders.',
+        tr: 'Denemenin bitmesine 3 gün ve 1 gün kala.',
+        en: '3 days and 1 day before the trial ends.',
       },
     },
   ];
 
-  // Device notifications (CLAUDE.md §66) do not depend on the e-mail
-  // preferences, so the card shows while those are still loading.
-  const pushCard = <PanelPushCard locale={isTr ? 'tr' : 'en'} />;
-
-  if (loading) {
-    return (
-      <div className="space-y-4">
-      {pushCard}
-      <div className="bz-card divide-y divide-pn-line p-0" aria-busy="true">
-        {rows.map((row) => (
-          <div key={row.key} className="flex items-center justify-between gap-4 p-4 sm:p-5">
-            <div className="min-w-0 flex-1 space-y-2">
-              <SkBox className="h-4 w-40" />
-              <SkBox className="h-3 w-full max-w-[420px]" />
-            </div>
-            <SkBox className="h-6 w-11 shrink-0 rounded-full" />
-          </div>
-        ))}
-      </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-4">
-      {pushCard}
-      {loadFailed && (
-        <AlertBanner kind="danger">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {isTr
-              ? 'Bildirim tercihleri yüklenemedi; kayıtlı ayarların üzerine yazılmaması için değişiklik kapalı.'
-              : "Couldn't load your notification preferences; changes are disabled so your saved settings aren't overwritten."}
-            <button
-              type="button"
-              onClick={() => {
-                setLoading(true);
-                setReloadTick((n) => n + 1);
-              }}
-              className="font-medium underline underline-offset-2"
-            >
-              {isTr ? 'Tekrar dene' : 'Retry'}
-            </button>
-          </span>
-        </AlertBanner>
-      )}
+    <>
+      {/* Device notifications (CLAUDE.md §66) do not depend on the e-mail
+          preferences, so the card shows while those are still loading. */}
+      <PanelPushCard locale={isTr ? 'tr' : 'en'} />
 
-      {notice && (
-        <AlertBanner
-          kind={notice.kind === 'success' ? 'success' : 'danger'}
-          onDismiss={() => setNotice(null)}
-        >
+      {notice?.kind === 'danger' && (
+        <AlertBanner kind="danger" onDismiss={() => setNotice(null)}>
           {notice.text}
         </AlertBanner>
       )}
 
-      {/* One card, one row per email. The switch is the state — the old
-          "Aktif / Pasif" pill next to each label repeated it. */}
-      <div className="bz-card divide-y divide-pn-line p-0">
-        {rows.map((row) => {
-          // Unknown state after a failed load — render neutral, not "on".
-          const on = !loadFailed && Boolean(prefs[row.key]);
-          const isPending = pendingKey === row.key;
-          const label = row.label[isTr ? 'tr' : 'en'];
-          return (
-            <div
-              key={row.key}
-              className="flex items-start justify-between gap-4 p-4 sm:items-center sm:p-5"
+      <section className="bz-card p-5 sm:p-6" aria-labelledby="mail-prefs-title" aria-busy={loading || undefined}>
+        <h3 id="mail-prefs-title" className="pn-card-title text-pn-ink">
+          {isTr ? 'E-postalar' : 'Emails'}
+        </h3>
+        {loadFailed ? (
+          <div className="mt-3">
+            <p className="text-[14px] leading-[1.5] text-pn-muted">
+              {isTr ? 'Tercihleriniz yüklenemedi.' : 'Your preferences could not be loaded.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoading(true);
+                setLoadFailed(false);
+                setReloadTick((n) => n + 1);
+              }}
+              className="bz-btn mt-4"
             >
-              <div className="min-w-0">
-                <p className="text-[14px] font-medium text-pn-ink">{label}</p>
-                <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted">
-                  {row.desc[isTr ? 'tr' : 'en']}
-                </p>
-              </div>
-              <APSwitch
-                checked={on}
-                onChange={() => toggle(row.key)}
-                loading={isPending}
-                disabled={loadFailed || Boolean(pendingKey && !isPending)}
-                ariaLabel={label}
-                className="shrink-0"
-              />
-            </div>
-          );
-        })}
-      </div>
+              {isTr ? 'Yeniden dene' : 'Try again'}
+            </button>
+          </div>
+        ) : (
+          <ul className="pn-list -mb-3 mt-2">
+            {rows.map((row) => {
+              const label = row.label[isTr ? 'tr' : 'en'];
+              return (
+                <li key={row.key} className="flex items-center justify-between gap-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-medium leading-[1.35] text-pn-ink">{label}</p>
+                    <p className="mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{row.desc[isTr ? 'tr' : 'en']}</p>
+                  </div>
+                  {loading ? (
+                    <SkBox className="h-7 w-12 shrink-0 rounded-full" />
+                  ) : (
+                    <APSwitch
+                      checked={Boolean(prefs[row.key])}
+                      onChange={() => toggle(row.key)}
+                      loading={pendingKey === row.key}
+                      disabled={Boolean(pendingKey && pendingKey !== row.key)}
+                      ariaLabel={label}
+                      className="shrink-0"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p role="status" className="sr-only">
+          {notice?.kind === 'success' ? notice.text : ''}
+        </p>
+      </section>
 
-      <p className="text-[12px] leading-[1.55] text-pn-muted">
-        {isTr
-          ? 'Bildirim e-posta adresini değiştirmek için '
-          : 'To change the recipient email, open '}
-        <Link
-          href={`/${locale}/dashboard/restaurants`}
-          className="font-medium text-pn-ink underline underline-offset-2"
-        >
-          {isTr ? 'İşletmeler' : 'Locations'}
+      <p className="px-1 pt-1 text-[13px] leading-[1.5] text-pn-muted">
+        {isTr ? 'Uyarı her işletmenin kendi bildirim adresine de gider: ' : 'Alerts also go to each business’s own address: '}
+        <Link href={`/${locale}/dashboard/restaurants`} className="text-pn-ink underline underline-offset-4">
+          {isTr ? 'İşletme ayarlarını açın' : 'open the business settings'}
         </Link>
-        {isTr
-          ? ' sayfasından ilgili işletmenin ayarlarını açın ve Genel bilgiler sekmesine gidin.'
-          : ', pick the business and go to General details in its settings.'}
+        {'.'}
       </p>
-    </div>
+    </>
   );
 }

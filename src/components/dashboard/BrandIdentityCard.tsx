@@ -1,17 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Check,
-  Image as ImageIcon,
-  Loader2,
-  RotateCcw,
-  Upload,
-  X,
-} from 'lucide-react';
-import { AlertBanner, ColorPicker, Eyebrow, PulseSelect } from '@/components/ui';
+import { ColorPicker, Field, PulseSelect } from '@/components/ui';
+import { SettingsCard } from '@/components/dashboard/settings/SettingsCard';
+import { UnsavedChangesBar } from '@/components/dashboard/settings/UnsavedChangesBar';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import { contrast } from '@/lib/menu-palette';
 import { compressImage } from '@/lib/client-image';
 import { initialOf } from '@/lib/initial';
 
@@ -54,14 +48,16 @@ const FONT_FAMILY_MAP: Record<string, string> = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
 };
 
+/** Codes like `save_failed` never reach the owner. */
+function readable(raw: string, fallback: string): string {
+  return !raw || /^[a-z0-9_]+$/i.test(raw) ? fallback : raw;
+}
+
 /**
- * Owner panel "Marka kimliği" card — full edit surface for brand identity.
- * Mirrors `.design-pulse-2026/...OwnerSettings` reference: logo upload (left)
- * + color picker + accent font (right) + slogan + live preview + actions.
- *
- * Logos go through `compressImage` → POST `/api/restaurants/[id]/menu/upload`
- * (kind=logo|favicon) for client + server-side optimization (sharp + WebP).
- * Save persists to `BrandSettings` via PUT `/api/settings/brand`.
+ * Logo, tab icon, slogan, colours and font of the business, with a small
+ * preview. Images go through `compressImage` → POST
+ * `/api/restaurants/[id]/menu/upload`; everything is saved together with the
+ * save bar (PUT `/api/settings/brand`).
  */
 export default function BrandIdentityCard({
   restaurantId,
@@ -119,7 +115,7 @@ export default function BrandIdentityCard({
 
   const handleUpload = async (kind: 'logo' | 'favicon', file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError(isTr ? 'Sadece görsel dosyası yükleyebilirsiniz.' : 'Only image files are allowed.');
+      setError(isTr ? 'Yalnız görsel dosyası yükleyebilirsiniz.' : 'Only image files are allowed.');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -148,7 +144,7 @@ export default function BrandIdentityCard({
         kind === 'logo' ? { ...prev, logoUrl: data.url } : { ...prev, faviconUrl: data.url },
       );
     } catch (e) {
-      setError((e as Error).message || (isTr ? 'Yükleme başarısız.' : 'Upload failed.'));
+      setError(readable((e as Error).message, isTr ? 'Görsel yüklenemedi. Yeniden deneyin.' : 'The image could not be uploaded. Try again.'));
     } finally {
       if (kind === 'logo') setUploadingLogo(false);
       else setUploadingFavicon(false);
@@ -191,9 +187,9 @@ export default function BrandIdentityCard({
       };
       setForm(saved);
       setInitial(saved);
-      setSuccess(isTr ? 'Marka kimliği güncellendi.' : 'Brand identity updated.');
+      setSuccess(isTr ? 'Kaydedildi.' : 'Saved.');
     } catch (e) {
-      setError((e as Error).message || (isTr ? 'Kaydetme başarısız.' : 'Save failed.'));
+      setError(readable((e as Error).message, isTr ? 'Kaydedilemedi. Yeniden deneyin.' : 'Could not save. Try again.'));
     } finally {
       setSaving(false);
     }
@@ -206,371 +202,211 @@ export default function BrandIdentityCard({
   };
 
   const handleRestoreDefaults = () => {
-    setForm({ ...DEFAULT_FORM, logoUrl: form.logoUrl, faviconUrl: form.faviconUrl });
+    setForm({ ...DEFAULT_FORM, logoUrl: form.logoUrl, faviconUrl: form.faviconUrl, slogan: form.slogan });
     setError(null);
     setSuccess(null);
   };
 
-  const removeLogo = () => setForm((prev) => ({ ...prev, logoUrl: null }));
-  const removeFavicon = () => setForm((prev) => ({ ...prev, faviconUrl: null }));
-
-  const initial1 = initialOf(restaurantName, 'B');
+  // Main colour on the accent, unless the two are too close to read.
+  const inkOn = (ground: string) =>
+    contrast(form.primaryColor, ground) >= 3 ? form.primaryColor : contrast('#FFFFFF', ground) >= 4.5 ? '#FFFFFF' : '#111110';
+  const previewInk = inkOn(form.accentColor || DEFAULT_FORM.accentColor);
   const previewFontFamily = FONT_FAMILY_MAP[form.accentFont] || FONT_FAMILY_MAP['Space Grotesk'];
 
   if (loading) {
-    // Shape-matching skeleton: title + logo/favicon row + colour rows.
+    // Same size as the first card: title, two images, slogan.
     return (
-      <section id="brand" className="bz-card p-6 sm:p-7 scroll-mt-20" aria-busy="true">
-        <SkBox className="h-5 w-32" />
-        <SkBox className="mt-2 h-3 w-72 max-w-full" />
-        <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-2">
-              <SkBox className="h-3 w-20" />
-              <SkBox className="h-14 w-full" />
+      <div className="bz-card p-5 sm:p-6" aria-busy="true">
+        <SkBox className="h-6 w-24" />
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-center gap-4">
+              <SkBox className="h-16 w-16 rounded-[16px]" />
+              <SkBox className="h-11 w-28 rounded-full" />
             </div>
           ))}
         </div>
-      </section>
+        <SkBox className="mt-6 h-11 w-full rounded-full" />
+      </div>
     );
   }
 
+  const images = [
+    {
+      kind: 'logo' as const,
+      label: 'Logo',
+      hint: isTr ? 'PNG, JPG ya da SVG, en fazla 5 MB.' : 'PNG, JPG or SVG, at most 5 MB.',
+      url: form.logoUrl,
+      busy: uploadingLogo,
+      input: logoInputRef,
+      remove: () => setForm((prev) => ({ ...prev, logoUrl: null })),
+    },
+    {
+      kind: 'favicon' as const,
+      label: isTr ? 'Sekme simgesi' : 'Tab icon',
+      hint: isTr ? 'Tarayıcı sekmesinde görünür, kare olsun.' : 'Shown in the browser tab, use a square image.',
+      url: form.faviconUrl,
+      busy: uploadingFavicon,
+      input: faviconInputRef,
+      remove: () => setForm((prev) => ({ ...prev, faviconUrl: null })),
+    },
+  ];
+  const colours = [
+    { key: 'primaryColor' as const, label: isTr ? 'Ana renk' : 'Main colour' },
+    { key: 'accentColor' as const, label: isTr ? 'Vurgu rengi' : 'Accent colour' },
+    { key: 'secondaryColor' as const, label: isTr ? 'İkinci renk (isteğe bağlı)' : 'Second colour (optional)' },
+  ];
+
   return (
-    <section id="brand" className="bz-card p-6 sm:p-7 scroll-mt-20">
-      <div className="bz-h-tight" style={{ fontSize: 18 }}>
-        {isTr ? 'Marka kimliği' : 'Brand identity'}
-      </div>
-      <p className="mt-1 text-[13px] text-pn-muted leading-[1.55]">
-        {isTr
-          ? 'QR kartlarında, menüde ve müşteri ekranlarında görünen tasarım.'
-          : 'Design that appears on QR cards, menu, and customer screens.'}
-      </p>
-
-      {error && (
-        <div className="mt-4">
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-            {error}
-          </AlertBanner>
-        </div>
-      )}
-      {success && (
-        <div className="mt-4">
-          <AlertBanner kind="success" onDismiss={() => setSuccess(null)}>
-            {success}
-          </AlertBanner>
-        </div>
-      )}
-
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-        {/* ─── Logo ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'LOGO' : 'LOGO'}</Eyebrow>
-          <div className="mt-2 flex items-center gap-4">
-            <div
-              className="relative flex shrink-0 items-center justify-center overflow-hidden"
-              style={{
-                width: 96,
-                height: 96,
-                borderRadius: 16,
-                background: '#F6F6F6',
-                border: form.logoUrl ? '1px solid #EBEBEB' : '1px dashed #D4D4D4',
-              }}
-            >
-              {uploadingLogo ? (
-                <Loader2 size={20} className="animate-spin text-pn-muted" />
-              ) : form.logoUrl ? (
-                 
-                <img
-                  src={form.logoUrl}
-                  alt="logo"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <ImageIcon size={22} className="text-pn-muted" strokeWidth={2} />
-              )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => logoInputRef.current?.click()}
-                disabled={uploadingLogo}
-                className="bz-btn-ghost"
-              >
-                <Upload size={14} strokeWidth={2} />
-                {form.logoUrl
-                  ? isTr ? 'Logoyu değiştir' : 'Replace logo'
-                  : isTr ? 'Logo yükle' : 'Upload logo'}
-              </button>
-              {form.logoUrl && (
+    <>
+      <SettingsCard title={isTr ? 'Logo ve slogan' : 'Logo and slogan'}>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          {images.map((image) => (
+            <div key={image.kind} className="min-w-0">
+              <h4 className="text-[14px] font-medium text-pn-ink">{image.label}</h4>
+              <p className="mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{image.hint}</p>
+              <div className="mt-3 flex items-center gap-4">
+                {image.url && (
+                  <img
+                    src={image.url}
+                    alt={image.label}
+                    className={`h-16 w-16 shrink-0 rounded-[16px] object-contain ring-1 ring-pn-line ${image.busy ? 'opacity-50' : ''}`}
+                  />
+                )}
                 <button
                   type="button"
-                  onClick={removeLogo}
-                  className="bz-btn-danger bz-btn-sm self-start"
+                  onClick={() => image.input.current?.click()}
+                  disabled={image.busy}
+                  aria-busy={image.busy || undefined}
+                  aria-label={
+                    image.url
+                      ? isTr ? `${image.label}: değiştir` : `${image.label}: change`
+                      : isTr ? `${image.label}: yükle` : `${image.label}: upload`
+                  }
+                  className="bz-btn"
                 >
-                  <X size={12} strokeWidth={2} />
-                  {isTr ? 'Logoyu kaldır' : 'Remove logo'}
+                  {image.busy ? (isTr ? 'Yükleniyor' : 'Uploading') : image.url ? (isTr ? 'Değiştir' : 'Change') : isTr ? 'Yükle' : 'Upload'}
                 </button>
-              )}
-              <p className="text-[12px] text-pn-muted leading-[1.55]">
-                {isTr ? 'PNG / JPG / SVG, en fazla 5 MB' : 'PNG / JPG / SVG, max 5 MB'}
-              </p>
+                {image.url && (
+                  <button
+                    type="button"
+                    onClick={image.remove}
+                    aria-label={isTr ? `${image.label}: kaldır` : `${image.label}: remove`}
+                    className="inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
+                  >
+                    {isTr ? 'Kaldır' : 'Remove'}
+                  </button>
+                )}
+              </div>
+              <input
+                ref={image.input}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleUpload(image.kind, f);
+                  e.target.value = '';
+                }}
+              />
             </div>
+          ))}
+          <Field
+            className="sm:col-span-2"
+            label={isTr ? 'Slogan (isteğe bağlı)' : 'Slogan (optional)'}
+            hint={
+              isTr
+                ? `Kısa bir cümle, ${SLOGAN_MAX - form.slogan.length} karakter kaldı.`
+                : `One short sentence, ${SLOGAN_MAX - form.slogan.length} characters left.`
+            }
+          >
             <input
-              ref={logoInputRef}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleUpload('logo', f);
-                e.target.value = '';
-              }}
+              type="text"
+              value={form.slogan}
+              onChange={(e) => setForm((p) => ({ ...p, slogan: e.target.value.slice(0, SLOGAN_MAX) }))}
+              maxLength={SLOGAN_MAX}
+              className="bz-input w-full"
             />
-          </div>
+          </Field>
         </div>
+      </SettingsCard>
 
-        {/* ─── Favicon ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'FAVICON' : 'FAVICON'}</Eyebrow>
-          <div className="mt-2 flex items-center gap-4">
-            <div
-              className="relative flex shrink-0 items-center justify-center overflow-hidden"
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 10,
-                background: '#F6F6F6',
-                border: form.faviconUrl ? '1px solid #EBEBEB' : '1px dashed #D4D4D4',
-              }}
-            >
-              {uploadingFavicon ? (
-                <Loader2 size={14} className="animate-spin text-pn-muted" />
-              ) : form.faviconUrl ? (
-                 
-                <img
-                  src={form.faviconUrl}
-                  alt="favicon"
-                  className="h-full w-full object-contain"
+      <SettingsCard title={isTr ? 'Renkler ve yazı tipi' : 'Colours and font'}>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_240px]">
+          <div className="min-w-0 space-y-5">
+            {colours.map((colour) => (
+              <div key={colour.key}>
+                <h4 className="mb-2 text-[14px] font-medium text-pn-ink">{colour.label}</h4>
+                <ColorPicker
+                  value={form[colour.key] || ''}
+                  onChange={(hex) => setForm((p) => ({ ...p, [colour.key]: hex }))}
+                  ariaLabel={colour.label}
                 />
-              ) : (
-                <ImageIcon size={16} className="text-pn-muted" strokeWidth={2} />
-              )}
+              </div>
+            ))}
+            <div>
+              <h4 className="mb-2 text-[14px] font-medium text-pn-ink">{isTr ? 'Yazı tipi' : 'Font'}</h4>
+              <PulseSelect
+                value={form.accentFont}
+                onChange={(value) => setForm((p) => ({ ...p, accentFont: value }))}
+                options={FONT_OPTIONS.map((font) => ({
+                  value: font,
+                  label: font === 'system' ? (isTr ? 'Cihazın yazı tipi' : 'Device font') : font,
+                }))}
+                ariaLabel={isTr ? 'Yazı tipi' : 'Font'}
+                className="w-full sm:w-[280px]"
+              />
             </div>
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => faviconInputRef.current?.click()}
-                disabled={uploadingFavicon}
-                className="bz-btn-ghost"
-              >
-                <Upload size={14} strokeWidth={2} />
-                {form.faviconUrl
-                  ? isTr ? 'Faviconu değiştir' : 'Replace favicon'
-                  : isTr ? 'Favicon yükle' : 'Upload favicon'}
-              </button>
-              {form.faviconUrl && (
-                <button
-                  type="button"
-                  onClick={removeFavicon}
-                  className="bz-btn-danger bz-btn-sm self-start"
-                >
-                  <X size={12} strokeWidth={2} />
-                  {isTr ? 'Faviconu kaldır' : 'Remove favicon'}
-                </button>
-              )}
-              <p className="text-[12px] text-pn-muted leading-[1.55]">
-                {isTr ? 'Tarayıcı sekmesinde görünür, 256×256' : 'Browser tab icon, 256×256'}
-              </p>
-            </div>
-            <input
-              ref={faviconInputRef}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleUpload('favicon', f);
-                e.target.value = '';
-              }}
-            />
           </div>
-        </div>
 
-        {/* ─── Primary color ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'ANA RENK' : 'PRIMARY COLOR'}</Eyebrow>
-          <div className="mt-2">
-            <ColorPicker
-              value={form.primaryColor}
-              onChange={(hex) => setForm((p) => ({ ...p, primaryColor: hex }))}
-              ariaLabel={isTr ? 'Ana renk' : 'Primary color'}
-            />
-          </div>
-        </div>
-
-        {/* ─── Secondary color ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'İKİNCİL RENK' : 'SECONDARY COLOR'}</Eyebrow>
-          <div className="mt-2">
-            <ColorPicker
-              value={form.secondaryColor || ''}
-              onChange={(hex) => setForm((p) => ({ ...p, secondaryColor: hex }))}
-              ariaLabel={isTr ? 'İkincil renk' : 'Secondary color'}
-            />
-          </div>
-        </div>
-
-        {/* ─── Accent color ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'AKSAN RENGİ' : 'ACCENT COLOR'}</Eyebrow>
-          <div className="mt-2">
-            <ColorPicker
-              value={form.accentColor}
-              onChange={(hex) => setForm((p) => ({ ...p, accentColor: hex }))}
-              ariaLabel={isTr ? 'Aksan rengi' : 'Accent color'}
-            />
-          </div>
-        </div>
-
-        {/* ─── Accent font ─── */}
-        <div>
-          <Eyebrow>{isTr ? 'AKSAN FONTU' : 'ACCENT FONT'}</Eyebrow>
-          <div className="mt-2">
-            <PulseSelect
-              value={form.accentFont}
-              onChange={(value) => setForm((p) => ({ ...p, accentFont: value }))}
-              options={FONT_OPTIONS.map((font) => ({ value: font, label: font }))}
-              ariaLabel={isTr ? 'Aksan fontu' : 'Accent font'}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* ─── Slogan ─── */}
-      <div className="mt-6">
-        <Eyebrow>{isTr ? 'SLOGAN / KISA AÇIKLAMA' : 'SLOGAN / TAGLINE'}</Eyebrow>
-        <div className="mt-2">
-          <input
-            type="text"
-            value={form.slogan}
-            onChange={(e) => setForm((p) => ({ ...p, slogan: e.target.value.slice(0, SLOGAN_MAX) }))}
-            placeholder={isTr ? 'Örn. "Senin damağına özel."' : 'e.g. "Crafted for your taste."'}
-            maxLength={SLOGAN_MAX}
-            className="bz-input"
-          />
-          <div className="mt-1 flex justify-between text-[12px] text-pn-muted">
-            <span>
-              {isTr
-                ? 'QR kartında ve müşteri ekranlarında işletme adının altında görünür.'
-                : 'Appears under the business name on QR cards and customer screens.'}
-            </span>
-            <span>
-              {form.slogan.length}/{SLOGAN_MAX}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ─── Live preview ─── */}
-      <div className="mt-7">
-        <Eyebrow>{isTr ? 'ÖN İZLEME' : 'PREVIEW'}</Eyebrow>
-        <div
-          className="mt-3 rounded-[18px] p-6 sm:p-8 flex flex-col items-center text-center"
-          style={{
-            background: form.accentColor || '#C6F24E',
-            color: form.primaryColor || '#0A0A0A',
-            border: `1px solid ${form.secondaryColor || '#EBEBEB'}`,
-          }}
-        >
-          <div
-            className="flex h-12 w-12 items-center justify-center rounded-full overflow-hidden"
-            style={{
-              background: form.secondaryColor || '#FFFFFF',
-              color: form.primaryColor || '#0A0A0A',
-              fontFamily: previewFontFamily,
-              fontWeight: 600,
-              fontSize: 18,
-            }}
-          >
-            {form.logoUrl ? (
-               
-              <img src={form.logoUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
-            ) : (
-              initial1
-            )}
-          </div>
-          <div
-            className="mt-3"
-            style={{
-              fontFamily: previewFontFamily,
-              fontSize: 22,
-              fontWeight: 600,
-              letterSpacing: '-0.02em',
-              lineHeight: 1.1,
-              color: form.primaryColor || '#0A0A0A',
-            }}
-          >
-            {restaurantName || (isTr ? 'İşletme adı' : 'Business name')}
-          </div>
-          {form.slogan && (
+          {/* The business's own colours and font: customer data, not panel tokens. */}
+          <figure className="self-start">
             <div
-              className="mt-1.5 text-[13px] opacity-80"
-              style={{ color: form.primaryColor || '#0A0A0A' }}
+              className="flex min-h-[200px] flex-col items-center justify-center rounded-[20px] p-6 text-center"
+              style={{
+                background: form.accentColor || DEFAULT_FORM.accentColor,
+                color: previewInk,
+                border: `1px solid ${form.secondaryColor || 'transparent'}`,
+              }}
             >
-              {form.slogan}
+              <div
+                className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full text-[18px] font-semibold"
+                style={{ background: form.secondaryColor || '#FFFFFF', color: inkOn(form.secondaryColor || '#FFFFFF'), fontFamily: previewFontFamily }}
+              >
+                {form.logoUrl ? (
+                  <img src={form.logoUrl} alt="" className="h-full w-full object-contain" />
+                ) : (
+                  initialOf(restaurantName, 'B')
+                )}
+              </div>
+              <div className="mt-3 max-w-full break-words text-[20px] font-semibold leading-[1.15]" style={{ fontFamily: previewFontFamily }}>
+                {restaurantName || (isTr ? 'İşletme adı' : 'Business name')}
+              </div>
+              {form.slogan && <div className="mt-1.5 max-w-full break-words text-[13px]">{form.slogan}</div>}
             </div>
-          )}
-          <div
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium"
-            style={{
-              background: form.primaryColor || '#0A0A0A',
-              color: form.accentColor || '#C6F24E',
-            }}
-          >
-            {isTr ? 'Deneyimini paylaş' : 'Share your experience'}
-          </div>
+            <figcaption className="mt-2 text-[13px] text-pn-muted">{isTr ? 'Önizleme' : 'Preview'}</figcaption>
+          </figure>
         </div>
-        <p className="mt-2 text-[12px] text-pn-muted leading-[1.55] flex items-start gap-1.5">
-          <AlertTriangle size={12} className="mt-0.5 shrink-0" strokeWidth={2} />
-          {isTr
-            ? 'Önizleme renklerin ve fontun gerçek müşteri akışındaki yansımasını gösterir; tam tasarım menü/QR sayfalarında uygulanır.'
-            : "Preview shows how colors and font apply to customer-facing surfaces; full design renders on menu/QR pages."}
-        </p>
-      </div>
 
-      {/* ─── Actions ─── */}
-      <div className="mt-7 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={saving || !isDirty}
-          className="bz-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {saving ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : (
-            <Check size={14} strokeWidth={2} />
-          )}
-          {isTr ? 'Değişiklikleri kaydet' : 'Save changes'}
-        </button>
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={!isDirty || saving}
-          className="bz-btn-ghost disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isTr ? 'Vazgeç' : 'Cancel'}
-        </button>
         <button
           type="button"
           onClick={handleRestoreDefaults}
           disabled={saving}
-          className="bz-btn-ghost ml-auto"
+          className="mt-4 inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
         >
-          <RotateCcw size={14} strokeWidth={2} />
-          {isTr ? 'Varsayılana sıfırla' : 'Restore defaults'}
+          {isTr ? 'Varsayılan renklere dön' : 'Back to the default colours'}
         </button>
-      </div>
-    </section>
+      </SettingsCard>
+
+      <UnsavedChangesBar
+        dirty={isDirty}
+        saving={saving}
+        onSave={handleSave}
+        onReset={handleReset}
+        error={error}
+        success={isDirty ? null : success}
+        locale={isTr ? 'tr' : 'en'}
+      />
+    </>
   );
 }

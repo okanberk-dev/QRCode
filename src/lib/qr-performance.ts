@@ -348,6 +348,29 @@ export function formatQrRating(value: number | null, locale: QrPerformanceLocale
   });
 }
 
+/** "%37'si": the ending follows how the number is read aloud (iki → 'si, kırk → 'ı). */
+export function percentOfText(percent: number): string {
+  const n = Math.round(percent);
+  const ones = ['', "'i", "'si", "'ü", "'ü", "'i", "'sı", "'si", "'i", "'u"];
+  const tens = ['', "'u", "'si", "'u", "'ı", "'si", "'ı", "'i", "'i", "'ı"];
+  const end = n === 0 ? "'ı" : n % 10 ? ones[n % 10] : n % 100 ? tens[(n % 100) / 10] : "'ü";
+  return `%${n}${end}`;
+}
+
+/** The period in one line: "322 okutma, 118 puan, %37'si puan verdi". */
+export function qrTotalsText(totals: Pick<QrPerformanceTotals, 'scans' | 'ratings' | 'conversion'>, locale: QrPerformanceLocale): string {
+  const tr = locale === 'tr';
+  const n = (value: number) => value.toLocaleString(tr ? 'tr-TR' : 'en-US');
+  const parts = tr
+    ? [`${n(totals.scans)} okutma`, `${n(totals.ratings)} puan`]
+    : [`${n(totals.scans)} ${totals.scans === 1 ? 'scan' : 'scans'}`, `${n(totals.ratings)} ${totals.ratings === 1 ? 'rating' : 'ratings'}`];
+  if (totals.conversion !== null && totals.scans > 0) {
+    const pct = Math.round(totals.conversion * 100);
+    parts.push(tr ? `${percentOfText(pct)} puan verdi` : `${pct}% left a rating`);
+  }
+  return parts.join(', ');
+}
+
 function listLabels(labels: Array<string | null>, locale: QrPerformanceLocale): string {
   const shown = labels.slice(0, QR_INSIGHT_RULES.maxUnscannedListed).map((l) => qrPointLabel(l, locale));
   const rest = labels.length - shown.length;

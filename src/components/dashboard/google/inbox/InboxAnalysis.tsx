@@ -1,34 +1,31 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { BarChart3, ChevronDown, Loader2 } from 'lucide-react';
 import { ReputationHealthCard } from '@/components/dashboard/google-reviews/ReputationHealthCard';
+import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import { type ReviewInsights } from '@/lib/google-review-inbox';
 import { describeChange, formatDuration } from '@/lib/feedback-metrics';
 
-const OPEN_KEY = 'buaze:google-inbox:analysis-open';
+const TONE = { good: 'text-pn-positive', bad: 'text-pn-negative', neutral: 'text-pn-muted' } as const;
 
 /**
- * Collapsible "Analiz" (CLAUDE.md §54): health score, star distribution,
- * reply time, new reviews and frequent words — all computed on the server
- * from every stored review. Loads only when opened.
+ * "Analiz" tab of the Google reply inbox (CLAUDE.md §54): new reviews, reply
+ * time, star distribution, frequent words and the health score, all computed on
+ * the server from every stored review. Mounted only while the tab is open.
  */
 export function InboxAnalysis({
   restaurantId,
   locale,
   refreshKey,
   profileSlot,
-  embedded = false,
   showHealthCard = true,
 }: {
   restaurantId: string;
   locale: 'tr' | 'en';
   /** Changes when the list changed (a reply was sent) so the numbers follow. */
   refreshKey: number;
-  /** The Google Maps profile (rating + checklist), rendered only when open. */
+  /** The Google Maps profile (rating + checklist). */
   profileSlot?: ReactNode;
-  /** Shown as a page tab: always open, no collapsible header. */
-  embedded?: boolean;
   /**
    * The snapshot-based health score. Off on the Google İşletme Profili page,
    * where the live "Google işletme sağlığı" card already gives the score, so
@@ -37,32 +34,11 @@ export function InboxAnalysis({
   showHealthCard?: boolean;
 }) {
   const isTr = locale === 'tr';
-  const [openState, setOpen] = useState(false);
-  const open = embedded || openState;
   const [stats, setStats] = useState<ReviewInsights | null>(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(OPEN_KEY) === '1') setOpen(true);
-    } catch {
-      /* storage blocked */
-    }
-  }, []);
-
-  const toggle = () => {
-    setOpen((v) => {
-      try {
-        window.localStorage.setItem(OPEN_KEY, v ? '0' : '1');
-      } catch {
-        /* storage blocked */
-      }
-      return !v;
-    });
-  };
-
-  useEffect(() => {
-    if (!open) return;
     let cancelled = false;
     setError(false);
     fetch(`/api/restaurants/${restaurantId}/google/business/inbox/stats`)
@@ -76,154 +52,155 @@ export function InboxAnalysis({
     return () => {
       cancelled = true;
     };
-  }, [open, restaurantId, refreshKey]);
+  }, [restaurantId, refreshKey, attempt]);
 
-  const max = Math.max(1, ...(stats?.distribution.map((d) => d.count) ?? [1]));
-  const rt = stats?.responseTime;
+  if (error) {
+    return (
+      <section className="bz-card p-5 sm:p-6">
+        <p role="alert" className="text-[15px] text-pn-ink">
+          {isTr ? 'Analiz yüklenemedi.' : 'The analysis could not be loaded.'}
+        </p>
+        <button type="button" className="bz-btn mt-4" onClick={() => setAttempt((n) => n + 1)}>
+          {isTr ? 'Yeniden dene' : 'Try again'}
+        </button>
+      </section>
+    );
+  }
+  if (!stats) {
+    return (
+      <section className="bz-card space-y-4 p-5 sm:p-6" aria-busy="true">
+        <span className="sr-only">{isTr ? 'Hesaplanıyor' : 'Calculating'}</span>
+        <SkBox className="h-6 w-40" />
+        <SkBox className="h-9 w-24" />
+        <SkBox className="h-24 w-full" />
+      </section>
+    );
+  }
+
+  const fmt = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
+  const max = Math.max(1, ...stats.distribution.map((d) => d.count));
+  const rt = stats.responseTime;
+  const time = (hours: number) => formatDuration(hours * 3600_000, isTr);
+  const change =
+    rt.currentHours != null && rt.previousHours != null
+      ? describeChange(rt.currentHours, rt.previousHours, { isTr, lowerIsBetter: true })
+      : null;
+  const changeWord = !change?.arrow
+    ? ''
+    : change.tone === 'good'
+      ? isTr ? ' daha hızlı' : ' faster'
+      : isTr ? ' daha yavaş' : ' slower';
+  const numbers: Array<{ label: string; value: string; note: ReactNode }> = [
+    {
+      label: isTr ? 'Yeni yorum' : 'New reviews',
+      value: fmt(stats.newLast30),
+      note: isTr ? `Önceki 30 gün: ${fmt(stats.newPrev30)}` : `Previous 30 days: ${fmt(stats.newPrev30)}`,
+    },
+    {
+      label: isTr ? 'Yanıt süresi (ortanca)' : 'Reply time (median)',
+      value: rt.currentHours != null ? time(rt.currentHours) : '–',
+      note:
+        rt.currentHours == null ? (
+          isTr ? 'Son 30 günün yorumlarına yanıt yok' : 'No replies to reviews of the last 30 days'
+        ) : change && rt.previousHours != null ? (
+          <>
+            <span className={TONE[change.tone]}>
+              {change.text}
+              {changeWord}
+            </span>
+            {isTr ? ` (önceki 30 gün ${time(rt.previousHours)})` : ` (previous 30 days ${time(rt.previousHours)})`}
+          </>
+        ) : null,
+    },
+    {
+      label: isTr ? 'Yanıt oranı' : 'Reply rate',
+      value: isTr ? `%${stats.replyRate ?? 0}` : `${stats.replyRate ?? 0}%`,
+      note: isTr ? 'Bütün yorumlarda' : 'Over all reviews',
+    },
+  ];
 
   return (
-    <section className="bz-card">
-      {!embedded && (
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left sm:px-5"
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          <BarChart3 size={16} />
-        </span>
-        <span className="text-[16px] font-medium text-pn-ink">{isTr ? 'Analiz' : 'Analysis'}</span>
-        <span className="hidden text-[13px] text-pn-muted sm:inline">
-          {isTr ? 'Sağlık skoru, puan dağılımı, yanıt süresi, sık geçen kelimeler' : 'Health score, rating mix, reply time, frequent words'}
-        </span>
-        <span
-          aria-hidden="true"
-          className="ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
-        >
-          <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-        </span>
-      </button>
-      )}
-
-      {open && (
-        <div className={`space-y-5 px-4 pb-4 sm:px-5 ${embedded ? 'pt-4 sm:py-5' : 'pt-1'}`}>
-          {error ? (
-            <p className="text-[13px] text-pn-negative">{isTr ? 'Analiz yüklenemedi.' : 'Analysis could not be loaded.'}</p>
-          ) : !stats ? (
-            <div className="flex items-center gap-2 text-[13px] text-pn-muted">
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              {isTr ? 'Hesaplanıyor' : 'Calculating'}
+    <div className="space-y-3">
+      <section className="bz-card p-5 sm:p-6" aria-labelledby="gr-last30">
+        <header className="pn-card-head">
+          <h2 id="gr-last30" className="pn-card-title text-pn-ink">
+            {isTr ? 'Son 30 gün' : 'Last 30 days'}
+          </h2>
+        </header>
+        <dl className="max-sm:divide-y max-sm:divide-pn-line sm:grid sm:grid-cols-3 sm:divide-x sm:divide-pn-line">
+          {numbers.map((n) => (
+            // Phones: name and note on the left, the number on the right.
+            <div
+              key={n.label}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-3 first:pt-0 last:pb-0 sm:block sm:px-6 sm:py-0 sm:first:pl-0"
+            >
+              <dt className="text-[14px] text-pn-ink sm:text-pn-muted">{n.label}</dt>
+              <dd className="row-span-2 text-[24px] font-medium leading-tight tabular-nums text-pn-ink sm:mt-1 sm:text-[28px]">
+                {n.value}
+              </dd>
+              {n.note && <dd className="col-start-1 mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{n.note}</dd>}
             </div>
+          ))}
+        </dl>
+        {rt.backlogReplies > 0 && (
+          <p className="mt-4 text-[13px] text-pn-muted">
+            {isTr
+              ? `Eski yorumlara verilen ${fmt(rt.backlogReplies)} yanıt süreye katılmadı.`
+              : `${fmt(rt.backlogReplies)} replies to older reviews are not part of the time.`}
+          </p>
+        )}
+      </section>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="bz-card p-5 sm:p-6" aria-labelledby="gr-stars">
+          <header className="pn-card-head">
+            <h2 id="gr-stars" className="pn-card-title text-pn-ink">
+              {isTr ? 'Puan dağılımı' : 'Rating mix'}
+            </h2>
+          </header>
+          <ul className="space-y-3">
+            {stats.distribution.map((d) => (
+              <li key={d.rating} className="flex items-center gap-3 text-[14px]">
+                <span className="w-14 shrink-0 text-pn-ink">{isTr ? `${d.rating} yıldız` : `${d.rating} star${d.rating === 1 ? '' : 's'}`}</span>
+                <span className="pn-share flex-1" aria-hidden="true">
+                  <span style={{ width: `${(d.count / max) * 100}%` }} />
+                </span>
+                <span className="w-10 shrink-0 text-right tabular-nums text-pn-muted">{fmt(d.count)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bz-card p-5 sm:p-6" aria-labelledby="gr-words">
+          <header className="pn-card-head">
+            <h2 id="gr-words" className="pn-card-title text-pn-ink">
+              {isTr ? 'Sık geçen kelimeler' : 'Frequent words'}
+            </h2>
+          </header>
+          {stats.keywords.length === 0 ? (
+            <p className="text-[14px] text-pn-muted">
+              {isTr ? 'Henüz yeterli yorum metni yok.' : 'Not enough review text yet.'}
+            </p>
           ) : (
-            <>
-              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
-                <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Puan dağılımı' : 'Rating mix'}</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {stats.distribution.map((d) => (
-                      <li key={d.rating} className="flex items-center gap-2 text-[12px]">
-                        <span className="w-6 tabular-nums text-pn-muted">{d.rating}★</span>
-                        <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{ width: `${(d.count / max) * 100}%`, background: d.rating >= 4 ? '#111110' : d.rating === 3 ? '#D97706' : '#D92D20' }}
-                          />
-                        </span>
-                        <span className="w-10 text-right tabular-nums text-pn-muted">{d.count}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yanıt süresi (medyan)' : 'Reply time (median)'}</p>
-                  <p className="mt-2 text-[28px] font-medium tabular-nums text-pn-ink">
-                    {rt?.currentHours != null ? formatDuration(rt.currentHours * 3600_000, isTr) : '—'}
-                  </p>
-                  {rt?.currentHours != null && rt.previousHours != null ? (() => {
-                    const c = describeChange(rt.currentHours, rt.previousHours, { isTr, lowerIsBetter: true });
-                    const color = c.tone === 'good' ? '#23863A' : c.tone === 'bad' ? '#D92D20' : '#737373';
-                    return (
-                      <p className="mt-1 text-[12px] font-medium" style={{ color }}>
-                        {c.arrow ? `${c.arrow} ` : ''}
-                        {c.text}
-                        {c.arrow ? (isTr ? (c.tone === 'good' ? ' daha hızlı' : ' daha yavaş') : c.tone === 'good' ? ' faster' : ' slower') : ''}
-                        <span className="text-pn-muted font-normal">
-                          {', '}
-                          {isTr ? 'önceki 30 gün' : 'previous 30 days'}: {formatDuration(rt.previousHours * 3600_000, isTr)}
-                        </span>
-                      </p>
-                    );
-                  })() : (
-                    <p className="mt-1 text-[12px] text-pn-muted">
-                      {rt?.currentHours == null
-                        ? isTr ? 'Son 30 günde gelip yanıtlanan yorum yok.' : 'No review from the last 30 days was replied to.'
-                        : isTr ? 'Önceki 30 günle karşılaştırma için yeterli yanıt yok.' : 'Not enough replies to compare with the previous 30 days.'}
-                    </p>
-                  )}
-                  <p className="mt-0.5 text-[12px] text-pn-muted">
-                    {isTr ? 'Son 30 günde gelen yorumlar' : 'Reviews from the last 30 days'}
-                    {rt && rt.backlogReplies > 0
-                      ? isTr
-                        ? `. Eski yorumlara verilen ${rt.backlogReplies} toplu yanıt ayrı sayıldı.`
-                        : `. ${rt.backlogReplies} replies to older reviews counted apart.`
-                      : ''}
-                  </p>
-                </div>
-
-                <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yeni yorumlar' : 'New reviews'}</p>
-                  <p className="mt-2 text-[28px] font-medium tabular-nums text-pn-ink">{stats.newLast30}</p>
-                  <p className="mt-1 text-[12px] text-pn-muted">
-                    {isTr ? `Son 30 gün. Önceki 30 gün: ${stats.newPrev30}` : `Last 30 days. Previous 30 days: ${stats.newPrev30}`}
-                  </p>
-                  <p className="mt-0.5 text-[12px] text-pn-muted">
-                    {isTr ? `Yanıt oranı: %${stats.replyRate ?? 0}` : `Reply rate: ${stats.replyRate ?? 0}%`}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Sık geçen kelimeler' : 'Frequent words'}</p>
-                {stats.keywords.length === 0 ? (
-                  <p className="mt-2 text-[13px] text-pn-muted">
-                    {isTr ? 'Henüz yeterli yorum metni yok.' : 'Not enough review text yet.'}
-                  </p>
-                ) : (
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {stats.keywords.map((k) => (
-                      <li
-                        key={k.word}
-                        className={`rounded-full px-3 py-1 text-[13px] ${
-                          k.sentiment === 'pos'
-                            ? 'bg-pn-accent-soft text-pn-accent'
-                            : k.sentiment === 'neg'
-                              ? 'bg-pn-negative-soft text-pn-negative'
-                              : 'bg-black/[0.05] text-pn-muted'
-                        }`}
-                      >
-                        {k.word} <span className="tabular-nums opacity-70">{k.mentions}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="mt-2 text-[12px] text-pn-muted">
-                  {isTr
-                    ? 'Yalnız müşterinin kendi yazdığı metinden; Google çevirileri sayılmaz.'
-                    : "From the customer's own words only; Google translations are not counted."}
-                </p>
-              </div>
-
-              {showHealthCard && <ReputationHealthCard restaurantId={restaurantId} locale={locale} />}
-              {profileSlot}
-            </>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-pn-ink">
+              {stats.keywords.map((k) => (
+                <li key={k.word}>
+                  <span className={k.sentiment === 'neg' ? 'text-pn-negative' : ''}>{k.word}</span>{' '}
+                  <span className="tabular-nums text-pn-muted">{k.mentions}</span>
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-      )}
-    </section>
+          {stats.keywords.some((k) => k.sentiment === 'neg') && (
+            <p className="mt-4 text-[13px] text-pn-muted">
+              {isTr ? 'Kırmızı olanlar düşük puanlı yorumlarda geçiyor.' : 'The red ones come up in low-rated reviews.'}
+            </p>
+          )}
+        </section>
+      </div>
+
+      {showHealthCard && <ReputationHealthCard restaurantId={restaurantId} locale={locale} />}
+      {profileSlot}
+    </div>
   );
 }

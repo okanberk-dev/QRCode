@@ -142,8 +142,8 @@ export function SelectionBar({
                 type="button"
                 onClick={a.onClick}
                 disabled={a.disabled}
-                className={`flex min-h-[48px] items-center gap-3 rounded-[20px] border px-4 text-left text-[14px] font-medium disabled:opacity-40 ${
-                  a.variant === 'danger' ? 'border-[#FECACA] bg-pn-negative-soft text-pn-negative' : 'border-pn-line-strong bg-white text-pn-ink'
+                className={`flex min-h-[48px] items-center gap-3 rounded-[16px] bg-pn-canvas px-4 text-left text-[15px] disabled:opacity-40 ${
+                  a.variant === 'danger' ? 'text-pn-negative' : 'text-pn-ink'
                 }`}
               >
                 {a.icon}

@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowUpRight, Mail, Phone, X } from 'lucide-react';
-import { AlertBanner } from '@/components/ui';
-import { SegmentChip } from '@/components/customers/SegmentChip';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { feedbackOriginText } from '@/components/dashboard/feedbacks/FeedbackOrigin';
-import type { CustomerSegment } from '@/lib/customers';
+import { customerGroupLabel, type CustomerSegment } from '@/lib/customers';
 import { formatRelativeTime } from '@/lib/relative-time';
 import { formatClock, resolveDisplayTimeZone } from '@/lib/timezone';
 import type { Locale } from '@/lib/translations';
@@ -152,32 +150,34 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
               {data ? name : failed ? (isTr ? 'Müşteri açılamadı' : 'Could not open the customer') : <Placeholder label={isTr ? 'Müşteri yükleniyor' : 'Loading customer'} />}
             </h2>
             {stats && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-pn-muted">
-                <SegmentChip segment={stats.segment} locale={locale} />
-                {customer?.restaurantName && <span className="truncate">{customer.restaurantName}</span>}
-              </div>
+              <p className="mt-1 text-[14px] text-pn-muted">
+                <span className={stats.segment === 'risk' ? 'text-pn-negative' : ''}>{customerGroupLabel(stats.segment, lang)}</span>
+                {customer?.restaurantName ? `, ${customer.restaurantName}` : ''}
+              </p>
             )}
           </div>
-          <button ref={closeRef} type="button" onClick={close} aria-label={isTr ? 'Kapat' : 'Close'} className="bz-btn-icon shrink-0">
+          <button ref={closeRef} type="button" onClick={close} aria-label={isTr ? 'Kapat' : 'Close'} className="pn-quiet-btn -mr-2 -mt-1.5 shrink-0">
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
           {failed && (
-            <AlertBanner kind="danger">
-              <p>{isTr ? 'Bağlantınızı kontrol edip yeniden deneyin.' : 'Check your connection and try again.'}</p>
-              <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bz-btn mt-3">
-                {isTr ? 'Tekrar dene' : 'Try again'}
+            <div role="alert">
+              <p className="text-[14px] text-pn-muted">
+                {isTr ? 'Bilgiler okunamadı. Bağlantınızı kontrol edin.' : 'The details could not be read. Check your connection.'}
+              </p>
+              <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bz-btn mt-4">
+                {isTr ? 'Yeniden dene' : 'Try again'}
               </button>
-            </AlertBanner>
+            </div>
           )}
 
           {!data && !failed && (
             <div className="space-y-3" aria-hidden="true">
-              <div className="h-[92px] rounded-[20px] bg-pn-canvas" />
-              <div className="h-[110px] rounded-[20px] bg-pn-canvas" />
-              <div className="h-[110px] rounded-[20px] bg-pn-canvas" />
+              <div className="h-5 w-56 max-w-full rounded-full bg-pn-line" />
+              <div className="h-12 w-full rounded-[14px] bg-pn-line" />
+              <div className="h-24 w-full rounded-[14px] bg-pn-line" />
             </div>
           )}
 
@@ -204,17 +204,17 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                 )}
               </dl>
 
-              <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-[20px] bg-pn-line">
+              <dl className="mt-5 grid grid-cols-3 gap-4 border-y border-pn-line py-4">
                 <Fact label={isTr ? 'Puan sayısı' : 'Ratings'} value={String(stats.ratings)} />
                 <Fact
                   label={isTr ? 'Ortalama' : 'Average'}
                   value={
                     stats.avgRating === null
-                      ? '—'
+                      ? '–'
                       : stats.avgRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
                   }
                 />
-                <Fact label={isTr ? 'Son geliş' : 'Last visit'} value={stats.lastAt ? formatRelativeTime(stats.lastAt, lang, nowMs) : '—'} small />
+                <Fact label={isTr ? 'Son geliş' : 'Last visit'} value={stats.lastAt ? formatRelativeTime(stats.lastAt, lang, nowMs) : '–'} small />
               </dl>
               {stats.firstAt && stats.ratings > 1 && (
                 <p className="mt-3 text-[13px] text-pn-muted">
@@ -222,13 +222,13 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                 </p>
               )}
 
-              <h3 className="mt-7 text-[16px] font-medium text-pn-ink">{isTr ? 'Yazdıkları' : 'What they wrote'}</h3>
+              <h3 className="mt-6 text-[18px] font-medium text-pn-ink">{isTr ? 'Yazdıkları' : 'What they wrote'}</h3>
               {stats.truncated && (
                 <p className="mt-1 text-[13px] text-pn-muted">
                   {isTr ? `En yeni ${data.feedbacks.length} tanesi gösteriliyor.` : `Showing the newest ${data.feedbacks.length}.`}
                 </p>
               )}
-              <ol className="mt-3 space-y-2">
+              <ol className="mt-1 divide-y divide-pn-line">
                 {data.feedbacks.map((fb) => {
                   const point = feedbackOriginText(fb.tableNumber, isTr);
                   const stamp = `${formatDay(fb.createdAt, isTr)}, ${formatClock(fb.createdAt, lang)}`;
@@ -236,12 +236,12 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                     <li key={fb.id}>
                       <Link
                         href={`/${locale}/dashboard/feedbacks?focus=${fb.id}`}
-                        className="group flex gap-3 rounded-[20px] bg-pn-canvas p-4 transition-colors hover:bg-[#EFEFEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                        className="group -mx-2 flex gap-3 rounded-[16px] px-2 py-4 transition-colors hover:bg-pn-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                       >
                         <RatingBadge rating={fb.rating} isTr={isTr} />
                         <span className="min-w-0 flex-1">
                           <span className={`block whitespace-pre-wrap text-[14px] leading-[1.5] ${fb.comment?.trim() ? 'text-pn-ink' : 'text-pn-muted'}`}>
-                            {fb.comment?.trim() || (isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Rated without writing a comment.')}
+                            {fb.comment?.trim() || (isTr ? 'Yorum yazmadı' : 'No comment')}
                           </span>
                           <span className="mt-1.5 block text-[13px] text-pn-muted">{point ? `${point}, ${stamp}` : stamp}</span>
                           {fb.replied && <span className="mt-1 block text-[13px] text-pn-positive">{isTr ? 'Yanıtladınız' : 'You replied'}</span>}
@@ -289,9 +289,9 @@ function Placeholder({ label }: { label: string }) {
 
 function Fact({ label, value, small = false }: { label: string; value: string; small?: boolean }) {
   return (
-    <div className="min-w-0 bg-pn-canvas p-3.5">
+    <div className="min-w-0">
       <dt className="text-[13px] text-pn-muted">{label}</dt>
-      <dd className={`mt-1 tabular-nums text-pn-ink ${small ? 'text-[14px] leading-[1.4]' : 'pn-num text-[22px] leading-[1.2]'}`}>{value}</dd>
+      <dd className={`mt-1 tabular-nums text-pn-ink ${small ? 'text-[15px] leading-[28px]' : 'pn-num text-[22px] leading-[28px]'}`}>{value}</dd>
     </div>
   );
 }

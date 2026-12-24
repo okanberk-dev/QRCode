@@ -91,8 +91,8 @@ export interface QuestionDraft {
 
 /** Thank-you text every template starts with (also the editor's placeholder). */
 export const SURVEY_TEMPLATE_THANK_YOU: Localized<string> = {
-  tr: 'Görüşlerin bizim için çok değerli, teşekkürler!',
-  en: 'Your feedback means a lot to us — thank you!',
+  tr: 'Görüşleriniz bizim için çok değerli, teşekkürler.',
+  en: 'Your feedback means a lot to us, thank you.',
 };
 
 function star(tr: string, en: string, required = true): SurveyTemplateQuestion {

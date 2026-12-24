@@ -21,8 +21,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Info } from 'lucide-react';
-import { AlertBanner, ErrorState } from '@/components/ui';
+import { AlertBanner } from '@/components/ui';
 import {
   hasManualReviewLink,
   placesOptionState,
@@ -50,9 +49,9 @@ const COPY = {
   tr: {
     connectTitle: "İşletmenizi Google'da bulun",
     connectBody:
-      'Adını yazın, listeden seçin. Puanınız ve yorumlarınız hemen gelir; Google hesabına giriş gerekmez.',
+      'Adını yazın, listeden seçin. Google hesabına giriş gerekmez.',
     unmatched:
-      "Google yorum linkiniz kayıtlı ama Google'daki işletmeyle eşleşmedi. İşletmenizi seçerseniz link otomatik güncellenir ve puanınızı hemen görürsünüz.",
+      "Yorum linkiniz kayıtlı ama Google'daki işletmeyle eşleşmedi. Listeden seçince link de güncellenir.",
     manualTitle: 'Google yorum linki',
     manualBody: 'Google araması şu an kullanılamıyor. Yorum linkinizi elle ekleyebilirsiniz.',
     manualBodyEdit: 'Google araması şu an kullanılamıyor. Kayıtlı linki elle düzenleyebilirsiniz.',
@@ -63,17 +62,17 @@ const COPY = {
     matched: (name: string) => `${name} Google'da bulundu ve eşlendi.`,
     next: (name: string) => `Sıradaki: ${name}`,
     cancel: 'Vazgeç',
-    errorTitle: 'Google bilgileri alınamadı',
-    retry: 'Tekrar dene',
+    profileTitle: 'Google profiliniz',
+    retry: 'Yeniden dene',
     retryWait: (n: number) => `${n} sn sonra`,
-    staleWarn: "Google şu an yanıt vermedi; son alınan bilgiler gösteriliyor.",
+    staleWarn: 'Google şu an yanıt vermedi; son alınan bilgiler görünüyor.',
     openOnGoogle: "Google'da aç",
     newTab: '(yeni sekmede açılır)',
   },
   en: {
     connectTitle: 'Find your business on Google',
     connectBody:
-      'Type its name and pick it from the list. Your rating and reviews appear right away. No Google sign-in needed.',
+      'Type its name and pick it from the list. No Google sign-in needed.',
     unmatched:
       'Your Google review link is saved but not matched to a Google listing. Pick your business and the link updates automatically.',
     manualTitle: 'Google review link',
@@ -86,7 +85,7 @@ const COPY = {
     matched: (name: string) => `${name} is matched to its Google listing.`,
     next: (name: string) => `Next: ${name}`,
     cancel: 'Cancel',
-    errorTitle: "Couldn't load Google details",
+    profileTitle: 'Your Google profile',
     retry: 'Try again',
     retryWait: (n: number) => `in ${n}s`,
     staleWarn: "Google didn't respond just now; showing the last details we received.",
@@ -196,33 +195,26 @@ function ConnectCard({
     <section aria-labelledby={headingId} className="bz-card space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={headingId} className="bz-h-tight text-[20px] leading-tight">
+          <h2 id={headingId} className="pn-card-title text-pn-ink">
             {searchOff ? copy.manualTitle : copy.connectTitle}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-[1.6] text-pn-muted">
-            {searchOff ? searchOffBody : copy.connectBody}
+          <p className="mt-1 max-w-[68ch] text-[14px] leading-[1.55] text-pn-muted">
+            {searchOff ? searchOffBody : shownNotice?.kind === 'info' ? shownNotice.text : copy.connectBody}
           </p>
         </div>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="bz-btn-ghost min-h-11 shrink-0">
+          <button type="button" onClick={onCancel} className="bz-btn -my-2 shrink-0">
             {copy.cancel}
           </button>
         )}
       </div>
-      {shownNotice && (
-        <AlertBanner
-          kind={shownNotice.kind}
-          icon={
-            shownNotice.kind === 'info' ? (
-              <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-            ) : undefined
-          }
-        >
+      {shownNotice?.kind === 'warn' && (
+        <p role="alert" className="text-[14px] leading-[1.55] text-pn-warn">
           {shownNotice.text}
-        </AlertBanner>
+        </p>
       )}
       {searchOff ? (
-        <Link href={manualLinkHref} className="bz-btn-ghost min-h-11 w-full sm:w-auto">
+        <Link href={manualLinkHref} className="bz-btn">
           {hasLink ? copy.manualEdit : copy.manualAdd}
         </Link>
       ) : (
@@ -432,7 +424,6 @@ export function PlacesProfileSection({
       kind="success"
       onDismiss={() => setMatched(null)}
       className={BANNER_TOUCH_CLS}
-      icon={<span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 self-center rounded-full bg-pn-positive" />}
     >
       <span className="flex flex-wrap items-center gap-x-3 gap-y-0">
         <span>{copy.matched(matched.name)}</span>
@@ -458,10 +449,9 @@ export function PlacesProfileSection({
       href={mapsHref}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-ink underline underline-offset-2"
+      className="inline-flex min-h-11 items-center px-2 text-[14px] text-pn-ink underline underline-offset-4"
     >
       {copy.openOnGoogle}
-      <ExternalLink size={13} aria-hidden="true" />
       <span className="sr-only"> {copy.newTab}</span>
     </a>
   ) : null;
@@ -469,7 +459,7 @@ export function PlacesProfileSection({
   const retryButton = (
     <button
       type="button"
-      className="bz-btn-ghost min-h-11"
+      className="bz-btn"
       aria-disabled={retryWait.left > 0}
       onClick={() => {
         if (retryWait.left > 0) return;
@@ -478,6 +468,17 @@ export function PlacesProfileSection({
     >
       {retryWait.left > 0 ? `${copy.retry} (${copy.retryWait(retryWait.left)})` : copy.retry}
     </button>
+  );
+
+  /** Google could not be read: one sentence and what can be done about it. */
+  const notReadCard = (text: string, actions: ReactNode) => (
+    <section className="bz-card p-5 sm:p-6">
+      <h2 className="pn-card-title text-pn-ink">{copy.profileTitle}</h2>
+      <p role="status" className="mt-1 max-w-[68ch] text-[14px] leading-[1.55] text-pn-muted">
+        {text}
+      </p>
+      {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
+    </section>
   );
 
   const connectNotice: ConnectCardProps['notice'] =
@@ -512,49 +513,31 @@ export function PlacesProfileSection({
   } else if (current.phase === 'loading') {
     body = <PlacesProfileSkeleton />;
   } else if (current.phase === 'failed') {
-    body = (
-      <ErrorState
-        title={copy.errorTitle}
-        body={
-          <span className="flex flex-col items-center gap-3">
-            <span>{ownerGoogleMessage(current.status === 401 ? 'UNAUTHORIZED' : 'profile_upstream', locale)}</span>
-            {retryButton}
-          </span>
-        }
-      />
+    body = notReadCard(
+      ownerGoogleMessage(current.status === 401 ? 'UNAUTHORIZED' : 'profile_upstream', locale),
+      retryButton,
     );
   } else if (response?.state === 'unavailable') {
-    body = (
-      <div className="bz-card space-y-2 p-5">
-        <AlertBanner kind="info">{ownerGoogleMessage('profile_unavailable', locale)}</AlertBanner>
+    body = notReadCard(
+      ownerGoogleMessage('profile_unavailable', locale),
+      <>
+        {retryButton}
         {openOnGoogleLink}
-      </div>
+      </>,
     );
   } else if (response?.state === 'error') {
     const reason = response.error?.reason ?? 'upstream';
-    if (reason === 'upstream') {
-      body = (
-        <ErrorState
-          title={copy.errorTitle}
-          body={
-            <span className="flex flex-col items-center gap-3">
-              <span>{ownerGoogleMessage('profile_upstream', locale)}</span>
-              {retryButton}
-            </span>
-          }
-        />
-      );
-    } else {
-      // Daily limits: no retry button (a retry on a tripped limit would loop).
-      body = (
-        <div className="bz-card space-y-2 p-5">
-          <AlertBanner kind="warn">
-            {ownerGoogleMessage(reason === 'limit_restaurant' ? 'profile_limit_restaurant' : 'profile_limit_global', locale)}
-          </AlertBanner>
-          {reason === 'limit_restaurant' && openOnGoogleLink}
-        </div>
-      );
-    }
+    body =
+      reason === 'upstream'
+        ? notReadCard(ownerGoogleMessage('profile_upstream', locale), retryButton)
+        : // Daily limits: no retry button (a retry on a tripped limit would loop).
+          notReadCard(
+            ownerGoogleMessage(
+              reason === 'limit_restaurant' ? 'profile_limit_restaurant' : 'profile_limit_global',
+              locale,
+            ),
+            reason === 'limit_restaurant' ? openOnGoogleLink : null,
+          );
   } else if (okProfile && okFetchedAt) {
     if (!statusLoaded) {
       body = <PlacesProfileSkeleton />;
@@ -571,16 +554,16 @@ export function PlacesProfileSection({
           </AlertBanner>
         );
       body = (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {changing && connectCard(() => setChanging(false))}
           {refreshBanner}
           {compact ? (
-            <div className="grid grid-cols-1 items-start gap-4">
+            <div className="grid grid-cols-1 items-start gap-3">
               <RatingStrip profile={okProfile} locale={locale} headingRef={headingRef} />
               <ProfileChecklist profile={okProfile} locale={locale} wide />
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
               <RatingCard
                 profile={okProfile}
                 fallbackName={restaurant.name}
@@ -615,7 +598,7 @@ export function PlacesProfileSection({
   }
 
   return (
-    <section className="space-y-4" aria-busy={current.phase === 'loading' || undefined}>
+    <section className="space-y-3" aria-busy={current.phase === 'loading' || undefined}>
       {matchedBanner}
       {body}
     </section>

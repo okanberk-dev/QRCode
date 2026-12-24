@@ -160,7 +160,7 @@ export function InlineText({
           />
         )}
         {error && (
-          <p id={errorId} role="alert" className="mt-1 text-[12px] text-pn-negative">
+          <p id={errorId} role="alert" className="mt-1 text-[13px] text-pn-negative">
             {error}
           </p>
         )}
@@ -170,7 +170,7 @@ export function InlineText({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => commit(true)}
-              className="bz-btn-primary min-h-11 pointer-fine:min-h-8"
+              className="bz-btn-primary"
             >
               {copy.inline.save}
             </button>
@@ -178,7 +178,7 @@ export function InlineText({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => close(true)}
-              className="bz-btn-ghost min-h-11 pointer-fine:min-h-8"
+              className="bz-btn"
             >
               {copy.inline.cancel}
             </button>

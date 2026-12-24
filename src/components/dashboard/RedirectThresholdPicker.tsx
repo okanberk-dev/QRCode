@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { Check, Loader2, Star } from 'lucide-react';
-import { AlertBanner } from '@/components/ui';
 import { REDIRECT_MIN_RATING_OPTIONS, normalizeRedirectMinRating, type RedirectMinRating } from '@/lib/constants';
 
 interface RedirectThresholdPickerProps {
@@ -23,19 +21,19 @@ const OPTIONS: readonly RedirectMinRating[] = [...REDIRECT_MIN_RATING_OPTIONS].s
 
 const COPY = {
   tr: {
-    label: (n: RedirectMinRating) => (n === 5 ? '5 yıldız verene' : '4 ve 5 yıldız verene'),
+    label: (n: RedirectMinRating) => (n === 5 ? '5 yıldız' : '4 ve 5 yıldız'),
     below: (n: RedirectMinRating) => (n === 5 ? '1-4 yıldız' : '1-3 yıldız'),
     note: (below: string) =>
-      `${below} verene önce size özel form açılır. Herkese açık yorum linki de aynı ekranda durur; müşteri dilediğini kullanır.`,
+      `${below} verene önce size özel form açılır; yorum sayfasının bağlantısı aynı ekranda durur.`,
     saved: 'Kaydedildi',
-    saveError: 'Ayar kaydedilemedi. Tekrar deneyin.',
+    saveError: 'Ayar kaydedilemedi. Yeniden deneyin.',
     groupLabel: 'Yönlendirme eşiği',
   },
   en: {
-    label: (n: RedirectMinRating) => (n === 5 ? 'After 5 stars' : 'After 4 or 5 stars'),
+    label: (n: RedirectMinRating) => (n === 5 ? '5 stars' : '4 and 5 stars'),
     below: (n: RedirectMinRating) => (n === 5 ? '1-4 stars' : '1-3 stars'),
     note: (below: string) =>
-      `With ${below}, your private form opens first. The public review link stays on the same screen; the customer picks either.`,
+      `With ${below}, your private form opens first; the link to the review page stays on the same screen.`,
     saved: 'Saved',
     saveError: 'Could not save the setting. Try again.',
     groupLabel: 'Rating threshold',
@@ -62,7 +60,6 @@ export default function RedirectThresholdPicker({
   const [selected, setSelected] = useState<RedirectMinRating>(normalizeRedirectMinRating(initialValue));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState<RedirectMinRating | null>(null);
   const [isPending, startTransition] = useTransition();
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const savedTimer = useRef<number | null>(null);
@@ -78,7 +75,6 @@ export default function RedirectThresholdPicker({
     if (next === selected || isPending) return;
     const previous = selected;
     setSelected(next); // optimistic
-    setPending(next);
     setError(null);
     setSaved(false);
 
@@ -101,8 +97,6 @@ export default function RedirectThresholdPicker({
       } catch {
         setSelected(previous);
         setError(copy.saveError);
-      } finally {
-        setPending(null);
       }
     });
   };
@@ -122,15 +116,9 @@ export default function RedirectThresholdPicker({
 
   return (
     <div>
-      <div
-        role="radiogroup"
-        aria-labelledby={labelId}
-        aria-label={labelId ? undefined : copy.groupLabel}
-        className="grid gap-2"
-      >
+      <div role="radiogroup" aria-labelledby={labelId} aria-label={labelId ? undefined : copy.groupLabel} className="pn-seg max-sm:flex max-sm:w-full max-sm:[&>*]:flex-1">
         {OPTIONS.map((option, index) => {
           const active = selected === option;
-          const busy = isPending && pending === option;
           return (
             <button
               key={option}
@@ -146,59 +134,24 @@ export default function RedirectThresholdPicker({
               aria-disabled={isPending || undefined}
               onClick={() => persist(option)}
               onKeyDown={(event) => onKeyDown(event, index)}
-              className={`flex min-h-[52px] items-center gap-3 rounded-[16px] px-3.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 aria-disabled:cursor-wait ${
-                active ? 'bg-pn-accent-soft ring-[1.5px] ring-inset ring-pn-accent' : 'bg-pn-canvas hover:bg-[#EBEBEB]'
-              }`}
+              className="pn-seg-item"
             >
-              <span className="min-w-0 flex-1 text-[14px] font-medium text-pn-ink">{copy.label(option)}</span>
-              <span aria-hidden="true" className="flex shrink-0 gap-0.5">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={14}
-                    strokeWidth={0}
-                    className={`fill-current ${star <= option ? 'text-pn-ink' : 'text-[#D6D6D6]'}`}
-                  />
-                ))}
-              </span>
-              <span
-                aria-hidden="true"
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                  active ? 'bg-pn-accent text-white' : 'shadow-[inset_0_0_0_1.5px_#C4C4C4]'
-                }`}
-              >
-                {busy ? (
-                  <Loader2 size={12} className="animate-spin" strokeWidth={2.4} />
-                ) : active ? (
-                  <Check size={12} strokeWidth={3} />
-                ) : null}
-              </span>
+              {copy.label(option)}
             </button>
           );
         })}
       </div>
 
-      <p className="mt-3 text-[13px] leading-[1.55] text-pn-muted">{copy.note(copy.below(selected))}</p>
+      <p className="mt-2 text-[13px] leading-[1.5] text-pn-muted">{copy.note(copy.below(selected))}</p>
 
       {error && (
-        <div className="mt-3">
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-            {error}
-          </AlertBanner>
-        </div>
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
+          {error}
+        </p>
       )}
       {/* Always mounted so the change is announced; takes no space while empty. */}
-      <p
-        role="status"
-        aria-live="polite"
-        className="flex items-center gap-1 text-[13px] font-medium text-pn-positive [&:not(:empty)]:mt-2"
-      >
-        {saved && (
-          <>
-            <Check size={13} strokeWidth={2.5} aria-hidden="true" />
-            {copy.saved}
-          </>
-        )}
+      <p role="status" aria-live="polite" className="text-[13px] text-pn-positive [&:not(:empty)]:mt-1">
+        {saved ? copy.saved : ''}
       </p>
     </div>
   );

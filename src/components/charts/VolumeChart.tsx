@@ -8,6 +8,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
+import { Segmented } from '@/components/ui/Segmented';
 import { MeasuredChart } from './MeasuredChart';
 import { peakPoint, type VolumePoint } from '@/lib/volume-series';
 import { VOLUME_SERIES_COLOR } from './volume-colors';
@@ -64,8 +65,8 @@ export function VolumeChart({
   const empty = totals.feedback + totals.redirects === 0;
 
   const chart = empty ? (
-    <p className="rounded-[18px] bg-pn-canvas px-4 py-10 text-center text-[14px] text-pn-muted">
-      {isTr ? 'Bu dönemde puan yok. Müşteriler QR ile puan verdikçe burada görünür.' : 'No ratings in this period. They appear here as customers rate through the QR.'}
+    <p className="text-[14px] leading-[1.55] text-pn-muted">
+      {isTr ? 'Bu dönemde puan yok.' : 'No ratings in this period.'}
     </p>
   ) : (
     <MeasuredChart className={`w-full ${heightClassName}`}>
@@ -82,38 +83,26 @@ export function VolumeChart({
   }
 
   // Card (docs/design/DASHBOARD_DESIGN.md §5.9): title over a grey line, the
-  // range as pills on a grey track, a dot legend with totals, the bars, then
+  // range as a segmented switch, a dot legend with totals, the bars, then
   // the busiest day.
   return (
     <section className={`bz-card p-5 sm:p-6 ${className}`} aria-label={title}>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="pn-card-head flex-wrap">
         <div className="min-w-0">
           <h2 className="pn-card-title text-pn-ink">{title}</h2>
-          {subtitle && <p className="mt-1 text-[13px] text-pn-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-[14px] text-pn-muted">{subtitle}</p>}
         </div>
         {ranges.length > 1 && (
-          <div role="group" aria-label={isTr ? 'Grafik aralığı' : 'Chart range'} className="inline-flex gap-0.5 rounded-full bg-pn-canvas p-1">
-            {ranges.map((r) => {
-              const on = r.key === range?.key;
-              return (
-                <button
-                  key={r.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setActive(r.key)}
-                  className={`min-h-[36px] rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover ${
-                    on ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink'
-                  }`}
-                >
-                  {r.label}
-                </button>
-              );
-            })}
-          </div>
+          <Segmented
+            items={ranges.map((r) => ({ id: r.key, label: r.label }))}
+            value={range?.key ?? ''}
+            onChange={setActive}
+            ariaLabel={isTr ? 'Grafik aralığı' : 'Chart range'}
+          />
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-pn-muted">
+      <div className={`flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-pn-muted ${empty ? 'hidden' : 'flex'}`}>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="pn-legend-dot" style={{ background: VOLUME_SERIES_COLOR.redirects }} />
           {isTr ? 'Platforma yönlendirme' : 'Sent to a platform'}
@@ -126,7 +115,7 @@ export function VolumeChart({
         </span>
       </div>
 
-      <div className="mt-4">{chart}</div>
+      <div className={empty ? '' : 'mt-4'}>{chart}</div>
 
       {(peak || footer) && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px] text-pn-muted">

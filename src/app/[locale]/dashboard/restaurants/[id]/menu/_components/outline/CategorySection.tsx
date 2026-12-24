@@ -56,9 +56,7 @@ export const CategorySection = memo(function CategorySection({
       id={`menu-section-${category.id}`}
       aria-labelledby={`menu-section-title-${category.id}`}
       data-section-id={category.id}
-      className={`bz-card scroll-mt-[124px] overflow-hidden p-0 lg:scroll-mt-[180px] min-[100rem]:scroll-mt-[124px] ${
-        category.isVisible ? '' : 'border-l-[3px] border-l-pn-line-strong'
-      } ${highlight ? 'outline-dashed outline-2 outline-offset-2 outline-pn-accent' : ''}`}
+      className={`bz-card scroll-mt-[124px] overflow-hidden p-0 min-[100rem]:scroll-mt-[72px] ${highlight ? 'outline-dashed outline-2 outline-offset-2 outline-pn-accent' : ''}`}
     >
       <CategoryHeader
         category={category}
@@ -73,7 +71,7 @@ export const CategorySection = memo(function CategorySection({
           <>
             {items.length > 0 ? (
               <SortableContext id={category.id} items={ids} strategy={verticalListSortingStrategy}>
-                <ul role="list" className="divide-y divide-pn-line">
+                <ul role="list" className="divide-y divide-pn-line max-sm:[&>li]:border-pn-line">
                   {items.map((item) =>
                     service ? (
                       <ServiceRow key={item.id} item={item} categoryVisible={category.isVisible} feedback={rows[item.id]} />
@@ -98,22 +96,18 @@ export const CategorySection = memo(function CategorySection({
                 </ul>
               </SortableContext>
             ) : (
-              <div className="min-h-[56px] px-4 py-4">
-                <p className="text-[13px] font-medium text-pn-ink">{copy.outline.emptyCategory}</p>
-                {!service && (
-                  <p className="mt-0.5 text-[13px] text-pn-muted">
-                    {copy.outline.emptyCategoryBody}{' '}
-                    <button
-                      type="button"
-                      onClick={() => openPasteSheet(category.id)}
-                      disabled={!canEdit}
-                      className="min-h-11 font-medium text-pn-ink underline underline-offset-2 pointer-fine:min-h-0 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {copy.category.pasteList}
-                    </button>
-                  </p>
+              <p className="px-4 py-3 text-[14px] text-pn-muted">
+                {copy.outline.emptyCategory}{' '}
+                {!service && canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => openPasteSheet(category.id)}
+                    className="min-h-11 text-pn-ink underline underline-offset-4 pointer-fine:min-h-0"
+                  >
+                    {copy.category.pasteList}
+                  </button>
                 )}
-              </div>
+              </p>
             )}
             {!service && !filterActive && !selecting && !reorderMode && (
               <div className="border-t border-pn-line">

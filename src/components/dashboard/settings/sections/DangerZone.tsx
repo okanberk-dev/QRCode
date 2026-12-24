@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AlertOctagon, Loader2, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { AlertBanner, Field, Modal } from "@/components/ui";
+import { SettingsCard } from "../SettingsCard";
 
 interface RestaurantData {
   id: string;
@@ -29,11 +29,14 @@ export function DangerZone({ restaurant, locale = "tr" }: DangerZoneProps) {
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmName, setDeleteConfirmName] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const handleDelete = async () => {
     if (deleteBusy) return;
     if (deleteConfirmName.trim() !== restaurant.name) {
-      setError(t.nameMismatch);
+      setNameError(t.nameMismatch);
+      nameRef.current?.focus();
       return;
     }
     setDeleteBusy(true);
@@ -54,127 +57,97 @@ export function DangerZone({ restaurant, locale = "tr" }: DangerZoneProps) {
     }
   };
 
-  const dangerCardStyle = {
-    background: "#FEF2F2",
-    border: "1px solid #FECACA",
-    borderRadius: 12,
-  } as const;
+  const close = () => {
+    setDeleteOpen(false);
+    setDeleteConfirmName("");
+    setNameError(null);
+    setError(null);
+  };
 
   return (
-    <div className="space-y-5">
-      {error && (
-        <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-          {error}
-        </AlertBanner>
-      )}
-
-      {/* İşletmeyi sil */}
-      <div
-        className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
-        style={dangerCardStyle}
-      >
-        <div className="min-w-0">
-          <h3 className="bz-h-tight text-[16px] text-pn-ink">{t.deleteTitle}</h3>
-          <p className="text-[13px] text-pn-muted mt-1">{t.deleteBody}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setDeleteOpen(true)}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-[#991B1B] px-4 text-[13px] font-medium text-white hover:bg-[#7F1D1D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#991B1B] focus-visible:ring-offset-2 sm:min-h-[36px] sm:self-center"
-        >
-          <Trash2 size={14} aria-hidden="true" />
+    <>
+      <SettingsCard title={t.deleteTitle} description={t.deleteBody}>
+        <button type="button" onClick={() => setDeleteOpen(true)} className="bz-btn bz-btn-danger">
           {t.deleteCta}
         </button>
-      </div>
+      </SettingsCard>
 
-      {/* Delete confirm modal */}
       {deleteOpen && (
         <Modal
           title={t.deleteTitle}
-          onClose={() => {
-            setDeleteOpen(false);
-            setDeleteConfirmName("");
-          }}
+          onClose={close}
           size={520}
-        >
-          <div className="space-y-4">
-            <AlertBanner kind="danger">{t.deleteWarning}</AlertBanner>
-            <p className="text-[13px] leading-relaxed text-pn-muted">{t.deleteHours}</p>
-            <p className="text-[13px] text-pn-muted">
-              {t.deleteConfirmPrompt}
-              <span className="bz-mono ml-1 break-all">{restaurant.name}</span>
-            </p>
-            <Field label={t.nameLabel}>
-              <input
-                className="bz-input bz-mono"
-                type="text"
-                value={deleteConfirmName}
-                onChange={(e) => setDeleteConfirmName(e.target.value)}
-                placeholder={restaurant.name}
-                autoComplete="off"
-              />
-            </Field>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDeleteOpen(false);
-                  setDeleteConfirmName("");
-                }}
-                className="bz-btn-ghost"
-              >
+          footer={
+            <>
+              <button type="button" onClick={close} className="bz-btn">
                 {t.cancel}
               </button>
               <button
                 type="button"
-                onClick={handleDelete}
-                disabled={deleteBusy || deleteConfirmName.trim() !== restaurant.name}
-                className="bz-btn-danger disabled:opacity-50"
+                onClick={() => void handleDelete()}
+                disabled={deleteBusy}
+                aria-busy={deleteBusy || undefined}
+                className="bz-btn bz-btn-danger"
               >
-                {deleteBusy && <Loader2 size={14} className="animate-spin" />}
-                <AlertOctagon size={14} />
-                {t.deleteConfirm}
+                {deleteBusy ? t.deleting : t.deleteConfirm}
               </button>
-            </div>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            {error && <AlertBanner kind="danger">{error}</AlertBanner>}
+            <p className="text-[14px] leading-[1.5] text-pn-ink">{t.deleteWarning}</p>
+            <p className="text-[14px] leading-[1.5] text-pn-muted">{t.deleteHours}</p>
+            <Field label={t.nameLabel} hint={restaurant.name} error={nameError ?? undefined}>
+              <input
+                ref={nameRef}
+                className="bz-input w-full"
+                type="text"
+                value={deleteConfirmName}
+                onChange={(e) => {
+                  setDeleteConfirmName(e.target.value);
+                  setNameError(null);
+                }}
+                autoComplete="off"
+              />
+            </Field>
           </div>
         </Modal>
       )}
-    </div>
+    </>
   );
 }
 
 const COPY = {
   tr: {
     genericError: "Bir hata oluştu.",
-    nameMismatch: "İşletme adı eşleşmiyor.",
+    nameMismatch: "Ad aynı değil. İşletme adını yukarıdaki gibi yazın.",
     deleteFailed: "Silinemedi.",
-    deleteTitle: "İşletmeyi kalıcı olarak sil",
-    deleteBody: "Tüm yorumlar, menü, QR kodlar, mesai kayıtları ve ayarlar kalıcı olarak silinir. Bu işlem geri alınamaz.",
+    deleteTitle: "İşletmeyi sil",
+    deleteBody: "Yorumlar, menü, QR kodları, mesai kayıtları ve ayarlar kalıcı olarak silinir.",
     deleteCta: "İşletmeyi sil",
-    deleteWarning:
-      "Bu işlem geri alınamaz. Tüm yorumlar, menü kategorileri, ürünler, QR geçmişi, personelin mesai kayıtları ve ayarlar silinir.",
+    deleteWarning: "Bu işlem geri alınamaz. İşletmenin bütün kayıtları silinir.",
     deleteHours:
-      "Mesai takibini kullandıysanız silmeden önce kayıtları indirin: Mesai takibi sayfasından tablo olarak ya da Hesabım sayfasındaki “Verilerimi indir” düğmesiyle. İş hukukundan doğan talepler için bu kayıtları yıllarca saklamanız gerekebilir.",
-    deleteConfirmPrompt: "Onaylamak için işletme adını yazın:",
-    nameLabel: "İşletme adı",
-    cancel: "İptal",
+      "Mesai takibini kullandıysanız önce kayıtları indirin: Mesai takibi sayfasından tablo olarak ya da Hesabım, “KVKK ve yasal” bölümünden. İş hukukundan doğan talepler için bu kayıtlar yıllarca gerekebilir.",
+    nameLabel: "Onaylamak için işletme adını yazın",
+    cancel: "Vazgeç",
     deleteConfirm: "Kalıcı olarak sil",
+    deleting: "Siliniyor",
   },
   en: {
     genericError: "Something went wrong.",
-    nameMismatch: "The business name doesn't match.",
+    nameMismatch: "The name does not match. Type it as shown above.",
     deleteFailed: "Could not delete.",
-    deleteTitle: "Delete business permanently",
-    deleteBody: "All reviews, menu, QR codes, staff hours and settings are permanently deleted. This cannot be undone.",
+    deleteTitle: "Delete business",
+    deleteBody: "Reviews, menu, QR codes, staff hours and settings are deleted permanently.",
     deleteCta: "Delete business",
-    deleteWarning:
-      "This cannot be undone. All reviews, menu categories, items, QR history, staff hours and settings will be deleted.",
+    deleteWarning: "This cannot be undone. Every record of this business is deleted.",
     deleteHours:
-      "If you have used staff hours, download the records before you delete: as a table on the Staff hours page or with “Export my data” on the Account page. You may need these records for years because of employment claims.",
-    deleteConfirmPrompt: "Type the business name to confirm:",
-    nameLabel: "Business name",
+      "If you have used staff hours, download the records first: as a table on the Staff hours page, or under Account, “KVKK & legal”. You may need them for years because of employment claims.",
+    nameLabel: "Type the business name to confirm",
     cancel: "Cancel",
     deleteConfirm: "Delete permanently",
+    deleting: "Deleting",
   },
 };
 

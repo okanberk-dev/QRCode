@@ -172,7 +172,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
         } else {
           setNotice({
             tone: 'error',
-            text: body?.error || (isTr ? 'Arşivleme başarısız' : 'Archive failed'),
+            text: body?.error || (isTr ? 'Müşteriler arşivlenemedi. Yeniden deneyin.' : 'The customers could not be archived. Try again.'),
           });
         }
       },
@@ -187,7 +187,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
       setNotice({
         tone: 'success',
         text: isTr
-          ? `${body.processed ?? 0} müşteri geri yüklendi.`
+          ? `${body.processed ?? 0} müşteri geri alındı.`
           : `${body.processed ?? 0} customer${body.processed === 1 ? '' : 's'} restored.`,
       });
       clearSelection();
@@ -195,7 +195,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
     } else {
       setNotice({
         tone: 'error',
-        text: body?.error || (isTr ? 'İşlem başarısız' : 'Operation failed'),
+        text: body?.error || (isTr ? 'Müşteriler geri alınamadı. Yeniden deneyin.' : 'The customers could not be restored. Try again.'),
       });
     }
   }
@@ -217,7 +217,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
     } else {
       setNotice({
         tone: 'error',
-        text: body?.error || (isTr ? 'Müşteri grubu güncellenemedi' : 'Customer group update failed'),
+        text: body?.error || (isTr ? 'Grup değiştirilemedi. Yeniden deneyin.' : 'The group could not be changed. Try again.'),
       });
     }
   }
@@ -241,7 +241,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
                   {
                     key: 'segment',
                     label: isTr ? 'Gruba al' : 'Set group',
-                    icon: <Tag size={13} strokeWidth={2.2} />,
+                    icon: <Tag size={16} />,
                     onClick: () => setSegmentOpen(true),
                     disabled: busy !== null,
                     variant: 'primary' as const,
@@ -252,7 +252,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
               ? {
                   key: 'restore',
                   label: isTr ? 'Geri al' : 'Restore',
-                  icon: <ArchiveRestore size={13} strokeWidth={2.2} />,
+                  icon: <ArchiveRestore size={16} />,
                   onClick: onUnarchive,
                   disabled: busy !== null,
                   loading: busy === 'unarchive',
@@ -261,7 +261,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
               : {
                   key: 'archive',
                   label: isTr ? 'Arşivle' : 'Archive',
-                  icon: <Archive size={13} strokeWidth={2.2} />,
+                  icon: <Archive size={16} />,
                   onClick: onArchiveClick,
                   disabled: busy !== null,
                   loading: busy === 'archive',
@@ -278,10 +278,10 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-[calc(var(--dash-bottom-nav-h)+12px)] left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-32px)] rounded-[24px] px-4 py-2 text-center text-[12px] font-medium shadow-md lg:bottom-20 ${
+          className={`fixed bottom-[calc(var(--dash-bottom-nav-h)+12px)] left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-32px)] rounded-[24px] px-4 py-2 text-center text-[14px] shadow-md lg:bottom-20 ${
             notice.tone === 'success'
               ? 'bg-pn-accent text-white'
-              : 'bg-pn-negative-soft text-pn-negative border border-[#FECACA]'
+              : 'bg-pn-negative-soft text-pn-negative'
           }`}
         >
           {notice.text}
@@ -337,7 +337,7 @@ function SegmentPickerModal({
           {CUSTOMER_GROUPS.map((group) => (
             <label
               key={group.key}
-              className="flex cursor-pointer items-start gap-3 rounded-[18px] bg-pn-canvas p-3.5 transition-colors hover:bg-[#EFEFEF] has-[input:checked]:bg-pn-accent-soft has-[input:checked]:ring-2 has-[input:checked]:ring-pn-accent has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-pn-accent max-sm:bg-white"
+              className="flex cursor-pointer items-start gap-3 rounded-[18px] border border-pn-line-strong p-3.5 transition-colors hover:border-pn-ink has-[input:checked]:border-pn-ink has-[input:checked]:bg-pn-accent-soft has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-pn-accent"
             >
               <input
                 type="radio"
@@ -359,7 +359,7 @@ function SegmentPickerModal({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="bz-btn-ghost"
+            className="bz-btn"
           >
             {isTr ? 'Vazgeç' : 'Cancel'}
           </button>

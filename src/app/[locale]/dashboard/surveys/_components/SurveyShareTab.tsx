@@ -1,13 +1,14 @@
 'use client';
 
-// "Paylaş" tab of the survey detail page: the customer link (copy / WhatsApp),
-// the QR code with ONE primary download, and a compact info card. A draft
-// gets a note here; its "Publish" button is the page header's (one place).
+// "Paylaş": the survey's code and its link in one card, and the last screen
+// after publishing (`SurveyLive`). A draft says so here; "Yayınla" itself is in
+// the page header (one place).
 
-import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, MessageCircle } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, Copy, Download } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
-import { AlertBanner, PulseMenu, PulseMenuItem } from '@/components/ui';
+import { PulseMenu, PulseMenuItem } from '@/components/ui';
+import { WizardDone } from '@/components/ui/WizardSteps';
 import { MENU_TOUCH } from './menu-touch';
 import { formatFullDateTimeInTimeZone } from '@/lib/timezone';
 import { copyText, type DetailSurvey } from './survey-owner-ui';
@@ -18,22 +19,25 @@ interface Props {
   publicUrl: string;
 }
 
-/** Print-ready designed QR (the one primary action) and the other formats. */
 const qrUrl = (id: string, query: string) => `/api/surveys/${id}/qr?${query}`;
+const shown = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
 
-function triggerDownload(url: string) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+/** Straight from the API: `preview=1` is the frame-less code that stays legible at this size. */
+function Code({ survey, isTr, className = '' }: { survey: DetailSurvey; isTr: boolean; className?: string }) {
+  return (
+    <img
+      src={qrUrl(survey.id, 'format=svg&preview=1&width=400')}
+      alt={isTr ? `${survey.title} QR kodu` : `QR code for ${survey.title}`}
+      width={400}
+      height={400}
+      className={`aspect-square h-auto rounded-[20px] bg-white ${className}`}
+    />
+  );
 }
 
-export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
+export function CopySurveyLink({ url, locale, primary = false }: { url: string; locale: Locale; primary?: boolean }) {
   const isTr = locale === 'tr';
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -41,170 +45,141 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
     },
     [],
   );
-
-  async function handleCopy() {
-    const ok = await copyText(publicUrl);
-    setCopyFailed(!ok);
-    setCopied(ok);
+  const copy = async () => {
+    const ok = await copyText(url);
+    setState(ok ? 'copied' : 'failed');
     if (timer.current) clearTimeout(timer.current);
-    if (ok) timer.current = setTimeout(() => setCopied(false), 1500);
-  }
+    if (ok) timer.current = setTimeout(() => setState('idle'), 1800);
+  };
+  return (
+    <>
+      <button type="button" className={`${primary ? 'bz-btn-primary' : 'bz-btn'} min-w-[156px]`} onClick={() => void copy()}>
+        {state === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+        {state === 'copied' ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Linki kopyala' : 'Copy the link'}
+      </button>
+      <span className="sr-only" role="status">
+        {state === 'copied' ? (isTr ? 'Link kopyalandı' : 'Link copied') : ''}
+      </span>
+      {state === 'failed' && (
+        <p role="alert" className="basis-full text-[13px] text-pn-negative">
+          {isTr ? 'Link kopyalanamadı. Yukarıdaki adresi seçip kopyalayın.' : "The link couldn't be copied. Select the address above and copy it."}
+        </p>
+      )}
+    </>
+  );
+}
 
+function DownloadCode({ survey, isTr }: { survey: DetailSurvey; isTr: boolean }) {
+  return (
+    <PulseMenu
+      align="start"
+      className={`min-w-[270px] ${MENU_TOUCH}`}
+      trigger={
+        <button type="button" className="bz-btn">
+          <Download size={16} aria-hidden="true" />
+          {isTr ? 'QR kodunu indir' : 'Download the QR code'}
+        </button>
+      }
+    >
+      <PulseMenuItem href={qrUrl(survey.id, 'format=png&width=1200')}>{isTr ? 'Tasarımlı, resim (PNG)' : 'Designed, picture (PNG)'}</PulseMenuItem>
+      <PulseMenuItem href={qrUrl(survey.id, 'format=svg&width=1000')}>{isTr ? 'Tasarımlı, büyük baskı (SVG)' : 'Designed, large prints (SVG)'}</PulseMenuItem>
+      <PulseMenuItem href={qrUrl(survey.id, 'format=png&style=plain&width=1200')}>{isTr ? 'Sade, resim (PNG)' : 'Plain, picture (PNG)'}</PulseMenuItem>
+      <PulseMenuItem href={qrUrl(survey.id, 'format=svg&style=plain&width=1000')}>{isTr ? 'Sade, büyük baskı (SVG)' : 'Plain, large prints (SVG)'}</PulseMenuItem>
+    </PulseMenu>
+  );
+}
+
+export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
+  const isTr = locale === 'tr';
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${survey.title} ${publicUrl}`)}`;
-  const dateOf = (iso: string) => formatFullDateTimeInTimeZone(iso, locale);
-
-  const infoRows: Array<[string, string]> = [
-    [isTr ? 'Soru' : 'Questions', String(survey.questions.length)],
-    [isTr ? 'Yanıt' : 'Responses', String(survey._count.responses)],
-    [isTr ? 'Oluşturuldu' : 'Created', dateOf(survey.createdAt)],
-  ];
-  if (survey.publishedAt) {
-    infoRows.push([isTr ? 'Yayınlandı' : 'Published', dateOf(survey.publishedAt)]);
-  }
-  infoRows.push([
-    isTr ? 'İletişim bilgisi' : 'Contact details',
-    survey.collectContact ? (isTr ? 'İstenir' : 'Asked') : isTr ? 'İstenmez' : 'Not asked',
-  ]);
-  if (survey.couponCode) {
-    infoRows.push([isTr ? 'Kupon' : 'Coupon', survey.couponCode]);
-  }
+  const day = (iso: string) => formatFullDateTimeInTimeZone(iso, locale);
+  const facts = [
+    survey.publishedAt
+      ? isTr
+        ? `Yayına alındı: ${day(survey.publishedAt)}.`
+        : `Published: ${day(survey.publishedAt)}.`
+      : isTr
+        ? `Oluşturuldu: ${day(survey.createdAt)}.`
+        : `Created: ${day(survey.createdAt)}.`,
+    survey.collectContact
+      ? isTr
+        ? 'Müşteri isterse iletişim bilgisi bırakır.'
+        : 'Customers may leave contact details.'
+      : isTr
+        ? 'İletişim bilgisi istenmez.'
+        : 'Contact details are not asked for.',
+    survey.couponCode ? (isTr ? `Teşekkür kuponu: ${survey.couponCode}.` : `Thank-you coupon: ${survey.couponCode}.`) : '',
+  ].filter(Boolean);
 
   return (
-    <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="bz-card p-5 sm:p-6" aria-labelledby="survey-link-title">
-          <h3 id="survey-link-title" className="bz-h-tight text-base">
-            {isTr ? 'Müşteri linki' : 'Customer link'}
-          </h3>
-
-          {!survey.isPublished && (
-            <div className="mt-3">
-              <AlertBanner kind="warn">
-                {isTr
-                  ? 'Bu anket henüz yayında değil. Yayınlayana kadar müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
-                  : 'This survey isn\'t live yet. Until you publish it, customers who open the link will see "not accepting responses right now".'}
-              </AlertBanner>
-            </div>
-          )}
-
-          <label htmlFor="survey-link-field" className="sr-only">
-            {isTr ? 'Müşteri linki' : 'Customer link'}
-          </label>
-          <input
-            id="survey-link-field"
-            readOnly
-            value={publicUrl}
-            onFocus={(e) => e.currentTarget.select()}
-            className="bz-input tabular-nums mt-4 min-h-11 w-full text-[13px] sm:min-h-9"
-          />
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => void handleCopy()}
-              className="bz-btn-primary min-h-11 flex-1 gap-2 sm:min-h-9 sm:flex-none"
-            >
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              {copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Kopyala' : 'Copy'}
-            </button>
+    <>
+      <section className="bz-card p-5 sm:p-6" aria-labelledby="survey-share-title">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,280px)_minmax(0,1fr)] sm:items-center sm:gap-10">
+          <Code survey={survey} isTr={isTr} className="mx-auto w-full max-w-[280px]" />
+          <div className="min-w-0">
+            <h2 id="survey-share-title" className="pn-card-title text-pn-ink">
+              {survey.isPublished
+                ? isTr
+                  ? 'Müşteri okutur, anket açılır'
+                  : 'The customer scans it and the survey opens'
+                : isTr
+                  ? 'Anket henüz yayında değil'
+                  : 'The survey is not live yet'}
+            </h2>
+            <p className="mt-2 max-w-[52ch] text-[14px] leading-[1.55] text-pn-muted">
+              {survey.isPublished
+                ? isTr
+                  ? 'Masa kartına ya da fişe basın, linki mesajla gönderin.'
+                  : 'Print it on table cards or receipts, or send the link in a message.'
+                : isTr
+                  ? 'Yayınlayana kadar bu kodu okutan müşteri anketin kapalı olduğunu görür.'
+                  : 'Until you publish it, customers who scan this code see that the survey is closed.'}
+            </p>
             <a
-              href={whatsappHref}
+              href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="bz-btn-ghost min-h-11 flex-1 gap-2 sm:min-h-9 sm:flex-none"
+              className="mt-2 inline-flex min-h-[44px] max-w-full items-center break-all text-[14px] text-pn-ink underline underline-offset-4"
             >
-              <MessageCircle size={14} aria-hidden="true" />
-              {isTr ? "WhatsApp'ta paylaş" : 'Share on WhatsApp'}
+              {shown(publicUrl)}
             </a>
-          </div>
-          {copyFailed && (
-            <p className="mt-2 text-xs text-pn-negative" role="alert">
-              {isTr
-                ? 'Link kopyalanamadı. Alandaki linki seçip elle kopyalayabilirsiniz.'
-                : "Couldn't copy the link. Select it in the field and copy it by hand."}
-            </p>
-          )}
-          <span className="sr-only" role="status" aria-live="polite">
-            {copied ? (isTr ? 'Link kopyalandı' : 'Link copied') : ''}
-          </span>
-        </section>
-
-        <section className="bz-card p-5 sm:p-6" aria-labelledby="survey-qr-title">
-          <h3 id="survey-qr-title" className="bz-h-tight text-base">
-            {isTr ? 'QR kod' : 'QR code'}
-          </h3>
-          <p className="mt-1 text-xs text-pn-muted">
-            {isTr
-              ? 'Yazdırıp masa kartına, fatura altına veya kasaya koyun.'
-              : 'Print it for table cards, receipts or the counter.'}
-          </p>
-          <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <div className="flex h-40 w-40 shrink-0 items-center justify-center rounded-[20px] border border-pn-line bg-white">
-              {/* Inline SVG preview straight from the API: a raw <img> avoids
-                  next/image for an already authorised, rate-limited SVG.
-                  `preview=1` returns the frame-less variant that stays legible
-                  at this size. */}
-              <img
-                src={qrUrl(survey.id, 'format=svg&preview=1&width=400')}
-                alt={isTr ? `${survey.title} QR kodu` : `QR code for ${survey.title}`}
-                width={160}
-                height={160}
-                className="h-full w-full"
-              />
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:w-auto">
-              <a
-                href={qrUrl(survey.id, 'format=png&width=1200')}
-                className="bz-btn-primary min-h-11 gap-2 sm:min-h-9"
-              >
-                <Download size={14} aria-hidden="true" />
-                {isTr ? "QR'ı indir (baskıya hazır PNG)" : 'Download QR (print-ready PNG)'}
-              </a>
-              <PulseMenu
-                align="start"
-                trigger={
-                  <button type="button" className="bz-btn-ghost min-h-11 w-full sm:min-h-9">
-                    {isTr ? 'Diğer biçimler' : 'Other formats'}
-                  </button>
-                }
-                className={`min-w-[260px] ${MENU_TOUCH}`}
-              >
-                <PulseMenuItem
-                  icon={<Download size={14} />}
-                  onSelect={() => triggerDownload(qrUrl(survey.id, 'format=svg&width=1000'))}
-                >
-                  {isTr ? 'Tasarımlı QR, vektör dosya (büyük baskı için)' : 'Designed QR, vector file (for large prints)'}
-                </PulseMenuItem>
-                <PulseMenuItem
-                  icon={<Download size={14} />}
-                  onSelect={() => triggerDownload(qrUrl(survey.id, 'format=png&style=plain&width=1200'))}
-                >
-                  {isTr ? 'Sade QR, resim (PNG)' : 'Plain QR, image (PNG)'}
-                </PulseMenuItem>
-                <PulseMenuItem
-                  icon={<Download size={14} />}
-                  onSelect={() => triggerDownload(qrUrl(survey.id, 'format=svg&style=plain&width=1000'))}
-                >
-                  {isTr ? 'Sade QR, vektör dosya' : 'Plain QR, vector file'}
-                </PulseMenuItem>
-              </PulseMenu>
+            <div className="mt-3 flex flex-wrap gap-2 max-sm:[&>a]:basis-full max-sm:[&>button]:basis-full">
+              <CopySurveyLink url={publicUrl} locale={locale} primary={survey.isPublished} />
+              <DownloadCode survey={survey} isTr={isTr} />
+              {survey.isPublished && (
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="bz-btn">
+                  {isTr ? 'WhatsApp’ta paylaş' : 'Share on WhatsApp'}
+                </a>
+              )}
             </div>
           </div>
-        </section>
-      </div>
-
-      <section className="bz-card p-5 sm:p-6" aria-labelledby="survey-info-title">
-        <h3 id="survey-info-title" className="bz-h-tight text-base">
-          {isTr ? 'Anket bilgileri' : 'Survey info'}
-        </h3>
-        <dl className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {infoRows.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-3 text-[13px]">
-              <dt className="text-pn-muted">{label}</dt>
-              <dd className="text-right font-medium text-pn-ink">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        </div>
       </section>
-    </div>
+      <p className="mt-4 px-1 text-[13px] leading-[1.55] text-pn-muted">{facts.join(' ')}</p>
+    </>
+  );
+}
+
+/** Where publishing ends: the survey is live, this is its code and its link. */
+export function SurveyLive({ locale, survey, publicUrl, actions }: Props & { actions: ReactNode }) {
+  const isTr = locale === 'tr';
+  // Once, when it appears: a screen reader starts at what has just happened.
+  const heading = useCallback((el: HTMLHeadingElement | null) => el?.focus({ preventScroll: true }), []);
+  return (
+    <WizardDone
+      title={isTr ? 'Anketiniz yayında' : 'Your survey is live'}
+      description={isTr ? 'Kodu masaya ya da fişe basın, linki mesajla gönderin.' : 'Print the code on table cards or receipts, or send the link in a message.'}
+      headingRef={heading}
+      actions={
+        <>
+          <CopySurveyLink url={publicUrl} locale={locale} primary />
+          <DownloadCode survey={survey} isTr={isTr} />
+          {actions}
+        </>
+      }
+    >
+      <Code survey={survey} isTr={isTr} className="mx-auto w-full max-w-[240px]" />
+      <p className="mt-3 break-all text-[14px] text-pn-muted">{shown(publicUrl)}</p>
+    </WizardDone>
   );
 }

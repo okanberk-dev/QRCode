@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Check, FileImage, Loader2, Pipette, Printer } from 'lucide-react';
+import { Check, FileImage, Loader2, Pipette, Printer } from 'lucide-react';
 import { Field, Modal, PulseSelect, Tabs } from '@/components/ui';
 import type { QrBusiness } from '@/lib/qr-business';
 import {
@@ -93,6 +93,7 @@ export function CreateQrDialog({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<{ rows: SavedQr[]; created: number } | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const business = restaurants.find((r) => r.id === restaurantId) ?? restaurants[0] ?? null;
 
@@ -119,6 +120,7 @@ export function CreateQrDialog({
       ),
     [existing, restaurantId, pinned],
   );
+  const generalExists = have.has(qrLabelKey(null));
   const already = labels.filter((l) => have.has(qrLabelKey(l))).length;
 
   // Colours
@@ -163,7 +165,13 @@ export function CreateQrDialog({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (blocked || saving || !business) return;
+    if (saving || !business) return;
+    if (blocked) {
+      // The reason already stands under the field; bring the owner to it.
+      const at = colourIssue && !planIssue ? '[data-qr-colour]' : '[data-qr-label]';
+      formRef.current?.querySelector<HTMLInputElement>(at)?.focus();
+      return;
+    }
     setSaving(true);
     setError(null);
     const plain = dark === '#000000' && light === '#FFFFFF';
@@ -181,7 +189,7 @@ export function CreateQrDialog({
       setSaved({ rows: body.rows, created: body.created ?? 0 });
       onSaved(business.id, body.rows);
     } catch {
-      setError(tr ? 'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.' : 'No connection. Check your internet and try again.');
+      setError(tr ? 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.' : 'No connection. Check your internet and try again.');
     } finally {
       setSaving(false);
     }
@@ -307,8 +315,7 @@ export function CreateQrDialog({
           <button type="button" onClick={onClose} className="bz-btn max-sm:flex-1">
             {tr ? 'Vazgeç' : 'Cancel'}
           </button>
-          <button type="submit" form={formId} disabled={blocked || saving} className="bz-btn-primary max-sm:flex-1 disabled:opacity-50">
-            {saving && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+          <button type="submit" form={formId} disabled={saving} aria-busy={saving || undefined} className="bz-btn-primary max-sm:flex-1 disabled:opacity-60">
             {mode === 'batch' && count > 0
               ? tr
                 ? `${count} kod oluştur`
@@ -321,7 +328,7 @@ export function CreateQrDialog({
       }
     >
       <div className="grid gap-x-7 gap-y-6 md:grid-cols-[minmax(0,1fr)_300px]">
-        <form id={formId} onSubmit={submit} className="min-w-0 space-y-6">
+        <form id={formId} ref={formRef} onSubmit={submit} className="min-w-0 space-y-6">
           <Tabs
             items={[
               { id: 'single', label: tr ? 'Tek kod' : 'One code' },
@@ -348,11 +355,12 @@ export function CreateQrDialog({
               label={tr ? 'Etiket' : 'Label'}
               hint={
                 tr
-                  ? 'Kodun duracağı yer: Masa 4, Kasa, Teras 2. Boş bırakırsanız işletmenin genel kodu olur.'
-                  : 'Where the code goes: Table 4, Counter, Terrace 2. Left empty, it is the general code of the business.'
+                  ? `Kodun duracağı yer: Masa 4, Kasa, Teras 2. ${generalExists ? 'Boş bırakırsanız genel kodunuzun rengi değişir.' : 'Boş bırakırsanız işletmenin genel kodu olur.'}`
+                  : `Where the code goes: Table 4, Counter, Terrace 2. ${generalExists ? 'Left empty, it changes the colour of your general code.' : 'Left empty, it is the general code of the business.'}`
               }
             >
               <input
+                data-qr-label=""
                 className="bz-input w-full"
                 value={label}
                 onChange={(e) => setLabel(cleanQrLabelInput(e.target.value))}
@@ -370,7 +378,7 @@ export function CreateQrDialog({
                   ? 'Her masanın kendi kodu olur; hangi masadan kaç puan geldiğini görürsünüz.'
                   : 'Every table gets its own code, so you see how many ratings each table brings.'}
               </p>
-              <div className="grid grid-cols-[minmax(0,1fr)_84px_84px] gap-2.5 sm:grid-cols-[minmax(0,1fr)_104px_104px]">
+              <div className="grid grid-cols-[minmax(0,1fr)_84px_84px] gap-2.5 max-[360px]:grid-cols-2 max-[360px]:[&>:first-child]:col-span-2 sm:grid-cols-[minmax(0,1fr)_104px_104px]">
                 <SmallField label={tr ? 'Ad' : 'Name'}>
                   <input
                     className="bz-input w-full"
@@ -392,6 +400,7 @@ export function CreateQrDialog({
                 </SmallField>
                 <SmallField label={tr ? 'Son' : 'Last'}>
                   <input
+                    data-qr-label=""
                     className="bz-input w-full tabular-nums"
                     value={to}
                     onChange={(e) => setTo(e.target.value.replace(/\D/g, '').slice(0, 4))}
@@ -414,7 +423,7 @@ export function CreateQrDialog({
                   ? tr
                     ? `${already} tanesi zaten listenizde; onlar olduğu gibi kalır.`
                     : `${already} of them are already in your list and stay as they are.`
-                  : mode === 'single' && already > 0
+                  : mode === 'single' && already > 0 && labels[0] !== null
                     ? tr
                       ? 'Bu etiketle bir kodunuz var. Yeniden oluşturmak yalnız rengini değiştirir, basılı olan çalışmaya devam eder.'
                       : 'You already have a code with this label. Creating it again only changes its colour; the printed one keeps working.'
@@ -506,7 +515,7 @@ export function CreateQrDialog({
           </fieldset>
 
           {error && (
-            <p role="alert" className="rounded-[16px] bg-pn-negative-soft px-4 py-3 text-[14px] leading-[1.5] text-pn-negative">
+            <p role="alert" className="text-[14px] leading-[1.5] text-pn-negative">
               {error}
             </p>
           )}
@@ -586,9 +595,8 @@ function SmallField({ label, children }: { label: string; children: ReactNode })
 function Note({ tone, children }: { tone: 'quiet' | 'warn'; children: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted" role={tone === 'warn' ? 'alert' : undefined}>
-      {tone === 'warn' && <AlertTriangle size={15} className="mt-[2px] shrink-0 text-pn-warn" aria-hidden="true" />}
-      <span className="min-w-0">{children}</span>
+    <p className={`text-[13px] leading-[1.5] ${tone === 'warn' ? 'text-pn-warn' : 'text-pn-muted'}`} role={tone === 'warn' ? 'alert' : undefined}>
+      {children}
     </p>
   );
 }
@@ -636,6 +644,7 @@ function ColourInput({ label, value, onChange }: { label: string; value: string;
           className="h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-full border border-pn-line bg-white p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
         />
         <input
+          data-qr-colour=""
           value={value}
           onChange={(e) => onChange(e.target.value.trim().slice(0, 7))}
           aria-label={`${label}, hex`}
@@ -661,7 +670,7 @@ function saveErrorText(code: string | null, status: number, tr: boolean): string
     case 'FORBIDDEN':
       return tr ? 'Bu işletmede yalnız görüntüleme yetkiniz var; kodu işletme sahibi oluşturabilir.' : 'You can only view this business; its owner can create the code.';
     case 'RATE_LIMITED':
-      return tr ? 'Çok fazla istek oldu. Bir dakika sonra tekrar deneyin.' : 'Too many requests. Try again in a minute.';
+      return tr ? 'Çok fazla istek oldu. Bir dakika sonra yeniden deneyin.' : 'Too many requests. Try again in a minute.';
     case 'INVALID_LABEL':
       return tr
         ? `Etikette harf, rakam, boşluk, tire ve alt çizgi kullanın (en çok ${QR_LABEL_MAX} karakter).`
@@ -678,7 +687,7 @@ function saveErrorText(code: string | null, status: number, tr: boolean): string
           ? 'Oturumunuz sona erdi. Yeniden giriş yapın.'
           : 'Your session ended. Please sign in again.'
         : tr
-          ? 'QR kodu kaydedilemedi. Biraz sonra tekrar deneyin.'
+          ? 'QR kodu kaydedilemedi. Biraz sonra yeniden deneyin.'
           : 'The QR code could not be saved. Try again shortly.';
   }
 }

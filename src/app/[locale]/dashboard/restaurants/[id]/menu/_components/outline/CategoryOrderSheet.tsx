@@ -48,7 +48,7 @@ export function CategoryOrderSheet({ categories, onClose }: { categories: Catego
       title={copy.header.sortCategories}
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={onClose} className="bz-btn-primary min-h-[44px] sm:min-h-[36px]">
+          <button type="button" onClick={onClose} className="bz-btn-primary">
             {copy.context.done}
           </button>
         </div>
@@ -74,7 +74,7 @@ export function CategoryOrderSheet({ categories, onClose }: { categories: Catego
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={accessibility} onDragEnd={onDragEnd}>
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-          <ol className="divide-y divide-pn-line rounded-[20px] border border-pn-line">
+          <ol className="divide-y divide-pn-line">
             {categories.map((c, i) => (
               <OrderRow key={c.id} category={c} index={i} total={categories.length} onMove={move} />
             ))}
@@ -117,14 +117,14 @@ function OrderRow({
           {!category.isVisible && <EyeOff size={12} strokeWidth={2} className="shrink-0 text-pn-muted" aria-label={copy.category.hidden} />}
           <span className="truncate">{category.name}</span>
         </p>
-        <p className="text-[12px] text-pn-muted">{copy.fmt.itemCount(count)}</p>
+        <p className="text-[13px] text-pn-muted">{copy.fmt.itemCount(count)}</p>
       </div>
       <button
         type="button"
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
         aria-label={`${copy.category.moveUp}: ${category.name}`}
-        className="bz-btn-icon h-11 w-11 shrink-0 disabled:opacity-30"
+        className="pn-quiet-btn disabled:opacity-30"
       >
         <ArrowUp size={16} strokeWidth={2} />
       </button>
@@ -133,7 +133,7 @@ function OrderRow({
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
         aria-label={`${copy.category.moveDown}: ${category.name}`}
-        className="bz-btn-icon h-11 w-11 shrink-0 disabled:opacity-30"
+        className="pn-quiet-btn disabled:opacity-30"
       >
         <ArrowDown size={16} strokeWidth={2} />
       </button>

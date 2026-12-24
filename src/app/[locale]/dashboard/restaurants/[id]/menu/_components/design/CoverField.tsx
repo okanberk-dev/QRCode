@@ -74,11 +74,11 @@ export function CoverField({
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
       onPaste={onPaste}
-      className={`flex flex-col gap-3.5 rounded-[20px] border border-dashed bg-pn-canvas p-3.5 transition-colors @min-[440px]:flex-row @min-[440px]:items-start ${
-        over ? 'border-pn-accent ring-2 ring-pn-accent' : 'border-pn-line-strong'
+      className={`flex flex-col gap-3.5 rounded-[20px] transition-colors @min-[440px]:flex-row @min-[440px]:items-start ${
+        over ? 'ring-2 ring-pn-accent' : ''
       }`}
     >
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[20px] bg-white ring-1 ring-pn-line @min-[440px]:w-[176px]">
+      <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-[20px] bg-pn-canvas @min-[440px]:w-[176px]">
         {shown ? (
           <img src={shown} alt="" decoding="async" className="h-full w-full object-cover" />
         ) : (
@@ -100,13 +100,13 @@ export function CoverField({
             onClick={() => fileRef.current?.click()}
             disabled={disabled || uploading}
             aria-busy={uploading || undefined}
-            className="bz-btn min-h-11 pointer-fine:min-h-9"
+            className="bz-btn"
           >
             <ImagePlus size={14} strokeWidth={2} aria-hidden="true" />
             {value ? copy.design.changeCover : copy.design.uploadCover}
           </button>
           {(value || uploading) && (
-            <button type="button" onClick={onRemove} disabled={disabled} className="bz-btn-ghost min-h-11 pointer-fine:min-h-9">
+            <button type="button" onClick={onRemove} disabled={disabled} className="bz-btn">
               <X size={13} strokeWidth={2} aria-hidden="true" />
               {copy.design.removeCover}
             </button>

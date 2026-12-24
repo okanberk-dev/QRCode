@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bot, CheckCircle2, Edit3, Flag, Languages, Loader2, PenLine, RotateCcw, Send, Sparkles, Star, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Sparkles } from 'lucide-react';
+import { PulseMenu, PulseMenuItem } from '@/components/ui';
+import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
 import { ReplyTemplatesMenu } from '@/components/reply/ReplyTemplatesMenu';
 import { fillReplyTemplate, languageName, reviewerFirstName } from '@/lib/google-review-text';
@@ -38,14 +40,6 @@ interface Props {
 
 const DAY_MS = 24 * 3600_000;
 
-/**
- * Plain Fintora pill for actions inside a review row. Not `bz-btn`: on phones
- * the panel forces every bz-btn inside a card to white, which would vanish on
- * the white rows / composer used there.
- */
-const PILL =
-  'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-pn-ink transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:scale-[.97] disabled:opacity-60 sm:min-h-10';
-
 function relative(iso: string | null, locale: 'tr' | 'en'): string {
   if (!iso) return '';
   const ms = Date.parse(iso);
@@ -57,22 +51,6 @@ function relative(iso: string | null, locale: 'tr' | 'en'): string {
   if (months < 12) return locale === 'tr' ? `${months} ay önce` : `${months}mo ago`;
   const years = Math.floor(days / 365);
   return locale === 'tr' ? `${years} yıl önce` : `${years}y ago`;
-}
-
-function Stars({ value, label }: { value: number; label: string }) {
-  return (
-    <span role="img" aria-label={label} className="inline-flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star
-          key={i}
-          size={12}
-          aria-hidden="true"
-          fill={i <= value ? (value <= 2 ? '#DC2626' : value === 3 ? '#D97706' : '#000000') : 'transparent'}
-          color={i <= value ? (value <= 2 ? '#DC2626' : value === 3 ? '#D97706' : '#000000') : '#D4D4D4'}
-        />
-      ))}
-    </span>
-  );
 }
 
 export function InboxReviewCard({
@@ -99,7 +77,7 @@ export function InboxReviewCard({
   const low = rating > 0 && rating <= 3;
   const eligible = !review.hasReply && rating >= 4;
   const name = review.isAnonymous
-    ? isTr ? 'Anonim kullanıcı' : 'Anonymous user'
+    ? isTr ? 'İsimsiz müşteri' : 'Unnamed customer'
     : review.reviewerName || (isTr ? 'Google kullanıcısı' : 'Google user');
 
   const [open, setOpen] = useState(false);
@@ -114,6 +92,7 @@ export function InboxReviewCard({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const risk = useReplyRisk(text);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const consentRef = useRef<HTMLInputElement | null>(null);
   const cardRef = useRef<HTMLElement | null>(null);
 
   const openComposer = (prefill?: string) => {
@@ -154,9 +133,21 @@ export function InboxReviewCard({
   };
 
   const send = async (next: boolean) => {
-    if (!text.trim() || risk.blocked || sending) return;
+    if (sending) return;
+    if (!text.trim()) {
+      setLastAction(null);
+      setError(isTr ? 'Önce yanıtınızı yazın.' : 'Write your reply first.');
+      textareaRef.current?.focus();
+      return;
+    }
+    if (risk.blocked) {
+      textareaRef.current?.focus();
+      return;
+    }
     if (!confirmed) {
-      setError(isTr ? 'Göndermeden önce sorumluluk onayını işaretleyin.' : 'Tick the responsibility box before sending.');
+      setLastAction(null);
+      setError(isTr ? 'Göndermek için onayı işaretleyin.' : 'Tick the confirmation to send.');
+      consentRef.current?.focus();
       return;
     }
     setSending(next ? 'next' : 'send');
@@ -192,15 +183,40 @@ export function InboxReviewCard({
   const tz = resolveDisplayTimeZone();
   const created = review.createTime ? formatStampInTimeZone(review.createTime, locale, tz) : '';
   const lang = review.language && review.language !== locale ? languageName(review.language, locale) : null;
-  const avatarInitials = name
-    .split(/\s+/)
-    .map((t) => t[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toLocaleUpperCase(isTr ? 'tr-TR' : 'en-US');
-
   const autoLabel = review.hasReply ? null : autoReplyStatusLabel(review.autoReplyStatus, review.autoReplyCode, locale);
+
+  // An answered review shows the answer itself; only who wrote it needs a word.
+  const status: { text: string; cls: string } | null = review.hasReply
+    ? review.autoReplyStatus === 'sent'
+      ? { text: isTr ? 'Otomatik yanıtlandı' : 'Auto-replied', cls: 'text-pn-muted' }
+      : null
+    : flagged
+      ? { text: isTr ? 'İşaretli' : 'Flagged', cls: 'text-pn-warn' }
+      : review.draft?.body
+        ? { text: isTr ? 'Taslağı hazır' : 'Draft ready', cls: 'text-pn-ink' }
+        : null;
+  const toolButton =
+    'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-pn-ink transition-colors duration-150 hover:bg-pn-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-ink disabled:text-pn-muted';
+  const errorLine = error && (
+    <p role="alert" className="mt-2 flex flex-wrap items-center gap-x-3 text-[14px] text-pn-negative">
+      {error}
+      {lastAction && (
+        <button type="button" onClick={retry} className="inline-flex min-h-11 items-center text-pn-ink underline underline-offset-4">
+          {isTr ? 'Yeniden dene' : 'Try again'}
+        </button>
+      )}
+    </p>
+  );
+
+  const when = (
+    <span className="shrink-0 text-[13px] leading-[22px] text-pn-muted" title={created}>
+      {relative(review.createTime, locale)}
+    </span>
+  );
+  const canReplyHere = !review.hasReply && !open && canWrite && !selectMode;
+  const flagLabel = flagged
+    ? isTr ? 'İşareti kaldır' : 'Remove the flag'
+    : isTr ? 'Sonra bakmak için işaretle' : 'Flag for later';
 
   return (
     <article
@@ -209,334 +225,306 @@ export function InboxReviewCard({
       data-review-id={review.reviewId}
       onFocus={onFocus}
       aria-label={`${name}, ${rating}/5`}
-      // Fintora list row: unanswered reviews keep the grey fill (white on
-      // phones, where the card itself is grey), answered ones are white, the
-      // focused one is light green.
-      className={`group relative rounded-[20px] p-3.5 outline-none transition-[opacity,transform,max-height,background-color] duration-300 sm:p-4 ${
+      // The focused review (J / K) is tinted; everything else is plain.
+      className={`flex gap-3 px-4 py-3.5 outline-none transition-[opacity,transform,background-color] duration-300 sm:px-6 sm:py-4 ${
         leaving ? 'pointer-events-none -translate-x-2 opacity-0' : ''
-      } ${
-        focused
-          ? 'bg-pn-accent-soft'
-          : flagged
-            ? 'bg-[#FFF8E6]'
-            : review.hasReply
-              ? 'bg-white'
-              : 'bg-white sm:bg-pn-canvas'
-      }`}
+      } ${focused && !open ? 'lg:bg-pn-accent-soft' : ''}`}
     >
-      <div className="flex gap-3">
-        {selectMode && (
-          <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-start justify-center pt-1 sm:min-h-0 sm:min-w-0">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-pn-accent"
-              checked={selected}
-              disabled={!eligible}
-              onChange={onToggleSelect}
-              aria-label={isTr ? `${name} yorumunu seç` : `Select ${name}'s review`}
-              title={
-                eligible
-                  ? undefined
-                  : review.hasReply
-                    ? isTr ? 'Bu yorum zaten yanıtlanmış' : 'Already replied'
-                    : isTr ? '1-3 yıldızlı yorumlar tek tek yanıtlanır' : '1–3 star reviews are answered one by one'
-              }
-            />
-          </label>
-        )}
-
-        {review.reviewerPhotoUrl ? (
-          <img
-            src={review.reviewerPhotoUrl}
-            alt=""
-            width={40}
-            height={40}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="h-10 w-10 shrink-0 rounded-full object-cover"
+      {selectMode && (
+        <label className="-ml-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center">
+          <input
+            type="checkbox"
+            className="h-[18px] w-[18px] accent-pn-accent"
+            checked={selected}
+            disabled={!eligible}
+            onChange={onToggleSelect}
+            aria-label={isTr ? `${name} yorumunu seç` : `Select ${name}'s review`}
+            title={
+              eligible
+                ? undefined
+                : review.hasReply
+                  ? isTr ? 'Bu yorum zaten yanıtlanmış' : 'Already replied'
+                  : isTr ? '1–3 yıldızlı yorumlar tek tek yanıtlanır' : '1–3 star reviews are answered one by one'
+            }
           />
-        ) : (
-          <span
-            aria-hidden="true"
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${
-              low ? 'bg-pn-negative-soft text-pn-negative' : 'bg-pn-accent text-white'
-            }`}
-          >
-            {avatarInitials || 'G'}
-          </span>
+        </label>
+      )}
+
+      {rating > 0 ? (
+        <RatingBadge rating={rating} isTr={isTr} className="mt-0.5" />
+      ) : (
+        <span aria-hidden="true" className="h-10 w-10 shrink-0" />
+      )}
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-2">
+          <span className="min-w-0 truncate text-[15px] font-medium leading-[22px] text-pn-ink">{name}</span>
+          {status && <span className={`shrink-0 text-[13px] ${status.cls}`}>{status.text}</span>}
+          {!canReplyHere && <span className="ml-auto pl-1">{when}</span>}
+        </div>
+
+        <p
+          className={`max-w-[75ch] whitespace-pre-wrap break-words text-[14px] leading-[1.55] sm:text-[15px] ${
+            review.originalText ? 'text-pn-ink' : 'text-pn-muted'
+          }`}
+        >
+          {review.originalText ?? (isTr ? 'Yalnız puan verdi' : 'Rating only')}
+        </p>
+
+        {lang && !review.translatedText && <p className="text-[13px] text-pn-muted">{lang}</p>}
+        {review.translatedText && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowTranslation((v) => !v)}
+              aria-expanded={showTranslation}
+              className="min-h-11 text-[14px] text-pn-muted underline underline-offset-4 hover:text-pn-ink"
+            >
+              {showTranslation
+                ? isTr ? 'Çeviriyi gizle' : 'Hide translation'
+                : isTr
+                  ? `Çeviriyi göster${lang ? ` (${lang})` : ''}`
+                  : `Show translation${lang ? ` (${lang})` : ''}`}
+            </button>
+            {showTranslation && (
+              <p className="mb-1 max-w-[75ch] whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-pn-muted">
+                {review.translatedText}
+              </p>
+            )}
+          </>
         )}
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="min-w-0 break-words text-[14px] font-medium text-pn-ink">{name}</span>
-            {rating > 0 && <Stars value={rating} label={isTr ? `5 üzerinden ${rating} yıldız` : `${rating} out of 5 stars`} />}
-            <span className="text-[12px] text-pn-muted" title={created}>
-              {relative(review.createTime, locale)}
-            </span>
-            {lang && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px] text-pn-muted">
-                <Languages size={11} aria-hidden="true" />
-                {lang}
-              </span>
-            )}
-            {review.hasReply ? (
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-pn-positive-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-positive">
-                <CheckCircle2 size={11} aria-hidden="true" />
-                {isTr ? 'Yanıtlandı' : 'Replied'}
-              </span>
-            ) : low ? (
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-pn-negative-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-negative">
-                {isTr ? 'Düşük puan' : 'Low rating'}
-              </span>
-            ) : null}
-          </div>
-
-          <p className="mt-2 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-pn-ink">
-            {review.originalText ?? (
-              <span className="text-pn-muted">{isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Left a rating without text.'}</span>
-            )}
-          </p>
-
-          {review.translatedText && (
-            <div className="mt-1.5">
-              <button
-                type="button"
-                onClick={() => setShowTranslation((v) => !v)}
-                aria-expanded={showTranslation}
-                className="min-h-11 text-[13px] font-medium text-pn-muted underline-offset-2 hover:text-pn-ink hover:underline sm:min-h-0"
-              >
-                {showTranslation
-                  ? isTr ? 'Çeviriyi gizle' : 'Hide translation'
-                  : isTr ? 'Çeviriyi göster' : 'Show translation'}
-              </button>
-              {showTranslation && (
-                <p className="mt-1 whitespace-pre-wrap break-words text-[12px] leading-[1.55] text-pn-muted">
-                  {review.translatedText}
-                </p>
-              )}
-            </div>
-          )}
-
-          {review.hasReply && !open && (
-            <div className="mt-3 rounded-[16px] bg-pn-canvas p-3">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-[13px] font-medium text-pn-ink">{isTr ? 'İşletme yanıtı' : 'Business reply'}</span>
-                {review.autoReplyStatus === 'sent' && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[12px] text-pn-muted">
-                    <Bot size={11} aria-hidden="true" />
-                    {isTr ? 'Otomatik' : 'Auto'}
-                  </span>
-                )}
-                {review.replyUpdateTime && (
-                  <span className="text-[12px] text-pn-muted">{formatStampInTimeZone(review.replyUpdateTime, locale, tz)}</span>
-                )}
-                {canWrite && (
-                  <span className="ml-auto flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openComposer(review.replyComment ?? '')}
-                      className={`${PILL} bg-white hover:bg-[#EDEDED]`}
-                    >
-                      <Edit3 size={12} aria-hidden="true" />
-                      {isTr ? 'Düzenle' : 'Edit'}
-                    </button>
-                    {confirmDelete ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => void remove()}
-                          disabled={deleting}
-                          className={`${PILL} bg-pn-negative-soft text-pn-negative hover:bg-[#FBDADA]`}
-                        >
-                          {deleting ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
-                          {isTr ? 'Evet, sil' : 'Yes, delete'}
-                        </button>
-                        <button type="button" onClick={() => setConfirmDelete(false)} className={`${PILL} bg-white hover:bg-[#EDEDED]`}>
-                          {isTr ? 'Vazgeç' : 'Cancel'}
-                        </button>
-                      </>
-                    ) : (
-                      <button type="button" onClick={() => setConfirmDelete(true)} className={`${PILL} bg-white hover:bg-[#EDEDED]`}>
-                        <Trash2 size={12} aria-hidden="true" />
-                        {isTr ? 'Sil' : 'Delete'}
-                      </button>
-                    )}
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-pn-muted">
+        {review.hasReply && !open && (
+          <div className="mt-2 flex items-start gap-2">
+            <div className="min-w-0 max-w-[75ch] flex-1 border-l-2 border-pn-line-strong pl-3">
+              <p className="whitespace-pre-wrap break-words text-[14px] leading-[1.55] text-pn-muted">
                 {review.replyComment}
               </p>
+              <p className="mt-0.5 text-[13px] text-pn-muted">
+                {isTr ? 'Yanıtınız' : 'Your reply'}
+                {review.replyUpdateTime && `, ${formatStampInTimeZone(review.replyUpdateTime, locale, tz)}`}
+              </p>
             </div>
-          )}
-
-          {!review.hasReply && autoLabel && (
-            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-pn-accent-soft px-2.5 py-1 text-[12px] text-pn-ink">
-              <Bot size={12} aria-hidden="true" />
-              {autoLabel}
-            </p>
-          )}
-
-          {!review.hasReply && !open && canWrite && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {aiEnabled && (
-                <button
-                  type="button"
-                  onClick={() => (review.draft?.body ? openComposer(review.draft.body) : void draft())}
-                  disabled={drafting}
-                  className="bz-btn-primary min-h-11 px-4 text-[13px] disabled:opacity-60 sm:min-h-10"
-                >
-                  {drafting ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Sparkles size={12} aria-hidden="true" />}
-                  {review.draft?.body ? (isTr ? 'AI taslağını aç' : 'Open AI draft') : isTr ? 'AI taslağı' : 'AI draft'}
-                </button>
-              )}
-              <ReplyTemplatesMenu
-                locale={locale}
-                draft={text}
-                triggerClassName="min-h-11 bg-pn-canvas px-4 hover:bg-[#EDEDED] sm:min-h-10 sm:bg-white"
-                onInsert={(tpl) =>
-                  openComposer(
-                    fillReplyTemplate(tpl, { firstName: reviewerFirstName(review.reviewerName), businessName }),
-                  )
-                }
-              />
-              <button type="button" onClick={() => openComposer('')} className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED] sm:bg-white`}>
-                <PenLine size={12} aria-hidden="true" />
-                {isTr ? 'Manuel' : 'Manual'}
-              </button>
-              <button
-                type="button"
-                onClick={onToggleFlag}
-                aria-pressed={flagged}
-                className={`${PILL} ${
-                  flagged ? 'bg-pn-warn-soft text-pn-warn hover:bg-[#FFEDBF]' : 'bg-pn-canvas hover:bg-[#EDEDED] sm:bg-white'
-                }`}
-              >
-                <Flag size={12} aria-hidden="true" />
-                {flagged ? (isTr ? 'İşareti kaldır' : 'Unflag') : isTr ? 'Bildir' : 'Flag'}
-              </button>
-            </div>
-          )}
-
-          {open && (
-            <div className="mt-3 rounded-[20px] bg-white p-3">
-              {low && (
-                <p className="mb-2 rounded-[14px] bg-pn-warn-soft px-3 py-2 text-[12px] leading-[1.5] text-pn-warn">
-                  {isTr
-                    ? 'Düşük puanlı yorum: özür ve somut bir çözüm yazın. Bu yanıt yalnız siz gönderince yayınlanır.'
-                    : 'Low rating: apologise and name a concrete fix. Published only when you send it.'}
-                </p>
-              )}
-              <textarea
-                ref={textareaRef}
-                className="bz-input min-h-[104px] resize-y rounded-[16px] border-0 bg-pn-canvas text-[16px] focus:shadow-[0_0_0_2px_#111110] sm:text-[14px]"
-                value={text}
-                onChange={(e) => setText(e.target.value.slice(0, 4096))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                    e.preventDefault();
-                    void send(e.shiftKey);
-                  }
-                  if (e.key === 'Escape') {
-                    e.preventDefault();
-                    setOpen(false);
-                    cardRef.current?.focus();
-                  }
-                }}
-                placeholder={isTr ? 'Google’da herkese açık görünecek yanıtınız' : 'Your public reply on Google'}
-                aria-label={isTr ? 'Google yanıtı' : 'Google reply'}
-                aria-invalid={risk.blocked || undefined}
-                enterKeyHint="enter"
-              />
-              <ReplyRiskNotice risk={risk} locale={locale} className="mt-2" />
-              <label className="mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-relaxed text-pn-muted">
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  onChange={(e) => setConfirmed(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
-                />
-                <span>
-                  {isTr
-                    ? 'Bu yanıtın içeriğinden bizzat sorumlu olduğumu, tehdit, hakaret, iftira veya yasa dışı bir ifade içermediğini onaylıyorum ('
-                    : 'I confirm I am solely responsible for this reply and that it contains no threat, insult, defamation or unlawful statement ('}
-                  <Link
-                    href={`/${locale}/kabul-edilebilir-kullanim`}
-                    target="_blank"
-                    rel="noopener"
-                    className="font-medium text-pn-ink underline-offset-2 hover:underline"
+            {canWrite && !confirmDelete && (
+              <PulseMenu
+                trigger={
+                  <button
+                    type="button"
+                    className="pn-quiet-btn -my-1 -mr-2 ml-auto"
+                    aria-label={isTr ? `${name}: yanıt işlemleri` : `${name}: reply options`}
                   >
-                    {isTr ? 'Kabul Edilebilir Kullanım Politikası' : 'Acceptable Use Policy'}
-                  </Link>
-                  ).
-                </span>
+                    <MoreHorizontal size={18} aria-hidden="true" />
+                  </button>
+                }
+              >
+                <PulseMenuItem onSelect={() => window.setTimeout(() => openComposer(review.replyComment ?? ''), 60)}>
+                  {isTr ? 'Yanıtı düzenle' : 'Edit the reply'}
+                </PulseMenuItem>
+                <PulseMenuItem danger onSelect={() => setConfirmDelete(true)}>
+                  {isTr ? 'Yanıtı sil' : 'Delete the reply'}
+                </PulseMenuItem>
+              </PulseMenu>
+            )}
+          </div>
+        )}
+        {confirmDelete && (
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={isTr ? 'Yanıtı sil' : 'Delete the reply'}>
+            <span className="text-[14px] text-pn-ink">
+              {isTr ? "Yanıtınız Google'dan silinsin mi?" : 'Delete your reply from Google?'}
+            </span>
+            <button
+              type="button"
+              onClick={() => void remove()}
+              disabled={deleting}
+              aria-busy={deleting || undefined}
+              className="bz-btn !text-pn-negative"
+            >
+              {isTr ? 'Yanıtı sil' : 'Delete reply'}
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} className="bz-btn">
+              {isTr ? 'Vazgeç' : 'Cancel'}
+            </button>
+          </div>
+        )}
+
+        {autoLabel && <p className="mt-1 text-[13px] text-pn-muted">{autoLabel}</p>}
+
+        {open && (
+          <div className="mt-2 max-w-[720px]">
+            <div className="flex min-h-11 items-center justify-between gap-2">
+              <label htmlFor={`gr-${review.reviewId}`} className="text-[15px] font-medium text-pn-ink">
+                {isTr ? 'Yanıtınız' : 'Your reply'}
               </label>
-
-              {error && (
-                <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-pn-negative-soft px-3 py-2 text-[12px] text-pn-negative">
-                  <span className="min-w-0 flex-1">{error}</span>
-                  {lastAction && (lastAction === 'send' || lastAction === 'next') && (
-                    <button type="button" onClick={retry} className="inline-flex min-h-11 items-center gap-1 font-medium underline sm:min-h-0">
-                      <RotateCcw size={12} aria-hidden="true" />
-                      {isTr ? 'Tekrar dene' : 'Try again'}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-2.5 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                <button type="button" onClick={() => setOpen(false)} className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}>
-                  {isTr ? 'Kapat' : 'Close'}
-                </button>
+              <span className="-mr-3 flex items-center">
                 {aiEnabled && (
                   <button
                     type="button"
                     onClick={() => void draft()}
                     disabled={drafting}
-                    className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}
+                    aria-busy={drafting || undefined}
+                    className={toolButton}
                   >
-                    {drafting ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Sparkles size={12} aria-hidden="true" />}
-                    {isTr ? 'Yeniden öner' : 'Suggest again'}
+                    <Sparkles size={15} aria-hidden="true" />
+                    {drafting ? (isTr ? 'Yazılıyor' : 'Writing') : isTr ? 'AI taslağı' : 'AI draft'}
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void send(true)}
-                  disabled={Boolean(sending) || !text.trim() || risk.blocked}
-                  className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}
-                  title={isTr ? '⌘/Ctrl + Shift + Enter' : '⌘/Ctrl + Shift + Enter'}
-                >
-                  {sending === 'next' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : null}
-                  {isTr ? 'Gönder ve sonrakine geç' : 'Send & next'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void send(false)}
-                  disabled={Boolean(sending) || !text.trim() || risk.blocked}
-                  className="bz-btn-primary min-h-11 px-5 text-[13px] disabled:opacity-60 sm:min-h-10"
-                  title="⌘/Ctrl + Enter"
-                >
-                  {sending === 'send' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Send size={12} aria-hidden="true" />}
-                  {isTr ? "Google'a gönder" : 'Send to Google'}
-                </button>
-              </div>
+                <ReplyTemplatesMenu
+                  locale={locale}
+                  draft={text}
+                  triggerClassName="bg-transparent !text-[14px] min-h-11 px-3 hover:bg-pn-canvas"
+                  onInsert={(tpl) =>
+                    openComposer(
+                      fillReplyTemplate(tpl, { firstName: reviewerFirstName(review.reviewerName), businessName }),
+                    )
+                  }
+                />
+              </span>
             </div>
-          )}
+            <textarea
+              ref={textareaRef}
+              id={`gr-${review.reviewId}`}
+              rows={4}
+              className="bz-input mt-1 w-full resize-y text-[16px] leading-[1.55] sm:text-[15px]"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value.slice(0, 4096));
+                if (error && !lastAction) setError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  void send(e.shiftKey);
+                }
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setOpen(false);
+                  cardRef.current?.focus();
+                }
+              }}
+              placeholder={
+                low
+                  ? isTr
+                    ? 'Örnek: Özür dileriz. Bunu şöyle düzelttik…'
+                    : 'Example: We are sorry. This is what we changed…'
+                  : isTr
+                    ? 'Örnek: Teşekkür ederiz, yine bekleriz.'
+                    : 'Example: Thank you, see you again.'
+              }
+              aria-describedby={`gr-hint-${review.reviewId}`}
+              aria-invalid={risk.blocked || undefined}
+              enterKeyHint="enter"
+            />
+            <p id={`gr-hint-${review.reviewId}`} className="mt-1 text-[13px] text-pn-muted">
+              {isTr ? "Google'da herkes görür." : 'Everybody on Google can read it.'}
+            </p>
+            <ReplyRiskNotice risk={risk} locale={locale} className="mt-2" />
+            <label className="mt-1 flex min-h-11 cursor-pointer items-start gap-2.5 py-2.5 text-[13px] leading-[1.5] text-pn-muted">
+              <input
+                ref={consentRef}
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => {
+                  setConfirmed(e.target.checked);
+                  if (e.target.checked && !lastAction) setError(null);
+                }}
+                className="mt-px h-[18px] w-[18px] shrink-0 accent-pn-accent"
+              />
+              <span>
+                {isTr
+                  ? 'Bu yanıtın içeriğinden bizzat sorumlu olduğumu, tehdit, hakaret, iftira veya yasa dışı bir ifade içermediğini onaylıyorum ('
+                  : 'I confirm I am solely responsible for this reply and that it contains no threat, insult, defamation or unlawful statement ('}
+                <Link
+                  href={`/${locale}/kabul-edilebilir-kullanim`}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-pn-ink underline underline-offset-2"
+                >
+                  {isTr ? 'Kabul Edilebilir Kullanım Politikası' : 'Acceptable Use Policy'}
+                </Link>
+                ).
+              </span>
+            </label>
+            {errorLine}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void send(false)}
+                disabled={Boolean(sending)}
+                aria-busy={sending === 'send' || undefined}
+                className="bz-btn-primary max-sm:w-full"
+                title="Ctrl / ⌘ + Enter"
+              >
+                {isTr ? 'Yanıtı gönder' : 'Send reply'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void send(true)}
+                disabled={Boolean(sending)}
+                aria-busy={sending === 'next' || undefined}
+                className="bz-btn max-sm:flex-1"
+                title="Ctrl / ⌘ + Shift + Enter"
+              >
+                {isTr ? 'Gönder, sonrakine geç' : 'Send, go to next'}
+              </button>
+              <button type="button" onClick={() => setOpen(false)} className="bz-btn">
+                {isTr ? 'Vazgeç' : 'Cancel'}
+              </button>
+            </div>
+            {/* Wide screens have it in the row's menu. */}
+            <button
+              type="button"
+              onClick={onToggleFlag}
+              className="mt-1 min-h-11 text-[14px] text-pn-ink underline underline-offset-4 sm:hidden"
+            >
+              {flagLabel}
+            </button>
+          </div>
+        )}
 
-          {error && !open && (
-            <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-pn-negative-soft px-3 py-2 text-[12px] text-pn-negative">
-              <span className="min-w-0 flex-1">{error}</span>
-              {lastAction === 'delete' && (
-                <button type="button" onClick={retry} className="inline-flex min-h-11 items-center gap-1 font-medium underline sm:min-h-0">
-                  <RotateCcw size={12} aria-hidden="true" />
-                  {isTr ? 'Tekrar dene' : 'Try again'}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        {!open && errorLine}
       </div>
+
+      {/* Beside the text, not under it: one review stays two lines high. */}
+      {canReplyHere && (
+        <div className="flex shrink-0 flex-col items-end">
+          {when}
+          <div className="-mb-2 flex items-center gap-1 sm:-mr-3 sm:mb-0 sm:mt-1">
+            {drafting && (
+              <span role="status" className="mr-1 text-[13px] text-pn-muted">
+                {isTr ? 'Taslak yazılıyor' : 'Writing a draft'}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => openComposer()}
+              aria-label={isTr ? `${name}: yanıtla` : `Reply to ${name}`}
+              className="bz-btn max-sm:!min-w-0 max-sm:!bg-transparent max-sm:!px-0 max-sm:underline max-sm:underline-offset-4"
+            >
+              {isTr ? 'Yanıtla' : 'Reply'}
+            </button>
+            <span className="hidden sm:block">
+              <PulseMenu
+                trigger={
+                  <button
+                    type="button"
+                    className="pn-quiet-btn"
+                    aria-label={isTr ? `${name}: diğer işlemler` : `${name}: more options`}
+                  >
+                    <MoreHorizontal size={18} aria-hidden="true" />
+                  </button>
+                }
+              >
+                {aiEnabled && (
+                  <PulseMenuItem disabled={drafting} onSelect={() => void draft()}>
+                    {isTr ? 'AI taslağı yazdır' : 'Write an AI draft'}
+                  </PulseMenuItem>
+                )}
+                <PulseMenuItem onSelect={onToggleFlag}>{flagLabel}</PulseMenuItem>
+              </PulseMenu>
+            </span>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

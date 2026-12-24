@@ -69,8 +69,8 @@ test('EN plurals; TR has none', () => {
 test('glossary strings are present (§14.2)', () => {
   assert.deepEqual([tr.item.available, tr.item.soldOut, tr.item.hidden], ['Satışta', 'Tükendi', 'Gizli']);
   assert.deepEqual([en.item.available, en.item.soldOut, en.item.hidden], ['Available', 'Sold out', 'Hidden']);
-  assert.deepEqual([tr.category.visible, tr.category.hidden, tr.category.categoryHidden], ['Menüde', 'Gizli', 'Kategori gizli']);
-  assert.deepEqual([tr.status.liveBadge, tr.status.draftBadge, tr.status.publish, tr.status.unpublish], ['Yayında', 'Taslak', 'Yayına al', 'Yayından kaldır']);
+  assert.deepEqual([tr.category.hidden, tr.category.categoryHidden], ['Gizli', 'Kategori gizli']);
+  assert.deepEqual([tr.status.live, tr.status.draft, tr.status.publish, tr.status.unpublish], ['Yayında', 'Yayında değil', 'Yayına al', 'Yayından kaldır']);
   assert.deepEqual([tr.view.edit, tr.view.service, tr.view.preview], ['Düzenle', 'Servis', 'Önizle']);
   assert.deepEqual([tr.header.design, tr.design.apply, tr.toast.undo, tr.item.details], ['Görünüm', 'Uygula', 'Geri al', 'Ayrıntılar']);
   assert.deepEqual([tr.save.live, en.save.live], ['Canlı', 'Live']);
@@ -78,8 +78,8 @@ test('glossary strings are present (§14.2)', () => {
     [tr.selection.markAvailable, tr.selection.markSoldOut, tr.item.hide, tr.item.show],
     ['Satışa aç', 'Tükendi yap', 'Gizle', 'Göster'],
   );
-  assert.equal(tr.header.share, 'Paylaş ve QR');
-  assert.equal(en.header.share, 'Share & QR');
+  assert.equal(tr.header.share, 'Paylaş');
+  assert.equal(en.header.share, 'Share');
 });
 
 test('banned wording never appears (§14.2)', () => {
@@ -93,7 +93,7 @@ test('banned wording never appears (§14.2)', () => {
 });
 
 test('key strings from §14.3', () => {
-  assert.equal(tr.status.liveBody, 'Burada kaydettiğiniz her değişiklik müşterilere hemen görünür.');
+  assert.equal(tr.status.liveNote, 'Kaydettiğiniz her değişiklik müşterilere hemen görünür.');
   assert.equal(tr.save.savedLive, 'Kaydedildi, canlı');
   assert.equal(tr.item.switchAria('Ayran'), 'Ayran: satışta');
   assert.equal(tr.item.hideAria('Ayran'), '“Ayran” menüden gizle');

@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Download } from 'lucide-react';
 import { verifyJwt } from '@/lib/auth';
 import { resolveUserPayloadIdentity } from '@/lib/panel-access';
 import { prisma } from '@/lib/prisma';
@@ -23,7 +22,6 @@ import { extractStructuredInsight, getCachedStructuredInsight } from '@/lib/week
 import {
   calculateNPS,
   calculateNPSFromCounts,
-  formatSatisfaction,
   satisfactionDisplay,
 } from '@/lib/analytics-nps';
 import { buildBusyHours } from '@/lib/busy-hours';
@@ -236,7 +234,6 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
   const prevTotal = prevCounts.reduce((n, g) => n + g.count, 0);
   const prevAverage = prevTotal > 0 ? prevCounts.reduce((s, g) => s + g.rating * g.count, 0) / prevTotal : null;
   const feedbackRows = rows.filter((f) => !f.redirected);
-  const redirects = total - feedbackRows.length;
   const average = total > 0 ? rows.reduce((s, f) => s + (f.rating ?? 0), 0) / total : 0;
   const dec = (v: number, digits: number) => v.toFixed(digits).replace('.', isTr ? ',' : '.');
   const happiness = calculateNPS(rows.map((f) => ({ rating: f.rating ?? 0 })));
@@ -272,29 +269,20 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
       info: metricInfo('ratings', isTr),
       value: fmt(total),
       change: prevTotal > 0 ? describeChange(total, prevTotal, { isTr }) : null,
-      changeNote:
+      subtitle:
         prevTotal > 0
           ? isTr
-            ? `önceki dönemde ${fmt(prevTotal)}`
+            ? `Önceki dönemde ${fmt(prevTotal)}`
             : `${fmt(prevTotal)} in the period before`
           : isTr
             ? 'Önceki dönemde puan yok'
             : 'No ratings in the period before',
-      subtitle: isTr
-        ? `${fmt(redirects)} yönlendirme, ${fmt(feedbackRows.length)} geri bildirim`
-        : `${fmt(redirects)} redirects, ${fmt(feedbackRows.length)} feedback`,
     },
     {
       label: metricLabel('avgRating', isTr),
       info: metricInfo('avgRating', isTr),
-      value: average > 0 ? dec(average, 2) : '—',
+      value: average > 0 ? dec(average, 2) : '–',
       change: describeRatingChange(average || null, prevAverage, isTr),
-      changeNote:
-        average > 0 && prevAverage
-          ? isTr
-            ? `önceki dönemde ${dec(prevAverage, 2)}`
-            : `${dec(prevAverage, 2)} in the period before`
-          : undefined,
       subtitle:
         average > 0
           ? average >= target
@@ -310,7 +298,7 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
       // "NPS" in plain words (2026-11-28): happy share minus unhappy share.
       label: metricLabel('satisfaction', isTr),
       info: metricInfo('satisfaction', isTr),
-      value: satisfaction?.value ?? '—',
+      value: satisfaction?.value ?? '–',
       ...(satisfaction && prevHappiness.total > 0
         ? {
             change:
@@ -321,37 +309,35 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
                     arrow: happinessMove > 0 ? ('↑' as const) : ('↓' as const),
                     tone: happinessMove > 0 ? ('good' as const) : ('bad' as const),
                   },
-            changeNote: isTr
-              ? `önceki dönemde ${formatSatisfaction(prevHappiness.npsScore)}`
-              : `${formatSatisfaction(prevHappiness.npsScore)} in the period before`,
           }
         : {}),
       subtitle: satisfaction?.subtitle ?? (isTr ? 'Bu dönemde puan yok' : 'No ratings in this period'),
     },
     {
       label: metricLabel('replyTime', isTr),
-      info: metricInfo('replyTime', isTr),
-      value: replyStats.medianMs !== null ? formatDuration(replyStats.medianMs, isTr) : '—',
-      subtitle: [
+      info: [
+        metricInfo('replyTime', isTr),
+        backlogCount > 0
+          ? isTr
+            ? `Eski kayda verilen ${fmt(backlogCount)} yanıt bu süreye katılmadı.`
+            : `${fmt(backlogCount)} replies to older feedback are not part of this time.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      value: replyStats.medianMs !== null ? formatDuration(replyStats.medianMs, isTr) : '–',
+      subtitle:
         answerable.length === 0
           ? isTr
-            ? 'Bu dönemde yanıt bekleyen düşük puan yok'
-            : 'No low rating waits for a reply in this period'
+            ? 'Yanıt bekleyen düşük puan yok'
+            : 'No low rating waits for a reply'
           : answered === 0
             ? isTr
               ? `${fmt(answerable.length)} düşük puan yanıtınızı bekliyor`
               : `${fmt(answerable.length)} low ${answerable.length === 1 ? 'rating waits' : 'ratings wait'} for your reply`
             : isTr
-              ? `Yanıt verilebilen ${fmt(answerable.length)} düşük puandan ${fmt(answered)} tanesi yanıtlandı`
-              : `${fmt(answered)} of ${fmt(answerable.length)} low ratings you can answer were answered`,
-        backlogCount > 0
-          ? isTr
-            ? `${fmt(backlogCount)} eski kayda verilen yanıt ayrı sayılır`
-            : `${fmt(backlogCount)} replies to older feedback are counted apart`
-          : '',
-      ]
-        .filter(Boolean)
-        .join('. '),
+              ? `${fmt(answerable.length)} düşük puanın ${fmt(answered)} tanesi yanıtlandı`
+              : `${fmt(answered)} of ${fmt(answerable.length)} low ratings answered`,
     },
   ];
 
@@ -411,24 +397,19 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
     void extractStructuredInsight({ comments, ratingDistribution }, lang, insightCacheKey, userRow.id).catch(() => {});
   }
   const insight = cachedInsight ?? { trend: '', win: '', risk: '' };
+  const themes = cachedThemes?.themes ?? [];
+  const themesState =
+    comments.length < MIN_COMMENTS ? 'few' : cachedThemes || !hasOpenAIKey() ? 'ready' : ('working' as const);
+  // Read, and nothing stands out: no card to say so.
+  const showThemes = themes.length > 0 || themesState !== 'ready';
   const hasInsight = [insight.trend, insight.win, insight.risk].some((text) => text.trim());
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-2.5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div className="mx-auto max-w-[1280px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         title={isTr ? 'Analitik' : 'Analytics'}
         subtitle={scopeLabel ? `${dates}, ${scopeLabel}` : dates}
-        actions={
-          <a
-            href={exportHref}
-            download
-            className="bz-btn"
-            title={isTr ? 'Bu dönemin bütün puanları, Excel ile açılır (CSV)' : 'Every rating of this period, opens in Excel (CSV)'}
-          >
-            <Download size={16} aria-hidden="true" />
-            {isTr ? 'Raporu indir' : 'Download report'}
-          </a>
-        }
+        more={[{ id: 'export', label: isTr ? 'Raporu indir' : 'Download report', href: exportHref }]}
       />
 
       <AnalyticsFilterBar isTr={isTr} branches={branches} />
@@ -449,7 +430,7 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
         isTr={isTr}
       />
 
-      <div className="grid gap-2.5 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <RatingTrendCard points={trendPoints} step={trendStep} target={target} isTr={isTr} />
         <StarsCard stars={starBreakdown(overviewRows)} isTr={isTr} />
         <PointsCard points={topPoints(overviewRows, 5)} href={withBusiness('qr')} isTr={isTr} />
@@ -462,17 +443,21 @@ async function renderAnalyticsPage({ params, searchParams }: AnalyticsPageProps)
           business: said once instead of two empty cards. */}
       {aiAvailable ? (
         <>
-          <ModuleTrialNote module="aiAnalytics" locale={lang} />
-          <div className={`grid gap-2.5 ${hasInsight ? 'lg:grid-cols-2' : ''}`}>
-            <TopMentionsPolarity
-              themes={cachedThemes?.themes ?? []}
-              state={comments.length < MIN_COMMENTS ? 'few' : cachedThemes || !hasOpenAIKey() ? 'ready' : 'working'}
-              commentCount={comments.length}
-              minComments={MIN_COMMENTS}
-              isTr={isTr}
-            />
-            {hasInsight && <AiInsightsCard trend={insight.trend} win={insight.win} risk={insight.risk} isTr={isTr} />}
-          </div>
+          {(showThemes || hasInsight) && (
+            <div className={`grid gap-3 ${hasInsight && showThemes ? 'lg:grid-cols-2' : ''}`}>
+              {showThemes && (
+                <TopMentionsPolarity
+                  themes={themes}
+                  state={themesState}
+                  commentCount={comments.length}
+                  minComments={MIN_COMMENTS}
+                  isTr={isTr}
+                />
+              )}
+              {hasInsight && <AiInsightsCard trend={insight.trend} win={insight.win} risk={insight.risk} isTr={isTr} />}
+            </div>
+          )}
+          <ModuleTrialNote module="aiAnalytics" locale={lang} className="pt-3" />
         </>
       ) : (
         restaurantIds.length > 0 && <PlanLockedNotice module="aiAnalytics" locale={lang} />

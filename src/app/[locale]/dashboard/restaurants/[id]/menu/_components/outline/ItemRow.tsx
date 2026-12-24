@@ -23,9 +23,9 @@ import { InlineText } from './InlineText';
 import { RowPhoto, openRowPhotoPicker } from './RowPhoto';
 import { StatusCell } from './StatusCell';
 import {
-  CELL_CHECK, CELL_CHECK_HOVER, CELL_EYE, CELL_GRIP, CELL_LINE2, CELL_LINE2_SEL, CELL_MENU, CELL_MENU_SEL, CELL_NAME,
-  CELL_NAME_SEL, CELL_PHOTO, CELL_PHOTO_SEL, CELL_PRICE, CELL_STATUS, FROM_MEDIUM, ONLY_FULL, ONLY_MEDIUM, ROW_BASE,
-  ROW_FULL, ROW_MEDIUM, ROW_NARROW, ROW_NARROW_SELECTING,
+  CELL_CHECK, CELL_CHECK_HOVER, CELL_EYE, CELL_GRIP, CELL_MENU, CELL_MENU_SEL, CELL_NAME, CELL_NAME_SEL, CELL_PHOTO,
+  CELL_PHOTO_SEL, CELL_PRICE, CELL_PRICE_SEL, CELL_STATUS, CELL_STATUS_SEL, FROM_MEDIUM, ONLY_FULL, ONLY_MEDIUM,
+  ONLY_NARROW, ROW_BASE, ROW_FULL, ROW_MEDIUM, ROW_NARROW, ROW_NARROW_SELECTING,
 } from './row-layout';
 
 /**
@@ -38,7 +38,7 @@ import {
  * Pending quick-adds (`tmp_…`) are dimmed; a failed one offers Tekrar dene / Sil.
  *
  * Organise (chunk 3): a drag grip (fine pointers, hover; touch: "Sırala" mode,
- * where ⋯ becomes the grip and line 2 holds ↑ / ↓), and selection — a
+ * where ⋯ becomes the grip and ↑ / ↓ stand in the switch's place), and selection — a
  * checkbox column, a row click toggles, Shift+click selects the range; inline
  * edits are off meanwhile, the availability switch stays usable.
  */
@@ -81,8 +81,8 @@ export const ItemRow = memo(function ItemRow({
     : undefined;
   const arranging = reorderMode && !finePointer && canEdit && !temp;
   const cells = selecting
-    ? { photo: CELL_PHOTO_SEL, name: CELL_NAME_SEL, line2: CELL_LINE2_SEL, menu: CELL_MENU_SEL }
-    : { photo: CELL_PHOTO, name: CELL_NAME, line2: CELL_LINE2, menu: CELL_MENU };
+    ? { photo: CELL_PHOTO_SEL, name: CELL_NAME_SEL, price: CELL_PRICE_SEL, status: CELL_STATUS_SEL, menu: CELL_MENU_SEL }
+    : { photo: CELL_PHOTO, name: CELL_NAME, price: CELL_PRICE, status: CELL_STATUS, menu: CELL_MENU };
 
   const onRowClick = (e: MouseEvent<HTMLLIElement>) => {
     if (temp) return;
@@ -103,7 +103,7 @@ export const ItemRow = memo(function ItemRow({
         disabled={temp}
         onChange={() => (selecting ? toggleSelect(item.id, { range: shiftClick.current }) : startSelection([item.id]))}
         ariaLabel={copy.item.selectAria(item.name)}
-        className="min-h-11 min-w-11 items-center justify-center pointer-fine:min-h-8 pointer-fine:min-w-5"
+        className="min-h-11 min-w-11 !items-center !justify-center pointer-fine:min-h-8 pointer-fine:min-w-5"
       />
     </div>
   );
@@ -143,7 +143,7 @@ export const ItemRow = memo(function ItemRow({
     ) : null;
 
   const nameClass =
-    'font-body text-[14.5px] font-medium leading-5 text-pn-ink line-clamp-2 break-words pointer-coarse:text-[15px] pointer-coarse:font-medium pointer-fine:@min-[480px]/outline:line-clamp-1';
+    'font-body text-[15px] font-medium leading-5 text-pn-ink line-clamp-2 break-words pointer-fine:@min-[480px]/outline:line-clamp-1';
   const description = item.description?.trim();
   // Studio rows stay calm: one neutral badge and a count (the public menu keeps the tints).
   const shownBadges = item.badges as MenuBadge[];
@@ -181,11 +181,11 @@ export const ItemRow = memo(function ItemRow({
         pickPhoto.current?.(file);
       }}
       aria-current={open ? 'true' : undefined}
-      className={`group/row relative ${open ? 'bg-[#F4FBDC] shadow-[inset_3px_0_0_#111110]' : selected ? 'bg-[#F4FBDC]' : 'bg-white'} ${ROW_BASE} ${
+      className={`group/row relative ${open ? 'bg-pn-accent-soft shadow-[inset_3px_0_0_var(--color-pn-accent)]' : selected ? 'bg-pn-accent-soft' : ''} ${ROW_BASE} ${
         selecting ? ROW_NARROW_SELECTING : ROW_NARROW
-      } ${ROW_MEDIUM} ${ROW_FULL} ${temp ? '' : `cursor-pointer ${selected || open ? '' : 'hover:bg-[#FCFCFC]'}`} ${
+      } ${ROW_MEDIUM} ${ROW_FULL} ${temp ? '' : `cursor-pointer ${selected || open ? '' : 'pointer-fine:hover:bg-pn-canvas/60'}`} ${
         pending?.status === 'saving' ? 'opacity-60' : ''
-      } ${pending?.status === 'error' ? 'bg-[#FEF2F2]/60 shadow-[inset_2px_0_0_#DC2626]' : ''} ${
+      } ${pending?.status === 'error' ? 'bg-pn-negative-soft' : ''} ${
         isDragging ? 'z-10 opacity-40' : ''
       }`}
     >
@@ -318,48 +318,49 @@ export const ItemRow = memo(function ItemRow({
         )}
       </div>
 
-      <div className={cells.line2}>
+      <div className={cells.price}>
+        <div className="flex min-w-0 items-center gap-2">
+          <InlinePrice
+            itemId={item.id}
+            cents={item.priceCents}
+            currency={item.currency}
+            name={item.name}
+            editable={editable && !selecting}
+            errorMessage={feedback?.state === 'error' ? feedback.message : undefined}
+          />
+          {!temp && badge === 'soldOut' && (
+            <span className={`shrink-0 text-[13px] text-pn-warn ${ONLY_NARROW}`} aria-hidden="true">
+              {copy.item.soldOut}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className={cells.status}>
         {arranging ? (
-          <div className="flex items-center gap-2" data-row-control="">
+          <div className="flex items-center" data-row-control="">
             <button
               type="button"
               disabled={index <= 0}
               onClick={() => moveItemBy(item.id, -1)}
               aria-label={`${copy.item.moveUp}: ${item.name}`}
-              className="bz-btn-icon h-11 w-11 disabled:opacity-30"
+              className="pn-quiet-btn"
             >
-              <ArrowUp size={16} strokeWidth={2} />
+              <ArrowUp size={18} strokeWidth={1.9} aria-hidden="true" />
             </button>
             <button
               type="button"
               disabled={index >= count - 1}
               onClick={() => moveItemBy(item.id, 1)}
               aria-label={`${copy.item.moveDown}: ${item.name}`}
-              className="bz-btn-icon h-11 w-11 disabled:opacity-30"
+              className="pn-quiet-btn"
             >
-              <ArrowDown size={16} strokeWidth={2} />
+              <ArrowDown size={18} strokeWidth={1.9} aria-hidden="true" />
             </button>
           </div>
+        ) : temp ? (
+          pending?.status === 'saving' ? <span className="text-[13px] text-pn-muted">{copy.outline.pendingSaving}</span> : null
         ) : (
-          <>
-            <div className={CELL_PRICE}>
-              <InlinePrice
-                itemId={item.id}
-                cents={item.priceCents}
-                currency={item.currency}
-                name={item.name}
-                editable={editable && !selecting}
-                errorMessage={feedback?.state === 'error' ? feedback.message : undefined}
-              />
-            </div>
-            <div className={CELL_STATUS}>
-              {temp ? (
-                pending?.status === 'saving' ? <span className="text-[13px] text-pn-muted">{copy.outline.pendingSaving}</span> : null
-              ) : (
-                <StatusCell item={item} disabled={!canEdit} saving={feedback?.state === 'saving'} />
-              )}
-            </div>
-          </>
+          <StatusCell item={item} disabled={!canEdit} saving={feedback?.state === 'saving'} />
         )}
       </div>
 
@@ -371,7 +372,7 @@ export const ItemRow = memo(function ItemRow({
             onClick={() => void actions.hideItem(item.id)}
             aria-label={copy.item.hideAria(item.name)}
             title={`${copy.item.hide} (H)`}
-            className="bz-btn-icon h-8 w-8 text-pn-muted transition-opacity disabled:opacity-40 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:focus-visible:opacity-100"
+            className="pn-quiet-btn !h-8 !w-8 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:focus-visible:opacity-100"
           >
             {/* An action, not a state: the open eye at rest (the hidden state shows EyeOff in its badge). */}
             <Eye size={14} strokeWidth={2} />
@@ -389,9 +390,9 @@ export const ItemRow = memo(function ItemRow({
               <button
                 type="button"
                 aria-label={copy.item.actionsAria(item.name)}
-                className="bz-btn-icon h-11 w-11 pointer-fine:h-8 pointer-fine:w-8"
+                className="pn-quiet-btn !w-9 pointer-fine:!h-8 pointer-fine:!w-8"
               >
-                <MoreHorizontal size={16} strokeWidth={2} />
+                <MoreHorizontal size={18} strokeWidth={1.9} aria-hidden="true" />
               </button>
             }
           >

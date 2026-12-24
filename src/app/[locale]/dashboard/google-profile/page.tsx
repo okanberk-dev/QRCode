@@ -31,14 +31,7 @@ export default async function GoogleProfilePage({
   const data = await loadGooglePageData(await searchParams, 'GoogleProfilePage');
 
   return (
-    <Suspense
-      fallback={
-        <GoogleProfileLoadingShell
-          withSwitcher={data.initialRestaurants === undefined || data.initialRestaurants.length > 1}
-          withSummary={data.placesConfigured !== false}
-        />
-      }
-    >
+    <Suspense fallback={<GoogleProfileLoadingShell />}>
       <GoogleReviewsClient
         variant="profile"
         locale={locale}

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Sparkles } from "lucide-react";
-import { AlertBanner, RadioCard, Skeleton } from "@/components/ui";
+import { EmptyState, PulseSelect } from "@/components/ui";
+import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
 import type { Locale } from "@/lib/translations";
 import PlanLockedNotice from "@/components/dashboard/plan/PlanLockedNotice";
 import ModuleTrialNote from "@/components/dashboard/plan/ModuleTrialNote";
+import { SettingsCard } from "../SettingsCard";
 
 type Tone = "warm" | "formal" | "apologetic";
 
@@ -37,22 +38,22 @@ const TONE_OPTIONS: Array<{ value: Tone; labelTr: string; labelEn: string; descT
     value: "warm",
     labelTr: "Samimi",
     labelEn: "Warm",
-    descTr: "İçten ve profesyonel. Olumsuz yorumlarda dinleme + somut düzeltme.",
-    descEn: "Sincere and professional. Listens and offers concrete fixes.",
+    descTr: "İçten ve profesyonel, somut bir çözüm söyler.",
+    descEn: "Sincere and professional, offers a concrete fix.",
   },
   {
     value: "formal",
     labelTr: "Resmi",
     labelEn: "Formal",
-    descTr: "Kurumsal ve mesafeli. \"Sayın\" hitabı, samimiyetten kaçınır.",
-    descEn: "Corporate and reserved. Uses formal address, avoids casual language.",
+    descTr: "Kurumsal dil ve “Sayın” hitabı.",
+    descEn: "Corporate wording and formal address.",
   },
   {
     value: "apologetic",
-    labelTr: "Özür ağırlıklı",
+    labelTr: "Özür dileyen",
     labelEn: "Apologetic",
-    descTr: "İçten özür + sorumluluk kabulü + telafi. Düşük puanlı yorumlar için uygun.",
-    descEn: "Sincere apology + responsibility + remediation. Best for low-rating reviews.",
+    descTr: "Önce özür diler, sonra telafi önerir.",
+    descEn: "Apologises first, then offers to make it right.",
   },
 ];
 
@@ -101,13 +102,7 @@ async function fetchSettings(id: string): Promise<RestaurantSettings> {
   }
 }
 
-/**
- * Pulse AI per-restaurant settings (CLAUDE.md §15).
- *
- * Owner enables auto-draft per location and picks the default tone. Auto-send
- * is intentionally NOT supported — every reply still passes through the
- * inbox approval gate.
- */
+/** Default tone of reply drafts, per business (CLAUDE.md §15). Saved on change. */
 export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: BusinessPulseAiSettingsProps) {
   const isTr = locale !== "en";
   const [settings, setSettings] = useState<Record<string, RestaurantSettings>>({});
@@ -173,132 +168,90 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
 
   if (restaurants.length === 0) {
     return (
-      <AlertBanner kind="info">
-        {isTr
-          ? "Henüz işletmeniz yok. Önce bir işletme ekleyin, ardından Pulse AI ayarları burada görünür."
-          : "No businesses yet. Add a business first; Pulse AI settings will appear here."}
-      </AlertBanner>
+      <EmptyState
+        title={isTr ? "Önce bir işletme ekleyin" : "Add a business first"}
+        body={isTr ? "Yanıt tonu her işletme için ayrı seçilir." : "The reply tone is chosen per business."}
+      />
     );
   }
 
   return (
-    <div className="space-y-2.5">
-      {/* Fintora calm AI note: light green panel + black sparkle circle. */}
-      <div role="note" className="flex items-start gap-3 rounded-[20px] bg-pn-accent-soft p-4">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          <Sparkles size={18} strokeWidth={2} />
-        </span>
-        <p className="min-w-0 pt-0.5 text-[13px] leading-[1.6] text-pn-muted">
-          {isTr
-            ? "Pulse AI yanıt taslağını yalnız siz istediğinizde, yorumdaki \"AI taslağı\" düğmesine bastığınızda hazırlar. Yorum açıldığında kendiliğinden çalışmaz; siz onaylamadan hiçbir şey gönderilmez. Taslak için yorum metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) iletilir; müşteri aydınlatma metninizin bunu kapsadığından emin olun."
-            : "Pulse AI writes a reply draft only when you ask, with the \"AI draft\" button on a review. It never runs on its own when a review opens; nothing is sent without your approval. To write the draft, the review text is sent to our AI provider (Anthropic, with OpenAI as a backup). Make sure your customer privacy notice covers this."}
-        </p>
-      </div>
-
-      {/* During the trial: Pulse AI is paid afterwards and how to keep it. */}
-      <ModuleTrialNote module="pulseAi" locale={isTr ? "tr" : "en"} />
-
-      {restaurants.map((r) => {
-      const s = settings[r.id];
-      const loaded = Boolean(s?.loaded);
-      const loadError = s?.loadError === true;
-      const pulseEnabled = s?.pulseAiEnabled !== false;
-      const controlsDisabled = Boolean(s?.saving) || !pulseEnabled || loadError;
-        return (
-          <div key={r.id} className="bz-card p-5 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-              >
-                <Sparkles size={18} strokeWidth={2} />
-              </span>
-              <div className="min-w-0">
-                <h3 className="truncate text-[18px] font-medium text-pn-ink">{r.name}</h3>
-                <p className="text-[13px] text-pn-muted">Pulse AI</p>
-              </div>
-            </div>
-
-            {/* Tone radios — a skeleton until the settings load so no
-                choice flashes the wrong state (§23.3 Skeleton primitive). */}
-            {!loaded ? (
-              <>
-                <div className="mt-4">
-                  <Skeleton className="h-3 w-24 mb-2" />
-                  <div className="grid gap-2.5 sm:grid-cols-3">
-                    {[0, 1, 2].map((i) => (
-                      <Skeleton key={i} className="h-[88px] rounded-[20px]" />
-                    ))}
+    <>
+      <SettingsCard
+        title={isTr ? "Yanıt tonu" : "Reply tone"}
+        description={
+          isTr
+            ? "Yanıt taslakları bu tonla yazılır. Tek bir yanıtta yine değiştirebilirsiniz."
+            : "Reply drafts are written in this tone. You can still change it for a single reply."
+        }
+      >
+        <ul className="pn-list -my-3">
+          {restaurants.map((r) => {
+            const s = settings[r.id];
+            const loaded = Boolean(s?.loaded);
+            const loadError = s?.loadError === true;
+            const pulseEnabled = s?.pulseAiEnabled !== false;
+            const tone = TONE_OPTIONS.find((opt) => opt.value === s?.aiDraftTone) ?? TONE_OPTIONS[0];
+            const labelId = `tone-${r.id}`;
+            return (
+              <li key={r.id} className="py-4">
+                <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1fr)_240px] sm:items-center">
+                  <div className="min-w-0">
+                    <h4 id={labelId} className="truncate text-[15px] font-medium text-pn-ink">
+                      {r.name}
+                    </h4>
+                    {loaded && !loadError && pulseEnabled && (
+                      <p className="mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{isTr ? tone.descTr : tone.descEn}</p>
+                    )}
                   </div>
+                  {!loaded ? (
+                    <SkBox className="h-11 w-full rounded-full" />
+                  ) : loadError ? (
+                    <button type="button" onClick={() => void retryLoad(r.id)} className="bz-btn justify-self-start sm:justify-self-end">
+                      {isTr ? "Yeniden dene" : "Try again"}
+                    </button>
+                  ) : pulseEnabled ? (
+                    <PulseSelect
+                      value={tone.value}
+                      onChange={(value) => void update(r.id, { aiDraftTone: value as Tone })}
+                      options={TONE_OPTIONS.map((opt) => ({ value: opt.value, label: isTr ? opt.labelTr : opt.labelEn }))}
+                      aria-labelledby={labelId}
+                      disabled={Boolean(s?.saving)}
+                    />
+                  ) : null}
                 </div>
-              </>
-            ) : (
-              <>
                 {loadError && (
-                  <div className="mt-4">
-                    <AlertBanner kind="danger">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        {isTr
-                          ? "Bu işletmenin Pulse AI ayarları yüklenemedi; değişiklik yapılamaz."
-                          : "Couldn't load this location's Pulse AI settings; changes are disabled."}
-                        <button
-                          type="button"
-                          onClick={() => void retryLoad(r.id)}
-                          className="font-medium underline underline-offset-2"
-                        >
-                          {isTr ? "Tekrar dene" : "Retry"}
-                        </button>
-                      </span>
-                    </AlertBanner>
-                  </div>
+                  <p className="mt-1 text-[13px] text-pn-negative">
+                    {isTr ? "Ayar yüklenemedi." : "The setting could not be loaded."}
+                  </p>
                 )}
-                {!loadError && !pulseEnabled && (
+                {loaded && !loadError && !pulseEnabled && (
                   <PlanLockedNotice
                     module="pulseAi"
                     locale={isTr ? "tr" : "en"}
                     variant="inline"
                     businessName={r.name}
-                    className="mt-4"
+                    className="mt-2"
                   />
                 )}
-                <div className="mt-4">
-                  <p className="mb-2 text-[14px] font-medium text-pn-ink">
-                    {isTr ? "Varsayılan ton" : "Default tone"}
-                  </p>
-                  <div role="radiogroup" aria-label={isTr ? "Varsayılan ton" : "Default tone"} className="grid gap-2.5 sm:grid-cols-3">
-                    {TONE_OPTIONS.map((opt) => (
-                      <RadioCard
-                        key={opt.value}
-                        active={s?.aiDraftTone === opt.value}
-                        disabled={controlsDisabled}
-                        onClick={() => update(r.id, { aiDraftTone: opt.value })}
-                        title={isTr ? opt.labelTr : opt.labelEn}
-                        body={isTr ? opt.descTr : opt.descEn}
-                      />
-                    ))}
-                  </div>
-                </div>
+                <p role="status" className={s?.error ? "mt-2 text-[13px] text-pn-negative" : "sr-only"}>
+                  {s?.error ?? (s?.saving ? (isTr ? "Kaydediliyor" : "Saving") : "")}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </SettingsCard>
 
-                {s?.error && (
-                  <div className="mt-3">
-                    <AlertBanner kind="danger">{s.error}</AlertBanner>
-                  </div>
-                )}
-                {s?.saving && (
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-pn-muted">
-                    <Loader2 size={11} className="animate-spin" />
-                    {isTr ? "Kaydediliyor" : "Saving"}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        );
-      })}
-    </div>
+      <p className="max-w-[72ch] px-1 pt-1 text-[13px] leading-[1.5] text-pn-muted">
+        {isTr
+          ? "Taslak yalnız “AI taslağı” düğmesine bastığınızda yazılır ve siz onaylamadan gönderilmez. Yorum metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) iletilir; müşteri aydınlatma metniniz bunu kapsamalı."
+          : "A draft is written only when you press “AI draft”, and nothing is sent without your approval. The review text goes to our AI provider (Anthropic, with OpenAI as a backup); your customer privacy notice must cover this."}
+      </p>
+
+      {/* During the trial: Pulse AI is paid afterwards and how to keep it. */}
+      <ModuleTrialNote module="pulseAi" locale={isTr ? "tr" : "en"} className="px-1" />
+    </>
   );
 }
 

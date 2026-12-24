@@ -9,57 +9,30 @@
 // - The shell's business switcher is the only business picker. Owners with
 //   several businesses get one toolbar segment: "This business" (follows the
 //   switcher) or "All businesses" (a local list filter), next to the summary.
-// - One card, one row per survey: name and state, how many answers it has,
-//   and the actions owners need without opening it (copy the customer link,
-//   publish a draft, a menu for the rest). A viewer only gets "copy link" and
-//   "open results".
-// - An owner with no survey yet sees template cards instead of an empty box.
+// - One card, one row per survey: name, state, answers, last answer. Drafts
+//   come first, they are what still has to be done. One quiet action (publish
+//   the draft, copy the live link); the rest sits in the row's menu. A viewer
+//   only gets "copy link" and "open results".
+// - Publishing opens the survey's share screen: the link and the QR code are
+//   what somebody needs next.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  BarChart3,
-  BedDouble,
-  Check,
-  ClipboardList,
-  Copy,
-  Eye,
-  EyeOff,
-  Gauge,
-  Link2,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Smile,
-  Sparkles,
-  Star,
-  Stethoscope,
-  Store,
-  Trash2,
-  UtensilsCrossed,
-  type LucideIcon,
-} from 'lucide-react';
+import { BarChart3, Check, Copy, EyeOff, Link2, Loader2, MoreHorizontal, Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import {
-  AlertBanner,
-  Badge,
   EmptyState,
+  ErrorState,
   PageHeader,
   PulseMenu,
   PulseMenuDivider,
   PulseMenuItem,
-  Tabs,
+  Segmented,
   useConfirmDialog,
 } from '@/components/ui';
-import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { formatStampInTimeZone } from '@/lib/timezone';
-import { detectSector } from '@/lib/sector-platforms';
-import { SECTORS } from '@/lib/sectors';
-import { estimateSurveySeconds, formatSurveyDuration } from '@/lib/surveys';
-import { templatesForSector, type SurveyTemplate, type SurveyTemplateIcon } from '@/lib/survey-templates';
 import type { SurveyListRow } from '@/lib/surveys-query';
 import { MENU_TOUCH } from './menu-touch';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
@@ -96,17 +69,6 @@ interface Props {
 const ALL_KEY = '__all__';
 
 type Scope = 'business' | 'all';
-
-const TEMPLATE_ICONS: Record<SurveyTemplateIcon, LucideIcon> = {
-  Smile,
-  Gauge,
-  Star,
-  UtensilsCrossed,
-  BedDouble,
-  Stethoscope,
-  Sparkles,
-  Store,
-};
 
 export default function SurveysClient({
   locale,
@@ -192,7 +154,8 @@ export default function SurveysClient({
   }, [businessReady, rows, key, listRestaurantId, retryTick, isTr]);
 
   const loadingRows = rows === undefined;
-  const surveys = useMemo(() => rows ?? [], [rows]);
+  // Drafts first; otherwise the order of the query (newest first).
+  const surveys = useMemo(() => [...(rows ?? [])].sort((a, b) => Number(a.isPublished) - Number(b.isPublished)), [rows]);
 
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -226,7 +189,6 @@ export default function SurveysClient({
     .filter((r) => !r.surveysEnabled && (!listRestaurantId || r.id === listRestaurantId))
     .map((r) => r.name)
     .join(', ');
-  const targetOffMessage = moduleOffMessage(targetRestaurant?.name ?? '');
 
   const newBase = `/${locale}/dashboard/surveys/new`;
   const businessQuery = targetRestaurant
@@ -269,12 +231,10 @@ export default function SurveysClient({
     setError(null);
     setNotice(null);
     const before = { isPublished: row.isPublished, publishedAt: row.publishedAt };
-    // Optimistic: the card flips at once; a failure puts it back.
-    patchRow(row.id, (r) => ({
-      ...r,
-      isPublished: publish,
-      publishedAt: publish ? (r.publishedAt ?? new Date().toISOString()) : null,
-    }));
+    let leaving = false;
+    // Taking it down shows at once and a failure puts it back. Publishing keeps
+    // its spinner until the share screen opens.
+    if (!publish) patchRow(row.id, (r) => ({ ...r, isPublished: false, publishedAt: null }));
     try {
       const res = await fetch(`/api/surveys/${row.id}/publish`, {
         method: 'POST',
@@ -290,27 +250,24 @@ export default function SurveysClient({
       const json = (await res.json().catch(() => null)) as {
         survey?: { isPublished?: boolean; publishedAt?: string | null };
       } | null;
+      if (publish) {
+        leaving = true;
+        router.push(`/${locale}/dashboard/surveys/${row.id}?tab=share&new=1`);
+        return;
+      }
       if (json?.survey) {
-        patchRow(row.id, (r) => ({
-          ...r,
-          isPublished: json.survey?.isPublished ?? publish,
-          publishedAt: json.survey?.publishedAt ?? null,
-        }));
+        patchRow(row.id, (r) => ({ ...r, isPublished: json.survey?.isPublished ?? false, publishedAt: json.survey?.publishedAt ?? null }));
       }
       setNotice(
-        publish
-          ? isTr
-            ? 'Anket yayında. Linki kopyalayıp paylaşabilirsiniz.'
-            : 'The survey is live. Copy the link and share it.'
-          : isTr
-            ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
-            : 'The survey is no longer live. Customers who open the link will see "not accepting responses right now".',
+        isTr
+          ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
+          : 'The survey is no longer live. Customers who open the link will see "not accepting responses right now".',
       );
     } catch {
       patchRow(row.id, (r) => ({ ...r, ...before }));
       setError(connectionErrorMessage(locale));
     } finally {
-      setBusyId(null);
+      if (!leaving) setBusyId(null);
     }
   }
 
@@ -346,11 +303,12 @@ export default function SurveysClient({
   }
 
   function askDelete(row: SurveyListRow) {
+    const n = row._count.responses;
     askConfirm({
       title: isTr ? 'Bu anket silinsin mi?' : 'Delete this survey?',
       body: isTr
-        ? `Anket ve ${row._count.responses} yanıtı kalıcı olarak silinecek. Müşteri linki ve QR kod çalışmayı bırakır.`
-        : `The survey and its ${row._count.responses} ${row._count.responses === 1 ? 'response' : 'responses'} will be permanently deleted. The customer link and QR code will stop working.`,
+        ? `Anket${n > 0 ? ` ve ${n} yanıtı` : ''} kalıcı olarak silinir. Linki ve QR kodu çalışmayı bırakır.`
+        : `The survey${n > 0 ? ` and its ${n} ${n === 1 ? 'response' : 'responses'}` : ''} will be deleted for good. Its link and QR code stop working.`,
       variant: 'danger',
       confirmLabel: isTr ? 'Sil' : 'Delete',
       cancelLabel: isTr ? 'Vazgeç' : 'Cancel',
@@ -398,56 +356,208 @@ export default function SurveysClient({
     : `${totals.total} ${totals.total === 1 ? 'survey' : 'surveys'}, ${totals.live} live, ${totals.responses} ${totals.responses === 1 ? 'response' : 'responses'}`;
 
   const newSurveyLabel = isTr ? 'Yeni anket' : 'New survey';
-  const pageDescription = isTr
-    ? 'Müşterilerinize birkaç soru sorun. Link ya da QR ile paylaşın, yanıtları burada okuyun.'
-    : 'Ask your customers a few questions. Share by link or QR and read the answers here.';
+  const shell = 'mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4';
 
   // ─── No business at all ──────────────────────────────────────────────
   if (restaurants.length === 0) {
     return (
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
-        <PageHeader title={isTr ? 'Anketler' : 'Surveys'} description={pageDescription} />
-        <EmptyState
-          icon={<ClipboardList size={20} />}
-          title={isTr ? 'Önce bir işletme ekleyin' : 'Add a business first'}
-          body={isTr ? 'Anketler bir işletmeye bağlıdır.' : 'Surveys belong to a business.'}
-          action={
-            <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary min-h-11 sm:min-h-9">
-              {isTr ? 'İşletmelere git' : 'Go to businesses'}
-            </Link>
-          }
-        />
+      <div className={shell}>
+        <PageHeader title={isTr ? 'Anketler' : 'Surveys'} />
+        <section className="bz-card p-5 sm:p-6">
+          <EmptyState
+            title={isTr ? 'Önce bir işletme ekleyin' : 'Add a business first'}
+            action={
+              <Link href={`/${locale}/dashboard/restaurants`} className="bz-btn-primary">
+                {isTr ? 'İşletmelere git' : 'Go to businesses'}
+              </Link>
+            }
+          />
+        </section>
       </div>
     );
   }
 
+  const empty = !loadingRows && surveys.length === 0;
+  const canCreate = canWrite && !moduleOff;
+
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div className={shell}>
       <PageHeader
         title={isTr ? 'Anketler' : 'Surveys'}
-        description={pageDescription}
+        subtitle={loadingRows ? '\u00a0' : empty ? undefined : summaryLine}
         actions={
-          canWrite ? (
-            moduleOff ? (
-              <button
-                type="button"
-                disabled
-                title={targetOffMessage}
-                className="bz-btn-primary min-h-11 gap-2 sm:min-h-9"
-              >
-                <Plus size={16} aria-hidden="true" />
-                {newSurveyLabel}
-              </button>
-            ) : (
-              <Link href={newSurveyHref} className="bz-btn-primary min-h-11 gap-2 sm:min-h-9">
-                <Plus size={16} aria-hidden="true" />
-                {newSurveyLabel}
-              </Link>
-            )
+          canCreate && !empty ? (
+            <Link href={newSurveyHref} className="bz-btn-primary">
+              <Plus size={17} aria-hidden="true" />
+              {newSurveyLabel}
+            </Link>
           ) : undefined
         }
       />
 
+      {multiBusiness && (
+        <Segmented
+          fill
+          ariaLabel={isTr ? 'Gösterilen işletmeler' : 'Businesses shown'}
+          value={scope}
+          onChange={setScope}
+          items={[
+            { id: 'business', label: isTr ? 'Bu işletme' : 'This business' },
+            { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses' },
+          ]}
+          className="mb-3"
+        />
+      )}
+
+      {(error || notice) && (
+        <p role={error ? 'alert' : 'status'} className={`mb-3 px-1 text-[14px] leading-[1.5] ${error ? 'text-pn-negative' : 'text-pn-ink'}`}>
+          {error ?? notice}
+        </p>
+      )}
+
+      {loadError && loadingRows ? (
+        <ErrorState
+          title={loadError}
+          retryLabel={isTr ? 'Yeniden dene' : 'Try again'}
+          onRetry={() => {
+            setLoadError(null);
+            setRetryTick((n) => n + 1);
+          }}
+        />
+      ) : loadingRows ? (
+        <SurveyRowsSkeleton />
+      ) : empty ? (
+        <section className="bz-card p-5 sm:p-6">
+          <EmptyState
+            title={isTr ? 'Henüz anket yok' : 'No surveys yet'}
+            body={
+              canCreate
+                ? isTr
+                  ? 'Sorular hazır. Birini seçin, link ya da QR ile paylaşın.'
+                  : 'The questions are ready. Pick a survey and share it by link or QR.'
+                : undefined
+            }
+            action={
+              canCreate ? (
+                <Link href={newSurveyHref} className="bz-btn-primary">
+                  {isTr ? 'Hazır anket seç' : 'Pick a ready survey'}
+                </Link>
+              ) : undefined
+            }
+          />
+        </section>
+      ) : (
+        <ul className="bz-card pn-list px-5 py-2 sm:px-6">
+          {surveys.map((row) => {
+            const rowOff = moduleOffIds.has(row.restaurantId);
+            const busy = busyId === row.id;
+            const copied = copiedId === row.id;
+            const answers = row._count.responses;
+            const stamp = row.latestResponseAt ? formatStampInTimeZone(row.latestResponseAt, locale) : '';
+            const state = !row.isActive
+              ? { text: isTr ? 'Pasif' : 'Inactive', tone: 'text-pn-warn' }
+              : row.isPublished
+                ? { text: isTr ? 'Yayında' : 'Live', tone: 'text-pn-positive' }
+                : { text: isTr ? 'Taslak' : 'Draft', tone: '' };
+            const questions = isTr
+              ? `${row._count.questions} soru`
+              : `${row._count.questions} ${row._count.questions === 1 ? 'question' : 'questions'}`;
+            const answersText = isTr ? `${answers} yanıt` : `${answers} ${answers === 1 ? 'response' : 'responses'}`;
+            const act = row.isPublished
+              ? { label: copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Linki kopyala' : 'Copy link', run: () => void handleCopy(row), off: false }
+              : canWrite
+                ? { label: isTr ? 'Yayınla' : 'Publish', run: () => void setPublished(row, true), off: busy || rowOff }
+                : null;
+            return (
+              <li key={row.id} className="pn-list-row relative !gap-3 sm:!gap-6">
+                <div className="min-w-0 flex-1">
+                  {/* The title link covers the whole row; the buttons sit above it. */}
+                  <Link
+                    href={detailHref(row.id)}
+                    className="block truncate text-[15px] leading-[1.4] text-pn-ink after:absolute after:-inset-x-3 after:inset-y-0 after:rounded-[16px] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-pn-ink"
+                  >
+                    {row.title}
+                  </Link>
+                  <p className="truncate text-[13px] leading-[1.45] text-pn-muted">
+                    <span className={state.tone}>{state.text}</span>
+                    {/* Answers stand in their own column from md up. */}
+                    <span className={answers > 0 ? 'max-md:hidden' : ''}>{`, ${questions}`}</span>
+                    {answers > 0 && <span className="md:hidden">{`, ${answersText}${stamp ? (isTr ? `, son yanıt ${stamp}` : `, last answer ${stamp}`) : ''}`}</span>}
+                    {!listRestaurantId && multiBusiness && `, ${row.restaurant.name}`}
+                  </p>
+                </div>
+
+                <p className="hidden w-[190px] shrink-0 text-right leading-[1.45] md:block">
+                  <span className="block text-[15px] tabular-nums text-pn-ink">{answers > 0 ? answersText : isTr ? 'Yanıt yok' : 'No answers'}</span>
+                  {stamp && <span className="block text-[13px] text-pn-muted">{isTr ? `Son yanıt ${stamp}` : `Last answer ${stamp}`}</span>}
+                </p>
+
+                <div className="relative z-10 flex shrink-0 items-center gap-1">
+                  {act && (
+                    <button
+                      type="button"
+                      onClick={act.run}
+                      disabled={act.off}
+                      aria-busy={(busy && !row.isPublished) || undefined}
+                      title={!row.isPublished && rowOff ? moduleOffMessage(row.restaurant.name) : undefined}
+                      aria-label={`${act.label}: ${row.title}`}
+                      className="bz-btn min-w-[136px] max-sm:hidden"
+                    >
+                      {busy && !row.isPublished && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                      {act.label}
+                    </button>
+                  )}
+                  <PulseMenu
+                    trigger={
+                      <button type="button" className="pn-quiet-btn -mr-2.5" aria-label={isTr ? `${row.title} için diğer işlemler` : `More for ${row.title}`}>
+                        <MoreHorizontal size={19} aria-hidden="true" />
+                      </button>
+                    }
+                    className={`min-w-[220px] ${MENU_TOUCH}`}
+                  >
+                    {/* On a phone the row has no room for its button: it is here. */}
+                    {act && (
+                      <PulseMenuItem
+                        icon={row.isPublished ? copied ? <Check size={16} /> : <Link2 size={16} /> : <Send size={16} />}
+                        disabled={act.off}
+                        onSelect={act.run}
+                      >
+                        {act.label}
+                      </PulseMenuItem>
+                    )}
+                    {(answers > 0 || !canWrite) && (
+                      <PulseMenuItem icon={<BarChart3 size={16} />} onSelect={() => router.push(detailHref(row.id, 'results'))}>
+                        {isTr ? 'Sonuçları aç' : 'Open results'}
+                      </PulseMenuItem>
+                    )}
+                    {canWrite && (
+                      <>
+                        <PulseMenuItem icon={<Pencil size={16} />} onSelect={() => router.push(`/${locale}/dashboard/surveys/${row.id}/edit`)}>
+                          {isTr ? 'Düzenle' : 'Edit'}
+                        </PulseMenuItem>
+                        <PulseMenuItem icon={<Copy size={16} />} disabled={rowOff || busy} onSelect={() => void handleDuplicate(row)}>
+                          {isTr ? 'Kopyasını oluştur' : 'Duplicate'}
+                        </PulseMenuItem>
+                        {row.isPublished && (
+                          <PulseMenuItem icon={<EyeOff size={16} />} disabled={busy} onSelect={() => void setPublished(row, false)}>
+                            {isTr ? 'Yayından kaldır' : 'Unpublish'}
+                          </PulseMenuItem>
+                        )}
+                        <PulseMenuDivider />
+                        <PulseMenuItem icon={<Trash2 size={16} />} danger disabled={busy} onSelect={() => askDelete(row)}>
+                          {isTr ? 'Sil' : 'Delete'}
+                        </PulseMenuItem>
+                      </>
+                    )}
+                  </PulseMenu>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* What the module costs, or that it is off: one quiet line at the end. */}
       {disabledNames ? (
         <PlanLockedNotice
           module="surveys"
@@ -460,230 +570,10 @@ export default function SurveysClient({
               ? 'Mevcut anketler korunur; yayındaki linkler bu sürede yanıt toplamaz.'
               : 'Existing surveys are kept; live links do not collect answers meanwhile.'
           }
-          className="mb-4"
+          className="mt-3"
         />
       ) : (
-        // During the trial: surveys are paid afterwards and how to keep them.
-        <ModuleTrialNote module="surveys" locale={locale} className="mb-4" />
-      )}
-
-      {/* One toolbar: which businesses are shown, and a summary. Hidden while
-          there is nothing to sum up for a single-business owner. */}
-      {(multiBusiness || (!loadingRows && surveys.length > 0)) && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          {multiBusiness && (
-            <Tabs
-              items={[
-                { id: 'business', label: activeRestaurant?.name ?? (isTr ? 'Bu işletme' : 'This business') },
-                { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses' },
-              ]}
-              active={scope}
-              onChange={(id) => setScope(id === 'all' ? 'all' : 'business')}
-              ariaLabel={isTr ? 'Gösterilen işletmeler' : 'Businesses shown'}
-              className="shrink-0 [&_.bz-tab]:min-h-[44px] sm:[&_.bz-tab]:min-h-0"
-            />
-          )}
-          {!loadingRows && surveys.length > 0 && (
-            <p className="text-sm text-pn-muted">{summaryLine}</p>
-          )}
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4">
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-            {error}
-          </AlertBanner>
-        </div>
-      )}
-      {notice && (
-        <div className="mb-4">
-          <AlertBanner kind="success" onDismiss={() => setNotice(null)}>
-            {notice}
-          </AlertBanner>
-        </div>
-      )}
-      {loadError && loadingRows && (
-        <div className="mb-4">
-          <AlertBanner kind="danger">
-            <span>{loadError} </span>
-            <button
-              type="button"
-              className="min-h-[44px] font-medium underline"
-              onClick={() => {
-                setLoadError(null);
-                setRetryTick((n) => n + 1);
-              }}
-            >
-              {isTr ? 'Tekrar dene' : 'Try again'}
-            </button>
-          </AlertBanner>
-        </div>
-      )}
-
-      {loadingRows ? (
-        loadError ? null : <SurveyRowsSkeleton />
-      ) : surveys.length === 0 ? (
-        <EmptyStart
-          locale={locale}
-          canWrite={canWrite}
-          moduleOff={moduleOff}
-          targetRestaurant={targetRestaurant}
-          businessQuery={businessQuery}
-          newBase={newBase}
-        />
-      ) : (
-        <>
-          <ul className="bz-card pn-list px-5 py-2 sm:px-6">
-            {surveys.map((row) => {
-              const rowOff = moduleOffIds.has(row.restaurantId);
-              const busy = busyId === row.id;
-              const copied = copiedId === row.id;
-              const answers = row._count.responses;
-              const stamp = row.latestResponseAt ? formatStampInTimeZone(row.latestResponseAt, locale) : '';
-              const questions = isTr
-                ? `${row._count.questions} soru`
-                : `${row._count.questions} ${row._count.questions === 1 ? 'question' : 'questions'}`;
-              const last = stamp ? (isTr ? `son yanıt ${stamp}` : `last response ${stamp}`) : null;
-              return (
-                <li key={row.id} className="pn-list-row relative flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
-                  <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      {/* The survey's own colour, as customers see it. */}
-                      <span
-                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: row.accentColor || '#111110' }}
-                        aria-hidden="true"
-                      />
-                      {/* The title link covers the whole row; the action
-                          buttons sit above it (relative z-10). */}
-                      <Link
-                        href={detailHref(row.id)}
-                        className="min-w-0 truncate text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 after:absolute after:-inset-x-3 after:inset-y-0 after:rounded-[16px] after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-pn-ink"
-                      >
-                        {row.title}
-                      </Link>
-                      {/* Live is the normal state of a survey with answers: only the others get a chip. */}
-                      {!row.isPublished && (
-                        <Badge kind="ghost" dot={false}>{isTr ? 'Taslak' : 'Draft'}</Badge>
-                      )}
-                      {row.isPublished && answers === 0 && <Badge kind="lime">{isTr ? 'Yayında' : 'Live'}</Badge>}
-                      {!row.isActive && <Badge kind="warn">{isTr ? 'Pasif' : 'Inactive'}</Badge>}
-                    </div>
-                    <p className="mt-1 pl-5 text-[13px] leading-snug text-pn-muted">
-                      {[!listRestaurantId && multiBusiness ? row.restaurant.name : null, questions, last].filter(Boolean).join(', ')}
-                    </p>
-                  </div>
-
-                  <p className="flex min-w-[88px] items-baseline gap-1.5 pl-5 text-[13px] text-pn-muted sm:justify-end sm:pl-0">
-                    <span className="pn-num text-[22px] leading-none text-pn-ink">{answers}</span>
-                    {isTr ? 'yanıt' : answers === 1 ? 'response' : 'responses'}
-                  </p>
-
-                  <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2">
-                    {row.isPublished ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(row)}
-                        className="bz-btn bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
-                      >
-                        {copied ? (
-                          <Check size={14} aria-hidden="true" />
-                        ) : (
-                          <Link2 size={14} aria-hidden="true" />
-                        )}
-                        {copied
-                          ? isTr
-                            ? 'Kopyalandı'
-                            : 'Copied'
-                          : isTr
-                            ? 'Linki kopyala'
-                            : 'Copy link'}
-                      </button>
-                    ) : canWrite ? (
-                      <button
-                        type="button"
-                        onClick={() => void setPublished(row, true)}
-                        disabled={busy || rowOff}
-                        title={rowOff ? moduleOffMessage(row.restaurant.name) : undefined}
-                        className="bz-btn-primary bz-btn-sm min-h-11 min-w-[132px] sm:min-h-9"
-                      >
-                        {busy ? (
-                          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Eye size={14} aria-hidden="true" />
-                        )}
-                        {isTr ? 'Yayınla' : 'Publish'}
-                      </button>
-                    ) : null}
-
-                    <PulseMenu
-                      trigger={
-                        <button
-                          type="button"
-                          aria-label={
-                            isTr
-                              ? `${row.title} için diğer işlemler`
-                              : `More actions for ${row.title}`
-                          }
-                          className="bz-btn-icon h-11 w-11 sm:h-9 sm:w-9"
-                        >
-                          <MoreHorizontal size={18} aria-hidden="true" />
-                        </button>
-                      }
-                      className={`min-w-[220px] ${MENU_TOUCH}`}
-                    >
-                      <PulseMenuItem
-                        icon={<BarChart3 size={14} />}
-                        onSelect={() => router.push(detailHref(row.id, 'results'))}
-                      >
-                        {isTr ? 'Sonuçları aç' : 'Open results'}
-                      </PulseMenuItem>
-                      {canWrite && (
-                        <>
-                          <PulseMenuItem
-                            icon={<Pencil size={14} />}
-                            onSelect={() =>
-                              router.push(`/${locale}/dashboard/surveys/${row.id}/edit`)
-                            }
-                          >
-                            {isTr ? 'Düzenle' : 'Edit'}
-                          </PulseMenuItem>
-                          <PulseMenuItem
-                            icon={<Copy size={14} />}
-                            disabled={rowOff || busy}
-                            onSelect={() => void handleDuplicate(row)}
-                          >
-                            {isTr ? 'Kopyasını oluştur' : 'Duplicate'}
-                          </PulseMenuItem>
-                          {/* A draft's "Publish" is the card's own button. */}
-                          {row.isPublished && (
-                            <PulseMenuItem
-                              icon={<EyeOff size={14} />}
-                              disabled={busy}
-                              onSelect={() => void setPublished(row, false)}
-                            >
-                              {isTr ? 'Yayından kaldır' : 'Unpublish'}
-                            </PulseMenuItem>
-                          )}
-                          <PulseMenuDivider />
-                          <PulseMenuItem
-                            icon={<Trash2 size={14} />}
-                            danger
-                            disabled={busy}
-                            onSelect={() => askDelete(row)}
-                          >
-                            {isTr ? 'Sil' : 'Delete'}
-                          </PulseMenuItem>
-                        </>
-                      )}
-                    </PulseMenu>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+        <ModuleTrialNote module="surveys" locale={locale} className="mt-6 px-1" />
       )}
 
       {/* Screen-reader announcement for "link copied". */}
@@ -695,127 +585,19 @@ export default function SurveysClient({
   );
 }
 
-/** Three placeholder rows in the same card as the real list. */
+/** Rows of the list while another business's surveys load. `loading.tsx` draws the same. */
 function SurveyRowsSkeleton() {
   return (
-    <div className="bz-card px-5 py-2 sm:px-6" aria-busy="true">
-      <ul className="pn-list">
-        {[0, 1, 2].map((i) => (
-          <li key={i} className="pn-list-row flex-wrap gap-y-3 !py-4 sm:flex-nowrap sm:!gap-6">
-            <div className="min-w-0 basis-full space-y-2.5 sm:flex-1 sm:basis-0">
-              <SkBox className="h-4 w-64 max-w-full" />
-              <SkBox className="h-3.5 w-72 max-w-full" />
-            </div>
-            <SkBox className="h-6 w-20" />
-            <div className="ml-auto flex items-center gap-2">
-              <SkBox className="h-11 w-[132px] rounded-full sm:h-9" />
-              <SkBox className="h-11 w-11 rounded-full sm:h-9 sm:w-9" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * Nothing created yet. An owner gets three ready-made templates for the
- * business's sector (one tap opens the editor with the questions filled in);
- * a viewer just sees that there is nothing yet.
- */
-function EmptyStart({
-  locale,
-  canWrite,
-  moduleOff,
-  targetRestaurant,
-  businessQuery,
-  newBase,
-}: {
-  locale: Locale;
-  canWrite: boolean;
-  moduleOff: boolean;
-  targetRestaurant: RestaurantOption | null;
-  businessQuery: string;
-  newBase: string;
-}) {
-  const isTr = locale === 'tr';
-
-  if (!canWrite || moduleOff) {
-    return (
-      <EmptyState
-        icon={<ClipboardList size={20} />}
-        title={isTr ? 'Henüz anket yok' : 'No surveys yet'}
-        body={
-          canWrite
-            ? isTr
-              ? 'Anket modülü açıldığında şablonlardan birini seçip başlayabilirsiniz.'
-              : 'Once the Surveys module is turned on you can start from a template.'
-            : isTr
-              ? 'Bu işletmede henüz anket yok.'
-              : 'This business has no surveys yet.'
-        }
-      />
-    );
-  }
-
-  const sector = detectSector(targetRestaurant?.category);
-  // "Other" says nothing useful, so only a recognised sector is named.
-  const sectorLabel =
-    sector === 'other' ? undefined : SECTORS.find((s) => s.sectorKey === sector)?.display[locale];
-  const suggested = templatesForSector(sector).slice(0, 3);
-  const withTemplate = (id: SurveyTemplate['id'] | 'blank') =>
-    `${newBase}?template=${id}${businessQuery ? `&${businessQuery}` : ''}`;
-
-  return (
-    <section className="bz-card p-5 sm:p-6">
-      <h2 className="pn-card-title text-pn-ink">
-        {isTr ? 'İlk anketinizi bir şablonla kurun' : 'Set up your first survey from a template'}
-      </h2>
-      <p className="mt-1 max-w-[64ch] text-[14px] leading-[1.55] text-pn-muted">
-        {isTr
-          ? `${sectorLabel ? `${sectorLabel} için üç öneri. ` : ''}Soruları dilediğiniz gibi değiştirir, linkini ya da QR kodunu paylaşırsınız.`
-          : `${sectorLabel ? `Three suggestions for ${sectorLabel.toLowerCase()}. ` : ''}Change the questions as you like, then share the link or the QR code.`}
-      </p>
-
-      <ul className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {suggested.map((template) => {
-          const Icon = TEMPLATE_ICONS[template.icon] ?? Sparkles;
-          const count = template.questions.length;
-          return (
-            <li key={template.id}>
-              <Link
-                href={withTemplate(template.id)}
-                className="group flex h-full min-h-[44px] flex-col gap-2 rounded-[20px] bg-pn-canvas p-5 transition-colors hover:bg-[#EDEDED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pn-ink max-sm:bg-white"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
-                >
-                  <Icon size={18} />
-                </span>
-                <span className="mt-1 text-[16px] font-medium leading-snug text-pn-ink">{template.title[locale]}</span>
-                <span className="text-[13px] leading-snug text-pn-muted">
-                  {template.description[locale]}
-                </span>
-                <span className="mt-auto pt-1 text-xs text-pn-muted">
-                  {isTr ? `${count} soru` : `${count} ${count === 1 ? 'question' : 'questions'}`},{' '}
-                  {formatSurveyDuration(estimateSurveySeconds(count), locale)}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Every template, or an editor with no questions. */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link href={`${newBase}${businessQuery ? `?${businessQuery}` : ''}`} className="bz-btn">
-          {isTr ? 'Bütün şablonlar' : 'All templates'}
-        </Link>
-        <Link href={withTemplate('blank')} className="bz-btn">
-          {isTr ? 'Boş anketle başla' : 'Start from blank'}
-        </Link>
-      </div>
-    </section>
+    <ul className="bz-card pn-list px-5 py-2 sm:px-6" aria-busy="true">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="pn-list-row !gap-6">
+          <span className="block min-w-0 flex-1 space-y-2">
+            <span className="bz-skeleton block h-4 w-56 max-w-full" />
+            <span className="bz-skeleton block h-3 w-32" />
+          </span>
+          <span className="bz-skeleton hidden h-11 w-[136px] !rounded-full sm:block" />
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -123,7 +123,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
       {busy.total === 0 ? (
         <p className="mt-3 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
-            ? 'Bu dönemde puan yok. Puanlar geldikçe hangi gün ve saatlerin yoğun olduğu burada görünür.'
+            ? 'Bu dönemde puan yok. Puanlar geldikçe yoğun gün ve saatler burada görünür.'
             : 'No ratings in this period. As they come in, this card shows your busiest days and hours.'}
         </p>
       ) : (

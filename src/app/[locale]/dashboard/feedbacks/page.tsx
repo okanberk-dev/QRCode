@@ -6,9 +6,8 @@ import { hasReplyChannel, needsReply } from '@/lib/feedback-metrics';
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense, use, type ReactNode, useLayoutEffect } from 'react';
 import { replyErrorMessage } from '@/components/reply/reply-errors';
 import { useSearchParams, usePathname } from 'next/navigation';
-import { Download, Inbox, Loader2, Sparkles, X } from 'lucide-react';
-import { EmptyState, PAGE_TITLE_CLASS } from '@/components/ui';
-import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
+import { Download, Sparkles, X } from 'lucide-react';
+import { EmptyState, PageHeader, type HeaderMoreItem } from '@/components/ui';
 import type { Locale } from '@/lib/translations';
 import { useUrlFilter } from '@/hooks/useUrlFilter';
 import { getOwnerShellActiveRestaurantId } from '@/components/dashboard/UserDashboardShell';
@@ -730,14 +729,14 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         }
       } else if (res.status === 429) {
         flashReply(
-          isTr ? 'Çok sık istek. Biraz bekleyip tekrar deneyin.' : 'Too many requests. Please wait a moment.',
+          isTr ? 'Çok sık istek. Biraz bekleyip yeniden deneyin.' : 'Too many requests. Please wait a moment.',
           'error',
         );
       } else if (await isPulseAiDisabledResponse(res)) {
         if (stillShown()) setAiDisabledByAdmin(true);
       } else {
         flashReply(
-          isTr ? 'Taslak yenilenemedi. Lütfen tekrar deneyin.' : 'The draft could not be refreshed. Please try again.',
+          isTr ? 'Taslak yenilenemedi. Lütfen yeniden deneyin.' : 'The draft could not be refreshed. Please try again.',
           'error',
         );
       }
@@ -826,19 +825,19 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         if (emailStatus === 'sent') {
           flashReply(
             isTr
-              ? `E-posta gönderildi: ${active.customerEmail}`
-              : `Email sent to ${active.customerEmail}`,
+              ? `Yanıt gönderildi: ${active.customerEmail}`
+              : `Reply sent to ${active.customerEmail}`,
             'success',
           );
         } else if (emailStatus === 'failed') {
           flashReply(
             isTr
               ? 'Yanıt kaydedildi ama e-posta gönderilemedi'
-              : 'Saved but email delivery failed',
+              : 'Reply saved, but the e-mail could not be sent',
             'error',
           );
         } else {
-          flashReply(isTr ? 'Yanıt kaydedildi (dahili)' : 'Reply saved (internal)', 'success');
+          flashReply(isTr ? 'Yanıt kaydedildi' : 'Reply saved', 'success');
         }
       } else if (stillShown()) {
         const data = await res.json().catch(() => ({}));
@@ -848,7 +847,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       if (stillShown()) {
         flashReply(
           isTr
-            ? 'Bağlantı hatası. Yanıt gönderilemedi, lütfen tekrar deneyin.'
+            ? 'Bağlantı hatası. Yanıt gönderilemedi, lütfen yeniden deneyin.'
             : 'Network error. The reply was not sent, please try again.',
           'error',
         );
@@ -919,8 +918,8 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
           ? 'Beklemeye alındı'
           : 'Beklemeden çıkarıldı'
         : newValue
-          ? 'Marked pending'
-          : 'Removed from pending',
+          ? 'Put on hold'
+          : 'Taken off hold',
       tone: 'success',
     });
     try {
@@ -936,7 +935,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         prev.map((r) => (r.id === targetId ? { ...r, isPending: !newValue } : r)),
       );
       setBulkNotice({
-        msg: isTr ? 'Beklemede güncellenemedi' : 'Could not update pending',
+        msg: isTr ? 'Değişiklik kaydedilemedi. Yeniden deneyin.' : 'The change was not saved. Try again.',
         tone: 'error',
       });
     }
@@ -1089,13 +1088,13 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       );
       setBulkNotice({
         msg: isTr
-          ? `${processed} taslak hazırlandı${skipped > 0 ? `, ${skipped} atlandı` : ''}. Hiçbiri gönderilmedi; listede her birini açıp onaylayabilirsiniz.`
-          : `${processed} drafts prepared${skipped > 0 ? `, ${skipped} skipped` : ''}. Nothing was sent; open each one in the list to approve it.`,
+          ? `${processed} taslak hazır${skipped > 0 ? `, ${skipped} yorum atlandı` : ''}. Hiçbiri gönderilmedi; "Taslağı hazır" sekmesinde okuyup gönderebilirsiniz.`
+          : `${processed} ${processed === 1 ? 'draft is' : 'drafts are'} ready${skipped > 0 ? `, ${skipped} skipped` : ''}. Nothing was sent; read and send them under "Draft ready".`,
         tone: 'success',
       });
     } catch {
       setBulkNotice({
-        msg: isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Network error. Try again.',
+        msg: isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'Network error. Try again.',
         tone: 'error',
       });
     } finally {
@@ -1147,10 +1146,10 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
 
   // Status tabs. A number is shown only when it is exact: "Tümü" is the
   // server's total, the others are counted from the rows once every row is
-  // loaded, or by the server for a longer inbox — never a 0 placeholder.
+  // loaded, or by the server for a longer inbox. A 0 is left out: nothing to open there.
   const tabCount = (local: number, server: number | undefined): number | null => {
     if (loading || listError) return null;
-    return hasMore ? server ?? null : local;
+    return (hasMore ? server : local) || null;
   };
   const statusTabs: InboxTab[] = [
     { id: 'all', label: isTr ? 'Tümü' : 'All', count: loading || listError ? null : total },
@@ -1160,11 +1159,15 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
       label: isTr ? 'Düşük puan' : 'Low rating',
       count: tabCount(counts.low, serverCounts?.attention),
       title: isTr ? '1–3 yıldız' : '1–3 stars',
-      tone: 'danger',
     },
     { id: 'replied', label: isTr ? 'Yanıtlandı' : 'Replied', count: tabCount(counts.replied, serverCounts?.replied) },
-    { id: 'pending', label: isTr ? 'Beklemede' : 'Pending', count: tabCount(counts.pending, serverCounts?.pending) },
+    { id: 'pending', label: isTr ? 'Beklemede' : 'On hold', count: tabCount(counts.pending, serverCounts?.pending) },
   ];
+  // Reviews with a Pulse AI draft waiting to be read and sent: a tab of their
+  // own while there are any (or while it is the open one).
+  if (!loading && !listError && (counts.aiReady > 0 || tab === 'ai_ready')) {
+    statusTabs.push({ id: 'ai_ready', label: isTr ? 'Taslağı hazır' : 'Draft ready', count: counts.aiReady });
+  }
 
   // "Yanıtlandı" (tab) and "Yanıtsızlar" (filter) exclude each other —
   // together they always give an empty list. Choosing one clears the other.
@@ -1186,37 +1189,47 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   );
 
   // Header summary line.
-  let summary: ReactNode = null;
+  let summary: ReactNode;
   if (loading) {
-    summary = <SkBox className="h-4 w-56" />;
+    summary = <span aria-hidden="true" className="my-0.5 block h-[17px] w-56 max-w-full rounded-full bg-[#EBEBEB]" />;
   } else if (listError) {
-    summary = null;
+    summary = undefined;
   } else if (serverFiltered) {
-    summary = isTr ? (
-      <>
-        Filtreye uyan <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} geri bildirim</strong>
-      </>
-    ) : (
-      <>
-        <strong className="font-medium text-pn-ink">{total ?? feedbacks.length} pieces of feedback</strong> match the filters
-      </>
-    );
+    const found = total ?? feedbacks.length;
+    summary = isTr
+      ? `Filtreye uyan ${found} yorum var.`
+      : `${found} ${found === 1 ? 'review matches' : 'reviews match'} the filters.`;
   } else {
     const week = `${weekStats.count}${weekStats.exact ? '' : '+'}`;
     const waiting = weekStats.waiting ?? 0;
     summary = isTr
       ? [
-          weekStats.count === 0 ? 'Bu hafta yeni geri bildirim yok.' : `Bu hafta ${week} geri bildirim geldi.`,
+          weekStats.count === 0 ? 'Bu hafta yeni yorum yok.' : `Bu hafta ${week} yorum geldi.`,
           waiting > 0 ? `${waiting} tanesi yanıtınızı bekliyor.` : null,
         ]
           .filter(Boolean)
           .join(' ')
       : [
-          weekStats.count === 0 ? 'No new feedback this week.' : `${week} pieces of feedback this week.`,
+          weekStats.count === 0 ? 'No new reviews this week.' : `${week} new ${weekStats.count === 1 ? 'review' : 'reviews'} this week.`,
           waiting > 0 ? `${waiting} waiting for your reply.` : null,
         ]
           .filter(Boolean)
           .join(' ');
+  }
+
+  // Secondary jobs. The AI one names how many reviews get a draft and is there
+  // only while there are such reviews; nothing is ever sent by it.
+  const more: HeaderMoreItem[] = [
+    { id: 'export', label: isTr ? 'Tabloyu indir' : 'Download table', icon: Download, href: exportHref },
+  ];
+  if (!pulseAiOffEverywhere && !loading && (bulkEligibleCount > 0 || bulkBusy)) {
+    more.push({
+      id: 'drafts',
+      label: isTr ? `AI taslakları (${bulkEligibleCount})` : `AI drafts (${bulkEligibleCount})`,
+      icon: Sparkles,
+      onSelect: () => void onBulkAiReply(),
+      busy: bulkBusy,
+    });
   }
 
   // List highlight only where the detail is visible next to it (§0.4).
@@ -1232,109 +1245,51 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
   // Render
   // ============================================================
   return (
-    // §38.62 — full-bleed inbox (no outer max-width wrapper). Fintora
-    // layout: header and toolbar sit on the grey canvas; the list and the
-    // detail are two white cards (24 / 28px) that scroll internally on lg.
+    // §38.62 — full-bleed inbox (no outer max-width wrapper). The head and the
+    // toolbar sit on the canvas; the list and the detail are two white panes
+    // that scroll internally on lg.
     <div
       className="flex min-h-full w-full min-w-0 flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden"
       onWheel={onInboxWheel}
     >
-      {/* Header — hidden on the mobile detail view (the back bar is there).
-          lg: one compact row (title + summary left, actions right) so the
-          two cards get the height on laptop screens. */}
-      <div
-        className={`px-4 pb-2 pt-5 sm:px-7 lg:pb-1 lg:pt-5 ${isMobileDetailView ? 'hidden lg:block' : ''}`}
-      >
-        {/* Title and actions on one line. The review source switch leads
-            the toolbar below. */}
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between lg:items-center">
-          <div className="min-w-0 lg:flex lg:items-baseline lg:gap-4">
-            <h1 className={`${PAGE_TITLE_CLASS} lg:shrink-0`}>
-              {isTr ? 'Yorumlar' : 'Reviews'}
-            </h1>
-            <div className="mt-1.5 flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-pn-muted lg:mt-0">
-              {summary}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={exportHref}
-              download
-              className="bz-btn max-sm:bg-pn-canvas"
-              title={
-                isTr
-                  ? 'Seçtiğiniz işletme ve filtrelerle, Excel’de açılan CSV dosyası'
-                  : 'CSV file for the selected business and filters, opens in Excel'
-              }
-            >
-              <Download size={16} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Tabloyu indir' : 'Download table'}
-            </a>
-            {!pulseAiOffEverywhere && (
-              <button
-                type="button"
-                onClick={onBulkAiReply}
-                disabled={bulkBusy || loading || bulkEligibleCount === 0}
-                className="bz-btn-primary"
-                title={
-                  bulkEligibleCount === 0
-                    ? isTr
-                      ? 'Yanıt bekleyen yorum yok'
-                      : 'No reviews awaiting reply'
-                    : isTr
-                      ? 'Yanıt bekleyen en fazla 50 yorum için Pulse AI taslağı hazırlar; hiçbir şey otomatik gönderilmez.'
-                      : 'Prepares Pulse AI drafts for up to 50 reviews awaiting reply; nothing is sent automatically.'
-                }
-              >
-                {bulkBusy ? (
-                  <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
-                )}
-                {isTr ? 'AI taslakları' : 'AI drafts'}
-                {!loading && bulkEligibleCount > 0 && (
-                  <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-white px-1.5 text-[12px] font-medium leading-none text-pn-accent tabular-nums">
-                    {bulkEligibleCount}
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      {/* Hidden on the mobile detail view (the way back is there). */}
+      <PageHeader
+        className={`!mb-0 px-4 pb-2 pt-5 sm:px-7 lg:pb-4 lg:pt-4 ${isMobileDetailView ? 'max-lg:hidden' : ''}`}
+        title={isTr ? 'Yorumlar' : 'Reviews'}
+        badge={
+          <ReviewSourceSwitch
+            locale={locale === 'en' ? 'en' : 'tr'}
+            active="buaze"
+            restaurantId={scopedRestaurantId}
+          />
+        }
+        subtitle={summary}
+        more={more}
+      />
 
       <InboxToolbar
         isTr={isTr}
-        className={isMobileDetailView ? 'hidden lg:block' : ''}
+        className={isMobileDetailView ? 'max-lg:hidden' : ''}
         tabs={statusTabs}
         activeTab={tab}
         onTabChange={onTabChange}
         listId="feedback-list"
         search={searchTerm}
         onSearchChange={setSearchTerm}
-        leading={
-          <ReviewSourceSwitch
-            locale={locale === 'en' ? 'en' : 'tr'}
-            active="buaze"
-            restaurantId={scopedRestaurantId}
-            feedbackCount={loading || listError ? null : total}
-          />
-        }
         allFiltersCount={allFiltersCount}
         onOpenAllFilters={() => setFiltersOpen(true)}
-        showClear={hasActiveFilter}
+        showClear={allFiltersCount > 0}
         onClear={onResetFilters}
       />
 
       {/* Split view: list | detail. 2 columns from lg; the list widens with
-          the viewport (360 → 420 → 480) and the detail takes the rest. Two
-          white cards 10px apart on the canvas; on phones the page is white
-          and the rows carry their own fill. */}
-      <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-2.5 lg:overflow-hidden lg:px-7 lg:pb-6 xl:grid-cols-[420px_minmax(0,1fr)] 2xl:grid-cols-[480px_minmax(0,1fr)]">
+          the viewport (360 → 420 → 480) and the detail takes the rest. On
+          phones the rows stand on the white page, edge to edge. */}
+      <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-3 lg:overflow-hidden lg:px-7 lg:pb-6 xl:grid-cols-[420px_minmax(0,1fr)] 2xl:grid-cols-[480px_minmax(0,1fr)]">
         <aside
           ref={listPaneRef}
-          className={`min-h-0 px-2 pb-4 sm:mx-7 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:p-2 lg:m-0 lg:overflow-y-auto ${
-            isMobileDetailView ? 'hidden lg:block' : ''
+          className={`min-h-0 pb-4 sm:mx-7 sm:mb-6 sm:rounded-[24px] sm:bg-white sm:py-1.5 lg:m-0 lg:overflow-y-auto sm:[&_.bz-btn]:bg-[#F6F6F6] sm:[&_.bz-btn:hover]:bg-[#EBEBEB] ${
+            isMobileDetailView ? 'max-lg:hidden' : ''
           }`}
         >
           <FeedbackList
@@ -1343,9 +1298,6 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
             filteredList={filteredList}
             activeId={listActiveId}
             pulsedId={pulsedId}
-            activeTab={tab}
-            setActiveTab={(v) => writeFilters({ tab: v })}
-            aiReadyCount={counts.aiReady}
             hasActiveFilter={hasActiveFilter}
             onResetFilters={onResetFilters}
             showBusiness={!scopedRestaurantId}
@@ -1402,15 +1354,14 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
           ) : isMobileDetailView ? (
             <div className="px-4 py-6">
               <EmptyState
-                icon={<Inbox size={22} strokeWidth={1.5} />}
                 title={isTr ? 'Yorum bulunamadı' : 'Review not found'}
                 body={
                   isTr
-                    ? 'Bu yorum mevcut filtrelerde yok ya da daha eski sayfalarda.'
-                    : 'This review is not in the current filters or is on an older page.'
+                    ? 'Seçtiğiniz filtrelere uymuyor ya da daha eski.'
+                    : 'It does not match the filters or it is older.'
                 }
                 action={
-                  <button type="button" onClick={onBackToList} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
+                  <button type="button" onClick={onBackToList} className="bz-btn">
                     {isTr ? 'Yorumlara dön' : 'Back to reviews'}
                   </button>
                 }
@@ -1419,12 +1370,11 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
           ) : filteredList.length > 0 ? (
             <div className="flex flex-1 items-center justify-center px-4 py-10">
               <EmptyState
-                icon={<Inbox size={22} strokeWidth={1.5} />}
                 title={isTr ? 'Bir yorum seçin' : 'Select a review'}
                 body={
                   isTr
-                    ? 'Soldaki listeden bir yorum seçince detaylar burada görünecek.'
-                    : 'Pick a review from the list to view details here.'
+                    ? 'Soldaki listeden seçtiğiniz yorum burada açılır.'
+                    : 'The one you pick from the list opens here.'
                 }
               />
             </div>
@@ -1459,29 +1409,21 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed inset-x-4 bottom-[calc(var(--dash-bottom-nav-h)+12px)] z-50 max-w-[560px] rounded-[24px] border px-4 py-3 shadow-lg sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 lg:bottom-4 ${
+          className={`fixed inset-x-4 bottom-[calc(var(--dash-bottom-nav-h)+12px)] z-50 max-w-[560px] rounded-[20px] px-4 py-3 shadow-lg sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 lg:bottom-4 ${
             bulkNotice.tone === 'success'
-              ? 'border-pn-accent-hover bg-pn-accent text-white'
-              : 'border-[#FECACA] bg-pn-negative-soft text-pn-negative'
+              ? 'bg-pn-accent text-white'
+              : 'bg-pn-negative-soft text-pn-negative'
           }`}
         >
           <div className="flex items-start gap-3">
-            <Sparkles
-              size={14}
-              strokeWidth={2}
-              aria-hidden="true"
-              className={`mt-0.5 shrink-0 ${
-                bulkNotice.tone === 'success' ? 'text-white' : 'text-pn-negative'
-              }`}
-            />
-            <p className="flex-1 text-[13px] leading-snug">{bulkNotice.msg}</p>
+            <p className="flex-1 self-center text-[14px] leading-snug">{bulkNotice.msg}</p>
             <button
               type="button"
               onClick={() => setBulkNotice(null)}
-              className="-m-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
+              className="-my-2 -mr-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10"
               aria-label={isTr ? 'Bildirimi kapat' : 'Dismiss notice'}
             >
-              <X size={14} strokeWidth={2} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         </div>

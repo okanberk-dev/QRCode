@@ -6,7 +6,7 @@
 // editörü. Eski wizard ile edit ekranındaki iki kopya `SortableQuestionItem`
 // bunun yerine geçer.
 //
-//   • Hızlı ekleme: metin + tür çipleri; Enter maddeyi varsayılanlarla ekler ve
+//   • Hızlı ekleme: metin + cevap türü; Enter maddeyi varsayılanlarla ekler ve
 //     odak kutuda kalır → 6 maddelik kontrol listesi = 6 × (yaz + Enter).
 //     "Seçenekli" seçenek istediği için editörü hemen açar.
 //   • Hazır maddeler (`SuggestedItems`): sektöre göre, dokununca eklenir; boş
@@ -30,7 +30,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Check, GripVertical, Lock, Plus, Trash2 } from 'lucide-react';
+import { GripVertical, Lock, Trash2 } from 'lucide-react';
 import {
   type Announcements,
   DndContext,
@@ -56,7 +56,7 @@ import { getYesNoDefaultOptions } from '@/lib/audits/options';
 import { makeDefaultQuestion, type AuditBuilderQuestion } from '@/lib/audits/question-normalize';
 import type { AuditSector } from '@/lib/audits/types';
 import AuditQuestionEditor from './AuditQuestionEditor';
-import ChipRadioGroup from './ChipRadioGroup';
+import { PulseSelect } from '@/components/ui';
 import SuggestedItems from './SuggestedItems';
 import {
   QUICK_ADD_TYPES,
@@ -166,7 +166,7 @@ function AutoTextarea({
         'placeholder:text-pn-muted hover:border-pn-line hover:bg-white',
         'focus:bg-white focus:outline-none focus:ring-2 focus:ring-pn-accent/50',
         invalid
-          ? 'border-[#FCA5A5] focus:border-pn-negative'
+          ? 'border-pn-negative'
           : 'border-transparent focus:border-pn-accent',
       ].join(' ')}
     />
@@ -175,7 +175,7 @@ function AutoTextarea({
 
 // ─── Satır ──────────────────────────────────────────────────────────────
 
-/** Uygun cevap: iki seçenekli bölümlü seçici. Seçili olan işaretli ve lime tonunda. */
+/** Uygun cevap: iki seçenekli bölümlü seçici (`pn-seg` görünümü, yerel radyolar). */
 function AnswerToggle({
   name,
   label,
@@ -195,7 +195,7 @@ function AnswerToggle({
     <span
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-full bg-white p-0.5 max-sm:bg-pn-canvas [[role=dialog]_&]:!bg-white"
+      className="inline-flex rounded-full bg-[var(--pn-seg)] p-[3px]"
     >
       {([0, 1] as const).map((idx) => (
         <label key={idx} className="relative inline-flex">
@@ -207,8 +207,7 @@ function AnswerToggle({
             onChange={() => onChange(idx)}
             className="peer sr-only"
           />
-          <span className="inline-flex min-h-10 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-[13px] font-medium text-pn-muted transition-colors hover:text-pn-ink peer-checked:bg-pn-accent-soft peer-checked:text-pn-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-pn-accent peer-disabled:cursor-not-allowed @[620px]/items:min-h-8">
-            {value === idx && <Check size={13} strokeWidth={2.4} aria-hidden="true" />}
+          <span className="inline-flex min-h-[38px] min-w-11 cursor-pointer select-none items-center justify-center rounded-full px-3 text-[13px] font-medium text-pn-muted transition-colors hover:text-pn-ink peer-checked:bg-white peer-checked:text-pn-ink peer-checked:shadow-[var(--pn-seg-shadow)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-pn-accent peer-disabled:cursor-not-allowed @[620px]/items:min-h-8">
             {options[idx]}
           </span>
         </label>
@@ -321,7 +320,7 @@ const QuestionRow = memo(function QuestionRow({
   }
 
   const quietButton =
-    'inline-flex min-h-11 shrink-0 items-center justify-center rounded-full text-[13px] font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent @[620px]/items:min-h-9 max-sm:hover:bg-pn-canvas';
+    'inline-flex min-h-11 shrink-0 items-center justify-center rounded-full text-[13px] font-medium transition-colors hover:bg-[var(--pn-list-hover,#F6F6F6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent @[620px]/items:min-h-9';
 
   return (
     <li
@@ -329,15 +328,14 @@ const QuestionRow = memo(function QuestionRow({
       style={style}
       data-q-key={q.clientKey}
       className={[
-        'scroll-mt-24 rounded-[16px] bg-pn-canvas p-1.5 transition-[background-color,box-shadow] duration-200 [[role=dialog]_&]:bg-pn-canvas',
-        isDragging ? 'shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]' : '',
-        error ? 'shadow-[inset_0_0_0_1.5px_#FCA5A5]' : '',
+        'scroll-mt-24 py-1.5',
+        isDragging ? 'relative rounded-[16px] bg-white max-sm:bg-pn-canvas' : '',
       ].join(' ')}
     >
       <div className="flex items-start">
         <button
           type="button"
-          className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-white hover:text-pn-ink active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:hover:bg-pn-canvas @[620px]/items:h-10"
+          className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-pn-muted transition-colors hover:text-pn-ink active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent -ml-2.5 @[620px]/items:h-10"
           aria-label={isTr ? `${noun} ${index + 1}: sırayı değiştir` : `${noun} ${index + 1}: reorder`}
           {...attributes}
           {...listeners}
@@ -446,7 +444,7 @@ export default function AuditQuestionList({
   const dndId = useId();
   const quickInputId = inputId ?? `${baseId}-quick`;
   const quickLabelId = `${baseId}-quick-lbl`;
-  const quickTypeLabelId = `${baseId}-quick-type`;
+  const quickTypeId = `${baseId}-quick-type`;
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [text, setText] = useState('');
@@ -592,9 +590,9 @@ export default function AuditQuestionList({
   const hasYesNo = questions.some((q) => q.type === 'yes_no');
 
   return (
-    <div className="@container/items space-y-3">
+    <div className="@container/items space-y-4">
       {/* Hızlı ekleme */}
-      <div className="space-y-3 rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-pn-canvas">
+      <div className="space-y-3">
         <label id={quickLabelId} htmlFor={quickInputId} className="sr-only">
           {isTr
             ? `Yeni ${noun.toLocaleLowerCase('tr-TR')}, Enter ile eklenir`
@@ -629,27 +627,25 @@ export default function AuditQuestionList({
           />
           <button
             type="button"
-            className="bz-btn-primary min-h-[46px] shrink-0 px-5"
-            onClick={add}
-            disabled={atMax || text.trim().length === 0}
+            className="bz-btn min-h-[46px] shrink-0 px-5"
+            // Boşken de basılır: kutuya odaklanır.
+            onClick={() => (text.trim() ? add() : focusQuickInput())}
+            disabled={atMax}
           >
-            <Plus size={14} aria-hidden="true" /> {isTr ? 'Ekle' : 'Add'}
+            {isTr ? 'Ekle' : 'Add'}
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span id={quickTypeLabelId} className="text-[13px] text-pn-muted">
+        <div className="flex items-center gap-3">
+          <label htmlFor={quickTypeId} className="shrink-0 text-[14px] text-pn-muted">
             {isTr ? 'Cevap türü' : 'Answer type'}
-          </span>
-          <ChipRadioGroup
-            name={`${baseId}-quick-type`}
-            labelledBy={quickTypeLabelId}
+          </label>
+          <PulseSelect
+            id={quickTypeId}
+            className="min-w-0 max-w-[220px] flex-1"
             value={quickType}
-            onChange={setQuickType}
+            onChange={(v) => setQuickType(v as QuickAddType)}
             options={QUICK_ADD_TYPES.map((t) => ({ value: t, label: quickAddLabel(t, locale) }))}
           />
-          <span aria-hidden="true" className="ml-auto hidden text-[13px] text-pn-muted @[620px]/items:inline">
-            {isTr ? 'Enter ile ekleyin' : 'Press Enter to add'}
-          </span>
         </div>
         {atMax && (
           <p className="text-[13px] text-pn-warn">
@@ -675,7 +671,7 @@ export default function AuditQuestionList({
       )}
 
       {hasYesNo && (
-        <p className="px-1 text-[13px] leading-[1.45] text-pn-muted">
+        <p className="text-[13px] leading-[1.45] text-pn-muted">
           {kind === 'quiz'
             ? isTr
               ? 'Evet/Hayır sorularında işaretli cevap doğru sayılır.'
@@ -705,7 +701,7 @@ export default function AuditQuestionList({
             items={questions.map((q) => q.clientKey)}
             strategy={verticalListSortingStrategy}
           >
-            <ol className="space-y-1.5">
+            <ol className="pn-list border-t border-pn-line">
               {questions.map((q, i) => (
                 <QuestionRow
                   key={q.clientKey}

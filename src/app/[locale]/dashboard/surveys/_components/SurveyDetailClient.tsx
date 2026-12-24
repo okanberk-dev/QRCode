@@ -1,46 +1,24 @@
 'use client';
 
-// Survey detail (CLAUDE.md §42): header with at most "Edit" + one primary
-// action ("Publish" for a draft) and a "More" menu for the rest (preview,
-// unpublish, duplicate, delete); status and business sit under the title. Two
-// tabs — Share (link + QR) and Results. The preview shows the REAL customer
-// screen in a phone frame (no network, no stored session), so a draft can be
-// checked without opening a link that 404s.
+// Survey detail (CLAUDE.md §42): its state under the title, "Yayınla" beside it
+// while it is a draft and the rest in the header's menu (edit, preview, table download, unpublish, duplicate, delete). Two tabs:
+// Results and Share. Publishing ends on `SurveyLive`. The preview shows the REAL
+// customer screen in a phone frame (no network, no stored session), so a draft
+// can be checked without opening a link that is closed.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  Copy,
-  Eye,
-  EyeOff,
-  Loader2,
-  MoreHorizontal,
-  Pencil,
-  Smartphone,
-  Trash2,
-} from 'lucide-react';
+import { Copy, Download, EyeOff, Loader2, Pencil, Smartphone, Trash2 } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
-import {
-  AlertBanner,
-  Badge,
-  Modal,
-  PageHeader,
-  PulseMenu,
-  PulseMenuDivider,
-  PulseMenuItem,
-  Tabs,
-  useConfirmDialog,
-} from '@/components/ui';
+import { Modal, PageHeader, Tabs, useConfirmDialog, type HeaderMoreItem } from '@/components/ui';
 import type { PublicSurveyData } from '@/app/s/[slug]/PublicSurveyView';
 // The customer screen's stylesheet normally ships with /s/[slug] only (route-
 // scoped, CLAUDE.md §40.11). The preview modal renders that screen inside the
 // dashboard, so it brings the same sheet along.
 import '@/app/s/[slug]/survey.css';
-import SurveyShareTab from './SurveyShareTab';
-import { MENU_TOUCH } from './menu-touch';
-import SurveyResultsTab from './SurveyResultsTab';
+import SurveyShareTab, { SurveyLive } from './SurveyShareTab';
+import SurveyResultsTab, { ResultsPeriod, type ResultsRange } from './SurveyResultsTab';
 import {
   connectionErrorMessage,
   readSurveyApiError,
@@ -94,9 +72,20 @@ export default function SurveyDetailClient({
   const [busy, setBusy] = useState<'publish' | 'duplicate' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(
-    justSaved && !justCreated ? (isTr ? 'Değişiklikler kaydedildi.' : 'Changes saved.') : null,
+    justSaved && !justCreated
+      ? isTr
+        ? 'Değişiklikler kaydedildi.'
+        : 'Changes saved.'
+      : justCreated && !initialSurvey.isPublished
+        ? isTr
+          ? 'Taslak kaydedildi. Yayınlayınca müşteriler anketi açabilir.'
+          : 'Draft saved. Customers can open the survey once you publish it.'
+        : null,
   );
-  const [createdBanner, setCreatedBanner] = useState(justCreated);
+  /** It has just gone live: the code and the link, before anything else. */
+  const [live, setLive] = useState(justCreated && initialSurvey.isPublished);
+  const [range, setRange] = useState<ResultsRange>('30d');
+  const topRef = useRef<HTMLDivElement>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmEl, askConfirm] = useConfirmDialog();
 
@@ -121,8 +110,10 @@ export default function SurveyDetailClient({
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
   }
 
-  function dismissCreatedBanner() {
-    setCreatedBanner(false);
+  function closeLive() {
+    setLive(false);
+    setTab('share');
+    window.requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start' }));
     const params = new URLSearchParams(window.location.search);
     params.delete('new');
     const query = params.toString();
@@ -158,14 +149,14 @@ export default function SurveyDetailClient({
         publishedAt:
           json?.survey?.publishedAt ?? (publish ? new Date().toISOString() : null),
       }));
+      if (publish) {
+        setLive(true);
+        return;
+      }
       setNotice(
-        publish
-          ? isTr
-            ? 'Anket yayında. Linki paylaşabilir ya da QR kodunu indirebilirsiniz.'
-            : 'The survey is live. Share the link or download the QR code.'
-          : isTr
-            ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
-            : 'The survey is no longer live. Customers who open the link will see "not accepting responses right now".',
+        isTr
+          ? 'Anket yayından kaldırıldı. Müşteriler linki açınca "şu anda yanıt almıyor" mesajını görür.'
+          : 'The survey is no longer live. Customers who open the link will see "not accepting responses right now".',
       );
     } catch {
       setError(connectionErrorMessage(locale));
@@ -206,8 +197,8 @@ export default function SurveyDetailClient({
     askConfirm({
       title: isTr ? 'Bu anket silinsin mi?' : 'Delete this survey?',
       body: isTr
-        ? `Anket ve ${n} yanıtı kalıcı olarak silinecek. Müşteri linki ve QR kod çalışmayı bırakır.`
-        : `The survey and its ${n} ${n === 1 ? 'response' : 'responses'} will be permanently deleted. The customer link and QR code will stop working.`,
+        ? `Anket${n > 0 ? ` ve ${n} yanıtı` : ''} kalıcı olarak silinir. Linki ve QR kodu çalışmayı bırakır.`
+        : `The survey${n > 0 ? ` and its ${n} ${n === 1 ? 'response' : 'responses'}` : ''} will be deleted for good. Its link and QR code stop working.`,
       variant: 'danger',
       confirmLabel: isTr ? 'Sil' : 'Delete',
       cancelLabel: isTr ? 'Vazgeç' : 'Cancel',
@@ -258,189 +249,136 @@ export default function SurveyDetailClient({
     questions: survey.questions,
   };
 
+  const answers = survey._count.responses;
+  const editHref = `/${locale}/dashboard/surveys/${survey.id}/edit`;
+  const more: HeaderMoreItem[] = [
+    ...(canWrite ? [{ id: 'edit', label: isTr ? 'Düzenle' : 'Edit', icon: Pencil, href: editHref }] : []),
+    { id: 'preview', label: isTr ? 'Önizle' : 'Preview', icon: Smartphone, onSelect: () => setPreviewOpen(true) },
+    ...(answers > 0
+      ? [{ id: 'table', label: isTr ? 'Tabloyu indir' : 'Download the table', icon: Download, href: `/api/surveys/${survey.id}/export?range=${range}` }]
+      : []),
+    ...(canWrite
+      ? [
+          ...(moduleOff ? [] : [{ id: 'copy', label: isTr ? 'Kopyasını oluştur' : 'Duplicate', icon: Copy, busy: busy === 'duplicate', onSelect: () => void duplicate() }]),
+          ...(survey.isPublished
+            ? [{ id: 'unpublish', label: isTr ? 'Yayından kaldır' : 'Unpublish', icon: EyeOff, busy: busy === 'publish', onSelect: () => void setPublished(false) }]
+            : []),
+          { id: 'delete', label: isTr ? 'Sil' : 'Delete', icon: Trash2, danger: true, onSelect: askDelete },
+        ]
+      : []),
+  ];
+  /** The menu these start from has closed: say that it is happening. */
+  const working =
+    busy === 'duplicate'
+      ? isTr
+        ? 'Kopya hazırlanıyor.'
+        : 'Making the copy.'
+      : busy === 'publish' && survey.isPublished
+        ? isTr
+          ? 'Yayından kaldırılıyor.'
+          : 'Taking it offline.'
+        : null;
+  const state = survey.isPublished ? (isTr ? 'Yayında' : 'Live') : isTr ? 'Taslak' : 'Draft';
+  const questions = survey.questions.length;
+
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div ref={topRef} className="mx-auto max-w-[1440px] scroll-mt-20 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         trail={[{ label: isTr ? 'Anketler' : 'Surveys', href: `/${locale}/dashboard/surveys` }]}
         title={survey.title}
-        description={
+        subtitle={
           <>
-            {/* Status + business in one meta line (no eyebrow). */}
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {survey.isPublished ? (
-                <Badge kind="lime">{isTr ? 'Yayında' : 'Live'}</Badge>
-              ) : (
-                <Badge kind="ghost" dot={false}>{isTr ? 'Taslak' : 'Draft'}</Badge>
-              )}
-              <span className="text-pn-muted">{restaurant.name}</span>
-            </span>
-            {survey.description && <span className="mt-2 block">{survey.description}</span>}
+            <span className={survey.isPublished ? 'text-pn-positive' : ''}>{state}</span>
+            {isTr
+              ? `, ${questions} soru, ${answers} yanıt, ${restaurant.name}`
+              : `, ${questions} ${questions === 1 ? 'question' : 'questions'}, ${answers} ${answers === 1 ? 'response' : 'responses'}, ${restaurant.name}`}
           </>
         }
+        more={live ? undefined : more}
         actions={
-          canWrite ? (
-            <>
-              <Link
-                href={`/${locale}/dashboard/surveys/${survey.id}/edit`}
-                className="bz-btn-ghost min-h-11 gap-2 sm:min-h-9"
-              >
-                <Pencil size={14} aria-hidden="true" />
-                {isTr ? 'Düzenle' : 'Edit'}
-              </Link>
-              {!survey.isPublished && (
-                <button
-                  type="button"
-                  onClick={() => void setPublished(true)}
-                  disabled={busy !== null || moduleOff}
-                  title={moduleOff ? moduleOffText : undefined}
-                  className="bz-btn-primary min-h-11 gap-2 sm:min-h-9"
-                >
-                  {busy === 'publish' ? (
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Eye size={14} aria-hidden="true" />
-                  )}
-                  {isTr ? 'Yayınla' : 'Publish'}
-                </button>
-              )}
-              <PulseMenu
-                trigger={
-                  <button
-                    type="button"
-                    aria-label={isTr ? 'Diğer işlemler' : 'More actions'}
-                    className="bz-btn-ghost min-h-11 min-w-11 justify-center px-0 sm:min-h-9 sm:min-w-0 sm:px-3"
-                  >
-                    {busy === 'publish' && survey.isPublished ? (
-                      <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                    ) : (
-                      <MoreHorizontal size={16} aria-hidden="true" />
-                    )}
-                    <span className="hidden sm:inline">{isTr ? 'Diğer' : 'More'}</span>
-                  </button>
-                }
-                className={`min-w-[220px] ${MENU_TOUCH}`}
-              >
-                <PulseMenuItem icon={<Smartphone size={14} />} onSelect={() => setPreviewOpen(true)}>
-                  {isTr ? 'Önizle' : 'Preview'}
-                </PulseMenuItem>
-                {survey.isPublished && (
-                  <PulseMenuItem
-                    icon={<EyeOff size={14} />}
-                    disabled={busy !== null}
-                    onSelect={() => void setPublished(false)}
-                  >
-                    {isTr ? 'Yayından kaldır' : 'Unpublish'}
-                  </PulseMenuItem>
-                )}
-                <PulseMenuItem
-                  icon={<Copy size={14} />}
-                  disabled={moduleOff || busy !== null}
-                  onSelect={() => void duplicate()}
-                >
-                  {isTr ? 'Kopyasını oluştur' : 'Duplicate'}
-                </PulseMenuItem>
-                <PulseMenuDivider />
-                <PulseMenuItem
-                  icon={<Trash2 size={14} />}
-                  danger
-                  disabled={busy !== null}
-                  onSelect={askDelete}
-                >
-                  {isTr ? 'Sil' : 'Delete'}
-                </PulseMenuItem>
-              </PulseMenu>
-            </>
-          ) : (
-            // A viewer only has "Preview": one button, no menu.
+          canWrite && !live && !survey.isPublished ? (
             <button
               type="button"
-              onClick={() => setPreviewOpen(true)}
-              className="bz-btn-ghost min-h-11 gap-2 sm:min-h-9"
+              onClick={() => void setPublished(true)}
+              disabled={busy !== null || moduleOff}
+              aria-busy={busy === 'publish' || undefined}
+              title={moduleOff ? moduleOffText : undefined}
+              className="bz-btn-primary"
             >
-              <Smartphone size={14} aria-hidden="true" />
-              {isTr ? 'Önizle' : 'Preview'}
+              {busy === 'publish' && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+              {isTr ? 'Yayınla' : 'Publish'}
             </button>
-          )
+          ) : undefined
         }
       />
 
-      <div className="space-y-3">
-        {moduleOff && (
-          <PlanLockedNotice
-            module="surveys"
-            locale={isTr ? 'tr' : 'en'}
-            variant="inline"
-            surface="white"
-            businessName={restaurant.name}
-            note={
-              isTr
-                ? 'Mevcut anketler korunur; yayındaki linkler bu sürede yanıt toplamaz.'
-                : 'Existing surveys are kept; live links do not collect answers meanwhile.'
-            }
-          />
-        )}
-        {createdBanner && (
-          <AlertBanner kind="lime" onDismiss={dismissCreatedBanner}>
-            {survey.isPublished
-              ? isTr
-                ? 'Anketiniz yayında! Linki paylaşın ya da QR kodunu indirip yazdırın.'
-                : 'Your survey is live! Share the link or download and print the QR code.'
-              : isTr
-                ? 'Taslak kaydedildi. Yayınlayınca müşteriler linki açabilir.'
-                : 'Draft saved. Customers can open the link once you publish.'}
-          </AlertBanner>
-        )}
-        {error && (
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-            {error}
-          </AlertBanner>
-        )}
-        {notice && (
-          <AlertBanner kind="success" onDismiss={() => setNotice(null)}>
-            {notice}
-          </AlertBanner>
-        )}
-      </div>
+      {(error || notice || working) && (
+        <p role={error ? 'alert' : 'status'} className={`mb-3 px-1 text-[14px] leading-[1.5] ${error ? 'text-pn-negative' : 'text-pn-ink'}`}>
+          {error ?? notice ?? working}
+        </p>
+      )}
 
-      <div className="mt-5">
-        <Tabs
-          className="[&_.bz-tab]:min-h-[44px] sm:[&_.bz-tab]:min-h-0"
-          ariaLabel={isTr ? 'Anket bölümleri' : 'Survey sections'}
-          items={[
-            { id: 'share', label: isTr ? 'Paylaş' : 'Share' },
-            { id: 'results', label: isTr ? 'Sonuçlar' : 'Results' },
-          ]}
-          active={tab}
-          onChange={changeTab}
+      {live ? (
+        <SurveyLive
+          locale={locale}
+          survey={survey}
+          publicUrl={publicUrl}
+          actions={
+            <button type="button" className="bz-btn" onClick={closeLive}>
+              {isTr ? 'Ankete git' : 'Go to the survey'}
+            </button>
+          }
         />
-      </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <Tabs
+              ariaLabel={isTr ? 'Anket bölümleri' : 'Survey sections'}
+              items={[
+                { id: 'results', label: isTr ? 'Sonuçlar' : 'Results' },
+                { id: 'share', label: isTr ? 'Paylaş' : 'Share' },
+              ]}
+              active={tab}
+              onChange={changeTab}
+            />
+            {tab === 'results' && answers > 0 && <ResultsPeriod locale={locale} range={range} onRange={setRange} />}
+          </div>
+          <div
+            role="tabpanel"
+            aria-label={tab === 'share' ? (isTr ? 'Paylaş' : 'Share') : isTr ? 'Sonuçlar' : 'Results'}
+            className="mt-3"
+          >
+            {tab === 'share' ? (
+              <SurveyShareTab locale={locale} survey={survey} publicUrl={publicUrl} />
+            ) : (
+              <SurveyResultsTab locale={locale} survey={survey} publicUrl={publicUrl} range={range} onRange={setRange} />
+            )}
+          </div>
+        </>
+      )}
 
-      <div
-        role="tabpanel"
-        aria-label={tab === 'share' ? (isTr ? 'Paylaş' : 'Share') : isTr ? 'Sonuçlar' : 'Results'}
-        className="mt-6"
-      >
-        {tab === 'share' ? (
-          <SurveyShareTab locale={locale} survey={survey} publicUrl={publicUrl} />
-        ) : (
-          <SurveyResultsTab locale={locale} survey={survey} publicUrl={publicUrl} />
-        )}
-      </div>
+      {moduleOff && (
+        <PlanLockedNotice
+          module="surveys"
+          locale={isTr ? 'tr' : 'en'}
+          variant="inline"
+          surface="white"
+          businessName={restaurant.name}
+          note={
+            isTr
+              ? 'Mevcut anketler korunur; yayındaki linkler bu sürede yanıt toplamaz.'
+              : 'Existing surveys are kept; live links do not collect answers meanwhile.'
+          }
+          className="mt-3"
+        />
+      )}
 
       {previewOpen && (
-        <Modal
-          onClose={() => setPreviewOpen(false)}
-          size={420}
-          title={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}
-        >
-          <p className="-mt-1 mb-4 text-xs text-pn-muted">
-            {isTr
-              ? 'Önizleme gerçek anketle aynıdır; hiçbir şey kaydedilmez.'
-              : 'The preview is the real survey; nothing is saved.'}
-          </p>
+        <Modal onClose={() => setPreviewOpen(false)} size={420} title={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}>
           <div className="mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-[32px] border-8 border-pn-ink bg-pn-ink">
             <PublicSurveyView survey={previewSurvey} preview={{}} />
           </div>
+          <p className="mt-3 text-center text-[13px] text-pn-muted">{isTr ? 'Buradaki yanıtlar kaydedilmez.' : 'Answers given here are not saved.'}</p>
         </Modal>
       )}
       {confirmEl}

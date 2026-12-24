@@ -1,6 +1,6 @@
 import { billingText } from './billing-copy';
 
-const LINK = 'text-pn-ink underline underline-offset-2';
+const LINK = 'text-pn-ink underline underline-offset-4';
 
 /**
  * Pre-contract information next to every pay button (Mesafeli Sözleşmeler
@@ -8,7 +8,7 @@ const LINK = 'text-pn-ink underline underline-offset-2';
  */
 export default function PreContractInfo({ locale }: { locale: 'tr' | 'en' }) {
   return (
-    <p className="text-[12px] leading-[1.5] text-pn-muted">
+    <p className="text-[13px] leading-[1.5] text-pn-muted">
       {billingText('picker.preInfoBefore', locale)}
       <a href={`/${locale}/mesafeli-hizmet-sozlesmesi`} target="_blank" rel="noopener noreferrer" className={LINK}>
         {billingText('picker.preInfoContract', locale)}

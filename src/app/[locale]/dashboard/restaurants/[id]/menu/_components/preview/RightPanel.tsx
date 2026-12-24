@@ -2,22 +2,21 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Maximize2, PanelRightClose, Smartphone, X } from 'lucide-react';
+import { PanelRightClose, X } from 'lucide-react';
 import { useMenuCopy } from '../kit/useMenuCopy';
 import { ariaKeysFor } from '../menu-keys';
 
 /**
  * The right column from 1024 px (spec §7.9, G5): "Müşterinin gördüğü" preview,
  * or — while an item is open — `[Önizleme | Ürün]` tabs, so the outline stays
- * visible and clickable next to the item form. The item form stays mounted
+ * visible and clickable next to the item form (the column keeps its width). The item form stays mounted
  * (hidden) on the preview tab so nothing typed is lost; the preview is
  * unmounted on the item tab (one preview at a time).
  *
- * Sticky under the toolbar: 1024–1599 two rows (top 184 = topbar 56 +
- * toolbar 112 + 16); ≥1600 one row, the category rail holds the chips
- * (top 128 = 56 + 56 + 16). Without the toolbar (design mode, empty-menu
- * setup) it sticks under the topbar (`stickyTop="page"`: 72 = 56 + 16) and
- * cannot be collapsed (no `onCollapse`).
+ * Sticky under the toolbar: 1024–1599 two rows (top 128 = 112 + 16); ≥1600 one
+ * row, the category rail holds the chips (top 72 = 56 + 16). Without the
+ * toolbar (design mode, setup) it sticks to the top of the page column
+ * (`stickyTop="page"`) and cannot be collapsed (no `onCollapse`).
  */
 export function RightPanel({
   itemOpen, itemTitle, tab, onTab, onCloseItem, onCollapse, preview, item, published, openLink, stickyTop = 'toolbar',
@@ -50,13 +49,13 @@ export function RightPanel({
             : 'top-[128px] max-h-[calc(100dvh-230px)] min-[1600px]:top-[72px] min-[1600px]:max-h-[calc(100dvh-174px)]'
         }`}
       >
-        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-pn-line px-3">
+        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-pn-line pl-4 pr-2">
           {itemOpen ? (
             <>
               <h2 id="right-panel-title" className="sr-only">
                 {copy.preview.title}
               </h2>
-              <div role="tablist" aria-label={copy.view.label} className="inline-flex gap-0.5 rounded-[10px] bg-pn-canvas p-[3px]">
+              <div role="tablist" aria-label={copy.view.label} className="pn-seg">
                 {(['preview', 'item'] as const).map((t) => (
                   <button
                     key={t}
@@ -64,9 +63,7 @@ export function RightPanel({
                     role="tab"
                     aria-selected={tab === t}
                     onClick={() => onTab(t)}
-                    className={`h-11 rounded-[7px] px-3 text-[13px] font-medium pointer-fine:h-7 ${
-                      tab === t ? 'bg-white text-pn-ink shadow-[0_1px_2px_rgba(10,10,10,0.08),0_0_0_1px_rgba(10,10,10,0.04)]' : 'text-[#525252] hover:text-pn-ink'
-                    }`}
+                    className="pn-seg-item !h-8"
                   >
                     {t === 'preview' ? copy.preview.tabPreview : copy.preview.tabItem}
                     {t === 'item' && itemTitle && <span className="sr-only">: {itemTitle}</span>}
@@ -74,30 +71,27 @@ export function RightPanel({
                 ))}
               </div>
               <span className="flex-1" />
-              <button type="button" onClick={onCloseItem} aria-label={copy.preview.closeItem} className="bz-btn-icon h-11 w-11 pointer-fine:h-8 pointer-fine:w-8">
-                <X size={15} strokeWidth={2} />
+              <button type="button" onClick={onCloseItem} aria-label={copy.preview.closeItem} className="pn-quiet-btn pointer-fine:!h-9 pointer-fine:!w-9">
+                <X size={17} strokeWidth={1.9} aria-hidden="true" />
               </button>
             </>
           ) : (
             <>
-              <Smartphone size={14} strokeWidth={2} className="shrink-0 text-[#525252]" aria-hidden="true" />
               <h2 id="right-panel-title" className="min-w-0 flex-1 truncate">
-                <span className="font-body text-[13px] font-medium tracking-normal text-pn-ink">{copy.preview.title}</span>
+                <span className="font-body text-[14px] font-medium tracking-normal text-pn-ink">{copy.preview.title}</span>
               </h2>
               {openLink.external ? (
-                <a href={openLink.href} target="_blank" rel="noopener noreferrer" aria-label={copy.preview.openLiveAria} className="bz-btn bz-btn-sm shrink-0">
-                  <ExternalLink size={12} strokeWidth={2} aria-hidden="true" />
+                <a href={openLink.href} target="_blank" rel="noopener noreferrer" aria-label={copy.preview.openLiveAria} className="inline-flex min-h-9 shrink-0 items-center px-1 text-[13px] text-pn-ink underline underline-offset-4">
                   {copy.preview.openLive}
                 </a>
               ) : (
-                <Link href={openLink.href} aria-label={copy.preview.fullScreenAria} className="bz-btn bz-btn-sm shrink-0">
-                  <Maximize2 size={12} strokeWidth={2} aria-hidden="true" />
+                <Link href={openLink.href} aria-label={copy.preview.fullScreenAria} className="inline-flex min-h-9 shrink-0 items-center px-1 text-[13px] text-pn-ink underline underline-offset-4">
                   {copy.preview.fullScreen}
                 </Link>
               )}
               {onCollapse && (
-                <button type="button" onClick={onCollapse} aria-label={copy.preview.collapse} title={copy.preview.collapse} aria-keyshortcuts={ariaKeysFor('togglePreview')} className="bz-btn-icon h-11 w-11 shrink-0 pointer-fine:h-8 pointer-fine:w-8">
-                  <PanelRightClose size={15} strokeWidth={2} />
+                <button type="button" onClick={onCollapse} aria-label={copy.preview.collapse} title={copy.preview.collapse} aria-keyshortcuts={ariaKeysFor('togglePreview')} className="pn-quiet-btn pointer-fine:!h-9 pointer-fine:!w-9">
+                  <PanelRightClose size={17} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               )}
             </>

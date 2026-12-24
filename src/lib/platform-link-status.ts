@@ -330,6 +330,36 @@ export function describePlatformLinkStatus(
   }
 }
 
+/** Percentages, dates and reasons live on the platform's own page; a row of the
+ *  list says in words whether customers get there: "Çalışıyor, 30 günde 41 müşteri". */
+export function platformRowText(status: PlatformLinkStatus, opens: number | undefined, locale: 'tr' | 'en'): string {
+  const isTr = locale === 'tr';
+  switch (status.reason) {
+    case 'tested_ok':
+    case 'untested': {
+      const works =
+        status.reason === 'tested_ok'
+          ? isTr ? 'Çalışıyor' : 'Works'
+          : isTr ? 'Henüz kontrol edilmedi' : 'Not checked yet';
+      if (!opens) return works;
+      const n = opens.toLocaleString(isTr ? 'tr-TR' : 'en-US');
+      return isTr ? `${works}, 30 günde ${n} müşteri` : `${works}, ${n} ${opens === 1 ? 'customer' : 'customers'} in 30 days`;
+    }
+    case 'test_failed':
+      return isTr ? 'Açılmıyor, bağlantıyı düzeltin' : 'Does not open, fix the link';
+    case 'url_error':
+      return isTr ? 'Bağlantı hatalı, düzeltin' : 'The link is wrong, fix it';
+    case 'url_warning':
+      return isTr ? 'İşletmenizin sayfasını açmıyor, düzeltin' : 'Does not open your business page, fix it';
+    case 'owner_off':
+      return isTr ? 'Kapalı, müşterilere gösterilmiyor' : 'Off, not shown to customers';
+    case 'admin_off':
+      return isTr ? 'Bu işletmede kapalı' : 'Off for this business';
+    default:
+      return isTr ? 'Eklenmedi' : 'Not added';
+  }
+}
+
 /**
  * The routing rule in one or two sentences: which rating opens the review
  * page, and which platform. A chosen default whose link is missing, off or

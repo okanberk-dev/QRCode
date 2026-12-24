@@ -7,6 +7,8 @@ import {
   type LatestCheckLite,
   type PlatformLinkSummary,
 } from '@/lib/platform-link-status';
+import { lastDaysWindow } from '@/lib/period-window';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 import RestaurantDetailClient from './RestaurantDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +27,9 @@ interface RestaurantSummary {
   qrGenerations: number;
   /** People on record in "Mesai takibi", those who left too. */
   staff: number;
-  /** Review-link summary for the "Platform bağlantıları" strip. */
+  /** The last 30 days: ratings, their average and QR scans. */
+  recent: { ratings: number; avg: number | null; scans: number };
+  /** Review-link summary for the "Platform bağlantıları" row. */
   platformLinks: PlatformLinkSummary;
 }
 
@@ -51,7 +55,9 @@ export default async function DashboardRestaurantDetailPage({
         // One connection, one snapshot (CLAUDE.md §40.1). The link columns +
         // latest checks feed the platform-links strip with the same counts
         // the platforms overview and settings tab show.
-        const [restaurant, checkRows] = await prisma.$transaction([
+        const { start } = lastDaysWindow(30, new Date(), resolveDisplayTimeZone());
+        const mine = { restaurantId: id, restaurant: { userId }, createdAt: { gte: start } };
+        const [restaurant, checkRows, ratings, scans] = await prisma.$transaction([
           prisma.restaurant.findFirst({
             where: { id, userId },
             select: {
@@ -77,6 +83,8 @@ export default async function DashboardRestaurantDetailPage({
             },
           }),
           latestChecksByProvider(id),
+          prisma.feedback.aggregate({ where: mine, _count: { _all: true }, _avg: { rating: true } }),
+          prisma.qrScan.count({ where: mine }),
         ]);
         if (restaurant) {
           const checks: Record<string, LatestCheckLite> = {};
@@ -101,6 +109,11 @@ export default async function DashboardRestaurantDetailPage({
             menuItems: restaurant._count.menuItems,
             qrGenerations: restaurant._count.qrGenerations,
             staff: restaurant._count.staffMembers,
+            recent: {
+              ratings: ratings._count._all,
+              avg: ratings._avg.rating === null ? null : Math.round(ratings._avg.rating * 10) / 10,
+              scans,
+            },
             platformLinks: summarizeReviewPlatformLinks(restaurant, checks),
           };
         } else {

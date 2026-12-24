@@ -14,7 +14,7 @@ export function isDuplicateCategoryName(name: string, others: { id: string; name
 }
 
 /**
- * "+ Yeni kategori" under the outline: a dashed button that turns into a name
+ * "+ Yeni kategori" under the outline: a quiet button that turns into a name
  * field. Enter adds the category; its quick-add opens right away.
  */
 /** `disabled`: read-only viewers see the same row, inert (spec §2: disabled, never hidden). */
@@ -85,7 +85,7 @@ export function NewCategoryRow({ autoFocus = false, disabled = false }: { autoFo
         type="button"
         onClick={openForm}
         disabled={disabled}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-pn-line-strong bg-white text-[14px] font-medium text-pn-muted hover:border-pn-ink hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-pn-line-strong disabled:hover:text-pn-muted"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-[14px] text-pn-muted hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pn-muted"
       >
         <Plus size={15} strokeWidth={2.25} aria-hidden="true" />
         {copy.outline.newCategory}
@@ -94,7 +94,7 @@ export function NewCategoryRow({ autoFocus = false, disabled = false }: { autoFo
   }
 
   return (
-    <div className="rounded-[20px] border border-dashed border-pn-line-strong bg-white p-4">
+    <div className="bz-card p-4">
       <Field label={copy.category.name} error={error}>
         <input
           ref={inputRef}
@@ -109,7 +109,7 @@ export function NewCategoryRow({ autoFocus = false, disabled = false }: { autoFo
           autoCapitalize="sentences"
           autoComplete="off"
           enterKeyHint="done"
-          className="bz-input h-11 pointer-fine:h-9"
+          className="bz-input h-11"
         />
       </Field>
       <div className="mt-3 flex justify-end gap-2">

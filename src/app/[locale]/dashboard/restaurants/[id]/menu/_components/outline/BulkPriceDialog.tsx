@@ -138,7 +138,7 @@ export function BulkPriceDialog({
       }
       footer={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" onClick={onClose} disabled={busy} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
+          <button type="button" onClick={onClose} disabled={busy} className="bz-btn">
             {frozen ? copy.item.close : copy.bulkPrice.cancel}
           </button>
           {frozen ? (
@@ -147,7 +147,7 @@ export function BulkPriceDialog({
               onClick={() => failed && void apply(failed)}
               disabled={busy || !failed?.length}
               aria-busy={busy || undefined}
-              className="bz-btn-primary min-h-[44px] sm:min-h-[36px]"
+              className="bz-btn-primary"
             >
               {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
               {busy && running ? copy.fmt.bulkPrice.progress(running.done, running.total) : copy.bulkPrice.retryFailed}
@@ -158,7 +158,7 @@ export function BulkPriceDialog({
               onClick={() => void apply(changes.map((c) => ({ id: c.id, to: c.to })))}
               disabled={busy || k === 0 || parsed.op === null}
               aria-busy={busy || undefined}
-              className="bz-btn-primary min-h-[44px] sm:min-h-[36px]"
+              className="bz-btn-primary"
             >
               {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
               {busy && running ? copy.fmt.bulkPrice.progress(running.done, running.total) : copy.fmt.bulkPrice.apply(k)}
@@ -170,7 +170,7 @@ export function BulkPriceDialog({
       <div className="space-y-4">
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
         <div className="space-y-2">
-          <p className="text-[12px] font-medium text-pn-ink">{copy.bulkPrice.modeLabel}</p>
+          <p className="text-[13px] font-medium text-pn-ink">{copy.bulkPrice.modeLabel}</p>
           {segmented<Kind>(
             copy.bulkPrice.modeLabel,
             [
@@ -181,7 +181,7 @@ export function BulkPriceDialog({
             kind,
             pickKind,
           )}
-          {mixed && <p className="text-[12px] text-pn-muted">{copy.bulkPrice.mixedCurrency}</p>}
+          {mixed && <p className="text-[13px] text-pn-muted">{copy.bulkPrice.mixedCurrency}</p>}
         </div>
         {kind !== 'fixed' &&
           segmented<'up' | 'down'>(
@@ -243,7 +243,7 @@ export function BulkPriceDialog({
 
         {preview && !frozen && (
           <div className="space-y-2" aria-live="polite">
-            <p className="text-[12px] font-medium text-pn-ink">{copy.bulkPrice.previewLabel}</p>
+            <p className="text-[13px] font-medium text-pn-ink">{copy.bulkPrice.previewLabel}</p>
             {k === 0 ? (
               <p className="text-[13px] text-pn-muted">{copy.bulkPrice.none}</p>
             ) : (
@@ -268,7 +268,7 @@ export function BulkPriceDialog({
             )}
             {preview.unchanged > 0 && <p className="text-[13px] text-pn-muted">{copy.fmt.bulkPrice.unchanged(preview.unchanged)}</p>}
             {preview.zeroCount > 0 && (
-              <p className="flex items-center gap-1.5 rounded-[14px] border border-[#FDE68A] bg-pn-warn-soft px-3 py-2 text-[13px] text-pn-warn">
+              <p className="flex items-center gap-1.5 rounded-[14px] bg-pn-warn-soft px-3 py-2 text-[13px] text-pn-warn">
                 <AlertTriangle size={13} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 {copy.fmt.bulkPrice.zeroWarning(preview.zeroCount)}
               </p>

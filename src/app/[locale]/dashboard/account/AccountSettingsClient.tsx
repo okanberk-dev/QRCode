@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { Download, Loader2 } from "lucide-react";
 import { AlertBanner, PageHeader } from "@/components/ui";
 import { SettingsLayout, type SettingsTab } from "@/components/dashboard/settings/SettingsLayout";
 import { SettingsSection } from "@/components/dashboard/settings/SettingsSection";
@@ -107,8 +106,6 @@ export default function AccountSettingsClient({
   const [loading, setLoading] = useState(initialRestaurants === undefined);
   const skipFirstFetchRef = useRef(initialRestaurants !== undefined);
   const [error, setError] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (skipFirstFetchRef.current) {
@@ -189,86 +186,11 @@ export default function AccountSettingsClient({
     return entry ? (isTr ? entry.tr : entry.en) : id;
   };
 
-  // KVKK data export. A plain <form method="POST"> navigated the whole tab to
-  // the API response: fine for the file download, but the second click
-  // within an hour (rate limited) left the owner on a raw JSON error page.
-  const handleExport = async () => {
-    if (exporting) return;
-    setExporting(true);
-    setError(null);
-    setExportNotice(null);
-    try {
-      const res = await fetch("/api/account/export-data", { method: "POST" });
-      if (!res.ok) {
-        setError(
-          res.status === 429
-            ? isTr
-              ? "Veri dışa aktarımı saatte bir kez yapılabilir. Lütfen daha sonra tekrar deneyin."
-              : "You can export your data once an hour. Please try again later."
-            : isTr
-              ? "Veriler indirilemedi. Lütfen tekrar deneyin."
-              : "Could not export your data. Please try again.",
-        );
-        return;
-      }
-      const blob = await res.blob();
-      const disposition = res.headers.get("Content-Disposition") ?? "";
-      const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "buaze-veri.json";
-      const href = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
-      setExportNotice(
-        isTr
-          ? "Verileriniz indirildi. Bilgilendirme e-postası da gönderildi."
-          : "Your data was downloaded. We also sent you a confirmation email.",
-      );
-    } catch {
-      setError(isTr ? "Bağlantı hatası. Lütfen tekrar deneyin." : "Connection error. Please try again.");
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  // One header action: the KVKK data export. (A generic "save" here would be
-  // ambiguous — every section saves its own form.)
   const header = (
     <PageHeader
       title={isTr ? "Hesabım" : "Account"}
-      description={
-        isTr
-          ? "Profil, güvenlik, bildirim, ekip ve abonelik ayarlarınız."
-          : "Your profile, security, notifications, team and subscription."
-      }
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Admin actor → "Admin paneline dön"; renders nothing for owners. */}
-          <AdminBackLink />
-          <button
-            type="button"
-            onClick={() => void handleExport()}
-            disabled={exporting}
-            aria-busy={exporting}
-            className="bz-btn-ghost min-h-[44px] sm:min-h-[36px] disabled:opacity-60"
-            title={
-              isTr
-                ? "Hesap verilerini indir (saatte bir kez)"
-                : "Download your account data (once an hour)"
-            }
-          >
-            {exporting ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Download size={14} aria-hidden="true" />
-            )}
-            {isTr ? "Verilerimi indir" : "Export my data"}
-          </button>
-        </div>
-      }
+      // Admin actor → "Admin paneline dön"; renders nothing for owners.
+      actions={<AdminBackLink />}
     />
   );
 
@@ -282,6 +204,7 @@ export default function AccountSettingsClient({
       active={active}
       onChange={handleSectionChange}
       header={header}
+      backLabel={isTr ? "Hesabım" : "Account"}
       ariaLabel={isTr ? "Hesap ayarları bölümleri" : "Account settings sections"}
     >
       {/* §38 audit Fix #1 — OAuth callback ?google=* flash banner.
@@ -295,19 +218,11 @@ export default function AccountSettingsClient({
           {error}
         </AlertBanner>
       )}
-      {exportNotice && (
-        <AlertBanner kind="success" onDismiss={() => setExportNotice(null)}>
-          {exportNotice}
-        </AlertBanner>
-      )}
 
       <SettingsSection
         id="profile"
         active={active === "profile"}
         title={sectionTitle("profile")}
-        description={
-          isTr ? "Adınız, e-postanız ve panel diliniz." : "Your name, email and panel language."
-        }
       >
         <BusinessProfileSettings locale={locale} />
       </SettingsSection>
@@ -316,24 +231,17 @@ export default function AccountSettingsClient({
         id="security"
         active={active === "security"}
         title={sectionTitle("security")}
-        description={
-          isTr
-            ? "Şifreniz, aktif oturumlarınız ve hesap silme."
-            : "Your password, active sessions and account deletion."
-        }
       >
-        <div className="space-y-4">
-          <BusinessAccountSecuritySettings locale={locale} />
-          {/* Account deletion (30-day grace, §38.193). Hidden until the
-              profile resolves so a stale "no deletion" state never flashes. */}
-          {profile && (
-            <AccountDangerZone
-              locale={locale}
-              scheduledDeletionAt={profile.scheduledDeletionAt ?? null}
-              accountEmail={profile.email}
-            />
-          )}
-        </div>
+        <BusinessAccountSecuritySettings locale={locale} />
+        {/* Account deletion (30-day grace, §38.193). Hidden until the
+            profile resolves so a stale "no deletion" state never flashes. */}
+        {profile && (
+          <AccountDangerZone
+            locale={locale}
+            scheduledDeletionAt={profile.scheduledDeletionAt ?? null}
+            accountEmail={profile.email}
+          />
+        )}
       </SettingsSection>
 
       {/* KVKK transparency: the owner sees their own audit log (§38.95). */}
@@ -344,7 +252,7 @@ export default function AccountSettingsClient({
         title={sectionTitle("activity")}
         description={
           isTr
-            ? "Hesabınızda yapılan işlemler: sizin ve Buaze yöneticilerinin yaptıkları."
+            ? "Hesabınızda sizin ve Buaze yöneticilerinin yaptığı değişiklikler."
             : "Changes made to your account, by you and by Buaze administrators."
         }
       >
@@ -355,9 +263,6 @@ export default function AccountSettingsClient({
         id="notifications"
         active={active === "notifications"}
         title={sectionTitle("notifications")}
-        description={
-          isTr ? "Hangi e-postaları alacağınızı seçin." : "Choose which emails you receive."
-        }
       >
         <BusinessNotificationSettings locale={locale} />
       </SettingsSection>
@@ -366,11 +271,6 @@ export default function AccountSettingsClient({
         id="ai"
         active={active === "ai"}
         title={sectionTitle("ai")}
-        description={
-          isTr
-            ? "Yanıt taslaklarının varsayılan tonu, her işletme için ayrı."
-            : "The default tone of reply drafts, per business."
-        }
       >
         <BusinessPulseAiSettings restaurants={restaurants} locale={locale} />
       </SettingsSection>
@@ -380,11 +280,6 @@ export default function AccountSettingsClient({
         active={active === "billing"}
         keepMounted={false}
         title={sectionTitle("billing")}
-        description={
-          isTr
-            ? "Planınız, kullanımınız ve faturalarınız."
-            : "Your plan, usage and invoices."
-        }
       >
         <BusinessBillingSettings
           locale={locale}
@@ -399,8 +294,8 @@ export default function AccountSettingsClient({
         title={sectionTitle("team")}
         description={
           isTr
-            ? "Ekip üyeleriniz, rolleri ve erişebildikleri işletmeler."
-            : "Your team members, their roles and the businesses they can access."
+            ? "Panele girebilen kişiler ve görebildikleri işletmeler."
+            : "The people who can open the panel and the businesses they see."
         }
       >
         <BusinessUsersRolesSettings
@@ -416,11 +311,6 @@ export default function AccountSettingsClient({
         active={active === "legal"}
         keepMounted={false}
         title={sectionTitle("legal")}
-        description={
-          isTr
-            ? "Aktif yasal metinler ve müşteri akışında nasıl uygulandıkları."
-            : "Active legal documents and how they apply in the customer flow."
-        }
       >
         <BusinessLegalSettings locale={locale} />
       </SettingsSection>

@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useOptimistic, useRef, useState, useTransition, type FormEvent } from 'react';
+import { useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Archive, Loader2, Search, X } from 'lucide-react';
-import { PulseSelect, Tabs, type PulseSelectOption } from '@/components/ui';
-import { CUSTOMER_GROUPS, isCustomerSegment, type CustomerSegment } from '@/lib/customers';
+import { InboxToolbar } from '@/components/dashboard/feedbacks/InboxToolbar';
+import { APSwitch, Modal, PulseSelect } from '@/components/ui';
+import { CUSTOMER_GROUPS, customerGroupLabel, isCustomerSegment, type CustomerSegment } from '@/lib/customers';
 import type { Locale } from '@/lib/translations';
 
 /**
- * Customers toolbar: search, who came in the period, the archive; the groups
- * under them with the rule of the picked one in a sentence. Everything
- * applies at once.
+ * Customers toolbar, the same row as the review inbox: the groups, the search
+ * and "Filtreler" (when they last came, the archive), then the rule of the
+ * picked group in a sentence. Everything applies at once.
  *
  * The page is a server component: every change writes the URL
  * (`router.replace`) and the server renders the list again. The business
@@ -25,12 +25,14 @@ import type { Locale } from '@/lib/translations';
 
 interface CustomersToolbarProps {
   locale: Locale;
-  /** Archived customers under the current filters; 0 hides the button. */
+  /** Archived customers under the current filters; 0 hides the switch. */
   archivedCount: number;
   segmentCounts: Record<'all' | CustomerSegment, number>;
 }
 
 const SEARCH_DEBOUNCE_MS = 350;
+
+const GROUP_ORDER: CustomerSegment[] = ['churned', 'risk', 'loyal', 'vip', 'new'];
 
 const PERIODS = [
   { key: 'all', tr: 'Bütün müşteriler', en: 'All customers' },
@@ -64,6 +66,7 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
   // What the server searched for.
   const search = (searchParams.get('search') ?? '').trim();
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [typed, setTyped] = useState(search);
   const lastSentRef = useRef(search);
@@ -111,20 +114,8 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
   function onType(value: string) {
     setTyped(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!value) return pushSearch('');
     debounceRef.current = setTimeout(() => pushSearch(value), SEARCH_DEBOUNCE_MS);
-  }
-
-  function onSearchSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    pushSearch(typed);
-  }
-
-  function clearSearch() {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    setTyped('');
-    pushSearch('');
-    inputRef.current?.focus();
   }
 
   const setSegment = (value: string) =>
@@ -139,88 +130,93 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
     );
 
   const fmt = (n: number) => n.toLocaleString(intLocale);
-  const periodOptions: PulseSelectOption[] = PERIODS.map((p) => ({ value: p.key, label: isTr ? p.tr : p.en }));
   const group = CUSTOMER_GROUPS.find((g) => g.key === segment);
+  const filterCount = (period !== 'all' ? 1 : 0) + (showArchived ? 1 : 0);
+  const clearFilters = () => navigate({ range: null, showArchived: null });
 
   return (
-    <div className="@container space-y-2.5" aria-busy={isPending}>
-      <div className="flex flex-col gap-2 @min-[40rem]:flex-row @min-[40rem]:items-center">
-        <form role="search" onSubmit={onSearchSubmit} className="relative min-w-0 @min-[40rem]:flex-1">
-          <Search
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
-          />
-          <input
-            type="search"
-            ref={inputRef}
-            value={typed}
-            onChange={(e) => onType(e.target.value)}
-            placeholder={isTr ? 'Ad, e-posta, telefon ya da yorum' : 'Name, e-mail, phone or comment'}
-            aria-label={isTr ? 'Müşteri ara' : 'Search customers'}
-            maxLength={100}
-            enterKeyHint="search"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            className="bz-input h-11 w-full py-0 [&::-webkit-search-cancel-button]:hidden"
-            style={{ paddingLeft: 42, paddingRight: 44 }}
-          />
-          {isPending ? (
-            <Loader2
-              size={16}
-              strokeWidth={2}
-              aria-label={isTr ? 'Yükleniyor' : 'Loading'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-pn-muted"
-            />
-          ) : (
-            typed && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                aria-label={isTr ? 'Aramayı temizle' : 'Clear search'}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-pn-muted hover:text-pn-ink"
-              >
-                <X size={16} strokeWidth={2} aria-hidden="true" />
-              </button>
-            )
-          )}
-        </form>
-        <div className="flex gap-2 @min-[40rem]:shrink-0">
-          <PulseSelect
-            value={period}
-            onChange={(value) => navigate({ range: value === 'all' ? null : value })}
-            options={periodOptions}
-            ariaLabel={isTr ? 'Son gelişine göre' : 'By last visit'}
-            className="min-w-0 flex-1 [&>button]:h-11 @min-[40rem]:w-[224px] @min-[40rem]:flex-none"
-          />
-          {(archivedCount > 0 || showArchived) && (
-            <button
-              type="button"
-              onClick={() => navigate({ showArchived: showArchived ? null : '1' })}
-              aria-pressed={showArchived}
-              className={`${showArchived ? 'bz-btn-primary' : 'bz-btn'} h-11 shrink-0`}
-            >
-              <Archive size={16} strokeWidth={2} aria-hidden="true" />
-              {isTr ? 'Arşiv' : 'Archive'}
-              <span className="opacity-70">{fmt(archivedCount)}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      <Tabs
-        items={[
-          { id: 'all', label: isTr ? 'Tümü' : 'All', count: fmt(segmentCounts.all) },
-          ...CUSTOMER_GROUPS.map((g) => ({ id: g.key, label: isTr ? g.tr : g.en, count: fmt(segmentCounts[g.key]) })),
+    // `peer/bar`: the list under it fades while the answer is on its way.
+    <div aria-busy={isPending} className="peer/bar">
+      <InboxToolbar
+        isTr={isTr}
+        className="-mx-4 -mb-2 sm:-mx-7"
+        tabsLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
+        // The ones who stopped coming first: they are what the page is opened for.
+        tabs={[
+          { id: 'all', label: isTr ? 'Tümü' : 'All', count: segmentCounts.all },
+          ...GROUP_ORDER.map((key) => ({
+            id: key,
+            label: customerGroupLabel(key, locale),
+            count: segmentCounts[key] || undefined,
+          })),
         ]}
-        active={segment}
-        onChange={setSegment}
-        ariaLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
-        className="max-w-full"
+        activeTab={segment}
+        onTabChange={setSegment}
+        listId="customer-list"
+        search={typed}
+        onSearchChange={onType}
+        searchRef={inputRef}
+        searchLabel={isTr ? 'Müşteri ara' : 'Search customers'}
+        searchPlaceholder={isTr ? 'Ad, telefon ya da yorum ara' : 'Search name, phone or comment'}
+        allFiltersCount={filterCount}
+        onOpenAllFilters={() => setFiltersOpen(true)}
+        showClear={false}
+        onClear={clearFilters}
       />
-      {group && <p className="text-[13px] leading-[1.45] text-pn-muted">{isTr ? group.ruleTr : group.ruleEn}</p>}
+      {(group || showArchived) && (
+        <p className="pb-1 pt-2 text-[14px] leading-[1.45] text-pn-muted">
+          {showArchived && `${isTr ? 'Arşivdeki müşteriler.' : 'Archived customers.'} `}
+          {group && (isTr ? group.ruleTr : group.ruleEn)}
+        </p>
+      )}
+
+      {filtersOpen && (
+        <Modal
+          title={isTr ? 'Filtreler' : 'Filters'}
+          onClose={() => setFiltersOpen(false)}
+          size={460}
+          footer={
+            <>
+              {filterCount > 0 && (
+                <button type="button" onClick={clearFilters} className="bz-btn">
+                  {isTr ? 'Filtreleri temizle' : 'Clear filters'}
+                </button>
+              )}
+              <button type="button" onClick={() => setFiltersOpen(false)} className="bz-btn-primary">
+                {isTr ? 'Müşterileri göster' : 'Show customers'}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-5">
+            <div>
+              <span id="customer-period" className="mb-1.5 block text-[14px] text-pn-ink">
+                {isTr ? 'Son gelişi' : 'Last visit'}
+              </span>
+              <PulseSelect
+                value={period}
+                onChange={(value) =>
+                  navigate({
+                    range: value === 'all' ? null : value,
+                    // Nobody who came lately is in "Kayıp".
+                    ...(value !== 'all' && segment === 'churned' ? { segment: null } : {}),
+                  })
+                }
+                options={PERIODS.map((p) => ({ value: p.key, label: isTr ? p.tr : p.en }))}
+                aria-labelledby="customer-period"
+                className="w-full"
+              />
+            </div>
+            {(archivedCount > 0 || showArchived) && (
+              <APSwitch
+                checked={showArchived}
+                onChange={(on) => navigate({ showArchived: on ? '1' : null })}
+                label={isTr ? `Arşivdekiler (${fmt(archivedCount)})` : `Archived (${fmt(archivedCount)})`}
+              />
+            )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

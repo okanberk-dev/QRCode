@@ -2,10 +2,10 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
-import { Modal, PulseSelect } from '@/components/ui';
+import { Modal, PulseSelect, Segmented } from '@/components/ui';
 import { INBOX_PLATFORM_FILTER_IDS, platformLabel } from '@/components/dashboard/feedbacks/inbox-format';
 import { countDays, MAX_CUSTOM_DAYS, type AnalyticsRange } from '@/lib/period-window';
-import { Calendar, Loader2, RotateCcw } from 'lucide-react';
+import { Loader2, SlidersHorizontal } from 'lucide-react';
 
 /**
  * Filters of the owner analytics page. The state lives in the address; the
@@ -13,14 +13,18 @@ import { Calendar, Loader2, RotateCcw } from 'lucide-react';
  * controls and writes the address. The business comes from the shell's
  * switcher (`?restaurantId`), so there is no business picker here; the CSV
  * report is in the page header.
+ *
+ * One row: the period, then platform (and branch) as selects. Phones keep the
+ * period and put the rest behind the filter button.
  */
 type RangeId = Exclude<AnalyticsRange, 'custom'>;
 
-const RANGES: Array<{ id: RangeId; tr: string; en: string }> = [
-  { id: '7d', tr: '7 gün', en: '7 days' },
-  { id: '30d', tr: '30 gün', en: '30 days' },
-  { id: '90d', tr: '90 gün', en: '90 days' },
-  { id: '1y', tr: '12 ay', en: '12 months' },
+/** `short` is what English shows: five spelled-out periods do not fit a phone. */
+const RANGES: Array<{ id: RangeId; tr: string; en: string; short: string }> = [
+  { id: '7d', tr: '7 gün', en: '7 days', short: '7d' },
+  { id: '30d', tr: '30 gün', en: '30 days', short: '30d' },
+  { id: '90d', tr: '90 gün', en: '90 days', short: '90d' },
+  { id: '1y', tr: '12 ay', en: '12 months', short: '1y' },
 ];
 
 /** The ten review platforms; ratings of the form itself have none. */
@@ -102,6 +106,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
   };
 
   // Custom range dialog (Modal primitive: focus trap, ESC, scroll lock).
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [draftStart, setDraftStart] = useState(customStart);
   const [draftEnd, setDraftEnd] = useState(customEnd);
@@ -112,10 +117,16 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
   }, [customStart, customEnd]);
 
   const draftError = customRangeError(draftStart, draftEnd, isTr);
-  const canApply = !!draftStart && !!draftEnd && !draftError;
+  const [pressed, setPressed] = useState(false);
+  const missing = pressed && (!draftStart || !draftEnd);
+  const customError = draftError ?? (missing ? (isTr ? 'İlk ve son günü seçin.' : 'Pick the first and last day.') : null);
 
   const applyCustom = () => {
-    if (!canApply) return;
+    if (!draftStart || !draftEnd || draftError) {
+      setPressed(true);
+      return;
+    }
+    setPressed(false);
     updateMany([
       ['range', 'custom'],
       ['customStart', draftStart],
@@ -134,135 +145,186 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
   };
 
   const customActive = range === 'custom' && !!customStart && !!customEnd;
-  const customLabel = customActive
-    ? `${shortDate(customStart, isTr)} – ${shortDate(customEnd, isTr)}`
-    : isTr
-      ? 'Özel'
-      : 'Custom';
-
-  const segmentClass = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium max-[359px]:px-1 max-[359px]:text-[12px] sm:px-3.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
-      active ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas hover:text-pn-ink'
-    }`;
+  const period: AnalyticsRange = customActive ? 'custom' : range === 'custom' ? '30d' : range;
+  const pickPeriod = (id: AnalyticsRange) => {
+    if (id === 'custom') {
+      setCustomOpen(true);
+      return;
+    }
+    updateMany([
+      ['range', id === '30d' ? null : id],
+      ['customStart', null],
+      ['customEnd', null],
+    ]);
+  };
 
   const showBranches = !!branches && branches.length > 0;
+  const hiddenFilters = (platform !== 'all' ? 1 : 0) + (branch !== 'all' ? 1 : 0);
+
+  const platformSelect = (className: string, labelledBy?: string) => (
+    <PulseSelect
+      value={platform}
+      onChange={(v) => updateMany([['platform', v]])}
+      options={[
+        { value: 'all', label: isTr ? 'Tüm platformlar' : 'All platforms' },
+        ...PLATFORM_OPTIONS.map((pid) => ({ value: pid, label: platformLabel(pid, isTr) })),
+      ]}
+      ariaLabel={labelledBy ? undefined : 'Platform'}
+      aria-labelledby={labelledBy}
+      className={className}
+    />
+  );
+  const branchSelect = (className: string, labelledBy?: string) =>
+    showBranches && (
+      <PulseSelect
+        value={branch}
+        onChange={(v) => updateMany([['branch', v]])}
+        options={[
+          { value: 'all', label: isTr ? 'Tüm şubeler' : 'All branches' },
+          // "Şube: Merkez" — a bare branch name in the closed select gave
+          // no hint of what it filters.
+          ...(branches ?? []).map((b) => ({ value: b, label: `${isTr ? 'Şube' : 'Branch'}: ${b}` })),
+        ]}
+        ariaLabel={labelledBy ? undefined : isTr ? 'Şube' : 'Branch'}
+        aria-labelledby={labelledBy}
+        className={className}
+      />
+    );
 
   return (
     <div
       role="group"
       aria-label={isTr ? 'Analitik filtreleri' : 'Analytics filters'}
       aria-busy={pending}
-      className="flex flex-wrap items-center gap-2"
+      className="flex min-w-0 items-center gap-1 md:flex-wrap md:gap-2"
     >
-      {/* Period — presets + custom range in one segmented control. */}
-      <div
-        className={`flex w-full flex-wrap items-center gap-1 bg-white p-1 max-sm:bg-pn-canvas sm:inline-flex sm:w-auto sm:flex-nowrap sm:rounded-full ${
-          customActive ? 'rounded-[26px]' : 'rounded-full'
-        }`}
-        role="group"
-        aria-label={isTr ? 'Dönem' : 'Period'}
-      >
-        {RANGES.map((r) => {
-          const active = range === r.id;
-          return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => {
-                updateMany([
-                  ['range', r.id === '30d' ? null : r.id],
-                  ['customStart', null],
-                  ['customEnd', null],
-                ]);
-              }}
-              className={`${segmentClass(active)} min-w-[44px] flex-auto sm:flex-none`}
-              aria-pressed={active}
-              aria-label={isTr ? `Son ${r.tr}` : `Last ${r.en}`}
-            >
-              {isTr ? r.tr : r.en}
-            </button>
-          );
-        })}
+      <Segmented<AnalyticsRange>
+        items={[
+          ...RANGES.map((r) => ({
+            id: r.id as AnalyticsRange,
+            label: isTr ? r.tr : r.short,
+            ariaLabel: isTr ? `Son ${r.tr}` : `Last ${r.en}`,
+          })),
+          {
+            id: 'custom' as const,
+            label: isTr ? 'Özel' : 'Custom',
+            ariaLabel: customActive
+              ? isTr
+                ? `Özel tarih aralığı: ${shortDate(customStart, isTr)} – ${shortDate(customEnd, isTr)}`
+                : `Custom date range: ${shortDate(customStart, isTr)} – ${shortDate(customEnd, isTr)}`
+              : isTr
+                ? 'Özel tarih aralığı'
+                : 'Custom date range',
+          },
+        ]}
+        value={period}
+        onChange={pickPeriod}
+        ariaLabel={isTr ? 'Dönem' : 'Period'}
+        // Five choices and the filter button in one row of a phone.
+        className="max-md:min-w-0 max-md:flex-1 max-md:[&>*]:flex-1 max-md:[&>*]:!px-1.5 max-[359px]:[&>*]:!px-0.5 max-[359px]:[&>*]:!text-[13px]"
+      />
+      {customActive && (
         <button
           type="button"
           onClick={() => setCustomOpen(true)}
-          // With dates in it the custom segment gets its own row on mobile,
-          // so it never squeezes the presets below 44px.
-          className={`${segmentClass(customActive)} ${
-            customActive ? 'basis-full' : 'flex-auto'
-          } sm:flex-none sm:basis-auto`}
-          aria-pressed={customActive}
-          aria-haspopup="dialog"
-          aria-label={
-            customActive
-              ? isTr
-                ? `Özel tarih aralığı: ${customLabel}`
-                : `Custom date range: ${customLabel}`
-              : isTr
-                ? 'Özel tarih aralığı'
-                : 'Custom date range'
-          }
+          className="min-h-11 shrink-0 px-2 text-[14px] text-pn-ink underline underline-offset-4 max-md:hidden"
         >
-          <Calendar size={14} className={customActive ? '' : 'max-sm:hidden'} aria-hidden="true" />
-          <span>{customLabel}</span>
+          {isTr ? 'Tarihleri değiştir' : 'Change the dates'}
         </button>
-      </div>
+      )}
 
-      {/* Platform (+ branch) select and the reset / progress slot. On mobile
-          the platform select gets its own row when a branch select is shown,
-          so neither label is cut off. */}
-      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-        <PulseSelect
-          value={platform}
-          onChange={(v) => updateMany([['platform', v]])}
-          options={[
-            { value: 'all', label: isTr ? 'Tüm platformlar' : 'All platforms' },
-            ...PLATFORM_OPTIONS.map((pid) => ({ value: pid, label: platformLabel(pid, isTr) })),
-          ]}
-          ariaLabel={isTr ? 'Platform' : 'Platform'}
-          className={`min-w-0 sm:w-[190px] sm:flex-none ${
-            showBranches ? 'basis-full sm:basis-auto' : 'flex-1'
-          }`}
-        />
-        {showBranches && (
-          <PulseSelect
-            value={branch}
-            onChange={(v) => updateMany([['branch', v]])}
-            options={[
-              { value: 'all', label: isTr ? 'Tüm şubeler' : 'All branches' },
-              // "Şube: Merkez" — a bare branch name in the closed select gave
-              // no hint of what it filters.
-              ...(branches ?? []).map((b) => ({
-                value: b,
-                label: `${isTr ? 'Şube' : 'Branch'}: ${b}`,
-              })),
-            ]}
-            ariaLabel={isTr ? 'Şube' : 'Branch'}
-            className="min-w-0 flex-1 sm:w-[190px] sm:flex-none"
-          />
-        )}
-        {/* One slot for reset and progress: while the page reloads it shows a
-            spinner in place of reset, so the toolbar never grows a line. */}
+      <div className="hidden items-center gap-2 md:flex">
+        {platformSelect('w-[190px]')}
+        {branchSelect('w-[190px]')}
+        {/* One slot for clear and progress, so the row never grows a line. */}
         {pending ? (
-          <span
-            aria-hidden="true"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[13px] text-pn-muted sm:px-3"
-          >
-            <Loader2 size={15} className="animate-spin" />
-            <span className="hidden sm:inline">{isTr ? 'Güncelleniyor' : 'Updating'}</span>
-          </span>
+          <Loader2 size={16} className="mx-3 animate-spin text-pn-muted" aria-hidden="true" />
         ) : hasActiveFilter ? (
           <button
             type="button"
             onClick={reset}
-            className="bz-btn min-w-[44px] shrink-0 max-sm:px-0"
-            aria-label={isTr ? 'Filtreleri temizle' : 'Reset filters'}
+            className="min-h-11 px-2 text-[14px] text-pn-ink underline underline-offset-4"
           >
-            <RotateCcw size={15} aria-hidden="true" />
-            <span className="hidden sm:inline">{isTr ? 'Temizle' : 'Reset'}</span>
+            {isTr ? 'Filtreleri temizle' : 'Clear filters'}
           </button>
         ) : null}
       </div>
+
+      <button
+        type="button"
+        onClick={() => setFiltersOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={
+          hiddenFilters > 0
+            ? isTr
+              ? `Filtreler, ${hiddenFilters} aktif`
+              : `Filters, ${hiddenFilters} active`
+            : isTr
+              ? 'Filtreler'
+              : 'Filters'
+        }
+        className="pn-quiet-btn relative !text-pn-ink md:hidden"
+      >
+        {pending ? (
+          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+        ) : (
+          <SlidersHorizontal size={18} aria-hidden="true" />
+        )}
+        {hiddenFilters > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute right-0 top-0 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-pn-ink px-1.5 text-[12px] font-medium leading-none text-white"
+          >
+            {hiddenFilters}
+          </span>
+        )}
+      </button>
+
+      {filtersOpen && (
+        <Modal
+          title={isTr ? 'Filtreler' : 'Filters'}
+          onClose={() => setFiltersOpen(false)}
+          size={460}
+          footer={
+            <>
+              {hiddenFilters > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateMany([
+                      ['platform', null],
+                      ['branch', null],
+                    ])
+                  }
+                  className="bz-btn"
+                >
+                  {isTr ? 'Filtreleri temizle' : 'Clear filters'}
+                </button>
+              )}
+              <button type="button" onClick={() => setFiltersOpen(false)} className="bz-btn-primary">
+                {isTr ? 'Sonuçları göster' : 'Show results'}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-5">
+            <div>
+              <span id="analytics-platform" className="mb-1.5 block text-[14px] text-pn-ink">
+                Platform
+              </span>
+              {platformSelect('w-full', 'analytics-platform')}
+            </div>
+            {showBranches && (
+              <div>
+                <span id="analytics-branch" className="mb-1.5 block text-[14px] text-pn-ink">
+                  {isTr ? 'Şube' : 'Branch'}
+                </span>
+                {branchSelect('w-full', 'analytics-branch')}
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
 
       {/* Always mounted so screen readers hear the change; takes no space. */}
       <span role="status" aria-live="polite" className="sr-only">
@@ -276,76 +338,56 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
           onClose={() => setCustomOpen(false)}
           size={420}
           footer={
-            <div className="flex w-full items-center justify-between gap-3">
-              {range === 'custom' ? (
+            <>
+              {range === 'custom' && (
                 <button type="button" onClick={clearCustom} className="bz-btn">
-                  {isTr ? 'Temizle' : 'Clear'}
+                  {isTr ? 'Son 30 güne dön' : 'Back to 30 days'}
                 </button>
-              ) : (
-                <span />
               )}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCustomOpen(false)}
-                  className="bz-btn"
-                >
-                  {isTr ? 'Vazgeç' : 'Cancel'}
-                </button>
-                <button
-                  type="button"
-                  onClick={applyCustom}
-                  disabled={!canApply}
-                  className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isTr ? 'Uygula' : 'Apply'}
-                </button>
-              </div>
-            </div>
+              <button type="button" onClick={applyCustom} className="bz-btn-primary">
+                {isTr ? 'Tarihleri uygula' : 'Apply dates'}
+              </button>
+            </>
           }
         >
           <p className="mb-4 text-[14px] text-pn-muted">
             {isTr
-              ? 'İlk ve son günü seçin; ikisi de sayılır. En fazla bir yıl.'
-              : 'Pick the first and last day; both are counted. One year at most.'}
+              ? 'En çok bir yıl seçebilirsiniz.'
+              : 'One year at most.'}
           </p>
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-pn-muted">
+              <span className="text-[14px] text-pn-ink">
                 {isTr ? 'İlk gün' : 'First day'}
               </span>
               <input
                 type="date"
                 value={draftStart}
                 onChange={(e) => setDraftStart(e.target.value)}
-                className="bz-input"
+                className="bz-input w-full min-w-0"
                 max={draftEnd || undefined}
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-pn-muted">
+              <span className="text-[14px] text-pn-ink">
                 {isTr ? 'Son gün' : 'Last day'}
               </span>
               <input
                 type="date"
                 value={draftEnd}
                 onChange={(e) => setDraftEnd(e.target.value)}
-                className="bz-input"
+                className="bz-input w-full min-w-0"
                 min={draftStart || undefined}
-                aria-invalid={draftError ? true : undefined}
-                aria-describedby={draftError ? 'analytics-custom-range-error' : undefined}
+                aria-invalid={customError ? true : undefined}
+                aria-describedby={customError ? 'analytics-custom-range-error' : undefined}
               />
-              {draftError && (
-                <span
-                  id="analytics-custom-range-error"
-                  role="alert"
-                  className="text-[13px] text-pn-negative"
-                >
-                  {draftError}
-                </span>
-              )}
             </label>
           </div>
+          {customError && (
+            <p id="analytics-custom-range-error" role="alert" className="mt-2 text-[14px] text-pn-negative">
+              {customError}
+            </p>
+          )}
         </Modal>
       )}
     </div>

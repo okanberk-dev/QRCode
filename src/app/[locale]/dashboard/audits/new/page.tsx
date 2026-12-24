@@ -18,7 +18,7 @@ import {
   type BuilderForkSource,
   type BuilderStarterTemplate,
 } from '@/components/audits/builder-state';
-import { requireOwnerAuditContext } from '@/components/audits/owner-page';
+import { requireOwnerAuditContext, resolveAuditAppUrl } from '@/components/audits/owner-page';
 
 export const dynamic = 'force-dynamic';
 
@@ -139,6 +139,8 @@ export default async function NewAuditPage({ params, searchParams }: PageProps) 
       categories={categories}
       fork={fork}
       forkMissing={Boolean(sp.from) && !forkRow}
+      draftKey={forkRow ? String(sp.from) : 'blank'}
+      appUrl={await resolveAuditAppUrl()}
       starterTemplates={starterTemplates}
     />
   );

@@ -49,10 +49,10 @@ export function MoveToCategoryDialog({ itemIds, onClose, onMoved }: {
       onClose={onClose}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
+          <button type="button" onClick={onClose} className="bz-btn">
             {copy.move.cancel}
           </button>
-          <button type="button" onClick={submit} disabled={!target} className="bz-btn-primary min-h-[44px] sm:min-h-[36px]">
+          <button type="button" onClick={submit} disabled={!target} className="bz-btn-primary">
             {copy.move.submit}
           </button>
         </div>
@@ -82,12 +82,12 @@ export function MoveToCategoryDialog({ itemIds, onClose, onMoved }: {
                 {c.name}
               </span>
               {!c.isVisible && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-pn-muted">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-pn-muted">
                   <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
                   {copy.move.hiddenMark}
                 </span>
               )}
-              {current && <span className="shrink-0 text-[12px]">{copy.move.current}</span>}
+              {current && <span className="shrink-0 text-[13px]">{copy.move.current}</span>}
             </label>
           );
         })}

@@ -5,7 +5,7 @@ import {
   ArrowDown, ArrowUp, CheckCircle2, CheckSquare, ChevronDown, CircleSlash, ClipboardPaste, Eye, EyeOff, ListOrdered,
   MoreHorizontal, PencilLine, Percent, Plus, Text, Trash2,
 } from 'lucide-react';
-import { APSwitch, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
+import { PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
 import { isTempId } from '../menu-merge';
 import type { CategoryShape } from '../menu-types';
 import { MENU_TOUCH, afterMenuCloses } from '../menu-ui';
@@ -16,8 +16,8 @@ import { isDuplicateCategoryName } from './NewCategoryRow';
 const DESCRIPTION_MAX = 300;
 
 /**
- * Section header (spec §7.7): collapse, name (inline rename on fine pointers,
- * through ⋯ on touch), item count, "Menüde" switch and the ⋯ menu. Category
+ * Section header (spec §7.7): name (inline rename on fine pointers, through ⋯
+ * on touch), item count, collapse and the ⋯ menu (hide / show is in it). Category
  * names are owner text: Inter on an inner element (the unlayered heading
  * rule beats utilities on the h3 itself, §15.3).
  */
@@ -106,22 +106,11 @@ export function CategoryHeader({
     else await run(false);
   };
 
-  const nameClass = 'font-body text-[16px] font-medium tracking-[-0.01em] text-pn-ink break-words';
+  const nameClass = 'font-body text-[17px] font-medium tracking-[-0.01em] text-pn-ink break-words';
 
   return (
     <div className="border-b border-pn-line">
-      <div className="flex min-h-[52px] items-center gap-2 px-3 py-2.5 sm:px-4">
-        <button
-          type="button"
-          id={`menu-section-toggle-${category.id}`}
-          onClick={onToggleCollapse}
-          aria-expanded={!collapsed}
-          aria-controls={sectionBodyId}
-          aria-label={collapsed ? copy.category.expandAria(category.name) : copy.category.collapseAria(category.name)}
-          className="bz-btn-icon h-11 w-11 shrink-0 pointer-fine:h-8 pointer-fine:w-8"
-        >
-          <ChevronDown size={16} strokeWidth={2} className={`transition-transform ${collapsed ? '-rotate-90' : ''}`} />
-        </button>
+      <div className="flex min-h-[48px] items-center gap-2 py-0.5 pl-4 pr-2 pointer-fine:sm:pr-4">
         <h3 id={`menu-section-title-${category.id}`} className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
           <InlineText
             value={category.name}
@@ -134,19 +123,24 @@ export function CategoryHeader({
             showButtons={!finePointer}
             onCommit={(name) => void actions.renameCategory(category.id, name)}
           />
-          <span className="whitespace-nowrap font-body text-[12px] font-normal tracking-normal tabular-nums text-pn-muted">
-            {copy.fmt.itemCount(items.length)}
-            {soldOut > 0 ? `, ${copy.fmt.soldOutCount(soldOut)}` : ''}
-          </span>
+          {items.length > 0 && (
+            <span className="whitespace-nowrap font-body text-[13px] font-normal tracking-normal tabular-nums text-pn-muted">
+              {copy.fmt.itemCount(items.length)}
+              {soldOut > 0 ? `, ${copy.fmt.soldOutCount(soldOut)}` : ''}
+            </span>
+          )}
         </h3>
-        <APSwitch
-          size="sm"
-          checked={category.isVisible}
-          disabled={!canEdit || service}
-          onChange={(v) => void actions.setCategoryVisible(category.id, v)}
-          ariaLabel={copy.category.visibleAria(category.name)}
-          label={<span className="hidden text-[13px] font-medium text-pn-muted sm:inline">{copy.category.visible}</span>}
-        />
+        <button
+          type="button"
+          id={`menu-section-toggle-${category.id}`}
+          onClick={onToggleCollapse}
+          aria-expanded={!collapsed}
+          aria-controls={sectionBodyId}
+          aria-label={collapsed ? copy.category.expandAria(category.name) : copy.category.collapseAria(category.name)}
+          className="pn-quiet-btn !w-9 pointer-fine:!h-9"
+        >
+          <ChevronDown size={18} strokeWidth={1.9} aria-hidden="true" className={`transition-transform duration-200 ${collapsed ? '-rotate-90' : ''}`} />
+        </button>
         <PulseMenu
           className={`min-w-[220px] ${MENU_TOUCH}`}
           trigger={
@@ -155,9 +149,9 @@ export function CategoryHeader({
               type="button"
               disabled={!canEdit}
               aria-label={copy.category.actionsAria(category.name)}
-              className="bz-btn-icon h-11 w-11 shrink-0 disabled:opacity-40 pointer-fine:h-8 pointer-fine:w-8"
+              className="pn-quiet-btn !w-9 disabled:opacity-40 pointer-fine:!h-9"
             >
-              <MoreHorizontal size={16} strokeWidth={2} />
+              <MoreHorizontal size={18} strokeWidth={1.9} aria-hidden="true" />
             </button>
           }
         >
@@ -250,10 +244,7 @@ export function CategoryHeader({
         </PulseMenu>
       </div>
       {!category.isVisible && (
-        <p className="flex items-center gap-1.5 px-4 pb-2 text-[12px] text-pn-muted sm:pl-[60px] pointer-fine:sm:pl-[52px]">
-          <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
-          {copy.category.hiddenNote}
-        </p>
+        <p className="px-4 pb-2.5 text-[13px] text-pn-muted">{copy.category.hiddenNote}</p>
       )}
       {editingDescription ? (
         <div className="px-4 pb-3">
@@ -274,13 +265,13 @@ export function CategoryHeader({
             className="bz-input min-h-[64px] resize-none text-[16px] sm:text-[13px]"
           />
           {descFocused && description.length > 250 && (
-            <p className="mt-1 text-right text-[12px] text-pn-muted">
+            <p className="mt-1 text-right text-[13px] text-pn-muted">
               {copy.fmt.descriptionCount(description.length, DESCRIPTION_MAX)}
             </p>
           )}
         </div>
       ) : category.description ? (
-        <p className="px-4 pb-2.5 text-[13px] leading-snug text-pn-muted sm:pl-[60px] pointer-fine:sm:pl-[52px]">
+        <p className="px-4 pb-2.5 text-[13px] leading-snug text-pn-muted">
           {category.description}
         </p>
       ) : null}

@@ -1,49 +1,33 @@
-import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
-
-/**
- * Survey detail — back link + header (title · status/business line ·
- * description, "Edit" + "More" on the right) + tab strip + the two Share cards.
- * Wrapper (`mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4`) and the block
- * spacing match SurveyDetailClient so the swap has no layout shift
- * (CLAUDE.md §40.10).
- */
+/** Survey detail: header, tabs, the numbers and two question cards, in the wrapper of SurveyDetailClient (CLAUDE.md §40.10). */
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
-      <div className="mb-3 flex h-11 items-center sm:h-9">
-        <SkBox className="h-3 w-24" />
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4" aria-busy="true">
+      <div className="mb-4 lg:mb-6">
+        <span className="bz-skeleton block h-4 w-24" />
+        <span className="bz-skeleton mt-3 block h-8 w-56 max-w-full" />
+        <span className="bz-skeleton mt-2.5 block h-4 w-64 max-w-full" />
       </div>
-
-      <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
-        <div className="min-w-0 flex-1 space-y-3">
-          <SkBox className="h-8 w-64 max-w-full" />
-          <div className="flex items-center gap-2">
-            <SkBox className="h-5 w-16 rounded-full" />
-            <SkBox className="h-4 w-28" />
-          </div>
-          <SkBox className="h-4 w-72 max-w-full" />
+      <span className="bz-skeleton block h-[50px] w-[190px] !rounded-full lg:h-[42px]" />
+      <div className="mt-3 space-y-3">
+        <div className="bz-card grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:p-6 md:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="block space-y-2">
+              <span className="bz-skeleton block h-3.5 w-20" />
+              <span className="bz-skeleton block h-7 w-12" />
+            </span>
+          ))}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <SkBox className="h-11 w-28 sm:h-9" />
-          <SkBox className="h-11 w-11 sm:h-9 sm:w-24" />
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <SkBox className="h-[50px] w-[180px] rounded-[10px] sm:h-9" />
-      </div>
-
-      <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        {[0, 1].map((i) => (
-          <div key={i} className="bz-card space-y-3 p-5 sm:p-6">
-            <SkBox className="h-5 w-40" />
-            <SkBox className="h-11 w-full sm:h-9" />
-            <div className="flex gap-2">
-              <SkBox className="h-11 w-28 sm:h-9" />
-              <SkBox className="h-11 w-40 sm:h-9" />
+        <div className="grid gap-3 lg:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="bz-card space-y-3 p-5 sm:p-6">
+              <span className="bz-skeleton block h-5 w-3/4" />
+              <span className="bz-skeleton block h-3.5 w-20" />
+              {[0, 1, 2, 3].map((n) => (
+                <span key={n} className="bz-skeleton block h-3 w-full" />
+              ))}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

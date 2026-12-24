@@ -1,19 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BedDouble, ChevronDown, ChevronRight, Coffee, Croissant, ListPlus,
-  Loader2, PartyPopper, PencilLine, Pizza, Plus, Trash2, Truck, UtensilsCrossed, Wine,
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { AlertBanner, ProgressBar, useConfirmDialog } from '@/components/ui';
 import {
   WIZARD_BACK_CLASS,
   WIZARD_NEXT_CLASS,
-  WizardCheck,
+  WizardDraftNote,
   WizardFooter,
   WizardSteps,
-  wizardChoiceClass,
-  wizardChoiceIconClass,
 } from '@/components/ui/WizardSteps';
 import { formatPrice } from '@/lib/format';
 import { MENU_BULK_MAX_ITEMS } from '@/lib/menu-bulk-parse';
@@ -34,72 +29,40 @@ import type { SetupDraftState, SetupEntry } from './useSetupDraft';
 
 type Step = 0 | 1 | 2;
 
-// ── Preset cards (ported from the old wizard) ──
+/** Category names written out on a template row; the rest is a count. */
+const ROW_NAMES = 3;
 
-function PresetGlyph({ id, selected }: { id: StarterPreset['id']; selected: boolean }) {
-  const Icon =
-    id === 'restaurant' ? UtensilsCrossed
-    : id === 'cafe' ? Coffee
-    : id === 'fastfood' ? Pizza
-    : id === 'bakery' ? Croissant
-    : id === 'hotel' ? BedDouble
-    : id === 'foodtruck' ? Truck
-    : id === 'catering' ? PartyPopper
-    : Wine;
-  return (
-    <span className={wizardChoiceIconClass(selected)} aria-hidden="true">
-      <Icon size={17} strokeWidth={1.8} />
-    </span>
-  );
-}
+const ROW_CLASS =
+  'pn-list-row w-[calc(100%+24px)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-60';
 
-/** Category names written out on a template card; the rest is a count. */
-const CARD_NAMES = 3;
-
-function PresetCard({
-  preset, isTr, selected, disabled, onPick,
+function ChoiceRow({
+  title, body, selected, disabled, onPick,
 }: {
-  preset: StarterPreset;
-  isTr: boolean;
+  title: string;
+  body: string;
   selected: boolean;
   disabled: boolean;
   onPick: () => void;
 }) {
-  const localized = preset[isTr ? 'tr' : 'en'];
-  const names = localized.categories.slice(0, CARD_NAMES).join(', ');
-  const extra = localized.categories.length - CARD_NAMES;
-  const summary =
-    extra > 0 ? (isTr ? `${names} ve ${extra} kategori daha` : `${names} and ${extra} more`) : names;
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      disabled={disabled}
-      aria-pressed={selected}
-      className={`${wizardChoiceClass(selected, 'card', 'stack')} h-full active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60`}
-    >
-      <span className="flex w-full items-center justify-between gap-3">
-        <span className="inline-flex min-w-0 items-center gap-3">
-          <PresetGlyph id={preset.id} selected={selected} />
-          <span className="min-w-0">
-            <span className="block truncate text-[14px] font-medium text-pn-ink">{localized.label}</span>
-            <span className="block text-[13px] leading-[1.4] text-pn-muted">{localized.hint}</span>
-          </span>
+    <li>
+      <button type="button" onClick={onPick} disabled={disabled} aria-pressed={selected} className={ROW_CLASS}>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium text-pn-ink">{title}</span>
+          <span className="mt-0.5 block text-[14px] leading-snug text-pn-muted">{body}</span>
         </span>
-        {selected ? (
-          <WizardCheck selected />
-        ) : (
-          <span
-            className="hidden h-9 shrink-0 items-center rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas @min-[400px]:inline-flex"
-            aria-hidden="true"
-          >
-            {isTr ? 'Kullan' : 'Use'}
-          </span>
-        )}
-      </span>
-      <span className="block text-[13px] leading-[1.45] text-pn-muted">{summary}</span>
-    </button>
+        {selected && <Check size={18} strokeWidth={2} className="shrink-0 text-pn-ink" aria-hidden="true" />}
+      </button>
+    </li>
   );
+}
+
+function presetSummary(preset: StarterPreset, isTr: boolean): string {
+  const { categories } = preset[isTr ? 'tr' : 'en'];
+  const names = categories.slice(0, ROW_NAMES).join(', ');
+  const extra = categories.length - ROW_NAMES;
+  if (extra <= 0) return names;
+  return isTr ? `${names} ve ${extra} kategori daha` : `${names} and ${extra} more`;
 }
 
 /**
@@ -112,7 +75,7 @@ function PresetCard({
  * right-column preview.
  */
 export function SetupWizard({
-  entry, initial, photoResult = null, sector, isTr, restored, onStartOver, onExit, onChange, onCreate,
+  entry, initial, photoResult = null, sector, isTr, restored, goToRef, onStartOver, onExit, onChange, onCreate,
 }: {
   entry: SetupEntry;
   initial: SetupDraftState | null;
@@ -123,7 +86,9 @@ export function SetupWizard({
   /** The state came back from this tab's session: say so, offer "Baştan başla". */
   restored: boolean;
   onStartOver: () => void;
-  /** "Geri" on the first step: back to the three ways in. */
+  /** The phone's back gesture (kept by the studio, with the first screen as its step 0) moves the steps through this. */
+  goToRef: MutableRefObject<((step: number) => void) | null>;
+  /** "Geri" on the first step: back to the four ways in (what was typed is kept for the way back). */
   onExit: () => void;
   /** Every change: the session draft and the plan the preview shows. */
   onChange: (state: SetupDraftState, plan: SetupPlanCategory[]) => void;
@@ -157,6 +122,8 @@ export function SetupWizard({
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** "İleri" was pressed on the first step with nothing chosen or pasted. */
+  const [missing, setMissing] = useState(false);
   const [confirmEl, askConfirm] = useConfirmDialog();
 
   const topRef = useRef<HTMLElement | null>(null);
@@ -177,7 +144,6 @@ export function SetupWizard({
 
   const validation = useMemo(() => validateSetupCategories(categories, isTr), [categories, isTr]);
   const plan = useMemo(() => buildSetupPlan(categories), [categories]);
-  const totals = planTotals(plan);
   const locked = creating !== null;
   const money = (cents: number) => formatPrice(cents, 'TRY', isTr ? 'tr-TR' : 'en-US');
 
@@ -233,10 +199,13 @@ export function SetupWizard({
     if (locked) return;
     if (next <= step) return show(next);
     if (step === 0) {
-      if (entry === 'paste') {
-        if (pasteCategories.length === 0) return;
-        if (next === 1) return fromPaste();
-      } else if (choice === null) return;
+      if (entry === 'paste' ? pasteCategories.length === 0 : choice === null) {
+        setMissing(true);
+        if (entry === 'paste') document.getElementById('menu-setup-paste')?.focus();
+        return;
+      }
+      setMissing(false);
+      if (entry === 'paste' && next === 1) return fromPaste();
     }
     if (next === 2 || step === 1) {
       if (!validation.ok) {
@@ -251,7 +220,15 @@ export function SetupWizard({
     show(next);
   };
 
+  useEffect(() => {
+    goToRef.current = (to) => goTo(Math.min(2, Math.max(0, to)) as Step);
+    return () => {
+      goToRef.current = null;
+    };
+  });
+
   const pick = (next: string) => {
+    setMissing(false);
     const apply = () => {
       const preset = ordered.find((p) => p.id === next);
       const rows = preset ? categoriesFromPreset(preset, isTr) : [emptySetupCategory()];
@@ -321,38 +298,32 @@ export function SetupWizard({
     </div>
   );
 
-  const presetGrid = (list: StarterPreset[]) => (
-    <div className="grid gap-2 @min-[560px]:grid-cols-2">
-      {list.map((p) => (
-        <PresetCard key={p.id} preset={p} isTr={isTr} selected={choice === p.id} disabled={locked} onPick={() => pick(p.id)} />
-      ))}
-    </div>
+  const presetRow = (p: StarterPreset) => (
+    <ChoiceRow
+      key={p.id}
+      title={p[isTr ? 'tr' : 'en'].label}
+      body={presetSummary(p, isTr)}
+      selected={choice === p.id}
+      disabled={locked}
+      onPick={() => pick(p.id)}
+    />
   );
+  const showOthers = showMore || otherPicked;
 
   const steps = [
     entry === 'template' ? { label: s.stepType, short: s.stepTypeShort } : { label: s.stepPaste },
     { label: s.stepCategories },
     { label: s.stepItems, short: s.stepItemsShort },
   ];
-  const canNext = step === 0 ? (entry === 'paste' ? pasteCategories.length > 0 : choice !== null) : true;
 
   return (
     <section
       ref={topRef}
       aria-label={s.title}
-      className="bz-card @container scroll-mt-[124px] p-5 sm:p-7 lg:scroll-mt-[72px]"
+      className="bz-card scroll-mt-[84px] p-5 sm:p-6 lg:scroll-mt-4"
     >
       <div className="space-y-5">
-        {restored && (
-          <AlertBanner kind="info">
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>{s.draftRestored}</span>
-              <button type="button" onClick={onStartOver} className="font-medium underline underline-offset-2">
-                {s.startOver}
-              </button>
-            </span>
-          </AlertBanner>
-        )}
+        {restored && <WizardDraftNote locale={isTr ? 'tr' : 'en'} onRestart={onStartOver} />}
 
         <WizardSteps
           steps={steps}
@@ -372,39 +343,22 @@ export function SetupWizard({
           {entry === 'template' ? (
             <>
               {heading(0, s.s0Title, s.s0Body)}
-              {presetGrid(featured)}
-              {(showMore || otherPicked) && presetGrid(others)}
+              <ul role="list" className="pn-list">
+                {featured.map(presetRow)}
+                {showOthers && others.map(presetRow)}
+                <ChoiceRow
+                  title={s.custom}
+                  body={s.customHint}
+                  selected={choice === 'custom'}
+                  disabled={locked}
+                  onPick={() => pick('custom')}
+                />
+              </ul>
               {others.length > 0 && !otherPicked && (
-                <button
-                  type="button"
-                  onClick={() => setShowMore((v) => !v)}
-                  aria-expanded={showMore}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pn-canvas px-4 text-[13px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
-                >
-                  <ChevronDown size={14} strokeWidth={2} className={showMore ? 'rotate-180' : ''} aria-hidden="true" />
+                <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="bz-btn">
                   {showMore ? s.lessTemplates : `${s.moreTemplates} (${others.length})`}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => pick('custom')}
-                disabled={locked}
-                aria-pressed={choice === 'custom'}
-                className={`${wizardChoiceClass(choice === 'custom')} active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 disabled:opacity-60`}
-              >
-                <span className={wizardChoiceIconClass(choice === 'custom')} aria-hidden="true">
-                  <PencilLine size={17} strokeWidth={1.8} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-medium text-pn-ink">{s.custom}</span>
-                  <span className="block text-[13px] text-pn-muted">{s.customHint}</span>
-                </span>
-                {choice === 'custom' ? (
-                  <WizardCheck selected />
-                ) : (
-                  <ChevronRight size={16} strokeWidth={1.8} className="shrink-0 text-pn-muted" aria-hidden="true" />
-                )}
-              </button>
             </>
           ) : (
             <>
@@ -418,7 +372,7 @@ export function SetupWizard({
                   }}
                   disabled={locked || photo.state.phase === 'reading'}
                 />
-                <span className="text-[13px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
+                <span className="min-w-0 flex-1 basis-[220px] text-[13px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
               </div>
               <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
               {photoNote && photo.state.phase !== 'reading' && (
@@ -436,57 +390,35 @@ export function SetupWizard({
                 disabled={locked}
                 onChange={(e) => setPasteText(e.target.value)}
               />
-              <p role="status" className="text-[13px] text-pn-muted">
+              <p role="status" className="text-[14px] text-pn-muted">
                 {pasteText.trim() ? f.pasteFound(pasteTotals.categories, pasteTotals.items) : ''}
               </p>
+
             </>
           )}
         </div>
 
         {/* ── 2 · Categories ── */}
         <div hidden={step !== 1} className="space-y-3">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            {heading(1, s.s1Title, s.s1Body)}
-            <span className="text-[13px] tabular-nums text-pn-muted">{copy.fmt.categoryCount(totals.categories)}</span>
-          </div>
+          {heading(1, s.s1Title, s.s1Body)}
           {attempted && (validation.noCategories || validation.tooMany) && (
-            <p role="alert" className="text-[13px] font-medium text-pn-negative">
+            <p role="alert" className="text-[14px] text-pn-negative">
               {validation.noCategories ? s.noCategories : s.tooMany}
             </p>
           )}
-          <ol className="space-y-2">
+          <ol className="pn-list">
             {categories.map((c, i) => {
               const err = attempted ? validation.errors[c.key] : undefined;
               const errId = `setup-cat-err-${c.key}`;
               return (
-                <li key={c.key} className="rounded-[16px] bg-pn-canvas p-2 sm:p-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex shrink-0 items-center">
-                      <button
-                        type="button"
-                        onClick={() => setCategories((prev) => moveSetupCategory(prev, i, -1))}
-                        disabled={locked || i === 0}
-                        aria-label={`${s.moveUp}: ${c.name || f.categoryLabel(i + 1)}`}
-                        className="bz-btn-icon h-11 w-9 disabled:opacity-30 pointer-fine:h-9"
-                      >
-                        <ArrowUp size={14} strokeWidth={2} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCategories((prev) => moveSetupCategory(prev, i, 1))}
-                        disabled={locked || i === categories.length - 1}
-                        aria-label={`${s.moveDown}: ${c.name || f.categoryLabel(i + 1)}`}
-                        className="bz-btn-icon h-11 w-9 disabled:opacity-30 pointer-fine:h-9"
-                      >
-                        <ArrowDown size={14} strokeWidth={2} />
-                      </button>
-                    </div>
+                <li key={c.key} className="py-2">
+                  <div className="flex items-center gap-1">
                     <input
                       ref={(el) => {
                         if (el) inputRefs.current.set(c.key, el);
                         else inputRefs.current.delete(c.key);
                       }}
-                      className={`bz-input min-w-0 flex-1 font-body text-[16px] sm:text-[14px] ${err ? 'border-pn-negative' : ''}`}
+                      className={`bz-input min-w-0 flex-1 max-sm:!px-3 font-body text-[16px] sm:text-[14px] ${err ? 'border-pn-negative' : ''}`}
                       value={c.name}
                       maxLength={SETUP_CATEGORY_NAME_MAX + 20}
                       placeholder={s.categoryPlaceholder}
@@ -506,18 +438,38 @@ export function SetupWizard({
                         }
                       }}
                     />
+                    <div className="ml-1 flex shrink-0 items-center">
+                      <button
+                        type="button"
+                        onClick={() => setCategories((prev) => moveSetupCategory(prev, i, -1))}
+                        disabled={locked || i === 0}
+                        aria-label={`${s.moveUp}: ${c.name || f.categoryLabel(i + 1)}`}
+                        className="pn-quiet-btn !w-9 disabled:opacity-30"
+                      >
+                        <ArrowUp size={17} strokeWidth={1.9} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCategories((prev) => moveSetupCategory(prev, i, 1))}
+                        disabled={locked || i === categories.length - 1}
+                        aria-label={`${s.moveDown}: ${c.name || f.categoryLabel(i + 1)}`}
+                        className="pn-quiet-btn !w-9 disabled:opacity-30"
+                      >
+                        <ArrowDown size={17} strokeWidth={1.9} aria-hidden="true" />
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => removeCategory(c.key)}
                       disabled={locked}
                       aria-label={`${s.remove}: ${c.name || f.categoryLabel(i + 1)}`}
-                      className="bz-btn-icon h-11 w-9 text-pn-muted hover:text-pn-negative disabled:opacity-30 pointer-fine:h-9"
+                      className="pn-quiet-btn !w-9 hover:!text-pn-negative disabled:opacity-30"
                     >
-                      <Trash2 size={14} strokeWidth={2} />
+                      <Trash2 size={17} strokeWidth={1.8} aria-hidden="true" />
                     </button>
                   </div>
                   {err && (
-                    <p id={errId} className="mt-1.5 pl-[78px] text-[12px] font-medium text-pn-negative">
+                    <p id={errId} className="mt-1.5 pl-4 text-[13px] text-pn-negative">
                       {s.categoryErrors[err]}
                     </p>
                   )}
@@ -529,9 +481,9 @@ export function SetupWizard({
             type="button"
             onClick={() => addCategory()}
             disabled={locked || categories.length >= SETUP_MAX_CATEGORIES + 5}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-dashed border-pn-line-strong px-5 text-[14px] font-medium text-pn-ink transition-colors hover:border-pn-accent hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 sm:w-auto"
+            className="bz-btn"
           >
-            <Plus size={15} strokeWidth={2} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {s.addCategory}
           </button>
         </div>
@@ -539,7 +491,7 @@ export function SetupWizard({
         {/* ── 3 · Items (optional) ── */}
         <div hidden={step !== 2} className="space-y-3">
           {heading(2, s.s2Title, s.s2Body)}
-          <ul className="space-y-2">
+          <ul className="pn-list">
             {categories
               .filter((c) => c.name.trim())
               .map((c) => {
@@ -547,23 +499,23 @@ export function SetupWizard({
                 const open = openKey === c.key;
                 const panelId = `setup-items-${c.key}`;
                 return (
-                  <li key={c.key} className="overflow-hidden rounded-[16px] bg-pn-canvas">
+                  <li key={c.key}>
                     <button
                       type="button"
                       onClick={() => setOpenKey(open ? null : c.key)}
                       aria-expanded={open}
                       aria-controls={panelId}
-                      className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-accent"
+                      className="flex min-h-[60px] w-full items-center justify-between gap-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-body text-[14px] font-medium text-pn-ink">{c.name.trim()}</span>
-                        <span className={`block text-[12px] ${preview.items.length > 0 ? 'text-pn-positive' : 'text-pn-muted'}`}>
+                        <span className="block truncate font-body text-[15px] font-medium text-pn-ink">{c.name.trim()}</span>
+                        <span className="block text-[13px] text-pn-muted">
                           {preview.items.length > 0 ? f.willAdd(Math.min(preview.items.length, MENU_BULK_MAX_ITEMS)) : s.noItemsYet}
                         </span>
                       </span>
                       <ChevronDown size={16} strokeWidth={2} className={`shrink-0 text-pn-muted ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </button>
-                    <div id={panelId} hidden={!open} className="space-y-2.5 border-t border-pn-line px-4 py-3">
+                    <div id={panelId} hidden={!open} className="space-y-2.5 pb-4">
                       <label className="sr-only" htmlFor={`${panelId}-text`}>
                         {f.itemsFor(c.name.trim())}
                       </label>
@@ -576,20 +528,20 @@ export function SetupWizard({
                         onChange={(e) => updateCategory(c.key, { itemsText: e.target.value })}
                       />
                       {preview.items.length > 0 && (
-                        <ul className="flex flex-wrap gap-1.5" aria-label={f.willAdd(Math.min(preview.items.length, MENU_BULK_MAX_ITEMS))}>
+                        <ul className="pn-list text-[14px]" aria-label={f.willAdd(Math.min(preview.items.length, MENU_BULK_MAX_ITEMS))}>
                           {preview.items.slice(0, MENU_BULK_MAX_ITEMS).map((it, idx) => (
                             <li
                               key={`${it.name}-${idx}`}
-                              className="inline-flex h-7 items-center gap-1 rounded-full bg-pn-accent-soft px-2.5 text-[12px] font-medium text-pn-ink"
+                              className="flex items-baseline justify-between gap-3 py-1.5 text-pn-ink"
                             >
-                              {it.name}
-                              <span className="text-pn-muted">{money(it.priceCents)}</span>
+                              <span className="min-w-0 break-words">{it.name}</span>
+                              <span className="shrink-0 tabular-nums text-pn-muted">{money(it.priceCents)}</span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      {preview.unreadable > 0 && <p className="text-[12px] text-pn-warn">{f.unreadable(preview.unreadable)}</p>}
-                      {preview.overLimit && <p className="text-[12px] text-pn-warn">{s.overLimit}</p>}
+                      {preview.unreadable > 0 && <p className="text-[13px] text-pn-warn">{f.unreadable(preview.unreadable)}</p>}
+                      {preview.overLimit && <p className="text-[13px] text-pn-warn">{s.overLimit}</p>}
                     </div>
                   </li>
                 );
@@ -609,6 +561,10 @@ export function SetupWizard({
                 color="#111110"
                 height={4}
               />
+            ) : missing && step === 0 && (entry === 'paste' ? pasteCategories.length === 0 : choice === null) ? (
+              <p role="alert" className="px-2 text-[14px] text-pn-negative">
+                {entry === 'paste' ? s.pasteFirst : s.pickType}
+              </p>
             ) : undefined
           }
         >
@@ -618,29 +574,26 @@ export function SetupWizard({
             disabled={locked}
             className={`${WIZARD_BACK_CLASS} sm:mr-auto`}
           >
-            <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
             {s.back}
           </button>
-          {step === 0 && entry === 'template' && choice === null ? null : step < 2 ? (
+          {step < 2 ? (
             <button
               type="button"
               onClick={() => goTo((step + 1) as Step)}
-              disabled={locked || !canNext}
+              disabled={locked}
               className={WIZARD_NEXT_CLASS}
             >
               {s.next}
-              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void create()}
-              disabled={locked || totals.categories === 0}
+              disabled={locked}
               aria-busy={creating !== null || undefined}
               className={`${WIZARD_NEXT_CLASS} leading-tight`}
             >
-              {creating ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <ListPlus size={15} strokeWidth={2} aria-hidden="true" />}
-              {creating ? f.creating(creating.done, creating.total) : f.create(totals.categories, totals.items)}
+              {creating ? f.creating(creating.done, creating.total) : s.create}
             </button>
           )}
         </WizardFooter>

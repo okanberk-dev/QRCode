@@ -11,8 +11,8 @@ import { isSoundOn, playSound, setSoundOn, soundSupported, unlockAudio, unlockOn
 const VARIANTS = {
   /** On the black bar of the staff mode. */
   dark: 'h-10 w-10 rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:ring-white',
-  /** On a panel card: grey circle, no border (Pano icon button). */
-  panel: 'h-10 w-10 rounded-full bg-pn-canvas text-[#525252] hover:bg-pn-line focus-visible:ring-[#111110]',
+  /** On a panel card: the bare 44px icon button of a card head. */
+  panel: '-mr-3 h-11 w-11 rounded-full text-pn-muted hover:text-pn-ink focus-visible:ring-pn-ink',
 } as const;
 
 export default function SoundToggle({
@@ -51,7 +51,7 @@ export default function SoundToggle({
       title={on ? (tr ? 'Ses açık' : 'Sound on') : tr ? 'Ses kapalı' : 'Sound off'}
       className={`bzl-tap inline-flex shrink-0 items-center justify-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 ${VARIANTS[variant]}`}
     >
-      {on ? <Volume2 size={variant === 'panel' ? 15 : 16} aria-hidden="true" /> : <VolumeX size={variant === 'panel' ? 15 : 16} aria-hidden="true" />}
+      {on ? <Volume2 size={variant === 'panel' ? 18 : 16} aria-hidden="true" /> : <VolumeX size={variant === 'panel' ? 18 : 16} aria-hidden="true" />}
     </button>
   );
 }

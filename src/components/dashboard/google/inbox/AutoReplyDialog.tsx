@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
-import { APSwitch, AlertBanner, Modal, RadioCard } from '@/components/ui';
+import { APSwitch, Modal } from '@/components/ui';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import { formatFullDateTimeInTimeZone, resolveDisplayTimeZone } from '@/lib/timezone';
 import type { AutoReplyScope } from '@/lib/google-auto-reply-rules';
@@ -30,7 +29,7 @@ function errorMessage(code: unknown, isTr: boolean): string {
     case 'GOOGLE_LOCATION_NOT_SELECTED':
       return isTr ? 'Önce Google bağlantısını ve konumu tamamlayın.' : 'Connect Google and pick the location first.';
     default:
-      return isTr ? 'Ayar kaydedilemedi. Tekrar deneyin.' : 'The setting could not be saved. Try again.';
+      return isTr ? 'Ayar kaydedilemedi. Yeniden deneyin.' : 'The setting could not be saved. Try again.';
   }
 }
 
@@ -109,7 +108,7 @@ export function AutoReplyDialog({
       onSaved(data.autoReply);
       onClose();
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'Connection error. Try again.');
     } finally {
       setSaving(false);
     }
@@ -130,14 +129,14 @@ export function AutoReplyDialog({
           : { title: 'Discard changes?', body: 'Your changes will not be saved.', confirm: 'Discard', cancel: 'Keep editing' }
       }
       footer={
-        <div className="space-y-3">
+        <div className="w-full space-y-3">
           {needsConsent && (
-            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-pn-muted">
+            <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-[13px] leading-[1.5] text-pn-muted">
               <input
                 type="checkbox"
                 checked={confirmed}
                 onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
+                className="mt-px h-[18px] w-[18px] shrink-0 accent-pn-accent"
               />
               <span>
                 {isTr
@@ -155,18 +154,21 @@ export function AutoReplyDialog({
               </span>
             </label>
           )}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} className="bz-btn min-h-11 sm:min-h-10">
-              {isTr ? 'Vazgeç' : 'Cancel'}
-            </button>
+          {/* What is missing (the consent) is said on press, next to it. */}
+          {error && (
+            <p role="alert" className="text-[14px] text-pn-negative">
+              {error}
+            </p>
+          )}
+          <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => void save()}
-              disabled={!state || saving || !canWrite || !dirty || (needsConsent && !confirmed) || (enabled && locked)}
-              className="bz-btn-primary min-h-11 disabled:opacity-60 sm:min-h-9"
+              onClick={() => (dirty ? void save() : onClose())}
+              disabled={!state || saving || !canWrite || (enabled && locked)}
+              aria-busy={saving || undefined}
+              className="bz-btn-primary max-sm:w-full"
             >
-              {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-              {isTr ? 'Kaydet' : 'Save'}
+              {dirty ? (isTr ? 'Ayarı kaydet' : 'Save the setting') : isTr ? 'Tamam' : 'Done'}
             </button>
           </div>
         </div>
@@ -174,21 +176,19 @@ export function AutoReplyDialog({
     >
       {!state ? (
         loadFailed ? (
-          <AlertBanner kind="warn">{isTr ? 'Ayar yüklenemedi. Pencereyi kapatıp tekrar açın.' : 'The setting could not be loaded. Close and reopen this window.'}</AlertBanner>
+          <p role="alert" className="text-[14px] text-pn-ink">
+            {isTr ? 'Ayar okunamadı. Pencereyi kapatıp yeniden açın.' : 'The setting could not be read. Close and reopen this window.'}
+          </p>
         ) : (
-          <div className="flex items-center gap-2 py-6 text-[13px] text-pn-muted">
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'Yükleniyor' : 'Loading'}
-          </div>
+          <p className="py-6 text-[14px] text-pn-muted">{isTr ? 'Yükleniyor' : 'Loading'}</p>
         )
       ) : (
         <div className="space-y-4">
-          <p className="text-[13px] leading-[1.6] text-pn-muted">
+          <p className="text-[14px] leading-[1.55] text-pn-muted">
             {isTr
-              ? 'Açtığınız andan sonra gelen Google yorumlarına AI yanıt yazar ve Google’a gönderir. Daha önce gelen yorumlar elle kalır. Yanıtlar Yanıt ayarlarındaki ton, uzunluk, hitap ve imzayla, yorumun dilinde yazılır.'
-              : 'Google reviews that arrive after you turn this on get an AI reply that is published on Google. Earlier reviews stay manual. Replies follow your reply settings (tone, length, address, signature) and the review’s language.'}
+              ? 'Yeni gelen Google yorumlarına AI, yanıt ayarlarınızla ve yorumun dilinde yanıt yazıp gönderir.'
+              : 'New Google reviews get an AI reply, written with your reply settings and in the review’s language, and published.'}
           </p>
-          {error && <AlertBanner kind="warn">{error}</AlertBanner>}
           {locked && <PlanLockedNotice module="pulseAi" locale={locale} variant="inline" />}
 
           <APSwitch
@@ -206,45 +206,57 @@ export function AutoReplyDialog({
                   ? `${since} tarihinden beri açık. ${state.sent} yanıt gönderildi.`
                   : `On since ${since}. ${state.sent} replies sent.`
                 : isTr
-                  ? 'Kapalı. Açtığınızda yalnız bundan sonra gelen yorumlar yanıtlanır.'
-                  : 'Off. When turned on, only reviews that arrive afterwards are answered.'
+                  ? 'Yalnız açtığınız andan sonra gelen yorumlar yanıtlanır.'
+                  : 'Only reviews that arrive after you turn it on are answered.'
             }
           />
 
           {enabled && (
-            <div className="space-y-2" role="radiogroup" aria-label={isTr ? 'Hangi yorumlar' : 'Which reviews'}>
-              <RadioCard
-                active={scope === 'positive'}
-                onClick={() => {
-                  setScope('positive');
-                  setConfirmed(false);
-                }}
-                disabled={!canWrite}
-                title={isTr ? 'Yalnız 4–5 yıldız' : '4–5 stars only'}
-                body={
-                  isTr
-                    ? '1–3 yıldızlı yorumlar için AI taslağı hemen hazırlanır; siz kontrol edip tek dokunuşla gönderirsiniz.'
-                    : 'For 1–3 star reviews an AI draft is ready right away; you check it and send it with one tap.'
-                }
-              />
-              <RadioCard
-                active={scope === 'all'}
-                onClick={() => {
-                  setScope('all');
-                  setConfirmed(false);
-                }}
-                disabled={!canWrite}
-                title={isTr ? 'Tüm puanlar' : 'All ratings'}
-                body={
-                  isTr
-                    ? '1–3 yıldızlı şikâyetlere de onay beklemeden yanıt gider: önce özür, ardından somut bir adım. Yanıtı sonradan düzenleyebilir ya da silebilirsiniz.'
-                    : 'Complaints (1–3 stars) are answered too, without waiting: an apology first, then a concrete step. You can edit or delete the reply later.'
-                }
-              />
-            </div>
+            <fieldset className="space-y-2">
+              <legend className="sr-only">{isTr ? 'Hangi yorumlar' : 'Which reviews'}</legend>
+              {(
+                [
+                  {
+                    id: 'positive',
+                    title: isTr ? 'Yalnız 4–5 yıldız' : '4–5 stars only',
+                    body: isTr
+                      ? '1–3 yıldızlı yorumlar için AI taslağı hazırlanır; siz kontrol edip gönderirsiniz.'
+                      : 'For 1–3 star reviews an AI draft is prepared; you check it and send it.',
+                  },
+                  {
+                    id: 'all',
+                    title: isTr ? 'Tüm puanlar' : 'All ratings',
+                    body: isTr
+                      ? '1–3 yıldızlı şikâyetlere de onay beklemeden yanıt gider. Sonradan düzenleyebilir ya da silebilirsiniz.'
+                      : 'Complaints (1–3 stars) are answered too, without waiting. You can edit or delete the reply later.',
+                  },
+                ] as const
+              ).map((option) => (
+                <label
+                  key={option.id}
+                  className="flex cursor-pointer items-start gap-3 rounded-[18px] border border-pn-line-strong p-3.5 transition-colors hover:border-pn-ink has-[input:checked]:border-pn-ink has-[input:checked]:bg-pn-accent-soft has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-pn-accent"
+                >
+                  <input
+                    type="radio"
+                    name="auto-reply-scope"
+                    checked={scope === option.id}
+                    onChange={() => {
+                      setScope(option.id);
+                      setConfirmed(false);
+                    }}
+                    disabled={!canWrite}
+                    className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-pn-ink"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-medium text-pn-ink">{option.title}</span>
+                    <span className="mt-0.5 block text-[14px] leading-[1.45] text-pn-muted">{option.body}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
           )}
 
-          <ul className="space-y-1.5 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
+          <ul className="space-y-1.5 border-t border-pn-line pt-4 text-[13px] leading-[1.55] text-pn-muted">
             <li>
               {isTr
                 ? 'Yeni yorumlar yaklaşık 15 dakikada bir kontrol edilir.'
@@ -263,7 +275,7 @@ export function AutoReplyDialog({
           </ul>
 
           {state.waiting > 0 && (
-            <p className="text-[13px] text-pn-ink">
+            <p className="text-[14px] text-pn-ink">
               {isTr
                 ? `${state.waiting} yorumun taslağı onayınızı bekliyor (Yanıtsız sekmesinde).`
                 : `${state.waiting} review drafts wait for your approval (Unreplied tab).`}

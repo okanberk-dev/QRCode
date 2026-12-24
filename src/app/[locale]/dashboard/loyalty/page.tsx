@@ -23,6 +23,7 @@ import {
   toProgramDto,
 } from '@/lib/loyalty-server';
 import LoyaltyClient, { type LoyaltyPageData } from './_components/LoyaltyClient';
+import { readLoyaltyTab } from './_components/loyalty-tabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ restaurantId?: string; restaurant?: string }>;
+  searchParams: Promise<{ restaurantId?: string; restaurant?: string; tab?: string }>;
 }
 
 export default async function LoyaltyPage({ params, searchParams }: PageProps) {
@@ -92,6 +93,7 @@ export default async function LoyaltyPage({ params, searchParams }: PageProps) {
       restaurants={restaurants}
       initialActiveRestaurantId={activeId}
       initial={initial}
+      initialTab={readLoyaltyTab(sp.tab)}
     />
   );
 }

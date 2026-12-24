@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Book, ExternalLink, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui";
 import type { Locale } from "@/lib/translations";
 import { LEGAL_DOCUMENT_KEYS, LEGAL_DOCUMENT_LABELS } from "@/lib/legal/keys";
 import { resolveDisplayTimeZone } from "@/lib/timezone";
@@ -16,10 +14,7 @@ interface BusinessLegalSettingsProps {
 interface DocCard {
   key: string;
   label: string;
-  description: string;
   href: string;
-  active: boolean;
-  version: number;
   effectiveAt: string | null;
 }
 
@@ -38,10 +33,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
     LEGAL_DOCUMENT_KEYS.map((key) => ({
       key,
       label: LEGAL_DOCUMENT_LABELS[key][locale],
-      description: "",
       href: linkForKey(key, locale),
-      active: false,
-      version: 0,
       effectiveAt: null,
     })),
   );
@@ -61,9 +53,6 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
             return match
               ? {
                   ...d,
-                  description: match.description ?? "",
-                  active: match.isActive,
-                  version: match.version,
                   effectiveAt: match.effectiveAt,
                 }
               : d;
@@ -81,115 +70,144 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
   }, [locale]);
 
   return (
-    <div className="space-y-5">
-      <SettingsCard
-        icon={<ShieldCheck size={18} />}
-        title={isTr ? "Yasal metinler" : "Legal documents"}
-        description={
-          isTr
-            ? "Aşağıdaki sözleşme ve onay metinleri Buaze tarafından merkezi yönetilir; tüm işletmelerinizde aynı sürüm geçerlidir. Okumak için karta tıklayın (yeni sekmede açılır)."
-            : "These documents are managed centrally by Buaze; the same version applies to all your businesses. Click a card to read it (opens in a new tab)."
-        }
-      >
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-busy={loading || undefined}>
-          {docs.map((d) => (
-            <a
-              key={d.key}
-              href={d.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-center justify-between gap-3 rounded-[10px] border border-pn-line bg-white px-3.5 py-3 transition-colors hover:border-pn-ink"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <div className="truncate text-[13px] font-medium text-pn-ink">
-                    {d.label}
-                  </div>
-                  {d.version > 0 && (
-                    <span className="text-[12px] text-pn-muted">
-                      v{d.version}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-0.5 flex items-center gap-2 text-[12px] text-pn-muted">
-                  {loading ? (
-                    // Badge-sized placeholder until the document status loads.
-                    <span
-                      aria-hidden="true"
-                      className="inline-block h-[18px] w-14 rounded-full bg-pn-line"
-                    />
-                  ) : d.active ? (
-                    <Badge kind="ok">{isTr ? "Aktif" : "Active"}</Badge>
-                  ) : (
-                    <Badge kind="ghost">{isTr ? "Taslak" : "Draft"}</Badge>
-                  )}
-                  {d.effectiveAt && (
-                    <span className="hidden sm:inline">
-                      {new Date(d.effectiveAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", { timeZone: resolveDisplayTimeZone() })}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <ExternalLink
-                size={14}
-                className="shrink-0 text-pn-muted transition-colors group-hover:text-pn-ink"
-              />
-            </a>
-          ))}
-        </div>
-      </SettingsCard>
+    <>
+      <DataExportCard locale={locale} />
 
       <SettingsCard
-        icon={<Book size={18} />}
-        title={isTr ? "Müşteri akışı" : "Customer flow"}
-        description={
-          isTr
-            ? "Düşük puan formunu dolduran müşteriden KVKK aydınlatma metni ve açık rıza onayı alınır. Her onay, metnin sürüm numarasıyla birlikte kaydedilir."
-            : "Customers who fill in the low-rating form accept the KVKK privacy notice and explicit consent. Each consent is recorded together with the document version."
-        }
+        title={isTr ? "Müşterinizin onayı" : "Your customers’ consent"}
       >
-        <ul className="space-y-2 text-[13px] leading-[1.6] text-pn-muted">
-          <li className="flex gap-2">
-            <span className="text-pn-muted">·</span>
-            <span>
-              {isTr
-                ? "Müşteri, aydınlatma metnini ve açık rızayı onaylamadan formu gönderemez."
-                : "The form can't be sent until the customer accepts the privacy notice and explicit consent."}
-            </span>
+        <ul className="list-disc space-y-2 pl-5 text-[14px] leading-[1.5] text-pn-muted marker:text-pn-muted">
+          <li>
+            {isTr
+              ? "Düşük puan formunu dolduran müşteri, aydınlatma metnini ve açık rızayı onaylamadan gönderemez."
+              : "Customers who fill in the low rating form cannot send it without accepting the privacy notice and explicit consent."}
           </li>
-          <li className="flex gap-2">
-            <span className="text-pn-muted">·</span>
-            <span>
-              {isTr
-                ? "Bu formda kampanya izni istenmez. Bıraktığı e-postayı yalnız yanıt vermek için kullanın."
-                : "The form does not ask for marketing consent. Use the e-mail address only to reply."}
-            </span>
+          <li>
+            {isTr
+              ? "Bu formda kampanya izni istenmez. Bıraktığı e-postayı yalnız yanıt vermek için kullanın."
+              : "The form does not ask for marketing consent. Use the email address only to reply."}
           </li>
-          <li className="flex gap-2">
-            <span className="text-pn-muted">·</span>
-            <span>
-              {isTr
-                ? "Müşterilerin IP adresleri 90 gün sonra silinir (KVKK veri en aza indirme ilkesi)."
-                : "Customer IP addresses are deleted after 90 days (KVKK data minimisation)."}
-            </span>
+          <li>
+            {isTr
+              ? "Onay, metnin sürümüyle birlikte kaydedilir. IP adresleri 90 gün sonra silinir."
+              : "Each consent is saved with the version of the text. IP addresses are deleted after 90 days."}
           </li>
         </ul>
       </SettingsCard>
 
-      <p className="px-1 text-[12px] leading-[1.55] text-pn-muted">
-        {isTr
-          ? "Metinleri Buaze ekibi günceller. Düzeltme isteğiniz varsa "
-          : "The Buaze team maintains these documents. If something needs correcting, write to "}
-        <a
-          href={`mailto:${SUPPORT_EMAIL}`}
-          className="inline-flex items-center gap-1 text-pn-ink underline"
-        >
+      <SettingsCard
+        title={isTr ? "Metinler" : "Documents"}
+        description={
+          isTr
+            ? "Buaze günceller, bütün işletmelerinizde aynı sürüm geçerlidir."
+            : "Maintained by Buaze, the same version applies to all your businesses."
+        }
+      >
+        <ul className="pn-list -my-2" aria-busy={loading || undefined}>
+          {docs.map((d) => (
+            <li key={d.key}>
+              <a
+                href={d.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pn-list-row !min-h-[52px] justify-between !py-2 text-[15px]"
+              >
+                <span className="min-w-0">{d.label}</span>
+                {d.effectiveAt && (
+                  <span className="shrink-0 text-[13px] tabular-nums text-pn-muted">
+                    {new Date(d.effectiveAt).toLocaleDateString(isTr ? "tr-TR" : "en-US", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: resolveDisplayTimeZone(),
+                    })}
+                  </span>
+                )}
+                <span className="sr-only">{isTr ? "(yeni sekmede açılır)" : "(opens in a new tab)"}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </SettingsCard>
+
+      <p className="px-1 pt-1 text-[13px] leading-[1.5] text-pn-muted">
+        {isTr ? "Düzeltme isteğiniz varsa " : "If something needs correcting, write to "}
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="text-pn-ink underline underline-offset-4">
           {SUPPORT_EMAIL}
-          <ExternalLink size={11} strokeWidth={2} />
         </a>
-        {isTr ? " adresine yazabilirsiniz." : "."}
+        {isTr ? " adresine yazın." : "."}
       </p>
-    </div>
+    </>
+  );
+}
+
+/** KVKK data export: everything the account holds, as one file (once an hour). */
+function DataExportCard({ locale }: { locale: Locale }) {
+  const isTr = locale === "tr";
+  const [exporting, setExporting] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // A plain <form method="POST"> would navigate the tab to the API response:
+  // fine for the download, but the second click within an hour (rate limited)
+  // left the owner on a raw JSON error page.
+  const download = async () => {
+    if (exporting) return;
+    setExporting(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/account/export-data", { method: "POST" });
+      if (!res.ok) {
+        setNotice({
+          ok: false,
+          text:
+            res.status === 429
+              ? isTr
+                ? "Verilerinizi saatte bir kez indirebilirsiniz."
+                : "You can download your data once an hour."
+              : isTr
+                ? "İndirilemedi. Yeniden deneyin."
+                : "The download failed. Try again.",
+        });
+        return;
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "buaze-veri.json";
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+      setNotice({
+        ok: true,
+        text: isTr ? "İndirildi. Bilgi e-postası da gönderildi." : "Downloaded. We also sent you an email about it.",
+      });
+    } catch {
+      setNotice({ ok: false, text: isTr ? "Bağlantı kurulamadı. Yeniden deneyin." : "No connection. Try again." });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <SettingsCard
+      title={isTr ? "Verileriniz" : "Your data"}
+      description={
+        isTr
+          ? "İşletmeleriniz, yorumlar ve mesai kayıtları tek dosyada iner."
+          : "Your businesses, reviews and staff hours, in one file."
+      }
+    >
+      <button type="button" onClick={() => void download()} disabled={exporting} aria-busy={exporting || undefined} className="bz-btn">
+        {exporting ? (isTr ? "Hazırlanıyor" : "Preparing") : isTr ? "Verilerimi indir" : "Export my data"}
+      </button>
+      <p role="status" className={`text-[14px] leading-[1.5] ${notice ? "mt-3" : ""} ${notice?.ok ? "text-pn-positive" : "text-pn-negative"}`}>
+        {notice?.text ?? ""}
+      </p>
+    </SettingsCard>
   );
 }
 

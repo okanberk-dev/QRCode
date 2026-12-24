@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, ExternalLink, Loader2, MapPin, RefreshCw } from "lucide-react";
 import { AlertBanner } from "@/components/ui";
 import { GoogleConnectFlashBanner } from "@/components/dashboard/google/GoogleConnectFlashBanner";
 import { PlacesBusinessPicker } from "@/components/dashboard/google/PlacesBusinessPicker";
@@ -11,6 +10,9 @@ import { ownerGoogleMessage } from "@/lib/google-owner-copy";
 import { resolveRestaurantPlaceId } from "@/lib/google-places";
 import { PlatformCard } from "@/components/dashboard/platforms/PlatformCard";
 import { formatRelativeTime } from "@/lib/platform-link-status";
+
+const TEXT_ACTION =
+  "inline-flex min-h-[44px] items-center rounded-full px-2 text-[14px] text-pn-ink underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-pn-accent";
 
 interface RestaurantData {
   id: string;
@@ -345,7 +347,7 @@ export function GoogleBusinessIntegrationPanel({
         linked
           ? undefined
           : isTr
-            ? "Adıyla arayıp seçin; yorum yazma linki kendiliğinden bağlanır."
+            ? "Adıyla arayıp seçin; yorum sayfanız kendiliğinden bağlanır."
             : "Search by name and pick it; the review link is connected for you."
       }
     >
@@ -355,29 +357,19 @@ export function GoogleBusinessIntegrationPanel({
         <GoogleConnectFlashBanner locale={locale} />
 
         {linked && !searchOpen ? (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex min-w-0 items-start gap-2.5 text-[14px] leading-[1.55] text-pn-muted">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-pn-positive" aria-hidden="true" />
-              <span>
-                {isTr
-                  ? "Google kaydınız seçili. Yüksek puan veren müşteriye bu kaydın yorum yazma sayfası açılır."
-                  : "Your Google listing is selected. After a high rating its review page opens for the customer."}
-              </span>
+          <div>
+            <p className="max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">
+              {isTr
+                ? "Google kaydınız seçili. Yüksek puandan sonra bu kaydın yorum sayfası açılır."
+                : "Your Google listing is selected. Its review page opens after a high rating."}
             </p>
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+            <div className="-mx-2 mt-1 flex flex-wrap items-center">
               {profileHref && (
-                <Link
-                  href={profileHref}
-                  className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-                >
+                <Link href={profileHref} className={TEXT_ACTION}>
                   {isTr ? "Puanını gör" : "See its rating"}
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-              >
+              <button type="button" onClick={() => setSearchOpen(true)} className={TEXT_ACTION}>
                 {isTr ? "Başka kayıt seç" : "Pick another"}
               </button>
             </div>
@@ -407,18 +399,17 @@ export function GoogleBusinessIntegrationPanel({
         <div className="border-t border-pn-line pt-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h3 className="text-[16px] font-medium leading-6 text-pn-ink">
+              <h3 className="text-[15px] font-medium leading-6 text-pn-ink">
                 {isTr ? "Google yorumlarını yanıtlama" : "Replying to Google reviews"}
               </h3>
-              <p className="mt-1 max-w-[680px] text-[13px] leading-relaxed text-pn-muted">
+              <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">
                 {isTr
                   ? "Yorumları buradan okuyup yanıtlamak için işletmenin Google hesabıyla bağlanın. Hesap, Google İşletme Profili'nin sahibi ya da yöneticisi olmalı."
                   : "Connect the business's Google account to read and answer reviews here. It must be an owner or manager of the Google Business Profile."}
               </p>
             </div>
             {reviewManagementEnabled && status?.connected ? (
-              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 self-start rounded-full bg-pn-positive-soft px-3 text-[12px] font-medium text-pn-positive">
-                <CheckCircle2 size={13} aria-hidden="true" />
+              <span className="shrink-0 text-[14px] text-pn-positive">
                 {isTr ? "Bağlı" : "Connected"}
               </span>
             ) : null}
@@ -428,7 +419,7 @@ export function GoogleBusinessIntegrationPanel({
             <div className="mt-4">
               <AlertBanner kind="warn">
                 {isTr
-                  ? `${ownerGoogleMessage("reply_plan_off", locale)} Yorum linki çalışmaya devam eder.`
+                  ? `${ownerGoogleMessage("reply_plan_off", locale)} Yorum bağlantısı çalışmaya devam eder.`
                   : `${ownerGoogleMessage("reply_plan_off", locale)} The review link keeps working.`}
               </AlertBanner>
             </div>
@@ -445,44 +436,34 @@ export function GoogleBusinessIntegrationPanel({
           {reviewManagementEnabled && status?.oauthConfigured && !status.connected && (
             <button
               type="button"
-              className="bz-btn-primary mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[14px] sm:w-auto"
+              className="bz-btn-primary mt-4"
               onClick={connectGoogle}
             >
-              <ExternalLink size={15} />
               {isTr ? "Google hesabını bağla" : "Connect Google account"}
             </button>
           )}
 
           {reviewManagementEnabled && status?.connected && (
             <div className="mt-4 space-y-4">
-              <div className="flex flex-col gap-3 rounded-[18px] bg-pn-canvas p-3 pl-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
-                  >
-                    <MapPin size={17} />
-                  </span>
-                  <div className="min-w-0 text-[14px] text-pn-muted">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 text-[14px] text-pn-ink">
                     {selectedLocation
                       ? `${isTr ? "Seçili konum:" : "Selected location:"} ${selectedLocation.title}`
                       : isTr
                         ? "Henüz Google İşletme Profili konumu seçilmedi."
                         : "No Google Business location selected yet."}
-                  </div>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
-                    className="bz-btn-danger inline-flex min-h-[44px] items-center justify-center text-[14px]"
+                    className="bz-btn text-pn-negative"
                     onClick={disconnectGoogle}
                   >
                     {isTr ? "Bağlantıyı kes" : "Disconnect"}
                   </button>
                   <button
                     type="button"
-                    // White on the grey strip (desktop), grey on the white one (phones).
-                    className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5 bg-white text-[14px] hover:bg-[#EDEDED] max-sm:bg-pn-canvas!"
+                    className="bz-btn"
                     onClick={() => loadLocations(true)}
                     disabled={locationsLoading || (locationsRetryAfter !== null && locationsRetryAfter > 0)}
                     title={
@@ -491,7 +472,6 @@ export function GoogleBusinessIntegrationPanel({
                         : undefined
                     }
                   >
-                    {locationsLoading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
                     {locationsRetryAfter !== null && locationsRetryAfter > 0
                       ? isTr ? `${locationsRetryAfter} sn` : `${locationsRetryAfter}s`
                       : isTr
@@ -520,11 +500,11 @@ export function GoogleBusinessIntegrationPanel({
                   edilmiyordu: owner Google'a bağlanıyor, ekranda hiçbir
                   şey görmüyor ve neden olduğunu anlayamıyordu. */}
               {!locationsLoading && locations.length === 0 && !locationsError && (
-                <div className="rounded-[18px] bg-pn-canvas px-4 py-6 text-center">
+                <div>
                   <p className="text-[15px] font-medium text-pn-ink">
                     {isTr ? 'Konum bulunamadı' : 'No locations found'}
                   </p>
-                  <p className="mx-auto mt-1.5 max-w-[460px] text-[13px] leading-[1.6] text-pn-muted">
+                  <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">
                     {apiNotProvisioned
                       ? ownerGoogleMessage('reply_connected_not_provisioned', locale)
                       : isTr
@@ -541,47 +521,37 @@ export function GoogleBusinessIntegrationPanel({
               )}
 
               {locations.length > 0 && (
-                <div className="grid gap-2">
+                <ul className="pn-list">
                   {locations.map((location) => (
-                    <button
-                      type="button"
-                      key={`${location.accountName}:${location.locationName}`}
-                      onClick={() => selectLocation(location)}
-                      className="group flex min-h-[60px] items-center gap-3 rounded-[16px] bg-pn-canvas p-3 text-left transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
+                    <li key={`${location.accountName}:${location.locationName}`}>
+                      <button
+                        type="button"
+                        onClick={() => selectLocation(location)}
+                        className="pn-list-row w-[calc(100%+24px)] text-left"
                       >
-                        <MapPin size={17} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-medium text-pn-ink">{location.title}</span>
-                        {location.address && (
-                          <span className="mt-0.5 block text-[13px] text-pn-muted">{location.address}</span>
-                        )}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
-                      >
-                        <ChevronRight size={17} />
-                      </span>
-                    </button>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-medium text-pn-ink">{location.title}</span>
+                          {location.address && (
+                            <span className="mt-0.5 block text-[13px] text-pn-muted">{location.address}</span>
+                          )}
+                        </span>
+                        <span className="shrink-0 text-[14px] text-pn-ink underline underline-offset-4">{isTr ? "Seç" : "Pick"}</span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
 
               {selectedLocation && (
-                <div className="flex flex-col gap-3 rounded-[18px] bg-pn-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-[600px] text-[13px] leading-[1.55] text-pn-ink">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">
                     {isTr
                       ? "Konumunuz bağlı. Google yorumlarını Yorumlar sayfasından okuyup yanıtlarsınız."
                       : "Your location is connected. Read and answer Google reviews on the Reviews page."}
                   </p>
                   <a
                     href={`/${locale}/dashboard/google-reviews?restaurantId=${restaurant.id}`}
-                    className="bz-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 text-[14px]"
+                    className="bz-btn-primary shrink-0"
                   >
                     {isTr ? "Google yorumlarını aç" : "Open Google reviews"}
                   </a>

@@ -27,8 +27,8 @@ function Shell({
 }) {
   return (
     <section className="bz-card flex min-w-0 flex-col p-5 sm:p-6" aria-labelledby={id}>
-      <header className={`flex items-start justify-between gap-3 ${href ? '' : 'mb-3'}`}>
-        <h2 id={id} className={`pn-card-title text-pn-ink ${href ? 'min-h-[44px] pt-1' : ''}`}>
+      <header className="pn-card-head">
+        <h2 id={id} className="pn-card-title text-pn-ink">
           {title}
         </h2>
         {href && (
@@ -47,8 +47,8 @@ const STAR_BAR: Record<StarBucket['stars'], string> = {
   5: 'var(--color-pn-ink)',
   4: 'var(--color-pn-ink)',
   3: '#A3A3A3',
-  2: '#D92D20',
-  1: '#D92D20',
+  2: 'var(--color-pn-negative)',
+  1: 'var(--color-pn-negative)',
 };
 
 const num = (isTr: boolean) => (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
@@ -65,7 +65,7 @@ export function StarsCard({ stars, href, isTr }: { stars: { total: number; bucke
       href={href}
       openLabel={isTr ? 'Analitiği aç' : 'Open analytics'}
     >
-      <ul className="flex flex-1 flex-col justify-between gap-1 pt-1">
+      <ul className="flex flex-1 flex-col justify-between gap-1">
         {stars.buckets.map((b) => (
           <li key={b.stars} className="grid min-h-[36px] grid-cols-[34px_minmax(0,1fr)_34px_46px] items-center gap-3 text-[14px]">
             <span className="inline-flex items-center gap-1 font-medium text-pn-ink">
@@ -100,7 +100,7 @@ export function PointsCard({ points, href, isTr }: { points: HomePoint[]; href: 
       openLabel={isTr ? 'QR kodlarını aç' : 'Open QR codes'}
     >
       {labelled ? (
-        <ul className="flex flex-1 flex-col gap-3.5 pt-1">
+        <ul className="flex flex-1 flex-col gap-3.5">
           {points.map((p) => (
             <li key={p.label ?? 'none'}>
               <span className="flex items-baseline justify-between gap-3 text-[14px]">
@@ -117,10 +117,10 @@ export function PointsCard({ points, href, isTr }: { points: HomePoint[]; href: 
           ))}
         </ul>
       ) : (
-        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {isTr
-            ? 'QR kodlarınıza "Masa 1" ya da "Kasa" gibi bir etiket verin; hangi noktanın daha çok ve daha iyi puan topladığı burada görünür.'
-            : 'Give your QR codes a label such as “Table 1” or “Counter” and this card shows which spot collects more, and better, ratings.'}
+            ? 'QR kodlarınıza “Masa 1” gibi ad verin; hangi noktadan puan geldiği burada görünür.'
+            : 'Name your QR codes (“Table 1”) and this card shows where ratings come from.'}
         </p>
       )}
     </Shell>
@@ -168,9 +168,9 @@ export function PlatformsCard({
           })}
         </ul>
       ) : (
-        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {isTr
-            ? 'Bu dönemde yüksek puan veren bir müşteri yorum sayfasına geçmedi.'
+            ? 'Bu dönemde yorum sayfasına geçen müşteri yok.'
             : 'No customer went on to a review page in this period.'}
         </p>
       )}

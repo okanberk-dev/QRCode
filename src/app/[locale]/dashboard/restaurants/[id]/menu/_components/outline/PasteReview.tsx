@@ -155,7 +155,7 @@ export function PasteReview({
     <div
       role="group"
       aria-labelledby={titleId}
-      className={variant === 'inline' ? 'space-y-3 bg-[#FCFCFC] px-3 py-3' : 'space-y-3'}
+      className={variant === 'inline' ? 'space-y-3 px-4 py-3' : 'space-y-3'}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !editingRow && variant === 'inline') {
           e.stopPropagation();
@@ -175,12 +175,12 @@ export function PasteReview({
 
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
       {targetOverLimit && (
-        <p className="text-[12px] text-pn-warn">{copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}</p>
+        <p className="text-[13px] text-pn-warn">{copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}</p>
       )}
 
       <div className="max-h-[50dvh] space-y-3 overflow-y-auto">
         {sections.map((section) => (
-          <div key={section.id} className="overflow-hidden rounded-[20px] border border-pn-line bg-white">
+          <div key={section.id} className="overflow-hidden rounded-[20px] border border-pn-line">
             {section.header !== null && (
               <div className="flex flex-wrap items-center gap-2 border-b border-pn-line bg-pn-canvas px-3 py-2">
                 <FolderPlus size={14} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
@@ -227,13 +227,13 @@ export function PasteReview({
                               aria-label={copy.item.price}
                               className="bz-input h-11 pr-6 text-right text-[16px] tabular-nums sm:text-[14px] pointer-fine:h-8"
                             />
-                            <span aria-hidden="true" className="pointer-events-none absolute right-2 top-0 flex h-11 items-center text-[12px] text-pn-muted pointer-fine:h-8">
+                            <span aria-hidden="true" className="pointer-events-none absolute right-2 top-0 flex h-11 items-center text-[13px] text-pn-muted pointer-fine:h-8">
                               {currencySymbol('TRY')}
                             </span>
                           </div>
                         </div>
                         {row.error && (
-                          <p className="flex items-center gap-1 text-[12px] text-pn-warn">
+                          <p className="flex items-center gap-1 text-[13px] text-pn-warn">
                             <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
                             {copy.fmt.paste.rowError(row.line, reasonOf(copy, row.error))}
                           </p>
@@ -250,7 +250,7 @@ export function PasteReview({
                           disabled={busy}
                           onClick={() => setEditingRow(row.id)}
                           aria-label={copy.inline.editLabel(copy.item.name, row.name)}
-                          className="bz-btn-icon h-11 w-11 shrink-0 pointer-fine:h-7 pointer-fine:w-7"
+                          className="pn-quiet-btn pointer-fine:!h-8 pointer-fine:!w-8"
                         >
                           <Pencil size={12} strokeWidth={2} />
                         </button>
@@ -261,7 +261,7 @@ export function PasteReview({
               })}
             </ul>
             {section.overLimit && !intoTarget(section) && (
-              <p className="border-t border-pn-line px-3 py-2 text-[12px] text-pn-warn">
+              <p className="border-t border-pn-line px-3 py-2 text-[13px] text-pn-warn">
                 {copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}
               </p>
             )}
@@ -270,14 +270,14 @@ export function PasteReview({
       </div>
 
       {confirmDiscard ? (
-        <div role="alertdialog" aria-label={copy.paste.discardTitle} className="space-y-2 rounded-[20px] border border-[#FECACA] bg-pn-negative-soft p-3">
+        <div role="alertdialog" aria-label={copy.paste.discardTitle} className="space-y-2 rounded-[16px] bg-pn-negative-soft p-4">
           <p className="text-[14px] font-medium text-pn-negative">{copy.paste.discardTitle}</p>
           <p className="text-[13px] text-pn-negative">{copy.paste.discardBody}</p>
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
+            <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className="bz-btn">
               {copy.paste.keep}
             </button>
-            <button type="button" onClick={onCancel} className="bz-btn min-h-[44px] border-[#FCA5A5] text-pn-negative sm:min-h-[36px]">
+            <button type="button" onClick={onCancel} className="bz-btn text-pn-negative">
               {copy.paste.discard}
             </button>
           </div>
@@ -285,7 +285,7 @@ export function PasteReview({
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-2">
           {items === 0 && <p className="mr-auto text-[13px] text-pn-muted">{copy.paste.nothingToAdd}</p>}
-          <button type="button" onClick={cancel} disabled={busy} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
+          <button type="button" onClick={cancel} disabled={busy} className="bz-btn">
             {copy.paste.cancel}
           </button>
           <button
@@ -293,7 +293,7 @@ export function PasteReview({
             onClick={() => void commit()}
             disabled={busy || items === 0 || blockedByTarget}
             aria-busy={busy || undefined}
-            className="bz-btn-primary min-h-[44px] sm:min-h-[36px]"
+            className="bz-btn-primary"
           >
             {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
             {progress ? copy.fmt.paste.committing(progress.done, progress.total) : copy.fmt.paste.commit(items, plan.newCategories.length)}

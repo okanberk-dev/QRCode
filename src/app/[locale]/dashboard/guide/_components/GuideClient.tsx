@@ -1,30 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useMemo, useState, type ReactNode } from 'react';
-import {
-  Bell,
-  BookOpen,
-  Building2,
-  ClipboardCheck,
-  ClipboardList,
-  Clock,
-  CreditCard,
-  Gift,
-  LayoutGrid,
-  Mail,
-  MapPin,
-  MessageSquareText,
-  Plug,
-  QrCode,
-  Search,
-  ShieldCheck,
-  Store,
-  TrendingUp,
-  UserPlus,
-  UtensilsCrossed,
-  X,
-} from 'lucide-react';
+import { useId, useMemo, useState } from 'react';
+import { Search, X } from 'lucide-react';
 import { PageHeader } from '@/components/ui';
 import { GUIDE_GROUPS, type GuideGroup, type GuideTask } from '@/lib/guide-tasks';
 import { helpQueryWords, normalizeHelpSearchText, scoreHelpMatch } from '@/lib/help-search';
@@ -39,27 +17,6 @@ export interface GuideArticle {
   /** Extra search words of the article. */
   tags: string;
 }
-
-const ICON: Record<string, ReactNode> = {
-  business: <Building2 size={18} />,
-  platforms: <Plug size={18} />,
-  qr: <QrCode size={18} />,
-  reply: <MessageSquareText size={18} />,
-  alerts: <Bell size={18} />,
-  google: <MapPin size={18} />,
-  'qr-report': <QrCode size={18} />,
-  analytics: <TrendingUp size={18} />,
-  branches: <Store size={18} />,
-  loyalty: <Gift size={18} />,
-  attendance: <Clock size={18} />,
-  menu: <UtensilsCrossed size={18} />,
-  surveys: <ClipboardList size={18} />,
-  audits: <ClipboardCheck size={18} />,
-  team: <UserPlus size={18} />,
-  modules: <LayoutGrid size={18} />,
-  billing: <CreditCard size={18} />,
-  privacy: <ShieldCheck size={18} />,
-};
 
 const COPY = {
   tr: {
@@ -76,6 +33,9 @@ const COPY = {
     stuckBody: (hours: string) => `Yazın, birlikte bakalım. ${hours}`,
     write: 'Bize yaz',
     help: 'Yardım merkezi',
+    done: 'Yapıldı',
+    setupDone: 'İlk kurulum tamam',
+    showSteps: 'Adımları göster',
   },
   en: {
     title: 'Guide',
@@ -91,24 +51,36 @@ const COPY = {
     stuckBody: (hours: string) => `Write to us and we will look at it together. ${hours}`,
     write: 'Write to us',
     help: 'Help center',
+    done: 'Done',
+    setupDone: 'First setup is done',
+    showSteps: 'Show the steps',
   },
 } as const;
 
-/** Left column: what you do first and what you read; right column: the everyday. */
-const COLUMNS: readonly (readonly GuideGroup['id'][])[] = [
-  ['setup', 'results', 'account'],
-  ['daily', 'return'],
-];
+/** Left column: the everyday; right column: what you set up once. Setup leads until it is done, then it closes the list. */
+const columns = (setupDone: boolean): readonly (readonly GuideGroup['id'][])[] =>
+  setupDone
+    ? [
+        ['daily', 'results', 'setup'],
+        ['return', 'account'],
+      ]
+    : [
+        ['setup', 'results', 'account'],
+        ['daily', 'return'],
+      ];
 
 export default function GuideClient({
   locale,
   articles,
   hidden,
+  done = [],
 }: {
   locale: Locale;
   articles: readonly GuideArticle[];
   /** Tasks this business does not use (a clinic has no menu or loyalty card in its menu; hours are for managers). */
   hidden: readonly string[];
+  /** Setup steps the business in the bar has behind it. */
+  done?: readonly string[];
 }) {
   const t = COPY[locale];
   const [query, setQuery] = useState('');
@@ -156,6 +128,7 @@ export default function GuideClient({
   }, [words, groups, articles, locale]);
 
   const total = found.tasks.length + found.articles.length;
+  const cols = columns(!!groups.find((g) => g.ordered)?.tasks.every((task) => done.includes(task.id)));
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
@@ -165,11 +138,7 @@ export default function GuideClient({
         <label htmlFor={inputId} className="sr-only">
           {t.search}
         </label>
-        <Search
-          size={20}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-pn-muted"
-        />
+        <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" />
         <input
           id={inputId}
           type="search"
@@ -178,14 +147,14 @@ export default function GuideClient({
           placeholder={t.search}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-14 w-full rounded-full border-0 bg-white pl-[52px] pr-14 text-[16px] text-pn-ink placeholder:text-pn-muted focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-pn-ink max-sm:bg-pn-canvas [&::-webkit-search-cancel-button]:hidden"
+          className="bz-input h-12 w-full !pl-11 !pr-12 [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label={t.clear}
-            className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-pn-muted hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink"
+            className="pn-quiet-btn absolute right-0.5 top-1/2 -translate-y-1/2"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -197,12 +166,12 @@ export default function GuideClient({
 
       {searching ? (
         total === 0 ? (
-          <div className="mt-2.5 grid gap-2.5 lg:grid-cols-2">
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
             <p className="bz-card p-5 text-[15px] leading-[1.55] text-pn-ink sm:p-6">{t.none(query.trim())}</p>
             <StuckCard locale={locale} />
           </div>
         ) : (
-          <div className="mt-2.5 grid items-start gap-2.5 lg:grid-cols-2">
+          <div className="mt-3 grid items-start gap-3 lg:grid-cols-2">
             {found.tasks.length > 0 && (
               <section className="bz-card p-5 sm:p-6">
                 <h2 className="pn-card-title text-pn-ink">{t.inPanel}</h2>
@@ -218,13 +187,8 @@ export default function GuideClient({
                 <h2 className="pn-card-title text-pn-ink">{t.inHelp}</h2>
                 <ul className="pn-list mt-2">
                   {found.articles.map((a) => (
-                    <li key={a.slug} className="pn-list-row !py-3.5">
-                      <a
-                        href={`/${locale}/help/${a.slug}`}
-                        target="_blank"
-                        rel="noopener"
-                        className="group min-w-0 flex-1"
-                      >
+                    <li key={a.slug} className="py-3 last:pb-0">
+                      <a href={`/${locale}/help/${a.slug}`} target="_blank" rel="noopener" className="group block">
                         <span className="block text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 group-hover:underline">
                           {a.title}
                         </span>
@@ -238,14 +202,14 @@ export default function GuideClient({
           </div>
         )
       ) : (
-        <div className="mt-2.5 grid items-start gap-2.5 lg:grid-cols-2">
-          {COLUMNS.map((ids, i) => (
-            <div key={ids.join()} className="grid gap-2.5">
+        <div className="mt-3 grid items-start gap-3 lg:grid-cols-2">
+          {cols.map((ids, i) => (
+            <div key={ids.join()} className="grid gap-3">
               {ids.map((id) => {
                 const group = groups.find((g) => g.id === id);
-                return group && group.tasks.length > 0 ? <GroupCard key={id} group={group} locale={locale} /> : null;
+                return group && group.tasks.length > 0 ? <GroupCard key={id} group={group} locale={locale} done={done} /> : null;
               })}
-              {i === COLUMNS.length - 1 && <StuckCard locale={locale} />}
+              {i === cols.length - 1 && <StuckCard locale={locale} />}
             </div>
           ))}
         </div>
@@ -254,73 +218,76 @@ export default function GuideClient({
   );
 }
 
-function GroupCard({ group, locale }: { group: GuideGroup; locale: Locale }) {
+function GroupCard({ group, locale, done }: { group: GuideGroup; locale: Locale; done: readonly string[] }) {
+  const t = COPY[locale];
   const c = group[locale];
   const List = group.ordered ? 'ol' : 'ul';
+  const rows = (
+    <List className="pn-list mt-1">
+      {group.tasks.map((task) => (
+        <TaskRow key={task.id} task={task} locale={locale} done={group.ordered && done.includes(task.id)} />
+      ))}
+    </List>
+  );
+  // The setup is behind them: one line, and the steps for whoever wants to look again.
+  if (group.ordered && group.tasks.every((task) => done.includes(task.id))) {
+    return (
+      <details className="bz-card group/steps px-5 py-3 sm:px-6">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-[12px] text-[15px] font-medium text-pn-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink [&::-webkit-details-marker]:hidden">
+          {t.setupDone}
+          <span className="text-[14px] font-normal underline underline-offset-4 group-open/steps:hidden">{t.showSteps}</span>
+        </summary>
+        {rows}
+      </details>
+    );
+  }
   return (
     <section className="bz-card p-5 sm:p-6" aria-labelledby={`guide-${group.id}`}>
       <h2 id={`guide-${group.id}`} className="pn-card-title text-pn-ink">
         {c.title}
       </h2>
       {c.body && <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{c.body}</p>}
-      <List className="pn-list mt-2">
-        {group.tasks.map((task, i) => (
-          <TaskRow key={task.id} task={task} locale={locale} step={group.ordered ? i + 1 : undefined} />
-        ))}
-      </List>
+      {rows}
     </section>
   );
 }
 
 /** The row opens the screen; "Anlatım" opens the help article beside the panel. */
-function TaskRow({ task, locale, step }: { task: GuideTask; locale: Locale; step?: number }) {
+function TaskRow({ task, locale, done = false }: { task: GuideTask; locale: Locale; done?: boolean }) {
   const t = COPY[locale];
   const c = task[locale];
   const articleHref = task.article ? `/${locale}/help/${task.article}` : null;
-  const lead = (
-    <>
-      <span
-        aria-hidden="true"
-        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-[15px] font-medium text-pn-ink max-sm:bg-white"
-      >
-        {step ?? ICON[task.id]}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 group-hover:underline">
-          {c.title}
-        </span>
-        <span className="mt-0.5 block text-[13px] leading-[1.5] text-pn-muted">{c.body}</span>
-      </span>
-    </>
-  );
+  const title =
+    "text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 before:absolute before:inset-0 before:content-[''] hover:underline focus-visible:outline-none focus-visible:underline";
   return (
-    <li className="pn-list-row !items-start !py-4">
-      {task.path ? (
-        <Link href={`/${locale}/dashboard${task.path}`} className="group flex min-w-0 flex-1 items-start gap-3.5">
-          {lead}
-        </Link>
-      ) : (
-        <a
-          href={articleHref ?? undefined}
-          target="_blank"
-          rel="noopener"
-          className="group flex min-w-0 flex-1 items-start gap-3.5"
-        >
-          {lead}
-        </a>
-      )}
-      {articleHref && (
-        <a
-          href={articleHref}
-          target="_blank"
-          rel="noopener"
-          aria-label={t.articleOf(c.title)}
-          className="-mr-2 -mt-1.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[13px] text-pn-muted underline-offset-4 hover:text-pn-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink max-sm:min-w-11 max-sm:justify-center"
-        >
-          <BookOpen size={16} aria-hidden="true" />
-          <span className="max-sm:sr-only">{t.article}</span>
-        </a>
-      )}
+    <li className="relative py-3 last:pb-0">
+      <div className="flex items-start justify-between gap-4">
+        {task.path ? (
+          <Link href={`/${locale}/dashboard${task.path}`} className={title}>
+            {c.title}
+          </Link>
+        ) : (
+          <a href={articleHref ?? undefined} target="_blank" rel="noopener" className={title}>
+            {c.title}
+          </a>
+        )}
+        {done ? (
+          <span className="shrink-0 text-[13px] leading-5 text-pn-muted">{t.done}</span>
+        ) : (
+          articleHref && (
+            <a
+              href={articleHref}
+              target="_blank"
+              rel="noopener"
+              aria-label={t.articleOf(c.title)}
+              className="relative shrink-0 text-[13px] leading-5 text-pn-muted underline-offset-4 before:absolute before:-inset-x-3 before:-inset-y-3 before:content-[''] hover:text-pn-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pn-ink"
+            >
+              {t.article}
+            </a>
+          )
+        )}
+      </div>
+      <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">{c.body}</p>
     </li>
   );
 }
@@ -332,8 +299,7 @@ function StuckCard({ locale }: { locale: Locale }) {
       <h2 className="pn-card-title text-pn-ink">{t.stuckTitle}</h2>
       <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{t.stuckBody(SUPPORT_HOURS[locale])}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="bz-btn-primary">
-          <Mail size={16} aria-hidden="true" />
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="bz-btn">
           {t.write}
         </a>
         <a href={`/${locale}/help`} target="_blank" rel="noopener" className="bz-btn">

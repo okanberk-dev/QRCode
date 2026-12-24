@@ -11,7 +11,7 @@ import type { AuditKind } from '@/lib/audits/kind';
 import type { AuditSector } from '@/lib/audits/types';
 import type { AuditBuilderQuestion } from '@/lib/audits/question-normalize';
 import { findSuggestion, questionFromSuggestion, suggestedGroups, type SuggestedItem } from '@/lib/audits/suggested-items';
-import ChipRadioGroup from './ChipRadioGroup';
+import { Segmented } from '@/components/ui';
 import Disclosure from './Disclosure';
 
 export default function SuggestedItems({
@@ -54,7 +54,7 @@ export default function SuggestedItems({
     );
 
   return (
-    <div className="rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-pn-canvas">
+    <div className="border-t border-pn-line pt-2">
       <Disclosure open={open} onToggle={() => setOpen((v) => !v)} controls={`${baseId}-panel`}>
         {kind === 'quiz'
           ? isTr
@@ -65,40 +65,33 @@ export default function SuggestedItems({
             : 'Add from ready items'}
       </Disclosure>
 
-      <div id={`${baseId}-panel`} hidden={!open} className="space-y-3 pt-2">
-        <ChipRadioGroup
-          name={`${baseId}-group`}
-          label={isTr ? 'Konu' : 'Topic'}
+      <div id={`${baseId}-panel`} hidden={!open} className="pb-2 pt-2">
+        <Segmented
+          ariaLabel={isTr ? 'Konu' : 'Topic'}
           value={group.id}
           onChange={setGroupId}
-          options={groups.map((g) => ({ value: g.id, label: g.label[locale] }))}
+          items={groups.map((g) => ({ id: g.id, label: g.label[locale] }))}
         />
 
-        <ul className="grid gap-1.5 @[620px]/items:grid-cols-2">
+        <ul className="mt-2 grid gap-x-8 @[620px]/items:grid-cols-2">
           {group.items.map((item) => {
             const existing = findSuggestion(item, questions);
             return (
-              <li key={item.id}>
+              <li key={item.id} className="border-b border-pn-line">
                 <button
                   type="button"
                   aria-pressed={Boolean(existing)}
                   disabled={existing ? isLocked(existing) : room === 0}
                   onClick={() => (existing ? onRemove(existing.clientKey) : add([item]))}
-                  className={[
-                    'flex min-h-11 w-full items-start gap-2.5 rounded-[14px] px-3 py-2.5 text-left text-[14px] leading-snug text-pn-ink transition-colors',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50',
-                    existing
-                      ? 'bg-pn-accent-soft'
-                      : 'bg-white hover:bg-[#EDEDED] max-sm:bg-pn-canvas [[role=dialog]_&]:!bg-white',
-                  ].join(' ')}
+                  className="flex min-h-11 w-full items-start gap-3 rounded-[12px] py-3 text-left text-[14px] leading-[1.45] text-pn-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span
                     aria-hidden="true"
-                    className={`mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                       existing ? 'bg-pn-accent text-white' : 'text-pn-muted'
                     }`}
                   >
-                    {existing ? <Check size={11} strokeWidth={3} /> : <Plus size={16} />}
+                    {existing ? <Check size={12} strokeWidth={3} /> : <Plus size={17} />}
                   </span>
                   <span className="min-w-0">{item.text[auditLocale]}</span>
                 </button>
@@ -108,7 +101,7 @@ export default function SuggestedItems({
         </ul>
 
         {missing.length > 1 && room > 0 && (
-          <button type="button" className="bz-btn min-h-11 bg-white max-sm:bg-pn-canvas sm:min-h-10" onClick={() => add(missing)}>
+          <button type="button" className="bz-btn mt-3" onClick={() => add(missing)}>
             {isTr
               ? missing.length === group.items.length
                 ? 'Bu konunun hepsini ekle'

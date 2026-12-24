@@ -43,7 +43,7 @@ export function CategoryRail({
       aria-labelledby="menu-rail-title"
       className="bz-card sticky top-[72px] hidden max-h-[calc(100dvh-174px)] self-start overflow-y-auto p-2 min-[1600px]:block"
     >
-      <h2 id="menu-rail-title" className="px-2 pb-1.5 pt-1 text-[12px] font-medium text-pn-muted">
+      <h2 id="menu-rail-title" className="px-2 pb-1.5 pt-1 text-[13px] text-pn-muted">
         <span className="font-body">{copy.outline.categoriesTitle}</span>
       </h2>
       <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={accessibility} onDragEnd={onDragEnd}>
@@ -59,10 +59,10 @@ export function CategoryRail({
         <button
           type="button"
           onClick={onAddCategory}
-          className="mt-1.5 flex h-10 w-full items-center gap-2 rounded-[14px] px-2 text-[13px] font-medium text-pn-muted hover:bg-pn-canvas hover:text-pn-ink"
+          className="mt-1.5 flex h-10 w-full items-center gap-2 rounded-[14px] px-2 text-[13px] text-pn-muted hover:bg-pn-canvas hover:text-pn-ink"
         >
           <Plus size={14} strokeWidth={2.25} aria-hidden="true" />
-          {copy.toolbar.addCategory}
+          {copy.header.addCategory}
         </button>
       )}
     </nav>
@@ -89,7 +89,7 @@ function RailRow({
       ref={setNodeRef}
       style={transform ? { transform: CSS.Translate.toString(transform), transition } : undefined}
       className={`group/rail relative flex h-10 items-center gap-1 rounded-[14px] ${
-        active ? 'bg-pn-accent-soft shadow-[inset_2px_0_0_#111110]' : 'hover:bg-pn-canvas'
+        active ? 'bg-pn-accent-soft' : 'hover:bg-pn-canvas'
       } ${isDragging ? 'z-10 bg-white bz-elev-3' : ''}`}
     >
       {draggable ? (
@@ -117,10 +117,10 @@ function RailRow({
         ].filter(Boolean).join(', ')}
         className="flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-[14px] pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
       >
-        <span className={`min-w-0 flex-1 truncate font-body text-[14px] text-pn-ink ${active ? 'font-medium' : 'font-medium'}`}>
+        <span className="min-w-0 flex-1 truncate font-body text-[14px] text-pn-ink">
           {category.name}
         </span>
-        <span className="shrink-0 text-[12px] tabular-nums text-pn-muted">{items.length}</span>
+        <span className="shrink-0 text-[13px] tabular-nums text-pn-muted">{items.length}</span>
         {!category.isVisible ? (
           <>
             <EyeOff size={12} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />

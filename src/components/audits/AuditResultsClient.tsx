@@ -10,13 +10,13 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { BarChart3, Download, Loader2, Search, Share2 } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import {
   AlertBanner,
-  Badge,
   EmptyState,
   PulseSelect,
   PageHeader,
+  Segmented,
 } from '@/components/ui';
 import type { Locale } from '@/lib/translations';
 import type {
@@ -27,7 +27,7 @@ import type {
 } from '@/lib/audits/queries';
 import { parseAuditErrorResponse, summarizeAuditError } from '@/lib/audits/error-humanizer';
 import { formatResponseStamp, itemsCount, kindLabel, responsesCount } from './audit-ui';
-import ChipRadioGroup from './ChipRadioGroup';
+import { Outcome, RowScore } from './row-parts';
 import ShareLinksModal from './ShareLinksModal';
 
 type RangeFilter = '7d' | '30d' | '90d' | 'all';
@@ -225,18 +225,11 @@ export default function AuditResultsClient({
   const noResponsesAtAll = responseCountAllTime === 0;
 
   const rangeOptions = [
-    { value: '7d' as const, label: isTr ? '7 gün' : '7 days' },
-    { value: '30d' as const, label: isTr ? '30 gün' : '30 days' },
-    { value: '90d' as const, label: isTr ? '90 gün' : '90 days' },
-    { value: 'all' as const, label: isTr ? 'Tümü' : 'All' },
+    { id: '7d' as const, label: isTr ? '7 gün' : '7 days' },
+    { id: '30d' as const, label: isTr ? '30 gün' : '30 days' },
+    { id: '90d' as const, label: isTr ? '90 gün' : '90 days' },
+    { id: 'all' as const, label: isTr ? 'Tümü' : 'All' },
   ];
-  const rangeText = {
-    '7d': isTr ? 'Son 7 gün' : 'Last 7 days',
-    '30d': isTr ? 'Son 30 gün' : 'Last 30 days',
-    '90d': isTr ? 'Son 90 gün' : 'Last 90 days',
-    all: isTr ? 'Bütün yanıtlar' : 'All responses',
-  }[range];
-
   const visibleMisses = showAllMisses ? misses.items : misses.items.slice(0, MISS_PREVIEW);
   const showMissCard = evaluableCount > 0 && misses.total > 0;
 
@@ -244,7 +237,7 @@ export default function AuditResultsClient({
   const failLabel = isTr ? 'Kaldı' : 'Failed';
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div className="mx-auto max-w-[1280px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         trail={[
           { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: base },
@@ -252,7 +245,7 @@ export default function AuditResultsClient({
         ]}
         crumb={isTr ? 'Sonuçlar' : 'Results'}
         title={template.title}
-        description={
+        subtitle={
           <>
             {kindLabel(template.kind, ui)}, {itemsCount(questionCount, ui, template.kind)},{' '}
             {responsesCount(responseCountAllTime, ui)}
@@ -266,23 +259,11 @@ export default function AuditResultsClient({
             )}
           </>
         }
-        actions={
-          // Hiç yanıt yokken indirilecek bir şey yok: düğme gösterilmez.
-          noResponsesAtAll ? undefined : (
-            <button
-              type="button"
-              className="bz-btn min-h-11 sm:min-h-9"
-              onClick={handleExport}
-              disabled={exporting}
-            >
-              {exporting ? (
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Download size={14} aria-hidden="true" />
-              )}
-              {isTr ? 'Tabloyu indir' : 'Download table'}
-            </button>
-          )
+        more={
+          // Hiç yanıt yokken indirilecek bir şey yok.
+          noResponsesAtAll
+            ? undefined
+            : [{ id: 'table', label: isTr ? 'Tabloyu indir' : 'Download table', onSelect: () => void handleExport(), busy: exporting }]
         }
       />
 
@@ -301,7 +282,6 @@ export default function AuditResultsClient({
 
       {noResponsesAtAll ? (
         <EmptyState
-          icon={<BarChart3 size={20} aria-hidden="true" />}
           title={isTr ? 'Henüz yanıt yok' : 'No responses yet'}
           body={
             isTr
@@ -310,30 +290,23 @@ export default function AuditResultsClient({
           }
           action={
             canWrite && !archived ? (
-              <button type="button" className="bz-btn-primary min-h-11" onClick={() => setShareOpen(true)}>
-                <Share2 size={14} aria-hidden="true" /> {isTr ? 'Linki paylaş' : 'Share link'}
+              <button type="button" className="bz-btn-primary" onClick={() => setShareOpen(true)}>
+                {isTr ? 'Linki paylaş' : 'Share link'}
               </button>
             ) : undefined
           }
         />
       ) : (
         <>
-          <ChipRadioGroup
-            name={`${idBase}-range`}
-            label={isTr ? 'Tarih aralığı' : 'Date range'}
-            value={range}
-            options={rangeOptions}
-            onChange={(v) => setRange(v)}
-          />
+          <Segmented fill ariaLabel={isTr ? 'Tarih aralığı' : 'Date range'} value={range} items={rangeOptions} onChange={setRange} />
 
-          <div className={`grid gap-2.5 ${showMissCard ? 'lg:grid-cols-2' : ''}`}>
+          <div className={`grid gap-3 ${showMissCard ? 'lg:grid-cols-2' : ''}`}>
             {/* Rakamlar + puan dağılımı */}
             <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-sum`} aria-busy={listLoading}>
               <h2 id={`${idBase}-sum`} className="pn-card-title">
                 {isTr ? 'Özet' : 'Summary'}
               </h2>
-              <p className="mt-1 text-[13px] text-pn-muted">{rangeText}</p>
-              <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
+              <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
                 <SummaryFigure label={isTr ? 'Yanıt' : 'Responses'}>{summary.total}</SummaryFigure>
                 <SummaryFigure label={isTr ? 'Ortalama puan' : 'Average score'}>
                   {summary.averageScore !== null ? (
@@ -392,7 +365,7 @@ export default function AuditResultsClient({
                           </div>
                           <span className="pn-share mt-2" role="img" aria-label={`${Math.round(m.missRate * 100)}%`}>
                             <span
-                              style={{ width: `${Math.max(3, Math.round(m.missRate * 100))}%`, background: '#D92D20' }}
+                              style={{ width: `${Math.max(3, Math.round(m.missRate * 100))}%`, background: 'var(--color-pn-negative)' }}
                             />
                           </span>
                         </li>
@@ -401,7 +374,7 @@ export default function AuditResultsClient({
                     {misses.items.length > MISS_PREVIEW && (
                       <button
                         type="button"
-                        className="bz-btn mt-4 min-h-11 sm:min-h-9"
+                        className="bz-btn mt-4"
                         onClick={() => setShowAllMisses((v) => !v)}
                         aria-expanded={showAllMisses}
                       >
@@ -449,7 +422,7 @@ export default function AuditResultsClient({
               )}
               <div className="relative w-full sm:w-[280px]">
                 <Search
-                  size={15}
+                  size={18}
                   aria-hidden="true"
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
                 />
@@ -459,7 +432,7 @@ export default function AuditResultsClient({
                 <input
                   id={`${idBase}-search`}
                   type="search"
-                  className="bz-input pl-10"
+                  className="bz-input !pl-11"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder={isTr ? 'Ad ya da e-posta ara' : 'Search name or e-mail'}
@@ -480,15 +453,8 @@ export default function AuditResultsClient({
                       ? 'Bu seçimle yanıt yok'
                       : 'No responses for this selection'}
                 </p>
-                {!listLoading && (
-                  <p className="mt-1 text-[13px] text-pn-muted">
-                    {isTr
-                      ? 'Daha geniş bir dönem seçin ya da aramayı temizleyin.'
-                      : 'Pick a longer period or clear the search.'}
-                  </p>
-                )}
                 {!listLoading && filtersActive && (
-                  <button type="button" className="bz-btn mt-4 min-h-11 sm:min-h-9" onClick={clearFilters}>
+                  <button type="button" className="bz-btn mt-4" onClick={clearFilters}>
                     {isTr ? 'Filtreleri temizle' : 'Clear filters'}
                   </button>
                 )}
@@ -516,17 +482,8 @@ export default function AuditResultsClient({
                               .join(', ')}
                           </span>
                         </span>
-                        {hasPassMark && r.passed !== null && (
-                          <Badge kind={r.passed ? 'ok' : 'danger'} dot={false}>
-                            {r.passed ? passLabel : failLabel}
-                          </Badge>
-                        )}
-                        {r.score !== null && (
-                          <span className="pn-num shrink-0 text-[18px] text-pn-ink">
-                            {r.score}
-                            <span className="text-[13px] text-pn-muted">/100</span>
-                          </span>
-                        )}
+                        {hasPassMark && r.passed !== null && <Outcome passed={r.passed} locale={ui} />}
+                        {r.score !== null && <RowScore score={r.score} />}
                       </Link>
                     </li>
                   ))}
@@ -541,7 +498,7 @@ export default function AuditResultsClient({
                     </p>
                     <button
                       type="button"
-                      className="bz-btn min-h-11 sm:min-h-9"
+                      className="bz-btn"
                       onClick={() => {
                         if (!loadingMore) loadMore();
                       }}
@@ -575,7 +532,6 @@ export default function AuditResultsClient({
   );
 }
 
-/** One headline figure of the summary card: the label sits above the number. */
 /**
  * How the scores spread, in ten bars from 0 to 100. The axis names only its
  * ends and the middle: ten range labels do not fit under the bars on a phone.
@@ -593,7 +549,7 @@ function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number
           <div key={b.bucket} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={b.bucket}>
             {b.count > 0 && <span className="text-[13px] leading-none text-pn-muted">{b.count}</span>}
             <span
-              className={`w-full max-w-[32px] rounded-[8px] ${b.count > 0 ? 'bg-pn-accent' : 'bg-[#E6E6E6]'}`}
+              className={`w-full max-w-[32px] rounded-[8px] ${b.count > 0 ? 'bg-pn-accent' : 'bg-pn-line'}`}
               style={{ height: b.count > 0 ? `${Math.max(10, Math.round((b.count / max) * 76))}px` : '4px' }}
             />
           </div>
@@ -608,11 +564,12 @@ function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number
   );
 }
 
+/** One headline figure of the summary card: the label sits above the number. */
 function SummaryFigure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col">
       <dt className="text-[13px] text-pn-muted">{label}</dt>
-      <dd className="pn-num mt-1 text-[34px] leading-none text-pn-ink">{children}</dd>
+      <dd className="pn-num mt-1 text-[32px] leading-none text-pn-ink">{children}</dd>
     </div>
   );
 }

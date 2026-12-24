@@ -1,16 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Building2, Globe, Info, Loader2, Phone, Pin } from "lucide-react";
-import {
-  AlertBanner,
-  Field,
-  PlatformChip,
-  PulseSelect,
-  type PlatformId,
-} from "@/components/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Field, PulseSelect } from "@/components/ui";
 import { SECTORS, getSectorByLabel } from "@/lib/sectors";
-import { getSectorPlatforms } from "@/lib/sector-platforms";
 import { SettingsCard } from "../SettingsCard";
 import { UnsavedChangesBar } from "../UnsavedChangesBar";
 import { restaurantSaveErrorMessage } from "../restaurant-status";
@@ -75,7 +67,7 @@ function googleInputFrom(r: RestaurantData): string {
   return url;
 }
 
-function toForm(r: RestaurantData): FormState {
+function toForm(r: RestaurantData, isTr: boolean): FormState {
   return {
     name: r.name ?? "",
     slug: r.slug ?? "",
@@ -88,7 +80,7 @@ function toForm(r: RestaurantData): FormState {
     googlePlaceId: googleInputFrom(r),
     notificationEmail: r.notificationEmail ?? "",
     targetRating:
-      typeof r.targetRating === "number" ? r.targetRating.toFixed(1) : "",
+      typeof r.targetRating === "number" ? r.targetRating.toFixed(1).replace(".", isTr ? "," : ".") : "",
   };
 }
 
@@ -114,8 +106,9 @@ export function BusinessGeneralSettings({
 }: BusinessGeneralSettingsProps) {
   const isTr = locale !== "en";
   const t = isTr ? COPY.tr : COPY.en;
-  const [form, setForm] = useState<FormState>(() => toForm(restaurant));
-  const [initial, setInitial] = useState<FormState>(() => toForm(restaurant));
+  const root = useRef<HTMLDivElement>(null);
+  const [form, setForm] = useState<FormState>(() => toForm(restaurant, isTr));
+  const [initial, setInitial] = useState<FormState>(() => toForm(restaurant, isTr));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -125,7 +118,7 @@ export function BusinessGeneralSettings({
   // re-ran after every parent merge (our own onSaved, another section's
   // save), which wiped unsaved edits and the "Kaydedildi" confirmation.
   useEffect(() => {
-    const next = toForm(restaurant);
+    const next = toForm(restaurant, isTr);
     setForm(next);
     setInitial(next);
     setFieldErrors({});
@@ -142,16 +135,11 @@ export function BusinessGeneralSettings({
     if (success) setSuccess(null);
   };
 
-  const visiblePlatforms = useMemo<PlatformId[]>(() => {
-    const allowed = getSectorPlatforms(form.category);
-    return Array.from(allowed) as PlatformId[];
-  }, [form.category]);
-
   const validate = (): boolean => {
     const next: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) next.name = t.nameRequired;
     else if (form.name.length > NAME_MAX) next.name = t.maxChars(NAME_MAX);
-    if (form.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) {
       next.slug = t.slugInvalid;
     }
     if (form.description.length > DESCRIPTION_MAX) {
@@ -184,6 +172,7 @@ export function BusinessGeneralSettings({
     if (saving) return;
     if (!validate()) {
       setError(t.checkFields);
+      window.requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     setSaving(true);
@@ -250,44 +239,21 @@ export function BusinessGeneralSettings({
   };
 
   const sectorOption = useMemo(() => getSectorByLabel(form.category), [form.category]);
-  const descCount = form.description.length;
-  const descNearLimit = descCount >= DESCRIPTION_MAX * 0.9;
 
   return (
-    <div className="space-y-5">
-      {error && <AlertBanner kind="danger">{error}</AlertBanner>}
-      {success && <AlertBanner kind="success">{success}</AlertBanner>}
-
-      <SettingsCard
-        icon={<Building2 size={18} />}
-        title={t.identityTitle}
-        description={t.identityDesc}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={t.name} required error={fieldErrors.name}>
+    <div ref={root} className="space-y-3">
+      <SettingsCard title={t.identityTitle}>
+        <div className="space-y-5">
+          <Field label={t.name} error={fieldErrors.name}>
             <input
-              className="bz-input"
+              className="bz-input w-full"
               type="text"
               value={form.name}
               maxLength={NAME_MAX}
               onChange={(e) => set("name", e.target.value)}
               autoComplete="organization"
-              required
-            />
-          </Field>
-          <Field
-            label={t.slug}
-            hint={t.slugHint(form.slug || "...")}
-            error={fieldErrors.slug}
-          >
-            <input
-              className="bz-input bz-mono"
-              type="text"
-              value={form.slug}
-              onChange={(e) => set("slug", e.target.value.toLowerCase())}
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
+              enterKeyHint="next"
+              aria-required
             />
           </Field>
           <Field label={t.sector}>
@@ -299,64 +265,42 @@ export function BusinessGeneralSettings({
               }}
               options={SECTORS.map((s) => ({ value: s.id, label: isTr ? s.display.tr : s.display.en }))}
               ariaLabel={t.sector}
+              className="w-full sm:w-[280px]"
             />
           </Field>
           <Field
             label={t.description}
-            hint={t.descHint(descCount, DESCRIPTION_MAX)}
+            hint={t.descHint(DESCRIPTION_MAX - form.description.length)}
             error={fieldErrors.description}
           >
             <textarea
-              className="bz-input"
+              className="bz-input w-full"
               rows={3}
               value={form.description}
               maxLength={DESCRIPTION_MAX}
               onChange={(e) => set("description", e.target.value.slice(0, DESCRIPTION_MAX))}
-              style={{ resize: "vertical", minHeight: 76 }}
-              aria-describedby={descNearLimit ? "desc-near-limit" : undefined}
+              style={{ resize: "vertical", minHeight: 88 }}
+            />
+          </Field>
+          <Field label={t.slug} hint={t.slugHint} error={fieldErrors.slug}>
+            <input
+              className="bz-input w-full"
+              type="text"
+              value={form.slug}
+              onChange={(e) => set("slug", e.target.value.toLowerCase())}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
             />
           </Field>
         </div>
-
-        {visiblePlatforms.length > 0 && (
-          <div
-            className="mt-4 flex items-start gap-2 px-3 py-2.5 rounded-[10px]"
-            style={{ background: "#F6F6F6", border: "1px solid #EBEBEB" }}
-          >
-            <Info size={14} className="shrink-0 mt-0.5 text-pn-muted" aria-hidden="true" />
-            <div className="min-w-0">
-              <span className="text-[12px] text-pn-muted">{t.sectorPlatforms}</span>
-              <div className="flex flex-wrap gap-1.5 mt-1.5">
-                {visiblePlatforms.map((pid) => (
-                  <PlatformChip key={pid} id={pid} size={16} withLabel />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </SettingsCard>
 
-      <SettingsCard
-        icon={<Phone size={18} />}
-        title={t.contactTitle}
-        description={t.contactDesc}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={t.phone} error={fieldErrors.phone}>
+      <SettingsCard title={t.contactTitle}>
+        <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+          <Field label={t.notificationEmail} hint={t.notificationHint} error={fieldErrors.notificationEmail} className="sm:col-span-2">
             <input
-              className="bz-input"
-              type="tel"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-              autoComplete="tel"
-              inputMode="tel"
-              enterKeyHint="next"
-              placeholder="+90 ..."
-            />
-          </Field>
-          <Field label={t.notificationEmail} error={fieldErrors.notificationEmail}>
-            <input
-              className="bz-input"
+              className="bz-input w-full"
               type="email"
               value={form.notificationEmail}
               onChange={(e) => set("notificationEmail", e.target.value)}
@@ -366,12 +310,35 @@ export function BusinessGeneralSettings({
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={t.emailPlaceholder}
+            />
+          </Field>
+          <Field label={t.phone} error={fieldErrors.phone}>
+            <input
+              className="bz-input w-full"
+              type="tel"
+              value={form.phone}
+              onChange={(e) => set("phone", e.target.value)}
+              autoComplete="tel"
+              inputMode="tel"
+              enterKeyHint="next"
+            />
+          </Field>
+          <Field label={t.website} error={fieldErrors.website}>
+            <input
+              className="bz-input w-full"
+              type="url"
+              value={form.website}
+              onChange={(e) => set("website", e.target.value)}
+              placeholder="https://"
+              autoComplete="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
             />
           </Field>
           <Field label={t.address}>
             <input
-              className="bz-input"
+              className="bz-input w-full"
               type="text"
               value={form.address}
               onChange={(e) => set("address", e.target.value)}
@@ -380,7 +347,7 @@ export function BusinessGeneralSettings({
           </Field>
           <Field label={t.city}>
             <input
-              className="bz-input"
+              className="bz-input w-full"
               type="text"
               value={form.city}
               onChange={(e) => set("city", e.target.value)}
@@ -390,50 +357,30 @@ export function BusinessGeneralSettings({
         </div>
       </SettingsCard>
 
-      <SettingsCard
-        icon={<Globe size={18} />}
-        title={t.webTitle}
-        description={t.webDesc}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={t.website} hint={t.websiteHint} error={fieldErrors.website}>
-            <input
-              className="bz-input"
-              type="url"
-              value={form.website}
-              onChange={(e) => set("website", e.target.value)}
-              placeholder={t.websitePlaceholder}
-              autoComplete="url"
-            />
-          </Field>
+      {/* Two rarely touched fields: the Google identity (searched for on the
+          platform page) and the goal line of the rating chart. */}
+      <SettingsCard title={t.moreTitle}>
+        <div className="space-y-5">
           <Field label={t.placeId} hint={t.placeIdHint}>
             <input
-              className="bz-input bz-mono"
+              className="bz-input w-full"
               type="text"
               value={form.googlePlaceId}
               onChange={(e) => set("googlePlaceId", e.target.value)}
-              placeholder={t.placeIdPlaceholder}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
             />
           </Field>
-        </div>
-      </SettingsCard>
-
-      {/* Goal line of the rating chart on the analytics page. */}
-      <SettingsCard
-        icon={<Pin size={18} />}
-        title={t.targetTitle}
-        description={t.targetDesc}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t.targetLabel} error={fieldErrors.targetRating} hint={t.targetHint}>
             <input
-              className="bz-input"
+              className="bz-input w-[120px]"
               type="text"
               inputMode="decimal"
               value={form.targetRating}
               maxLength={4}
               onChange={(e) => set("targetRating", e.target.value)}
-              placeholder="4.5"
+              placeholder={isTr ? "4,5" : "4.5"}
             />
           </Field>
         </div>
@@ -448,101 +395,72 @@ export function BusinessGeneralSettings({
         success={dirty ? null : success}
         locale={locale}
       />
-
-      {saving && (
-        <div className="sr-only" aria-live="polite">
-          <Loader2 aria-hidden="true" />
-          {t.saving}
-        </div>
-      )}
     </div>
   );
 }
 
 const COPY = {
   tr: {
-    nameRequired: "İşletme adı zorunlu.",
+    nameRequired: "İşletme adını yazın.",
     maxChars: (n: number) => `En fazla ${n} karakter.`,
-    slugInvalid: "Sadece küçük harf, rakam ve tire kullanılabilir.",
-    websiteProtocol: "http(s):// ile başlamalı.",
-    urlInvalid: "Geçerli bir URL girin.",
-    emailInvalid: "Geçerli bir e-posta girin.",
-    targetRange: "Hedef puan 1.0 – 5.0 arasında olmalı.",
-    checkFields: "Lütfen alanları kontrol edin.",
+    slugInvalid: "Küçük harf, rakam ve tire kullanın.",
+    websiteProtocol: "Adres https:// ile başlamalı.",
+    urlInvalid: "Geçerli bir adres yazın.",
+    emailInvalid: "Geçerli bir e-posta yazın.",
+    targetRange: "1 ile 5 arasında bir sayı yazın.",
+    checkFields: "İşaretli alanları düzeltin.",
     saveFailed: "Kaydedilemedi.",
-    saved: "Kaydedildi. Genel bilgiler güncellendi.",
-    saving: "Kaydediliyor",
-    identityTitle: "Kimlik",
-    identityDesc: "Müşteri sayfanızda ve panelde görünen temel bilgiler.",
+    saved: "Kaydedildi.",
+    identityTitle: "İşletme",
     name: "İşletme adı",
     slug: "Sayfa adresi",
-    slugHint: (slug: string) => `Sayfanız /r/${slug} adresinde açılır. Değiştirirseniz QR linkleri yenilenir.`,
+    slugHint: "Müşteri sayfanızın adresinin son kısmı. Değiştirirseniz eski QR kodları çalışmaz.",
     sector: "Sektör",
-    description: "Kısa açıklama",
-    descHint: (n: number, max: number) => `${n}/${max} karakter, müşteri sayfasında görünür.`,
-    sectorPlatforms: "Bu sektörde görünecek platformlar:",
-    contactTitle: "İletişim ve adres",
-    contactDesc: "Müşterilerin size ulaşması için kullanılacak bilgiler.",
+    description: "Kısa açıklama (isteğe bağlı)",
+    descHint: (left: number) => `Bir iki cümle yeter, ${left} karakter kaldı.`,
+    contactTitle: "İletişim",
     phone: "Telefon",
     notificationEmail: "Bildirim e-postası",
-    emailPlaceholder: "bildirim@isletmem.com",
+    notificationHint: "Düşük puan uyarıları bu adrese gider.",
     address: "Adres",
     city: "Şehir",
-    webTitle: "Web ve haritalar",
-    webDesc: "İşletmenin web kimliği ve Google Haritalar konumu.",
     website: "Web sitesi",
-    websiteHint: "https:// ile başlamalı.",
-    websitePlaceholder: "https://isletmem.com",
-    placeId: "Google Maps / Place ID",
-    placeIdHint: "Google profil URL'i veya yer (place) kimliği.",
-    placeIdPlaceholder: "ChIJ... veya https://maps.app.goo.gl/...",
-    targetTitle: "Puan hedefi",
-    targetDesc:
-      "Analitik sayfasındaki puan grafiğinde hedef çizgisi olarak görünür.",
-    targetLabel: "Hedef ortalama puan",
-    targetHint: "1 ile 5 arası, örneğin 4,5. Boş bırakırsanız 4,0 kullanılır.",
+    moreTitle: "Google ve puan hedefi",
+    placeId: "Google işletme kimliği",
+    placeIdHint: "Platform bağlantıları sayfasında işletmenizi aratıp seçtiğinizde kendiliğinden dolar.",
+    targetLabel: "Puan hedefi",
+    targetHint: "Analitik grafiğindeki hedef çizgisi. Boşsa 4,0 kullanılır.",
   },
   en: {
-    nameRequired: "Business name is required.",
+    nameRequired: "Enter the business name.",
     maxChars: (n: number) => `At most ${n} characters.`,
-    slugInvalid: "Use lowercase letters, numbers and hyphens only.",
-    websiteProtocol: "Must start with http(s)://.",
-    urlInvalid: "Enter a valid URL.",
+    slugInvalid: "Use lowercase letters, numbers and hyphens.",
+    websiteProtocol: "The address must start with https://.",
+    urlInvalid: "Enter a valid address.",
     emailInvalid: "Enter a valid email.",
-    targetRange: "Target rating must be between 1.0 and 5.0.",
-    checkFields: "Please check the highlighted fields.",
+    targetRange: "Enter a number between 1 and 5.",
+    checkFields: "Correct the marked fields.",
     saveFailed: "Could not save.",
-    saved: "Saved. General details updated.",
-    saving: "Saving",
-    identityTitle: "Identity",
-    identityDesc: "Core details shown on your customer page and in the panel.",
+    saved: "Saved.",
+    identityTitle: "Business",
     name: "Business name",
-    slug: "URL slug",
-    slugHint: (slug: string) => `Your page opens at /r/${slug}. Changing it refreshes your QR links.`,
+    slug: "Page address",
+    slugHint: "The last part of your customer page's address. If you change it, old QR codes stop working.",
     sector: "Sector",
-    description: "Short description",
-    descHint: (n: number, max: number) => `${n}/${max} characters, shown on the public page.`,
-    sectorPlatforms: "Platforms shown for this sector:",
-    contactTitle: "Contact & address",
-    contactDesc: "How customers reach you.",
+    description: "Short description (optional)",
+    descHint: (left: number) => `A sentence or two, ${left} characters left.`,
+    contactTitle: "Contact",
     phone: "Phone",
     notificationEmail: "Notification email",
-    emailPlaceholder: "alerts@mybusiness.com",
+    notificationHint: "Low rating alerts go to this address.",
     address: "Address",
     city: "City",
-    webTitle: "Web & maps",
-    webDesc: "Your business website and Google Maps location.",
     website: "Website",
-    websiteHint: "Must start with https://.",
-    websitePlaceholder: "https://mybusiness.com",
-    placeId: "Google Maps / Place ID",
-    placeIdHint: "Google profile URL or place ID.",
-    placeIdPlaceholder: "ChIJ... or https://maps.app.goo.gl/...",
-    targetTitle: "Rating goal",
-    targetDesc:
-      "Shown as the goal line on the rating chart of the Analytics page.",
-    targetLabel: "Target average rating",
-    targetHint: "Between 1 and 5, for example 4.5. Left empty, 4.0 is used.",
+    moreTitle: "Google and rating goal",
+    placeId: "Google business ID",
+    placeIdHint: "Filled in by itself when you search for and pick your business under Platform links.",
+    targetLabel: "Rating goal",
+    targetHint: "The goal line on the Analytics chart. Left empty, 4.0 is used.",
   },
 };
 

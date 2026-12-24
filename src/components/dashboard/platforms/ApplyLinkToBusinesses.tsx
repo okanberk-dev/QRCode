@@ -11,7 +11,6 @@
 // the other; per-business results are listed.
 
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { APCheckbox } from '@/components/ui';
 import { PlatformCard } from './PlatformCard';
 import type { PlatformUrlField } from '@/lib/platform-management';
@@ -112,11 +111,11 @@ export function ApplyLinkToBusinesses({
   return (
     <PlatformCard
       titleId="pl-apply-title"
-      title={isTr ? 'Diğer işletmelerde de kullanın' : 'Use it in your other businesses'}
+      title={isTr ? 'Diğer işletmelere kopyala' : 'Copy to your other businesses'}
       description={
         isTr
-          ? `Şubeleriniz aynı ${platformName} hesabını kullanıyorsa tek seferde kopyalayın.`
-          : `If your branches share one ${platformName} account, copy it to them in one go.`
+          ? `Şubeleriniz aynı ${platformName} hesabını kullanıyorsa işinize yarar.`
+          : `Useful when your branches share one ${platformName} account.`
       }
       actions={
         open ? undefined : (
@@ -124,7 +123,7 @@ export function ApplyLinkToBusinesses({
             type="button"
             onClick={() => setOpen(true)}
             aria-expanded={false}
-            className="bz-btn-ghost inline-flex min-h-[44px] w-full items-center justify-center text-[14px] focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto"
+            className="bz-btn"
           >
             {isTr ? 'İşletme seç' : 'Choose businesses'}
           </button>
@@ -134,7 +133,7 @@ export function ApplyLinkToBusinesses({
       {open ? (
         <div>
           {candidates.length > 1 && (
-            <div className="flex min-h-[44px] items-center border-b border-pn-line pb-1">
+            <div className="flex min-h-[44px] items-center">
               <APCheckbox
                 checked={allSelected}
                 indeterminate={!allSelected && selected.size > 0}
@@ -161,20 +160,18 @@ export function ApplyLinkToBusinesses({
                     <p className="truncate text-[13px] text-pn-muted">
                       {same
                         ? isTr
-                          ? 'Aynı link kayıtlı'
+                          ? 'Aynı bağlantı kayıtlı'
                           : 'Already uses it'
-                        : business.url?.trim() || (isTr ? 'Link yok' : 'No link')}
+                        : business.url?.trim() || (isTr ? 'Bağlantı yok' : 'No link')}
                     </p>
                   </div>
                   {result?.ok && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-pn-positive">
-                      <CheckCircle2 size={15} aria-hidden="true" />
+                    <span className="shrink-0 text-[13px] text-pn-positive">
                       {isTr ? 'Kaydedildi' : 'Saved'}
                     </span>
                   )}
                   {result && !result.ok && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-pn-negative" title={result.message}>
-                      <XCircle size={15} aria-hidden="true" />
+                    <span className="shrink-0 text-[13px] text-pn-negative" title={result.message}>
                       {isTr ? 'Kaydedilemedi' : 'Not saved'}
                     </span>
                   )}
@@ -188,9 +185,9 @@ export function ApplyLinkToBusinesses({
                 type="button"
                 onClick={apply}
                 disabled={selected.size === 0 || running}
-                className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 disabled:cursor-not-allowed"
+                aria-busy={running || undefined}
+                className="bz-btn-primary disabled:cursor-not-allowed"
               >
-                {running && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
                 {running
                   ? isTr
                     ? 'Kaydediliyor'
@@ -210,7 +207,7 @@ export function ApplyLinkToBusinesses({
                   setSelected(new Set());
                 }}
                 disabled={running}
-                className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px]"
+                className="bz-btn"
               >
                 {isTr ? 'Kapat' : 'Close'}
               </button>

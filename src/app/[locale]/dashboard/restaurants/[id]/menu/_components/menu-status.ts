@@ -12,7 +12,6 @@
  * Pure and React-free (node:test).
  */
 import type { MenuItemView } from '@/components/menu/PublicMenuView';
-import { isTempId } from './menu-merge';
 import type { CategoryShape } from './menu-types';
 
 type Flags = Pick<MenuItemView, 'isAvailable' | 'isOutOfStock'>;
@@ -77,38 +76,10 @@ export function customerVisibility(item: Flags, category: CategoryFlags): Custom
   return 'visible';
 }
 
-// ── Completion nudges ─────────────────────────────────────────────────────
-// Same definitions as the filter chips (`menu-filter.ts`), so a nudge's
-// number matches the list it opens.
-
-type NudgeItem = Pick<MenuItemView, 'id' | 'isAvailable' | 'isOutOfStock' | 'imageUrl' | 'description' | 'priceCents'>;
+// ── What is missing on an item: the filters of `menu-filter.ts` ──
 
 export const isSoldOutItem = (item: Flags): boolean => item.isAvailable && item.isOutOfStock;
 export const isHiddenItem = (item: Flags, categoryVisible: boolean): boolean => !item.isAvailable || !categoryVisible;
 export const lacksPhoto = (item: Pick<MenuItemView, 'imageUrl'>): boolean => !item.imageUrl;
 export const lacksDescription = (item: Pick<MenuItemView, 'description'>): boolean => !item.description?.trim();
 export const hasZeroPrice = (item: Pick<MenuItemView, 'priceCents'>): boolean => item.priceCents === 0;
-
-export interface MenuNudges {
-  noPhoto: number;
-  soldOut: number;
-  zeroPrice: number;
-  noDescription: number;
-  hidden: number;
-}
-
-/** Counts behind the status-card nudges. Pending (temp) rows are not counted. */
-export function menuNudges(categories: { isVisible: boolean; items: NudgeItem[] }[]): MenuNudges {
-  const n: MenuNudges = { noPhoto: 0, soldOut: 0, zeroPrice: 0, noDescription: 0, hidden: 0 };
-  for (const category of categories) {
-    for (const item of category.items) {
-      if (isTempId(item.id)) continue;
-      if (lacksPhoto(item)) n.noPhoto += 1;
-      if (isSoldOutItem(item)) n.soldOut += 1;
-      if (hasZeroPrice(item)) n.zeroPrice += 1;
-      if (lacksDescription(item)) n.noDescription += 1;
-      if (isHiddenItem(item, category.isVisible)) n.hidden += 1;
-    }
-  }
-  return n;
-}

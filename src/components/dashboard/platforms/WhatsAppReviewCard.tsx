@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Loader2, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { AlertBanner, APSwitch } from '@/components/ui';
 import {
   DEFAULT_WHATSAPP_MESSAGE_EN,
@@ -11,9 +11,6 @@ import {
   buildWhatsAppMessage,
 } from '@/lib/whatsapp';
 import { PlatformCard } from './PlatformCard';
-
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2';
 
 /** What the owner can drop into the message; the preview shows the result. */
 const FIELDS = [
@@ -93,7 +90,7 @@ export function WhatsAppReviewCard({
               ? 'Önce yukarıya geçerli bir numara kaydedin.'
               : 'Save a valid number above first.'
             : isTr
-              ? 'Kaydedilemedi. Tekrar deneyin.'
+              ? 'Kaydedilemedi. Yeniden deneyin.'
               : 'Could not save. Try again.',
         );
         return;
@@ -114,7 +111,7 @@ export function WhatsAppReviewCard({
               : 'The button is off.',
       );
     } catch {
-      setError(isTr ? 'Bağlantı kurulamadı. Tekrar deneyin.' : 'No connection. Try again.');
+      setError(isTr ? 'Bağlantı kurulamadı. Yeniden deneyin.' : 'No connection. Try again.');
     } finally {
       setBusy(null);
     }
@@ -159,7 +156,7 @@ export function WhatsAppReviewCard({
         <p className="text-[14px] leading-[1.6] text-pn-muted">
           {isTr ? 'Açmak için önce yukarıya numaranızı kaydedin.' : 'Save your number above to turn it on.'}
         </p>
-      ) : (
+      ) : !initialEnabled && !dirty ? null : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
             <label htmlFor="wa-message" className="block text-[14px] font-medium leading-[1.3] text-pn-ink">
@@ -183,29 +180,29 @@ export function WhatsAppReviewCard({
                 setNotice('');
               }}
             />
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[13px] text-pn-muted">{isTr ? 'Ekle:' : 'Insert:'}</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="text-[13px] text-pn-muted">{isTr ? 'Ekle:' : 'Insert:'}</span>
               {FIELDS.map((field) => (
                 <button
                   key={field.token}
                   type="button"
                   onClick={() => insert(field.token)}
-                  className={`inline-flex min-h-[36px] items-center rounded-full bg-pn-canvas px-3 text-[13px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] ${FOCUS_RING}`}
+                  className="bz-btn bz-btn-sm max-sm:min-h-[44px]"
                 >
                   {isTr ? field.tr : field.en}
                 </button>
               ))}
             </div>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <button
+            <div className="mt-4 flex flex-wrap items-center gap-2 empty:hidden">
+              {dirty && <button
                 type="button"
                 onClick={() => void save('message', initialEnabled, message)}
-                disabled={!dirty || busy !== null}
-                className={`bz-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 ${FOCUS_RING}`}
+                disabled={busy !== null}
+                aria-busy={busy === 'message' || undefined}
+                className="bz-btn-primary"
               >
-                {busy === 'message' && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
                 {isTr ? 'Mesajı kaydet' : 'Save message'}
-              </button>
+              </button>}
               {(dirty || initialMessage) && (
                 <button
                   type="button"
@@ -213,7 +210,7 @@ export function WhatsAppReviewCard({
                     setMessage(dirty ? saved : fallback);
                     setNotice('');
                   }}
-                  className={`bz-btn-ghost inline-flex min-h-[44px] items-center justify-center text-[14px] ${FOCUS_RING}`}
+                  className="bz-btn"
                 >
                   {dirty ? (isTr ? 'Vazgeç' : 'Discard') : isTr ? 'Hazır metne dön' : 'Use the default text'}
                 </button>
@@ -222,9 +219,9 @@ export function WhatsAppReviewCard({
           </div>
 
           {/* What the customer sees: the button, then their WhatsApp. */}
-          <figure className="min-w-0 self-start rounded-[20px] bg-pn-canvas p-4">
+          <figure className="min-w-0 self-start">
             <figcaption className="text-[13px] text-pn-muted">{isTr ? 'Müşteride görünen' : 'What the customer sees'}</figcaption>
-            <span className="mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink max-sm:bg-pn-canvas">
+            <span className="mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-pn-line bg-white px-4 text-[14px] font-medium text-pn-ink">
               <MessageCircle size={15} strokeWidth={2.2} style={{ color: WHATSAPP_BRAND_GREEN }} aria-hidden="true" />
               {isTr ? 'WhatsApp ile iletişime geç' : 'Message us on WhatsApp'}
             </span>
@@ -245,14 +242,9 @@ export function WhatsAppReviewCard({
       <p
         role="status"
         aria-live="polite"
-        className="flex items-center gap-2 text-[14px] font-medium text-pn-positive [&:not(:empty)]:mt-4"
+        className="text-[14px] text-pn-positive [&:not(:empty)]:mt-3"
       >
-        {notice && (
-          <>
-            <CheckCircle2 size={16} aria-hidden="true" />
-            {notice}
-          </>
-        )}
+        {notice}
       </p>
     </PlatformCard>
   );

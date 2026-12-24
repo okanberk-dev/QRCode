@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Info, Loader2, Plus, Printer } from 'lucide-react';
+import { Check, Loader2, Plus, Printer } from 'lucide-react';
 import { APSwitch, Field, Modal, PulseSelect } from '@/components/ui';
 import { ensureScannableDark, normaliseHex } from '@/lib/qr-colors';
 import { SITE_URL } from '@/lib/site';
@@ -110,6 +110,8 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
   const [qrLib, setQrLib] = useState<QrModule | null>(null);
   const [libError, setLibError] = useState(false);
   const { host: printHost, print } = usePrintHost(onPrinted);
+  const headlineRef = useRef<HTMLInputElement>(null);
+  const ssidRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,7 +184,13 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
   const sheetCount = kitSheets(kit.format, picked.length).length;
 
   const startPrint = () => {
-    if (!data || wifiIssue || wordingIssue || printHost) return;
+    if (!data || printHost) return;
+    // What stops the print is written under its field; go there.
+    const at = wordingIssue ? headlineRef.current : wifiIssue ? ssidRef.current : null;
+    if (at) {
+      at.focus();
+      return;
+    }
     print();
   };
 
@@ -222,20 +230,20 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
       size={940}
       footer={
         <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="hidden text-[12px] leading-[1.5] text-pn-muted sm:block">
+          <p className="hidden text-[13px] leading-[1.5] text-pn-muted sm:block">
             {tr
               ? 'Yazdırma penceresinde kâğıt A4, ölçek %100 olsun. “PDF olarak kaydet” ile dosya da alabilirsiniz.'
               : 'In the print dialog use A4 paper at 100 % scale. “Save as PDF” gives you a file.'}
           </p>
           <div className="flex shrink-0 gap-2">
-            <button type="button" onClick={onClose} className="bz-btn min-h-[44px] flex-1 sm:min-h-[38px] sm:flex-none">
+            <button type="button" onClick={onClose} className="bz-btn max-sm:flex-1">
               {tr ? 'Vazgeç' : 'Cancel'}
             </button>
             <button
               type="button"
               onClick={startPrint}
-              disabled={!data || Boolean(wifiIssue) || Boolean(wordingIssue) || Boolean(printHost)}
-              className="bz-btn-primary inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 sm:min-h-[38px] sm:flex-none disabled:opacity-60"
+              disabled={!data || Boolean(printHost)}
+              className="bz-btn-primary disabled:opacity-60 max-sm:flex-1"
             >
               {printHost ? <Loader2 size={15} className="animate-spin" /> : <Printer size={15} aria-hidden="true" />}
               {tr ? 'Yazdır' : 'Print'}
@@ -253,7 +261,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                 <button
                   type="button"
                   onClick={() => setSkipped(skipped.size > 0 ? new Set() : new Set(targets.map((t) => t.id)))}
-                  className="rounded-full text-[13px] font-normal text-pn-muted underline underline-offset-2 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                  className="relative rounded-full text-[13px] font-normal text-pn-ink underline underline-offset-4 before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                 >
                   {skipped.size > 0 ? (tr ? 'Hepsini seç' : 'Select all') : tr ? 'Seçimi kaldır' : 'Clear selection'}
                 </button>
@@ -289,7 +297,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
 
           <fieldset>
             <legend className="mb-2 text-[14px] font-medium text-pn-ink">{tr ? 'Ne basılacak?' : 'What to print'}</legend>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2">
               {PRINT_KIT_FORMAT_ORDER.map((id) => {
                 const f = PRINT_KIT_FORMATS[id];
                 const selected = kit.format === id;
@@ -305,7 +313,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                   >
                     <span className="block text-[14px] font-medium text-pn-ink">{f.label[locale]}</span>
                     <span className="mt-0.5 block text-[13px] text-pn-muted">{f.size[locale]}</span>
-                    <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">{f.use[locale]}</span>
+                    <span className="mt-1 hidden text-[13px] leading-[1.45] text-pn-muted sm:block">{f.use[locale]}</span>
                   </button>
                 );
               })}
@@ -315,6 +323,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={tr ? 'Başlık' : 'Headline'}>
               <input
+                ref={headlineRef}
                 className="bz-input w-full"
                 value={kit.headline}
                 maxLength={PRINT_KIT_HEADLINE_MAX}
@@ -331,7 +340,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
             </Field>
           </div>
           {wordingText && (
-            <p className="-mt-2 text-[12.5px] text-pn-negative" role="alert">
+            <p className="-mt-2 text-[13px] text-pn-negative" role="alert">
               {wordingText}
             </p>
           )}
@@ -347,7 +356,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
           )}
 
           {spec.extras ? (
-            <div className="space-y-3 rounded-2xl bg-pn-canvas p-4">
+            <div className="space-y-4 border-t border-pn-line pt-5">
               {restaurant.menuAvailable ? (
                 <APSwitch
                   size="sm"
@@ -357,7 +366,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                   sublabel={tr ? 'Yayındaki dijital menünüzü açar.' : 'Opens your published digital menu.'}
                 />
               ) : (
-                <p className="text-[12.5px] leading-[1.5] text-pn-muted">
+                <p className="text-[13px] leading-[1.5] text-pn-muted">
                   {tr
                     ? 'Menü QR’ı, dijital menünüz yayındayken eklenebilir.'
                     : 'The menu QR can be added once your digital menu is published.'}
@@ -371,9 +380,10 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                 sublabel={tr ? 'Müşteri okutunca ağa bağlanır. Puan vermekten bağımsızdır.' : 'Customers scan to join the network. Not tied to rating.'}
               />
               {kit.includeWifi && (
-                <div className="grid gap-3 border-t border-pn-line pt-3 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={tr ? 'Ağ adı' : 'Network name'}>
                     <input
+                      ref={ssidRef}
                       className="bz-input w-full"
                       value={kit.wifi.ssid}
                       maxLength={64}
@@ -419,12 +429,11 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                     </div>
                   )}
                   {wifiIssue && (
-                    <p className="text-[12.5px] text-pn-negative sm:col-span-2" role="alert">
+                    <p className="text-[13px] text-pn-negative sm:col-span-2" role="alert">
                       {wifiIssueText(wifiIssue, locale)}
                     </p>
                   )}
-                  <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-pn-muted sm:col-span-2">
-                    <Info size={13} className="mt-[2px] shrink-0" aria-hidden="true" />
+                  <p className="text-[13px] leading-[1.5] text-pn-muted sm:col-span-2">
                     {tr
                       ? 'Wi-Fi bilgisi yalnız bu tarayıcıda saklanır, Buaze’ye gönderilmez.'
                       : 'The Wi-Fi details stay in this browser; they are not sent to Buaze.'}
@@ -433,7 +442,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
               )}
             </div>
           ) : (
-            <p className="rounded-2xl bg-pn-canvas px-4 py-3 text-[12.5px] leading-[1.5] text-pn-muted">
+            <p className="text-[13px] leading-[1.5] text-pn-muted">
               {tr
                 ? 'Bu boyutta yalnız puan QR’ı basılır. Menü ve Wi-Fi için masa üçgeni ya da masa kartını seçin.'
                 : 'This size prints the rating QR only. Choose the table tent or the table card for menu and Wi-Fi.'}

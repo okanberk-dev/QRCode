@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Loader2, RotateCcw, Send, Star, X } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { AlertBanner, Modal } from '@/components/ui';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
 import { draftOpeningClient, errorCodeOf, inboxErrorMessage } from './inbox-client';
@@ -46,31 +46,31 @@ function ItemEditor({
   const isTr = locale === 'tr';
   const risk = useReplyRisk(item.body);
   return (
-    <li className="space-y-2 rounded-[16px] bg-pn-canvas p-3">
+    <li className="space-y-2 py-4 first:pt-1">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[14px] font-medium text-pn-ink">{item.reviewerName || (isTr ? 'Google kullanıcısı' : 'Google user')}</span>
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-pn-accent-soft px-2 py-0.5 text-[12px] font-medium text-pn-accent">
-              <Star size={11} aria-hidden="true" fill="currentColor" /> {item.rating ?? '–'}
+            <span className="inline-flex items-center gap-1 text-[14px] text-pn-ink">
+              {item.rating ?? '–'}
+              <Star size={12} aria-hidden="true" fill="currentColor" strokeWidth={0} />
             </span>
           </div>
-          <p className="mt-1 line-clamp-2 break-words text-[13px] leading-[1.5] text-pn-muted">
+          <p className="mt-1 line-clamp-2 break-words text-[14px] leading-[1.5] text-pn-muted">
             {item.originalText ?? (isTr ? 'Yalnız puan verdi.' : 'Rating only.')}
           </p>
         </div>
         <button
           type="button"
           onClick={onRemove}
-          className="bz-btn bz-btn-sm min-h-11 shrink-0 bg-white hover:bg-[#EDEDED] sm:min-h-9"
+          className="-mr-2 -mt-2.5 min-h-11 shrink-0 px-2 text-[14px] text-pn-ink underline underline-offset-4"
           aria-label={isTr ? 'Bu yorumu listeden çıkar' : 'Remove this review'}
         >
-          <X size={12} aria-hidden="true" />
           {isTr ? 'Çıkar' : 'Remove'}
         </button>
       </div>
       <textarea
-        className="bz-input min-h-[76px] resize-y rounded-[16px] border-0 text-[16px] focus:shadow-[0_0_0_2px_#111110] sm:text-[14px]"
+        className="bz-input min-h-[88px] w-full resize-y text-[16px] leading-[1.5] sm:text-[15px]"
         value={item.body}
         onChange={(e) => onChange(e.target.value.slice(0, 4096))}
         aria-label={isTr ? 'Yanıt metni' : 'Reply text'}
@@ -78,12 +78,12 @@ function ItemEditor({
       />
       <ReplyRiskNotice risk={risk} locale={locale} />
       {item.bannedFound.length > 0 && (
-        <p className="text-[12px] text-pn-negative">
+        <p className="text-[13px] text-pn-negative">
           {isTr ? 'Yasaklı ifade: ' : 'Banned phrase: '}
           {item.bannedFound.join(', ')}
         </p>
       )}
-      {item.problem && <p role="alert" className="text-[12px] text-pn-negative">{item.problem}</p>}
+      {item.problem && <p role="alert" className="text-[13px] text-pn-negative">{item.problem}</p>}
     </li>
   );
 }
@@ -111,6 +111,7 @@ export function BulkReplyDialog({
   const [items, setItems] = useState<BulkItem[]>([]);
   const [drafted, setDrafted] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jobId, setJobId] = useState<string | null>(resumeJobId ?? null);
   const [progress, setProgress] = useState<JobProgress | null>(null);
@@ -226,7 +227,7 @@ export function BulkReplyDialog({
       setJobId(data.jobId);
       setPhase('sending');
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı hatası. Yeniden deneyin.' : 'Connection error. Try again.');
       setPhase('review');
     }
   };
@@ -244,7 +245,7 @@ export function BulkReplyDialog({
       finishedRef.current = false;
       setPhase('sending');
     } catch {
-      setError(isTr ? 'Bağlantı hatası. Tekrar deneyin.' : 'Connection error. Try again.');
+      setError(isTr ? 'Bağlantı hatası. Yeniden deneyin.' : 'Connection error. Try again.');
     }
   };
 
@@ -270,13 +271,13 @@ export function BulkReplyDialog({
       }
       footer={
         editable ? (
-          <div className="space-y-3">
-            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-pn-muted">
+          <div className="w-full space-y-3">
+            <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-[13px] leading-[1.5] text-pn-muted">
               <input
                 type="checkbox"
                 checked={confirmed}
                 onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
+                className="mt-px h-[18px] w-[18px] shrink-0 accent-pn-accent"
               />
               <span>
                 {isTr
@@ -288,36 +289,36 @@ export function BulkReplyDialog({
                 ).
               </span>
             </label>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button type="button" onClick={onClose} className="bz-btn min-h-11 sm:min-h-10">
-                {isTr ? 'Vazgeç' : 'Cancel'}
-              </button>
+            {consentMissing && !confirmed && (
+              <p role="alert" className="text-[14px] text-pn-negative">
+                {isTr ? 'Göndermek için onayı işaretleyin.' : 'Tick the confirmation to send.'}
+              </p>
+            )}
+            <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => void submit()}
-                disabled={!confirmed || sendable === 0}
-                className="bz-btn-primary min-h-11 disabled:opacity-60 sm:min-h-9"
+                onClick={() => (confirmed ? void submit() : setConsentMissing(true))}
+                disabled={sendable === 0}
+                className="bz-btn-primary max-sm:w-full"
               >
-                <Send size={14} aria-hidden="true" />
-                {isTr ? `Seçilenleri Google'a gönder (${sendable})` : `Send selected to Google (${sendable})`}
+                {isTr ? `${sendable} yanıtı gönder` : `Send ${sendable} ${sendable === 1 ? 'reply' : 'replies'}`}
               </button>
             </div>
           </div>
         ) : phase === 'done' ? (
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             {failedItems.length > 0 && (
-              <button type="button" onClick={() => void retryFailed()} className="bz-btn min-h-11 sm:min-h-10">
-                <RotateCcw size={14} aria-hidden="true" />
-                {isTr ? `Başarısızları tekrar dene (${failedItems.length})` : `Retry failed (${failedItems.length})`}
+              <button type="button" onClick={() => void retryFailed()} className="bz-btn">
+                {isTr ? `Gönderilemeyenleri yeniden dene (${failedItems.length})` : `Retry failed (${failedItems.length})`}
               </button>
             )}
-            <button type="button" onClick={onClose} className="bz-btn-primary min-h-11 sm:min-h-10">
+            <button type="button" onClick={onClose} className="bz-btn-primary">
               {isTr ? 'Kapat' : 'Close'}
             </button>
           </div>
         ) : phase === 'sending' ? (
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className="bz-btn min-h-11 sm:min-h-10">
+            <button type="button" onClick={onClose} className="bz-btn">
               {isTr ? 'Arka planda devam etsin' : 'Keep going in the background'}
             </button>
           </div>
@@ -329,7 +330,7 @@ export function BulkReplyDialog({
 
         {(phase === 'drafting' || phase === 'sending' || phase === 'submitting' || phase === 'done') && (
           <div>
-            <div className="flex items-center justify-between text-[13px] text-pn-muted">
+            <div className="flex items-center justify-between text-[14px] text-pn-muted">
               <span>
                 {phase === 'drafting'
                   ? isTr ? `Taslaklar hazırlanıyor: ${drafted}/${reviewIds.length}` : `Preparing drafts: ${drafted}/${reviewIds.length}`
@@ -344,7 +345,7 @@ export function BulkReplyDialog({
               <span className="tabular-nums">%{percent}</span>
             </div>
             <div
-              className="mt-1.5 h-2 overflow-hidden rounded-full bg-black/[0.06]"
+              className="mt-1.5 h-2 overflow-hidden rounded-full bg-pn-line"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -353,10 +354,10 @@ export function BulkReplyDialog({
               <div className="h-full rounded-full bg-pn-accent transition-[width] duration-300" style={{ width: `${percent}%` }} />
             </div>
             {phase === 'sending' && (
-              <p className="mt-2 text-[12px] text-pn-muted">
+              <p className="mt-2 text-[14px] text-pn-muted">
                 {isTr
-                  ? "Yanıtlar Google'ın sınırlarına uygun şekilde sırayla gönderiliyor. Bu pencereyi kapatsanız da gönderim sürer."
-                  : "Replies are sent one by one within Google's limits. Sending continues even if you close this window."}
+                  ? 'Yanıtlar sırayla gönderiliyor. Bu pencereyi kapatsanız da sürer.'
+                  : 'Replies are sent one by one. Sending continues even if you close this window.'}
               </p>
             )}
             {phase === 'done' && progress && (
@@ -364,19 +365,18 @@ export function BulkReplyDialog({
                 {progress.status === 'paused' ? (
                   <AlertBanner kind="warn">
                     {isTr
-                      ? 'Gönderim durakladı (Google bağlantısı ya da günlük sınır). Kalanlar sonra otomatik gönderilir; bağlantı koptuysa yeniden bağlayıp "Tekrar dene"ye basın.'
+                      ? 'Gönderim durakladı (Google bağlantısı ya da günlük sınır). Kalanlar sonra otomatik gönderilir; bağlantı koptuysa yeniden bağlayıp “Yeniden dene”ye basın.'
                       : 'Sending paused (Google connection or daily limit). The rest is sent automatically later; if the connection broke, reconnect and press "Retry".'}
                   </AlertBanner>
                 ) : (
-                  <p className="inline-flex items-center gap-1.5 text-[13px] font-medium text-pn-positive">
-                    <CheckCircle2 size={14} aria-hidden="true" />
+                  <p className="text-[15px] font-medium text-pn-positive">
                     {isTr ? `${progress.sent} yanıt yayınlandı.` : `${progress.sent} replies published.`}
                   </p>
                 )}
                 {failedItems.length > 0 && (
-                  <ul className="space-y-1 text-[12px] text-pn-negative">
+                  <ul className="list-disc space-y-1 pl-5 text-[14px] text-pn-negative">
                     {failedItems.slice(0, 10).map((f) => (
-                      <li key={f.reviewId}>• {inboxErrorMessage(f.errorCode, locale)}</li>
+                      <li key={f.reviewId}>{inboxErrorMessage(f.errorCode, locale)}</li>
                     ))}
                   </ul>
                 )}
@@ -387,12 +387,12 @@ export function BulkReplyDialog({
 
         {(phase === 'review' || phase === 'drafting') && items.length > 0 && (
           <>
-            <p className="text-[13px] text-pn-muted">
+            <p className="text-[14px] text-pn-muted">
               {isTr
-                ? 'Her taslağı okuyun, gerekirse düzenleyin ya da listeden çıkarın. 1-3 yıldızlı yorumlar burada yer almaz; onları tek tek yanıtlayın.'
-                : 'Read each draft, edit or remove it. 1–3 star reviews are not included; answer those one by one.'}
+                ? 'Her taslağı okuyun. 1–3 yıldızlı yorumlar burada yer almaz, onları tek tek yanıtlayın.'
+                : 'Read each draft. 1–3 star reviews are not included; answer those one by one.'}
             </p>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-pn-line">
               {items.map((item) => (
                 <ItemEditor
                   key={item.reviewId}
@@ -408,13 +408,10 @@ export function BulkReplyDialog({
           </>
         )}
         {phase === 'review' && items.length === 0 && (
-          <p className="text-[13px] text-pn-muted">{isTr ? 'Gönderilecek yanıt kalmadı.' : 'No replies left to send.'}</p>
+          <p className="text-[14px] text-pn-muted">{isTr ? 'Gönderilecek yanıt kalmadı.' : 'No replies left to send.'}</p>
         )}
         {phase === 'drafting' && items.length === 0 && (
-          <div className="flex items-center gap-2 text-[13px] text-pn-muted">
-            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'İlk taslaklar yazılıyor' : 'Writing the first drafts'}
-          </div>
+          <p className="text-[14px] text-pn-muted">{isTr ? 'İlk taslaklar yazılıyor' : 'Writing the first drafts'}</p>
         )}
       </div>
     </Modal>

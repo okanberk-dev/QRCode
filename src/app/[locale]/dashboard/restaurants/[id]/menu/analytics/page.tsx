@@ -4,14 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { RotateCcw, UtensilsCrossed } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { mapMenuApiError } from '@/lib/menu-api-error';
 import { describeChange } from '@/lib/feedback-metrics';
 import { MeasuredChart } from '@/components/charts/MeasuredChart';
 import { AnalyticsKpiGrid, type KpiSpec } from '@/components/dashboard/analytics/AnalyticsKpiGrid';
-import { AlertBanner, EmptyState, PageHeader, PulseSelect } from '@/components/ui';
+import { AlertBanner, EmptyState, PageHeader, PulseSelect, Segmented } from '@/components/ui';
 import { AnalyticsSkeleton, MENU_ANALYTICS_WRAPPER } from './_components/AnalyticsSkeleton';
 
 /**
@@ -86,6 +86,7 @@ const TEXT = {
     allTime: 'Menünün ilk açılışından bugüne',
     period: 'Dönem',
     filters: 'Rapor filtreleri',
+    filterButton: 'Filtreler',
     range: { '7d': '7 gün', '30d': '30 gün', '90d': '90 gün', all: 'Tümü' } as Record<Range, string>,
     rangeLong: { '7d': 'Son 7 gün', '30d': 'Son 30 gün', '90d': 'Son 90 gün', all: 'Tüm zamanlar' } as Record<Range, string>,
     category: 'Kategori',
@@ -93,8 +94,8 @@ const TEXT = {
     source: 'Nereden açıldı',
     allSources: 'Tüm kaynaklar',
     sources: { qr: 'Menü QR’ı', table: 'Masa QR’ı', link: 'Başka siteden', direct: 'Doğrudan', delivery: 'Paket servis' } as Record<string, string>,
-    reset: 'Temizle',
-    retry: 'Tekrar dene',
+    reset: 'Filtreleri temizle',
+    retry: 'Yeniden dene',
     opens: 'Menü açılışı',
     opensInfo: 'Menünün kaç kez açıldığı. Aynı kişinin birkaç dakika içinde yenilemesi bir kez sayılır.',
     seen: 'Görülen ürün',
@@ -117,6 +118,7 @@ const TEXT = {
     colSeen: 'Görülme',
     colTapped: 'Açılma',
     colInterest: 'İlgi',
+    itemLine: (category: string | null, taps: string, rate: string) => `${category ? `${category}, ` : ''}${taps} açılma, ${rate} ilgi`,
     more: (n: number) => `${n} ürün daha göster`,
     less: 'Daha az göster',
     noCategories: 'Bu dönemde görülen kategori yok.',
@@ -136,6 +138,7 @@ const TEXT = {
     allTime: 'From the first time the menu was opened until today',
     period: 'Period',
     filters: 'Report filters',
+    filterButton: 'Filters',
     range: { '7d': '7 days', '30d': '30 days', '90d': '90 days', all: 'All' } as Record<Range, string>,
     rangeLong: { '7d': 'Last 7 days', '30d': 'Last 30 days', '90d': 'Last 90 days', all: 'All time' } as Record<Range, string>,
     category: 'Category',
@@ -143,7 +146,7 @@ const TEXT = {
     source: 'Opened from',
     allSources: 'All sources',
     sources: { qr: 'Menu QR', table: 'Table QR', link: 'Another site', direct: 'Directly', delivery: 'Delivery' } as Record<string, string>,
-    reset: 'Clear',
+    reset: 'Clear filters',
     retry: 'Try again',
     opens: 'Menu opens',
     opensInfo: 'How often the menu was opened. The same person refreshing within a few minutes counts once.',
@@ -167,6 +170,7 @@ const TEXT = {
     colSeen: 'Seen',
     colTapped: 'Opened',
     colInterest: 'Interest',
+    itemLine: (category: string | null, taps: string, rate: string) => `${category ? `${category}, ` : ''}opened ${taps} times, ${rate} interest`,
     more: (n: number) => `Show ${n} more items`,
     less: 'Show fewer',
     noCategories: 'No category was seen in this period.',
@@ -208,6 +212,7 @@ export default function MenuAnalyticsPage() {
   const [categoryId, setCategoryId] = useState('');
   const [sourceType, setSourceType] = useState('');
   const [data, setData] = useState<Report | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // Only the newest request may update the screen (clicks can overlap and
@@ -255,58 +260,56 @@ export default function MenuAnalyticsPage() {
       <PageHeader
         trail={[{ label: t.menu, href: base }]}
         title={t.title}
-        description={data ? windowLine(data.window, isTr, t) : undefined}
+        subtitle={data ? `${windowLine(data.window, isTr, t)}${data.previous ? `, ${t.before[range]}` : ''}` : <span aria-hidden="true">&nbsp;</span>}
       />
 
       <div role="group" aria-label={t.filters} className="flex flex-wrap items-center gap-2">
-        <div
-          role="group"
-          aria-label={t.period}
-          className="flex w-full items-center gap-1 rounded-full bg-white p-1 max-sm:bg-pn-canvas sm:w-auto"
-        >
-          {RANGES.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setRange(key)}
-              aria-pressed={range === key}
-              aria-label={t.rangeLong[key]}
-              className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-9 sm:min-h-0 sm:flex-none sm:px-3.5 ${
-                range === key ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas hover:text-pn-ink'
-              }`}
-            >
-              {t.range[key]}
-            </button>
-          ))}
-        </div>
-        {((data?.categories.length ?? 0) > 1 || categoryId) && (
-          <PulseSelect
-            value={categoryId}
-            onChange={setCategoryId}
-            ariaLabel={t.category}
-            className="min-w-0 flex-1 sm:w-[190px] sm:flex-none"
-            options={[{ value: '', label: t.allCategories }, ...(data?.categories ?? []).map((c) => ({ value: c.id, label: c.name }))]}
-          />
-        )}
-        <PulseSelect
-          value={sourceType}
-          onChange={setSourceType}
-          ariaLabel={t.source}
-          className="min-w-0 flex-1 sm:w-[190px] sm:flex-none"
-          options={[{ value: '', label: t.allSources }, ...SOURCES.map((key) => ({ value: key, label: t.sources[key] }))]}
+        <Segmented
+          items={RANGES.map((key) => ({ id: key, label: t.range[key], ariaLabel: t.rangeLong[key] }))}
+          value={range}
+          onChange={setRange}
+          ariaLabel={t.period}
+          className="max-sm:min-w-0 max-sm:flex-1 max-sm:[&>*]:flex-1 max-sm:[&>*]:px-1"
         />
-        {filtered && (
-          <button type="button" onClick={resetFilters} className="bz-btn shrink-0">
-            <RotateCcw size={14} aria-hidden="true" />
-            {t.reset}
-          </button>
-        )}
+        {/* Phones: the two lists wait behind one button, so the numbers stay on the first screen. */}
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen || filtered}
+          aria-label={t.filterButton}
+          className="pn-quiet-btn shrink-0 sm:hidden"
+        >
+          <SlidersHorizontal size={18} aria-hidden="true" />
+        </button>
+        <div className={`flex flex-wrap items-center gap-2 max-sm:w-full ${filtersOpen || filtered ? '' : 'max-sm:hidden'}`}>
+          {((data?.categories.length ?? 0) > 1 || categoryId) && (
+            <PulseSelect
+              value={categoryId}
+              onChange={setCategoryId}
+              ariaLabel={t.category}
+              className="min-w-0 flex-1 sm:w-[190px] sm:flex-none"
+              options={[{ value: '', label: t.allCategories }, ...(data?.categories ?? []).map((c) => ({ value: c.id, label: c.name }))]}
+            />
+          )}
+          <PulseSelect
+            value={sourceType}
+            onChange={setSourceType}
+            ariaLabel={t.source}
+            className="min-w-0 flex-1 sm:w-[190px] sm:flex-none"
+            options={[{ value: '', label: t.allSources }, ...SOURCES.map((key) => ({ value: key, label: t.sources[key] }))]}
+          />
+          {filtered && hasData && (
+            <button type="button" onClick={resetFilters} className="min-h-11 shrink-0 px-2 text-[14px] text-pn-ink underline underline-offset-4">
+              {t.reset}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {/* The banner has its own "try again": drop the sentence the message ends with. */}
-          {error.replace(/\.\s+(Tekrar deneyin|Tekrar dene|Try again)\.$/, '.')}{' '}
+          {error.replace(/\.\s+(Tekrar deneyin|Tekrar dene|Yeniden deneyin|Try again)\.$/, '.')}{' '}
           <button type="button" onClick={() => void load()} className="font-medium underline underline-offset-2">
             {t.retry}
           </button>
@@ -323,10 +326,10 @@ export default function MenuAnalyticsPage() {
           onShowAll={range !== 'all' ? () => setRange('all') : undefined}
         />
       ) : (
-        <div className={`space-y-2.5 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
-          <AnalyticsKpiGrid kpis={buildKpis(data, range, t, fmt, isTr)} isTr={isTr} />
+        <div className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+          <AnalyticsKpiGrid kpis={buildKpis(data, t, fmt, isTr)} isTr={isTr} />
           <LookCard data={data} t={t} fmt={fmt} base={base} />
-          <div className={`grid gap-2.5 ${data.trend.length > 0 ? 'xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.55fr)]' : ''}`}>
+          <div className={`grid gap-3 ${data.trend.length > 0 ? 'xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.55fr)]' : ''}`}>
             {data.trend.length > 0 && <TrendCard trend={data.trend} t={t} isTr={isTr} />}
             <CategoriesCard rows={data.topCategories} t={t} fmt={fmt} />
           </div>
@@ -349,11 +352,11 @@ function windowLine(window: Report['window'], isTr: boolean, t: Text): string {
   return `${fmt.format(new Date(window.start))} - ${fmt.format(new Date(window.end))}`;
 }
 
-function buildKpis(data: Report, range: Range, t: Text, fmt: Format, isTr: boolean): KpiSpec[] {
+function buildKpis(data: Report, t: Text, fmt: Format, isTr: boolean): KpiSpec[] {
   const { overview: now, previous: before } = data;
   const change = (current: number, previous: number | null | undefined) =>
     before && previous != null && (current > 0 || previous > 0)
-      ? { change: describeChange(current, previous, { isTr }), changeNote: t.before[range] }
+      ? { change: describeChange(current, previous, { isTr }) }
       : {};
   return [
     { label: t.opens, info: t.opensInfo, value: fmt.count(now.totalMenuViews), ...change(now.totalMenuViews, before?.menuViews) },
@@ -380,7 +383,7 @@ function TrendCard({ trend, t, isTr }: { trend: Report['trend']; t: Text; isTr: 
   }, [trend, isTr]);
   return (
     <section className="bz-card min-w-0 p-5 sm:p-6" aria-labelledby="menu-trend">
-      <h2 id="menu-trend" className="pn-card-title mb-4 text-pn-ink">
+      <h2 id="menu-trend" className="pn-card-title mb-4">
         {t.overTime}
       </h2>
       <MeasuredChart className="h-[220px] w-full sm:h-[260px]">
@@ -397,7 +400,7 @@ function CategoriesCard({ rows, t, fmt }: { rows: CategoryRow[]; t: Text; fmt: F
   const max = Math.max(1, ...shown.map((r) => r.views));
   return (
     <section className="bz-card min-w-0 p-5 sm:p-6" aria-labelledby="menu-categories">
-      <h2 id="menu-categories" className="pn-card-title mb-4 text-pn-ink">
+      <h2 id="menu-categories" className="pn-card-title mb-4">
         {t.categories}
       </h2>
       {shown.length === 0 ? (
@@ -436,9 +439,9 @@ function LookCard({ data, t, fmt, base }: { data: Report; t: Text; fmt: Format; 
         {t.look}
       </h2>
       {low.length > 0 && <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{t.lookBody}</p>}
-      <ul className="pn-list mt-2">
+      <ul className="pn-list mt-1">
         {low.map((r) => (
-          <li key={r.productId} className="pn-list-row">
+          <li key={r.productId} className="flex items-center gap-4 py-3 last:pb-0">
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium leading-snug text-pn-ink">{r.productName}</span>
               <span className="mt-0.5 block text-[13px] text-pn-muted">
@@ -455,7 +458,7 @@ function LookCard({ data, t, fmt, base }: { data: Report; t: Text; fmt: Format; 
           </li>
         ))}
         {hints.map((h) => (
-          <li key={h.kind} className="pn-list-row">
+          <li key={h.kind} className="py-3 last:pb-0">
             <span className="min-w-0">
               <span className="block text-[15px] font-medium leading-snug text-pn-ink">{h.title}</span>
               <span className="mt-0.5 block max-w-[80ch] text-[13px] leading-[1.5] text-pn-muted">{h.description}</span>
@@ -483,13 +486,13 @@ function ItemsCard({ rows, t, fmt }: { rows: ProductRow[]; t: Text; fmt: Format 
             <th scope="col" className="pb-2 pr-3 font-normal">
               {t.colItem}
             </th>
-            <th scope="col" className="w-[30%] pb-2 pr-3 font-normal max-sm:w-auto max-sm:text-right">
+            <th scope="col" className="w-[30%] pb-2 pr-3 font-normal max-sm:w-auto max-sm:pr-0 max-sm:text-right">
               {t.colSeen}
             </th>
-            <th scope="col" className="pb-2 pr-3 text-right font-normal">
+            <th scope="col" className="pb-2 pr-3 text-right font-normal max-sm:hidden">
               {t.colTapped}
             </th>
-            <th scope="col" className="pb-2 text-right font-normal">
+            <th scope="col" className="pb-2 text-right font-normal max-sm:hidden">
               {t.colInterest}
             </th>
           </tr>
@@ -497,11 +500,12 @@ function ItemsCard({ rows, t, fmt }: { rows: ProductRow[]; t: Text; fmt: Format 
         <tbody>
           {shown.map((r) => (
             <tr key={r.productId} className="border-t border-pn-line">
-              <th scope="row" className="py-3.5 pr-3 font-normal">
+              <th scope="row" className="py-3 pr-3 font-normal">
                 <span className="block font-medium leading-snug text-pn-ink">{r.productName}</span>
-                {r.categoryName && <span className="mt-0.5 block text-[13px] text-pn-muted">{r.categoryName}</span>}
+                {r.categoryName && <span className="mt-0.5 block text-[13px] text-pn-muted max-sm:hidden">{r.categoryName}</span>}
+                <span className="mt-0.5 block text-[13px] text-pn-muted sm:hidden">{t.itemLine(r.categoryName, fmt.count(r.clicks), fmt.rate(r.ctr))}</span>
               </th>
-              <td className="py-3.5 pr-3 max-sm:text-right">
+              <td className="py-3 pr-3 max-sm:pr-0 max-sm:text-right">
                 <span className="flex items-center gap-3 max-sm:justify-end">
                   <span className="w-10 shrink-0 font-medium tabular-nums text-pn-ink max-sm:w-auto">{fmt.count(r.views)}</span>
                   <span className="pn-share flex-1 max-sm:hidden" aria-hidden="true">
@@ -509,8 +513,8 @@ function ItemsCard({ rows, t, fmt }: { rows: ProductRow[]; t: Text; fmt: Format 
                   </span>
                 </span>
               </td>
-              <td className="py-3.5 pr-3 text-right tabular-nums text-pn-ink">{fmt.count(r.clicks)}</td>
-              <td className="py-3.5 text-right tabular-nums text-pn-ink">{fmt.rate(r.ctr)}</td>
+              <td className="py-3 pr-3 text-right tabular-nums text-pn-ink max-sm:hidden">{fmt.count(r.clicks)}</td>
+              <td className="py-3 text-right tabular-nums text-pn-ink max-sm:hidden">{fmt.rate(r.ctr)}</td>
             </tr>
           ))}
         </tbody>
@@ -539,11 +543,9 @@ function EmptyReport({
   onReset: () => void;
   onShowAll?: () => void;
 }) {
-  const icon = <UtensilsCrossed size={20} />;
   if (filtered) {
     return (
       <EmptyState
-        icon={icon}
         title={t.filteredTitle}
         body={t.filteredBody}
         action={
@@ -557,7 +559,6 @@ function EmptyReport({
   if (!live) {
     return (
       <EmptyState
-        icon={icon}
         title={t.draftTitle}
         body={t.draftBody}
         action={
@@ -570,7 +571,6 @@ function EmptyReport({
   }
   return (
     <EmptyState
-      icon={icon}
       title={t.quietTitle}
       body={t.quietBody}
       action={

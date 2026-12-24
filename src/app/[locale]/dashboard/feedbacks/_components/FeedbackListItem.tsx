@@ -2,9 +2,9 @@
 
 import { needsReply, redirectBadgeLabel } from '@/lib/feedback-metrics';
 import type { Locale } from '@/lib/translations';
-import { FeedbackOrigin, feedbackOriginText } from '@/components/dashboard/feedbacks/FeedbackOrigin';
+import { feedbackOriginText } from '@/components/dashboard/feedbacks/FeedbackOrigin';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
-import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
+import { feedbackStatuses } from './feedback-status';
 import type { FeedbackRow } from './types';
 import { formatDateTime, timeAgoLabel } from './utils';
 
@@ -19,10 +19,10 @@ interface FeedbackListItemProps {
 }
 
 /**
- * Review row (Fintora notification list): a 16px-radius row with a 40px
- * rating circle on the left, name + age, a two-line comment and platform /
- * business / status chips. Unread rows keep the grey fill and a small black
- * dot; read rows are white; the open review is light green.
+ * Review row: rating, name, one status word, how long ago; under it at most two
+ * lines of what the customer wrote with the QR point on the right. Hairlines
+ * between rows, no fill of its own; the open review is tinted, an unread one
+ * carries a small dot.
  */
 export function FeedbackListItem({
   feedback: r,
@@ -35,7 +35,7 @@ export function FeedbackListItem({
   const isTr = locale === 'tr';
   // Stage 13 (§38.83) — eski feedback'lerde isRead undefined → okunmamış.
   const isUnread = r.isRead === false || r.isRead === undefined;
-  const customerLabel = r.customerName || (isTr ? 'İsimsiz' : 'Unnamed');
+  const customerLabel = r.customerName || (isTr ? 'İsimsiz müşteri' : 'Unnamed customer');
   const stateLabel = r.isReplied
     ? isTr
       ? 'yanıtlandı'
@@ -53,7 +53,10 @@ export function FeedbackListItem({
             ? 'yanıt bekliyor'
             : 'awaiting reply'
           : null;
-  const hasMeta = Boolean(feedbackOriginText(r.tableNumber, isTr)) || (showBusiness && Boolean(r.restaurant?.name));
+  const status = feedbackStatuses(r, isTr)[0];
+  const place = [showBusiness ? r.restaurant?.name : null, feedbackOriginText(r.tableNumber, isTr)]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <li data-feedback-id={r.id}>
@@ -64,22 +67,19 @@ export function FeedbackListItem({
         aria-selected={isActive}
         aria-label={[customerLabel, `${r.rating}/5`, stateLabel].filter(Boolean).join(', ')}
         onClick={() => onSelect(r.id)}
-        className={`group flex w-full items-start gap-3 rounded-[16px] p-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-accent ${
-          isActive
-            ? 'bg-pn-accent-soft'
-            : isUnread
-              ? 'bg-pn-canvas hover:bg-[#EDEDED]'
-              : 'bg-white hover:bg-pn-canvas'
-        } ${isPulsed ? 'animate-pulse ring-2 ring-inset ring-pn-accent' : ''}`}
+        className={`flex min-h-[64px] w-full items-start gap-3 px-4 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-ink ${
+          isActive ? 'bg-pn-accent-soft' : 'hover:bg-[#F6F6F6]'
+        } ${isPulsed ? 'ring-2 ring-inset ring-pn-ink' : ''}`}
       >
-        <RatingBadge rating={r.rating} isTr={isTr} size="md" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            <span className="truncate text-[14px] font-medium text-pn-ink">{customerLabel}</span>
+        <RatingBadge rating={r.rating} isTr={isTr} size="md" className="mt-0.5" />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline gap-2">
+            <span className="min-w-0 truncate text-[15px] font-medium leading-[22px] text-pn-ink">{customerLabel}</span>
+            {status && <span className={`shrink-0 text-[13px] ${status.className}`}>{status.label}</span>}
             <time
               dateTime={r.createdAt}
               title={formatDateTime(r.createdAt, locale)}
-              className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-pn-muted"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 pl-1 text-[13px] text-pn-muted"
             >
               {isUnread && (
                 <span
@@ -90,22 +90,16 @@ export function FeedbackListItem({
               )}
               {timeAgoLabel(r.createdAt, locale)}
             </time>
-          </div>
-          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-[1.5] text-pn-muted">
-            {r.redirected ? (
-              <span className="inline-flex items-center rounded-full bg-pn-accent-soft px-2 py-0.5 text-[12px] font-medium text-pn-accent">
-                {redirectBadgeLabel(r.platform, isTr)}
-              </span>
-            ) : (
-              r.comment || <span className="text-pn-muted">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
-            )}
-          </p>
-          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-pn-muted empty:hidden ${hasMeta ? 'mt-1.5' : 'has-[span]:mt-1.5'}`}>
-            <FeedbackOrigin tableNumber={r.tableNumber} isTr={isTr} iconSize={13} className="max-w-[200px]" />
-            {showBusiness && r.restaurant?.name && <span className="max-w-[160px] truncate">{r.restaurant.name}</span>}
-            <FeedbackStatusChips feedback={r} isTr={isTr} max={2} className={hasMeta ? 'ml-auto' : ''} />
-          </div>
-        </div>
+          </span>
+          <span className="flex items-baseline gap-3 text-[14px] leading-[20px] text-pn-muted">
+            <span className="line-clamp-2 min-w-0 flex-1 break-words">
+              {r.redirected
+                ? redirectBadgeLabel(r.platform, isTr)
+                : r.comment || (isTr ? 'Yalnız puan verdi' : 'Rating only')}
+            </span>
+            {place && <span className="max-w-[40%] shrink-0 truncate text-[13px]">{place}</span>}
+          </span>
+        </span>
       </button>
     </li>
   );

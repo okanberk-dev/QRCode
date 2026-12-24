@@ -90,14 +90,14 @@ export function Sheet({
         >
           {bottom && (
             <div className="flex shrink-0 justify-center pt-2" aria-hidden="true">
-              <span className="h-1 w-9 rounded-full bg-[#D4D4D4]" />
+              <span className="h-1 w-9 rounded-full bg-pn-line-strong" />
             </div>
           )}
           <div className="flex shrink-0 items-center gap-2 border-b border-pn-line px-4 py-2.5 sm:px-6">
-            <Dialog.Title className="min-w-0 flex-1 truncate bz-h-tight [word-spacing:0.1em] text-[18px] text-pn-ink">{title}</Dialog.Title>
+            <Dialog.Title className="min-w-0 flex-1 truncate text-[18px] font-medium tracking-[-0.01em] text-pn-ink">{title}</Dialog.Title>
             {headerExtra}
-            <button type="button" onClick={onRequestClose} aria-label={copy.item.close} className="bz-btn-icon-lg shrink-0">
-              <X size={16} strokeWidth={2} />
+            <button type="button" onClick={onRequestClose} aria-label={copy.item.close} className="pn-quiet-btn">
+              <X size={19} strokeWidth={1.9} aria-hidden="true" />
             </button>
           </div>
           <div className={bodyClassName}>{children}</div>

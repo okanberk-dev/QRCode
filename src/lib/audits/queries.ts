@@ -77,6 +77,8 @@ export interface OwnerAuditTemplateRow {
   status: AuditStatus;
   /** En son tamamlanan yanıtın zamanı (ISO) veya null. */
   lastResponseAt: string | null;
+  /** Son yanıtın puanı (0-100); puanlanmayan denetimde null. */
+  lastScore: number | null;
   _count: { questions: number; assignments: number; responses: number };
 }
 
@@ -119,7 +121,7 @@ export async function listOwnerAuditTemplates(
         where: { completedAt: { not: null } },
         orderBy: { completedAt: 'desc' },
         take: 1,
-        select: { completedAt: true },
+        select: { completedAt: true, score: true },
       },
       _count: { select: { questions: true, assignments: true, responses: true } },
     },
@@ -149,6 +151,7 @@ export async function listOwnerAuditTemplates(
       responseCount: r._count.responses,
     }),
     lastResponseAt: iso(r.responses[0]?.completedAt ?? null),
+    lastScore: r.responses[0]?.score ?? null,
     _count: r._count,
   }));
 }

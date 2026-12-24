@@ -2,9 +2,9 @@
 
 // Denetim Merkezi — yanıt incelemesi (spec §3.7).
 //
-// Sunucudan gelir (tek başına dönen yükleniyor simgesi yok). Tek kart: üstte puan
-// ve kaç maddenin sorunlu olduğu, altında madde madde cevap. Rozet yalnız sorunlu
-// maddede vardır; uygun cevap da yalnız orada yazılır. 0-100 "manuel puan"
+// Sunucudan gelir (tek başına dönen yükleniyor simgesi yok). Önce puan ve sorunlu
+// maddeler, sonra diğer cevaplar (madde numaraları denetimdeki sıradır). Uygun
+// cevap yalnız sorunlu maddede yazılır. 0-100 "manuel puan"
 // girişleri bir uzman aracıdır: kapalı bir bölümün içinde durur.
 //
 // KRİTİK (spec §6.6): yalnız not kaydedilince `overrides` GÖNDERİLMEZ → sunucu
@@ -12,8 +12,8 @@
 // (ve yalnız değişenler gönderilerek) güncellenir.
 
 import { useId, useMemo, useRef, useState } from 'react';
-import { Check, Loader2, Save } from 'lucide-react';
-import { AlertBanner, Badge, PageHeader } from '@/components/ui';
+import { Loader2 } from 'lucide-react';
+import { AlertBanner, PageHeader } from '@/components/ui';
 import type { Locale } from '@/lib/translations';
 import type { AuditResponseDetail } from '@/lib/audits/queries';
 import { formatFullDateTimeInTimeZone } from '@/lib/timezone';
@@ -178,8 +178,85 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
   }
 
   const noteDirty = note.trim() !== savedNoteRef.current.trim();
-  const passLabel = isTr ? 'Geçti' : 'Passed';
-  const failLabel = isTr ? 'Kaldı' : 'Failed';
+
+  // Sorunlu maddeler önce; numara denetimdeki yeridir.
+  const numbered = template.questions.map((q, i) => ({ q, i }));
+  const hasIssue = ({ q }: { q: (typeof template.questions)[number] }) => {
+    const answer = answerByQid.get(q.id);
+    return !!answer && isIssueAnswer({ id: q.id, type: q.type, correctAnswer: q.correctAnswer }, answer.value ?? null) === true;
+  };
+  const issues = numbered.filter(hasIssue);
+  const rest = numbered.filter((entry) => !hasIssue(entry));
+
+  const answerRow = ({ q, i }: (typeof numbered)[number]) => {
+      const answer = answerByQid.get(q.id);
+      const value = answer?.value ?? null;
+      const empty = isEmptyAnswerValue(value);
+      const verdict = answer ? isIssueAnswer({ id: q.id, type: q.type, correctAnswer: q.correctAnswer }, value) : null;
+      const photo =
+        q.type === 'file' && typeof value === 'string' && value.startsWith('data:image/') ? value : null;
+      // Kısa cevap ("Evet", "4 / 5") sorunun yanında, uzun cevap altında durur.
+      const text = answer && !photo && !empty ? formatValue(value, q.type) : '';
+      const beside = text.length > 0 && text.length <= 14 && !text.includes('\n');
+      const showExpected =
+        verdict === true &&
+        q.type !== 'scale' &&
+        hasUsableCorrectAnswer({ type: q.type, correctAnswer: q.correctAnswer });
+      return (
+        <li key={q.id} className="flex items-start gap-3 py-3 last:pb-0">
+          <span className="w-5 shrink-0 text-[14px] tabular-nums leading-snug text-pn-muted" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-4">
+              <p className="min-w-0 break-words text-[14px] leading-snug text-pn-ink">
+                <span className="sr-only">{`${i + 1}. `}</span>
+                {q.prompt}
+              </p>
+              {beside && <p className="shrink-0 text-[14px] font-medium leading-snug text-pn-ink">{text}</p>}
+            </div>
+            {!beside && <div className="mt-1 text-[14px] leading-snug">
+              {!answer ? (
+                <span className="text-pn-muted">
+                  {isTr ? 'Madde sonradan eklendi' : 'Item added later'}
+                </span>
+              ) : photo ? (
+                <button
+                  type="button"
+                  onClick={() => openPhotoInNewTab(photo)}
+                  className="mt-1 inline-block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                >
+                  <img
+                    src={photo}
+                    alt={isTr ? 'Yüklenen fotoğraf (büyütmek için açın)' : 'Uploaded photo (open to enlarge)'}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-[200px] w-auto rounded-[14px] border border-pn-line object-contain"
+                  />
+                </button>
+              ) : empty ? (
+                <span className="text-pn-muted">
+                  {q.type === 'file'
+                    ? isTr
+                      ? 'Fotoğraf eklenmedi'
+                      : 'No photo added'
+                    : isTr
+                      ? 'Boş bırakıldı'
+                      : 'Left blank'}
+                </span>
+              ) : (
+                <span className="whitespace-pre-wrap break-words font-medium text-pn-ink">{text}</span>
+              )}
+            </div>}
+            {showExpected && (
+              <p className="mt-1 break-words text-[13px] text-pn-muted">
+                {expectedAnswerLabel(template.kind, ui)}: {formatExpected(q.correctAnswer)}
+              </p>
+            )}
+          </div>
+        </li>
+      );
+  };
 
   const metaParts = [
     detail.respondentEmail,
@@ -188,7 +265,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-[920px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+    <div className="mx-auto max-w-[920px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
       <PageHeader
         trail={[
           { label: isTr ? 'Denetim Merkezi' : 'Audit Center', href: base },
@@ -196,14 +273,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
           { label: isTr ? 'Sonuçlar' : 'Results', href: `${base}/${template.id}/results` },
         ]}
         title={detail.respondentName || (isTr ? 'İsimsiz' : 'No name')}
-        badge={
-          hasPassMark && passed !== null ? (
-            <Badge kind={passed ? 'ok' : 'danger'} dot={false}>
-              {passed ? passLabel : failLabel}
-            </Badge>
-          ) : undefined
-        }
-        description={metaParts.length > 0 ? metaParts.join(', ') : undefined}
+        subtitle={metaParts.length > 0 ? metaParts.join(', ') : undefined}
       />
 
       {error && (
@@ -217,119 +287,50 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
         </AlertBanner>
       )}
 
-      {/* Puan + madde madde cevaplar, tek kart */}
-      <section className="bz-card p-5 sm:p-6" aria-labelledby={`${idBase}-answers`}>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <div className="min-w-0">
-            <h2 id={`${idBase}-answers`} className="pn-card-title">
-              {isTr ? 'Cevaplar' : 'Answers'}
-            </h2>
-            <p className={`mt-1 text-[14px] ${issueCount > 0 ? 'text-pn-negative' : 'text-pn-muted'}`}>
-              {issueCount > 0
-                ? isTr
-                  ? `${template.questions.length} maddenin ${issueCount} tanesi sorunlu`
-                  : `${issueCount} of ${template.questions.length} items need attention`
-                : isTr
-                  ? 'Sorunlu madde yok'
-                  : 'No item needs attention'}
-              {hasPassMark && (
-                <span className="text-pn-muted">
-                  {isTr ? `, geçme puanı ${template.passingScore}` : `, pass mark ${template.passingScore}`}
-                </span>
-              )}
-            </p>
-          </div>
-          {score !== null ? (
-            <p className="pn-num text-[40px] leading-none text-pn-ink">
+      {/* Puan + önce sorunlu maddeler, sonra diğer cevaplar */}
+      <section className="bz-card p-5 sm:p-6" aria-label={isTr ? 'Cevaplar' : 'Answers'}>
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          {score !== null && (
+            <span className="pn-num text-[32px] leading-none text-pn-ink">
               {score}
-              <span className="text-[18px] text-pn-muted">/100</span>
-            </p>
-          ) : (
-            <p className="text-[14px] text-pn-muted">{isTr ? 'Puanlanmıyor' : 'Not scored'}</p>
+              <span className="text-[16px] text-pn-muted">/100</span>
+            </span>
           )}
-        </div>
+          <span className="text-[14px] leading-[1.5] text-pn-muted">
+            {[
+              score === null ? (isTr ? 'Puanlanmıyor' : 'Not scored') : null,
+              hasPassMark && passed !== null
+                ? passed
+                  ? isTr
+                    ? `Geçti, geçme puanı ${template.passingScore}`
+                    : `Passed, pass mark ${template.passingScore}`
+                  : isTr
+                    ? `Kaldı, geçme puanı ${template.passingScore}`
+                    : `Failed, pass mark ${template.passingScore}`
+                : null,
+              issueCount === 0 ? (isTr ? 'Sorunlu madde yok' : 'No item needs attention') : null,
+            ]
+              .filter(Boolean)
+              .join('. ')}
+          </span>
+        </p>
 
-        <ol className="pn-list mt-4 border-t border-pn-line">
-          {template.questions.map((q, i) => {
-            const answer = answerByQid.get(q.id);
-            const value = answer?.value ?? null;
-            const empty = isEmptyAnswerValue(value);
-            const verdict = answer ? isIssueAnswer({ id: q.id, type: q.type, correctAnswer: q.correctAnswer }, value) : null;
-            const isChoiceType = q.type === 'single' || q.type === 'multi' || q.type === 'text';
-            const photo =
-              q.type === 'file' && typeof value === 'string' && value.startsWith('data:image/') ? value : null;
-            const showExpected =
-              verdict === true &&
-              q.type !== 'scale' &&
-              hasUsableCorrectAnswer({ type: q.type, correctAnswer: q.correctAnswer });
-            return (
-              <li key={q.id} className="pn-list-row !items-start">
-                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-pn-muted" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="break-words text-[14px] leading-snug text-pn-muted">
-                    <span className="sr-only">{`${i + 1}. `}</span>
-                    {q.prompt}
-                  </p>
-                  <div className="mt-1 text-[15px] leading-snug">
-                    {!answer ? (
-                      <span className="text-pn-muted">
-                        {isTr ? 'Madde sonradan eklendi' : 'Item added later'}
-                      </span>
-                    ) : photo ? (
-                      <button
-                        type="button"
-                        onClick={() => openPhotoInNewTab(photo)}
-                        className="mt-1 inline-block rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
-                      >
-                        <img
-                          src={photo}
-                          alt={isTr ? 'Yüklenen fotoğraf (büyütmek için açın)' : 'Uploaded photo (open to enlarge)'}
-                          loading="lazy"
-                          decoding="async"
-                          className="max-h-[200px] w-auto rounded-[14px] border border-pn-line object-contain"
-                        />
-                      </button>
-                    ) : empty ? (
-                      <span className="text-pn-muted">
-                        {q.type === 'file'
-                          ? isTr
-                            ? 'Fotoğraf eklenmedi'
-                            : 'No photo added'
-                          : isTr
-                            ? 'Boş bırakıldı'
-                            : 'Left blank'}
-                      </span>
-                    ) : (
-                      <span className="whitespace-pre-wrap break-words font-medium text-pn-ink">
-                        {formatValue(value, q.type)}
-                      </span>
-                    )}
-                  </div>
-                  {showExpected && (
-                    <p className="mt-1 break-words text-[13px] text-pn-muted">
-                      {expectedAnswerLabel(template.kind, ui)}: {formatExpected(q.correctAnswer)}
-                    </p>
-                  )}
-                </div>
-                {verdict === true && (
-                  <Badge kind="danger" dot={false} className="shrink-0">
-                    {isChoiceType ? (isTr ? 'Yanlış' : 'Wrong') : isTr ? 'Sorunlu' : 'Needs attention'}
-                  </Badge>
-                )}
-                {verdict === false && (
-                  <Check
-                    size={18}
-                    className="mt-0.5 shrink-0 text-pn-positive"
-                    role="img"
-                    aria-label={isChoiceType ? (isTr ? 'Doğru' : 'Correct') : isTr ? 'Uygun' : 'OK'}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        {issues.length > 0 && (
+          <div className="mt-6">
+            <h2 className="pn-card-title">
+              {isTr ? 'Sorunlu maddeler' : 'Needs attention'} <span className="ml-1 text-pn-muted">{issues.length}</span>
+            </h2>
+            <ol className="pn-list mt-1">{issues.map(answerRow)}</ol>
+          </div>
+        )}
+        {rest.length > 0 && (
+          <div className={issues.length > 0 ? 'mt-8' : 'mt-6'}>
+            <h2 className="pn-card-title">
+              {issues.length > 0 ? (isTr ? 'Diğer cevaplar' : 'Other answers') : isTr ? 'Cevaplar' : 'Answers'}
+            </h2>
+            <ol className="pn-list mt-1">{rest.map(answerRow)}</ol>
+          </div>
+        )}
       </section>
 
       {/* İnceleme notu */}
@@ -341,7 +342,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             </label>
             <p id={`${idBase}-note-hint`} className="mt-1 text-[13px] text-pn-muted">
               {isTr
-                ? 'Yalnızca siz ve ekibiniz görür. Not kaydetmek puanı değiştirmez.'
+                ? 'Yalnız siz ve ekibiniz görür. Not kaydetmek puanı değiştirmez.'
                 : 'Only you and your team see it. Saving a note does not change the score.'}
             </p>
             <textarea
@@ -361,19 +362,12 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                   : `Last reviewed: ${formatResponseStamp(reviewedAt, ui)}`
                 : ''}
             </p>
-            <button
-              type="button"
-              className="bz-btn-primary min-h-11 shrink-0 sm:min-h-10"
-              onClick={saveNote}
-              disabled={savingNote || !noteDirty}
-            >
-              {savingNote ? (
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Save size={14} aria-hidden="true" />
-              )}
-              {isTr ? 'Kaydet' : 'Save'}
-            </button>
+            {noteDirty && (
+              <button type="button" className="bz-btn-primary shrink-0" onClick={saveNote} disabled={savingNote}>
+                {savingNote && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                {isTr ? 'Notu kaydet' : 'Save note'}
+              </button>
+            )}
           </div>
         </section>
       ) : (
@@ -440,19 +434,12 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                 })}
               </ul>
               <div className="flex justify-end">
-                <button
-                  type="button"
-                  className="bz-btn-primary min-h-11 sm:min-h-10"
-                  onClick={saveScore}
-                  disabled={savingScore || changedCount === 0}
-                >
-                  {savingScore ? (
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Save size={14} aria-hidden="true" />
-                  )}
-                  {isTr ? 'Puanı kaydet' : 'Save score'}
-                </button>
+                {changedCount > 0 && (
+                  <button type="button" className="bz-btn-primary" onClick={saveScore} disabled={savingScore}>
+                    {savingScore && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                    {isTr ? 'Puanı kaydet' : 'Save score'}
+                  </button>
+                )}
               </div>
             </div>
           )}

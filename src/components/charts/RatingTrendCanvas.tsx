@@ -53,7 +53,6 @@ export default function RatingTrendCanvas({
   target: number;
   isTr: boolean;
 }) {
-  const locale = isTr ? 'tr' : 'en';
   const rated = points.filter((p) => p.avgRating !== null).map((p) => p.avgRating as number);
   const { min, ticks } = ratingAxis([...rated, target]);
   const tickInterval = points.length <= 7 ? 0 : Math.ceil(points.length / 6) - 1;
@@ -90,13 +89,6 @@ export default function RatingTrendCanvas({
         stroke="#737373"
         strokeWidth={1.5}
         strokeDasharray="6 4"
-        label={{
-          value: `${isTr ? 'Hedef' : 'Target'} ${formatQrRating(target, locale)}`,
-          position: 'insideBottomRight',
-          fill: '#525252',
-          fontSize: 12,
-          offset: 6,
-        }}
       />
       <Line
         type="linear"

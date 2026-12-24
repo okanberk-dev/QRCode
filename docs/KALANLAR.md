@@ -6,16 +6,22 @@ Son güncelleme: 2026-12-24
 
 ## Süren iş: owner sayfalarının ikinci turu (2026-12-24)
 
-Main'e giden kısım: fiyatlar (Standart 600 TL, Premium 900 TL, Franchise), personel tanımlama ve personel paneli, müşteri paneli, tek sol menü (owner ve yönetim), ana sayfa, mesai takibi ekranları, Abonelikler sayfası ve TL gelir, tek ekranlık ilk kurulum (CLAUDE.md §38.314–318).
+**Main'de ve canlıda** (`3d035d8`): fiyatlar (Standart 600 TL, Premium 900 TL, Franchise), personel tanımlama ve personel paneli, müşteri paneli, tek sol menü (owner ve yönetim), ana sayfa, mesai takibi ekranları, Abonelikler sayfası ve TL gelir, tek ekranlık ilk kurulum (CLAUDE.md §38.314–318).
 
-Henüz main'de olmayan, `claude/modest-darwin-pc2l5k` dalında süren kısım. Bu sayfalar bugünkü hâliyle çalışıyor; yalnız yeni düzene geçirilmeleri bekliyor:
+**Yalnız `claude/modest-darwin-pc2l5k` dalında**: geri kalan bütün owner sayfaları yeni düzende yazıldı (Yorumlar, Google yorumları, Google İşletme Profili, Analitik, Müşteriler, QR kodları, Platform bağlantıları, İşletmeler + oluşturma + şube raporu, işletme ayarları, Hesabım, Modüller, Duyurular, Sadakat kartı, Anketler, Menü stüdyosu + kurulum, Denetim Merkezi, Kılavuz). Tip, lint ve testler temiz; main'e gitmeden önce sırayla:
 
-- [ ] Yorumlar, Google yorumları, Google İşletme Profili, Analitik, Müşteriler.
-- [ ] QR kodları, Platform bağlantıları, İşletmeler (oluşturma sihirbazı ve şube raporu dahil), Hesabım, Modüller.
-- [ ] Sadakat kartı (Kasa, Üyeler, Program, müşteri paneli düzenleyicisi) ve Anketler.
-- [ ] Menü stüdyosu (kurulum sihirbazı dahil), Denetim Merkezi, Kılavuz.
-- [ ] Ardından iki kontrol: bütün sayfaların yan yana görünüşü (320 / 390 / 1440 px, TR + EN) ve her akışın baştan sona denenmesi; sonra test, derleme ve main.
-- [ ] Bu turda toplanacak küçükler: puan kartında "27 puan" iki kez yazıyor; kasa modunda "X dk önce" bazen konsola hidrasyon uyarısı düşürüyor; indirilen QR kartındaki "QR'I OKUT" yazısı yerelde sağdaki noktaya değiyor (canlıdaki yazı tipiyle kontrol et).
+- [ ] **1. Görünüş kontrolü.** Bütün sayfalar yan yana, 320 / 390 / 1440 px, TR + EN. Araçlar: `scripts/local-demo` (kurulum, ekran görüntüsü, kontrast ve dokunma alanı). Özellikle bakılmayanlar: otomatik yanıt, toplu yanıt ve yanıt ayarları pencerelerinin alt çubuğu ile Places kartları 390 / 320'de; `restaurants/[id]/menu/analytics` yeni sayı kartlarıyla; QR, Duyurular, Hesabım listesi, Pulse AI, faturalama, ekip, yasal ve işletme ayarları 390'da erişilebilirlik betiğiyle; kapalı modül notu (`PlanLockedNotice surface="white"`) menü ve anketlerde.
+- [ ] **2. Akış kontrolü.** Her düğme ve sihirbaz baştan sona. Hiç denenmeyenler: gerçek Google yanıtı gönderme, müşteri grubu ve arşivi, özel dönem penceresi, `?tab` / `?hasReply` bağlantıları, salt okunur ekip üyesi, geri çağırma maili anahtarı, şube bağlama, doğum günü hediyesi, bakiye düzeltme, anket kopyalama.
+- [ ] **3. Küçük düzeltmeler.**
+  - `/admin/reviews` listesi, ayrıntısı ve `AdminReviewsChrome` iskeleti eski görünümde; `/admin/analytics` ortalama kartında iki gri satır var.
+  - Sadakat kasa modu (`StaffCounterView`) eski görünümde ve "X dk önce" konsola hidrasyon uyarısı düşürüyor; iPhone kullanan sahip NFC bölümünü görmüyor.
+  - `ErrorState` pembe kutu; anahtarların (`APSwitch`) dokunma yüksekliği 30–34 px, renk seçicinin 36 px; "Menü" adı alt menüde 11 px; `GoogleReviewsHub` içinde elle yazılmış renkler; `describeLinkSummary` yalnız testte kullanılıyor.
+  - Puan kartında "27 puan" iki kez yazıyor; indirilen QR kartındaki "QR'I OKUT" yazısı yerelde sağdaki noktaya değiyor (canlıdaki yazı tipiyle kontrol et).
+- [ ] **4. Yardım metinleri yeni ekranlara uymalı** (`src/lib/help-articles.ts`): anketlerde "Senin için önerilenler" / "Boş anketle başla" yerine "Olduğu gibi yayınla" / "Düzenle" / "Boş başla"; sadakatte "Kampanyalar" yerine "Duyurular", "Yayına al" yerine "Kartı yayınla"; "AI taslakları", "Tabloyu indir" ve "Raporu indir" artık başlıktaki "…" menüsünde; bağlantı kontrolü "Şimdi kontrol et" ve son kontrol zamanı yalnız o platformun sayfasında; "Verilerimi indir" KVKK ve yasal bölümünde.
+- [ ] **5. Belgeler**: CLAUDE.md §49, §54, §58, §60, §61, §63, §66 ve `docs/design/DASHBOARD_DESIGN.md` §5.7 bu sayfaların eski düzenini anlatıyor; yeni §38.319 kaydı yazılmalı.
+- [ ] **6. Test, derleme, main.** Main'e gönderme kullanıcı isteyince.
+
+Bu turda verilen iki karar: Müşteriler sayfası işletme seçilmeden açılınca bütün işletmeleri değil ilk aktif işletmeyi gösterir. İşletme ayarlarındaki slogan, sekme simgesi, kapak, ikinci renk, vurgu yazı tipi ve "Kısa açıklama" kaydediliyor ama müşteriye hiçbir yerde görünmüyor; kaldırılacak mı, kullanılacak mı karar bekliyor.
 
 ## Paneller, personel paneli ve fiyatlar (2026-12-24, CLAUDE.md §38.314–318)
 
@@ -78,5 +84,5 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - Tablo/kolon kaldırma: şemadan çıkmış `subscription_plans.dodo_product_id`, `dodo_webhook_events` ve kampanya modelleri için ayrı DROP migration'ı (onay gerekir).
 - Supabase ve Upstash geri dönüş penceresi bitince (Supabase 2026-12-08, Upstash 2026-12-09) env'ler, `@supabase/supabase-js`, `@upstash/*` paketleri ve `src/lib/legal/subprocessors.ts` `TRANSITION` kaldırılır.
 - Günlük platform bağlantısı testi bir çalışmada en çok 25 işletmeyi kontrol eder (`platform-link-retest` `BATCH_SIZE`). Site "bağlantılar her gün kontrol edilir" diyor; 26. aktif işletmeden önce sınır artırılmalı ya da test birkaç tura bölünmeli.
-- Sunucu dışı yedek (R2 / B2) kullanıcının hesabını bekliyor.
+- Veritabanı yedeği her gece 03:30 UTC'de alınıyor (2026-12-24 başarılı); Coolify'da sunucu dışı (S3) kopya da açık. Kopyanın gerçekten karşı tarafa ulaştığı depo hesabından görülmeli, geri yükleme bir kez geçici bir veritabanında denenmeli.
 - DoorDash, Deliveroo vb. Buaze'nin yorum platformu değil; logoları `public/platforms`'ta duruyor ama pazarlamada gösterilmez. (Uber Eats Türkiye'de Trendyol Go ile birleşti: "Uber Eats Trendyol Go", platform anahtarı `trendyol_go`.)

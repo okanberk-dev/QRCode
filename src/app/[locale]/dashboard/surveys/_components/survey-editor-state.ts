@@ -288,6 +288,41 @@ export function formFromStored(
   };
 }
 
+const QUESTION_TYPES = new Set<string>(QUESTION_TYPE_MENU_ORDER);
+
+/**
+ * A new survey kept in this browser (`useWizardDraft`) → editor form, or null
+ * when it does not look like one (an older page wrote it). Row keys are minted
+ * again: the counter behind them starts over with every page load.
+ */
+export function formFromKept(value: unknown, makeKey: () => string = newOptionKey): EditorForm | null {
+  const kept = value as Partial<EditorForm> | null;
+  if (!kept || typeof kept !== 'object' || typeof kept.title !== 'string') return null;
+  if (!Array.isArray(kept.questions) || kept.questions.length === 0 || kept.questions.length > MAX_QUESTIONS_PER_SURVEY) return null;
+  const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  const questions: EditorQuestion[] = [];
+  for (const q of kept.questions) {
+    if (!q || typeof q.localId !== 'string' || !QUESTION_TYPES.has(q.type) || !Array.isArray(q.options)) return null;
+    questions.push({
+      ...blankEditorQuestion(q.type, () => q.localId, makeKey),
+      text: text(q.text),
+      options: q.options.map((o) => optionRow(text(o?.text), false, makeKey)),
+      required: q.required !== false,
+    });
+  }
+  return {
+    title: kept.title,
+    description: text(kept.description),
+    accentColor: normaliseHex(text(kept.accentColor)) ?? DEFAULT_ACCENT,
+    thankYouMessage: text(kept.thankYouMessage),
+    collectContact: kept.collectContact !== false,
+    couponCode: text(kept.couponCode),
+    couponLabel: text(kept.couponLabel),
+    questions,
+    removedQuestionIds: [],
+  };
+}
+
 // ── Question list operations ────────────────────────────────────────────────
 
 /** Move a question one step. Out-of-range moves return the same list. */

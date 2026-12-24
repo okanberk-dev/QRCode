@@ -6,8 +6,10 @@ import {
   formatQrPercent,
   normalizeQrLabel,
   parseQrPerformanceDays,
+  percentOfText,
   qrInsightText,
   qrPointLabel,
+  qrTotalsText,
   sumQrTotals,
 } from '../src/lib/qr-performance';
 
@@ -188,4 +190,16 @@ test('sumQrTotals: weighted average and one overall rating rate', () => {
   assert.equal(t.avgRating, 3.5);
   assert.equal(t.conversion, 0.5);
   assert.equal(sumQrTotals([]).conversion, null);
+});
+
+test('the period in one line, with the Turkish ending of the percentage', () => {
+  assert.equal(qrTotalsText({ scans: 1322, ratings: 118, conversion: 0.37 }, 'tr'), "1.322 okutma, 118 puan, %37'si puan verdi");
+  assert.equal(qrTotalsText({ scans: 322, ratings: 118, conversion: 0.37 }, 'en'), '322 scans, 118 ratings, 37% left a rating');
+  // Ratings without a scan (old links): no percentage rather than a made-up one.
+  assert.equal(qrTotalsText({ scans: 0, ratings: 3, conversion: null }, 'tr'), '0 okutma, 3 puan');
+  assert.equal(qrTotalsText({ scans: 1, ratings: 1, conversion: 1 }, 'en'), '1 scan, 1 rating, 100% left a rating');
+  assert.deepEqual(
+    [0, 1, 3, 6, 9, 10, 20, 40, 50, 60, 90, 100].map(percentOfText),
+    ["%0'ı", "%1'i", "%3'ü", "%6'sı", "%9'u", "%10'u", "%20'si", "%40'ı", "%50'si", "%60'ı", "%90'ı", "%100'ü"],
+  );
 });

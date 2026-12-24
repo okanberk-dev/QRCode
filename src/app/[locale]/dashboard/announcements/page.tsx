@@ -1,11 +1,10 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Megaphone } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import type { Locale } from '@/lib/translations';
-import { Badge, EmptyState, PageHeader } from '@/components/ui';
-import { formatFullDateTimeInTimeZone } from '@/lib/timezone';
+import { EmptyState, PageHeader } from '@/components/ui';
+import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export async function generateMetadata({
   params,
@@ -70,63 +69,50 @@ export default async function OwnerAnnouncementsPage({
     // Table not yet pushed in preview deploys (CLAUDE.md §19 resilience pattern).
   }
 
-  const severityKind = (s: string) => {
-    if (s === 'critical' || s === 'danger') return 'danger' as const;
-    if (s === 'warning' || s === 'warn') return 'warn' as const;
-    if (s === 'success') return 'ok' as const;
-    return 'info' as const;
+  // Only the two levels that ask for attention are named; news needs no label.
+  const severity = (level: string): { text: string; className: string } | null => {
+    if (level === 'critical' || level === 'danger')
+      return { text: isTr ? 'Acil' : 'Urgent', className: 'text-pn-negative' };
+    if (level === 'warning' || level === 'warn')
+      return { text: isTr ? 'Önemli' : 'Important', className: 'text-pn-warn' };
+    return null;
   };
-  const severityLabel = (s: string) => {
-    if (isTr) {
-      if (s === 'critical' || s === 'danger') return 'Kritik';
-      if (s === 'warning' || s === 'warn') return 'Önemli';
-      if (s === 'success') return 'Güncelleme';
-      return 'Bilgi';
-    }
-    if (s === 'critical' || s === 'danger') return 'Critical';
-    if (s === 'warning' || s === 'warn') return 'Important';
-    if (s === 'success') return 'Update';
-    return 'Info';
-  };
+  // The server renders in UTC: pin the business time zone (CLAUDE.md §46).
+  const day = new Intl.DateTimeFormat(isTr ? 'tr-TR' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: resolveDisplayTimeZone(),
+  });
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
-      <PageHeader
-        title={isTr ? 'Buaze\'den haberler' : 'News from Buaze'}
-        description={
-          isTr
-            ? 'Yeni özellikler, planlanmış bakım ve hesabınızla ilgili önemli güncellemeler burada listelenir.'
-            : 'New features, scheduled maintenance, and important updates about your account are listed here.'
-        }
-      />
+    <div className="mx-auto w-full max-w-[860px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+      <PageHeader title={isTr ? 'Duyurular' : 'Announcements'} />
 
       {announcements.length === 0 ? (
         <EmptyState
-          icon={<Megaphone size={22} />}
-          title={isTr ? 'Şu an yayında bir duyuru yok' : 'No announcements right now'}
-          body={
-            isTr
-              ? 'Yeni özellik veya önemli güncellemelerden haberdar olmak için bu sayfayı zaman zaman ziyaret edebilirsiniz.'
-              : 'Check back occasionally for product updates and important news.'
-          }
+          title={isTr ? 'Şu an duyuru yok' : 'No announcements right now'}
+          body={isTr ? 'Yenilikler ve planlı bakımlar burada yazılır.' : 'News and planned maintenance appear here.'}
         />
       ) : (
-        <div className="flex flex-col gap-2.5">
-          {announcements.map((a) => (
-            <article key={a.id} className="bz-card p-5 sm:p-6">
-              {/* The audience badge ("Tüm kullanıcılar" / "TR") was dropped:
-                  owners only ever see announcements meant for them. */}
-              <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                <Badge kind={severityKind(a.severity)}>{severityLabel(a.severity)}</Badge>
-                <span className="text-[12px] text-pn-muted">
-                  {/* §46 — sunucu UTC'de render ediyor; işletme saat dilimine sabitle. */}
-                  {formatFullDateTimeInTimeZone(a.createdAt, isTr ? 'tr' : 'en')}
-                </span>
-              </div>
-              <h2 className="bz-h-tight mb-1.5 text-[16px] text-pn-ink">{a.title}</h2>
-              <p className="text-[13px] leading-[1.55] text-pn-muted">{a.message}</p>
-            </article>
-          ))}
+        <div className="bz-card px-5 sm:px-6">
+          <ul className="pn-list">
+            {announcements.map((a) => {
+              const level = severity(a.severity);
+              return (
+                <li key={a.id} className="py-5 sm:py-6">
+                  <article>
+                    <h2 className="text-[17px] font-medium leading-[1.35] text-pn-ink">{a.title}</h2>
+                    <p className="mt-0.5 text-[13px] text-pn-muted">
+                      {level && <span className={`font-medium ${level.className}`}>{level.text}, </span>}
+                      {day.format(a.createdAt)}
+                    </p>
+                    <p className="mt-2 max-w-[68ch] whitespace-pre-line text-[15px] leading-[1.55] text-pn-ink">{a.message}</p>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>

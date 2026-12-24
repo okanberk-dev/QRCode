@@ -1,32 +1,29 @@
-import { SkBox, SkPageHeader, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
+import { SkBox, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
 
 /**
- * Owner businesses: header, the four numbers in one card, one row per
- * business with its bars. Mirrors RestaurantsClient. (CLAUDE.md §40.10)
+ * Owner businesses: title with "İşletme ekle", one line of numbers, one row per
+ * business. Mirrors RestaurantsClient. (CLAUDE.md §40.10)
  */
 export default function Loading() {
   return (
-    <SkPageShell max={1440} space={2.5}>
-      <SkPageHeader withActions titleWidth="w-44" />
-      <div className="bz-card overflow-hidden p-0" aria-hidden="true">
-        <div className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
-              <SkBox className="h-4 w-24 rounded-full" />
-              <SkBox className="mt-4 h-8 w-16 rounded-full sm:h-10" />
-              <SkBox className="mt-4 h-4 w-28 rounded-full" />
-            </div>
-          ))}
+    <SkPageShell max={1440} space={3}>
+      <div className="mb-4 lg:mb-6">
+        <div className="flex items-center justify-between gap-4">
+          <SkBox className="h-9 w-36" />
+          <SkBox className="h-11 w-[142px] shrink-0 rounded-full" />
         </div>
+        <SkBox className="mt-2 h-4 w-72 max-w-full" />
       </div>
-      <div className="bz-card overflow-hidden px-4 sm:px-5" aria-hidden="true">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="flex h-[80px] items-center gap-6 border-t border-pn-line first:border-t-0">
+      <div className="bz-card px-5 py-2 sm:px-6" aria-hidden="true">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="flex min-h-[64px] items-center gap-3.5 border-t border-pn-line py-3 first:border-t-0 lg:min-h-[78px]">
             <SkBox className="h-10 w-10 shrink-0 rounded-full" />
-            <SkBox className="h-4 w-36 rounded-full" />
-            <SkBox className="hidden h-8 w-32 rounded-[8px] lg:block" />
-            <SkBox className="hidden h-4 w-12 rounded-full lg:block" />
-            <SkBox className="ml-auto h-10 w-24 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <SkBox className="h-4 w-36 max-w-full" />
+              <SkBox className="h-3.5 w-24" />
+            </div>
+            <SkBox className="hidden h-8 w-32 lg:block" />
+            <SkBox className="h-8 w-12" />
           </div>
         ))}
       </div>

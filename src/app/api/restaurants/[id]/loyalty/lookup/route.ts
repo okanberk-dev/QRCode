@@ -6,7 +6,7 @@ import { validateBody } from '@/lib/api/validate';
 import { rateLimit } from '@/lib/rate-limit';
 import { withServerTiming } from '@/lib/server-timing';
 import { gateLoyaltyRoute } from '@/lib/loyalty-route';
-import { parseLookupQuery } from '@/lib/loyalty';
+import { nameQueryFor, parseLookupQuery } from '@/lib/loyalty';
 import { findLoyaltyMembers, loadLoyaltyProgram, settleLapsedBalance, toMemberDto } from '@/lib/loyalty-server';
 
 const Body = z.object({ query: z.string().max(300) }).strict();
@@ -24,8 +24,13 @@ async function handlePOST(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const program = await loadLoyaltyProgram(id);
   if (!program) return NextResponse.json({ items: [], kind: 'empty' });
-  const query = parseLookupQuery(parsed.data.query);
+  let query = parseLookupQuery(parsed.data.query);
   let items = await findLoyaltyMembers(program.id, query);
+  const byName = items.length === 0 ? nameQueryFor(query, parsed.data.query) : null;
+  if (byName) {
+    query = byName;
+    items = await findLoyaltyMembers(program.id, query);
+  }
   if (program.expiryDays && items.length === 1) {
     // An exact hit is about to be served at the counter: show the real balance.
     const lost = await settleLapsedBalance(program, items[0].id);

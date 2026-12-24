@@ -2,8 +2,9 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
 import { EmptyState, useConfirmDialog } from '@/components/ui';
+import { useStepHistory } from '@/components/ui/useStepHistory';
+import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import { useCurrentRole } from '@/hooks/useCurrentRole';
 import { getMenuReadiness } from '@/lib/menu-readiness';
 import { detectSector } from '@/lib/sector-platforms';
@@ -26,19 +27,21 @@ import type { ShortcutId } from '../menu-keys';
 import { DRAFT_ITEM_ID, isTempId, overlayItemDraft, withoutTemps, type ItemDraftOverlay } from '../menu-merge';
 import type { SetupPlanCategory } from '../menu-setup';
 import { planToPreviewCategories } from '../menu-setup-preview';
-import { customerVisibility, menuNudges } from '../menu-status';
+import { customerVisibility } from '../menu-status';
 import type { ItemTarget, MenuData } from '../menu-types';
 import { scrollBehavior, useFinePointer, useIsDesktop, useIsWide, useOnline } from '../menu-ui';
 import { BulkPriceDialog } from '../outline/BulkPriceDialog';
 import { CategoryChips } from '../outline/CategoryChips';
 import { CategoryOrderSheet } from '../outline/CategoryOrderSheet';
 import { CategoryRail } from '../outline/CategoryRail';
+import { FilterMenu } from '../outline/FilterMenu';
 import { MenuOutline } from '../outline/MenuOutline';
 import { MoveToCategoryDialog } from '../outline/MoveToCategoryDialog';
 import { SelectionBar } from '../outline/SelectionBar';
 import { PhonePreview } from '../preview/PhonePreview';
 import { PreviewPanel } from '../preview/PreviewPanel';
 import { RightPanel } from '../preview/RightPanel';
+import { SetupDone } from '../setup/SetupDone';
 import { SetupPreviewEmpty } from '../setup/SetupPreviewEmpty';
 import { SetupStart, type SetupStartChoice } from '../setup/SetupStart';
 import { SetupWizard } from '../setup/SetupWizard';
@@ -47,10 +50,10 @@ import { useSetupDraft, type SetupDraftState } from '../setup/useSetupDraft';
 import { ShareDialog } from '../share/ShareDialog';
 import { ContextBar } from './ContextBar';
 import { LoadErrorView } from './LoadErrorView';
-import { MenuStatusCard, type MenuStepId } from './MenuStatusCard';
+import { MenuFootNote } from './MenuFootNote';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { StudioContext, type StudioContextValue } from './studio-context';
-import { StudioHeader } from './StudioHeader';
+import { StudioHeader, focusDesignOpener } from './StudioHeader';
 import { StudioToolbar } from './StudioToolbar';
 import { useScrollSpy } from './useScrollSpy';
 import { detectMac, useStudioShortcuts, type ShortcutHit } from './useStudioShortcuts';
@@ -161,6 +164,8 @@ function StudioLoaded({
   const [itemSheetTab, setItemSheetTab] = useState<'edit' | 'preview'>('edit');
   const [previewCollapsed, setPreviewCollapsed] = useState(() => safeLocalGet(STORAGE_KEYS.previewCollapsed) === '1');
   const [query, setQuery] = useState('');
+  /** Phones: the search field is open over the category chips. */
+  const [searchOpen, setSearchOpen] = useState(false);
   const [filter, setFilter] = useState<MenuFilter>('all');
   const [lingerIds, setLingerIds] = useState<Set<string>>(EMPTY_SET);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => readCollapsed(restaurantId));
@@ -200,8 +205,14 @@ function StudioLoaded({
   const [setupInitial, setSetupInitial] = useState<SetupDraftState | null>(() => (startsEmpty ? setupDraft.restored : null));
   const [setupRestored, setSetupRestored] = useState(() => startsEmpty && setupDraft.restored !== null);
   const [setupPlan, setSetupPlan] = useState<SetupPlanCategory[]>([]);
+  const [setupStep, setSetupStep] = useState(1);
   const [setupKey, setSetupKey] = useState(0);
   const [setupPhoto, setSetupPhoto] = useState<PhotoImportResult | null>(null);
+  // The wizard is writing the menu (it stays on screen until the last category is in), then its last screen.
+  const [setupCreating, setSetupCreating] = useState(false);
+  const [setupDone, setSetupDone] = useState<{ categories: number; items: number } | null>(null);
+  const setupDoneRef = useRef(false);
+  setupDoneRef.current = setupDone !== null;
 
   // ── row flash (Web Animations: survives React re-renders of the row) ──
   const flashItem = useCallback((itemId: string) => {
@@ -253,7 +264,6 @@ function StudioLoaded({
   // ── derived ──
   const stable = useMemo(() => withoutTemps(categories), [categories]);
   const readiness = useMemo(() => getMenuReadiness(stable), [stable]);
-  const nudges = useMemo(() => menuNudges(stable), [stable]);
   const counts = useMemo(() => filterCounts(categories), [categories]);
   const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(
@@ -264,7 +274,7 @@ function StudioLoaded({
   const visibleIds = useMemo(() => visibleItemIds(filtered.sections, effectiveCollapsed), [filtered.sections, effectiveCollapsed]);
   const completion = filter === 'noPhoto' || filter === 'noDescription' ? filter : null;
   const sectionIds = useMemo(() => filtered.sections.map((s) => s.category.id), [filtered.sections]);
-  const activeCategoryId = useScrollSpy(sectionIds, isWide ? 154 : isDesktop ? 210 : 135);
+  const activeCategoryId = useScrollSpy(sectionIds, isWide ? 98 : isDesktop ? 154 : 135);
   const soldOutIds = useMemo(
     () => (filter === 'soldOut' ? filtered.sections.flatMap((s) => s.items.filter((i) => i.isOutOfStock).map((i) => i.id)) : []),
     [filter, filtered.sections],
@@ -481,7 +491,7 @@ function StudioLoaded({
     discardDesign();
     setDesignOpen(false);
     setDesignLeave(null);
-    requestAnimationFrame(() => document.getElementById('menu-design-toggle')?.focus({ preventScroll: true }));
+    requestAnimationFrame(focusDesignOpener);
   }, [discardDesign]);
   /** Every close path of the design panel: asks first while there are unapplied changes. */
   const requestCloseDesign = useCallback(() => {
@@ -728,7 +738,10 @@ function StudioLoaded({
   // ── publish ──
   const publish = useCallback(async () => {
     const r = await actions.publish();
-    if (r.ok) setJustPublished(true);
+    if (!r.ok) return;
+    // The result has its own screen: the QR code and the link. The end of the setup shows them itself.
+    setJustPublished(true);
+    if (!setupDoneRef.current) setShareOpen(true);
   }, [actions]);
   const unpublish = () =>
     askConfirm({
@@ -739,46 +752,30 @@ function StudioLoaded({
       variant: 'danger',
       onConfirm: async () => {
         setJustPublished(false);
+        setSetupDone(null);
         await actions.unpublish();
       },
     });
-
-  const onStep = (step: MenuStepId) => {
-    if (step === 'category') focusNewCategory();
-    else if (step === 'items') {
-      const first = categories[0];
-      if (first) focusQuickAdd(first.id);
-      else focusNewCategory();
-    } else void publish();
-  };
-
-  const scrollToOutline = () =>
-    requestAnimationFrame(() =>
-      document.getElementById('menu-items-pane')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }),
-    );
-  const onNudge = (f: Exclude<MenuFilter, 'all'>) => {
-    setQuery('');
-    setFilter(f);
-    setPhonePreview(false);
-    scrollToOutline();
-  };
 
   // ── empty menu: setup (spec §10) ──
   const { save: saveSetupDraft, clear: clearSetupDraft } = setupDraft;
   const empty = categories.length === 0;
   // The menu has categories now (wizard done, first category added, another tab): leave setup.
   useEffect(() => {
-    if (empty) return;
+    if (empty || setupCreating) return;
     setSetupMode(null);
     setSetupInitial(null);
     setSetupRestored(false);
     setSetupPlan([]);
     clearSetupDraft();
-  }, [empty, clearSetupDraft]);
+  }, [empty, setupCreating, clearSetupDraft]);
+  /** What was typed in the wizard, so going back to the first screen and in again loses nothing. */
+  const setupLast = useRef<SetupDraftState | null>(setupDraft.restored);
   const onSetupPick = (choice: SetupStartChoice) => {
-    setSetupInitial(null);
+    const kept = setupLast.current?.entry === choice ? setupLast.current : null;
+    setSetupInitial(kept);
     setSetupPhoto(null);
-    setSetupRestored(false);
+    setSetupRestored(kept !== null);
     setSetupPlan([]);
     setSetupKey((k) => k + 1);
     setSetupMode(choice);
@@ -792,45 +789,61 @@ function StudioLoaded({
     setSetupKey((k) => k + 1);
     setSetupMode('paste');
   };
-  /** "Geri" on the first wizard step, "Baştan başla", "Şablonlara dön": back to the three ways in. */
+  /** "Geri" on the first wizard step, the back gesture, "Diğer yollara dön": the four ways in. */
   const exitSetup = () => {
-    clearSetupDraft();
     setSetupInitial(null);
     setSetupPhoto(null);
     setSetupRestored(false);
     setSetupPlan([]);
     setSetupMode(null);
   };
+  const startSetupOver = () => {
+    setupLast.current = null;
+    clearSetupDraft();
+    exitSetup();
+  };
   const onSetupChange = useCallback(
     (state: SetupDraftState, plan: SetupPlanCategory[]) => {
       // Nothing picked or typed yet: nothing worth restoring after a reload.
-      if (state.reached === 0 && !state.choice && !state.pasteText.trim()) clearSetupDraft();
+      const blank = state.reached === 0 && !state.choice && !state.pasteText.trim();
+      if (blank) clearSetupDraft();
       else saveSetupDraft(state);
+      setupLast.current = blank ? null : state;
+      setSetupStep(state.step + 1);
       setSetupPlan(plan);
     },
     [saveSetupDraft, clearSetupDraft],
   );
+  // The back gesture walks the setup: step 0 is the first screen, 1 to 3 the wizard.
+  const wizardGoTo = useRef<((step: number) => void) | null>(null);
+  const [historyStep, setHistoryStep] = useState(0);
+  const shownSetupStep = empty && setupMode !== null && setupMode !== 'blank' ? setupStep : 0;
+  useEffect(() => setHistoryStep(shownSetupStep), [shownSetupStep]);
+  const { leave: leaveSetupSteps } = useStepHistory({
+    step: historyStep,
+    active: (empty || setupCreating) && !readOnly,
+    goTo: (to) => {
+      if (setupCreating) return;
+      if (to === 0) exitSetup();
+      else wizardGoTo.current?.(to - 1);
+    },
+  });
   const createFromSetup = useCallback(
     async (plan: SetupPlanCategory[], onProgress: (done: number, total: number) => void) => {
+      setSetupCreating(true);
       const r = await actions.createMenuFromSetup(plan, onProgress);
       if (r.categories > 0) {
+        setupLast.current = null;
         clearSetupDraft();
-        toaster.notify(
-          r.failed
-            ? { message: copy.fmt.toast.presetPartial(), tone: 'error' }
-            : { message: copy.fmt.toast.setupCreated(r.categories, r.items), tone: 'success' },
-        );
-        if (!isDesktop) {
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() =>
-              document.getElementById('menu-items-pane')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() }),
-            ),
-          );
-        }
+        // Back must not open the finished steps again.
+        await leaveSetupSteps();
+        if (r.failed) toaster.notify({ message: copy.fmt.toast.presetPartial(), tone: 'error' });
+        else setSetupDone({ categories: r.categories, items: r.items });
       }
+      setSetupCreating(false);
       return r;
     },
-    [actions, clearSetupDraft, toaster, copy, isDesktop],
+    [actions, clearSetupDraft, toaster, copy, leaveSetupSteps],
   );
   const setupPreview = useMemo(() => planToPreviewCategories(setupPlan), [setupPlan]);
 
@@ -875,8 +888,9 @@ function StudioLoaded({
   const designDocked = designOpen && isDesktop;
   const designSheetOpen = designOpen && !isDesktop;
   // No sticky toolbar above the grid: the right column sticks under the topbar.
-  const noToolbar = empty || designDocked;
-  const rightVisible = isDesktop && (empty || designDocked || !previewCollapsed || itemOpen);
+  const finished = setupDone !== null && !empty && !setupCreating;
+  const noToolbar = empty || setupCreating || finished || designDocked;
+  const rightVisible = isDesktop && (noToolbar || !previewCollapsed || itemOpen);
   const sheetPreviewActive = !isDesktop && itemOpen && itemSheetTab === 'preview';
   const pagePreview = !isDesktop && phonePreview && !sheetPreviewActive && !designSheetOpen;
   const menuHref = `/${locale}/dashboard/restaurants/${restaurantId}/menu`;
@@ -886,9 +900,9 @@ function StudioLoaded({
 
   // Design is previewed locally until "Uygula"; the QR and the live menu keep the applied values.
   const previewRestaurant = useMemo(() => ({ ...restaurant, ...design.draft }), [restaurant, design.draft]);
-  const inSetup = empty && !readOnly && setupMode !== 'blank';
+  const inSetup = (empty || setupCreating) && !readOnly && setupMode !== 'blank';
   // Empty menu: the setup plan (or nothing yet) instead of the real, empty categories.
-  const setupCategories = empty && !readOnly ? (inSetup ? setupPreview : []) : null;
+  const setupCategories = (empty || setupCreating) && !readOnly ? (inSetup ? setupPreview : []) : null;
   // Nothing to show yet — except while choosing a design: the empty menu still shows its header in the theme.
   const previewNothing = !designOpen && setupCategories !== null && setupCategories.length === 0;
 
@@ -917,6 +931,7 @@ function StudioLoaded({
   };
   const focusSearch = () => {
     if (phonePreview) setPhonePreview(false);
+    if (!isDesktop) setSearchOpen(true);
     requestAnimationFrame(() => {
       const field = [...document.querySelectorAll<HTMLInputElement>('[data-menu-search]')].find((el) => el.offsetParent !== null);
       field?.focus();
@@ -1077,7 +1092,7 @@ function StudioLoaded({
     />
   );
 
-  const hasRail = !empty && !designDocked;
+  const hasRail = !noToolbar;
   const panelKey = useItemPanelKey(itemTarget, itemNonce);
   const editedItemName =
     itemTarget?.mode === 'edit'
@@ -1138,57 +1153,84 @@ function StudioLoaded({
   const clearSearch = () => {
     setQuery('');
     setFilter('all');
+    setSearchOpen(false);
+  };
+  /** "Ürün ekle" beside the title: the item panel in the category on screen (the first category row when there is none). */
+  const addItem = () => {
+    if (designOpen) {
+      requestCloseDesign();
+      if (designDirty) return;
+    }
+    setPhonePreview(false);
+    const target = activeCategoryId ?? categories[0]?.id;
+    if (target) createItemIn(target);
+    else focusNewCategory();
+  };
+  const openShare = () => {
+    setJustPublished(false);
+    setShareOpen(true);
   };
 
   return (
     <StudioContext.Provider value={studio}>
-      <div className="relative mx-auto w-full max-w-[1600px] space-y-5 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
+      <div className="relative mx-auto w-full max-w-[1600px] space-y-3 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
         <StudioHeader
-          restaurantName={restaurant.name}
+          restaurantId={restaurantId}
+          readiness={readiness}
+          published={isPublished}
+          lockReason={lockReason}
+          wide={isDesktop}
+          onView={empty ? undefined : onView}
           canDesign={canDesign}
           canShare={canShare}
+          canEdit={canEdit}
           designActive={designOpen}
+          publishBusy={publishBusy}
           onOpenDesign={() => (designOpen ? requestCloseDesign() : openDesign())}
-          onOpenShare={() => setShareOpen(true)}
+          onOpenShare={openShare}
+          onPublish={() => void publish()}
+          onUnpublish={unpublish}
+          onAddItem={addItem}
           analyticsHref={`${menuHref}/analytics`}
           fullPreview={openLink}
-          onSortCategories={empty ? undefined : openCategoryOrder}
-          onPasteList={empty ? undefined : () => openPasteSheet(null)}
-          onPhotoImport={empty ? undefined : () => openPasteSheet(null, { photo: true })}
-          organiseDisabled={!canEdit}
-          onCollapseAll={empty ? undefined : () => setAllCollapsed(true)}
-          onExpandAll={empty ? undefined : () => setAllCollapsed(false)}
+          organise={
+            empty
+              ? undefined
+              : {
+                  onAddCategory: focusNewCategory,
+                  onPhotoImport: () => openPasteSheet(null, { photo: true }),
+                  onPasteList: () => openPasteSheet(null),
+                  onSortCategories: openCategoryOrder,
+                  onSortItems: !finePointer && hasItems ? toggleReorder : undefined,
+                  onSelect: () => {
+                    showEditing();
+                    startSelection();
+                  },
+                  allCollapsed: categories.every((c) => collapsed.has(c.id)),
+                  onCollapseAll: setAllCollapsed,
+                }
+          }
           onShortcuts={finePointer ? () => setShortcutsOpen(true) : undefined}
           designDisabledReason={!menuEnabled ? copy.header.designLockedReason : isViewer ? copy.header.designViewerReason : null}
-          titleOnly={inSetup && !designOpen}
+          titleOnly={((inSetup || finished) && !designOpen) || setupCreating}
         />
 
-        {/* Hidden while the design panel is docked (≥1024): the panel and its preview take the screen. */}
-        {(!empty || readOnly) && !designDocked && (
-          <MenuStatusCard
-            isTr={isTr}
-            restaurant={restaurant}
-            readiness={readiness}
-            nudges={nudges}
-            lockReason={lockReason}
-            canEdit={canEdit}
-            publishBusy={publishBusy}
-            justPublished={justPublished}
-            onPublish={() => void publish()}
-            onUnpublish={unpublish}
-            onDismissJustPublished={() => setJustPublished(false)}
-            onStep={onStep}
-            onNudge={onNudge}
-            onReopenAllSoldOut={() => void actions.bulkSetFlags(stable.flatMap((c) => c.items.map((i) => i.id)), 'markAvailable')}
-            onOpenShare={() => setShareOpen(true)}
-          />
+        {lockReason === 'locked' && (
+          <section aria-labelledby="menu-locked-title" className="bz-card p-5 sm:p-6">
+            <h2 id="menu-locked-title" className="pn-card-title">
+              {copy.status.lockedTitle}
+            </h2>
+            <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">{copy.status.lockedBody}</p>
+            {/* Names the plan only when one really turns the menu on (src/lib/plan-upsell.ts). */}
+            <PlanLockedNotice module="menu" locale={locale} variant="inline" businessName={restaurant.name} surface="white" className="mt-3" />
+          </section>
         )}
 
         {empty && readOnly ? (
           <EmptyState title={copy.outline.emptyMenuReadOnly} />
         ) : (
           <>
-            {!empty && !designDocked && (
+            {!noToolbar && (
               <>
                 <StudioToolbar
                   query={query}
@@ -1211,26 +1253,8 @@ function StudioLoaded({
                       categories={filtered.sections.map((s) => s.category)}
                       activeId={activeCategoryId}
                       onJump={jumpToCategory}
-                      onAddCategory={canEdit && mode === 'edit' ? focusNewCategory : undefined}
                     />
                   }
-                  onAdd={{
-                    item: () => {
-                      const target = activeCategoryId ?? categories[0]?.id;
-                      if (target) createItemIn(target);
-                    },
-                    category: focusNewCategory,
-                    paste: () => openPasteSheet(null),
-                    photo: () => openPasteSheet(null, { photo: true }),
-                  }}
-                  readOnly={readOnly}
-                  showSearch={!phonePreview}
-                  selecting={selection !== null}
-                  onToggleSelect={() => (selectionRef.current ? exitSelection() : startSelection())}
-                  reorderMode={reorderMode}
-                  onToggleReorder={toggleReorder}
-                  canSelect={mode === 'edit' && hasItems}
-                  canReorder={!finePointer && canEdit && mode === 'edit' && hasItems}
                 />
                 {!pagePreview && (
                   <CategoryChips
@@ -1238,13 +1262,13 @@ function StudioLoaded({
                     categories={filtered.sections.map((s) => s.category)}
                     activeId={activeCategoryId}
                     onJump={jumpToCategory}
-                    onAddCategory={canEdit && mode === 'edit' ? focusNewCategory : undefined}
-                    leading={saveIndicator('compact')}
-                    onPreview={() => onView('preview')}
+                    status={saveIndicator('compact')}
+                    filter={<FilterMenu compact value={filter} onChange={setFilter} counts={counts} />}
+                    search={{ query, onQuery: setQuery, open: searchOpen, onOpen: setSearchOpen }}
                   />
                 )}
                 {mode === 'service' && !serviceHintSeen && !pagePreview && (
-                  <div className="flex items-start justify-between gap-3 rounded-[20px] border border-pn-line bg-white px-3 py-2.5 text-[13px] text-pn-muted">
+                  <div className="flex items-center justify-between gap-3 text-[14px] text-pn-muted">
                     <p>{isPublished ? copy.service.hintLive : copy.service.hintDraft}</p>
                     <button
                       type="button"
@@ -1252,7 +1276,7 @@ function StudioLoaded({
                         safeLocalSet(STORAGE_KEYS.serviceHint, '1');
                         setServiceHintSeen(true);
                       }}
-                      className="min-h-11 shrink-0 font-medium text-pn-ink pointer-fine:min-h-8"
+                      className="min-h-11 shrink-0 text-pn-ink underline underline-offset-4 pointer-fine:min-h-9"
                     >
                       {copy.service.hintDismiss}
                     </button>
@@ -1261,7 +1285,7 @@ function StudioLoaded({
               </>
             )}
 
-            <div className={`lg:grid lg:items-start lg:gap-5 ${gridCols}`}>
+            <div className={`lg:grid lg:items-start lg:gap-3 ${gridCols}`}>
               {hasRail && (
                 <CategoryRail
                   categories={categories}
@@ -1302,7 +1326,8 @@ function StudioLoaded({
                       sector={restaurant.category ? detectSector(restaurant.category) : null}
                       isTr={isTr}
                       restored={setupRestored}
-                      onStartOver={exitSetup}
+                      goToRef={wizardGoTo}
+                      onStartOver={startSetupOver}
                       onExit={exitSetup}
                       onChange={onSetupChange}
                       onCreate={createFromSetup}
@@ -1311,20 +1336,33 @@ function StudioLoaded({
                 </div>
               )}
 
-              {!inSetup && (
+              {finished && !designDocked && (
+                <SetupDone
+                  restaurantId={restaurantId}
+                  slug={restaurant.slug}
+                  isTr={isTr}
+                  added={setupDone}
+                  published={isPublished}
+                  canPublish={readiness.canPublish}
+                  publishBusy={publishBusy}
+                  onPublish={() => void publish()}
+                  onClose={() => setSetupDone(null)}
+                />
+              )}
+
+              {!inSetup && !finished && (
                 <div
                   id="menu-items-pane"
                   hidden={pagePreview || designDocked}
                   onFocusCapture={onFocusCapture}
-                  className="@container/outline min-w-0 scroll-mt-[124px] space-y-3 lg:scroll-mt-[180px] min-[100rem]:scroll-mt-[124px]"
+                  className="@container/outline min-w-0 scroll-mt-[124px] space-y-3 min-[100rem]:scroll-mt-[72px]"
                 >
                   {empty && setupMode === 'blank' && (
                     <button
                       type="button"
                       onClick={exitSetup}
-                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-muted hover:text-pn-ink pointer-fine:min-h-8"
+                      className="inline-flex min-h-11 items-center text-[14px] text-pn-ink underline underline-offset-4"
                     >
-                      <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
                       {copy.setup.backToTemplates}
                     </button>
                   )}
@@ -1348,6 +1386,7 @@ function StudioLoaded({
                             allVisibleSelected: visibleIds.length > 0 && visibleIds.every((vid) => liveSelection.has(vid)),
                             onSelectVisible: selectVisible,
                             onClear: () => setSelection(new Set()),
+                            onDone: exitSelection,
                           }
                         : null
                     }
@@ -1409,6 +1448,8 @@ function StudioLoaded({
           </>
         )}
 
+        {!inSetup && !finished && <MenuFootNote isTr={isTr} published={isPublished} updatedAt={restaurant.menuUpdatedAt} />}
+
         {!isDesktop && itemPanel('sheet')}
 
         {designSheetOpen && (
@@ -1457,9 +1498,13 @@ function StudioLoaded({
             canPublish={canEdit}
             hasPublishableItems={readiness.publishableItems > 0}
             publishBusy={publishBusy}
+            justPublished={justPublished}
             analyticsHref={`${menuHref}/analytics`}
             onPublish={() => void publish()}
-            onClose={() => setShareOpen(false)}
+            onClose={() => {
+              setShareOpen(false);
+              setJustPublished(false);
+            }}
           />
         )}
         {moveDialog && (

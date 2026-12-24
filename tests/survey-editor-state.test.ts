@@ -14,12 +14,14 @@ import {
   editorSnapshot,
   filledOptionTexts,
   formFromStored,
+  formFromKept,
   formFromTemplate,
   insertDuplicate,
   isAnsweredTextChanged,
   isPresetAccent,
   isTypeLocked,
   moveQuestion,
+  optionRow,
   rebaseAfterSave,
   removeQuestionFromForm,
   validateEditor,
@@ -430,4 +432,26 @@ test('other errors never leak a raw code', () => {
     describeSaveError(500, { error: 'server_error' }, 'tr').message,
     describeSaveError(400, { error: 'invalid_options', message: 'Seçenekler birbirinden farklı olmalı (2–6 seçenek).', question: 'Soru' }, 'tr').message,
   ]) assert.ok(!/server_error|invalid_options/.test(m));
+});
+
+test('a survey kept in the browser comes back as it was, with fresh row keys', () => {
+  const form = blankForm();
+  form.title = 'Bugün nasıldı?';
+  form.collectContact = false;
+  form.questions = [
+    { ...blankEditorQuestion('multiple_choice'), text: 'Nereden duydunuz?', options: [optionRow('Google', false, () => 'o_1'), optionRow('Arkadaş', false, () => 'o_1')] },
+    { ...blankEditorQuestion('long_text'), text: 'Eklemek istediğiniz?', required: false },
+  ];
+  const back = formFromKept(JSON.parse(JSON.stringify(form)));
+  assert.ok(back);
+  assert.equal(editorSnapshot(back), editorSnapshot(form));
+  const keys = back.questions[0].options.map((o) => o.key);
+  assert.equal(new Set(keys).size, 2);
+});
+
+test('what does not look like a kept survey is refused', () => {
+  assert.equal(formFromKept(null), null);
+  assert.equal(formFromKept({ title: 'x', questions: [] }), null);
+  assert.equal(formFromKept({ title: 'x', questions: [{ localId: 'a', type: 'slider', options: [] }] }), null);
+  assert.equal(formFromKept({ questions: blankForm().questions }), null);
 });

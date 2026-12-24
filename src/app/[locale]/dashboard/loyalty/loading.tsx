@@ -1,35 +1,35 @@
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 
 /**
- * Loyalty page — header, four stat cards, tab strip and the counter card.
- * Wrapper matches LoyaltyClient (CLAUDE.md §40.10).
+ * Loyalty page: title with its state, the section tabs, the till with the
+ * session card, the numbers. Wrapper matches LoyaltyClient (CLAUDE.md §40.10).
  */
 export default function Loading() {
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4" aria-busy="true">
-      <div className="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
-        <div className="min-w-0 flex-1 space-y-3">
-          <SkBox className="h-8 w-44 max-w-full" />
-          <SkBox className="h-4 w-96 max-w-full" />
-        </div>
-        <SkBox className="h-11 w-36 shrink-0 sm:h-9" />
+      <div className="mb-4 lg:mb-6">
+        <SkBox className="h-8 w-44 max-w-full lg:h-9" />
+        <SkBox className="mt-2.5 h-4 w-56 max-w-full" />
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <SkBox className="h-[50px] w-full max-w-[560px] rounded-full sm:h-[42px]" />
+      <div className="mt-3 grid gap-3 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="bz-card flex flex-wrap gap-2 p-5 sm:p-6">
+          <SkBox className="h-[52px] basis-full rounded-full sm:flex-1 sm:basis-0" />
+          <SkBox className="h-[52px] w-[116px] rounded-full max-sm:flex-1" />
+          <SkBox className="h-[52px] w-[116px] rounded-full" />
+        </div>
+        <div className="bz-card p-5 max-lg:hidden sm:p-6">
+          <SkBox className="h-5 w-28" />
+          <SkBox className="mt-4 h-4 w-full" />
+        </div>
+      </div>
+      <div className="bz-card mt-3 grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:p-6 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="bz-card space-y-3 p-4">
-            <SkBox className="h-3.5 w-24" />
-            <SkBox className="h-7 w-16" />
+          <div key={i} className="space-y-2">
+            <SkBox className="h-3.5 w-20" />
+            <SkBox className="h-7 w-12" />
           </div>
         ))}
-      </div>
-      <div className="mt-5 flex gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <SkBox key={i} className="h-9 w-24" />
-        ))}
-      </div>
-      <div className="bz-card mt-4 space-y-4 p-5">
-        <SkBox className="h-11 w-full" />
-        <SkBox className="h-24 w-full" />
       </div>
     </div>
   );

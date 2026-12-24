@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Loader2, Lock, MoreHorizontal, RefreshCw, Trash2 } from 'lucide-react';
-import { Badge, ConfirmDialog, Eyebrow, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
+import { Badge, ConfirmDialog, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
 import type { PublicSavedCard } from '@/lib/billing/card-types';
 import CardVisual from './CardVisual';
 import { billingText, formatCardExpiry, formatIstanbulDate, type BillingLocale } from './billing-copy';
@@ -56,8 +56,8 @@ export default function SavedCardPanel({
   if (query.isPending) {
     // Same shape as the loaded panel (card, meta line, actions, status line): nothing below moves.
     return (
-      <div className="bz-card p-5" aria-busy="true">
-        <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
+      <div className="bz-card p-5 sm:p-6" aria-busy="true">
+        <h3 className="pn-card-title text-pn-ink">{billingText('pm.eyebrow', locale)}</h3>
         <div className="mt-3 aspect-[1.586/1] w-full max-w-[340px] animate-pulse rounded-[14px] bg-pn-canvas motion-reduce:animate-none" />
         <div className="mt-3 h-3 w-56 max-w-full animate-pulse rounded bg-pn-canvas motion-reduce:animate-none" />
         <div className="mt-4 h-11 w-32 animate-pulse rounded-full bg-pn-canvas motion-reduce:animate-none sm:h-8" />
@@ -70,8 +70,8 @@ export default function SavedCardPanel({
     const err = query.error;
     if (err instanceof BillingApiError && err.status === 403) {
       return (
-        <div className="bz-card p-5">
-          <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
+        <div className="bz-card p-5 sm:p-6">
+          <h3 className="pn-card-title text-pn-ink">{billingText('pm.eyebrow', locale)}</h3>
           <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted">
             <Lock size={14} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
             {billingText('pm.teamOnly', locale)}
@@ -80,12 +80,12 @@ export default function SavedCardPanel({
       );
     }
     return (
-      <div className="bz-card p-5">
-        <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
+      <div className="bz-card p-5 sm:p-6">
+        <h3 className="pn-card-title text-pn-ink">{billingText('pm.eyebrow', locale)}</h3>
         <p className="mt-3 text-[13px] text-pn-negative" role="alert">
           {billingText('pm.loadError', locale)}
         </p>
-        <button type="button" className="bz-btn-ghost mt-3 min-h-[44px] sm:min-h-[32px]" onClick={() => void query.refetch()}>
+        <button type="button" className="bz-btn-ghost mt-3 min-h-[44px] " onClick={() => void query.refetch()}>
           {billingText('pm.retry', locale)}
         </button>
       </div>
@@ -127,20 +127,20 @@ export default function SavedCardPanel({
 
   const emptyAction = manage ? (
     payHref ? (
-      <a href={payHref} className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-[36px]">
+      <a href={payHref} className="bz-btn-primary inline-flex min-h-[44px] items-center ">
         {billingText(data.saveAllowed ? 'pm.add' : 'pm.pay', locale)}
       </a>
     ) : (
-      <button type="button" onClick={onPickPlan} className="bz-btn-primary inline-flex min-h-[44px] items-center sm:min-h-[36px]">
+      <button type="button" onClick={onPickPlan} className="bz-btn-primary inline-flex min-h-[44px] items-center ">
         {billingText(data.saveAllowed ? 'pm.add' : 'pm.pay', locale)}
       </button>
     )
   ) : null;
 
   return (
-    <div className="bz-card p-5">
+    <div className="bz-card p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
+        <h3 className="pn-card-title text-pn-ink">{billingText('pm.eyebrow', locale)}</h3>
         {card?.expired ? <Badge kind="warn">{billingText('pm.expired', locale)}</Badge> : null}
       </div>
 
@@ -155,7 +155,7 @@ export default function SavedCardPanel({
 
       {card ? (
         <>
-          <p className="mt-3 flex items-center gap-1.5 text-[12px] leading-[1.45] text-pn-muted">
+          <p className="mt-3 flex items-center gap-1.5 text-[13px] leading-[1.45] text-pn-muted">
             <Lock size={12} aria-hidden="true" className="shrink-0" />
             {billingText('pm.meta', locale)}
           </p>
@@ -168,7 +168,7 @@ export default function SavedCardPanel({
             </p>
           ) : null}
           {card.expiresBeforeNextCharge ? (
-            <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-[1.45] text-pn-warn">
+            <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-[1.45] text-pn-warn">
               <AlertTriangle size={12} aria-hidden="true" className="mt-0.5 shrink-0" />
               {billingText('pm.expiresSoon', locale)}
             </p>
@@ -177,11 +177,11 @@ export default function SavedCardPanel({
           <div className="mt-4 flex items-center gap-2">
             {renewable ? (
               manage ? (
-                <a href={replaceHref} className="bz-btn-ghost inline-flex min-h-[44px] items-center sm:min-h-[32px]">
+                <a href={replaceHref} className="bz-btn-ghost inline-flex min-h-[44px] items-center ">
                   {billingText('pm.replace', locale)}
                 </a>
               ) : (
-                <span aria-disabled="true" className="bz-btn-ghost inline-flex min-h-[44px] cursor-not-allowed items-center opacity-50 sm:min-h-[32px]">
+                <span aria-disabled="true" className="bz-btn-ghost inline-flex min-h-[44px] cursor-not-allowed items-center opacity-50 ">
                   {billingText('pm.replace', locale)}
                 </span>
               )
@@ -190,7 +190,7 @@ export default function SavedCardPanel({
               trigger={
                 <button
                   type="button"
-                  className="bz-btn-icon inline-flex h-11 w-11 items-center justify-center sm:h-8 sm:w-8"
+                  className="pn-quiet-btn"
                   aria-label={billingText('pm.more', locale)}
                 >
                   {refresh.isPending ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <MoreHorizontal size={16} aria-hidden="true" />}
@@ -218,10 +218,10 @@ export default function SavedCardPanel({
         <ul className="mt-4 space-y-2 border-t border-pn-line pt-3">
           {data.otherCards.map((other) => (
             <li key={other.handle} className="flex items-start justify-between gap-3">
-              <div className="min-w-0 text-[12px] leading-[1.45] text-pn-muted">
+              <div className="min-w-0 text-[13px] leading-[1.45] text-pn-muted">
                 <p className="flex items-center gap-1.5 font-medium text-pn-muted">
                   {data.renewal?.state === 'needs_action' ? (
-                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-pn-warn" />
                   ) : null}
                   {other.verified
                     ? other.last4
@@ -235,7 +235,7 @@ export default function SavedCardPanel({
               </div>
               <button
                 type="button"
-                className="bz-btn-ghost min-h-[44px] shrink-0 sm:min-h-[32px]"
+                className="bz-btn-ghost min-h-[44px] shrink-0 "
                 aria-disabled={!manage}
                 disabled={!manage}
                 onClick={() => setConfirm(other)}
@@ -247,14 +247,14 @@ export default function SavedCardPanel({
         </ul>
       ) : null}
 
-      {!manage ? <p className="mt-3 text-[12px] leading-[1.45] text-pn-muted">{billingText('pm.impersonating', locale)}</p> : null}
+      {!manage ? <p className="mt-3 text-[13px] leading-[1.45] text-pn-muted">{billingText('pm.impersonating', locale)}</p> : null}
 
       <p
         ref={statusRef}
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className={`mt-3 min-h-[18px] text-[12px] leading-[1.45] focus:outline-none ${status?.tone === 'error' ? 'text-pn-negative' : 'text-pn-positive'}`}
+        className={`mt-3 min-h-[18px] text-[13px] leading-[1.45] focus:outline-none ${status?.tone === 'error' ? 'text-pn-negative' : 'text-pn-positive'}`}
       >
         {status?.text ?? ''}
       </p>

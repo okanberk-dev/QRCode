@@ -5,8 +5,7 @@
 // removes branches; `JoinChainCard` (a business without a card) joins an
 // existing card as a branch instead of starting a new one.
 import { useEffect, useState } from 'react';
-import { Building2, Link2, Loader2, Store, X } from 'lucide-react';
-import { AlertBanner } from '@/components/ui';
+import { Loader2 } from 'lucide-react';
 import { loyaltyFetch, loyaltyMessage } from './loyalty-client';
 
 export interface ChainDto {
@@ -85,92 +84,68 @@ export function BranchesCard({
     }
   };
 
+  // One business only, or every other one has its own card: nothing to say.
+  if (!error && (!chain || (chain.branches.length === 0 && (candidates.length === 0 || !canManage)))) return null;
+
   return (
-    <section className="bz-card p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-pn-accent text-white">
-          <Building2 size={17} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-medium text-pn-ink">{tr ? 'Şubeler' : 'Branches'}</h3>
-          <p className="mt-0.5 text-[13px] text-pn-muted">
-            {tr
-              ? `Kart, ödüller ve müşteri paneli ${homeName} işletmesinden yönetilir. Eklediğiniz şubelerin kasası aynı kartlarla çalışır; müşteri damgasını hangi şubede olursa olsun biriktirir.`
-              : `The card, rewards and customer page are managed at ${homeName}. Branches you add use the same cards at their counter; customers collect wherever they visit.`}
-          </p>
-        </div>
-      </div>
-
+    <section className="bz-card p-5 sm:p-6" aria-labelledby="loyalty-branches">
+      <h2 id="loyalty-branches" className="pn-card-title text-pn-ink">
+        {tr ? 'Şubeler' : 'Branches'}
+      </h2>
+      <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.55] text-pn-muted">
+        {tr ? `Müşteri aynı kartı eklediğiniz işletmelerde de kullanır. Kart ${homeName} işletmesinden yönetilir.` : `Customers use the same card at the businesses you add. The card is managed at ${homeName}.`}
+      </p>
       {error && (
-        <div className="mt-3">
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-            {error}
-          </AlertBanner>
-        </div>
+        <p role="alert" className="mt-3 text-[14px] text-pn-negative">
+          {error}
+        </p>
       )}
-
-      {!chain ? (
-        <div className="bz-skeleton mt-4 h-16 rounded-[20px]" />
-      ) : (
-        <div className="mt-4 space-y-3">
-          {chain.branches.length > 0 && (
-            <ul className="divide-y divide-[#F0F0F0] rounded-[20px] border border-pn-line">
-              {chain.branches.map((b) => (
-                <li key={b.restaurantId} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                  <span className="flex min-w-0 items-center gap-2 text-[14px] text-pn-ink">
-                    <Store size={15} className="shrink-0 text-pn-muted" aria-hidden="true" />
-                    <span className="truncate">{b.name}</span>
-                  </span>
-                  {canManage && (
-                    <button
-                      type="button"
-                      className="bz-btn-ghost inline-flex items-center gap-1 text-[13px]"
-                      disabled={busy !== null}
-                      onClick={() => void run(`rm-${b.restaurantId}`, { method: 'DELETE' }, `${api}?restaurantId=${encodeURIComponent(b.restaurantId)}`)}
-                      aria-label={tr ? `${b.name} şubesini çıkar` : `Remove ${b.name}`}
-                    >
-                      {busy === `rm-${b.restaurantId}` ? <Loader2 size={13} className="animate-spin" /> : <X size={13} />}
-                      {tr ? 'Çıkar' : 'Remove'}
-                    </button>
-                  )}
+      {chain && (chain.branches.length > 0 || candidates.length > 0) && (
+        <>
+          <ul className="pn-list mt-3">
+            {chain.branches.map((b) => (
+              <li key={b.restaurantId} className="flex items-center gap-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] text-pn-ink">{b.name}</span>
+                  <span className="block text-[13px] text-pn-muted">{tr ? 'Kart burada da geçerli' : 'The card works here too'}</span>
+                </span>
+                {canManage && (
+                  <button
+                    type="button"
+                    className="bz-btn shrink-0"
+                    disabled={busy !== null}
+                    aria-busy={busy === `rm-${b.restaurantId}` || undefined}
+                    onClick={() => void run(`rm-${b.restaurantId}`, { method: 'DELETE' }, `${api}?restaurantId=${encodeURIComponent(b.restaurantId)}`)}
+                    aria-label={tr ? `${b.name} şubesini çıkar` : `Remove ${b.name}`}
+                  >
+                    {tr ? 'Çıkar' : 'Remove'}
+                  </button>
+                )}
+              </li>
+            ))}
+            {canManage &&
+              candidates.map((c) => (
+                <li key={c.restaurantId} className="flex items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1 truncate text-[15px] text-pn-ink">{c.name}</span>
+                  <button
+                    type="button"
+                    className="bz-btn shrink-0"
+                    disabled={busy !== null}
+                    aria-busy={busy === `add-${c.restaurantId}` || undefined}
+                    onClick={() => void run(`add-${c.restaurantId}`, { method: 'POST', body: JSON.stringify({ restaurantId: c.restaurantId }) })}
+                    aria-label={tr ? `${c.name} işletmesini ekle` : `Add ${c.name}`}
+                  >
+                    {tr ? 'Ekle' : 'Add'}
+                  </button>
                 </li>
               ))}
-            </ul>
-          )}
-
-          {canManage && candidates.length > 0 && (
-            <div>
-              <p className="text-[13px] font-medium text-pn-muted">{tr ? 'Şube olarak ekle' : 'Add as a branch'}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {candidates.map((c) => (
-                  <button
-                    key={c.restaurantId}
-                    type="button"
-                    className="bz-btn-ghost inline-flex min-h-[40px] items-center gap-1.5"
-                    disabled={busy !== null}
-                    onClick={() => void run(`add-${c.restaurantId}`, { method: 'POST', body: JSON.stringify({ restaurantId: c.restaurantId }) })}
-                  >
-                    {busy === `add-${c.restaurantId}` ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />}
-                    {c.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {chain.branches.length === 0 && candidates.length === 0 && (
-            <p className="text-[13px] text-pn-muted">
-              {tr
-                ? 'Eklenebilecek başka işletmeniz yok. Kendi kartı olmayan işletmeleriniz burada görünür.'
-                : 'No other business to add. Your businesses without a card of their own show up here.'}
+          </ul>
+          {chain.branches.length > 0 && (
+            <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">
+              {tr ? 'Çıkarınca üyeler ve bakiyeleri kalır, o işletmenin kasası bu kartı kullanamaz.' : 'After removing one, members and balances stay; its counter can no longer use this card.'}
             </p>
           )}
-          <p className="text-[12px] text-pn-muted">
-            {tr
-              ? 'Şubeyi çıkarmak üyeleri ve bakiyeleri silmez; o şubenin kasası artık bu kartla çalışmaz.'
-              : 'Removing a branch keeps members and balances; its counter stops working with this card.'}
-          </p>
-        </div>
+        </>
       )}
     </section>
   );
@@ -210,41 +185,35 @@ export function JoinChainCard({
   };
 
   return (
-    <section className="bz-card p-5 sm:px-7">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
-        <div className="min-w-0">
-          <h2 className="text-[16px] font-medium text-pn-ink">
-            {tr ? 'Mevcut kartınız burada da geçerli olsun mu?' : 'Use your existing card here too?'}
-          </h2>
-          <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
-            {tr
-              ? `Bağlarsanız müşteriler ${restaurantName} için de aynı kartı kullanır, kurulum gerekmez.`
-              : `If you join it, customers use the same card at ${restaurantName} and there is nothing to set up.`}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {options.map((o) => (
-            <button
-              key={o.restaurantId}
-              type="button"
-              className="bz-btn min-h-11"
-              disabled={busy !== null}
-              aria-busy={busy === o.restaurantId || undefined}
-              onClick={() => void join(o)}
-            >
-              {busy === o.restaurantId && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-              {tr ? `${o.businessName} kartına bağla` : `Join ${o.businessName}’s card`}
-            </button>
-          ))}
-        </div>
-      </div>
-      {error && (
-        <div className="mt-3">
-          <AlertBanner kind="danger" onDismiss={() => setError(null)}>
+    <section className="bz-card flex flex-col gap-4 p-5 sm:px-7 md:flex-row md:items-center md:justify-between md:gap-8" aria-labelledby="loyalty-join">
+      <div className="min-w-0">
+        <h2 id="loyalty-join" className="text-[14px] font-medium leading-[1.4] text-pn-ink">
+          {tr ? 'Zaten bir kartınız var' : 'You already have a card'}
+        </h2>
+        <p className="mt-0.5 text-[14px] leading-[1.5] text-pn-muted">
+          {tr ? `Bağlarsanız ${restaurantName} için kurulum gerekmez, müşteri aynı kartı kullanır.` : `Use it at ${restaurantName} too: nothing to set up, customers keep one card.`}
+        </p>
+        {error && (
+          <p role="alert" className="mt-2 text-[14px] text-pn-negative">
             {error}
-          </AlertBanner>
-        </div>
-      )}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.restaurantId}
+            type="button"
+            className="bz-btn"
+            disabled={busy !== null}
+            aria-busy={busy === o.restaurantId || undefined}
+            onClick={() => void join(o)}
+          >
+            {busy === o.restaurantId && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            {tr ? `${o.businessName} kartını kullan` : `Use ${o.businessName}’s card`}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

@@ -16,8 +16,8 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Loader2, Search } from 'lucide-react';
-import { AlertBanner, Badge, useConfirmDialog } from '@/components/ui';
+
+import { AlertBanner, useConfirmDialog } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import {
   defaultPlacesSearchQuery,
@@ -60,7 +60,7 @@ const COPY = {
     zero: 'Sonuç bulunamadı. Adı kısaltmayı ya da semt eklemeyi deneyin.',
     createProfile: "Google'da işletmeniz yok mu? Profil oluştur",
     alreadySelected: (name: string) => `Zaten ${name} için seçili`,
-    retry: 'Tekrar dene',
+    retry: 'Yeniden dene',
     manualLink: 'Linki elle ekle',
     readOnly: 'Bu işletmenin Google profilini işletme yöneticisi seçebilir.',
     dirtyHint: 'Önce alttaki değişiklikleri kaydedin.',
@@ -405,7 +405,7 @@ export function PlacesBusinessPicker({
 
   if (readOnly) {
     return (
-      <p className="rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-[1.6] text-pn-muted">
+      <p className="text-[14px] leading-[1.55] text-pn-muted">
         {copy.readOnly}
       </p>
     );
@@ -423,7 +423,7 @@ export function PlacesBusinessPicker({
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
         <div className="min-w-0 flex-1">
-          <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-pn-ink">
+          <label htmlFor={inputId} className="mb-1.5 block text-[14px] text-pn-ink">
             {copy.label}
           </label>
           <input
@@ -444,10 +444,9 @@ export function PlacesBusinessPicker({
         </div>
         <button
           type="submit"
-          className={`bz-btn-primary min-h-11 w-full sm:w-auto ${DISABLED_CLS}`}
+          className={`bz-btn-primary w-full sm:w-auto ${DISABLED_CLS}`}
           aria-disabled={searchDisabled || undefined}
         >
-          {phase === 'loading' ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Search size={15} aria-hidden="true" />}
           {copy.search}
           {rateWait.left > 0 ? ` (${copy.wait(rateWait.left)})` : ''}
         </button>
@@ -473,7 +472,7 @@ export function PlacesBusinessPicker({
       {problem === 'failed' && (
         <div className="space-y-3">
           <AlertBanner kind="warn">{ownerGoogleMessage('places_search_failed', locale)}</AlertBanner>
-          <button type="button" className="bz-btn-ghost min-h-11" onClick={() => void runSearch()}>
+          <button type="button" className="bz-btn" onClick={() => void runSearch()}>
             {copy.retry}
           </button>
         </div>
@@ -485,35 +484,33 @@ export function PlacesBusinessPicker({
           <AlertBanner kind={problem === 'daily_limit' ? 'warn' : 'info'}>
             {ownerGoogleMessage(problem === 'daily_limit' ? 'DAILY_LIMIT' : 'GOOGLE_PLACES_NOT_CONFIGURED', locale)}
           </AlertBanner>
-          <Link href={manualLinkHref} className="bz-btn-ghost min-h-11">
+          <Link href={manualLinkHref} className="bz-btn">
             {copy.manualLink}
           </Link>
         </div>
       )}
 
       {phase === 'loading' && (
-        <ul className="space-y-2" aria-hidden="true">
+        <ul className="pn-list" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <li key={i} className="space-y-2 rounded-[16px] bg-pn-canvas p-4">
+            <li key={i} className="space-y-2 py-4">
               <SkBox className="h-4 w-56 max-w-full" />
               <SkBox className="h-3 w-80 max-w-full" />
-              <SkBox className="h-5 w-24" />
             </li>
           ))}
         </ul>
       )}
 
       {phase === 'done' && results.length === 0 && (
-        <div className="rounded-[18px] bg-pn-canvas px-4 py-4 text-[14px] leading-[1.6] text-pn-muted">
+        <div className="text-[14px] leading-[1.55] text-pn-muted">
           <p>{copy.zero}</p>
           <a
             href="https://business.google.com/create"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-pn-ink underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center text-pn-ink underline underline-offset-4"
           >
             {copy.createProfile}
-            <ExternalLink size={13} aria-hidden="true" />
             <span className="sr-only">{copy.newTab}</span>
           </a>
         </div>
@@ -521,45 +518,36 @@ export function PlacesBusinessPicker({
 
       {phase === 'done' && results.length > 0 && (
         <div className="space-y-2">
-          <ul className="space-y-2" aria-label={copy.resultsLabel}>
+          <ul className="pn-list" aria-label={copy.resultsLabel}>
             {results.map((row) => {
               const dupName = duplicateOf.get(row.placeId) ?? null;
               const busy = selecting === row.placeId;
               return (
                 <li
                   key={row.placeId}
-                  className="flex flex-col gap-3 rounded-[16px] bg-pn-canvas p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-[14px] font-medium leading-snug text-pn-ink">{row.displayName}</p>
+                    <p className="break-words text-[15px] font-medium leading-snug text-pn-ink">{row.displayName}</p>
                     {row.formattedAddress && (
                       <p className="mt-0.5 line-clamp-2 text-[13px] leading-[1.5] text-pn-muted">{row.formattedAddress}</p>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {row.category && (
-                        <Badge kind="ghost" dot={false} className="!bg-white max-sm:!bg-pn-canvas">
-                          {row.category}
-                        </Badge>
-                      )}
-                      {row.businessStatus === 'CLOSED_TEMPORARILY' && <Badge kind="warn">{copy.tempClosed}</Badge>}
-                      {row.businessStatus === 'CLOSED_PERMANENTLY' && <Badge kind="danger">{copy.permClosed}</Badge>}
-                      {dupName && (
-                        <Badge kind="info" dot={false}>
-                          {copy.alreadySelected(dupName)}
-                        </Badge>
-                      )}
-                    </div>
+                    <p className="flex flex-wrap gap-x-3 text-[13px] text-pn-muted">
+                      {row.category && <span>{row.category}</span>}
+                      {row.businessStatus === 'CLOSED_TEMPORARILY' && <span className="text-pn-warn">{copy.tempClosed}</span>}
+                      {row.businessStatus === 'CLOSED_PERMANENTLY' && <span className="text-pn-negative">{copy.permClosed}</span>}
+                      {dupName && <span className="text-pn-ink">{copy.alreadySelected(dupName)}</span>}
+                    </p>
                   </div>
                   <button
                     type="button"
-                    className={`bz-btn-primary min-h-11 w-full shrink-0 sm:w-auto ${DISABLED_CLS}`}
+                    className={`bz-btn shrink-0 ${DISABLED_CLS}`}
                     aria-label={copy.selectAria(row.displayName, row.formattedAddress)}
                     aria-busy={busy || undefined}
                     aria-disabled={Boolean(selecting) || dirty || undefined}
                     onClick={() => void choose(row)}
                   >
-                    {busy && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-                    {busy ? copy.selecting : copy.select}
+                    {copy.select}
                   </button>
                 </li>
               );

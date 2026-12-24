@@ -7,39 +7,24 @@
  *   `fetchPlacesProfile` (single flight shared with the profile section below,
  *   so the page makes ONE billed Details call) and sends only booleans, counts and the status enum
  *   to `POST /api/restaurants/[id]/google/health`. Nothing is stored.
- * - Shows the 0–100 score, three pillars and up to five recommendations.
+ * - Shows the 0–100 score with the three most useful fixes beside it and
+ *   what the score is made of.
  * - "AI ile analiz et" runs only on click (CLAUDE.md §15) and only with the
  *   AI analytics module; otherwise `PlanLockedNotice` explains the plan.
  *   The analysis lives in this component's state and is gone on reload.
  */
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowUpRight,
-  Check,
-  ExternalLink,
-  HeartPulse,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react';
-import { ProgressBar } from '@/components/ui';
-import { PanoNumber } from '@/components/panel/pano/PanoNumber';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
-import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import { resolveRestaurantPlaceId } from '@/lib/google-places';
 import {
   placesFactsFromProfile,
-  type HealthActionPriority,
   type HealthAnalysis,
   type HealthPillars,
   type HealthRecommendation,
   type PlacesHealthFacts,
 } from '@/lib/google-health';
-import type { RecommendationSeverity } from '@/lib/reputation/health-score';
+import { HealthFixes, HealthPillarList, HealthScore } from './HealthParts';
 import { GoogleHealthSkeleton } from './GoogleReviewsSkeleton';
 import {
   fetchPlacesProfile,
@@ -70,99 +55,67 @@ type Phase =
 const COPY = {
   tr: {
     title: 'Google işletme sağlığı',
-    sub: 'Google profiliniz, yorumlara yanıtlarınız ve aldığınız puanlar birlikte değerlendirilir.',
-    outOf: '/100',
     pillars: {
       profile: { label: 'Profil', hint: 'Google’daki bilgiler ve fotoğraflar' },
-      responsiveness: { label: 'Yanıt', hint: '1–3★ geri bildirim ve Google yorumları' },
-      reputation: { label: 'İtibar', hint: 'Google ve QR puanları' },
+      responsiveness: { label: 'Yanıt', hint: 'Düşük puanlara ve Google yorumlarına yanıt' },
+      reputation: { label: 'İtibar', hint: 'Google ve QR puanlarınız' },
     },
     profileUnknown: 'Google profili şu an okunamadı',
-    attribution: 'Profil ve Google puanı bilgileri: Google Maps',
-    recsTitle: 'Önerilen adımlar',
-    recsEmpty: 'Şu an öne çıkan bir eksik yok. Profilinizi ve yorumlarınızı düzenli kontrol etmeye devam edin.',
-    severity: { critical: 'Önemli', warn: 'Uyarı', tip: 'Öneri' } as Record<RecommendationSeverity, string>,
-    newTab: '(yeni sekmede açılır)',
-    unlinkedTitle: 'Önce Google’daki işletmenizi seçin',
-    unlinkedBody: 'Sağlık puanı, Google profiliniz seçildikten sonra hesaplanır.',
+    attribution: 'Profil bilgileri ve Google puanı: Google Maps',
+    recsTitle: 'Neyi düzeltmeli',
+    recsEmpty: 'Şu an düzeltilecek bir eksik yok.',
+    unlinkedBody: 'Aşağıdan Google’daki işletmenizi seçince puanınız hesaplanır.',
     notFoundBody: 'Kayıtlı Google profiliniz artık bulunamıyor. Aşağıdan işletmenizi yeniden seçin.',
     pick: 'İşletmenizi seçin',
     error: 'Sağlık puanı şu an hesaplanamadı.',
-    retry: 'Tekrar dene',
+    retry: 'Yeniden dene',
     aiTitle: 'AI analizi',
     rulesTitle: 'Analiz',
     aiIntro:
-      'Puanınızı ve önerileri yapay zekâ ile yorumlatın. Yalnız sayılar ve profildeki eksikler gönderilir; yorum metinleri gönderilmez.',
+      'Yalnız sayılar ve profildeki eksikler gönderilir, yorum metinleri gönderilmez.',
     aiButton: 'AI ile analiz et',
     aiAgain: 'Yeniden analiz et',
     aiRunning: 'Analiz ediliyor',
-    aiError: 'Analiz yapılamadı. Biraz sonra tekrar deneyin.',
-    aiRulesNote: 'Yapay zekâ şu an kullanılamadığı için kurallara dayalı analiz gösteriliyor.',
+    aiError: 'Analiz yapılamadı. Biraz sonra yeniden deneyin.',
+    aiRulesNote: 'AI şu an kullanılamıyor; bu analiz sabit kurallarla yazıldı.',
     aiRateNote:
-      'Kısa sürede çok fazla analiz istendi; kurallara dayalı analiz gösteriliyor. Birkaç dakika sonra tekrar deneyebilirsiniz.',
+      'Kısa sürede çok analiz istendi; bu analiz sabit kurallarla yazıldı. Birkaç dakika sonra yeniden deneyin.',
     strengths: 'Güçlü yanlar',
     risks: 'Riskler',
     actions: 'Öncelikli adımlar',
-    priority: { high: 'Yüksek', medium: 'Orta', low: 'Düşük' } as Record<HealthActionPriority, string>,
-    notSaved: 'Analiz kaydedilmez; sayfayı yenilediğinizde kaybolur.',
+        notSaved: 'Analiz kaydedilmez, sayfa yenilenince kaybolur.',
   },
   en: {
     title: 'Google business health',
-    sub: 'Your Google profile, your replies to reviews and the ratings you get, looked at together.',
-    outOf: '/100',
     pillars: {
       profile: { label: 'Profile', hint: 'Details and photos on Google' },
-      responsiveness: { label: 'Replies', hint: '1–3★ feedback and Google reviews' },
-      reputation: { label: 'Reputation', hint: 'Google and QR ratings' },
+      responsiveness: { label: 'Replies', hint: 'Answers to low ratings and Google reviews' },
+      reputation: { label: 'Reputation', hint: 'Your Google and QR ratings' },
     },
     profileUnknown: "Your Google profile couldn't be read right now",
-    attribution: 'Profile and Google rating details: Google Maps',
-    recsTitle: 'Suggested steps',
-    recsEmpty: 'Nothing stands out right now. Keep checking your profile and reviews regularly.',
-    severity: { critical: 'Important', warn: 'Warning', tip: 'Tip' } as Record<RecommendationSeverity, string>,
-    newTab: '(opens in a new tab)',
-    unlinkedTitle: 'Pick your business on Google first',
-    unlinkedBody: 'The health score is calculated once your Google profile is selected.',
+    attribution: 'Profile details and Google rating: Google Maps',
+    recsTitle: 'What to fix',
+    recsEmpty: 'Nothing to fix right now.',
+    unlinkedBody: 'Pick your business on Google below and your score is calculated.',
     notFoundBody: "Your saved Google profile can't be found anymore. Pick your business again below.",
     pick: 'Pick your business',
     error: "The health score couldn't be calculated right now.",
     retry: 'Try again',
     aiTitle: 'AI analysis',
     rulesTitle: 'Analysis',
-    aiIntro: 'Have AI interpret your score and suggestions. Only numbers and what is missing on your profile are sent; review text is never sent.',
+    aiIntro: 'Only numbers and what is missing on your profile are sent, never review text.',
     aiButton: 'Analyse with AI',
     aiAgain: 'Analyse again',
     aiRunning: 'Analysing',
     aiError: "The analysis couldn't be run. Please try again shortly.",
-    aiRulesNote: "AI isn't available right now, so a rule-based analysis is shown.",
-    aiRateNote: 'Too many analyses in a short time, so a rule-based analysis is shown. You can try again in a few minutes.',
+    aiRulesNote: "AI isn't available right now; this analysis follows fixed rules.",
+    aiRateNote: 'Too many analyses in a short time; this one follows fixed rules. Try again in a few minutes.',
     strengths: 'Strengths',
     risks: 'Risks',
     actions: 'Priority steps',
-    priority: { high: 'High', medium: 'Medium', low: 'Low' } as Record<HealthActionPriority, string>,
-    notSaved: "The analysis isn't saved; it is gone when you reload the page.",
+        notSaved: "The analysis isn't saved; it is gone when you reload the page.",
   },
 } as const;
-
-/** Soft band pill of the score label (the number itself stays ink). */
-function bandClass(score: number): string {
-  if (score >= 85) return 'bg-pn-positive-soft text-pn-positive';
-  if (score >= 70) return 'bg-pn-accent-soft text-pn-ink';
-  if (score >= 50) return 'bg-pn-warn-soft text-pn-warn';
-  return 'bg-pn-negative-soft text-pn-negative';
-}
-
-const SEVERITY_CLASS: Record<RecommendationSeverity, string> = {
-  critical: 'bg-pn-negative-soft text-pn-negative',
-  warn: 'bg-pn-warn-soft text-pn-warn',
-  tip: 'bg-white text-pn-muted',
-};
-
-const PRIORITY_CLASS: Record<HealthActionPriority, string> = {
-  high: 'bg-pn-negative-soft text-pn-negative',
-  medium: 'bg-pn-warn-soft text-pn-warn',
-  low: 'bg-pn-canvas text-pn-muted',
-};
 
 async function postHealth(
   restaurantId: string,
@@ -188,119 +141,51 @@ async function postHealth(
   }
 }
 
-function CardHeader({ titleId, copy }: { titleId: string; copy: (typeof COPY)['tr' | 'en'] }) {
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <span
-        aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
-      >
-        <HeartPulse size={18} />
-      </span>
-      <div className="min-w-0 pt-0.5">
-        <h2 id={titleId} className="pn-card-title text-pn-ink">
-          {copy.title}
-        </h2>
-        <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{copy.sub}</p>
-      </div>
-    </div>
-  );
-}
-
-function RecommendationCta({ rec, copy }: { rec: HealthRecommendation; copy: (typeof COPY)['tr' | 'en'] }) {
-  if (!rec.ctaLabel || !rec.ctaHref) return null;
-  const cls = 'bz-btn min-h-11 shrink-0 self-start bg-white sm:self-center';
-  if (rec.external) {
-    return (
-      <a href={rec.ctaHref} target="_blank" rel="noopener noreferrer" className={cls}>
-        {rec.ctaLabel}
-        <ExternalLink size={13} aria-hidden="true" />
-        <span className="sr-only"> {copy.newTab}</span>
-      </a>
-    );
-  }
-  return (
-    <Link href={rec.ctaHref} className={cls}>
-      {rec.ctaLabel}
-      <ArrowUpRight size={14} aria-hidden="true" />
-    </Link>
-  );
-}
-
 function AnalysisBlock({
   analysis,
   notice,
   copy,
-  locale,
 }: {
   analysis: HealthAnalysis;
   notice: HealthResponse['aiNotice'];
   copy: (typeof COPY)['tr' | 'en'];
-  locale: UiLocale;
 }) {
   const noteText = analysis.source === 'rules' ? (notice === 'rate_limited' ? copy.aiRateNote : copy.aiRulesNote) : null;
+  const lists = [
+    { id: 'strengths', title: copy.strengths, items: analysis.strengths },
+    { id: 'risks', title: copy.risks, items: analysis.risks },
+  ].filter((l) => l.items.length > 0);
   return (
-    <div className="space-y-4" aria-live="polite">
-      {noteText && (
-        <p className="rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">{noteText}</p>
-      )}
-      <p className="text-[14px] leading-[1.6] text-pn-ink">{analysis.summary}</p>
-
-      {(analysis.strengths.length > 0 || analysis.risks.length > 0) && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {analysis.strengths.length > 0 && (
-            <div className="rounded-[16px] bg-pn-canvas p-4">
-              <h4 className="text-[13px] font-medium text-pn-ink">{copy.strengths}</h4>
-              <ul className="mt-2 space-y-2">
-                {analysis.strengths.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-ink">
-                    <Check size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-pn-positive" />
-                    <span className="min-w-0 break-words">{item}</span>
+    <div className="mt-2 space-y-5" aria-live="polite">
+      <p className="max-w-[75ch] text-[15px] leading-[1.6] text-pn-ink">{analysis.summary}</p>
+      {lists.length > 0 && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {lists.map((l) => (
+            <div key={l.id}>
+              <h4 className="text-[14px] text-pn-muted">{l.title}</h4>
+              <ul className="mt-1 space-y-1.5 text-[14px] leading-[1.5] text-pn-ink">
+                {l.items.map((item) => (
+                  <li key={item} className="break-words">
+                    {item}
                   </li>
                 ))}
               </ul>
             </div>
-          )}
-          {analysis.risks.length > 0 && (
-            <div className="rounded-[16px] bg-pn-canvas p-4">
-              <h4 className="text-[13px] font-medium text-pn-ink">{copy.risks}</h4>
-              <ul className="mt-2 space-y-2">
-                {analysis.risks.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-ink">
-                    <AlertTriangle size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-pn-negative" />
-                    <span className="min-w-0 break-words">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          ))}
         </div>
       )}
-
       <div>
-        <h4 className="text-[13px] font-medium text-pn-ink">{copy.actions}</h4>
-        <ol className="mt-2 space-y-2">
+        <h4 className="text-[14px] text-pn-muted">{copy.actions}</h4>
+        <ol className="pn-list">
           {analysis.actions.map((action, index) => (
-            <li key={`${index}-${action.title}`} className="pn-row items-start">
-              <span className="pn-row-icon h-8 w-8 text-[12px]" aria-hidden="true">
-                {(index + 1).toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR')}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="min-w-0 break-words text-[14px] font-medium leading-[1.4] text-pn-ink">{action.title}</p>
-                  <span
-                    className={`inline-flex h-6 items-center rounded-full px-2 text-[12px] font-medium ${PRIORITY_CLASS[action.priority]}`}
-                  >
-                    {copy.priority[action.priority]}
-                  </span>
-                </div>
-                <p className="mt-1 break-words text-[13px] leading-[1.5] text-pn-muted">{action.body}</p>
-              </div>
+            <li key={`${index}-${action.title}`} className="py-3">
+              <p className="break-words text-[15px] font-medium leading-[1.4] text-pn-ink">{action.title}</p>
+              <p className="mt-0.5 max-w-[75ch] break-words text-[14px] leading-[1.5] text-pn-muted">{action.body}</p>
             </li>
           ))}
         </ol>
       </div>
-      <p className="text-[12px] leading-[1.5] text-pn-muted">{copy.notSaved}</p>
+      <p className="text-[13px] leading-[1.5] text-pn-muted">{[noteText, copy.notSaved].filter(Boolean).join(' ')}</p>
     </div>
   );
 }
@@ -393,205 +278,123 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
     );
   }
 
+  const title = (
+    <h2 id={titleId} className="pn-card-title text-pn-ink">
+      {copy.title}
+    </h2>
+  );
+
   if (phase.kind === 'unlinked') {
     return (
-      <section aria-labelledby={titleId} className="bz-card space-y-4 p-5 sm:p-6">
-        <CardHeader titleId={titleId} copy={copy} />
-        <div className="flex flex-col gap-3 rounded-[16px] bg-pn-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[14px] font-medium text-pn-ink">{copy.unlinkedTitle}</p>
-            <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">
-              {phase.notFound ? copy.notFoundBody : copy.unlinkedBody}
-            </p>
-          </div>
-          <a href={`#${pickerAnchorId}`} className="bz-btn min-h-11 shrink-0 self-start bg-white sm:self-center">
-            {copy.pick}
-            <ArrowDown size={14} aria-hidden="true" />
-          </a>
-        </div>
+      <section aria-labelledby={titleId} className="bz-card p-5 sm:p-6">
+        {title}
+        <p className="mt-1.5 max-w-[68ch] text-[14px] leading-[1.55] text-pn-muted">
+          {phase.notFound ? copy.notFoundBody : copy.unlinkedBody}
+        </p>
+        <a href={`#${pickerAnchorId}`} className="bz-btn mt-4">
+          {copy.pick}
+        </a>
       </section>
     );
   }
 
   if (phase.kind === 'error') {
     return (
-      <section aria-labelledby={titleId} className="bz-card space-y-4 p-5 sm:p-6">
-        <CardHeader titleId={titleId} copy={copy} />
-        <div
-          role="alert"
-          className="flex flex-col gap-3 rounded-[16px] bg-pn-canvas p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <p className="text-[14px] text-pn-ink">{copy.error}</p>
-          <button
-            type="button"
-            onClick={() => setReloadKey((n) => n + 1)}
-            className="bz-btn min-h-11 shrink-0 self-start bg-white sm:self-center"
-          >
-            <RefreshCw size={14} aria-hidden="true" />
-            {copy.retry}
-          </button>
-        </div>
+      <section aria-labelledby={titleId} className="bz-card p-5 sm:p-6">
+        {title}
+        <p role="alert" className="mt-1.5 text-[14px] text-pn-ink">
+          {copy.error}
+        </p>
+        <button type="button" onClick={() => setReloadKey((n) => n + 1)} className="bz-btn mt-4">
+          {copy.retry}
+        </button>
       </section>
     );
   }
 
   const { data } = phase;
+  const lang = locale === 'en' ? 'en' : 'tr';
   const pillarKeys: Array<keyof HealthPillars> = ['profile', 'responsiveness', 'reputation'];
-  const scoreText = data.score.toLocaleString(locale === 'en' ? 'en-US' : 'tr-TR');
+  const textButton =
+    'inline-flex min-h-11 shrink-0 items-center text-[14px] text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink disabled:text-pn-muted';
 
   return (
-    <section aria-labelledby={titleId} className="bz-card space-y-6 p-5 sm:p-6">
-      <CardHeader titleId={titleId} copy={copy} />
-
-      {/* Score */}
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-          <p className="flex items-baseline gap-1 text-pn-ink">
-            <PanoNumber value={scoreText} locale={locale} className="text-[44px] leading-none sm:text-[52px]" />
-            <span className="text-[16px] font-medium text-pn-muted">
-              {copy.outOf}
-            </span>
-          </p>
-          <span
-            className={`mb-1 inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium ${bandClass(data.score)}`}
-          >
-            {data.label}
-          </span>
+    <section aria-labelledby={titleId} className="bz-card p-5 sm:p-6">
+      {/* Score and what to fix side by side; on phones the fixes come right
+          under the score, what it is made of after them. */}
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div>
+          {title}
+          <div className="mt-3">
+            <HealthScore score={data.score} label={data.label} locale={lang} />
+          </div>
         </div>
-        <ProgressBar value={data.score} ariaLabel={copy.title} />
+
+        <div className="max-lg:mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <h3 className="text-[15px] font-medium text-pn-ink">{copy.recsTitle}</h3>
+          {data.recommendations.length === 0 ? (
+            <p className="mt-1.5 text-[14px] text-pn-muted">{copy.recsEmpty}</p>
+          ) : (
+            <HealthFixes
+              locale={lang}
+              fixes={data.recommendations.map((rec) => ({
+                id: rec.id,
+                title: rec.title,
+                body: rec.body,
+                severity: rec.severity,
+                href: rec.ctaHref,
+                linkLabel: rec.ctaLabel,
+                external: rec.external,
+              }))}
+            />
+          )}
+        </div>
+
+        <div className="max-lg:mt-4 max-lg:border-t max-lg:border-pn-line max-lg:pt-1 lg:mt-3">
+          <HealthPillarList
+            items={pillarKeys.map((key) => ({
+              id: key,
+              label: copy.pillars[key].label,
+              hint: data.breakdown[key] === null ? copy.profileUnknown : copy.pillars[key].hint,
+              value: data.breakdown[key],
+            }))}
+          />
+          {data.inputs.places && <p className="text-[13px] leading-[1.5] text-pn-muted">{copy.attribution}</p>}
+        </div>
       </div>
 
-      {/* Pillars */}
-      <div>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {pillarKeys.map((key) => {
-            const value = data.breakdown[key];
-            const meta = copy.pillars[key];
-            return (
-              <li key={key} className="rounded-[16px] bg-pn-canvas p-4">
-                <p className="text-[13px] text-pn-muted">{meta.label}</p>
-                <p className="mt-1 flex items-baseline gap-1 text-pn-ink">
-                  {value === null ? (
-                    <span className="text-[24px] font-medium leading-none text-pn-muted">—</span>
-                  ) : (
-                    <>
-                      <PanoNumber value={String(value)} locale={locale} className="text-[24px] leading-none" />
-                      <span className="text-[13px] text-pn-muted">{copy.outOf}</span>
-                    </>
-                  )}
-                </p>
-                <p className="mt-1.5 text-[12px] leading-[1.45] text-pn-muted">
-                  {value === null ? copy.profileUnknown : meta.hint}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-        {data.inputs.places && <p className="mt-2 text-[12px] leading-[1.5] text-pn-muted">{copy.attribution}</p>}
-      </div>
-
-      {/* Recommendations */}
-      <div>
-        <h3 className="text-[15px] font-medium text-pn-ink">{copy.recsTitle}</h3>
-        {data.recommendations.length === 0 ? (
-          <p className="mt-2 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
-            {copy.recsEmpty}
-          </p>
-        ) : (
-          <ul className="mt-2 space-y-2">
-            {data.recommendations.map((rec) => (
-              <li key={rec.id} className="pn-row flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span
-                      className={`inline-flex h-6 items-center rounded-full px-2 text-[12px] font-medium ${SEVERITY_CLASS[rec.severity]}`}
-                    >
-                      {copy.severity[rec.severity]}
-                    </span>
-                    <p className="min-w-0 break-words text-[14px] font-medium leading-[1.4] text-pn-ink">{rec.title}</p>
-                  </div>
-                  <p className="mt-1 break-words text-[13px] leading-[1.5] text-pn-muted">{rec.body}</p>
-                </div>
-                <RecommendationCta rec={rec} copy={copy} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {/* AI analysis */}
-      <div className="border-t border-pn-line pt-5">
-        {/* During the trial: AI analytics is paid afterwards and how to keep it. */}
-        {!data.aiLocked && <ModuleTrialNote module="aiAnalytics" locale={locale === 'en' ? 'en' : 'tr'} className="mb-4" />}
+      {/* AI analysis: only on request (§15). */}
+      <div className="mt-4 border-t border-pn-line pt-2">
         {data.aiLocked ? (
           // `showForViewers`: a read-only viewer still gets one line instead
           // of an empty strip under the divider.
-          <PlanLockedNotice module="aiAnalytics" locale={locale === 'en' ? 'en' : 'tr'} variant="inline" showForViewers />
-        ) : analysis ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-pn-accent text-pn-olive"
-                >
-                  <Sparkles size={15} />
-                </span>
-                <h3 className="text-[15px] font-medium text-pn-ink">
+          <PlanLockedNotice module="aiAnalytics" locale={lang} variant="inline" showForViewers className="mt-3" />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-x-4">
+              {analysis && (
+                <h3 className="mr-auto text-[15px] font-medium text-pn-ink">
                   {analysis.result.source === 'ai' ? copy.aiTitle : copy.rulesTitle}
                 </h3>
-              </div>
-              <button
-                type="button"
-                onClick={runAi}
-                disabled={aiRunning}
-                aria-busy={aiRunning}
-                className="bz-btn min-h-11"
-              >
-                {aiRunning ? (
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <RefreshCw size={14} aria-hidden="true" />
-                )}
-                {aiRunning ? copy.aiRunning : copy.aiAgain}
-              </button>
-            </div>
-            {aiError && <p className="text-[13px] text-pn-negative">{copy.aiError}</p>}
-            <AnalysisBlock analysis={analysis.result} notice={analysis.notice} copy={copy} locale={locale} />
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-accent text-pn-olive"
-              >
-                <Sparkles size={15} />
-              </span>
-              <p className="min-w-0 text-[13px] leading-[1.55] text-pn-muted">{copy.aiIntro}</p>
-            </div>
-            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-              <button
-                type="button"
-                onClick={runAi}
-                disabled={aiRunning}
-                aria-busy={aiRunning}
-                className="bz-btn-primary min-h-11"
-              >
-                {aiRunning ? (
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles size={14} aria-hidden="true" />
-                )}
-                {aiRunning ? copy.aiRunning : copy.aiButton}
-              </button>
-              {aiError && (
-                <p role="alert" className="text-[13px] text-pn-negative">
-                  {copy.aiError}
-                </p>
               )}
+              <button
+                type="button"
+                onClick={runAi}
+                disabled={aiRunning}
+                aria-busy={aiRunning || undefined}
+                className={textButton}
+              >
+                {aiRunning ? copy.aiRunning : analysis ? copy.aiAgain : copy.aiButton}
+              </button>
+              {!analysis && <p className="text-[13px] leading-[1.5] text-pn-muted">{copy.aiIntro}</p>}
             </div>
-          </div>
+            {aiError && (
+              <p role="alert" className="text-[14px] text-pn-negative">
+                {copy.aiError}
+              </p>
+            )}
+            {analysis && <AnalysisBlock analysis={analysis.result} notice={analysis.notice} copy={copy} />}
+          </>
         )}
       </div>
     </section>

@@ -1,55 +1,49 @@
 import { SkBox, SkPageShell } from '@/components/ui/skeletons/PageSkeleton';
 
 /**
- * Customers: header, one card with four numbers, search + period, the groups
- * and the list. Mirrors page.tsx and CustomerRows (CLAUDE.md §40.10).
+ * Customers: title with the state line (phones) or the row of numbers (lg+),
+ * the group tabs with search and filters, then the list. Mirrors page.tsx,
+ * CustomersToolbar and CustomerRows (CLAUDE.md §40.10).
  */
 export default function Loading() {
   return (
-    <SkPageShell max={1280} space={2.5}>
-      <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
-        <div className="min-w-0 flex-1 space-y-3">
-          <SkBox className="h-7 w-40 max-w-full" />
-          <SkBox className="h-4 w-96 max-w-full" />
+    <SkPageShell max={1280} space={3}>
+      <div className="mb-4 lg:mb-6">
+        <div className="flex h-11 items-center justify-between gap-4">
+          <SkBox className="h-8 w-36" />
+          <SkBox className="hidden h-11 w-36 rounded-full md:block" />
         </div>
-        <SkBox className="h-11 w-36 shrink-0 rounded-full" />
+        <SkBox className="mt-1.5 h-4 w-64 max-w-full lg:hidden" />
       </div>
-
-      <div className="bz-card overflow-hidden p-0">
-        <div className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="space-y-3 bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
-              <SkBox className="h-4 w-24" />
-              <SkBox className="h-9 w-20" />
-              <SkBox className="h-4 w-32 max-w-full" />
-            </div>
+      <div className="hidden h-7 items-center gap-10 lg:flex">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <SkBox key={i} className="h-5 w-32" />
+        ))}
+      </div>
+      <div className="flex h-14 items-center justify-between gap-3">
+        <div className="flex gap-5 overflow-hidden">
+          {['w-14', 'w-14', 'w-12', 'w-16'].map((w, i) => (
+            <SkBox key={i} className={`h-5 shrink-0 ${w}`} />
           ))}
         </div>
+        <SkBox className="h-10 w-20 shrink-0 rounded-full lg:w-[400px]" />
       </div>
-
-      <div className="@container space-y-2.5">
-        <div className="flex flex-col gap-2 @min-[40rem]:flex-row">
-          <SkBox className="h-11 w-full rounded-full @min-[40rem]:flex-1" />
-          <SkBox className="h-11 w-full rounded-full @min-[40rem]:w-[224px]" />
-        </div>
-        <SkBox className="h-11 w-[560px] max-w-full rounded-full" />
-      </div>
-
       <div className="bz-card overflow-hidden p-0">
-        <div className="flex h-12 items-center justify-between border-b border-pn-line px-4 sm:px-6">
+        <div className="flex h-[52px] items-center justify-between px-5 sm:px-6">
           <SkBox className="h-4 w-24" />
-          <SkBox className="h-4 w-20" />
+          <SkBox className="h-4 w-10" />
         </div>
-        <div className="divide-y divide-pn-line">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4 px-4 py-4 sm:px-6">
-              <SkBox className="h-10 w-10 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 space-y-2 lg:max-w-[16rem]">
-                <SkBox className="h-4 w-36 max-w-full" />
+        <div className="divide-y divide-pn-line border-t border-pn-line">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="flex h-[72px] items-center justify-between gap-4 px-5 sm:px-6">
+              <div className="min-w-0 space-y-2">
+                <SkBox className="h-4 w-32" />
                 <SkBox className="h-3.5 w-44 max-w-full" />
               </div>
-              <SkBox className="hidden h-4 flex-1 lg:block" />
-              <SkBox className="hidden h-10 w-20 shrink-0 rounded-full lg:block" />
+              <div className="shrink-0 space-y-2">
+                <SkBox className="h-3.5 w-16" />
+                <SkBox className="ml-auto h-3.5 w-9" />
+              </div>
             </div>
           ))}
         </div>

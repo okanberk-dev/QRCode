@@ -1,24 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle, Loader2, Undo2 } from "lucide-react";
+import { useRef, useState } from "react";
 import type { Locale } from "@/lib/translations";
-import { AlertBanner } from "@/components/ui";
+import { AlertBanner, Field, Modal } from "@/components/ui";
+import { SettingsCard } from "@/components/dashboard/settings/SettingsCard";
 import { resolveDisplayTimeZone } from "@/lib/timezone";
 
-// Wave B4 (CLAUDE.md §38.B + §38.193) — Account Danger Zone card.
-// Originally removed in Stage 79 §38.159 because backend was a placeholder;
-// reintroduced now that POST /api/account/delete + POST
-// /api/account/delete/cancel are live. Mount inside SettingsSection
-// id="security" so the destructive control lives next to password + 2FA.
-//
-// State machine (driven by `scheduledDeletionAt` prop from /api/user/profile):
-//   - null              → "Delete account" CTA + native confirm dialog
-//   - DateTime          → Countdown card + "Vazgeç" CTA (inline cancel)
-//
-// Cancel flow can also be exercised from the mail link (GET /cancel?token=...)
-// but this in-app button gives the owner a cancel path without leaving the
-// panel. Both code paths fire the `account-deletion-canceled` mail.
+// Account deletion (30-day grace, §38.193): POST /api/account/delete after the
+// owner typed the account e-mail; once planned, the same card shows the date
+// and offers to cancel (the link in the e-mail does the same).
 
 export interface AccountDangerZoneProps {
   locale?: Locale;
@@ -42,25 +32,17 @@ export function AccountDangerZone({
   const isTr = locale === "tr";
   const [scheduled, setScheduled] = useState<string | null>(scheduledDeletionAt);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [typedError, setTypedError] = useState<string | null>(null);
+  const typedRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
 
   async function handleSchedule() {
     if (busy) return;
-    // Native confirm — sufficient for a destructive action that already has
-    // a 30-day mail-driven undo path. Keeps the component free of modal
-    // primitive plumbing.
-    const promptLine = isTr
-      ? `Hesabınızı silmek istediğinizden emin misiniz? Onaylamak için aşağıya hesap e-postanızı yazın:\n\n${accountEmail}`
-      : `Are you sure you want to delete your account? Type your account email below to confirm:\n\n${accountEmail}`;
-    const typed = window.prompt(promptLine, "");
-    if (typed == null) return;
     if (typed.trim().toLowerCase() !== accountEmail.toLowerCase()) {
-      setNotice({
-        kind: "danger",
-        text: isTr
-          ? "E-posta eşleşmedi. Hesap silme iptal edildi."
-          : "Email did not match. Account deletion canceled.",
-      });
+      setTypedError(isTr ? "Adres aynı değil." : "The address does not match.");
+      typedRef.current?.focus();
       return;
     }
 
@@ -69,12 +51,13 @@ export function AccountDangerZone({
       const res = await fetch("/api/account/delete", { method: "POST" });
       if (res.ok) {
         const body = (await res.json()) as { scheduledFor: string; daysRemaining: number };
+        setOpen(false);
         setScheduled(body.scheduledFor);
         setNotice({
           kind: "success",
           text: isTr
-            ? "Hesap silme planlandı. Onay e-postası gelen kutunuza gönderildi. 30 gün içinde istediğiniz zaman vazgeçebilirsiniz."
-            : "Account deletion scheduled. A confirmation mail is on its way. You can cancel anytime in the next 30 days.",
+            ? "Hesap silme planlandı. Bir e-posta gönderdik, 30 gün içinde vazgeçebilirsiniz."
+            : "Account deletion is planned. We sent you an email, you can cancel within 30 days.",
         });
         // CLAUDE.md §37.2.A — every session was revoked server-side. The
         // current cookie will start returning 401 on the next request,
@@ -96,7 +79,7 @@ export function AccountDangerZone({
     } catch {
       setNotice({
         kind: "danger",
-        text: isTr ? "Ağ hatası, tekrar deneyin." : "Network error, please retry.",
+        text: isTr ? "Bağlantı kurulamadı. Yeniden deneyin." : "No connection. Try again.",
       });
     } finally {
       setBusy(false);
@@ -113,87 +96,138 @@ export function AccountDangerZone({
         setNotice({
           kind: "success",
           text: isTr
-            ? "Hesap silme iptal edildi. Bilgilendirme e-postası gelen kutunuza gönderildi."
-            : "Account deletion canceled. A confirmation mail is on its way.",
+            ? "Silme iptal edildi, hesabınız açık."
+            : "The deletion was cancelled, your account stays open.",
         });
       } else {
         setNotice({
           kind: "danger",
-          text: isTr ? "İptal başarısız." : "Cancel failed.",
+          text: isTr ? "İptal edilemedi. Yeniden deneyin." : "Could not cancel. Try again.",
         });
       }
     } catch {
       setNotice({
         kind: "danger",
-        text: isTr ? "Ağ hatası, tekrar deneyin." : "Network error, please retry.",
+        text: isTr ? "Bağlantı kurulamadı. Yeniden deneyin." : "No connection. Try again.",
       });
     } finally {
       setBusy(false);
     }
   }
 
+  const close = () => {
+    setOpen(false);
+    setTyped("");
+    setTypedError(null);
+  };
+  const failed = notice?.kind === "danger" ? <AlertBanner kind="danger">{notice.text}</AlertBanner> : null;
+  const date = scheduled
+    ? new Date(scheduled).toLocaleDateString(isTr ? "tr-TR" : "en-US", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: resolveDisplayTimeZone(),
+      })
+    : "";
+  const days = scheduled ? formatDaysRemaining(new Date(scheduled)) : 0;
+
   return (
-    <section className="space-y-4">
-      {notice && (
-        <AlertBanner kind={notice.kind === "success" ? "success" : "danger"} onDismiss={() => setNotice(null)}>
+    <>
+      {!open && failed}
+      {notice?.kind === "success" && (
+        <AlertBanner kind="success" onDismiss={() => setNotice(null)}>
           {notice.text}
         </AlertBanner>
       )}
 
-      <div className="rounded-[24px] border border-[#FECACA] bg-pn-negative-soft p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[24px] bg-pn-negative-soft text-pn-negative ring-1 ring-black/5">
-              <AlertTriangle size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="bz-h-tight text-[16px] font-medium text-pn-ink">
-                {isTr ? "Tehlikeli bölge: hesabı sil" : "Danger zone: delete account"}
-              </p>
-              <p className="mt-1 max-w-[520px] text-[13px] leading-[1.55] text-pn-muted">
-                {isTr
-                  ? "Hesabınızı silmek bütün işletmeleri, yorumları, QR kodlarını, personelin mesai kayıtlarını, abonelik ve oturum geçmişini kalıcı olarak kaldırır. Saklamanız gerekenleri önce “Verilerimi indir” düğmesiyle alın. Yasal zorunluluk gereği mali kayıtlar anonimleştirilerek 10 yıl saklanır. Silme işlemi 30 günlük bekleme süresinin sonunda yapılır; bu süre içinde istediğiniz an vazgeçebilirsiniz."
-                  : "Deleting your account permanently removes all businesses, reviews, QR codes, staff hours, subscription and session history. Download what you have to keep with “Export my data” first. Financial records are kept anonymised for 10 years as required by law. The deletion runs at the end of a 30-day waiting period; you can cancel at any time before then."}
-              </p>
-            </div>
-          </div>
-
-          {scheduled ? (
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={busy}
-              className="inline-flex items-center gap-2 self-start rounded-full bg-pn-accent px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-pn-accent-hover disabled:cursor-not-allowed disabled:opacity-60 sm:self-center"
-            >
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <Undo2 size={14} />}
-              {isTr ? "Silmeyi iptal et" : "Cancel deletion"}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSchedule}
-              disabled={busy}
-              className="inline-flex items-center gap-2 self-start rounded-full border border-[#991B1B] bg-white px-4 py-2 text-[13px] font-medium text-pn-negative transition-colors hover:bg-pn-negative-soft disabled:cursor-not-allowed disabled:opacity-60 sm:self-center"
-            >
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <AlertTriangle size={14} />}
-              {isTr ? "Hesabı sil" : "Delete account"}
-            </button>
-          )}
-        </div>
-
-        {scheduled && (
-          <div className="mt-5 rounded-[24px] border border-[#FECACA] bg-white p-4">
-            <p className="text-[12px] font-medium text-pn-muted">
-              {isTr ? "Silme planı aktif" : "Deletion scheduled"}
-            </p>
-            <p className="mt-2 text-[13px] text-pn-ink">
-              {isTr
-                ? `Hesabınız ${new Date(scheduled).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: resolveDisplayTimeZone() })} tarihinde silinecek (${formatDaysRemaining(new Date(scheduled))} gün kaldı).`
-                : `Your account will be deleted on ${new Date(scheduled).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: resolveDisplayTimeZone() })} (${formatDaysRemaining(new Date(scheduled))} days remaining).`}
-            </p>
-          </div>
+      <SettingsCard
+        title={isTr ? "Hesabı sil" : "Delete account"}
+        description={
+          scheduled
+            ? isTr
+              ? `Hesabınız ${date} tarihinde silinecek, ${days} gün kaldı.`
+              : `Your account will be deleted on ${date}, ${days} ${days === 1 ? "day" : "days"} left.`
+            : isTr
+              ? "Bütün işletmeleriniz ve kayıtları 30 gün sonra silinir. O zamana kadar vazgeçebilirsiniz."
+              : "All your businesses and their records are deleted after 30 days. You can cancel until then."
+        }
+      >
+        {scheduled ? (
+          <button type="button" onClick={() => void handleCancel()} disabled={busy} aria-busy={busy || undefined} className="bz-btn-primary">
+            {isTr ? "Silmeyi iptal et" : "Cancel deletion"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setNotice(null);
+              setOpen(true);
+            }}
+            className="bz-btn bz-btn-danger"
+          >
+            {isTr ? "Hesabı sil" : "Delete account"}
+          </button>
         )}
-      </div>
-    </section>
+      </SettingsCard>
+
+      {open && (
+        <Modal
+          title={isTr ? "Hesabı sil" : "Delete account"}
+          onClose={close}
+          size={520}
+          footer={
+            <>
+              <button type="button" onClick={close} className="bz-btn">
+                {isTr ? "Vazgeç" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSchedule()}
+                disabled={busy}
+                aria-busy={busy || undefined}
+                className="bz-btn bz-btn-danger"
+              >
+                {isTr ? "Hesabı sil" : "Delete account"}
+              </button>
+            </>
+          }
+        >
+          <div className="space-y-4 text-[14px] leading-[1.5]">
+            {failed}
+            <p className="text-pn-ink">
+              {isTr
+                ? "İşletmeler, yorumlar, QR kodları, personelin mesai kayıtları, abonelik ve oturum geçmişi silinir."
+                : "Businesses, reviews, QR codes, staff hours, subscription and session history are deleted."}
+            </p>
+            <p className="text-pn-muted">
+              {isTr
+                ? "Saklamanız gerekenleri önce “KVKK ve yasal” bölümünden indirin. Mali kayıtlar yasa gereği adınız olmadan 10 yıl tutulur."
+                : "Download what you have to keep under “KVKK & legal” first. By law, financial records are kept for 10 years without your name."}
+            </p>
+            <Field
+              label={isTr ? "Onaylamak için hesap e-postanızı yazın" : "Type your account email to confirm"}
+              hint={accountEmail}
+              error={typedError ?? undefined}
+            >
+              <input
+                ref={typedRef}
+                className="bz-input w-full"
+                type="email"
+                inputMode="email"
+                value={typed}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  setTypedError(null);
+                }}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+            </Field>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

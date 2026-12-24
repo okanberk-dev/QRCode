@@ -123,12 +123,12 @@ export default function NfcDialog({
       footer={
         <div className="flex flex-wrap justify-end gap-2">
           {phase === 'error' && (
-            <button type="button" className="bz-btn-ghost" onClick={retry}>
-              {written && lock ? (tr ? 'Kilitlemeyi tekrar dene' : 'Retry locking') : tr ? 'Tekrar dene' : 'Try again'}
+            <button type="button" className="bz-btn" onClick={retry}>
+              {written && lock ? (tr ? 'Kilitlemeyi yeniden dene' : 'Retry locking') : tr ? 'Yeniden dene' : 'Try again'}
             </button>
           )}
           {phase === 'done' && mode === 'write' && canLock && !locked && (
-            <button type="button" className="bz-btn-ghost inline-flex items-center gap-1.5" onClick={lockNow}>
+            <button type="button" className="bz-btn inline-flex items-center gap-1.5" onClick={lockNow}>
               <Lock size={14} aria-hidden="true" /> {tr ? 'Şimdi kilitle' : 'Lock it now'}
             </button>
           )}
@@ -148,12 +148,12 @@ export default function NfcDialog({
           {message}
         </p>
         {mode === 'write' && url && phase === 'waiting' && (
-          <p className="mt-2 max-w-full break-all text-[12px] text-pn-muted">{url}</p>
+          <p className="mt-2 max-w-full break-all text-[13px] text-pn-muted">{url}</p>
         )}
         {canLock && phase === 'waiting' && (
-          <label className="mt-4 flex w-full cursor-pointer items-start gap-2.5 rounded-[18px] bg-pn-canvas p-3 text-left">
-            <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-pn-ink" checked={lock} onChange={(e) => setLock(e.target.checked)} />
-            <span className="text-[13px] leading-relaxed text-pn-ink">
+          <label className="mt-5 flex min-h-[44px] w-full cursor-pointer items-start gap-3 border-t border-pn-line pt-4 text-left">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-pn-ink" checked={lock} onChange={(e) => setLock(e.target.checked)} />
+            <span className="text-[14px] leading-[1.5] text-pn-ink">
               <strong className="text-pn-ink">{tr ? 'Yazdıktan sonra kilitle' : 'Lock after writing'}</strong>{' '}
               {target !== 'fob'
                 ? tr

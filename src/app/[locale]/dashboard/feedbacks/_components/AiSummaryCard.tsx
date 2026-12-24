@@ -1,16 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Repeat, Sparkles, ThumbsUp, Wrench } from 'lucide-react';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 
-// §38.53 — AI ÖZET card (3-sinyal: Pozitif / İyileştirme / Tekrar gelme niyeti).
-// Tasarım kaynağı: .design-owner-2026/page-feedbacks.jsx FeedbackDetail body
-// "AI ÖZET" card (n-50 bg + n-150 border + Zap icon + 3-bullet list).
-//
-// Backend: /api/feedback/[id]/summary POST (CLAUDE.md §38.53). 24h cache,
-// rate-limited 30/dk/owner. The card starts as one row with an "Özet çıkar"
-// button: the AI call runs only when the owner asks (§15).
+// AI summary of one review: what went well, what to improve, whether they mean
+// to come back. Backend: POST /api/feedback/[id]/summary (24 h cache, 30 a
+// minute per owner). Starts as one quiet "Özetle" link: the AI call runs only
+// when the owner asks (§15).
 
 interface SummaryData {
   positives: string[];
@@ -92,125 +88,62 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
 
   if (phase !== 'done' || !data || !hasSignals) {
     const busy = phase === 'loading';
-    const note =
-      phase === 'error'
-        ? isTr
-          ? 'Özet çıkarılamadı. Tekrar deneyebilirsiniz.'
-          : 'The summary could not be prepared. You can try again.'
-        : phase === 'done'
-          ? isTr
-            ? 'Bu yorumda özetlenecek bir sinyal bulunamadı.'
-            : 'No signal to summarise in this review.'
-          : isTr
-            ? 'Yorumdaki olumlu ve geliştirilecek noktaları çıkarır.'
-            : 'Pulls out what went well and what to improve.';
+    if (phase === 'done') {
+      return (
+        <p className="mt-3 text-[14px] text-pn-muted" role="status">
+          {isTr ? 'Bu yorumda özetlenecek bir şey bulunamadı.' : 'Nothing to summarise in this review.'}
+        </p>
+      );
+    }
     return (
-      <div className="flex items-center gap-3 rounded-[20px] bg-pn-canvas p-3 sm:p-4">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={2} />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
-          <p className="text-[13px] text-pn-muted" role={phase === 'error' ? 'alert' : undefined}>
-            {busy ? (isTr ? 'Hazırlanıyor' : 'Preparing') : note}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3">
+        {phase === 'error' && (
+          <p className="text-[14px] text-pn-negative" role="alert">
+            {isTr ? 'Özet çıkarılamadı.' : 'The summary could not be prepared.'}
           </p>
-        </div>
-        {phase !== 'done' && (
-          <button
-            type="button"
-            onClick={run}
-            disabled={busy}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] disabled:opacity-60 max-sm:min-h-[44px]"
-          >
-            {phase === 'error' ? (isTr ? 'Tekrar dene' : 'Try again') : isTr ? 'Özet çıkar' : 'Summarise'}
-          </button>
         )}
+        <button
+          type="button"
+          onClick={run}
+          disabled={busy}
+          aria-busy={busy || undefined}
+          className="inline-flex min-h-11 items-center text-[14px] text-pn-muted underline underline-offset-4 transition-colors duration-150 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink"
+        >
+          {busy
+            ? isTr
+              ? 'Özetleniyor'
+              : 'Summarising'
+            : phase === 'error'
+              ? isTr
+                ? 'Yeniden dene'
+                : 'Try again'
+              : isTr
+                ? 'AI ile özetle'
+                : 'Summarise with AI'}
+        </button>
       </div>
     );
   }
 
   const { positives, improvements, returnIntent } = data;
-  const totalSignals = positives.length + improvements.length + (returnIntent ? 1 : 0);
-  if (totalSignals === 0) return null;
+  const rows: Array<[string, string]> = [];
+  if (positives.length > 0) rows.push([isTr ? 'İyi giden' : 'What went well', positives.join(', ')]);
+  if (improvements.length > 0) rows.push([isTr ? 'Geliştirilecek' : 'To improve', improvements.join(', ')]);
+  if (returnIntent) {
+    rows.push([isTr ? 'Tekrar gelme isteği' : 'Likely to return', INTENT_LABELS[isTr ? 'tr' : 'en'][returnIntent]]);
+  }
 
-  const intentLabel = INTENT_LABELS[isTr ? 'tr' : 'en'][returnIntent];
-  const intentBadge =
-    returnIntent === 'high'
-      ? 'bg-pn-positive-soft text-pn-positive'
-      : returnIntent === 'low'
-        ? 'bg-pn-negative-soft text-pn-negative'
-        : 'bg-pn-canvas text-pn-muted';
-
-  // Fintora list: a grey panel inside the white detail card, a black
-  // sparkle circle in the header and one white row per signal.
   return (
-    <section
-      className="rounded-[20px] bg-pn-canvas p-3 sm:p-4"
-      aria-label={isTr ? 'AI özeti' : 'AI summary'}
-    >
-      <header className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          <Sparkles size={16} strokeWidth={2} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
-          <p className="text-[13px] text-pn-muted">
-            {isTr
-              ? `${totalSignals} sinyal tespit edildi`
-              : `${totalSignals} signals detected`}
-          </p>
-        </div>
-      </header>
-      <ul className="m-0 mt-3 list-none space-y-2 p-0">
-        {positives.length > 0 && (
-          <li className="flex items-start gap-3 rounded-[16px] bg-white p-3">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
-            >
-              <ThumbsUp size={14} strokeWidth={2} />
-            </span>
-            <div className="min-w-0 pt-0.5">
-              <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Pozitif' : 'Positive'}</p>
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">{positives.join(', ')}</p>
-            </div>
-          </li>
-        )}
-        {improvements.length > 0 && (
-          <li className="flex items-start gap-3 rounded-[16px] bg-white p-3">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-ink text-white"
-            >
-              <Wrench size={14} strokeWidth={2} />
-            </span>
-            <div className="min-w-0 pt-0.5">
-              <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'İyileştirme' : 'Improvement'}</p>
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">{improvements.join(', ')}</p>
-            </div>
-          </li>
-        )}
-        <li className="flex items-center gap-3 rounded-[16px] bg-white p-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
-          >
-            <Repeat size={14} strokeWidth={2} />
-          </span>
-          <p className="min-w-0 flex-1 text-[14px] font-medium text-pn-ink">
-            {isTr ? 'Tekrar gelme niyeti' : 'Return intent'}
-          </p>
-          <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-medium ${intentBadge}`}>
-            {intentLabel}
-          </span>
-        </li>
-      </ul>
+    <section className="mt-5" aria-label={isTr ? 'AI özeti' : 'AI summary'}>
+      <h3 className="text-[15px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</h3>
+      <dl className="mt-1.5 grid gap-x-5 gap-y-1.5 text-[14px] leading-[1.5] sm:grid-cols-[auto_minmax(0,1fr)]">
+        {rows.map(([term, text]) => (
+          <div key={term} className="contents">
+            <dt className="text-pn-muted">{term}</dt>
+            <dd className="text-pn-ink max-sm:-mt-1 max-sm:mb-1">{text}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

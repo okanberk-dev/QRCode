@@ -10,13 +10,13 @@
 //     Dil). Tek seçeneği kalan seçici gösterilmez.
 //   • varsayılan dışa aktarım — şablon kartları + boş durumlar.
 //
-// Kart: başlık, 2 satır açıklama, tür + madde sayısı, kullanılıyorsa rozet.
-// "Kullan" (yazma yetkisi olanlar; tek tık) + "Önizle" (herkes). Sayfanın tek
-// siyah düğmesi başlıktaki "Yeni denetim"dir, kart düğmeleri sakindir.
+// Satır: ad + tür ve madde sayısı. Ada dokununca maddeler açılır; "Kullan"
+// (yazma yetkisi olanlar) listeyi kopyalar, yayınlar ve linkini getirir.
 
 import { useMemo, useState } from 'react';
-import { ClipboardList, Eye, Loader2, Plus } from 'lucide-react';
-import { Badge, EmptyState, PulseSelect } from '@/components/ui';
+import { Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { EmptyState, PulseSelect } from '@/components/ui';
 import { getTranslations, type Locale } from '@/lib/translations';
 import { AUDIT_SECTORS, type AuditSector } from '@/lib/audits/types';
 import type { AuditKind } from '@/lib/audits/kind';
@@ -230,6 +230,8 @@ export interface ReadyTemplatesTabProps {
   copyEditHref: (templateId: string) => string;
   /** Görünür işletme yoksa (nadir) "Kullan" kapalı. */
   hasBusiness: boolean;
+  /** İlk denetimden önce listenin sonunda duran "Boş başlayın" satırı. */
+  blankHref?: string;
 }
 
 export default function ReadyTemplatesTab({
@@ -241,73 +243,63 @@ export default function ReadyTemplatesTab({
   onUse,
   copyEditHref,
   hasBusiness,
+  blankHref,
 }: ReadyTemplatesTabProps) {
   const isTr = locale === 'tr';
   const t = getTranslations(locale);
   const [preview, setPreview] = useState<CatalogTemplateRow | null>(null);
 
-  function card(c: CatalogTemplateRow) {
-    const used = inUse[c.id] ?? 0;
+  function item(c: CatalogTemplateRow) {
+    const used = (inUse[c.id] ?? 0) > 0;
     const busyHere = usingId === c.id;
     return (
-      <article key={c.id} className="bz-card flex flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 break-words text-[16px] font-medium leading-snug text-pn-ink">{c.title}</h3>
-          {used > 0 && (
-            <Badge kind="ok" dot={false} className="shrink-0">
-              {isTr ? 'Kullanılıyor' : 'In use'}
-            </Badge>
-          )}
-        </div>
-        {c.description && (
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-pn-muted">{c.description}</p>
-        )}
-        <p className="mb-4 mt-2 text-[13px] text-pn-muted">
-          {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale, c.kind)}
-        </p>
-        <div className="mt-auto flex flex-wrap gap-2">
-          {canWrite && (
-            <button
-              type="button"
-              className="bz-btn bz-btn-sm min-h-11 sm:min-h-9"
-              onClick={() => onUse(c.id)}
-              disabled={!hasBusiness || usingId !== null}
-              aria-busy={busyHere || undefined}
-              aria-label={
-                busyHere
-                  ? isTr
-                    ? `Hazırlanıyor: ${c.title}`
-                    : `Preparing: ${c.title}`
-                  : isTr
-                    ? `Kullan: ${c.title}`
-                    : `Use: ${c.title}`
-              }
-            >
-              {busyHere ? (
-                <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Plus size={14} aria-hidden="true" />
-              )}
-              {busyHere ? (isTr ? 'Hazırlanıyor' : 'Preparing') : isTr ? 'Kullan' : 'Use'}
-            </button>
-          )}
+      <li key={c.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+        <button
+          type="button"
+          onClick={() => setPreview(c)}
+          aria-label={isTr ? `Önizle: ${c.title}` : `Preview: ${c.title}`}
+          className="group -my-0.5 min-h-11 min-w-0 flex-1 rounded-[12px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pn-ink"
+        >
+          <span className="block text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 group-hover:underline">{c.title}</span>
+          <span className="mt-0.5 block text-[13px] leading-[1.5] text-pn-muted">
+            {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale, c.kind)}
+            {used && (isTr ? ', kullanılıyor' : ', in use')}
+          </span>
+        </button>
+        {canWrite && (
           <button
             type="button"
-            className="bz-btn bz-btn-sm min-h-11 sm:min-h-9"
-            onClick={() => setPreview(c)}
-            aria-label={isTr ? `Önizle: ${c.title}` : `Preview: ${c.title}`}
+            className="bz-btn bz-btn-sm min-h-11 shrink-0 sm:min-h-10"
+            onClick={() => onUse(c.id)}
+            disabled={!hasBusiness || usingId !== null}
+            aria-busy={busyHere || undefined}
+            aria-label={isTr ? `Kullan: ${c.title}` : `Use: ${c.title}`}
           >
-            <Eye size={14} aria-hidden="true" /> {isTr ? 'Önizle' : 'Preview'}
+            {busyHere && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+            {isTr ? 'Kullan' : 'Use'}
           </button>
-        </div>
-      </article>
+        )}
+      </li>
     );
   }
+
+  const blank = blankHref && canWrite && (
+    <li className="flex items-center gap-4 py-3 last:pb-0">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium leading-snug text-pn-ink">{isTr ? 'Boş başlayın' : 'Start from blank'}</span>
+        <span className="mt-0.5 block text-[13px] leading-[1.5] text-pn-muted">
+          {isTr ? 'Kendi kontrol listenizi ya da testinizi yazın.' : 'Write your own checklist or test.'}
+        </span>
+      </span>
+      <Link href={blankHref} className="bz-btn bz-btn-sm min-h-11 shrink-0 sm:min-h-10">
+        {isTr ? 'Başla' : 'Start'}
+      </Link>
+    </li>
+  );
 
   if (filter.catalogEmpty) {
     return (
       <EmptyState
-        icon={<ClipboardList size={20} />}
         title={isTr ? 'Henüz hazır şablon yok' : 'No ready-made templates yet'}
         body={
           canWrite
@@ -324,38 +316,51 @@ export default function ReadyTemplatesTab({
 
   const empty = filter.flat.length === 0 && filter.groups.length === 0;
 
+  const groups =
+    filter.sectorMode === 'mine'
+      ? [{ key: 'mine', title: blankHref ? forSector(filter.sectorLabel, isTr) : filter.sectorLabel, rows: filter.flat }]
+      : filter.groups.map((g) => ({ key: g.sector as string, title: t[`audits_sector_${g.sector}` as 'audits_sector_food'], rows: g.rows }));
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {filter.turkishOnly && locale === 'en' && (
-        <p className="text-[12px] text-pn-muted">Ready-made templates are currently Turkish only.</p>
+        <p className="text-[13px] text-pn-muted">Ready-made templates are currently Turkish only.</p>
       )}
 
       {empty ? (
         <EmptyState
-          icon={<ClipboardList size={20} />}
-          title={isTr ? 'Bu süzgeçle hazır şablon yok' : 'No ready-made templates match'}
-          body={isTr ? 'Başka bir tür ya da sektör seçin.' : 'Pick another type or sector.'}
+          title={isTr ? 'Bu seçimle hazır liste yok' : 'No ready list for this selection'}
           action={
             filter.filtered ? (
-              <button type="button" className="bz-btn min-h-11 sm:min-h-9" onClick={filter.reset}>
-                {isTr ? 'Süzgeçleri temizle' : 'Clear filters'}
+              <button type="button" className="bz-btn" onClick={filter.reset}>
+                {isTr ? 'Filtreleri temizle' : 'Clear filters'}
               </button>
             ) : undefined
           }
         />
-      ) : filter.sectorMode === 'mine' ? (
-        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{filter.flat.map(card)}</div>
       ) : (
-        <div className="space-y-6">
-          {filter.groups.map((g) => (
-            <section key={g.sector} aria-labelledby={`audit-ready-g-${g.sector}`}>
-              <h2 id={`audit-ready-g-${g.sector}`} className="mb-3 text-[15px] font-medium text-pn-ink">
-                {t[`audits_sector_${g.sector}` as 'audits_sector_food']}
+        groups.map((g, i) => (
+          <section key={g.key} aria-labelledby={`audit-ready-g-${g.key}`} className="bz-card p-5 sm:p-6">
+            <header className="pn-card-head">
+              <h2 id={`audit-ready-g-${g.key}`} className="pn-card-title [text-wrap:balance]">
+                {g.title}
               </h2>
-              <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">{g.rows.map(card)}</div>
-            </section>
-          ))}
-        </div>
+              {blankHref && i === 0 && filter.showSector && (
+                <button
+                  type="button"
+                  onClick={() => filter.setSectorMode(filter.sectorMode === 'mine' ? 'all' : 'mine')}
+                  className="-my-2 min-h-11 shrink-0 text-[14px] text-pn-ink underline underline-offset-4"
+                >
+                  {filter.sectorMode === 'mine' ? (isTr ? 'Bütün sektörler' : 'All sectors') : isTr ? 'Yalnız sektörünüz' : 'Only your sector'}
+                </button>
+              )}
+            </header>
+            <ul className="pn-list">
+              {g.rows.map(item)}
+              {i === groups.length - 1 && blank}
+            </ul>
+          </section>
+        ))
       )}
 
       {preview && (
@@ -371,4 +376,8 @@ export default function ReadyTemplatesTab({
       )}
     </div>
   );
+}
+
+function forSector(sector: string, isTr: boolean): string {
+  return isTr ? `${sector} için hazır listeler` : `Ready lists for ${sector}`;
 }

@@ -13,8 +13,8 @@ import {
   PulseMenuDivider,
   PulseMenuItem,
   PulseSelect,
-  Tabs,
 } from '@/components/ui';
+import { Segmented } from '@/components/ui/Segmented';
 import { CreateQrDialog, type SavedQr } from '@/components/panel/qr/CreateQrDialog';
 import { PrintKitDialog } from '@/components/panel/qr/PrintKitDialog';
 import { QrDetailDialog } from '@/components/panel/qr/QrDetailDialog';
@@ -408,7 +408,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           },
         };
       });
-      setPageError(isTr ? 'QR kaydı silinemedi. Tekrar deneyin.' : 'Could not delete the QR record. Please try again.');
+      setPageError(isTr ? 'QR kaydı silinemedi. Yeniden deneyin.' : 'Could not delete the QR record. Please try again.');
     } finally {
       setDeleting(false);
       setPendingDelete(null);
@@ -459,7 +459,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
   const loadFailed = !pending && items.length === 0 && failedIds.length > 0;
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-3">
       <PageHeader
         title={isTr ? 'QR kodları' : 'QR codes'}
         description={
@@ -470,25 +470,22 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
         actions={
           // The empty page has its own button in the middle.
           items.length > 0 && (
-            <>
-              {printable.length > 1 && (
-                <button type="button" onClick={() => setPrinting(printable)} className="bz-btn">
-                  <Printer size={16} aria-hidden="true" />
-                  {isTr ? 'Hepsini yazdır' : 'Print all'}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setShowCreate(true)}
-                disabled={!canCreate}
-                title={allPaused ? pausedText : undefined}
-                className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Plus size={16} aria-hidden="true" />
-                {isTr ? 'QR oluştur' : 'Create QR code'}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              disabled={!canCreate}
+              title={allPaused ? pausedText : undefined}
+              className="bz-btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Plus size={16} aria-hidden="true" />
+              {isTr ? 'QR oluştur' : 'Create QR code'}
+            </button>
           )
+        }
+        more={
+          printable.length > 1
+            ? [{ id: 'print', label: isTr ? 'Hepsini yazdır' : 'Print all', icon: Printer, onSelect: () => setPrinting(printable) }]
+            : undefined
         }
       />
 
@@ -526,7 +523,7 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
             onClick={retryFailed}
             className="font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
           >
-            {isTr ? 'Tekrar dene' : 'Try again'}
+            {isTr ? 'Yeniden dene' : 'Try again'}
           </button>
         </AlertBanner>
       )}
@@ -536,15 +533,14 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
       {(multi || showPlatformFilter) && (
         <div className="flex flex-wrap items-center gap-2">
           {multi && (
-            <Tabs
+            <Segmented<Scope>
               items={[
-                { id: 'business', label: activeRestaurant?.name ?? (isTr ? 'Bu işletme' : 'This business') },
-                { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses', count: restaurants.length },
+                { id: 'business', label: isTr ? 'Bu işletme' : 'This business' },
+                { id: 'all', label: isTr ? 'Tüm işletmeler' : 'All businesses' },
               ]}
-              active={effectiveScope}
-              onChange={(id) => setScope(id as Scope)}
+              value={effectiveScope}
+              onChange={setScope}
               ariaLabel={isTr ? 'Gösterilen işletmeler' : 'Businesses shown'}
-              className="shrink-0"
             />
           )}
           {showPlatformFilter && (
@@ -572,15 +568,15 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           title={isTr ? 'Henüz işletme eklenmemiş' : 'No business yet'}
           body={
             isTr
-              ? 'QR kodu oluşturabilmek için önce bir işletme ekleyin.'
-              : 'Add a business first to create QR codes.'
+              ? 'QR kodları bir işletmeye bağlıdır.'
+              : 'Every QR code belongs to a business.'
           }
           action={
             <Link
               href={`/${locale}/dashboard/restaurants/new`}
-              className="bz-btn-primary inline-flex min-h-[44px] items-center gap-1.5 sm:min-h-[36px]"
+              className="bz-btn-primary"
             >
-              <Plus size={14} />
+              <Plus size={16} aria-hidden="true" />
               {isTr ? 'İşletme ekle' : 'Add business'}
             </Link>
           }
@@ -592,11 +588,11 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
           title={isTr ? 'QR kodları yüklenemedi' : 'QR codes could not be loaded'}
           body={
             isTr
-              ? 'Bağlantınızda bir sorun olabilir. Tekrar deneyin.'
-              : 'There may be a connection problem. Please try again.'
+              ? 'Bağlantınızda bir sorun olabilir.'
+              : 'There may be a connection problem.'
           }
           onRetry={retryFailed}
-          retryLabel={isTr ? 'Tekrar dene' : 'Try again'}
+          retryLabel={isTr ? 'Yeniden dene' : 'Try again'}
         />
       )}
 
@@ -617,8 +613,8 @@ export default function QrClient({ initialRestaurants, initialHistories }: QrCli
             allPaused
               ? pausedText
               : isTr
-                ? 'Masalarınızın kodlarını tek seferde oluşturun, masa kartı olarak yazdırın. Okutan müşteri puan verir.'
-                : 'Create the codes of all your tables at once and print them as table cards. Customers who scan one rate you.'
+                ? 'Bütün masaların kodlarını tek seferde oluşturup yazdırabilirsiniz.'
+                : 'You can create and print the codes of all your tables at once.'
           }
           action={
             allPaused ? (

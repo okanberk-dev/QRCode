@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
 
 /**
- * Pano card for the platform-links screens (Fintora "Portfolio Breakdown"
- * card): borderless white card, 24px corners, a header with an optional
- * round icon, an 18–20px medium title, a grey one-line description and a
- * right-hand action slot (pill or ↗ circle). On phones the action slot drops
- * under the title at full width.
+ * Card of the platform-links screens: title, one grey line, at most one thing
+ * beside the title (it drops under it on phones unless `actionsInline`).
  */
 export function PlatformCard({
   title,
   titleId,
   description,
-  icon,
   actions,
   actionsInline = false,
   children,
@@ -23,7 +19,6 @@ export function PlatformCard({
   /** Id on the heading; also wires `aria-labelledby` on a `<section>`. */
   titleId?: string;
   description?: ReactNode;
-  icon?: ReactNode;
   actions?: ReactNode;
   /** A switch: stays beside the title on phones instead of going under it. */
   actionsInline?: boolean;
@@ -40,35 +35,16 @@ export function PlatformCard({
       className={`bz-card min-w-0 p-5 sm:p-6 ${className}`}
     >
       {hasHeader && (
-        <div className={`flex gap-3 sm:gap-4 ${actionsInline ? 'items-start' : 'flex-col sm:flex-row sm:items-start'} ${children ? 'mb-4 sm:mb-5' : ''}`}>
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            {icon && (
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
-              >
-                {icon}
-              </span>
+        <div className={`flex gap-3 sm:gap-4 ${actionsInline ? 'items-start' : 'flex-col sm:flex-row sm:items-start'} ${children ? 'mb-4' : ''}`}>
+          <div className="min-w-0 flex-1">
+            {title && (
+              <Heading id={titleId} className="pn-card-title text-pn-ink">
+                {title}
+              </Heading>
             )}
-            <div className={`min-w-0 flex-1 ${icon ? 'pt-0.5' : ''}`}>
-              {title && (
-                <Heading
-                  id={titleId}
-                  className="text-[18px] font-medium leading-6 tracking-[-0.01em] text-pn-ink sm:text-[20px] sm:leading-[26px]"
-                >
-                  {title}
-                </Heading>
-              )}
-              {description && (
-                <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{description}</p>
-              )}
-            </div>
+            {description && <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{description}</p>}
           </div>
-          {actions && (
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-              {actions}
-            </div>
-          )}
+          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
       {children}

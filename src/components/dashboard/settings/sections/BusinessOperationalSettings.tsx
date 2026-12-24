@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Clock, Info } from "lucide-react";
-import { AlertBanner, Field, APSwitch } from "@/components/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Field, APSwitch } from "@/components/ui";
 import { SettingsCard } from "../SettingsCard";
 import { UnsavedChangesBar } from "../UnsavedChangesBar";
 import { restaurantSaveErrorMessage } from "../restaurant-status";
@@ -21,7 +20,9 @@ interface BusinessOperationalSettingsProps {
 }
 
 interface FormState {
-  workingHours: string;
+  /** "HH:MM", both empty = no hours shown. Stored as "08:00-22:00". */
+  opens: string;
+  closes: string;
   temporarilyClosed: boolean;
   closedReason: string;
 }
@@ -30,7 +31,8 @@ const REASON_MAX = 500;
 
 function toForm(r: RestaurantData): FormState {
   return {
-    workingHours: r.workingHours ?? "",
+    opens: /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(r.workingHours?.trim() ?? "")?.[1] ?? "",
+    closes: /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(r.workingHours?.trim() ?? "")?.[2] ?? "",
     temporarilyClosed: r.temporarilyClosed,
     closedReason: r.closedReason ?? "",
   };
@@ -38,22 +40,14 @@ function toForm(r: RestaurantData): FormState {
 
 function isDirty(a: FormState, b: FormState) {
   return (
-    a.workingHours !== b.workingHours ||
+    a.opens !== b.opens ||
+    a.closes !== b.closes ||
     a.temporarilyClosed !== b.temporarilyClosed ||
     a.closedReason !== b.closedReason
   );
 }
 
-/**
- * Section 7 — Operasyonel ayarlar (Faz 3).
- *
- * Field'lar:
- *  - workingHours (tek string, "08:00-22:00") — gün-bazlı V2
- *  - temporarilyClosed (Bool) + closedReason (String ≤500)
- *
- * Sipariş kabulü / rezervasyon kabulü / otomatik onay toggle'ları placeholder
- * (schema migration V2). UI iskelesi kuruldu — backend hazır olduğunda enable.
- */
+/** Opening hours (one range for every day) and the "temporarily closed" switch. */
 export function BusinessOperationalSettings({
   restaurant,
   locale = "tr",
@@ -65,6 +59,8 @@ export function BusinessOperationalSettings({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const opensRef = useRef<HTMLInputElement>(null);
+  const closesRef = useRef<HTMLInputElement>(null);
   const [hoursError, setHoursError] = useState<string | null>(null);
 
   // Resync only when another business is loaded — keying on the object made
@@ -85,12 +81,12 @@ export function BusinessOperationalSettings({
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     if (success) setSuccess(null);
-    if (key === "workingHours") setHoursError(null);
+    if (key === "opens" || key === "closes") setHoursError(null);
   };
 
   const validate = (): boolean => {
-    if (form.workingHours.trim() && !/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(form.workingHours.trim())) {
-      setHoursError(t.hoursFormat);
+    if (Boolean(form.opens) !== Boolean(form.closes)) {
+      setHoursError(t.hoursBoth);
       return false;
     }
     return true;
@@ -99,7 +95,8 @@ export function BusinessOperationalSettings({
   const handleSave = async () => {
     if (saving) return;
     if (!validate()) {
-      setError(t.checkFields);
+      setError(t.hoursBoth);
+      window.requestAnimationFrame(() => (form.opens ? closesRef : opensRef).current?.focus());
       return;
     }
     setSaving(true);
@@ -107,7 +104,11 @@ export function BusinessOperationalSettings({
     setSuccess(null);
     try {
       const payload: Partial<RestaurantData> = {
-        workingHours: form.workingHours.trim() || null,
+        // Only when it was edited: an older free-text value we cannot show in
+        // the two time fields must survive a save of the switch below.
+        ...(form.opens !== initial.opens || form.closes !== initial.closes
+          ? { workingHours: form.opens && form.closes ? `${form.opens}-${form.closes}` : null }
+          : {}),
         temporarilyClosed: form.temporarilyClosed,
         closedReason: form.closedReason.trim().slice(0, REASON_MAX) || null,
       };
@@ -138,77 +139,70 @@ export function BusinessOperationalSettings({
   };
 
   return (
-    <div className="space-y-5">
-      {error && (
-        <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-          {error}
-        </AlertBanner>
-      )}
-      {success && (
-        <AlertBanner kind="success" onDismiss={() => setSuccess(null)}>
-          {success}
-        </AlertBanner>
-      )}
-
-      <SettingsCard
-        icon={<Clock size={18} />}
-        title={t.hoursTitle}
-        description={t.hoursDesc}
-      >
-        <Field
-          label={t.hoursLabel}
-          hint={t.hoursHint}
-          error={hoursError ?? undefined}
-        >
-          <input
-            className="bz-input bz-mono"
-            type="text"
-            value={form.workingHours}
-            placeholder="08:00-22:00"
-            onChange={(e) => set("workingHours", e.target.value)}
-          />
-        </Field>
-        <div
-          className="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-[10px]"
-          style={{ background: "#F6F6F6", border: "1px solid #EBEBEB" }}
-        >
-          <Info size={14} className="shrink-0 mt-0.5 text-pn-muted" aria-hidden="true" />
-          <span className="text-[12px] text-pn-muted">{t.hoursSoon}</span>
+    <div className="space-y-3">
+      <SettingsCard title={t.hoursTitle} description={t.hoursDesc}>
+        <div className="grid max-w-[360px] grid-cols-2 gap-3">
+          <Field label={t.opens}>
+            <input
+              ref={opensRef}
+              className="bz-input w-full"
+              type="time"
+              value={form.opens}
+              onChange={(e) => set("opens", e.target.value)}
+              aria-invalid={hoursError && !form.opens ? true : undefined}
+            />
+          </Field>
+          <Field label={t.closes}>
+            <input
+              ref={closesRef}
+              className="bz-input w-full"
+              type="time"
+              value={form.closes}
+              onChange={(e) => set("closes", e.target.value)}
+              aria-invalid={hoursError && !form.closes ? true : undefined}
+            />
+          </Field>
         </div>
+        {(form.opens || form.closes) && (
+          <button
+            type="button"
+            onClick={() => {
+              setForm((prev) => ({ ...prev, opens: "", closes: "" }));
+              setHoursError(null);
+              setSuccess(null);
+            }}
+            className="mt-2 inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4"
+          >
+            {t.clearHours}
+          </button>
+        )}
       </SettingsCard>
 
-      <SettingsCard
-        icon={<AlertTriangle size={18} />}
-        title={t.closedTitle}
-        description={t.closedDesc}
-      >
-        <div className="flex items-center gap-3">
+      <SettingsCard>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="pn-card-title text-pn-ink">{t.closedTitle}</h3>
+            <p className="mt-1 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{t.closedDesc}</p>
+          </div>
           <APSwitch
             checked={form.temporarilyClosed}
             onChange={(next) => set("temporarilyClosed", next)}
-            ariaLabel={t.closedAria}
+            ariaLabel={t.closedTitle}
+            className="shrink-0"
           />
-          <span className="text-[13px] text-pn-ink">
-            {form.temporarilyClosed ? t.closedOn : t.closedOff}
-          </span>
         </div>
         {form.temporarilyClosed && (
-          <div className="mt-4">
-            <Field
-              label={t.reasonLabel}
-              hint={t.reasonHint(form.closedReason.length, REASON_MAX)}
-            >
-              <textarea
-                className="bz-input"
-                rows={3}
-                value={form.closedReason}
-                maxLength={REASON_MAX}
-                onChange={(e) => set("closedReason", e.target.value.slice(0, REASON_MAX))}
-                placeholder={t.reasonPlaceholder}
-                style={{ resize: "vertical", minHeight: 76 }}
-              />
-            </Field>
-          </div>
+          <Field label={t.reasonLabel} className="mt-5">
+            <textarea
+              className="bz-input w-full"
+              rows={3}
+              value={form.closedReason}
+              maxLength={REASON_MAX}
+              onChange={(e) => set("closedReason", e.target.value.slice(0, REASON_MAX))}
+              placeholder={t.reasonPlaceholder}
+              style={{ resize: "vertical", minHeight: 88 }}
+            />
+          </Field>
         )}
       </SettingsCard>
 
@@ -227,42 +221,32 @@ export function BusinessOperationalSettings({
 
 const COPY = {
   tr: {
-    hoursFormat: "Format: 08:00-22:00",
-    checkFields: "Lütfen alanları kontrol edin.",
+    hoursBoth: "Açılış ve kapanış saatini birlikte yazın.",
     saveFailed: "Kaydedilemedi.",
-    saved: "Operasyonel ayarlar güncellendi.",
-    hoursTitle: "Çalışma saatleri",
-    hoursDesc: "Müşterilere basit bir saat aralığı gösterin. Detaylı haftalık takvim yakında.",
-    hoursLabel: "Saat aralığı",
-    hoursHint: "Örn: 08:00-22:00. Boş bırakırsanız müşteri sayfasında saat görünmez.",
-    hoursSoon: "Detaylı haftalık takvim (gün-bazlı açılış/kapanış) yakında gelecek.",
+    saved: "Kaydedildi.",
+    hoursTitle: "Her gün",
+    hoursDesc: "Dijital menünüzün altında görünür. Boş bırakırsanız saat yazmaz.",
+    opens: "Açılış",
+    closes: "Kapanış",
+    clearHours: "Saatleri kaldır",
     closedTitle: "Geçici olarak kapalı",
-    closedDesc: "Renovasyon, tatil veya beklenmedik durumlarda işletmeyi geçici olarak kapatın.",
-    closedAria: "Geçici kapalı",
-    closedOn: "Geçici olarak kapalı",
-    closedOff: "Açık",
-    reasonLabel: "Kapatma sebebi",
-    reasonHint: (n: number, max: number) => `${n}/${max} karakter, müşteri sayfasında görünür.`,
-    reasonPlaceholder: "Yıllık tatildeyiz, 15 Ekim'de tekrar açıyoruz.",
+    closedDesc: "Tatil ya da tadilat sırasında açın. Müşteri sayfası kapalı olduğunuzu söyler.",
+    reasonLabel: "Müşteriye not (isteğe bağlı)",
+    reasonPlaceholder: "Yıllık tatildeyiz, 15 Ekim’de açıyoruz.",
   },
   en: {
-    hoursFormat: "Format: 08:00-22:00",
-    checkFields: "Please check the highlighted fields.",
+    hoursBoth: "Enter both the opening and the closing time.",
     saveFailed: "Could not save.",
-    saved: "Operational settings updated.",
-    hoursTitle: "Opening hours",
-    hoursDesc: "Show customers a simple time range. A detailed weekly schedule is coming soon.",
-    hoursLabel: "Time range",
-    hoursHint: "E.g. 08:00-22:00. Leave empty to hide hours on the customer page.",
-    hoursSoon: "A detailed weekly schedule (per-day opening/closing) is coming soon.",
+    saved: "Saved.",
+    hoursTitle: "Every day",
+    hoursDesc: "Shown at the bottom of your digital menu. Leave empty to show no hours.",
+    opens: "Opens",
+    closes: "Closes",
+    clearHours: "Remove hours",
     closedTitle: "Temporarily closed",
-    closedDesc: "Close the business temporarily for renovation, holidays or emergencies.",
-    closedAria: "Temporarily closed",
-    closedOn: "Temporarily closed",
-    closedOff: "Open",
-    reasonLabel: "Closure reason",
-    reasonHint: (n: number, max: number) => `${n}/${max} characters, shown on your customer page.`,
-    reasonPlaceholder: "We're on our annual break and reopen on 15 October.",
+    closedDesc: "Turn on during a holiday or renovation. The customer page says you are closed.",
+    reasonLabel: "Note to customers (optional)",
+    reasonPlaceholder: "We are on our annual break and reopen on 15 October.",
   },
 };
 

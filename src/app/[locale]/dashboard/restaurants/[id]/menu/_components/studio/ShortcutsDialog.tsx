@@ -25,7 +25,7 @@ export function ShortcutsDialog({
       <h3 id={`menu-shortcuts-${key}`} className="text-[13px]">
         <span className="font-body font-medium text-pn-ink">{title}</span>
       </h3>
-      {hint && <p className="text-[12px] text-pn-muted">{hint}</p>}
+      {hint && <p className="text-[13px] text-pn-muted">{hint}</p>}
       <dl className="divide-y divide-pn-line rounded-[20px] border border-pn-line">
         {SHORTCUTS.filter((d) => d.group === key).map((def) => (
           <Row key={def.id} def={def} isMac={isMac} label={def.label[locale]} singleKeys={singleKeys} />
@@ -63,7 +63,7 @@ function Row({ def, isMac, label, singleKeys }: { def: ShortcutDef; isMac: boole
           return (
             <kbd
               key={keys[i]}
-              className={`rounded-[10px] border border-pn-line-strong bg-pn-canvas px-1.5 py-0.5 font-mono text-[12px] ${
+              className={`rounded-[10px] border border-pn-line-strong bg-pn-canvas px-1.5 py-0.5 text-[13px] ${
                 off ? 'text-pn-muted line-through' : 'text-pn-ink'
               }`}
             >

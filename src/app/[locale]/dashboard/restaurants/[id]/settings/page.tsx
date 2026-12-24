@@ -181,7 +181,6 @@ export default async function RestaurantSettingsPage({
     <RestaurantSettingsClient
       initialRestaurant={initialRestaurant}
       initialPlatformChecks={initialPlatformChecks}
-      serverNow={Date.now()}
     />
   );
 }

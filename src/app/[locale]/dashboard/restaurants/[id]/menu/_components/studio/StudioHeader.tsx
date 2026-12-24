@@ -1,160 +1,220 @@
 'use client';
 
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { BarChart3, Camera, ChevronsDownUp, ChevronsUpDown, ClipboardPaste, Keyboard, ListOrdered, Maximize2, MoreHorizontal, Palette, QrCode } from 'lucide-react';
-import { PageHeader, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
+import { PageHeader, type HeaderMoreItem } from '@/components/ui';
+import type { MenuReadiness } from '@/lib/menu-readiness';
 import { useMenuCopy } from '../kit/useMenuCopy';
-import { ariaKeysFor } from '../menu-keys';
-import { MENU_TOUCH, afterMenuCloses } from '../menu-ui';
+import { afterMenuCloses } from '../menu-ui';
+
+export type MenuLockReason = 'locked' | 'viewer' | null;
+
+/** Focus goes back to "Görünüm" when the design panel closes, or to "…" where it lives on phones. */
+export function focusDesignOpener(): void {
+  const button =
+    document.getElementById('menu-design-toggle') ??
+    document.querySelector<HTMLElement>('#menu-studio-header button[aria-haspopup="menu"]');
+  button?.focus({ preventScroll: true });
+}
+
+/** Openings of the live menu today, from the menu report (null: not known, nothing is said). */
+function useOpenedToday(restaurantId: string, active: boolean): number | null {
+  const [opened, setOpened] = useState<number | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const controller = new AbortController();
+    fetch(`/api/restaurants/${restaurantId}/analytics/menu?range=7d`, { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { trend?: { menuViews?: number }[] } | null) => {
+        const today = body?.trend?.at(-1)?.menuViews;
+        if (typeof today === 'number') setOpened(today);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [restaurantId, active]);
+  return active ? opened : null;
+}
 
 /**
- * Page header (§49: one primary, one secondary, the rest under "Diğer"):
- * primary "Paylaş ve QR", secondary "Görünüm", "Diğer" = Analitik · Tam ekran
- * önizle · (organise items) · Tümünü daralt / genişlet · Klavye kısayolları.
- * Organise entries are left out on an empty menu. "Yayına al" /
- * "Yayından kaldır" live only in the status card.
+ * Head of the studio: the title, whether customers can see the menu (one
+ * line), and one black button for the next step: "Yayına al" while the menu
+ * is ready but not live, "Ürün ekle" otherwise. Görünüm and Paylaş stand beside it on a wide
+ * screen; everything else (and those two on phones) is behind "…".
  */
 export function StudioHeader({
-  restaurantName, canDesign, canShare, designActive, onOpenDesign, onOpenShare, analyticsHref, fullPreview,
-  onSortCategories, onPasteList, onPhotoImport, onCollapseAll, onExpandAll, onShortcuts, designDisabledReason, organiseDisabled = false,
-  titleOnly = false,
+  restaurantId, readiness, published, lockReason, wide, onView, canDesign, canShare, canEdit, designActive, publishBusy,
+  onOpenDesign, onOpenShare, onPublish, onUnpublish, onAddItem, analyticsHref, fullPreview, organise, onShortcuts,
+  designDisabledReason, titleOnly = false,
 }: {
-  restaurantName: string;
+  restaurantId: string;
+  readiness: MenuReadiness;
+  published: boolean;
+  lockReason: MenuLockReason;
+  /** ≥1024: room for Görünüm and Paylaş as buttons. */
+  wide: boolean;
+  /** Below 1024: "Önizle" and "Servis görünümü" (missing on an empty menu). */
+  onView?: (view: 'preview' | 'service') => void;
   canDesign: boolean;
   canShare: boolean;
+  canEdit: boolean;
   designActive: boolean;
+  publishBusy: boolean;
   onOpenDesign: () => void;
   onOpenShare: () => void;
+  onPublish: () => void;
+  onUnpublish: () => void;
+  onAddItem: () => void;
   analyticsHref: string;
   fullPreview: { href: string; external: boolean };
-  onSortCategories?: () => void;
-  onPasteList?: () => void;
-  /** "Fotoğraftan ekle": the paste sheet, opening the file picker. */
-  onPhotoImport?: () => void;
-  onCollapseAll?: () => void;
-  onExpandAll?: () => void;
+  /** Missing on an empty menu. */
+  organise?: {
+    onAddCategory: () => void;
+    onPhotoImport: () => void;
+    onPasteList: () => void;
+    onSortCategories: () => void;
+    /** Touch only: rows are dragged with a mouse. */
+    onSortItems?: () => void;
+    onSelect: () => void;
+    allCollapsed: boolean;
+    onCollapseAll: (collapsed: boolean) => void;
+  };
   onShortcuts?: () => void;
   designDisabledReason?: string | null;
-  /** Read-only: "Kategorileri sırala" / "Liste yapıştır" stay listed but disabled. */
-  organiseDisabled?: boolean;
   /** Setting up an empty menu: nothing to design, share or organise yet, so the title stands alone. */
   titleOnly?: boolean;
 }) {
   const copy = useMenuCopy();
   const router = useRouter();
+  const live = published && lockReason !== 'locked';
+  const openedToday = useOpenedToday(restaurantId, live && readiness.publishableItems > 0);
+  if (titleOnly) return <PageHeader title={copy.header.title} />;
+
+  const publishNext = canEdit && !published && readiness.canPublish;
+  const items = copy.fmt.itemCount(readiness.items);
+  let state: ReactNode;
+  if (lockReason === 'locked') state = `${copy.status.locked}.`;
+  else {
+    state = (
+      <>
+        <span className={live ? 'text-pn-positive' : 'text-pn-ink'}>{live ? copy.status.live : copy.status.draft}</span>, {items}.{' '}
+        {lockReason === 'viewer' ? (
+          copy.status.viewer
+        ) : live && readiness.publishableItems === 0 ? (
+          <span className="text-pn-warn">{copy.status.liveEmpty}</span>
+        ) : !live && !readiness.canPublish ? (
+          copy.status.publishNeedsItem
+        ) : (
+          openedToday !== null && copy.fmt.openedToday(openedToday)
+        )}
+      </>
+    );
+  }
+
   const openFullPreview = () => {
     if (fullPreview.external) window.open(fullPreview.href, '_blank', 'noopener,noreferrer');
     else router.push(fullPreview.href);
   };
-  const designOff = !canDesign;
+  const organiseOff = !canEdit;
+  // Panels and dialogs open after the menu has given the focus back.
+  const later = (fn: () => void) => () => afterMenuCloses(fn);
+  const more: HeaderMoreItem[] = [
+    ...(publishNext ? [{ id: 'add', label: copy.header.addItem, onSelect: later(onAddItem) }] : []),
+    ...(wide
+      ? []
+      : [
+          ...(onView
+            ? [
+                { id: 'preview', label: copy.view.preview, onSelect: later(() => onView('preview')) },
+                { id: 'service', label: copy.view.serviceView, onSelect: later(() => onView('service')) },
+              ]
+            : []),
+          { id: 'share', label: copy.header.share, onSelect: later(onOpenShare), disabled: !canShare },
+          { id: 'design', label: copy.header.design, onSelect: later(onOpenDesign), disabled: !canDesign },
+        ]),
+    { id: 'analytics', label: copy.header.analytics, href: analyticsHref },
+    { id: 'open', label: fullPreview.external ? copy.preview.openLive : copy.header.fullPreview, onSelect: openFullPreview },
+    ...(organise
+      ? [
+          { id: 'category', label: copy.header.addCategory, onSelect: later(organise.onAddCategory), disabled: organiseOff },
+          { id: 'photo', label: copy.photoImport.addFromPhoto, onSelect: later(organise.onPhotoImport), disabled: organiseOff },
+          { id: 'paste', label: copy.header.pasteList, onSelect: later(organise.onPasteList), disabled: organiseOff },
+          { id: 'sort', label: copy.header.sortCategories, onSelect: later(organise.onSortCategories), disabled: organiseOff },
+          ...(organise.onSortItems
+            ? [{ id: 'sort-items', label: copy.header.sortItems, onSelect: later(organise.onSortItems), disabled: organiseOff }]
+            : []),
+          { id: 'select', label: copy.header.selectItems, onSelect: later(organise.onSelect), disabled: organiseOff },
+          {
+            id: 'collapse',
+            label: organise.allCollapsed ? copy.header.expandAll : copy.header.collapseAll,
+            onSelect: () => organise.onCollapseAll(!organise.allCollapsed),
+          },
+        ]
+      : []),
+    ...(onShortcuts ? [{ id: 'shortcuts', label: copy.header.shortcuts, onSelect: later(onShortcuts) }] : []),
+    ...(published && canEdit
+      ? [{ id: 'unpublish', label: copy.status.unpublish, onSelect: later(onUnpublish), busy: publishBusy, danger: true }]
+      : []),
+  ];
+
   return (
-    <div>
+    <div id="menu-studio-header">
       <PageHeader
         className="!mb-0"
         title={copy.header.title}
-        description={<span className="font-medium text-pn-ink">{restaurantName}</span>}
-        actions={titleOnly ? undefined : (
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <button
-              id="menu-design-toggle"
-              type="button"
-              aria-pressed={designActive}
-              aria-disabled={designOff || undefined}
-              aria-describedby={designOff && designDisabledReason ? 'menu-design-reason' : undefined}
-              onClick={() => !designOff && onOpenDesign()}
-              className={`bz-btn-ghost min-h-[44px] flex-1 sm:min-h-[36px] sm:flex-none ${designOff ? 'cursor-not-allowed opacity-50' : ''}`}
-            >
-              <Palette size={14} strokeWidth={2} aria-hidden="true" />
-              {copy.header.design}
-            </button>
-            {designOff && designDisabledReason && (
-              <span id="menu-design-reason" className="sr-only">
-                {designDisabledReason}
-              </span>
-            )}
-            <button
-              type="button"
-              disabled={!canShare}
-              onClick={onOpenShare}
-              title={!canShare ? copy.header.shareLockedReason : undefined}
-              className="bz-btn-primary min-h-[44px] flex-1 sm:min-h-[36px] sm:flex-none"
-            >
-              <QrCode size={14} strokeWidth={2} aria-hidden="true" />
-              {copy.header.share}
-            </button>
-            <PulseMenu
-              className={`min-w-[220px] ${MENU_TOUCH}`}
-              trigger={
+        subtitle={state}
+        more={more}
+        moreLabel={copy.header.moreActions}
+        actions={
+          <>
+            {wide && (
+              <>
+                <button
+                  id="menu-design-toggle"
+                  type="button"
+                  aria-pressed={designActive}
+                  aria-disabled={!canDesign || undefined}
+                  aria-describedby={!canDesign && designDisabledReason ? 'menu-design-reason' : undefined}
+                  title={!canDesign ? (designDisabledReason ?? undefined) : undefined}
+                  onClick={() => canDesign && onOpenDesign()}
+                  className={`bz-btn ${canDesign ? '' : 'cursor-not-allowed opacity-50'}`}
+                >
+                  {copy.header.design}
+                </button>
+                {!canDesign && designDisabledReason && (
+                  <span id="menu-design-reason" className="sr-only">
+                    {designDisabledReason}
+                  </span>
+                )}
                 <button
                   type="button"
-                  aria-label={copy.header.moreActions}
-                  className="bz-btn-ghost min-h-[44px] min-w-[44px] shrink-0 px-0 sm:min-h-[36px] sm:min-w-0 sm:px-3"
+                  disabled={!canShare}
+                  onClick={onOpenShare}
+                  title={!canShare ? copy.header.shareLockedReason : undefined}
+                  className="bz-btn"
                 >
-                  <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
-                  <span className="hidden sm:inline">{copy.header.more}</span>
+                  {copy.header.share}
                 </button>
-              }
-            >
-              <PulseMenuItem icon={<BarChart3 size={13} strokeWidth={2} />} onSelect={() => router.push(analyticsHref)}>
-                {copy.header.analytics}
-              </PulseMenuItem>
-              <PulseMenuItem
-                icon={<Maximize2 size={13} strokeWidth={2} />}
-                onSelect={openFullPreview}
+              </>
+            )}
+            {publishNext ? (
+              <button
+                type="button"
+                onClick={onPublish}
+                disabled={publishBusy}
+                aria-busy={publishBusy || undefined}
+                className="bz-btn-primary"
               >
-                {copy.header.fullPreview}
-              </PulseMenuItem>
-              {(onSortCategories || onPasteList || onPhotoImport || onCollapseAll || onExpandAll) && <PulseMenuDivider />}
-              {onSortCategories && (
-                <PulseMenuItem
-                  icon={<ListOrdered size={13} strokeWidth={2} />}
-                  disabled={organiseDisabled}
-                  onSelect={() => afterMenuCloses(onSortCategories)}
-                >
-                  {copy.header.sortCategories}
-                </PulseMenuItem>
-              )}
-              {onPasteList && (
-                <PulseMenuItem
-                  icon={<ClipboardPaste size={13} strokeWidth={2} />}
-                  disabled={organiseDisabled}
-                  onSelect={() => afterMenuCloses(onPasteList)}
-                >
-                  {copy.header.pasteList}
-                </PulseMenuItem>
-              )}
-              {onPhotoImport && (
-                <PulseMenuItem
-                  icon={<Camera size={13} strokeWidth={2} />}
-                  disabled={organiseDisabled}
-                  onSelect={() => afterMenuCloses(onPhotoImport)}
-                >
-                  {copy.photoImport.addFromPhoto}
-                </PulseMenuItem>
-              )}
-              {onCollapseAll && (
-                <PulseMenuItem icon={<ChevronsDownUp size={13} strokeWidth={2} />} onSelect={onCollapseAll}>
-                  {copy.header.collapseAll}
-                </PulseMenuItem>
-              )}
-              {onExpandAll && (
-                <PulseMenuItem icon={<ChevronsUpDown size={13} strokeWidth={2} />} onSelect={onExpandAll}>
-                  {copy.header.expandAll}
-                </PulseMenuItem>
-              )}
-              {onShortcuts && (
-                <PulseMenuItem
-                  icon={<Keyboard size={13} strokeWidth={2} />}
-                  trailing="?"
-                  ariaKeyShortcuts={ariaKeysFor('help')}
-                  onSelect={() => afterMenuCloses(onShortcuts)}
-                >
-                  {copy.header.shortcuts}
-                </PulseMenuItem>
-              )}
-            </PulseMenu>
-          </div>
-        )}
+                {copy.status.publish}
+              </button>
+            ) : (
+              canEdit && (
+                <button type="button" onClick={onAddItem} className="bz-btn-primary">
+                  {copy.header.addItem}
+                </button>
+              )
+            )}
+          </>
+        }
       />
     </div>
   );

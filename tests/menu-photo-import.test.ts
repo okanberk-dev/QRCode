@@ -216,12 +216,12 @@ describe('menu photo import — wiring', () => {
     assert.doesNotMatch(server, /console\.(log|error)\([^)]*data/);
   });
 
-  it('is offered on the empty menu, in the paste step, the paste sheet and the add menus', () => {
+  it('is offered on the empty menu, in the paste step, the paste sheet and the header menu', () => {
     const dir = 'src/app/[locale]/dashboard/restaurants/[id]/menu/_components';
     assert.match(read(`${dir}/setup/SetupStart.tsx`), /usePhotoImport/);
     assert.match(read(`${dir}/setup/SetupWizard.tsx`), /usePhotoImport/);
     assert.match(read(`${dir}/item/PasteSheet.tsx`), /usePhotoImport/);
     assert.match(read(`${dir}/studio/StudioHeader.tsx`), /onPhotoImport/);
-    assert.match(read(`${dir}/studio/StudioToolbar.tsx`), /onAdd\.photo/);
+    assert.match(read(`${dir}/studio/MenuStudio.tsx`), /onPhotoImport: \(\) => openPasteSheet\(null, \{ photo: true \}\)/);
   });
 });

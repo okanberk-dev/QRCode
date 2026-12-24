@@ -603,7 +603,8 @@ export function useMenuActions(options: UseMenuActionsOptions): {
       } else {
         await refetch();
       }
-      e().toaster.notify({ message: next ? e().copy.toast.published : e().copy.toast.unpublished, tone: 'info' });
+      // Going live opens its own screen (the share dialog or the end of the setup).
+      if (!next) e().toaster.notify({ message: e().copy.toast.unpublished, tone: 'info' });
       return { ok: true };
     };
 

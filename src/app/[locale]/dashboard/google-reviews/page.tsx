@@ -26,14 +26,7 @@ export default async function GoogleReviewsPage({
   const data = await loadGooglePageData(await searchParams, 'GoogleReviewsPage');
 
   return (
-    <Suspense
-      fallback={
-        <GoogleReviewsLoadingShell
-          withSwitcher={data.initialRestaurants === undefined || data.initialRestaurants.length > 1}
-          withSummary={data.placesConfigured !== false}
-        />
-      }
-    >
+    <Suspense fallback={<GoogleReviewsLoadingShell />}>
       <GoogleReviewsClient
         locale={locale}
         initialRestaurants={data.initialRestaurants}

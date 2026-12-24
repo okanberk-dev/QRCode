@@ -1,10 +1,9 @@
 'use client';
 
-import { Inbox, Loader2, RotateCcw, Sparkles } from 'lucide-react';
 import { AlertBanner, EmptyState, ErrorState } from '@/components/ui';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { Locale } from '@/lib/translations';
-import type { ActiveTab, DegradedMeta, FeedbackRow } from './types';
+import type { DegradedMeta, FeedbackRow } from './types';
 import { FeedbackListItem } from './FeedbackListItem';
 
 interface FeedbackListProps {
@@ -13,10 +12,6 @@ interface FeedbackListProps {
   filteredList: FeedbackRow[];
   activeId: string | null;
   pulsedId: string | null;
-  activeTab: ActiveTab;
-  setActiveTab: (v: ActiveTab) => void;
-  /** Loaded rows with a pending Pulse AI draft (mobile "AI ready" banner). */
-  aiReadyCount: number;
   hasActiveFilter: boolean;
   onResetFilters: () => void;
   /** Show the business name on each row (owner viewing all businesses). */
@@ -36,7 +31,7 @@ interface FeedbackListProps {
 /** Skeleton row — same anatomy as FeedbackListItem (badge · name/time · comment). */
 export function FeedbackListSkeletonRow() {
   return (
-    <div className="flex items-start gap-3 rounded-[16px] bg-pn-canvas p-3" aria-hidden="true">
+    <div className="flex h-[84px] items-start gap-3 border-t border-pn-line px-4 py-3 first:border-t-0" aria-hidden="true">
       <SkBox className="h-10 w-10 shrink-0 rounded-full" />
       <div className="min-w-0 flex-1 space-y-2 pt-0.5">
         <div className="flex items-center justify-between gap-3">
@@ -45,7 +40,6 @@ export function FeedbackListSkeletonRow() {
         </div>
         <SkBox className="h-3 w-full" />
         <SkBox className="h-3 w-2/3" />
-        <SkBox className="h-5 w-24" />
       </div>
     </div>
   );
@@ -57,9 +51,6 @@ export function FeedbackList({
   filteredList,
   activeId,
   pulsedId,
-  activeTab,
-  setActiveTab,
-  aiReadyCount,
   hasActiveFilter,
   onResetFilters,
   showBusiness,
@@ -121,7 +112,7 @@ export function FeedbackList({
       aria-busy={loading || undefined}
     >
       {degraded && (
-        <div className="pb-2">
+        <div className="px-4 py-2">
           <AlertBanner kind="warn">
             {isTr
               ? degraded.joinFilters
@@ -135,7 +126,7 @@ export function FeedbackList({
       )}
 
       {loading ? (
-        <div className="space-y-2">
+        <div>
           <span className="sr-only" role="status">
             {isTr ? 'Yorumlar yükleniyor' : 'Loading reviews'}
           </span>
@@ -153,7 +144,7 @@ export function FeedbackList({
                 : 'The list could not be fetched. This does not mean you have no reviews.'
             }
             onRetry={onRetryList}
-            retryLabel={isTr ? 'Tekrar dene' : 'Try again'}
+            retryLabel={isTr ? 'Yeniden dene' : 'Try again'}
           />
         </div>
       ) : (
@@ -161,25 +152,21 @@ export function FeedbackList({
           {filteredList.length === 0 ? (
             <div className="p-2">
               <EmptyState
-                icon={<Inbox size={22} strokeWidth={1.5} />}
-                title={isTr ? 'Yorum yok' : 'No reviews'}
+                title={hasActiveFilter ? (isTr ? 'Eşleşen yorum yok' : 'No matching reviews') : isTr ? 'Henüz yorum yok' : 'No reviews yet'}
                 body={
                   hasMore
                     ? isTr
-                      ? 'Yüklenen yorumlarda eşleşme yok. Aşağıdan daha fazla yorum yükleyebilirsiniz.'
-                      : 'No match in the loaded reviews. You can load more below.'
+                      ? 'Aşağıdan daha eski yorumları yükleyebilirsiniz.'
+                      : 'You can load older reviews below.'
                     : hasActiveFilter
-                      ? isTr
-                        ? 'Filtreleri değiştirip tekrar deneyin.'
-                        : 'Try adjusting filters.'
+                      ? undefined
                       : isTr
-                        ? 'Yeni yorumlar geldikçe burada görünecek.'
-                        : 'New reviews will show up here as they arrive.'
+                        ? 'QR kodunuz okutulup puan verildikçe burada görünür.'
+                        : 'They show up here as customers scan your QR code.'
                 }
                 action={
                   hasActiveFilter ? (
-                    <button type="button" onClick={onResetFilters} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
-                      <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+                    <button type="button" onClick={onResetFilters} className="bz-btn">
                       {isTr ? 'Filtreleri temizle' : 'Clear filters'}
                     </button>
                   ) : undefined
@@ -189,7 +176,7 @@ export function FeedbackList({
           ) : (
             <ul
               role="listbox"
-              className="space-y-2"
+              className="pn-list"
               aria-label={isTr ? 'Yorumlar' : 'Reviews'}
               aria-activedescendant={activeId ? `feedback-option-${activeId}` : undefined}
               onKeyDown={handleListKeyDown}
@@ -214,21 +201,15 @@ export function FeedbackList({
                 type="button"
                 onClick={onLoadMore}
                 disabled={loadingMore}
-                className="bz-btn bg-pn-canvas hover:bg-[#EDEDED] disabled:cursor-not-allowed disabled:opacity-60"
+                aria-busy={loadingMore || undefined}
+                className="bz-btn"
               >
-                {loadingMore ? (
-                  <>
-                    <Loader2 size={12} className="animate-spin" strokeWidth={2.2} />
-                    <span>{isTr ? 'Yükleniyor' : 'Loading'}</span>
-                  </>
-                ) : (
-                  <span>{isTr ? 'Daha fazla göster' : 'Show more'}</span>
-                )}
+                {isTr ? 'Daha eskileri göster' : 'Show older ones'}
               </button>
               {loadMoreError && (
-                <p role="alert" className="text-[12px] text-pn-negative">
+                <p role="alert" className="text-[13px] text-pn-negative">
                   {isTr
-                    ? 'Sonraki sayfa yüklenemedi. Tekrar deneyin.'
+                    ? 'Sonraki sayfa yüklenemedi. Yeniden deneyin.'
                     : 'Could not load the next page. Try again.'}
                 </p>
               )}
@@ -236,32 +217,6 @@ export function FeedbackList({
           )}
         </>
       )}
-      {/* §38.33 — Mobile sticky bottom AI banner: loaded rows with a ready
-          Pulse AI draft. "Aç" switches to the legacy `ai_ready` tab. Placed
-          after the rows so `sticky bottom` pins it above the bottom nav while
-          the list scrolls. */}
-      {!loading && aiReadyCount > 0 && activeTab !== 'ai_ready' && (
-        <div className="sticky bottom-[calc(var(--dash-bottom-nav-h,96px)+12px)] z-30 mb-1 mt-3 flex items-center gap-3 rounded-[20px] bg-pn-accent-soft p-2 pl-2.5 text-pn-ink lg:hidden">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent"
-          >
-            <Sparkles size={16} className="text-white" strokeWidth={2} />
-          </span>
-          <span className="min-w-0 flex-1 text-[13px] leading-[1.45]">
-            <strong className="font-medium">{aiReadyCount}</strong>{' '}
-            {isTr ? 'yoruma AI yanıt hazır' : 'reviews have AI replies ready'}
-          </span>
-          <button
-            type="button"
-            onClick={() => setActiveTab('ai_ready')}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-pn-accent px-5 text-[14px] font-medium text-white transition-colors hover:bg-pn-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 active:scale-[.97]"
-          >
-            {isTr ? 'Aç' : 'Open'}
-          </button>
-        </div>
-      )}
-
     </div>
   );
 }

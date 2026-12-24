@@ -107,7 +107,7 @@ export function RowPhoto({
             : shown
               ? 'border border-pn-line bg-pn-canvas'
               : error
-                ? 'border border-dashed border-[#FECACA] bg-pn-negative-soft text-pn-negative'
+                ? 'border border-dashed border-pn-negative bg-pn-negative-soft text-pn-negative'
                 : 'border border-pn-line bg-pn-canvas text-pn-muted hover:text-pn-ink'
         } ${over ? 'ring-2 ring-pn-accent' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent`}
       >
@@ -129,14 +129,14 @@ export function RowPhoto({
           </span>
         )}
         {over && (
-          <span className="absolute inset-0 flex items-center justify-center bg-pn-accent-soft/90 text-[12px] font-medium text-pn-ink">
+          <span className="absolute inset-0 flex items-center justify-center bg-pn-accent-soft/90 text-[13px] font-medium text-pn-ink">
             {copy.photo.dropHere}
           </span>
         )}
       </button>
       {uploading && <span className="sr-only" role="status">{copy.photo.uploading}</span>}
       {error && (
-        <p role="alert" className="absolute left-0 top-full z-10 mt-1 w-[180px] rounded-[10px] bg-white px-2 py-1 text-[12px] leading-snug text-pn-negative ring-1 ring-[#FECACA]">
+        <p role="alert" className="absolute left-0 top-full z-10 mt-1 w-[180px] rounded-[10px] bg-white px-2 py-1 text-[13px] leading-snug text-pn-negative ring-1 ring-pn-line">
           {error}{' '}
           <button type="button" onClick={() => fileRef.current?.click()} className="font-medium underline underline-offset-2">
             {copy.photo.retry}

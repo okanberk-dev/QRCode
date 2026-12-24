@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { AlertTriangle, ChevronRight, Info, Lightbulb, Link2, MoreHorizontal, Printer, RefreshCw } from 'lucide-react';
-import { PulseMenu } from '@/components/ui/PulseMenu';
+import { ChevronDown, Link2, MoreHorizontal, Printer } from 'lucide-react';
+import { PulseMenu, PulseMenuItem } from '@/components/ui/PulseMenu';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import {
   QR_PERFORMANCE_DAYS,
@@ -11,8 +11,8 @@ import {
   formatQrRating,
   qrInsightText,
   qrPointLabel,
+  qrTotalsText,
   sumQrTotals,
-  type QrInsight,
   type QrListItem,
   type QrPerformanceDays,
   type QrPointRow,
@@ -32,12 +32,14 @@ export interface QrPointItem extends QrListItem {
 
 /** Rows shown before "Tümünü göster". */
 const VISIBLE_ROWS = 12;
+/** Remarks under the list. */
+const MAX_HINTS = 2;
 
 /**
  * The QR page's one list (CLAUDE.md §66): every code with its picture, how
- * often it was scanned, how many ratings it brought, and printing — instead
- * of a report table on top of a separate card grid that named the same codes
- * a second time. The whole row opens the code's details.
+ * often it was scanned, how many ratings it brought, and printing. The title is
+ * the period, the line under it the total, then the codes, most scanned first.
+ * The whole row opens the code's details.
  */
 export function QrPointsCard<T extends QrPointItem>({
   items,
@@ -70,82 +72,58 @@ export function QrPointsCard<T extends QrPointItem>({
   const totals = sumQrTotals(reportList.map((r) => r.totals));
   const { rows, rest } = attachQrStats(items, reports);
   const visible = expanded ? rows : rows.slice(0, VISIBLE_ROWS);
-  // The tips name codes, so they need one business and its whole report.
-  const insights = !businessName && reportList.length === 1 ? reportList[0].insights : [];
+  // The remarks name codes, so they need one business and its whole report.
+  // "Most scanned" is left out: that code stands first in the list.
+  const insights =
+    !businessName && reportList.length === 1
+      ? reportList[0].insights.filter((insight) => insight.kind !== 'top').slice(0, MAX_HINTS)
+      : [];
   const quiet = !loading && status === 'ok' && totals.scans === 0 && totals.ratings === 0;
-  const fmt = (n: number) => n.toLocaleString(tr ? 'tr-TR' : 'en-US');
-
-  const summary: Array<{ label: string; value: string }> = [
-    { label: tr ? 'Okutma' : 'Scans', value: fmt(totals.scans) },
-    { label: tr ? 'Puan' : 'Ratings', value: fmt(totals.ratings) },
-    { label: tr ? 'Puan verme oranı' : 'Rating rate', value: formatQrPercent(totals.conversion, locale) },
-    { label: tr ? 'Ortalama puan' : 'Average rating', value: formatQrRating(totals.avgRating, locale) },
-  ];
+  const periodName = (d: QrPerformanceDays) => (tr ? `Son ${d} gün` : `Last ${d} days`);
 
   return (
     <section className="bz-card p-5 sm:p-6" aria-labelledby="qr-points-title">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="qr-points-title" className="pn-card-title min-h-[44px] pt-1 text-pn-ink">
-          {tr ? 'Hangi QR çalışıyor?' : 'Which QR is working?'}
-        </h2>
-        <div role="group" aria-label={tr ? 'Dönem' : 'Period'} className="inline-flex shrink-0 gap-0.5 rounded-full bg-pn-canvas p-1">
-          {QR_PERFORMANCE_DAYS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={d === days}
-              onClick={() => onDaysChange(d)}
-              className={`min-h-[36px] rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:min-h-[44px] ${
-                d === days ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink'
-              }`}
-            >
-              {tr ? `${d} gün` : `${d} days`}
+      <h2 id="qr-points-title" className="pn-card-title text-pn-ink">
+        <PulseMenu
+          align="start"
+          trigger={
+            <button type="button" className="pn-title-btn">
+              {periodName(days)}
+              <ChevronDown size={18} aria-hidden="true" />
             </button>
+          }
+        >
+          {QR_PERFORMANCE_DAYS.map((d) => (
+            <PulseMenuItem key={d} selected={d === days} onSelect={() => onDaysChange(d)}>
+              {periodName(d)}
+            </PulseMenuItem>
           ))}
-        </div>
-      </header>
+        </PulseMenu>
+      </h2>
 
       {status === 'error' ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px] text-pn-muted" role="alert">
-          <AlertTriangle size={17} className="shrink-0 text-pn-negative" aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            {tr ? 'Okutma ve puan sayıları yüklenemedi. QR kodlarınız aşağıda.' : 'Scan and rating numbers could not be loaded. Your QR codes are below.'}
-          </span>
-          <button type="button" onClick={reload} className="bz-btn bz-btn-sm max-sm:min-h-[44px]">
-            <RefreshCw size={14} aria-hidden="true" />
-            {tr ? 'Tekrar dene' : 'Try again'}
+        <p className="mt-1.5 text-[14px] leading-[1.5] text-pn-muted" role="alert">
+          {tr ? 'Okutma ve puan sayıları yüklenemedi. ' : 'Scan and rating numbers could not be loaded. '}
+          <button
+            type="button"
+            onClick={reload}
+            className="relative font-medium text-pn-ink underline underline-offset-4 outline-none before:absolute before:-inset-x-2 before:-inset-y-3 before:content-[''] focus-visible:ring-2 focus-visible:ring-pn-accent"
+          >
+            {tr ? 'Yeniden dene' : 'Try again'}
           </button>
-        </div>
-      ) : (
-        <dl className="mt-4 grid grid-cols-2 gap-y-5 sm:mt-2 sm:grid-cols-4">
-          {summary.map((s, i) => (
-            <div key={s.label} className={`min-w-0 ${i % 2 ? 'border-l border-pn-line pl-4' : ''} ${i > 0 ? 'sm:border-l sm:border-pn-line sm:pl-5' : ''}`}>
-              <dt className="text-[13px] text-pn-muted">{s.label}</dt>
-              <dd className="pn-num mt-2 text-[28px] leading-none text-pn-ink sm:text-[32px]">
-                {loading ? <SkBox className="h-8 w-16" /> : s.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {quiet && (
-        <p className="mt-4 text-[14px] leading-[1.55] text-pn-muted">
-          {tr
-            ? `Son ${days} günde okutma yok. QR kodunuz masada ya da kasada durduğu sürece okutmalar burada görünür.`
-            : `No scans in the last ${days} days. Once your QR is on a table or at the counter, scans show up here.`}
         </p>
-      )}
-      {insights.length > 0 && (
-        <ul className="mt-5 flex flex-col gap-2.5">
-          {insights.map((insight, i) => (
-            <InsightRow key={`${insight.kind}-${i}`} insight={insight} locale={locale} />
-          ))}
-        </ul>
+      ) : loading ? (
+        <SkBox className="mt-2 h-[17px] w-64 max-w-full" />
+      ) : (
+        <p className="mt-1.5 text-[14px] leading-[1.5] text-pn-muted" aria-live="polite">
+          {quiet
+            ? tr ? 'Bu dönemde okutma yok.' : 'No scans in this period.'
+            : qrTotalsText(totals, locale)}
+        </p>
       )}
 
       {rows.length > 0 && (
-        <div className="mt-5" role="table" aria-label={tr ? 'QR kodları' : 'QR codes'}>
+        <div className="mt-2 lg:mt-5" role="table" aria-label={tr ? 'QR kodları' : 'QR codes'}>
           <div role="rowgroup" className="hidden lg:block">
             <div role="row" className={`${GRID} border-b border-pn-line pb-2.5 text-[13px] text-pn-muted`}>
               <span role="columnheader">{tr ? 'QR kodu' : 'QR code'}</span>
@@ -176,17 +154,17 @@ export function QrPointsCard<T extends QrPointItem>({
               rest.map(({ restaurantId, stats }) => (
                 <div role="row" key={`rest:${restaurantId}:${stats.label ?? ''}`} className={`${ROW} text-pn-muted`}>
                   <span role="cell" className="flex min-w-0 items-center gap-3.5">
-                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#F1F1F1] max-sm:bg-white" aria-hidden="true">
+                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-pn-line" aria-hidden="true">
                       <Link2 size={18} />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium text-pn-ink">{qrPointLabel(stats.label, locale)}</span>
-                      <span className="block text-[13px] leading-snug text-pn-muted">
+                      <span className="block truncate text-[13px] text-pn-muted">
                         {[
                           businessName?.(restaurantId),
                           stats.label === null
-                            ? tr ? 'Yorum bağlantınızdan ya da etiketsiz bir koddan' : 'From your review link or an unlabelled code'
-                            : tr ? 'Bu kod listenizde yok, basılmış hâli çalışıyor' : 'Not in your list any more; the printed code still works',
+                            ? null
+                            : tr ? 'Listeden kaldırıldı' : 'Removed from the list',
                         ].filter(Boolean).join(', ')}
                       </span>
                       <span className="mt-0.5 block text-[13px] text-pn-muted lg:hidden">{numbersLine(stats, locale)}</span>
@@ -206,20 +184,24 @@ export function QrPointsCard<T extends QrPointItem>({
         </button>
       )}
 
-      <p className="mt-5 flex items-start gap-2 text-[13px] leading-[1.55] text-pn-muted">
-        <Info size={14} className="mt-[3px] shrink-0" aria-hidden="true" />
-        <span>
+      <div className="mt-6 max-w-[80ch] space-y-1.5 text-[13px] leading-[1.55] text-pn-muted">
+        {insights.map((insight, i) => (
+          <p key={`${insight.kind}-${i}`} className="text-[14px] text-pn-ink">
+            {qrInsightText(insight, locale)}
+          </p>
+        ))}
+        <p>
           {tr
-            ? 'Aynı telefon aynı kodu 30 dakika içinde yeniden açarsa bir kez sayılır. Etikete bölüm adı verirseniz (Teras, Bar, Paket) sonuçları bölüm bölüm görürsünüz.'
-            : 'A phone reopening the same code within 30 minutes counts once. Name labels after areas (Terrace, Bar, Takeaway) to see results per area.'}
-        </span>
-      </p>
+            ? 'Aynı telefon aynı kodu 30 dakika içinde yeniden açarsa bir kez sayılır.'
+            : 'A phone that opens the same code again within 30 minutes counts once.'}
+        </p>
+      </div>
     </section>
   );
 }
 
-const GRID = 'grid grid-cols-[minmax(0,1fr)_84px_84px_104px_92px_172px] items-center gap-x-4';
-const ROW = `relative flex min-h-[76px] items-center gap-3 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_84px_84px_104px_92px_172px] lg:gap-x-4`;
+const GRID = 'grid grid-cols-[minmax(0,1fr)_84px_84px_104px_92px_144px] items-center gap-x-4';
+const ROW = `relative flex min-h-[72px] items-center gap-2 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_84px_84px_104px_92px_144px] lg:gap-x-4`;
 
 function PointRow({
   item,
@@ -293,7 +275,7 @@ function PointRow({
       ) : (
         <Numbers stats={stats} locale={locale} />
       )}
-      <span role="cell" className="relative z-[1] flex shrink-0 items-center justify-end gap-1.5">
+      <span role="cell" className="relative z-[1] -mr-3 flex shrink-0 items-center justify-end">
         <button
           type="button"
           onClick={onPrint}
@@ -306,15 +288,14 @@ function PointRow({
         </button>
         <PulseMenu
           trigger={
-            <button type="button" className="bz-btn-icon inline-flex shrink-0 items-center justify-center max-sm:!h-11 max-sm:!w-11" aria-label={tr ? `${name}: diğer işlemler` : `${name}: more actions`}>
-              <MoreHorizontal size={17} />
+            <button type="button" className="pn-quiet-btn" aria-label={tr ? `${name}: diğer işlemler` : `${name}: more actions`}>
+              <MoreHorizontal size={18} aria-hidden="true" />
             </button>
           }
           className="min-w-[230px]"
         >
           {menu}
         </PulseMenu>
-        <ChevronRight size={17} className="hidden text-pn-muted lg:block" aria-hidden="true" />
       </span>
     </div>
   );
@@ -342,20 +323,6 @@ function Numbers({ stats, locale }: { stats: QrPointRow | null; locale: 'tr' | '
       <span role="cell" className={`${cell} ${muted}`}>{formatQrPercent(stats?.conversion ?? null, locale)}</span>
       <span role="cell" className={`${cell} font-medium ${muted}`}>{formatQrRating(stats?.avgRating ?? null, locale)}</span>
     </>
-  );
-}
-
-function InsightRow({ insight, locale }: { insight: QrInsight; locale: 'tr' | 'en' }) {
-  const warn = insight.kind !== 'top';
-  return (
-    <li className="flex items-start gap-2.5 text-[14px] leading-[1.5] text-pn-ink">
-      {warn ? (
-        <AlertTriangle size={16} className="mt-[3px] shrink-0 text-pn-warn" aria-hidden="true" />
-      ) : (
-        <Lightbulb size={16} className="mt-[3px] shrink-0 text-pn-ink" aria-hidden="true" />
-      )}
-      <span>{qrInsightText(insight, locale)}</span>
-    </li>
   );
 }
 

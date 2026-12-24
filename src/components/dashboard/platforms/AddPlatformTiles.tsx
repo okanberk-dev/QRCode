@@ -1,18 +1,14 @@
 import Link from 'next/link';
-import { Lock, Plus } from 'lucide-react';
 import type { PlatformLinkStatus } from '@/lib/platform-link-status';
 import { PlatformLogo } from './PlatformLogo';
 import { platformPageHref } from './platform-href';
 
-const TILE =
-  'flex h-full min-h-[104px] flex-col justify-between gap-3 rounded-[18px] bg-pn-canvas p-3.5 text-left';
-const CORNER =
-  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 max-sm:bg-pn-canvas';
+const CHOICE = 'inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-pn-line py-1 pl-2 pr-4 text-[14px]';
 
 /**
- * Platforms without a link yet, as small logo tiles: adding one is an
- * option, not a missing task, so there is no "eksik" row per platform.
- * Locked ones (module off) keep their place but cannot be opened.
+ * Platforms without a link yet, as plain choices: adding one is an option,
+ * not a missing task, so there is no "eksik" row per platform. Locked ones
+ * (module off) keep their place but cannot be opened.
  */
 export function AddPlatformTiles({
   statuses,
@@ -25,41 +21,28 @@ export function AddPlatformTiles({
 }) {
   const isTr = locale === 'tr';
   return (
-    <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-      {statuses.map(({ platform, state }) => {
-        const locked = state === 'locked';
-        const body = (
-          <>
-            <span className="flex items-start justify-between gap-2">
-              <PlatformLogo platform={platform} size={36} className={locked ? 'opacity-50 grayscale' : ''} />
-              <span
-                aria-hidden="true"
-                className={`${CORNER} ${locked ? 'text-pn-muted' : 'group-hover:bg-pn-accent group-hover:text-white'}`}
-              >
-                {locked ? <Lock size={14} /> : <Plus size={16} />}
-              </span>
-            </span>
-            <span className={`text-balance text-[14px] font-medium leading-[1.25] ${locked ? 'text-pn-muted' : 'text-pn-ink'}`}>
+    <ul role="list" className="flex flex-wrap gap-2">
+      {statuses.map(({ platform, state }) => (
+        <li key={platform.slug}>
+          {state === 'locked' ? (
+            <span className={`${CHOICE} text-pn-muted`}>
+              <PlatformLogo platform={platform} size={28} className="opacity-50 grayscale" />
               {platform.name}
-              <span className="sr-only">{locked ? (isTr ? ', kapalı' : ', off') : isTr ? ', ekle' : ', add'}</span>
+              <span className="sr-only">{isTr ? ', kapalı' : ', off'}</span>
             </span>
-          </>
-        );
-        return (
-          <li key={platform.slug}>
-            {locked ? (
-              <div className={TILE}>{body}</div>
-            ) : (
-              <Link
-                href={platformPageHref(locale, platform.slug, restaurantId)}
-                className={`group ${TILE} transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2`}
-              >
-                {body}
-              </Link>
-            )}
-          </li>
-        );
-      })}
+          ) : (
+            <Link
+              href={platformPageHref(locale, platform.slug, restaurantId)}
+              prefetch={false}
+              className={`${CHOICE} bg-white font-medium text-pn-ink transition-colors duration-150 hover:border-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2`}
+            >
+              <PlatformLogo platform={platform} size={28} />
+              {platform.name}
+              <span className="sr-only">{isTr ? ', ekle' : ', add'}</span>
+            </Link>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }

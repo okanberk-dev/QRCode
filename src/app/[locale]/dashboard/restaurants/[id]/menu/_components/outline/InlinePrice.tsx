@@ -135,7 +135,7 @@ export function InlinePrice({
           <p
             id={msgId}
             role={error ? 'alert' : undefined}
-            className={`absolute right-0 top-full mt-1 whitespace-nowrap rounded-[10px] bg-white px-1.5 py-0.5 text-[12px] ring-1 ring-pn-line ${
+            className={`absolute right-0 top-full mt-1 whitespace-nowrap rounded-[10px] bg-white px-1.5 py-0.5 text-[13px] ring-1 ring-pn-line ${
               error ? 'text-pn-negative' : 'text-pn-muted'
             }`}
           >
@@ -148,11 +148,10 @@ export function InlinePrice({
 
   const text = (
     <span
-      className={`inline-flex items-center gap-1.5 text-[14px] font-medium tabular-nums pointer-coarse:text-[16px] ${
+      className={`inline-flex items-center gap-1.5 text-[15px] tabular-nums ${
         zero ? 'text-pn-warn' : 'text-pn-ink'
       }`}
     >
-      {zero && <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />}
       {shown}
       {zero && <span className="sr-only">{copy.inline.zeroPriceSr}</span>}
     </span>
@@ -167,7 +166,7 @@ export function InlinePrice({
           data-price-cell=""
           onClick={open}
           aria-label={`${copy.item.priceAria(name)}: ${shown}`}
-          className="-mx-1.5 inline-flex min-h-11 items-center rounded-full px-1.5 hover:bg-pn-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent pointer-fine:min-h-0 pointer-fine:py-1"
+          className="-mx-1.5 -mb-3 -mt-2 inline-flex min-h-11 items-center rounded-full px-1.5 hover:bg-pn-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent pointer-fine:my-0 pointer-fine:min-h-0 pointer-fine:py-1"
         >
           {text}
         </button>
@@ -175,7 +174,7 @@ export function InlinePrice({
         text
       )}
       {errorMessage && (
-        <p role="alert" className="mt-0.5 max-w-[220px] text-[12px] leading-snug text-pn-negative">
+        <p role="alert" className="mt-0.5 max-w-[220px] text-[13px] leading-snug text-pn-negative">
           {errorMessage}
         </p>
       )}

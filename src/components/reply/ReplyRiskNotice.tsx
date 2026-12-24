@@ -64,7 +64,7 @@ export function ReplyRiskNotice({
     return (
       <div
         role="alert"
-        className={`rounded-[16px] px-4 py-3 text-[13px] leading-[1.5] ${
+        className={`rounded-[16px] px-4 py-3 text-[14px] leading-[1.5] ${
           tone === 'dark'
             ? 'border border-[#F87171]/40 bg-[#7F1D1D]/40 text-[#FECACA]'
             : 'bg-pn-negative-soft text-pn-negative'
@@ -91,7 +91,7 @@ export function ReplyRiskNotice({
     return (
       <p
         role="status"
-        className={`flex items-start gap-1.5 rounded-[16px] px-3.5 py-2.5 text-[12px] leading-[1.5] ${
+        className={`flex items-start gap-1.5 rounded-[16px] px-3.5 py-2.5 text-[14px] leading-[1.5] ${
           tone === 'dark'
             ? 'border border-[#FDE68A]/40 bg-[#78350F]/30 text-[#FDE68A]'
             : 'bg-pn-warn-soft text-pn-warn'

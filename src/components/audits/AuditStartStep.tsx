@@ -2,76 +2,24 @@
 
 // Denetim sihirbazının ilk adımı: tek dokunuşluk seçim, doldurulacak alan yok.
 //
-//   • Hazır şablonlar — işletmenin sektörü önce; her kartta şablonun ilk üç
-//     maddesi durur, seçim içeriğe bakarak yapılır. Kart `?from=` bağlantısıdır:
+//   • Hazır şablonlar — işletmenin sektörü önce. Satır `?from=` bağlantısıdır:
 //     sihirbaz şablonun maddeleriyle ikinci adımda açılır.
 //   • Boş başlangıç — kontrol listesi ya da test. Tür kaydedilmez, yalnız ilk
 //     maddenin cevap türünü belirler (denetimin türü maddelerden türetilir).
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, ListChecks, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import type { AuditKind } from '@/lib/audits/kind';
 import type { BuilderStarterTemplate } from './builder-state';
 import { itemsCount, kindLabel } from './audit-ui';
 
-/** Telefonda en çok bu kadar kart; gerisi "Tüm şablonlar"da. */
-const PHONE_CARDS = 3;
-
-const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2';
-
-function TemplateCard({
-  template,
-  href,
-  locale,
-  pending,
-  onOpen,
-}: {
-  template: BuilderStarterTemplate;
-  href: string;
-  locale: Locale;
-  pending: boolean;
-  onOpen: () => void;
-}) {
-  const isTr = locale === 'tr';
-  return (
-    <Link
-      href={href}
-      onClick={(e) => {
-        // Yeni sekmede açılıyorsa bu sayfadaki kart beklemeye geçmez.
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        onOpen();
-      }}
-      aria-busy={pending || undefined}
-      className={`group flex h-full w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] max-sm:bg-pn-canvas sm:p-5 ${FOCUS}`}
-    >
-      <span className="text-[16px] font-medium leading-[1.3] text-pn-ink">{template.title}</span>
-      {template.items.length > 0 && (
-        <span className="flex flex-col gap-1.5">
-          {template.items.map((item, i) => (
-            <span key={i} className="block truncate text-[13px] leading-[1.45] text-pn-muted">
-              {item}
-            </span>
-          ))}
-        </span>
-      )}
-      <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="min-w-0 text-[13px] text-pn-muted">
-          {kindLabel(template.kind, locale)}, {itemsCount(template.itemCount, locale, template.kind)}
-        </span>
-        <span
-          aria-hidden="true"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-pn-canvas px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-white"
-        >
-          {pending && <Loader2 size={13} className="animate-spin" />}
-          {isTr ? 'Kullan' : 'Use'}
-        </span>
-      </span>
-    </Link>
-  );
-}
+/** Bütün satır basılabilir; yazı kartın kenarında kalır. */
+const ROW =
+  'group -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-[16px] px-3 py-3 text-left transition-colors duration-200 hover:bg-[var(--pn-list-hover,#F6F6F6)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pn-ink';
+const TITLE = 'block text-[15px] font-medium leading-snug text-pn-ink';
+const SUB = 'mt-0.5 block text-[13px] leading-[1.5] text-pn-muted';
 
 export default function AuditStartStep({
   locale,
@@ -87,7 +35,7 @@ export default function AuditStartStep({
   headingId: string;
   headingRef: (el: HTMLHeadingElement | null) => void;
   templates: readonly BuilderStarterTemplate[];
-  /** "Restoran & Kafe için önerilenler" ya da "Hazır şablonlar". */
+  /** "Yeme & İçme için önerilenler" ya da "Hazır şablonlar". */
   templatesTitle: string;
   templateHref: (id: string) => string;
   allTemplatesHref: string;
@@ -97,86 +45,78 @@ export default function AuditStartStep({
   const [openingId, setOpeningId] = useState<string | null>(null);
   const hasTemplates = templates.length > 0;
 
-  const blanks: Array<{ kind: AuditKind; title: string; body: string; icon: React.ReactNode }> = [
+  const blanks: Array<{ kind: AuditKind; title: string; body: string }> = [
     {
       kind: 'checklist',
       title: isTr ? 'Kontrol listesi' : 'Checklist',
-      body: isTr
-        ? 'Evet/Hayır maddeleri. Açılış, kapanış, hijyen gibi günlük kontroller için.'
-        : 'Yes/No items. For daily checks like opening, closing or hygiene.',
-      icon: <ListChecks size={18} strokeWidth={1.8} />,
+      body: isTr ? 'Evet/Hayır maddeleri. Açılış, kapanış, hijyen için.' : 'Yes/No items. For opening, closing or hygiene.',
     },
     {
       kind: 'quiz',
       title: 'Test',
-      body: isTr
-        ? 'Doğru cevabı olan sorular, puanı hesaplanır. Eğitim ve aday değerlendirme için.'
-        : 'Questions with a right answer, scored for you. For training and candidates.',
-      icon: <Check size={18} strokeWidth={1.8} />,
+      body: isTr ? 'Doğru cevabı olan sorular. Eğitim ve aday değerlendirme için.' : 'Questions with a right answer. For training and candidates.',
     },
   ];
 
-  const blankTitle = isTr ? 'Boş başlayın' : 'Start from blank';
-  const allTemplates = isTr ? 'Tüm şablonlar' : 'All templates';
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {hasTemplates && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <h2 id={headingId} ref={headingRef} tabIndex={-1} className="pn-card-title outline-none">
+        <div className="bz-card p-5 sm:p-6">
+          <header className="pn-card-head">
+            <h2 id={headingId} ref={headingRef} tabIndex={-1} className="pn-card-title outline-none [text-wrap:balance]">
               {templatesTitle}
             </h2>
-            <Link href={allTemplatesHref} className="bz-btn bz-btn-sm min-h-9 max-sm:hidden">
-              {allTemplates}
+            <Link
+              href={allTemplatesHref}
+              className="-my-2 -mr-1.5 inline-flex min-h-11 px-1.5 shrink-0 items-center text-[14px] text-pn-ink underline underline-offset-4"
+            >
+              {isTr ? 'Tümü' : 'All'}
+              <span className="sr-only">{isTr ? ' (hazır şablonlar)' : ' (ready-made templates)'}</span>
             </Link>
-          </div>
-          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {templates.map((tpl, i) => (
-              <li key={tpl.id} className={i >= PHONE_CARDS ? 'max-sm:hidden' : undefined}>
-                <TemplateCard
-                  template={tpl}
+          </header>
+          <ul className="pn-list -my-1">
+            {templates.map((tpl) => (
+              <li key={tpl.id}>
+                <Link
                   href={templateHref(tpl.id)}
-                  locale={locale}
-                  pending={openingId === tpl.id}
-                  onOpen={() => setOpeningId(tpl.id)}
-                />
+                  onClick={(e) => {
+                    // Yeni sekmede açılıyorsa bu sayfadaki satır beklemeye geçmez.
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    setOpeningId(tpl.id);
+                  }}
+                  aria-busy={openingId === tpl.id || undefined}
+                  className={ROW}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={TITLE}>{tpl.title}</span>
+                    <span className={SUB}>
+                      {kindLabel(tpl.kind, locale)}, {itemsCount(tpl.itemCount, locale, tpl.kind)}
+                    </span>
+                  </span>
+                  {openingId === tpl.id && <Loader2 size={16} className="shrink-0 animate-spin text-pn-muted" aria-hidden="true" />}
+                </Link>
               </li>
             ))}
           </ul>
-          <Link href={allTemplatesHref} className="bz-btn min-h-11 w-full justify-center sm:hidden">
-            {allTemplates}
-          </Link>
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="bz-card p-5 sm:p-6">
         <h2
           id={hasTemplates ? undefined : headingId}
           ref={hasTemplates ? undefined : headingRef}
           tabIndex={hasTemplates ? undefined : -1}
-          className="pn-card-title outline-none"
+          className="pn-card-title mb-2 outline-none"
         >
-          {blankTitle}
+          {isTr ? 'Boş başlayın' : 'Start from blank'}
         </h2>
-        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <ul className="pn-list -mb-1">
           {blanks.map((b) => (
             <li key={b.kind}>
-              <button
-                type="button"
-                id={`audit-builder-blank-${b.kind}`}
-                onClick={() => onBlank(b.kind)}
-                className={`group flex h-full w-full items-start gap-3 rounded-[24px] border border-dashed border-pn-line-strong p-4 text-left transition-[background-color,border-color,transform] duration-200 hover:border-pn-accent hover:bg-pn-accent-soft active:scale-[0.98] sm:p-5 ${FOCUS}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
-                >
-                  {b.icon}
-                </span>
+              <button type="button" id={`audit-builder-blank-${b.kind}`} onClick={() => onBlank(b.kind)} className={ROW}>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-medium leading-tight text-pn-ink">{b.title}</span>
-                  <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">{b.body}</span>
+                  <span className={TITLE}>{b.title}</span>
+                  <span className={SUB}>{b.body}</span>
                 </span>
               </button>
             </li>

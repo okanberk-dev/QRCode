@@ -381,6 +381,11 @@ export function parseLookupQuery(raw: unknown): LookupQuery {
   return v.length >= 2 ? { kind: 'text', text: v.slice(0, 60) } : { kind: 'empty' };
 }
 
+/** "Zeynep" and "Mehmet" read like card codes: no card with that code → look for the name (or the end of a phone number). */
+export function nameQueryFor(query: LookupQuery, raw: string): LookupQuery | null {
+  return query.kind === 'code' ? { kind: 'text', text: raw.trim().slice(0, 60) } : null;
+}
+
 // ─── links ────────────────────────────────────────────────────────────────
 
 export function loyaltyJoinPath(slug: string): string {
@@ -432,7 +437,7 @@ export function earnRuleLine(
 }
 
 /** Reads inside a sentence: "Ücretsiz kahve" → "ücretsiz kahve". Other names stay as the owner wrote them ("Türk kahvesi"). */
-function rewardInSentence(title: string): string {
+export function rewardInSentence(title: string): string {
   return title.replace(/^(Ücretsiz|Bedava|Bir|Free|One|A)(?=\s)/, (word) => word.toLocaleLowerCase('tr'));
 }
 

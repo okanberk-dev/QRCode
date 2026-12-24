@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, ArrowUpRight, Loader2, MapPin, RefreshCw, Star, Users } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { resolveRestaurantPlaceId } from '@/lib/google-places';
 import type { CompetitorComparison, CompetitorsResponse } from '@/lib/google-competitors';
 import { formatCount, formatRating, type PlacesPickerRestaurant, type UiLocale } from './places-client';
@@ -114,7 +114,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
   const state = body?.state ?? null;
 
   const problem = (() => {
-    if (failed) return tr ? 'Karşılaştırma yapılamadı. Tekrar deneyin.' : 'The comparison could not be made. Please try again.';
+    if (failed) return tr ? 'Karşılaştırma yapılamadı. Yeniden deneyin.' : 'The comparison could not be made. Try again.';
     if (!state || state === 'ok' || state === 'none') return null;
     if (state === 'unavailable') return tr ? 'Google karşılaştırması şu an kullanılamıyor.' : 'The Google comparison is not available right now.';
     if (state === 'not_linked') return tr ? 'Önce yukarıdan Google’daki işletmenizi seçin.' : 'First pick your business on Google above.';
@@ -125,101 +125,91 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
     }
     const reason = body?.error?.reason;
     if (reason === 'limit_restaurant' || reason === 'limit_global') {
-      return tr ? 'Bugünkü Google sorgu hakkı doldu. Yarın tekrar deneyin.' : 'Today’s Google lookups are used up. Try again tomorrow.';
+      return tr ? 'Bugünkü Google sorgu hakkı doldu. Yarın yeniden deneyin.' : 'Today’s Google lookups are used up. Try again tomorrow.';
     }
     const wait = body?.error?.retryAfterSeconds;
     if (wait) {
       const minutes = Math.max(1, Math.ceil(wait / 60));
-      return tr ? `Birkaç kez denendi. ${minutes} dakika sonra tekrar deneyin.` : `Tried several times. Try again in ${minutes} min.`;
+      return tr ? `Birkaç kez denendi. ${minutes} dakika sonra yeniden deneyin.` : `Tried several times. Try again in ${minutes} min.`;
     }
-    return tr ? 'Google şu an yanıt vermedi. Biraz sonra tekrar deneyin.' : 'Google did not answer. Try again shortly.';
+    return tr ? 'Google şu an yanıt vermedi. Biraz sonra yeniden deneyin.' : 'Google did not answer. Try again shortly.';
   })();
 
+  const rowCls = 'flex items-center gap-3 py-3';
   return (
-    <section className="bz-card p-5 sm:p-6" aria-labelledby="google-competitors-title">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <section className="bz-card p-5 sm:p-6" aria-labelledby="google-competitors-title" aria-busy={loading || undefined}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div className="min-w-0">
           <h2 id="google-competitors-title" className="pn-card-title text-pn-ink">
             {tr ? 'Yakındaki işletmeler' : 'Nearby businesses'}
           </h2>
-          <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted">
-            {tr
-              ? '1,5 km içindeki aynı türden popüler işletmelerin Google puanı ve yorum sayısı. Bilgi canlı alınır, kaydedilmez.'
-              : 'Google rating and review count of popular businesses of the same kind within 1.5 km. Fetched live, never stored.'}
-          </p>
+          {!comparison && (
+            <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">
+              {tr
+                ? '1,5 km içindeki aynı türden popüler işletmelerin Google puanını kendinizinkiyle karşılaştırın.'
+                : 'Compare your Google rating with popular businesses of the same kind within 1.5 km.'}
+            </p>
+          )}
         </div>
         <button
           type="button"
           onClick={() => void run()}
           disabled={loading}
-          className="bz-btn inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 self-start sm:min-h-[36px] disabled:opacity-60"
+          aria-busy={loading || undefined}
+          className="bz-btn shrink-0 self-start"
         >
-          {loading ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : comparison ? (
-            <RefreshCw size={14} aria-hidden="true" />
-          ) : (
-            <Users size={14} aria-hidden="true" />
-          )}
           {comparison ? (tr ? 'Yenile' : 'Refresh') : tr ? 'Karşılaştır' : 'Compare'}
         </button>
       </div>
 
       {problem && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted" role="status">
-          <AlertTriangle size={15} className="mt-[2px] shrink-0 text-pn-warn" aria-hidden="true" />
-          <span>{problem}</span>
-        </div>
+        <p className="mt-3 text-[14px] leading-[1.55] text-pn-ink" role="status">
+          {problem}
+        </p>
       )}
 
       {comparison && (
         <>
-          {state === 'none' ? (
-            <p className="mt-4 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] text-pn-muted">
-              {tr ? '1,5 km içinde aynı türden işletme bulunamadı.' : 'No business of the same kind within 1.5 km.'}
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-1.5">
-              {summaryLines(comparison, locale).map((line) => (
-                <li key={line} className="text-[13.5px] leading-[1.55] text-pn-ink">
-                  {line}
-                </li>
-              ))}
-            </ul>
-          )}
+          <p className="mt-2 max-w-[75ch] text-[14px] leading-[1.6] text-pn-ink">
+            {state === 'none'
+              ? tr
+                ? '1,5 km içinde aynı türden işletme bulunamadı.'
+                : 'No business of the same kind within 1.5 km.'
+              : summaryLines(comparison, locale).join(' ')}
+          </p>
 
-          <ul className="mt-4 flex flex-col gap-2">
-            <li className="pn-row bg-pn-accent-soft">
-              <span className="pn-row-icon" aria-hidden="true">
-                <MapPin size={17} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14.5px] font-medium text-pn-ink">
+          <ul className="pn-list mt-2">
+            <li className={rowCls}>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium text-pn-ink">
                   {comparison.self.name || (tr ? 'İşletmeniz' : 'Your business')}
-                </p>
-                <p className="text-[12.5px] text-pn-muted">{tr ? 'Sizin işletmeniz' : 'Your business'}</p>
-              </div>
+                </span>
+                <span className="block text-[13px] text-pn-muted">{tr ? 'Sizin işletmeniz' : 'Your business'}</span>
+              </span>
               <RatingCell rating={comparison.self.rating} count={comparison.self.reviewCount} locale={locale} />
+              <span aria-hidden="true" className="-mr-3 w-11 shrink-0" />
             </li>
             {comparison.places.map((p) => {
               const meta = [p.category, distanceLabel(p.distanceM, locale)].filter(Boolean).join(', ');
               return (
-                <li key={p.id} className="pn-row">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14.5px] font-medium text-pn-ink">{p.name}</p>
-                    {meta && <p className="truncate text-[12.5px] text-pn-muted">{meta}</p>}
-                  </div>
+                <li key={p.id} className={rowCls}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] text-pn-ink">{p.name}</span>
+                    {meta && <span className="block truncate text-[13px] text-pn-muted">{meta}</span>}
+                  </span>
                   <RatingCell rating={p.rating} count={p.reviewCount} locale={locale} />
-                  {p.mapsUrl && (
+                  {p.mapsUrl ? (
                     <a
                       href={p.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={tr ? `${p.name} — Google Haritalar’da aç` : `${p.name} — open in Google Maps`}
-                      className="pn-arrow-btn shrink-0"
+                      aria-label={tr ? `${p.name}: Google Haritalar’da aç` : `${p.name}: open in Google Maps`}
+                      className="pn-arrow-btn -mr-3"
                     >
-                      <ArrowUpRight size={16} aria-hidden="true" />
+                      <ArrowUpRight size={18} aria-hidden="true" />
                     </a>
+                  ) : (
+                    <span aria-hidden="true" className="-mr-3 w-11 shrink-0" />
                   )}
                 </li>
               );
@@ -228,10 +218,8 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
         </>
       )}
 
-      <p className="mt-4 text-[12px] text-pn-muted">
-        {tr ? 'Kaynak: ' : 'Source: '}
-        <span className="font-medium text-pn-muted">Google Maps</span>
-        {tr ? '. Popülerliğe göre ilk 5 işletme gösterilir.' : '. The 5 most popular businesses are shown.'}
+      <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">
+        {tr ? 'Kaynak: Google Maps. En popüler 5 işletme, canlı okunur, kaydedilmez.' : 'Source: Google Maps. The 5 most popular ones, read live, never stored.'}
       </p>
     </section>
   );
@@ -240,15 +228,14 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
 function RatingCell({ rating, count, locale }: { rating: number | null; count: number | null; locale: UiLocale }) {
   const tr = locale === 'tr';
   return (
-    <div className="shrink-0 text-right">
-      <p className="inline-flex items-center gap-1 text-[15px] font-medium tabular-nums text-pn-ink">
-        <Star size={13} className="fill-current text-pn-ink" aria-hidden="true" />
-        {rating === null ? '—' : formatRating(rating, locale)}
-      </p>
-      <p className="text-[11.5px] tabular-nums text-pn-muted">
+    <span className="shrink-0 text-right">
+      <span className="block text-[17px] font-medium tabular-nums leading-[1.3] text-pn-ink">
+        {rating === null ? '–' : formatRating(rating, locale)}
+      </span>
+      <span className="block text-[13px] tabular-nums text-pn-muted">
         {count === null ? (tr ? 'yorum yok' : 'no reviews') : tr ? `${formatCount(count, locale)} yorum` : `${formatCount(count, locale)} reviews`}
-      </p>
-    </div>
+      </span>
+    </span>
   );
 }
 

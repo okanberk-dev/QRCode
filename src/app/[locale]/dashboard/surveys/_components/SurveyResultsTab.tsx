@@ -1,38 +1,27 @@
 'use client';
 
-// "Sonuçlar" tab of the survey detail page: a summary an owner can read in five
-// seconds (responses, average rating, recommend score, contact details), then
-// one card per question. Every number comes from GET /api/surveys/[id]/analytics
+// "Sonuçlar" tab of the survey detail page: one card with the numbers, then one
+// card per question. Every number comes from GET /api/surveys/[id]/analytics
 // (lib/survey-analytics.ts) — this file only draws; it never recomputes a score.
 //
-// Never shows a fake "0" while loading: the cards are skeletons until the
-// numbers arrive. "No responses at all" and "none in this range" are told apart
-// (the default range is 30 days, so an old survey would otherwise read as empty).
-// One toolbar row: range · CSV download (the only CSV link on the tab). A survey
-// that never had a response has nothing to filter or download, so the toolbar
-// is hidden and the empty state offers the link instead.
+// Never shows a fake "0" while loading. "No responses at all" and "none in this
+// period" are told apart (the period starts at 30 days, so an old survey would
+// otherwise read as empty). A survey without any response shows no period: there
+// is nothing to filter. The table download sits in the page's header menu and
+// follows the period chosen here (`range` lives in SurveyDetailClient).
 
-import { useCallback, useEffect, useState } from 'react';
-import { ClipboardList, Download, MessageSquare, Star, ThumbsUp, UserRound } from 'lucide-react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '@/lib/translations';
-import {
-  Badge,
-  EmptyState,
-  ErrorState,
-  Eyebrow,
-  Skeleton,
-  StarRow,
-  StatCard,
-  StatCardSkeleton,
-} from '@/components/ui';
+import { EmptyState, ErrorState, InfoTip, Segmented } from '@/components/ui';
 import { formatStampInTimeZone } from '@/lib/timezone';
 import type { QuestionStats, SurveySummary } from '@/lib/survey-analytics';
-import { copyText, type DetailQuestionType, type DetailSurvey } from './survey-owner-ui';
+import { CopySurveyLink } from './SurveyShareTab';
+import type { DetailQuestionType, DetailSurvey } from './survey-owner-ui';
 
-type Range = '7d' | '30d' | '90d' | 'all';
+export type ResultsRange = '7d' | '30d' | '90d' | 'all';
 
 interface AnalyticsResp {
-  range: Range;
+  range: ResultsRange;
   summary: SurveySummary;
   perQuestion: QuestionStats[];
 }
@@ -46,38 +35,36 @@ interface Props {
   locale: Locale;
   survey: DetailSurvey;
   publicUrl: string;
+  range: ResultsRange;
+  onRange: (range: ResultsRange) => void;
 }
 
-const RANGES: Range[] = ['7d', '30d', '90d', 'all'];
+const RANGES: ResultsRange[] = ['7d', '30d', '90d', 'all'];
 /** Latest free-text answers shown before "show all". */
 const TEXT_PREVIEW = 5;
 
-// Pulse status hexes (CLAUDE.md §23.1) for the recommend-score segments.
-const NPS_COLORS = { detractor: '#DC2626', passive: '#D97706', promoter: '#16A34A' } as const;
-const BAR_COLOR = '#111110';
-
-function typeLabel(type: DetailQuestionType, isTr: boolean): string {
-  switch (type) {
-    case 'rating':
-      return isTr ? 'Yıldız puanı' : 'Star rating';
-    case 'nps':
-      return isTr ? 'Tavsiye skoru (0–10)' : 'Recommend score (0–10)';
-    case 'multiple_choice':
-      return isTr ? 'Seçenekli' : 'Multiple choice';
-    case 'short_text':
-      return isTr ? 'Kısa yazı' : 'Short text';
-    default:
-      return isTr ? 'Uzun yazı' : 'Long text';
-  }
+export function ResultsPeriod({ locale, range, onRange, className }: { locale: Locale; range: ResultsRange; onRange: (range: ResultsRange) => void; className?: string }) {
+  const isTr = locale === 'tr';
+  return (
+    <Segmented
+      fill
+      ariaLabel={isTr ? 'Dönem' : 'Period'}
+      value={range}
+      onChange={onRange}
+      className={className}
+      items={RANGES.map((id) => ({
+        id,
+        label: id === 'all' ? (isTr ? 'Tümü' : 'All') : isTr ? `${Number.parseInt(id, 10)} gün` : `${Number.parseInt(id, 10)} days`,
+      }))}
+    />
+  );
 }
 
-export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
+export default function SurveyResultsTab({ locale, survey, publicUrl, range, onRange }: Props) {
   const isTr = locale === 'tr';
-  const [range, setRange] = useState<Range>('30d');
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [tick, setTick] = useState(0);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,226 +94,85 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
     [isTr],
   );
 
-  async function copyLink() {
-    if (await copyText(publicUrl)) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }
+  const percent = (n: number) => (isTr ? `%${n}` : `${n}%`);
+  const answersText = (n: number) => (isTr ? `${n} yanıt` : `${n} ${n === 1 ? 'answer' : 'answers'}`);
+  const neverAnswered = survey._count.responses === 0 && !(state.status === 'ready' && state.data.summary.responsesAllTime > 0);
+
+  if (neverAnswered && state.status !== 'error') {
+    return (
+      <section className="bz-card p-5 sm:p-6">
+        <EmptyState
+          title={isTr ? 'Henüz yanıt yok' : 'No responses yet'}
+          body={
+            survey.isPublished
+              ? isTr
+                ? 'Linki paylaşınca sonuçlar burada görünür.'
+                : 'Results appear here once you share the link.'
+              : isTr
+                ? 'Anketi yayınlayınca sonuçlar burada görünür.'
+                : 'Results appear here once the survey is published.'
+          }
+          action={survey.isPublished ? <CopySurveyLink url={publicUrl} locale={locale} primary /> : undefined}
+        />
+      </section>
+    );
   }
 
-  const rangeLabel = (r: Range) =>
-    r === 'all' ? (isTr ? 'Tümü' : 'All') : `${Number.parseInt(r, 10)} ${isTr ? 'gün' : 'days'}`;
-
-  const csvLabel = isTr ? 'Tabloyu indir' : 'Download table';
-  const neverAnswered =
-    survey._count.responses === 0 &&
-    !(state.status === 'ready' && state.data.summary.responsesAllTime > 0);
-
   return (
-    <div className="space-y-5">
-      {!neverAnswered && (
-        <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label={isTr ? 'Zaman aralığı' : 'Time range'} className="flex gap-2 sm:gap-1.5">
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={range === r}
-                onClick={() => setRange(r)}
-                className={[
-                  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1 sm:min-h-8 sm:min-w-0',
-                  range === r
-                    ? 'border-pn-accent bg-pn-accent text-white'
-                    : 'border-pn-line bg-white text-pn-muted hover:border-[#A3A3A3] hover:text-pn-ink',
-                ].join(' ')}
-              >
-                {rangeLabel(r)}
-              </button>
-            ))}
-          </div>
-          <a
-            href={`/api/surveys/${survey.id}/export?range=${range}`}
-            aria-label={csvLabel}
-            className="bz-btn-ghost ml-auto min-h-11 shrink-0 gap-2 sm:min-h-9"
-          >
-            <Download size={14} aria-hidden="true" />
-            <span className="sm:hidden">{isTr ? 'İndir' : 'Download'}</span>
-            <span className="hidden sm:inline">{csvLabel}</span>
-          </a>
-        </div>
-      )}
-
+    <div className="space-y-3">
       {state.status === 'loading' && <ResultsSkeleton />}
 
       {state.status === 'error' && (
         <ErrorState
           title={isTr ? 'Sonuçlar yüklenemedi' : "Couldn't load the results"}
-          body={
-            isTr
-              ? 'Bağlantınızı kontrol edip tekrar deneyin.'
-              : 'Check your connection and try again.'
-          }
-          retryLabel={isTr ? 'Tekrar dene' : 'Try again'}
+          body={isTr ? 'Bağlantınızı kontrol edip yeniden deneyin.' : 'Check your connection and try again.'}
+          retryLabel={isTr ? 'Yeniden dene' : 'Try again'}
           onRetry={() => setTick((n) => n + 1)}
         />
       )}
 
-      {state.status === 'ready' && (() => {
-        const { summary, perQuestion } = state.data;
+      {state.status === 'ready' && state.data.summary.responses === 0 && (
+        <section className="bz-card p-5 sm:p-6">
+          <EmptyState
+            title={isTr ? 'Bu dönemde yanıt yok' : 'No responses in this period'}
+            body={
+              state.data.summary.lastResponseAt
+                ? isTr
+                  ? `Son yanıt ${formatStampInTimeZone(state.data.summary.lastResponseAt, locale)}.`
+                  : `The last one came ${formatStampInTimeZone(state.data.summary.lastResponseAt, locale)}.`
+                : undefined
+            }
+            action={
+              <button type="button" onClick={() => onRange('all')} className="bz-btn-primary">
+                {isTr ? 'Bütün yanıtları göster' : 'Show all responses'}
+              </button>
+            }
+          />
+        </section>
+      )}
 
-        if (summary.responsesAllTime === 0) {
-          return (
-            <EmptyState
-              icon={<ClipboardList size={20} />}
-              title={isTr ? 'Henüz yanıt yok' : 'No responses yet'}
-              body={
-                isTr
-                  ? 'Linki paylaşınca sonuçlar burada görünür.'
-                  : 'Results appear here once you share the link.'
-              }
-              action={
-                <button
-                  type="button"
-                  onClick={() => void copyLink()}
-                  className="bz-btn-primary min-h-11 sm:min-h-9"
-                >
-                  {copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Linki kopyala' : 'Copy link'}
-                </button>
-              }
-            />
-          );
-        }
-
-        if (summary.responses === 0) {
-          const last = summary.lastResponseAt
-            ? formatStampInTimeZone(summary.lastResponseAt, locale)
-            : '';
-          return (
-            <EmptyState
-              icon={<ClipboardList size={20} />}
-              title={isTr ? 'Bu aralıkta yanıt yok' : 'No responses in this range'}
-              body={
-                isTr
-                  ? `Tüm zamanlarda ${summary.responsesAllTime} yanıt var${last ? `; son yanıt ${last}` : ''}.`
-                  : `There ${summary.responsesAllTime === 1 ? 'is 1 response' : `are ${summary.responsesAllTime} responses`} overall${last ? `; the latest was ${last}` : ''}.`
-              }
-              action={
-                <button
-                  type="button"
-                  onClick={() => setRange('all')}
-                  className="bz-btn-primary min-h-11 sm:min-h-9"
-                >
-                  {isTr ? 'Tümünü göster' : 'Show all time'}
-                </button>
-              }
-            />
-          );
-        }
-
-        const cardCount =
-          1 + (summary.rating ? 1 : 0) + (summary.nps ? 1 : 0) + (summary.withContact !== null ? 1 : 0);
-        const gridCols =
-          cardCount >= 4 ? 'lg:grid-cols-4' : cardCount === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
-
-        return (
-          <>
-            <div className={`grid grid-cols-2 gap-3.5 ${gridCols}`}>
-              <StatCard
-                label={isTr ? 'Yanıt' : 'Responses'}
-                value={String(summary.responses)}
-                icon={<MessageSquare size={14} />}
-                delta={
-                  summary.lastResponseAt
-                    ? `${isTr ? 'Son yanıt' : 'Last response'}: ${formatStampInTimeZone(summary.lastResponseAt, locale)}`
-                    : undefined
-                }
-                deltaKind="neutral"
-              />
-              {summary.rating && (
-                <StatCard
-                  label={isTr ? 'Ortalama puan' : 'Average rating'}
-                  value={
-                    <>
-                      {num(summary.rating.avg)}{' '}
-                      <span className="text-[13px] font-medium text-pn-muted">/ 5</span>
-                    </>
-                  }
-                  icon={<Star size={14} />}
-                  delta={
-                    <StarRow
-                      value={Math.round(summary.rating.avg)}
-                      size={14}
-                      ariaLabel={
-                        isTr
-                          ? `5 yıldız üzerinden ${num(summary.rating.avg)}`
-                          : `${num(summary.rating.avg)} out of 5 stars`
-                      }
-                    />
-                  }
-                  deltaKind="neutral"
-                  deltaSuffix={`${summary.rating.count} ${isTr ? 'yanıt' : summary.rating.count === 1 ? 'response' : 'responses'}`}
-                />
-              )}
-              {summary.nps && (
-                <StatCard
-                  label={isTr ? 'Tavsiye skoru' : 'Recommend score'}
-                  value={summary.nps.score > 0 ? `+${summary.nps.score}` : String(summary.nps.score)}
-                  icon={<ThumbsUp size={14} />}
-                  delta={
-                    isTr
-                      ? `%${summary.nps.promoterPct} tavsiye eder, %${summary.nps.detractorPct} tavsiye etmez`
-                      : `${summary.nps.promoterPct}% would recommend, ${summary.nps.detractorPct}% would not`
-                  }
-                  deltaKind="neutral"
-                />
-              )}
-              {summary.withContact !== null && (
-                <StatCard
-                  label={isTr ? 'İletişim bırakan' : 'Left contact details'}
-                  value={`${summary.withContact} / ${summary.responses}`}
-                  icon={<UserRound size={14} />}
-                  delta={
-                    isTr
-                      ? 'E-posta veya telefon, listesi CSV dosyasında'
-                      : 'Email or phone, listed in the CSV file'
-                  }
-                  deltaKind="neutral"
-                />
-              )}
-            </div>
-
-            {summary.nps && (
-              <p className="text-xs leading-relaxed text-pn-muted">
-                {isTr
-                  ? 'Tavsiye skoru: müşterilerin sizi tavsiye etme isteği. Tavsiye edenlerin oranından tavsiye etmeyenlerin oranı çıkarılarak hesaplanır; −100 ile +100 arasındadır.'
-                  : 'Recommend score: how willing customers are to recommend you. It is promoter % minus detractor % and ranges from −100 to +100.'}
-              </p>
-            )}
-
-            <ul className="space-y-4">
-              {perQuestion.map((pq) => {
-                const type = (survey.questions.find((q) => q.id === pq.id)?.type ??
-                  pq.type) as DetailQuestionType;
-                return (
-                  <li key={pq.id} className="bz-card p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-pn-muted">
-                      <Badge kind="ghost" dot={false}>{typeLabel(type, isTr)}</Badge>
-                      <span>
-                        {pq.count} {isTr ? 'yanıt' : pq.count === 1 ? 'answer' : 'answers'}
-                      </span>
-                    </div>
-                    <h3 className="bz-h-tight mt-2 text-[15px] leading-snug">{pq.text}</h3>
-                    <div className="mt-4 max-w-[760px]">
-                      {pq.count === 0 ? (
-                        <p className="text-sm text-pn-muted">
-                          {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
-                        </p>
-                      ) : type === 'rating' ? (
-                        <RatingBlock pq={pq} num={num} isTr={isTr} />
+      {state.status === 'ready' && state.data.summary.responses > 0 && (
+        <>
+          <Numbers summary={state.data.summary} locale={locale} num={num} />
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {state.data.perQuestion.map((pq) => {
+              const type = (survey.questions.find((q) => q.id === pq.id)?.type ?? pq.type) as DetailQuestionType;
+              return (
+                <li key={pq.id} className="bz-card min-w-0 p-5 sm:p-6">
+                  <h2 className="text-[17px] leading-[1.35] text-pn-ink">{pq.text}</h2>
+                  <p className="mt-0.5 text-[13px] text-pn-muted">{pq.count === 0 ? (isTr ? 'Henüz yanıt yok' : 'No answers yet') : answersText(pq.count)}</p>
+                  {pq.count > 0 && (
+                    <div className="mt-4">
+                      {type === 'rating' ? (
+                        <RatingBlock pq={pq} num={num} percent={percent} isTr={isTr} />
                       ) : type === 'nps' ? (
-                        <NpsBlock pq={pq} isTr={isTr} />
+                        <NpsBlock pq={pq} percent={percent} isTr={isTr} />
                       ) : type === 'multiple_choice' ? (
-                        <ChoiceBlock pq={pq} />
+                        <ul className="space-y-3">
+                          {(pq.ranked ?? []).map((row) => (
+                            <BarRow key={row.option} label={row.option} value={row.count} share={percent(row.pct)} pct={row.pct} stacked />
+                          ))}
+                        </ul>
                       ) : (
                         <TextBlock
                           pq={pq}
@@ -336,73 +182,146 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                         />
                       )}
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {summary.truncated && (
-              <p className="text-xs text-pn-muted">
-                {isTr
-                  ? 'Özet son 10.000 cevaba göre hesaplandı.'
-                  : 'Summary is based on the latest 10,000 answers.'}
-              </p>
-            )}
-          </>
-        );
-      })()}
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {state.data.summary.truncated && (
+            <p className="px-1 text-[13px] text-pn-muted">
+              {isTr ? 'Özet son 10.000 cevaba göre hesaplandı.' : 'The summary uses the latest 10,000 answers.'}
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }
 
-/** Same footprint as the loaded tab: four stat cards and two question cards. */
+/** The whole survey in one row of numbers. */
+function Numbers({ summary, locale, num }: { summary: SurveySummary; locale: Locale; num: (n: number, digits?: number) => string }) {
+  const isTr = locale === 'tr';
+  const items: Array<{ id: string; label: string; value: ReactNode; info?: string }> = [
+    { id: 'responses', label: isTr ? 'Yanıt' : 'Responses', value: summary.responses },
+  ];
+  if (summary.rating) {
+    items.push({
+      id: 'rating',
+      label: isTr ? 'Ortalama puan' : 'Average rating',
+      value: num(summary.rating.avg),
+      info: isTr ? 'Yıldızlı soruların ortalaması, 5 üzerinden.' : 'Average of the star questions, out of 5.',
+    });
+  }
+  if (summary.nps) {
+    items.push({
+      id: 'nps',
+      label: isTr ? 'Tavsiye skoru' : 'Recommend score',
+      value: summary.nps.score > 0 ? `+${summary.nps.score}` : String(summary.nps.score),
+      info: isTr
+        ? 'Tavsiye edenlerin oranından tavsiye etmeyenlerin oranı çıkarılır; −100 ile +100 arasındadır.'
+        : 'The share who would recommend you minus the share who would not; from −100 to +100.',
+    });
+  }
+  if (summary.withContact !== null) {
+    items.push({
+      id: 'contact',
+      label: isTr ? 'İletişim bırakan' : 'Left contact details',
+      value: summary.withContact,
+      info: isTr ? 'E-posta ya da telefon bırakanlar. Listesi indirilen tabloda.' : 'Customers who left an email or phone. The downloaded table lists them.',
+    });
+  }
+  return (
+    <section className="bz-card p-5 sm:p-6" aria-label={isTr ? 'Özet' : 'Summary'}>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 md:flex md:flex-wrap md:gap-x-16">
+        {items.map((item) => (
+          <div key={item.id} className="min-w-0">
+            <dt className="flex items-center gap-1 text-[13px] text-pn-muted">
+              {item.label}
+              {item.info && <InfoTip label={item.label} text={item.info} isTr={isTr} />}
+            </dt>
+            <dd className="pn-num mt-0.5 text-[26px] leading-[1.2] text-pn-ink">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {summary.lastResponseAt && (
+        <p className="mt-4 text-[13px] text-pn-muted">
+          {isTr ? `Son yanıt ${formatStampInTimeZone(summary.lastResponseAt, locale)}` : `Last response ${formatStampInTimeZone(summary.lastResponseAt, locale)}`}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Same footprint as the loaded tab: the numbers and two question cards. */
 function ResultsSkeleton() {
   return (
-    <div className="space-y-5" aria-busy="true">
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+    <div className="space-y-3" aria-busy="true">
+      <div className="bz-card grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:p-6 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <StatCardSkeleton key={i} />
+          <span key={i} className="block space-y-2">
+            <span className="bz-skeleton block h-3.5 w-20" />
+            <span className="bz-skeleton block h-7 w-12" />
+          </span>
         ))}
       </div>
-      {[0, 1].map((i) => (
-        <div key={i} className="bz-card space-y-3 p-5 sm:p-6">
-          <Skeleton className="h-4 w-28" />
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ))}
+      <div className="grid gap-3 lg:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="bz-card space-y-3 p-5 sm:p-6">
+            <span className="bz-skeleton block h-5 w-3/4" />
+            <span className="bz-skeleton block h-3.5 w-20" />
+            {[0, 1, 2, 3].map((n) => (
+              <span key={n} className="bz-skeleton block h-3 w-full" />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 function BarRow({
   label,
+  spoken,
   value,
+  share,
   pct,
-  color = BAR_COLOR,
-  narrow = false,
+  stacked = false,
 }: {
   label: string;
+  spoken?: string;
   value: number;
+  share: string;
   pct: number;
-  color?: string;
-  /** Short labels ("5★") get a narrow label column; option names a wide one. */
-  narrow?: boolean;
+  /** Written options need the whole width: the bar goes under them. */
+  stacked?: boolean;
 }) {
-  return (
-    <li className="flex items-center gap-3 text-[13px]">
-      <span
-        className={`shrink-0 text-pn-muted ${narrow ? 'w-8' : 'w-28 truncate sm:w-44'}`}
-        title={label}
-      >
+  const bar = (
+    <span aria-hidden="true" className={`block h-2 overflow-hidden rounded-full bg-pn-line ${stacked ? 'mt-1.5' : 'flex-1'}`}>
+      <span className="block h-full rounded-full bg-pn-accent" style={{ width: `${pct}%` }} />
+    </span>
+  );
+  const numbers = (
+    <span className="flex shrink-0 justify-end gap-3 text-right tabular-nums">
+      <span className="w-8 text-pn-muted">{value}</span>
+      <span className="w-11 text-pn-ink">{share}</span>
+    </span>
+  );
+  return stacked ? (
+    <li className="text-[14px] leading-[1.4]">
+      <span className="flex items-baseline justify-between gap-4">
+        <span className="min-w-0 text-pn-ink">{label}</span>
+        {numbers}
+      </span>
+      {bar}
+    </li>
+  ) : (
+    <li className="flex items-center gap-3 text-[14px] leading-[1.4]">
+      <span className="w-3 shrink-0 tabular-nums text-pn-ink" aria-hidden={spoken ? true : undefined}>
         {label}
       </span>
-      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-pn-canvas">
-        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
-      </div>
-      <span className="tabular-nums w-20 shrink-0 text-right text-pn-muted">
-        {value} ({pct}%)
-      </span>
+      {spoken && <span className="sr-only">{spoken}</span>}
+      {bar}
+      {numbers}
     </li>
   );
 }
@@ -410,163 +329,81 @@ function BarRow({
 function RatingBlock({
   pq,
   num,
+  percent,
   isTr,
 }: {
   pq: QuestionStats;
   num: (n: number, digits?: number) => string;
+  percent: (n: number) => string;
   isTr: boolean;
 }) {
   const distribution = pq.distribution ?? {};
   const total = [1, 2, 3, 4, 5].reduce((sum, s) => sum + (distribution[String(s)] ?? 0), 0);
-  const avg = pq.avg ?? 0;
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="bz-h-tight text-[30px] leading-none">{num(avg)}</span>
-        <StarRow
-          value={Math.round(avg)}
-          size={18}
-          ariaLabel={isTr ? `5 yıldız üzerinden ${num(avg)}` : `${num(avg)} out of 5 stars`}
-        />
-      </div>
+    <>
+      <p className="mb-3 text-pn-ink">
+        <span className="pn-num text-[26px] leading-none">{num(pq.avg ?? 0)}</span>
+        <span className="ml-1.5 text-[13px] text-pn-muted">{isTr ? '5 yıldız üzerinden' : 'out of 5 stars'}</span>
+      </p>
       <ul className="space-y-2">
         {[5, 4, 3, 2, 1].map((s) => {
           const count = distribution[String(s)] ?? 0;
-          return (
-            <BarRow
-              key={s}
-              label={`${s}★`}
-              narrow
-              value={count}
-              pct={total === 0 ? 0 : Math.round((count * 100) / total)}
-            />
-          );
+          const pct = total === 0 ? 0 : Math.round((count * 100) / total);
+          return <BarRow key={s} label={String(s)} spoken={isTr ? `${s} yıldız` : `${s} stars`} value={count} share={percent(pct)} pct={pct} />;
         })}
       </ul>
-    </div>
+    </>
   );
 }
 
-function NpsBlock({ pq, isTr }: { pq: QuestionStats; isTr: boolean }) {
+function NpsBlock({ pq, percent, isTr }: { pq: QuestionStats; percent: (n: number) => string; isTr: boolean }) {
   const nps = pq.nps;
-  if (!nps || nps.total === 0) {
-    return (
-      <p className="text-sm text-pn-muted">
-        {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
-      </p>
-    );
-  }
+  if (!nps || nps.total === 0) return null;
   const segments = [
-    {
-      key: 'detractor',
-      color: NPS_COLORS.detractor,
-      label: isTr ? 'Tavsiye etmez (0–6)' : 'Would not recommend (0–6)',
-      count: nps.detractors,
-      pct: nps.detractorPct,
-    },
-    {
-      key: 'passive',
-      color: NPS_COLORS.passive,
-      label: isTr ? 'Kararsız (7–8)' : 'Unsure (7–8)',
-      count: nps.passives,
-      pct: nps.passivePct,
-    },
-    {
-      key: 'promoter',
-      color: NPS_COLORS.promoter,
-      label: isTr ? 'Tavsiye eder (9–10)' : 'Would recommend (9–10)',
-      count: nps.promoters,
-      pct: nps.promoterPct,
-    },
+    { key: 'promoter', tone: 'bg-pn-accent', label: isTr ? 'Tavsiye eder' : 'Would recommend', range: '9–10', count: nps.promoters, pct: nps.promoterPct },
+    { key: 'passive', tone: 'bg-pn-muted/40', label: isTr ? 'Kararsız' : 'Unsure', range: '7–8', count: nps.passives, pct: nps.passivePct },
+    { key: 'detractor', tone: 'bg-pn-negative', label: isTr ? 'Tavsiye etmez' : 'Would not recommend', range: '0–6', count: nps.detractors, pct: nps.detractorPct },
   ];
-  const score = nps.score > 0 ? `+${nps.score}` : String(nps.score);
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline gap-3">
-        <span className="bz-h-tight text-[30px] leading-none">{score}</span>
-        <span className="text-xs text-pn-muted">
-          {isTr
-            ? `%${nps.promoterPct} tavsiye eder − %${nps.detractorPct} tavsiye etmez (−100 ile +100 arası)`
-            : `${nps.promoterPct}% would recommend − ${nps.detractorPct}% would not (−100 to +100)`}
-        </span>
-      </div>
-      <div
-        role="img"
-        aria-label={segments
-          .map((s) => `${s.label}: ${s.count} (${s.pct}%)`)
-          .join(', ')}
-        className="flex h-3 w-full overflow-hidden rounded-full bg-pn-canvas"
-      >
+    <>
+      <p className="mb-3 text-pn-ink">
+        <span className="pn-num text-[26px] leading-none">{nps.score > 0 ? `+${nps.score}` : nps.score}</span>
+        <span className="ml-1.5 text-[13px] text-pn-muted">{isTr ? 'tavsiye skoru' : 'recommend score'}</span>
+      </p>
+      <div aria-hidden="true" className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
         {segments
           .filter((s) => s.pct > 0)
           .map((s) => (
-            <div key={s.key} style={{ flex: `${s.pct} 1 0`, background: s.color }} />
+            <span key={s.key} className={s.tone} style={{ flex: `${s.pct} 1 0` }} />
           ))}
       </div>
-      <ul className="grid gap-2 text-[13px] sm:grid-cols-3">
+      <ul className="mt-3 space-y-2">
         {segments.map((s) => (
-          <li key={s.key} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ background: s.color }}
-            />
-            <span className="text-pn-muted">{s.label}</span>
-            <span className="tabular-nums ml-auto text-pn-ink sm:ml-1">
-              {s.count} ({s.pct}%)
+          <li key={s.key} className="flex items-center gap-2.5 text-[14px] leading-[1.4]">
+            <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${s.tone}`} />
+            <span className="min-w-0 flex-1 text-pn-ink">
+              {s.label} <span className="text-[13px] text-pn-muted">{s.range}</span>
             </span>
+            <span className="w-8 text-right tabular-nums text-pn-muted">{s.count}</span>
+            <span className="w-11 text-right tabular-nums text-pn-ink">{percent(s.pct)}</span>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
-function ChoiceBlock({ pq }: { pq: QuestionStats }) {
-  const ranked = pq.ranked ?? [];
-  return (
-    <ul className="space-y-2">
-      {ranked.map((r) => (
-        <BarRow key={r.option} label={r.option} value={r.count} pct={r.pct} />
-      ))}
-    </ul>
-  );
-}
-
-function TextBlock({
-  pq,
-  locale,
-  expanded,
-  onToggle,
-}: {
-  pq: QuestionStats;
-  locale: Locale;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
+function TextBlock({ pq, locale, expanded, onToggle }: { pq: QuestionStats; locale: Locale; expanded: boolean; onToggle: () => void }) {
   const isTr = locale === 'tr';
   const items = pq.sampleItems ?? [];
-  if (items.length === 0) {
-    return (
-      <p className="text-sm text-pn-muted">
-        {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
-      </p>
-    );
-  }
   const visible = expanded ? items : items.slice(0, TEXT_PREVIEW);
   return (
-    <div>
-      <Eyebrow className="mb-2 block">{isTr ? 'Son yanıtlar' : 'Latest answers'}</Eyebrow>
-      <ul className="space-y-2">
+    <>
+      <ul className="pn-list -mt-2">
         {visible.map((item, i) => (
-          <li
-            key={`${item.at}-${i}`}
-            className="rounded-[20px] border border-pn-line bg-pn-canvas px-3.5 py-2.5"
-          >
-            <p className="text-[13px] leading-relaxed text-pn-ink">&ldquo;{item.text}&rdquo;</p>
-            <p className="mt-1 text-[12px] text-pn-muted">
-              {formatStampInTimeZone(item.at, locale)}
-            </p>
+          <li key={`${item.at}-${i}`} className="py-3">
+            <p className="break-words text-[14px] leading-[1.5] text-pn-ink">{item.text}</p>
+            <p className="mt-0.5 text-[13px] text-pn-muted">{formatStampInTimeZone(item.at, locale)}</p>
           </li>
         ))}
       </ul>
@@ -575,17 +412,11 @@ function TextBlock({
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-pn-muted underline underline-offset-4 hover:text-pn-ink"
+          className="inline-flex min-h-[44px] items-center text-[14px] text-pn-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
         >
-          {expanded
-            ? isTr
-              ? 'Daha az göster'
-              : 'Show fewer'
-            : isTr
-              ? `Tümünü göster (${items.length})`
-              : `Show all (${items.length})`}
+          {expanded ? (isTr ? 'Daha az göster' : 'Show fewer') : isTr ? `${items.length} yanıtın hepsini göster` : `Show all ${items.length} answers`}
         </button>
       )}
-    </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MutableRefObject, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Loader2, MoreHorizontal, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Copy, MoreHorizontal, Trash2 } from 'lucide-react';
 import { AlertBanner, PulseMenu, PulseMenuDivider, PulseMenuItem } from '@/components/ui';
 import type { UndoRun } from '../data/useMenuActions';
 import { Sheet } from '../kit/Sheet';
@@ -235,25 +235,25 @@ export function ItemPanel({
           disabled={!prevId}
           onClick={() => prevId && onNavigate(prevId)}
           aria-label={copy.item.prev}
-          className="bz-btn-icon h-11 w-11 disabled:opacity-30 pointer-fine:h-8 pointer-fine:w-8"
+          className="pn-quiet-btn !w-9 disabled:opacity-30"
         >
-          <ChevronUp size={16} strokeWidth={2} />
+          <ChevronUp size={18} strokeWidth={1.9} aria-hidden="true" />
         </button>
         <button
           type="button"
           disabled={!nextId}
           onClick={() => nextId && onNavigate(nextId)}
           aria-label={copy.item.next}
-          className="bz-btn-icon h-11 w-11 disabled:opacity-30 pointer-fine:h-8 pointer-fine:w-8"
+          className="pn-quiet-btn !w-9 disabled:opacity-30"
         >
-          <ChevronDown size={16} strokeWidth={2} />
+          <ChevronDown size={18} strokeWidth={1.9} aria-hidden="true" />
         </button>
         {canEdit && (
           <PulseMenu
             className={`min-w-[220px] ${MENU_TOUCH}`}
             trigger={
-              <button type="button" aria-label={copy.item.actions} className="bz-btn-icon h-11 w-11 pointer-fine:h-8 pointer-fine:w-8">
-                <MoreHorizontal size={16} strokeWidth={2} />
+              <button type="button" aria-label={copy.item.actions} className="pn-quiet-btn !w-9">
+                <MoreHorizontal size={18} strokeWidth={1.9} aria-hidden="true" />
               </button>
             }
           >
@@ -280,8 +280,7 @@ export function ItemPanel({
     ) : null;
 
   const noticeNode = notice ? (
-    <div role="status" className="flex items-center gap-2 rounded-[20px] border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-2 text-[13px] font-medium text-pn-positive">
-      <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+    <div role="status" className="flex items-center gap-2 rounded-[16px] bg-pn-positive-soft px-4 py-2 text-[14px] text-pn-positive">
       <span className="min-w-0 flex-1 truncate">{copy.fmt.itemAddedNotice(notice.name)}</span>
       {notice.undoId && (
         <button
@@ -327,23 +326,20 @@ export function ItemPanel({
         </AlertBanner>
       )}
       {isPublished && editable && (
-        <p className="flex items-center gap-1.5 text-[12px] text-pn-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-pn-positive" aria-hidden="true" />
-          {copy.item.saveLiveHint}
-        </p>
+        <p className="text-[13px] text-pn-muted">{copy.item.saveLiveHint}</p>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {!editable ? (
-          <button type="button" onClick={onRequestClose} className="bz-btn-ghost">
+          <button type="button" onClick={onRequestClose} className="bz-btn">
             {copy.item.close}
           </button>
         ) : (
           <>
-            <button type="button" onClick={onRequestClose} className="bz-btn-ghost">
+            <button type="button" onClick={onRequestClose} className="bz-btn">
               {copy.item.cancel}
             </button>
             {target.mode === 'create' && (
-              <button type="button" onClick={() => void save(true)} disabled={saving || uploading} className="bz-btn-ghost">
+              <button type="button" onClick={() => void save(true)} disabled={saving || uploading} className="bz-btn">
                 {copy.item.saveAndAdd}
               </button>
             )}
@@ -355,8 +351,7 @@ export function ItemPanel({
               title={uploading ? copy.photo.waitUpload : undefined}
               className="bz-btn-primary"
             >
-              {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-              {saving ? copy.item.saving : copy.item.save}
+              {copy.item.save}
             </button>
           </>
         )}
@@ -379,7 +374,7 @@ export function ItemPanel({
           {copy.dialogs.leaveBody}
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <button type="button" autoFocus onClick={leaveConfirm.onCancel} className="bz-btn-ghost flex-1">
+          <button type="button" autoFocus onClick={leaveConfirm.onCancel} className="bz-btn flex-1">
             {copy.dialogs.keepEditing}
           </button>
           <button type="button" onClick={leaveConfirm.onConfirm} className="bz-btn-danger flex-1">
@@ -391,7 +386,7 @@ export function ItemPanel({
   ) : null;
 
   const meta = (
-    <p className="truncate text-[12px] text-pn-muted">
+    <p className="truncate text-[13px] text-pn-muted">
       {isPublished ? copy.item.liveMenu : copy.item.draftMenu}
       {categoryName ? `, ${categoryName}` : ''}
     </p>
@@ -408,7 +403,7 @@ export function ItemPanel({
         initialFocusRef={initialFocusRef}
         headerExtra={
           <div className="flex shrink-0 items-center gap-1">
-            <div role="tablist" aria-label={copy.view.label} className="inline-flex gap-0.5 rounded-[10px] bg-pn-canvas p-[3px]">
+            <div role="tablist" aria-label={copy.view.label} className="pn-seg">
               {(['edit', 'preview'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -416,9 +411,7 @@ export function ItemPanel({
                   role="tab"
                   aria-selected={sheetTab === tab}
                   onClick={() => onSheetTab?.(tab)}
-                  className={`min-h-[38px] rounded-[7px] px-3 text-[13px] font-medium ${
-                    sheetTab === tab ? 'bg-white text-pn-ink shadow-[0_1px_2px_rgba(10,10,10,0.08),0_0_0_1px_rgba(10,10,10,0.04)]' : 'text-pn-muted'
-                  }`}
+                  className="pn-seg-item"
                 >
                   {tab === 'edit' ? copy.item.editTab : copy.item.previewTab}
                 </button>
@@ -433,7 +426,7 @@ export function ItemPanel({
         <div onKeyDown={onKeyDown} ref={(el) => {
           initialFocusRef.current = el ? focusTarget() : null;
         }}>
-          <div className="mb-4 flex items-start gap-2">
+          <div className="-mt-3 mb-2 flex items-center gap-2">
             <div className="min-w-0 flex-1">{meta}</div>
             {navButtons}
           </div>

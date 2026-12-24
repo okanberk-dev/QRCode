@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, type KeyboardEvent } from 'react';
-import { Check, EyeOff } from 'lucide-react';
 import type { ItemStatus } from '../menu-status';
 import { useMenuCopy } from '../kit/useMenuCopy';
 
@@ -9,7 +8,8 @@ const ORDER: ItemStatus[] = ['available', 'soldOut', 'hidden'];
 
 /**
  * The only 3-state availability control (G2): Satışta / Tükendi / Gizli, as a
- * radio group with arrow-key roving. Mapped to flags by `statusPatch`.
+ * segmented radio group with arrow-key roving; what the chosen state means to
+ * customers is written under it. Mapped to flags by `statusPatch`.
  */
 export function StatusField({
   value, onChange, disabled, categoryVisible, onShowCategory,
@@ -22,10 +22,10 @@ export function StatusField({
 }) {
   const copy = useMenuCopy();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const meta: Record<ItemStatus, { title: string; hint: string; dot: string }> = {
-    available: { title: copy.item.available, hint: copy.item.availableHint, dot: 'bg-pn-positive' },
-    soldOut: { title: copy.item.soldOut, hint: copy.item.soldOutHint, dot: 'bg-[#D97706]' },
-    hidden: { title: copy.item.hidden, hint: copy.item.hiddenHint, dot: 'bg-[#A3A3A3]' },
+  const meta: Record<ItemStatus, { title: string; hint: string }> = {
+    available: { title: copy.item.available, hint: copy.item.availableHint },
+    soldOut: { title: copy.item.soldOut, hint: copy.item.soldOutHint },
+    hidden: { title: copy.item.hidden, hint: copy.item.hiddenHint },
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -39,10 +39,10 @@ export function StatusField({
 
   return (
     <div>
-      <p id="item-status-legend" className="mb-1.5 text-[12px] font-medium text-pn-ink">
+      <p id="item-status-legend" className="mb-1.5 text-[14px] text-pn-ink">
         {copy.item.statusLegend}
       </p>
-      <div role="radiogroup" aria-labelledby="item-status-legend" className="grid gap-2 @min-[420px]:grid-cols-3">
+      <div role="radiogroup" aria-labelledby="item-status-legend" className="pn-seg !flex w-full max-w-[360px] [&>*]:flex-1">
         {ORDER.map((status, index) => {
           const on = value === status;
           return (
@@ -58,26 +58,19 @@ export function StatusField({
               disabled={disabled}
               onClick={() => onChange(status)}
               onKeyDown={(e) => onKeyDown(e, index)}
-              className={`relative flex min-h-[56px] flex-col items-start rounded-[20px] border bg-white px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 ${
-                on ? 'border-pn-accent shadow-[0_0_0_1px_#111110]' : 'border-pn-line-strong hover:border-[#A3A3A3]'
-              }`}
+              className="pn-seg-item"
             >
-              <span className="flex items-center gap-1.5 text-[14px] font-medium text-pn-ink">
-                <span className={`h-2 w-2 rounded-full ${meta[status].dot}`} aria-hidden="true" />
-                {meta[status].title}
-              </span>
-              <span className="mt-0.5 text-[12px] leading-snug text-pn-muted">{meta[status].hint}</span>
-              {on && <Check size={14} strokeWidth={2.5} className="absolute right-2.5 top-2.5" aria-hidden="true" />}
+              {meta[status].title}
             </button>
           );
         })}
       </div>
+      <p className="mt-1.5 text-[13px] text-pn-muted">{meta[value].hint}</p>
       {!categoryVisible && (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-pn-muted">
-          <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
           {copy.item.categoryHiddenNote}
           {onShowCategory && (
-            <button type="button" onClick={onShowCategory} className="font-medium text-pn-ink underline underline-offset-2">
+            <button type="button" onClick={onShowCategory} className="min-h-11 text-pn-ink underline underline-offset-4 pointer-fine:min-h-0">
               {copy.item.showCategory}
             </button>
           )}

@@ -74,11 +74,11 @@ export function LogoField({
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
       onPaste={onPaste}
-      className={`flex items-start gap-4 rounded-[20px] border border-dashed bg-pn-canvas p-3.5 transition-colors ${
-        over ? 'border-pn-accent ring-2 ring-pn-accent' : 'border-pn-line-strong'
+      className={`flex items-start gap-4 rounded-[20px] transition-colors ${
+        over ? 'ring-2 ring-pn-accent' : ''
       }`}
     >
-      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[20px] bg-white ring-1 ring-pn-line">
+      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[20px] bg-pn-canvas">
         {shown ? (
           <img src={shown} alt="" decoding="async" className="h-full w-full object-cover" />
         ) : (
@@ -100,13 +100,13 @@ export function LogoField({
             onClick={() => fileRef.current?.click()}
             disabled={disabled || uploading}
             aria-busy={uploading || undefined}
-            className="bz-btn min-h-11 pointer-fine:min-h-9"
+            className="bz-btn"
           >
             <ImagePlus size={14} strokeWidth={2} aria-hidden="true" />
             {value ? copy.design.changeLogo : copy.design.uploadLogo}
           </button>
           {(value || uploading) && (
-            <button type="button" onClick={onRemove} disabled={disabled} className="bz-btn-ghost min-h-11 pointer-fine:min-h-9">
+            <button type="button" onClick={onRemove} disabled={disabled} className="bz-btn">
               <X size={13} strokeWidth={2} aria-hidden="true" />
               {copy.design.removeLogo}
             </button>

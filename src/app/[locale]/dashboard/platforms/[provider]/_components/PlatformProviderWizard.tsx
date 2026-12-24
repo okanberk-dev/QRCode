@@ -3,10 +3,11 @@
 // Owner `/dashboard/platforms/[provider]` — one platform, one business.
 //
 // Breadcrumb + platform name with its status → [Google: find the business by
-// name] → the link itself (field, how to find it while there is none, "show
-// to customers", save; a saved link is checked right away) → [WhatsApp
-// button for low ratings] → the routing rule in one sentence. The business is
-// picked with the shell's switcher, the page follows `?restaurantId`.
+// name] → one card: the link (field, how to find it while there is none), "show
+// to customers", the last check in a sentence and the routing rule; a saved
+// link is checked right away. "Kaydet" is there while something is unsaved →
+// [WhatsApp button for low ratings]. The business is picked with the shell's
+// switcher, the page follows `?restaurantId`.
 //
 // The sticky UnsavedChangesBar is intentionally not used here: at 390px it
 // covered the URL input being typed into (WCAG 2.4.11). Dirty edits are
@@ -16,18 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  Loader2,
-  MoreHorizontal,
-  RefreshCw,
-  Star,
-  Trash2,
-  XCircle,
-} from 'lucide-react';
-import { AlertBanner, APSwitch, Field, PageHeader, PulseMenu, PulseMenuItem } from '@/components/ui';
+import { AlertBanner, APSwitch, Field, PageHeader } from '@/components/ui';
 import { PlatformCard } from '@/components/dashboard/platforms/PlatformCard';
 import { ApplyLinkToBusinesses } from '@/components/dashboard/platforms/ApplyLinkToBusinesses';
 import { GoogleBusinessIntegrationPanel } from '@/components/dashboard/settings/sections/GoogleBusinessIntegrationPanel';
@@ -91,15 +81,9 @@ type ProviderChecks = Record<string, LatestCheckLite>;
 
 const NO_CHECKS: ProviderChecks = {};
 
-const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2! focus-visible:ring-pn-accent focus-visible:ring-offset-2';
-
-// Fintora pills: 44px everywhere, full width on phones.
-const BUTTON_ROW_ITEM = `inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[14px] sm:w-auto ${FOCUS_RING}`;
-
-// Soft result boxes (Pano): tinted fill, no border, 16px corners.
-const RESULT_OK = 'flex items-center gap-2.5 rounded-[16px] bg-pn-positive-soft px-4 py-3 text-[14px] text-pn-positive';
-const RESULT_FAIL = 'flex items-start gap-2.5 rounded-[16px] bg-pn-negative-soft px-4 py-3 text-[14px] text-pn-negative';
+// Small jobs around a saved link: words, not a row of buttons.
+const TEXT_ACTION =
+  'inline-flex min-h-[44px] items-center rounded-full px-2 text-[14px] text-pn-ink underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 aria-disabled:opacity-50';
 
 function readStoredRestaurantId(): string | null {
   try {
@@ -109,45 +93,15 @@ function readStoredRestaurantId(): string | null {
   }
 }
 
-function CheckResultLine({
-  check,
-  locale,
-  nowMs,
-}: {
-  check: LatestCheckLite;
-  locale: 'tr' | 'en';
-  nowMs: number;
-}) {
+/** The outcome of the last check in one sentence. */
+function checkSentence(check: LatestCheckLite, locale: 'tr' | 'en', nowMs: number): string {
   const isTr = locale === 'tr';
   const relative = formatRelativeTime(check.checkedAt, locale, nowMs);
-  if (check.ok) {
-    return (
-      <div className={RESULT_OK}>
-        <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
-        <span>
-          <strong className="font-medium">{isTr ? 'Link çalışıyor.' : 'The link works.'}</strong>{' '}
-          {isTr ? `Son kontrol: ${relative}.` : `Last check: ${relative}.`}
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div className={RESULT_FAIL}>
-      <XCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        <div>
-          <strong className="font-medium">{isTr ? 'Link son kontrolde açılmadı.' : 'The link did not open at the last check.'}</strong>{' '}
-          {isTr ? `Son kontrol: ${relative}.` : `Last check: ${relative}.`}
-        </div>
-        {check.error && <div className="mt-0.5 break-words text-[13px] text-pn-negative">{localizeCheckError(check.error, locale)}</div>}
-        <div className="mt-1 text-[13px] text-pn-negative">
-          {isTr
-            ? 'Bazı platformlar otomatik kontrolü engeller; link tarayıcınızda yine de açılabilir.'
-            : 'Some platforms block automated checks; the link may still open in your browser.'}
-        </div>
-      </div>
-    </div>
-  );
+  if (check.ok) return isTr ? `Çalışıyor, ${relative} kontrol edildi.` : `Works, checked ${relative}.`;
+  const reason = check.error ? ` ${localizeCheckError(check.error, locale)}` : '';
+  return isTr
+    ? `Son kontrolde açılmadı (${relative}).${reason} Bazı platformlar bu kontrolü engeller; sayfayı açıp bakın.`
+    : `Did not open at the last check (${relative}).${reason} Some platforms block this check; open the page to see.`;
 }
 
 export default function PlatformProviderWizard({
@@ -195,10 +149,11 @@ export default function PlatformProviderWizard({
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const changeLinkRef = useRef<HTMLAnchorElement | null>(null);
-  // "Linki temizle" lives in the "Diğer" menu: the menu hands focus back to
-  // its trigger after closing, so the next focus of the trigger is moved on
-  // to the cleared field instead.
-  const refocusFieldRef = useRef(false);
+  // Gets the focus when "Kaydet" leaves the screen after a save (the field
+  // would open the phone's keyboard again).
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  // "Kaydet" pressed on an empty field: say what to write.
+  const [asked, setAsked] = useState(false);
   useFocusClearance();
 
   useEffect(() => {
@@ -366,10 +321,13 @@ export default function PlatformProviderWizard({
     );
   };
 
-  const saveBlocked = !dirty || saving || Boolean(hardError) || gated;
-
   const handleSave = async () => {
-    if (!selectedRestaurant || saveBlocked) return;
+    if (!selectedRestaurant || saving || gated) return;
+    if (!dirty || hardError) {
+      if (!url.trim()) setAsked(true);
+      if (hardError || !url.trim()) inputRef.current?.focus();
+      return;
+    }
     setSaving(true);
     setError(null);
     setSuccess(null);
@@ -414,7 +372,8 @@ export default function PlatformProviderWizard({
       }
       updateSelectedRestaurant(nextPatch);
       setUrl((latest) => (latest === submittedUrl ? (isWhatsApp ? formatWhatsAppNumber(savedUrl) : savedUrl) : latest));
-      setSuccess(savedUrl ? (isTr ? 'Kaydedildi.' : 'Saved.') : isTr ? 'Link kaldırıldı.' : 'Link removed.');
+      setSuccess(savedUrl ? (isTr ? 'Kaydedildi.' : 'Saved.') : isTr ? 'Bağlantı kaldırıldı.' : 'Link removed.');
+      window.requestAnimationFrame(() => resultRef.current?.focus());
       // A new link is checked at once, so a typo shows up here and not when a
       // customer opens it.
       if (savedUrl && savedUrl.trim() !== currentUrl.trim()) void checkLink(selectedRestaurant.id, true);
@@ -431,7 +390,7 @@ export default function PlatformProviderWizard({
     setError(null);
     setSuccess(null);
     // The Discard button unmounts once the form is clean — keep focus nearby.
-    window.requestAnimationFrame(() => inputRef.current?.focus());
+    window.requestAnimationFrame(() => resultRef.current?.focus());
   };
 
   const checkLink = async (testedRestaurantId: string, afterSave = false) => {
@@ -448,7 +407,7 @@ export default function PlatformProviderWizard({
         const retryAfter = Number(response.headers.get('Retry-After') || '0');
         setError(
           isTr
-            ? `Çok sık kontrol edildi. ${retryAfter > 0 ? `${retryAfter} saniye sonra` : 'Biraz sonra'} tekrar deneyin.`
+            ? `Çok sık kontrol edildi. ${retryAfter > 0 ? `${retryAfter} saniye sonra` : 'Biraz sonra'} yeniden deneyin.`
             : `Too many checks. Try again ${retryAfter > 0 ? `in ${retryAfter} seconds` : 'shortly'}.`,
         );
         return;
@@ -497,16 +456,16 @@ export default function PlatformProviderWizard({
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data?.error || (isTr ? 'Varsayılan kaydedilemedi.' : 'Could not save the default.'));
+        throw new Error(data?.error || (isTr ? 'Seçiminiz kaydedilemedi.' : 'Could not save your choice.'));
       }
       updateSelectedRestaurant({ defaultRedirectPlatform: platform.provider });
-      setRoutingMessage(isTr ? 'Varsayılan platform güncellendi.' : 'Default platform updated.');
+      setRoutingMessage(isTr ? `Artık önce ${platform.name} açılır.` : `${platform.name} opens first now.`);
       // The button unmounts once this platform is the default.
       window.requestAnimationFrame(() => changeLinkRef.current?.focus());
     } catch (err) {
       setRoutingError(true);
       setRoutingMessage(
-        err instanceof Error && err.message ? err.message : isTr ? 'Varsayılan kaydedilemedi.' : 'Could not save the default.',
+        err instanceof Error && err.message ? err.message : isTr ? 'Seçiminiz kaydedilemedi.' : 'Could not save your choice.',
       );
     } finally {
       setDefaultSaving(false);
@@ -522,6 +481,13 @@ export default function PlatformProviderWizard({
   const trimmedUrl = url.trim();
   const fieldId = `platform-url-${platform.slug}`;
   const warningId = `${fieldId}-warn`;
+  const fieldError =
+    hardError ??
+    (asked && !trimmedUrl
+      ? isWhatsApp
+        ? isTr ? 'Numaranızı yazın.' : 'Write your number.'
+        : isTr ? 'Bağlantıyı yapıştırın.' : 'Paste the link.'
+      : undefined);
   const canMakeDefault = isReview && savedStatus.state === 'connected' && !savedStatus.isDefault;
 
   const isGoogle = platform.slug === 'google';
@@ -531,10 +497,10 @@ export default function PlatformProviderWizard({
       : 'Your WhatsApp number'
     : isGoogle
       ? isTr
-        ? 'Google yorum linki'
-        : 'Google review link'
+        ? 'Google yorum bağlantınız'
+        : 'Your Google review link'
       : isTr
-        ? `${platform.name} linkiniz`
+        ? `${platform.name} bağlantınız`
         : `Your ${platform.name} link`;
 
   const fieldHint = isWhatsApp
@@ -543,7 +509,7 @@ export default function PlatformProviderWizard({
       : 'The WhatsApp icon on your customer page opens this number.'
     : isGoogle
       ? isTr
-        ? 'İşletmenizi yukarıdan seçince bu alan kendiliğinden dolar.'
+        ? 'İşletmenizi yukarıdan seçince kendiliğinden dolar.'
         : 'Filled in for you when you pick your business above.'
       : isReview
         ? isTr
@@ -561,8 +527,8 @@ export default function PlatformProviderWizard({
         ? isTr
           ? [
               `${platform.name} uygulamasında ya da sitesinde işletmenizin sayfasını açın.`,
-              'Paylaş düğmesinden linki kopyalayın. Bilgisayarda adres çubuğundaki adresi alın.',
-              'Buraya yapıştırıp kaydedin. Çalıştığını hemen kontrol ederiz.',
+              'Paylaş düğmesinden bağlantıyı kopyalayın. Bilgisayarda adres çubuğundaki adresi alın.',
+              'Buraya yapıştırıp kaydedin, çalıştığını hemen kontrol ederiz.',
             ]
           : [
               `Open your business page in the ${platform.name} app or website.`,
@@ -570,26 +536,23 @@ export default function PlatformProviderWizard({
               'Paste it here and save. We check right away that it works.',
             ]
         : isTr
-          ? [`${platform.name} profilinizi açın.`, 'Profil linkini kopyalayın.', 'Buraya yapıştırıp kaydedin.']
+          ? [`${platform.name} profilinizi açın.`, 'Profil bağlantısını kopyalayın.', 'Buraya yapıştırıp kaydedin.']
           : [`Open your ${platform.name} profile.`, 'Copy the profile link.', 'Paste it here and save.'];
 
   return (
     <>
-      <div>
-        <PageHeader
+      <PageHeader
           trail={[{ label: linksLabel, href: overviewHref }]}
           onTrailNavigate={guardLeave}
           crumb={platform.name}
           title={
             <span className="inline-flex min-w-0 items-center gap-3">
-              <PlatformLogo platform={platform} size={40} />
+              <PlatformLogo platform={platform} size={36} />
               <span className="min-w-0 break-words">{platform.name}</span>
             </span>
           }
           badge={<PlatformStatusPill state={savedStatus.state} locale={locale} />}
-          description={selectedRestaurant.name}
         />
-      </div>
 
       {gated && (
         <PlanLockedNotice
@@ -600,8 +563,8 @@ export default function PlatformProviderWizard({
           businessName={selectedRestaurant?.name}
           note={
             isTr
-              ? 'Kayıtlı link korunur; bu sürede müşterilere önerilmez ve kontrol edilmez.'
-              : 'The saved link is kept, but meanwhile it is not offered to customers or checked.'
+              ? 'Kayıtlı bağlantı korunur, bu sürede müşterilere gösterilmez.'
+              : 'The saved link is kept, but customers do not see it meanwhile.'
           }
         />
       )}
@@ -629,220 +592,193 @@ export default function PlatformProviderWizard({
               return copy;
             });
             setFreshCheck(false);
-            setSuccess(isTr ? 'Google linki güncellendi.' : 'Google link updated.');
+            setSuccess(isTr ? 'Google bağlantısı güncellendi.' : 'Google link updated.');
           }}
         />
       )}
 
       <PlatformCard as="div">
-        <div className={steps ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10' : undefined}>
-        <div className="min-w-0">
-        <div className="space-y-4">
-          {error && (
-            <AlertBanner kind="danger" onDismiss={() => setError(null)}>
-              {error}
-            </AlertBanner>
-          )}
-
-          <Field label={fieldLabel} hint={fieldHint} htmlFor={fieldId} error={hardError ?? undefined}>
-            <input
-              ref={inputRef}
-              id={fieldId}
-              aria-describedby={warning ? warningId : undefined}
-              className="bz-input w-full text-[16px] sm:text-[14px]"
-              type={isWhatsApp ? 'tel' : 'url'}
-              inputMode={isWhatsApp ? 'tel' : 'url'}
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="done"
-              value={url}
-              onChange={(event) => {
-                setUrl(event.target.value);
-                setSuccess(null);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  void handleSave();
-                }
-              }}
-              placeholder={isWhatsApp ? '+90 555 111 22 33' : platform.placeholder}
-              disabled={gated}
-            />
-          </Field>
-
-          {warning && (
-            <div
-              id={warningId}
-              className="flex items-start gap-2.5 rounded-[16px] bg-pn-warn-soft px-4 py-3 text-[13px] leading-snug text-pn-warn"
-            >
-              <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{warning}</span>
-            </div>
-          )}
-
-          {platform.enabledField && trimmedUrl && (
-            <div className="rounded-[18px] bg-pn-canvas px-4 py-2.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pn-accent has-[:focus-visible]:ring-offset-2">
-              <APSwitch
-                size="lg"
-                className="min-h-[44px] w-full"
-                label={isTr ? 'Müşterilere göster' : 'Show to customers'}
-                sublabel={
-                  <span className="text-pn-muted">
-                    {isTr
-                      ? 'Kapalıyken link kayıtlı kalır, müşterilere önerilmez.'
-                      : 'When off, the link stays saved but is not offered to customers.'}
-                  </span>
-                }
-                checked={enabled}
-                locked={gated}
-                onChange={(next) => {
-                  setEnabled(next);
-                  setSuccess(null);
-                }}
-              />
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-              <button
-                type="button"
-                onClick={handleSave}
-                // aria-disabled keeps focus on the button after a save (a
-                // disabled focused button would drop focus to <body>).
-                aria-disabled={saveBlocked || undefined}
-                className={`bz-btn-primary col-span-2 ${BUTTON_ROW_ITEM}`}
-                // `.bz-btn-primary` is unlayered CSS, so Tailwind `aria-disabled:`
-                // utilities can't override it — mirror its :disabled look inline.
-                style={
-                  saveBlocked && !saving
-                    ? { background: '#EBEBEB', color: '#525252', cursor: 'not-allowed', transform: 'none' }
-                    : undefined
-                }
-              >
-                {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-                {saving ? (isTr ? 'Kaydediliyor' : 'Saving') : isTr ? 'Kaydet' : 'Save'}
-              </button>
-              {dirty && (
-                <button type="button" onClick={handleReset} className={`bz-btn-ghost col-span-2 ${BUTTON_ROW_ITEM}`}>
-                  {isTr ? 'Vazgeç' : 'Discard'}
-                </button>
-              )}
-              {currentUrl && (
-                <button
-                  type="button"
-                  onClick={runTest}
-                  disabled={dirty || gated}
-                  aria-disabled={testing || undefined}
-                  aria-busy={testing || undefined}
-                  title={dirty ? (isTr ? 'Önce kaydedin' : 'Save first') : undefined}
-                  className={`bz-btn-ghost ${BUTTON_ROW_ITEM} disabled:cursor-not-allowed disabled:opacity-50`}
-                >
-                  {testing ? (
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <RefreshCw size={14} aria-hidden="true" />
-                  )}
-                  {testing ? (isTr ? 'Kontrol ediliyor' : 'Checking') : isTr ? 'Kontrol et' : 'Check link'}
-                </button>
-              )}
-              {(currentUrl || (url && !gated)) && (
-                <PulseMenu
-                  align="start"
-                  trigger={
-                    <button
-                      type="button"
-                      aria-label={isTr ? 'Diğer link işlemleri' : 'More link actions'}
-                      className={`bz-btn-ghost ${BUTTON_ROW_ITEM}`}
-                      onFocus={() => {
-                        if (!refocusFieldRef.current) return;
-                        refocusFieldRef.current = false;
-                        inputRef.current?.focus();
-                      }}
-                    >
-                      <MoreHorizontal size={14} aria-hidden="true" />
-                      {isTr ? 'Diğer' : 'More'}
-                    </button>
-                  }
-                >
-                  {currentUrl && (
-                    <PulseMenuItem
-                      icon={<ExternalLink size={14} />}
-                      onSelect={() => window.open(currentUrl, '_blank', 'noopener,noreferrer')}
-                    >
-                      {isTr ? 'Linki yeni sekmede aç' : 'Open link in a new tab'}
-                    </PulseMenuItem>
-                  )}
-                  {url && !gated && (
-                    <PulseMenuItem
-                      danger
-                      icon={<Trash2 size={14} />}
-                      onSelect={() => {
-                        setUrl('');
-                        setSuccess(null);
-                        refocusFieldRef.current = true;
-                        // Fallback when the trigger itself unmounts (an
-                        // unsaved link was cleared): nothing gets focus back.
-                        window.setTimeout(() => {
-                          if (!refocusFieldRef.current) return;
-                          refocusFieldRef.current = false;
-                          inputRef.current?.focus();
-                        }, 120);
-                      }}
-                    >
-                      {isTr ? 'Linki temizle' : 'Clear link'}
-                    </PulseMenuItem>
-                  )}
-                </PulseMenu>
-              )}
-            </div>
-          </div>
-        </div>
-
-          {/* Polite live region: save confirmation + results of a check the
-              owner just ran. Always mounted so changes are announced. */}
-          <div role="status" aria-live="polite" aria-atomic="true" className="space-y-2 [&:not(:empty)]:mt-4">
-            {success && !dirty && (
-              <div className={`${RESULT_OK} font-medium`}>
-                <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
-                {success}
+        <div className={steps ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12' : undefined}>
+          <div className="min-w-0 max-w-[680px]">
+            {error && (
+              <div className="mb-4">
+                <AlertBanner kind="danger" onDismiss={() => setError(null)}>
+                  {error}
+                </AlertBanner>
               </div>
             )}
-            {freshCheck && lastCheck && !dirty && (
-              <CheckResultLine check={lastCheck} locale={locale} nowMs={nowMs} />
+
+            <Field label={fieldLabel} hint={fieldHint} htmlFor={fieldId} error={fieldError}>
+              <input
+                ref={inputRef}
+                id={fieldId}
+                aria-describedby={warning ? warningId : undefined}
+                className="bz-input w-full text-[16px] sm:text-[14px]"
+                type={isWhatsApp ? 'tel' : 'url'}
+                inputMode={isWhatsApp ? 'tel' : 'url'}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                value={url}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setSuccess(null);
+                  setAsked(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void handleSave();
+                  }
+                }}
+                placeholder={isWhatsApp ? '+90 555 111 22 33' : platform.placeholder}
+                disabled={gated}
+              />
+            </Field>
+
+            {warning && (
+              <p id={warningId} className="mt-2 text-[13px] leading-[1.5] text-pn-warn">
+                {warning}
+              </p>
+            )}
+
+            {/* Save confirmation and the result of a check the owner ran: always
+                mounted, so a change is announced. The check that was already
+                there on load is shown, not read out. */}
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              role={success || freshCheck || testing ? 'status' : undefined}
+              aria-live="polite"
+              className="text-[14px] leading-[1.5] outline-none [&:not(:empty)]:mt-3"
+            >
+              {!dirty && !gated && (
+                <>
+                  {success && <span className="text-pn-positive">{success} </span>}
+                  {testing ? (
+                    <span className="text-pn-muted">{isTr ? 'Kontrol ediliyor.' : 'Checking.'}</span>
+                  ) : currentUrl && lastCheck ? (
+                    <span className={lastCheck.ok ? 'text-pn-muted' : 'text-pn-negative'}>
+                      {checkSentence(lastCheck, locale, nowMs)}
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </div>
+
+            {currentUrl && !dirty && !gated && (
+              <div className="-mx-2 mt-1 flex flex-wrap items-center">
+                <a href={currentUrl} target="_blank" rel="noopener noreferrer" className={TEXT_ACTION}>
+                  {isTr ? 'Sayfayı aç' : 'Open the page'}
+                  <span className="sr-only">{isTr ? ' (yeni sekmede)' : ' (new tab)'}</span>
+                </a>
+                <button type="button" onClick={runTest} aria-disabled={testing || undefined} className={TEXT_ACTION}>
+                  {isTr ? 'Şimdi kontrol et' : 'Check now'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUrl('');
+                    setSuccess(null);
+                  }}
+                  className={TEXT_ACTION}
+                >
+                  {isWhatsApp ? (isTr ? 'Numarayı kaldır' : 'Remove the number') : isTr ? 'Bağlantıyı kaldır' : 'Remove the link'}
+                </button>
+              </div>
+            )}
+
+            {platform.enabledField && trimmedUrl && (
+              <div className="mt-6">
+                <APSwitch
+                  className="min-h-[44px] w-full"
+                  label={isTr ? 'Müşterilere göster' : 'Show to customers'}
+                  sublabel={isTr ? 'Kapalıyken bağlantı kayıtlı kalır.' : 'The link stays saved while this is off.'}
+                  checked={enabled}
+                  locked={gated}
+                  onChange={(next) => {
+                    setEnabled(next);
+                    setSuccess(null);
+                  }}
+                />
+              </div>
+            )}
+
+            {(dirty || !currentUrl) && !gated && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  aria-busy={saving || undefined}
+                  className="bz-btn-primary disabled:opacity-60"
+                >
+                  {!trimmedUrl && currentUrl
+                    ? isWhatsApp
+                      ? isTr ? 'Numarayı kaldır' : 'Remove the number'
+                      : isTr ? 'Bağlantıyı kaldır' : 'Remove the link'
+                    : isTr ? 'Kaydet' : 'Save'}
+                </button>
+                {dirty && (
+                  <button type="button" onClick={handleReset} disabled={saving} className="bz-btn">
+                    {isTr ? 'Vazgeç' : 'Discard'}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* The business-wide rule lives on the overview (#yonlendirme); here it
+                is one sentence with "open this one first". */}
+            {isReview && currentUrl && (
+              <div className="mt-6 border-t border-pn-line pt-5">
+                <p className="text-[14px] leading-[1.55] text-pn-muted">{describeRouting(selectedRestaurant, checks, locale)}</p>
+                <div className="-mx-2 mt-1 flex flex-wrap items-center">
+                  {canMakeDefault && (
+                    <button
+                      type="button"
+                      onClick={makeDefault}
+                      aria-disabled={defaultSaving || undefined}
+                      aria-busy={defaultSaving || undefined}
+                      className={TEXT_ACTION}
+                    >
+                      {isTr ? `Önce ${platform.name} açılsın` : `Open ${platform.name} first`}
+                    </button>
+                  )}
+                  <Link ref={changeLinkRef} href={`${overviewHref}#yonlendirme`} onClick={guardLeave} className={TEXT_ACTION}>
+                    {isTr ? 'Ayarı değiştir' : 'Change the setting'}
+                  </Link>
+                </div>
+                {/* Always mounted (live region); takes no space while empty. */}
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`text-[13px] [&:not(:empty)]:mt-1 ${routingError ? 'text-pn-negative' : 'text-pn-positive'}`}
+                >
+                  {routingMessage}
+                </p>
+              </div>
             )}
           </div>
-          {/* A leftover check for a link that has since been cleared reads as
-              "failed" next to an "Eklenmedi" pill — only show it for a saved URL. */}
-          {!freshCheck && lastCheck && currentUrl && !dirty && !gated && (
-            <div className="mt-4">
-              <CheckResultLine check={lastCheck} locale={locale} nowMs={nowMs} />
-            </div>
+
+          {steps && (
+            <section aria-labelledby="pl-steps-title" className="min-w-0">
+              <h3 id="pl-steps-title" className="text-[15px] font-medium leading-[1.3] text-pn-ink">
+                {isTr ? 'Bağlantıyı nasıl bulurum?' : 'Where do I find the link?'}
+              </h3>
+              <ol className="mt-3 space-y-2.5">
+                {steps.map((step, index) => (
+                  <li key={step} className="flex gap-2.5 text-[14px] leading-[1.5] text-pn-muted">
+                    <span aria-hidden="true" className="w-4 shrink-0 tabular-nums text-pn-ink">
+                      {index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
-        </div>
-        {steps && (
-          <section aria-labelledby="pl-steps-title" className="min-w-0">
-            <h2 id="pl-steps-title" className="text-[14px] font-medium leading-[1.3] text-pn-ink">
-              {isTr ? 'Linki nasıl bulurum?' : 'Where do I find the link?'}
-            </h2>
-            <ol className="mt-3 space-y-3">
-              {steps.map((step, index) => (
-                <li key={step} className="flex gap-3 text-[14px] leading-[1.5] text-pn-muted">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-[13px] font-medium text-pn-ink"
-                  >
-                    {index + 1}
-                  </span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
         </div>
       </PlatformCard>
 
@@ -892,48 +828,6 @@ export default function PlatformProviderWizard({
             }
           }}
         />
-      )}
-
-      {/* Business-level routing lives on the overview (#yonlendirme); the
-          provider page only summarises it and offers "make default". */}
-      {isReview && currentUrl && (
-        <PlatformCard titleId="pl-routing-title" title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}>
-          <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(selectedRestaurant, checks, locale)}</p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            {canMakeDefault && (
-              <button
-                type="button"
-                onClick={makeDefault}
-                aria-disabled={defaultSaving || undefined}
-                aria-busy={defaultSaving || undefined}
-                className={`bz-btn-ghost ${BUTTON_ROW_ITEM}`}
-              >
-                {defaultSaving ? (
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Star size={14} aria-hidden="true" />
-                )}
-                {isTr ? 'Varsayılan platform yap' : 'Make default'}
-              </button>
-            )}
-            <Link
-              ref={changeLinkRef}
-              href={`${overviewHref}#yonlendirme`}
-              onClick={guardLeave}
-              className={`bz-btn-ghost ${BUTTON_ROW_ITEM}`}
-            >
-              {isTr ? 'Değiştir' : 'Change'}
-            </Link>
-          </div>
-          {/* Always mounted (live region); takes no space while empty. */}
-          <p
-            role="status"
-            aria-live="polite"
-            className={`text-[13px] [&:not(:empty)]:mt-2 ${routingError ? 'text-pn-negative' : 'text-pn-positive'}`}
-          >
-            {routingMessage}
-          </p>
-        </PlatformCard>
       )}
     </>
   );

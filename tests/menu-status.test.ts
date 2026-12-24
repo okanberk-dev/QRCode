@@ -7,11 +7,11 @@ import {
   customerVisibility,
   flagPatch,
   itemStatus,
-  menuNudges,
   rowBadge,
   statusPatch,
   type ItemStatus,
 } from '../src/app/[locale]/dashboard/restaurants/[id]/menu/_components/menu-status';
+import { filterCounts } from '../src/app/[locale]/dashboard/restaurants/[id]/menu/_components/menu-filter';
 
 const flags = (isAvailable: boolean, isOutOfStock: boolean) => ({ isAvailable, isOutOfStock });
 const AVAILABLE = flags(true, false);
@@ -93,7 +93,7 @@ test('menuNudges counts like the filter chips and skips pending rows', () => {
   const row = (id: string, over: Record<string, unknown> = {}) => ({
     id, isAvailable: true, isOutOfStock: false, imageUrl: 'data:x', description: 'd', priceCents: 100, ...over,
   });
-  const nudges = menuNudges([
+  const counts = filterCounts([
     {
       isVisible: true,
       items: [
@@ -105,6 +105,6 @@ test('menuNudges counts like the filter chips and skips pending rows', () => {
       ],
     },
     { isVisible: false, items: [row('e', { description: null })] },
-  ]);
-  assert.deepEqual(nudges, { noPhoto: 1, soldOut: 1, zeroPrice: 1, noDescription: 2, hidden: 3 });
+  ] as unknown as Parameters<typeof filterCounts>[0]);
+  assert.deepEqual(counts, { noPhoto: 1, soldOut: 1, zeroPrice: 1, noDescription: 2, hidden: 3 });
 });

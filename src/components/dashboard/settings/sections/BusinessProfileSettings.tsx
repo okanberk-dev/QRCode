@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
-import { AlertBanner, Avatar, Field, PulseSelect } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { AlertBanner, Field, PulseSelect } from "@/components/ui";
 import { SkBox } from "@/components/ui/skeletons/PageSkeleton";
 import { PLAN_LABELS } from "@/lib/constants";
 import { FREE_PLAN, FREE_TIER } from "@/lib/free-tier";
 import { resolveDisplayTimeZone } from "@/lib/timezone";
 import type { Locale } from "@/lib/translations";
+import { SettingsCard } from "../SettingsCard";
 
 interface BusinessProfileSettingsProps {
   locale?: Locale;
@@ -41,6 +41,10 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string }>({});
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,6 +102,19 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    const missing = {
+      name: name.trim() ? undefined : isTr ? "Adınızı yazın." : "Enter your name.",
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+        ? undefined
+        : isTr
+          ? "Geçerli bir e-posta yazın."
+          : "Enter a valid email.",
+    };
+    setFieldErrors(missing);
+    if (missing.name || missing.email) {
+      (missing.name ? nameRef : emailRef).current?.focus();
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/user/profile", {
@@ -116,7 +133,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
         setError(data.error || (isTr ? "Güncelleme sırasında hata oluştu." : "Update failed."));
       } else {
         setSaved((prev) => ({ ...prev, name: name.trim(), email: email.trim() }));
-        setSuccess(isTr ? "Profiliniz güncellendi." : "Your profile was updated.");
+        setSuccess(isTr ? "Kaydedildi." : "Saved.");
       }
     } catch {
       setError(isTr ? "Bağlantı hatası." : "Connection error.");
@@ -145,110 +162,83 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
   };
 
   if (loading) {
-    // Shape-matching skeleton: who it is + the form, then the language card.
+    // Same size as the form below, then the language card.
     return (
-      <div className="space-y-2.5" aria-busy="true">
-        <div className="bz-card space-y-5 p-5 sm:p-6">
-          <div className="flex items-center gap-4 border-b border-pn-line pb-5">
-            <SkBox className="h-[52px] w-[52px] shrink-0 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <SkBox className="h-5 w-40" />
-              <SkBox className="h-3.5 w-52 max-w-full" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="space-y-3" aria-busy="true">
+        <div className="bz-card p-5 sm:p-6">
+          <SkBox className="h-6 w-40" />
+          <SkBox className="mt-2 h-4 w-52 max-w-full" />
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="space-y-2">
-                <SkBox className="h-3.5 w-20" />
+                <SkBox className="h-4 w-20" />
                 <SkBox className="h-11 w-full rounded-full" />
               </div>
             ))}
           </div>
         </div>
         <div className="bz-card space-y-3 p-5 sm:p-6">
-          <SkBox className="h-5 w-28" />
+          <SkBox className="h-6 w-28" />
           <SkBox className="h-11 w-full rounded-full md:w-[260px]" />
         </div>
       </div>
     );
   }
 
+  const meta = [
+    saved.plan,
+    saved.since ? (isTr ? `Kayıt: ${saved.since}` : `Joined ${saved.since}`) : null,
+  ].filter(Boolean);
+
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {error && (
         <AlertBanner kind="danger" onDismiss={() => setError(null)}>
           {error}
         </AlertBanner>
       )}
-      {success && (
-        <AlertBanner kind="success" onDismiss={() => setSuccess(null)}>
-          {success}
-        </AlertBanner>
-      )}
 
-      <form onSubmit={handleSubmit} className="bz-card space-y-5 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 border-b border-pn-line pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <Avatar size={52} name={saved.name || saved.email} />
-            <div className="min-w-0">
-              <h3 className="pn-card-title truncate">{saved.name || saved.email}</h3>
-              {saved.name && <p className="mt-0.5 truncate text-[13px] text-pn-muted">{saved.email}</p>}
-            </div>
-          </div>
-          {(saved.plan || saved.since) && (
-            <div className="text-[13px] leading-[1.5] sm:shrink-0 sm:text-right">
-              {saved.plan && <p className="font-medium text-pn-ink">{saved.plan}</p>}
-              {saved.since && (
-                <p className="text-pn-muted">{isTr ? `Üyelik başlangıcı: ${saved.since}` : `Member since ${saved.since}`}</p>
-              )}
-            </div>
-          )}
-        </div>
+      <form onSubmit={handleSubmit} noValidate className="bz-card p-5 sm:p-6">
+        <h3 className="pn-card-title truncate text-pn-ink">{saved.name || saved.email}</h3>
+        {meta.length > 0 && <p className="mt-1 text-[14px] text-pn-muted">{meta.join(". ")}</p>}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label={isTr ? "Ad Soyad" : "Full name"} required>
+        <div className="mt-6 grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2">
+          <Field label={isTr ? "Ad soyad" : "Full name"} error={fieldErrors.name}>
             <input
+              ref={nameRef}
               type="text"
-              required
+              aria-required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, name: undefined }));
+              }}
               className="bz-input w-full"
               autoComplete="name"
               autoCapitalize="words"
               enterKeyHint="next"
             />
           </Field>
-          {/* The required asterisk is part of the label here: Field appends
-              its own after the label node, and with the full-width flex row
-              (name ↔ "Verified") it wrapped onto a second line, pushing this
-              input below the "Ad Soyad" one. The input's own `required`
-              still exposes the requirement to assistive tech. */}
           <Field
+            error={fieldErrors.email}
             label={
               <span className="flex items-center justify-between gap-2">
-                <span>
-                  {isTr ? "E-posta" : "Email"}
-                  <span style={{ color: "#DC2626", marginLeft: 4 }} aria-hidden="true">
-                    *
-                  </span>
-                </span>
+                {isTr ? "E-posta" : "Email"}
                 {emailVerified && (
-                  <span
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-pn-positive"
-                    title={isTr ? "E-posta doğrulandı" : "Email verified"}
-                  >
-                    <Check size={10} strokeWidth={2.5} />
-                    {isTr ? "Doğrulandı" : "Verified"}
-                  </span>
+                  <span className="text-[13px] font-normal text-pn-positive">{isTr ? "Doğrulandı" : "Verified"}</span>
                 )}
               </span>
             }
           >
             <input
+              ref={emailRef}
               type="email"
-              required
+              aria-required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }}
               className="bz-input w-full"
               autoComplete="email"
               inputMode="email"
@@ -258,14 +248,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
               spellCheck={false}
             />
           </Field>
-          <Field
-            label={isTr ? "Telefon" : "Phone"}
-            hint={
-              isTr
-                ? "İsteğe bağlı. Destek ekibimiz gerekirse buradan arar."
-                : "Optional. Our support team calls this number if needed."
-            }
-          >
+          <Field label={isTr ? "Telefon (isteğe bağlı)" : "Phone (optional)"}>
             <input
               type="tel"
               value={phoneNumber}
@@ -273,15 +256,11 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
               className="bz-input w-full"
               autoComplete="tel"
               maxLength={32}
-              placeholder="+90 5XX XXX XX XX"
               inputMode="tel"
               enterKeyHint="next"
             />
           </Field>
-          <Field
-            label={isTr ? "Göreviniz" : "Your role"}
-            hint={isTr ? "İsteğe bağlı. Örn. işletme müdürü" : "Optional. E.g. operations manager"}
-          >
+          <Field label={isTr ? "Göreviniz (isteğe bağlı)" : "Your role (optional)"}>
             <input
               type="text"
               value={position}
@@ -293,40 +272,35 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
           </Field>
         </div>
 
-        <div className="flex justify-end pt-1">
-          <button type="submit" disabled={saving} className="bz-btn-primary disabled:opacity-50">
-            {saving ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Check size={14} strokeWidth={2} />
-            )}
+        <div className="mt-6 flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="submit" disabled={saving} aria-busy={saving || undefined} className="bz-btn-primary">
             {isTr ? "Kaydet" : "Save"}
           </button>
+          <p role="status" className="text-[14px] text-pn-positive">
+            {success ?? ""}
+          </p>
         </div>
       </form>
 
-      <div className="bz-card p-5 sm:p-6 space-y-4">
-        <div>
-          <h3 className="pn-card-title">{isTr ? "Panel dili" : "Panel language"}</h3>
-          <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">
-            {isTr
-              ? "Bu ayar yalnız sizin panelinizin dilini değiştirir. Müşteri yorum sayfası ayrıdır."
-              : "This only changes the language of your panel. The customer review page is not affected."}
-          </p>
-        </div>
-        <Field label={isTr ? "Dil" : "Language"}>
-          <PulseSelect
-            value={locale}
-            onChange={handleLocaleChange}
-            options={[
-              { value: "tr", label: "Türkçe" },
-              { value: "en", label: "English" },
-            ]}
-            ariaLabel={isTr ? "Panel dili" : "Panel language"}
-            className="md:w-[260px]"
-          />
-        </Field>
-      </div>
+      <SettingsCard
+        title={isTr ? "Panel dili" : "Panel language"}
+        description={
+          isTr
+            ? "Yalnız sizin gördüğünüz paneli değiştirir, müşteri sayfasını değil."
+            : "Changes only the panel you see, not the customer page."
+        }
+      >
+        <PulseSelect
+          value={locale}
+          onChange={handleLocaleChange}
+          options={[
+            { value: "tr", label: "Türkçe" },
+            { value: "en", label: "English" },
+          ]}
+          ariaLabel={isTr ? "Panel dili" : "Panel language"}
+          className="md:w-[260px]"
+        />
+      </SettingsCard>
     </div>
   );
 }

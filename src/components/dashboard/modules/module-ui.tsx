@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { BadgeCheck, ClipboardList, Clock, Gift, Plug, Sparkles, TrendingUp, UtensilsCrossed } from 'lucide-react';
-import type { BadgeKind } from '@/components/ui';
 import type { ModuleOverviewRow, ModuleRowStatus } from '@/lib/module-overview';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
@@ -28,20 +27,23 @@ export function moduleIcon(key: PlanModuleKey, size = 18): ReactNode {
   }
 }
 
-const STATUS: Record<ModuleRowStatus, { kind: BadgeKind; tr: string; en: string }> = {
-  included: { kind: 'ok', tr: 'Paketinizde', en: 'In your plan' },
-  addon: { kind: 'dark', tr: 'Ek modül', en: 'Add-on' },
-  trial: { kind: 'info', tr: 'Denemede açık', en: 'On during the trial' },
-  active: { kind: 'ok', tr: 'Kullanılıyor', en: 'In use' },
-  switched_off: { kind: 'off', tr: 'Kapalı', en: 'Off' },
-  locked: { kind: 'off', tr: 'Kapalı', en: 'Off' },
-  not_sold: { kind: 'off', tr: 'Paketinizde yok', en: 'Not in your plan' },
-  access_gated: { kind: 'warn', tr: 'Erişim bekleniyor', en: 'Waiting for access' },
+const OPEN = 'text-pn-ink', CLOSED = 'text-pn-muted';
+
+const STATUS: Record<ModuleRowStatus, { tone: string; tr: string; en: string }> = {
+  included: { tone: OPEN, tr: 'Paketinizde', en: 'In your plan' },
+  addon: { tone: OPEN, tr: 'Ek modül', en: 'Add-on' },
+  trial: { tone: OPEN, tr: 'Denemede açık', en: 'On during the trial' },
+  active: { tone: OPEN, tr: 'Kullanılıyor', en: 'In use' },
+  switched_off: { tone: CLOSED, tr: 'Kapalı', en: 'Off' },
+  locked: { tone: CLOSED, tr: 'Kapalı', en: 'Off' },
+  not_sold: { tone: CLOSED, tr: 'Paketinizde yok', en: 'Not in your plan' },
+  access_gated: { tone: 'text-pn-warn', tr: 'Erişim bekleniyor', en: 'Waiting for access' },
 };
 
-export function statusBadge(status: ModuleRowStatus, isTr: boolean): { kind: BadgeKind; label: string } {
+/** The state of a module as one word, with its text colour. */
+export function statusWord(status: ModuleRowStatus, isTr: boolean): { tone: string; label: string } {
   const s = STATUS[status];
-  return { kind: s.kind, label: isTr ? s.tr : s.en };
+  return { tone: s.tone, label: isTr ? s.tr : s.en };
 }
 
 /** The module can be opened now (its page is usable). */

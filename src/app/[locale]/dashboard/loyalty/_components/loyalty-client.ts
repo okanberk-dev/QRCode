@@ -154,7 +154,7 @@ const MESSAGES: Record<string, { tr: string; en: string }> = {
   NO_EARN_RULE: { tr: 'Ziyaret başına ya da harcamaya göre puan tanımlayın.', en: 'Set points per visit or per spend.' },
   WELCOME_BONUS_TOO_HIGH: { tr: 'Hoş geldin hediyesi en çok 5 damga olabilir.', en: 'The welcome bonus can be at most 5 stamps.' },
   LOYALTY_DISABLED: { tr: 'Sadakat kartı bu işletmede kapalı.', en: 'The loyalty card is off for this business.' },
-  PROGRAM_PAUSED: { tr: 'Program duraklatılmış. Önce yayına alın.', en: 'The programme is paused. Publish it first.' },
+  PROGRAM_PAUSED: { tr: 'Kart yayında değil. Önce yayınlayın.', en: 'The card is not published. Publish it first.' },
   READ_ONLY: { tr: 'Görüntüleme yetkiniz var, işlem yapamazsınız.', en: 'You have view-only access.' },
   MANAGER_ONLY: { tr: 'Bu işlem için yönetici yetkisi gerekir.', en: 'This needs a manager.' },
   RATE_LIMIT: { tr: 'Çok fazla istek. Biraz bekleyip tekrar deneyin.', en: 'Too many requests. Wait a moment and retry.' },
@@ -167,7 +167,7 @@ const MESSAGES: Record<string, { tr: string; en: string }> = {
   NO_PROGRAM: { tr: 'Önce programı kaydedin.', en: 'Save the programme first.' },
   BRANCH_PROGRAM: { tr: 'Bu işletme bir şube: kart ana işletmeden yönetilir.', en: 'This business is a branch: the card is managed at the home business.' },
   WINBACK_CONFIRM_REQUIRED: {
-    tr: 'Geri çağırma mailini açmak için onay kutusunu işaretleyin.',
+    tr: 'E-postayı açmak için onay kutusunu işaretleyin.',
     en: 'Tick the confirmation to turn the win-back e-mail on.',
   },
 };
@@ -265,4 +265,12 @@ export function draftToBody(d: ProgramDraft) {
       isActive: r.isActive,
     })),
   };
+}
+
+/** Saves the whole programme; publishing is `isActive: true`. */
+export function saveProgram(restaurantId: string, draft: ProgramDraft, isActive: boolean) {
+  return loyaltyFetch<{ program: ProgramDto; stats: StatsDto }>(`/api/restaurants/${restaurantId}/loyalty`, {
+    method: 'PUT',
+    body: JSON.stringify(draftToBody({ ...draft, isActive })),
+  });
 }

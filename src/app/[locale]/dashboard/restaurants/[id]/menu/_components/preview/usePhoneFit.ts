@@ -41,7 +41,7 @@ export function usePhoneFit(
         const vh = window.innerHeight;
         if (variant === 'framed') {
           const zW = (width - 16) / PHONE_WIDTH;
-          const room = vh - topOffset - 112;
+          const room = vh - topOffset - 96;
           if (room < 368) {
             setFit({ zoom: 0.78, height: 600, tooShort: true });
             return;

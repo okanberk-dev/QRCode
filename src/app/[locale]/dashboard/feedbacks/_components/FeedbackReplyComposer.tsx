@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownToLine, Loader2, Mail, RotateCw, Send, Sparkles, TriangleAlert } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
 import type { Locale } from '@/lib/translations';
 import { ReplyRiskNotice, useReplyRisk } from '@/components/reply/ReplyRiskNotice';
 import { ReplyTemplatesMenu } from '@/components/reply/ReplyTemplatesMenu';
@@ -28,11 +29,11 @@ export function focusReplyTextarea() {
 }
 
 /* ============================================================================
- * Pulse AI suggestion card — lives in the scrollable detail body, right above
- * the docked reply composer.
+ * Pulse AI draft — a plain part of the scrollable detail body, above the reply
+ * box. Nothing is sent until the owner sends it.
  * ========================================================================== */
 
-interface PulseAiSuggestionCardProps {
+interface PulseAiSuggestionProps {
   locale: Locale;
   aiLoading: boolean;
   aiRegenerating: boolean;
@@ -41,18 +42,15 @@ interface PulseAiSuggestionCardProps {
   aiFromBackground: boolean;
   aiTone: AiTone;
   setAiTone: (v: AiTone) => void;
-  /** Yönetici Pulse AI'yı bu işletme için kapattı — AI aksiyonları gizlenir. */
-  aiDisabledByAdmin?: boolean;
   /** Pass the tone when it was just changed — the page's state is not updated yet. */
   onRegenerateAi: (tone?: AiTone) => void;
+  /** Without the §45 tick this moves the draft down and asks for it. */
   onUseAiAndSend: () => void;
   onCopyAiToDraft: () => void;
-  /** §45 — the one-click send needs the same per-message consent as Send. */
-  confirmResponsibility: boolean;
   sendingReply: boolean;
 }
 
-export function PulseAiSuggestionCard({
+export function PulseAiSuggestion({
   locale,
   aiLoading,
   aiRegenerating,
@@ -61,13 +59,11 @@ export function PulseAiSuggestionCard({
   aiFromBackground,
   aiTone,
   setAiTone,
-  aiDisabledByAdmin = false,
   onRegenerateAi,
   onUseAiAndSend,
   onCopyAiToDraft,
-  confirmResponsibility,
   sendingReply,
-}: PulseAiSuggestionCardProps) {
+}: PulseAiSuggestionProps) {
   const isTr = locale === 'tr';
   const hasSuggestion = !aiLoading && Boolean(aiSuggestion);
   const isTemplate = aiSource === 'template' || aiSource === 'template-fallback';
@@ -75,122 +71,73 @@ export function PulseAiSuggestionCard({
   const suggestionRisk = useReplyRisk(hasSuggestion ? aiSuggestion : '');
 
   // A saved draft being read, or a first draft being written: lines of text to
-  // come. With a draft on screen, "Yeniden öner" keeps it until the new one is in.
+  // come. With a draft on screen, "Yeniden yaz" keeps it until the new one is in.
   const waiting = aiLoading || (aiRegenerating && !aiSuggestion);
+  const state = aiRegenerating
+    ? isTr
+      ? 'Yazılıyor'
+      : 'Writing'
+    : isTemplate
+      ? isTr
+        ? 'Hazır şablon'
+        : 'Ready-made template'
+      : aiFromBackground
+        ? isTr
+          ? 'Kayıtlı'
+          : 'Saved'
+        : null;
 
   return (
-    // Calm AI panel: light lime surface, a small black sparkle circle, ink text.
-    <div className="mt-5 rounded-[20px] bg-pn-accent-soft p-4 text-pn-ink sm:p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-pn-accent text-white"
-        >
-          <Sparkles size={15} strokeWidth={2} />
-        </span>
-        <span className="text-[14px] font-medium text-pn-ink">
-          {isTr ? 'Pulse AI önerisi' : 'Pulse AI suggestion'}
-        </span>
-        {aiRegenerating ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
-            <Loader2 size={11} className="animate-spin" aria-hidden="true" />
-            {isTr ? 'Yazılıyor' : 'Writing'}
+    <section className="mt-6 border-t border-pn-line pt-5">
+      <h3 className="flex items-baseline gap-2 text-[15px] font-medium text-pn-ink">
+        {isTr ? 'AI taslağı' : 'AI draft'}
+        {state && (
+          <span className="text-[13px] font-normal text-pn-muted" role="status">
+            {state}
           </span>
-        ) : (
-          <>
-            {isTemplate && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
-                {isTr ? 'Şablon' : 'Template'}
-              </span>
-            )}
-            {aiFromBackground && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-positive">
-                {isTr ? 'Kayıtlı taslak' : 'Saved draft'}
-              </span>
-            )}
-          </>
         )}
-      </div>
+      </h3>
 
-      {aiDisabledByAdmin ? (
-        // Fallback only: FeedbackDetail shows the plan notice instead of this
-        // card when Pulse AI is off (pulse_ai_disabled_by_admin 403).
-        <p className="mt-3 text-[14px] leading-[1.6] text-pn-muted">
-          {isTr
-            ? 'Pulse AI bu işletmede kapalı. Nasıl açılacağını Modüller sayfasında görebilirsiniz.'
-            : "Pulse AI is off for this business. The Modules page shows how to turn it on."}
-        </p>
-      ) : waiting ? (
+      {waiting ? (
         <div className="mt-3 space-y-2" aria-hidden="true">
-          <div className="h-3 w-full animate-pulse rounded-full bg-white" />
-          <div className="h-3 w-[88%] animate-pulse rounded-full bg-white" />
-          <div className="h-3 w-[60%] animate-pulse rounded-full bg-white" />
+          <SkBox className="h-3 w-full" />
+          <SkBox className="h-3 w-[88%]" />
+          <SkBox className="h-3 w-[60%]" />
         </div>
       ) : (
-        <p className="mt-3 whitespace-pre-line break-words text-[14px] leading-[1.65] text-pn-ink">
+        <p className="mt-2 max-w-[68ch] whitespace-pre-line break-words text-[15px] leading-[1.6] text-pn-ink">
           {aiSuggestion}
         </p>
       )}
 
-      {!aiDisabledByAdmin && !waiting && isTemplate && (
-        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-pn-warn">
-          <TriangleAlert size={15} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>
-            {isTr
-              ? 'AI şu an yanıt vermiyor; bu metin hazır bir şablon. "Yeniden öner" ile tekrar deneyebilirsiniz.'
-              : 'AI is not responding right now; this is a ready-made template. Use "Regenerate" to try again.'}
-          </span>
+      {!waiting && isTemplate && (
+        <p className="mt-2 text-[13px] leading-[1.5] text-pn-warn">
+          {isTr
+            ? 'AI şu an yanıt vermiyor. Biraz sonra yeniden yazdırabilirsiniz.'
+            : 'AI is not responding right now. You can have it rewritten a little later.'}
         </p>
       )}
 
-      {!aiDisabledByAdmin && hasSuggestion && (
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      {hasSuggestion && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               onCopyAiToDraft();
               focusReplyTextarea();
             }}
-            className="bz-btn-primary w-full sm:min-h-10 sm:w-auto sm:px-5 sm:text-[13px]"
+            className="bz-btn"
           >
-            <ArrowDownToLine size={15} strokeWidth={2} aria-hidden="true" />
             {isTr ? 'Yanıta aktar' : 'Copy to reply'}
-          </button>
-          <button
-            type="button"
-            onClick={onUseAiAndSend}
-            disabled={sendingReply || !confirmResponsibility || suggestionRisk.blocked}
-            className="bz-btn w-full bg-white hover:bg-pn-canvas disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
-            title={
-              !confirmResponsibility
-                ? isTr
-                  ? 'Göndermeden önce sorumluluk onayını işaretleyin'
-                  : 'Confirm the responsibility checkbox before sending'
-                : isTr
-                  ? 'AI taslağını doğrudan gönder'
-                  : 'Send the AI draft directly'
-            }
-          >
-            {sendingReply ? (
-              <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Send size={14} strokeWidth={2} aria-hidden="true" />
-            )}
-            {isTr ? 'Olduğu gibi gönder' : 'Send as is'}
           </button>
           <button
             type="button"
             onClick={() => onRegenerateAi()}
             disabled={aiRegenerating}
-            className="bz-btn w-full bg-white hover:bg-pn-canvas disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
+            aria-busy={aiRegenerating || undefined}
+            className="bz-btn"
           >
-            <RotateCw
-              size={14}
-              strokeWidth={2}
-              className={aiRegenerating ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
-            {isTr ? 'Yeniden öner' : 'Regenerate'}
+            {isTr ? 'Yeniden yaz' : 'Rewrite'}
           </button>
           <ReplyToneSelect
             value={aiTone}
@@ -202,28 +149,29 @@ export function PulseAiSuggestionCard({
             disabled={aiRegenerating}
             isTr={isTr}
           />
+          <button
+            type="button"
+            onClick={onUseAiAndSend}
+            disabled={sendingReply || suggestionRisk.blocked}
+            className="min-h-11 px-2 text-[14px] text-pn-ink underline underline-offset-4 disabled:text-pn-muted disabled:no-underline"
+          >
+            {isTr ? 'Olduğu gibi gönder' : 'Send as is'}
+          </button>
         </div>
       )}
-      {!aiDisabledByAdmin && hasSuggestion && suggestionRisk.blocked && (
+      {hasSuggestion && suggestionRisk.blocked && (
         <ReplyRiskNotice risk={suggestionRisk} locale={isTr ? 'tr' : 'en'} className="mt-3" />
       )}
-      {!aiDisabledByAdmin && hasSuggestion && !confirmResponsibility && (
-        <p className="mt-2.5 text-[12px] leading-[1.5] text-pn-muted">
-          {isTr
-            ? '"Olduğu gibi gönder" için aşağıdaki sorumluluk onayını işaretleyin.'
-            : 'To use "Send as is", tick the responsibility confirmation below.'}
-        </p>
-      )}
-    </div>
+    </section>
   );
 }
 
 /* ============================================================================
- * Reply composer card — docked at the bottom of the detail pane on lg (outside
- * the scroll area, so it can never cover content), inline on mobile.
+ * Reply box — docked at the bottom of the detail pane on lg (outside the
+ * scroll area, so it can never cover content), inline on phones.
  * ========================================================================== */
 
-interface ReplyComposerCardProps {
+interface ReplyComposerProps {
   feedback: FeedbackRow;
   locale: Locale;
   replyDraft: string;
@@ -232,17 +180,19 @@ interface ReplyComposerCardProps {
   setSendEmail: (v: boolean) => void;
   confirmResponsibility: boolean;
   setConfirmResponsibility: (v: boolean) => void;
+  /** Counts up when something outside the box needs the confirmation ticked. */
+  consentAsked?: number;
   sendingReply: boolean;
   onSendReply: () => void;
   replyNotice: { msg: string; tone: ReplyTone } | null;
-  /** "AI taslağı" in the header; omitted when Pulse AI is not offered. */
+  /** "AI taslağı" beside the label; omitted when Pulse AI is not offered. */
   onAiDraft?: () => void;
   aiBusy?: boolean;
   /** A draft already exists: the button only moves it into the reply box. */
   hasAiDraft?: boolean;
 }
 
-export function ReplyComposerCard({
+export function ReplyComposer({
   feedback: active,
   locale,
   replyDraft,
@@ -251,32 +201,35 @@ export function ReplyComposerCard({
   setSendEmail,
   confirmResponsibility,
   setConfirmResponsibility,
+  consentAsked = 0,
   sendingReply,
   onSendReply,
   replyNotice,
   onAiDraft,
   aiBusy = false,
   hasAiDraft = false,
-}: ReplyComposerCardProps) {
+}: ReplyComposerProps) {
   const isTr = locale === 'tr';
-  const customerFirst = (active.customerName ?? (isTr ? 'müşteri' : 'customer')).split(' ')[0];
+  const customerFirst = (active.customerName ?? '').trim().split(' ')[0];
   const willEmail = sendEmail && Boolean(active.customerEmail);
   // §48 — live risk preview; a risky draft can't be sent (server re-checks).
   const risk = useReplyRisk(replyDraft);
-  const canSend = Boolean(replyDraft.trim()) && !sendingReply && confirmResponsibility && !risk.blocked;
+  // What is missing, said after a press on Send (never a grey button).
+  const [missing, setMissing] = useState<'text' | 'consent' | null>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
 
   // Auto-grow on every draft change — typing, but also "Yanıta aktar", the
-  // failed-reply retry refill and the draft clearing when another review is
+  // failed-reply refill and the draft clearing when another review is
   // selected (an onInput-only resize left a tall empty box behind). lg:
-  // capped at 200px (the docked composer must not eat the reading area);
-  // mobile: up to half the viewport.
+  // capped at 200px (the docked box must not eat the reading area);
+  // phones: up to half the viewport.
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = 'auto';
     if (!replyDraft) {
-      el.style.height = ''; // empty → back to the class size (rows / lg idle)
+      el.style.height = ''; // empty → back to the class size
       return;
     }
     const cap =
@@ -284,18 +237,59 @@ export function ReplyComposerCard({
     el.style.height = `${Math.min(el.scrollHeight + 2, cap)}px`;
   }, [replyDraft]);
 
-  // lg idle: until the owner touches the composer (focus, click) or there is
-  // a draft / notice, only the label row and a one-line box show; the e-mail
-  // row, the consent and Send appear on first touch. The docked composer used
-  // to take half of the detail card on laptop screens before anyone typed.
-  // It stays open once touched (no collapse on blur: a click on the consent
-  // label would otherwise hit a row that just disappeared).
+  // Idle: until the owner touches the box (focus, click) or there is a draft /
+  // notice, only the label row and a one-line field show; the e-mail row, the
+  // consent and Send appear on first touch. It stays open once touched (no
+  // collapse on blur: a click on the consent label would otherwise hit a row
+  // that just disappeared).
   const [engaged, setEngaged] = useState(false);
   useEffect(() => {
     setEngaged(false);
+    setMissing(null);
   }, [active.id]);
   const idle = !engaged && !replyDraft && !replyNotice && !sendingReply;
-  const hideIdle = idle ? 'lg:hidden' : '';
+  const hideIdle = idle ? 'hidden' : '';
+
+  const askConsent = () => {
+    setEngaged(true);
+    setMissing('consent');
+    requestAnimationFrame(() => {
+      consentRef.current?.focus();
+      consentRef.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+  const askedRef = useRef(consentAsked);
+  useEffect(() => {
+    if (askedRef.current === consentAsked) return;
+    askedRef.current = consentAsked;
+    askConsent();
+  }, [consentAsked]);
+
+  const trySend = () => {
+    if (sendingReply) return;
+    if (!replyDraft.trim()) {
+      setMissing('text');
+      textareaRef.current?.focus();
+    } else if (risk.blocked) {
+      textareaRef.current?.focus();
+    } else if (!confirmResponsibility) {
+      askConsent();
+    } else {
+      setMissing(null);
+      onSendReply();
+    }
+  };
+
+  const link = (
+    <Link
+      href={`/${locale}/kabul-edilebilir-kullanim`}
+      target="_blank"
+      rel="noopener"
+      className="text-pn-ink underline underline-offset-2"
+    >
+      {isTr ? 'Kabul Edilebilir Kullanım Politikası' : 'Acceptable Use Policy'}
+    </Link>
+  );
 
   return (
     // lg: column flex item of the docked footer — only the textarea shrinks
@@ -307,11 +301,11 @@ export function ReplyComposerCard({
       onFocus={() => setEngaged(true)}
       onPointerDown={() => setEngaged(true)}
     >
-      <div className="flex items-center justify-between gap-2 lg:shrink-0">
-        <label htmlFor={REPLY_TEXTAREA_ID} className="text-[14px] font-medium text-pn-ink">
+      <div className="flex min-h-11 items-center justify-between gap-2 lg:shrink-0">
+        <label htmlFor={REPLY_TEXTAREA_ID} className="text-[15px] font-medium text-pn-ink">
           {isTr ? 'Yanıtınız' : 'Your reply'}
         </label>
-        <span className="flex items-center gap-2">
+        <span className="-mr-3 flex items-center">
           {onAiDraft && (
             <button
               type="button"
@@ -320,6 +314,7 @@ export function ReplyComposerCard({
                 focusReplyTextarea();
               }}
               disabled={aiBusy}
+              aria-busy={aiBusy || undefined}
               title={
                 hasAiDraft
                   ? isTr
@@ -329,27 +324,31 @@ export function ReplyComposerCard({
                     ? 'Pulse AI bu yorum için bir yanıt taslağı yazar; siz göndermeden hiçbir şey gitmez'
                     : 'Pulse AI writes a reply draft for this review; nothing is sent until you send it'
               }
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-pn-ink px-3.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-pn-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 active:scale-[.97] disabled:opacity-60 max-sm:min-h-[44px]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-pn-ink transition-colors duration-150 hover:bg-[#F6F6F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-ink disabled:text-pn-muted"
             >
-              {aiBusy ? (
-                <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles size={14} strokeWidth={2} className="text-[#C6F24E]" aria-hidden="true" />
-              )}
-              {hasAiDraft ? (isTr ? 'Taslağı aktar' : 'Use draft') : isTr ? 'AI taslağı' : 'AI draft'}
+              <Sparkles size={15} aria-hidden="true" />
+              {aiBusy
+                ? isTr
+                  ? 'Yazılıyor'
+                  : 'Writing'
+                : hasAiDraft
+                  ? isTr
+                    ? 'Taslağı aktar'
+                    : 'Use draft'
+                  : isTr
+                    ? 'AI taslağı'
+                    : 'AI draft'}
             </button>
           )}
           <ReplyTemplatesMenu
             locale={isTr ? 'tr' : 'en'}
             draft={replyDraft}
+            triggerClassName="bg-transparent !text-[14px] min-h-11 px-3 hover:bg-[#F6F6F6]"
             onInsert={(text) => {
               setReplyDraft(replyDraft.trim() ? `${replyDraft.trimEnd()}\n\n${text}` : text);
               focusReplyTextarea();
             }}
           />
-          <span className={`text-[12px] tabular-nums text-pn-muted ${hideIdle}`} aria-live="polite">
-            {replyDraft.length} / {REPLY_MAX_LENGTH}
-          </span>
         </span>
       </div>
       <textarea
@@ -358,100 +357,108 @@ export function ReplyComposerCard({
         rows={2}
         maxLength={REPLY_MAX_LENGTH}
         aria-describedby="reply-textarea-hint"
-        aria-invalid={risk.blocked || undefined}
+        aria-invalid={risk.blocked || missing === 'text' || undefined}
         value={replyDraft}
-        onChange={(e) => setReplyDraft(e.target.value)}
+        onChange={(e) => {
+          setReplyDraft(e.target.value);
+          if (missing === 'text') setMissing(null);
+        }}
         onKeyDown={(e) => {
-          // Cmd/Ctrl+Enter → gönder. Empty / consent / sending guards live in
-          // onSendReply too.
           if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
             e.preventDefault();
-            if (canSend) onSendReply();
+            trySend();
           }
         }}
-        placeholder={isTr ? `Merhaba ${customerFirst}, …` : `Hi ${customerFirst}, …`}
+        placeholder={
+          customerFirst
+            ? isTr
+              ? `Merhaba ${customerFirst}, …`
+              : `Hi ${customerFirst}, …`
+            : isTr
+              ? 'Merhaba, …'
+              : 'Hello, …'
+        }
         inputMode="text"
         enterKeyHint="send"
         autoCorrect="on"
         spellCheck={true}
-        className={`mt-2 max-h-[480px] min-h-[96px] w-full resize-none overflow-y-auto rounded-[20px] border-0 bg-pn-canvas px-4 py-3 text-[16px] leading-[1.55] text-pn-ink transition-shadow duration-200 placeholder:text-pn-muted focus:outline-none focus:shadow-[0_0_0_2px_#111110] sm:text-[14px] lg:max-h-[200px] lg:min-h-[48px] lg:shrink ${
-          idle ? 'lg:h-12' : ''
+        className={`bz-input mt-1 max-h-[480px] w-full resize-none overflow-y-auto text-[16px] leading-[1.55] sm:text-[15px] lg:max-h-[200px] lg:shrink ${
+          idle ? '!h-12 !min-h-12 !py-3' : 'lg:!min-h-[64px]'
         }`}
       />
+      {missing === 'text' && (
+        <p role="alert" className="mt-1.5 text-[13px] text-pn-negative lg:shrink-0">
+          {isTr ? 'Önce yanıtınızı yazın.' : 'Write your reply first.'}
+        </p>
+      )}
       <ReplyRiskNotice risk={risk} locale={isTr ? 'tr' : 'en'} className="mt-2 lg:shrink-0" />
       <p id="reply-textarea-hint" className="sr-only">
         {isTr
           ? 'Cmd veya Ctrl + Enter ile gönderebilirsiniz. En fazla 2000 karakter.'
           : 'Press Cmd or Ctrl + Enter to send. Up to 2,000 characters.'}
       </p>
+      {replyDraft.length > REPLY_MAX_LENGTH - 200 && (
+        <p className="mt-1.5 text-[13px] tabular-nums text-pn-muted lg:shrink-0" aria-live="polite">
+          {replyDraft.length} / {REPLY_MAX_LENGTH}
+        </p>
+      )}
 
       {/* Mounted only when the customer left an e-mail (FeedbackDetail canReply, §58). */}
-      <div className={`mt-2 rounded-[16px] bg-pn-canvas px-3.5 py-2.5 text-[13px] lg:shrink-0 lg:py-2 ${hideIdle}`}>
-        {/* §38.238 — uzun e-posta checkbox'ı ezmesin: items-start + shrink-0
-            + min-w-0 break-words. */}
-        <label className="flex cursor-pointer items-start gap-2 text-pn-ink">
+      <div className={`mt-1 text-[13px] leading-[1.5] lg:shrink-0 ${hideIdle}`}>
+        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-2.5 text-pn-ink lg:min-h-0 lg:py-1.5">
           <input
             type="checkbox"
             checked={sendEmail}
             onChange={(e) => setSendEmail(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
+            className="mt-px h-[18px] w-[18px] shrink-0 accent-pn-accent"
           />
-          <Mail size={14} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
           <span className="min-w-0 break-words">
-            {isTr ? 'Müşteriye e-posta gönder' : 'Email the customer'}
-            <span className="ml-1 text-pn-muted">({active.customerEmail})</span>
+            {isTr ? 'E-postayla gönder:' : 'Send by e-mail:'}{' '}
+            <span className="text-pn-muted">{active.customerEmail}</span>
           </span>
         </label>
+
+        {/* §45 — per-message responsibility confirmation. Ticked anew for every
+            send (the page resets it after a send and on every other review). */}
+        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-2.5 text-pn-muted lg:min-h-0 lg:py-1.5">
+          <input
+            ref={consentRef}
+            type="checkbox"
+            checked={confirmResponsibility}
+            onChange={(e) => {
+              setConfirmResponsibility(e.target.checked);
+              if (e.target.checked && missing === 'consent') setMissing(null);
+            }}
+            aria-invalid={missing === 'consent' || undefined}
+            aria-describedby={missing === 'consent' ? 'reply-consent-error' : undefined}
+            className="mt-px h-[18px] w-[18px] shrink-0 accent-pn-accent"
+          />
+          <span>
+            {isTr ? (
+              <>
+                Bu yanıtın içeriğinden bizzat sorumlu olduğumu, tehdit, hakaret, iftira veya yasa dışı bir ifade
+                içermediğini onaylıyorum ({link}).
+              </>
+            ) : (
+              <>
+                I confirm I am solely responsible for this reply and that it does not contain a threat, insult,
+                defamation, or unlawful statement ({link}).
+              </>
+            )}
+          </span>
+        </label>
+        {missing === 'consent' && (
+          <p id="reply-consent-error" role="alert" className="pb-1 text-pn-negative">
+            {isTr ? 'Göndermek için bu onayı işaretleyin.' : 'Tick this confirmation to send.'}
+          </p>
+        )}
       </div>
 
-      {/* §45 — Per-message sorumluluk onayı. Her gönderimde yeniden
-          işaretlenmeli (başarılı gönderim + yorum değişiminde parent
-          sıfırlar). Metin ve link aynen korunur. */}
-      <label className={`mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-[1.5] text-pn-muted lg:shrink-0 ${hideIdle}`}>
-        <input
-          type="checkbox"
-          checked={confirmResponsibility}
-          onChange={(e) => setConfirmResponsibility(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
-        />
-        <span>
-          {isTr ? (
-            <>
-              Bu yanıtın içeriğinden bizzat sorumlu olduğumu, tehdit, hakaret, iftira
-              veya yasa dışı bir ifade içermediğini onaylıyorum (
-              <Link
-                href={`/${locale}/kabul-edilebilir-kullanim`}
-                target="_blank"
-                rel="noopener"
-                className="font-medium text-pn-ink underline-offset-2 hover:underline"
-              >
-                Kabul Edilebilir Kullanım Politikası
-              </Link>
-              ).
-            </>
-          ) : (
-            <>
-              I confirm I am solely responsible for this reply and that it does not
-              contain a threat, insult, defamation, or unlawful statement (
-              <Link
-                href={`/${locale}/kabul-edilebilir-kullanim`}
-                target="_blank"
-                rel="noopener"
-                className="font-medium text-pn-ink underline-offset-2 hover:underline"
-              >
-                Acceptable Use Policy
-              </Link>
-              ).
-            </>
-          )}
-        </span>
-      </label>
-
-      <div className={`mt-3 flex items-center justify-between gap-3 lg:shrink-0 ${hideIdle}`}>
+      <div className={`mt-2 flex items-center justify-between gap-3 max-sm:flex-col-reverse max-sm:items-stretch lg:shrink-0 ${hideIdle}`}>
         <p
           role="status"
           aria-live="polite"
-          className={`min-w-0 text-[13px] leading-[1.45] ${
+          className={`min-w-0 text-[14px] leading-[1.45] empty:hidden ${
             replyNotice?.tone === 'success'
               ? 'text-pn-positive'
               : replyNotice?.tone === 'error'
@@ -461,51 +468,16 @@ export function ReplyComposerCard({
         >
           {replyNotice?.msg}
         </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden text-[12px] text-pn-muted sm:inline" aria-hidden="true">
-            ⌘ Enter
-          </span>
-          <button
-            type="button"
-            onClick={onSendReply}
-            disabled={!canSend}
-            title={
-              !replyDraft.trim()
-                ? isTr
-                  ? 'Önce bir yanıt yazın'
-                  : 'Write a reply first'
-                : risk.blocked
-                  ? isTr
-                    ? 'Bu yanıt gönderilemez, kırmızı uyarıya bakın'
-                    : "This reply can't be sent, see the red warning"
-                : !confirmResponsibility
-                  ? isTr
-                    ? 'Göndermeden önce sorumluluk onayını işaretleyin'
-                    : 'Confirm the responsibility checkbox before sending'
-                  : sendingReply
-                    ? isTr
-                      ? 'Gönderiliyor'
-                      : 'Sending'
-                    : undefined
-            }
-            className="bz-btn-primary sm:min-h-10 sm:px-5"
-          >
-            {sendingReply ? (
-              <Loader2 size={15} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-            ) : willEmail ? (
-              <Mail size={15} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Send size={15} strokeWidth={2} aria-hidden="true" />
-            )}
-            {willEmail
-              ? isTr
-                ? 'E-posta ile gönder'
-                : 'Send as email'
-              : isTr
-                ? 'Dahili kaydet'
-                : 'Save internal'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={trySend}
+          disabled={sendingReply}
+          aria-busy={sendingReply || undefined}
+          title={isTr ? 'Ctrl ya da Cmd + Enter' : 'Ctrl or Cmd + Enter'}
+          className="bz-btn-primary shrink-0 sm:ml-auto"
+        >
+          {willEmail ? (isTr ? 'Yanıtı gönder' : 'Send reply') : isTr ? 'Yanıtı kaydet' : 'Save reply'}
+        </button>
       </div>
     </div>
   );

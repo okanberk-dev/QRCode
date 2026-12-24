@@ -1,20 +1,19 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import type { PulseSelectOption } from '@/components/ui';
 import { InboxStatusTabs, type InboxTab } from './InboxStatusTabs';
 import { INBOX_PLATFORM_FILTER_IDS, platformLabel } from './inbox-format';
 
 /**
- * Toolbar of the review inboxes (owner + admin), the same two rows on every
- * width: [leading · search · Filtreler] and the status tabs. Every filter
- * lives in the sheet the "Filtreler" button opens; the button carries the
- * number of active ones and "Temizle" appears next to it.
+ * Toolbar of the review inboxes (owner + admin) and the customer list: one row with the status tabs,
+ * the search and the "Filtreler" button. Every filter lives in the sheet that
+ * button opens; it carries the number of active ones. Below lg the search is an
+ * icon that opens into the row, so the first review stays high on the screen.
  *
- * It sits on the grey canvas (white pills; grey on phones, where the page is
- * white) on the same left and right edge as the cards below. Phones: sticky
- * under the 72px shell bar. lg+: static, the panes below scroll.
+ * It sits on the canvas on the same left and right edge as the cards below.
+ * Phones: sticky under the 72px shell bar. lg+: static, the panes below scroll.
  */
 
 export interface InboxToolbarProps {
@@ -34,15 +33,20 @@ export interface InboxToolbarProps {
   /** Opens the filter sheet (date, rating, platform, state). */
   onOpenAllFilters: () => void;
 
-  /** Show the "Temizle / Clear" button (any filter or a non-default tab active). */
+  /** Show "Temizle / Clear" beside the filter button (from lg; the sheet has its own). */
   showClear: boolean;
   onClear: () => void;
 
-  /**
-   * Left of the search (owner: review source switch, admin: business chip).
-   * Without it the status tabs take that place and the toolbar is one row.
-   */
+  /** A row of its own over the tabs (admin: the business the list is limited to). */
   leading?: ReactNode;
+  /** The search field, for a page that moves the focus there ("/"). */
+  searchRef?: RefObject<HTMLInputElement | null>;
+  /** Words for a list that is not reviews (customers). */
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  tabsLabel?: string;
+  /** Only the tabs: the open one has nothing to search or filter. */
+  tabsOnly?: boolean;
   /** Extra classes for the wrapper (e.g. `hidden lg:block` on mobile detail). */
   className?: string;
 }
@@ -89,93 +93,123 @@ export function InboxToolbar({
   showClear,
   onClear,
   leading,
+  searchRef,
+  searchLabel = isTr ? 'Yorum ya da müşteri ara' : 'Search reviews or customers',
+  searchPlaceholder = isTr ? 'Yorum ya da isim ara' : 'Search text or name',
+  tabsLabel = isTr ? 'Yorum durumu' : 'Review status',
+  tabsOnly = false,
   className = '',
 }: InboxToolbarProps) {
   const filtersLabel = isTr ? 'Filtreler' : 'Filters';
   const activeLabel = isTr
     ? `${allFiltersCount} aktif filtre`
     : `${allFiltersCount} active ${allFiltersCount === 1 ? 'filter' : 'filters'}`;
-  const searchLabel = isTr ? 'Yorum veya müşteri ara' : 'Search reviews or customers';
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const ownInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = searchRef ?? ownInputRef;
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const showField = !tabsOnly && (searchOpen || search !== '');
+  const openSearch = () => {
+    setSearchOpen(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+  const closeSearch = () => {
+    onSearchChange('');
+    setSearchOpen(false);
+    requestAnimationFrame(() => openerRef.current?.focus());
+  };
 
   return (
     <div
-      className={`sticky top-[72px] z-20 bg-pn-canvas/95 px-4 py-3 backdrop-blur max-sm:bg-white/95 sm:px-7 lg:static lg:bg-transparent lg:pb-3 lg:pt-1 lg:backdrop-blur-none ${className}`}
+      className={`sticky top-[72px] z-20 bg-pn-canvas px-4 pb-2 pt-1 sm:px-7 sm:pb-3 lg:static lg:bg-transparent lg:pt-0 ${className}`}
     >
-      <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        {leading ? (
-          <div className="flex min-w-0 items-center">{leading}</div>
-        ) : (
+      {leading && <div className="mb-2 flex min-w-0 items-center">{leading}</div>}
+      <div className="flex min-w-0 items-center gap-1 lg:gap-2">
+        {/* The strip shrinks and scrolls; the buttons keep their place. */}
+        <div className={`flex min-w-0 flex-1 ${showField ? 'max-lg:hidden' : ''}`}>
           <InboxStatusTabs
             tabs={tabs}
             active={activeTab}
             onChange={onTabChange}
-            ariaLabel={isTr ? 'Yorum durumu' : 'Review status'}
+            ariaLabel={tabsLabel}
             controlsId={listId}
-            className="min-w-0 md:flex-1"
           />
-        )}
-        <div className="flex min-w-0 items-center gap-2 md:ml-auto md:w-[min(460px,52%)] xl:w-[min(460px,40%)]">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={16}
-              strokeWidth={2}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
-              aria-hidden="true"
-            />
-            {/* Explicit classes, not `bz-input`: its padding would run the
-                text under the search icon. */}
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              enterKeyHint="search"
-              autoComplete="off"
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              className="h-11 w-full rounded-full border-0 bg-white pl-11 pr-4 text-[16px] text-pn-ink outline-none transition-shadow duration-200 placeholder:text-pn-muted focus:shadow-[0_0_0_2px_#111110] max-sm:bg-pn-canvas sm:text-[14px] md:h-12"
-            />
-          </div>
+        </div>
+        {!showField && !tabsOnly && (
           <button
+            ref={openerRef}
             type="button"
-            onClick={onOpenAllFilters}
-            className="relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-3 text-[14px] font-medium text-pn-ink transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:w-11 max-sm:bg-pn-canvas max-sm:px-0 md:h-12 md:px-4"
-            aria-label={allFiltersCount > 0 ? `${filtersLabel}, ${activeLabel}` : filtersLabel}
+            onClick={openSearch}
+            className="pn-quiet-btn !text-pn-ink lg:hidden"
+            aria-label={searchLabel}
           >
-            <SlidersHorizontal size={16} strokeWidth={2} aria-hidden="true" />
-            <span className="max-sm:hidden">{filtersLabel}</span>
-            {allFiltersCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-pn-ink px-1.5 text-[12px] font-medium leading-none text-white max-sm:absolute max-sm:-right-0.5 max-sm:-top-0.5 max-sm:ring-2 max-sm:ring-white"
-              >
-                {allFiltersCount}
-              </span>
-            )}
+            <Search size={18} aria-hidden="true" />
           </button>
-          {showClear && (
+        )}
+        {!tabsOnly && (
+          <>
+            <div
+              role="search"
+              className={`relative min-w-0 max-lg:flex-1 lg:block lg:w-[210px] xl:w-[280px] ${showField ? '' : 'max-lg:hidden'}`}
+            >
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
+                aria-hidden="true"
+              />
+              <input
+                ref={inputRef}
+                type="search"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') closeSearch();
+                }}
+                enterKeyHint="search"
+                autoComplete="off"
+                aria-label={searchLabel}
+                placeholder={searchPlaceholder}
+                className="bz-input h-11 !min-h-0 w-full !pl-11 !pr-11 lg:h-[42px] lg:!pr-4 [&::-webkit-search-cancel-button]:hidden"
+              />
+              <button
+                type="button"
+                onClick={closeSearch}
+                className="pn-quiet-btn absolute right-0 top-0 hover:!bg-transparent focus-visible:!bg-transparent lg:hidden"
+                aria-label={isTr ? 'Aramayı kapat' : 'Close the search'}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
             <button
               type="button"
-              onClick={onClear}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-muted transition-colors duration-200 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:bg-pn-canvas md:h-12 md:w-12"
-              aria-label={isTr ? 'Filtreleri temizle' : 'Clear filters'}
-              title={isTr ? 'Filtreleri temizle' : 'Clear filters'}
+              onClick={onOpenAllFilters}
+              className="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-[14px] font-medium text-pn-ink transition-colors duration-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-ink xl:h-[42px] xl:bg-white xl:px-4 xl:hover:bg-[#EDEDED]"
+              aria-label={allFiltersCount > 0 ? `${filtersLabel}, ${activeLabel}` : filtersLabel}
             >
-              <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              <span className="max-xl:hidden">{filtersLabel}</span>
+              {allFiltersCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-pn-ink px-1.5 text-[12px] font-medium leading-none text-white max-xl:absolute max-xl:right-0 max-xl:top-0"
+                >
+                  {allFiltersCount}
+                </span>
+              )}
             </button>
-          )}
-        </div>
+          </>
+        )}
+        {showClear && !tabsOnly && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="min-h-11 shrink-0 px-2 text-[14px] text-pn-ink underline underline-offset-4 max-lg:hidden"
+          >
+            {isTr ? 'Temizle' : 'Clear'}
+          </button>
+        )}
       </div>
-      {leading && (
-        <InboxStatusTabs
-          tabs={tabs}
-          active={activeTab}
-          onChange={onTabChange}
-          ariaLabel={isTr ? 'Yorum durumu' : 'Review status'}
-          controlsId={listId}
-          variant="soft"
-          className="mt-2"
-        />
-      )}
     </div>
   );
 }

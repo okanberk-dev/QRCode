@@ -3,9 +3,9 @@
  * `loading.tsx` so the skeleton has the rows' exact geometry.
  *
  * Tiers switch on the OUTLINE's width (container `outline`), never the
- * viewport, and only for fine pointers — touch always gets the two-line
- * narrow row with 44 px targets.
- *   narrow  <480 or coarse: [48 photo][name][⋯] / [price … status]
+ * viewport, and only for fine pointers — touch always gets the narrow row
+ * (price under the name, the switch beside them) with 44 px targets.
+ *   narrow  <480 or coarse: [48 photo][name / price][status][⋯]
  *   medium  480–671 fine:   [20][40 photo][name][84 price][46 status][32 ⋯]
  *   full    ≥672 fine:      [20][20][40 photo][name][96 price][120 status][32 eye][32 ⋯]
  * The 20 px columns hold the selection checkbox and the drag grip (chunk 3);
@@ -21,10 +21,10 @@
  * (64rem) on the same property.
  */
 export const ROW_BASE =
-  'scroll-mt-[124px] lg:scroll-mt-[180px] min-[100rem]:scroll-mt-[124px] scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+var(--menu-stack,0px)+16px)]';
+  'scroll-mt-[124px] min-[100rem]:scroll-mt-[72px] scroll-mb-[calc(var(--dash-bottom-nav-h,0px)+var(--menu-stack,0px)+16px)]';
 
 export const ROW_NARROW =
-  'grid grid-cols-[48px_minmax(0,1fr)_auto] grid-rows-[auto_auto] gap-x-3 gap-y-1.5 px-3 py-3 min-h-[76px]';
+  'grid grid-cols-[48px_minmax(0,1fr)_auto_auto] grid-rows-[auto_auto] items-center gap-x-3 px-4 py-2.5 min-h-[72px]';
 
 export const ROW_MEDIUM =
   'pointer-fine:@min-[480px]/outline:grid-cols-[20px_40px_minmax(0,1fr)_84px_46px_32px] pointer-fine:@min-[480px]/outline:grid-rows-1 pointer-fine:@min-[480px]/outline:items-center pointer-fine:@min-[480px]/outline:gap-x-2 pointer-fine:@min-[480px]/outline:py-2 pointer-fine:@min-[480px]/outline:min-h-[60px]';
@@ -36,47 +36,45 @@ export const ROW_FULL =
 
 /** Photo: narrow col 1 over both lines; medium col 2; full col 3. */
 export const CELL_PHOTO =
-  'col-start-1 row-start-1 row-span-2 self-start pointer-fine:@min-[480px]/outline:col-start-2 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-3';
+  'col-start-1 row-start-1 row-span-2 self-center pointer-fine:@min-[480px]/outline:col-start-2 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-3';
 
 /** Name block: narrow col 2 line 1; medium col 3; full col 4. */
 export const CELL_NAME =
-  'col-start-2 row-start-1 min-w-0 pointer-fine:@min-[480px]/outline:col-start-3 pointer-fine:@2xl/outline:col-start-4';
+  'relative z-[1] col-start-2 row-start-1 min-w-0 self-end pointer-fine:@min-[480px]/outline:self-center pointer-fine:@min-[480px]/outline:col-start-3 pointer-fine:@2xl/outline:col-start-4';
 
-/** Narrow line 2 (price … status); its children become grid cells in medium / full. */
-export const CELL_LINE2 =
-  'col-start-2 col-span-2 row-start-2 flex min-w-0 items-center gap-3 pointer-fine:@min-[480px]/outline:contents';
-
-/** Price: medium col 4; full col 5. Right-aligned with a 10 px gutter so it never reads as part of the switch. */
+/** Price: narrow under the name (its 44 px target reaches into the row's padding, `InlinePrice`); medium col 4; full col 5. Right-aligned with a 10 px gutter so it never reads as part of the switch. */
 export const CELL_PRICE =
-  'relative min-w-0 pointer-fine:@min-[480px]/outline:col-start-4 pointer-fine:@min-[480px]/outline:row-start-1 pointer-fine:@min-[480px]/outline:justify-self-end pointer-fine:@min-[480px]/outline:pr-2.5 pointer-fine:@2xl/outline:col-start-5';
+  'relative col-start-2 row-start-2 min-w-0 self-start pointer-fine:@min-[480px]/outline:self-center pointer-fine:@min-[480px]/outline:col-start-4 pointer-fine:@min-[480px]/outline:row-start-1 pointer-fine:@min-[480px]/outline:justify-self-end pointer-fine:@min-[480px]/outline:pr-2.5 pointer-fine:@2xl/outline:col-start-5';
 
-/** Status: narrow pushed right; medium col 5; full col 6. */
+/** Status: narrow col 3 over both lines; medium col 5; full col 6. */
 export const CELL_STATUS =
-  'ml-auto flex min-w-0 items-center pointer-fine:@min-[480px]/outline:col-start-5 pointer-fine:@min-[480px]/outline:row-start-1 pointer-fine:@min-[480px]/outline:ml-0 pointer-fine:@min-[480px]/outline:justify-self-center pointer-fine:@2xl/outline:col-start-6 pointer-fine:@2xl/outline:justify-self-start';
+  'col-start-3 row-start-1 row-span-2 flex min-w-0 items-center pointer-fine:@min-[480px]/outline:col-start-5 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:justify-self-center pointer-fine:@2xl/outline:col-start-6 pointer-fine:@2xl/outline:justify-self-start';
 
 /** Eye (hide) button: full tier only, col 7. */
 export const CELL_EYE =
   'hidden pointer-fine:@2xl/outline:col-start-7 pointer-fine:@2xl/outline:row-start-1 pointer-fine:@2xl/outline:flex pointer-fine:@2xl/outline:justify-center';
 
-/** ⋯: narrow col 3 line 1; medium col 6; full col 8. */
+/** ⋯: narrow col 4 over both lines; medium col 6; full col 8. */
 export const CELL_MENU =
-  'col-start-3 row-start-1 self-start justify-self-end pointer-fine:@min-[480px]/outline:col-start-6 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-8';
+  'col-start-4 row-start-1 row-span-2 -mr-2 justify-self-end pointer-fine:@min-[480px]/outline:mr-0 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:col-start-6 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-8';
 
-// ── Selection mode in the narrow tier: a 28 px checkbox column first, so the
-// narrow cells move one column right. Medium / full placement is unchanged
-// (their 20 px column 1 holds the checkbox).
+// ── Selection mode in the narrow tier: the checkbox stands where the photo was
+// and ⋯ steps aside, so the name keeps its room. Medium / full placement is
+// unchanged (their 20 px column 1 holds the checkbox).
 
 export const ROW_NARROW_SELECTING =
-  'grid grid-cols-[28px_48px_minmax(0,1fr)_auto] grid-rows-[auto_auto] gap-x-3 gap-y-1.5 px-3 py-3 min-h-[76px]';
+  'grid grid-cols-[44px_minmax(0,1fr)_auto] grid-rows-[auto_auto] items-center gap-x-3 px-4 py-2.5 min-h-[72px]';
 
 export const CELL_PHOTO_SEL =
-  'col-start-2 row-start-1 row-span-2 self-start pointer-fine:@min-[480px]/outline:col-start-2 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-3';
+  'hidden row-start-1 pointer-fine:@min-[480px]/outline:block pointer-fine:@min-[480px]/outline:col-start-2 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-3';
 export const CELL_NAME_SEL =
-  'col-start-3 row-start-1 min-w-0 pointer-fine:@min-[480px]/outline:col-start-3 pointer-fine:@2xl/outline:col-start-4';
-export const CELL_LINE2_SEL =
-  'col-start-3 col-span-2 row-start-2 flex min-w-0 items-center gap-3 pointer-fine:@min-[480px]/outline:contents';
+  'relative z-[1] col-start-2 row-start-1 min-w-0 self-end pointer-fine:@min-[480px]/outline:self-center pointer-fine:@min-[480px]/outline:col-start-3 pointer-fine:@2xl/outline:col-start-4';
+export const CELL_PRICE_SEL =
+  'relative col-start-2 row-start-2 min-w-0 self-start pointer-fine:@min-[480px]/outline:self-center pointer-fine:@min-[480px]/outline:col-start-4 pointer-fine:@min-[480px]/outline:row-start-1 pointer-fine:@min-[480px]/outline:justify-self-end pointer-fine:@min-[480px]/outline:pr-2.5 pointer-fine:@2xl/outline:col-start-5';
+export const CELL_STATUS_SEL =
+  'col-start-3 row-start-1 row-span-2 flex min-w-0 items-center pointer-fine:@min-[480px]/outline:col-start-5 pointer-fine:@min-[480px]/outline:row-span-1 pointer-fine:@min-[480px]/outline:row-start-1 pointer-fine:@min-[480px]/outline:justify-self-center pointer-fine:@2xl/outline:col-start-6 pointer-fine:@2xl/outline:justify-self-start';
 export const CELL_MENU_SEL =
-  'col-start-4 row-start-1 self-start justify-self-end pointer-fine:@min-[480px]/outline:col-start-6 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-8';
+  'hidden row-start-1 justify-self-end pointer-fine:@min-[480px]/outline:block pointer-fine:@min-[480px]/outline:col-start-6 pointer-fine:@min-[480px]/outline:self-center pointer-fine:@2xl/outline:col-start-8';
 
 /** Checkbox while selecting: narrow col 1 over both lines; medium / full col 1. */
 export const CELL_CHECK =
@@ -94,5 +92,5 @@ export const ONLY_MEDIUM = 'hidden pointer-fine:@min-[480px]/outline:inline-flex
 export const FROM_MEDIUM = 'hidden pointer-fine:@min-[480px]/outline:block';
 /** Shown only in the full tier. */
 export const ONLY_FULL = 'hidden pointer-fine:@2xl/outline:inline-flex';
-/** Visible text in narrow + full, screen-reader only in medium. */
-export const SR_IN_MEDIUM = 'pointer-fine:@min-[480px]/outline:sr-only pointer-fine:@2xl/outline:not-sr-only';
+/** Shown only in the narrow tier ("Tükendi" beside the price). */
+export const ONLY_NARROW = 'pointer-fine:@min-[480px]/outline:hidden';
