@@ -5,7 +5,7 @@
 > düzen, renk, yazı tipi, kart ve grafik dili — 18 görsel 3840 px
 > genişlikte incelendi (`#111110`, `#F6F6F6`, `#FFFFFF`; Plus Jakarta Sans; 1440 px tuval, 20 px kenar,
 > 16 px oluk). **lumin** ("Online Bank / Finance SaaS", Mikalai Haluza,
-> 2024): yalnız kayan sekme hapı ve gri kesirli sayılar kaldı; koyu/ışımalı
+> 2024): yalnız gri kesirli sayılar ve kayan hap kaldı; koyu/ışımalı
 > kahraman kart, üst üste binen kartlar ve kısayol kutuları 2026-11-28'de kaldırıldı.
 > **Renk (2026-11-28):** siyah `#111110` dolgu, Pulse lime `#C6F24E` vurgu,
 > beyaz kart, `#F6F6F6` tuval. Denenip geri alınanlar: mor + beyaz
@@ -24,30 +24,31 @@
 
 1. **Gri tuval, beyaz kartlar.** Zemin `#F6F6F6`; her içerik bloğu
    çerçevesiz beyaz, 24 px köşeli karttır. Gölge yok.
-2. **Solda etiketli menü, üstte hap sekmeler.** Günlük 4 sayfa üstte beyaz
-   haplar; yönetim, araçlar, hesap ve admin sayfa grupları solda ikon +
-   isimle (daraltılınca ikon + ipucu). Aktif olan her yerde siyah dolar,
-   yazısı beyaz; aktif menü satırının ikonu lime.
-3. **Siyah, lime, beyaz.** Siyah `#111110` (ana buton, aktif hap, ikon
-   dairesi), lime `#C6F24E` (vurgu: siyah üstünde ikon/nokta, lime zemin
-   üstünde siyah yazı), açık lime `#F4FBDC` (seçili satır, sakin not),
-   beyaz kart, tuval `#F6F6F6`. Siyah zeminde yazı beyaz, lime zeminde
-   yazı siyah; beyaz zeminde lime yazı yok (okunmaz).
-4. **Hap ve daire.** Metinli her buton hap; ikonlu her buton dairedir.
-   Tuvalde beyaz, beyaz kart içinde gri (`#F6F6F6`). Çerçeve yok.
-5. **Plus Jakarta Sans, orta kalınlık.** Başlıklar ve büyük sayılar 500;
-   gövde 400. Büyük harf etiket yok.
-6. **Sayının kesri gri.** `37.201,00` → `37.201` siyah, `,00` gri.
-7. **Klasörlü yol göstergesi.** Sayfa başlığının üstünde
-   "📁 Panel → 📁 Yorumlar"; geri butonu yok.
-8. **Tek ana kart.** Sayfanın en önemli verisi beyaz kartta: büyük sayı,
-   önceki döneme göre değişim, onu oluşturan sayılar ve gün gün çubuklar.
-   Aynı sayı sayfada iki kez yazılmaz; rengi olan sayı kendi noktasını taşır,
-   ayrı lejant gerekmez. Koyu dolgulu kahraman kart ve kısayol hapları yok.
-9. **Taralı grafik.** Çubuk ve ilerleme göstergelerinde dolmayan / seçili
-   olmayan kısım 45° çizgili gridir; seçili çubuk lime + taralı, ipucu siyah hap.
-10. **Sakin hareket.** Aktif sekme hapı sekmeler arasında kayar (420 ms);
-    ok butonu hover'da siyah dolup 45° döner; basınca her buton %3 küçülür.
+2. **Her şey solda.** Etiketli menü logo, bildirim, işletme seçici, arama ve
+   bütün sayfaları taşır; sayfanın üstünde ikinci bir satır yoktur. Menü
+   daraltılınca günlük sayfalar, arama ve bildirim üst satıra geçer.
+3. **Siyah tek iştir.** Siyah hap yalnız sayfanın ana eylemi ve menüde
+   bulunduğunuz yerdir; sayfada en çok bir siyah düğme olur. Dönem, sekme,
+   filtre gibi seçiciler sakindir: yumuşak zemin, seçili parça beyaz.
+4. **Lime vurgudur, yazı değil.** `#C6F24E` siyah üstünde ikon ve nokta,
+   seçili çubuk, küçük sayı rozeti. Lime zeminde yazı siyah; beyaz ya da gri
+   zeminde lime yazı yok (okunmaz).
+5. **Hap ve daire.** Metinli her düğme hap, ikonlu her düğme daire. Tuvalde
+   beyaz, beyaz kart içinde gri. Çerçeve yok; yalnız içine yazılan alanın
+   çerçevesi vardır.
+6. **Plus Jakarta Sans, orta kalınlık.** Başlıklar ve büyük sayılar 500,
+   gövde 400. Büyük harf etiket, mono yazı yok. İkincil metnin tek rengi
+   vardır (`pn-muted`).
+7. **Tek satır başlık.** Sayfa adı solda, ana eylem aynı satırda sağda.
+   Menüden doğrudan açılan sayfada yol göstergesi yok; iç sayfada vardır.
+8. **Bir sayı bir kez.** Sayfanın en önemli verisi tek beyaz kartta: büyük
+   sayı, önceki döneme göre değişim, onu oluşturan sayılar. Aynı sayı ikinci
+   kez yazılmaz; koyu dolgulu kahraman kart ve kısayol hapı yok.
+9. **Liste çizgiyle ayrılır.** Gerçek listeler (`pn-list`) kart içinde ince
+   çizgili satırlardır; gri kutu (`pn-row`) yalnız tek başına duran bir-üç
+   satır içindir.
+10. **Sakin hareket.** Seçici parçası kayar, düğme basınca %3 küçülür, sayfa
+    içeriği hemen durur. Kartlar hover'da kalkmaz.
 
 ---
 
@@ -69,14 +70,24 @@ bileşenler iki yüzeyde de doğru rengi alır.
 | `pn-line` / `pn-line-strong` | `#EBEBEB` / `#E0E0E0` | Ayraç, input çerçevesi |
 | `pn-ink` | `#111110` | Metin; ipucu (tooltip), bildirim (toast), telefon çerçevesi |
 | `pn-ink-2` / `pn-ink-3` | `#1C1C1B` / `#2B2B2A` | Nötr koyu katmanlar |
+| `pn-muted` | `#616161` | Bütün ikincil metin (beyaz ve gri zeminde 4,5:1) |
+| `pn-positive` / `-soft` | `#1E7A33` / `#E6F7EA` | Olumlu yazı / zemini |
+| `pn-negative` / `-soft` | `#C9271B` / `#FDECEC` | Olumsuz yazı / zemini |
+| `pn-warn` / `-soft` | `#8A5A00` / `#FFF4D6` | Uyarı yazı / zemini |
 
-Siyah `#000000` (`--pn-deep`) koyu yüzeylerdir: seçim çubuğu, deneme
-bandı, bildirim. Üstünde vurgu lime `#C6F24E` (`--pn-green`), birincil
-buton lime hap + siyah yazı (`bz-btn-lime`). İkincil metin `#737373`,
-soluk metin `#9A9A9A`, olumsuz `#D92D20` (rozet `#D92D20` / `#FDECEC`).
-Durum renkleri anlamını korur: olumlu `#23863A` (açık zeminde), olumsuz
-`#D92D20`. Grafik kütüphanesine hex gerekirse: siyah `#111110`, lime
-`#C6F24E`, açık gri `#E0E0E0`.
+| CSS değişkeni | Değer | Kullanım |
+|---|---|---|
+| `--pn-control` | `#8C8C8C` | İçine yazılan ya da işaretlenen alanın kenarı (3:1) |
+| `--pn-ring` | 2 px beyaz + 2 px siyah | Tek odak halkası |
+| `--pn-seg` / `--pn-seg-shadow` | %5,5 siyah / ince gölge | Sakin seçicinin zemini / seçili parçası |
+
+Siyah `#000000` (`--pn-deep`) koyu yüzeylerdir: seçim çubuğu, bildirim.
+Yazı rengi yalnız tokendır (`text-pn-ink`, `text-pn-muted`,
+`text-pn-positive`, `text-pn-negative`, `text-pn-warn`); elle yazılmış hex
+yazı rengini `tests/pano-guard.test.ts` yakalar. Bir şeyin iyi ya da kötü
+olduğunu renk tek başına söylemez, yanında kelime ya da işaret vardır.
+Grafik kütüphanesine hex gerekirse: siyah `#111110`, lime `#C6F24E`, açık
+gri `#E0E0E0`.
 Müşterinin seçtiği renkler (işletme rengi, menü vurgusu, sadakat kartı,
 QR, anket vurgusu) veridir; panel paletine çevrilmez.
 
@@ -86,14 +97,16 @@ QR, anket vurgusu) veridir; panel paletine çevrilmez.
 
 | Rol | Boyut | Ağırlık |
 |---|---|---|
-| H1 sayfa başlığı | 34 px (mobil 28) | 500, -0,02em |
-| H1 kompakt | 30 px (mobil 24) | 500 |
+| Sayfa başlığı (`PAGE_TITLE_CLASS`) | 30 px (tablet 28, telefon 26) | 500, -0,02em |
 | Kart başlığı (`pn-card-title`) | 20 / 26 | 500 |
-| Büyük sayı (`pn-num`, StatCard) | 36–48 px | 500, -0,025em, kesir gri |
+| Büyük sayı (`pn-num`, StatCard) | 28–48 px | 500, -0,025em, kesir gri |
 | Gövde | 14 / 20 | 400 |
-| Buton / sekme | 14 / 20 | 500 |
-| Küçük / tarih | 13 px | 400, `#9A9A9A` |
-| Rozet | 12 px | 500 |
+| Düğme / seçici | 14 / 20 | 500 |
+| Küçük / tarih | 13 px | 400, `pn-muted` |
+| Rozet, menü bölüm adı | 12 px | 500 |
+
+Sayfa başlığı başka boyda yazılmaz; kendi h1'ini çizen sayfa
+`PAGE_TITLE_CLASS`'ı alır. En küçük yazı 12 px'tir.
 
 ---
 
@@ -101,16 +114,16 @@ QR, anket vurgusu) veridir; panel paletine çevrilmez.
 
 | Öğe | Değer |
 |---|---|
-| Sol menü genişliği | 256 px açık, 76 px daraltılmış; satır 42 px, ikon kutusu 34 px |
-| Üst satır yüksekliği | 80 px; sekme hapı 44 px, aralık 8 px |
-| Üst satır daire butonları / avatar | 46 px |
-| Kartlar arası | 10 px |
-| Kart iç boşluğu | 20–28 px (mobil 20) |
-| Kart köşesi | 24 px; koyu kart 28 px; kart içi gri kutu 18 px |
-| Liste satırı (`pn-row`) | gri, 16 px köşe, 40 px ikon dairesi |
-| Kart içi daire buton (↗) | 44 px gri |
-| Buton | 44 px (küçük 36 px) |
-| Input | 46 px hap, `1px pn-line` |
+| Sol menü | 256 px açık, 76 px daraltılmış; satır 42 px, ikon kutusu 34 px |
+| Üst satır (yalnız menü daraltılınca) | 80 px; sekme hapı 44 px |
+| Yuvarlak düğme (üst satır, sayfa başı) | 46 px |
+| Kartlar arası | 12 px |
+| Kart iç boşluğu | 20–28 px (telefonda 20) |
+| Kart köşesi | 24 px; kart içi gri kutu 18 px |
+| Liste satırı | `pn-list-row` en az 64 px, ince çizgi; `pn-row` gri, 16 px köşe |
+| Düğme | 44 px (küçük 36 px; telefonda en az 44) |
+| Seçici (`Segmented`, `Tabs`) | 36 px parça, 3 px iç boşluk; telefonda 44 px |
+| Yazı alanı | 46 px hap, 1 px `--pn-control`; telefonda yazı 16 px |
 | Menü / popover | 24 px köşe, madde 44 px |
 | Modal | 28–32 px köşe |
 
@@ -120,67 +133,81 @@ QR, anket vurgusu) veridir; panel paletine çevrilmez.
 
 ### 5.1 Kabuk (masaüstü ≥1024)
 ```
-┌──────┬──────────────────────────────────────────────────────────────┐
-│ ◆    │ [Panel] (Yorumlar) (QR) (Analitik)                     [+ QR][⌕][🔔][●] │ 80px
-│      │                                                              │
-│ (👥) │  📁 Panel → 📁 Yorumlar                                       │
-│ (🍴) │  Yorumlar                               (⌕)(⚙)[📅 Son 7 gün ⌄]│
-│ (🎁) │  ┌────────┐┌────────┐┌────────┐                              │
-│ (📖) │  │  kart  ││  kart  ││  kart  │                              │
-│      │                                                              │
-│ (🎧) │                                                              │
-└──────┴──────────────────────────────────────────────────────────────┘
+┌───────────────┬─────────────────────────────────────────────────────┐
+│ ◆ buaze    🔔 │  Yorumlar                     [Dışa aktar] [● Ana iş] │
+│ [K] Moda    ⌄ │  Bugün 4 puan geldi.                                  │
+│ ⌕ Ara     ⌘K │  ┌──────────────┐┌──────────────┐                     │
+│ Genel         │  │     kart     ││     kart     │                     │
+│ ▪ Panel       │  └──────────────┘└──────────────┘                     │
+│   Yorumlar  3 │  ┌──────────────────────────────┐                     │
+│   QR kodları  │  │             kart             │                     │
+│   Analitik    │  └──────────────────────────────┘                     │
+│ Yönetim …     │                                                       │
+│ Araçlar …     │                                                       │
+│ (A) Ayşe  ⌄ ⇤│                                                       │
+└───────────────┴─────────────────────────────────────────────────────┘
 ```
-- **Sol menü** (`PanelRail`): üstte logo + "buaze", altında işletme seçici
-  (owner), sonra başlıklı bölümler — owner: Genel (Panel, Yorumlar, QR,
-  Analitik; üst sekmelerle aynı sayfalar), Yönetim (Platform bağlantıları,
-  İşletmeler), Araçlar (Müşteriler, Menü, Sadakat, Anketler, Denetim,
-  Kılavuz); admin: her sayfa grubu bir bölüm.
-  Beyaz, 28 px köşeli yüzen panel (tuvalden 10 px içeride). Satır = 34 px
-  ikon kutusu + isim; hover gri, aktif satır siyah + beyaz yazı + lime ikon.
-  Altta kullanıcı kartı (avatar + ad + ikinci satır; owner'da Hesabım'a,
-  admin'de Profilim'e gider) ve yanında yuvarlak düğmeler: Yardım merkezi
-  (owner) ve menüyü daralt.
-  1440 px altında varsayılan daraltılmış (76 px, ikon + ipucu; admin
-  grupları sağa açılan menü); seçim `localStorage` `buaze:panel:sidebar`.
-  Pencere 950 px'ten kısaysa satırlar sıklaşır, böylece liste kısa
-  ekranlarda da kaymadan sığar; yine de sığmazsa kendi içinde kayar.
-  "Yorumlar" satırı okunmamış düşük puan sayısını taşır (`lowRatingBadge`).
-- **Üst satır** (`PanelTopNav`): tuvalin üstünde 4 beyaz hap (Panel,
-  Yorumlar, QR, Analitik; Google yorumları Yorumlar'ın içinde); aktif sekme tek bir siyah hap, sekmeler
-  arasında kayar. Sağda "QR oluştur" beyaz hap (≥1280), arama alanı
-  (`SearchTrigger`, ≥1280 hap, altında daire), bildirim, avatar.
-- Sayfa, sekme satırının altında kendi sütununda kayar (§42.5.1).
+- **Sol menü** (`PanelRail`): beyaz, 28 px köşeli, tuvalden 10 px içeride
+  yüzen panel. Yukarıdan aşağı: logo + bildirim, işletme seçici (owner),
+  arama alanı (⌘K / Ctrl K), başlıklı bölümler, altta kullanıcı kartı ve
+  menüyü daraltma. Owner bölümleri: Genel (Panel, Yorumlar, QR kodları,
+  Analitik), Yönetim, Araçlar; admin: `admin-nav.ts`'teki her grup bir bölüm.
+  Satır = 34 px ikon kutusu + ad; hover gri, bulunduğunuz sayfa siyah + beyaz
+  yazı + lime ikon. "Yorumlar" okunmamış düşük puan sayısını taşır.
+  Kullanıcı kartı menüsünü açar: Hesabım, Faturalama, Bildirimler, Yardım,
+  Çıkış.
+- **Daraltma** (`panel-menu.ts`): 1440 px'ten genişte açık, altında daraltılmış
+  başlar; kişinin seçimi `localStorage` `buaze:panel:sidebar`'da kalır.
+  Daraltılmış menüde ad ipucunda görünür ve **üst satır** (`PanelTopNav`,
+  `data-folded-only`) belirir: günlük sayfaların hapları, arama, bildirim.
+  Menü açıkken üst satır çizilmez, sayfa yukarıdan başlar.
+- Pencere 950 px'ten kısaysa satırlar sıklaşır; yine sığmazsa liste kendi
+  içinde kayar ve alt kenarı solar.
+- Sayfa kendi sütununda kayar (CLAUDE.md §42.5.1).
 
 ### 5.2 Sayfa başlığı (`PageHeader`)
-Klasörlü yol göstergesi (`PanelBreadcrumb`: "Panel → sayfa adı", ilk adım
-panel ana sayfasına bağlantı; `crumb` prop'u son adımı değiştirir,
-`crumb={false}` gizler), altında H1, sağda aynı hizada eylemler (daire
-butonlar, tarih hapı, siyah ana eylem). Mobilde yol göstergesi gizli.
+| Prop | Ne |
+|---|---|
+| `title`, `badge` | Sayfa adı ve yanındaki durum ("Yayında") |
+| `actions` | **Tek** ana eylem, başlıkla aynı satırda |
+| `more` | İkincil işler (indir, yazdır, arşivle): en çok ikisi masaüstünde sakin düğme, telefonda ve daha fazlaysa "…" menüsü (`HeaderMore`) |
+| `subtitle` | Durumu tek cümleyle ("Bugün 4 puan geldi."), her ekranda |
+| `description` | Sayfa ne işe yarar; telefonda gizli |
+| `trail`, `crumb` | Yalnız iç sayfada: üst sayfalara yol göstergesi; telefonda "‹ üst sayfa" |
+
+Uzun başlık ya da geniş düğme eylemi kendiliğinden alt satıra indirir.
+Büyük harf üst etiket ve ayrı "geri dön" bağlantısı yoktur.
 
 ### 5.3 Butonlar
 | Sınıf | Görünüm |
 |---|---|
 | `bz-btn-primary` | Siyah hap, beyaz yazı (sayfada en çok bir) |
-| `bz-btn-lime` | Lime hap, siyah yazı (siyah yüzey üstünde ya da basılı filtre) |
+| `bz-btn-lime` | Lime hap, siyah yazı (yalnız siyah yüzey üstünde) |
 | `bz-btn` / `bz-btn-ghost` | Tuvalde beyaz hap, kart/menü/pencere içinde gri hap; çerçeve yok |
 | `bz-btn-danger` | Beyaz hap, kırmızı yazı |
 | `bz-btn-icon` | 40 px daire; tuvalde beyaz, kartta gri |
 | `pn-icon-btn` | 46 px beyaz daire (üst satır, sayfa başlığı) |
-| `pn-arrow-btn` | 44 px gri daire, ↗; hover siyah + 45° döner |
+| `pn-arrow-btn`, `pn-quiet-btn` | 44 px dokunma alanı, dururken zeminsiz gri ikon (↗, kapat); hover gri daire |
 | `pn-side-item` | Sol menü satırı: 34 px ikon kutusu + isim, aktif siyah + lime ikon |
 
 ### 5.4 Kartlar
-- `bz-card`: beyaz, 24 px. Başlık `pn-card-title` + gri tarih satırı,
-  sağda ↗ ya da tarih hapı.
-- `RatingOverviewCard` (ana sayfa): dönemin ortalama puanı büyük, yanında onu
-  oluşturan üç sayı (Puan, Yönlendirme, Geri bildirim), altında gün gün
-  çubuklar. İki seri rengi sayının yanındaki noktada durur; değişim hapı
-  (`pn-change`) her sayının altındadır.
+- `bz-card`: beyaz, 24 px. Baş `pn-card-head`: `pn-card-title` + yanında en
+  çok bir şey (↗, "Tümü", dönem seçici). Kartın gösterdiğini değiştiren
+  başlık `pn-title-btn`'dur ("Son 30 gün ⌄").
+- **Ana sayfa** (`src/components/dashboard/home/`): `RatingOverviewCard`
+  (dönemin ortalama puanı, onu oluşturan sayılar, gün gün çubuklar),
+  `WaitingCard` ("Sizi bekleyenler": en çok birkaç iş, her satır o işi yapan
+  sayfaya gider), `TopicsCard` (müşterilerin konuştukları). İşletme yoksa
+  `WelcomeCard`, ilk puan gelmediyse `FirstRunCard`; aynı anda tek kurulum
+  kartı.
 - `AnalyticsKpiGrid`: sayılar tek kartta ince çizgilerle ayrılır (telefonda
   2 sütun). Hiçbirinin değişimi yoksa değişim satırı hiç çizilmez.
-- Boş durum (`EmptyState`) kart içindeyse kendi kutusunu çizmez.
-- `pn-row`: gri liste satırı (ikon dairesi + isim + değer/↗).
+- `pn-list` + `pn-list-row`: gerçek liste (yorum, QR noktası, platform);
+  bağlantı satırı hover'da iki yana 12 px taşan yuvarlak şerit olur.
+- `pn-row`: tek başına duran bir-üç satır (ikon dairesi + ad + değer).
+- `pn-share`: satırın altında ince pay çubuğu.
+- Boş durum (`EmptyState`) kart içindeyse kendi kutusunu çizmez; her zaman ne
+  yapılacağını söyler.
 
 ### 5.5 Sayı (`PanoNumber`)
 Tam kısım siyah, ondalık ve önek/sonek gri. `StatCard` ve analitik KPI'ları.
@@ -189,22 +216,25 @@ Tam kısım siyah, ondalık ve önek/sonek gri. `StatCard` ve analitik KPI'ları
 24 px hap. `ok` yeşil yazı açık yeşil zemin, `danger` kırmızı yazı açık
 kırmızı zemin, `lime` siyah zemin beyaz yazı, `dark` koyu zemin + lime nokta.
 
-### 5.7 Sekmeler / segment
-Beyaz haplar arası 8 px, aktif siyah hap (beyaz yazı). Kart/menü içinde pasif sekmenin
-zemini yok (Fintora "All / Unread"). Seçim kartları (tema, yazı tipi, durum,
-şablon kartı) beyaz kalır; seçili olan 2 px siyah halka ve açık lime
-zeminle işaretlenir. İlerleme çubuğunun dolgusu siyah (`ProgressBar`
-varsayılanı), siyah yüzeyde lime.
+### 5.7 Seçiciler: `Segmented` ve `Tabs`
+Tek görünüm, iki iş. Zemin yumuşak hap (`--pn-seg`), seçili parça beyaz ve ince
+gölgeli; siyah hap değildir.
+- `Segmented`: sayfanın gösterdiğini değiştiren 2–5 kısa seçim (dönem, bu
+  işletme / tüm işletmeler, liste / takvim). `href` verilen parça bağlantıdır,
+  seçim adreste durur. `fill` telefonda tam genişlik.
+- `Tabs`: kendi paneli olan bölümler (`role="tablist"`, ok tuşları). Sayı
+  rozet değil, adın yanında gri sayıdır (`pn-tab-count`).
+Seçim kartları (tema, yazı tipi, durum, şablon) beyaz kalır; seçili olan 2 px
+siyah halka + açık lime zemin. İlerleme çubuğunun dolgusu siyah.
 
 **Yorumlar kaynak seçici** (`ReviewSourceSwitch`): Yorumlar sayfasının QR
 geri bildirimleri ile Google yorumları aynı sayfanın iki bölümüdür. Beyaz
-kapsül içinde iki bölüm; aktif bölüm siyah hap + lime ikon dairesi + sayı.
+seçici içinde iki bölüm; aktif bölüm beyaz + sayı.
 Owner gelen kutusunda araç çubuğu iki satırdır: [kaynak seçici · arama ·
 "Filtreler" (sayılı, tarih/puan/platform/durum penceresini açar)] ve altında
 sakin durum sekmeleri (`InboxStatusTabs variant="soft"`: pasif gri metin,
 aktif beyaz hap). Başlık, araç çubuğu ve kartlar diğer sayfalarla aynı sol
-çizgidedir (24 px). Yanıt kutusunun başlığında "AI taslağı" (siyah hap, lime
-kıvılcım) + "Şablonlar"; yapay zekâ yalnız bu düğmelerle çalışır, yorum
+çizgidedir. Yanıt kutusunun başlığında "AI taslağı" + "Şablonlar"; yapay zekâ yalnız bu düğmelerle çalışır, yorum
 açılınca kendiliğinden taslak ya da özet üretilmez.
 
 ### 5.8 Menü, popover, komut paleti
@@ -215,7 +245,7 @@ satırlar 16 px köşe, aktif satırda ikon dairesi siyah.
 ### 5.9 Grafik
 Çubuklar yuvarlak; ana seri siyah, ikinci seri lime; seçili çubuk lime +
 taralı, pasif çubuklar açık gri; ipucu siyah yuvarlak kutu (değer önünde lime nokta);
-ızgara kesikli `pn-line`; eksen çizgisi yok.
+ızgara düz ince gri (kesikli çizgi hedef ya da sınır demektir); eksen çizgisi yok.
 
 **Gün çizelgesi** (`dashboard/attendance/_components/TodayTab.tsx`): bir günün
 zamanını kişi kişi gösterir. Saatler yalnız en üstte, kişi başına bir şerit;
@@ -234,10 +264,18 @@ pasif hapları gri yapar, `locale` telefon metnini seçer. Adım gövdesi tek
 beyaz kart (20 px başlık + tek satır gri yardım); seçim satırları gri, seçili
 olan açık lime + 1,5 px siyah halka + siyah tik; özet adımı döküm satırları.
 Alt çubuk: gri "Geri" + siyah ana hap; telefonda tam genişlik, alta yapışık,
-güvenli alan boşluklu.
+güvenli alan boşluklu, `data-wizard-bar` taşır (alt menü ona yer açar).
+- **Geri hareketi** (`useStepHistory`): telefonun geri hareketi ve tarayıcının
+  geri düğmesi bir önceki adıma döner, sihirbazdan çıkarmaz. Son adım
+  kaydedilince önce `leave()`, sonra yönlendirme.
+- **Taslak** (`useWizardDraft`, `src/lib/wizard-draft.ts`): yarım kalan form bu
+  tarayıcıda bir hafta durur; geri gelince "Kaldığınız yerden devam
+  ediyorsunuz" notu ve baştan başlama. Şifre ve gizli bağlantı taslağa
+  yazılmaz.
+- Son düğme işin adını söyler ("Menüyü oluştur"); "Tamam" ve "Gönder" yok.
 
 ### 5.11 Arama (`SearchTrigger` + palet)
-Üst satırda beyaz arama hapı (ipucu metni + ⌘K / Ctrl K çipi). Palet:
+Menüde arama alanı (menü daraltılmışsa üst satırda; ⌘K / Ctrl K çipi). Palet:
 masaüstünde ortada 640 px beyaz pencere, telefonda tam ekran. Boş sorguda
 "Hızlı işlemler" ve "Son açılanlar" (`buaze:palette:recent:owner|admin`,
 yalnız panel yolları, yorum metni saklanmaz); yazınca Sayfalar (kendi ikonu
@@ -263,14 +301,13 @@ mobilde tam ekran.
 
 | Ne | Süre | Davranış |
 |---|---|---|
-| Sekme hapı | 420 ms `cubic-bezier(.32,.72,0,1)` | aktif sekmeye kayar |
+| Üst satır hapı | 260 ms `cubic-bezier(.32,.72,0,1)` | aktif sayfaya kayar |
+| Seçici parçası | 160 ms | zemin ve yazı rengi |
 | Hover | 200 ms | zemin rengi |
 | Basma | 120 ms | `scale(.97)` |
-| Ok butonu | 260 ms | siyah dolar, ↗ 45° döner |
-| Sol menü daralt/aç | 320 ms | genişlik kayar; daraltılmışta isim ipucunda |
+| Sol menü daralt/aç | 240 ms | genişlik kayar; daraltılmışta isim ipucunda |
 | Menü açılışı | 200 ms | ölçek .96→1 + saydamlık |
 | Telefonda menü | 340 ms | düğmenin olduğu köşeden büyür; üç çizgi çarpıya döner |
-| Sayfa girişi | 360 ms | içerik 8 px aşağıdan, rota değişiminde bir kez |
 
 `prefers-reduced-motion: reduce` → hepsi kapalı.
 
@@ -278,15 +315,14 @@ mobilde tam ekran.
 
 ## 7. Mobil (<1024)
 
-- Sol menü ve sekme satırı yok; üstte beyaz bar (logo, arama, bildirim),
-  altta alt menü (`pn-dock`).
+- Sol menü ve üst satır yok; üstte beyaz bar (işletme adı / seçici, arama,
+  bildirim), altta alt menü (`pn-dock`).
 - Telefonda (<640) tuval beyaz, kartlar gri `#F6F6F6`; kart içindeki
   butonlar ve satırlar beyaz. Menüler alttan açılır, üstte tutamaç.
 - **Alt menü** (`PanelMobileNav`, `pn-dock`, 2026-12-22): iki parça, kenarlardan
   12 px içeride, en çok 440 px, 62 px yüksek. (1) Beyaz çubuk: günlük 4 sayfa,
   simge + ad; bulunduğunuz sayfanın arkasında **tek siyah hap** durur ve
-  sekmeler arasında kayar (420 ms; masaüstündeki sekmelerin aynısı), simgesi
-  lime. Hap dokunuşa hemen cevap verir, sayfa yüklenince yerleşir.
+  sayfalar arasında kayar (240 ms), simgesi lime. Hap dokunuşa hemen cevap verir, sayfa yüklenince yerleşir.
   "Yorumlar"da okunmamış düşük puan sayısı kırmızı yazar. (2) Yanında yuvarlak
   "Menü" düğmesi: beyaz; sayfa menüdeyse siyah; menü açıkken lime ve çarpı.
   Arkasında sayfa tuval rengine solar, yazıların altından içerik görünmez.
@@ -309,33 +345,36 @@ mobilde tam ekran.
 |---|---|
 | `src/components/panel/pano/pano.css` | Panel kapsamı: tokenlar, yazı tipi, `bz-*` yeniden tanımı, `pn-*` parçalar, hareket, güvenlik ağı |
 | `src/components/panel/pano/PanelRail.tsx` | Etiketli, daraltılabilir sol menü (`RailSection`) |
-| `src/components/panel/pano/PanelTopNav.tsx` | Kayan haplı sekme satırı, `MenuLinks` |
+| `src/components/panel/pano/panel-menu.ts` | Menü açık mı, daraltılmış mı (cihazdaki seçim + ekran genişliği) |
+| `src/components/panel/pano/PanelTopNav.tsx` | Menü daraltılınca üst satır, `MenuLinks` |
 | `src/components/panel/pano/PanelMobileNav.tsx` | Telefon ve tablet: üst bar, alt menü (`pn-dock`), menü penceresi (`pn-menu`) |
 | `src/components/notifications/useLowRatingCount.ts` | Menülerdeki okunmamış düşük puan sayısı (zilden gelir, ek istek yok) |
-| `src/components/panel/pano/PanelBreadcrumb.tsx` | Klasörlü yol göstergesi |
+| `src/components/ui/PageHeader.tsx`, `HeaderMore.tsx` | Sayfa başlığı ve ikincil işler |
+| `src/components/ui/Segmented.tsx`, `Tabs.tsx` | Sakin seçiciler |
+| `src/components/panel/pano/PanelBreadcrumb.tsx` | İç sayfalarda yol göstergesi |
 | `src/components/panel/pano/PanoNumber.tsx` | Kesri gri sayı |
 | `src/components/panel/search/` | `SearchTrigger`, `PaletteFrame`, `search-utils.ts` |
-| `src/components/ui/WizardSteps.tsx` | Sihirbaz kiti (adım hapları, adım kartı, seçim satırı, alt çubuk) |
+| `src/components/ui/WizardSteps.tsx`, `useStepHistory.ts`, `useWizardDraft.ts` | Sihirbaz kiti, geri hareketi, taslak |
 | `src/components/panel/pano/sentence-case.ts` | Büyük harf etiketleri cümle düzenine çevirir |
 | `src/components/dashboard/UserDashboardShell.tsx` | Owner kabuğu |
 | `src/components/admin/AdminPanoChrome.tsx` | Admin kabuğu (admin-nav.ts'ten) |
-| `src/components/dashboard/home/` | Ana sayfa kartları: `RatingOverviewCard`, `WaitingCard`, `HomeBreakdowns`, `FirstRunCard` |
-| `src/components/dashboard/analytics/AnalyticsKpiGrid.tsx` | Sayı kartları (analitik, müşteriler) |
+| `src/components/dashboard/home/` | Ana sayfa: `RatingOverviewCard`, `WaitingCard`, `TopicsCard`, `WelcomeCard`, `FirstRunCard` |
+| `src/components/dashboard/analytics/` | `AnalyticsKpiGrid` (sayı kartları), `BreakdownCards` (dökümler) |
 | `src/components/panel/qr/` | QR penceresi, QR noktası listesi, yazdırma kiti |
 | `src/components/panel/print/usePrintHost.ts` | Ortak yazdırma (baskı kiti, kapı afişi, personel fişleri) |
 | `src/components/panel/nfc/NfcDialog.tsx` | NFC etiketine yazma (sadakat kartı, mesai takibi) |
-| `src/app/[locale]/dashboard/attendance/_components/` | Mesai takibi: gün çizelgesi, rapor, personel, ayarlar, kurulum (CLAUDE.md §68) |
+| `src/app/[locale]/dashboard/attendance/_components/` | Mesai takibi ve personel tanımlama (CLAUDE.md §68, §69) |
 | `src/components/root/fonts.ts` | `--font-jakarta` |
 | `.claude/skills/panel-design/SKILL.md` | Yeni panel ekranı yazarken kurallar |
-| `tests/pano-design.test.ts`, `tests/pano-guard.test.ts` | Sayı / cümle düzeni; panel dosyalarında eski renk yasağı |
+| `tests/pano-design.test.ts`, `tests/pano-guard.test.ts` | Sayı / cümle düzeni; panel dosyalarında eski renk ve elle yazılmış yazı rengi yasağı |
 
 **Güvenlik ağı** (`pano.css` sonu) yalnız eski işaretleme içindir: satır
 içi segment kontrolleri (bir izin içindeki — `bg-pn-canvas`, `tablist`,
 `group` ya da ızgara olmayan `radiogroup` — doğrudan çocuk, `bg-white` /
-`shadow-sm` aktif öğe) siyah hap olur (`data-tone="soft"` hariç); kart ızgarasındaki seçim kartlarına
-dokunmaz, küçük kart başlıkları 20 px olur,
+`shadow-sm` aktif öğe) `Segmented` görünümünü alır; kart ızgarasındaki
+seçim kartlarına dokunmaz, küçük kart başlıkları 20 px olur,
 `.uppercase` ve `.pulse-eyebrow` büyük harf yazmaz, büyük tabular sayılar
-500 olur, kart ızgarası 10 px aralık alır. Yeni kod buna güvenmez.
+500 olur, kart ızgarası 12 px aralık alır. Yeni kod buna güvenmez.
 
 ---
 
@@ -346,8 +385,11 @@ dokunmaz, küçük kart başlıkları 20 px olur,
   testi kırılır). Lime için `pn-*` tokenlarını kullan (`bg-pn-olive`,
   `var(--pn-green)`). Müşterinin marka/menü renk varsayılanları ve resmi
   platform renkleri istisnadır (testteki listeye eklenir).
-- Geri butonu, köşeli buton, büyük harf etiket, kart gölgesi ya da dış
-  çerçeve ekleme.
+- Sayfada ikinci siyah düğme, siyah seçici, geri düğmesi, köşeli düğme,
+  büyük harf etiket, kart gölgesi ya da dış çerçeve ekleme.
+- Yazı rengini elle (`text-[#737373]`) yazma; `text-pn-muted` ve durum
+  tokenları var.
+- Kabuğa ikinci bir menü, sayfaya kendi işletme seçicisini ekleme.
 - Beyaz zemine lime yazı yazma (okunmaz); lime zeminde yazı siyah,
   siyah zeminde yazı beyaz ya da lime.
 - Mor, eski yeşil ya da başka bir marka rengini panel vurgusu yapma; vurgu siyah +
