@@ -116,7 +116,7 @@ export default function AccessDialog({
         closing ? (
           <div className="w-full">
             <p className="text-[14px] font-medium text-pn-ink">{t.close.title(person.name)}</p>
-            <p className="mt-1 text-[13px] leading-[1.5] text-[#666666]">{t.close.body}</p>
+            <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{t.close.body}</p>
             <div className="mt-3 flex gap-2 sm:justify-end">
               <button type="button" className="bz-btn max-sm:flex-1" onClick={() => setClosing(false)} disabled={busy}>
                 {t.close.cancel}
@@ -129,7 +129,7 @@ export default function AccessDialog({
         ) : (
           <div className="flex w-full items-center justify-between gap-3">
             {access.state !== 'none' ? (
-              <button type="button" className="min-h-[44px] rounded-full text-[14px] font-medium text-[#C9271B] underline decoration-[#E9B4AF] underline-offset-4 transition-colors hover:decoration-[#C9271B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent" onClick={() => setClosing(true)}>
+              <button type="button" className="min-h-[44px] rounded-full text-[14px] font-medium text-pn-negative underline decoration-[#E9B4AF] underline-offset-4 transition-colors hover:decoration-[#C9271B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent" onClick={() => setClosing(true)}>
                 {t.close.do}
               </button>
             ) : (
@@ -177,10 +177,10 @@ export default function AccessDialog({
               const name = phone.label ?? t.phones.unknown;
               return (
                 <li key={phone.id} className="flex items-center gap-3 py-2.5">
-                  <Smartphone size={18} className="shrink-0 text-[#666666]" aria-hidden="true" />
+                  <Smartphone size={18} className="shrink-0 text-pn-muted" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] text-pn-ink">{name}</span>
-                    <span className="block text-[13px] text-[#666666]">{t.phones.since(businessDay(phone.signedInAt))}</span>
+                    <span className="block text-[13px] text-pn-muted">{t.phones.since(businessDay(phone.signedInAt))}</span>
                   </span>
                   <BusyButton className="bz-btn" busy={busy} spinner={0} onClick={() => void signOut(phone)}>
                     <span aria-hidden="true">{t.phones.signOut}</span>
@@ -193,7 +193,7 @@ export default function AccessDialog({
         </section>
       )}
       {error && (
-        <p role="alert" className="mt-4 text-[13px] text-[#C9271B]">
+        <p role="alert" className="mt-4 text-[13px] text-pn-negative">
           {error}
         </p>
       )}
@@ -214,7 +214,7 @@ export function StateMark({ access }: { access: StaffAccess }) {
   return <span aria-hidden="true" className={`mx-[3px] h-3.5 w-3.5 shrink-0 rounded-full border-2 ${look}`} />;
 }
 
-const lead = 'max-w-[56ch] text-[13px] leading-[1.5] text-[#666666]';
+const lead = 'max-w-[56ch] text-[13px] leading-[1.5] text-pn-muted';
 
 // ─── a link ───────────────────────────────────────────────────────────────
 
@@ -298,15 +298,15 @@ function SendWay({ locale, business, person, onAccess, onChanged }: WayProps & {
           </div>
         </Field>
       </form>
-      <p role="status" className="mt-2 text-[13px] text-[#1E7A33] empty:hidden">
+      <p role="status" className="mt-2 text-[13px] text-pn-positive empty:hidden">
         {sentTo && t.send.mailed(sentTo)}
       </p>
       {failed && !failed.field && (
-        <p role="alert" className="mt-2 text-[13px] text-[#C9271B]">
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
           {failed.text}
         </p>
       )}
-      <p className="mb-2 mt-5 text-[13px] text-[#666666]">{t.send.or}</p>
+      <p className="mb-2 mt-5 text-[13px] text-pn-muted">{t.send.or}</p>
       <div className="flex flex-wrap gap-2">
         {message && url ? (
           <>
@@ -389,7 +389,7 @@ function ScanWay({ locale, business, person, onAccess }: WayProps) {
           <Check size={30} strokeWidth={2.4} />
         </span>
         <p className="text-[18px] font-medium text-pn-ink">{t.done}</p>
-        <p className="text-[14px] text-[#525252]">{t.doneOn(came.label)}</p>
+        <p className="text-[14px] text-pn-muted">{t.doneOn(came.label)}</p>
       </div>
     );
   }
@@ -406,10 +406,10 @@ function ScanWay({ locale, business, person, onAccess }: WayProps) {
               {t.again}
             </button>
           ) : (
-            <Loader2 size={22} className="animate-spin text-[#8A8A8A]" aria-hidden="true" />
+            <Loader2 size={22} className="animate-spin text-pn-muted" aria-hidden="true" />
           )}
         </div>
-        <p role="status" className={`mt-4 flex items-center gap-2 text-[14px] ${error ? 'text-[#C9271B]' : 'text-[#525252]'}`}>
+        <p role="status" className={`mt-4 flex items-center gap-2 text-[14px] ${error ? 'text-pn-negative' : 'text-pn-muted'}`}>
           {error ?? (over ? t.over : shape ? <><Dot />{t.waiting}</> : null)}
         </p>
       </div>
@@ -459,7 +459,7 @@ function PasswordWay({ locale, business, person, onAccess, onHanded, replaces }:
       </p>
       {given && message && way ? (
         <div className="mt-4 rounded-[20px] bg-pn-canvas p-5" role="status">
-          <p className="text-[13px] text-[#666666]">
+          <p className="text-[13px] text-pn-muted">
             {p.shown}. {p.once}
           </p>
           <p className="mt-1.5 break-all">
@@ -490,7 +490,7 @@ function PasswordWay({ locale, business, person, onAccess, onHanded, replaces }:
               {p.give}
             </button>
           </div>
-          <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-[#666666]">
+          <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-pn-muted">
             {p.ownHint}
           </p>
         </form>
@@ -506,7 +506,7 @@ function PasswordWay({ locale, business, person, onAccess, onHanded, replaces }:
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] text-[#C9271B]">
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
           {error}
         </p>
       )}

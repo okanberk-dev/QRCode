@@ -372,7 +372,7 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
         <span className="text-[12px]">{PLATFORM_LABELS[platform]}</span>
       </span>
     ) : (
-      <span className="text-[#737373]">{platform || t.defaultPlatform}</span>
+      <span className="text-pn-muted">{platform || t.defaultPlatform}</span>
     );
 
   const headerActions = (
@@ -522,17 +522,17 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="text-[13px] font-medium text-pn-ink truncate">{c.name}</div>
-                    <div className="mt-1 text-[12px] text-[#525252] truncate">{c.branch || '—'}</div>
+                    <div className="mt-1 text-[12px] text-pn-muted truncate">{c.branch || '—'}</div>
                     <div className="mt-2 flex items-center gap-2 flex-wrap text-[12px]">
                       {platformCell(c.platform)}
                       {c.tableNumber && (
                         <>
-                          <span className="text-[#A3A3A3]">·</span>
+                          <span className="text-pn-muted">·</span>
                           <span className="tabular-nums font-medium">{c.tableNumber}</span>
                         </>
                       )}
-                      <span className="text-[#A3A3A3]">·</span>
-                      <span className="text-[#737373]">{dateFormatter.format(new Date(c.createdAt))}</span>
+                      <span className="text-pn-muted">·</span>
+                      <span className="text-pn-muted">{dateFormatter.format(new Date(c.createdAt))}</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
@@ -553,7 +553,7 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
                       type="button"
                       onClick={() => requestDelete(rawItem)}
                       aria-label={t.removeAria}
-                      className="bz-btn-icon text-[#DC2626]"
+                      className="bz-btn-icon text-pn-negative"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -585,12 +585,12 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
                   return (
                     <tr key={c.id}>
                       <td style={{ fontWeight: 600 }}>{c.name}</td>
-                      <td className="text-[#525252]">{c.branch || '—'}</td>
+                      <td className="text-pn-muted">{c.branch || '—'}</td>
                       <td>{platformCell(c.platform)}</td>
                       <td className="bz-mono" style={{ fontWeight: 600 }}>
                         {c.tableNumber || '—'}
                       </td>
-                      <td className="text-[#737373]">{dateFormatter.format(new Date(c.createdAt))}</td>
+                      <td className="text-pn-muted">{dateFormatter.format(new Date(c.createdAt))}</td>
                       <td>
                         <div className="flex items-center justify-end gap-1">
                           <button
@@ -612,7 +612,7 @@ function AdminQrContent({ initialRestaurants, initialItems }: AdminQrClientProps
                             onClick={() => requestDelete(rawItem)}
                             aria-label={t.removeAria}
                             title={t.remove}
-                            className="bz-btn-icon text-[#DC2626]"
+                            className="bz-btn-icon text-pn-negative"
                           >
                             <Trash2 size={14} />
                           </button>

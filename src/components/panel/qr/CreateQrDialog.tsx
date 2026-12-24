@@ -271,7 +271,7 @@ export function CreateQrDialog({
             <p className="mt-5 text-[24px] font-medium leading-[1.2] text-pn-ink">
               {many ? rangeText(names) : names[0]}
             </p>
-            <p className="mt-2 max-w-[42ch] text-[15px] leading-[1.6] text-[#525252]">
+            <p className="mt-2 max-w-[42ch] text-[15px] leading-[1.6] text-pn-muted">
               {many && kept > 0
                 ? tr
                   ? `${saved.created} yeni kod oluşturuldu; ${kept} tanesi zaten listenizdeydi. `
@@ -286,7 +286,7 @@ export function CreateQrDialog({
                   : "The code was added to the business's QR list."}
             </p>
             {error && (
-              <p role="alert" className="mt-3 text-[14px] text-[#B42318]">
+              <p role="alert" className="mt-3 text-[14px] text-pn-negative">
                 {error}
               </p>
             )}
@@ -365,7 +365,7 @@ export function CreateQrDialog({
           ) : (
             <fieldset>
               <legend className="mb-2 text-[14px] font-medium text-pn-ink">{tr ? 'Hangi masalar?' : 'Which tables?'}</legend>
-              <p className="mb-3 text-[13px] leading-[1.45] text-[#737373]">
+              <p className="mb-3 text-[13px] leading-[1.45] text-pn-muted">
                 {tr
                   ? 'Her masanın kendi kodu olur; hangi masadan kaç puan geldiğini görürsünüz.'
                   : 'Every table gets its own code, so you see how many ratings each table brings.'}
@@ -479,7 +479,7 @@ export function CreateQrDialog({
                 aria-pressed={colour.id === 'custom'}
                 onClick={() => setColour((c) => ({ ...c, id: 'custom' }))}
                 className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[13px] font-medium text-pn-ink transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
-                  colour.id === 'custom' ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-[#F6F6F6] hover:bg-[#EDEDED]'
+                  colour.id === 'custom' ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-pn-canvas hover:bg-[#EDEDED]'
                 }`}
               >
                 <Pipette size={15} aria-hidden="true" />
@@ -506,7 +506,7 @@ export function CreateQrDialog({
           </fieldset>
 
           {error && (
-            <p role="alert" className="rounded-[16px] bg-[#FDECEC] px-4 py-3 text-[14px] leading-[1.5] text-[#B42318]">
+            <p role="alert" className="rounded-[16px] bg-pn-negative-soft px-4 py-3 text-[14px] leading-[1.5] text-pn-negative">
               {error}
             </p>
           )}
@@ -539,7 +539,7 @@ function Preview({
   const cells = names.length > PREVIEW_CELLS + 1 ? PREVIEW_CELLS : names.length;
   const rest = names.length - cells;
   return (
-    <div className="min-w-0 self-start rounded-[24px] bg-[#F6F6F6] p-4" aria-live="polite">
+    <div className="min-w-0 self-start rounded-[24px] bg-pn-canvas p-4" aria-live="polite">
       {many ? (
         <div className="grid grid-cols-3 gap-2">
           {names.slice(0, cells).map((name, i) => (
@@ -549,7 +549,7 @@ function Preview({
             </div>
           ))}
           {rest > 0 && (
-            <div className="flex items-center justify-center rounded-[14px] bg-white p-2 text-center text-[13px] text-[#525252]">
+            <div className="flex items-center justify-center rounded-[14px] bg-white p-2 text-center text-[13px] text-pn-muted">
               {tr ? `${rest} kod daha` : `${rest} more`}
             </div>
           )}
@@ -565,10 +565,10 @@ function Preview({
             className="w-full rounded-[10px]"
           />
           <p className="mt-3 truncate text-[16px] font-medium text-pn-ink">{names[0]}</p>
-          <p className="truncate text-[13px] text-[#737373]">{businessName}</p>
+          <p className="truncate text-[13px] text-pn-muted">{businessName}</p>
         </div>
       )}
-      <p className="mt-4 text-[13px] leading-[1.5] text-[#525252]">{caption}</p>
+      <p className="mt-4 text-[13px] leading-[1.5] text-pn-muted">{caption}</p>
     </div>
   );
 }
@@ -576,7 +576,7 @@ function Preview({
 function SmallField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block min-w-0">
-      <span className="mb-1.5 block text-[13px] text-[#525252]">{label}</span>
+      <span className="mb-1.5 block text-[13px] text-pn-muted">{label}</span>
       {children}
     </label>
   );
@@ -586,8 +586,8 @@ function SmallField({ label, children }: { label: string; children: ReactNode })
 function Note({ tone, children }: { tone: 'quiet' | 'warn'; children: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="flex items-start gap-2 text-[13px] leading-[1.5] text-[#525252]" role={tone === 'warn' ? 'alert' : undefined}>
-      {tone === 'warn' && <AlertTriangle size={15} className="mt-[2px] shrink-0 text-[#B45309]" aria-hidden="true" />}
+    <p className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted" role={tone === 'warn' ? 'alert' : undefined}>
+      {tone === 'warn' && <AlertTriangle size={15} className="mt-[2px] shrink-0 text-pn-warn" aria-hidden="true" />}
       <span className="min-w-0">{children}</span>
     </p>
   );
@@ -626,7 +626,7 @@ function Swatch({
 function ColourInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
     <div className="min-w-0">
-      <span className="mb-1.5 block text-[13px] text-[#525252]">{label}</span>
+      <span className="mb-1.5 block text-[13px] text-pn-muted">{label}</span>
       <div className="flex items-center gap-2">
         <input
           type="color"

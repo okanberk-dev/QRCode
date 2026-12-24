@@ -191,7 +191,7 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
         >
           <Sparkles size={18} strokeWidth={2} />
         </span>
-        <p className="min-w-0 pt-0.5 text-[13px] leading-[1.6] text-[#525252]">
+        <p className="min-w-0 pt-0.5 text-[13px] leading-[1.6] text-pn-muted">
           {isTr
             ? "Pulse AI yanıt taslağını yalnız siz istediğinizde, yorumdaki \"AI taslağı\" düğmesine bastığınızda hazırlar. Yorum açıldığında kendiliğinden çalışmaz; siz onaylamadan hiçbir şey gönderilmez. Taslak için yorum metni yapay zekâ sağlayıcımıza (Anthropic, yedek olarak OpenAI) iletilir; müşteri aydınlatma metninizin bunu kapsadığından emin olun."
             : "Pulse AI writes a reply draft only when you ask, with the \"AI draft\" button on a review. It never runs on its own when a review opens; nothing is sent without your approval. To write the draft, the review text is sent to our AI provider (Anthropic, with OpenAI as a backup). Make sure your customer privacy notice covers this."}
@@ -218,7 +218,7 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
               </span>
               <div className="min-w-0">
                 <h3 className="truncate text-[18px] font-medium text-pn-ink">{r.name}</h3>
-                <p className="text-[13px] text-[#9A9A9A]">Pulse AI</p>
+                <p className="text-[13px] text-pn-muted">Pulse AI</p>
               </div>
             </div>
 
@@ -288,7 +288,7 @@ export function BusinessPulseAiSettings({ restaurants, locale = "tr" }: Business
                   </div>
                 )}
                 {s?.saving && (
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-[#9A9A9A]">
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-pn-muted">
                     <Loader2 size={11} className="animate-spin" />
                     {isTr ? "Kaydediliyor" : "Saving"}
                   </p>

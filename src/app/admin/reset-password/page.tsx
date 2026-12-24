@@ -84,7 +84,7 @@ function ResetPasswordContent() {
               buaze<span className="text-pn-accent">.</span>
             </span>
           </Link>
-          <Link href="/admin" className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-[#F6F6F6]">
+          <Link href="/admin" className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-pn-canvas">
             <ArrowLeft size={14} aria-hidden="true" />
             Girişe dön
           </Link>
@@ -101,7 +101,7 @@ function ResetPasswordContent() {
                   <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
                     Şifren güncellendi
                   </h1>
-                  <p className="mt-2 text-[14px] leading-[1.6] text-[#737373]">
+                  <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
                     Birazdan giriş ekranına yönlendireceğiz. Yeni şifrenle giriş yapabilirsin.
                   </p>
                   <Link href="/admin" className="bz-btn-primary mt-6 min-h-[48px] w-full text-[15px]">
@@ -118,7 +118,7 @@ function ResetPasswordContent() {
                     <h1 className="mt-5 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
                       Yeni şifre belirle
                     </h1>
-                    <p className="mt-2 text-[14px] leading-[1.6] text-[#737373]">
+                    <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
                       E-postana gelen 6 haneli kodu ve yeni şifreni gir.
                     </p>
                   </div>
@@ -127,11 +127,11 @@ function ResetPasswordContent() {
 
                     {/* Username */}
                     <div className="space-y-2">
-                      <label className="text-[14px] text-[#737373]">
+                      <label className="text-[14px] text-pn-muted">
                         Kullanıcı adı
                       </label>
                       <div className="relative">
-                        <User className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" size={17} aria-hidden="true" />
+                        <User className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" size={17} aria-hidden="true" />
                         <input
                           type="text"
                           required
@@ -146,11 +146,11 @@ function ResetPasswordContent() {
 
                     {/* 6-digit code */}
                     <div className="space-y-2">
-                      <label className="text-[14px] text-[#737373]">
+                      <label className="text-[14px] text-pn-muted">
                         Doğrulama kodu
                       </label>
                       <div className="relative">
-                        <KeyRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" size={17} aria-hidden="true" />
+                        <KeyRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" size={17} aria-hidden="true" />
                         <input
                           type="text"
                           inputMode="numeric"
@@ -164,18 +164,18 @@ function ResetPasswordContent() {
                           placeholder="000000"
                         />
                       </div>
-                      <p className="text-[13px] text-[#9A9A9A]">
+                      <p className="text-[13px] text-pn-muted">
                         Kod 15 dakika geçerli. 5+ yanlış denemede 1 saat kilitlenir.
                       </p>
                     </div>
 
                     {/* New password */}
                     <div className="space-y-2">
-                      <label className="text-[14px] text-[#737373]">
+                      <label className="text-[14px] text-pn-muted">
                         Yeni şifre
                       </label>
                       <div className="relative">
-                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" size={17} aria-hidden="true" />
+                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" size={17} aria-hidden="true" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required
@@ -189,7 +189,7 @@ function ResetPasswordContent() {
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                          className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                           aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                         >
                           {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -199,11 +199,11 @@ function ResetPasswordContent() {
 
                     {/* Confirm */}
                     <div className="space-y-2">
-                      <label className="text-[14px] text-[#737373]">
+                      <label className="text-[14px] text-pn-muted">
                         Şifreyi tekrarla
                       </label>
                       <div className="relative">
-                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" size={17} aria-hidden="true" />
+                        <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" size={17} aria-hidden="true" />
                         <input
                           type={showPassword ? 'text' : 'password'}
                           required

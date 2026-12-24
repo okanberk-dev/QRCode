@@ -474,7 +474,7 @@ export default function RestaurantSettingsClient({
         title={<span className="break-words [overflow-wrap:anywhere]">{restaurant.name}</span>}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="tabular-nums text-[12px] text-[#737373] break-all">
+            <span className="tabular-nums text-[12px] text-pn-muted break-all">
               /r/{restaurant.slug}
             </span>
             {/* Local badge: BusinessStatusBadge only has Turkish labels. */}
@@ -534,7 +534,7 @@ export default function RestaurantSettingsClient({
           className={`pointer-events-none absolute left-0 top-full z-10 mt-1 rounded-full px-3 py-1.5 text-[12px] font-medium sm:left-auto sm:right-0 ${
             copyNotice.ok
               ? "bg-pn-accent text-white"
-              : "border border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]"
+              : "border border-[#FECACA] bg-pn-negative-soft text-pn-negative"
           }`}
         >
           {copyNotice.text}

@@ -150,7 +150,7 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
             size={16}
             strokeWidth={2}
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
           />
           <input
             type="search"
@@ -172,7 +172,7 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
               size={16}
               strokeWidth={2}
               aria-label={isTr ? 'Yükleniyor' : 'Loading'}
-              className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#737373]"
+              className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-pn-muted"
             />
           ) : (
             typed && (
@@ -180,7 +180,7 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
                 type="button"
                 onClick={clearSearch}
                 aria-label={isTr ? 'Aramayı temizle' : 'Clear search'}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-[#737373] hover:text-pn-ink"
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-pn-muted hover:text-pn-ink"
               >
                 <X size={16} strokeWidth={2} aria-hidden="true" />
               </button>
@@ -220,7 +220,7 @@ export function CustomersToolbar({ locale, archivedCount, segmentCounts }: Custo
         ariaLabel={isTr ? 'Müşteri grubu' : 'Customer group'}
         className="max-w-full"
       />
-      {group && <p className="text-[13px] leading-[1.45] text-[#737373]">{isTr ? group.ruleTr : group.ruleEn}</p>}
+      {group && <p className="text-[13px] leading-[1.45] text-pn-muted">{isTr ? group.ruleTr : group.ruleEn}</p>}
     </div>
   );
 }

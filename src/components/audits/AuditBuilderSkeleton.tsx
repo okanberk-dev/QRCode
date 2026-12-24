@@ -26,7 +26,7 @@ function StartStep() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className={`flex flex-col gap-3 rounded-[24px] bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-5 ${i >= 3 ? 'max-sm:hidden' : ''}`}
+              className={`flex flex-col gap-3 rounded-[24px] bg-white p-4 max-sm:bg-pn-canvas sm:p-5 ${i >= 3 ? 'max-sm:hidden' : ''}`}
             >
               <SkBox className="h-5 w-3/4" />
               <div className="space-y-2">

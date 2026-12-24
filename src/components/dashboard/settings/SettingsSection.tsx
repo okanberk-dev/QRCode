@@ -135,7 +135,7 @@ export function SettingsSection({
             <ChevronDown
               size={16}
               aria-hidden="true"
-              className={`shrink-0 text-[#737373] transition-transform ${open ? "rotate-180" : ""}`}
+              className={`shrink-0 text-pn-muted transition-transform ${open ? "rotate-180" : ""}`}
             />
           </button>
         </h2>
@@ -153,7 +153,7 @@ export function SettingsSection({
             {title}
           </h2>
           {description && (
-            <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[#525252]">
+            <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-pn-muted">
               {description}
             </p>
           )}
@@ -166,7 +166,7 @@ export function SettingsSection({
         className={`max-md:px-5 max-md:pb-5 max-md:pt-1 ${open ? "" : "max-md:hidden"}`}
       >
         {description && (
-          <p className="mb-4 text-[13px] leading-[1.55] text-[#525252] md:hidden">{description}</p>
+          <p className="mb-4 text-[13px] leading-[1.55] text-pn-muted md:hidden">{description}</p>
         )}
         <div className="space-y-5 sm:space-y-6">{mounted ? children : null}</div>
       </div>

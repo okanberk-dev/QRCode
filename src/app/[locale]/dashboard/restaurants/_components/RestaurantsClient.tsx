@@ -348,7 +348,7 @@ export default function RestaurantsClient({
 
   const rating = (value: number | null) =>
     value === null ? (
-      <span className="text-[#737373]">—</span>
+      <span className="text-pn-muted">—</span>
     ) : (
       <span className="inline-flex items-center gap-1.5 font-medium text-pn-ink">
         <Star size={14} strokeWidth={0} className="fill-current" aria-hidden="true" />
@@ -361,7 +361,7 @@ export default function RestaurantsClient({
     const daily = row.daily ?? [];
     if (row.reviews30d === 0) {
       return (
-        <span className="text-[13px] text-[#737373]">
+        <span className="text-[13px] text-pn-muted">
           {row.reviewsTotal === 0
             ? isTr
               ? 'Henüz puan gelmedi'
@@ -394,17 +394,17 @@ export default function RestaurantsClient({
     row.unread > 0 ? (
       <Link
         href={`/${locale}/dashboard/feedbacks?restaurantId=${encodeURIComponent(row.id)}`}
-        className="inline-flex min-h-[32px] items-center whitespace-nowrap rounded-full bg-[#FDECEC] px-3 text-[13px] font-medium text-[#C4271B] transition-colors hover:bg-[#FAD9D7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+        className="inline-flex min-h-[32px] items-center whitespace-nowrap rounded-full bg-pn-negative-soft px-3 text-[13px] font-medium text-pn-negative transition-colors hover:bg-[#FAD9D7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
       >
         {isTr ? `${number(row.unread)} okunmamış` : `${number(row.unread)} unread`}
       </Link>
     ) : (
-      <span className="text-[13px] text-[#737373]">{isTr ? 'Yok' : 'None'}</span>
+      <span className="text-[13px] text-pn-muted">{isTr ? 'Yok' : 'None'}</span>
     );
 
   const platformCell = (row: PortfolioRow) => {
     const { connected, issue } = row.platforms;
-    const tone = issue > 0 ? 'text-[#C4271B]' : connected > 0 ? 'text-[#525252]' : 'text-pn-ink';
+    const tone = issue > 0 ? 'text-pn-negative' : connected > 0 ? 'text-pn-muted' : 'text-pn-ink';
     const text =
       issue > 0
         ? isTr
@@ -525,7 +525,7 @@ export default function RestaurantsClient({
           </Link>
           {statusBadge(restaurant)}
         </span>
-        <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{categoryLabel(restaurant.category)}</span>
+        <span className="mt-0.5 block truncate text-[13px] text-pn-muted">{categoryLabel(restaurant.category)}</span>
       </div>
     </div>
   );
@@ -585,7 +585,7 @@ export default function RestaurantsClient({
             className="overflow-x-auto no-scrollbar"
           />
           <div className="relative w-full lg:max-w-xs">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-pn-muted" aria-hidden="true" />
             <input
               type="search"
               value={searchTerm}
@@ -648,13 +648,13 @@ export default function RestaurantsClient({
                   const restaurant = byId.get(row.id);
                   if (!restaurant) return null;
                   return (
-                    <tr key={row.id} className={!row.isActive ? 'text-[#737373]' : undefined}>
+                    <tr key={row.id} className={!row.isActive ? 'text-pn-muted' : undefined}>
                       <td className="max-w-[300px]">{nameCell(restaurant)}</td>
                       <td>{activity(row, 'w-[120px]')}</td>
                       <td>{rating(row.avgRating30d)}</td>
                       <td>{lowCell(row)}</td>
                       <td>{platformCell(row)}</td>
-                      <td className="hidden whitespace-nowrap text-[13px] text-[#525252] xl:table-cell">
+                      <td className="hidden whitespace-nowrap text-[13px] text-pn-muted xl:table-cell">
                         {row.lastFeedbackAt ? formatRelativeTime(row.lastFeedbackAt, locale, nowMs) : '—'}
                       </td>
                       <td>
@@ -684,15 +684,15 @@ export default function RestaurantsClient({
                   <div className="mt-4 flex min-h-[32px] items-center">{activity(row, 'w-[180px]')}</div>
                   <dl className="mt-4 space-y-2.5 border-t border-pn-line pt-4 text-[14px]">
                     <div className="flex min-h-[32px] items-center justify-between gap-3">
-                      <dt className="text-[#737373]">{isTr ? 'Ortalama puan' : 'Average rating'}</dt>
+                      <dt className="text-pn-muted">{isTr ? 'Ortalama puan' : 'Average rating'}</dt>
                       <dd>{rating(row.avgRating30d)}</dd>
                     </div>
                     <div className="flex min-h-[32px] items-center justify-between gap-3">
-                      <dt className="text-[#737373]">{isTr ? 'Düşük puan' : 'Low ratings'}</dt>
+                      <dt className="text-pn-muted">{isTr ? 'Düşük puan' : 'Low ratings'}</dt>
                       <dd>{lowCell(row)}</dd>
                     </div>
                     <div className="flex min-h-[32px] items-center justify-between gap-3">
-                      <dt className="text-[#737373]">{isTr ? 'Yorum sayfaları' : 'Review pages'}</dt>
+                      <dt className="text-pn-muted">{isTr ? 'Yorum sayfaları' : 'Review pages'}</dt>
                       <dd>{platformCell(row)}</dd>
                     </div>
                   </dl>
@@ -702,7 +702,7 @@ export default function RestaurantsClient({
             })}
           </ul>
           {statusFilter === 'passive' && visible.some((row) => byId.get(row.id)?.suspendedByAdmin) && (
-            <p className="px-1 text-[13px] leading-[1.5] text-[#737373]">{suspendedByAdminMessage(locale)}</p>
+            <p className="px-1 text-[13px] leading-[1.5] text-pn-muted">{suspendedByAdminMessage(locale)}</p>
           )}
         </>
       )}

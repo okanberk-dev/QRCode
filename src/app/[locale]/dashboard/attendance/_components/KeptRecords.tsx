@@ -79,12 +79,12 @@ export default function KeptRecords({
         {state.failed.person ? (
           <SaveNote state={state} keys={['person']} locale={locale} className="pb-2" />
         ) : (
-          <p role="status" className="pb-2 text-[14px] text-[#23863A] empty:hidden">
+          <p role="status" className="pb-2 text-[14px] text-pn-positive empty:hidden">
             {note}
           </p>
         )}
         <div id="att-kept-list" hidden={!open} className="pb-2 [&[hidden]]:hidden">
-          <p className="text-[14px] leading-[1.5] text-[#525252]">{t.kept.lead}</p>
+          <p className="text-[14px] leading-[1.5] text-pn-muted">{t.kept.lead}</p>
           <ul className="mt-2 grid gap-x-10 lg:grid-cols-2">
             {people.map((person) => (
               <li key={person.id} className="flex items-center gap-3 border-t border-pn-line">
@@ -92,14 +92,14 @@ export default function KeptRecords({
                   <span className="block truncate text-[14px] text-pn-ink" title={person.name}>
                     {person.name}
                   </span>
-                  {person.archived && person.endedOn && <span className="block text-[13px] leading-[1.3] text-[#737373]">{t.lastDay(person.endedOn)}</span>}
+                  {person.archived && person.endedOn && <span className="block text-[13px] leading-[1.3] text-pn-muted">{t.lastDay(person.endedOn)}</span>}
                 </span>
                 <button
                   type="button"
                   aria-label={t.deletePerson(person.name)}
                   disabled={state.busy !== null}
                   onClick={() => askDelete(person)}
-                  className="-mr-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-[14px] text-[#737373] transition-colors duration-200 hover:text-[#D92D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
+                  className="-mr-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-[14px] text-pn-muted transition-colors duration-200 hover:text-pn-negative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
                 >
                   {t.delete}
                 </button>

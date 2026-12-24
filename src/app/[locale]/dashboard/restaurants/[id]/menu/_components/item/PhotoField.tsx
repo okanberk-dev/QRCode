@@ -104,7 +104,7 @@ export function PhotoField({
           }}
           aria-label={shown ? copy.photo.change : copy.photo.add}
           className={`relative aspect-[4/3] w-full max-w-[240px] overflow-hidden rounded-[20px] border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-            shown ? 'border-transparent bg-pn-canvas' : 'border-dashed border-pn-line-strong bg-pn-canvas text-[#525252] hover:border-pn-ink'
+            shown ? 'border-transparent bg-pn-canvas' : 'border-dashed border-pn-line-strong bg-pn-canvas text-pn-muted hover:border-pn-ink'
           } ${over ? 'ring-2 ring-pn-accent' : ''}`}
         >
           {shown ? (
@@ -129,12 +129,12 @@ export function PhotoField({
         </button>
         <div className="min-w-[160px] flex-1 space-y-2">
           {error ? (
-            <p role="alert" className="flex items-start gap-1.5 text-[13px] font-medium text-[#991B1B]">
+            <p role="alert" className="flex items-start gap-1.5 text-[13px] font-medium text-pn-negative">
               <AlertTriangle size={13} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
               {error}
             </p>
           ) : !shown ? (
-            <p className="text-[13px] leading-snug text-[#737373]">{copy.photo.help}</p>
+            <p className="text-[13px] leading-snug text-pn-muted">{copy.photo.help}</p>
           ) : null}
           {!readOnly && (
             <div className="flex flex-wrap gap-2">
@@ -193,7 +193,7 @@ export function PhotoField({
             }}
             className="bz-input"
           />
-          {linkError && <span role="alert" className="mt-1 block text-[12px] text-[#DC2626]">{linkError}</span>}
+          {linkError && <span role="alert" className="mt-1 block text-[12px] text-pn-negative">{linkError}</span>}
         </label>
       )}
       <input

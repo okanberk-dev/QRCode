@@ -172,8 +172,8 @@ export function BusinessOperationalSettings({
           className="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-[10px]"
           style={{ background: "#F6F6F6", border: "1px solid #EBEBEB" }}
         >
-          <Info size={14} className="shrink-0 mt-0.5 text-[#737373]" aria-hidden="true" />
-          <span className="text-[12px] text-[#525252]">{t.hoursSoon}</span>
+          <Info size={14} className="shrink-0 mt-0.5 text-pn-muted" aria-hidden="true" />
+          <span className="text-[12px] text-pn-muted">{t.hoursSoon}</span>
         </div>
       </SettingsCard>
 

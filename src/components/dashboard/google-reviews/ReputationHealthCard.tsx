@@ -34,11 +34,11 @@ interface HealthPayload {
 // Soft Fintora pills, sentence case (no ALL CAPS in Pano).
 const SEVERITY_STYLES: Record<RecommendationSeverity, { className: string; label: { tr: string; en: string } }> = {
   critical: {
-    className: 'bg-[#FDECEC] text-[#C4271B]',
+    className: 'bg-pn-negative-soft text-pn-negative',
     label: { tr: 'Kritik', en: 'Critical' },
   },
   warn: {
-    className: 'bg-[#FFF6DB] text-[#7A4F00]',
+    className: 'bg-pn-warn-soft text-pn-warn',
     label: { tr: 'Uyarı', en: 'Warning' },
   },
   tip: {
@@ -49,11 +49,11 @@ const SEVERITY_STYLES: Record<RecommendationSeverity, { className: string; label
 
 /** Soft band pill for the score label (the number itself stays ink). */
 function scoreBandClass(score: number | null): string {
-  if (score == null) return 'bg-pn-canvas text-[#666666]';
-  if (score >= 85) return 'bg-[#E6F7EA] text-[#1F7A35]';
+  if (score == null) return 'bg-pn-canvas text-pn-muted';
+  if (score >= 85) return 'bg-pn-positive-soft text-pn-positive';
   if (score >= 70) return 'bg-pn-accent-soft text-pn-accent';
-  if (score >= 50) return 'bg-[#FFF6DB] text-[#7A4F00]';
-  return 'bg-[#FDECEC] text-[#C4271B]';
+  if (score >= 50) return 'bg-pn-warn-soft text-pn-warn';
+  return 'bg-pn-negative-soft text-pn-negative';
 }
 
 const CARD_TITLE = 'text-[18px] font-medium leading-6 tracking-[-0.01em] text-pn-ink sm:text-[20px] sm:leading-[26px]';
@@ -70,7 +70,7 @@ function HealthHeader({ title, sub }: { title: string; sub?: string }) {
       </span>
       <div className="min-w-0 pt-0.5">
         <p className={CARD_TITLE}>{title}</p>
-        {sub && <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">{sub}</p>}
+        {sub && <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{sub}</p>}
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
   if (loading) {
     return (
       <div className="bz-card p-5 sm:p-6">
-        <div className="flex items-center gap-2.5 text-[14px] text-[#737373]">
+        <div className="flex items-center gap-2.5 text-[14px] text-pn-muted">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pn-canvas text-pn-ink">
             <Loader2 size={17} className="animate-spin" />
           </span>
@@ -134,7 +134,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
           title={isTr ? 'Sağlık skoru' : 'Health score'}
           sub={isTr ? 'Veri toplanıyor' : 'Collecting data'}
         />
-        <p className="mt-4 max-w-md rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-relaxed text-[#525252]">
+        <p className="mt-4 max-w-md rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-relaxed text-pn-muted">
           {isTr
             ? 'Google bağlantınız ve geri bildirimler birikmeye başladıkça sağlık skorunuz burada görünür. İlk kapsamlı aylık raporunuz ayın başında e-postanıza gelecek.'
             : 'Once your Google connection and feedback start accumulating, your health score will appear here. Your first monthly report arrives via email at the start of the month.'}
@@ -171,7 +171,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
             <span className="text-[44px] font-medium leading-none tracking-[-0.025em] text-pn-ink tabular-nums sm:text-[48px]">
               {data.score}
             </span>
-            <span className="text-[18px] text-[#9A9A9A] tabular-nums">/100</span>
+            <span className="text-[18px] text-pn-muted tabular-nums">/100</span>
             {data.scoreLabel && (
               <span
                 className={`ml-1 inline-flex h-7 items-center self-center rounded-full px-3 text-[12px] font-medium ${scoreBandClass(data.score)}`}
@@ -243,14 +243,14 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-medium leading-5 text-pn-ink">{r.title}</p>
-                      <p className="mt-1 text-[13px] leading-relaxed text-[#666666]">{r.body}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">{r.body}</p>
                     </div>
                     {r.ctaHref && r.ctaLabel && (
                       <a
                         href={r.ctaHref}
                         target={external ? '_blank' : undefined}
                         rel={external ? 'noopener noreferrer' : undefined}
-                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors duration-200 hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-[#F6F6F6]"
+                        className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors duration-200 hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-pn-canvas"
                       >
                         {r.ctaLabel}
                         {external ? <ExternalLink size={13} /> : <ArrowUpRight size={14} />}
@@ -265,7 +265,7 @@ export function ReputationHealthCard({ restaurantId, locale }: Props) {
       )}
 
       {data.baseline?.score != null && (
-        <p className="text-[13px] text-[#737373] tabular-nums">
+        <p className="text-[13px] text-pn-muted tabular-nums">
           {isTr ? 'Başlangıç' : 'Baseline'}: {data.baseline.score}/100 (
           {new Date(data.baseline.capturedAt).toLocaleDateString(isTr ? 'tr-TR' : 'en-US', {
             month: 'short',
@@ -283,10 +283,10 @@ function DeltaBadge({ label, value }: { label: string; value: number }) {
   const isUp = value > 0;
   const isDown = value < 0;
   const tone = isUp
-    ? 'bg-[#E6F7EA] text-[#1F7A35]'
+    ? 'bg-pn-positive-soft text-pn-positive'
     : isDown
-      ? 'bg-[#FDECEC] text-[#C4271B]'
-      : 'bg-pn-canvas text-[#666666]';
+      ? 'bg-pn-negative-soft text-pn-negative'
+      : 'bg-pn-canvas text-pn-muted';
   return (
     <div className={`inline-flex min-h-[28px] items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium ${tone}`}>
       {isUp ? <TrendingUp size={13} /> : isDown ? <TrendingDown size={13} /> : null}
@@ -303,7 +303,7 @@ function BreakdownBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-[18px] bg-pn-canvas p-4">
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <span className="text-[13px] text-[#666666]">{label}</span>
+        <span className="text-[13px] text-pn-muted">{label}</span>
         <span className="tabular-nums text-[20px] font-medium leading-none tracking-[-0.02em] text-pn-ink">{value}</span>
       </div>
       {/* Pano progress: black fill, hatched grey remainder. */}

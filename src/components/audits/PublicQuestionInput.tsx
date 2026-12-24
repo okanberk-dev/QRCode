@@ -192,7 +192,7 @@ export default function PublicQuestionInput({
   const clearButton = canClear ? (
     <button
       type="button"
-      className="mt-1.5 inline-flex min-h-9 items-center text-[12.5px] text-[#737373] underline underline-offset-2 hover:text-pn-ink"
+      className="mt-1.5 inline-flex min-h-9 items-center text-[12.5px] text-pn-muted underline underline-offset-2 hover:text-pn-ink"
       onClick={() => onChange(null)}
     >
       {isTr ? 'Seçimi temizle' : 'Clear selection'}
@@ -202,7 +202,7 @@ export default function PublicQuestionInput({
   // Seçeneği olmayan seçmeli soru (yanlış yapılandırma): sessiz kalma.
   if ((question.type === 'single' || question.type === 'multi' || question.type === 'yes_no') && options.length === 0) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[12px] text-[#92400E]">
+      <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-pn-warn-soft p-3 text-[12px] text-pn-warn">
         <AlertTriangle size={14} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden="true" />
         <span>
           {isTr
@@ -268,7 +268,7 @@ export default function PublicQuestionInput({
             />
           ))}
         </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-[#737373]" aria-hidden="true">
+        <div className="mt-1.5 flex justify-between text-[11px] text-pn-muted" aria-hidden="true">
           <span>{labels[0]}</span>
           <span>{labels[4]}</span>
         </div>
@@ -307,7 +307,7 @@ export default function PublicQuestionInput({
     const selected = Array.isArray(value) ? value : [];
     return (
       <div>
-        <p className="mb-2 text-[12px] text-[#737373]">
+        <p className="mb-2 text-[12px] text-pn-muted">
           {isTr ? 'Birden fazla seçebilirsin' : 'Select all that apply'}
         </p>
         <div role="group" aria-labelledby={labelledBy} aria-describedby={describedBy} className="space-y-2">
@@ -403,7 +403,7 @@ function AutoGrowTextarea({
         spellCheck
       />
       {value.length > TEXT_MAX_CHARS * 0.8 && (
-        <p className="bz-mono mt-1 text-right text-[11px] text-[#A3A3A3]">
+        <p className="bz-mono mt-1 text-right text-[11px] text-pn-muted">
           {value.length} / {TEXT_MAX_CHARS}
         </p>
       )}
@@ -545,9 +545,9 @@ function PhotoInput({
           style={busy ? { borderColor: accent } : undefined}
         >
           {busy ? (
-            <Loader2 size={20} strokeWidth={2} className="animate-spin text-[#737373]" aria-hidden="true" />
+            <Loader2 size={20} strokeWidth={2} className="animate-spin text-pn-muted" aria-hidden="true" />
           ) : (
-            <Camera size={20} strokeWidth={1.8} className="text-[#737373]" aria-hidden="true" />
+            <Camera size={20} strokeWidth={1.8} className="text-pn-muted" aria-hidden="true" />
           )}
           <span className="text-[14px] font-semibold text-pn-ink">
             {busy ? (isTr ? 'İşleniyor' : 'Processing') : isTr ? 'Fotoğraf ekle' : 'Add photo'}
@@ -555,7 +555,7 @@ function PhotoInput({
         </button>
       )}
       {error && (
-        <p role="alert" className="mt-2 flex items-start gap-1.5 text-[12.5px] text-[#991B1B]">
+        <p role="alert" className="mt-2 flex items-start gap-1.5 text-[12.5px] text-pn-negative">
           <AlertTriangle size={13} strokeWidth={2.2} className="mt-0.5 shrink-0" aria-hidden="true" />
           {error}
         </p>

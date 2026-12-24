@@ -108,16 +108,16 @@ function OrderRow({
         {...attributes}
         {...listeners}
         aria-label={copy.item.dragAria(category.name)}
-        className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[10px] text-[#737373] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:cursor-grabbing"
+        className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-[10px] text-pn-muted hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:cursor-grabbing"
       >
         <GripVertical size={15} strokeWidth={2} />
       </button>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate font-body text-[14.5px] font-medium text-pn-ink">
-          {!category.isVisible && <EyeOff size={12} strokeWidth={2} className="shrink-0 text-[#737373]" aria-label={copy.category.hidden} />}
+          {!category.isVisible && <EyeOff size={12} strokeWidth={2} className="shrink-0 text-pn-muted" aria-label={copy.category.hidden} />}
           <span className="truncate">{category.name}</span>
         </p>
-        <p className="text-[12px] text-[#737373]">{copy.fmt.itemCount(count)}</p>
+        <p className="text-[12px] text-pn-muted">{copy.fmt.itemCount(count)}</p>
       </div>
       <button
         type="button"

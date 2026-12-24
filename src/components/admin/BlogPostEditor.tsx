@@ -520,7 +520,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 <ArrowLeft size={16} strokeWidth={2} />
               </Link>
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-[#737373]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   {mode === 'edit' ? 'BLOG DÜZENLE' : 'YENİ BLOG'}
                 </p>
                 <h1
@@ -569,7 +569,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
             )}
 
             <div className="rounded-[28px] border border-pn-line bg-white p-5 sm:p-7">
-              <label htmlFor={`${fid}-title`} className="text-[13px] font-medium text-[#737373]">BAŞLIK</label>
+              <label htmlFor={`${fid}-title`} className="text-[13px] font-medium text-pn-muted">BAŞLIK</label>
               {/* CLAUDE.md §38.164 (Stage 84): mobile keyboard hints (CLAUDE.md §25.5/§25.6 paterni) +
                   iOS auto-zoom önleme (text-[16px] mobile baseline). */}
               <input
@@ -589,18 +589,18 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
               />
               {/* SEO char counter — Google snippet ~60 char truncate eder. */}
               <div className="mt-2 flex items-center justify-between text-[12px] font-medium">
-                <span className="text-[#737373]">
+                <span className="text-pn-muted">
                   SEO ideal: 50–65 karakter
                 </span>
                 <span
                   className={
                     form.title.length === 0
-                      ? 'text-[#737373]'
+                      ? 'text-pn-muted'
                       : form.title.length < 30
-                        ? 'text-[#D97706]'
+                        ? 'text-pn-warn'
                         : form.title.length <= 65
-                          ? 'text-[#16A34A]'
-                          : 'text-[#DC2626]'
+                          ? 'text-pn-positive'
+                          : 'text-pn-negative'
                   }
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
@@ -621,24 +621,24 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 autoCorrect="on"
                 spellCheck={true}
                 enterKeyHint="next"
-                className="mt-5 w-full resize-none rounded-[24px] border border-pn-line bg-pn-canvas px-5 py-4 text-[16px] sm:text-base font-medium leading-7 text-[#525252] outline-none focus:border-pn-accent focus:bg-white"
+                className="mt-5 w-full resize-none rounded-[24px] border border-pn-line bg-pn-canvas px-5 py-4 text-[16px] sm:text-base font-medium leading-7 text-pn-muted outline-none focus:border-pn-accent focus:bg-white"
               />
               {/* Meta description SEO ideal 140–160 char. */}
               <div className="mt-2 flex items-center justify-between text-[12px] font-medium">
-                <span className="text-[#737373]">
+                <span className="text-pn-muted">
                   SEO ideal: 140–160 karakter
                 </span>
                 <span
                   className={
                     form.description.length === 0
-                      ? 'text-[#737373]'
+                      ? 'text-pn-muted'
                       : form.description.length < 100
-                        ? 'text-[#D97706]'
+                        ? 'text-pn-warn'
                         : form.description.length <= 160
-                          ? 'text-[#16A34A]'
+                          ? 'text-pn-positive'
                           : form.description.length <= 200
-                            ? 'text-[#D97706]'
-                            : 'text-[#DC2626]'
+                            ? 'text-pn-warn'
+                            : 'text-pn-negative'
                   }
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
@@ -723,9 +723,9 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                   className="min-h-[620px] bg-white px-5 py-6 text-[17px] leading-8 text-pn-ink outline-none sm:px-8
                     [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:text-[30px] [&_h2]:font-medium [&_h2]:tracking-[-0.02em]
                     [&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-[22px] [&_h3]:font-medium [&_h3]:tracking-[-0.01em]
-                    [&_p]:mb-5 [&_p]:text-[#525252]
+                    [&_p]:mb-5 [&_p]:text-pn-muted
                     [&_a]:font-medium [&_a]:text-pn-ink [&_a]:underline [&_a]:decoration-pn-accent [&_a]:decoration-2 [&_a]:underline-offset-4
-                    [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-2 [&_li]:text-[#525252]
+                    [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-2 [&_li]:text-pn-muted
                     [&_blockquote]:my-7 [&_blockquote]:rounded-[18px] [&_blockquote]:border-l-4 [&_blockquote]:border-pn-accent [&_blockquote]:bg-pn-accent-soft/70 [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote]:font-medium [&_blockquote]:text-pn-ink"
                   suppressContentEditableWarning
                   dangerouslySetInnerHTML={{ __html: form.content || '<p></p>' }}
@@ -741,14 +741,14 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
           <aside className="space-y-5 lg:self-start">
             <div className="rounded-[28px] border border-pn-line bg-pn-canvas p-5">
-              <p className="text-[13px] font-medium text-[#737373]">YAYIN AYARLARI</p>
-              <p className="mt-2 text-[12px] leading-[1.55] text-[#737373]">
+              <p className="text-[13px] font-medium text-pn-muted">YAYIN AYARLARI</p>
+              <p className="mt-2 text-[12px] leading-[1.55] text-pn-muted">
                 Yazının dili, URL adresi, yayın tarihi ve kapak görseli gibi içerik dışı
                 ayarlar. Slug ve okuma süresi alanları yapay zekâ önerisi destekler.
               </p>
               <div className="mt-5 space-y-4">
                 <div>
-                  <p id={`${fid}-locale`} className="text-xs font-medium text-[#737373]">Dil</p>
+                  <p id={`${fid}-locale`} className="text-xs font-medium text-pn-muted">Dil</p>
                   <div
                     role="group"
                     aria-labelledby={`${fid}-locale`}
@@ -780,7 +780,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                           })
                         }
                         aria-pressed={form.locale === locale}
-                        className={`rounded-[20px] py-2.5 text-xs font-medium transition-colors ${form.locale === locale ? 'bg-pn-accent text-white' : 'text-[#737373] hover:bg-pn-canvas'}`}
+                        className={`rounded-[20px] py-2.5 text-xs font-medium transition-colors ${form.locale === locale ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas'}`}
                       >
                         {locale.toUpperCase()}
                       </button>
@@ -789,7 +789,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 </div>
 
                 <div>
-                  <label htmlFor={`${fid}-slug`} className="text-xs font-medium text-[#737373]">Slug</label>
+                  <label htmlFor={`${fid}-slug`} className="text-xs font-medium text-pn-muted">Slug</label>
                   <div className="mt-2 flex gap-2">
                     {/* CLAUDE.md §38.164 (Stage 84): mobile keyboard hints + iOS auto-zoom önleme. */}
                     <input
@@ -829,7 +829,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 </div>
 
                 <div>
-                  <label htmlFor={`${fid}-author`} className="text-xs font-medium text-[#737373]">Yazar</label>
+                  <label htmlFor={`${fid}-author`} className="text-xs font-medium text-pn-muted">Yazar</label>
                   {/* CLAUDE.md §38.164 (Stage 84): mobile keyboard hints + iOS auto-zoom önleme. */}
                   <input
                     id={`${fid}-author`}
@@ -847,7 +847,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 </div>
 
                 <div>
-                  <label htmlFor={`${fid}-date`} className="text-xs font-medium text-[#737373]">Yayın tarihi</label>
+                  <label htmlFor={`${fid}-date`} className="text-xs font-medium text-pn-muted">Yayın tarihi</label>
                   <input
                     id={`${fid}-date`}
                     type="date"
@@ -859,14 +859,14 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                     }}
                     className="mt-2 w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-sm font-medium text-pn-ink outline-none focus:border-pn-accent"
                   />
-                  <p className="mt-2 text-[12px] text-[#737373]">
+                  <p className="mt-2 text-[12px] text-pn-muted">
                     Sayfada görünüm: <strong className="text-pn-ink">{form.date || '—'}</strong>
                   </p>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <label htmlFor={`${fid}-readtime`} className="text-xs font-medium text-[#737373]">Okuma süresi</label>
+                    <label htmlFor={`${fid}-readtime`} className="text-xs font-medium text-pn-muted">Okuma süresi</label>
                     <button
                       type="button"
                       onClick={requestReadTimeSuggestion}
@@ -897,7 +897,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 </div>
 
                 <div>
-                  <label htmlFor={`${fid}-cover`} className="text-xs font-medium text-[#737373]">Kapak görseli</label>
+                  <label htmlFor={`${fid}-cover`} className="text-xs font-medium text-pn-muted">Kapak görseli</label>
                   {/* Preview — visible whenever coverImage is set */}
                   {form.coverImage && (
                     <div className="mt-2 relative overflow-hidden rounded-[24px] border border-pn-line bg-pn-canvas">
@@ -959,18 +959,18 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                       className="w-full min-w-0 rounded-[24px] border border-pn-line bg-white px-4 py-3 text-sm font-medium outline-none focus:border-pn-accent"
                     />
                   </div>
-                  <p className="mt-2 text-[12px] text-[#737373] leading-[1.55]">
+                  <p className="mt-2 text-[12px] text-pn-muted leading-[1.55]">
                     JPG/PNG/WebP, en fazla 5 MB. Otomatik 1600×900 (16:9) WebP&apos;ye çevrilir.
                   </p>
                   {coverUploadError && (
-                    <p className="mt-2 text-[12px] font-medium text-[#991B1B]">{coverUploadError}</p>
+                    <p className="mt-2 text-[12px] font-medium text-pn-negative">{coverUploadError}</p>
                   )}
                 </div>
 
                 <div className="flex items-center justify-between rounded-[24px] border border-pn-line bg-white p-4">
                   <div>
                     <p className="text-sm font-medium text-pn-ink">{form.isActive ? 'Yayında' : 'Taslak'}</p>
-                    <p className="text-xs font-medium text-[#737373]">Herkese açık görünürlük</p>
+                    <p className="text-xs font-medium text-pn-muted">Herkese açık görünürlük</p>
                   </div>
                   <button
                     type="button"
@@ -1027,7 +1027,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                 }}
               />
             ) : (
-              <div className="rounded-[24px] border border-dashed border-pn-line bg-pn-canvas p-4 text-[12px] leading-[1.55] text-[#737373]">
+              <div className="rounded-[24px] border border-dashed border-pn-line bg-pn-canvas p-4 text-[12px] leading-[1.55] text-pn-muted">
                 Yazıyı kaydettikten sonra <strong className="text-pn-ink">Dil
                 eşleşmesi</strong> bölümünden diğer dildeki karşılığını
                 bağlayabilirsin.
@@ -1036,14 +1036,14 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
             {/* Public görünüm — opsiyonel override'lar; boş bırakılırsa public sayfa default'a düşer */}
             <div className="rounded-[28px] border border-pn-line bg-white p-5">
-              <p className="text-[13px] font-medium text-[#737373]">YAYINDAKİ GÖRÜNÜM</p>
-              <p className="mt-2 text-[12px] leading-[1.55] text-[#737373]">
+              <p className="text-[13px] font-medium text-pn-muted">YAYINDAKİ GÖRÜNÜM</p>
+              <p className="mt-2 text-[12px] leading-[1.55] text-pn-muted">
                 Boş bırakılan alanlar yayındaki sayfada Buaze&rsquo;nin varsayılan metinleriyle gösterilir.
               </p>
 
               {/* Yazar bio */}
               <div className="mt-5">
-                <label htmlFor={`${fid}-bio`} className="flex items-center gap-1.5 text-xs font-medium text-[#737373]">
+                <label htmlFor={`${fid}-bio`} className="flex items-center gap-1.5 text-xs font-medium text-pn-muted">
                   <User size={13} />
                   Yazar açıklaması
                 </label>
@@ -1062,7 +1062,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
               {/* Yazar rolü */}
               <div className="mt-4">
-                <label htmlFor={`${fid}-role`} className="text-xs font-medium text-[#737373]">Yazar rolü</label>
+                <label htmlFor={`${fid}-role`} className="text-xs font-medium text-pn-muted">Yazar rolü</label>
                 <input
                   id={`${fid}-role`}
                   type="text"
@@ -1076,7 +1076,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
               {/* Tags */}
               <div className="mt-4">
-                <label htmlFor={`${fid}-tags`} className="flex items-center gap-1.5 text-xs font-medium text-[#737373]">
+                <label htmlFor={`${fid}-tags`} className="flex items-center gap-1.5 text-xs font-medium text-pn-muted">
                   <Tag size={13} />
                   Etiketler
                 </label>
@@ -1085,7 +1085,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                     {form.tags.map(tag => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 rounded-full bg-pn-canvas py-1 pl-3 pr-1 text-xs font-medium text-[#525252]"
+                        className="inline-flex items-center gap-1 rounded-full bg-pn-canvas py-1 pl-3 pr-1 text-xs font-medium text-pn-muted"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         #{tag}
@@ -1093,7 +1093,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
                           type="button"
                           onClick={() => removeTag(tag)}
                           aria-label={`${tag} etiketini kaldır`}
-                          className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-[#737373] hover:bg-white hover:text-pn-ink"
+                          className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-pn-muted hover:bg-white hover:text-pn-ink"
                         >
                           <X size={11} strokeWidth={2.5} />
                         </button>
@@ -1117,7 +1117,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
               {/* Pull quote */}
               <div className="mt-4">
-                <label htmlFor={`${fid}-quote`} className="flex items-center gap-1.5 text-xs font-medium text-[#737373]">
+                <label htmlFor={`${fid}-quote`} className="flex items-center gap-1.5 text-xs font-medium text-pn-muted">
                   <Quote size={13} />
                   Vurgulu alıntı
                 </label>
@@ -1147,7 +1147,7 @@ export default function BlogPostEditor({ mode, postId }: { mode: 'new' | 'edit';
 
               {/* CTA override */}
               <div className="mt-4 rounded-[24px] border border-pn-line bg-pn-canvas p-4">
-                <label htmlFor={`${fid}-cta`} className="flex items-center gap-1.5 text-xs font-medium text-[#737373]">
+                <label htmlFor={`${fid}-cta`} className="flex items-center gap-1.5 text-xs font-medium text-pn-muted">
                   <ExternalLink size={13} />
                   Yazı sonu çağrı kutusu (opsiyonel)
                 </label>

@@ -72,7 +72,7 @@ export function LeftDialog({
       footer={
         <div className="w-full">
           {error && (
-            <p role="alert" className="mb-2 text-[13px] text-[#D92D20]">
+            <p role="alert" className="mb-2 text-[13px] text-pn-negative">
               {error}
             </p>
           )}
@@ -88,8 +88,8 @@ export function LeftDialog({
       }
     >
       <fieldset disabled={busy} className="min-w-0 space-y-5">
-        {!person.archived && <p className="text-[14px] leading-[1.55] text-[#525252]">{t.leftBody}</p>}
-        {open && <p className="rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">{open}</p>}
+        {!person.archived && <p className="text-[14px] leading-[1.55] text-pn-muted">{t.leftBody}</p>}
+        {open && <p className="rounded-[14px] bg-pn-warn-soft px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">{open}</p>}
         {choice &&
           day &&
           (choice.min === choice.max ? (

@@ -105,7 +105,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
             ? 'Yorumdaki olumlu ve geliştirilecek noktaları çıkarır.'
             : 'Pulls out what went well and what to improve.';
     return (
-      <div className="flex items-center gap-3 rounded-[20px] bg-[#F6F6F6] p-3 sm:p-4">
+      <div className="flex items-center gap-3 rounded-[20px] bg-pn-canvas p-3 sm:p-4">
         <span
           aria-hidden="true"
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-accent text-white"
@@ -114,7 +114,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
-          <p className="text-[13px] text-[#737373]" role={phase === 'error' ? 'alert' : undefined}>
+          <p className="text-[13px] text-pn-muted" role={phase === 'error' ? 'alert' : undefined}>
             {busy ? (isTr ? 'Hazırlanıyor' : 'Preparing') : note}
           </p>
         </div>
@@ -139,16 +139,16 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
   const intentLabel = INTENT_LABELS[isTr ? 'tr' : 'en'][returnIntent];
   const intentBadge =
     returnIntent === 'high'
-      ? 'bg-[#E6F7EA] text-[#23863A]'
+      ? 'bg-pn-positive-soft text-pn-positive'
       : returnIntent === 'low'
-        ? 'bg-[#FDECEC] text-[#D92D20]'
-        : 'bg-[#F6F6F6] text-[#525252]';
+        ? 'bg-pn-negative-soft text-pn-negative'
+        : 'bg-pn-canvas text-pn-muted';
 
   // Fintora list: a grey panel inside the white detail card, a black
   // sparkle circle in the header and one white row per signal.
   return (
     <section
-      className="rounded-[20px] bg-[#F6F6F6] p-3 sm:p-4"
+      className="rounded-[20px] bg-pn-canvas p-3 sm:p-4"
       aria-label={isTr ? 'AI özeti' : 'AI summary'}
     >
       <header className="flex items-center gap-3">
@@ -160,7 +160,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
         </span>
         <div className="min-w-0">
           <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
-          <p className="text-[13px] text-[#9A9A9A]">
+          <p className="text-[13px] text-pn-muted">
             {isTr
               ? `${totalSignals} sinyal tespit edildi`
               : `${totalSignals} signals detected`}
@@ -178,7 +178,7 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
             </span>
             <div className="min-w-0 pt-0.5">
               <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Pozitif' : 'Positive'}</p>
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-[#737373]">{positives.join(', ')}</p>
+              <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">{positives.join(', ')}</p>
             </div>
           </li>
         )}
@@ -192,14 +192,14 @@ export function AiSummaryCard({ feedbackId, isTr, locale }: AiSummaryCardProps) 
             </span>
             <div className="min-w-0 pt-0.5">
               <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'İyileştirme' : 'Improvement'}</p>
-              <p className="mt-0.5 text-[13px] leading-[1.5] text-[#737373]">{improvements.join(', ')}</p>
+              <p className="mt-0.5 text-[13px] leading-[1.5] text-pn-muted">{improvements.join(', ')}</p>
             </div>
           </li>
         )}
         <li className="flex items-center gap-3 rounded-[16px] bg-white p-3">
           <span
             aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6F6F6] text-pn-ink"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-pn-ink"
           >
             <Repeat size={14} strokeWidth={2} />
           </span>

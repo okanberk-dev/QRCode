@@ -88,7 +88,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
   const caption = isTr ? 'Haftanın günü ve saate göre puan sayısı' : 'Ratings by weekday and hour';
 
   const legend = (max: number, cls: string, empty: string = SHADES[0]) => (
-    <div className={`items-center gap-1.5 text-[12px] text-[#737373] ${cls}`} aria-hidden="true">
+    <div className={`items-center gap-1.5 text-[12px] text-pn-muted ${cls}`} aria-hidden="true">
       <span>0</span>
       <span className="flex gap-[3px]">
         {SHADES.map((c, i) => (
@@ -107,7 +107,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
             {isTr ? 'Yoğun saatler' : 'Busy hours'}
           </h2>
           {busy.total > 0 && (
-            <p className="mt-1 min-h-[20px] text-[14px] text-[#525252]" aria-live="off">
+            <p className="mt-1 min-h-[20px] text-[14px] text-pn-muted" aria-live="off">
               {readout}
             </p>
           )}
@@ -121,7 +121,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
       </header>
 
       {busy.total === 0 ? (
-        <p className="mt-3 text-[14px] leading-[1.55] text-[#737373]">
+        <p className="mt-3 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Bu dönemde puan yok. Puanlar geldikçe hangi gün ve saatlerin yoğun olduğu burada görünür.'
             : 'No ratings in this period. As they come in, this card shows your busiest days and hours.'}
@@ -131,7 +131,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
           {/* sm+: a row per day, a column per hour. */}
           <table
             {...handlers}
-            className="mt-4 hidden w-full table-fixed border-separate border-spacing-[3px] text-[12px] text-[#737373] sm:table"
+            className="mt-4 hidden w-full table-fixed border-separate border-spacing-[3px] text-[12px] text-pn-muted sm:table"
           >
             <caption className="sr-only">{caption}</caption>
             <colgroup>
@@ -177,7 +177,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
             <tbody>
               {busy.matrix.map((row, d) => (
                 <tr key={days.long[d]}>
-                  <th scope="row" className="text-left text-[13px] font-normal text-[#525252]">
+                  <th scope="row" className="text-left text-[13px] font-normal text-pn-muted">
                     <span aria-hidden="true">{days.short[d]}</span>
                     <span className="sr-only">{days.long[d]}</span>
                   </th>
@@ -211,7 +211,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
           {/* Phones: a column per day, a row per two hours. */}
           <table
             {...handlers}
-            className="mt-4 w-full table-fixed border-separate border-spacing-[3px] text-[12px] text-[#737373] sm:hidden"
+            className="mt-4 w-full table-fixed border-separate border-spacing-[3px] text-[12px] text-pn-muted sm:hidden"
           >
             <caption className="sr-only">{caption}</caption>
             <colgroup>
@@ -224,7 +224,7 @@ export function BusyHoursCard({ busy, isTr = true, className = '' }: { busy: Bus
               <tr>
                 <td />
                 {days.short.map((d, i) => (
-                  <th key={d} scope="col" className="pb-1 text-center text-[13px] font-normal text-[#525252]">
+                  <th key={d} scope="col" className="pb-1 text-center text-[13px] font-normal text-pn-muted">
                     <span aria-hidden="true">{d}</span>
                     <span className="sr-only">{days.long[i]}</span>
                   </th>

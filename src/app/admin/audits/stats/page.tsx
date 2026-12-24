@@ -186,7 +186,7 @@ export default function AuditStatsPage() {
       {/* Sistem boş hint — şablon yokken operatöre seed yolunu göster */}
       {data && data.totals.totalTemplates === 0 ? (
         <div className="bz-card-soft p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex-1 text-[13px] text-[#525252] leading-relaxed">
+          <div className="flex-1 text-[13px] text-pn-muted leading-relaxed">
             <strong className="text-pn-ink">Sistem boş.</strong> Henüz şablon veya yanıt yok.
             6 sektör için hazır 18 kategori + 24 şablon + ~120 soru ile başlamak için{' '}
             <em>“Varsayılan içeriği yükle”</em> butonuna git.
@@ -200,7 +200,7 @@ export default function AuditStatsPage() {
       {/* Sektör başına breakdown */}
       <section className="space-y-2">
         <div className="flex items-center gap-2">
-          <BarChart3 size={16} strokeWidth={2} className="text-[#525252]" />
+          <BarChart3 size={16} strokeWidth={2} className="text-pn-muted" />
           <h2 className="bz-h-tight text-[15px]">Sektör başına dağılım</h2>
         </div>
         {loading && !data ? null : data ? (
@@ -248,17 +248,17 @@ export default function AuditStatsPage() {
                   <div key={sec} className="bz-card p-3">
                     <div className="flex items-center justify-between gap-2">
                       <Badge kind={SECTOR_BADGE[sec]}>{SECTOR_LABEL[sec]}</Badge>
-                      <span className="tabular-nums text-[12px] text-[#737373]">
+                      <span className="tabular-nums text-[12px] text-pn-muted">
                         {fmtScore(avgScore)}
                       </span>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <div>
-                        <div className="text-[13px] font-medium text-[#737373]">Şablon</div>
+                        <div className="text-[13px] font-medium text-pn-muted">Şablon</div>
                         <div className="tabular-nums mt-0.5 text-[14px] font-medium">{templates}</div>
                       </div>
                       <div>
-                        <div className="text-[13px] font-medium text-[#737373]">Yanıt</div>
+                        <div className="text-[13px] font-medium text-pn-muted">Yanıt</div>
                         <div className="tabular-nums mt-0.5 text-[14px] font-medium">{responses}</div>
                       </div>
                     </div>
@@ -350,13 +350,13 @@ export default function AuditStatsPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-2 rounded-[14px] border border-pn-line bg-pn-canvas p-2">
                     <div>
-                      <div className="text-[13px] font-medium text-[#737373]">Yanıt</div>
+                      <div className="text-[13px] font-medium text-pn-muted">Yanıt</div>
                       <div className="tabular-nums mt-0.5 text-[13px] font-medium">
                         {t.responseCount}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[13px] font-medium text-[#737373]">Ort. Puan</div>
+                      <div className="text-[13px] font-medium text-pn-muted">Ort. Puan</div>
                       <div className="tabular-nums mt-0.5 text-[13px] font-medium">
                         {fmtScore(t.avgScore)}
                       </div>
@@ -403,7 +403,7 @@ export default function AuditStatsPage() {
                       </td>
                       <td className="tabular-nums text-right">{r.responseCount}</td>
                       <td className="tabular-nums text-right">{fmtScore(r.avgScore)}</td>
-                      <td className="text-right text-[13px] text-[#525252]">
+                      <td className="text-right text-[13px] text-pn-muted">
                         {fmtDate(r.latestResponseAt)}
                       </td>
                     </tr>
@@ -422,19 +422,19 @@ export default function AuditStatsPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="bz-h-tight truncate text-[14px]">{r.name}</div>
-                    <span className="tabular-nums shrink-0 text-[12px] text-[#737373]">
+                    <span className="tabular-nums shrink-0 text-[12px] text-pn-muted">
                       {fmtDate(r.latestResponseAt)}
                     </span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 rounded-[14px] border border-pn-line bg-pn-canvas p-2">
                     <div>
-                      <div className="text-[13px] font-medium text-[#737373]">Yanıt</div>
+                      <div className="text-[13px] font-medium text-pn-muted">Yanıt</div>
                       <div className="tabular-nums mt-0.5 text-[13px] font-medium">
                         {r.responseCount}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[13px] font-medium text-[#737373]">Ort. Puan</div>
+                      <div className="text-[13px] font-medium text-pn-muted">Ort. Puan</div>
                       <div className="tabular-nums mt-0.5 text-[13px] font-medium">
                         {fmtScore(r.avgScore)}
                       </div>

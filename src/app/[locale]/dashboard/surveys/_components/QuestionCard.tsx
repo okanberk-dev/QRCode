@@ -81,7 +81,7 @@ interface QuestionCardProps {
 }
 
 const ICON_BTN =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#525252] transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 
 export default function QuestionCard({
   ref,
@@ -185,7 +185,7 @@ export default function QuestionCard({
 
           {typeLocked ? (
             <span
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pn-canvas px-3.5 text-[13px] font-medium text-[#525252]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pn-canvas px-3.5 text-[13px] font-medium text-pn-muted"
               title={
                 isTr
                   ? 'Bu sorunun yanıtları olduğu için tipi değiştirilemez.'
@@ -213,7 +213,7 @@ export default function QuestionCard({
                 >
                   <TypeIcon size={15} aria-hidden="true" />
                   <span className="truncate">{typeLabel}</span>
-                  <ChevronDown size={14} className="text-[#737373]" aria-hidden="true" />
+                  <ChevronDown size={14} className="text-pn-muted" aria-hidden="true" />
                 </button>
               }
             >
@@ -290,12 +290,12 @@ export default function QuestionCard({
         <div className="mt-1 flex items-start justify-between gap-3">
           <div id={textHintId} className="min-w-0 flex-1 space-y-1">
             {textErr && (
-              <p role="alert" className="text-[12px] leading-[1.45] text-[#DC2626]">
+              <p role="alert" className="text-[12px] leading-[1.45] text-pn-negative">
                 {textErr}
               </p>
             )}
             {answeredTextChanged && (
-              <p className="text-[12px] leading-[1.45] text-[#92400E]">
+              <p className="text-[12px] leading-[1.45] text-pn-warn">
                 {isTr
                   ? `Bu sorunun ${question.answerCount} yanıtı var; metni değiştirirseniz eski yanıtlar yeni metinle görünür.`
                   : `This question has ${question.answerCount} responses; if you change the text, old answers will appear under the new wording.`}
@@ -303,7 +303,7 @@ export default function QuestionCard({
             )}
           </div>
           {textLength >= 240 && (
-            <span className="shrink-0 text-[12px] tabular-nums text-[#737373]" aria-hidden="true">
+            <span className="shrink-0 text-[12px] tabular-nums text-pn-muted" aria-hidden="true">
               {textLength}/{QUESTION_TEXT_MAX}
             </span>
           )}
@@ -315,7 +315,7 @@ export default function QuestionCard({
         <div className="space-y-2">
           <p className="text-[12px] font-medium text-pn-ink">
             {isTr ? 'Seçenekler' : 'Options'}{' '}
-            <span className="font-normal text-[#737373]">
+            <span className="font-normal text-pn-muted">
               ({OPTIONS_MIN}–{OPTIONS_MAX})
             </span>
           </p>
@@ -362,7 +362,7 @@ export default function QuestionCard({
                             ? 'Bu seçenek yanıt aldığı için değiştirilemez.'
                             : "This option has responses and can't change."
                         }
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#737373]"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-pn-muted"
                       >
                         <Lock size={16} aria-hidden="true" />
                       </span>
@@ -379,7 +379,7 @@ export default function QuestionCard({
                     )}
                   </div>
                   {dupe && (
-                    <p id={rowErrorId} role="alert" className="mt-1 text-[12px] leading-[1.45] text-[#DC2626]">
+                    <p id={rowErrorId} role="alert" className="mt-1 text-[12px] leading-[1.45] text-pn-negative">
                       {isTr ? 'Aynı seçeneği iki kez yazmışsınız.' : 'You entered the same option twice.'}
                     </p>
                   )}
@@ -389,12 +389,12 @@ export default function QuestionCard({
           </ul>
 
           {errors?.options && (
-            <p role="alert" className="text-[12px] leading-[1.45] text-[#DC2626]">
+            <p role="alert" className="text-[12px] leading-[1.45] text-pn-negative">
               {errors.options}
             </p>
           )}
           {hasLockedOption && (
-            <p className="flex items-center gap-1.5 text-[12px] leading-[1.45] text-[#737373]">
+            <p className="flex items-center gap-1.5 text-[12px] leading-[1.45] text-pn-muted">
               <Lock size={12} aria-hidden="true" />
               {isTr
                 ? 'Kilitli seçenekler yanıt aldığı için değiştirilemez.'

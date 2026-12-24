@@ -74,7 +74,7 @@ export default function MemberTeamPanel({ userId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Yükleniyor…
       </div>
@@ -110,13 +110,13 @@ export default function MemberTeamPanel({ userId }: Props) {
                   {STATUS_LABEL[m.status] || m.status.toUpperCase()}
                 </Badge>
               </div>
-              <p className="mt-0.5 text-[12px] text-[#737373] truncate">{m.email}</p>
+              <p className="mt-0.5 text-[12px] text-pn-muted truncate">{m.email}</p>
             </div>
-            <div className="text-[12px] text-[#525252] flex flex-col items-end">
+            <div className="text-[12px] text-pn-muted flex flex-col items-end">
               <span>
                 {locCount > 0 ? `${locCount} konum` : 'Tüm konumlar'}
               </span>
-              <span className="text-[12px] text-[#A3A3A3]">
+              <span className="text-[12px] text-pn-muted">
                 Son giriş: {dateLabel(m.lastSeenAt)}
               </span>
             </div>

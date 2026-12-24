@@ -332,14 +332,14 @@ export default function AuditResultsClient({
               <h2 id={`${idBase}-sum`} className="pn-card-title">
                 {isTr ? 'Özet' : 'Summary'}
               </h2>
-              <p className="mt-1 text-[13px] text-[#737373]">{rangeText}</p>
+              <p className="mt-1 text-[13px] text-pn-muted">{rangeText}</p>
               <dl className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
                 <SummaryFigure label={isTr ? 'Yanıt' : 'Responses'}>{summary.total}</SummaryFigure>
                 <SummaryFigure label={isTr ? 'Ortalama puan' : 'Average score'}>
                   {summary.averageScore !== null ? (
                     <>
                       {Math.round(summary.averageScore)}
-                      <span className="text-[16px] text-[#9A9A9A]">/100</span>
+                      <span className="text-[16px] text-pn-muted">/100</span>
                     </>
                   ) : (
                     '-'
@@ -368,7 +368,7 @@ export default function AuditResultsClient({
                 <h2 id={`${idBase}-miss`} className="pn-card-title">
                   {isTr ? 'Dikkat edilecek maddeler' : 'Items needing attention'}
                 </h2>
-                <p className="mt-1 text-[13px] text-[#737373]">
+                <p className="mt-1 text-[13px] text-pn-muted">
                   {misses.items.length === 0
                     ? isTr
                       ? 'Bu dönemde bütün maddeler tamam görünüyor.'
@@ -384,7 +384,7 @@ export default function AuditResultsClient({
                         <li key={m.questionId}>
                           <div className="flex items-start justify-between gap-4">
                             <p className="min-w-0 break-words text-[14px] leading-snug text-pn-ink">{m.prompt}</p>
-                            <p className="shrink-0 text-right text-[13px] text-[#737373]">
+                            <p className="shrink-0 text-right text-[13px] text-pn-muted">
                               {isTr
                                 ? `${m.answered} yanıtın ${m.missed} tanesinde`
                                 : `in ${m.missed} of ${m.answered}`}
@@ -415,7 +415,7 @@ export default function AuditResultsClient({
                       </button>
                     )}
                     {misses.truncated && (
-                      <p className="mt-3 text-[13px] text-[#737373]">
+                      <p className="mt-3 text-[13px] text-pn-muted">
                         {isTr
                           ? 'Çok sayıda cevap olduğu için en yeni cevaplara göre hesaplandı.'
                           : 'Based on the newest answers because there are very many.'}
@@ -451,7 +451,7 @@ export default function AuditResultsClient({
                 <Search
                   size={15}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
                 />
                 <label htmlFor={`${idBase}-search`} className="sr-only">
                   {isTr ? 'Ad veya e-postayla ara' : 'Search by name or email'}
@@ -481,7 +481,7 @@ export default function AuditResultsClient({
                       : 'No responses for this selection'}
                 </p>
                 {!listLoading && (
-                  <p className="mt-1 text-[13px] text-[#737373]">
+                  <p className="mt-1 text-[13px] text-pn-muted">
                     {isTr
                       ? 'Daha geniş bir dönem seçin ya da aramayı temizleyin.'
                       : 'Pick a longer period or clear the search.'}
@@ -506,7 +506,7 @@ export default function AuditResultsClient({
                           <span className="block truncate text-[15px] font-medium leading-snug text-pn-ink">
                             {r.respondentName || (isTr ? 'İsimsiz' : 'No name')}
                           </span>
-                          <span className="mt-0.5 block truncate text-[13px] text-[#737373]">
+                          <span className="mt-0.5 block truncate text-[13px] text-pn-muted">
                             {[
                               formatResponseStamp(r.completedAt ?? r.createdAt, ui),
                               r.respondentEmail,
@@ -524,7 +524,7 @@ export default function AuditResultsClient({
                         {r.score !== null && (
                           <span className="pn-num shrink-0 text-[18px] text-pn-ink">
                             {r.score}
-                            <span className="text-[13px] text-[#9A9A9A]">/100</span>
+                            <span className="text-[13px] text-pn-muted">/100</span>
                           </span>
                         )}
                       </Link>
@@ -534,7 +534,7 @@ export default function AuditResultsClient({
                 {/* Tamamı ekrandaysa sayım gereksiz; yalnız devamı varken yazılır. */}
                 {page.meta.hasMore && (
                   <div className="mt-4 flex flex-col items-center gap-2">
-                    <p className="text-[13px] text-[#737373]" aria-live="polite">
+                    <p className="text-[13px] text-pn-muted" aria-live="polite">
                       {isTr
                         ? `${summary.total} yanıtın ${rows.length} tanesi gösteriliyor`
                         : `Showing ${rows.length} of ${summary.total} responses`}
@@ -591,7 +591,7 @@ function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number
       <div className="flex h-[104px] items-end gap-1.5 sm:gap-2" aria-hidden="true">
         {buckets.map((b) => (
           <div key={b.bucket} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={b.bucket}>
-            {b.count > 0 && <span className="text-[13px] leading-none text-[#525252]">{b.count}</span>}
+            {b.count > 0 && <span className="text-[13px] leading-none text-pn-muted">{b.count}</span>}
             <span
               className={`w-full max-w-[32px] rounded-[8px] ${b.count > 0 ? 'bg-pn-accent' : 'bg-[#E6E6E6]'}`}
               style={{ height: b.count > 0 ? `${Math.max(10, Math.round((b.count / max) * 76))}px` : '4px' }}
@@ -599,7 +599,7 @@ function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number
           </div>
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-3 text-[13px] text-[#737373]" aria-hidden="true">
+      <div className="mt-2 grid grid-cols-3 text-[13px] text-pn-muted" aria-hidden="true">
         <span>0</span>
         <span className="text-center">50</span>
         <span className="text-right">{isTr ? '100 puan' : '100 points'}</span>
@@ -611,7 +611,7 @@ function ScoreBars({ buckets, isTr }: { buckets: { bucket: string; count: number
 function SummaryFigure({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <dt className="text-[13px] text-[#737373]">{label}</dt>
+      <dt className="text-[13px] text-pn-muted">{label}</dt>
       <dd className="pn-num mt-1 text-[34px] leading-none text-pn-ink">{children}</dd>
     </div>
   );

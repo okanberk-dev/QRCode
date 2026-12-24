@@ -41,7 +41,7 @@ export function SetupStart({
           {copy.setup.startTitle}
         </span>
       </h2>
-      <p className="mt-1.5 max-w-[560px] text-[14px] leading-[1.5] text-[#737373]">{copy.setup.startBody}</p>
+      <p className="mt-1.5 max-w-[560px] text-[14px] leading-[1.5] text-pn-muted">{copy.setup.startBody}</p>
       {photo.input}
       <div className="mt-6 grid gap-2.5 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-4">
         {options.map((option) => (
@@ -58,16 +58,16 @@ export function SetupStart({
             className="group flex min-h-[64px] items-center gap-3 rounded-[18px] bg-pn-canvas p-3 pr-4 text-left transition-[background-color,transform] duration-200 hover:bg-pn-accent-soft active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 @min-[640px]:min-h-[148px] @min-[640px]:flex-col @min-[640px]:items-start @min-[640px]:p-4 disabled:opacity-60"
           >
             <span
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
               aria-hidden="true"
             >
               {option.icon}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium text-pn-ink">{option.title}</span>
-              <span className="mt-0.5 block text-[13px] leading-snug text-[#737373]">{option.body}</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{option.body}</span>
             </span>
-            <ChevronRight size={16} strokeWidth={1.8} className="shrink-0 text-[#9A9A9A] @min-[640px]:hidden" aria-hidden="true" />
+            <ChevronRight size={16} strokeWidth={1.8} className="shrink-0 text-pn-muted @min-[640px]:hidden" aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -76,7 +76,7 @@ export function SetupStart({
           <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
         </div>
       )}
-      <p className="mt-4 text-[13px] leading-snug text-[#737373]">{copy.photoImport.privacy}</p>
+      <p className="mt-4 text-[13px] leading-snug text-pn-muted">{copy.photoImport.privacy}</p>
     </section>
   );
 }

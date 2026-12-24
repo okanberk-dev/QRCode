@@ -115,7 +115,7 @@ export const ItemRow = memo(function ItemRow({
       {...listeners}
       data-row-control=""
       aria-label={copy.item.dragAria(item.name)}
-      className={`flex cursor-grab touch-none items-center justify-center rounded-[10px] text-[#A3A3A3] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:cursor-grabbing ${className}`}
+      className={`flex cursor-grab touch-none items-center justify-center rounded-[10px] text-pn-muted hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:cursor-grabbing ${className}`}
     >
       <GripVertical size={14} strokeWidth={2} />
     </button>
@@ -199,7 +199,7 @@ export const ItemRow = memo(function ItemRow({
       <div className={cells.photo}>
         {temp ? (
           <span className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-pn-line bg-pn-canvas pointer-fine:@min-[480px]/outline:h-10 pointer-fine:@min-[480px]/outline:w-10">
-            {pending?.status === 'saving' && <Loader2 size={14} className="animate-spin text-[#737373]" aria-hidden="true" />}
+            {pending?.status === 'saving' && <Loader2 size={14} className="animate-spin text-pn-muted" aria-hidden="true" />}
           </span>
         ) : (
           <RowPhoto
@@ -274,7 +274,7 @@ export const ItemRow = memo(function ItemRow({
                 <button
                   type="button"
                   onClick={() => openItem(item.id, 'description')}
-                  className="min-w-0 flex-1 truncate text-left text-[13px] text-[#737373] hover:text-pn-ink"
+                  className="min-w-0 flex-1 truncate text-left text-[13px] text-pn-muted hover:text-pn-ink"
                 >
                   {description}
                 </button>
@@ -283,20 +283,20 @@ export const ItemRow = memo(function ItemRow({
                   type="button"
                   onClick={() => openItem(item.id, 'description')}
                   className={`min-h-11 shrink-0 text-left text-[13px] pointer-fine:min-h-0 ${
-                    completion === 'noDescription' ? 'font-medium text-pn-ink underline underline-offset-2' : 'text-[#A3A3A3] hover:text-[#525252]'
+                    completion === 'noDescription' ? 'font-medium text-pn-ink underline underline-offset-2' : 'text-pn-muted hover:text-pn-muted'
                   }`}
                 >
                   + {copy.item.addDescription}
                 </button>
               ) : null}
               {shownBadges.length > 0 && (
-                <span className={`h-5 shrink-0 items-center gap-1 rounded-full bg-pn-canvas px-2 text-[12px] font-medium text-[#525252] ${ONLY_FULL}`}>
+                <span className={`h-5 shrink-0 items-center gap-1 rounded-full bg-pn-canvas px-2 text-[12px] font-medium text-pn-muted ${ONLY_FULL}`}>
                   {BADGE_LABELS[shownBadges[0]]?.[lang] ?? shownBadges[0]}
-                  {shownBadges.length > 1 && <span className="tabular-nums text-[#737373]">+{shownBadges.length - 1}</span>}
+                  {shownBadges.length > 1 && <span className="tabular-nums text-pn-muted">+{shownBadges.length - 1}</span>}
                 </span>
               )}
               {allergenCount > 0 && (
-                <span className={`shrink-0 text-[12px] text-[#737373] ${ONLY_FULL}`}>
+                <span className={`shrink-0 text-[12px] text-pn-muted ${ONLY_FULL}`}>
                   {copy.fmt.allergenCount(allergenCount)}
                 </span>
               )}
@@ -305,7 +305,7 @@ export const ItemRow = memo(function ItemRow({
         )}
         {temp && pending?.status === 'error' && (
           <div className="mt-1 flex flex-wrap items-center gap-2" data-no-open="">
-            <p role="alert" className="text-[12px] text-[#991B1B]">{pending.message}</p>
+            <p role="alert" className="text-[12px] text-pn-negative">{pending.message}</p>
             <button type="button" onClick={() => actions.retryCreate(item.id)} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
               <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
               {copy.outline.pendingRetry}
@@ -354,7 +354,7 @@ export const ItemRow = memo(function ItemRow({
             </div>
             <div className={CELL_STATUS}>
               {temp ? (
-                pending?.status === 'saving' ? <span className="text-[13px] text-[#737373]">{copy.outline.pendingSaving}</span> : null
+                pending?.status === 'saving' ? <span className="text-[13px] text-pn-muted">{copy.outline.pendingSaving}</span> : null
               ) : (
                 <StatusCell item={item} disabled={!canEdit} saving={feedback?.state === 'saving'} />
               )}
@@ -371,7 +371,7 @@ export const ItemRow = memo(function ItemRow({
             onClick={() => void actions.hideItem(item.id)}
             aria-label={copy.item.hideAria(item.name)}
             title={`${copy.item.hide} (H)`}
-            className="bz-btn-icon h-8 w-8 text-[#737373] transition-opacity disabled:opacity-40 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:focus-visible:opacity-100"
+            className="bz-btn-icon h-8 w-8 text-pn-muted transition-opacity disabled:opacity-40 pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:focus-visible:opacity-100"
           >
             {/* An action, not a state: the open eye at rest (the hidden state shows EyeOff in its badge). */}
             <Eye size={14} strokeWidth={2} />

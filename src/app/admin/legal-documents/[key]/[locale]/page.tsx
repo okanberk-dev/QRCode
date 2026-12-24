@@ -258,7 +258,7 @@ export default function LegalDocumentEditorPage({
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <Link
         href="/admin/legal-documents"
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-[#737373] hover:text-pn-ink"
+        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-pn-muted hover:text-pn-ink"
       >
         <ArrowLeft size={14} />
         Tüm metinler
@@ -336,7 +336,7 @@ export default function LegalDocumentEditorPage({
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#737373]">
+        <div className="flex items-center gap-2 text-pn-muted">
           <Loader2 size={18} className="animate-spin" />
           Yükleniyor...
         </div>
@@ -384,7 +384,7 @@ export default function LegalDocumentEditorPage({
               <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] border border-pn-line bg-white px-3 py-2.5">
                 <div>
                   <div className="text-[13px] font-medium text-pn-ink">Aktif</div>
-                  <div className="text-[12px] text-[#737373]">
+                  <div className="text-[12px] text-pn-muted">
                     Pasifleştirilirse public surface&apos;lerde gizlenir.
                   </div>
                 </div>
@@ -404,13 +404,13 @@ export default function LegalDocumentEditorPage({
               {doc ? (
                 <dl className="mt-3 space-y-2 text-[13px]">
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#737373]">Mevcut sürüm</dt>
+                    <dt className="text-pn-muted">Mevcut sürüm</dt>
                     <dd>
                       <Badge kind="lime">v{doc.version}</Badge>
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#737373]">Durum</dt>
+                    <dt className="text-pn-muted">Durum</dt>
                     <dd>
                       <Badge kind={doc.isActive ? 'ok' : 'off'}>
                         {doc.isActive ? 'Aktif' : 'Pasif'}
@@ -418,21 +418,21 @@ export default function LegalDocumentEditorPage({
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#737373]">Son güncelleme</dt>
+                    <dt className="text-pn-muted">Son güncelleme</dt>
                     <dd className="text-pn-ink">
                       {new Date(doc.updatedAt).toLocaleString('tr-TR')}
                     </dd>
                   </div>
                 </dl>
               ) : (
-                <p className="mt-2 text-[13px] text-[#737373]">
+                <p className="mt-2 text-[13px] text-pn-muted">
                   Henüz kayıt yok. İlk kaydet → v1 oluşturulur.
                 </p>
               )}
             </div>
             <div className="bz-card p-5">
               <h3 className="bz-h-tight text-[14px] tracking-[-0.02em]">Değişkenler</h3>
-              <p className="mt-1 text-[12px] leading-[1.55] text-[#737373]">
+              <p className="mt-1 text-[12px] leading-[1.55] text-pn-muted">
                 İçerikte <code className="rounded bg-pn-canvas px-1 py-0.5 text-[12px]">{'{{COMPANY_NAME}}'}</code> gibi
                 placeholder&apos;lar yazıldığında, public sayfa render edilirken otomatik gerçek değerle değiştirilir.
               </p>
@@ -487,12 +487,12 @@ export default function LegalDocumentEditorPage({
           </div>
           <div className="max-h-[70vh] overflow-y-auto px-5 py-4">
             {revisionsLoading ? (
-              <div className="flex items-center gap-2 text-[#737373]">
+              <div className="flex items-center gap-2 text-pn-muted">
                 <Loader2 size={18} className="animate-spin" />
                 Yükleniyor...
               </div>
             ) : !revisions || revisions.length === 0 ? (
-              <p className="text-[13px] text-[#737373]">Henüz geçmiş yok.</p>
+              <p className="text-[13px] text-pn-muted">Henüz geçmiş yok.</p>
             ) : (
               <ul className="divide-y divide-pn-line">
                 {revisions.map((r) => (
@@ -505,7 +505,7 @@ export default function LegalDocumentEditorPage({
                         </Badge>
                       </div>
                       <div className="mt-1 truncate text-[13px] text-pn-ink">{r.title}</div>
-                      <div className="mt-0.5 text-[12px] text-[#737373]">
+                      <div className="mt-0.5 text-[12px] text-pn-muted">
                         {new Date(r.createdAt).toLocaleString('tr-TR')}
                         {r.editor && ` · ${r.editor.username}`}
                       </div>
@@ -535,7 +535,7 @@ export default function LegalDocumentEditorPage({
         <Modal onClose={() => !deleting && setShowDelete(false)} size="sm">
           <div className="px-5 py-4">
             <h3 className="bz-h-tight text-[15px]">Belgeyi sil?</h3>
-            <p className="mt-2 text-[13px] leading-[1.6] text-[#525252]">
+            <p className="mt-2 text-[13px] leading-[1.6] text-pn-muted">
               Bu işlem belgeyi siler ve public surface&apos;lerde kod default&apos;una düşürür.
               Versiyon geçmişi audit için korunur. Geri almak için &quot;Geçmiş&quot; üzerinden eski
               sürüme dönebilirsin.

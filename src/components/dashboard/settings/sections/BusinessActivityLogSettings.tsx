@@ -150,7 +150,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
     <div className="space-y-4">
       {/* The section description says who/what; this line keeps only the
           retention + masking facts the KVKK note used to repeat it with. */}
-      <p className="inline-flex items-start gap-1.5 text-[12px] leading-[1.55] text-[#525252]">
+      <p className="inline-flex items-start gap-1.5 text-[12px] leading-[1.55] text-pn-muted">
         <ShieldCheck size={13} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
         {isTr
           ? 'Son 2 yılın kaydı tutulur; e-posta ve telefon bilgileri gizlenerek gösterilir.'
@@ -200,7 +200,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
                     <span className="text-[13px] font-medium text-pn-ink">
                       {entryTitle(entry.action, isTr)}
                     </span>
-                    <p className="mt-1 text-[12px] text-[#737373]">
+                    <p className="mt-1 text-[12px] text-pn-muted">
                       <span className="inline-flex items-center gap-1">
                         <Clock size={11} strokeWidth={2} />
                         {relativeTime(entry.createdAt, isTr)}
@@ -215,7 +215,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
                       onClick={() => setExpandedId(isExpanded ? null : entry.id)}
                       aria-expanded={isExpanded}
                       aria-controls={detailsId}
-                      className="-my-2 -mr-2 inline-flex min-h-[40px] items-center gap-1 rounded-full px-2 text-[12px] text-[#737373] hover:text-pn-ink"
+                      className="-my-2 -mr-2 inline-flex min-h-[40px] items-center gap-1 rounded-full px-2 text-[12px] text-pn-muted hover:text-pn-ink"
                     >
                       {isExpanded ? (
                         <ChevronDown size={12} strokeWidth={2} />
@@ -229,7 +229,7 @@ export function BusinessActivityLogSettings({ locale, restaurants = [] }: Props)
                 {isExpanded && hasDetails && (
                   <ul
                     id={detailsId}
-                    className="mt-3 space-y-1 rounded-[14px] border border-pn-line bg-pn-canvas px-3 py-2.5 text-[12px] leading-[1.5] text-[#525252]"
+                    className="mt-3 space-y-1 rounded-[14px] border border-pn-line bg-pn-canvas px-3 py-2.5 text-[12px] leading-[1.5] text-pn-muted"
                   >
                     {details.map((line) => (
                       <li key={line}>{line}</li>

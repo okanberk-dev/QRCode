@@ -68,8 +68,8 @@ export function FeedbackListItem({
           isActive
             ? 'bg-pn-accent-soft'
             : isUnread
-              ? 'bg-[#F6F6F6] hover:bg-[#EDEDED]'
-              : 'bg-white hover:bg-[#F6F6F6]'
+              ? 'bg-pn-canvas hover:bg-[#EDEDED]'
+              : 'bg-white hover:bg-pn-canvas'
         } ${isPulsed ? 'animate-pulse ring-2 ring-inset ring-pn-accent' : ''}`}
       >
         <RatingBadge rating={r.rating} isTr={isTr} size="md" />
@@ -79,7 +79,7 @@ export function FeedbackListItem({
             <time
               dateTime={r.createdAt}
               title={formatDateTime(r.createdAt, locale)}
-              className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-[#9A9A9A]"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-pn-muted"
             >
               {isUnread && (
                 <span
@@ -91,16 +91,16 @@ export function FeedbackListItem({
               {timeAgoLabel(r.createdAt, locale)}
             </time>
           </div>
-          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-[1.5] text-[#737373]">
+          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-[1.5] text-pn-muted">
             {r.redirected ? (
               <span className="inline-flex items-center rounded-full bg-pn-accent-soft px-2 py-0.5 text-[12px] font-medium text-pn-accent">
                 {redirectBadgeLabel(r.platform, isTr)}
               </span>
             ) : (
-              r.comment || <span className="text-[#8A8A8A]">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
+              r.comment || <span className="text-pn-muted">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
             )}
           </p>
-          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#737373] empty:hidden ${hasMeta ? 'mt-1.5' : 'has-[span]:mt-1.5'}`}>
+          <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-pn-muted empty:hidden ${hasMeta ? 'mt-1.5' : 'has-[span]:mt-1.5'}`}>
             <FeedbackOrigin tableNumber={r.tableNumber} isTr={isTr} iconSize={13} className="max-w-[200px]" />
             {showBusiness && r.restaurant?.name && <span className="max-w-[160px] truncate">{r.restaurant.name}</span>}
             <FeedbackStatusChips feedback={r} isTr={isTr} max={2} className={hasMeta ? 'ml-auto' : ''} />

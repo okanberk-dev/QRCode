@@ -246,7 +246,7 @@ function ToastBar({
       onBlur={() => setPaused(false)}
       style={inset > 0 ? { bottom: inset + 12 } : undefined}
       className={`fixed inset-x-4 bottom-[calc(var(--dash-bottom-nav-h,0px)+var(--menu-stack,0px)+12px)] z-[65] mx-auto flex max-w-[560px] items-center gap-3 rounded-[24px] border px-4 py-3 shadow-lg bz-toast-in sm:inset-x-auto sm:left-1/2 sm:w-[min(560px,calc(100vw-56px))] sm:-translate-x-1/2 lg:bottom-[calc(var(--menu-stack,0px)+24px)] ${
-        error ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]' : 'border-pn-ink-2 bg-pn-ink text-white'
+        error ? 'border-[#FECACA] bg-pn-negative-soft text-pn-negative' : 'border-pn-ink-2 bg-pn-ink text-white'
       }`}
     >
       {toast.busy ? (
@@ -266,7 +266,7 @@ function ToastBar({
             onDismiss();
           }}
           className={`h-11 shrink-0 rounded-[14px] px-3 text-[13px] font-medium pointer-fine:h-9 ${
-            error ? 'bg-white text-[#991B1B] ring-1 ring-[#FECACA]' : 'bg-pn-accent text-white'
+            error ? 'bg-white text-pn-negative ring-1 ring-[#FECACA]' : 'bg-pn-accent text-white'
           }`}
         >
           {toast.action.label}

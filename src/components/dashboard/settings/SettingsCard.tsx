@@ -49,7 +49,7 @@ export function SettingsCard({
               </h3>
             )}
             {description && (
-              <p className="text-[13px] leading-[1.55] text-[#737373] mt-1">
+              <p className="text-[13px] leading-[1.55] text-pn-muted mt-1">
                 {description}
               </p>
             )}

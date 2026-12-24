@@ -195,7 +195,7 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
       {/* Filters: search + locale tabs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-md">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A3A3A3]" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pn-muted" />
           <input
             value={search}
             onChange={event => setSearch(event.target.value)}
@@ -215,7 +215,7 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
               className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
                 filterLocale === locale
                   ? 'bg-pn-accent text-white'
-                  : 'border border-pn-line bg-white text-[#525252] hover:border-pn-ink'
+                  : 'border border-pn-line bg-white text-pn-muted hover:border-pn-ink'
               }`}
             >
               {locale === 'all' ? 'Tümü' : locale.toUpperCase()}
@@ -294,7 +294,7 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
                         </div>
                         <div className="mt-0.5 flex items-center gap-2">
                           <Badge kind="ghost">{post.locale.toUpperCase()}</Badge>
-                          <span className="text-[12px] text-[#737373] truncate">{post.description}</span>
+                          <span className="text-[12px] text-pn-muted truncate">{post.description}</span>
                         </div>
                       </Link>
                     </td>
@@ -365,9 +365,9 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
                 </div>
                 <Link href={`/admin/blog/${post.id}`} className="block">
                   <h3 className="text-[15px] font-medium text-pn-ink tracking-[-0.015em]">{post.title}</h3>
-                  <p className="mt-0.5 line-clamp-2 text-[12px] text-[#737373]">{post.description}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] text-pn-muted">{post.description}</p>
                 </Link>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#A3A3A3]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-pn-muted">
                   <span>{post.author}</span>
                   {post.date && <span>{post.date}</span>}
                   {post.readTime && <span>{post.readTime}</span>}
@@ -393,7 +393,7 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
                     className="bz-btn-icon"
                     aria-label="Sil"
                   >
-                    <Trash2 size={14} className="text-[#991B1B]" />
+                    <Trash2 size={14} className="text-pn-negative" />
                   </button>
                 </div>
               </article>
@@ -403,7 +403,7 @@ export default function AdminBlogClient({ initialPosts, initialTotal }: AdminBlo
       )}
       {!loading && posts.length < total && (
         <div className="flex flex-col items-center gap-2">
-          <p className="text-[12px] text-[#737373]">
+          <p className="text-[12px] text-pn-muted">
             {posts.length} / {total} yazı yüklendi
             {search.trim() || filterLocale !== 'all' ? ' · filtreler yalnızca yüklenen yazılarda çalışır' : ''}
           </p>

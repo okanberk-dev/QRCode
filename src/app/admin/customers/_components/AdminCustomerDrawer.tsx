@@ -249,7 +249,7 @@ export function AdminCustomerDrawer() {
               {initial}
             </div>
             <div className="min-w-0">
-              <span className="text-[13px] font-medium text-[#737373]">CRM · ADMIN</span>
+              <span className="text-[13px] font-medium text-pn-muted">CRM · ADMIN</span>
               <h2
                 id="admin-customer-drawer-heading"
                 className="bz-h-tight mt-0.5 text-[18px] truncate text-pn-ink"
@@ -257,7 +257,7 @@ export function AdminCustomerDrawer() {
                 {data?.customer.name || 'İsimsiz'}
               </h2>
               {data?.customer.restaurantName && (
-                <p className="mt-0.5 text-[12px] text-[#525252] truncate">
+                <p className="mt-0.5 text-[12px] text-pn-muted truncate">
                   {data.customer.restaurantName}
                 </p>
               )}
@@ -282,7 +282,7 @@ export function AdminCustomerDrawer() {
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {loading && (
-            <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-[#737373]">
+            <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-pn-muted">
               <Loader2 size={16} className="animate-spin" />
               Yükleniyor…
             </div>
@@ -304,7 +304,7 @@ export function AdminCustomerDrawer() {
             <>
               {/* Admin-only: cross-link to restaurant detail + owner detail */}
               <div className="rounded-[20px] border border-pn-line bg-pn-canvas p-3 space-y-2">
-                <span className="text-[13px] font-medium text-[#737373]">YÖNETİM BAĞLANTILARI</span>
+                <span className="text-[13px] font-medium text-pn-muted">YÖNETİM BAĞLANTILARI</span>
                 <div className="flex flex-col gap-1.5">
                   <Link
                     href={`/admin/restaurants/${data.customer.restaurantId}`}
@@ -337,9 +337,9 @@ export function AdminCustomerDrawer() {
                     href={`mailto:${data.customer.email}`}
                     className="inline-flex items-center gap-2.5 rounded-full border border-pn-line bg-pn-canvas px-3 py-2.5 text-[13px] text-pn-ink hover:border-pn-ink transition-colors"
                   >
-                    <Mail size={14} strokeWidth={2} className="text-[#525252] shrink-0" />
+                    <Mail size={14} strokeWidth={2} className="text-pn-muted shrink-0" />
                     <span className="truncate flex-1">{data.customer.email}</span>
-                    <span className="text-[13px] font-medium text-[#737373]">E-POSTA</span>
+                    <span className="text-[13px] font-medium text-pn-muted">E-POSTA</span>
                   </a>
                 )}
                 {data.customer.phone && (
@@ -347,25 +347,25 @@ export function AdminCustomerDrawer() {
                     href={`tel:${data.customer.phone}`}
                     className="inline-flex items-center gap-2.5 rounded-full border border-pn-line bg-pn-canvas px-3 py-2.5 text-[13px] text-pn-ink hover:border-pn-ink transition-colors"
                   >
-                    <Phone size={14} strokeWidth={2} className="text-[#525252] shrink-0" />
+                    <Phone size={14} strokeWidth={2} className="text-pn-muted shrink-0" />
                     <span className="truncate flex-1">{data.customer.phone}</span>
-                    <span className="text-[13px] font-medium text-[#737373]">TELEFON</span>
+                    <span className="text-[13px] font-medium text-pn-muted">TELEFON</span>
                   </a>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="bz-card-soft p-3">
-                  <span className="text-[13px] font-medium text-[#737373]">YORUM</span>
+                  <span className="text-[13px] font-medium text-pn-muted">YORUM</span>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className="bz-h-tight text-[20px] tabular-nums text-pn-ink">
                       {data.stats.totalReviews}
                     </span>
-                    <MessageSquareText size={11} className="text-[#A3A3A3]" />
+                    <MessageSquareText size={11} className="text-pn-muted" />
                   </div>
                 </div>
                 <div className="bz-card-soft p-3">
-                  <span className="text-[13px] font-medium text-[#737373]">ORT.</span>
+                  <span className="text-[13px] font-medium text-pn-muted">ORT.</span>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className="bz-h-tight text-[20px] tabular-nums text-pn-ink">
                       {data.stats.avgRating != null ? data.stats.avgRating.toFixed(1) : '—'}
@@ -374,19 +374,19 @@ export function AdminCustomerDrawer() {
                   </div>
                 </div>
                                 <div className="bz-card-soft p-3">
-                  <span className="text-[13px] font-medium text-[#737373]">SON</span>
+                  <span className="text-[13px] font-medium text-pn-muted">SON</span>
                   <div className="mt-1 flex items-baseline gap-1">
                     <span className="bz-h-tight text-[14px] text-pn-ink">
                       {data.stats.lastSeenAt ? formatRelative(data.stats.lastSeenAt) : '—'}
                     </span>
-                    <Calendar size={11} className="text-[#A3A3A3]" />
+                    <Calendar size={11} className="text-pn-muted" />
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="text-[13px] font-medium text-[#737373]">SON KONU</span>
-                <span className="text-[#262626] font-medium">
+                <span className="text-[13px] font-medium text-pn-muted">SON KONU</span>
+                <span className="text-pn-ink font-medium">
                   {computeLastTopic(
                     {
                       rating: data.stats.lastRating ?? null,
@@ -397,14 +397,14 @@ export function AdminCustomerDrawer() {
                     'tr',
                   )}
                 </span>
-                <span className="text-[#A3A3A3]">·</span>
-                <span className="text-[13px] font-medium text-[#737373]">KANAL</span>
-                <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[#525252]">
+                <span className="text-pn-muted">·</span>
+                <span className="text-[13px] font-medium text-pn-muted">KANAL</span>
+                <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-pn-muted">
                   {computeLastChannel(data.stats.lastPlatform ?? null, 'tr')}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-[12px] text-[#737373]">
+              <div className="flex items-center justify-between text-[12px] text-pn-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <TrendingUp size={11} strokeWidth={2} />
                   Üye:{' '}
@@ -413,13 +413,13 @@ export function AdminCustomerDrawer() {
                   </strong>
                 </span>
                 {data.stats.truncated && (
-                  <span className="text-[#92400E]">İlk 50 yorum gösteriliyor</span>
+                  <span className="text-pn-warn">İlk 50 yorum gösteriliyor</span>
                 )}
               </div>
 
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[13px] font-medium text-[#737373]">YORUM GEÇMİŞİ</span>
+                  <span className="text-[13px] font-medium text-pn-muted">YORUM GEÇMİŞİ</span>
                 </div>
                 <ol className="space-y-3">
                   {data.feedbacks.map((fb) => {
@@ -447,24 +447,24 @@ export function AdminCustomerDrawer() {
                                 />
                               ))}
                             </span>
-                            <span className="tabular-nums text-[12px] tabular-nums text-[#737373]">
+                            <span className="tabular-nums text-[12px] tabular-nums text-pn-muted">
                               {fb.rating.toFixed(1)}
                             </span>
                           </div>
-                          <span className="tabular-nums text-[12px] tabular-nums text-[#A3A3A3]">
+                          <span className="tabular-nums text-[12px] tabular-nums text-pn-muted">
                             {formatDateTimeStamp(fb.createdAt)}
                           </span>
                         </div>
                         {fb.comment ? (
-                          <p className="mt-2 text-[13px] leading-[1.55] text-[#262626] whitespace-pre-wrap">
+                          <p className="mt-2 text-[13px] leading-[1.55] text-pn-ink whitespace-pre-wrap">
                             {fb.comment}
                           </p>
                         ) : (
-                          <p className="mt-2 text-[12px] italic text-[#A3A3A3]">
+                          <p className="mt-2 text-[12px] italic text-pn-muted">
                             Yorum metni yok.
                           </p>
                         )}
-                        <div className="mt-2 flex items-center gap-2 text-[12px] text-[#737373]">
+                        <div className="mt-2 flex items-center gap-2 text-[12px] text-pn-muted">
                           <span>{platformLabel}</span>
                           {fb.branch && (
                             <>

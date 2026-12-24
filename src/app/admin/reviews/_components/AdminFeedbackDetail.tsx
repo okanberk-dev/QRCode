@@ -122,7 +122,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
       onClick={onFlag}
       disabled={flagging}
       className={`bz-btn disabled:opacity-50 ${
-        isFlagged ? 'bg-[#FDECEC] text-[#D92D20] hover:bg-[#FBDADA]' : 'bg-[#F6F6F6] hover:bg-[#EDEDED]'
+        isFlagged ? 'bg-pn-negative-soft text-pn-negative hover:bg-[#FBDADA]' : 'bg-pn-canvas hover:bg-[#EDEDED]'
       } ${compact ? 'max-sm:w-11 max-sm:px-0' : 'min-h-10 px-4 text-[13px]'}`}
       aria-pressed={isFlagged}
       aria-label={compact ? flagLabel : undefined}
@@ -147,7 +147,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
       type="button"
       onClick={onAssign}
       disabled={assigning}
-      className={`${isAssigned ? 'bz-btn-primary' : 'bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]'} disabled:opacity-50 ${
+      className={`${isAssigned ? 'bz-btn-primary' : 'bz-btn bg-pn-canvas hover:bg-[#EDEDED]'} disabled:opacity-50 ${
         compact ? 'max-sm:w-11 max-sm:px-0' : 'min-h-10 px-4 text-[13px]'
       }`}
       aria-pressed={isAssigned}
@@ -177,7 +177,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
           <button
             type="button"
             onClick={onBack}
-            className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]"
+            className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]"
             aria-label={isTr ? 'Yorumlar listesine dön' : 'Back to reviews'}
           >
             <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
@@ -206,7 +206,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                 >
                   {active.customerName || (isTr ? 'İsimsiz' : 'Unnamed')}
                 </h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#525252]">
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-pn-muted">
                   {active.restaurant?.name && <span className="min-w-0 break-words">{active.restaurant.name}</span>}
                   <FeedbackOrigin tableNumber={active.tableNumber} isTr={isTr} iconSize={15} />
                   {/* §46 — exact stamp in the business time zone. */}
@@ -228,11 +228,11 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
 
           {/* Comment */}
           {active.comment ? (
-            <blockquote className="mt-5 whitespace-pre-line break-words rounded-[20px] bg-[#F6F6F6] px-5 py-4 text-[15px] leading-[1.7] text-pn-ink">
+            <blockquote className="mt-5 whitespace-pre-line break-words rounded-[20px] bg-pn-canvas px-5 py-4 text-[15px] leading-[1.7] text-pn-ink">
               {active.comment}
             </blockquote>
           ) : (
-            <p className="mt-5 rounded-[20px] bg-[#F6F6F6] px-5 py-4 text-[14px] text-[#737373]">
+            <p className="mt-5 rounded-[20px] bg-pn-canvas px-5 py-4 text-[14px] text-pn-muted">
               {isTr
                 ? 'Müşteri yorum yazmadı, yalnızca puan verdi.'
                 : 'The customer left a rating without a comment.'}
@@ -243,7 +243,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
           {sentReplies.length > 0 && (
             <div className="mt-6">
               <div className="mb-2.5 flex items-center gap-2">
-                <MessageSquare size={14} className="text-[#737373]" strokeWidth={2} aria-hidden="true" />
+                <MessageSquare size={14} className="text-pn-muted" strokeWidth={2} aria-hidden="true" />
                 <span className="text-[13px] font-medium text-pn-ink">
                   {isTr
                     ? `Gönderilen yanıtlar (${sentReplies.length})`
@@ -264,7 +264,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                   return (
                     <li
                       key={rep.id}
-                      className={`rounded-[16px] p-3 ${failed ? 'bg-[#FDECEC]' : 'bg-[#F6F6F6]'}`}
+                      className={`rounded-[16px] p-3 ${failed ? 'bg-pn-negative-soft' : 'bg-pn-canvas'}`}
                     >
                       <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
                         <span className="inline-flex items-center gap-2 font-medium text-pn-ink">
@@ -282,22 +282,22 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
                           </span>
                           {channelLabel}
                           {failed && (
-                            <span className="font-normal text-[#D92D20]">· {isTr ? 'iletilemedi' : 'failed'}</span>
+                            <span className="font-normal text-pn-negative">· {isTr ? 'iletilemedi' : 'failed'}</span>
                           )}
                         </span>
                         <time
                           dateTime={rep.createdAt}
-                          className="text-[12px] tabular-nums text-[#9A9A9A]"
+                          className="text-[12px] tabular-nums text-pn-muted"
                           title={formatDateTime(rep.createdAt, isTr)}
                         >
                           {formatStamp(rep.createdAt, isTr)}
                         </time>
                       </div>
-                      <p className="whitespace-pre-line break-words pl-10 text-[14px] leading-[1.6] text-[#525252]">
+                      <p className="whitespace-pre-line break-words pl-10 text-[14px] leading-[1.6] text-pn-muted">
                         {rep.body}
                       </p>
                       {failed && (
-                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[14px] bg-white px-3 py-2 text-[13px] text-[#D92D20]">
+                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[14px] bg-white px-3 py-2 text-[13px] text-pn-negative">
                           <span>
                             {isTr
                               ? 'Bu yanıt iletilemedi. Düzenleyip yeniden göndermek ister misiniz?'
@@ -325,7 +325,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
           )}
 
           {sentLoading && sentReplies.length === 0 && active.isReplied && (
-            <div className="mt-6 flex items-center gap-2 text-[13px] text-[#9A9A9A]">
+            <div className="mt-6 flex items-center gap-2 text-[13px] text-pn-muted">
               <Loader2 size={12} className="animate-spin" aria-hidden="true" />
               {isTr ? 'Gönderilen yanıtlar yükleniyor…' : 'Loading sent replies…'}
             </div>
@@ -349,7 +349,7 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
               >
                 <Sparkles size={16} strokeWidth={2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Yanıt gerekmiyor.' : 'No reply needed.'}
                 </strong>
@@ -363,14 +363,14 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
               </p>
             </div>
           ) : noReplyChannel ? (
-            <div role="note" className="mt-6 flex items-start gap-3 rounded-[20px] bg-[#F6F6F6] p-4">
+            <div role="note" className="mt-6 flex items-start gap-3 rounded-[20px] bg-pn-canvas p-4">
               <span
                 aria-hidden="true"
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink"
               >
                 <MailX size={16} strokeWidth={2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Müşteri e-posta bırakmadı.' : 'No customer e-mail.'}
                 </strong>
@@ -386,18 +386,18 @@ export function AdminFeedbackDetail(props: AdminFeedbackDetailProps) {
             <div
               role="alert"
               className={`mt-6 flex items-start gap-3 rounded-[20px] p-4 ${
-                props.notice?.tone === 'success' ? 'bg-[#E6F7EA]' : 'bg-[#F6F6F6]'
+                props.notice?.tone === 'success' ? 'bg-pn-positive-soft' : 'bg-pn-canvas'
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                  props.notice?.tone === 'success' ? 'bg-[#23863A] text-white' : 'bg-white text-pn-ink'
+                  props.notice?.tone === 'success' ? 'bg-pn-positive text-white' : 'bg-white text-pn-ink'
                 }`}
               >
                 <Check size={16} strokeWidth={2.2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {props.notice?.tone === 'success'
                     ? props.notice.msg + '.'

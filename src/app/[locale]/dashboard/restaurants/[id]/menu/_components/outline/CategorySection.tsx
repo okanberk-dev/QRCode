@@ -101,7 +101,7 @@ export const CategorySection = memo(function CategorySection({
               <div className="min-h-[56px] px-4 py-4">
                 <p className="text-[13px] font-medium text-pn-ink">{copy.outline.emptyCategory}</p>
                 {!service && (
-                  <p className="mt-0.5 text-[13px] text-[#737373]">
+                  <p className="mt-0.5 text-[13px] text-pn-muted">
                     {copy.outline.emptyCategoryBody}{' '}
                     <button
                       type="button"

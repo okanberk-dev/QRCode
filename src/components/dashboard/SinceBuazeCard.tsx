@@ -10,13 +10,13 @@ export default function SinceBuazeCard({ view, isTr }: { view: SinceBuazeView; i
       <h2 id="since-buaze-title" className="pn-card-title pt-1 text-pn-ink">
         {isTr ? 'Buaze ile' : 'With Buaze'}
       </h2>
-      {view.since && <p className="mt-1 text-[13px] text-[#737373]">{view.since}</p>}
+      {view.since && <p className="mt-1 text-[13px] text-pn-muted">{view.since}</p>}
       <ul className="pn-list mt-3">
         {view.rows.map((row) => (
           <li key={row.key} className="pn-list-row !min-h-[68px]">
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium leading-snug text-pn-ink">{row.label}</span>
-              <span className="mt-0.5 block text-[13px] leading-snug text-[#737373]">{row.sub}</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{row.sub}</span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-1.5">
               <span className="pn-num text-[20px] leading-none text-pn-ink">{row.value}</span>

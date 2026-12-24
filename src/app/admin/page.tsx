@@ -73,7 +73,7 @@ function PanelPreview() {
             <span className="h-6 w-6 rounded-full bg-pn-canvas" />
           </div>
           <span className="mt-3 block h-6 w-16 rounded-full bg-pn-ink/85" />
-          <span className="mt-2 block h-4 w-12 rounded-full bg-[#E6F7EA]" />
+          <span className="mt-2 block h-4 w-12 rounded-full bg-pn-positive-soft" />
           <div className="mt-3 grid grid-cols-4 gap-1.5">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className="h-6 rounded-full bg-pn-canvas" />
@@ -219,7 +219,7 @@ function AdminLoginContent() {
           </Link>
           <Link
             href={`/${locale}/auth/login`}
-            className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-[#F6F6F6]"
+            className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-pn-canvas"
           >
             İşletme girişi
             <ArrowRight size={14} aria-hidden />
@@ -238,7 +238,7 @@ function AdminLoginContent() {
                 <h1 className="mt-5 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
                   Tekrar hoş geldin
                 </h1>
-                <p className="mt-2 text-[14px] leading-[1.6] text-[#737373]">
+                <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
                   Yönetici paneline giriş için kullanıcı adın ve şifrenle doğrula.
                 </p>
               </div>
@@ -268,12 +268,12 @@ function AdminLoginContent() {
               <form method="post" onSubmit={handleLogin} className="space-y-4" noValidate>
                 {/* Username */}
                 <div className="space-y-2">
-                  <label htmlFor="adminUsername" className="text-[14px] text-[#737373]">
+                  <label htmlFor="adminUsername" className="text-[14px] text-pn-muted">
                     Kullanıcı adı
                   </label>
                   <div className="group relative">
                     <User
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A] transition-colors group-focus-within:text-pn-ink"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted transition-colors group-focus-within:text-pn-ink"
                       size={17}
                       aria-hidden
                     />
@@ -301,13 +301,13 @@ function AdminLoginContent() {
                 {/* Password */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <label htmlFor="adminPassword" className="text-[14px] text-[#737373]">
+                    <label htmlFor="adminPassword" className="text-[14px] text-pn-muted">
                       Şifre
                     </label>
                     <Link
                       href="/admin/forgot-password"
                       prefetch={false}
-                      className="inline-flex min-h-[32px] items-center gap-1 rounded-full text-[13px] font-medium text-[#737373] underline-offset-4 transition-colors hover:text-pn-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-full text-[13px] font-medium text-pn-muted underline-offset-4 transition-colors hover:text-pn-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2"
                     >
                       <KeyRound size={13} aria-hidden />
                       Şifremi unuttum
@@ -315,7 +315,7 @@ function AdminLoginContent() {
                   </div>
                   <div className="group relative">
                     <LockKeyhole
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A] transition-colors group-focus-within:text-pn-ink"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted transition-colors group-focus-within:text-pn-ink"
                       size={17}
                       aria-hidden
                     />
@@ -340,7 +340,7 @@ function AdminLoginContent() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                       aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
                       aria-pressed={showPassword}
                     >
@@ -348,7 +348,7 @@ function AdminLoginContent() {
                     </button>
                   </div>
                   {capsLock && (
-                    <p id="adminCapsHint" className="flex items-center gap-1.5 text-[13px] text-[#8A5A00]">
+                    <p id="adminCapsHint" className="flex items-center gap-1.5 text-[13px] text-pn-warn">
                       <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden />
                       Caps Lock açık.
                     </p>
@@ -379,7 +379,7 @@ function AdminLoginContent() {
                   </span>
                   <span>
                     Beni 30 gün hatırla
-                    <span className="block text-[13px] text-[#9A9A9A]">
+                    <span className="block text-[13px] text-pn-muted">
                       Sadece kişisel cihazlarda kullan.
                     </span>
                   </span>
@@ -411,7 +411,7 @@ function AdminLoginContent() {
               </form>
 
               <div className="mt-6 space-y-2 text-center">
-                <p className="text-[13px] text-[#9A9A9A]">
+                <p className="text-[13px] text-pn-muted">
                   Buaze yönetici girişi · yalnızca yetkili ekip
                 </p>
                 <RecaptchaNotice className="mx-auto max-w-[360px]" />
@@ -428,7 +428,7 @@ function AdminLoginContent() {
             <h2 className="mt-5 max-w-[420px] text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
               İşletmelerin itibarını tek panelden izle
             </h2>
-            <p className="mt-2 max-w-[440px] text-[14px] leading-[1.6] text-[#737373]">
+            <p className="mt-2 max-w-[440px] text-[14px] leading-[1.6] text-pn-muted">
               Yorum akışı, QR kodları, Pulse AI taslakları ve platform bağlantıları bir arada.
             </p>
 
@@ -444,7 +444,7 @@ function AdminLoginContent() {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-medium text-pn-ink">{label}</span>
-                    <span className="block text-[13px] text-[#9A9A9A]">{sub}</span>
+                    <span className="block text-[13px] text-pn-muted">{sub}</span>
                   </span>
                 </li>
               ))}
@@ -452,17 +452,17 @@ function AdminLoginContent() {
 
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
               {TRUST_MARKS.map((m) => (
-                <span key={m} className="rounded-full bg-pn-canvas px-3 py-1.5 text-[13px] text-[#737373]">
+                <span key={m} className="rounded-full bg-pn-canvas px-3 py-1.5 text-[13px] text-pn-muted">
                   {m}
                 </span>
               ))}
-              <span className="ml-auto text-[13px] text-[#9A9A9A]">© {new Date().getFullYear()} Buaze</span>
+              <span className="ml-auto text-[13px] text-pn-muted">© {new Date().getFullYear()} Buaze</span>
             </div>
           </aside>
         </div>
 
         <footer className="text-center lg:hidden">
-          <span className="text-[13px] text-[#9A9A9A]">© {new Date().getFullYear()} Buaze</span>
+          <span className="text-[13px] text-pn-muted">© {new Date().getFullYear()} Buaze</span>
         </footer>
       </div>
     </main>

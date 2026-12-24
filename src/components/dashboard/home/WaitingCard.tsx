@@ -67,12 +67,12 @@ export function WaitingCard({
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="truncate text-[15px] font-medium text-pn-ink">{item.name}</span>
-                      <span className="shrink-0 text-[13px] text-[#737373]">{item.when}</span>
+                      <span className="shrink-0 text-[13px] text-pn-muted">{item.when}</span>
                     </span>
-                    <span className={`mt-0.5 line-clamp-2 text-[14px] leading-[1.45] ${item.quote ? 'text-[#404040]' : 'text-[#737373]'}`}>
+                    <span className={`mt-0.5 line-clamp-2 text-[14px] leading-[1.45] ${item.quote ? 'text-pn-ink' : 'text-pn-muted'}`}>
                       {item.quote ?? (isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Rated without writing anything.')}
                     </span>
-                    {item.place && <span className="mt-0.5 block truncate text-[13px] text-[#737373]">{item.place}</span>}
+                    {item.place && <span className="mt-0.5 block truncate text-[13px] text-pn-muted">{item.place}</span>}
                   </span>
                 </Link>
               </li>
@@ -92,7 +92,7 @@ export function WaitingCard({
             <p className="text-[15px] font-medium text-pn-ink">
               {isTr ? 'Yanıt bekleyen geri bildirim yok' : 'Nothing is waiting for a reply'}
             </p>
-            <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">
+            <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
               {isTr
                 ? 'Bir müşteri 1-3 yıldız verip e-posta bıraktığında burada görünür.'
                 : 'When a customer gives 1-3 stars and leaves an e-mail, it shows up here.'}
@@ -113,12 +113,12 @@ export function WaitingCard({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-medium leading-snug text-pn-ink">{task.title}</span>
-                    {task.meta && <span className="mt-0.5 block text-[13px] leading-snug text-[#737373]">{task.meta}</span>}
+                    {task.meta && <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{task.meta}</span>}
                   </span>
                   <ArrowUpRight
                     size={16}
                     aria-hidden="true"
-                    className="shrink-0 text-[#8A8A8A] transition-transform duration-200 group-hover:rotate-45 group-hover:text-pn-ink"
+                    className="shrink-0 text-pn-muted transition-transform duration-200 group-hover:rotate-45 group-hover:text-pn-ink"
                   />
                 </Link>
               </li>

@@ -118,13 +118,13 @@ export function ReplySettingsDialog({
       }
     >
       {!settings ? (
-        <div className="flex items-center gap-2 py-6 text-[13px] text-[#737373]">
+        <div className="flex items-center gap-2 py-6 text-[13px] text-pn-muted">
           <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           {isTr ? 'Yükleniyor' : 'Loading'}
         </div>
       ) : (
         <div className="space-y-4">
-          <p className="text-[13px] leading-[1.6] text-[#525252]">
+          <p className="text-[13px] leading-[1.6] text-pn-muted">
             {isTr
               ? 'AI taslakları bu ayarlarla yazılır ve her zaman yorumun dilinde olur (Rusça yoruma Rusça). Otomatik yanıt kapalıyken taslaklar siz göndermeden yayınlanmaz.'
               : "AI drafts follow these settings and always use the review's language (a Russian review gets a Russian reply). With auto-reply off, nothing is published until you send it."}
@@ -133,7 +133,7 @@ export function ReplySettingsDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'Ton' : 'Tone'}</span>
+              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Ton' : 'Tone'}</span>
               <PulseSelect
                 value={settings.tone}
                 onChange={(v) => update('tone', v as GoogleReplySettings['tone'])}
@@ -146,7 +146,7 @@ export function ReplySettingsDialog({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'Uzunluk' : 'Length'}</span>
+              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Uzunluk' : 'Length'}</span>
               <PulseSelect
                 value={settings.length}
                 onChange={(v) => update('length', v as GoogleReplySettings['length'])}
@@ -160,7 +160,7 @@ export function ReplySettingsDialog({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
+              <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Hitap (Türkçe)' : 'Address (Turkish)'}</span>
               <PulseSelect
                 value={settings.addressForm}
                 onChange={(v) => update('addressForm', v as GoogleReplySettings['addressForm'])}
@@ -183,7 +183,7 @@ export function ReplySettingsDialog({
           />
 
           <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'İmza' : 'Signature'}</span>
+            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'İmza' : 'Signature'}</span>
             <input
               className="bz-input text-[16px] sm:text-[14px]"
               value={settings.signature}
@@ -195,7 +195,7 @@ export function ReplySettingsDialog({
           </label>
 
           <label className="block space-y-1">
-            <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'Yasaklı ifadeler' : 'Banned phrases'}</span>
+            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yasaklı ifadeler' : 'Banned phrases'}</span>
             <textarea
               className="bz-input min-h-[88px] text-[16px] sm:text-[14px]"
               value={banned}
@@ -206,14 +206,14 @@ export function ReplySettingsDialog({
               placeholder={isTr ? 'Her satıra bir ifade (ör. indirim, ücretsiz)' : 'One phrase per line (e.g. discount, free)'}
               disabled={!canWrite}
             />
-            <span className="block text-[12px] text-[#737373]">
+            <span className="block text-[12px] text-pn-muted">
               {isTr
                 ? `En çok ${MAX_BANNED_PHRASES} ifade. Bu ifadeleri içeren yanıt gönderilmez; AI da kullanmaz.`
                 : `Up to ${MAX_BANNED_PHRASES} phrases. A reply containing them cannot be sent; the AI avoids them too.`}
             </span>
           </label>
 
-          <p className="rounded-[16px] bg-pn-accent-soft px-4 py-3 text-[13px] leading-[1.55] text-[#525252]">
+          <p className="rounded-[16px] bg-pn-accent-soft px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
             {isTr
               ? 'Kayıtlı şablonlarda {ad} ve {işletme} kullanabilirsiniz; şablon seçilince müşterinin adı ve işletme adı yerleşir, metni göndermeden önce düzenleyebilirsiniz.'
               : 'Saved templates can use {ad} (first name) and {işletme} (business name); they are filled in when you pick a template and you can edit before sending.'}

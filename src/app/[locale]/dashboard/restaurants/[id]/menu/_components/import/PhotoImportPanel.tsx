@@ -54,7 +54,7 @@ export function PhotoImportStatus({
           <span className="block text-[14px] font-medium text-pn-ink">
             {state.isPdf ? p.readingPdf : state.files > 1 ? copy.fmt.photoImport.reading(state.files) : p.reading}
           </span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-[#737373]">{p.readingHint}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{p.readingHint}</span>
         </span>
         <button type="button" onClick={onCancel} className="bz-btn bz-btn-sm min-h-11 shrink-0 pointer-fine:min-h-8">
           {p.cancel}
@@ -64,9 +64,9 @@ export function PhotoImportStatus({
   }
   if (state.phase === 'error') {
     return (
-      <div role="alert" className="flex items-start gap-3 rounded-[18px] bg-[#FDECEC] p-3.5 sm:p-4">
-        <AlertCircle size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-[#D92D20]" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-[13px] leading-snug text-[#7A271A]">{state.message}</span>
+      <div role="alert" className="flex items-start gap-3 rounded-[18px] bg-pn-negative-soft p-3.5 sm:p-4">
+        <AlertCircle size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-pn-negative" aria-hidden="true" />
+        <span className="min-w-0 flex-1 text-[13px] leading-snug text-pn-negative">{state.message}</span>
         <span className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={onRetry} className="bz-btn bz-btn-sm min-h-11 pointer-fine:min-h-8">
             {p.retry}
@@ -75,7 +75,7 @@ export function PhotoImportStatus({
             type="button"
             onClick={onDismiss}
             aria-label={p.close}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#7A271A] hover:bg-white/60 pointer-fine:h-8 pointer-fine:w-8"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-pn-negative hover:bg-white/60 pointer-fine:h-8 pointer-fine:w-8"
           >
             <X size={14} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -105,11 +105,11 @@ export function PhotoImportResultNote({ result, onDismiss }: { result: PhotoImpo
       <div className="min-w-0 flex-1 space-y-1 text-[13px] leading-snug text-pn-ink">
         {result.items > 0 && <p className="font-medium">{f.read(result.categories, result.items)}</p>}
         {notes.map((n) => (
-          <p key={n} className="text-[#525252]">
+          <p key={n} className="text-pn-muted">
             {n}
           </p>
         ))}
-        <p className="text-[#525252]">{p.check}</p>
+        <p className="text-pn-muted">{p.check}</p>
       </div>
       {onDismiss && (
         <button

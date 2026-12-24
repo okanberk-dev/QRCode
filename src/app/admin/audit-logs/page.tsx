@@ -306,7 +306,7 @@ export default function AdminAuditLogsPage() {
           <div className="relative w-full flex-1 sm:w-auto sm:min-w-[200px]">
             <Search
               size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted"
               strokeWidth={2}
             />
             <input
@@ -321,20 +321,20 @@ export default function AdminAuditLogsPage() {
           {actorIdFilter && (
             <button
               onClick={() => setActorId('')}
-              className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-3 py-1.5 text-[12px] font-medium text-[#525252]"
+              className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-3 py-1.5 text-[12px] font-medium text-pn-muted"
             >
               <UserIcon size={12} strokeWidth={2} />
               Aktör: {actorIdFilter.slice(0, 12)}…
-              <span className="text-[#A3A3A3]">×</span>
+              <span className="text-pn-muted">×</span>
             </button>
           )}
           {targetIdFilter && (
             <button
               onClick={() => setTargetId('')}
-              className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-3 py-1.5 text-[12px] font-medium text-[#525252]"
+              className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-3 py-1.5 text-[12px] font-medium text-pn-muted"
             >
               Hedef: {targetIdFilter.slice(0, 12)}…
-              <span className="text-[#A3A3A3]">×</span>
+              <span className="text-pn-muted">×</span>
             </button>
           )}
         </div>
@@ -372,20 +372,20 @@ export default function AdminAuditLogsPage() {
                       <Badge kind={sourceMeta.kind}>{sourceMeta.label}</Badge>
                     </div>
                     {entry.actor?.email && (
-                      <div className="mt-0.5 text-[12px] text-[#737373] font-mono truncate">
+                      <div className="mt-0.5 text-[12px] text-pn-muted font-mono truncate">
                         {entry.actor.email}
                       </div>
                     )}
                     <div className="mt-2 text-[12px] font-medium text-pn-ink">
                       {describeAction(entry.action)}
                     </div>
-                    <div className="mt-1 flex items-center gap-2 flex-wrap text-[12px] text-[#737373]">
-                      <span className="font-mono text-[#A3A3A3]">{entry.action}</span>
-                      <span className="text-[#A3A3A3]">·</span>
+                    <div className="mt-1 flex items-center gap-2 flex-wrap text-[12px] text-pn-muted">
+                      <span className="font-mono text-pn-muted">{entry.action}</span>
+                      <span className="text-pn-muted">·</span>
                       <span className="tabular-nums">{dateLabel(entry.createdAt)}</span>
                       {entry.targetId && (
                         <>
-                          <span className="text-[#A3A3A3]">·</span>
+                          <span className="text-pn-muted">·</span>
                           <span className="font-mono truncate max-w-[140px]">
                             {entry.targetId}
                           </span>
@@ -397,14 +397,14 @@ export default function AdminAuditLogsPage() {
                         type="button"
                         onClick={() => setExpandedRow(isExpanded ? null : entry.id)}
                         aria-expanded={isExpanded}
-                        className="mt-2 text-[12px] text-[#525252] hover:text-pn-ink underline"
+                        className="mt-2 text-[12px] text-pn-muted hover:text-pn-ink underline"
                       >
                         {isExpanded ? 'Ayrıntıyı gizle' : 'Ayrıntıyı göster'}
                       </button>
                     )}
                     {isExpanded && entry.payload != null && (
                       <pre
-                        className="mt-2 overflow-x-auto rounded-[14px] border border-pn-line bg-pn-canvas p-3 text-[12px] text-[#262626]"
+                        className="mt-2 overflow-x-auto rounded-[14px] border border-pn-line bg-pn-canvas p-3 text-[12px] text-pn-ink"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {JSON.stringify(entry.payload, null, 2)}
@@ -419,7 +419,7 @@ export default function AdminAuditLogsPage() {
             <div className="overflow-x-auto hidden lg:block">
               <table className="w-full text-left text-[13px]" style={{ minWidth: 900 }}>
                 <thead className="bg-pn-canvas border-b border-pn-line">
-                  <tr className="text-[13px] font-medium text-[#737373]">
+                  <tr className="text-[13px] font-medium text-pn-muted">
                     <th className="px-4 py-3" style={{ width: 160 }}>
                       Tarih
                     </th>
@@ -444,7 +444,7 @@ export default function AdminAuditLogsPage() {
                     return (
                       <Fragment key={entry.id}>
                         <tr className="hover:bg-pn-canvas/60">
-                          <td className="px-4 py-3 text-[12px] text-[#525252] tabular-nums">
+                          <td className="px-4 py-3 text-[12px] text-pn-muted tabular-nums">
                             {dateLabel(entry.createdAt)}
                           </td>
                           <td className="px-4 py-3">
@@ -453,7 +453,7 @@ export default function AdminAuditLogsPage() {
                                 {entry.actor?.label || entry.actorId}
                               </span>
                               {entry.actor?.email && (
-                                <span className="text-[12px] text-[#737373] font-mono truncate max-w-[200px]">
+                                <span className="text-[12px] text-pn-muted font-mono truncate max-w-[200px]">
                                   {entry.actor.email}
                                 </span>
                               )}
@@ -467,18 +467,18 @@ export default function AdminAuditLogsPage() {
                               <span className="text-[13px] font-medium text-pn-ink">
                                 {describeAction(entry.action)}
                               </span>
-                              <span className="text-[12px] text-[#A3A3A3] font-mono">
+                              <span className="text-[12px] text-pn-muted font-mono">
                                 {entry.action}
                               </span>
                             </div>
                           </td>
                           <td className="px-4 py-3">
                             {entry.targetId ? (
-                              <span className="text-[12px] font-mono text-[#525252] truncate max-w-[120px] block">
+                              <span className="text-[12px] font-mono text-pn-muted truncate max-w-[120px] block">
                                 {entry.targetId}
                               </span>
                             ) : (
-                              <span className="text-[12px] text-[#A3A3A3]">—</span>
+                              <span className="text-[12px] text-pn-muted">—</span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -489,12 +489,12 @@ export default function AdminAuditLogsPage() {
                                   setExpandedRow(isExpanded ? null : entry.id)
                                 }
                                 aria-expanded={isExpanded}
-                                className="text-[12px] text-[#525252] hover:text-pn-ink underline"
+                                className="text-[12px] text-pn-muted hover:text-pn-ink underline"
                               >
                                 {isExpanded ? 'Gizle' : 'Göster'}
                               </button>
                             ) : (
-                              <span className="text-[12px] text-[#A3A3A3]">—</span>
+                              <span className="text-[12px] text-pn-muted">—</span>
                             )}
                           </td>
                         </tr>
@@ -502,7 +502,7 @@ export default function AdminAuditLogsPage() {
                           <tr className="bg-pn-canvas/40">
                             <td colSpan={6} className="px-4 py-3">
                               <pre
-                                className="overflow-x-auto rounded-[14px] bg-white p-3 text-[12px] text-[#262626] border border-pn-line"
+                                className="overflow-x-auto rounded-[14px] bg-white p-3 text-[12px] text-pn-ink border border-pn-line"
                                 style={{ fontFamily: 'var(--font-mono)' }}
                               >
                                 {JSON.stringify(entry.payload, null, 2)}
@@ -519,7 +519,7 @@ export default function AdminAuditLogsPage() {
 
             {pagination && (
               <div className="flex flex-col items-start gap-3 border-t border-pn-line bg-pn-canvas px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13px] font-medium text-[#6B7280]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   Sayfa {data?.page ?? 1} / {totalPages} · Toplam {data?.total ?? 0}
                 </p>
                 <div className="flex flex-wrap items-center gap-1">
@@ -533,7 +533,7 @@ export default function AdminAuditLogsPage() {
                   </button>
                   {pagination.map((p, i) =>
                     p === '…' ? (
-                      <span key={`gap-${i}`} className="px-2 text-[12px] text-[#737373]">
+                      <span key={`gap-${i}`} className="px-2 text-[12px] text-pn-muted">
                         …
                       </span>
                     ) : (

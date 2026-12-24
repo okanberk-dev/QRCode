@@ -117,7 +117,7 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
             </a>
           </div>
           {copyFailed && (
-            <p className="mt-2 text-xs text-[#991B1B]" role="alert">
+            <p className="mt-2 text-xs text-pn-negative" role="alert">
               {isTr
                 ? 'Link kopyalanamadı. Alandaki linki seçip elle kopyalayabilirsiniz.'
                 : "Couldn't copy the link. Select it in the field and copy it by hand."}
@@ -132,7 +132,7 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
           <h3 id="survey-qr-title" className="bz-h-tight text-base">
             {isTr ? 'QR kod' : 'QR code'}
           </h3>
-          <p className="mt-1 text-xs text-[#737373]">
+          <p className="mt-1 text-xs text-pn-muted">
             {isTr
               ? 'Yazdırıp masa kartına, fatura altına veya kasaya koyun.'
               : 'Print it for table cards, receipts or the counter.'}
@@ -199,7 +199,7 @@ export default function SurveyShareTab({ locale, survey, publicUrl }: Props) {
         <dl className="mt-3 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {infoRows.map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-3 text-[13px]">
-              <dt className="text-[#737373]">{label}</dt>
+              <dt className="text-pn-muted">{label}</dt>
               <dd className="text-right font-medium text-pn-ink">{value}</dd>
             </div>
           ))}

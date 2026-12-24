@@ -157,7 +157,7 @@ export function BusinessSecuritySettings({
         </div>
         {/* "Geçici kapalı" is a different control in another tab; point to
             it so an owner closing for a holiday does not disable the page. */}
-        <p className="mt-4 border-t border-pn-line pt-3 text-[13px] leading-[1.55] text-[#525252]">
+        <p className="mt-4 border-t border-pn-line pt-3 text-[13px] leading-[1.55] text-pn-muted">
           {t.closedHint}{" "}
           {onOpenHours ? (
             <button

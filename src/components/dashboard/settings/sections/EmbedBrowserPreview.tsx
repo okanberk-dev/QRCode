@@ -60,7 +60,7 @@ export default function EmbedBrowserPreview({
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium rounded-full transition-colors ${
             device === 'mobile'
               ? 'bg-pn-accent text-white'
-              : 'text-[#525252] hover:bg-pn-canvas'
+              : 'text-pn-muted hover:bg-pn-canvas'
           }`}
           aria-pressed={device === 'mobile'}
         >
@@ -73,7 +73,7 @@ export default function EmbedBrowserPreview({
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] font-medium rounded-full transition-colors ${
             device === 'desktop'
               ? 'bg-pn-accent text-white'
-              : 'text-[#525252] hover:bg-pn-canvas'
+              : 'text-pn-muted hover:bg-pn-canvas'
           }`}
           aria-pressed={device === 'desktop'}
         >
@@ -96,7 +96,7 @@ export default function EmbedBrowserPreview({
               <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" aria-hidden />
             </span>
             <div
-              className="ml-2 flex-1 truncate rounded-[10px] bg-white px-2.5 py-1 text-[12px] text-[#525252]"
+              className="ml-2 flex-1 truncate rounded-[10px] bg-white px-2.5 py-1 text-[12px] text-pn-muted"
               style={{ fontFamily: 'var(--font-mono)' }}
             >
               🔒 {websiteDomain}
@@ -108,7 +108,7 @@ export default function EmbedBrowserPreview({
             {/* Mock nav */}
             <div className="mb-4 flex items-center justify-between border-b border-pn-line pb-3">
               <div className="bz-h-tight text-[14px]">{businessName}</div>
-              <div className="flex gap-3 text-[12px] text-[#737373]">
+              <div className="flex gap-3 text-[12px] text-pn-muted">
                 <span>{isTr ? 'Anasayfa' : 'Home'}</span>
                 <span>{isTr ? 'Menü' : 'Menu'}</span>
                 <span>{isTr ? 'Hakkımızda' : 'About'}</span>
@@ -116,7 +116,7 @@ export default function EmbedBrowserPreview({
             </div>
 
             {/* Mock hero */}
-            <p className="mb-4 text-[12px] leading-[1.55] text-[#525252]">
+            <p className="mb-4 text-[12px] leading-[1.55] text-pn-muted">
               {isTr
                 ? 'Hoş geldiniz. En taze ürünler, samimi atmosfer ve hızlı servisle sizi bekliyoruz.'
                 : 'Welcome. Fresh ingredients, friendly atmosphere, fast service.'}
@@ -134,7 +134,7 @@ export default function EmbedBrowserPreview({
             />
 
             {/* Mock content devam */}
-            <p className="mt-4 text-[12px] leading-[1.55] text-[#525252]">
+            <p className="mt-4 text-[12px] leading-[1.55] text-pn-muted">
               {isTr
                 ? 'İletişim, çalışma saatleri, konum ve sosyal medya bağlantılarımız'
                 : 'Contact, hours, location and social media links'}
@@ -144,7 +144,7 @@ export default function EmbedBrowserPreview({
       </div>
 
       {/* Disclaimer */}
-      <p className="mt-2 text-[12px] text-[#737373]">
+      <p className="mt-2 text-[12px] text-pn-muted">
         {isTr
           ? 'Bu örnek bir sayfa içinde önizlemedir; gerçek görünüm sitenizin tasarımına göre değişebilir.'
           : 'This is a sample-page preview; actual look depends on your site design.'}

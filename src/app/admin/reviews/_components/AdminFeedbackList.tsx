@@ -36,7 +36,7 @@ interface AdminFeedbackListProps {
 /** Skeleton row — same anatomy as AdminFeedbackListItem (checkbox · badge · text). */
 export function AdminFeedbackListSkeletonRow() {
   return (
-    <div className="flex items-start rounded-[16px] bg-[#F6F6F6]" aria-hidden="true">
+    <div className="flex items-start rounded-[16px] bg-pn-canvas" aria-hidden="true">
       <div className="flex w-11 shrink-0 justify-center pl-1 pt-[24px]">
         <SkBox className="h-4 w-4 rounded" />
       </div>
@@ -141,7 +141,7 @@ export function AdminFeedbackList({
               top of the list pane on lg; on mobile the sticky toolbar already
               sits there, so the row scrolls with the list. */}
           {filtered.length > 0 && (
-            <div className="z-10 mb-2 flex h-11 items-center rounded-[16px] bg-white px-3 text-[13px] text-[#737373] lg:sticky lg:top-0">
+            <div className="z-10 mb-2 flex h-11 items-center rounded-[16px] bg-white px-3 text-[13px] text-pn-muted lg:sticky lg:top-0">
               <APCheckbox
                 size="sm"
                 checked={allSelected}
@@ -181,7 +181,7 @@ export function AdminFeedbackList({
                 }
                 action={
                   hasActiveFilter ? (
-                    <button type="button" onClick={onResetFilters} className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]">
+                    <button type="button" onClick={onResetFilters} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
                       <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
                       {isTr ? 'Filtreleri temizle' : 'Clear filters'}
                     </button>
@@ -214,7 +214,7 @@ export function AdminFeedbackList({
                 type="button"
                 onClick={onLoadMore}
                 disabled={loadingMore}
-                className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED] disabled:cursor-not-allowed disabled:opacity-60"
+                className="bz-btn bg-pn-canvas hover:bg-[#EDEDED] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loadingMore ? (
                   <>
@@ -226,7 +226,7 @@ export function AdminFeedbackList({
                 )}
               </button>
               {loadMoreError && (
-                <p role="alert" className="text-[12px] text-[#D92D20]">
+                <p role="alert" className="text-[12px] text-pn-negative">
                   {isTr
                     ? 'Sonraki sayfa yüklenemedi. Tekrar dene.'
                     : 'Could not load the next page. Try again.'}

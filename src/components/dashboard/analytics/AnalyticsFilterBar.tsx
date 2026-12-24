@@ -142,7 +142,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
 
   const segmentClass = (active: boolean) =>
     `inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[13px] font-medium max-[359px]:px-1 max-[359px]:text-[12px] sm:px-3.5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-[36px] sm:min-h-0 ${
-      active ? 'bg-pn-accent text-white' : 'text-[#737373] hover:bg-pn-canvas hover:text-pn-ink'
+      active ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas hover:text-pn-ink'
     }`;
 
   const showBranches = !!branches && branches.length > 0;
@@ -156,7 +156,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
     >
       {/* Period — presets + custom range in one segmented control. */}
       <div
-        className={`flex w-full flex-wrap items-center gap-1 bg-white p-1 max-sm:bg-[#F6F6F6] sm:inline-flex sm:w-auto sm:flex-nowrap sm:rounded-full ${
+        className={`flex w-full flex-wrap items-center gap-1 bg-white p-1 max-sm:bg-pn-canvas sm:inline-flex sm:w-auto sm:flex-nowrap sm:rounded-full ${
           customActive ? 'rounded-[26px]' : 'rounded-full'
         }`}
         role="group"
@@ -246,7 +246,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
         {pending ? (
           <span
             aria-hidden="true"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[13px] text-[#737373] sm:px-3"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 text-[13px] text-pn-muted sm:px-3"
           >
             <Loader2 size={15} className="animate-spin" />
             <span className="hidden sm:inline">{isTr ? 'Güncelleniyor' : 'Updating'}</span>
@@ -304,14 +304,14 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
             </div>
           }
         >
-          <p className="mb-4 text-[14px] text-[#737373]">
+          <p className="mb-4 text-[14px] text-pn-muted">
             {isTr
               ? 'İlk ve son günü seçin; ikisi de sayılır. En fazla bir yıl.'
               : 'Pick the first and last day; both are counted. One year at most.'}
           </p>
           <div className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-[#525252]">
+              <span className="text-[13px] font-medium text-pn-muted">
                 {isTr ? 'İlk gün' : 'First day'}
               </span>
               <input
@@ -323,7 +323,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
               />
             </label>
             <label className="flex flex-col gap-1.5">
-              <span className="text-[13px] font-medium text-[#525252]">
+              <span className="text-[13px] font-medium text-pn-muted">
                 {isTr ? 'Son gün' : 'Last day'}
               </span>
               <input
@@ -339,7 +339,7 @@ export default function AnalyticsFilterBar({ isTr, branches }: Props) {
                 <span
                   id="analytics-custom-range-error"
                   role="alert"
-                  className="text-[13px] text-[#D92D20]"
+                  className="text-[13px] text-pn-negative"
                 >
                   {draftError}
                 </span>

@@ -177,7 +177,7 @@ export default function ActivationChecklistCard({
 
   if (!result) {
     return error ? (
-      <div className="bz-card p-5 text-[13px] text-[#991B1B]">{error}</div>
+      <div className="bz-card p-5 text-[13px] text-pn-negative">{error}</div>
     ) : null;
   }
 
@@ -203,7 +203,7 @@ export default function ActivationChecklistCard({
               type="button"
               onClick={() => performAction("dismiss")}
               disabled={busy !== null}
-              className="mt-1 inline-flex min-h-[44px] items-center rounded-full text-[13px] font-medium text-[#737373] underline underline-offset-4 hover:text-pn-ink disabled:opacity-50 sm:min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+              className="mt-1 inline-flex min-h-[44px] items-center rounded-full text-[13px] font-medium text-pn-muted underline underline-offset-4 hover:text-pn-ink disabled:opacity-50 sm:min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
             >
               {isTr ? "Kapat" : "Dismiss"}
             </button>
@@ -236,7 +236,7 @@ export default function ActivationChecklistCard({
           </span>
           <p className="min-w-0 flex-1 basis-[200px] text-[15px] leading-snug text-pn-ink">
             <span className="font-medium">{isTr ? meta.tr : meta.en}</span>
-            <span className="block text-[13px] text-[#737373]">
+            <span className="block text-[13px] text-pn-muted">
               {isTr ? "Kurulumda kalan son adım" : "The last setup step"}
             </span>
           </p>
@@ -262,7 +262,7 @@ export default function ActivationChecklistCard({
           </div>
         </div>
         {error && (
-          <p className="mt-3 text-[13px] text-[#B42318]" role="alert">
+          <p className="mt-3 text-[13px] text-pn-negative" role="alert">
             {error}
           </p>
         )}
@@ -294,7 +294,7 @@ export default function ActivationChecklistCard({
                 ? `Kurulum %${result.percentage} tamamlandı`
                 : `Setup ${result.percentage}% complete`}
             </h2>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">
+            <p className="mt-1 text-[13px] text-pn-muted">
               {isTr
                 ? `${result.totalCount} adımın ${result.completedCount} tanesi tamam`
                 : `${result.completedCount} of ${result.totalCount} steps done`}
@@ -320,7 +320,7 @@ export default function ActivationChecklistCard({
               type="button"
               onClick={() => setShowDone((v) => !v)}
               aria-expanded={showDone}
-              className="mt-2 inline-flex min-h-[44px] items-center rounded-full text-[13px] font-medium text-[#737373] hover:text-pn-ink sm:min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+              className="mt-2 inline-flex min-h-[44px] items-center rounded-full text-[13px] font-medium text-pn-muted hover:text-pn-ink sm:min-h-[32px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
             >
               {showDone
                 ? isTr
@@ -353,7 +353,7 @@ export default function ActivationChecklistCard({
                   <Icon size={17} strokeWidth={s.done ? 2.4 : undefined} />
                 </div>
                 <span
-                  className={`min-w-0 flex-1 text-[15px] ${s.done ? "text-[#737373]" : "font-medium text-pn-ink"}`}
+                  className={`min-w-0 flex-1 text-[15px] ${s.done ? "text-pn-muted" : "font-medium text-pn-ink"}`}
                 >
                   {s.done && <span className="sr-only">{isTr ? "Tamamlandı: " : "Done: "}</span>}
                   {label}
@@ -392,7 +392,7 @@ export default function ActivationChecklistCard({
       </div>
 
       {error && (
-        <p className="mt-3 text-[13px] text-[#B42318]" role="alert">
+        <p className="mt-3 text-[13px] text-pn-negative" role="alert">
           {error}
         </p>
       )}

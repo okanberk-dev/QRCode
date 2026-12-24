@@ -15,7 +15,7 @@ export default function AdminNotFound() {
         <h1 className="text-[26px] font-medium leading-[1.1] tracking-[-0.025em] text-pn-ink">
           Sayfa bulunamadı.
         </h1>
-        <p className="mt-3 text-[14px] text-[#737373] leading-relaxed">
+        <p className="mt-3 text-[14px] text-pn-muted leading-relaxed">
           Aradığın admin sayfası mevcut değil veya silinmiş olabilir. Dashboard&apos;a dönüp menüden devam edebilirsin.
         </p>
 

@@ -209,7 +209,7 @@ export default function ShareLinksPanel({
               {isTr ? 'Paylaşım linki' : 'Share link'}
             </h2>
           )}
-          <p className={`text-[14px] leading-relaxed text-[#525252] ${showHeading ? 'mt-1' : ''}`}>
+          <p className={`text-[14px] leading-relaxed text-pn-muted ${showHeading ? 'mt-1' : ''}`}>
             {paused
               ? isTr
                 ? 'Bu denetim duraklatıldı. Yeniden başlatınca linkler yine çalışır.'
@@ -253,7 +253,7 @@ export default function ShareLinksPanel({
                 {isTr ? 'Önce madde ekle' : 'Add an item first'}
               </Link>
             ) : (
-              <span className="text-[13px] text-[#737373]">
+              <span className="text-[13px] text-pn-muted">
                 {isTr ? 'Önce madde ekleyin.' : 'Add an item first.'}
               </span>
             ))}
@@ -273,7 +273,7 @@ export default function ShareLinksPanel({
             {isTr ? 'Paylaşım linki' : 'Share link'}
           </h2>
         )}
-        <p className={`text-[13px] leading-relaxed text-[#737373] ${showHeading ? 'mt-1' : ''}`}>
+        <p className={`text-[13px] leading-relaxed text-pn-muted ${showHeading ? 'mt-1' : ''}`}>
           {isTr
             ? 'Linki açan herkes denetimi telefonundan doldurur, giriş gerekmez.'
             : 'Anyone with this link fills the audit on their phone, no login needed.'}
@@ -303,7 +303,7 @@ export default function ShareLinksPanel({
             <Link2 size={14} aria-hidden="true" />
             {busy === 'create' ? (isTr ? 'Oluşturuluyor' : 'Creating') : isTr ? 'Link oluştur' : 'Create link'}
           </button>
-          <p className="text-[13px] text-[#737373]">
+          <p className="text-[13px] text-pn-muted">
             {isTr
               ? 'Link oluşturunca kopyalayıp ekibinize gönderebilirsiniz.'
               : 'Once the link exists, copy it and send it to your team.'}
@@ -340,7 +340,7 @@ export default function ShareLinksPanel({
           </div>
 
           {manualHint && (
-            <p className="text-[13px] font-medium text-[#92400E]">
+            <p className="text-[13px] font-medium text-pn-warn">
               {isTr
                 ? 'Link seçildi. Kopyalamak için Ctrl+C (Mac’te Cmd+C) tuşlarına basın.'
                 : 'The link is selected. Press Ctrl+C (Cmd+C on Mac) to copy.'}
@@ -404,7 +404,7 @@ export default function ShareLinksPanel({
                           </Badge>
                         )}
                       </p>
-                      <p className="mt-0.5 text-[13px] text-[#737373]">
+                      <p className="mt-0.5 text-[13px] text-pn-muted">
                         {isReusable(a.recurrence)
                           ? isTr ? 'Sürekli' : 'Reusable'
                           : isTr ? 'Tek seferlik' : 'One-time'}
@@ -429,7 +429,7 @@ export default function ShareLinksPanel({
                       )}
                       <button
                         type="button"
-                        className="bz-btn bz-btn-sm min-h-11 text-[#B91C1C] sm:min-h-9"
+                        className="bz-btn bz-btn-sm min-h-11 text-pn-negative sm:min-h-9"
                         onClick={() => askRevoke(a)}
                         disabled={busy !== null}
                       >
@@ -475,13 +475,13 @@ export default function ShareLinksPanel({
                   onChange={setNewOnce}
                   label={isTr ? 'Tek seferlik olsun' : 'Make it one-time'}
                 />
-                <p className="text-[13px] leading-[1.5] text-[#737373]">
+                <p className="text-[13px] leading-[1.5] text-pn-muted">
                   {isTr
                     ? 'Kapalıyken herkes istediği kadar doldurabilir (günlük kontrol listesi). Açıkken ilk yanıttan sonra link kapanır (örn. her aday için ayrı link).'
                     : 'Off: anyone can fill it as often as they like (daily checklist). On: the link closes after the first response (e.g. one link per candidate).'}
                 </p>
                 {kind === 'quiz' && (
-                  <p className="text-[13px] leading-[1.5] text-[#737373]">
+                  <p className="text-[13px] leading-[1.5] text-pn-muted">
                     {isTr
                       ? "Test sonucu doldurana gösterilmez; yanıtları siz Sonuçlar'da görürsünüz."
                       : 'The test result is not shown to the person who fills it; you see the answers under Results.'}
@@ -538,7 +538,7 @@ function LinkQr({ url, title, locale }: { url: string; title: string; locale: Ui
       </span>
       <div className="min-w-0">
         <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Duvara asmak için QR' : 'A QR for the wall'}</p>
-        <p className="mt-0.5 text-[13px] leading-snug text-[#737373]">
+        <p className="mt-0.5 text-[13px] leading-snug text-pn-muted">
           {isTr
             ? 'Ekibiniz kodu okutunca liste telefonunda açılır.'
             : 'Your team scans it and the list opens on their phone.'}
@@ -547,7 +547,7 @@ function LinkQr({ url, title, locale }: { url: string; title: string; locale: Ui
           <Download size={14} aria-hidden="true" /> {isTr ? "QR'ı indir" : 'Download QR'}
         </button>
         {failed && (
-          <p role="alert" className="mt-2 text-[13px] text-[#B91C1C]">
+          <p role="alert" className="mt-2 text-[13px] text-pn-negative">
             {isTr ? 'QR indirilemedi. Tekrar deneyin.' : 'The QR could not be saved. Try again.'}
           </p>
         )}

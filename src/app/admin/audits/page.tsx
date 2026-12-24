@@ -67,11 +67,11 @@ export default function AdminAuditsHubPage() {
                 >
                   <Icon size={18} strokeWidth={2.25} className="text-pn-ink" />
                 </div>
-                <span className="text-[13px] font-medium text-[#525252]">{s.badge}</span>
+                <span className="text-[13px] font-medium text-pn-muted">{s.badge}</span>
               </div>
               <div className="space-y-1">
                 <h2 className="bz-h-tight text-[18px]">{s.title}</h2>
-                <p className="text-[13px] text-[#525252] leading-relaxed">{s.description}</p>
+                <p className="text-[13px] text-pn-muted leading-relaxed">{s.description}</p>
               </div>
               <span className="flex items-center gap-1 text-[12px] text-pn-ink font-medium mt-auto pt-2">
                 Aç <ArrowRight size={12} />
@@ -81,7 +81,7 @@ export default function AdminAuditsHubPage() {
         })}
       </div>
 
-      <div className="bz-card-soft p-4 text-[13px] text-[#525252] leading-relaxed">
+      <div className="bz-card-soft p-4 text-[13px] text-pn-muted leading-relaxed">
         <p>
           <strong className="text-pn-ink">Hızlı başlangıç:</strong> Sistemde henüz şablon yoksa{' '}
           <Link href="/admin/audits/templates" className="text-pn-ink underline">

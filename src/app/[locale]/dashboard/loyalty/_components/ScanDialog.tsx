@@ -97,7 +97,7 @@ export default function ScanDialog({
               </>
             )}
           </div>
-          <p className="mt-3 text-[13px] text-[#525252]" role="status" aria-live="polite">
+          <p className="mt-3 text-[13px] text-pn-muted" role="status" aria-live="polite">
             {found
               ? tr
                 ? 'Kart okundu.'
@@ -117,7 +117,7 @@ function ScanHelp({ locale, denied }: { locale: 'tr' | 'en'; denied: boolean }) 
   const tr = locale === 'tr';
   return (
     <div className="space-y-3">
-      <p className="text-[14px] text-[#262626]">
+      <p className="text-[14px] text-pn-ink">
         {denied
           ? tr
             ? 'Kameraya izin verilmedi. Tarayıcı ayarlarından kamera iznini açabilir ya da aşağıdaki yollardan birini kullanabilirsiniz.'
@@ -126,22 +126,22 @@ function ScanHelp({ locale, denied }: { locale: 'tr' | 'en'; denied: boolean }) 
             ? 'Bu tarayıcı kameraya erişemiyor.'
             : 'This browser cannot open the camera.'}
       </p>
-      <div className="flex gap-3 rounded-[18px] bg-[#F6F6F6] p-3">
+      <div className="flex gap-3 rounded-[18px] bg-pn-canvas p-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-pn-accent text-white">
           <Camera size={17} aria-hidden="true" />
         </span>
-        <p className="text-[13px] leading-relaxed text-[#404040]">
+        <p className="text-[13px] leading-relaxed text-pn-ink">
           <strong className="text-pn-ink">{tr ? 'Telefonun kamerasıyla okutun.' : 'Scan with the phone’s camera.'}</strong>{' '}
           {tr
             ? 'Bu telefonda panele giriş yaptıysanız müşterinin kartı doğrudan kasa modunda açılır: damga ve ödül oradan verilir.'
             : 'If you are signed in to the panel on this phone, the customer’s card opens straight in staff mode: add stamps and give rewards there.'}
         </p>
       </div>
-      <div className="flex gap-3 rounded-[18px] bg-[#F6F6F6] p-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-white text-[#525252] ring-1 ring-pn-line">
+      <div className="flex gap-3 rounded-[18px] bg-pn-canvas p-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[14px] bg-white text-pn-muted ring-1 ring-pn-line">
           <Keyboard size={17} aria-hidden="true" />
         </span>
-        <p className="text-[13px] leading-relaxed text-[#404040]">
+        <p className="text-[13px] leading-relaxed text-pn-ink">
           <strong className="text-pn-ink">{tr ? 'Ya da kodu yazın.' : 'Or type the code.'}</strong>{' '}
           {tr ? 'Kartın altındaki 6 haneli kodu arama kutusuna yazın.' : 'Type the 6-character code under the card into the search box.'}
         </p>

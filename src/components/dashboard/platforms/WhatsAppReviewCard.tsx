@@ -156,7 +156,7 @@ export function WhatsAppReviewCard({
       }
     >
       {!hasNumber ? (
-        <p className="text-[14px] leading-[1.6] text-[#525252]">
+        <p className="text-[14px] leading-[1.6] text-pn-muted">
           {isTr ? 'Açmak için önce yukarıya numaranızı kaydedin.' : 'Save your number above to turn it on.'}
         </p>
       ) : (
@@ -165,7 +165,7 @@ export function WhatsAppReviewCard({
             <label htmlFor="wa-message" className="block text-[14px] font-medium leading-[1.3] text-pn-ink">
               {isTr ? 'Hazır mesaj' : 'Ready message'}
             </label>
-            <p id="wa-message-hint" className="mb-2 mt-1.5 text-[13px] leading-[1.45] text-[#737373]">
+            <p id="wa-message-hint" className="mb-2 mt-1.5 text-[13px] leading-[1.45] text-pn-muted">
               {isTr
                 ? 'Müşterinin WhatsApp’ında yazılı gelir, göndermeden önce değiştirebilir.'
                 : 'It is already typed in the customer’s WhatsApp; they can change it before sending.'}
@@ -184,7 +184,7 @@ export function WhatsAppReviewCard({
               }}
             />
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[13px] text-[#737373]">{isTr ? 'Ekle:' : 'Insert:'}</span>
+              <span className="mr-1 text-[13px] text-pn-muted">{isTr ? 'Ekle:' : 'Insert:'}</span>
               {FIELDS.map((field) => (
                 <button
                   key={field.token}
@@ -223,12 +223,12 @@ export function WhatsAppReviewCard({
 
           {/* What the customer sees: the button, then their WhatsApp. */}
           <figure className="min-w-0 self-start rounded-[20px] bg-pn-canvas p-4">
-            <figcaption className="text-[13px] text-[#737373]">{isTr ? 'Müşteride görünen' : 'What the customer sees'}</figcaption>
-            <span className="mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink max-sm:bg-[#F6F6F6]">
+            <figcaption className="text-[13px] text-pn-muted">{isTr ? 'Müşteride görünen' : 'What the customer sees'}</figcaption>
+            <span className="mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink max-sm:bg-pn-canvas">
               <MessageCircle size={15} strokeWidth={2.2} style={{ color: WHATSAPP_BRAND_GREEN }} aria-hidden="true" />
               {isTr ? 'WhatsApp ile iletişime geç' : 'Message us on WhatsApp'}
             </span>
-            <p className="mt-3 whitespace-pre-wrap break-words rounded-[16px] rounded-tr-[4px] bg-[#DCF8C6] px-3.5 py-2.5 text-[13px] leading-[1.5] text-[#111110]">
+            <p className="mt-3 whitespace-pre-wrap break-words rounded-[16px] rounded-tr-[4px] bg-[#DCF8C6] px-3.5 py-2.5 text-[13px] leading-[1.5] text-pn-ink">
               {preview}
             </p>
           </figure>
@@ -245,7 +245,7 @@ export function WhatsAppReviewCard({
       <p
         role="status"
         aria-live="polite"
-        className="flex items-center gap-2 text-[14px] font-medium text-[#1F6B32] [&:not(:empty)]:mt-4"
+        className="flex items-center gap-2 text-[14px] font-medium text-pn-positive [&:not(:empty)]:mt-4"
       >
         {notice && (
           <>

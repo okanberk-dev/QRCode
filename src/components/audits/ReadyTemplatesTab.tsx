@@ -260,9 +260,9 @@ export default function ReadyTemplatesTab({
           )}
         </div>
         {c.description && (
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-[#525252]">{c.description}</p>
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5] text-pn-muted">{c.description}</p>
         )}
-        <p className="mb-4 mt-2 text-[13px] text-[#737373]">
+        <p className="mb-4 mt-2 text-[13px] text-pn-muted">
           {kindLabel(c.kind, locale)}, {itemsCount(c._count.questions, locale, c.kind)}
         </p>
         <div className="mt-auto flex flex-wrap gap-2">
@@ -327,7 +327,7 @@ export default function ReadyTemplatesTab({
   return (
     <div className="space-y-4">
       {filter.turkishOnly && locale === 'en' && (
-        <p className="text-[12px] text-[#737373]">Ready-made templates are currently Turkish only.</p>
+        <p className="text-[12px] text-pn-muted">Ready-made templates are currently Turkish only.</p>
       )}
 
       {empty ? (

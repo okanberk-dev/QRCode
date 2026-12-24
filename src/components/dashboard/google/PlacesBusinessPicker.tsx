@@ -405,7 +405,7 @@ export function PlacesBusinessPicker({
 
   if (readOnly) {
     return (
-      <p className="rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-[1.6] text-[#525252]">
+      <p className="rounded-[18px] bg-pn-canvas px-4 py-3 text-[14px] leading-[1.6] text-pn-muted">
         {copy.readOnly}
       </p>
     );
@@ -423,7 +423,7 @@ export function PlacesBusinessPicker({
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
       >
         <div className="min-w-0 flex-1">
-          <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-[#262626]">
+          <label htmlFor={inputId} className="mb-1.5 block text-[13px] font-medium text-pn-ink">
             {copy.label}
           </label>
           <input
@@ -454,7 +454,7 @@ export function PlacesBusinessPicker({
       </form>
 
       {dirty && (
-        <p id={hintId} className="text-[13px] text-[#92400E]">
+        <p id={hintId} className="text-[13px] text-pn-warn">
           {copy.dirtyHint}
         </p>
       )}
@@ -504,7 +504,7 @@ export function PlacesBusinessPicker({
       )}
 
       {phase === 'done' && results.length === 0 && (
-        <div className="rounded-[18px] bg-pn-canvas px-4 py-4 text-[14px] leading-[1.6] text-[#525252]">
+        <div className="rounded-[18px] bg-pn-canvas px-4 py-4 text-[14px] leading-[1.6] text-pn-muted">
           <p>{copy.zero}</p>
           <a
             href="https://business.google.com/create"
@@ -533,11 +533,11 @@ export function PlacesBusinessPicker({
                   <div className="min-w-0 flex-1">
                     <p className="break-words text-[14px] font-medium leading-snug text-pn-ink">{row.displayName}</p>
                     {row.formattedAddress && (
-                      <p className="mt-0.5 line-clamp-2 text-[13px] leading-[1.5] text-[#666666]">{row.formattedAddress}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[13px] leading-[1.5] text-pn-muted">{row.formattedAddress}</p>
                     )}
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       {row.category && (
-                        <Badge kind="ghost" dot={false} className="!bg-white max-sm:!bg-[#F6F6F6]">
+                        <Badge kind="ghost" dot={false} className="!bg-white max-sm:!bg-pn-canvas">
                           {row.category}
                         </Badge>
                       )}
@@ -565,7 +565,7 @@ export function PlacesBusinessPicker({
               );
             })}
           </ul>
-          <p className="text-[13px] font-normal text-[#737373]">
+          <p className="text-[13px] font-normal text-pn-muted">
             {copy.resultsSource}: Google Maps
           </p>
         </div>

@@ -117,12 +117,12 @@ export default function MailTemplatesIndexPage() {
                 </p>
                 <Badge kind="ghost">{cell.locale.toUpperCase()}</Badge>
               </div>
-              <p className="mt-1 text-[12px] text-[#737373]">
+              <p className="mt-1 text-[12px] text-pn-muted">
                 {LOCALE_LABELS[cell.locale] ?? cell.locale}
               </p>
               <div className="mt-4 flex items-center justify-between gap-2">
                 {cell.seeded ? (
-                  <span className="text-[12px] text-[#525252] truncate">
+                  <span className="text-[12px] text-pn-muted truncate">
                     Son güncelleme:{' '}
                     {cell.updatedAt ? formatStampInTimeZone(cell.updatedAt, 'tr') : '—'}
                   </span>
@@ -131,7 +131,7 @@ export default function MailTemplatesIndexPage() {
                 )}
                 <ArrowRight
                   size={14}
-                  className="shrink-0 text-[#A3A3A3] group-hover:text-pn-ink transition-colors"
+                  className="shrink-0 text-pn-muted group-hover:text-pn-ink transition-colors"
                 />
               </div>
             </Link>

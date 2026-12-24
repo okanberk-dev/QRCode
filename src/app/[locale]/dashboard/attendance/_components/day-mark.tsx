@@ -31,10 +31,10 @@ export function markOf(day: PanelDay): Mark {
 
 const LOOK: Record<MarkKind, string> = {
   worked: 'bg-pn-accent text-white',
-  problem: 'border-[1.5px] border-[#D92D20] text-[#D92D20]',
+  problem: 'border-[1.5px] border-pn-negative text-pn-negative',
   leave: 'bg-[#CFCFCF] text-pn-ink',
-  plan: 'border-[1.5px] border-[#D9D9D9] text-[#737373]',
-  none: 'text-[#737373]',
+  plan: 'border-[1.5px] border-[#D9D9D9] text-pn-muted',
+  none: 'text-pn-muted',
 };
 
 const DOT = 'absolute -right-[3px] h-2 w-2 rounded-full ring-2 ring-white max-sm:ring-[#F6F6F6]';
@@ -52,8 +52,8 @@ export function DayMark({ kind, late, early, number, className = '' }: Mark & { 
       className={`relative inline-flex items-center justify-center tabular-nums ${number === undefined ? 'h-[18px] w-[18px] rounded-[5px] @max-[900px]/month:h-3.5 @max-[900px]/month:w-3.5 @max-[900px]/month:rounded-[4px]' : 'h-8 w-8 rounded-[10px] text-[13px] font-medium'} ${LOOK[kind]} ${className}`}
     >
       {number ?? (kind === 'none' ? <span className="h-[3px] w-[3px] rounded-full bg-[#C4C4C4]" /> : null)}
-      {late && <span className={`${DOT} -top-[3px] bg-[#D92D20]`} />}
-      {early && <span className={`${DOT} -bottom-[3px] border-2 border-[#D92D20] bg-white`} />}
+      {late && <span className={`${DOT} -top-[3px] bg-pn-negative`} />}
+      {early && <span className={`${DOT} -bottom-[3px] border-2 border-pn-negative bg-white`} />}
     </span>
   );
 }
@@ -71,7 +71,7 @@ export function MarkLegend({ locale, view, className = '' }: { locale: PanelLoca
     { ...plain('plan'), text: isAhead(view) ? workday : legend.plan, there: marks.some((mark) => mark.kind === 'plan') },
   ].filter((item) => item.there);
   return (
-    <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[#737373] ${className}`}>
+    <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-pn-muted ${className}`}>
       {items.map((item) => (
         <li key={item.text} className="inline-flex items-center gap-2">
           <DayMark kind={item.kind} late={item.late} early={item.early} className="!h-3.5 !w-3.5 !rounded-[4px]" />

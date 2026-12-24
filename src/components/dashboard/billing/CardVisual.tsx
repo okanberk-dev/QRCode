@@ -35,12 +35,12 @@ export default function CardVisual({
         className={`flex w-full ${maxW} ${sm ? 'min-h-[150px]' : 'aspect-[1.586/1] min-h-[190px]'} flex-col items-center justify-center rounded-[14px] border border-dashed border-pn-line-strong bg-pn-canvas px-5 py-6 text-center`}
       >
         <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-pn-line">
-          <CreditCard size={20} strokeWidth={1.75} className="text-[#A3A3A3]" />
+          <CreditCard size={20} strokeWidth={1.75} className="text-pn-muted" />
         </span>
         <p className="mt-3 text-[14px] font-medium text-pn-ink">{billingText('pm.empty', locale)}</p>
-        <p className="mt-1 max-w-[260px] text-[12px] leading-[1.5] text-[#737373]">{billingText('pm.emptyBody', locale)}</p>
+        <p className="mt-1 max-w-[260px] text-[12px] leading-[1.5] text-pn-muted">{billingText('pm.emptyBody', locale)}</p>
         {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
-        {emptyHint ? <p className="mt-2 max-w-[260px] text-[12px] leading-[1.45] text-[#737373]">{emptyHint}</p> : null}
+        {emptyHint ? <p className="mt-2 max-w-[260px] text-[12px] leading-[1.45] text-pn-muted">{emptyHint}</p> : null}
       </div>
     );
   }
@@ -96,7 +96,7 @@ export default function CardVisual({
               <span className="text-white/55">•••• •••• •••• </span>
               {card.last4 ?? '••••'}
             </span>
-            {expiry ? <span className={`tabular-nums shrink-0 text-[#A3A3A3] ${sm ? 'text-[12px]' : 'text-[12px]'}`}>{expiry}</span> : null}
+            {expiry ? <span className={`tabular-nums shrink-0 text-pn-muted ${sm ? 'text-[12px]' : 'text-[12px]'}`}>{expiry}</span> : null}
           </div>
         </div>
       </div>

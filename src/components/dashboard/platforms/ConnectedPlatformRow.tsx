@@ -64,11 +64,11 @@ export function ConnectedPlatformRow({
               </Badge>
             )}
           </div>
-          <p className={`mt-1 break-words text-[13px] leading-[1.45] ${issue ? 'text-[#C4271B]' : 'text-[#737373]'}`}>
+          <p className={`mt-1 break-words text-[13px] leading-[1.45] ${issue ? 'text-pn-negative' : 'text-pn-muted'}`}>
             {describePlatformLinkStatus(status, locale, nowMs)}
           </p>
           {opens !== undefined && !quiet && (
-            <p className="mt-0.5 text-[13px] leading-[1.45] text-[#737373] sm:hidden">
+            <p className="mt-0.5 text-[13px] leading-[1.45] text-pn-muted sm:hidden">
               {isTr ? `30 günde ${count} müşteri geçti` : `${count} ${people} in 30 days`}
             </p>
           )}
@@ -78,7 +78,7 @@ export function ConnectedPlatformRow({
             <p className="text-[15px] font-medium leading-5 text-pn-ink">
               {count} {people}
             </p>
-            <p className="mt-1 text-[13px] leading-[1.45] text-[#737373]">{isTr ? 'son 30 günde' : 'last 30 days'}</p>
+            <p className="mt-1 text-[13px] leading-[1.45] text-pn-muted">{isTr ? 'son 30 günde' : 'last 30 days'}</p>
           </div>
         )}
         <div className="flex shrink-0 items-center gap-1">
@@ -89,12 +89,12 @@ export function ConnectedPlatformRow({
               rel="noopener noreferrer"
               aria-label={isTr ? `${platform.name} sayfasını yeni sekmede aç` : `Open the ${platform.name} page in a new tab`}
               title={isTr ? 'Sayfayı aç' : 'Open the page'}
-              className="relative z-[1] flex h-11 w-11 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+              className="relative z-[1] flex h-11 w-11 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
             >
               <ExternalLink size={17} aria-hidden="true" />
             </a>
           )}
-          {editable && <ChevronRight size={18} className="text-[#8A8A8A]" aria-hidden="true" />}
+          {editable && <ChevronRight size={18} className="text-pn-muted" aria-hidden="true" />}
         </div>
       </div>
     </li>

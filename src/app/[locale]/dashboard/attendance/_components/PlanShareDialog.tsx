@@ -26,7 +26,7 @@ export default function PlanShareDialog({
   const look = 'bz-btn inline-flex shrink-0 items-center justify-center whitespace-nowrap !px-4';
   return (
     <Modal title={t.shareTitle} onClose={onClose} size={520}>
-      <p className="-mt-1 mb-4 text-[14px] leading-[1.5] text-[#737373]">{t.shareLead}</p>
+      <p className="-mt-1 mb-4 text-[14px] leading-[1.5] text-pn-muted">{t.shareLead}</p>
       <div className="flex flex-wrap gap-2">
         <a className="bz-btn-primary inline-flex items-center justify-center max-sm:w-full" href={`https://wa.me/?text=${encodeURIComponent(everybody)}`} target="_blank" rel="noopener noreferrer">
           <Send size={16} aria-hidden="true" />
@@ -50,7 +50,7 @@ export default function PlanShareDialog({
             <li key={person.id} className="flex items-center gap-4 py-2.5">
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 break-words text-[14px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
-                {person.title && <span className="block truncate text-[13px] text-[#737373]">{person.title}</span>}
+                {person.title && <span className="block truncate text-[13px] text-pn-muted">{person.title}</span>}
               </span>
               {person.phone ? (
                 <a className={look} href={whatsAppLink(person.phone, message)} target="_blank" rel="noopener noreferrer">

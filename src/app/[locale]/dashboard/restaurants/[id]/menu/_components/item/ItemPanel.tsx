@@ -280,7 +280,7 @@ export function ItemPanel({
     ) : null;
 
   const noticeNode = notice ? (
-    <div role="status" className="flex items-center gap-2 rounded-[20px] border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-2 text-[13px] font-medium text-[#166534]">
+    <div role="status" className="flex items-center gap-2 rounded-[20px] border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-2 text-[13px] font-medium text-pn-positive">
       <Check size={14} strokeWidth={2.5} aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{copy.fmt.itemAddedNotice(notice.name)}</span>
       {notice.undoId && (
@@ -327,8 +327,8 @@ export function ItemPanel({
         </AlertBanner>
       )}
       {isPublished && editable && (
-        <p className="flex items-center gap-1.5 text-[12px] text-[#525252]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />
+        <p className="flex items-center gap-1.5 text-[12px] text-pn-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-pn-positive" aria-hidden="true" />
           {copy.item.saveLiveHint}
         </p>
       )}
@@ -375,7 +375,7 @@ export function ItemPanel({
         <p id="item-leave-title" className="bz-h-tight [word-spacing:0.1em] text-[16px] text-pn-ink">
           {copy.dialogs.leaveTitle}
         </p>
-        <p id="item-leave-body" className="mt-2 text-[13px] leading-relaxed text-[#525252]">
+        <p id="item-leave-body" className="mt-2 text-[13px] leading-relaxed text-pn-muted">
           {copy.dialogs.leaveBody}
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -391,7 +391,7 @@ export function ItemPanel({
   ) : null;
 
   const meta = (
-    <p className="truncate text-[12px] text-[#737373]">
+    <p className="truncate text-[12px] text-pn-muted">
       {isPublished ? copy.item.liveMenu : copy.item.draftMenu}
       {categoryName ? `, ${categoryName}` : ''}
     </p>
@@ -417,7 +417,7 @@ export function ItemPanel({
                   aria-selected={sheetTab === tab}
                   onClick={() => onSheetTab?.(tab)}
                   className={`min-h-[38px] rounded-[7px] px-3 text-[13px] font-medium ${
-                    sheetTab === tab ? 'bg-white text-pn-ink shadow-[0_1px_2px_rgba(10,10,10,0.08),0_0_0_1px_rgba(10,10,10,0.04)]' : 'text-[#525252]'
+                    sheetTab === tab ? 'bg-white text-pn-ink shadow-[0_1px_2px_rgba(10,10,10,0.08),0_0_0_1px_rgba(10,10,10,0.04)]' : 'text-pn-muted'
                   }`}
                 >
                   {tab === 'edit' ? copy.item.editTab : copy.item.previewTab}

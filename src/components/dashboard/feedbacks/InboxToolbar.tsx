@@ -119,7 +119,7 @@ export function InboxToolbar({
             <Search
               size={16}
               strokeWidth={2}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted"
               aria-hidden="true"
             />
             {/* Explicit classes, not `bz-input`: its padding would run the
@@ -132,13 +132,13 @@ export function InboxToolbar({
               autoComplete="off"
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="h-11 w-full rounded-full border-0 bg-white pl-11 pr-4 text-[16px] text-pn-ink outline-none transition-shadow duration-200 placeholder:text-[#9A9A9A] focus:shadow-[0_0_0_2px_#111110] max-sm:bg-[#F6F6F6] sm:text-[14px] md:h-12"
+              className="h-11 w-full rounded-full border-0 bg-white pl-11 pr-4 text-[16px] text-pn-ink outline-none transition-shadow duration-200 placeholder:text-pn-muted focus:shadow-[0_0_0_2px_#111110] max-sm:bg-pn-canvas sm:text-[14px] md:h-12"
             />
           </div>
           <button
             type="button"
             onClick={onOpenAllFilters}
-            className="relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-3 text-[14px] font-medium text-pn-ink transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:w-11 max-sm:bg-[#F6F6F6] max-sm:px-0 md:h-12 md:px-4"
+            className="relative inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-3 text-[14px] font-medium text-pn-ink transition-colors duration-200 hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:w-11 max-sm:bg-pn-canvas max-sm:px-0 md:h-12 md:px-4"
             aria-label={allFiltersCount > 0 ? `${filtersLabel}, ${activeLabel}` : filtersLabel}
           >
             <SlidersHorizontal size={16} strokeWidth={2} aria-hidden="true" />
@@ -156,7 +156,7 @@ export function InboxToolbar({
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#525252] transition-colors duration-200 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:bg-[#F6F6F6] md:h-12 md:w-12"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-muted transition-colors duration-200 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink active:scale-[.97] max-sm:bg-pn-canvas md:h-12 md:w-12"
               aria-label={isTr ? 'Filtreleri temizle' : 'Clear filters'}
               title={isTr ? 'Filtreleri temizle' : 'Clear filters'}
             >

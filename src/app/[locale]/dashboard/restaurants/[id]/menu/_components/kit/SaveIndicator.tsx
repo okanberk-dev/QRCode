@@ -62,25 +62,25 @@ export function SaveIndicator({
 
   let icon: React.ReactNode;
   let text: string;
-  let tone = 'text-[#525252]';
+  let tone = 'text-pn-muted';
   if (!online) {
     icon = <span className="h-2 w-2 shrink-0 rounded-full bg-[#D97706]" aria-hidden="true" />;
     text = copy.save.offline;
-    tone = 'text-[#92400E]';
+    tone = 'text-pn-warn';
   } else if (error) {
-    icon = <AlertCircle size={14} strokeWidth={2} className="shrink-0 text-[#DC2626]" aria-hidden="true" />;
+    icon = <AlertCircle size={14} strokeWidth={2} className="shrink-0 text-pn-negative" aria-hidden="true" />;
     text = copy.save.error;
-    tone = 'text-[#991B1B]';
+    tone = 'text-pn-negative';
   } else if (pending > 0) {
     icon = <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />;
     text = copy.save.saving;
   } else if (justSaved) {
-    icon = <Check size={14} strokeWidth={2.5} className="shrink-0 text-[#16A34A]" aria-hidden="true" />;
+    icon = <Check size={14} strokeWidth={2.5} className="shrink-0 text-pn-positive" aria-hidden="true" />;
     text = published && !compact ? copy.save.savedLive : copy.save.saved;
   } else {
     icon = (
       <span
-        className={`h-2 w-2 shrink-0 rounded-full ${published ? 'bg-[#16A34A]' : 'bg-[#A3A3A3]'}`}
+        className={`h-2 w-2 shrink-0 rounded-full ${published ? 'bg-pn-positive' : 'bg-[#A3A3A3]'}`}
         aria-hidden="true"
       />
     );
@@ -103,7 +103,7 @@ export function SaveIndicator({
         <button
           type="button"
           onClick={onJumpToError}
-          className="min-h-11 text-[13px] font-medium text-[#991B1B] underline underline-offset-2 pointer-fine:min-h-8"
+          className="min-h-11 text-[13px] font-medium text-pn-negative underline underline-offset-2 pointer-fine:min-h-8"
         >
           {copy.save.showError}
         </button>

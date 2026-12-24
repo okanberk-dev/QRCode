@@ -46,7 +46,7 @@ function ItemEditor({
   const isTr = locale === 'tr';
   const risk = useReplyRisk(item.body);
   return (
-    <li className="space-y-2 rounded-[16px] bg-[#F6F6F6] p-3">
+    <li className="space-y-2 rounded-[16px] bg-pn-canvas p-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@ function ItemEditor({
               <Star size={11} aria-hidden="true" fill="currentColor" /> {item.rating ?? '–'}
             </span>
           </div>
-          <p className="mt-1 line-clamp-2 break-words text-[13px] leading-[1.5] text-[#737373]">
+          <p className="mt-1 line-clamp-2 break-words text-[13px] leading-[1.5] text-pn-muted">
             {item.originalText ?? (isTr ? 'Yalnız puan verdi.' : 'Rating only.')}
           </p>
         </div>
@@ -78,12 +78,12 @@ function ItemEditor({
       />
       <ReplyRiskNotice risk={risk} locale={locale} />
       {item.bannedFound.length > 0 && (
-        <p className="text-[12px] text-[#D92D20]">
+        <p className="text-[12px] text-pn-negative">
           {isTr ? 'Yasaklı ifade: ' : 'Banned phrase: '}
           {item.bannedFound.join(', ')}
         </p>
       )}
-      {item.problem && <p role="alert" className="text-[12px] text-[#D92D20]">{item.problem}</p>}
+      {item.problem && <p role="alert" className="text-[12px] text-pn-negative">{item.problem}</p>}
     </li>
   );
 }
@@ -271,7 +271,7 @@ export function BulkReplyDialog({
       footer={
         editable ? (
           <div className="space-y-3">
-            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-[#737373]">
+            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-pn-muted">
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -329,7 +329,7 @@ export function BulkReplyDialog({
 
         {(phase === 'drafting' || phase === 'sending' || phase === 'submitting' || phase === 'done') && (
           <div>
-            <div className="flex items-center justify-between text-[13px] text-[#525252]">
+            <div className="flex items-center justify-between text-[13px] text-pn-muted">
               <span>
                 {phase === 'drafting'
                   ? isTr ? `Taslaklar hazırlanıyor: ${drafted}/${reviewIds.length}` : `Preparing drafts: ${drafted}/${reviewIds.length}`
@@ -353,7 +353,7 @@ export function BulkReplyDialog({
               <div className="h-full rounded-full bg-pn-accent transition-[width] duration-300" style={{ width: `${percent}%` }} />
             </div>
             {phase === 'sending' && (
-              <p className="mt-2 text-[12px] text-[#737373]">
+              <p className="mt-2 text-[12px] text-pn-muted">
                 {isTr
                   ? "Yanıtlar Google'ın sınırlarına uygun şekilde sırayla gönderiliyor. Bu pencereyi kapatsanız da gönderim sürer."
                   : "Replies are sent one by one within Google's limits. Sending continues even if you close this window."}
@@ -368,13 +368,13 @@ export function BulkReplyDialog({
                       : 'Sending paused (Google connection or daily limit). The rest is sent automatically later; if the connection broke, reconnect and press "Retry".'}
                   </AlertBanner>
                 ) : (
-                  <p className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#23863A]">
+                  <p className="inline-flex items-center gap-1.5 text-[13px] font-medium text-pn-positive">
                     <CheckCircle2 size={14} aria-hidden="true" />
                     {isTr ? `${progress.sent} yanıt yayınlandı.` : `${progress.sent} replies published.`}
                   </p>
                 )}
                 {failedItems.length > 0 && (
-                  <ul className="space-y-1 text-[12px] text-[#D92D20]">
+                  <ul className="space-y-1 text-[12px] text-pn-negative">
                     {failedItems.slice(0, 10).map((f) => (
                       <li key={f.reviewId}>• {inboxErrorMessage(f.errorCode, locale)}</li>
                     ))}
@@ -387,7 +387,7 @@ export function BulkReplyDialog({
 
         {(phase === 'review' || phase === 'drafting') && items.length > 0 && (
           <>
-            <p className="text-[13px] text-[#525252]">
+            <p className="text-[13px] text-pn-muted">
               {isTr
                 ? 'Her taslağı okuyun, gerekirse düzenleyin ya da listeden çıkarın. 1-3 yıldızlı yorumlar burada yer almaz; onları tek tek yanıtlayın.'
                 : 'Read each draft, edit or remove it. 1–3 star reviews are not included; answer those one by one.'}
@@ -408,10 +408,10 @@ export function BulkReplyDialog({
           </>
         )}
         {phase === 'review' && items.length === 0 && (
-          <p className="text-[13px] text-[#737373]">{isTr ? 'Gönderilecek yanıt kalmadı.' : 'No replies left to send.'}</p>
+          <p className="text-[13px] text-pn-muted">{isTr ? 'Gönderilecek yanıt kalmadı.' : 'No replies left to send.'}</p>
         )}
         {phase === 'drafting' && items.length === 0 && (
-          <div className="flex items-center gap-2 text-[13px] text-[#737373]">
+          <div className="flex items-center gap-2 text-[13px] text-pn-muted">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
             {isTr ? 'İlk taslaklar yazılıyor' : 'Writing the first drafts'}
           </div>

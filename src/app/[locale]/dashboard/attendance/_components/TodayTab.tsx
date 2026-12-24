@@ -126,7 +126,7 @@ export default function TodayTab({ locale, restaurantId, view, staffCount, onOpe
             <h2 id="attendance-now" className="text-[26px] font-medium leading-[1.2] tracking-[-0.02em] text-pn-ink sm:text-[30px]">
               {view.holiday ? t.holidayToday : t.allOff}
             </h2>
-            <p className="mt-2 max-w-xl text-[14px] leading-[1.55] text-[#737373]">{t.allOffBody}</p>
+            <p className="mt-2 max-w-xl text-[14px] leading-[1.55] text-pn-muted">{t.allOffBody}</p>
           </div>
         ) : counts.inside === 0 ? (
           <h2 id="attendance-now" className="text-[30px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink sm:text-[36px]">
@@ -141,7 +141,7 @@ export default function TodayTab({ locale, restaurantId, view, staffCount, onOpe
         {figures.length > 0 && (
           <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] leading-[1.4] sm:pb-1.5">
             {figures.map((figure) => (
-              <li key={figure.key} className={figure.alert ? 'font-medium text-[#D92D20]' : 'text-[#525252]'}>
+              <li key={figure.key} className={figure.alert ? 'font-medium text-pn-negative' : 'text-pn-muted'}>
                 {figure.text}
               </li>
             ))}
@@ -169,7 +169,7 @@ export default function TodayTab({ locale, restaurantId, view, staffCount, onOpe
       )}
 
       {drawsLine && (
-        <div aria-hidden="true" className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-[#737373] max-sm:px-1 lg:ml-[210px]">
+        <div aria-hidden="true" className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-pn-muted max-sm:px-1 lg:ml-[210px]">
           {legend.map(({ text, mark, background }) => (
             <span key={text} className="inline-flex items-center gap-2">
               <span className={`w-7 rounded-full ${mark}`} style={{ background }} />
@@ -193,7 +193,7 @@ function Hours({ axis, now, label }: { axis: LineAxis; now: number; label: strin
           <span
             key={tick.minute}
             aria-hidden="true"
-            className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] tabular-nums text-[#737373] ${
+            className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] tabular-nums text-pn-muted ${
               tick.narrow && !tick.hiddenNarrow ? '' : '@max-[540px]/hours:hidden'
             } ${tick.hidden ? '@[540px]/hours:hidden' : ''} ${tick.at < 2 ? 'max-lg:translate-x-0' : tick.at > 98 ? 'max-lg:-translate-x-full' : ''}`}
             style={{ left: `${tick.at}%` }}
@@ -253,7 +253,7 @@ function PersonRow({
         >
           {person.name}
         </button>
-        {person.title && <p className="truncate text-[13px] leading-[1.35] text-[#737373]">{person.title}</p>}
+        {person.title && <p className="truncate text-[13px] leading-[1.35] text-pn-muted">{person.title}</p>}
       </div>
 
       <div
@@ -267,13 +267,13 @@ function PersonRow({
       <div className="min-w-0 max-w-[52vw] text-right max-lg:pt-3 lg:max-w-none lg:py-2.5 lg:text-left">
         <p
           className={`truncate text-[14px] leading-[1.35] tabular-nums ${
-            status.tone === 'alert' ? 'font-medium text-[#D92D20]' : status.tone === 'quiet' ? 'text-[#737373]' : 'text-pn-ink'
+            status.tone === 'alert' ? 'font-medium text-pn-negative' : status.tone === 'quiet' ? 'text-pn-muted' : 'text-pn-ink'
           }`}
         >
           {status.main}
         </p>
         {status.detail && (
-          <p className={`text-[13px] leading-[1.35] tabular-nums ${status.detailAlert ? 'text-[#D92D20]' : 'text-[#737373]'}`}>{status.detail}</p>
+          <p className={`text-[13px] leading-[1.35] tabular-nums ${status.detailAlert ? 'text-pn-negative' : 'text-pn-muted'}`}>{status.detail}</p>
         )}
       </div>
 
@@ -284,7 +284,7 @@ function PersonRow({
               type="button"
               aria-busy={busy || undefined}
               aria-label={t.more(person.name)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-[#EDEDED] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=open]:bg-[#EDEDED] data-[state=open]:text-pn-ink"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-[#EDEDED] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=open]:bg-[#EDEDED] data-[state=open]:text-pn-ink"
             >
               <MoreHorizontal size={18} aria-hidden="true" />
             </button>
@@ -349,7 +349,7 @@ function Lane({ person, axis, now, visible }: { person: TodayPerson; axis: LineA
           const inside = open && i === bars.length - 1 && group === 'inside';
           const end = inside ? now : bar.end;
           if (end === null) {
-            return <span key={i} className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-[#D92D20] bg-white" style={{ left: `${at(bar.start)}%` }} />;
+            return <span key={i} className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-pn-negative bg-white" style={{ left: `${at(bar.start)}%` }} />;
           }
           return (
             <span

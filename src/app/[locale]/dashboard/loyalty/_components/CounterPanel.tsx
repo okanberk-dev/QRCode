@@ -181,7 +181,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
         >
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">{tr ? 'Kart ara' : 'Find a card'}</span>
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3]" aria-hidden="true" />
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" aria-hidden="true" />
             <input
               ref={inputRef}
               value={query}
@@ -232,7 +232,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
 
         {results && results.length === 0 && (
           <div className="mt-4 rounded-[20px] border border-dashed border-pn-line-strong p-5 text-center">
-            <p className="text-[14px] text-[#262626]">{tr ? 'Kart bulunamadı.' : 'No card found.'}</p>
+            <p className="text-[14px] text-pn-ink">{tr ? 'Kart bulunamadı.' : 'No card found.'}</p>
             {access.operate && (
               <button type="button" className="bz-btn-lime mt-3 inline-flex items-center gap-1.5" onClick={openEnrol}>
                 <UserPlus size={15} /> {tr ? 'Bu müşteri için kart aç' : 'Open a card for this customer'}
@@ -248,7 +248,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
                 <button type="button" onClick={() => pick(m)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-pn-canvas">
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-medium text-pn-ink">{m.name || (tr ? 'İsimsiz üye' : 'Unnamed')}</span>
-                    <span className="text-[12px] text-[#737373]">
+                    <span className="text-[12px] text-pn-muted">
                       {formatMemberCode(m.code)}
                       {m.phoneMasked ? `, ${m.phoneMasked}` : ''}
                     </span>
@@ -274,7 +274,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
           </div>
         ) : (
           !results && (
-            <p className="mt-4 text-[13px] text-[#737373]">
+            <p className="mt-4 text-[13px] text-pn-muted">
               {tr
                 ? 'Müşterinin telefonundaki kart QR’ını okutun ya da kartın altındaki kodu yazın. Kartı yoksa adıyla ya da telefonuyla bulabilir, yeni kart açabilirsiniz.'
                 : 'Scan the QR on the customer’s card or type the code under it. No card? Find them by name or phone, or open a new card.'}
@@ -289,7 +289,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
           <SoundToggle locale={locale} variant="panel" />
         </div>
         {recent.length === 0 ? (
-          <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'İşlem yaptığınız kartlar burada görünür.' : 'Cards you serve show up here.'}</p>
+          <p className="mt-2 text-[13px] text-pn-muted">{tr ? 'İşlem yaptığınız kartlar burada görünür.' : 'Cards you serve show up here.'}</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {recent.map((m) => (
@@ -300,7 +300,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
                   className={`flex w-full items-center justify-between gap-2 rounded-[14px] px-2.5 py-2 text-left text-[13px] ${selected?.id === m.id ? 'bg-pn-canvas' : 'hover:bg-pn-canvas'}`}
                 >
                   <span className="min-w-0 truncate">{m.name || formatMemberCode(m.code)}</span>
-                  <span className="shrink-0 text-[12px] text-[#737373]">{relativeDay(m.lastVisitAt, locale)}</span>
+                  <span className="shrink-0 text-[12px] text-pn-muted">{relativeDay(m.lastVisitAt, locale)}</span>
                 </button>
               </li>
             ))}
@@ -352,7 +352,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
                 </div>
               </Field>
             )}
-            <label className="flex items-start gap-2 text-[13px] text-[#262626]">
+            <label className="flex items-start gap-2 text-[13px] text-pn-ink">
               <input type="checkbox" className="mt-0.5 h-4 w-4" checked={enrol.notice} onChange={(e) => setEnrol((s) => ({ ...s, notice: e.target.checked }))} />
               <span>
                 {tr
@@ -360,7 +360,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
                   : 'The customer was told their details are used for the loyalty card and agreed (notice on the join page).'}
               </span>
             </label>
-            <label className="flex items-start gap-2 text-[13px] text-[#262626]">
+            <label className="flex items-start gap-2 text-[13px] text-pn-ink">
               <input type="checkbox" className="mt-0.5 h-4 w-4" checked={enrol.marketing} onChange={(e) => setEnrol((s) => ({ ...s, marketing: e.target.checked }))} />
               <span>{tr ? 'Müşteri kampanya mesajı almayı da kabul etti (isteğe bağlı).' : 'The customer also agreed to marketing messages (optional).'}</span>
             </label>
@@ -379,7 +379,7 @@ export default function CounterPanel({ locale, restaurantId, restaurantName, pro
               height={240}
               className="mx-auto h-[240px] w-[240px]"
             />
-            <p className="mt-3 text-[13px] text-[#525252]">
+            <p className="mt-3 text-[13px] text-pn-muted">
               {tr
                 ? `Müşteri bu QR’ı telefonuyla okutup kartını kaydetsin. Kart kodu: ${formatMemberCode(newCard.code)}`
                 : `Ask the customer to scan this QR to save their card. Card code: ${formatMemberCode(newCard.code)}`}

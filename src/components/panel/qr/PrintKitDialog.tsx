@@ -222,7 +222,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
       size={940}
       footer={
         <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="hidden text-[12px] leading-[1.5] text-[#737373] sm:block">
+          <p className="hidden text-[12px] leading-[1.5] text-pn-muted sm:block">
             {tr
               ? 'Yazdırma penceresinde kâğıt A4, ölçek %100 olsun. “PDF olarak kaydet” ile dosya da alabilirsiniz.'
               : 'In the print dialog use A4 paper at 100 % scale. “Save as PDF” gives you a file.'}
@@ -253,7 +253,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                 <button
                   type="button"
                   onClick={() => setSkipped(skipped.size > 0 ? new Set() : new Set(targets.map((t) => t.id)))}
-                  className="rounded-full text-[13px] font-normal text-[#525252] underline underline-offset-2 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                  className="rounded-full text-[13px] font-normal text-pn-muted underline underline-offset-2 hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                 >
                   {skipped.size > 0 ? (tr ? 'Hepsini seç' : 'Select all') : tr ? 'Seçimi kaldır' : 'Clear selection'}
                 </button>
@@ -275,7 +275,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                         })
                       }
                       className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:min-h-[44px] ${
-                        on ? 'bg-pn-accent-soft font-medium text-pn-ink' : 'bg-[#F6F6F6] text-[#737373] hover:text-pn-ink'
+                        on ? 'bg-pn-accent-soft font-medium text-pn-ink' : 'bg-pn-canvas text-pn-muted hover:text-pn-ink'
                       }`}
                     >
                       {on ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
@@ -300,12 +300,12 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                     aria-pressed={selected}
                     onClick={() => update({ format: id })}
                     className={`flex flex-col justify-start rounded-[18px] p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                      selected ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-[#F6F6F6] hover:bg-[#EFEFEF]'
+                      selected ? 'bg-pn-accent-soft ring-2 ring-pn-accent' : 'bg-pn-canvas hover:bg-[#EFEFEF]'
                     }`}
                   >
                     <span className="block text-[14px] font-medium text-pn-ink">{f.label[locale]}</span>
-                    <span className="mt-0.5 block text-[13px] text-[#525252]">{f.size[locale]}</span>
-                    <span className="mt-1 block text-[13px] leading-[1.45] text-[#737373]">{f.use[locale]}</span>
+                    <span className="mt-0.5 block text-[13px] text-pn-muted">{f.size[locale]}</span>
+                    <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">{f.use[locale]}</span>
                   </button>
                 );
               })}
@@ -331,7 +331,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
             </Field>
           </div>
           {wordingText && (
-            <p className="-mt-2 text-[12.5px] text-[#D92D20]" role="alert">
+            <p className="-mt-2 text-[12.5px] text-pn-negative" role="alert">
               {wordingText}
             </p>
           )}
@@ -347,7 +347,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
           )}
 
           {spec.extras ? (
-            <div className="space-y-3 rounded-2xl bg-[#F6F6F6] p-4">
+            <div className="space-y-3 rounded-2xl bg-pn-canvas p-4">
               {restaurant.menuAvailable ? (
                 <APSwitch
                   size="sm"
@@ -357,7 +357,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                   sublabel={tr ? 'Yayındaki dijital menünüzü açar.' : 'Opens your published digital menu.'}
                 />
               ) : (
-                <p className="text-[12.5px] leading-[1.5] text-[#737373]">
+                <p className="text-[12.5px] leading-[1.5] text-pn-muted">
                   {tr
                     ? 'Menü QR’ı, dijital menünüz yayındayken eklenebilir.'
                     : 'The menu QR can be added once your digital menu is published.'}
@@ -419,11 +419,11 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                     </div>
                   )}
                   {wifiIssue && (
-                    <p className="text-[12.5px] text-[#D92D20] sm:col-span-2" role="alert">
+                    <p className="text-[12.5px] text-pn-negative sm:col-span-2" role="alert">
                       {wifiIssueText(wifiIssue, locale)}
                     </p>
                   )}
-                  <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-[#737373] sm:col-span-2">
+                  <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-pn-muted sm:col-span-2">
                     <Info size={13} className="mt-[2px] shrink-0" aria-hidden="true" />
                     {tr
                       ? 'Wi-Fi bilgisi yalnız bu tarayıcıda saklanır, Buaze’ye gönderilmez.'
@@ -433,7 +433,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
               )}
             </div>
           ) : (
-            <p className="rounded-2xl bg-[#F6F6F6] px-4 py-3 text-[12.5px] leading-[1.5] text-[#525252]">
+            <p className="rounded-2xl bg-pn-canvas px-4 py-3 text-[12.5px] leading-[1.5] text-pn-muted">
               {tr
                 ? 'Bu boyutta yalnız puan QR’ı basılır. Menü ve Wi-Fi için masa üçgeni ya da masa kartını seçin.'
                 : 'This size prints the rating QR only. Choose the table tent or the table card for menu and Wi-Fi.'}
@@ -443,7 +443,7 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
 
         <div className="min-w-0">
           <p className="mb-2 text-[14px] font-medium text-pn-ink">{tr ? 'Önizleme' : 'Preview'}</p>
-          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] bg-[#F6F6F6] p-4">
+          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] bg-pn-canvas p-4">
             {data ? (
               <div
                 style={{ width: previewW, height: previewH }}
@@ -454,14 +454,14 @@ export function PrintKitDialog({ targets, restaurant, locale, onClose, onPrinted
                 </div>
               </div>
             ) : libError ? (
-              <p className="text-[13px] text-[#D92D20]">{tr ? 'Önizleme hazırlanamadı.' : 'The preview could not be prepared.'}</p>
+              <p className="text-[13px] text-pn-negative">{tr ? 'Önizleme hazırlanamadı.' : 'The preview could not be prepared.'}</p>
             ) : codes ? (
-              <p className="text-[14px] text-[#737373]">{tr ? 'Basılacak kodları seçin.' : 'Choose the codes to print.'}</p>
+              <p className="text-[14px] text-pn-muted">{tr ? 'Basılacak kodları seçin.' : 'Choose the codes to print.'}</p>
             ) : (
-              <Loader2 size={20} className="animate-spin text-[#9A9A9A]" aria-label={tr ? 'Hazırlanıyor' : 'Preparing'} />
+              <Loader2 size={20} className="animate-spin text-pn-muted" aria-label={tr ? 'Hazırlanıyor' : 'Preparing'} />
             )}
           </div>
-          <p className="mt-2 text-[13px] leading-[1.5] text-[#737373]">
+          <p className="mt-2 text-[13px] leading-[1.5] text-pn-muted">
             {sheetLine(kit.format, picked.length, sheetCount, tr)}
             <span className="sm:hidden">
               {tr

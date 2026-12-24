@@ -25,13 +25,13 @@ export default function Disclosure({
       onClick={onToggle}
       aria-expanded={open}
       aria-controls={controls}
-      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[20px] px-1 text-left text-[13px] font-medium text-pn-ink hover:text-[#525252] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pn-accent sm:min-h-9"
+      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[20px] px-1 text-left text-[13px] font-medium text-pn-ink hover:text-pn-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pn-accent sm:min-h-9"
     >
       <span className="flex items-center gap-2">{children}</span>
       <ChevronDown
         size={16}
         aria-hidden="true"
-        className={`shrink-0 text-[#737373] transition-transform ${open ? 'rotate-180' : ''}`}
+        className={`shrink-0 text-pn-muted transition-transform ${open ? 'rotate-180' : ''}`}
       />
     </button>
   );

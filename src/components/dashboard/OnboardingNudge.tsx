@@ -55,12 +55,12 @@ export default function OnboardingNudge({
               {isTr ? "Buaze'ye hoş geldiniz" : "Welcome to Buaze"}
             </h2>
             {description && (
-              <p className="mt-1 max-w-[560px] text-[14px] leading-[1.55] text-[#737373]">
+              <p className="mt-1 max-w-[560px] text-[14px] leading-[1.55] text-pn-muted">
                 {description}
               </p>
             )}
             {steps.length > 1 && (
-              <p className="mt-1 text-[13px] text-[#9A9A9A]">
+              <p className="mt-1 text-[13px] text-pn-muted">
                 {completed} / {steps.length} {isTr ? "tamamlandı" : "completed"}
               </p>
             )}
@@ -90,11 +90,11 @@ export default function OnboardingNudge({
                   >
                     {s.done ? <Check size={15} strokeWidth={2.4} /> : s.id}
                   </span>
-                  <span className={`min-w-0 flex-1 text-[14px] ${s.done ? "text-[#9A9A9A]" : "font-medium text-pn-ink"}`}>
+                  <span className={`min-w-0 flex-1 text-[14px] ${s.done ? "text-pn-muted" : "font-medium text-pn-ink"}`}>
                     {s.done && <span className="sr-only">{isTr ? "Tamamlandı: " : "Done: "}</span>}
                     {s.label}
                   </span>
-                  {!s.done && <ArrowRight size={14} className="shrink-0 text-[#9A9A9A]" aria-hidden="true" />}
+                  {!s.done && <ArrowRight size={14} className="shrink-0 text-pn-muted" aria-hidden="true" />}
                 </Link>
               </li>
             ))}

@@ -87,7 +87,7 @@ export function PasteSheet({
           <div className="absolute inset-0 z-10 flex items-end justify-center bg-pn-ink/30 p-4 sm:items-center">
             <div role="alertdialog" aria-label={copy.paste.discardTitle} className="w-full max-w-[400px] space-y-2 rounded-[24px] bg-white p-4 bz-elev-3">
               <p className="text-[15px] font-medium text-pn-ink">{copy.paste.discardTitle}</p>
-              <p className="text-[13px] text-[#525252]">{copy.paste.discardBody}</p>
+              <p className="text-[13px] text-pn-muted">{copy.paste.discardBody}</p>
               <div className="flex flex-wrap justify-end gap-2 pt-1">
                 <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
                   {copy.paste.keep}
@@ -98,7 +98,7 @@ export function PasteSheet({
                     onDirtyChange(false);
                     onClose();
                   }}
-                  className="bz-btn min-h-[44px] border-[#FCA5A5] text-[#991B1B] sm:min-h-[36px]"
+                  className="bz-btn min-h-[44px] border-[#FCA5A5] text-pn-negative sm:min-h-[36px]"
                 >
                   {copy.paste.discard}
                 </button>
@@ -109,7 +109,7 @@ export function PasteSheet({
       }
     >
       <div className="space-y-4">
-        <p className="text-[13px] text-[#525252]">
+        <p className="text-[13px] text-pn-muted">
           {copy.paste.help} {copy.paste.headerHelp}
         </p>
         <Field label={copy.paste.whichCategory} htmlFor={categorySelectId}>
@@ -136,7 +136,7 @@ export function PasteSheet({
             }}
             disabled={photo.state.phase === 'reading'}
           />
-          <span className="text-[12px] leading-snug text-[#9A9A9A]">{copy.photoImport.privacy}</span>
+          <span className="text-[12px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
         </div>
         <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
         {photoNote && photo.state.phase !== 'reading' && (

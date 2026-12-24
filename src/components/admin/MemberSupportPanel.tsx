@@ -30,7 +30,7 @@ function Block({ title, empty, children, count }: { title: string; empty: string
   return (
     <div>
       <p className="mb-1.5 text-[12px] font-medium text-pn-ink">{title}</p>
-      {count === 0 ? <p className="text-[12px] text-[#737373]">{empty}</p> : <ul className="space-y-1">{children}</ul>}
+      {count === 0 ? <p className="text-[12px] text-pn-muted">{empty}</p> : <ul className="space-y-1">{children}</ul>}
     </div>
   );
 }
@@ -51,7 +51,7 @@ export default function MemberSupportPanel({ userId }: { userId: string }) {
     };
   }, [userId]);
 
-  if (failed) return <p className="text-[12px] text-[#B91C1C]">Destek özeti yüklenemedi.</p>;
+  if (failed) return <p className="text-[12px] text-pn-negative">Destek özeti yüklenemedi.</p>;
   if (!data) return <div className="bz-skeleton h-32 rounded-[20px]" aria-hidden="true" />;
 
   const lastSeen = data.sessions[0]?.lastSeenAt;
@@ -59,7 +59,7 @@ export default function MemberSupportPanel({ userId }: { userId: string }) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Block title="Son girişler" empty="Kayıtlı oturum yok." count={data.sessions.length}>
         {data.sessions.map((s, i) => (
-          <li key={i} className="text-[12px] text-[#525252]">
+          <li key={i} className="text-[12px] text-pn-muted">
             {fmt.format(new Date(s.lastSeenAt))} · {shortDevice(s.device)}
             {s.ip ? ` · ${s.ip}` : ''}
             {s.revoked ? ' · kapatıldı' : ''}
@@ -68,29 +68,29 @@ export default function MemberSupportPanel({ userId }: { userId: string }) {
       </Block>
       <Block title="İletilemeyen e-postalar (30 gün)" empty="Sorun yok." count={data.failedMails.length}>
         {data.failedMails.map((m, i) => (
-          <li key={i} className="text-[12px] text-[#B91C1C]">
+          <li key={i} className="text-[12px] text-pn-negative">
             {fmt.format(new Date(m.createdAt))} · {m.template} · {m.status}
           </li>
         ))}
       </Block>
       <Block title="Sorunlu platform linkleri" empty="Tüm kontroller başarılı." count={data.brokenLinks.length}>
         {data.brokenLinks.map((l, i) => (
-          <li key={i} className="text-[12px] text-[#B91C1C]">
+          <li key={i} className="text-[12px] text-pn-negative">
             {l.restaurant} · {l.provider} · {fmt.format(new Date(l.checkedAt))}
           </li>
         ))}
       </Block>
       <div>
         <p className="mb-1.5 text-[12px] font-medium text-pn-ink">Google ve ödeme</p>
-        <p className="text-[12px] text-[#525252]">
+        <p className="text-[12px] text-pn-muted">
           Google Business: {data.google.connected ? `bağlı (son güncelleme ${fmt.format(new Date(data.google.updatedAt!))})` : 'bağlı değil'}
         </p>
         {data.payments.length === 0 ? (
-          <p className="text-[12px] text-[#737373]">Kartla ödeme yok.</p>
+          <p className="text-[12px] text-pn-muted">Kartla ödeme yok.</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {data.payments.map((p, i) => (
-              <li key={i} className={`text-[12px] ${p.status === 'succeeded' ? 'text-[#15803D]' : p.status === 'failed' ? 'text-[#B91C1C]' : 'text-[#525252]'}`}>
+              <li key={i} className={`text-[12px] ${p.status === 'succeeded' ? 'text-pn-positive' : p.status === 'failed' ? 'text-pn-negative' : 'text-pn-muted'}`}>
                 {fmt.format(new Date(p.createdAt))} · ₺{(p.amountMinor / 100).toLocaleString('tr-TR')} ·{' '}
                 {p.billingCycle === 'yearly' ? 'yıllık' : 'aylık'} · {p.status}
                 {p.failureReason ? ` (${p.failureReason})` : ''}
@@ -98,7 +98,7 @@ export default function MemberSupportPanel({ userId }: { userId: string }) {
             ))}
           </ul>
         )}
-        {lastSeen && <p className="mt-2 text-[12px] text-[#737373]">Son görülme: {fmt.format(new Date(lastSeen))}</p>}
+        {lastSeen && <p className="mt-2 text-[12px] text-pn-muted">Son görülme: {fmt.format(new Date(lastSeen))}</p>}
       </div>
     </div>
   );

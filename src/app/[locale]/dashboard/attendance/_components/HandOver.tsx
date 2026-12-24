@@ -140,7 +140,7 @@ export function WayChoice({ locale, value, onChange, ways = ['invite', 'password
     <div>
       <p className="mb-2.5 text-[14px] font-medium text-pn-ink">{t.label}</p>
       <Choices label={t.label} value={value} onChange={onChange} options={ways.map((way) => ({ value: way, label: t.options[way] }))} />
-      <p className="mt-2.5 max-w-[62ch] text-[13px] leading-[1.5] text-[#666666]" role="status">
+      <p className="mt-2.5 max-w-[62ch] text-[13px] leading-[1.5] text-pn-muted" role="status">
         {t.hint[value]}
       </p>
     </div>
@@ -181,7 +181,7 @@ function Row({ locale, businessName, slug, item, onSent, onRetry }: { locale: Pa
         <span className="line-clamp-2 break-words text-[15px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
         <span
           role="status"
-          className={`flex items-center gap-1.5 text-[13px] leading-[1.45] ${state.kind === 'failed' ? 'text-[#C9271B]' : done ? 'text-[#1E7A33]' : 'text-[#666666]'}`}
+          className={`flex items-center gap-1.5 text-[13px] leading-[1.45] ${state.kind === 'failed' ? 'text-pn-negative' : done ? 'text-pn-positive' : 'text-pn-muted'}`}
         >
           {busy && <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />}
           {done && <Check size={15} className="shrink-0" aria-hidden="true" />}

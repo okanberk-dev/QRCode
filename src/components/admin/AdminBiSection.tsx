@@ -195,7 +195,7 @@ export function AdminBiSection() {
       <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
         <div className="min-w-0">
           <h2 className="text-[24px] font-medium leading-tight tracking-[-0.02em] text-pn-ink">İş zekası göstergeleri</h2>
-          <p className="mt-1.5 max-w-[640px] text-[13px] text-[#9A9A9A]">
+          <p className="mt-1.5 max-w-[640px] text-[13px] text-pn-muted">
             Tüm işletmeler · aylık gelir, kayıp oranı, müşteri memnuniyeti, kayıt ayına göre devam eden işletmeler ve kurulum adımları.
             Bu bölüm kendi tarih aralığını kullanır.
           </p>
@@ -208,7 +208,7 @@ export function AdminBiSection() {
                 type="button"
                 onClick={() => setRange(r)}
                 className={`min-h-[36px] rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                  range === r ? 'bg-pn-accent text-white' : 'text-[#737373] hover:text-pn-ink'
+                  range === r ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink'
                 }`}
                 aria-pressed={range === r}
               >
@@ -230,13 +230,13 @@ export function AdminBiSection() {
       </div>
 
       {loading && (
-        <div className="bz-card flex items-center justify-center p-12 text-[#9A9A9A]">
+        <div className="bz-card flex items-center justify-center p-12 text-pn-muted">
           <Loader2 size={20} className="animate-spin" />
         </div>
       )}
 
       {error && !loading && (
-        <div className="rounded-[20px] bg-[#FDECEC] px-[18px] py-[14px] text-[14px] text-[#B42318]">
+        <div className="rounded-[20px] bg-pn-negative-soft px-[18px] py-[14px] text-[14px] text-pn-negative">
           {error}
         </div>
       )}
@@ -251,11 +251,11 @@ export function AdminBiSection() {
                 {formatUsd(snapshot.mrr[snapshot.mrr.length - 1]?.total ?? 0)}
               </span>
             </div>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">
+            <p className="mt-1 text-[13px] text-pn-muted">
               Son {snapshot.months} ay · tahmini, aktif aboneliklerin paket fiyatlarından (USD)
             </p>
             {mrrKeys.length === 0 ? (
-              <div className="mt-4 flex h-[200px] w-full items-center justify-center rounded-[16px] bg-pn-canvas text-[14px] text-[#737373]">
+              <div className="mt-4 flex h-[200px] w-full items-center justify-center rounded-[16px] bg-pn-canvas text-[14px] text-pn-muted">
                 Henüz gelir yok
               </div>
             ) : (
@@ -315,7 +315,7 @@ export function AdminBiSection() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">Aylık pasifleşen / aktif</p>
+            <p className="mt-1 text-[13px] text-pn-muted">Aylık pasifleşen / aktif</p>
             <div className="mt-4 h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={snapshot.churn} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
@@ -357,12 +357,12 @@ export function AdminBiSection() {
                 {snapshot.nps.score}
               </span>
             </div>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">
+            <p className="mt-1 text-[13px] text-pn-muted">
               {snapshot.nps.windowDays ? `Son ${snapshot.nps.windowDays} gün · ` : ''}
               {snapshot.nps.total} yorum · tüm işletmeler
             </p>
             {snapshot.nps.total === 0 ? (
-              <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-10 text-center text-[14px] text-[#737373]">Veri yok</p>
+              <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-10 text-center text-[14px] text-pn-muted">Veri yok</p>
             ) : (
               <div className="mt-4 h-[200px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -406,7 +406,7 @@ export function AdminBiSection() {
                 {snapshot.cohort.reduce((acc, p) => acc + p.signups, 0)}
               </span>
             </div>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">Her ay kaydolan işletmelerden bugün hâlâ ücretli ya da denemede olanlar</p>
+            <p className="mt-1 text-[13px] text-pn-muted">Her ay kaydolan işletmelerden bugün hâlâ ücretli ya da denemede olanlar</p>
             <div className="mt-4 h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={snapshot.cohort} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
@@ -444,12 +444,12 @@ export function AdminBiSection() {
                 {snapshot.funnel.steps[0]?.count ?? 0}
               </span>
             </div>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">
+            <p className="mt-1 text-[13px] text-pn-muted">
               Son {snapshot.funnel.windowDays} günde kaydolan işletme sahipleri, bugüne kadar
               hangi adıma ulaştı. Yeni kaydolanların bir kısmı henüz başındadır.
             </p>
             {(snapshot.funnel.steps[0]?.count ?? 0) === 0 ? (
-              <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-[#737373]">
+              <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-pn-muted">
                 Bu dönemde yeni kayıt yok
               </p>
             ) : (
@@ -463,7 +463,7 @@ export function AdminBiSection() {
                       <span className="text-[14px] font-medium text-pn-ink">
                         {step.label}
                         {stepRate !== null && (
-                          <span className="block text-[12px] font-normal text-[#9A9A9A]">
+                          <span className="block text-[12px] font-normal text-pn-muted">
                             önceki adımdan geçiş: %{stepRate}
                           </span>
                         )}
@@ -478,7 +478,7 @@ export function AdminBiSection() {
                           style={{ width: `${Math.min(100, step.pctOfSignups)}%` }}
                         />
                       </div>
-                      <span className="w-[88px] text-right text-[13px] tabular-nums text-[#737373]">
+                      <span className="w-[88px] text-right text-[13px] tabular-nums text-pn-muted">
                         {step.count} · %{step.pctOfSignups}
                       </span>
                     </li>
@@ -522,20 +522,20 @@ function SignupSourcesCard({
           {total}
         </span>
       </div>
-      <p className="mt-1 text-[13px] text-[#9A9A9A]">
+      <p className="mt-1 text-[13px] text-pn-muted">
         {isTr
           ? `Son ${windowDays} günde kaydolan işletme sahiplerinin ilk geldiği yer. Kaynak yalnız çerez izni verenlerde saklanır; izin yoksa kayıt sayfasının kendi bağlantısı kullanılır.`
           : `Where owners who signed up in the last ${windowDays} days first came from. The source is kept only with cookie consent; without it, the sign-up page's own link is used.`}
       </p>
       {rows.length === 0 ? (
-        <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-[#737373]">
+        <p className="mt-4 rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-pn-muted">
           {isTr ? 'Bu dönemde yeni kayıt yok' : 'No sign-ups in this period'}
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[520px] text-[13px]">
             <thead>
-              <tr className="text-left text-[12px] text-[#9A9A9A]">
+              <tr className="text-left text-[12px] text-pn-muted">
                 <th className="px-4 py-2 font-medium">{cols.source}</th>
                 <th className="px-4 py-2 text-right font-medium">{cols.signups}</th>
                 <th className="px-4 py-2 text-right font-medium">{cols.withQr}</th>
@@ -548,9 +548,9 @@ function SignupSourcesCard({
                 <tr key={row.source} className="border-t border-[#EBEBEB]">
                   <td className="px-4 py-2.5 font-medium text-pn-ink">{signupSourceLabel(row.source, lang)}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-pn-ink">{row.signups}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.withQr}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.withRating}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-[#737373]">{row.paid}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-pn-muted">{row.withQr}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-pn-muted">{row.withRating}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-pn-muted">{row.paid}</td>
                 </tr>
               ))}
             </tbody>

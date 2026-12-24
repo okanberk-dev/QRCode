@@ -24,7 +24,7 @@ export function AnalyticsSkeleton() {
       <div className="bz-card overflow-hidden p-0">
         <div className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-6">
+            <div key={i} className="bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
               <SkBox className="h-4 w-24" />
               <SkBox className="mt-3 h-9 w-20" />
               <SkBox className="mt-4 h-5 w-32 max-w-full" />

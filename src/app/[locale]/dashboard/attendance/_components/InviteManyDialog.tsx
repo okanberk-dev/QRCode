@@ -65,14 +65,14 @@ export default function InviteManyDialog({ locale, data, people: chosen, onClose
     >
       {started ? (
         <>
-          <p className="mb-2 max-w-[62ch] text-[14px] leading-[1.5] text-[#525252]">{a.handOver.lead[way]}</p>
+          <p className="mb-2 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{a.handOver.lead[way]}</p>
           <HandOverList locale={locale} businessName={data.restaurantName} slug={data.slug} handOver={handOver} />
         </>
       ) : (
         <>
           <WayChoice locale={locale} value={way} onChange={(next) => next !== 'number' && setWay(next)} ways={['invite', 'password']} />
           <p className="mt-5 border-t border-pn-line pt-5 text-[14px] leading-[1.6] text-pn-ink">
-            <span className="text-[#666666]">{a.many.who(people.length)}</span> {people.map((person) => person.name).join(', ')}
+            <span className="text-pn-muted">{a.many.who(people.length)}</span> {people.map((person) => person.name).join(', ')}
           </p>
         </>
       )}

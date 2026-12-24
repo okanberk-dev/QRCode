@@ -246,7 +246,7 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
             >
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-pn-ink">{label}</p>
-                <p className="mt-1 text-[13px] leading-[1.55] text-[#525252]">
+                <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted">
                   {row.desc[isTr ? 'tr' : 'en']}
                 </p>
               </div>
@@ -263,7 +263,7 @@ export default function OwnerNotificationsForm({ locale }: { locale: Locale }) {
         })}
       </div>
 
-      <p className="text-[12px] leading-[1.55] text-[#737373]">
+      <p className="text-[12px] leading-[1.55] text-pn-muted">
         {isTr
           ? 'Bildirim e-posta adresini değiştirmek için '
           : 'To change the recipient email, open '}

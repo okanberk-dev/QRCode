@@ -74,9 +74,9 @@ export function WizardSteps({
       : locale === 'tr'
         ? `Adım ${current + 1} / ${total}`
         : `${current + 1} / ${total}`;
-  const idle = surface === 'card' ? 'bg-[#F6F6F6]' : 'bg-white';
+  const idle = surface === 'card' ? 'bg-pn-canvas' : 'bg-white';
   const idleHover = surface === 'card' ? 'hover:bg-[#EBEBEB]' : 'hover:bg-[#EDEDED]';
-  const idleCircle = surface === 'card' ? 'bg-white' : 'bg-[#F6F6F6]';
+  const idleCircle = surface === 'card' ? 'bg-white' : 'bg-pn-canvas';
   const focus =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2';
 
@@ -86,7 +86,7 @@ export function WizardSteps({
       <div className="sm:hidden">
         <p className="flex min-w-0 items-baseline justify-between gap-3 text-[14px] leading-5">
           <span className="min-w-0 truncate font-medium text-pn-ink">{steps[current]?.label}</span>
-          <span className="shrink-0 tabular-nums text-[13px] text-[#737373]">{counter}</span>
+          <span className="shrink-0 tabular-nums text-[13px] text-pn-muted">{counter}</span>
         </p>
         <ol className="mt-2.5 flex gap-1.5">
           {steps.map((step, i) => {
@@ -136,12 +136,12 @@ export function WizardSteps({
             ? 'bg-pn-accent text-white'
             : complete
               ? `${idle} text-pn-ink`
-              : `${idle} text-[#737373]`;
+              : `${idle} text-pn-muted`;
           const circle = active
             ? 'bg-white text-pn-accent'
             : complete
               ? 'bg-pn-accent text-white'
-              : `${idleCircle} text-[#737373]`;
+              : `${idleCircle} text-pn-muted`;
           const body = (
             <>
               <span
@@ -237,7 +237,7 @@ export function WizardPanel({
                   {title}
                 </Heading>
               )}
-              {description && <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">{description}</p>}
+              {description && <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">{description}</p>}
             </div>
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -269,7 +269,7 @@ export function wizardChoiceClass(
         : 'items-center gap-3 p-3 pr-4';
   const base = `group flex w-full min-h-[64px] ${shape} rounded-[16px] text-left transition-[background-color,box-shadow,transform] duration-200`;
   if (selected) return `${base} bg-pn-accent-soft shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]`;
-  return `${base} ${tone === 'plain' ? 'bg-[#F6F6F6]' : 'bg-pn-canvas'} hover:bg-[#EDEDED]`;
+  return `${base} ${tone === 'plain' ? 'bg-pn-canvas' : 'bg-pn-canvas'} hover:bg-[#EDEDED]`;
 }
 
 /** Icon circle classes inside a choice row. */
@@ -277,7 +277,7 @@ export function wizardChoiceIconClass(selected: boolean, tone: ChoiceTone = 'car
   const base =
     'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-200';
   if (selected) return `${base} bg-pn-accent text-white`;
-  return `${base} ${tone === 'plain' ? 'bg-white' : 'bg-white max-sm:bg-[#F6F6F6]'} text-pn-ink`;
+  return `${base} ${tone === 'plain' ? 'bg-white' : 'bg-white max-sm:bg-pn-canvas'} text-pn-ink`;
 }
 
 /** Right-hand state mark: black check when chosen, empty ring otherwise. */
@@ -336,7 +336,7 @@ export function WizardChoice({
       )}
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-medium leading-5 text-pn-ink">{title}</span>
-        {description && <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#737373]">{description}</span>}
+        {description && <span className="mt-0.5 block text-[13px] leading-[1.45] text-pn-muted">{description}</span>}
         {children}
       </span>
       {trailing ?? (indicator === 'none' ? null : <WizardCheck selected={selected} kind={indicator} />)}
@@ -366,7 +366,7 @@ export function WizardSummaryRow({
   return (
     <div
       className={`flex min-h-[64px] min-w-0 items-center gap-3 rounded-[16px] p-3 pr-4 ${
-        tone === 'plain' ? 'bg-[#F6F6F6]' : 'bg-pn-canvas'
+        tone === 'plain' ? 'bg-pn-canvas' : 'bg-pn-canvas'
       }`}
     >
       {icon && (
@@ -381,7 +381,7 @@ export function WizardSummaryRow({
       <div
         className={`flex min-w-0 flex-1 flex-col gap-0.5 ${stack ? '' : 'sm:flex-row sm:items-center sm:justify-between sm:gap-3'}`}
       >
-        <span className={`min-w-0 text-[13px] leading-5 text-[#737373] ${stack ? '' : 'sm:text-[14px]'}`}>{label}</span>
+        <span className={`min-w-0 text-[13px] leading-5 text-pn-muted ${stack ? '' : 'sm:text-[14px]'}`}>{label}</span>
         <span
           className={`min-w-0 break-words text-[14px] font-medium leading-5 text-pn-ink ${stack ? '' : 'sm:max-w-[60%] sm:text-right'}`}
         >
@@ -396,7 +396,7 @@ export function WizardSummaryRow({
 // ─── Action bar ─────────────────────────────────────────────────────────
 
 const WIZARD_BACK_BASE =
-  'min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#F6F6F6] px-5 text-[14px] font-medium text-pn-ink transition-[background-color,transform] duration-200 hover:bg-[#EBEBEB] active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2';
+  'min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-pn-canvas px-5 text-[14px] font-medium text-pn-ink transition-[background-color,transform] duration-200 hover:bg-[#EBEBEB] active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2';
 
 /** Grey "Geri / İptal" pill (full width share on phones). */
 export const WIZARD_BACK_CLASS = `inline-flex ${WIZARD_BACK_BASE} max-sm:flex-1`;
@@ -452,7 +452,7 @@ export function WizardFooter({
 /** Over the steps, when `useWizardDraft` brought something back. */
 export function WizardDraftNote({ locale, onRestart }: { locale: WizardLocale; onRestart: () => void }) {
   return (
-    <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-5 text-[#666666]">
+    <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-5 text-pn-muted">
       <span>{locale === 'tr' ? 'Kaldığınız yerden devam ediyorsunuz.' : 'You are continuing where you left off.'}</span>
       <button
         type="button"
@@ -497,7 +497,7 @@ export function WizardDone({
         >
           {title}
         </h2>
-        {description && <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.55] text-[#666666]">{description}</p>}
+        {description && <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.55] text-pn-muted">{description}</p>}
         {children && <div className="mt-7 w-full">{children}</div>}
         {actions && <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-2 max-sm:flex-col max-sm:items-stretch">{actions}</div>}
       </div>
@@ -517,7 +517,7 @@ export function WizardStepsSkeleton({
   surface?: WizardSurface;
   className?: string;
 }) {
-  const pill = surface === 'card' ? 'bg-[#F6F6F6]' : 'bg-white';
+  const pill = surface === 'card' ? 'bg-pn-canvas' : 'bg-white';
   return (
     <div aria-hidden="true" className={className}>
       <div className="sm:hidden">

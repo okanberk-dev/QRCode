@@ -329,7 +329,7 @@ export function GoogleReviewsClient({
               several businesses one line says which business is on screen,
               its Google state and how many are matched overall. */}
           {restaurants.length > 1 && activeRestaurant && activeState && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-[1.5] text-[#525252]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-[1.5] text-pn-muted">
               <span className="min-w-0 break-words font-medium text-pn-ink">{activeRestaurant.name}</span>
               <Badge kind={STATE_BADGE[activeState]}>{placesOptionStateLabel(activeState, locale)}</Badge>
               {showMatchSummary && (

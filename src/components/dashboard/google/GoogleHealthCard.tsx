@@ -146,22 +146,22 @@ const COPY = {
 
 /** Soft band pill of the score label (the number itself stays ink). */
 function bandClass(score: number): string {
-  if (score >= 85) return 'bg-[#E6F7EA] text-[#1F7A35]';
+  if (score >= 85) return 'bg-pn-positive-soft text-pn-positive';
   if (score >= 70) return 'bg-pn-accent-soft text-pn-ink';
-  if (score >= 50) return 'bg-[#FFF6DB] text-[#7A4F00]';
-  return 'bg-[#FDECEC] text-[#C4271B]';
+  if (score >= 50) return 'bg-pn-warn-soft text-pn-warn';
+  return 'bg-pn-negative-soft text-pn-negative';
 }
 
 const SEVERITY_CLASS: Record<RecommendationSeverity, string> = {
-  critical: 'bg-[#FDECEC] text-[#C4271B]',
-  warn: 'bg-[#FFF6DB] text-[#7A4F00]',
-  tip: 'bg-white text-[#525252]',
+  critical: 'bg-pn-negative-soft text-pn-negative',
+  warn: 'bg-pn-warn-soft text-pn-warn',
+  tip: 'bg-white text-pn-muted',
 };
 
 const PRIORITY_CLASS: Record<HealthActionPriority, string> = {
-  high: 'bg-[#FDECEC] text-[#C4271B]',
-  medium: 'bg-[#FFF6DB] text-[#7A4F00]',
-  low: 'bg-pn-canvas text-[#525252]',
+  high: 'bg-pn-negative-soft text-pn-negative',
+  medium: 'bg-pn-warn-soft text-pn-warn',
+  low: 'bg-pn-canvas text-pn-muted',
 };
 
 async function postHealth(
@@ -201,7 +201,7 @@ function CardHeader({ titleId, copy }: { titleId: string; copy: (typeof COPY)['t
         <h2 id={titleId} className="pn-card-title text-pn-ink">
           {copy.title}
         </h2>
-        <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">{copy.sub}</p>
+        <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{copy.sub}</p>
       </div>
     </div>
   );
@@ -242,7 +242,7 @@ function AnalysisBlock({
   return (
     <div className="space-y-4" aria-live="polite">
       {noteText && (
-        <p className="rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-[#525252]">{noteText}</p>
+        <p className="rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">{noteText}</p>
       )}
       <p className="text-[14px] leading-[1.6] text-pn-ink">{analysis.summary}</p>
 
@@ -253,8 +253,8 @@ function AnalysisBlock({
               <h4 className="text-[13px] font-medium text-pn-ink">{copy.strengths}</h4>
               <ul className="mt-2 space-y-2">
                 {analysis.strengths.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-[#404040]">
-                    <Check size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-[#23863A]" />
+                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-ink">
+                    <Check size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-pn-positive" />
                     <span className="min-w-0 break-words">{item}</span>
                   </li>
                 ))}
@@ -266,8 +266,8 @@ function AnalysisBlock({
               <h4 className="text-[13px] font-medium text-pn-ink">{copy.risks}</h4>
               <ul className="mt-2 space-y-2">
                 {analysis.risks.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-[#404040]">
-                    <AlertTriangle size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-[#D92D20]" />
+                  <li key={item} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-ink">
+                    <AlertTriangle size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-pn-negative" />
                     <span className="min-w-0 break-words">{item}</span>
                   </li>
                 ))}
@@ -294,13 +294,13 @@ function AnalysisBlock({
                     {copy.priority[action.priority]}
                   </span>
                 </div>
-                <p className="mt-1 break-words text-[13px] leading-[1.5] text-[#525252]">{action.body}</p>
+                <p className="mt-1 break-words text-[13px] leading-[1.5] text-pn-muted">{action.body}</p>
               </div>
             </li>
           ))}
         </ol>
       </div>
-      <p className="text-[12px] leading-[1.5] text-[#737373]">{copy.notSaved}</p>
+      <p className="text-[12px] leading-[1.5] text-pn-muted">{copy.notSaved}</p>
     </div>
   );
 }
@@ -400,7 +400,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
         <div className="flex flex-col gap-3 rounded-[16px] bg-pn-canvas p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-[14px] font-medium text-pn-ink">{copy.unlinkedTitle}</p>
-            <p className="mt-1 text-[13px] leading-[1.5] text-[#525252]">
+            <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">
               {phase.notFound ? copy.notFoundBody : copy.unlinkedBody}
             </p>
           </div>
@@ -448,7 +448,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
           <p className="flex items-baseline gap-1 text-pn-ink">
             <PanoNumber value={scoreText} locale={locale} className="text-[44px] leading-none sm:text-[52px]" />
-            <span className="text-[16px] font-medium text-[#9A9A9A]">
+            <span className="text-[16px] font-medium text-pn-muted">
               {copy.outOf}
             </span>
           </p>
@@ -469,32 +469,32 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
             const meta = copy.pillars[key];
             return (
               <li key={key} className="rounded-[16px] bg-pn-canvas p-4">
-                <p className="text-[13px] text-[#525252]">{meta.label}</p>
+                <p className="text-[13px] text-pn-muted">{meta.label}</p>
                 <p className="mt-1 flex items-baseline gap-1 text-pn-ink">
                   {value === null ? (
-                    <span className="text-[24px] font-medium leading-none text-[#9A9A9A]">—</span>
+                    <span className="text-[24px] font-medium leading-none text-pn-muted">—</span>
                   ) : (
                     <>
                       <PanoNumber value={String(value)} locale={locale} className="text-[24px] leading-none" />
-                      <span className="text-[13px] text-[#9A9A9A]">{copy.outOf}</span>
+                      <span className="text-[13px] text-pn-muted">{copy.outOf}</span>
                     </>
                   )}
                 </p>
-                <p className="mt-1.5 text-[12px] leading-[1.45] text-[#737373]">
+                <p className="mt-1.5 text-[12px] leading-[1.45] text-pn-muted">
                   {value === null ? copy.profileUnknown : meta.hint}
                 </p>
               </li>
             );
           })}
         </ul>
-        {data.inputs.places && <p className="mt-2 text-[12px] leading-[1.5] text-[#525252]">{copy.attribution}</p>}
+        {data.inputs.places && <p className="mt-2 text-[12px] leading-[1.5] text-pn-muted">{copy.attribution}</p>}
       </div>
 
       {/* Recommendations */}
       <div>
         <h3 className="text-[15px] font-medium text-pn-ink">{copy.recsTitle}</h3>
         {data.recommendations.length === 0 ? (
-          <p className="mt-2 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-[#525252]">
+          <p className="mt-2 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
             {copy.recsEmpty}
           </p>
         ) : (
@@ -510,7 +510,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
                     </span>
                     <p className="min-w-0 break-words text-[14px] font-medium leading-[1.4] text-pn-ink">{rec.title}</p>
                   </div>
-                  <p className="mt-1 break-words text-[13px] leading-[1.5] text-[#525252]">{rec.body}</p>
+                  <p className="mt-1 break-words text-[13px] leading-[1.5] text-pn-muted">{rec.body}</p>
                 </div>
                 <RecommendationCta rec={rec} copy={copy} />
               </li>
@@ -556,7 +556,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
                 {aiRunning ? copy.aiRunning : copy.aiAgain}
               </button>
             </div>
-            {aiError && <p className="text-[13px] text-[#C4271B]">{copy.aiError}</p>}
+            {aiError && <p className="text-[13px] text-pn-negative">{copy.aiError}</p>}
             <AnalysisBlock analysis={analysis.result} notice={analysis.notice} copy={copy} locale={locale} />
           </div>
         ) : (
@@ -568,7 +568,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
               >
                 <Sparkles size={15} />
               </span>
-              <p className="min-w-0 text-[13px] leading-[1.55] text-[#525252]">{copy.aiIntro}</p>
+              <p className="min-w-0 text-[13px] leading-[1.55] text-pn-muted">{copy.aiIntro}</p>
             </div>
             <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
               <button
@@ -586,7 +586,7 @@ export function GoogleHealthCard({ restaurant, locale, pickerAnchorId }: GoogleH
                 {aiRunning ? copy.aiRunning : copy.aiButton}
               </button>
               {aiError && (
-                <p role="alert" className="text-[13px] text-[#C4271B]">
+                <p role="alert" className="text-[13px] text-pn-negative">
                   {copy.aiError}
                 </p>
               )}

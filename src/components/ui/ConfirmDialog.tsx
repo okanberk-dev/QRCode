@@ -49,7 +49,7 @@ export function ConfirmDialog({
   return (
     <Modal onClose={onCancel} size={440} title={title} ariaLabel={typeof title === "string" ? title : undefined}>
       <div className="flex flex-col gap-5">
-        {body && <div className="text-[14px] leading-[1.55] text-[#525252]">{body}</div>}
+        {body && <div className="text-[14px] leading-[1.55] text-pn-muted">{body}</div>}
         {/* Phones: two equal, thumb-sized buttons; from 640px a quiet row on the right. */}
         <div className="flex gap-2 sm:justify-end">
           <button
@@ -69,7 +69,7 @@ export function ConfirmDialog({
             aria-busy={loading || undefined}
             className={
               variant === "danger"
-                ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#D92D20] px-5 text-[14px] font-medium text-white transition-[background-color,transform] duration-200 hover:bg-[#B42318] active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:flex-1"
+                ? "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-pn-negative px-5 text-[14px] font-medium text-white transition-[background-color,transform] duration-200 hover:bg-pn-negative active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:flex-1"
                 : "bz-btn-primary min-h-11 max-sm:flex-1 max-sm:justify-center"
             }
           >

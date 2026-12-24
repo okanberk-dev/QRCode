@@ -142,7 +142,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
           <h2 id="google-competitors-title" className="pn-card-title text-pn-ink">
             {tr ? 'Yakındaki işletmeler' : 'Nearby businesses'}
           </h2>
-          <p className="mt-1 text-[13px] leading-[1.55] text-[#737373]">
+          <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted">
             {tr
               ? '1,5 km içindeki aynı türden popüler işletmelerin Google puanı ve yorum sayısı. Bilgi canlı alınır, kaydedilmez.'
               : 'Google rating and review count of popular businesses of the same kind within 1.5 km. Fetched live, never stored.'}
@@ -166,8 +166,8 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
       </div>
 
       {problem && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-[#525252]" role="status">
-          <AlertTriangle size={15} className="mt-[2px] shrink-0 text-[#B45309]" aria-hidden="true" />
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted" role="status">
+          <AlertTriangle size={15} className="mt-[2px] shrink-0 text-pn-warn" aria-hidden="true" />
           <span>{problem}</span>
         </div>
       )}
@@ -175,7 +175,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
       {comparison && (
         <>
           {state === 'none' ? (
-            <p className="mt-4 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] text-[#525252]">
+            <p className="mt-4 rounded-2xl bg-pn-canvas px-4 py-3 text-[13px] text-pn-muted">
               {tr ? '1,5 km içinde aynı türden işletme bulunamadı.' : 'No business of the same kind within 1.5 km.'}
             </p>
           ) : (
@@ -197,7 +197,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
                 <p className="truncate text-[14.5px] font-medium text-pn-ink">
                   {comparison.self.name || (tr ? 'İşletmeniz' : 'Your business')}
                 </p>
-                <p className="text-[12.5px] text-[#525252]">{tr ? 'Sizin işletmeniz' : 'Your business'}</p>
+                <p className="text-[12.5px] text-pn-muted">{tr ? 'Sizin işletmeniz' : 'Your business'}</p>
               </div>
               <RatingCell rating={comparison.self.rating} count={comparison.self.reviewCount} locale={locale} />
             </li>
@@ -207,7 +207,7 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
                 <li key={p.id} className="pn-row">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-medium text-pn-ink">{p.name}</p>
-                    {meta && <p className="truncate text-[12.5px] text-[#737373]">{meta}</p>}
+                    {meta && <p className="truncate text-[12.5px] text-pn-muted">{meta}</p>}
                   </div>
                   <RatingCell rating={p.rating} count={p.reviewCount} locale={locale} />
                   {p.mapsUrl && (
@@ -228,9 +228,9 @@ export function GoogleCompetitorsCard({ restaurant, locale }: GoogleCompetitorsC
         </>
       )}
 
-      <p className="mt-4 text-[12px] text-[#9A9A9A]">
+      <p className="mt-4 text-[12px] text-pn-muted">
         {tr ? 'Kaynak: ' : 'Source: '}
-        <span className="font-medium text-[#5F6368]">Google Maps</span>
+        <span className="font-medium text-pn-muted">Google Maps</span>
         {tr ? '. Popülerliğe göre ilk 5 işletme gösterilir.' : '. The 5 most popular businesses are shown.'}
       </p>
     </section>
@@ -242,10 +242,10 @@ function RatingCell({ rating, count, locale }: { rating: number | null; count: n
   return (
     <div className="shrink-0 text-right">
       <p className="inline-flex items-center gap-1 text-[15px] font-medium tabular-nums text-pn-ink">
-        <Star size={13} className="fill-current text-[#111110]" aria-hidden="true" />
+        <Star size={13} className="fill-current text-pn-ink" aria-hidden="true" />
         {rating === null ? '—' : formatRating(rating, locale)}
       </p>
-      <p className="text-[11.5px] tabular-nums text-[#9A9A9A]">
+      <p className="text-[11.5px] tabular-nums text-pn-muted">
         {count === null ? (tr ? 'yorum yok' : 'no reviews') : tr ? `${formatCount(count, locale)} yorum` : `${formatCount(count, locale)} reviews`}
       </p>
     </div>

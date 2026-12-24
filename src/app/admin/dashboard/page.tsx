@@ -405,7 +405,7 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="pn-card-title text-pn-ink">Menü yayını</h2>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">
+            <p className="mt-1 text-[13px] text-pn-muted">
               Menü özelliği açık {menusEnabledCount} işletmenin {menusPublishedCount}&apos;si yayında.
               {menusEnabledCount > menusPublishedCount && (
                 <>
@@ -425,7 +425,7 @@ export default async function AdminDashboardPage() {
             <span className="text-[32px] leading-none text-pn-ink">
               <PanoNumber value={`%${publishRate}`} />
             </span>
-            <span className="mt-1.5 text-[13px] text-[#9A9A9A]">Yayın oranı · {menusPublishedCount} / {menusEnabledCount}</span>
+            <span className="mt-1.5 text-[13px] text-pn-muted">Yayın oranı · {menusPublishedCount} / {menusEnabledCount}</span>
           </div>
         </div>
         {menusEnabledCount > 0 && (
@@ -448,12 +448,12 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-2.5 lg:grid-cols-[2fr_1fr]">
         <div className="bz-card p-5 sm:p-6">
           <h2 className="pn-card-title text-pn-ink">İşletme büyümesi</h2>
-          <p className="mb-5 mt-1 text-[13px] text-[#9A9A9A]">Son 12 hafta · haftalık yeni işletme</p>
+          <p className="mb-5 mt-1 text-[13px] text-pn-muted">Son 12 hafta · haftalık yeni işletme</p>
           <BarChart data={businessGrowthData} height={168} showValues />
         </div>
         <div className="bz-card p-5 sm:p-6">
           <h2 className="pn-card-title text-pn-ink">Plan dağılımı</h2>
-          <p className="mb-4 mt-1 text-[13px] text-[#9A9A9A]">{totalOwners} işletme sahibi</p>
+          <p className="mb-4 mt-1 text-[13px] text-pn-muted">{totalOwners} işletme sahibi</p>
           <ul className="flex flex-col gap-2">
             {planBuckets.map((b) => {
               const pct = totalOwners ? (b.count / totalOwners) * 100 : 0;
@@ -466,7 +466,7 @@ export default async function AdminDashboardPage() {
                     </span>
                     <span className="shrink-0 text-[14px] font-medium tabular-nums text-pn-ink">
                       {b.count}
-                      <span className="ml-1.5 text-[13px] font-normal text-[#9A9A9A]">%{Math.round(pct)}</span>
+                      <span className="ml-1.5 text-[13px] font-normal text-pn-muted">%{Math.round(pct)}</span>
                     </span>
                   </div>
                   <div

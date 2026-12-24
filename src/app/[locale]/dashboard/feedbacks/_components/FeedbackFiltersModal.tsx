@@ -115,7 +115,7 @@ export function FeedbackFiltersModal({
       <div className="space-y-4">
         {fields.map((f) => (
           <div key={f.id} className="flex flex-col gap-1.5">
-            <span id={f.id} className="text-[13px] font-medium text-[#737373]">
+            <span id={f.id} className="text-[13px] font-medium text-pn-muted">
               {f.label}
             </span>
             <PulseSelect
@@ -130,7 +130,7 @@ export function FeedbackFiltersModal({
 
         {/* State — reply + flag toggles (server-side filters). */}
         <div className="space-y-1.5">
-          <span className="block text-[13px] font-medium text-[#737373]">
+          <span className="block text-[13px] font-medium text-pn-muted">
             {isTr ? 'Durum' : 'State'}
           </span>
           <div className="flex flex-wrap gap-2">

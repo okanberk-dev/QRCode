@@ -241,7 +241,7 @@ export default function MemberDetailClient({
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
         <PageHeader eyebrow="İŞLETME SAHİPLERİ / DETAY" title="Yükleniyor…" />
-        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-[#737373] gap-2">
+        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-pn-muted gap-2">
           <Loader2 size={14} className="animate-spin" />
           Hesap bilgileri yükleniyor…
         </div>
@@ -277,7 +277,7 @@ export default function MemberDetailClient({
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <Link
         href="/admin/members"
-        className="text-[12px] text-[#737373] hover:text-pn-ink inline-flex items-center gap-1.5"
+        className="text-[12px] text-pn-muted hover:text-pn-ink inline-flex items-center gap-1.5"
       >
         <ArrowLeft size={12} strokeWidth={2} />
         Listeye dön
@@ -292,7 +292,7 @@ export default function MemberDetailClient({
             {!user.isActive && (
               <>
                 {' · '}
-                <span className="text-[#DC2626] font-medium">
+                <span className="text-pn-negative font-medium">
                   Silinmiş (silinme tarihi: {dateLabel(user.deactivatedAt)})
                 </span>
               </>
@@ -300,7 +300,7 @@ export default function MemberDetailClient({
             {user.isActive && user.scheduledDeletionAt && (
               <>
                 {' · '}
-                <span className="text-[#DC2626] font-medium">
+                <span className="text-pn-negative font-medium">
                   Owner hesabını silme talebinde bulundu — kalıcı silinme: {dateLabel(user.scheduledDeletionAt)}
                 </span>
               </>
@@ -413,14 +413,14 @@ export default function MemberDetailClient({
         <section className="bz-card mb-4 p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-[15px] font-medium text-pn-ink">Destek özeti</h3>
-            <p className="text-[12px] text-[#737373]">Girişler, e-posta, platform linkleri, Google ve ödemeler</p>
+            <p className="text-[12px] text-pn-muted">Girişler, e-posta, platform linkleri, Google ve ödemeler</p>
           </div>
           <MemberSupportPanel userId={id} />
         </section>
         <section className="bz-card mb-4 p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-[15px] font-medium text-pn-ink">Modüller</h3>
-            <p className="text-[12px] text-[#737373]">Paket, ek modül ve işletmelerdeki şalterler</p>
+            <p className="text-[12px] text-pn-muted">Paket, ek modül ve işletmelerdeki şalterler</p>
           </div>
           <MemberModulesPanel userId={id} onManage={() => setActiveTab('restaurants')} />
         </section>
@@ -431,14 +431,14 @@ export default function MemberDetailClient({
           <section className="bz-card p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
               <h3 className="text-[15px] font-medium text-pn-ink">Aktivasyon kontrol listesi</h3>
-              <p className="text-[12px] text-[#737373]">Her işletme için 5 adımlık kurulum durumu</p>
+              <p className="text-[12px] text-pn-muted">Her işletme için 5 adımlık kurulum durumu</p>
             </div>
             <MemberActivationPanel userId={id} />
           </section>
           <section className="bz-card p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
               <h3 className="text-[15px] font-medium text-pn-ink">Son yorumlar</h3>
-              <p className="text-[12px] text-[#737373]">Tüm restoranlardan son 10 yorum</p>
+              <p className="text-[12px] text-pn-muted">Tüm restoranlardan son 10 yorum</p>
             </div>
             <MemberRecentFeedbacksPanel userId={id} />
           </section>
@@ -462,7 +462,7 @@ export default function MemberDetailClient({
                     <span className="flex items-center gap-2">
                       <Badge kind={subStatusMeta.kind}>{subStatusMeta.label}</Badge>
                       {subscription.amount != null && (
-                        <span className="text-[12px] text-[#525252]">
+                        <span className="text-[12px] text-pn-muted">
                           {/* Yearly cycles store the annual total
                               (MemberBillingModal / §15.2), so label it
                               per year and show the monthly equivalent. */}
@@ -508,7 +508,7 @@ export default function MemberDetailClient({
               <button
                 type="button"
                 onClick={() => setActiveTab('audit')}
-                className="mt-4 text-[12px] text-[#737373] hover:text-pn-ink underline"
+                className="mt-4 text-[12px] text-pn-muted hover:text-pn-ink underline"
               >
                 Tüm işlem kaydını gör
               </button>
@@ -520,7 +520,7 @@ export default function MemberDetailClient({
 
       {activeTab === 'billing' && (
         <div className="bz-card p-5 sm:p-6">
-          <p className="text-[13px] text-[#525252] mb-3">
+          <p className="text-[13px] text-pn-muted mb-3">
             Plan, ödeme yöntemi ve fatura adresi alanlarını düzenlemek için aşağıdaki butonu kullan.
             Tüm değişiklikler işlem kaydına yazılır.
           </p>
@@ -609,7 +609,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 flex-wrap">
-      <dt className="text-[13px] font-medium text-[#737373] shrink-0">{label}</dt>
+      <dt className="text-[13px] font-medium text-pn-muted shrink-0">{label}</dt>
       <dd
         className={`text-pn-ink text-right ${mono ? 'font-mono text-[12px]' : 'text-[13px] font-medium'}`}
       >

@@ -788,7 +788,7 @@ async function renderDashboardPage({
                       <li key={t.theme} className="min-w-0">
                         <span className="flex items-baseline justify-between gap-3 text-[14px]">
                           <span className="min-w-0 truncate font-medium text-pn-ink">{t.theme}</span>
-                          <span className="shrink-0 text-[13px] text-[#737373]">
+                          <span className="shrink-0 text-[13px] text-pn-muted">
                             {t.count} {isTr ? 'kez' : t.count === 1 ? 'mention' : 'mentions'}
                           </span>
                         </span>
@@ -797,9 +797,9 @@ async function renderDashboardPage({
                             <span className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                               {pos > 0 && <span className="h-full rounded-full bg-pn-olive" style={{ width: `${pos}%` }} />}
                               {neu > 0 && <span className="h-full rounded-full bg-[#D9D9D9]" style={{ width: `${neu}%` }} />}
-                              {neg > 0 && <span className="h-full rounded-full bg-[#D92D20]" style={{ width: `${neg}%` }} />}
+                              {neg > 0 && <span className="h-full rounded-full bg-pn-negative" style={{ width: `${neg}%` }} />}
                             </span>
-                            <span className="mt-1.5 block text-[13px] text-[#737373]">{topicSentimentText(pos, neg, isTr)}</span>
+                            <span className="mt-1.5 block text-[13px] text-pn-muted">{topicSentimentText(pos, neg, isTr)}</span>
                           </>
                         ) : (
                           <span className="pn-share mt-2" aria-hidden="true">

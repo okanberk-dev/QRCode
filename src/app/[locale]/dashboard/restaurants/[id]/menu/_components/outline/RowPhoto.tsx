@@ -103,12 +103,12 @@ export function RowPhoto({
         aria-label={shown ? copy.item.photoAria(name) : copy.item.addPhotoAria(name)}
         className={`relative flex shrink-0 items-center justify-center overflow-hidden ${size} ${
           dashed
-            ? 'border-2 border-dashed border-pn-line-strong bg-white text-[#525252] hover:border-pn-ink'
+            ? 'border-2 border-dashed border-pn-line-strong bg-white text-pn-muted hover:border-pn-ink'
             : shown
               ? 'border border-pn-line bg-pn-canvas'
               : error
-                ? 'border border-dashed border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
-                : 'border border-pn-line bg-pn-canvas text-[#A3A3A3] hover:text-pn-ink'
+                ? 'border border-dashed border-[#FECACA] bg-pn-negative-soft text-pn-negative'
+                : 'border border-pn-line bg-pn-canvas text-pn-muted hover:text-pn-ink'
         } ${over ? 'ring-2 ring-pn-accent' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent`}
       >
         {shown ? (
@@ -136,7 +136,7 @@ export function RowPhoto({
       </button>
       {uploading && <span className="sr-only" role="status">{copy.photo.uploading}</span>}
       {error && (
-        <p role="alert" className="absolute left-0 top-full z-10 mt-1 w-[180px] rounded-[10px] bg-white px-2 py-1 text-[12px] leading-snug text-[#991B1B] ring-1 ring-[#FECACA]">
+        <p role="alert" className="absolute left-0 top-full z-10 mt-1 w-[180px] rounded-[10px] bg-white px-2 py-1 text-[12px] leading-snug text-pn-negative ring-1 ring-[#FECACA]">
           {error}{' '}
           <button type="button" onClick={() => fileRef.current?.click()} className="font-medium underline underline-offset-2">
             {copy.photo.retry}

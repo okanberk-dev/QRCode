@@ -33,7 +33,7 @@ export function ContactChannels({
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium leading-5 text-pn-ink">{platform.name}</span>
                 {issue && (
-                  <span className="mt-0.5 block text-[13px] leading-[1.4] text-[#C4271B]">
+                  <span className="mt-0.5 block text-[13px] leading-[1.4] text-pn-negative">
                     {describePlatformLinkStatus(status, locale, nowMs)}
                   </span>
                 )}
@@ -44,7 +44,7 @@ export function ContactChannels({
                   {isTr ? 'Ekle' : 'Add'}
                 </span>
               ) : (
-                <ChevronRight size={18} className="shrink-0 text-[#8A8A8A]" aria-hidden="true" />
+                <ChevronRight size={18} className="shrink-0 text-pn-muted" aria-hidden="true" />
               )}
             </Link>
           </li>

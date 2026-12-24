@@ -177,10 +177,10 @@ function StatusBadge({ status, locale }: { status: PlacesProfile['businessStatus
   // Light palette on the black hero — status chips keep their meaning.
   const tone =
     status === 'OPERATIONAL'
-      ? { cls: 'bg-[#E7F6EA] text-[#23863A]', label: copy.operating }
+      ? { cls: 'bg-pn-positive-soft text-pn-positive', label: copy.operating }
       : status === 'CLOSED_TEMPORARILY'
-        ? { cls: 'bg-[#FFFBEB] text-[#92400E]', label: copy.tempClosed }
-        : { cls: 'bg-[#FEF2F2] text-[#991B1B]', label: copy.permClosed };
+        ? { cls: 'bg-pn-warn-soft text-pn-warn', label: copy.tempClosed }
+        : { cls: 'bg-pn-negative-soft text-pn-negative', label: copy.permClosed };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${tone.cls}`}>
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -395,8 +395,8 @@ function ChecklistRow({ item, locale }: { item: PlacesChecklistItem; locale: UiL
     item.state === 'done'
       ? { icon: <Check size={14} strokeWidth={3} />, cls: 'bg-pn-accent-soft text-[#3F5200]', word: copy.stateDone }
       : item.state === 'todo'
-        ? { icon: <AlertCircle size={14} strokeWidth={2.5} />, cls: 'bg-[#FFFBEB] text-[#92400E]', word: copy.stateTodo }
-        : { icon: <X size={14} strokeWidth={3} />, cls: 'bg-[#FEF2F2] text-[#991B1B]', word: copy.stateCritical };
+        ? { icon: <AlertCircle size={14} strokeWidth={2.5} />, cls: 'bg-pn-warn-soft text-pn-warn', word: copy.stateTodo }
+        : { icon: <X size={14} strokeWidth={3} />, cls: 'bg-pn-negative-soft text-pn-negative', word: copy.stateCritical };
 
   return (
     <li className="flex items-start gap-3 py-3">
@@ -427,12 +427,12 @@ function ChecklistRow({ item, locale }: { item: PlacesChecklistItem; locale: UiL
                 {item.value}
               </ExtLink>
             ) : (
-              <span className="break-words text-[13px] text-[#525252]">{item.value}</span>
+              <span className="break-words text-[13px] text-pn-muted">{item.value}</span>
             ))}
         </div>
         {item.help && (
           <p
-            className={`mt-1 text-[13px] leading-[1.55] ${item.state === 'critical' ? 'text-[#991B1B]' : 'text-[#525252]'}`}
+            className={`mt-1 text-[13px] leading-[1.55] ${item.state === 'critical' ? 'text-pn-negative' : 'text-pn-muted'}`}
           >
             {item.help}
           </p>
@@ -486,7 +486,7 @@ export function ProfileChecklist({
 
       {checklist.tips.map((tip) => (
         <div key={tip.id} className="mt-3 rounded-[20px] border border-pn-line bg-pn-canvas p-3.5">
-          <p className="text-[13px] leading-[1.6] text-[#525252]">{tip.text}</p>
+          <p className="text-[13px] leading-[1.6] text-pn-muted">{tip.text}</p>
           <Link
             href={tip.ctaHref}
             className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-ink underline underline-offset-2"
@@ -508,7 +508,7 @@ export function ProfileChecklist({
             <ExternalLink size={14} aria-hidden="true" />
           </ExtLink>
         )}
-        <p className="text-[13px] leading-[1.6] text-[#525252]">{copy.ownerNote}</p>
+        <p className="text-[13px] leading-[1.6] text-pn-muted">{copy.ownerNote}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <ExtLink
             href={mapsHref}
@@ -518,7 +518,7 @@ export function ProfileChecklist({
             {copy.openProfile}
             <ExternalLink size={13} aria-hidden="true" />
           </ExtLink>
-          <p className="text-[12px] font-normal text-[#525252]">
+          <p className="text-[12px] font-normal text-pn-muted">
             {copy.source}: {copy.sourceName}
           </p>
         </div>
@@ -585,7 +585,7 @@ function ClampedText({ text, locale }: { text: string; locale: UiLocale }) {
       <p
         ref={ref}
         id={textId}
-        className={`whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-[#262626] ${expanded ? '' : 'line-clamp-4'}`}
+        className={`whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-pn-ink ${expanded ? '' : 'line-clamp-4'}`}
       >
         {text}
       </p>
@@ -623,7 +623,7 @@ function ReviewRow({ review, locale }: { review: PlacesReview; locale: UiLocale 
           <span className="text-[14px] font-medium text-pn-ink">{author}</span>
         )}
         {review.publishedAt && (
-          <span className="text-[12px] text-[#525252]">
+          <span className="text-[12px] text-pn-muted">
             <RelativeTime iso={review.publishedAt} locale={locale} full />
           </span>
         )}
@@ -640,7 +640,7 @@ function ReviewRow({ review, locale }: { review: PlacesReview; locale: UiLocale 
       {review.text ? (
         <ClampedText text={review.text} locale={locale} />
       ) : (
-        <p className="text-[13px] text-[#525252]">{copy.noText}</p>
+        <p className="text-[13px] text-pn-muted">{copy.noText}</p>
       )}
       {review.mapsUri && (
         <ExtLink
@@ -682,10 +682,10 @@ export function SampleReviews({
             {profile.reviews.length}
           </Badge>
         </div>
-        <p className="mt-1.5 text-[13px] leading-[1.55] text-[#525252]">{copy.reviewsNote}</p>
+        <p className="mt-1.5 text-[13px] leading-[1.55] text-pn-muted">{copy.reviewsNote}</p>
       </div>
       {profile.reviews.length === 0 ? (
-        <p className="p-4 text-[13px] leading-[1.6] text-[#525252] sm:p-5">{copy.reviewsEmpty}</p>
+        <p className="p-4 text-[13px] leading-[1.6] text-pn-muted sm:p-5">{copy.reviewsEmpty}</p>
       ) : (
         <ul className="divide-y divide-pn-line">
           {profile.reviews.map((review, index) => (
@@ -711,7 +711,7 @@ export function SampleReviews({
             <ArrowRight size={13} aria-hidden="true" />
           </a>
         )}
-        <p className="text-[12px] font-normal text-[#525252]">
+        <p className="text-[12px] font-normal text-pn-muted">
           {copy.source}: {copy.sourceName}
         </p>
       </div>

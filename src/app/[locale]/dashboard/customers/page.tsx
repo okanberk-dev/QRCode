@@ -358,7 +358,7 @@ function Pages({ page, totalPages, href, isTr }: { page: number; totalPages: num
       )}
       {pageNumbers(page, totalPages).map((p, i) =>
         p === null ? (
-          <span key={`gap-${i}`} className="px-1 text-[13px] text-[#737373]" aria-hidden="true">
+          <span key={`gap-${i}`} className="px-1 text-[13px] text-pn-muted" aria-hidden="true">
             …
           </span>
         ) : (
@@ -367,7 +367,7 @@ function Pages({ page, totalPages, href, isTr }: { page: number; totalPages: num
             href={href(p)}
             aria-current={p === page ? 'page' : undefined}
             className={`inline-flex h-10 min-w-[40px] items-center justify-center rounded-full px-2 text-[13px] font-medium tabular-nums transition-colors ${
-              p === page ? 'bg-pn-accent text-white' : 'text-[#525252] hover:bg-pn-canvas'
+              p === page ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas'
             }`}
           >
             {p}

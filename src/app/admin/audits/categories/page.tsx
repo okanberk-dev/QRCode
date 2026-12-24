@@ -143,7 +143,7 @@ export default function AuditCategoriesPage() {
     askConfirm({
       title: 'Varsayılan içeriği yükle',
       body: (
-        <div className="space-y-2 text-[13px] text-[#525252]">
+        <div className="space-y-2 text-[13px] text-pn-muted">
           <p>
             Denetim Merkezi için <strong className="text-pn-ink">18 kategori</strong>,{' '}
             <strong className="text-pn-ink">24 şablon</strong> ve{' '}
@@ -332,13 +332,13 @@ export default function AuditCategoriesPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="bz-h-tight text-[15px] truncate">{cat.labelTr}</div>
-                        <div className="text-[12px] text-[#737373] truncate">
+                        <div className="text-[12px] text-pn-muted truncate">
                           {cat.labelEn} · <span className="bz-mono">/{cat.slug}</span>
                         </div>
                       </div>
                       <Badge kind="ghost">#{cat.order}</Badge>
                     </div>
-                    <div className="flex items-center justify-between text-[12px] text-[#525252]">
+                    <div className="flex items-center justify-between text-[12px] text-pn-muted">
                       <span>{cat._count.templates} şablon</span>
                       <div className="flex gap-1">
                         <button

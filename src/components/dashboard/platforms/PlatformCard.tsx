@@ -60,7 +60,7 @@ export function PlatformCard({
                 </Heading>
               )}
               {description && (
-                <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">{description}</p>
+                <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{description}</p>
               )}
             </div>
           </div>

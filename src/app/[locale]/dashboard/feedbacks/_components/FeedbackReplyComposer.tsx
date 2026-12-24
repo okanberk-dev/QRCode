@@ -92,19 +92,19 @@ export function PulseAiSuggestionCard({
           {isTr ? 'Pulse AI önerisi' : 'Pulse AI suggestion'}
         </span>
         {aiRegenerating ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
             <Loader2 size={11} className="animate-spin" aria-hidden="true" />
             {isTr ? 'Yazılıyor' : 'Writing'}
           </span>
         ) : (
           <>
             {isTemplate && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
                 {isTr ? 'Şablon' : 'Template'}
               </span>
             )}
             {aiFromBackground && (
-              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#23863A]">
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-positive">
                 {isTr ? 'Kayıtlı taslak' : 'Saved draft'}
               </span>
             )}
@@ -115,7 +115,7 @@ export function PulseAiSuggestionCard({
       {aiDisabledByAdmin ? (
         // Fallback only: FeedbackDetail shows the plan notice instead of this
         // card when Pulse AI is off (pulse_ai_disabled_by_admin 403).
-        <p className="mt-3 text-[14px] leading-[1.6] text-[#737373]">
+        <p className="mt-3 text-[14px] leading-[1.6] text-pn-muted">
           {isTr
             ? 'Pulse AI bu işletmede kapalı. Nasıl açılacağını Modüller sayfasında görebilirsiniz.'
             : "Pulse AI is off for this business. The Modules page shows how to turn it on."}
@@ -127,13 +127,13 @@ export function PulseAiSuggestionCard({
           <div className="h-3 w-[60%] animate-pulse rounded-full bg-white" />
         </div>
       ) : (
-        <p className="mt-3 whitespace-pre-line break-words text-[14px] leading-[1.65] text-[#262626]">
+        <p className="mt-3 whitespace-pre-line break-words text-[14px] leading-[1.65] text-pn-ink">
           {aiSuggestion}
         </p>
       )}
 
       {!aiDisabledByAdmin && !waiting && isTemplate && (
-        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-[#8A5A00]">
+        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-pn-warn">
           <TriangleAlert size={15} strokeWidth={2} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             {isTr
@@ -160,7 +160,7 @@ export function PulseAiSuggestionCard({
             type="button"
             onClick={onUseAiAndSend}
             disabled={sendingReply || !confirmResponsibility || suggestionRisk.blocked}
-            className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
+            className="bz-btn w-full bg-white hover:bg-pn-canvas disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
             title={
               !confirmResponsibility
                 ? isTr
@@ -182,7 +182,7 @@ export function PulseAiSuggestionCard({
             type="button"
             onClick={() => onRegenerateAi()}
             disabled={aiRegenerating}
-            className="bz-btn w-full bg-white hover:bg-[#F6F6F6] disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
+            className="bz-btn w-full bg-white hover:bg-pn-canvas disabled:bg-white/60 sm:min-h-10 sm:w-auto sm:px-4 sm:text-[13px]"
           >
             <RotateCw
               size={14}
@@ -208,7 +208,7 @@ export function PulseAiSuggestionCard({
         <ReplyRiskNotice risk={suggestionRisk} locale={isTr ? 'tr' : 'en'} className="mt-3" />
       )}
       {!aiDisabledByAdmin && hasSuggestion && !confirmResponsibility && (
-        <p className="mt-2.5 text-[12px] leading-[1.5] text-[#737373]">
+        <p className="mt-2.5 text-[12px] leading-[1.5] text-pn-muted">
           {isTr
             ? '"Olduğu gibi gönder" için aşağıdaki sorumluluk onayını işaretleyin.'
             : 'To use "Send as is", tick the responsibility confirmation below.'}
@@ -347,7 +347,7 @@ export function ReplyComposerCard({
               focusReplyTextarea();
             }}
           />
-          <span className={`text-[12px] tabular-nums text-[#9A9A9A] ${hideIdle}`} aria-live="polite">
+          <span className={`text-[12px] tabular-nums text-pn-muted ${hideIdle}`} aria-live="polite">
             {replyDraft.length} / {REPLY_MAX_LENGTH}
           </span>
         </span>
@@ -374,7 +374,7 @@ export function ReplyComposerCard({
         enterKeyHint="send"
         autoCorrect="on"
         spellCheck={true}
-        className={`mt-2 max-h-[480px] min-h-[96px] w-full resize-none overflow-y-auto rounded-[20px] border-0 bg-[#F6F6F6] px-4 py-3 text-[16px] leading-[1.55] text-pn-ink transition-shadow duration-200 placeholder:text-[#9A9A9A] focus:outline-none focus:shadow-[0_0_0_2px_#111110] sm:text-[14px] lg:max-h-[200px] lg:min-h-[48px] lg:shrink ${
+        className={`mt-2 max-h-[480px] min-h-[96px] w-full resize-none overflow-y-auto rounded-[20px] border-0 bg-pn-canvas px-4 py-3 text-[16px] leading-[1.55] text-pn-ink transition-shadow duration-200 placeholder:text-pn-muted focus:outline-none focus:shadow-[0_0_0_2px_#111110] sm:text-[14px] lg:max-h-[200px] lg:min-h-[48px] lg:shrink ${
           idle ? 'lg:h-12' : ''
         }`}
       />
@@ -386,7 +386,7 @@ export function ReplyComposerCard({
       </p>
 
       {/* Mounted only when the customer left an e-mail (FeedbackDetail canReply, §58). */}
-      <div className={`mt-2 rounded-[16px] bg-[#F6F6F6] px-3.5 py-2.5 text-[13px] lg:shrink-0 lg:py-2 ${hideIdle}`}>
+      <div className={`mt-2 rounded-[16px] bg-pn-canvas px-3.5 py-2.5 text-[13px] lg:shrink-0 lg:py-2 ${hideIdle}`}>
         {/* §38.238 — uzun e-posta checkbox'ı ezmesin: items-start + shrink-0
             + min-w-0 break-words. */}
         <label className="flex cursor-pointer items-start gap-2 text-pn-ink">
@@ -396,10 +396,10 @@ export function ReplyComposerCard({
             onChange={(e) => setSendEmail(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
           />
-          <Mail size={14} className="mt-0.5 shrink-0 text-[#737373]" aria-hidden="true" />
+          <Mail size={14} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
           <span className="min-w-0 break-words">
             {isTr ? 'Müşteriye e-posta gönder' : 'Email the customer'}
-            <span className="ml-1 text-[#737373]">({active.customerEmail})</span>
+            <span className="ml-1 text-pn-muted">({active.customerEmail})</span>
           </span>
         </label>
       </div>
@@ -407,7 +407,7 @@ export function ReplyComposerCard({
       {/* §45 — Per-message sorumluluk onayı. Her gönderimde yeniden
           işaretlenmeli (başarılı gönderim + yorum değişiminde parent
           sıfırlar). Metin ve link aynen korunur. */}
-      <label className={`mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-[1.5] text-[#737373] lg:shrink-0 ${hideIdle}`}>
+      <label className={`mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-[1.5] text-pn-muted lg:shrink-0 ${hideIdle}`}>
         <input
           type="checkbox"
           checked={confirmResponsibility}
@@ -453,16 +453,16 @@ export function ReplyComposerCard({
           aria-live="polite"
           className={`min-w-0 text-[13px] leading-[1.45] ${
             replyNotice?.tone === 'success'
-              ? 'text-[#23863A]'
+              ? 'text-pn-positive'
               : replyNotice?.tone === 'error'
-                ? 'text-[#D92D20]'
-                : 'text-[#737373]'
+                ? 'text-pn-negative'
+                : 'text-pn-muted'
           }`}
         >
           {replyNotice?.msg}
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden text-[12px] text-[#9A9A9A] sm:inline" aria-hidden="true">
+          <span className="hidden text-[12px] text-pn-muted sm:inline" aria-hidden="true">
             ⌘ Enter
           </span>
           <button

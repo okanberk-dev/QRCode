@@ -7,7 +7,7 @@ import { platformPageHref } from './platform-href';
 const TILE =
   'flex h-full min-h-[104px] flex-col justify-between gap-3 rounded-[18px] bg-pn-canvas p-3.5 text-left';
 const CORNER =
-  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 max-sm:bg-[#F6F6F6]';
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 max-sm:bg-pn-canvas';
 
 /**
  * Platforms without a link yet, as small logo tiles: adding one is an
@@ -34,12 +34,12 @@ export function AddPlatformTiles({
               <PlatformLogo platform={platform} size={36} className={locked ? 'opacity-50 grayscale' : ''} />
               <span
                 aria-hidden="true"
-                className={`${CORNER} ${locked ? 'text-[#8A8A8A]' : 'group-hover:bg-pn-accent group-hover:text-white'}`}
+                className={`${CORNER} ${locked ? 'text-pn-muted' : 'group-hover:bg-pn-accent group-hover:text-white'}`}
               >
                 {locked ? <Lock size={14} /> : <Plus size={16} />}
               </span>
             </span>
-            <span className={`text-balance text-[14px] font-medium leading-[1.25] ${locked ? 'text-[#737373]' : 'text-pn-ink'}`}>
+            <span className={`text-balance text-[14px] font-medium leading-[1.25] ${locked ? 'text-pn-muted' : 'text-pn-ink'}`}>
               {platform.name}
               <span className="sr-only">{locked ? (isTr ? ', kapalı' : ', off') : isTr ? ', ekle' : ', add'}</span>
             </span>

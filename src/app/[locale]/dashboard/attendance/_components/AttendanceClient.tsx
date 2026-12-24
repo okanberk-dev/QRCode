@@ -342,7 +342,7 @@ function Notice({ text, action, busy = false, ...to }: { text: string; action: s
   const look =
     'inline-flex min-h-11 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-medium transition-[background-color,transform] duration-200 hover:bg-[#FFFBEF] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-60 sm:min-h-10 sm:self-auto';
   return (
-    <div role="status" className="flex flex-col gap-3 rounded-[20px] bg-[#FFF4D6] px-5 py-3.5 text-[14px] leading-[1.5] text-pn-ink sm:flex-row sm:items-center sm:justify-between">
+    <div role="status" className="flex flex-col gap-3 rounded-[20px] bg-pn-warn-soft px-5 py-3.5 text-[14px] leading-[1.5] text-pn-ink sm:flex-row sm:items-center sm:justify-between">
       <p className="min-w-0">{text}</p>
       {'href' in to ? (
         <Link href={to.href} className={look}>

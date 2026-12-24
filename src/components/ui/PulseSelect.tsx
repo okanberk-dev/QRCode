@@ -239,7 +239,7 @@ export function PulseSelect({
           className="bz-menu bz-menu--sheet sm:fixed sm:min-w-[200px]"
         >
           {options.length === 0 ? (
-            <div className="px-3 py-2.5 text-[12px] text-[#737373]">—</div>
+            <div className="px-3 py-2.5 text-[12px] text-pn-muted">—</div>
           ) : (
             options.map((opt, idx) => {
               const isSel = opt.value === value;
@@ -294,7 +294,7 @@ export function PulseSelect({
         <ChevronDown
           size={14}
           strokeWidth={2}
-          className={`shrink-0 text-[#737373] transition-transform ${open ? "rotate-180" : ""}`}
+          className={`shrink-0 text-pn-muted transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>

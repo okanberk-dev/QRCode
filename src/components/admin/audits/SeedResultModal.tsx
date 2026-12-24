@@ -36,7 +36,7 @@ export default function SeedResultModal({ result, onClose }: Props) {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="bz-h-tight text-[18px]">Varsayılan içerik yüklendi</h2>
-            <p className="text-[13px] text-[#525252] mt-1">
+            <p className="text-[13px] text-pn-muted mt-1">
               Denetim Merkezi kategorileri ve şablonları güncellendi. İşletme panelinde aynı şablon
               kataloğu görünür.
             </p>
@@ -45,20 +45,20 @@ export default function SeedResultModal({ result, onClose }: Props) {
 
         <div className="grid grid-cols-3 gap-2">
           <div className="bz-card-soft p-3">
-            <div className="text-[13px] font-medium text-[#525252]">Kategori</div>
+            <div className="text-[13px] font-medium text-pn-muted">Kategori</div>
             <div className="bz-h-tight text-[24px] mt-1">{result.categories}</div>
           </div>
           <div className="bz-card-soft p-3">
-            <div className="text-[13px] font-medium text-[#525252]">Şablon</div>
+            <div className="text-[13px] font-medium text-pn-muted">Şablon</div>
             <div className="bz-h-tight text-[24px] mt-1">{result.templates}</div>
           </div>
           <div className="bz-card-soft p-3">
-            <div className="text-[13px] font-medium text-[#525252]">Soru</div>
+            <div className="text-[13px] font-medium text-pn-muted">Soru</div>
             <div className="bz-h-tight text-[24px] mt-1">{result.questions}</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-[12px] text-[#737373]">
+        <div className="flex items-center gap-2 text-[12px] text-pn-muted">
           <span className="bz-mono">{(result.durationMs / 1000).toFixed(1)} sn</span>
           <span>·</span>
           <span>Tekrar yüklersen mevcut içerik güncellenir, kopya oluşmaz.</span>

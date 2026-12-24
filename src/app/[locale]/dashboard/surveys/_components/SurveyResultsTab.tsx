@@ -137,7 +137,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1 sm:min-h-8 sm:min-w-0',
                   range === r
                     ? 'border-pn-accent bg-pn-accent text-white'
-                    : 'border-pn-line bg-white text-[#525252] hover:border-[#A3A3A3] hover:text-pn-ink',
+                    : 'border-pn-line bg-white text-pn-muted hover:border-[#A3A3A3] hover:text-pn-ink',
                 ].join(' ')}
               >
                 {rangeLabel(r)}
@@ -248,7 +248,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   value={
                     <>
                       {num(summary.rating.avg)}{' '}
-                      <span className="text-[13px] font-medium text-[#737373]">/ 5</span>
+                      <span className="text-[13px] font-medium text-pn-muted">/ 5</span>
                     </>
                   }
                   icon={<Star size={14} />}
@@ -296,7 +296,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
             </div>
 
             {summary.nps && (
-              <p className="text-xs leading-relaxed text-[#737373]">
+              <p className="text-xs leading-relaxed text-pn-muted">
                 {isTr
                   ? 'Tavsiye skoru: müşterilerin sizi tavsiye etme isteği. Tavsiye edenlerin oranından tavsiye etmeyenlerin oranı çıkarılarak hesaplanır; −100 ile +100 arasındadır.'
                   : 'Recommend score: how willing customers are to recommend you. It is promoter % minus detractor % and ranges from −100 to +100.'}
@@ -309,7 +309,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                   pq.type) as DetailQuestionType;
                 return (
                   <li key={pq.id} className="bz-card p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#737373]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-pn-muted">
                       <Badge kind="ghost" dot={false}>{typeLabel(type, isTr)}</Badge>
                       <span>
                         {pq.count} {isTr ? 'yanıt' : pq.count === 1 ? 'answer' : 'answers'}
@@ -318,7 +318,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
                     <h3 className="bz-h-tight mt-2 text-[15px] leading-snug">{pq.text}</h3>
                     <div className="mt-4 max-w-[760px]">
                       {pq.count === 0 ? (
-                        <p className="text-sm text-[#737373]">
+                        <p className="text-sm text-pn-muted">
                           {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
                         </p>
                       ) : type === 'rating' ? (
@@ -342,7 +342,7 @@ export default function SurveyResultsTab({ locale, survey, publicUrl }: Props) {
             </ul>
 
             {summary.truncated && (
-              <p className="text-xs text-[#737373]">
+              <p className="text-xs text-pn-muted">
                 {isTr
                   ? 'Özet son 10.000 cevaba göre hesaplandı.'
                   : 'Summary is based on the latest 10,000 answers.'}
@@ -392,7 +392,7 @@ function BarRow({
   return (
     <li className="flex items-center gap-3 text-[13px]">
       <span
-        className={`shrink-0 text-[#525252] ${narrow ? 'w-8' : 'w-28 truncate sm:w-44'}`}
+        className={`shrink-0 text-pn-muted ${narrow ? 'w-8' : 'w-28 truncate sm:w-44'}`}
         title={label}
       >
         {label}
@@ -400,7 +400,7 @@ function BarRow({
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-pn-canvas">
         <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
       </div>
-      <span className="tabular-nums w-20 shrink-0 text-right text-[#525252]">
+      <span className="tabular-nums w-20 shrink-0 text-right text-pn-muted">
         {value} ({pct}%)
       </span>
     </li>
@@ -451,7 +451,7 @@ function NpsBlock({ pq, isTr }: { pq: QuestionStats; isTr: boolean }) {
   const nps = pq.nps;
   if (!nps || nps.total === 0) {
     return (
-      <p className="text-sm text-[#737373]">
+      <p className="text-sm text-pn-muted">
         {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
       </p>
     );
@@ -484,7 +484,7 @@ function NpsBlock({ pq, isTr }: { pq: QuestionStats; isTr: boolean }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-3">
         <span className="bz-h-tight text-[30px] leading-none">{score}</span>
-        <span className="text-xs text-[#737373]">
+        <span className="text-xs text-pn-muted">
           {isTr
             ? `%${nps.promoterPct} tavsiye eder − %${nps.detractorPct} tavsiye etmez (−100 ile +100 arası)`
             : `${nps.promoterPct}% would recommend − ${nps.detractorPct}% would not (−100 to +100)`}
@@ -511,7 +511,7 @@ function NpsBlock({ pq, isTr }: { pq: QuestionStats; isTr: boolean }) {
               className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ background: s.color }}
             />
-            <span className="text-[#525252]">{s.label}</span>
+            <span className="text-pn-muted">{s.label}</span>
             <span className="tabular-nums ml-auto text-pn-ink sm:ml-1">
               {s.count} ({s.pct}%)
             </span>
@@ -548,7 +548,7 @@ function TextBlock({
   const items = pq.sampleItems ?? [];
   if (items.length === 0) {
     return (
-      <p className="text-sm text-[#737373]">
+      <p className="text-sm text-pn-muted">
         {isTr ? 'Bu soruya henüz yanıt yok.' : 'No answers to this question yet.'}
       </p>
     );
@@ -564,7 +564,7 @@ function TextBlock({
             className="rounded-[20px] border border-pn-line bg-pn-canvas px-3.5 py-2.5"
           >
             <p className="text-[13px] leading-relaxed text-pn-ink">&ldquo;{item.text}&rdquo;</p>
-            <p className="mt-1 text-[12px] text-[#737373]">
+            <p className="mt-1 text-[12px] text-pn-muted">
               {formatStampInTimeZone(item.at, locale)}
             </p>
           </li>
@@ -575,7 +575,7 @@ function TextBlock({
           type="button"
           onClick={onToggle}
           aria-expanded={expanded}
-          className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-[#525252] underline underline-offset-4 hover:text-pn-ink"
+          className="mt-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-pn-muted underline underline-offset-4 hover:text-pn-ink"
         >
           {expanded
             ? isTr

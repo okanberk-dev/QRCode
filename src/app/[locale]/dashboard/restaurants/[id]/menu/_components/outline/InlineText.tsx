@@ -160,7 +160,7 @@ export function InlineText({
           />
         )}
         {error && (
-          <p id={errorId} role="alert" className="mt-1 text-[12px] text-[#DC2626]">
+          <p id={errorId} role="alert" className="mt-1 text-[12px] text-pn-negative">
             {error}
           </p>
         )}
@@ -215,7 +215,7 @@ export function InlineText({
           size={12}
           strokeWidth={2}
           aria-hidden="true"
-          className="mt-1 shrink-0 text-[#A3A3A3] opacity-0 transition-opacity group-hover/inline:opacity-100 group-focus-visible/inline:opacity-100"
+          className="mt-1 shrink-0 text-pn-muted opacity-0 transition-opacity group-hover/inline:opacity-100 group-focus-visible/inline:opacity-100"
         />
       )}
     </button>

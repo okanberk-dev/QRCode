@@ -227,12 +227,12 @@ export function DesignPanel({
             );
           })}
         </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-[#525252]">{def.summary[lang]}</p>
-        <p className="mt-1 text-[12px] text-[#737373]">{copy.design.galleryHint}</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-pn-muted">{def.summary[lang]}</p>
+        <p className="mt-1 text-[12px] text-pn-muted">{copy.design.galleryHint}</p>
       </section>
       {droppedFor === designId && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[20px] bg-pn-canvas px-3 py-2 ring-1 ring-pn-line">
-          <p className="min-w-0 flex-1 text-[13px] text-[#404040]">{copy.design.optionsReset}</p>
+          <p className="min-w-0 flex-1 text-[13px] text-pn-ink">{copy.design.optionsReset}</p>
           <button type="button" onClick={restoreDesign} disabled={locked} className="bz-btn-ghost min-h-11 px-3 pointer-fine:min-h-8">
             <RotateCcw size={13} strokeWidth={2} aria-hidden="true" />
             {copy.design.restoreOptions}
@@ -265,8 +265,8 @@ export function DesignPanel({
             >
               {needsMissing ? (
                 <div role="note" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[20px] bg-pn-canvas px-3 py-2 ring-1 ring-pn-line">
-                  <Info size={14} strokeWidth={2} className="shrink-0 text-[#525252]" aria-hidden="true" />
-                  <p className="min-w-0 flex-1 text-[13px] text-[#404040]">
+                  <Info size={14} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
+                  <p className="min-w-0 flex-1 text-[13px] text-pn-ink">
                     {opt.needs === 'logo' ? copy.design.needsLogo : copy.design.needsCover}
                   </p>
                   <button
@@ -280,7 +280,7 @@ export function DesignPanel({
                   </button>
                 </div>
               ) : opt.hint ? (
-                <p className="mt-1.5 text-[12px] leading-snug text-[#737373]">{opt.hint[lang]}</p>
+                <p className="mt-1.5 text-[12px] leading-snug text-pn-muted">{opt.hint[lang]}</p>
               ) : null}
             </OptionGroup>
           );
@@ -356,7 +356,7 @@ export function DesignPanel({
                 key={id}
                 value={id}
                 aria-label={isDirty ? copy.design.tabDirty(name) : name}
-                className="relative inline-flex h-11 min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium text-[#525252] transition-colors duration-[160ms] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=active]:bg-white data-[state=active]:text-pn-ink data-[state=active]:shadow-[0_1px_3px_rgba(10,10,10,0.12)] pointer-fine:h-9"
+                className="relative inline-flex h-11 min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium text-pn-muted transition-colors duration-[160ms] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent data-[state=active]:bg-white data-[state=active]:text-pn-ink data-[state=active]:shadow-[0_1px_3px_rgba(10,10,10,0.12)] pointer-fine:h-9"
               >
                 {name}
                 {isDirty && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pn-accent" aria-hidden="true" />}
@@ -386,8 +386,8 @@ export function DesignPanel({
             {dirty ? copy.design.dirty : copy.design.clean}
           </p>
           {dirty && isPublished && (
-            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#737373]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#16A34A]" aria-hidden="true" />
+            <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-pn-muted">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-pn-positive" aria-hidden="true" />
               {copy.design.applyLiveHint}
             </p>
           )}
@@ -429,7 +429,7 @@ export function DesignPanel({
           <p id="design-leave-title" className="bz-h-tight [word-spacing:0.1em] text-[16px] text-pn-ink">
             {copy.design.closeDirtyTitle}
           </p>
-          <p id="design-leave-body" className="mt-2 text-[13px] leading-relaxed text-[#525252]">
+          <p id="design-leave-body" className="mt-2 text-[13px] leading-relaxed text-pn-muted">
             {copy.design.closeDirtyBody}
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -471,7 +471,7 @@ export function DesignPanel({
   return (
     <section ref={sectionRef} role="region" aria-labelledby="design-panel-title" className="bz-card relative scroll-mt-[72px] p-0">
       <div className="flex items-center gap-2 border-b border-pn-line px-4 py-3 sm:px-5">
-        <Palette size={16} strokeWidth={2} className="shrink-0 text-[#525252]" aria-hidden="true" />
+        <Palette size={16} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
         <h2 id="design-panel-title" ref={titleRef} tabIndex={-1} className="min-w-0 flex-1 outline-none">
           <span className="bz-h-tight [word-spacing:0.1em] text-[18px] text-pn-ink">{copy.design.title}</span>
         </h2>

@@ -62,8 +62,8 @@ export function AdminFeedbackListItem({
           : isSelected
             ? 'bg-pn-accent-soft/60'
             : isUnread
-              ? 'bg-[#F6F6F6] hover:bg-[#EDEDED]'
-              : 'bg-white hover:bg-[#F6F6F6]'
+              ? 'bg-pn-canvas hover:bg-[#EDEDED]'
+              : 'bg-white hover:bg-pn-canvas'
       } ${isPulsed ? 'animate-pulse ring-2 ring-inset ring-pn-accent' : ''}`}
     >
       {/* Checkbox column — the whole column is the hit area (≥44px tall). */}
@@ -94,7 +94,7 @@ export function AdminFeedbackListItem({
             <time
               dateTime={r.createdAt}
               title={formatDateTime(r.createdAt, isTr)}
-              className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-[#9A9A9A]"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-pn-muted"
             >
               {isUnread && (
                 <span
@@ -106,16 +106,16 @@ export function AdminFeedbackListItem({
               {timeAgoLabel(r.createdAt, isTr)}
             </time>
           </div>
-          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-[1.5] text-[#737373]">
+          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-[1.5] text-pn-muted">
             {r.redirected ? (
               <span className="inline-flex items-center rounded-full bg-pn-accent-soft px-2 py-0.5 text-[12px] font-medium text-pn-accent">
                 {redirectBadgeLabel(r.platform, isTr)}
               </span>
             ) : (
-              r.comment || <span className="text-[#8A8A8A]">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
+              r.comment || <span className="text-pn-muted">{isTr ? 'Yalnız puan verdi' : 'Rating only'}</span>
             )}
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#737373]">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-pn-muted">
             {r.restaurant?.name && <span className="max-w-[160px] truncate">{r.restaurant.name}</span>}
             <FeedbackOrigin tableNumber={r.tableNumber} isTr={isTr} iconSize={13} className="max-w-[200px]" />
             <FeedbackStatusChips feedback={r} isTr={isTr} max={2} showAssigned className="ml-auto" />

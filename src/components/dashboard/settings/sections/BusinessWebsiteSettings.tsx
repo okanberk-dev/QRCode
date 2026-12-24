@@ -83,7 +83,7 @@ export function BusinessWebsiteSettings({
           only the how-to line + BETA badge stay here. */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] text-[#525252]">
+          <p className="text-[13px] text-pn-muted">
             {isTr
               ? 'Aşağıdaki kodu sitenize yapıştırın; ziyaretçileriniz son yorumları ve ortalama puanınızı görür, yorum bırakabilir.'
               : 'Paste this code into your site. Visitors see recent reviews, average rating, and can leave a review.'}
@@ -98,7 +98,7 @@ export function BusinessWebsiteSettings({
       <div className="bz-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <div className="flex items-center gap-2">
-            <span className="text-[13px] font-medium text-[#737373]">
+            <span className="text-[13px] font-medium text-pn-muted">
               {isTr ? 'Tema' : 'Theme'}
             </span>
             <div
@@ -114,7 +114,7 @@ export function BusinessWebsiteSettings({
                   className={`min-h-[44px] px-2.5 py-1 text-[12px] font-medium rounded-[10px] transition-colors sm:min-h-0 ${
                     theme === t
                       ? 'bg-pn-accent text-white'
-                      : 'text-[#525252] hover:bg-pn-canvas'
+                      : 'text-pn-muted hover:bg-pn-canvas'
                   }`}
                   aria-pressed={theme === t}
                 >
@@ -125,7 +125,7 @@ export function BusinessWebsiteSettings({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[13px] font-medium text-[#737373]">
+            <span className="text-[13px] font-medium text-pn-muted">
               {isTr ? 'Stil' : 'Style'}
             </span>
             <div
@@ -147,7 +147,7 @@ export function BusinessWebsiteSettings({
                   className={`min-h-[44px] px-2.5 py-1 text-[12px] font-medium rounded-[10px] transition-colors sm:min-h-0 ${
                     variant === v.id
                       ? 'bg-pn-accent text-white'
-                      : 'text-[#525252] hover:bg-pn-canvas'
+                      : 'text-pn-muted hover:bg-pn-canvas'
                   }`}
                   aria-pressed={variant === v.id}
                 >
@@ -158,7 +158,7 @@ export function BusinessWebsiteSettings({
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
-            <span className="text-[13px] font-medium text-[#737373]">
+            <span className="text-[13px] font-medium text-pn-muted">
               {isTr ? 'Kod türü' : 'Code type'}
             </span>
             <div
@@ -174,7 +174,7 @@ export function BusinessWebsiteSettings({
                   className={`min-h-[44px] px-2.5 py-1 text-[12px] font-medium rounded-[10px] transition-colors sm:min-h-0 ${
                     scriptMode === m
                       ? 'bg-pn-accent text-white'
-                      : 'text-[#525252] hover:bg-pn-canvas'
+                      : 'text-pn-muted hover:bg-pn-canvas'
                   }`}
                   aria-pressed={scriptMode === m}
                 >
@@ -189,7 +189,7 @@ export function BusinessWebsiteSettings({
             never covers the first line of the snippet. */}
         <div className="mt-4 overflow-hidden rounded-[14px] border border-pn-line bg-pn-canvas">
           <div className="flex items-center justify-between gap-2 border-b border-pn-line bg-white px-3 py-2">
-            <span className="text-[13px] font-medium text-[#737373]">
+            <span className="text-[13px] font-medium text-pn-muted">
               {isTr ? 'Yerleştirme kodu' : 'Embed code'}
             </span>
             <button
@@ -199,7 +199,7 @@ export function BusinessWebsiteSettings({
             >
               {copied ? (
                 <>
-                  <Check size={12} className="text-[#16A34A]" aria-hidden="true" />
+                  <Check size={12} className="text-pn-positive" aria-hidden="true" />
                   <span aria-live="polite">{isTr ? 'Kopyalandı' : 'Copied'}</span>
                 </>
               ) : (

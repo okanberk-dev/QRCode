@@ -281,7 +281,7 @@ export default function CustomersBulkBar({ locale, showArchived = false }: Custo
           className={`fixed bottom-[calc(var(--dash-bottom-nav-h)+12px)] left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-32px)] rounded-[24px] px-4 py-2 text-center text-[12px] font-medium shadow-md lg:bottom-20 ${
             notice.tone === 'success'
               ? 'bg-pn-accent text-white'
-              : 'bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]'
+              : 'bg-pn-negative-soft text-pn-negative border border-[#FECACA]'
           }`}
         >
           {notice.text}
@@ -327,7 +327,7 @@ function SegmentPickerModal({
   return (
     <Modal onClose={onClose} size={460} title={isTr ? 'Hangi gruba alınsın?' : 'Which group?'}>
       <div className="space-y-3">
-        <p className="text-[13px] text-[#525252]">
+        <p className="text-[13px] text-pn-muted">
           {isTr
             ? `Seçtiğiniz ${count} müşteri, puanlarına göre bulunduğu grup yerine seçtiğiniz grupta görünür.`
             : `The ${count} ${count === 1 ? 'customer you selected shows' : 'customers you selected show'} in the group you pick instead of the one their ratings put them in.`}
@@ -349,7 +349,7 @@ function SegmentPickerModal({
               />
               <span className="min-w-0">
                 <span className="block text-[14px] font-medium text-pn-ink">{isTr ? group.tr : group.en}</span>
-                <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#737373]">{isTr ? group.ruleTr : group.ruleEn}</span>
+                <span className="mt-0.5 block text-[13px] leading-[1.45] text-pn-muted">{isTr ? group.ruleTr : group.ruleEn}</span>
               </span>
             </label>
           ))}

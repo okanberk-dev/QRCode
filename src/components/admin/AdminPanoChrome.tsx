@@ -177,7 +177,7 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
                 <DropdownMenu.Content align="end" sideOffset={14} collisionPadding={12} className="bz-menu z-[70] min-w-[240px] focus:outline-none">
                   <div className="px-3.5 pb-2 pt-2.5">
                     <p className="truncate text-[15px] font-medium text-pn-ink">{displayName}</p>
-                    <p className="truncate text-[13px] text-[#9A9A9A]">{roleLabel}</p>
+                    <p className="truncate text-[13px] text-pn-muted">{roleLabel}</p>
                   </div>
                   <DropdownMenu.Separator className="bz-menu-divider" />
                   <DropdownMenu.Item asChild>
@@ -223,9 +223,9 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
               <span className="pn-avatar-btn !h-10 !w-10" aria-hidden="true">{initial}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-medium leading-[1.3] text-pn-ink">{displayName}</span>
-                <span className="block truncate text-[13px] leading-[1.35] text-[#737373]">{roleLabel}</span>
+                <span className="block truncate text-[13px] leading-[1.35] text-pn-muted">{roleLabel}</span>
               </span>
-              <span className="shrink-0 text-[13px] text-[#737373]">{profileLabel}</span>
+              <span className="shrink-0 text-[13px] text-pn-muted">{profileLabel}</span>
             </Link>
             <button type="button" onClick={() => void handleLogout()} className="pn-menu-link" data-tone="danger">
               {t('logout')}

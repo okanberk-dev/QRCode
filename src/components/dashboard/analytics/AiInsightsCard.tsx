@@ -47,7 +47,7 @@ export function AiInsightsCard({
       key: 'risk',
       label: isTr ? 'Dikkat' : 'Watch',
       icon: AlertTriangle,
-      circle: 'bg-[#FDECEC] text-[#D92D20]',
+      circle: 'bg-pn-negative-soft text-pn-negative',
       body: risk,
     },
   ].filter((r) => r.body.trim().length > 0);
@@ -71,7 +71,7 @@ export function AiInsightsCard({
         </span>
         <div className="min-w-0">
           <h2 className="pn-card-title text-pn-ink">{title}</h2>
-          {subtitle && <p className="text-[13px] text-[#9A9A9A]">{subtitle}</p>}
+          {subtitle && <p className="text-[13px] text-pn-muted">{subtitle}</p>}
         </div>
       </header>
 
@@ -88,7 +88,7 @@ export function AiInsightsCard({
               </span>
               <div className="min-w-0 pt-0.5">
                 <p className="text-[14px] font-medium text-pn-ink">{r.label}</p>
-                <p className="mt-0.5 text-[13px] leading-[1.55] text-[#737373]">{r.body}</p>
+                <p className="mt-0.5 text-[13px] leading-[1.55] text-pn-muted">{r.body}</p>
               </div>
             </li>
           );
@@ -96,7 +96,7 @@ export function AiInsightsCard({
       </ul>
 
       {typeof sourceCount === 'number' && sourceCount > 0 && (
-        <p className="mt-4 text-[12px] text-[#9A9A9A]">
+        <p className="mt-4 text-[12px] text-pn-muted">
           {isTr ? `Kaynak: son ${sourceCount} yorum` : `Source: last ${sourceCount} reviews`}
         </p>
       )}

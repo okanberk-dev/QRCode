@@ -152,7 +152,7 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
               {data ? name : failed ? (isTr ? 'Müşteri açılamadı' : 'Could not open the customer') : <Placeholder label={isTr ? 'Müşteri yükleniyor' : 'Loading customer'} />}
             </h2>
             {stats && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-[#737373]">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-pn-muted">
                 <SegmentChip segment={stats.segment} locale={locale} />
                 {customer?.restaurantName && <span className="truncate">{customer.restaurantName}</span>}
               </div>
@@ -186,7 +186,7 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
               <dl className="space-y-1.5 text-[14px]">
                 {customer.email && (
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <dt className="shrink-0 text-[#737373]">
+                    <dt className="shrink-0 text-pn-muted">
                       <Mail size={16} strokeWidth={2} aria-hidden="true" />
                       <span className="sr-only">{isTr ? 'E-posta' : 'E-mail'}</span>
                     </dt>
@@ -195,7 +195,7 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                 )}
                 {customer.phone && (
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <dt className="shrink-0 text-[#737373]">
+                    <dt className="shrink-0 text-pn-muted">
                       <Phone size={16} strokeWidth={2} aria-hidden="true" />
                       <span className="sr-only">{isTr ? 'Telefon' : 'Phone'}</span>
                     </dt>
@@ -217,14 +217,14 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                 <Fact label={isTr ? 'Son geliş' : 'Last visit'} value={stats.lastAt ? formatRelativeTime(stats.lastAt, lang, nowMs) : '—'} small />
               </dl>
               {stats.firstAt && stats.ratings > 1 && (
-                <p className="mt-3 text-[13px] text-[#737373]">
+                <p className="mt-3 text-[13px] text-pn-muted">
                   {isTr ? `İlk puanını ${formatDay(stats.firstAt, isTr)} tarihinde verdi.` : `First rated you on ${formatDay(stats.firstAt, isTr)}.`}
                 </p>
               )}
 
               <h3 className="mt-7 text-[16px] font-medium text-pn-ink">{isTr ? 'Yazdıkları' : 'What they wrote'}</h3>
               {stats.truncated && (
-                <p className="mt-1 text-[13px] text-[#737373]">
+                <p className="mt-1 text-[13px] text-pn-muted">
                   {isTr ? `En yeni ${data.feedbacks.length} tanesi gösteriliyor.` : `Showing the newest ${data.feedbacks.length}.`}
                 </p>
               )}
@@ -240,13 +240,13 @@ export function CustomerDetailDrawer({ locale }: { locale: Locale }) {
                       >
                         <RatingBadge rating={fb.rating} isTr={isTr} />
                         <span className="min-w-0 flex-1">
-                          <span className={`block whitespace-pre-wrap text-[14px] leading-[1.5] ${fb.comment?.trim() ? 'text-pn-ink' : 'text-[#737373]'}`}>
+                          <span className={`block whitespace-pre-wrap text-[14px] leading-[1.5] ${fb.comment?.trim() ? 'text-pn-ink' : 'text-pn-muted'}`}>
                             {fb.comment?.trim() || (isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Rated without writing a comment.')}
                           </span>
-                          <span className="mt-1.5 block text-[13px] text-[#737373]">{point ? `${point}, ${stamp}` : stamp}</span>
-                          {fb.replied && <span className="mt-1 block text-[13px] text-[#1E7A34]">{isTr ? 'Yanıtladınız' : 'You replied'}</span>}
+                          <span className="mt-1.5 block text-[13px] text-pn-muted">{point ? `${point}, ${stamp}` : stamp}</span>
+                          {fb.replied && <span className="mt-1 block text-[13px] text-pn-positive">{isTr ? 'Yanıtladınız' : 'You replied'}</span>}
                         </span>
-                        <ArrowUpRight size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-[#9A9A9A] transition-colors group-hover:text-pn-ink" aria-hidden="true" />
+                        <ArrowUpRight size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-pn-muted transition-colors group-hover:text-pn-ink" aria-hidden="true" />
                         <span className="sr-only">{isTr ? 'Yorumlarda aç' : 'Open in reviews'}</span>
                       </Link>
                     </li>
@@ -290,7 +290,7 @@ function Placeholder({ label }: { label: string }) {
 function Fact({ label, value, small = false }: { label: string; value: string; small?: boolean }) {
   return (
     <div className="min-w-0 bg-pn-canvas p-3.5">
-      <dt className="text-[13px] text-[#737373]">{label}</dt>
+      <dt className="text-[13px] text-pn-muted">{label}</dt>
       <dd className={`mt-1 tabular-nums text-pn-ink ${small ? 'text-[14px] leading-[1.4]' : 'pn-num text-[22px] leading-[1.2]'}`}>{value}</dd>
     </div>
   );

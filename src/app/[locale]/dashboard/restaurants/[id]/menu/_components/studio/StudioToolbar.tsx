@@ -71,7 +71,7 @@ export function StudioToolbar({
   // Two search fields (≥1024 toolbar, <1024 row); `/` focuses the visible one (`data-menu-search`).
   const search = (id: string, className: string, inputClass: string) => (
     <div className={`relative ${className}`}>
-      <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3]" aria-hidden="true" />
+      <Search size={15} strokeWidth={2} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" aria-hidden="true" />
       <input
         aria-keyshortcuts={ariaKeysFor('search')}
         id={id}
@@ -97,12 +97,12 @@ export function StudioToolbar({
           type="button"
           onClick={() => onQuery('')}
           aria-label={copy.outline.clearSearch}
-          className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] hover:text-pn-ink"
+          className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-pn-muted hover:text-pn-ink"
         >
           <X size={14} strokeWidth={2} />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[10px] border border-pn-line-strong bg-pn-canvas px-1.5 font-mono text-[12px] text-[#737373] pointer-fine:inline" aria-hidden="true">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[10px] border border-pn-line-strong bg-pn-canvas px-1.5 font-mono text-[12px] text-pn-muted pointer-fine:inline" aria-hidden="true">
           /
         </kbd>
       )}

@@ -99,7 +99,7 @@ export default function ImpersonationBanner() {
       // banner sat on top of the burger + logo. On mobile it now scrolls away
       // with the page and leaves the topbar its slot; from lg up it is outside
       // the scroll container, so behaviour there is unchanged.
-      className="relative z-[60] mx-2 mt-2 rounded-[24px] bg-[#B42318] text-white"
+      className="relative z-[60] mx-2 mt-2 rounded-[24px] bg-pn-negative text-white"
     >
       <div className="flex items-center justify-between gap-3 py-2 pl-5 pr-2">
         <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -128,7 +128,7 @@ export default function ImpersonationBanner() {
           type="button"
           onClick={handleEnd}
           disabled={ending}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-[#B42318] transition-colors hover:bg-white/90 disabled:opacity-50"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-pn-negative transition-colors hover:bg-white/90 disabled:opacity-50"
           aria-label="Admin moddan çık"
         >
           <LogOut size={16} />

@@ -233,15 +233,15 @@ export default function FormConfirmationEditor({ locale }: Props) {
     // sm+'da bar yok, normal padding.
     <div className="mx-auto max-w-3xl space-y-6 p-4 pb-24 sm:p-6 sm:pb-6 md:p-8">
       <div className="flex items-center justify-between">
-        <Link href="/admin/mail-templates" className="inline-flex items-center gap-2 text-xs font-medium text-[#525252] hover:text-pn-ink">
+        <Link href="/admin/mail-templates" className="inline-flex items-center gap-2 text-xs font-medium text-pn-muted hover:text-pn-ink">
           <ArrowLeft size={14} />
           Mail İçeriklerine dön
         </Link>
-        <span className="text-[13px] font-medium rounded-full bg-pn-canvas px-3 py-1 text-[#525252]">{locale.toUpperCase()}</span>
+        <span className="text-[13px] font-medium rounded-full bg-pn-canvas px-3 py-1 text-pn-muted">{locale.toUpperCase()}</span>
       </div>
 
       <div className="rounded-[24px] border border-pn-line bg-white p-4 sm:p-7">
-        <p className="text-[13px] font-medium text-[#737373]">MAIL İÇERİĞİ / FORM-CONFIRMATION</p>
+        <p className="text-[13px] font-medium text-pn-muted">MAIL İÇERİĞİ / FORM-CONFIRMATION</p>
         {/* CLAUDE.md §38.164 (Stage 84): inline fontFamily redundancy kaldırıldı —
             globals.css :where(h1..h6) auto-applies var(--font-heading). */}
         <h1 className="mt-1 flex flex-wrap items-center gap-3 text-[24px] sm:text-[28px] font-medium text-pn-ink tracking-[-0.025em]">
@@ -249,7 +249,7 @@ export default function FormConfirmationEditor({ locale }: Props) {
           <span>Form onayı · {isEnglish ? 'English' : 'Türkçe'}</span>
           {isDirty && !loading && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-medium text-[#92400E] border border-[#FDE68A]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-pn-warn-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-warn border border-[#FDE68A]"
               style={{ fontFamily: 'var(--font-sans)' }}
               title="Kaydedilmemiş değişiklikler var"
             >
@@ -258,7 +258,7 @@ export default function FormConfirmationEditor({ locale }: Props) {
             </span>
           )}
         </h1>
-        <p className="mt-1.5 text-[13px] sm:text-[14px] text-[#525252]">
+        <p className="mt-1.5 text-[13px] sm:text-[14px] text-pn-muted">
           4 form tipi (İletişim · Kariyer · ROI · Bülten) için ayrı içerik. Sekmeler arasında geçiş yap, her birinin alanlarını düzenle, sonra &quot;Kaydet&quot; tüm 4 variant&apos;ı tek seferde DB&apos;ye yazar.
         </p>
       </div>
@@ -292,7 +292,7 @@ export default function FormConfirmationEditor({ locale }: Props) {
                     className={`relative inline-flex min-h-[44px] shrink-0 snap-start items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-colors sm:flex-1 sm:shrink ${
                       active
                         ? 'bg-pn-accent text-white'
-                        : 'bg-transparent text-[#525252] hover:bg-pn-canvas'
+                        : 'bg-transparent text-pn-muted hover:bg-pn-canvas'
                     }`}
                   >
                     {v.label}

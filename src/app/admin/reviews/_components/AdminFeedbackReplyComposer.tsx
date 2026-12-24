@@ -53,7 +53,7 @@ export function AdminPulseAiCard({
           {isTr ? 'Pulse AI önerisi' : 'Pulse AI suggestion'}
         </span>
         {suggesting ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
             <Loader2 size={11} className="animate-spin" aria-hidden="true" />
             {isTr ? 'Hazırlanıyor' : 'Working'}
           </span>
@@ -62,13 +62,13 @@ export function AdminPulseAiCard({
             AI
           </span>
         ) : isTemplate ? (
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#737373]">
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-pn-muted">
             {isTr ? 'Şablon' : 'Template'}
           </span>
         ) : null}
       </div>
 
-      <p className="mt-3 text-[14px] leading-[1.65] text-[#262626]">
+      <p className="mt-3 text-[14px] leading-[1.65] text-pn-ink">
         {hasDraft
           ? isTr
             ? 'Taslak aşağıdaki yanıt alanına eklendi. Göndermeden önce gözden geçirip düzenleyebilirsin.'
@@ -79,7 +79,7 @@ export function AdminPulseAiCard({
       </p>
 
       {!suggesting && isTemplate && (
-        <p className="mt-3 inline-flex items-start gap-2 text-[13px] leading-[1.5] text-[#8A5A00]">
+        <p className="mt-3 inline-flex items-start gap-2 text-[13px] leading-[1.5] text-pn-warn">
           <span aria-hidden="true" className="mt-0.5">
             ⚠
           </span>
@@ -196,7 +196,7 @@ export function AdminReplyComposerCard({
         <label htmlFor={ADMIN_REPLY_TEXTAREA_ID} className="text-[14px] font-medium text-pn-ink">
           {isTr ? 'Yanıtınız' : 'Your reply'}
         </label>
-        <span className={`text-[12px] tabular-nums text-[#9A9A9A] ${hideIdle}`} aria-live="polite">
+        <span className={`text-[12px] tabular-nums text-pn-muted ${hideIdle}`} aria-live="polite">
           {draft.length} / {ADMIN_REPLY_MAX_LENGTH}
         </span>
       </div>
@@ -222,7 +222,7 @@ export function AdminReplyComposerCard({
         enterKeyHint="send"
         autoCorrect="on"
         spellCheck={true}
-        className={`mt-2 max-h-[480px] min-h-[96px] w-full resize-none overflow-y-auto rounded-[20px] border-0 bg-[#F6F6F6] px-4 py-3 text-[16px] leading-[1.55] text-pn-ink transition-shadow duration-200 placeholder:text-[#9A9A9A] focus:outline-none focus:shadow-[0_0_0_2px_#111110] sm:text-[14px] lg:max-h-[200px] lg:min-h-[48px] lg:shrink ${
+        className={`mt-2 max-h-[480px] min-h-[96px] w-full resize-none overflow-y-auto rounded-[20px] border-0 bg-pn-canvas px-4 py-3 text-[16px] leading-[1.55] text-pn-ink transition-shadow duration-200 placeholder:text-pn-muted focus:outline-none focus:shadow-[0_0_0_2px_#111110] sm:text-[14px] lg:max-h-[200px] lg:min-h-[48px] lg:shrink ${
           idle ? 'lg:h-12' : ''
         }`}
       />
@@ -234,7 +234,7 @@ export function AdminReplyComposerCard({
       </p>
 
       {/* Mounted only when the customer left an e-mail (FeedbackDetail canReply, §58). */}
-      <div className={`mt-2 rounded-[16px] bg-[#F6F6F6] px-3.5 py-2.5 text-[13px] lg:shrink-0 lg:py-2 ${hideIdle}`}>
+      <div className={`mt-2 rounded-[16px] bg-pn-canvas px-3.5 py-2.5 text-[13px] lg:shrink-0 lg:py-2 ${hideIdle}`}>
         <label className="flex cursor-pointer items-start gap-2 text-pn-ink">
           <input
             type="checkbox"
@@ -242,10 +242,10 @@ export function AdminReplyComposerCard({
             onChange={(e) => setSendEmail(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-pn-accent"
           />
-          <Mail size={14} className="mt-0.5 shrink-0 text-[#737373]" aria-hidden="true" />
+          <Mail size={14} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
           <span className="min-w-0 break-words">
             {isTr ? 'Müşteriye e-posta gönder' : 'Email the customer'}
-            <span className="ml-1 text-[#737373]">· {active.customerEmail}</span>
+            <span className="ml-1 text-pn-muted">· {active.customerEmail}</span>
           </span>
         </label>
       </div>
@@ -253,7 +253,7 @@ export function AdminReplyComposerCard({
       {/* §45 — Per-message responsibility acknowledgement. Must be ticked for
           every send (the page resets it after a successful send and on every
           review switch). Wording and link verbatim. */}
-      <label className={`mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-[1.5] text-[#737373] lg:shrink-0 ${hideIdle}`}>
+      <label className={`mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-[1.5] text-pn-muted lg:shrink-0 ${hideIdle}`}>
         <input
           type="checkbox"
           checked={confirmResponsibility}
@@ -299,16 +299,16 @@ export function AdminReplyComposerCard({
           aria-live="polite"
           className={`min-w-0 text-[13px] leading-[1.45] ${
             notice?.tone === 'success'
-              ? 'text-[#23863A]'
+              ? 'text-pn-positive'
               : notice?.tone === 'error'
-                ? 'text-[#D92D20]'
-                : 'text-[#737373]'
+                ? 'text-pn-negative'
+                : 'text-pn-muted'
           }`}
         >
           {notice?.msg}
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden text-[12px] text-[#9A9A9A] sm:inline" aria-hidden="true">
+          <span className="hidden text-[12px] text-pn-muted sm:inline" aria-hidden="true">
             ⌘ Enter
           </span>
           <button

@@ -142,12 +142,12 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
               <h2 id="att-staff-title" className="pn-card-title text-pn-ink">
                 {t.headcount(here.length)}
               </h2>
-              <p className="mt-0.5 text-[14px] text-[#666666]">{a.using(using, here.length)}</p>
+              <p className="mt-0.5 text-[14px] text-pn-muted">{a.using(using, here.length)}</p>
             </div>
             {here.length >= SEARCH_FROM && (
               <label className="relative max-sm:order-last max-sm:w-full sm:w-[220px]">
                 <span className="sr-only">{t.search}</span>
-                <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#666666]" />
+                <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" />
                 <input type="search" className="bz-input w-full !pl-11" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} />
               </label>
             )}
@@ -164,11 +164,11 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
           <Status note={note} state={state} locale={locale} />
 
           {shown.length === 0 ? (
-            <p className="pt-5 text-[14px] text-[#737373]">{t.searchEmpty}</p>
+            <p className="pt-5 text-[14px] text-pn-muted">{t.searchEmpty}</p>
           ) : (
             <>
             {/* Each cell says to a screen reader what it is; this is for the eye. */}
-            <div aria-hidden="true" className={`${ROW} mt-5 hidden border-b border-pn-line pb-2 text-[13px] text-[#666666] lg:grid`}>
+            <div aria-hidden="true" className={`${ROW} mt-5 hidden border-b border-pn-line pb-2 text-[13px] text-pn-muted lg:grid`}>
               <span>{t.columns.name}</span>
               <span>{t.columns.hours}</span>
               <span>{t.columns.panel}</span>
@@ -188,13 +188,13 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
                       <span className="min-w-0">
                         <span className="line-clamp-2 break-words text-[15px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
                         {/* On phones the hours stand under the name, where there is no column for them. */}
-                        <span className="block truncate text-[13px] text-[#666666]">
+                        <span className="block truncate text-[13px] text-pn-muted">
                           {person.title}
                           <span className="block truncate lg:hidden">{hoursOf(person)}</span>
                         </span>
                       </span>
                     </span>
-                    <span className="hidden truncate text-[14px] text-[#525252] lg:block">{hoursOf(person)}</span>
+                    <span className="hidden truncate text-[14px] text-pn-muted lg:block">{hoursOf(person)}</span>
                     <span className="text-right lg:order-1 lg:text-left">
                       <span className="sr-only">{t.numberOf(person.name)} </span>
                       <StaffCode code={person.code} className="text-[19px]" />
@@ -206,7 +206,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
                         type="button"
                         onClick={() => setAccessId(person.id)}
                         aria-label={`${a.of(person.name)}. ${accessText(access, locale)}`}
-                        className={`-ml-2 min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-full px-2 text-left text-[14px] text-[#525252] transition-colors hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${access.state === 'none' ? 'hidden lg:flex' : 'flex'}`}
+                        className={`-ml-2 min-h-[44px] min-w-0 max-w-full items-center gap-2 rounded-full px-2 text-left text-[14px] text-pn-muted transition-colors hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${access.state === 'none' ? 'hidden lg:flex' : 'flex'}`}
                       >
                         <StateMark access={access} />
                         <span className="min-w-0 truncate">{accessText(access, locale)}</span>
@@ -273,7 +273,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
               <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <span className="min-w-0 flex-1 basis-[160px]">
                   <span className="line-clamp-2 break-words text-[14px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
-                  <span className="block truncate text-[13px] text-[#737373]">
+                  <span className="block truncate text-[13px] text-pn-muted">
                     {/* Entered ahead and never came: there was no last day. */}
                     {person.endedOn && person.endedOn >= person.startedOn ? t.lastDay(person.endedOn) : person.title}
                   </span>
@@ -341,7 +341,7 @@ export default function StaffTab({ locale, data }: { locale: PanelLocale; data: 
 function Status({ note, state, locale }: { note: string | null; state: ReturnType<typeof useSave>['state']; locale: PanelLocale }) {
   if (state.failed.person) return <SaveNote state={state} keys={['person']} locale={locale} className="mt-2" />;
   return (
-    <p role="status" className="mt-2 text-[14px] text-[#23863A] empty:hidden">
+    <p role="status" className="mt-2 text-[14px] text-pn-positive empty:hidden">
       {note}
     </p>
   );

@@ -616,7 +616,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
           className="shrink-0"
         />
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3]" size={14} strokeWidth={2} />
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" size={14} strokeWidth={2} />
           <input
             type="search"
             placeholder="İşletme, URL, kategori veya sahip ara…"
@@ -741,7 +741,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
 
       {hasMore && restaurants.length > 0 && (
         <div className="flex flex-col items-center gap-2 pt-1">
-          <p className="text-[12px] text-[#737373]">
+          <p className="text-[12px] text-pn-muted">
             {restaurants.length} / {total} işletme yüklendi
             {searchTerm.trim() || view === 'franchise' ? ' · arama, gruplama ve toplu işlemler yalnızca yüklenenlerde çalışır' : ''}
           </p>
@@ -774,11 +774,11 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
           }
           title={
             <div>
-              <p className="text-[13px] font-medium text-[#737373]">Yeni Kayıt</p>
+              <p className="text-[13px] font-medium text-pn-muted">Yeni Kayıt</p>
               <h2 className="mt-1 text-[22px] font-medium tracking-[-0.015em] text-pn-ink">
                 İşletme Ekle
               </h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">
+              <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">
                 Sisteme restoran, otel, kafe, klinik veya mağaza gibi yeni bir işletme tanımlayın.
               </p>
             </div>
@@ -792,21 +792,21 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
               )}
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#737373]">İşletme Adı</label>
+                <label className="text-[13px] font-medium text-pn-muted">İşletme Adı</label>
                 <input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="Örn: Gourmet Eats Ankara"
-                  className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
+                  className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-pn-muted focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[13px] font-medium text-[#737373]">URL Slug</label>
+                <label className="text-[13px] font-medium text-pn-muted">URL Slug</label>
                 <div className="flex items-center overflow-hidden rounded-[24px] border border-pn-line bg-white transition-all focus-within:border-pn-ink focus-within:ring-2 focus-within:ring-pn-accent/40">
-                  <span className="select-none whitespace-nowrap border-r border-pn-line bg-pn-canvas px-3.5 py-3 font-mono text-[12px] text-[#737373]" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="select-none whitespace-nowrap border-r border-pn-line bg-pn-canvas px-3.5 py-3 font-mono text-[12px] text-pn-muted" style={{ fontFamily: 'var(--font-mono)' }}>
                     buaze.com/r/
                   </span>
                   <input
@@ -818,7 +818,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                       setIsManualSlug(true);
                     }}
                     placeholder="gourmet-eats"
-                    className="min-w-0 flex-1 bg-transparent px-3.5 py-3 font-mono text-[14px] text-pn-ink outline-none placeholder:text-[#A3A3A3]"
+                    className="min-w-0 flex-1 bg-transparent px-3.5 py-3 font-mono text-[14px] text-pn-ink outline-none placeholder:text-pn-muted"
                     style={{ fontFamily: 'var(--font-mono)' }}
                   />
                 </div>
@@ -834,9 +834,9 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                     <div className="min-w-0">
                       <p className="text-[13px] font-medium text-pn-ink">
                         Google Yorum Bağlantısı
-                        <span className="ml-1 text-[#737373]">(opsiyonel)</span>
+                        <span className="ml-1 text-pn-muted">(opsiyonel)</span>
                       </p>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-[#525252]">
+                      <p className="mt-0.5 text-[12px] leading-relaxed text-pn-muted">
                         Olumlu yorumlar bu bağlantıya yönlendirilir.
                       </p>
                     </div>
@@ -854,7 +854,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                 {showGoogleInfo && (
                   <div className="mb-3 rounded-[20px] border border-pn-line bg-white p-3.5">
                     <p className="text-[13px] font-medium mb-2 text-pn-ink">Nasıl alınır?</p>
-                    <ol className="ml-4 list-decimal space-y-1 text-[12px] leading-relaxed text-[#525252]">
+                    <ol className="ml-4 list-decimal space-y-1 text-[12px] leading-relaxed text-pn-muted">
                       <li>Google Haritalar&apos;ı açın ve işletmenizi aratın.</li>
                       <li>İşletmeye tıklayın, &quot;Paylaş&quot; butonuna basın.</li>
                       <li>Bağlantıyı kopyalayın ve aşağıya yapıştırın.</li>
@@ -876,14 +876,14 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   value={formData.googlePlaceId}
                   onChange={(e) => setFormData((prev) => ({ ...prev, googlePlaceId: e.target.value }))}
                   placeholder="https://maps.google.com/... veya Place ID"
-                  className="w-full rounded-[20px] border border-pn-line bg-white px-4 py-3 text-[13px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
+                  className="w-full rounded-[20px] border border-pn-line bg-white px-4 py-3 text-[13px] text-pn-ink outline-none transition-all placeholder:text-pn-muted focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {owners.length > 0 && (
                   <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-[13px] font-medium text-[#737373]">İşletme Sahibi</label>
+                    <label className="text-[13px] font-medium text-pn-muted">İşletme Sahibi</label>
                     <PulseSelect
                       value={formData.userId}
                       onChange={(v) => setFormData((prev) => ({ ...prev, userId: v }))}
@@ -900,7 +900,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   </div>
                 )}
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#737373]">Kategori</label>
+                  <label className="text-[13px] font-medium text-pn-muted">Kategori</label>
                   <PulseSelect
                     value={formData.category}
                     onChange={(v) => setFormData((prev) => ({ ...prev, category: v }))}
@@ -911,7 +911,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#737373]">Tema Rengi</label>
+                  <label className="text-[13px] font-medium text-pn-muted">Tema Rengi</label>
                   <div className="flex items-center gap-3 rounded-[24px] border border-pn-line bg-white px-3 py-2">
                     <input
                       type="color"
@@ -919,7 +919,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                       onChange={(e) => setFormData(prev => ({ ...prev, primaryColor: e.target.value }))}
                       className="h-9 w-9 shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-2 [&::-webkit-color-swatch]:border-white [&::-webkit-color-swatch]:"
                     />
-                    <span className="font-mono text-[13px] tabular-nums text-[#525252]" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className="font-mono text-[13px] tabular-nums text-pn-muted" style={{ fontFamily: 'var(--font-mono)' }}>
                       {formData.primaryColor.toUpperCase()}
                     </span>
                   </div>
@@ -928,23 +928,23 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#737373]">Bildirim E-postası</label>
+                  <label className="text-[13px] font-medium text-pn-muted">Bildirim E-postası</label>
                   <input
                     type="email"
                     value={formData.notificationEmail}
                     onChange={(e) => setFormData(prev => ({ ...prev, notificationEmail: e.target.value }))}
                     placeholder="yonetim@email.com"
-                    className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
+                    className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-pn-muted focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-medium text-[#737373]">Telefon Numarası</label>
+                  <label className="text-[13px] font-medium text-pn-muted">Telefon Numarası</label>
                   <input
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                     placeholder="05..."
-                    className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-[#A3A3A3] focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
+                    className="w-full rounded-[24px] border border-pn-line bg-white px-4 py-3 text-[14px] text-pn-ink outline-none transition-all placeholder:text-pn-muted focus:border-pn-ink focus:ring-2 focus:ring-pn-accent/40"
                   />
                 </div>
               </div>
@@ -1015,11 +1015,11 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
           onClose={() => setShowFeatureModal(false)}
           title={
             <div>
-              <p className="text-[13px] font-medium text-[#737373]">Toplu özellik geçişi</p>
+              <p className="text-[13px] font-medium text-pn-muted">Toplu özellik geçişi</p>
               <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
                 {selectedIds.size} işletmede özellik aç/kapat
               </h2>
-              <p className="mt-1 text-[12px] text-[#525252]">
+              <p className="mt-1 text-[12px] text-pn-muted">
                 Seçtiğin özellik ayarı, seçili tüm işletmelere uygulanır. İşletme panelleri anında etkilenir.
               </p>
             </div>
@@ -1031,7 +1031,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
             </AlertBanner>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Özellik</label>
+              <label className="text-[13px] font-medium text-pn-muted">Özellik</label>
               <div className="grid gap-1.5">
                 {FEATURE_OPTIONS.map((f) => (
                   <button
@@ -1047,7 +1047,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   >
                     <div className="flex-1 min-w-0">
                       <div className="text-[13px] font-medium text-pn-ink">{f.label}</div>
-                      <div className="mt-0.5 text-[12px] text-[#737373]">{f.hint}</div>
+                      <div className="mt-0.5 text-[12px] text-pn-muted">{f.hint}</div>
                     </div>
                   </button>
                 ))}
@@ -1055,7 +1055,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Değer</label>
+              <label className="text-[13px] font-medium text-pn-muted">Değer</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1064,7 +1064,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   className={`py-3 rounded-[20px] border text-[13px] font-medium transition-colors ${
                     featureValue
                       ? 'bg-pn-accent text-white border-pn-accent-hover'
-                      : 'bg-white text-[#525252] border-pn-line hover:border-pn-ink'
+                      : 'bg-white text-pn-muted border-pn-line hover:border-pn-ink'
                   }`}
                 >
                   <ToggleRight size={14} className="inline mr-1.5" strokeWidth={2} />
@@ -1077,7 +1077,7 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
                   className={`py-3 rounded-[20px] border text-[13px] font-medium transition-colors ${
                     !featureValue
                       ? 'bg-pn-accent text-white border-pn-accent'
-                      : 'bg-white text-[#525252] border-pn-line hover:border-pn-ink'
+                      : 'bg-white text-pn-muted border-pn-line hover:border-pn-ink'
                   }`}
                 >
                   <ToggleLeft size={14} className="inline mr-1.5" strokeWidth={2} />
@@ -1086,8 +1086,8 @@ export default function RestaurantsClient({ initialRows, initialTotal }: Restaur
               </div>
             </div>
 
-            <div className="rounded-[20px] bg-pn-canvas border border-pn-line p-3 text-[12px] text-[#525252]">
-              <span className="tabular-nums text-[#737373]">Önizleme</span>
+            <div className="rounded-[20px] bg-pn-canvas border border-pn-line p-3 text-[12px] text-pn-muted">
+              <span className="tabular-nums text-pn-muted">Önizleme</span>
               <p className="mt-1">
                 <strong>{selectedIds.size}</strong> işletmede{' '}
                 <strong>{FEATURE_OPTIONS.find((f) => f.key === featureKey)?.label}</strong>{' '}
@@ -1185,7 +1185,7 @@ function MenuBadge({ r }: { r: Restaurant }) {
 }
 
 function RatingCell({ value }: { value: number | null | undefined }) {
-  if (value == null) return <span className="text-[#A3A3A3]">—</span>;
+  if (value == null) return <span className="text-pn-muted">—</span>;
   return (
     <span className="inline-flex items-center gap-1 tabular-nums text-pn-ink">
       <Star size={12} strokeWidth={0} className="fill-[#F5B400]" aria-hidden="true" />
@@ -1221,14 +1221,14 @@ function BusinessList({ rows, selectedIds, onToggleSelect, onSelectMany, onToggl
           <button
             type="button"
             onClick={() => onShowOwner(r.user!.id)}
-            className="text-[12px] text-[#737373] hover:text-pn-ink hover:underline underline-offset-2"
+            className="text-[12px] text-pn-muted hover:text-pn-ink hover:underline underline-offset-2"
           >
             {perOwner.get(r.user.id)} işletme · hepsini gör
           </button>
         )}
       </div>
     ) : (
-      <span className="text-[13px] text-[#A3A3A3]">Sahip atanmamış</span>
+      <span className="text-[13px] text-pn-muted">Sahip atanmamış</span>
     );
 
   return (
@@ -1272,7 +1272,7 @@ function BusinessList({ rows, selectedIds, onToggleSelect, onSelectMany, onToggl
                         <Link href={`/admin/restaurants/${r.id}`} className="block truncate text-[14px] font-medium text-pn-ink hover:underline underline-offset-2">
                           {r.name}
                         </Link>
-                        <span className="block truncate text-[12px] text-[#737373]">
+                        <span className="block truncate text-[12px] text-pn-muted">
                           {r.category}
                           {r.city ? ` · ${r.city}` : ''}
                         </span>
@@ -1302,7 +1302,7 @@ function BusinessList({ rows, selectedIds, onToggleSelect, onSelectMany, onToggl
             onChange={(next) => onSelectMany(rows.map((r) => r.id), next)}
             label={allSelected ? 'Hepsi seçili' : someSelected ? `${selectedIds.size} seçili` : 'Tümünü seç'}
           />
-          <span className="text-[12px] text-[#737373]">{rows.length} işletme</span>
+          <span className="text-[12px] text-pn-muted">{rows.length} işletme</span>
         </div>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
           {rows.map((r) => {
@@ -1317,7 +1317,7 @@ function BusinessList({ rows, selectedIds, onToggleSelect, onSelectMany, onToggl
                     <Link href={`/admin/restaurants/${r.id}`} className="block truncate text-[14px] font-medium text-pn-ink">
                       {r.name}
                     </Link>
-                    <span className="block truncate text-[12px] text-[#737373]">
+                    <span className="block truncate text-[12px] text-pn-muted">
                       {r.user ? r.user.name || r.user.email : 'Sahip atanmamış'}
                     </span>
                   </div>
@@ -1328,7 +1328,7 @@ function BusinessList({ rows, selectedIds, onToggleSelect, onSelectMany, onToggl
                   {r.isActive ? <Badge kind="ok">Aktif</Badge> : <Badge kind="warn">Duraklatıldı</Badge>}
                   <MenuBadge r={r} />
                 </div>
-                <div className="mt-3 flex items-center gap-4 border-t border-pn-line pt-3 text-[13px] text-[#525252]">
+                <div className="mt-3 flex items-center gap-4 border-t border-pn-line pt-3 text-[13px] text-pn-muted">
                   <span><span className="font-medium tabular-nums text-pn-ink">{r._count.feedbacks}</span> yorum</span>
                   <RatingCell value={r.avgRating} />
                   {r.city && <span className="truncate">{r.city}</span>}
@@ -1381,14 +1381,14 @@ function FranchiseView({ groups, selectedIds, onToggleSelect, onSelectMany, onTo
                     {g.restaurants.length > 1 && <Badge kind="dark" dot={false}>Zincir</Badge>}
                     {!g.ownerActive && <Badge kind="danger">Hesap pasif</Badge>}
                   </div>
-                  {g.ownerEmail && g.ownerName && <span className="block truncate text-[12px] text-[#737373]">{g.ownerEmail}</span>}
+                  {g.ownerEmail && g.ownerName && <span className="block truncate text-[12px] text-pn-muted">{g.ownerEmail}</span>}
                 </div>
               </div>
               <dl className="grid grid-cols-4 gap-3 text-[12px] sm:flex sm:gap-5">
-                <div><dt className="text-[#737373]">İşletme</dt><dd className="font-medium tabular-nums text-pn-ink">{g.active}/{g.restaurants.length}</dd></div>
-                <div><dt className="text-[#737373]">Yorum</dt><dd className="font-medium tabular-nums text-pn-ink">{g.reviews}</dd></div>
-                <div><dt className="text-[#737373]">Puan</dt><dd className="font-medium"><RatingCell value={g.avgRating} /></dd></div>
-                <div><dt className="text-[#737373]">Menü</dt><dd className="font-medium tabular-nums text-pn-ink">{g.menuPublished}/{g.restaurants.length}</dd></div>
+                <div><dt className="text-pn-muted">İşletme</dt><dd className="font-medium tabular-nums text-pn-ink">{g.active}/{g.restaurants.length}</dd></div>
+                <div><dt className="text-pn-muted">Yorum</dt><dd className="font-medium tabular-nums text-pn-ink">{g.reviews}</dd></div>
+                <div><dt className="text-pn-muted">Puan</dt><dd className="font-medium"><RatingCell value={g.avgRating} /></dd></div>
+                <div><dt className="text-pn-muted">Menü</dt><dd className="font-medium tabular-nums text-pn-ink">{g.menuPublished}/{g.restaurants.length}</dd></div>
               </dl>
               {g.ownerId && (
                 <div className="flex flex-wrap gap-2 sm:shrink-0">
@@ -1416,11 +1416,11 @@ function FranchiseView({ groups, selectedIds, onToggleSelect, onSelectMany, onTo
                     <APCheckbox size="sm" checked={selected} onChange={(next) => onToggleSelect(r.id, next)} ariaLabel={`${r.name} seç`} />
                     <Link href={`/admin/restaurants/${r.id}`} className="min-w-0 flex-1 truncate text-[13px] font-medium text-pn-ink hover:underline underline-offset-2">
                       {r.name}
-                      {r.city && <span className="font-normal text-[#737373]"> · {r.city}</span>}
+                      {r.city && <span className="font-normal text-pn-muted"> · {r.city}</span>}
                     </Link>
                     <span className="hidden sm:inline-flex">{r.isActive ? <Badge kind="ok">Aktif</Badge> : <Badge kind="warn">Duraklatıldı</Badge>}</span>
                     <span className="hidden md:inline-flex"><MenuBadge r={r} /></span>
-                    <span className="w-14 text-right text-[13px] tabular-nums text-[#525252]">{r._count.feedbacks}</span>
+                    <span className="w-14 text-right text-[13px] tabular-nums text-pn-muted">{r._count.feedbacks}</span>
                     <span className="w-12 text-right text-[13px]"><RatingCell value={r.avgRating} /></span>
                     <RowMenu r={r} onToggleActive={onToggleActive} />
                   </li>

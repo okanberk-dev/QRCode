@@ -75,7 +75,7 @@ export function DangerZone({ restaurant, locale = "tr" }: DangerZoneProps) {
       >
         <div className="min-w-0">
           <h3 className="bz-h-tight text-[16px] text-pn-ink">{t.deleteTitle}</h3>
-          <p className="text-[13px] text-[#525252] mt-1">{t.deleteBody}</p>
+          <p className="text-[13px] text-pn-muted mt-1">{t.deleteBody}</p>
         </div>
         <button
           type="button"
@@ -99,8 +99,8 @@ export function DangerZone({ restaurant, locale = "tr" }: DangerZoneProps) {
         >
           <div className="space-y-4">
             <AlertBanner kind="danger">{t.deleteWarning}</AlertBanner>
-            <p className="text-[13px] leading-relaxed text-[#525252]">{t.deleteHours}</p>
-            <p className="text-[13px] text-[#525252]">
+            <p className="text-[13px] leading-relaxed text-pn-muted">{t.deleteHours}</p>
+            <p className="text-[13px] text-pn-muted">
               {t.deleteConfirmPrompt}
               <span className="bz-mono ml-1 break-all">{restaurant.name}</span>
             </p>

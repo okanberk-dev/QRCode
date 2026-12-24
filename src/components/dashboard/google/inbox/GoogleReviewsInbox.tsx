@@ -623,7 +623,7 @@ export function GoogleReviewsInbox({
               <p className="truncate text-[18px] font-medium text-pn-ink">
                 {locationLabel ?? (isTr ? 'Google puanı' : 'Google rating')}
               </p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[#9A9A9A]">
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-pn-muted">
                 {syncState === 'running' || summary?.syncing ? (
                   <span className="inline-flex items-center gap-1">
                     <Loader2 size={11} className="animate-spin" aria-hidden="true" />
@@ -652,7 +652,7 @@ export function GoogleReviewsInbox({
               {
                 label: isTr ? 'Yanıtsız' : 'Unreplied',
                 value: summary ? fmt(summary.unreplied) : '—',
-                tone: summary && summary.unreplied > 0 ? 'text-[#B45309]' : '',
+                tone: summary && summary.unreplied > 0 ? 'text-pn-warn' : '',
               },
               {
                 label: isTr ? 'Yanıt oranı' : 'Reply rate',
@@ -661,7 +661,7 @@ export function GoogleReviewsInbox({
               },
             ].map((t) => (
               <div key={t.label} className="rounded-[18px] bg-pn-canvas px-4 py-3">
-                <dt className="text-[13px] text-[#737373]">{t.label}</dt>
+                <dt className="text-[13px] text-pn-muted">{t.label}</dt>
                 <dd className={`mt-1 text-[20px] font-medium tabular-nums text-pn-ink ${t.tone}`}>{t.value}</dd>
               </div>
             ))}
@@ -698,7 +698,7 @@ export function GoogleReviewsInbox({
               <span
                 aria-hidden="true"
                 className={`rounded-full px-1.5 text-[12px] font-medium ${
-                  autoReply?.enabled ? 'bg-pn-olive text-pn-ink' : 'bg-black/[0.06] text-[#737373]'
+                  autoReply?.enabled ? 'bg-pn-olive text-pn-ink' : 'bg-black/[0.06] text-pn-muted'
                 }`}
               >
                 {autoReply?.enabled ? (isTr ? 'Açık' : 'On') : isTr ? 'Kapalı' : 'Off'}
@@ -786,11 +786,11 @@ export function GoogleReviewsInbox({
                 role="tab"
                 aria-selected={filter.status === s}
                 onClick={() => setStatus(s)}
-                className={`bz-tab min-h-11 sm:min-h-0 ${filter.status === s ? '' : 'max-sm:bg-[#F6F6F6]'}`}
+                className={`bz-tab min-h-11 sm:min-h-0 ${filter.status === s ? '' : 'max-sm:bg-pn-canvas'}`}
               >
                 {s === 'unreplied' ? (isTr ? 'Yanıtsız' : 'Unanswered') : s === 'replied' ? (isTr ? 'Yanıtlandı' : 'Answered') : isTr ? 'Tümü' : 'All'}
                 {statusCounts[s] != null && (
-                  <span className={`ml-1 tabular-nums ${filter.status === s ? 'text-white/80' : 'text-[#9A9A9A]'}`}>
+                  <span className={`ml-1 tabular-nums ${filter.status === s ? 'text-white/80' : 'text-pn-muted'}`}>
                     {fmt(statusCounts[s]!)}
                   </span>
                 )}
@@ -799,11 +799,11 @@ export function GoogleReviewsInbox({
           </div>
           <label className="relative block w-full lg:max-w-[320px]">
             <span className="sr-only">{isTr ? 'Yorumlarda ara' : 'Search reviews'}</span>
-            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A]" />
+            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted" />
             <input
               ref={searchRef}
               type="search"
-              className="bz-input border-0 pl-11 text-[16px] max-sm:bg-[#F6F6F6] sm:text-[14px]"
+              className="bz-input border-0 pl-11 text-[16px] max-sm:bg-pn-canvas sm:text-[14px]"
               placeholder={isTr ? 'İsim ya da metin ara' : 'Search name or text'}
               value={qInput}
               onChange={(e) => setQInput(e.target.value.slice(0, 100))}
@@ -819,7 +819,7 @@ export function GoogleReviewsInbox({
               aria-pressed={filter.stars.includes(n)}
               onClick={() => toggleStar(n)}
               className={`inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent active:scale-[.97] sm:min-h-10 ${
-                filter.stars.includes(n) ? 'bg-pn-accent text-white' : 'bg-white text-pn-ink hover:bg-[#EDEDED] max-sm:bg-[#F6F6F6]'
+                filter.stars.includes(n) ? 'bg-pn-accent text-white' : 'bg-white text-pn-ink hover:bg-[#EDEDED] max-sm:bg-pn-canvas'
               }`}
             >
               {n}
@@ -847,7 +847,7 @@ export function GoogleReviewsInbox({
               max={filter.to || undefined}
               onChange={(e) => setFilter((f) => ({ ...f, from: e.target.value }))}
             />
-            <span aria-hidden="true" className="text-[#A3A3A3]">–</span>
+            <span aria-hidden="true" className="text-pn-muted">–</span>
             <label className="sr-only" htmlFor={`gr-to-${restaurantId}`}>{isTr ? 'Bitiş tarihi' : 'To date'}</label>
             <input
               id={`gr-to-${restaurantId}`}
@@ -859,7 +859,7 @@ export function GoogleReviewsInbox({
             />
           </span>
           {isFilterActive(filter) && (
-            <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-[13px] font-medium text-[#525252] transition-colors duration-200 hover:bg-white hover:text-pn-ink sm:min-h-10">
+            <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-1 rounded-full px-4 text-[13px] font-medium text-pn-muted transition-colors duration-200 hover:bg-white hover:text-pn-ink sm:min-h-10">
               <X size={12} aria-hidden="true" />
               {isTr ? 'Filtreleri temizle' : 'Clear filters'}
             </button>
@@ -880,7 +880,7 @@ export function GoogleReviewsInbox({
           <button type="button" onClick={() => void selectAllInFilter()} className="bz-btn min-h-11 px-5 text-[13px] sm:min-h-10">
             {isTr ? 'Tümünü seç (filtredekiler)' : 'Select all (in filter)'}
           </button>
-          {selectNotice && <p className="w-full text-[12px] text-[#8A5A00]">{selectNotice}</p>}
+          {selectNotice && <p className="w-full text-[12px] text-pn-warn">{selectNotice}</p>}
         </div>
       )}
 
@@ -928,7 +928,7 @@ export function GoogleReviewsInbox({
           </div>
         ) : (
           <>
-            <p className="px-2 pb-2 pt-1 text-[13px] text-[#9A9A9A]">
+            <p className="px-2 pb-2 pt-1 text-[13px] text-pn-muted">
               {isTr ? `${fmt(list?.matching ?? items.length)} yorum` : `${fmt(list?.matching ?? items.length)} reviews`}
               {loading && <Loader2 size={11} className="ml-2 inline animate-spin" aria-hidden="true" />}
             </p>
@@ -977,7 +977,7 @@ export function GoogleReviewsInbox({
 
       </div>
 
-      <p className={view === 'inbox' ? 'hidden px-1 text-[12px] text-[#9A9A9A] lg:block' : 'hidden'}>
+      <p className={view === 'inbox' ? 'hidden px-1 text-[12px] text-pn-muted lg:block' : 'hidden'}>
         {isTr
           ? 'Kısayollar: yorumlar arasında gezinmek için J / K, yanıtlamak için R, aramak için /, göndermek için ⌘/Ctrl + Enter, gönderip sonrakine geçmek için ⌘/Ctrl + Shift + Enter'
           : 'Shortcuts: J / K move, R reply, / search, ⌘/Ctrl + Enter send, ⌘/Ctrl + Shift + Enter send & next'}

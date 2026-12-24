@@ -80,7 +80,7 @@ export function PanelPushCard({ locale }: { locale: Locale }) {
           <h3 id="panel-push-title" className="text-[15px] font-medium text-pn-ink">
             {tr ? 'Telefon ve tarayıcı bildirimleri' : 'Phone and browser notifications'}
           </h3>
-          <p className={`mt-1 text-[13px] leading-[1.55] ${state === 'error' ? 'text-[#D92D20]' : 'text-[#525252]'}`}>
+          <p className={`mt-1 text-[13px] leading-[1.55] ${state === 'error' ? 'text-pn-negative' : 'text-pn-muted'}`}>
             {state === 'checking' ? (tr ? 'Kontrol ediliyor' : 'Checking') : stateText(state, tr)}
           </p>
 
@@ -122,11 +122,11 @@ export function PanelPushCard({ locale }: { locale: Locale }) {
             )}
           </div>
           {testResult && (
-            <p className={`mt-2 text-[12.5px] ${testResult === 'sent' ? 'text-[#23863A]' : 'text-[#737373]'}`} role="status">
+            <p className={`mt-2 text-[12.5px] ${testResult === 'sent' ? 'text-pn-positive' : 'text-pn-muted'}`} role="status">
               {testText(testResult, tr)}
             </p>
           )}
-          <p className="mt-3 text-[12px] leading-[1.55] text-[#9A9A9A]">
+          <p className="mt-3 text-[12px] leading-[1.55] text-pn-muted">
             {tr
               ? 'Kilit ekranında müşterinin adı gösterilmez; yalnız yıldız ve yorumun ilk satırı görünür. E-posta uyarısı bu ayardan bağımsızdır.'
               : 'The customer’s name is never shown on the lock screen; only the stars and the first line of the comment. E-mail alerts are separate.'}
@@ -189,7 +189,7 @@ export function PanelPushPrompt({ locale, className = '' }: { locale: Locale; cl
           <h2 className="text-[16px] font-medium text-pn-ink">
             {tr ? 'Düşük puanı anında görün' : 'See low ratings instantly'}
           </h2>
-          <p className="mt-1 text-[13px] leading-[1.55] text-[#525252]" aria-live="polite">
+          <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted" aria-live="polite">
             {state === 'ios_install'
               ? stateText('ios_install', tr)
               : state === 'error'
@@ -218,7 +218,7 @@ export function PanelPushPrompt({ locale, className = '' }: { locale: Locale; cl
           </button>
         </div>
       ) : (
-        <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-[#737373]">
+        <p className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] text-pn-muted">
           <Share size={13} aria-hidden="true" />
           {tr ? 'Önce Paylaş, sonra Ana Ekrana Ekle' : 'Share, then Add to Home Screen'}
         </p>

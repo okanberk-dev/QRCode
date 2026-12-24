@@ -65,7 +65,7 @@ export default function TemplatePreviewModal({
         ) : undefined
       }
     >
-      <p className="text-[13px] text-[#737373]">
+      <p className="text-[13px] text-pn-muted">
         {[
           kindLabel(template.kind, locale),
           t[`audits_sector_${template.sector}` as 'audits_sector_food'],
@@ -73,19 +73,19 @@ export default function TemplatePreviewModal({
         ].join(', ')}
       </p>
       {template.description && (
-        <p className="mt-2 text-[14px] leading-relaxed text-[#525252]">{template.description}</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-pn-muted">{template.description}</p>
       )}
 
       <section aria-label={itemsHeading(template.kind, locale)} className="mt-4">
         <ol className="pn-list border-t border-pn-line">
           {template.questions.map((q, i) => (
             <li key={`${q.sortOrder}-${i}`} className="pn-list-row !items-start">
-              <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-[#9A9A9A]" aria-hidden="true">
+              <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-pn-muted" aria-hidden="true">
                 {i + 1}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="break-words text-[14px] leading-snug text-pn-ink">{q.prompt}</p>
-                <p className="mt-1 text-[13px] text-[#737373]">
+                <p className="mt-1 text-[13px] text-pn-muted">
                   {humanQuestionType(q.type, locale)}
                   {!q.isRequired && (isTr ? ', zorunlu değil' : ', not required')}
                 </p>
@@ -94,7 +94,7 @@ export default function TemplatePreviewModal({
           ))}
         </ol>
         {hidden > 0 && (
-          <p className="mt-2 text-[13px] text-[#737373]">
+          <p className="mt-2 text-[13px] text-pn-muted">
             {isTr ? `ve ${hidden} madde daha` : `and ${hidden} more`}
           </p>
         )}

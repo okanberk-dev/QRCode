@@ -165,14 +165,14 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
     >
       <div className="space-y-5">
         {notice && !saved && (
-          <p role="status" className="rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">
+          <p role="status" className="rounded-[14px] bg-pn-warn-soft px-4 py-3 text-[14px] leading-[1.45] text-pn-ink">
             {notice}
           </p>
         )}
         <div className="space-y-1 text-[14px] leading-[1.5]">
-          <p className="tabular-nums text-[#525252]">{day.plan ? t.plannedHours(day.plan.text) : day.holiday ? t.onHoliday : t.notPlanned}</p>
+          <p className="tabular-nums text-pn-muted">{day.plan ? t.plannedHours(day.plan.text) : day.holiday ? t.onHoliday : t.notPlanned}</p>
           {notes.map((note) => (
-            <p key={note.text} className={note.alert ? 'text-[#D92D20]' : 'text-[#525252]'}>
+            <p key={note.text} className={note.alert ? 'text-pn-negative' : 'text-pn-muted'}>
               {note.text}
             </p>
           ))}
@@ -194,7 +194,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
             {kindChanged && (
               // Also for the way back: a holiday entered in one go is taken back in one go.
               // Days with their weekday; the browser's own date field follows its own language.
-              <div className="flex items-center gap-2.5 text-[14px] text-[#525252] max-sm:w-full">
+              <div className="flex items-center gap-2.5 text-[14px] text-pn-muted max-sm:w-full">
                 <span aria-hidden="true" className="shrink-0">
                   {t.leaveUntil}
                 </span>
@@ -207,12 +207,12 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
         {/* Whoever is off has no times to fill in, unless some are there. */}
         {!future && (kind === 'none' || stays.length > 0) && (
           <div className="space-y-2.5">
-            {stays.length === 0 && <p className="text-[14px] text-[#737373]">{t.noStays}</p>}
+            {stays.length === 0 && <p className="text-[14px] text-pn-muted">{t.noStays}</p>}
             {stays.map((stay) => {
               const shift = day.shifts.find((s) => s.id === stay.key);
               if (stay.removed) {
                 return (
-                  <div key={stay.key} className="flex items-center justify-between gap-3 rounded-[18px] bg-pn-canvas py-2 pl-4 pr-2 text-[14px] text-[#525252]">
+                  <div key={stay.key} className="flex items-center justify-between gap-3 rounded-[18px] bg-pn-canvas py-2 pl-4 pr-2 text-[14px] text-pn-muted">
                     <span className="tabular-nums">{t.removed(`${stay.start} – ${stay.end || '…'}`)}</span>
                     <button type="button" className="bz-btn bz-btn-sm !bg-white" onClick={() => patch(stay.key, { removed: false })}>
                       {t.undo}
@@ -246,7 +246,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
                     />
                     <button
                       type="button"
-                      className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-white hover:text-[#D92D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                      className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-white hover:text-pn-negative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                       onClick={() => remove(stay)}
                       aria-label={`${t.remove}: ${stay.start ? clockText(start ?? 0) : ''} ${stay.end}`.trim()}
                       title={t.remove}
@@ -255,12 +255,12 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
                     </button>
                   </div>
                   {problemText && (
-                    <p role="alert" className="mt-2 text-[13px] text-[#D92D20]">
+                    <p role="alert" className="mt-2 text-[13px] text-pn-negative">
                       {problemText}
                     </p>
                   )}
-                  {openAllowed && !stay.end && !problemText && <p className="mt-2 text-[13px] text-[#737373]">{t.stillIn}</p>}
-                  {shift && <p className="mt-2 text-[13px] leading-[1.45] text-[#737373]">{howText(shift, locale)}</p>}
+                  {openAllowed && !stay.end && !problemText && <p className="mt-2 text-[13px] text-pn-muted">{t.stillIn}</p>}
+                  {shift && <p className="mt-2 text-[13px] leading-[1.45] text-pn-muted">{howText(shift, locale)}</p>}
                   <input
                     className="bz-input mt-3 w-full"
                     value={stay.note}
@@ -280,7 +280,7 @@ export default function DayDialog({ locale, restaurantId, staffId, name, archive
         )}
 
         {error && (
-          <p role="alert" className="rounded-[14px] bg-[#FDECEC] px-4 py-3 text-[14px] leading-[1.45] text-[#D92D20]">
+          <p role="alert" className="rounded-[14px] bg-pn-negative-soft px-4 py-3 text-[14px] leading-[1.45] text-pn-negative">
             {error}
           </p>
         )}
@@ -314,9 +314,9 @@ function TimeField({
   }, [autoFocus]);
   return (
     <div ref={box} className="min-w-0 flex-1 sm:max-w-[132px]">
-      <p aria-hidden="true" className="mb-1.5 flex items-baseline justify-between gap-2 text-[13px] text-[#525252]">
+      <p aria-hidden="true" className="mb-1.5 flex items-baseline justify-between gap-2 text-[13px] text-pn-muted">
         {label}
-        {hint && <span className="text-[12px] text-[#737373]">{hint}</span>}
+        {hint && <span className="text-[12px] text-pn-muted">{hint}</span>}
       </p>
       <ClockField
         value={value}

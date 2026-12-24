@@ -75,10 +75,10 @@ export function PageHeader({
             {badge}
           </div>
           {subtitle && (
-            <p className="mt-2 text-[14px] leading-[1.5] text-[#9A9A9A]">{subtitle}</p>
+            <p className="mt-2 text-[14px] leading-[1.5] text-pn-muted">{subtitle}</p>
           )}
           {description && (
-            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-[#737373]">{description}</p>
+            <p className="mt-2 max-w-2xl text-[14px] leading-[1.55] text-pn-muted">{description}</p>
           )}
         </div>
       </div>

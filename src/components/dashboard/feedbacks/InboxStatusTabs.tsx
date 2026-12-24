@@ -96,8 +96,8 @@ export function InboxStatusTabs({
             ? 'bg-pn-canvas text-pn-ink max-sm:bg-white'
             : 'bg-white/20 text-white'
           : tab.tone === 'danger' && (tab.count ?? 0) > 0
-            ? 'bg-[#FDECEC] text-[#D92D20]'
-            : 'bg-black/[0.06] text-[#525252]';
+            ? 'bg-pn-negative-soft text-pn-negative'
+            : 'bg-black/[0.06] text-pn-muted';
         return (
           <button
             key={tab.id}
@@ -117,10 +117,10 @@ export function InboxStatusTabs({
               soft
                 ? selected
                   ? 'bg-white text-pn-ink max-sm:bg-[#F1F1F1]'
-                  : 'bg-transparent text-[#737373] hover:bg-white/70 hover:text-pn-ink max-sm:hover:bg-[#F6F6F6]'
+                  : 'bg-transparent text-pn-muted hover:bg-white/70 hover:text-pn-ink max-sm:hover:bg-pn-canvas'
                 : selected
                   ? 'bg-pn-accent text-white'
-                  : 'bg-white text-pn-ink hover:bg-[#EDEDED] max-sm:bg-[#F6F6F6]'
+                  : 'bg-white text-pn-ink hover:bg-[#EDEDED] max-sm:bg-pn-canvas'
             }`}
           >
             <span>{tab.label}</span>

@@ -64,7 +64,7 @@ export function TopMentionsPolarity({
               <li key={t.theme}>
                 <span className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span className="min-w-0 truncate font-medium text-pn-ink">{t.theme}</span>
-                  <span className="shrink-0 text-[#737373]">
+                  <span className="shrink-0 text-pn-muted">
                     <span style={{ color: mood.text }}>{isTr ? mood.tr : mood.en}</span>,{' '}
                     <span className="font-medium text-pn-ink">{t.count.toLocaleString(isTr ? 'tr-TR' : 'en-US')}</span>{' '}
                     {isTr ? 'kez' : t.count === 1 ? 'time' : 'times'}
@@ -78,7 +78,7 @@ export function TopMentionsPolarity({
           })}
         </ul>
       ) : (
-        <p className="text-[14px] leading-[1.55] text-[#737373]">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {state === 'few'
             ? isTr
               ? `Konuları çıkarmak için en az ${minComments} yazılı yorum gerekir; bu dönemde ${commentCount} var.`

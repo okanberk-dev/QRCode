@@ -386,12 +386,12 @@ export default function MemberInvoicesPanel({ userId }: MemberInvoicesPanelProps
 
       {/* Invoice list */}
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-8 text-[13px] text-[#737373]">
+        <div className="flex items-center justify-center gap-2 py-8 text-[13px] text-pn-muted">
           <Loader2 size={14} className="animate-spin" />
           Yükleniyor…
         </div>
       ) : invoices.length === 0 ? (
-        <div className="rounded-[24px] border border-dashed border-pn-line py-8 text-center text-[13px] text-[#737373]">
+        <div className="rounded-[24px] border border-dashed border-pn-line py-8 text-center text-[13px] text-pn-muted">
           Henüz fatura yok. Müşteri tahsilat yaptığında manuel olarak ekleyebilirsin.
         </div>
       ) : (
@@ -413,18 +413,18 @@ export default function MemberInvoicesPanel({ userId }: MemberInvoicesPanelProps
                         {STATUS_LABEL[inv.status] || inv.status.toUpperCase()}
                       </Badge>
                     </div>
-                    <div className="mt-1 text-[12px] text-[#525252]">
+                    <div className="mt-1 text-[12px] text-pn-muted">
                       <span className="font-medium text-pn-ink">
                         {fmt(inv.amount, inv.currency)}
                       </span>
-                      <span className="mx-2 text-[#A3A3A3]">·</span>
+                      <span className="mx-2 text-pn-muted">·</span>
                       <span>{dateLabel(inv.issuedAt)}</span>
                     </div>
                     {inv.description && (
-                      <p className="mt-1 text-[12px] text-[#737373]">{inv.description}</p>
+                      <p className="mt-1 text-[12px] text-pn-muted">{inv.description}</p>
                     )}
                     {inv.adminNotes && (
-                      <p className="mt-1 text-[12px] text-[#A3A3A3] italic">
+                      <p className="mt-1 text-[12px] text-pn-muted italic">
                         Admin notu: {inv.adminNotes}
                       </p>
                     )}
@@ -454,7 +454,7 @@ export default function MemberInvoicesPanel({ userId }: MemberInvoicesPanelProps
                     <button
                       type="button"
                       onClick={() => setDeletingId(inv.id)}
-                      className="bz-btn-icon text-[#DC2626] hover:bg-[#FEF2F2]"
+                      className="bz-btn-icon text-pn-negative hover:bg-pn-negative-soft"
                       title="Sil"
                       aria-label="Sil"
                     >
@@ -465,7 +465,7 @@ export default function MemberInvoicesPanel({ userId }: MemberInvoicesPanelProps
 
                 {isDeleting && (
                   <div className="mt-3 rounded-[14px] bg-red-50 border border-red-200 p-3 text-[12px]">
-                    <p className="text-[#7F1D1D]">
+                    <p className="text-pn-negative">
                       Bu faturayı silmek istediğine emin misin? Geri alınamaz.
                     </p>
                     <div className="mt-2 flex gap-2">
@@ -512,9 +512,9 @@ function Field({
 }) {
   return (
     <div className="space-y-1">
-      <label className="text-[13px] font-medium text-[#737373] block">{label}</label>
+      <label className="text-[13px] font-medium text-pn-muted block">{label}</label>
       {children}
-      {hint && <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">{hint}</p>}
+      {hint && <p className="text-[12px] text-pn-muted leading-[1.55]">{hint}</p>}
     </div>
   );
 }

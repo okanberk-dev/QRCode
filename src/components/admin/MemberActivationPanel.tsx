@@ -74,7 +74,7 @@ export default function MemberActivationPanel({ userId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Aktivasyon yükleniyor…
       </div>
@@ -118,7 +118,7 @@ export default function MemberActivationPanel({ userId }: Props) {
                     <Badge kind="ghost">Owner kapattı</Badge>
                   )}
                 </div>
-                <p className="mt-1 text-[12px] text-[#737373]">
+                <p className="mt-1 text-[12px] text-pn-muted">
                   /{r.slug} · {r.completedCount}/{r.totalCount} adım tamamlandı
                 </p>
               </div>
@@ -153,7 +153,7 @@ export default function MemberActivationPanel({ userId }: Props) {
                   className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${
                     s.done
                       ? 'border-pn-accent-hover bg-pn-accent-soft text-pn-ink'
-                      : 'border-pn-line bg-pn-canvas text-[#737373]'
+                      : 'border-pn-line bg-pn-canvas text-pn-muted'
                   }`}
                 >
                   {s.done && <Check size={10} strokeWidth={2.5} />}

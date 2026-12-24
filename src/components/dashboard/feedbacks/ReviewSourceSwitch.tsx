@@ -46,7 +46,7 @@ export function ReviewSourceSwitch({
   return (
     <nav
       aria-label={tr ? 'Yorum kaynağı' : 'Review source'}
-      className={`inline-flex max-w-full shrink-0 items-center gap-1 rounded-full bg-white p-1 max-sm:bg-[#F6F6F6] ${className}`}
+      className={`inline-flex max-w-full shrink-0 items-center gap-1 rounded-full bg-white p-1 max-sm:bg-pn-canvas ${className}`}
     >
       {items.map((item) => {
         const on = item.id === active;
@@ -57,7 +57,7 @@ export function ReviewSourceSwitch({
             href={item.href}
             aria-current={on ? 'page' : undefined}
             className={`inline-flex min-h-[40px] min-w-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 active:scale-[.97] max-sm:min-h-[44px] ${
-              on ? 'bg-pn-ink text-white' : 'text-[#525252] hover:bg-pn-canvas hover:text-pn-ink max-sm:hover:bg-white'
+              on ? 'bg-pn-ink text-white' : 'text-pn-muted hover:bg-pn-canvas hover:text-pn-ink max-sm:hover:bg-white'
             }`}
           >
             <span
@@ -73,7 +73,7 @@ export function ReviewSourceSwitch({
             {item.count !== null && item.count !== undefined && (
               <span
                 className={`inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[12px] font-medium ${
-                  on ? 'bg-white/15 text-white' : 'bg-pn-canvas text-[#525252]'
+                  on ? 'bg-white/15 text-white' : 'bg-pn-canvas text-pn-muted'
                 }`}
               >
                 {item.count}

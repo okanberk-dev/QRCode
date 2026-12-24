@@ -127,7 +127,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-5">
       <Link
         href={`/admin/restaurants/${restaurant.id}`}
-        className="tabular-nums text-[12px] text-[#737373] hover:text-pn-ink inline-flex items-center gap-1"
+        className="tabular-nums text-[12px] text-pn-muted hover:text-pn-ink inline-flex items-center gap-1"
       >
         <ArrowLeft size={12} />
         İşletme detayına dön
@@ -169,7 +169,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
             <UtensilsCrossed size={20} strokeWidth={2} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-medium text-[#737373]">TEMA & RENK</p>
+            <p className="text-[13px] font-medium text-pn-muted">TEMA & RENK</p>
             <p className="mt-0.5 text-[14px] font-medium text-pn-ink">
               {themeLabel}
               <span className="ml-2 inline-flex items-center gap-1.5 align-middle">
@@ -178,7 +178,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                   style={{ background: accent }}
                   aria-hidden="true"
                 />
-                <span className="text-[12px] text-[#525252] tabular-nums">{accent}</span>
+                <span className="text-[12px] text-pn-muted tabular-nums">{accent}</span>
               </span>
             </p>
           </div>
@@ -189,7 +189,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
             <Badge kind={restaurant.menuPublished ? 'lime' : 'ghost'}>
               {restaurant.menuPublished ? 'Yayında' : 'Taslak'}
             </Badge>
-            <span className="tabular-nums text-[12px] text-[#737373]">
+            <span className="tabular-nums text-[12px] text-pn-muted">
               {categories.length} kategori · {totalItems} ürün
             </span>
           </div>
@@ -219,18 +219,18 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                     )}
                   </div>
                   {cat.description && (
-                    <p className="mt-1 text-[13px] leading-[1.55] text-[#525252]">
+                    <p className="mt-1 text-[13px] leading-[1.55] text-pn-muted">
                       {cat.description}
                     </p>
                   )}
                 </div>
-                <span className="tabular-nums shrink-0 text-[12px] text-[#737373]">
+                <span className="tabular-nums shrink-0 text-[12px] text-pn-muted">
                   {cat.items.length} ürün
                 </span>
               </header>
 
               {cat.items.length === 0 ? (
-                <div className="px-5 py-6 text-center text-[12px] text-[#A3A3A3]">
+                <div className="px-5 py-6 text-center text-[12px] text-pn-muted">
                   Bu kategoride henüz ürün yok.
                 </div>
               ) : (
@@ -248,7 +248,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                             loading="lazy"
                           />
                         ) : (
-                          <div className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-pn-canvas text-[#A3A3A3]">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-pn-canvas text-pn-muted">
                             <ImageIcon size={18} strokeWidth={1.5} />
                           </div>
                         )}
@@ -275,7 +275,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                               )}
                             </div>
                             {item.description && (
-                              <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-[#525252]">
+                              <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-pn-muted">
                                 {item.description}
                               </p>
                             )}
@@ -292,7 +292,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                                 {item.allergens.map((a) => (
                                   <span
                                     key={`a-${a}`}
-                                    className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[12px] font-medium text-[#92400E]"
+                                    className="rounded-full border border-[#FDE68A] bg-pn-warn-soft px-2 py-0.5 text-[12px] font-medium text-pn-warn"
                                   >
                                     {a}
                                   </span>
@@ -305,7 +305,7 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
                               {formatPrice(item.priceCents, item.currency)}
                             </p>
                             {item.isAvailable && !item.isOutOfStock && (
-                              <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-[#16A34A]">
+                              <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-pn-positive">
                                 <Eye size={10} strokeWidth={2.2} />
                                 Aktif
                               </span>
@@ -325,11 +325,11 @@ export default async function AdminRestaurantMenuPage({ params }: AdminMenuPageP
       {/* Footer summary */}
       {categories.length > 0 && (
         <div className="rounded-[20px] bg-pn-canvas p-4 text-center">
-          <p className="text-[12px] text-[#525252]">
+          <p className="text-[12px] text-pn-muted">
             {visibleCategories} / {categories.length} kategori müşteriye görünür · {totalItems} ürün
           </p>
           {!restaurant.menuPublished && (
-            <p className="mt-1 text-[12px] text-[#737373]">
+            <p className="mt-1 text-[12px] text-pn-muted">
               Menü taslak modunda — müşteri görünümü için yayınlama yapılmalı.
             </p>
           )}

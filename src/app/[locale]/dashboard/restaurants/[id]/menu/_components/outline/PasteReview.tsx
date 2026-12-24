@@ -167,15 +167,15 @@ export function PasteReview({
         <h4 id={titleId} className="text-[14px]">
           <span className="bz-h-tight [word-spacing:0.1em]">{copy.paste.preview}</span>
         </h4>
-        <p className="text-[13px] text-[#525252]" aria-live="polite">
+        <p className="text-[13px] text-pn-muted" aria-live="polite">
           {copy.fmt.paste.willAdd(items)}
-          {unreadable > 0 && <span className="text-[#92400E]">, {copy.fmt.paste.unreadable(unreadable)}</span>}
+          {unreadable > 0 && <span className="text-pn-warn">, {copy.fmt.paste.unreadable(unreadable)}</span>}
         </p>
       </div>
 
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
       {targetOverLimit && (
-        <p className="text-[12px] text-[#92400E]">{copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}</p>
+        <p className="text-[12px] text-pn-warn">{copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}</p>
       )}
 
       <div className="max-h-[50dvh] space-y-3 overflow-y-auto">
@@ -183,7 +183,7 @@ export function PasteReview({
           <div key={section.id} className="overflow-hidden rounded-[20px] border border-pn-line bg-white">
             {section.header !== null && (
               <div className="flex flex-wrap items-center gap-2 border-b border-pn-line bg-pn-canvas px-3 py-2">
-                <FolderPlus size={14} strokeWidth={2} className="shrink-0 text-[#525252]" aria-hidden="true" />
+                <FolderPlus size={14} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate font-body text-[14px] font-medium text-pn-ink">
                   {section.asCategory ? copy.fmt.paste.newCategory(section.header) : section.header}
                 </span>
@@ -192,7 +192,7 @@ export function PasteReview({
                   checked={section.asCategory}
                   disabled={busy}
                   onChange={(on) => setAsCategory(section.id, on)}
-                  label={<span className="text-[13px] text-[#525252]">{copy.paste.asCategory}</span>}
+                  label={<span className="text-[13px] text-pn-muted">{copy.paste.asCategory}</span>}
                   className="min-h-11 items-center pointer-fine:min-h-0"
                 />
               </div>
@@ -201,7 +201,7 @@ export function PasteReview({
               {section.rows.map((row) => {
                 const editing = editingRow === row.id || row.error !== null;
                 return (
-                  <li key={row.id} className={`px-3 py-2 ${row.error ? 'bg-[#FFFBEB]' : ''}`}>
+                  <li key={row.id} className={`px-3 py-2 ${row.error ? 'bg-pn-warn-soft' : ''}`}>
                     {editing ? (
                       <div className="space-y-1">
                         <div className="grid grid-cols-[1fr_96px] gap-2">
@@ -227,13 +227,13 @@ export function PasteReview({
                               aria-label={copy.item.price}
                               className="bz-input h-11 pr-6 text-right text-[16px] tabular-nums sm:text-[14px] pointer-fine:h-8"
                             />
-                            <span aria-hidden="true" className="pointer-events-none absolute right-2 top-0 flex h-11 items-center text-[12px] text-[#737373] pointer-fine:h-8">
+                            <span aria-hidden="true" className="pointer-events-none absolute right-2 top-0 flex h-11 items-center text-[12px] text-pn-muted pointer-fine:h-8">
                               {currencySymbol('TRY')}
                             </span>
                           </div>
                         </div>
                         {row.error && (
-                          <p className="flex items-center gap-1 text-[12px] text-[#92400E]">
+                          <p className="flex items-center gap-1 text-[12px] text-pn-warn">
                             <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
                             {copy.fmt.paste.rowError(row.line, reasonOf(copy, row.error))}
                           </p>
@@ -261,7 +261,7 @@ export function PasteReview({
               })}
             </ul>
             {section.overLimit && !intoTarget(section) && (
-              <p className="border-t border-pn-line px-3 py-2 text-[12px] text-[#92400E]">
+              <p className="border-t border-pn-line px-3 py-2 text-[12px] text-pn-warn">
                 {copy.fmt.paste.overLimitNote(MENU_BULK_MAX_ITEMS)}
               </p>
             )}
@@ -270,21 +270,21 @@ export function PasteReview({
       </div>
 
       {confirmDiscard ? (
-        <div role="alertdialog" aria-label={copy.paste.discardTitle} className="space-y-2 rounded-[20px] border border-[#FECACA] bg-[#FEF2F2] p-3">
-          <p className="text-[14px] font-medium text-[#991B1B]">{copy.paste.discardTitle}</p>
-          <p className="text-[13px] text-[#991B1B]">{copy.paste.discardBody}</p>
+        <div role="alertdialog" aria-label={copy.paste.discardTitle} className="space-y-2 rounded-[20px] border border-[#FECACA] bg-pn-negative-soft p-3">
+          <p className="text-[14px] font-medium text-pn-negative">{copy.paste.discardTitle}</p>
+          <p className="text-[13px] text-pn-negative">{copy.paste.discardBody}</p>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" autoFocus onClick={() => setConfirmDiscard(false)} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
               {copy.paste.keep}
             </button>
-            <button type="button" onClick={onCancel} className="bz-btn min-h-[44px] border-[#FCA5A5] text-[#991B1B] sm:min-h-[36px]">
+            <button type="button" onClick={onCancel} className="bz-btn min-h-[44px] border-[#FCA5A5] text-pn-negative sm:min-h-[36px]">
               {copy.paste.discard}
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {items === 0 && <p className="mr-auto text-[13px] text-[#737373]">{copy.paste.nothingToAdd}</p>}
+          {items === 0 && <p className="mr-auto text-[13px] text-pn-muted">{copy.paste.nothingToAdd}</p>}
           <button type="button" onClick={cancel} disabled={busy} className="bz-btn-ghost min-h-[44px] sm:min-h-[36px]">
             {copy.paste.cancel}
           </button>

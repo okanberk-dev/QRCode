@@ -137,7 +137,7 @@ export function QRCard({
             {item.name}
           </div>
           {showBranch && (
-            <div className="mt-1 text-[12px] text-[#737373] truncate">{item.branch}</div>
+            <div className="mt-1 text-[12px] text-pn-muted truncate">{item.branch}</div>
           )}
         </div>
         <PulseMenu
@@ -194,21 +194,21 @@ export function QRCard({
       {/* Platform binding + created date. The table is already in the
           card name, so it is not repeated here. */}
       <div className="mt-3 flex items-center gap-2 rounded-[14px] bg-pn-canvas px-2.5 py-2">
-        <ArrowUpRight size={12} className="shrink-0 text-[#737373]" />
+        <ArrowUpRight size={12} className="shrink-0 text-pn-muted" />
         {platformChip ? (
           <>
             <PlatformChip id={platformChip} size={16} />
-            <span className="min-w-0 truncate text-[12px] font-medium text-[#525252]">
+            <span className="min-w-0 truncate text-[12px] font-medium text-pn-muted">
               {platformLabel}
             </span>
           </>
         ) : (
-          <span className="min-w-0 truncate text-[12px] text-[#737373]">
+          <span className="min-w-0 truncate text-[12px] text-pn-muted">
             {isTr ? "Varsayılan platform" : "Default platform"}
           </span>
         )}
         <span
-          className="ml-auto shrink-0 text-[12px] text-[#737373]"
+          className="ml-auto shrink-0 text-[12px] text-pn-muted"
           title={isTr ? "Oluşturulma tarihi" : "Created"}
         >
           {createdLabel}
@@ -260,11 +260,11 @@ export function QRCard({
           </button>
         )}
         {downloadError && (
-          <p role="alert" className="col-span-2 -mt-1 text-[12px] text-[#991B1B]">
+          <p role="alert" className="col-span-2 -mt-1 text-[12px] text-pn-negative">
             {downloadError}
           </p>
         )}
-        <p aria-live="polite" className="col-span-2 -mt-1 text-[12px] text-[#23863A] empty:hidden">
+        <p aria-live="polite" className="col-span-2 -mt-1 text-[12px] text-pn-positive empty:hidden">
           {copied ? (isTr ? "Bağlantı kopyalandı." : "Link copied.") : ""}
         </p>
       </div>

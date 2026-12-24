@@ -122,16 +122,16 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
         aria-label={label(person, index)}
         className={`flex h-full min-h-[64px] w-full flex-col justify-center rounded-[14px] max-lg:justify-start px-2.5 py-1.5 text-left text-[14px] leading-[1.3] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-default ${
           set ? 'bg-pn-accent-soft enabled:hover:bg-[#E6F5B4]' : 'bg-pn-canvas enabled:hover:bg-[#EDEDED] max-sm:bg-white'
-        } ${quiet ? 'text-[#737373]' : 'font-medium text-pn-ink'}`}
+        } ${quiet ? 'text-pn-muted' : 'font-medium text-pn-ink'}`}
       >
         {small && (
-          <span className="mb-0.5 text-[12px] font-normal text-[#737373]">
+          <span className="mb-0.5 text-[12px] font-normal text-pn-muted">
             {weekdayShort(person.days[index].day, locale)} {dayNumber(person.days[index].day)}
           </span>
         )}
         <span>{from}</span>
         {to && <span>{to}</span>}
-        {second && <span className="truncate text-[12px] font-normal text-[#525252]">{second}</span>}
+        {second && <span className="truncate text-[12px] font-normal text-pn-muted">{second}</span>}
       </button>
     );
   };
@@ -139,7 +139,7 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
     const text = (
       <>
         <span className="line-clamp-2 break-words text-[14px] font-medium leading-[1.3] text-pn-ink">{person.name}</span>
-        {person.title && <span className="block truncate text-[12px] font-normal text-[#737373]">{person.title}</span>}
+        {person.title && <span className="block truncate text-[12px] font-normal text-pn-muted">{person.title}</span>}
       </>
     );
     if (brush === null) return <div>{text}</div>;
@@ -158,8 +158,8 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
     const { minutes, over } = total(person);
     return (
       <>
-        <span className={`block whitespace-nowrap text-[14px] tabular-nums ${minutes > 0 ? 'font-medium text-pn-ink' : 'text-[#737373]'}`}>{hoursTotalText(minutes, locale)}</span>
-        {over > 0 && <span className="block whitespace-nowrap text-[12px] tabular-nums text-[#D92D20]">{t.over(hoursTotalText(over, locale))}</span>}
+        <span className={`block whitespace-nowrap text-[14px] tabular-nums ${minutes > 0 ? 'font-medium text-pn-ink' : 'text-pn-muted'}`}>{hoursTotalText(minutes, locale)}</span>
+        {over > 0 && <span className="block whitespace-nowrap text-[12px] tabular-nums text-pn-negative">{t.over(hoursTotalText(over, locale))}</span>}
       </>
     );
   };
@@ -173,7 +173,7 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
       className={`${CHIP} ${brush === value ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED] sm:max-lg:bg-white'}`}
     >
       {text}
-      {times && <span className={`font-normal ${brush === value ? 'text-white/75' : 'text-[#737373]'}`}>{times}</span>}
+      {times && <span className={`font-normal ${brush === value ? 'text-white/75' : 'text-pn-muted'}`}>{times}</span>}
     </button>
   );
 
@@ -227,7 +227,7 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
         <h2 id="attendance-plan" className="pn-card-title">
           {t.title}
         </h2>
-        <p className="mt-1 max-w-[68ch] text-[14px] leading-[1.5] text-[#737373]">{brush === null ? t.lead : t.leadBrush}</p>
+        <p className="mt-1 max-w-[68ch] text-[14px] leading-[1.5] text-pn-muted">{brush === null ? t.lead : t.leadBrush}</p>
         <div
           className="no-scrollbar flex gap-2 max-lg:sticky max-lg:top-[71px] max-lg:z-20 max-lg:-mx-4 max-lg:mt-3 max-lg:overflow-x-auto max-lg:bg-pn-canvas max-lg:px-4 max-lg:py-2 max-sm:bg-white sm:max-lg:-mx-7 sm:max-lg:px-7 lg:mt-4 lg:flex-wrap"
           role="group"
@@ -236,13 +236,13 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
           {shiftTypes.map((type, index) => chip(index, type.name, `${clockText(type.start)} – ${clockText(type.end)}`))}
           {chip('off', t.off)}
           {chip('usual', t.usual)}
-          <button type="button" className={`${CHIP} text-[#525252] underline-offset-4 hover:underline`} onClick={() => setDialog('shifts')}>
+          <button type="button" className={`${CHIP} text-pn-muted underline-offset-4 hover:underline`} onClick={() => setDialog('shifts')}>
             {shiftTypes.length > 0 ? <Pencil size={15} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
             {shiftTypes.length > 0 ? t.editShifts : t.addShift}
           </button>
         </div>
         <div className="mb-2 mt-1 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] lg:mb-0 lg:mt-3 lg:min-h-9">
-          <p role="status" className={failed ? 'text-[#D92D20]' : 'text-[#737373]'}>
+          <p role="status" className={failed ? 'text-pn-negative' : 'text-pn-muted'}>
             {failed ?? said ?? (status === 'saving' ? t.saving : status === 'saved' ? t.saved : null)}
           </p>
           {failed ? (
@@ -270,15 +270,15 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
             </colgroup>
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 z-[1] bg-white pb-2 text-left text-[13px] font-normal text-[#737373]">
+                <th scope="col" className="sticky left-0 z-[1] bg-white pb-2 text-left text-[13px] font-normal text-pn-muted">
                   {t.person}
                 </th>
                 {view.days.map((day) => (
-                  <th key={day} scope="col" className={`px-2.5 pb-2 text-left text-[13px] ${day === view.today ? 'font-medium text-pn-ink' : 'font-normal text-[#737373]'}`}>
+                  <th key={day} scope="col" className={`px-2.5 pb-2 text-left text-[13px] ${day === view.today ? 'font-medium text-pn-ink' : 'font-normal text-pn-muted'}`}>
                     {weekdayShort(day, locale)} {dayNumber(day)}
                   </th>
                 ))}
-                <th scope="col" className="pb-2 pl-3 text-right text-[13px] font-normal text-[#737373]">
+                <th scope="col" className="pb-2 pl-3 text-right text-[13px] font-normal text-pn-muted">
                   <span className="inline-flex items-center gap-1">
                     {t.planned}
                     {overtime.weekHours > 0 && <InfoTip text={t.overInfo(overtime.weekHours)} label={t.planned} isTr={locale === 'tr'} />}
@@ -302,13 +302,13 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
               ))}
             </tbody>
             <tfoot>
-              <tr className="text-[13px] tabular-nums text-[#737373]">
+              <tr className="text-[13px] tabular-nums text-pn-muted">
                 <th scope="row" className="sticky left-0 z-[1] bg-white pt-3 text-left font-normal">
                   {t.working}
                 </th>
                 {view.days.map((day, index) => (
                   <td key={day} className="px-3 pt-3 font-medium text-pn-ink">
-                    {closedDay(day) ? <span className="font-normal text-[#9A9A9A]">0</span> : working(index)}
+                    {closedDay(day) ? <span className="font-normal text-pn-muted">0</span> : working(index)}
                   </td>
                 ))}
                 <td />
@@ -350,15 +350,15 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
       {printing && (
         <PrintSheet>
           <h1 className="text-[20px] font-medium leading-[1.25]">{t.printTitle(restaurantName)}</h1>
-          <p className="mb-4 mt-0.5 text-[13px] text-[#525252]">
+          <p className="mb-4 mt-0.5 text-[13px] text-pn-muted">
             {periodText({ period: 'week', from: view.from, to: view.to }, locale)} {view.to.slice(0, 4)}
           </p>
           <table className="w-full border-collapse text-[13px] leading-[1.35] tabular-nums">
             <thead>
               <tr>
-                <th className="pb-2 text-left font-normal text-[#525252]">{t.person}</th>
+                <th className="pb-2 text-left font-normal text-pn-muted">{t.person}</th>
                 {view.days.map((day) => (
-                  <th key={day} className="px-2 pb-2 text-left font-normal text-[#525252]">
+                  <th key={day} className="px-2 pb-2 text-left font-normal text-pn-muted">
                     {weekdayShort(day, locale)} {dayNumber(day)}
                   </th>
                 ))}

@@ -40,7 +40,7 @@ export default function DashboardError({
                   ? 'Panel sayfası yüklenemedi'
                   : 'Dashboard page could not load'}
             </h1>
-            <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">
+            <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
               {transient
                 ? isTr
                   ? 'Kısa süreli bir ağ hatası yakaladık. Sayfayı otomatik olarak bir kez daha deniyoruz.'
@@ -50,7 +50,7 @@ export default function DashboardError({
                   : 'A temporary error happened while loading this page. Try again or return to the dashboard.'}
             </p>
             {error.digest && (
-              <p className="text-[13px] font-medium mt-3 text-[#A3A3A3]">{isTr ? 'Referans' : 'Reference'}: {error.digest}</p>
+              <p className="text-[13px] font-medium mt-3 text-pn-muted">{isTr ? 'Referans' : 'Reference'}: {error.digest}</p>
             )}
           </div>
         </div>

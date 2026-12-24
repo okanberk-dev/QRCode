@@ -54,7 +54,7 @@ export default function SuggestedItems({
     );
 
   return (
-    <div className="rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-[#F6F6F6]">
+    <div className="rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-pn-canvas">
       <Disclosure open={open} onToggle={() => setOpen((v) => !v)} controls={`${baseId}-panel`}>
         {kind === 'quiz'
           ? isTr
@@ -89,13 +89,13 @@ export default function SuggestedItems({
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50',
                     existing
                       ? 'bg-pn-accent-soft'
-                      : 'bg-white hover:bg-[#EDEDED] max-sm:bg-[#F6F6F6] [[role=dialog]_&]:!bg-white',
+                      : 'bg-white hover:bg-[#EDEDED] max-sm:bg-pn-canvas [[role=dialog]_&]:!bg-white',
                   ].join(' ')}
                 >
                   <span
                     aria-hidden="true"
                     className={`mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${
-                      existing ? 'bg-pn-accent text-white' : 'text-[#737373]'
+                      existing ? 'bg-pn-accent text-white' : 'text-pn-muted'
                     }`}
                   >
                     {existing ? <Check size={11} strokeWidth={3} /> : <Plus size={16} />}
@@ -108,7 +108,7 @@ export default function SuggestedItems({
         </ul>
 
         {missing.length > 1 && room > 0 && (
-          <button type="button" className="bz-btn min-h-11 bg-white max-sm:bg-[#F6F6F6] sm:min-h-10" onClick={() => add(missing)}>
+          <button type="button" className="bz-btn min-h-11 bg-white max-sm:bg-pn-canvas sm:min-h-10" onClick={() => add(missing)}>
             {isTr
               ? missing.length === group.items.length
                 ? 'Bu konunun hepsini ekle'

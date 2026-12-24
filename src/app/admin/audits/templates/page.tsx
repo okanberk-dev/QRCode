@@ -220,7 +220,7 @@ export default function AuditTemplatesPage() {
     askConfirm({
       title: 'Varsayılan içeriği yükle',
       body: (
-        <div className="space-y-2 text-[13px] text-[#525252]">
+        <div className="space-y-2 text-[13px] text-pn-muted">
           <p>
             Denetim Merkezi için <strong className="text-pn-ink">18 kategori</strong>,{' '}
             <strong className="text-pn-ink">24 şablon</strong> ve{' '}
@@ -231,7 +231,7 @@ export default function AuditTemplatesPage() {
             değiştirdiğin satırlar dokunulmadan korunur — seed kendi orijinalini ayrı bir satır
             olarak ekler.
           </p>
-          <p className="text-[#737373]">İşlem birkaç saniye sürer. Operatör trafiğini etkilemez.</p>
+          <p className="text-pn-muted">İşlem birkaç saniye sürer. Operatör trafiğini etkilemez.</p>
         </div>
       ),
       confirmLabel: 'Yükle',
@@ -292,16 +292,16 @@ export default function AuditTemplatesPage() {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="bz-card p-3">
-          <div className="text-[13px] font-medium text-[#525252]">Toplam</div>
+          <div className="text-[13px] font-medium text-pn-muted">Toplam</div>
           <div className="bz-h-tight text-[22px] mt-1">{counts.total}</div>
         </div>
         <div className="bz-card p-3">
-          <div className="text-[13px] font-medium text-[#525252]">Yayında</div>
-          <div className="bz-h-tight text-[22px] mt-1 text-[#166534]">{counts.published}</div>
+          <div className="text-[13px] font-medium text-pn-muted">Yayında</div>
+          <div className="bz-h-tight text-[22px] mt-1 text-pn-positive">{counts.published}</div>
         </div>
         <div className="bz-card p-3">
-          <div className="text-[13px] font-medium text-[#525252]">Taslak</div>
-          <div className="bz-h-tight text-[22px] mt-1 text-[#525252]">{counts.draft}</div>
+          <div className="text-[13px] font-medium text-pn-muted">Taslak</div>
+          <div className="bz-h-tight text-[22px] mt-1 text-pn-muted">{counts.draft}</div>
         </div>
       </div>
 
@@ -391,12 +391,12 @@ export default function AuditTemplatesPage() {
                     <td>
                       <div className="bz-h-tight text-[14px]">{tpl.title}</div>
                       {tpl.description ? (
-                        <div className="line-clamp-1 text-[12px] text-[#737373]">
+                        <div className="line-clamp-1 text-[12px] text-pn-muted">
                           {tpl.description}
                         </div>
                       ) : null}
                       {tpl.restaurantId && (
-                        <div className="mt-1 text-[12px] text-[#525252]">Restoran-özel</div>
+                        <div className="mt-1 text-[12px] text-pn-muted">Restoran-özel</div>
                       )}
                     </td>
                     <td>
@@ -406,7 +406,7 @@ export default function AuditTemplatesPage() {
                     <td className="text-[13px]">
                       {SCORING_LABEL[tpl.scoringMode]}
                       {tpl.passingScore != null && (
-                        <span className="text-[12px] text-[#737373]"> · ≥{tpl.passingScore}</span>
+                        <span className="text-[12px] text-pn-muted"> · ≥{tpl.passingScore}</span>
                       )}
                     </td>
                     <td className="tabular-nums text-right">{tpl._count.questions}</td>
@@ -465,12 +465,12 @@ export default function AuditTemplatesPage() {
                   <div className="min-w-0 flex-1">
                     <div className="bz-h-tight truncate text-[15px]">{tpl.title}</div>
                     {tpl.description && (
-                      <div className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#737373]">
+                      <div className="mt-1 line-clamp-2 text-[12px] leading-snug text-pn-muted">
                         {tpl.description}
                       </div>
                     )}
                     {tpl.restaurantId && (
-                      <div className="mt-1 text-[12px] text-[#525252]">
+                      <div className="mt-1 text-[12px] text-pn-muted">
                         Restoran-özel
                       </div>
                     )}
@@ -485,11 +485,11 @@ export default function AuditTemplatesPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge kind={SECTOR_BADGE[tpl.sector]}>{SECTOR_LABEL[tpl.sector]}</Badge>
                   {tpl.category && (
-                    <span className="rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-[#525252]">
+                    <span className="rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-pn-muted">
                       {tpl.category.labelTr}
                     </span>
                   )}
-                  <span className="rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-[#525252]">
+                  <span className="rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-pn-muted">
                     {SCORING_LABEL[tpl.scoringMode]}
                     {tpl.passingScore != null ? ` · ≥${tpl.passingScore}` : ''}
                   </span>
@@ -497,13 +497,13 @@ export default function AuditTemplatesPage() {
 
                 <div className="grid grid-cols-2 gap-2 rounded-[20px] border border-pn-line bg-pn-canvas p-2.5">
                   <div className="text-center">
-                    <div className="text-[13px] font-medium text-[#737373]">Soru</div>
+                    <div className="text-[13px] font-medium text-pn-muted">Soru</div>
                     <div className="tabular-nums mt-0.5 text-[15px] font-medium">
                       {tpl._count.questions}
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-[13px] font-medium text-[#737373]">Yanıt</div>
+                    <div className="text-[13px] font-medium text-pn-muted">Yanıt</div>
                     <div className="tabular-nums mt-0.5 text-[15px] font-medium">
                       {tpl._count.responses}
                     </div>

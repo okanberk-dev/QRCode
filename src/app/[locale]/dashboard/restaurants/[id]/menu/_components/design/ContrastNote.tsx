@@ -21,20 +21,20 @@ export function ContrastNote({ resolved }: { resolved: ResolvedMenuDesign }) {
 
   return (
     <div role="note" className="flex gap-2.5 rounded-[20px] border border-pn-line-strong bg-pn-canvas p-3">
-      <Info size={15} strokeWidth={2} className="mt-0.5 shrink-0 text-[#525252]" aria-hidden="true" />
+      <Info size={15} strokeWidth={2} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
       <div className="min-w-0 space-y-2">
-        <p className="text-[13px] leading-relaxed text-[#404040]">{copy.design.contrastText}</p>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#525252]">
+        <p className="text-[13px] leading-relaxed text-pn-ink">{copy.design.contrastText}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-pn-muted">
           <span className="inline-flex items-center gap-1.5">
             {dot(picked)}
             {copy.design.contrastPicked}
-            <span className="font-mono text-[12px] text-[#737373]">{picked}</span>
+            <span className="font-mono text-[12px] text-pn-muted">{picked}</span>
           </span>
-          <ArrowRight size={12} strokeWidth={2} className="text-[#A3A3A3]" aria-hidden="true" />
+          <ArrowRight size={12} strokeWidth={2} className="text-pn-muted" aria-hidden="true" />
           <span className="inline-flex items-center gap-1.5">
             {dot(used)}
             {copy.design.contrastUsed}
-            <span className="font-mono text-[12px] text-[#737373]">{used}</span>
+            <span className="font-mono text-[12px] text-pn-muted">{used}</span>
           </span>
         </p>
       </div>

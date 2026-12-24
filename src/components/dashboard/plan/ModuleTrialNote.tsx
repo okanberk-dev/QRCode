@@ -35,7 +35,7 @@ export default function ModuleTrialNote({
     <div role="note" className={`flex items-start gap-2.5 rounded-[16px] bg-pn-accent-soft px-3.5 pt-2.5 ${className}`}>
       <Info size={15} strokeWidth={2} aria-hidden="true" className="mt-[3px] shrink-0 text-pn-ink" />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] leading-[1.55] text-[#525252]">{content.text}</p>
+        <p className="text-[13px] leading-[1.55] text-pn-muted">{content.text}</p>
         <div className="flex flex-wrap items-center gap-x-4 pb-1">
           <Link href={content.modulesHref} className={LINK}>
             {content.modulesLabel}

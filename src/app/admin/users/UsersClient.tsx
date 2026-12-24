@@ -324,7 +324,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A3A3A3]" size={14} strokeWidth={2} />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-pn-muted" size={14} strokeWidth={2} />
         <input
           type="text"
           inputMode="search"
@@ -357,7 +357,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                 <tr key={user.id} className="hover:bg-pn-accent-soft/30 transition-all border-b border-pn-line group">
                   <td className="px-3 py-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 shrink-0 rounded-[20px] bg-[#FFFFFF] border border-pn-line flex items-center justify-center text-[#525252] group-hover:text-pn-ink group-hover:bg-pn-accent-soft transition-colors">
+                      <div className="w-10 h-10 shrink-0 rounded-[20px] bg-[#FFFFFF] border border-pn-line flex items-center justify-center text-pn-muted group-hover:text-pn-ink group-hover:bg-pn-accent-soft transition-colors">
                         <User size={18} strokeWidth={2} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -368,13 +368,13 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                           {user.username}
                         </Link>
                         {user.email ? (
-                          <span className="text-[12px] text-[#737373] truncate flex items-center gap-1 mt-0.5">
+                          <span className="text-[12px] text-pn-muted truncate flex items-center gap-1 mt-0.5">
                             <Mail size={10} strokeWidth={2} />
                             {user.email}
                           </span>
                         ) : (
                           <span
-                            className="text-[12px] text-[#D97706] truncate flex items-center gap-1 mt-0.5"
+                            className="text-[12px] text-pn-warn truncate flex items-center gap-1 mt-0.5"
                             title="Kurtarma e-postası yoksa şifremi unuttum akışı çalışmaz"
                           >
                             <AlertTriangle size={10} strokeWidth={2} />
@@ -404,7 +404,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                       {user.restaurant ? (
                         <span className="text-pn-ink font-medium line-clamp-1">{user.restaurant.name.toUpperCase()}</span>
                       ) : (
-                        <span className="text-[#6B7280] italic">SİSTEM GENELİ</span>
+                        <span className="text-pn-muted italic">SİSTEM GENELİ</span>
                       )}
                     </div>
                   </td>
@@ -454,7 +454,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
       </div>
 
       {term && visibleUsers.length === 0 && users.length > 0 && (
-        <p className="px-1 text-[13px] text-[#737373]">
+        <p className="px-1 text-[13px] text-pn-muted">
           &quot;{searchTerm.trim()}&quot; ile eşleşen yönetici bulunamadı.
           {users.length < total ? ' Arama yalnızca yüklenen yöneticilerde yapılır.' : ''}
         </p>
@@ -462,7 +462,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
 
       {users.length < total && (
         <div className="flex flex-col items-center gap-2">
-          <p className="text-[12px] text-[#737373]">
+          <p className="text-[12px] text-pn-muted">
             {users.length} / {total} yönetici yüklendi
           </p>
           <button
@@ -483,11 +483,11 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
           onClose={() => { setShowModal(false); setEditingId(null); setError(''); }}
           title={
             <div>
-              <p className="text-[13px] font-medium text-[#737373]">{editingId ? 'Düzenle' : 'Yeni kayıt'}</p>
+              <p className="text-[13px] font-medium text-pn-muted">{editingId ? 'Düzenle' : 'Yeni kayıt'}</p>
               <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
                 {editingId ? 'Yöneticiyi düzenle' : 'Yeni yönetici ekle'}
               </h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#525252]">
+              <p className="mt-1 text-[12px] leading-relaxed text-pn-muted">
                 {editingId
                   ? 'Yönetici yetkilerini ve bilgilerini güncelleyin.'
                   : 'Sisteme yeni bir Buaze yöneticisi veya restoran yöneticisi tanımlayın.'}
@@ -500,7 +500,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[12px] font-medium text-[#6B7280]  ml-1">Kullanıcı Adı</label>
+                  <label className="text-[12px] font-medium text-pn-muted  ml-1">Kullanıcı Adı</label>
                   <input
                     type="text"
                     required
@@ -511,7 +511,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[12px] font-medium text-[#6B7280]  ml-1">
+                  <label className="text-[12px] font-medium text-pn-muted  ml-1">
                     {editingId ? 'Şifre (Değiştirmek için)' : 'Yeni Şifre'}
                   </label>
                   <input
@@ -526,10 +526,10 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
               </div>
 
               <div className="space-y-2">
-                <label className="text-[12px] font-medium text-[#6B7280] ml-1 flex items-center gap-1.5">
+                <label className="text-[12px] font-medium text-pn-muted ml-1 flex items-center gap-1.5">
                   <Mail size={11} strokeWidth={2} />
                   Kurtarma e-postası
-                  <span className="text-[12px] font-normal text-[#A3A3A3] normal-case">
+                  <span className="text-[12px] font-normal text-pn-muted normal-case">
                     (şifremi unuttum için zorunlu)
                   </span>
                 </label>
@@ -540,14 +540,14 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                   placeholder="ornek@buaze.com"
                   className="w-full px-4 sm:px-6 py-3.5 sm:py-4 rounded-[20px] border border-pn-line bg-[#FFFFFF] focus:ring-2 focus:ring-pn-accent outline-none text-[15px] font-medium transition-all placeholder:text-[13px] placeholder:font-medium"
                 />
-                <p className="text-[12px] text-[#737373] ml-1 leading-[1.55]">
+                <p className="text-[12px] text-pn-muted ml-1 leading-[1.55]">
                   Bu hesabın şifresini unuttuğunda kurtarma kodu bu adrese gider. Boş
                   bırakılırsa kullanıcı kendi profilinden ekleyebilir.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[12px] font-medium text-[#6B7280]  ml-1">Sistem Yetki Seviyesi</label>
+                <label className="text-[12px] font-medium text-pn-muted  ml-1">Sistem Yetki Seviyesi</label>
                 <select
                   value={formData.role}
                   onChange={(e) => setFormData({...formData, role: e.target.value, restaurantId: ''})}
@@ -558,7 +558,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                   <option value="superadmin">BUAZE YÖNETİCİSİ (SİSTEM GENELİ)</option>
                 </select>
                 {formData.role === 'staff' && (
-                  <p className="text-[12px] text-[#737373] ml-1 leading-[1.55]">
+                  <p className="text-[12px] text-pn-muted ml-1 leading-[1.55]">
                     Görevli hesabı varsayılan olarak sadece Dashboard + Profil görür.
                     Kaydettikten sonra <span className="font-medium text-pn-ink">Yetkileri yönet</span>
                     {' '}ile hangi bölümleri görüp düzenleyebileceğini tek tek seçin.
@@ -573,7 +573,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                       type="button"
                       disabled={!!editingId}
                       onClick={() => setIsNewRestaurant(false)}
-                      className={`flex-1 py-3 text-[13px] font-medium rounded-[20px] transition-all ${!isNewRestaurant ? 'bg-pn-accent text-white' : 'text-[#6B7280] hover:text-pn-ink disabled:opacity-50'}`}
+                      className={`flex-1 py-3 text-[13px] font-medium rounded-[20px] transition-all ${!isNewRestaurant ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink disabled:opacity-50'}`}
                     >
                       MEVCUT İŞLETME
                     </button>
@@ -581,7 +581,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                       <button
                         type="button"
                         onClick={() => setIsNewRestaurant(true)}
-                        className={`flex-1 py-3 text-[13px] font-medium rounded-[20px] transition-all ${isNewRestaurant ? 'bg-pn-accent text-white' : 'text-[#6B7280] hover:text-pn-ink'}`}
+                        className={`flex-1 py-3 text-[13px] font-medium rounded-[20px] transition-all ${isNewRestaurant ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink'}`}
                       >
                         YENİ OLUŞTUR
                       </button>
@@ -590,7 +590,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
 
                   {!isNewRestaurant ? (
                     <div className="space-y-2">
-                      <label className="text-[12px] font-medium text-[#6B7280]  ml-1">Bağlı Olduğu İşletme</label>
+                      <label className="text-[12px] font-medium text-pn-muted  ml-1">Bağlı Olduğu İşletme</label>
                       <select
                         required={!isNewRestaurant}
                         value={formData.restaurantId}
@@ -606,7 +606,7 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                   ) : (
                     <div className="space-y-6">
                       <div className="space-y-2">
-                        <label className="text-[12px] font-medium text-[#6B7280]  ml-1">Yeni İşletme Adı *</label>
+                        <label className="text-[12px] font-medium text-pn-muted  ml-1">Yeni İşletme Adı *</label>
                         <input
                           type="text"
                           required={isNewRestaurant}
@@ -617,9 +617,9 @@ export default function UsersClient({ initialUsers, initialRestaurants, initialT
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[12px] font-medium text-[#6B7280]  ml-1">Sistem URL&apos;i (Otomatik) *</label>
+                        <label className="text-[12px] font-medium text-pn-muted  ml-1">Sistem URL&apos;i (Otomatik) *</label>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-medium text-[#6B7280]">buaze.com/r/</span>
+                          <span className="text-xs font-medium text-pn-muted">buaze.com/r/</span>
                           <input
                             type="text"
                             required={isNewRestaurant}

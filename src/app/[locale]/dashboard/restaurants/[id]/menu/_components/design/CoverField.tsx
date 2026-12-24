@@ -82,7 +82,7 @@ export function CoverField({
         {shown ? (
           <img src={shown} alt="" decoding="async" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center bg-[linear-gradient(160deg,#F7F6F3,#EDEBE6)] text-[#A3A3A3]" aria-hidden="true">
+          <span className="flex h-full w-full items-center justify-center bg-[linear-gradient(160deg,#F7F6F3,#EDEBE6)] text-pn-muted" aria-hidden="true">
             <ImageIcon size={26} strokeWidth={1.5} />
           </span>
         )}
@@ -112,7 +112,7 @@ export function CoverField({
             </button>
           )}
         </div>
-        <p className="text-[13px] leading-relaxed text-[#737373]">{copy.design.coverHint}</p>
+        <p className="text-[13px] leading-relaxed text-pn-muted">{copy.design.coverHint}</p>
         <input
           ref={fileRef}
           type="file"

@@ -66,7 +66,7 @@ export function MoveToCategoryDialog({ itemIds, onClose, onMoved }: {
             <label
               key={c.id}
               className={`flex min-h-[48px] items-center gap-3 px-3 ${
-                current ? 'cursor-not-allowed bg-pn-canvas text-[#A3A3A3]' : 'cursor-pointer hover:bg-pn-canvas'
+                current ? 'cursor-not-allowed bg-pn-canvas text-pn-muted' : 'cursor-pointer hover:bg-pn-canvas'
               } ${checked ? 'bg-pn-accent-soft' : ''}`}
             >
               <input
@@ -82,7 +82,7 @@ export function MoveToCategoryDialog({ itemIds, onClose, onMoved }: {
                 {c.name}
               </span>
               {!c.isVisible && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#737373]">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-pn-muted">
                   <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
                   {copy.move.hiddenMark}
                 </span>
@@ -92,7 +92,7 @@ export function MoveToCategoryDialog({ itemIds, onClose, onMoved }: {
           );
         })}
       </div>
-      <p className="mt-3 text-[13px] text-[#737373]">{copy.move.endHint}</p>
+      <p className="mt-3 text-[13px] text-pn-muted">{copy.move.endHint}</p>
     </Modal>
   );
 }

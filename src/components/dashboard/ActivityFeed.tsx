@@ -78,11 +78,11 @@ function ConnectionBadge({ status, isTr }: { status: RealtimeStatus; isTr: boole
       ? isTr ? 'Canlı bağlantı koptu' : 'Live connection lost'
       : isTr ? 'Canlı bağlantı yeniden kuruluyor' : 'Reconnecting';
   return (
-    <span role="status" aria-label={label} title={label} className="inline-flex items-center gap-1.5 text-[13px] text-[#737373]">
+    <span role="status" aria-label={label} title={label} className="inline-flex items-center gap-1.5 text-[13px] text-pn-muted">
       {live ? (
         <span aria-hidden="true" className="bz-pulse-dot" />
       ) : (
-        <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full ${status === 'offline' ? 'bg-[#D92D20]' : 'bg-[#D97706]'}`} />
+        <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full ${status === 'offline' ? 'bg-pn-negative' : 'bg-[#D97706]'}`} />
       )}
       {text}
     </span>
@@ -135,16 +135,16 @@ function ActivityRow({
           <time
             dateTime={event.timestamp.toISOString()}
             title={formatFullDateTimeInTimeZone(event.timestamp, locale)}
-            className="shrink-0 text-[13px] text-[#737373]"
+            className="shrink-0 text-[13px] text-pn-muted"
           >
             {dated ? formatStampInTimeZone(event.timestamp, locale) : formatClock(event.timestamp, locale)}
           </time>
         </span>
         {(detail || event.place) && (
-          <span className="mt-0.5 flex items-baseline gap-3 text-[14px] leading-[1.45] text-[#525252]">
+          <span className="mt-0.5 flex items-baseline gap-3 text-[14px] leading-[1.45] text-pn-muted">
             {detail && <span className="line-clamp-2 min-w-0 flex-1">{detail}</span>}
             {event.place && (
-              <span className={`shrink-0 text-[13px] text-[#737373] ${detail ? 'max-w-[40%] truncate' : 'min-w-0 truncate'}`}>
+              <span className={`shrink-0 text-[13px] text-pn-muted ${detail ? 'max-w-[40%] truncate' : 'min-w-0 truncate'}`}>
                 {event.place}
               </span>
             )}
@@ -216,7 +216,7 @@ export function ActivityFeed({
       </p>
 
       {groups.length === 0 ? (
-        <p className="pt-1 text-[14px] leading-[1.55] text-[#737373]">
+        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Henüz puan yok. İlk puan geldiği anda, sayfayı yenilemeden burada görünür.'
             : 'No ratings yet. The first one shows up here the moment it arrives, without a reload.'}
@@ -229,7 +229,7 @@ export function ActivityFeed({
               aria-label={group.label}
               className={(position.get(group.events[0].id) ?? 0) >= PHONE_ROWS ? 'max-sm:hidden' : undefined}
             >
-              <h3 className="mt-1 text-[13px] font-normal text-[#737373]">{group.label}</h3>
+              <h3 className="mt-1 text-[13px] font-normal text-pn-muted">{group.label}</h3>
               <ol className="pn-list">
                 {group.events.map((event) => (
                   <ActivityRow

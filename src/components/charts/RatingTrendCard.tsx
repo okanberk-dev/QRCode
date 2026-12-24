@@ -47,7 +47,7 @@ export function RatingTrendCard({
   return (
     <section className={`bz-card flex min-w-0 flex-col p-5 sm:p-6 ${className}`} aria-label={title}>
       <h2 className="pn-card-title text-pn-ink">{title}</h2>
-      <p className="mt-1 text-[13px] text-[#737373]">{unit}</p>
+      <p className="mt-1 text-[13px] text-pn-muted">{unit}</p>
       {enough ? (
         <MeasuredChart className="mt-4 h-[200px] w-full sm:h-[220px]">
           {({ width, height }) => (
@@ -55,7 +55,7 @@ export function RatingTrendCard({
           )}
         </MeasuredChart>
       ) : (
-        <p className="mt-4 text-[14px] leading-[1.55] text-[#737373]">
+        <p className="mt-4 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Çizgi için bu dönemde en az iki ayrı haftadan puan gerekir.'
             : 'The line needs ratings from at least two different weeks.'}

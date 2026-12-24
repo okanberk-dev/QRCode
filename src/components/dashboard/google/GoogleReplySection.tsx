@@ -128,7 +128,7 @@ function ReplySection({
             {isTr ? 'İsteğe bağlı' : 'Optional'}
           </Badge>
         </div>
-        <p className="mt-1 max-w-2xl text-[13px] leading-[1.6] text-[#737373]">
+        <p className="mt-1 max-w-2xl text-[13px] leading-[1.6] text-pn-muted">
           {REPLY_INTRO[intro][isTr ? 'tr' : 'en']}
         </p>
       </div>
@@ -703,7 +703,7 @@ export function GoogleReplySection({
                     locale,
                   )}
                 </Badge>
-                <p className="text-[13px] leading-[1.6] text-[#525252]">
+                <p className="text-[13px] leading-[1.6] text-pn-muted">
                   {ownerGoogleMessage(
                     replyAvailability === 'coming_soon' ? 'reply_coming_soon' : 'reply_unavailable',
                     locale,
@@ -715,7 +715,7 @@ export function GoogleReplySection({
               // CLAUDE.md §5.1 / §5.2). The Google review link used by QR
               // redirects and the Places profile above are independent of it.
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[13px] leading-[1.6] text-[#525252]">
+                <p className="text-[13px] leading-[1.6] text-pn-muted">
                   {ownerGoogleMessage('reply_plan_off', locale)}
                 </p>
                 <a
@@ -727,7 +727,7 @@ export function GoogleReplySection({
               </div>
             ) : status && !status.connected && !status.oauthConfigured ? (
               // Google sign-in is not configured on this deployment.
-              <p className="text-[13px] leading-[1.6] text-[#525252]">
+              <p className="text-[13px] leading-[1.6] text-pn-muted">
                 {ownerGoogleMessage('reply_feature_off', locale)}
               </p>
             ) : !status?.connected ? (
@@ -740,16 +740,16 @@ export function GoogleReplySection({
                 )}
                 <div className="grid gap-4 rounded-[20px] bg-pn-canvas p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                   <div className="space-y-3">
-                    <p className="text-[14px] leading-[1.6] text-[#262626]">
+                    <p className="text-[14px] leading-[1.6] text-pn-ink">
                       {ownerGoogleMessage('reply_connect_hint', locale)}
                     </p>
-                    <ul className="grid gap-2 text-[13px] text-[#525252] sm:grid-cols-3">
+                    <ul className="grid gap-2 text-[13px] text-pn-muted sm:grid-cols-3">
                       {(isTr
                         ? ['Tüm Google yorumlarınız tek listede', 'Yorumun dilinde AI taslağı', '4-5★ yorumlara onaylı toplu yanıt']
                         : ['Every Google review in one list', 'AI drafts in the review language', 'Approved bulk replies for 4–5★']
                       ).map((t) => (
                         <li key={t} className="flex items-start gap-2">
-                          <CheckCircle2 size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-[#23863A]" />
+                          <CheckCircle2 size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-pn-positive" />
                           {t}
                         </li>
                       ))}
@@ -781,7 +781,7 @@ export function GoogleReplySection({
               <h3 className="text-[18px] font-medium text-pn-ink">
                 {isTr ? 'Konumunuzu seçin' : 'Select your location'}
               </h3>
-              <p className="text-[13px] text-[#737373] mt-1 leading-relaxed">
+              <p className="text-[13px] text-pn-muted mt-1 leading-relaxed">
                 {isTr
                   ? 'Google hesabınız bağlandı. Yorumları çekmek istediğiniz İşletme Profili konumunu seçin.'
                   : 'Your Google account is connected. Pick the Business Profile location to load reviews from.'}
@@ -865,9 +865,9 @@ export function GoogleReplySection({
                   owner'ı boşuna uğraştırır. Backend'in net sarı banner
                   mesajı (apiNotProvisioned) yeterli. */}
               {inlineAccounts.length === 0 && !apiNotProvisioned && (
-                <div className="rounded-[20px] bg-[#FFF4D6] px-4 py-3">
+                <div className="rounded-[20px] bg-pn-warn-soft px-4 py-3">
                   <div className="flex items-start gap-3">
-                    <Sparkles size={14} className="shrink-0 text-[#8A5A00] mt-0.5" />
+                    <Sparkles size={14} className="shrink-0 text-pn-warn mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] text-pn-ink leading-relaxed">
                         {isTr
@@ -901,8 +901,8 @@ export function GoogleReplySection({
 
           {loadingLocations && inlineLocations.length === 0 ? (
             <div className="py-8 text-center">
-              <Loader2 size={24} className="animate-spin text-[#A3A3A3] mx-auto" />
-              <p className="text-[13px] text-[#737373] mt-2">
+              <Loader2 size={24} className="animate-spin text-pn-muted mx-auto" />
+              <p className="text-[13px] text-pn-muted mt-2">
                 {isTr ? 'Konumlar yükleniyor' : 'Loading locations'}
               </p>
             </div>
@@ -937,15 +937,15 @@ export function GoogleReplySection({
                       ? 'İşletme Profili muhtemelen farklı bir Google hesabında'
                       : 'Your Business Profile is likely under a different Google account'}
                   </p>
-                  <p className="text-[13px] text-[#525252] mt-1.5 leading-relaxed">
+                  <p className="text-[13px] text-pn-muted mt-1.5 leading-relaxed">
                     {isTr
                       ? 'Genelde Buaze\'ye kayıt olduğunuz Google hesabı (kişisel e-postanız) ile Google İşletme Profili\'nin bağlı olduğu Google hesabı farklı olur. İşletmenizin Google yorumlarını yanıtlamak için doğru hesabı seçin.'
                       : 'Most people sign up to Buaze with their personal Google account, but their Google Business Profile is linked to a different Google account (often a business email). To manage your Google reviews, please pick the right account.'}
                   </p>
                   {hasAttemptedSameAccount && (
-                    <div className="mt-3 flex items-start gap-2 rounded-[16px] bg-[#FFF4D6] px-3 py-2.5">
-                      <Sparkles size={13} className="shrink-0 text-[#8A5A00] mt-0.5" />
-                      <p className="text-[12px] text-[#8A5A00] leading-relaxed">
+                    <div className="mt-3 flex items-start gap-2 rounded-[16px] bg-pn-warn-soft px-3 py-2.5">
+                      <Sparkles size={13} className="shrink-0 text-pn-warn mt-0.5" />
+                      <p className="text-[12px] text-pn-warn leading-relaxed">
                         {isTr
                           ? 'Bu Google hesabında İşletme Profili görünmüyor. "Farklı Google hesabıyla bağlan" diyerek doğru hesabı seçin veya yeni bir profil oluşturun.'
                           : 'This Google account has no Business Profile. Use "Connect with a different Google account" to pick the right one, or create a new profile.'}
@@ -1018,8 +1018,8 @@ export function GoogleReplySection({
                     </a>
                   </div>
                   <div className="mt-4 pt-3 border-t border-pn-accent/15 flex items-start gap-2">
-                    <Sparkles size={12} className="shrink-0 text-[#525252] mt-0.5" />
-                    <p className="text-[12px] text-[#525252] leading-relaxed">
+                    <Sparkles size={12} className="shrink-0 text-pn-muted mt-0.5" />
+                    <p className="text-[12px] text-pn-muted leading-relaxed">
                       {isTr
                         ? 'İpucu: Google İşletme Profili sahibiyseniz "Farklı Google hesabıyla bağlan"a tıklayın ve işletmenizin kayıtlı olduğu Google hesabını seçin. Hiç profil açmadıysanız "Yeni profil oluştur" ile başlayın; Google posta, telefon veya video doğrulaması isteyebilir.'
                         : 'Tip: If you own a Google Business Profile, click "Connect with a different Google account" and pick the Google account it\'s registered under. If you haven\'t created one yet, start with "Create new profile"; Google may require verification (postcard, phone, or video).'}
@@ -1042,7 +1042,7 @@ export function GoogleReplySection({
                       ? 'Profilinizde henüz konum yok'
                       : 'No location in your profile yet'}
                   </p>
-                  <p className="text-[13px] text-[#525252] mt-1.5 leading-relaxed">
+                  <p className="text-[13px] text-pn-muted mt-1.5 leading-relaxed">
                     {isTr
                       ? `${inlineAccounts.length} İşletme Profili hesabınız bağlı, fakat henüz hiç konum (lokasyon) eklenmemiş. Google'da işletme konumu açıp doğruladıktan sonra burada görünecek.`
                       : `${inlineAccounts.length} Business Profile account connected, but no location has been added yet. Add and verify a location on Google to see it here.`}
@@ -1073,7 +1073,7 @@ export function GoogleReplySection({
           ) : (
             <>
               {inlineLocationsSyncedAt && (
-                <div className="mt-4 text-[12px] text-[#737373]">
+                <div className="mt-4 text-[12px] text-pn-muted">
                   {isTr ? 'Son senkron' : 'Last sync'}: {(() => {
                     const ts = Date.parse(inlineLocationsSyncedAt);
                     if (!Number.isFinite(ts)) return inlineLocationsSyncedAt;
@@ -1086,7 +1086,7 @@ export function GoogleReplySection({
                     return isTr ? `${Math.floor(hr / 24)} gün önce` : `${Math.floor(hr / 24)}d ago`;
                   })()}
                   {inlineLocationsSource === 'cache' && (
-                    <span className="ml-2 inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-[#525252]">
+                    <span className="ml-2 inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-pn-muted">
                       {isTr ? 'Önbellek' : 'Cached'}
                     </span>
                   )}
@@ -1113,7 +1113,7 @@ export function GoogleReplySection({
                       <div className="flex-1 min-w-0">
                         <div className="truncate text-[14px] font-medium text-pn-ink">{location.title}</div>
                         {location.address && (
-                          <div className="text-[13px] text-[#9A9A9A] mt-0.5 truncate">
+                          <div className="text-[13px] text-pn-muted mt-0.5 truncate">
                             {location.address}
                           </div>
                         )}

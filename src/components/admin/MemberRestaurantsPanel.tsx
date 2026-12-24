@@ -49,7 +49,7 @@ export default function MemberRestaurantsPanel({ userId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Yükleniyor…
       </div>
@@ -71,7 +71,7 @@ export default function MemberRestaurantsPanel({ userId }: Props) {
     {/* §49 franchise — manage all of this owner's businesses together
         (bulk pause / feature toggle) in the admin businesses table. */}
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-[13px] text-[#525252]">
+      <p className="text-[13px] text-pn-muted">
         {data.length} işletme{data.length > 1 ? ' · zincir' : ''}
       </p>
       <Link
@@ -107,12 +107,12 @@ export default function MemberRestaurantsPanel({ userId }: Props) {
                 </Badge>
               )}
             </div>
-            <p className="mt-0.5 text-[12px] text-[#737373] truncate">
+            <p className="mt-0.5 text-[12px] text-pn-muted truncate">
               {r.category}
               {r.city ? ` · ${r.city}` : ''} · /{r.slug}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[12px] text-[#525252]">
+          <div className="flex items-center gap-3 text-[12px] text-pn-muted">
             <div className="flex items-center gap-1">
               <MessageSquare size={12} strokeWidth={2} />
               {r.feedbackCount}

@@ -134,7 +134,7 @@ export function CategoryHeader({
             showButtons={!finePointer}
             onCommit={(name) => void actions.renameCategory(category.id, name)}
           />
-          <span className="whitespace-nowrap font-body text-[12px] font-normal tracking-normal tabular-nums text-[#737373]">
+          <span className="whitespace-nowrap font-body text-[12px] font-normal tracking-normal tabular-nums text-pn-muted">
             {copy.fmt.itemCount(items.length)}
             {soldOut > 0 ? `, ${copy.fmt.soldOutCount(soldOut)}` : ''}
           </span>
@@ -145,7 +145,7 @@ export function CategoryHeader({
           disabled={!canEdit || service}
           onChange={(v) => void actions.setCategoryVisible(category.id, v)}
           ariaLabel={copy.category.visibleAria(category.name)}
-          label={<span className="hidden text-[13px] font-medium text-[#525252] sm:inline">{copy.category.visible}</span>}
+          label={<span className="hidden text-[13px] font-medium text-pn-muted sm:inline">{copy.category.visible}</span>}
         />
         <PulseMenu
           className={`min-w-[220px] ${MENU_TOUCH}`}
@@ -250,7 +250,7 @@ export function CategoryHeader({
         </PulseMenu>
       </div>
       {!category.isVisible && (
-        <p className="flex items-center gap-1.5 px-4 pb-2 text-[12px] text-[#737373] sm:pl-[60px] pointer-fine:sm:pl-[52px]">
+        <p className="flex items-center gap-1.5 px-4 pb-2 text-[12px] text-pn-muted sm:pl-[60px] pointer-fine:sm:pl-[52px]">
           <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
           {copy.category.hiddenNote}
         </p>
@@ -274,13 +274,13 @@ export function CategoryHeader({
             className="bz-input min-h-[64px] resize-none text-[16px] sm:text-[13px]"
           />
           {descFocused && description.length > 250 && (
-            <p className="mt-1 text-right text-[12px] text-[#737373]">
+            <p className="mt-1 text-right text-[12px] text-pn-muted">
               {copy.fmt.descriptionCount(description.length, DESCRIPTION_MAX)}
             </p>
           )}
         </div>
       ) : category.description ? (
-        <p className="px-4 pb-2.5 text-[13px] leading-snug text-[#525252] sm:pl-[60px] pointer-fine:sm:pl-[52px]">
+        <p className="px-4 pb-2.5 text-[13px] leading-snug text-pn-muted sm:pl-[60px] pointer-fine:sm:pl-[52px]">
           {category.description}
         </p>
       ) : null}

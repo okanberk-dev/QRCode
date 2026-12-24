@@ -482,7 +482,7 @@ export default function CreateTemplateWizard({ open, categories, onClose, onCrea
 
             <p
               className={`rounded-[18px] px-4 py-3.5 text-[13px] leading-[1.55] ${
-                filledQuestions > 0 ? 'bg-pn-accent-soft text-pn-ink' : 'bg-[#FFF6DB] text-[#7A4F00]'
+                filledQuestions > 0 ? 'bg-pn-accent-soft text-pn-ink' : 'bg-pn-warn-soft text-pn-warn'
               }`}
             >
               {filledQuestions > 0 ? (
@@ -568,7 +568,7 @@ function StepIntro({ icon, title, body }: { icon: React.ReactNode; title: string
       </span>
       <div className="min-w-0">
         <p className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">{title}</p>
-        <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">{body}</p>
+        <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">{body}</p>
       </div>
     </div>
   );

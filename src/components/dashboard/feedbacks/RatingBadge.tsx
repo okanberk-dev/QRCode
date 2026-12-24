@@ -23,7 +23,7 @@ interface RatingBadgeProps {
 function toneFor(rating: number): string {
   if (rating >= 4) return 'bg-pn-olive text-pn-ink';
   if (rating === 3) return 'bg-[#E9E9E9] text-pn-ink';
-  return 'bg-[#FDE3E1] text-[#B42318]';
+  return 'bg-[#FDE3E1] text-pn-negative';
 }
 
 export function RatingBadge({ rating, isTr, size = 'md', className = '' }: RatingBadgeProps) {

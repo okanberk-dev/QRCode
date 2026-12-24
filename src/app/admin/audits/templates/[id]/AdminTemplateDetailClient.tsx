@@ -502,7 +502,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
           <Badge kind={SECTOR_BADGE[data.sector]}>{SECTOR_LABEL[data.sector]}</Badge>
           {data.isPublished ? <Badge kind="ok">Yayında</Badge> : <Badge kind="ghost">Taslak</Badge>}
           {isRestaurantScoped && <Badge kind="warn">Restoran-özel</Badge>}
-          <span className="text-[12px] text-[#737373]">
+          <span className="text-[12px] text-pn-muted">
             {data._count.responses} yanıt · {data._count.assignments} atama
           </span>
         </div>
@@ -621,7 +621,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
       <div className="bz-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="bz-h-tight text-[16px]">
-            Sorular <span className="text-[13px] text-[#737373] font-normal">({questions.length})</span>
+            Sorular <span className="text-[13px] text-pn-muted font-normal">({questions.length})</span>
           </h2>
           {!isRestaurantScoped && (
             <button type="button" className="bz-btn-ghost" onClick={openCreate} disabled={saving}>
@@ -649,7 +649,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
                 key={q.id}
                 className="bz-card-soft p-3 flex items-start gap-3"
               >
-                <span className="tabular-nums text-[12px] text-[#737373] mt-0.5 min-w-[24px]">
+                <span className="tabular-nums text-[12px] text-pn-muted mt-0.5 min-w-[24px]">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -660,15 +660,15 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
                   </div>
                   <p className="text-[14px] text-pn-ink">{q.prompt}</p>
                   {q.helpText && (
-                    <p className="text-[12px] text-[#737373] mt-1">{q.helpText}</p>
+                    <p className="text-[12px] text-pn-muted mt-1">{q.helpText}</p>
                   )}
                   {q.options && q.options.length > 0 && (
-                    <ul className="mt-1 text-[12px] text-[#525252] list-disc list-inside">
+                    <ul className="mt-1 text-[12px] text-pn-muted list-disc list-inside">
                       {q.options.slice(0, 4).map((opt, oi) => (
                         <li key={oi}>{opt}</li>
                       ))}
                       {q.options.length > 4 && (
-                        <li className="text-[#A3A3A3]">+{q.options.length - 4} daha</li>
+                        <li className="text-pn-muted">+{q.options.length - 4} daha</li>
                       )}
                     </ul>
                   )}
@@ -709,7 +709,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
                       disabled={saving}
                       aria-label="Sil"
                     >
-                      <Trash2 size={14} className="text-[#991B1B]" />
+                      <Trash2 size={14} className="text-pn-negative" />
                     </button>
                   </div>
                 )}
@@ -725,7 +725,7 @@ export default function AdminTemplateDetailClient({ templateId }: Props) {
         <div className="flex flex-wrap justify-between gap-2 sticky bottom-[calc(96px+env(safe-area-inset-bottom,0px))] z-10 bg-white border-t border-pn-line pt-3 pb-2 -mx-4 px-4 sm:-mx-7 sm:px-7 lg:bottom-0">
           <button
             type="button"
-            className="bz-btn-ghost text-[#991B1B]"
+            className="bz-btn-ghost text-pn-negative"
             onClick={handleDelete}
             disabled={saving}
           >

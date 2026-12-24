@@ -273,12 +273,12 @@ export default function RestaurantDetailClient({ initialData }: RestaurantDetail
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-medium leading-5">{area.label}</span>
-                      <span className="mt-1 block text-[13px] leading-[1.4] text-[#737373]">{area.note}</span>
+                      <span className="mt-1 block text-[13px] leading-[1.4] text-pn-muted">{area.note}</span>
                     </span>
                     {area.count !== undefined && (
                       <span className="shrink-0 text-[18px] font-medium leading-none">{number.format(area.count)}</span>
                     )}
-                    <ChevronRight size={18} className="shrink-0 text-[#8A8A8A]" aria-hidden="true" />
+                    <ChevronRight size={18} className="shrink-0 text-pn-muted" aria-hidden="true" />
                   </Link>
                 </li>
               );

@@ -147,8 +147,8 @@ export default function LegalDocumentsIndexPage() {
         <LegalDocGroupsSkeleton />
       ) : grouped.length === 0 ? (
         <div className="rounded-[24px] border border-pn-line bg-white p-10 text-center">
-          <ScrollText size={28} className="mx-auto mb-3 text-[#A3A3A3]" />
-          <p className="text-[14px] text-[#525252]">Filtrelere uyan metin bulunamadı.</p>
+          <ScrollText size={28} className="mx-auto mb-3 text-pn-muted" />
+          <p className="text-[14px] text-pn-muted">Filtrelere uyan metin bulunamadı.</p>
         </div>
       ) : (
         <div
@@ -161,10 +161,10 @@ export default function LegalDocumentsIndexPage() {
                 <h2 className="bz-h-tight text-[16px] sm:text-[18px] tracking-[-0.02em]">
                   {group.label}
                 </h2>
-                <p className="mt-1 text-[13px] text-[#737373] leading-[1.55]">
+                <p className="mt-1 text-[13px] text-pn-muted leading-[1.55]">
                   {group.description}
                 </p>
-                <div className="mt-2 text-[12px] text-[#A3A3A3]">
+                <div className="mt-2 text-[12px] text-pn-muted">
                   {group.key}
                 </div>
               </div>
@@ -176,18 +176,18 @@ export default function LegalDocumentsIndexPage() {
                     className="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-pn-canvas"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-pn-line bg-white text-[12px] font-medium text-[#525252]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-pn-line bg-white text-[12px] font-medium text-pn-muted">
                         {item.locale}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[14px] font-medium text-pn-ink">
                           {item.title}
                         </div>
-                        <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[#737373]">
+                        <div className="mt-0.5 flex items-center gap-2 text-[12px] text-pn-muted">
                           {item.source === 'db' ? (
                             <>v{item.version}</>
                           ) : (
-                            <span className="font-medium text-[#92400E]">Henüz oluşturulmadı · varsayılan metin kullanılıyor</span>
+                            <span className="font-medium text-pn-warn">Henüz oluşturulmadı · varsayılan metin kullanılıyor</span>
                           )}
                           {item.updatedAt && (
                             <span className="hidden sm:inline">
@@ -205,7 +205,7 @@ export default function LegalDocumentsIndexPage() {
                       ) : (
                         <Badge kind="ghost">Taslak</Badge>
                       )}
-                      <ArrowRight size={16} className="text-[#A3A3A3]" />
+                      <ArrowRight size={16} className="text-pn-muted" />
                     </div>
                   </Link>
                 ))}

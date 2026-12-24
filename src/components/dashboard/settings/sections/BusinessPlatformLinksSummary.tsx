@@ -103,7 +103,7 @@ export function BusinessPlatformLinksSummary({
             ))}
           </ul>
         ) : (
-          <p className="text-[14px] leading-[1.6] text-[#737373]">
+          <p className="text-[14px] leading-[1.6] text-pn-muted">
             {isTr
               ? 'Yüksek puan veren müşterinin geçeceği bir yorum sayfası yok. Google ile başlayın.'
               : 'There is no review page for customers with a high rating yet. Start with Google.'}
@@ -125,7 +125,7 @@ export function BusinessPlatformLinksSummary({
           </Link>
         }
       >
-        <p className="text-[14px] leading-[1.6] text-[#525252]">{describeRouting(restaurant, checks, locale)}</p>
+        <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(restaurant, checks, locale)}</p>
       </PlatformCard>
     </div>
   );

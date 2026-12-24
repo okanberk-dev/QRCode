@@ -23,7 +23,7 @@ export function StatusField({
   const copy = useMenuCopy();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const meta: Record<ItemStatus, { title: string; hint: string; dot: string }> = {
-    available: { title: copy.item.available, hint: copy.item.availableHint, dot: 'bg-[#16A34A]' },
+    available: { title: copy.item.available, hint: copy.item.availableHint, dot: 'bg-pn-positive' },
     soldOut: { title: copy.item.soldOut, hint: copy.item.soldOutHint, dot: 'bg-[#D97706]' },
     hidden: { title: copy.item.hidden, hint: copy.item.hiddenHint, dot: 'bg-[#A3A3A3]' },
   };
@@ -66,14 +66,14 @@ export function StatusField({
                 <span className={`h-2 w-2 rounded-full ${meta[status].dot}`} aria-hidden="true" />
                 {meta[status].title}
               </span>
-              <span className="mt-0.5 text-[12px] leading-snug text-[#737373]">{meta[status].hint}</span>
+              <span className="mt-0.5 text-[12px] leading-snug text-pn-muted">{meta[status].hint}</span>
               {on && <Check size={14} strokeWidth={2.5} className="absolute right-2.5 top-2.5" aria-hidden="true" />}
             </button>
           );
         })}
       </div>
       {!categoryVisible && (
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#525252]">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-pn-muted">
           <EyeOff size={12} strokeWidth={2} aria-hidden="true" />
           {copy.item.categoryHiddenNote}
           {onShowCategory && (

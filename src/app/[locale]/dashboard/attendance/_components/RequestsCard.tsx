@@ -97,24 +97,24 @@ function Row({
         <div className="min-w-0 flex-1 basis-[260px]">
           <p className="text-[15px] font-medium leading-[1.4] text-pn-ink">
             {name}
-            {title && <span className="font-normal text-[#666666]">, {title}</span>}
+            {title && <span className="font-normal text-pn-muted">, {title}</span>}
           </p>
           <p className="mt-0.5 text-[15px] leading-[1.45] text-pn-ink">
             {t.kind[kind]}, {kind === 'time' ? dayWords(from, locale, { weekday: true }) : rangeWords({ from, to }, locale)}
-            {t.days(days) && <span className="text-[#666666]"> ({t.days(days)})</span>}
+            {t.days(days) && <span className="text-pn-muted"> ({t.days(days)})</span>}
           </p>
           {kind === 'time' && (
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px] tabular-nums">
-              <dt className="text-[#666666]">{t.recorded}</dt>
-              <dd className="text-[#525252]">{recorded ? times(recorded, t.noOut) : t.noRecord}</dd>
-              <dt className="text-[#666666]">{t.wanted}</dt>
+              <dt className="text-pn-muted">{t.recorded}</dt>
+              <dd className="text-pn-muted">{recorded ? times(recorded, t.noOut) : t.noRecord}</dd>
+              <dt className="text-pn-muted">{t.wanted}</dt>
               <dd className="font-medium text-pn-ink">{times(request, t.noOut)}</dd>
             </dl>
           )}
-          {note && <p className="mt-2 max-w-[60ch] break-words text-[14px] leading-[1.5] text-[#525252]">“{note}”</p>}
+          {note && <p className="mt-2 max-w-[60ch] break-words text-[14px] leading-[1.5] text-pn-muted">“{note}”</p>}
         </div>
         {answered ? (
-          <p role="status" className={`flex min-h-[44px] items-center gap-2 text-[14px] font-medium ${answered === 'approved' ? 'text-[#1E7A33]' : 'text-[#525252]'}`}>
+          <p role="status" className={`flex min-h-[44px] items-center gap-2 text-[14px] font-medium ${answered === 'approved' ? 'text-pn-positive' : 'text-pn-muted'}`}>
             {answered === 'approved' ? <Check size={17} aria-hidden="true" /> : <X size={17} aria-hidden="true" />}
             {t[answered]}
           </p>
@@ -156,7 +156,7 @@ function Row({
         </form>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] text-[#C9271B]">
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
           {error}
         </p>
       )}

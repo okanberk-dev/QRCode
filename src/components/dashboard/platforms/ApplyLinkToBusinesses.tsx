@@ -158,7 +158,7 @@ export function ApplyLinkToBusinesses({
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-medium text-pn-ink">{business.name}</p>
-                    <p className="truncate text-[13px] text-[#737373]">
+                    <p className="truncate text-[13px] text-pn-muted">
                       {same
                         ? isTr
                           ? 'Aynı link kayıtlı'
@@ -167,13 +167,13 @@ export function ApplyLinkToBusinesses({
                     </p>
                   </div>
                   {result?.ok && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#1F7A35]">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-pn-positive">
                       <CheckCircle2 size={15} aria-hidden="true" />
                       {isTr ? 'Kaydedildi' : 'Saved'}
                     </span>
                   )}
                   {result && !result.ok && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#C4271B]" title={result.message}>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-pn-negative" title={result.message}>
                       <XCircle size={15} aria-hidden="true" />
                       {isTr ? 'Kaydedilemedi' : 'Not saved'}
                     </span>
@@ -216,7 +216,7 @@ export function ApplyLinkToBusinesses({
               </button>
             </div>
           )}
-          <p role="status" aria-live="polite" className="text-[14px] text-[#525252] [&:not(:empty)]:mt-3">
+          <p role="status" aria-live="polite" className="text-[14px] text-pn-muted [&:not(:empty)]:mt-3">
             {savedCount + failedCount > 0
               ? isTr
                 ? `${savedCount} işletmeye kaydedildi${failedCount ? `, ${failedCount} işletmede kaydedilemedi` : ''}.`

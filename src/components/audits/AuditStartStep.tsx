@@ -45,25 +45,25 @@ function TemplateCard({
         onOpen();
       }}
       aria-busy={pending || undefined}
-      className={`group flex h-full w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] max-sm:bg-[#F6F6F6] sm:p-5 ${FOCUS}`}
+      className={`group flex h-full w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] max-sm:bg-pn-canvas sm:p-5 ${FOCUS}`}
     >
       <span className="text-[16px] font-medium leading-[1.3] text-pn-ink">{template.title}</span>
       {template.items.length > 0 && (
         <span className="flex flex-col gap-1.5">
           {template.items.map((item, i) => (
-            <span key={i} className="block truncate text-[13px] leading-[1.45] text-[#525252]">
+            <span key={i} className="block truncate text-[13px] leading-[1.45] text-pn-muted">
               {item}
             </span>
           ))}
         </span>
       )}
       <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="min-w-0 text-[13px] text-[#737373]">
+        <span className="min-w-0 text-[13px] text-pn-muted">
           {kindLabel(template.kind, locale)}, {itemsCount(template.itemCount, locale, template.kind)}
         </span>
         <span
           aria-hidden="true"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#F6F6F6] px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-white"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-pn-canvas px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-white"
         >
           {pending && <Loader2 size={13} className="animate-spin" />}
           {isTr ? 'Kullan' : 'Use'}
@@ -170,13 +170,13 @@ export default function AuditStartStep({
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
                 >
                   {b.icon}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-medium leading-tight text-pn-ink">{b.title}</span>
-                  <span className="mt-1 block text-[13px] leading-[1.45] text-[#737373]">{b.body}</span>
+                  <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">{b.body}</span>
                 </span>
               </button>
             </li>

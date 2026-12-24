@@ -73,7 +73,7 @@ export default function MailRevisionDiff({ before, after, beforeLabel, afterLabe
 
   if (diff.entries.length === 0) {
     return (
-      <div className="rounded-[14px] border border-pn-line bg-pn-canvas p-3 text-center text-[12px] text-[#737373]">
+      <div className="rounded-[14px] border border-pn-line bg-pn-canvas p-3 text-center text-[12px] text-pn-muted">
         Bu iki sürüm arasında değişiklik yok ({diff.unchangedCount} alan aynı).
       </div>
     );
@@ -82,7 +82,7 @@ export default function MailRevisionDiff({ before, after, beforeLabel, afterLabe
   return (
     <div className="space-y-2">
       {(beforeLabel || afterLabel) && (
-        <div className="text-[12px] text-[#9CA3AF]">
+        <div className="text-[12px] text-pn-muted">
           {beforeLabel ?? 'önceki'} → {afterLabel ?? 'sonraki'}
         </div>
       )}
@@ -90,7 +90,7 @@ export default function MailRevisionDiff({ before, after, beforeLabel, afterLabe
         <EntryRow key={`${e.kind}-${e.path}-${i}`} entry={e} />
       ))}
       {diff.unchangedCount > 0 && (
-        <p className="pt-1 text-center text-[12px] text-[#9CA3AF]">
+        <p className="pt-1 text-center text-[12px] text-pn-muted">
           {diff.unchangedCount} alan değişmedi.
         </p>
       )}

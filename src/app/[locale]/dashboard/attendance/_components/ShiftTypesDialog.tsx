@@ -96,7 +96,7 @@ export default function ShiftTypesDialog({
         </div>
       }
     >
-      <p className="-mt-1 mb-4 text-[14px] leading-[1.5] text-[#737373]">{t.shiftsLead}</p>
+      <p className="-mt-1 mb-4 text-[14px] leading-[1.5] text-pn-muted">{t.shiftsLead}</p>
       <fieldset disabled={saving} className="space-y-2">
         {drafts.map((draft) => (
           <div key={draft.key} className="flex flex-wrap items-center gap-2 rounded-[16px] bg-pn-canvas p-2.5">
@@ -111,7 +111,7 @@ export default function ShiftTypesDialog({
             />
             <span className="flex items-center gap-1.5">
               <ClockField label={`${draft.name || t.shiftName}, ${t.from}`} value={draft.start} onChange={(start) => patch(draft.key, { start })} />
-              <span aria-hidden="true" className="text-[#737373]">
+              <span aria-hidden="true" className="text-pn-muted">
                 –
               </span>
               <ClockField label={`${draft.name || t.shiftName}, ${t.to}`} value={draft.end} onChange={(end) => patch(draft.key, { end })} />
@@ -120,7 +120,7 @@ export default function ShiftTypesDialog({
               type="button"
               aria-label={t.removeShift(draft.name || t.shiftName)}
               onClick={() => setDrafts((all) => all.filter((other) => other.key !== draft.key))}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-white hover:text-[#B42318] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-white hover:text-pn-negative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
             >
               <Trash2 size={16} aria-hidden="true" />
             </button>
@@ -134,11 +134,11 @@ export default function ShiftTypesDialog({
         )}
       </fieldset>
       {error && (
-        <p role="alert" className="mt-3 text-[13px] text-[#D92D20]">
+        <p role="alert" className="mt-3 text-[13px] text-pn-negative">
           {error}
         </p>
       )}
-      {shiftTypes.length > 0 && <p className="mt-3 text-[13px] leading-[1.5] text-[#737373]">{t.shiftsNote}</p>}
+      {shiftTypes.length > 0 && <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{t.shiftsNote}</p>}
     </Modal>
   );
 }

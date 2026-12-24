@@ -157,7 +157,7 @@ export default function LifecycleEmailsAdmin() {
           <div className="flex-1 min-w-0">
             <Eyebrow className="mb-1.5">ELLE ÇALIŞTIR</Eyebrow>
             <h2 className="bz-h-tight text-[16px]">Tüm aktif kullanıcılar için 4 kuralı şimdi çalıştır</h2>
-            <p className="text-[12px] text-[#737373] mt-1">
+            <p className="text-[12px] text-pn-muted mt-1">
               Daha önce gönderilmiş ve bekleme süresi dolmamış e-postalar tekrar gönderilmez.
               Dakikada en fazla 5 kez çalıştırılabilir.
             </p>
@@ -189,20 +189,20 @@ export default function LifecycleEmailsAdmin() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
               <div>
-                <div className="text-[#525252]">Kullanıcı</div>
+                <div className="text-pn-muted">Kullanıcı</div>
                 <div className="bz-h-tight">{triggerResult.usersChecked}</div>
               </div>
               <div>
-                <div className="text-[#525252]">Gönderildi</div>
-                <div className="bz-h-tight text-[#166534]">{totalSentInTrigger}</div>
+                <div className="text-pn-muted">Gönderildi</div>
+                <div className="bz-h-tight text-pn-positive">{totalSentInTrigger}</div>
               </div>
               <div>
-                <div className="text-[#525252]">Atlandı</div>
+                <div className="text-pn-muted">Atlandı</div>
                 <div className="bz-h-tight">{triggerResult.skipped}</div>
               </div>
               <div>
-                <div className="text-[#525252]">Hata</div>
-                <div className={`bz-h-tight ${triggerResult.failures > 0 ? 'text-[#991B1B]' : ''}`}>
+                <div className="text-pn-muted">Hata</div>
+                <div className={`bz-h-tight ${triggerResult.failures > 0 ? 'text-pn-negative' : ''}`}>
                   {triggerResult.failures}
                 </div>
               </div>
@@ -210,7 +210,7 @@ export default function LifecycleEmailsAdmin() {
             <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12px]">
               {Object.entries({ ...triggerResult.sent, week1_return: triggerResult.week1?.sent ?? 0 }).map(([k, v]) => (
                 <div key={k} className="rounded-[14px] bg-white border border-pn-line px-2 py-1.5">
-                  <div className="text-[#737373]">{typeLabel(k)}</div>
+                  <div className="text-pn-muted">{typeLabel(k)}</div>
                   <div className="bz-h-tight text-[13px]">{v}</div>
                 </div>
               ))}
@@ -245,7 +245,7 @@ export default function LifecycleEmailsAdmin() {
               .filter((t) => t in TYPE_LABEL || (data?.stats.byType[t] ?? 0) > 0)
               .map((t) => (
                 <div key={t} className="flex justify-between">
-                  <span className="text-[#525252]">{typeLabel(t)}</span>
+                  <span className="text-pn-muted">{typeLabel(t)}</span>
                   <span className="tabular-nums text-pn-ink">{data?.stats.byType[t] ?? 0}</span>
                 </div>
               ))}
@@ -299,7 +299,7 @@ export default function LifecycleEmailsAdmin() {
         {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
         {!data || data.logs.length === 0 ? (
-          <div className="rounded-[24px] border border-dashed border-pn-line bg-pn-canvas p-6 text-center text-[13px] text-[#737373]">
+          <div className="rounded-[24px] border border-dashed border-pn-line bg-pn-canvas p-6 text-center text-[13px] text-pn-muted">
             {loading ? 'Yükleniyor…' : 'Bu aralıkta gönderim yok.'}
           </div>
         ) : (
@@ -324,23 +324,23 @@ export default function LifecycleEmailsAdmin() {
                         {log.user ? (
                           <div className="flex flex-col">
                             <span className="bz-h-tight">{log.user.name ?? log.user.email.split('@')[0]}</span>
-                            <span className="text-[12px] text-[#737373] truncate max-w-[220px]">
+                            <span className="text-[12px] text-pn-muted truncate max-w-[220px]">
                               {log.user.email}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[#737373]">—</span>
+                          <span className="text-pn-muted">—</span>
                         )}
                       </td>
                       <td>
                         {log.restaurant ? (
                           <span className="text-pn-ink">{log.restaurant.name}</span>
                         ) : (
-                          <span className="text-[#737373]">—</span>
+                          <span className="text-pn-muted">—</span>
                         )}
                       </td>
                       <td>
-                        <span className="text-[#525252]">{relTime(log.sentAt)}</span>
+                        <span className="text-pn-muted">{relTime(log.sentAt)}</span>
                       </td>
                     </tr>
                   );

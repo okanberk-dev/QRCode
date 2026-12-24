@@ -175,18 +175,18 @@ export const APCheckbox = forwardRef<HTMLInputElement, APCheckboxProps>(function
             <span
               className={[
                 'text-[13px] leading-[1.35]',
-                disabled ? 'text-[#A3A3A3]' : 'text-pn-ink',
+                disabled ? 'text-pn-muted' : 'text-pn-ink',
                 labelClassName,
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
               {label}
-              {required && <span className="ml-0.5 text-[#DC2626]" aria-hidden>*</span>}
+              {required && <span className="ml-0.5 text-pn-negative" aria-hidden>*</span>}
             </span>
           )}
           {sublabel && (
-            <span className="text-[11.5px] leading-[1.4] text-[#737373]">{sublabel}</span>
+            <span className="text-[11.5px] leading-[1.4] text-pn-muted">{sublabel}</span>
           )}
         </span>
       )}

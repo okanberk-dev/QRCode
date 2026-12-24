@@ -48,8 +48,8 @@ export function AnalyticsKpiGrid({ kpis, isTr = true }: { kpis: KpiSpec[]; isTr?
       {/* The 1px gaps over the line colour are the hairlines. */}
       <dl className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="flex min-w-0 flex-col bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-6">
-            <dt className="flex min-h-[24px] items-center gap-1 text-[13px] text-[#525252] sm:text-[14px]">
+          <div key={kpi.label} className="flex min-w-0 flex-col bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
+            <dt className="flex min-h-[24px] items-center gap-1 text-[13px] text-pn-muted sm:text-[14px]">
               {kpi.label}
               {kpi.info && <InfoTip text={kpi.info} label={kpi.label} isTr={isTr} />}
             </dt>
@@ -59,12 +59,12 @@ export function AnalyticsKpiGrid({ kpis, isTr = true }: { kpis: KpiSpec[]; isTr?
               <PanoNumber value={kpi.value} locale={isTr ? 'tr' : 'en'} plain />
             </dd>
             {hasChange && (
-              <dd className="mt-3 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#737373]">
+              <dd className="mt-3 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-pn-muted">
                 {kpi.change && <ChangePill change={kpi.change} isTr={isTr} />}
                 {kpi.changeNote && <span>{kpi.changeNote}</span>}
               </dd>
             )}
-            {kpi.subtitle && <dd className={`${hasChange ? 'mt-2' : 'mt-3'} text-[13px] leading-[1.45] text-[#737373]`}>{kpi.subtitle}</dd>}
+            {kpi.subtitle && <dd className={`${hasChange ? 'mt-2' : 'mt-3'} text-[13px] leading-[1.45] text-pn-muted`}>{kpi.subtitle}</dd>}
           </div>
         ))}
       </dl>

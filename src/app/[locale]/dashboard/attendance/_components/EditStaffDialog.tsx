@@ -92,7 +92,7 @@ export function EditStaffDialog({
       footer={
         <div className="w-full">
           {error && (
-            <p role="alert" className="mb-2 text-[13px] text-[#D92D20]">
+            <p role="alert" className="mb-2 text-[13px] text-pn-negative">
               {error}
             </p>
           )}

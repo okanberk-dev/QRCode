@@ -252,9 +252,9 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
       <h2 id="audit-items-h" className="pn-card-title">
         {heading}
       </h2>
-      <p className="mt-1 text-[13px] text-[#737373]">{itemsMeta}</p>
+      <p className="mt-1 text-[13px] text-pn-muted">{itemsMeta}</p>
       {template.questions.length === 0 ? (
-        <p className="mt-5 text-[14px] text-[#525252]">
+        <p className="mt-5 text-[14px] text-pn-muted">
           {isTr ? 'Henüz madde yok.' : 'No items yet.'}{' '}
           {canWrite && !archived && (
             <Link href={editHref} className="font-medium text-pn-ink underline underline-offset-4">
@@ -267,12 +267,12 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
           <ol className="pn-list mt-3">
             {visibleQuestions.map((q, i) => (
               <li key={q.id} className="pn-list-row !items-start">
-                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-pn-muted" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-[14px] leading-snug text-pn-ink">{q.prompt}</p>
-                  <p className="mt-1 text-[13px] text-[#737373]">
+                  <p className="mt-1 text-[13px] text-pn-muted">
                     {humanQuestionType(q.type, locale)}
                     {!q.isRequired && (isTr ? ', zorunlu değil' : ', not required')}
                   </p>
@@ -308,7 +308,7 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
           <h2 id="audit-recent-h" className="pn-card-title">
             {isTr ? 'Son yanıtlar' : 'Recent responses'}
           </h2>
-          <p className="mt-1 text-[13px] text-[#737373]">
+          <p className="mt-1 text-[13px] text-pn-muted">
             {hasResponses
               ? isTr
                 ? `Toplam ${responsesCount(template._count.responses, locale)}`
@@ -341,7 +341,7 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
                   <span className="block truncate text-[15px] font-medium leading-snug text-pn-ink">
                     {r.respondentName?.trim() || (isTr ? 'İsimsiz' : 'No name')}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-[#737373]">
+                  <span className="mt-0.5 block text-[13px] text-pn-muted">
                     {formatResponseStamp(r.completedAt ?? r.createdAt, locale)}
                   </span>
                 </span>
@@ -353,7 +353,7 @@ export default function AuditDetailClient({ locale, detail, appUrl, canWrite }: 
                 {r.score !== null && (
                   <span className="pn-num shrink-0 text-[18px] text-pn-ink">
                     {Math.round(r.score)}
-                    <span className="text-[13px] text-[#9A9A9A]">/100</span>
+                    <span className="text-[13px] text-pn-muted">/100</span>
                   </span>
                 )}
               </Link>

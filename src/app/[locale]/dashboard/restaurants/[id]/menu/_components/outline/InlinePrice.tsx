@@ -127,7 +127,7 @@ export function InlinePrice({
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 top-0 flex h-9 items-center text-[13px] text-[#737373] pointer-coarse:h-11"
+          className="pointer-events-none absolute right-2.5 top-0 flex h-9 items-center text-[13px] text-pn-muted pointer-coarse:h-11"
         >
           {currencySymbol(currency)}
         </span>
@@ -136,7 +136,7 @@ export function InlinePrice({
             id={msgId}
             role={error ? 'alert' : undefined}
             className={`absolute right-0 top-full mt-1 whitespace-nowrap rounded-[10px] bg-white px-1.5 py-0.5 text-[12px] ring-1 ring-pn-line ${
-              error ? 'text-[#DC2626]' : 'text-[#525252]'
+              error ? 'text-pn-negative' : 'text-pn-muted'
             }`}
           >
             {message}
@@ -149,7 +149,7 @@ export function InlinePrice({
   const text = (
     <span
       className={`inline-flex items-center gap-1.5 text-[14px] font-medium tabular-nums pointer-coarse:text-[16px] ${
-        zero ? 'text-[#92400E]' : 'text-pn-ink'
+        zero ? 'text-pn-warn' : 'text-pn-ink'
       }`}
     >
       {zero && <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />}
@@ -175,7 +175,7 @@ export function InlinePrice({
         text
       )}
       {errorMessage && (
-        <p role="alert" className="mt-0.5 max-w-[220px] text-[12px] leading-snug text-[#DC2626]">
+        <p role="alert" className="mt-0.5 max-w-[220px] text-[12px] leading-snug text-pn-negative">
           {errorMessage}
         </p>
       )}

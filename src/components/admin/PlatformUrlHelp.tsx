@@ -109,7 +109,7 @@ export default function PlatformUrlHelp({ platform }: Props) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={`${guide.title} nasıl kopyalanır?`}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-pn-line bg-white text-[#6B7280] hover:text-pn-ink hover:border-[#C9D0DB] transition-colors"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-pn-line bg-white text-pn-muted hover:text-pn-ink hover:border-[#C9D0DB] transition-colors"
       >
         <Info size={12} strokeWidth={2} />
       </button>
@@ -123,7 +123,7 @@ export default function PlatformUrlHelp({ platform }: Props) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-[#6B7280] hover:text-pn-ink"
+              className="text-pn-muted hover:text-pn-ink"
             >
               <X size={14} strokeWidth={2} />
             </button>
@@ -134,7 +134,7 @@ export default function PlatformUrlHelp({ platform }: Props) {
             ))}
           </ol>
           {guide.hint && (
-            <p className="mt-2 text-[12px] text-[#6B7280] leading-relaxed">{guide.hint}</p>
+            <p className="mt-2 text-[12px] text-pn-muted leading-relaxed">{guide.hint}</p>
           )}
         </div>
       )}

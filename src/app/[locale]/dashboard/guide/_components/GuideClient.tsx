@@ -168,7 +168,7 @@ export default function GuideClient({
         <Search
           size={20}
           aria-hidden="true"
-          className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#737373]"
+          className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-pn-muted"
         />
         <input
           id={inputId}
@@ -178,14 +178,14 @@ export default function GuideClient({
           placeholder={t.search}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-14 w-full rounded-full border-0 bg-white pl-[52px] pr-14 text-[16px] text-pn-ink placeholder:text-[#737373] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-pn-ink max-sm:bg-[#F6F6F6] [&::-webkit-search-cancel-button]:hidden"
+          className="h-14 w-full rounded-full border-0 bg-white pl-[52px] pr-14 text-[16px] text-pn-ink placeholder:text-pn-muted focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-pn-ink max-sm:bg-pn-canvas [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label={t.clear}
-            className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#737373] hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink"
+            className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-pn-muted hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -228,7 +228,7 @@ export default function GuideClient({
                         <span className="block text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 group-hover:underline">
                           {a.title}
                         </span>
-                        <span className="mt-0.5 block text-[13px] leading-[1.5] text-[#737373]">{a.excerpt}</span>
+                        <span className="mt-0.5 block text-[13px] leading-[1.5] text-pn-muted">{a.excerpt}</span>
                       </a>
                     </li>
                   ))}
@@ -262,7 +262,7 @@ function GroupCard({ group, locale }: { group: GuideGroup; locale: Locale }) {
       <h2 id={`guide-${group.id}`} className="pn-card-title text-pn-ink">
         {c.title}
       </h2>
-      {c.body && <p className="mt-1 text-[14px] leading-[1.55] text-[#737373]">{c.body}</p>}
+      {c.body && <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{c.body}</p>}
       <List className="pn-list mt-2">
         {group.tasks.map((task, i) => (
           <TaskRow key={task.id} task={task} locale={locale} step={group.ordered ? i + 1 : undefined} />
@@ -289,7 +289,7 @@ function TaskRow({ task, locale, step }: { task: GuideTask; locale: Locale; step
         <span className="block text-[15px] font-medium leading-snug text-pn-ink underline-offset-4 group-hover:underline">
           {c.title}
         </span>
-        <span className="mt-0.5 block text-[13px] leading-[1.5] text-[#737373]">{c.body}</span>
+        <span className="mt-0.5 block text-[13px] leading-[1.5] text-pn-muted">{c.body}</span>
       </span>
     </>
   );
@@ -315,7 +315,7 @@ function TaskRow({ task, locale, step }: { task: GuideTask; locale: Locale; step
           target="_blank"
           rel="noopener"
           aria-label={t.articleOf(c.title)}
-          className="-mr-2 -mt-1.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[13px] text-[#525252] underline-offset-4 hover:text-pn-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink max-sm:min-w-11 max-sm:justify-center"
+          className="-mr-2 -mt-1.5 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 text-[13px] text-pn-muted underline-offset-4 hover:text-pn-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pn-ink max-sm:min-w-11 max-sm:justify-center"
         >
           <BookOpen size={16} aria-hidden="true" />
           <span className="max-sm:sr-only">{t.article}</span>
@@ -330,7 +330,7 @@ function StuckCard({ locale }: { locale: Locale }) {
   return (
     <section className="bz-card p-5 sm:p-6">
       <h2 className="pn-card-title text-pn-ink">{t.stuckTitle}</h2>
-      <p className="mt-1 text-[14px] leading-[1.55] text-[#737373]">{t.stuckBody(SUPPORT_HOURS[locale])}</p>
+      <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{t.stuckBody(SUPPORT_HOURS[locale])}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={`mailto:${SUPPORT_EMAIL}`} className="bz-btn-primary">
           <Mail size={16} aria-hidden="true" />

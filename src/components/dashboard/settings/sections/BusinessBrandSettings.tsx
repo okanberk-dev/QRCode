@@ -276,7 +276,7 @@ export function BusinessBrandSettings({
           <>
             <ProgressBar value={completionPct} />
             {missing.length > 0 && (
-              <p className="mt-3 text-[13px] text-[#525252]">
+              <p className="mt-3 text-[13px] text-pn-muted">
                 <span className="text-pn-ink font-medium">{t.missing}</span>{" "}
                 {missing.join(", ")}
               </p>
@@ -321,7 +321,7 @@ export function BusinessBrandSettings({
           >
             {uploadingCover || savingCover ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                <Loader2 size={20} className="animate-spin text-[#737373]" />
+                <Loader2 size={20} className="animate-spin text-pn-muted" />
               </div>
             ) : snapshot?.coverImageUrl ? (
                
@@ -331,7 +331,7 @@ export function BusinessBrandSettings({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-[#A3A3A3]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-pn-muted">
                 <ImageIcon size={22} strokeWidth={2} />
                 <span className="text-[12px]">{t.notUploaded}</span>
               </div>
@@ -371,7 +371,7 @@ export function BusinessBrandSettings({
                 {t.removeCover}
               </button>
             )}
-            <p className="text-[12px] text-[#A3A3A3] leading-[1.55] mt-1">
+            <p className="text-[12px] text-pn-muted leading-[1.55] mt-1">
               {t.fileHint}
             </p>
           </div>
@@ -392,7 +392,7 @@ export function BusinessBrandSettings({
         <button
           type="button"
           onClick={() => setRefreshTick((t) => t + 1)}
-          className="text-[12px] text-[#737373] hover:text-pn-ink transition-colors"
+          className="text-[12px] text-pn-muted hover:text-pn-ink transition-colors"
         >
           {t.refresh}
         </button>

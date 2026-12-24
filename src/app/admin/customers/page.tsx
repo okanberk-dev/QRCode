@@ -332,7 +332,7 @@ export default function AdminCustomersPage() {
           {/* basis-full on mobile: `flex-1` (basis 0) used to squeeze the search
               next to the select at ~120px. */}
           <div className="relative basis-full sm:basis-auto sm:min-w-[200px] sm:flex-1">
-            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" strokeWidth={2} />
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" strokeWidth={2} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -382,14 +382,14 @@ export default function AdminCustomersPage() {
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
                   active
                     ? 'border-pn-accent bg-pn-accent text-white'
-                    : 'border-pn-line bg-white text-[#525252] hover:border-[#A3A3A3]'
+                    : 'border-pn-line bg-white text-pn-muted hover:border-[#A3A3A3]'
                 }`}
               >
                 {pill.tr}
                 {count !== null && (
                   <span
                     className={`tabular-nums tabular-nums text-[12px] rounded-full px-1.5 py-0.5 ${
-                      active ? 'bg-white/15 text-white' : 'bg-pn-canvas text-[#737373]'
+                      active ? 'bg-white/15 text-white' : 'bg-pn-canvas text-pn-muted'
                     }`}
                   >
                     {count.toLocaleString('tr-TR')}
@@ -416,11 +416,11 @@ export default function AdminCustomersPage() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFFFFF] text-[#6B7280]">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFFFFF] text-pn-muted">
               <Users size={22} strokeWidth={2} />
             </div>
             <p className="text-sm font-medium text-pn-ink">Kriterlere uyan müşteri yok</p>
-            <p className="mt-1 text-xs font-medium text-[#6B7280]">Filtreleri değiştirerek veya temizleyerek tekrar deneyin.</p>
+            <p className="mt-1 text-xs font-medium text-pn-muted">Filtreleri değiştirerek veya temizleyerek tekrar deneyin.</p>
           </div>
         ) : (
           <>
@@ -431,7 +431,7 @@ export default function AdminCustomersPage() {
             <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[1280px] text-left text-xs">
                 <thead className="bg-[#FFFFFF]">
-                  <tr className="text-[13px] font-medium text-[#737373]">
+                  <tr className="text-[13px] font-medium text-pn-muted">
                     <th className="px-5 py-3">Müşteri</th>
                     <th className="px-5 py-3">İletişim</th>
                     <th className="px-5 py-3">İşletme</th>
@@ -476,13 +476,13 @@ export default function AdminCustomersPage() {
                           <div className="flex flex-col gap-0.5">
                             {r.email && (
                               <span className="inline-flex items-center gap-1.5 truncate">
-                                <Mail size={11} className="text-[#6B7280]" strokeWidth={2} />
+                                <Mail size={11} className="text-pn-muted" strokeWidth={2} />
                                 <a href={`mailto:${r.email}`} className="truncate hover:underline">{r.email}</a>
                               </span>
                             )}
                             {r.phone && (
                               <span className="inline-flex items-center gap-1.5">
-                                <Phone size={11} className="text-[#6B7280]" strokeWidth={2} />
+                                <Phone size={11} className="text-pn-muted" strokeWidth={2} />
                                 <a href={`tel:${r.phone.replace(/\s/g, '')}`} className="hover:underline">{r.phone}</a>
                               </span>
                             )}
@@ -498,7 +498,7 @@ export default function AdminCustomersPage() {
                               {r.restaurantName || '—'}
                             </span>
                             {r.branch && (
-                              <span className="inline-flex items-center gap-1.5 text-[12px] text-[#6B7280]">
+                              <span className="inline-flex items-center gap-1.5 text-[12px] text-pn-muted">
                                 <MapPin size={10} strokeWidth={2} />
                                 {r.branch}
                               </span>
@@ -515,12 +515,12 @@ export default function AdminCustomersPage() {
                               {r.lastRating}
                             </span>
                           ) : (
-                            <span className="text-[#6B7280]">—</span>
+                            <span className="text-pn-muted">—</span>
                           )}
                         </td>
                         <td className="px-5 py-3 text-right font-medium tabular-nums text-pn-ink">{r.feedbackCount}</td>
                         {/* §38.48 — Son konu + Kanal (helper-derive, owner paterni reuse) */}
-                        <td className="px-5 py-3 text-[#525252]">
+                        <td className="px-5 py-3 text-pn-muted">
                           {computeLastTopic(
                             {
                               rating: r.lastRating,
@@ -532,7 +532,7 @@ export default function AdminCustomersPage() {
                           )}
                         </td>
                         <td className="px-5 py-3">
-                          <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-[#525252] whitespace-nowrap">
+                          <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[12px] text-pn-muted whitespace-nowrap">
                             {computeLastChannel(r.platform, 'tr')}
                           </span>
                         </td>
@@ -598,11 +598,11 @@ export default function AdminCustomersPage() {
                       <SentimentBadge sentiment={r.sentiment} locale="tr" />
                     </div>
                     {/* §38.48 — Kanal pill + Son konu metni (owner mobile paterni reuse) */}
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[#737373]">
-                      <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-[#525252]">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-pn-muted">
+                      <span className="tabular-nums inline-flex items-center rounded-full bg-pn-canvas px-2 py-0.5 text-pn-muted">
                         {computeLastChannel(r.platform, 'tr')}
                       </span>
-                      <span className="text-[#525252]">
+                      <span className="text-pn-muted">
                         {computeLastTopic(
                           {
                             rating: r.lastRating,
@@ -619,7 +619,7 @@ export default function AdminCustomersPage() {
                       {r.phone && <p><Phone size={10} className="mr-1 inline" strokeWidth={2} />{r.phone}</p>}
                       {r.branch && <p><MapPin size={10} className="mr-1 inline" strokeWidth={2} />{r.branch}</p>}
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[13px] font-medium text-[#6B7280]">
+                    <div className="mt-2 flex items-center justify-between text-[13px] font-medium text-pn-muted">
                       <span>{r.feedbackCount} geri bildirim</span>
                       <span>{new Date(r.lastAt).toLocaleDateString('tr-TR')}</span>
                     </div>
@@ -632,7 +632,7 @@ export default function AdminCustomersPage() {
               <div
                 className="flex items-center justify-between gap-3 border-t border-pn-line bg-[#FFFFFF] px-5 py-3"
               >
-                <p className="text-[13px] font-medium text-[#6B7280]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   Sayfa {data?.meta.page} / {totalPages} · Toplam {data?.meta.total}
                 </p>
                 {/* §38.77 — Pagination 44px mobile touch target (Stage 4

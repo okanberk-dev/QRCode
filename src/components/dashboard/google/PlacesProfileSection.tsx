@@ -199,7 +199,7 @@ function ConnectCard({
           <h2 id={headingId} className="bz-h-tight text-[20px] leading-tight">
             {searchOff ? copy.manualTitle : copy.connectTitle}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-[1.6] text-[#525252]">
+          <p className="mt-1.5 text-[13px] leading-[1.6] text-pn-muted">
             {searchOff ? searchOffBody : copy.connectBody}
           </p>
         </div>
@@ -432,7 +432,7 @@ export function PlacesProfileSection({
       kind="success"
       onDismiss={() => setMatched(null)}
       className={BANNER_TOUCH_CLS}
-      icon={<span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 self-center rounded-full bg-[#16A34A]" />}
+      icon={<span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 self-center rounded-full bg-pn-positive" />}
     >
       <span className="flex flex-wrap items-center gap-x-3 gap-y-0">
         <span>{copy.matched(matched.name)}</span>

@@ -52,11 +52,11 @@ export function ItemForm({
   const price = checkPrice(values.price);
   const echo = priceEcho(values.price, currency, isTr);
   const priceMessage = priceError
-    ? { tone: 'text-[#DC2626]', text: priceError, alert: true }
+    ? { tone: 'text-pn-negative', text: priceError, alert: true }
     : price.kind === 'ok' && price.zero
-      ? { tone: 'text-[#92400E]', text: copy.fmt.priceZero(symbol), alert: false }
+      ? { tone: 'text-pn-warn', text: copy.fmt.priceZero(symbol), alert: false }
       : echo
-        ? { tone: 'text-[#525252]', text: echo, alert: false }
+        ? { tone: 'text-pn-muted', text: echo, alert: false }
         : null;
 
   const onNameKey = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -88,7 +88,7 @@ export function ItemForm({
         <div className="min-w-0">
           <label htmlFor={nameId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
             {copy.item.name}
-            <span aria-hidden="true" className="ml-1 text-[#DC2626]">*</span>
+            <span aria-hidden="true" className="ml-1 text-pn-negative">*</span>
           </label>
           <input
             id={nameId}
@@ -108,7 +108,7 @@ export function ItemForm({
             className="bz-input h-11 font-body pointer-fine:h-10"
           />
           {nameError && (
-            <p id={`${nameId}-err`} role="alert" className="mt-1.5 text-[12px] text-[#DC2626]">
+            <p id={`${nameId}-err`} role="alert" className="mt-1.5 text-[12px] text-pn-negative">
               {nameError}
             </p>
           )}
@@ -116,7 +116,7 @@ export function ItemForm({
         <div className="min-w-0">
           <label htmlFor={priceId} className="mb-1.5 block text-[12px] font-medium text-pn-ink">
             {copy.item.price}
-            <span aria-hidden="true" className="ml-1 text-[#DC2626]">*</span>
+            <span aria-hidden="true" className="ml-1 text-pn-negative">*</span>
           </label>
           <div className="relative">
             <input
@@ -135,7 +135,7 @@ export function ItemForm({
               aria-describedby={priceMessage ? `${priceId}-msg` : undefined}
               className="bz-input h-11 pr-8 text-right tabular-nums pointer-fine:h-10"
             />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-[#737373]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-pn-muted">
               {symbol}
             </span>
           </div>
@@ -163,7 +163,7 @@ export function ItemForm({
           className="bz-input peer resize-none font-body"
         />
         <p
-          className={`mt-1 text-right text-[12px] text-[#737373] ${values.description.length > 400 ? '' : 'hidden peer-focus:block'}`}
+          className={`mt-1 text-right text-[12px] text-pn-muted ${values.description.length > 400 ? '' : 'hidden peer-focus:block'}`}
         >
           {copy.fmt.descriptionCount(values.description.length, DESCRIPTION_MAX)}
         </p>
@@ -191,7 +191,7 @@ export function ItemForm({
           ))}
         </select>
         {categories.length < 2 && (
-          <p id={`${categoryId}-hint`} className="mt-1.5 text-[12px] text-[#737373]">
+          <p id={`${categoryId}-hint`} className="mt-1.5 text-[12px] text-pn-muted">
             {copy.item.oneCategoryHint}
           </p>
         )}

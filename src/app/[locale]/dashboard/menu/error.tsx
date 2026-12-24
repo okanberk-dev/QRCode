@@ -24,22 +24,22 @@ export default function DashboardMenuError({
 
   return (
     <div className="mx-auto max-w-[640px] px-4 sm:px-7 py-12 lg:py-16">
-      <div className="rounded-[24px] border border-[#FECACA] bg-[#FEF2F2] p-6 sm:p-8">
+      <div className="rounded-[24px] border border-[#FECACA] bg-pn-negative-soft p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <div className="shrink-0 rounded-full bg-[#DC2626]/10 p-2">
-            <AlertTriangle size={20} className="text-[#DC2626]" />
+            <AlertTriangle size={20} className="text-pn-negative" />
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="bz-h-tight text-[20px] sm:text-[22px] text-pn-ink">
               {isTr ? 'Menü yüklenemedi' : 'Menu could not load'}
             </h1>
-            <p className="mt-2 text-[14px] leading-[1.6] text-[#525252]">
+            <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
               {isTr
                 ? 'Bir şeyler ters gitti. Sayfayı tekrar deneyebilir veya işletme listesine dönebilirsiniz.'
                 : 'Something went wrong. Try again or go back to your locations.'}
             </p>
             {error.digest && (
-              <p className="mt-2 text-[12px] text-[#737373] font-mono">
+              <p className="mt-2 text-[12px] text-pn-muted font-mono">
                 ref: {error.digest}
               </p>
             )}

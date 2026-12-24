@@ -16,10 +16,10 @@ const STATE_META: Record<PlatformLinkState, { tone: Tone; Icon: LucideIcon; tr: 
 // the grey rows (desktop) and on the white rows (phones) alike. Every text
 // colour clears 4.5:1 on its fill.
 const TONE_CLASS: Record<Tone, { pill: string; dot: string }> = {
-  ok: { pill: 'bg-[#E6F7EA] text-[#1F7A35]', dot: 'bg-[#23863A]' },
-  danger: { pill: 'bg-[#FDECEC] text-[#C4271B]', dot: 'bg-[#D92D20]' },
-  neutral: { pill: 'bg-white text-[#525252] shadow-[inset_0_0_0_1px_#E6E6E6]', dot: 'bg-[#A3A3A3]' },
-  muted: { pill: 'bg-white text-[#666666] shadow-[inset_0_0_0_1px_#E6E6E6]', dot: 'bg-[#D4D4D4]' },
+  ok: { pill: 'bg-pn-positive-soft text-pn-positive', dot: 'bg-pn-positive' },
+  danger: { pill: 'bg-pn-negative-soft text-pn-negative', dot: 'bg-pn-negative' },
+  neutral: { pill: 'bg-white text-pn-muted shadow-[inset_0_0_0_1px_#E6E6E6]', dot: 'bg-[#A3A3A3]' },
+  muted: { pill: 'bg-white text-pn-muted shadow-[inset_0_0_0_1px_#E6E6E6]', dot: 'bg-[#D4D4D4]' },
 };
 
 export function platformStateLabel(state: PlatformLinkState, locale: 'tr' | 'en'): string {

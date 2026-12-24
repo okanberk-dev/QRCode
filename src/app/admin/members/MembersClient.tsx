@@ -512,7 +512,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
       {/* Filter row */}
       <div className="bz-card flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-center">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-pn-muted" />
           {/* §38.77 — Mobile input UX (CLAUDE.md §38.74 paterni reuse).
               inputMode="search" Safari klavye'de magnifier icon, autoCorrect
               off (email/isim arama için autocorrect karışıklık yaratır). */}
@@ -590,7 +590,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse sm:min-w-[600px]">
               <thead>
-                <tr className="border-b border-pn-line text-[13px] font-medium text-[#737373]">
+                <tr className="border-b border-pn-line text-[13px] font-medium text-pn-muted">
                   <th className="px-3 py-3 sm:pl-5 sm:pr-2 w-10">
                     {/* Stage A5 §38.97 — bulk select-all (with indeterminate).
                         Stage 47 §38.128 — APCheckbox primitive entegre
@@ -684,7 +684,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                             >
                               {m.name || '—'}
                             </Link>
-                            <p className="text-[12px] text-[#737373] truncate">{m.email}</p>
+                            <p className="text-[12px] text-pn-muted truncate">{m.email}</p>
                             <div className="md:hidden flex items-center gap-1.5 flex-wrap mt-1.5">
                               <Badge kind={planMeta.kind}>{planMeta.label}</Badge>
                               <Badge kind={m.isActive ? 'ok' : 'danger'}>
@@ -731,7 +731,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                               : `${dl} gün kaldı`}
                           </span>
                         ) : (
-                          <span className="text-xs text-[#737373]">—</span>
+                          <span className="text-xs text-pn-muted">—</span>
                         )}
                       </td>
                       <td className="hidden lg:table-cell px-3 py-4 sm:px-5">
@@ -746,7 +746,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                             {m._count.restaurants > 1 && <Badge kind="dark" dot={false} className="!h-[18px] !px-1.5 !text-[12px]">Zincir</Badge>}
                           </Link>
                         ) : (
-                          <span className="text-xs text-[#A3A3A3]">0</span>
+                          <span className="text-xs text-pn-muted">0</span>
                         )}
                       </td>
                       <td className="hidden md:table-cell px-3 py-4 sm:px-5">
@@ -804,7 +804,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
 
       {/* Pagination */}
       {!loading && members.length > 0 && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between text-[12px] text-[#525252] flex-wrap gap-2">
+        <div className="flex items-center justify-between text-[12px] text-pn-muted flex-wrap gap-2">
           <span>
             {(meta.page - 1) * meta.perPage + 1}–
             {Math.min(meta.page * meta.perPage, meta.total)} / {meta.total}
@@ -821,7 +821,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
               <ChevronLeft size={14} strokeWidth={2} />
               Önceki
             </button>
-            <span className="px-2 text-[12px] text-[#737373]">
+            <span className="px-2 text-[12px] text-pn-muted">
               {meta.page} / {meta.totalPages}
             </span>
             <button
@@ -844,11 +844,11 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
           onClose={() => setEditingMember(null)}
           title={
             <div>
-              <p className="text-[13px] font-medium text-[#737373]">Düzenle</p>
+              <p className="text-[13px] font-medium text-pn-muted">Düzenle</p>
               <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
                 İşletme sahibini düzenle
               </h2>
-              <p className="mt-1 text-[12px] text-[#525252]">{editingMember.email}</p>
+              <p className="mt-1 text-[12px] text-pn-muted">{editingMember.email}</p>
             </div>
           }
         >
@@ -857,7 +857,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
 
             {/* Plan */}
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Plan</label>
+              <label className="text-[13px] font-medium text-pn-muted">Plan</label>
               <div className="grid grid-cols-2 gap-2">
                 {(['trial', 'monthly', 'yearly', 'free'] as const).map((p) => (
                   <button
@@ -867,7 +867,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                     className={`py-3 rounded-[20px] border text-[13px] font-medium transition-all ${
                       editPlan === p
                         ? 'bg-pn-accent text-white border-pn-accent'
-                        : 'bg-white text-[#525252] border-pn-line hover:border-pn-ink'
+                        : 'bg-white text-pn-muted border-pn-line hover:border-pn-ink'
                     }`}
                   >
                     {PLAN_BADGE[p]?.label.toUpperCase() || p.toUpperCase()}
@@ -879,7 +879,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
             {/* Trial End Date */}
             {editPlan === 'trial' && (
               <div className="space-y-2">
-                <label className="text-[13px] font-medium text-[#737373]">Deneme bitiş tarihi</label>
+                <label className="text-[13px] font-medium text-pn-muted">Deneme bitiş tarihi</label>
                 <input
                   type="date"
                   value={editTrialEndsAt}
@@ -893,7 +893,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
             <div className="flex items-center justify-between p-4 bg-pn-canvas rounded-[24px] border border-pn-line">
               <div>
                 <p className="text-[13px] font-medium text-pn-ink">Hesap durumu</p>
-                <p className="text-[12px] text-[#737373] mt-0.5">
+                <p className="text-[12px] text-pn-muted mt-0.5">
                   {editIsActive
                     ? 'Kullanıcı sisteme girebilir.'
                     : 'Kullanıcı erişimi engellendi.'}
@@ -907,7 +907,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                 className={`transition-all duration-200 active:scale-95 ${
                   editIsActive
                     ? 'text-pn-accent-ink hover:text-pn-ink'
-                    : 'text-[#737373] hover:text-pn-ink'
+                    : 'text-pn-muted hover:text-pn-ink'
                 }`}
               >
                 {editIsActive ? (
@@ -977,7 +977,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                       Kalıcı sil (geri alınamaz)
                     </button>
                     {!eligible && (
-                      <p className="text-[12px] text-[#737373]">
+                      <p className="text-[12px] text-pn-muted">
                         Pasifleştirme üzerinden {elapsedDays} gün geçti. Kalıcı silme {HARD_DELETE_GRACE_DAYS} gün sonra ({remaining} gün kaldı) açılır — KVKK gözden geçirme süresi.
                       </p>
                     )}
@@ -1008,7 +1008,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
             <AlertBanner kind="danger">
               Bu işlem GERİ ALINAMAZ. Kullanıcı ve bütün işletme verileri (yorumlar, menüler, QR kayıtları, analitikler, mesai kayıtları, oturumlar) kalıcı olarak silinir.
             </AlertBanner>
-            <p className="text-sm text-[#525252]">
+            <p className="text-sm text-pn-muted">
               Onaylamak için kullanıcının e-postasını birebir yazın:
             </p>
             <p className="rounded-[14px] bg-pn-canvas border border-pn-line px-3 py-2 text-sm font-mono text-pn-ink">
@@ -1133,11 +1133,11 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
           }}
           title={
             <div>
-              <p className="text-[13px] font-medium text-[#737373]">Toplu mail</p>
+              <p className="text-[13px] font-medium text-pn-muted">Toplu mail</p>
               <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
                 İşletme sahiplerine mesaj gönder
               </h2>
-              <p className="mt-1 text-[12px] text-[#525252]">
+              <p className="mt-1 text-[12px] text-pn-muted">
                 Pulse şablonu (Buaze logo + lime accent) ile sarılır. Her gönderim audit log&apos;a yazılır.
               </p>
             </div>
@@ -1147,7 +1147,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
             {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Hedef segmenti</label>
+              <label className="text-[13px] font-medium text-pn-muted">Hedef segmenti</label>
               <div className="grid gap-1.5">
                 {SEGMENT_OPTIONS.map((s) => {
                   const disabled = s.key === 'custom' && selectedIds.size === 0;
@@ -1166,7 +1166,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                     >
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-medium text-pn-ink">{s.label}</div>
-                        <div className="mt-0.5 text-[12px] text-[#737373]">{s.hint}</div>
+                        <div className="mt-0.5 text-[12px] text-pn-muted">{s.hint}</div>
                       </div>
                       {s.key === 'custom' && selectedIds.size > 0 && (
                         <Badge kind="lime">{selectedIds.size}</Badge>
@@ -1176,14 +1176,14 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                 })}
               </div>
               {mailSegment !== 'custom' && selectedIds.size > 0 && (
-                <p className="text-[12px] text-[#737373] mt-1">
+                <p className="text-[12px] text-pn-muted mt-1">
                   💡 Manuel seçimin (<strong>{selectedIds.size}</strong> kişi) preset filter ile kesişeceği için kapsam daralabilir. Sadece preset için seçimi temizle.
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Konu</label>
+              <label className="text-[13px] font-medium text-pn-muted">Konu</label>
               <input
                 type="text"
                 value={mailSubject}
@@ -1193,11 +1193,11 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                 className="bz-input w-full"
                 disabled={mailSending}
               />
-              <p className="text-[12px] text-[#A3A3A3] tabular-nums text-right">{mailSubject.length}/200</p>
+              <p className="text-[12px] text-pn-muted tabular-nums text-right">{mailSubject.length}/200</p>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Mesaj</label>
+              <label className="text-[13px] font-medium text-pn-muted">Mesaj</label>
               <textarea
                 value={mailBody}
                 onChange={(e) => setMailBody(e.target.value)}
@@ -1207,11 +1207,11 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                 className="bz-input w-full resize-y"
                 disabled={mailSending}
               />
-              <p className="text-[12px] text-[#A3A3A3] tabular-nums text-right">{mailBody.length}/8000</p>
+              <p className="text-[12px] text-pn-muted tabular-nums text-right">{mailBody.length}/8000</p>
             </div>
 
             <div className="space-y-2">
-              <label className="text-[13px] font-medium text-[#737373]">Şablon dili</label>
+              <label className="text-[13px] font-medium text-pn-muted">Şablon dili</label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1220,7 +1220,7 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                   className={`py-2 rounded-[20px] border text-[13px] font-medium transition-colors ${
                     mailLocale === 'tr'
                       ? 'bg-pn-accent text-white border-pn-accent'
-                      : 'bg-white text-[#525252] border-pn-line hover:border-pn-ink'
+                      : 'bg-white text-pn-muted border-pn-line hover:border-pn-ink'
                   }`}
                 >
                   TR
@@ -1232,13 +1232,13 @@ export default function MembersClient({ initialMembers, initialMeta }: MembersCl
                   className={`py-2 rounded-[20px] border text-[13px] font-medium transition-colors ${
                     mailLocale === 'en'
                       ? 'bg-pn-accent text-white border-pn-accent'
-                      : 'bg-white text-[#525252] border-pn-line hover:border-pn-ink'
+                      : 'bg-white text-pn-muted border-pn-line hover:border-pn-ink'
                   }`}
                 >
                   EN
                 </button>
               </div>
-              <p className="text-[12px] text-[#A3A3A3]">
+              <p className="text-[12px] text-pn-muted">
                 Owner&apos;ın User.locale tercihi varsa o öncelikli; bu sadece template chrome (greeting + CTA).
               </p>
             </div>

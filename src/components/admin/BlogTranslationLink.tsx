@@ -149,10 +149,10 @@ export default function BlogTranslationLink({
   return (
     <div className="rounded-[24px] border border-pn-line bg-white p-5">
       <div className="mb-3 flex items-center gap-2">
-        <Languages size={14} className="text-[#737373]" />
-        <p className="text-[13px] font-medium text-[#737373]">DİL EŞLEŞMESİ</p>
+        <Languages size={14} className="text-pn-muted" />
+        <p className="text-[13px] font-medium text-pn-muted">DİL EŞLEŞMESİ</p>
       </div>
-      <p className="mb-4 text-[12px] leading-[1.55] text-[#737373]">
+      <p className="mb-4 text-[12px] leading-[1.55] text-pn-muted">
         Bu yazının {otherLabel.toLowerCase()} karşılığını seçin. Public sayfada
         kullanıcı dil değiştirdiğinde otomatik bu yazıya gider; aksi halde
         kör URL eşleşmesi 404 verir.
@@ -167,20 +167,20 @@ export default function BlogTranslationLink({
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[12px] text-[#737373]">
+        <div className="flex items-center gap-2 text-[12px] text-pn-muted">
           <Loader2 size={12} className="animate-spin" /> Adaylar yükleniyor…
         </div>
       ) : counterpart ? (
         <div className="rounded-[20px] border border-pn-line bg-pn-canvas p-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-[#737373]">
+              <p className="text-[13px] font-medium text-pn-muted">
                 {otherLabel.toUpperCase()} HALİ
               </p>
               <p className="mt-1 truncate text-[13px] font-medium text-pn-ink">
                 {counterpart.title}
               </p>
-              <p className="mt-0.5 truncate text-[12px] text-[#737373]">
+              <p className="mt-0.5 truncate text-[12px] text-pn-muted">
                 /{counterpart.locale}/blog/{counterpart.slug}
                 {!counterpart.isActive && ' · Taslak'}
               </p>
@@ -197,7 +197,7 @@ export default function BlogTranslationLink({
           </div>
         </div>
       ) : candidates.length === 0 ? (
-        <p className="text-[12px] text-[#737373]">
+        <p className="text-[12px] text-pn-muted">
           Henüz {otherLabel.toLowerCase()} bir yazı yok. Önce karşı dilde bir
           yazı oluşturun, sonra buradan eşleştirin.
         </p>

@@ -26,13 +26,13 @@ export function ChipGroupField<K extends string>({
     <fieldset disabled={disabled} className="min-w-0">
       <legend className="mb-1.5 text-[12px] font-medium text-pn-ink">
         {legend}
-        {countLabel && <span className="ml-1.5 font-normal text-[#737373]">({countLabel})</span>}
+        {countLabel && <span className="ml-1.5 font-normal text-pn-muted">({countLabel})</span>}
       </legend>
-      {hint && <p className="mb-2 text-[12px] leading-relaxed text-[#737373]">{hint}</p>}
+      {hint && <p className="mb-2 text-[12px] leading-relaxed text-pn-muted">{hint}</p>}
       <div className="space-y-2.5">
         {groups.map((group) => (
           <div key={group.label}>
-            <p className="mb-1 text-[12px] text-[#737373]">{group.label}</p>
+            <p className="mb-1 text-[12px] text-pn-muted">{group.label}</p>
             <div className="flex flex-wrap gap-1.5">
               {group.items.map((key) => {
                 const on = selected.includes(key);
@@ -49,7 +49,7 @@ export function ChipGroupField<K extends string>({
                         ? tint
                           ? ''
                           : 'border-pn-accent bg-pn-accent text-white'
-                        : 'border-pn-line-strong bg-white text-[#525252] hover:border-[#A3A3A3] hover:text-pn-ink'
+                        : 'border-pn-line-strong bg-white text-pn-muted hover:border-[#A3A3A3] hover:text-pn-ink'
                     }`}
                   >
                     {on && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
@@ -65,7 +65,7 @@ export function ChipGroupField<K extends string>({
         <button
           type="button"
           onClick={() => onChange([])}
-          className="mt-2 min-h-11 text-[13px] font-medium text-[#525252] underline-offset-2 hover:underline pointer-fine:min-h-8"
+          className="mt-2 min-h-11 text-[13px] font-medium text-pn-muted underline-offset-2 hover:underline pointer-fine:min-h-8"
         >
           {clearLabel}
         </button>

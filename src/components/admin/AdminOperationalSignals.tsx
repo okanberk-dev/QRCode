@@ -70,8 +70,8 @@ function formatRelative(date: Date): string {
 
 function SignalRow({ row, accent }: { row: OperationalSignalRow; accent: 'lime' | 'amber' | 'red' }) {
   const Icon = ICON_MAP[row.action] || AlertTriangle;
-  const accentBg = accent === 'lime' ? 'bg-pn-accent-soft' : accent === 'amber' ? 'bg-[#FEF3C7]' : 'bg-[#FEE2E2]';
-  const accentFg = accent === 'lime' ? 'text-pn-ink' : accent === 'amber' ? 'text-[#92400E]' : 'text-[#991B1B]';
+  const accentBg = accent === 'lime' ? 'bg-pn-accent-soft' : accent === 'amber' ? 'bg-pn-warn-soft' : 'bg-pn-negative-soft';
+  const accentFg = accent === 'lime' ? 'text-pn-ink' : accent === 'amber' ? 'text-pn-warn' : 'text-pn-negative';
   return (
     <div className="flex items-start gap-3 py-2.5 border-b border-pn-line last:border-b-0">
       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${accentBg} ${accentFg}`}>
@@ -83,12 +83,12 @@ function SignalRow({ row, accent }: { row: OperationalSignalRow; accent: 'lime' 
             {actionLabel(row.action, 'tr')}
           </span>
           {row.count != null && row.count > 0 && (
-            <span className="tabular-nums text-[12px] text-[#737373] tabular-nums">
+            <span className="tabular-nums text-[12px] text-pn-muted tabular-nums">
               · {row.count} adet
             </span>
           )}
         </div>
-        <div className="mt-0.5 text-[12px] text-[#737373]">
+        <div className="mt-0.5 text-[12px] text-pn-muted">
           {row.actorName || (row.actorId ? row.actorId.slice(0, 6) + '…' : 'Anonim')} ·{' '}
           {formatRelative(row.createdAt)}
         </div>
@@ -113,7 +113,7 @@ export function AdminOperationalSignals({ bulkRows, destructiveRows }: Props) {
         </div>
         <div className="mt-3">
           {bulkRows.length === 0 ? (
-            <p className="text-[12px] text-[#737373] py-3">Son 30 günde toplu işlem yok.</p>
+            <p className="text-[12px] text-pn-muted py-3">Son 30 günde toplu işlem yok.</p>
           ) : (
             bulkRows.map((row) => (
               <SignalRow key={row.id} row={row} accent="lime" />
@@ -135,7 +135,7 @@ export function AdminOperationalSignals({ bulkRows, destructiveRows }: Props) {
         </div>
         <div className="mt-3">
           {destructiveRows.length === 0 ? (
-            <p className="text-[12px] text-[#737373] py-3">Son 30 günde kritik event yok.</p>
+            <p className="text-[12px] text-pn-muted py-3">Son 30 günde kritik event yok.</p>
           ) : (
             destructiveRows.map((row) => (
               <SignalRow key={row.id} row={row} accent="red" />

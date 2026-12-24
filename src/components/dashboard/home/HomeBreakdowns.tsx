@@ -70,14 +70,14 @@ export function StarsCard({ stars, href, isTr }: { stars: { total: number; bucke
           <li key={b.stars} className="grid min-h-[36px] grid-cols-[34px_minmax(0,1fr)_34px_46px] items-center gap-3 text-[14px]">
             <span className="inline-flex items-center gap-1 font-medium text-pn-ink">
               {b.stars}
-              <Star size={13} strokeWidth={0} className="fill-current text-[#8A8A8A]" aria-hidden="true" />
+              <Star size={13} strokeWidth={0} className="fill-current text-pn-muted" aria-hidden="true" />
               <span className="sr-only">{isTr ? 'yıldız' : 'stars'}</span>
             </span>
             <span className="pn-share" aria-hidden="true">
               <span style={{ width: `${(b.count / max) * 100}%`, background: STAR_BAR[b.stars] }} />
             </span>
             <span className="text-right font-medium text-pn-ink">{fmt(b.count)}</span>
-            <span className="text-right text-[#737373]">{pct(b.share)}</span>
+            <span className="text-right text-pn-muted">{pct(b.share)}</span>
           </li>
         ))}
       </ul>
@@ -105,7 +105,7 @@ export function PointsCard({ points, href, isTr }: { points: HomePoint[]; href: 
             <li key={p.label ?? 'none'}>
               <span className="flex items-baseline justify-between gap-3 text-[14px]">
                 <span className="min-w-0 truncate font-medium text-pn-ink">{qrPointLabel(p.label, locale)}</span>
-                <span className="shrink-0 text-[#737373]">
+                <span className="shrink-0 text-pn-muted">
                   <span className="font-medium text-pn-ink">{fmt(p.ratings)}</span>{' '}
                   {isTr ? 'puan, ort.' : p.ratings === 1 ? 'rating, avg' : 'ratings, avg'} {formatQrRating(p.avg, locale)}
                 </span>
@@ -117,7 +117,7 @@ export function PointsCard({ points, href, isTr }: { points: HomePoint[]; href: 
           ))}
         </ul>
       ) : (
-        <p className="pt-1 text-[14px] leading-[1.55] text-[#737373]">
+        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'QR kodlarınıza "Masa 1" ya da "Kasa" gibi bir etiket verin; hangi noktanın daha çok ve daha iyi puan topladığı burada görünür.'
             : 'Give your QR codes a label such as “Table 1” or “Counter” and this card shows which spot collects more, and better, ratings.'}
@@ -162,13 +162,13 @@ export function PlatformsCard({
                 )}
                 <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-pn-ink">{def?.name ?? p.platform}</span>
                 <span className="shrink-0 text-[14px] font-medium text-pn-ink">{fmt(p.count)}</span>
-                <span className="w-[42px] shrink-0 text-right text-[14px] text-[#737373]">{pct(p.share)}</span>
+                <span className="w-[42px] shrink-0 text-right text-[14px] text-pn-muted">{pct(p.share)}</span>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="pt-1 text-[14px] leading-[1.55] text-[#737373]">
+        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Bu dönemde yüksek puan veren bir müşteri yorum sayfasına geçmedi.'
             : 'No customer went on to a review page in this period.'}

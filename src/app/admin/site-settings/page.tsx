@@ -31,7 +31,7 @@ interface SiteSettings {
 const CARD = 'bz-card p-6 sm:p-8';
 const LABEL = 'block text-[12px] font-medium text-pn-ink-2 mb-2';
 const INPUT = 'bz-input';
-const HINT = 'text-[12px] font-medium text-[#6B7280] mt-1';
+const HINT = 'text-[12px] font-medium text-pn-muted mt-1';
 
 export default function SiteSettingsPage() {
   const [loading, setLoading] = useState(true);
@@ -139,7 +139,7 @@ export default function SiteSettingsPage() {
           <h2 className="bz-h-tight mt-4 text-[20px] text-pn-ink">
             {isPermissionError ? 'Sadece Superadmin' : 'Ayarlar yüklenemedi'}
           </h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-[#525252]">
+          <p className="mt-2 text-[13px] leading-relaxed text-pn-muted">
             {isPermissionError
               ? 'Site Ayarları sayfası sadece superadmin kullanıcıları içindir. İşletme veya yönetici hesabıyla bu sayfaya erişemezsin.'
               : error || 'Ayarlar getirilirken bir hata oluştu. Lütfen tekrar dene.'}
@@ -193,7 +193,7 @@ export default function SiteSettingsPage() {
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
             <h2 className="text-[20px] font-medium text-pn-ink tracking-tight">SEO bilgileri</h2>
-            <p className="text-[12px] text-[#6B7280] font-medium mt-0.5">Başlık, açıklama ve anahtar kelimeler — dil başına.</p>
+            <p className="text-[12px] text-pn-muted font-medium mt-0.5">Başlık, açıklama ve anahtar kelimeler — dil başına.</p>
           </div>
           <div className="flex gap-1 bg-[#FFFFFF] p-1 rounded-[20px] border border-pn-line" role="group" aria-label="Düzenlenen dil">
             {(['tr', 'en'] as Lang[]).map((l) => (
@@ -286,7 +286,7 @@ export default function SiteSettingsPage() {
       <div className={CARD}>
         <div className="mb-6">
           <h2 className="text-[20px] font-medium text-pn-ink tracking-tight">Marka Kimliği</h2>
-          <p className="text-[12px] text-[#6B7280] font-medium mt-0.5">
+          <p className="text-[12px] text-pn-muted font-medium mt-0.5">
             Site genelinde (navbar, footer, auth sayfaları) görünen logo ve tarayıcı favicon&apos;u.
           </p>
         </div>
@@ -321,7 +321,7 @@ export default function SiteSettingsPage() {
           <h2 className="text-[20px] font-medium text-pn-ink tracking-tight">
             Varlık Profili URL&apos;leri
           </h2>
-          <p className="text-[12px] text-[#6B7280] font-medium mt-0.5">
+          <p className="text-[12px] text-pn-muted font-medium mt-0.5">
             Buaze&apos;in dış platformlardaki profillerine bağlantılar. Doldurulan bağlantılar arama motorlarına şirket profili olarak bildirilir ve <Link className="underline" href="/tr/press">basın kiti</Link> sayfasında gösterilir. Boş alanlar atlanır.
           </p>
         </div>
@@ -388,7 +388,7 @@ export default function SiteSettingsPage() {
           248px / collapsed sidebar. Below lg it parks above the nav pill. */}
       <div className="sticky bottom-[calc(96px+env(safe-area-inset-bottom,0px))] z-20 rounded-[24px] border border-pn-line bg-white/95 p-4 shadow-lg backdrop-blur lg:bottom-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-[#6B7280] font-medium hidden sm:block">
+          <p className="text-[12px] text-pn-muted font-medium hidden sm:block">
             Değişiklikler tüm site genelinde yansır.
           </p>
           <button
@@ -431,7 +431,7 @@ const AssetUploader = ({ url, label, accept, aspect, onUpload, onRemove, uploadi
           </div>
         ) : (
           <div className={`${previewClass} bg-[#FFFFFF] border-2 border-dashed border-pn-line flex items-center justify-center`}>
-            <ImageIcon size={32} className="text-[#6B7280]/40" />
+            <ImageIcon size={32} className="text-pn-muted/40" />
           </div>
         )}
         <div className="flex items-center gap-2 flex-wrap">
@@ -464,7 +464,7 @@ const AssetUploader = ({ url, label, accept, aspect, onUpload, onRemove, uploadi
             </button>
           )}
         </div>
-        <p className="text-[12px] font-medium text-[#6B7280]">{aspect}</p>
+        <p className="text-[12px] font-medium text-pn-muted">{aspect}</p>
       </div>
     </div>
   );

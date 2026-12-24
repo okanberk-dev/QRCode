@@ -93,7 +93,7 @@ export default function UserAuditTimeline({ userId, max }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Yükleniyor…
       </div>
@@ -139,14 +139,14 @@ export default function UserAuditTimeline({ userId, max }: Props) {
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-medium text-pn-ink">{actionLabel(e.action)}</p>
-                  <p className="mt-0.5 text-[12px] text-[#737373]">
+                  <p className="mt-0.5 text-[12px] text-pn-muted">
                     <span className="font-mono">{e.action}</span>
-                    <span className="mx-1.5 text-[#A3A3A3]">·</span>
+                    <span className="mx-1.5 text-pn-muted">·</span>
                     {timeAgo(e.createdAt)}
                   </p>
                   {e.target && (
                     <p className="mt-1.5 text-[12px]">
-                      <span className="text-[#737373]">Hedef:</span>{' '}
+                      <span className="text-pn-muted">Hedef:</span>{' '}
                       {e.target.href ? (
                         <Link
                           href={e.target.href}
@@ -165,7 +165,7 @@ export default function UserAuditTimeline({ userId, max }: Props) {
                   <button
                     type="button"
                     onClick={() => toggle(e.id)}
-                    className="text-[12px] text-[#737373] hover:text-pn-ink flex items-center gap-1"
+                    className="text-[12px] text-pn-muted hover:text-pn-ink flex items-center gap-1"
                   >
                     {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                     {isOpen ? 'Gizle' : 'Detay'}
@@ -174,7 +174,7 @@ export default function UserAuditTimeline({ userId, max }: Props) {
               </div>
               {isOpen && e.payload != null && (
                 <pre
-                  className="mt-2 overflow-x-auto rounded-[14px] bg-pn-canvas p-2.5 text-[12px] text-[#525252] border border-pn-line"
+                  className="mt-2 overflow-x-auto rounded-[14px] bg-pn-canvas p-2.5 text-[12px] text-pn-muted border border-pn-line"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {JSON.stringify(e.payload, null, 2)}

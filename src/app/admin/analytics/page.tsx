@@ -135,7 +135,7 @@ export default async function AdminAnalyticsPage({
               className={`rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-colors ${
                 rangeKey === range
                   ? 'bg-pn-accent text-white'
-                  : 'text-[#525252] hover:bg-pn-canvas'
+                  : 'text-pn-muted hover:bg-pn-canvas'
               }`}
             >
               {RANGE_LABEL[range][isTr ? 'tr' : 'en']}
@@ -148,7 +148,7 @@ export default async function AdminAnalyticsPage({
             className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
               !platformFilter
                 ? 'border-pn-accent bg-pn-accent text-white'
-                : 'border-pn-line text-[#525252] hover:bg-pn-canvas'
+                : 'border-pn-line text-pn-muted hover:bg-pn-canvas'
             }`}
           >
             {isTr ? 'Tümü' : 'All'}
@@ -160,7 +160,7 @@ export default async function AdminAnalyticsPage({
               className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
                 platformFilter === platform
                   ? 'border-pn-accent bg-pn-accent text-white'
-                  : 'border-pn-line text-[#525252] hover:bg-pn-canvas'
+                  : 'border-pn-line text-pn-muted hover:bg-pn-canvas'
               }`}
             >
               {PLATFORMS[platform].label}

@@ -67,7 +67,7 @@ function ForgotPasswordContent() {
               buaze<span className="text-pn-accent">.</span>
             </span>
           </Link>
-          <Link href="/admin" className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-[#F6F6F6]">
+          <Link href="/admin" className="bz-btn-ghost inline-flex items-center gap-1.5 text-[13px] max-sm:bg-pn-canvas">
             <ArrowLeft size={14} aria-hidden="true" />
             Girişe dön
           </Link>
@@ -86,7 +86,7 @@ function ForgotPasswordContent() {
                   <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
                     Kodu gönderdik
                   </h1>
-                  <p className="mx-auto mt-3 max-w-[340px] text-[14px] leading-[1.6] text-[#737373]">
+                  <p className="mx-auto mt-3 max-w-[340px] text-[14px] leading-[1.6] text-pn-muted">
                     Eğer bu kullanıcı için kayıtlı bir kurtarma e-postası varsa kod birkaç
                     dakika içinde gelecek. Kodun{' '}
                     <span className="font-medium text-pn-ink">15 dakika</span>{' '}
@@ -94,7 +94,7 @@ function ForgotPasswordContent() {
                   </p>
 
                   {/* Sub-tip */}
-                  <div className="mx-auto mt-5 flex max-w-[360px] items-start gap-2.5 rounded-[16px] bg-pn-canvas px-4 py-3 text-left text-[13px] leading-[1.55] text-[#737373]">
+                  <div className="mx-auto mt-5 flex max-w-[360px] items-start gap-2.5 rounded-[16px] bg-pn-canvas px-4 py-3 text-left text-[13px] leading-[1.55] text-pn-muted">
                     <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-pn-accent" aria-hidden="true" />
                     <span>
                       Mailini açtıktan sonra{' '}
@@ -117,7 +117,7 @@ function ForgotPasswordContent() {
                     <ArrowRight size={17} aria-hidden="true" />
                   </button>
 
-                  <p className="mt-4 text-[13px] text-[#9A9A9A]">
+                  <p className="mt-4 text-[13px] text-pn-muted">
                     Kod gelmediyse{' '}
                     <button
                       type="button"
@@ -138,7 +138,7 @@ function ForgotPasswordContent() {
                     <h1 className="mt-5 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-pn-ink">
                       Şifremi unuttum
                     </h1>
-                    <p className="mt-2 text-[14px] leading-[1.6] text-[#737373]">
+                    <p className="mt-2 text-[14px] leading-[1.6] text-pn-muted">
                       Kullanıcı adını veya kayıtlı kurtarma e-postanı gir; bu adrese{' '}
                       <span className="font-medium text-pn-ink">6 haneli kod</span>{' '}
                       göndereceğiz.
@@ -148,12 +148,12 @@ function ForgotPasswordContent() {
                     {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
                     <div className="space-y-2">
-                      <label htmlFor="adminIdentifier" className="text-[14px] text-[#737373]">
+                      <label htmlFor="adminIdentifier" className="text-[14px] text-pn-muted">
                         Kullanıcı adı veya e-posta
                       </label>
                       <div className="group relative">
                         <AtSign
-                          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9A9A9A] transition-colors group-focus-within:text-pn-ink"
+                          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-pn-muted transition-colors group-focus-within:text-pn-ink"
                           size={17}
                           aria-hidden="true"
                         />
@@ -174,7 +174,7 @@ function ForgotPasswordContent() {
                           autoFocus
                         />
                       </div>
-                      <div className="flex items-start gap-1.5 pt-0.5 text-[13px] leading-[1.55] text-[#9A9A9A]">
+                      <div className="flex items-start gap-1.5 pt-0.5 text-[13px] leading-[1.55] text-pn-muted">
                         <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                         <span>
                           Hesabında kayıtlı kurtarma e-postası yoksa kod gönderilemez. Bir
@@ -203,7 +203,7 @@ function ForgotPasswordContent() {
             </div>
 
             {/* Footer line */}
-            <p className="mt-5 text-center text-[13px] text-[#9A9A9A]">
+            <p className="mt-5 text-center text-[13px] text-pn-muted">
               Buaze hesap kurtarma · kullanıcı adı varlığı açığa çıkarılmaz
             </p>
           </div>

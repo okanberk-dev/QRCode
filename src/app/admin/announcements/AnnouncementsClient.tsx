@@ -346,7 +346,7 @@ export default function AnnouncementsClient({
                     <p style={{ margin: 0, fontSize: 13, color: '#525252', lineHeight: 1.55 }}>
                       {a.message}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-[#A3A3A3]">
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-pn-muted">
                       <span>
                         {new Date(a.createdAt).toLocaleDateString('tr-TR', {
                           day: 'numeric',
@@ -392,7 +392,7 @@ export default function AnnouncementsClient({
                       title="Sil"
                       aria-label="Sil"
                     >
-                      <Trash2 size={14} strokeWidth={2} className="text-[#991B1B]" />
+                      <Trash2 size={14} strokeWidth={2} className="text-pn-negative" />
                     </button>
                   </div>
                 </div>
@@ -416,7 +416,7 @@ export default function AnnouncementsClient({
                 <h2 className="text-[18px] font-medium tracking-[-0.015em] text-pn-ink truncate">
                   {editing ? 'Duyuruyu düzenle' : 'Yeni duyuru'}
                 </h2>
-                <p className="text-[13px] font-medium text-[#737373] mt-0.5">
+                <p className="text-[13px] font-medium text-pn-muted mt-0.5">
                   İşletme panellerinde gösterilecek
                 </p>
               </div>
@@ -426,7 +426,7 @@ export default function AnnouncementsClient({
             <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
               {/* Title */}
               <div>
-                <label htmlFor={`${fid}-title`} className="block text-[12px] font-medium text-[#6B7280] mb-3">BAŞLIK</label>
+                <label htmlFor={`${fid}-title`} className="block text-[12px] font-medium text-pn-muted mb-3">BAŞLIK</label>
                 <input
                   id={`${fid}-title`}
                   type="text"
@@ -441,7 +441,7 @@ export default function AnnouncementsClient({
 
               {/* Message */}
               <div>
-                <label htmlFor={`${fid}-message`} className="block text-[12px] font-medium text-[#6B7280] mb-3">MESAJ</label>
+                <label htmlFor={`${fid}-message`} className="block text-[12px] font-medium text-pn-muted mb-3">MESAJ</label>
                 <textarea
                   id={`${fid}-message`}
                   required
@@ -457,7 +457,7 @@ export default function AnnouncementsClient({
               {/* Severity & Locale */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <p id={`${fid}-severity`} className="block text-[12px] font-medium text-[#6B7280] mb-3">ÖNEM DERECESİ</p>
+                  <p id={`${fid}-severity`} className="block text-[12px] font-medium text-pn-muted mb-3">ÖNEM DERECESİ</p>
                   <div role="group" aria-labelledby={`${fid}-severity`} className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-[#FFFFFF] rounded-[18px]">
                     {(Object.keys(SEVERITY_META) as Severity[]).map(s => (
                       <button
@@ -466,7 +466,7 @@ export default function AnnouncementsClient({
                         aria-pressed={form.severity === s}
                         onClick={() => setForm(f => ({ ...f, severity: s }))}
                         className={`py-2.5 rounded-[20px] text-[12px] font-medium transition-all ${
-                          form.severity === s ? 'bg-pn-accent text-white shadow-lg' : 'text-[#6B7280] hover:text-pn-ink'
+                          form.severity === s ? 'bg-pn-accent text-white shadow-lg' : 'text-pn-muted hover:text-pn-ink'
                         }`}
                       >
                         {SEVERITY_META[s].label}
@@ -475,7 +475,7 @@ export default function AnnouncementsClient({
                   </div>
                 </div>
                 <div>
-                  <p id={`${fid}-locale`} className="block text-[12px] font-medium text-[#6B7280] mb-3">DİL</p>
+                  <p id={`${fid}-locale`} className="block text-[12px] font-medium text-pn-muted mb-3">DİL</p>
                   <div role="group" aria-labelledby={`${fid}-locale`} className="grid grid-cols-3 gap-2 p-1.5 bg-[#FFFFFF] rounded-[18px]">
                     {(['all', 'tr', 'en'] as Locale[]).map(l => (
                       <button
@@ -484,7 +484,7 @@ export default function AnnouncementsClient({
                         aria-pressed={form.locale === l}
                         onClick={() => setForm(f => ({ ...f, locale: l }))}
                         className={`py-2.5 rounded-[20px] text-[12px] font-medium transition-all ${
-                          form.locale === l ? 'bg-pn-accent text-white shadow-lg' : 'text-[#6B7280] hover:text-pn-ink'
+                          form.locale === l ? 'bg-pn-accent text-white shadow-lg' : 'text-pn-muted hover:text-pn-ink'
                         }`}
                       >
                         {l === 'all' ? 'TÜMÜ' : l.toUpperCase()}
@@ -497,7 +497,7 @@ export default function AnnouncementsClient({
               {/* Dates & Priority */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <label htmlFor={`${fid}-start`} className="block text-[12px] font-medium text-[#6B7280] mb-3">BAŞLANGIÇ</label>
+                  <label htmlFor={`${fid}-start`} className="block text-[12px] font-medium text-pn-muted mb-3">BAŞLANGIÇ</label>
                   <input
                     id={`${fid}-start`}
                     type="datetime-local"
@@ -507,7 +507,7 @@ export default function AnnouncementsClient({
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${fid}-end`} className="block text-[12px] font-medium text-[#6B7280] mb-3">BİTİŞ</label>
+                  <label htmlFor={`${fid}-end`} className="block text-[12px] font-medium text-pn-muted mb-3">BİTİŞ</label>
                   <input
                     id={`${fid}-end`}
                     type="datetime-local"
@@ -517,7 +517,7 @@ export default function AnnouncementsClient({
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${fid}-priority`} className="block text-[12px] font-medium text-[#6B7280] mb-3">ÖNCELİK</label>
+                  <label htmlFor={`${fid}-priority`} className="block text-[12px] font-medium text-pn-muted mb-3">ÖNCELİK</label>
                   <input
                     id={`${fid}-priority`}
                     type="number"
@@ -531,7 +531,7 @@ export default function AnnouncementsClient({
               {/* CTA */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor={`${fid}-ctatext`} className="block text-[12px] font-medium text-[#6B7280] mb-3">CTA METNİ (OPSİYONEL)</label>
+                  <label htmlFor={`${fid}-ctatext`} className="block text-[12px] font-medium text-pn-muted mb-3">CTA METNİ (OPSİYONEL)</label>
                   <input
                     id={`${fid}-ctatext`}
                     type="text"
@@ -543,7 +543,7 @@ export default function AnnouncementsClient({
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${fid}-ctalink`} className="block text-[12px] font-medium text-[#6B7280] mb-3">CTA BAĞLANTISI</label>
+                  <label htmlFor={`${fid}-ctalink`} className="block text-[12px] font-medium text-pn-muted mb-3">CTA BAĞLANTISI</label>
                   <input
                     id={`${fid}-ctalink`}
                     type="url"
@@ -560,7 +560,7 @@ export default function AnnouncementsClient({
                 <div className="flex items-center justify-between p-5 bg-[#FFFFFF] rounded-[20px] border border-pn-line">
                   <div className="space-y-0.5">
                     <p className="text-pn-ink text-[13px] font-medium tracking-tight">{form.isDismissible ? 'KAPATILABİLİR' : 'HER ZAMAN GÖRÜNÜR'}</p>
-                    <p className="text-[#6B7280] text-[12px] font-medium">{form.isDismissible ? 'Kullanıcı banner\u2019ı kapatabilir.' : 'Banner kapatılamaz.'}</p>
+                    <p className="text-pn-muted text-[12px] font-medium">{form.isDismissible ? 'Kullanıcı banner\u2019ı kapatabilir.' : 'Banner kapatılamaz.'}</p>
                   </div>
                   <button
                     type="button"
@@ -577,7 +577,7 @@ export default function AnnouncementsClient({
                 <div className="flex items-center justify-between p-5 bg-[#FFFFFF] rounded-[20px] border border-pn-line">
                   <div className="space-y-0.5">
                     <p className="text-pn-ink text-[13px] font-medium tracking-tight">{form.status === 'published' ? 'YAYINDA' : 'TASLAK'}</p>
-                    <p className="text-[#6B7280] text-[12px] font-medium">{form.status === 'published' ? 'Tüm işletme panellerinde görünür.' : 'Sadece admin panelinde.'}</p>
+                    <p className="text-pn-muted text-[12px] font-medium">{form.status === 'published' ? 'Tüm işletme panellerinde görünür.' : 'Sadece admin panelinde.'}</p>
                   </div>
                   <button
                     type="button"

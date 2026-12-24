@@ -33,7 +33,7 @@ const STATUS_LABEL: Record<CampaignRow['status'], string> = {
 };
 
 const STATUS_COLOR: Record<CampaignRow['status'], string> = {
-  draft: 'bg-pn-canvas text-[#525252] border-pn-line',
+  draft: 'bg-pn-canvas text-pn-muted border-pn-line',
   scheduled: 'bg-pn-accent-soft/40 text-pn-ink border-pn-accent',
   sending: 'bg-blue-50 text-blue-700 border-blue-200',
   sent: 'bg-green-50 text-green-700 border-green-200',
@@ -90,12 +90,12 @@ export default function AdminCampaignsPage() {
       <div className="rounded-[24px] border border-pn-line bg-white p-5 sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-[#737373]">PANEL / BÜLTEN</p>
+            <p className="text-[13px] font-medium text-pn-muted">PANEL / BÜLTEN</p>
             <h1 className="mt-1 flex items-center gap-3 text-[26px] sm:text-[32px] font-medium text-pn-ink tracking-[-0.025em]">
               <Mail size={22} strokeWidth={2} />
               Bülten Kampanyaları
             </h1>
-            <p className="mt-1.5 text-[13px] sm:text-[14px] text-[#525252] max-w-[560px]">
+            <p className="mt-1.5 text-[13px] sm:text-[14px] text-pn-muted max-w-[560px]">
               Aylık bülten varsayılan olarak son 3 blog yazısını gönderir. Burada özel başlık, giriş metni ve yazı seçimiyle kendi kampanyanı hazırlayabilirsin.
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function AdminCampaignsPage() {
             ))}
           </div>
           <div className="relative w-full flex-1 sm:w-auto sm:min-w-[200px]">
-            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" strokeWidth={2} />
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" strokeWidth={2} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -174,18 +174,18 @@ export default function AdminCampaignsPage() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-pn-canvas text-[#6B7280]">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-pn-canvas text-pn-muted">
               <Mail size={22} strokeWidth={2} />
             </div>
             <p className="text-sm font-medium text-pn-ink">Henüz kampanya yok</p>
-            <p className="mt-1 text-xs font-medium text-[#6B7280]">Yeni kampanya oluşturmak için sağ üstteki butonu kullan.</p>
+            <p className="mt-1 text-xs font-medium text-pn-muted">Yeni kampanya oluşturmak için sağ üstteki butonu kullan.</p>
           </div>
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-xs">
                 <thead className="bg-pn-canvas">
-                  <tr className="text-[13px] font-medium text-[#737373]">
+                  <tr className="text-[13px] font-medium text-pn-muted">
                     <th className="px-5 py-3">Başlık</th>
                     <th className="px-5 py-3">Dil</th>
                     <th className="px-5 py-3">Durum</th>
@@ -198,10 +198,10 @@ export default function AdminCampaignsPage() {
                     <tr key={r.id} className="hover:bg-pn-canvas/50">
                       <td className="px-5 py-3 font-medium text-pn-ink">
                         <Link href={`/admin/newsletters/campaigns/${r.id}`} className="hover:underline">{r.title}</Link>
-                        <p className="text-[13px] font-medium mt-0.5 text-[#9CA3AF]">{r.postIds.length} yazı</p>
+                        <p className="text-[13px] font-medium mt-0.5 text-pn-muted">{r.postIds.length} yazı</p>
                       </td>
                       <td className="px-5 py-3 text-pn-ink-2">
-                        <span className="text-[13px] font-medium text-[#525252]">{r.locale.toUpperCase()}</span>
+                        <span className="text-[13px] font-medium text-pn-muted">{r.locale.toUpperCase()}</span>
                       </td>
                       <td className="px-5 py-3">
                         <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[12px] font-medium ${STATUS_COLOR[r.status]}`}>
@@ -216,10 +216,10 @@ export default function AdminCampaignsPage() {
                       <td className="px-5 py-3 text-right">
                         {r.sentCount !== null ? (
                           <span className="font-medium text-pn-ink">
-                            {r.sentCount} <span className="text-[#9CA3AF]">/ {r.failedCount ?? 0} hata</span>
+                            {r.sentCount} <span className="text-pn-muted">/ {r.failedCount ?? 0} hata</span>
                           </span>
                         ) : (
-                          <span className="text-[#9CA3AF]">—</span>
+                          <span className="text-pn-muted">—</span>
                         )}
                       </td>
                     </tr>
@@ -237,7 +237,7 @@ export default function AdminCampaignsPage() {
                       {STATUS_LABEL[r.status]}
                     </span>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-[#6B7280]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-pn-muted">
                     <span>{r.locale.toUpperCase()}</span>
                     <span>·</span>
                     <span>{r.postIds.length} yazı</span>
@@ -254,7 +254,7 @@ export default function AdminCampaignsPage() {
 
             {totalPages > 1 && (
               <div className="flex items-center justify-between gap-3 border-t border-pn-line bg-pn-canvas px-5 py-3">
-                <p className="text-[13px] font-medium text-[#6B7280]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   Sayfa {data?.meta.page} / {totalPages} · Toplam {data?.meta.total}
                 </p>
                 <div className="flex gap-2">

@@ -36,7 +36,7 @@ interface FeedbackListProps {
 /** Skeleton row — same anatomy as FeedbackListItem (badge · name/time · comment). */
 export function FeedbackListSkeletonRow() {
   return (
-    <div className="flex items-start gap-3 rounded-[16px] bg-[#F6F6F6] p-3" aria-hidden="true">
+    <div className="flex items-start gap-3 rounded-[16px] bg-pn-canvas p-3" aria-hidden="true">
       <SkBox className="h-10 w-10 shrink-0 rounded-full" />
       <div className="min-w-0 flex-1 space-y-2 pt-0.5">
         <div className="flex items-center justify-between gap-3">
@@ -178,7 +178,7 @@ export function FeedbackList({
                 }
                 action={
                   hasActiveFilter ? (
-                    <button type="button" onClick={onResetFilters} className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]">
+                    <button type="button" onClick={onResetFilters} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
                       <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
                       {isTr ? 'Filtreleri temizle' : 'Clear filters'}
                     </button>
@@ -214,7 +214,7 @@ export function FeedbackList({
                 type="button"
                 onClick={onLoadMore}
                 disabled={loadingMore}
-                className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED] disabled:cursor-not-allowed disabled:opacity-60"
+                className="bz-btn bg-pn-canvas hover:bg-[#EDEDED] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loadingMore ? (
                   <>
@@ -226,7 +226,7 @@ export function FeedbackList({
                 )}
               </button>
               {loadMoreError && (
-                <p role="alert" className="text-[12px] text-[#D92D20]">
+                <p role="alert" className="text-[12px] text-pn-negative">
                   {isTr
                     ? 'Sonraki sayfa yüklenemedi. Tekrar deneyin.'
                     : 'Could not load the next page. Try again.'}

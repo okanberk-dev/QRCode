@@ -85,7 +85,7 @@ export function NewCategoryRow({ autoFocus = false, disabled = false }: { autoFo
         type="button"
         onClick={openForm}
         disabled={disabled}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-pn-line-strong bg-white text-[14px] font-medium text-[#525252] hover:border-pn-ink hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-pn-line-strong disabled:hover:text-[#525252]"
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[20px] border border-dashed border-pn-line-strong bg-white text-[14px] font-medium text-pn-muted hover:border-pn-ink hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-pn-line-strong disabled:hover:text-pn-muted"
       >
         <Plus size={15} strokeWidth={2.25} aria-hidden="true" />
         {copy.outline.newCategory}

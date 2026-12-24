@@ -240,7 +240,7 @@ export default function BrandIdentityCard({
       <div className="bz-h-tight" style={{ fontSize: 18 }}>
         {isTr ? 'Marka kimliği' : 'Brand identity'}
       </div>
-      <p className="mt-1 text-[13px] text-[#737373] leading-[1.55]">
+      <p className="mt-1 text-[13px] text-pn-muted leading-[1.55]">
         {isTr
           ? 'QR kartlarında, menüde ve müşteri ekranlarında görünen tasarım.'
           : 'Design that appears on QR cards, menu, and customer screens.'}
@@ -277,7 +277,7 @@ export default function BrandIdentityCard({
               }}
             >
               {uploadingLogo ? (
-                <Loader2 size={20} className="animate-spin text-[#737373]" />
+                <Loader2 size={20} className="animate-spin text-pn-muted" />
               ) : form.logoUrl ? (
                  
                 <img
@@ -286,7 +286,7 @@ export default function BrandIdentityCard({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <ImageIcon size={22} className="text-[#A3A3A3]" strokeWidth={2} />
+                <ImageIcon size={22} className="text-pn-muted" strokeWidth={2} />
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -311,7 +311,7 @@ export default function BrandIdentityCard({
                   {isTr ? 'Logoyu kaldır' : 'Remove logo'}
                 </button>
               )}
-              <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">
+              <p className="text-[12px] text-pn-muted leading-[1.55]">
                 {isTr ? 'PNG / JPG / SVG, en fazla 5 MB' : 'PNG / JPG / SVG, max 5 MB'}
               </p>
             </div>
@@ -344,7 +344,7 @@ export default function BrandIdentityCard({
               }}
             >
               {uploadingFavicon ? (
-                <Loader2 size={14} className="animate-spin text-[#737373]" />
+                <Loader2 size={14} className="animate-spin text-pn-muted" />
               ) : form.faviconUrl ? (
                  
                 <img
@@ -353,7 +353,7 @@ export default function BrandIdentityCard({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <ImageIcon size={16} className="text-[#A3A3A3]" strokeWidth={2} />
+                <ImageIcon size={16} className="text-pn-muted" strokeWidth={2} />
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -378,7 +378,7 @@ export default function BrandIdentityCard({
                   {isTr ? 'Faviconu kaldır' : 'Remove favicon'}
                 </button>
               )}
-              <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">
+              <p className="text-[12px] text-pn-muted leading-[1.55]">
                 {isTr ? 'Tarayıcı sekmesinde görünür, 256×256' : 'Browser tab icon, 256×256'}
               </p>
             </div>
@@ -458,7 +458,7 @@ export default function BrandIdentityCard({
             maxLength={SLOGAN_MAX}
             className="bz-input"
           />
-          <div className="mt-1 flex justify-between text-[12px] text-[#A3A3A3]">
+          <div className="mt-1 flex justify-between text-[12px] text-pn-muted">
             <span>
               {isTr
                 ? 'QR kartında ve müşteri ekranlarında işletme adının altında görünür.'
@@ -530,7 +530,7 @@ export default function BrandIdentityCard({
             {isTr ? 'Deneyimini paylaş' : 'Share your experience'}
           </div>
         </div>
-        <p className="mt-2 text-[12px] text-[#A3A3A3] leading-[1.55] flex items-start gap-1.5">
+        <p className="mt-2 text-[12px] text-pn-muted leading-[1.55] flex items-start gap-1.5">
           <AlertTriangle size={12} className="mt-0.5 shrink-0" strokeWidth={2} />
           {isTr
             ? 'Önizleme renklerin ve fontun gerçek müşteri akışındaki yansımasını gösterir; tam tasarım menü/QR sayfalarında uygulanır.'

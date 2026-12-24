@@ -36,7 +36,7 @@ export default function DoorPosterDialog({ locale, data, onClose }: { locale: Pa
       size={860}
       footer={
         <div className="flex w-full items-center justify-between gap-4">
-          <p className="hidden max-w-[52ch] text-[13px] leading-[1.45] text-[#737373] sm:block">{t.poster.paper}</p>
+          <p className="hidden max-w-[52ch] text-[13px] leading-[1.45] text-pn-muted sm:block">{t.poster.paper}</p>
           <div className="flex gap-2 max-sm:w-full">
             <button type="button" className="bz-btn max-sm:flex-1" onClick={onClose}>
               {t.close}
@@ -64,11 +64,11 @@ export default function DoorPosterDialog({ locale, data, onClose }: { locale: Pa
                     aria-pressed={on}
                     onClick={() => setFormat(id)}
                     className={`min-h-[64px] rounded-[18px] px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                      on ? 'bg-pn-accent-soft shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]' : 'bg-[#F6F6F6] hover:bg-[#EDEDED]'
+                      on ? 'bg-pn-accent-soft shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]' : 'bg-pn-canvas hover:bg-[#EDEDED]'
                     }`}
                   >
                     <span className="block text-[14px] font-medium text-pn-ink">{t.poster.formats[id].name}</span>
-                    <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#737373]">{t.poster.formats[id].use}</span>
+                    <span className="mt-0.5 block text-[13px] leading-[1.45] text-pn-muted">{t.poster.formats[id].use}</span>
                   </button>
                 );
               })}
@@ -76,14 +76,14 @@ export default function DoorPosterDialog({ locale, data, onClose }: { locale: Pa
           </fieldset>
           <APSwitch size="sm" checked={nfcSpot} onChange={setNfcSpot} label={t.poster.spot} sublabel={t.poster.spotHint} className="min-h-[44px]" />
         </div>
-        <div className="flex min-h-[300px] items-center justify-center rounded-[24px] bg-[#F6F6F6] p-4">
+        <div className="flex min-h-[300px] items-center justify-center rounded-[24px] bg-pn-canvas p-4">
           {poster ? (
             <PosterPreview format={format} data={poster} width={width} />
           ) : (
-            <Loader2 size={20} className="animate-spin text-[#9A9A9A]" aria-label={t.loading} />
+            <Loader2 size={20} className="animate-spin text-pn-muted" aria-label={t.loading} />
           )}
         </div>
-        <p className="text-[13px] leading-[1.45] text-[#737373] sm:hidden">{t.poster.paper}</p>
+        <p className="text-[13px] leading-[1.45] text-pn-muted sm:hidden">{t.poster.paper}</p>
       </div>
       {host && poster && createPortal(<PosterSheet format={format} data={poster} />, host)}
     </Modal>

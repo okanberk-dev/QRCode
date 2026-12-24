@@ -146,8 +146,8 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
   }, [isTr, hasServerData]);
 
   const attentionTone: Record<AttentionRow['kind'], { circle: string; pill: string }> = {
-    danger: { circle: 'bg-[#FDECEC] text-[#D92D20]', pill: 'pn-change--down' },
-    warn: { circle: 'bg-[#FFF4D6] text-[#8A5A00]', pill: 'bg-[#FFF4D6] text-[#8A5A00]' },
+    danger: { circle: 'bg-pn-negative-soft text-pn-negative', pill: 'pn-change--down' },
+    warn: { circle: 'bg-pn-warn-soft text-pn-warn', pill: 'bg-pn-warn-soft text-pn-warn' },
     info: { circle: 'bg-pn-accent-soft text-pn-accent', pill: 'pn-change--flat' },
   };
   const rowSkeleton = (key: number) => (
@@ -170,7 +170,7 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
         <header className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="pn-card-title text-pn-ink">{isTr ? 'Son katılan işletmeler' : 'Recently joined'}</h2>
-            <p className="mt-1 text-[13px] text-[#9A9A9A]">{isTr ? 'En yeni kayıtlar' : 'Latest sign-ups'}</p>
+            <p className="mt-1 text-[13px] text-pn-muted">{isTr ? 'En yeni kayıtlar' : 'Latest sign-ups'}</p>
           </div>
           <Link
             href="/admin/members"
@@ -184,7 +184,7 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
         {loading ? (
           <div className="flex flex-col gap-2">{Array.from({ length: 4 }).map((_, i) => rowSkeleton(i))}</div>
         ) : !members || members.length === 0 ? (
-          <p className="rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-[#737373]">
+          <p className="rounded-[16px] bg-pn-canvas px-4 py-6 text-center text-[14px] text-pn-muted">
             {isTr ? 'Henüz kayıt yok.' : 'No registrations yet.'}
           </p>
         ) : (
@@ -194,7 +194,7 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
                 <Avatar name={m.name} size={40} className="shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[15px] font-medium text-pn-ink">{m.name}</div>
-                  <div className="truncate text-[13px] text-[#9A9A9A]">{m.subline}</div>
+                  <div className="truncate text-[13px] text-pn-muted">{m.subline}</div>
                 </div>
                 <Badge kind={planBadgeKind(m.plan)}>{planLabel(m.plan, isTr)}</Badge>
               </li>
@@ -207,7 +207,7 @@ export default function AdminOverviewWidgets({ locale = 'tr', members: membersPr
       <section className="bz-card p-5 sm:p-6" aria-label={isTr ? 'Dikkat gerektiren' : 'Needs attention'}>
         <header className="mb-4">
           <h2 className="pn-card-title text-pn-ink">{isTr ? 'Dikkat gerektiren' : 'Needs attention'}</h2>
-          <p className="mt-1 text-[13px] text-[#9A9A9A]">{isTr ? 'Operatör görevleri' : 'Operator tasks'}</p>
+          <p className="mt-1 text-[13px] text-pn-muted">{isTr ? 'Operatör görevleri' : 'Operator tasks'}</p>
         </header>
         {loading ? (
           <div className="flex flex-col gap-2">{Array.from({ length: 4 }).map((_, i) => rowSkeleton(i))}</div>

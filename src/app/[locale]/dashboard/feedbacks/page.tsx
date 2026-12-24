@@ -1252,7 +1252,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
             <h1 className={`${PAGE_TITLE_CLASS} lg:shrink-0`}>
               {isTr ? 'Yorumlar' : 'Reviews'}
             </h1>
-            <div className="mt-1.5 flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-[#737373] lg:mt-0">
+            <div className="mt-1.5 flex min-h-[22px] flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-pn-muted lg:mt-0">
               {summary}
             </div>
           </div>
@@ -1260,7 +1260,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
             <a
               href={exportHref}
               download
-              className="bz-btn max-sm:bg-[#F6F6F6]"
+              className="bz-btn max-sm:bg-pn-canvas"
               title={
                 isTr
                   ? 'Seçtiğiniz işletme ve filtrelerle, Excel’de açılan CSV dosyası'
@@ -1410,7 +1410,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
                     : 'This review is not in the current filters or is on an older page.'
                 }
                 action={
-                  <button type="button" onClick={onBackToList} className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]">
+                  <button type="button" onClick={onBackToList} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
                     {isTr ? 'Yorumlara dön' : 'Back to reviews'}
                   </button>
                 }
@@ -1462,7 +1462,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
           className={`fixed inset-x-4 bottom-[calc(var(--dash-bottom-nav-h)+12px)] z-50 max-w-[560px] rounded-[24px] border px-4 py-3 shadow-lg sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 lg:bottom-4 ${
             bulkNotice.tone === 'success'
               ? 'border-pn-accent-hover bg-pn-accent text-white'
-              : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
+              : 'border-[#FECACA] bg-pn-negative-soft text-pn-negative'
           }`}
         >
           <div className="flex items-start gap-3">
@@ -1471,7 +1471,7 @@ function FeedbacksContent({ locale }: { locale: Locale }) {
               strokeWidth={2}
               aria-hidden="true"
               className={`mt-0.5 shrink-0 ${
-                bulkNotice.tone === 'success' ? 'text-white' : 'text-[#DC2626]'
+                bulkNotice.tone === 'success' ? 'text-white' : 'text-pn-negative'
               }`}
             />
             <p className="flex-1 text-[13px] leading-snug">{bulkNotice.msg}</p>

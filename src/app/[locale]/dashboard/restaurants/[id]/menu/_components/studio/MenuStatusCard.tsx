@@ -116,7 +116,7 @@ export function MenuStatusCard({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${copy.status.openMenu}: ${SITE_HOST}${path}`}
-      className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 rounded-full bg-pn-canvas px-2.5 font-mono max-sm:flex-1 text-[13px] text-[#525252] ring-1 ring-pn-line hover:text-pn-ink lg:min-h-[36px]"
+      className="inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 rounded-full bg-pn-canvas px-2.5 font-mono max-sm:flex-1 text-[13px] text-pn-muted ring-1 ring-pn-line hover:text-pn-ink lg:min-h-[36px]"
     >
       <span className="min-w-0 truncate">{SITE_HOST}{path}</span>
       <ExternalLink size={12} strokeWidth={2} className="shrink-0" aria-hidden="true" />
@@ -160,7 +160,7 @@ export function MenuStatusCard({
       </Badge>,
       <div className="min-w-0">
         {title(copy.status.lockedTitle)}
-        <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">{copy.status.lockedBody}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">{copy.status.lockedBody}</p>
         {/* Names the plan only when one really turns the menu on (src/lib/plan-upsell.ts). */}
         <PlanLockedNotice
           module="menu"
@@ -181,7 +181,7 @@ export function MenuStatusCard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           {title(live ? copy.status.liveTitle : copy.status.draftTitle)}
-          <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">{copy.status.viewerOnly}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">{copy.status.viewerOnly}</p>
         </div>
         {live && (
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -203,7 +203,7 @@ export function MenuStatusCard({
           </span>
           <div className="min-w-0 flex-1">
             {title(copy.status.liveTitle)}
-            <p aria-live="polite" className="mt-1 text-[13px] leading-relaxed text-[#000000]">
+            <p aria-live="polite" className="mt-1 text-[13px] leading-relaxed text-pn-ink">
               {copy.status.justPublished}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -232,13 +232,13 @@ export function MenuStatusCard({
           <div className={STATUS_TEXT_COLUMN}>
             <div className="flex min-w-0 items-center gap-2">
               <Badge kind="ok" dot={false} className="shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A] bz-pulse-dot" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-pn-positive bz-pulse-dot" aria-hidden="true" />
                 {copy.status.liveBadge}
               </Badge>
               {title(copy.status.liveTitle)}
             </div>
             {!liveHintSeen && canEdit && (
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#525252]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-pn-muted">
                 {copy.status.liveBody} {copy.status.liveHint}{' '}
                 <button
                   type="button"
@@ -252,7 +252,7 @@ export function MenuStatusCard({
                 </button>
               </p>
             )}
-            {updated && <p className="mt-1 text-[12px] text-[#737373]">{updated}</p>}
+            {updated && <p className="mt-1 text-[12px] text-pn-muted">{updated}</p>}
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:justify-end">
             <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -265,7 +265,7 @@ export function MenuStatusCard({
                 type="button"
                 onClick={onUnpublish}
                 disabled={publishBusy}
-                className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-medium text-[#737373] underline-offset-2 hover:text-[#B91C1C] hover:underline pointer-fine:min-h-8"
+                className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-medium text-pn-muted underline-offset-2 hover:text-pn-negative hover:underline pointer-fine:min-h-8"
               >
                 {publishBusy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <EyeOff size={13} strokeWidth={2} aria-hidden="true" />}
                 {publishBusy ? copy.status.unpublishing : copy.status.unpublish}
@@ -309,8 +309,8 @@ export function MenuStatusCard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-5">
         <div className={STATUS_TEXT_COLUMN}>
           {title(copy.status.draftTitle)}
-          <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">{copy.status.draftBody}</p>
-          {updated && <p className="mt-0.5 text-[12px] text-[#737373]">{updated}</p>}
+          <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">{copy.status.draftBody}</p>
+          {updated && <p className="mt-0.5 text-[12px] text-pn-muted">{updated}</p>}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:min-w-0 lg:justify-end">
           <ol aria-label={copy.status.stepsAria} className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -324,14 +324,14 @@ export function MenuStatusCard({
               ) : (
                 <span
                   className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[12px] font-medium ${
-                    current ? 'bg-pn-accent text-white' : 'bg-pn-line text-[#525252]'
+                    current ? 'bg-pn-accent text-white' : 'bg-pn-line text-pn-muted'
                   }`}
                 >
                   {idx + 1}
                 </span>
               );
               const cls = `inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border px-2 text-[13px] font-medium sm:h-9 sm:w-auto sm:justify-start sm:px-3.5 ${
-                current ? 'border-pn-accent bg-pn-accent-soft/60 text-pn-ink' : step.done ? 'border-pn-line bg-white text-pn-ink' : 'border-pn-line bg-pn-canvas text-[#737373]'
+                current ? 'border-pn-accent bg-pn-accent-soft/60 text-pn-ink' : step.done ? 'border-pn-line bg-white text-pn-ink' : 'border-pn-line bg-pn-canvas text-pn-muted'
               }`;
               const label = (
                 <>
@@ -369,7 +369,7 @@ export function MenuStatusCard({
         </div>
       </div>
       {!readiness.canPublish && canEdit && (
-        <p id="menu-publish-reason" className="mt-2 text-[12px] text-[#737373]">
+        <p id="menu-publish-reason" className="mt-2 text-[12px] text-pn-muted">
           {copy.status.publishNeedsItem}
         </p>
       )}

@@ -219,7 +219,7 @@ export default function UserPermissionsPage({
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
         <PageHeader eyebrow="YETKİLER" title="Yükleniyor…" />
-        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-[#737373] gap-2">
+        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-pn-muted gap-2">
           <Loader2 size={14} className="animate-spin" />
           Yetkiler yükleniyor…
         </div>
@@ -248,7 +248,7 @@ export default function UserPermissionsPage({
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <Link
         href={`/admin/users/${id}`}
-        className="text-[12px] text-[#737373] hover:text-pn-ink inline-flex items-center gap-1.5"
+        className="text-[12px] text-pn-muted hover:text-pn-ink inline-flex items-center gap-1.5"
       >
         <ArrowLeft size={12} strokeWidth={2} />
         Detaya dön
@@ -296,7 +296,7 @@ export default function UserPermissionsPage({
           <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h3 className="text-[15px] font-medium text-pn-ink">Hazır şablonlar</h3>
-              <p className="mt-0.5 text-[12px] text-[#737373]">
+              <p className="mt-0.5 text-[12px] text-pn-muted">
                 Sık kullanılan izin kombinasyonlarını tek tıkla ver. Tekrar uygulamak zarar vermez.
               </p>
             </div>
@@ -318,21 +318,21 @@ export default function UserPermissionsPage({
                       {preset.label}
                     </span>
                   </div>
-                  <p className="mt-1 text-[12px] text-[#737373] leading-relaxed">
+                  <p className="mt-1 text-[12px] text-pn-muted leading-relaxed">
                     {preset.description}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1">
                     {preset.grants.map((g) => (
                       <span
                         key={`${g.resource}:${g.action}`}
-                        className="inline-flex items-center rounded-full bg-pn-canvas border border-pn-line px-2 py-0.5 text-[12px] text-[#525252]"
+                        className="inline-flex items-center rounded-full bg-pn-canvas border border-pn-line px-2 py-0.5 text-[12px] text-pn-muted"
                       >
                         {RESOURCE_LABELS[g.resource] || g.resource} · {ACTION_LABELS[g.action] || g.action}
                       </span>
                     ))}
                   </div>
                   {isBusy && (
-                    <div className="mt-2 flex items-center gap-1 text-[12px] text-[#737373]">
+                    <div className="mt-2 flex items-center gap-1 text-[12px] text-pn-muted">
                       <Loader2 size={11} className="animate-spin" />
                       Uygulanıyor…
                     </div>
@@ -350,7 +350,7 @@ export default function UserPermissionsPage({
           <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h3 className="text-[15px] font-medium text-pn-ink">Yetki matrisi</h3>
-              <p className="mt-0.5 text-[12px] text-[#737373]">
+              <p className="mt-0.5 text-[12px] text-pn-muted">
                 {RESOURCES.length} bölüm × {ACTIONS.length} işlem. Bir hücreye tıklayarak izni ver
                 veya geri al.
               </p>
@@ -364,11 +364,11 @@ export default function UserPermissionsPage({
             <table className="w-full text-left text-[13px]" style={{ minWidth: 540 }}>
               <thead>
                 <tr className="bg-pn-canvas border-b border-pn-line">
-                  <th className="px-4 py-3 text-[13px] font-medium text-[#737373]">Bölüm</th>
+                  <th className="px-4 py-3 text-[13px] font-medium text-pn-muted">Bölüm</th>
                   {ACTIONS.map((a) => (
                     <th
                       key={a}
-                      className="px-3 py-3 text-[13px] font-medium text-[#737373] text-center"
+                      className="px-3 py-3 text-[13px] font-medium text-pn-muted text-center"
                       style={{ width: 110 }}
                     >
                       {ACTION_LABELS[a]}
@@ -392,13 +392,13 @@ export default function UserPermissionsPage({
                       return (
                         <td key={a} className="px-3 py-3 text-center">
                           {isBusy ? (
-                            <Loader2 size={16} className="animate-spin mx-auto text-[#737373]" />
+                            <Loader2 size={16} className="animate-spin mx-auto text-pn-muted" />
                           ) : granted ? (
                             <button
                       type="button"
                       onClick={() => permId && askRevoke(r, a, permId)}
                       disabled={!!busyKey}
-                      className="bz-btn-icon bg-pn-accent-soft text-pn-ink hover:bg-[#FEE2E2] hover:text-[#991B1B] disabled:opacity-50"
+                      className="bz-btn-icon bg-pn-accent-soft text-pn-ink hover:bg-pn-negative-soft hover:text-pn-negative disabled:opacity-50"
                       title="Geri al"
                               aria-label={`${RESOURCE_LABELS[r]} ${ACTION_LABELS[a]} yetkisini geri al`}
                             >
@@ -409,7 +409,7 @@ export default function UserPermissionsPage({
                       type="button"
                       onClick={() => grantPermission(r, a)}
                       disabled={!!busyKey}
-                      className="bz-btn-icon border border-dashed border-pn-line text-[#A3A3A3] disabled:opacity-50"
+                      className="bz-btn-icon border border-dashed border-pn-line text-pn-muted disabled:opacity-50"
                       title="Ver"
                               aria-label={`${RESOURCE_LABELS[r]} ${ACTION_LABELS[a]} yetkisi ver`}
                             >
@@ -443,7 +443,7 @@ export default function UserPermissionsPage({
                       {RESOURCE_LABELS[p.resource as AdminResource] || p.resource} ·{' '}
                       {ACTION_LABELS[p.action as AdminAction] || p.action}
                     </span>
-                    <p className="text-[12px] text-[#737373] mt-0.5">
+                    <p className="text-[12px] text-pn-muted mt-0.5">
                       Verildi: {formatFullDateTimeInTimeZone(p.grantedAt, 'tr')}
                       {p.expiresAt && (
                         <>

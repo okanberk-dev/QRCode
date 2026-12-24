@@ -112,7 +112,7 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
       {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
       {loading ? (
-        <div className="bz-card flex items-center justify-center gap-2 p-12 text-[13px] text-[#737373]">
+        <div className="bz-card flex items-center justify-center gap-2 p-12 text-[13px] text-pn-muted">
           <Loader2 size={14} className="animate-spin" />
           {isTr ? "Google alanı hazırlanıyor" : "Preparing Google workspace"}
         </div>
@@ -122,7 +122,7 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
             <Store size={20} />
           </div>
           <h2 className="bz-h-tight mt-4 text-[18px]">{emptyTitle}</h2>
-          <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-[#737373]">
+          <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-pn-muted">
             {isTr
               ? "Google yorum yönetimi için önce en az bir işletme oluşturulmalı."
               : "Create at least one business before managing Google reviews."}
@@ -134,7 +134,7 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
             <div className="rounded-[24px] bg-white p-3">
               <div className="mb-2 flex items-center gap-2 px-1">
                 <Star size={14} className="text-pn-ink" />
-                <p className="text-[13px] font-medium text-[#737373]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   {isTr ? "İşletme seçin" : "Select business"}
                 </p>
               </div>
@@ -150,13 +150,13 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
                       className={`w-full rounded-[16px] p-3 text-left transition-colors duration-200 ${
                         active
                           ? "bg-pn-accent text-white"
-                          : "bg-[#F6F6F6] text-pn-ink hover:bg-[#EDEDED]"
+                          : "bg-pn-canvas text-pn-ink hover:bg-[#EDEDED]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-[14px] font-medium">{restaurant.name}</p>
-                          <p className={`mt-1 truncate text-[12px] ${active ? "text-white/80" : "text-[#737373]"}`}>
+                          <p className={`mt-1 truncate text-[12px] ${active ? "text-white/80" : "text-pn-muted"}`}>
                             {restaurant.city || restaurant.address || restaurant.slug || restaurant.category}
                           </p>
                         </div>
@@ -175,8 +175,8 @@ export function GoogleReviewsHub({ locale, adminMode = false }: GoogleReviewsHub
 
             {selected ? (
               <div className="rounded-[24px] bg-white p-4">
-                <p className="text-[13px] font-medium text-[#737373]">{isTr ? "Durum" : "Status"}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#525252]">
+                <p className="text-[13px] font-medium text-pn-muted">{isTr ? "Durum" : "Status"}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-pn-muted">
                   {selected.googleReviewManagementEnabled
                     ? isTr
                       ? "Google yorum yönetimi bu işletme için açık."

@@ -44,7 +44,7 @@ export function PreviewPanel({ badge, ...phone }: PhoneProps & { badge?: string 
           )}
         </div>
       ) : (
-        <p className="border-t border-pn-line px-4 py-3 text-[12px] leading-snug text-[#737373]">{copy.preview.footer}</p>
+        <p className="border-t border-pn-line px-4 py-3 text-[12px] leading-snug text-pn-muted">{copy.preview.footer}</p>
       )}
     </div>
   );

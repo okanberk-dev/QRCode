@@ -41,7 +41,7 @@ export const ServiceRow = memo(function ServiceRow({
           <span className="font-body text-[15px] font-medium leading-5 text-pn-ink line-clamp-2 break-words">{item.name}</span>
         </button>
         <div className="mt-0.5 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] tabular-nums text-[#737373]">
+          <span className="text-[13px] tabular-nums text-pn-muted">
             {formatPrice(item.priceCents, item.currency || 'TRY', isTr ? 'tr-TR' : 'en-US')}
           </span>
           {badge === 'categoryHidden' && (

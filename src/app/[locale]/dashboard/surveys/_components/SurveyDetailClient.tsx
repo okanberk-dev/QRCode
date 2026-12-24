@@ -272,7 +272,7 @@ export default function SurveyDetailClient({
               ) : (
                 <Badge kind="ghost" dot={false}>{isTr ? 'Taslak' : 'Draft'}</Badge>
               )}
-              <span className="text-[#737373]">{restaurant.name}</span>
+              <span className="text-pn-muted">{restaurant.name}</span>
             </span>
             {survey.description && <span className="mt-2 block">{survey.description}</span>}
           </>
@@ -433,7 +433,7 @@ export default function SurveyDetailClient({
           size={420}
           title={isTr ? 'Müşterinin göreceği ekran' : 'What customers will see'}
         >
-          <p className="-mt-1 mb-4 text-xs text-[#737373]">
+          <p className="-mt-1 mb-4 text-xs text-pn-muted">
             {isTr
               ? 'Önizleme gerçek anketle aynıdır; hiçbir şey kaydedilmez.'
               : 'The preview is the real survey; nothing is saved.'}

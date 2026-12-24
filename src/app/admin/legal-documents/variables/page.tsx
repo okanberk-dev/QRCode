@@ -139,7 +139,7 @@ export default function LegalVariablesPage() {
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <Link
         href="/admin/legal-documents"
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-[#737373] hover:text-pn-ink"
+        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-pn-muted hover:text-pn-ink"
       >
         <ArrowLeft size={14} />
         Hukuki metinler
@@ -218,7 +218,7 @@ export default function LegalVariablesPage() {
                             )}
                             {isDirty && <Badge kind="warn">Kaydedilmedi</Badge>}
                           </div>
-                          <div className="mt-0.5 text-[12px] text-[#737373]">
+                          <div className="mt-0.5 text-[12px] text-pn-muted">
                             {row.label.tr}
                           </div>
                         </div>
@@ -231,7 +231,7 @@ export default function LegalVariablesPage() {
                             className="bz-input w-full"
                             placeholder={row.defaultValue}
                           />
-                          <p className="mt-1 text-[12px] text-[#A3A3A3]">
+                          <p className="mt-1 text-[12px] text-pn-muted">
                             {row.description.tr}
                           </p>
                         </div>

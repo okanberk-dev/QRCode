@@ -595,7 +595,7 @@ export default function AuditBuilderClient({
                 placeholder="80"
                 onChange={(e) => setPassingInput(sanitizePassingInput(e.target.value))}
               />
-              <span className="text-[14px] text-[#737373]">/ 100</span>
+              <span className="text-[14px] text-pn-muted">/ 100</span>
             </div>
           </Field>
         )}
@@ -801,13 +801,13 @@ export default function AuditBuilderClient({
           <div className="mb-3 mt-6 flex items-baseline justify-between gap-3">
             <h3 className="text-[16px] font-medium text-pn-ink">{heading}</h3>
             {filledQuestions > 0 && (
-              <span className="text-[13px] tabular-nums text-[#737373]">
+              <span className="text-[13px] tabular-nums text-pn-muted">
                 {itemsCount(filledQuestions, locale, kind)}
               </span>
             )}
           </div>
           {questionsError && (
-            <p className="mb-3 text-[13px] font-medium text-[#B91C1C]" role="alert">
+            <p className="mb-3 text-[13px] font-medium text-pn-negative" role="alert">
               {questionsError}
             </p>
           )}
@@ -997,7 +997,7 @@ function SummaryEdit({ label, onEdit }: { label: string; onEdit: () => void }) {
       onClick={onEdit}
       aria-label={label}
       title={label}
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:bg-[#F6F6F6] sm:h-9 sm:w-9"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-[#EDEDED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:bg-pn-canvas sm:h-9 sm:w-9"
     >
       <Pencil size={14} aria-hidden="true" />
     </button>

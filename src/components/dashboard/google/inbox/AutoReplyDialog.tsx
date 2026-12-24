@@ -132,7 +132,7 @@ export function AutoReplyDialog({
       footer={
         <div className="space-y-3">
           {needsConsent && (
-            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-[#737373]">
+            <label className="flex cursor-pointer items-start gap-2 text-[12px] leading-relaxed text-pn-muted">
               <input
                 type="checkbox"
                 checked={confirmed}
@@ -176,14 +176,14 @@ export function AutoReplyDialog({
         loadFailed ? (
           <AlertBanner kind="warn">{isTr ? 'Ayar yüklenemedi. Pencereyi kapatıp tekrar açın.' : 'The setting could not be loaded. Close and reopen this window.'}</AlertBanner>
         ) : (
-          <div className="flex items-center gap-2 py-6 text-[13px] text-[#737373]">
+          <div className="flex items-center gap-2 py-6 text-[13px] text-pn-muted">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" />
             {isTr ? 'Yükleniyor' : 'Loading'}
           </div>
         )
       ) : (
         <div className="space-y-4">
-          <p className="text-[13px] leading-[1.6] text-[#525252]">
+          <p className="text-[13px] leading-[1.6] text-pn-muted">
             {isTr
               ? 'Açtığınız andan sonra gelen Google yorumlarına AI yanıt yazar ve Google’a gönderir. Daha önce gelen yorumlar elle kalır. Yanıtlar Yanıt ayarlarındaki ton, uzunluk, hitap ve imzayla, yorumun dilinde yazılır.'
               : 'Google reviews that arrive after you turn this on get an AI reply that is published on Google. Earlier reviews stay manual. Replies follow your reply settings (tone, length, address, signature) and the review’s language.'}
@@ -244,7 +244,7 @@ export function AutoReplyDialog({
             </div>
           )}
 
-          <ul className="space-y-1.5 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-[#525252]">
+          <ul className="space-y-1.5 rounded-[16px] bg-pn-canvas px-4 py-3 text-[13px] leading-[1.55] text-pn-muted">
             <li>
               {isTr
                 ? 'Yeni yorumlar yaklaşık 15 dakikada bir kontrol edilir.'

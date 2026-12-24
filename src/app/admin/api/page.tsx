@@ -173,7 +173,7 @@ export default function AdminApiPage() {
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-[13px] font-medium text-pn-ink">{isTr ? 'YENİ ANAHTAR' : 'NEW TOKEN'}</p>
-              <p className="mt-1 text-[12px] text-[#525252]">
+              <p className="mt-1 text-[12px] text-pn-muted">
                 {isTr ? 'Bu token sadece bir kez gösterilir.' : 'This token is shown only once.'}
               </p>
             </div>
@@ -189,7 +189,7 @@ export default function AdminApiPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-[24px] border border-pn-line bg-white p-20 text-[#737373]">
+        <div className="flex items-center justify-center rounded-[24px] border border-pn-line bg-white p-20 text-pn-muted">
           <Loader2 className="animate-spin" size={20} />
         </div>
       ) : (
@@ -200,7 +200,7 @@ export default function AdminApiPage() {
               <div className="flex items-center justify-between gap-4 border-b border-pn-line p-5">
                 <div className="flex items-center gap-2">
                   <KeyRound size={14} className="text-pn-ink" />
-                  <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'API ANAHTARLARI' : 'API KEYS'}</p>
+                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'API ANAHTARLARI' : 'API KEYS'}</p>
                 </div>
                 <button
                   onClick={() => setShowKey(true)}
@@ -211,7 +211,7 @@ export default function AdminApiPage() {
               </div>
               <div className="divide-y divide-pn-line">
                 {keys.length === 0 ? (
-                  <p className="p-8 text-center text-[13px] text-[#737373]">
+                  <p className="p-8 text-center text-[13px] text-pn-muted">
                     {isTr ? 'Henüz API anahtarı yok.' : 'No API keys yet.'}
                   </p>
                 ) : (
@@ -219,14 +219,14 @@ export default function AdminApiPage() {
                     <div key={k.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[14px] font-medium text-pn-ink">{k.name}</p>
-                        <p className="text-[13px] font-medium mt-0.5 text-[#737373]">
+                        <p className="text-[13px] font-medium mt-0.5 text-pn-muted">
                           {k.scopes.join(' · ')}
                         </p>
                       </div>
                       {k.prefix && (
                         <button
                           onClick={() => onCopy(k.prefix!)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-pn-line bg-pn-canvas px-2.5 py-1.5 font-mono text-[12px] text-[#525252] hover:border-pn-ink"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-pn-line bg-pn-canvas px-2.5 py-1.5 font-mono text-[12px] text-pn-muted hover:border-pn-ink"
                         >
                           <Copy size={10} /> {k.prefix}
                         </button>
@@ -243,13 +243,13 @@ export default function AdminApiPage() {
                         <button
                           onClick={() => onRevoke(k.id)}
                           title={isTr ? 'İptal et' : 'Revoke'}
-                          className="bz-btn-icon text-[#DC2626] hover:bg-[#FEF2F2]"
+                          className="bz-btn-icon text-pn-negative hover:bg-pn-negative-soft"
                           aria-label={isTr ? 'İptal et' : 'Revoke'}
                         >
                           <Trash2 size={12} />
                         </button>
                       </div>
-                      <p className="text-[13px] font-medium w-full text-[#A3A3A3] sm:w-auto">
+                      <p className="text-[13px] font-medium w-full text-pn-muted sm:w-auto">
                         {k.lastUsedAt
                           ? isTr
                             ? `Son kullanım: ${new Date(k.lastUsedAt).toLocaleString('tr-TR')}`
@@ -269,7 +269,7 @@ export default function AdminApiPage() {
               <div className="flex items-center justify-between gap-4 border-b border-pn-line p-5">
                 <div className="flex items-center gap-2">
                   <Webhook size={14} className="text-pn-ink" />
-                  <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'WEBHOOK' : 'WEBHOOKS'}</p>
+                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'WEBHOOK' : 'WEBHOOKS'}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge kind="ghost">{isTr ? 'Yakında' : 'Coming soon'}</Badge>
@@ -286,11 +286,11 @@ export default function AdminApiPage() {
               <div className="divide-y divide-pn-line">
                 {webhooks.length === 0 && (
                   <div className="flex flex-col items-center gap-1.5 p-8 text-center">
-                    <Webhook size={18} className="text-[#A3A3A3]" />
+                    <Webhook size={18} className="text-pn-muted" />
                     <p className="text-[13px] font-medium text-pn-ink">
                       {isTr ? 'Henüz webhook adresi yok' : 'No webhook endpoints yet'}
                     </p>
-                    <p className="max-w-sm text-[12px] text-[#737373]">
+                    <p className="max-w-sm text-[12px] text-pn-muted">
                       {isTr
                         ? 'Olayları dış bir adrese iletme özelliği yakında geliyor. Şu an kayıtlı adres yok.'
                         : 'Webhook delivery (event → external URL) is coming soon. No active endpoints yet.'}
@@ -301,7 +301,7 @@ export default function AdminApiPage() {
                   <div key={w.id} className="grid gap-3 p-5 md:grid-cols-[1fr_auto]">
                     <div className="min-w-0">
                       <p className="truncate font-mono text-[13px] text-pn-ink">{w.url}</p>
-                      <p className="text-[13px] font-medium mt-1 text-[#737373]">{w.events.join(' · ')}</p>
+                      <p className="text-[13px] font-medium mt-1 text-pn-muted">{w.events.join(' · ')}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <span
@@ -309,7 +309,7 @@ export default function AdminApiPage() {
                           w.status === 'active'
                             ? 'bg-pn-accent-soft text-pn-ink'
                             : w.status === 'paused'
-                              ? 'bg-pn-canvas text-[#737373]'
+                              ? 'bg-pn-canvas text-pn-muted'
                               : 'bg-red-50 text-red-700'
                         }`}
                       >
@@ -320,7 +320,7 @@ export default function AdminApiPage() {
                             : isTr ? 'HATA' : 'FAILING'}
                       </span>
                       {w.lastDelivery && (
-                        <span className="text-[13px] font-medium text-[#A3A3A3]">
+                        <span className="text-[13px] font-medium text-pn-muted">
                           {new Date(w.lastDelivery).toLocaleDateString(isTr ? 'tr-TR' : 'en-US')}
                         </span>
                       )}
@@ -340,7 +340,7 @@ export default function AdminApiPage() {
                   <p className="text-[14px] font-medium text-pn-ink">
                     {isTr ? 'Google bağlantıları' : 'Google connections'}
                   </p>
-                  <p className="mt-1 text-[12px] text-[#525252]">
+                  <p className="mt-1 text-[12px] text-pn-muted">
                     {isTr
                       ? 'İşletmelerin Google Business Profile bağlantıları '
                       : "Businesses' Google Business Profile connections are tracked on the "}
@@ -358,16 +358,16 @@ export default function AdminApiPage() {
           <section className="rounded-[24px] border border-pn-line bg-white">
             <div className="flex items-center gap-2 border-b border-pn-line p-5">
               <ActivitySquare size={14} className="text-pn-ink" />
-              <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'SON OLAYLAR' : 'RECENT ACTIVITY'}</p>
+              <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'SON OLAYLAR' : 'RECENT ACTIVITY'}</p>
             </div>
             <ul className="divide-y divide-pn-line">
               {activity.length === 0 && (
                 <li className="flex flex-col items-center gap-1.5 p-8 text-center">
-                  <ActivitySquare size={18} className="text-[#A3A3A3]" />
+                  <ActivitySquare size={18} className="text-pn-muted" />
                   <p className="text-[13px] font-medium text-pn-ink">
                     {isTr ? 'Henüz olay kaydı yok' : 'No activity yet'}
                   </p>
-                  <p className="max-w-xs text-[12px] text-[#737373]">
+                  <p className="max-w-xs text-[12px] text-pn-muted">
                     {isTr
                       ? 'Teslimat günlüğü webhook desteğiyle birlikte gelecek.'
                       : 'A delivery log will arrive together with webhook support.'}
@@ -379,7 +379,7 @@ export default function AdminApiPage() {
                   <span
                     className={`mt-1 inline-block h-2 w-2 shrink-0 rounded-full ${
                       a.status === 'ok'
-                        ? 'bg-[#16A34A]'
+                        ? 'bg-pn-positive'
                         : a.status === 'fail'
                           ? 'bg-red-500'
                           : 'bg-pn-accent'
@@ -387,7 +387,7 @@ export default function AdminApiPage() {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] text-pn-ink">{a.label}</p>
-                    <p className="text-[13px] font-medium mt-0.5 text-[#737373]">
+                    <p className="text-[13px] font-medium mt-0.5 text-pn-muted">
                       {new Date(a.at).toLocaleString(isTr ? 'tr-TR' : 'en-US')}
                     </p>
                   </div>
@@ -410,7 +410,7 @@ export default function AdminApiPage() {
           }
         >
           <label className="block">
-            <span className="text-[13px] font-medium text-[#737373]">{isTr ? 'AÇIKLAMA' : 'LABEL'}</span>
+            <span className="text-[13px] font-medium text-pn-muted">{isTr ? 'AÇIKLAMA' : 'LABEL'}</span>
             <input
               value={newKeyName}
               onChange={(e) => setNewKeyName(e.target.value)}
@@ -418,7 +418,7 @@ export default function AdminApiPage() {
               className="mt-1 w-full rounded-[14px] border border-pn-line bg-white px-3 py-2 text-[13px] outline-none focus:border-pn-ink"
             />
           </label>
-          <p className="mt-3 text-[12px] text-[#737373]">
+          <p className="mt-3 text-[12px] text-pn-muted">
             {isTr
               ? 'Yeni anahtarlar yalnızca yorumları okuma yetkisiyle oluşturulur (feedback:read).'
               : 'New keys are created with read-only access to reviews (feedback:read).'}

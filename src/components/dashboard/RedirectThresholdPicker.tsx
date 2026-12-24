@@ -178,7 +178,7 @@ export default function RedirectThresholdPicker({
         })}
       </div>
 
-      <p className="mt-3 text-[13px] leading-[1.55] text-[#737373]">{copy.note(copy.below(selected))}</p>
+      <p className="mt-3 text-[13px] leading-[1.55] text-pn-muted">{copy.note(copy.below(selected))}</p>
 
       {error && (
         <div className="mt-3">
@@ -191,7 +191,7 @@ export default function RedirectThresholdPicker({
       <p
         role="status"
         aria-live="polite"
-        className="flex items-center gap-1 text-[13px] font-medium text-[#1F6B32] [&:not(:empty)]:mt-2"
+        className="flex items-center gap-1 text-[13px] font-medium text-pn-positive [&:not(:empty)]:mt-2"
       >
         {saved && (
           <>

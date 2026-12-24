@@ -333,7 +333,7 @@ function AuditQuestionEditorBody({
             {q.type === 'multi' ? (
               <div className="space-y-1">
                 {effectiveOptions.length === 0 && (
-                  <p className="text-[12px] text-[#737373]">
+                  <p className="text-[12px] text-pn-muted">
                     {isTr ? 'Önce seçenekleri yazın.' : 'Write the options first.'}
                   </p>
                 )}
@@ -430,7 +430,7 @@ function AuditQuestionEditorBody({
             <ChevronDown
               size={16}
               aria-hidden="true"
-              className="text-[#737373] transition-transform group-open:rotate-180"
+              className="text-pn-muted transition-transform group-open:rotate-180"
             />
           </summary>
           <div className="pb-4">

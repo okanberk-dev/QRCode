@@ -115,11 +115,11 @@ export default function ImpersonateButton({
             // The Modal title slot truncates to one line; this header is a
             // multi-line block, so let it wrap.
             <div className="whitespace-normal">
-              <p className="text-[13px] font-medium text-[#737373]">DESTEK OTURUMU</p>
+              <p className="text-[13px] font-medium text-pn-muted">DESTEK OTURUMU</p>
               <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
                 {targetName || targetEmail} olarak görüntüle
               </h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#525252]">
+              <p className="mt-1 text-[12px] leading-relaxed text-pn-muted">
                 Hesap sahibinin paneline 30 dakikalık geçici erişim açılacak.
                 Oturum işlem kaydına yazılır, müşteriye bilgilendirme maili gider.
               </p>
@@ -136,7 +136,7 @@ export default function ImpersonateButton({
             {error && <AlertBanner kind="danger">{error}</AlertBanner>}
 
             {/* KVKK disclosure — plain-language summary of what happens */}
-            <div className="rounded-[20px] border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[12px] text-[#92400E]">
+            <div className="rounded-[20px] border border-[#FDE68A] bg-pn-warn-soft p-3 text-[12px] text-pn-warn">
               <div className="flex items-start gap-2">
                 <ShieldAlert size={14} strokeWidth={2} className="shrink-0 mt-0.5" />
                 <div className="space-y-1">
@@ -154,7 +154,7 @@ export default function ImpersonateButton({
             <div className="space-y-1.5">
               <label
                 htmlFor="impersonate-reason"
-                className="text-[12px] font-medium text-[#6B7280] ml-1"
+                className="text-[12px] font-medium text-pn-muted ml-1"
               >
                 Sebep (en az 20 karakter, işlem kaydına yazılır) *
               </label>
@@ -168,7 +168,7 @@ export default function ImpersonateButton({
                 maxLength={500}
                 className="w-full rounded-[20px] border border-pn-line bg-white px-4 py-3 text-[13px] text-pn-ink outline-none focus:ring-2 focus:ring-pn-accent resize-none"
               />
-              <p className="text-[12px] text-[#737373] tabular-nums">
+              <p className="text-[12px] text-pn-muted tabular-nums">
                 {reason.trim().length}/500 karakter (minimum 20)
               </p>
             </div>

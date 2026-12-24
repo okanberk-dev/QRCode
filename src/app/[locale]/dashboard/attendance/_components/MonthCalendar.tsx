@@ -84,7 +84,7 @@ export function MonthCalendar({
       </div>
       <div ref={grid} className="mt-1 grid grid-cols-7" onKeyDown={onKeyDown}>
         {WEEKDAY_NAMES[locale].map((weekday) => (
-          <span key={weekday} aria-hidden="true" className="pb-1 text-center text-[12px] text-[#737373]">
+          <span key={weekday} aria-hidden="true" className="pb-1 text-center text-[12px] text-pn-muted">
             {weekday}
           </span>
         ))}
@@ -111,7 +111,7 @@ export function MonthCalendar({
                 className={`flex h-10 w-10 items-center justify-center rounded-full border text-[14px] tabular-nums transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-pn-accent group-focus-visible:ring-offset-2 group-disabled:text-[#C4C4C4] ${
                   on
                     ? 'border-transparent bg-pn-accent font-medium text-white'
-                    : `${day === today ? 'border-[#BDBDBD]' : 'border-transparent'} ${isPale(day) ? 'text-[#8A8A8A]' : 'text-pn-ink'} group-enabled:group-hover:bg-[#EDEDED]`
+                    : `${day === today ? 'border-[#BDBDBD]' : 'border-transparent'} ${isPale(day) ? 'text-pn-muted' : 'text-pn-ink'} group-enabled:group-hover:bg-[#EDEDED]`
                 }`}
               >
                 {dayNumber(day)}
@@ -141,7 +141,7 @@ export function DayField({
       <p id={`${id}-label`} className="text-[14px] font-medium leading-[1.3] text-pn-ink">
         {label}
       </p>
-      <p id={`${id}-hint`} className="mb-2 mt-0.5 text-[13px] leading-[1.45] text-[#737373]">
+      <p id={`${id}-hint`} className="mb-2 mt-0.5 text-[13px] leading-[1.45] text-pn-muted">
         {hint}
       </p>
       <button

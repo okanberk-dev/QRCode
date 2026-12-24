@@ -224,7 +224,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             <h2 id={`${idBase}-answers`} className="pn-card-title">
               {isTr ? 'Cevaplar' : 'Answers'}
             </h2>
-            <p className={`mt-1 text-[14px] ${issueCount > 0 ? 'text-[#B42318]' : 'text-[#737373]'}`}>
+            <p className={`mt-1 text-[14px] ${issueCount > 0 ? 'text-pn-negative' : 'text-pn-muted'}`}>
               {issueCount > 0
                 ? isTr
                   ? `${template.questions.length} maddenin ${issueCount} tanesi sorunlu`
@@ -233,7 +233,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                   ? 'Sorunlu madde yok'
                   : 'No item needs attention'}
               {hasPassMark && (
-                <span className="text-[#737373]">
+                <span className="text-pn-muted">
                   {isTr ? `, geçme puanı ${template.passingScore}` : `, pass mark ${template.passingScore}`}
                 </span>
               )}
@@ -242,10 +242,10 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
           {score !== null ? (
             <p className="pn-num text-[40px] leading-none text-pn-ink">
               {score}
-              <span className="text-[18px] text-[#9A9A9A]">/100</span>
+              <span className="text-[18px] text-pn-muted">/100</span>
             </p>
           ) : (
-            <p className="text-[14px] text-[#737373]">{isTr ? 'Puanlanmıyor' : 'Not scored'}</p>
+            <p className="text-[14px] text-pn-muted">{isTr ? 'Puanlanmıyor' : 'Not scored'}</p>
           )}
         </div>
 
@@ -264,17 +264,17 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
               hasUsableCorrectAnswer({ type: q.type, correctAnswer: q.correctAnswer });
             return (
               <li key={q.id} className="pn-list-row !items-start">
-                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                <span className="pn-num w-5 shrink-0 pt-px text-[14px] text-pn-muted" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-[14px] leading-snug text-[#525252]">
+                  <p className="break-words text-[14px] leading-snug text-pn-muted">
                     <span className="sr-only">{`${i + 1}. `}</span>
                     {q.prompt}
                   </p>
                   <div className="mt-1 text-[15px] leading-snug">
                     {!answer ? (
-                      <span className="text-[#9A9A9A]">
+                      <span className="text-pn-muted">
                         {isTr ? 'Madde sonradan eklendi' : 'Item added later'}
                       </span>
                     ) : photo ? (
@@ -292,7 +292,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                         />
                       </button>
                     ) : empty ? (
-                      <span className="text-[#9A9A9A]">
+                      <span className="text-pn-muted">
                         {q.type === 'file'
                           ? isTr
                             ? 'Fotoğraf eklenmedi'
@@ -308,7 +308,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                     )}
                   </div>
                   {showExpected && (
-                    <p className="mt-1 break-words text-[13px] text-[#737373]">
+                    <p className="mt-1 break-words text-[13px] text-pn-muted">
                       {expectedAnswerLabel(template.kind, ui)}: {formatExpected(q.correctAnswer)}
                     </p>
                   )}
@@ -321,7 +321,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                 {verdict === false && (
                   <Check
                     size={18}
-                    className="mt-0.5 shrink-0 text-[#23863A]"
+                    className="mt-0.5 shrink-0 text-pn-positive"
                     role="img"
                     aria-label={isChoiceType ? (isTr ? 'Doğru' : 'Correct') : isTr ? 'Uygun' : 'OK'}
                   />
@@ -339,7 +339,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             <label htmlFor={`${idBase}-note`} className="pn-card-title block">
               {isTr ? 'Notunuz' : 'Your note'}
             </label>
-            <p id={`${idBase}-note-hint`} className="mt-1 text-[13px] text-[#737373]">
+            <p id={`${idBase}-note-hint`} className="mt-1 text-[13px] text-pn-muted">
               {isTr
                 ? 'Yalnızca siz ve ekibiniz görür. Not kaydetmek puanı değiştirmez.'
                 : 'Only you and your team see it. Saving a note does not change the score.'}
@@ -354,7 +354,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
             />
           </div>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[13px] text-[#737373]">
+            <p className="text-[13px] text-pn-muted">
               {reviewedAt
                 ? isTr
                   ? `Son inceleme: ${formatResponseStamp(reviewedAt, ui)}`
@@ -399,7 +399,7 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
           </Disclosure>
           {manualOpen && (
             <div id={`${idBase}-manual`} className="space-y-3 pb-4 pt-1">
-              <p className="text-[13px] leading-relaxed text-[#525252]">
+              <p className="text-[13px] leading-relaxed text-pn-muted">
                 {isTr
                   ? 'Bir maddeye 0-100 arası kendi puanınızı yazabilirsiniz. Boş bırakırsanız otomatik puan kullanılır. Kaydedince toplam puan yeniden hesaplanır.'
                   : 'Write your own 0-100 score for an item. Leave it empty to use the automatic score. The total score is recalculated when you save.'}
@@ -412,9 +412,9 @@ export default function AuditResponseDetailClient({ locale, detail, canWrite }: 
                   return (
                     <li key={q.id} className="pn-list-row">
                       <label htmlFor={inputId} className="min-w-0 flex-1 text-[14px] text-pn-ink">
-                        <span className="mr-1.5 text-[#9A9A9A]">{i + 1}.</span>
+                        <span className="mr-1.5 text-pn-muted">{i + 1}.</span>
                         <span className="break-words">{q.prompt}</span>
-                        <span className="mt-0.5 block text-[13px] text-[#737373]">
+                        <span className="mt-0.5 block text-[13px] text-pn-muted">
                           {answer.autoScore !== null
                             ? isTr
                               ? `Otomatik puan ${answer.autoScore}`

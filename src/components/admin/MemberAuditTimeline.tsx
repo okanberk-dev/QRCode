@@ -108,7 +108,7 @@ export default function MemberAuditTimeline({ userId, max }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Yükleniyor…
       </div>
@@ -159,9 +159,9 @@ export default function MemberAuditTimeline({ userId, max }: Props) {
                   <p className="text-[13px] font-medium text-pn-ink [overflow-wrap:anywhere]">
                     {actionLabel(e.action)}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-[#737373] [overflow-wrap:anywhere]">
+                  <p className="mt-0.5 text-[12px] text-pn-muted [overflow-wrap:anywhere]">
                     {actorName}
-                    <span className="mx-1.5 text-[#A3A3A3]">·</span>
+                    <span className="mx-1.5 text-pn-muted">·</span>
                     {timeAgo(e.createdAt)}
                   </p>
                 </div>
@@ -169,7 +169,7 @@ export default function MemberAuditTimeline({ userId, max }: Props) {
                   <button
                     type="button"
                     onClick={() => toggle(e.id)}
-                    className="shrink-0 text-[12px] text-[#737373] hover:text-pn-ink flex items-center gap-1"
+                    className="shrink-0 text-[12px] text-pn-muted hover:text-pn-ink flex items-center gap-1"
                   >
                     {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                     {isOpen ? 'Gizle' : 'Detay'}
@@ -178,7 +178,7 @@ export default function MemberAuditTimeline({ userId, max }: Props) {
               </div>
               {isOpen && e.payload != null && (
                 <pre
-                  className="mt-2 overflow-x-auto rounded-[14px] bg-pn-canvas p-2.5 text-[12px] text-[#525252] border border-pn-line"
+                  className="mt-2 overflow-x-auto rounded-[14px] bg-pn-canvas p-2.5 text-[12px] text-pn-muted border border-pn-line"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {JSON.stringify(e.payload, null, 2)}

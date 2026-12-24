@@ -62,7 +62,7 @@ export default function PlanDayDialog({
     >
       <input type="radio" name={group} checked={choice === value} onChange={() => setChoice(value)} className="h-4 w-4 shrink-0 accent-[#111110]" />
       <span className="min-w-0 flex-1 font-medium text-pn-ink">{label}</span>
-      {hours && <span className="shrink-0 tabular-nums text-[#737373]">{hours}</span>}
+      {hours && <span className="shrink-0 tabular-nums text-pn-muted">{hours}</span>}
     </label>
   );
 
@@ -82,7 +82,7 @@ export default function PlanDayDialog({
         </div>
       }
     >
-      <p className="-mt-1 mb-4 text-[14px] text-[#737373]">{dayLongText(day.day, locale)}</p>
+      <p className="-mt-1 mb-4 text-[14px] text-pn-muted">{dayLongText(day.day, locale)}</p>
       <div role="radiogroup" aria-label={dayLongText(day.day, locale)} className="space-y-1.5">
         {row('usual', t.usual, planHoursText(day.usual, locale))}
         {shiftTypes.map((type, index) => row(index, type.name, `${clockText(type.start)} – ${clockText(type.end)}`))}
@@ -96,7 +96,7 @@ export default function PlanDayDialog({
             [t.to, to, setTo],
           ] as const).map(([label, value, onChange]) => (
             <div key={label} className="flex-1">
-              <p className="mb-1.5 text-[13px] text-[#525252]">{label}</p>
+              <p className="mb-1.5 text-[13px] text-pn-muted">{label}</p>
               <ClockField
                 wide
                 label={label}
@@ -112,7 +112,7 @@ export default function PlanDayDialog({
         </div>
       )}
       {bad && (
-        <p role="alert" className="mt-2 text-[13px] text-[#D92D20]">
+        <p role="alert" className="mt-2 text-[13px] text-pn-negative">
           {t.badTimes}
         </p>
       )}

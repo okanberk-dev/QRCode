@@ -16,7 +16,7 @@ export default function PeriodStepper({ locale, restaurantId, view, tab = 'repor
   const t = COPY[locale];
   const href = (day: string) => attendanceHref(locale, restaurantId, { tab, period: view.period, day });
   return (
-    <div className="flex items-center justify-between rounded-full bg-white p-1 max-sm:w-full max-sm:bg-[#F6F6F6] [.bz-card_&]:bg-pn-canvas" role="group" aria-label={t.periodLabel}>
+    <div className="flex items-center justify-between rounded-full bg-white p-1 max-sm:w-full max-sm:bg-pn-canvas [.bz-card_&]:bg-pn-canvas" role="group" aria-label={t.periodLabel}>
       {view.previous ? (
         <Link href={href(view.previous)} scroll={false} className={`${ARROW} text-pn-ink hover:bg-[#EDEDED]`} aria-label={t.previous}>
           <ChevronLeft size={18} aria-hidden="true" />

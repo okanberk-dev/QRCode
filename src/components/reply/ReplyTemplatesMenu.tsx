@@ -100,7 +100,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
 
   // Fintora grey pill on a white surface; a caller on a grey row passes its
   // own `bg-*` (e.g. `bg-white`) through `triggerClassName`.
-  const triggerBg = /(^|\s)bg-/.test(triggerClassName) ? '' : 'bg-[#F6F6F6] hover:bg-[#EDEDED]';
+  const triggerBg = /(^|\s)bg-/.test(triggerClassName) ? '' : 'bg-pn-canvas hover:bg-[#EDEDED]';
   const triggerHeight = /(^|\s)min-h-/.test(triggerClassName) ? '' : 'min-h-11 sm:min-h-9';
 
   return (
@@ -181,7 +181,7 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
                 className="bz-input mt-1 w-full"
               />
             </label>
-            {error && <p className="text-[12px] text-[#D92D20]" role="alert">{error}</p>}
+            {error && <p className="text-[12px] text-pn-negative" role="alert">{error}</p>}
             <div className="flex justify-end">
               <button
                 type="button"
@@ -197,12 +197,12 @@ export function ReplyTemplatesMenu({ locale, draft, onInsert, triggerClassName =
                 <li key={t.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-medium text-pn-ink">{t.title}</p>
-                    <p className="line-clamp-2 text-[12px] text-[#737373]">{t.body}</p>
+                    <p className="line-clamp-2 text-[12px] text-pn-muted">{t.body}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void remove(t.id)}
-                    className="bz-btn-icon shrink-0 text-[#DC2626]"
+                    className="bz-btn-icon shrink-0 text-pn-negative"
                     aria-label={isTr ? `${t.title} şablonunu sil` : `Delete ${t.title}`}
                   >
                     <Trash2 size={14} />

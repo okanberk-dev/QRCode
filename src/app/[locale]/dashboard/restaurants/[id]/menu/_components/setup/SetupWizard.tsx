@@ -83,21 +83,21 @@ function PresetCard({
           <PresetGlyph id={preset.id} selected={selected} />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-medium text-pn-ink">{localized.label}</span>
-            <span className="block text-[13px] leading-[1.4] text-[#737373]">{localized.hint}</span>
+            <span className="block text-[13px] leading-[1.4] text-pn-muted">{localized.hint}</span>
           </span>
         </span>
         {selected ? (
           <WizardCheck selected />
         ) : (
           <span
-            className="hidden h-9 shrink-0 items-center rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6] @min-[400px]:inline-flex"
+            className="hidden h-9 shrink-0 items-center rounded-full bg-white px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas @min-[400px]:inline-flex"
             aria-hidden="true"
           >
             {isTr ? 'Kullan' : 'Use'}
           </span>
         )}
       </span>
-      <span className="block text-[13px] leading-[1.45] text-[#525252]">{summary}</span>
+      <span className="block text-[13px] leading-[1.45] text-pn-muted">{summary}</span>
     </button>
   );
 }
@@ -317,7 +317,7 @@ export function SetupWizard({
         <span className="sr-only">{f.stepOf(index + 1)}: </span>
         <span className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">{title}</span>
       </h2>
-      <p className="text-[14px] leading-[1.5] text-[#737373]">{body}</p>
+      <p className="text-[14px] leading-[1.5] text-pn-muted">{body}</p>
     </div>
   );
 
@@ -397,12 +397,12 @@ export function SetupWizard({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-medium text-pn-ink">{s.custom}</span>
-                  <span className="block text-[13px] text-[#737373]">{s.customHint}</span>
+                  <span className="block text-[13px] text-pn-muted">{s.customHint}</span>
                 </span>
                 {choice === 'custom' ? (
                   <WizardCheck selected />
                 ) : (
-                  <ChevronRight size={16} strokeWidth={1.8} className="shrink-0 text-[#9A9A9A]" aria-hidden="true" />
+                  <ChevronRight size={16} strokeWidth={1.8} className="shrink-0 text-pn-muted" aria-hidden="true" />
                 )}
               </button>
             </>
@@ -418,7 +418,7 @@ export function SetupWizard({
                   }}
                   disabled={locked || photo.state.phase === 'reading'}
                 />
-                <span className="text-[13px] leading-snug text-[#737373]">{copy.photoImport.privacy}</span>
+                <span className="text-[13px] leading-snug text-pn-muted">{copy.photoImport.privacy}</span>
               </div>
               <PhotoImportStatus state={photo.state} onCancel={photo.cancel} onRetry={photo.open} onDismiss={photo.clearError} />
               {photoNote && photo.state.phase !== 'reading' && (
@@ -436,7 +436,7 @@ export function SetupWizard({
                 disabled={locked}
                 onChange={(e) => setPasteText(e.target.value)}
               />
-              <p role="status" className="text-[13px] text-[#525252]">
+              <p role="status" className="text-[13px] text-pn-muted">
                 {pasteText.trim() ? f.pasteFound(pasteTotals.categories, pasteTotals.items) : ''}
               </p>
             </>
@@ -447,10 +447,10 @@ export function SetupWizard({
         <div hidden={step !== 1} className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-2">
             {heading(1, s.s1Title, s.s1Body)}
-            <span className="text-[13px] tabular-nums text-[#737373]">{copy.fmt.categoryCount(totals.categories)}</span>
+            <span className="text-[13px] tabular-nums text-pn-muted">{copy.fmt.categoryCount(totals.categories)}</span>
           </div>
           {attempted && (validation.noCategories || validation.tooMany) && (
-            <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
+            <p role="alert" className="text-[13px] font-medium text-pn-negative">
               {validation.noCategories ? s.noCategories : s.tooMany}
             </p>
           )}
@@ -486,7 +486,7 @@ export function SetupWizard({
                         if (el) inputRefs.current.set(c.key, el);
                         else inputRefs.current.delete(c.key);
                       }}
-                      className={`bz-input min-w-0 flex-1 font-body text-[16px] sm:text-[14px] ${err ? 'border-[#DC2626]' : ''}`}
+                      className={`bz-input min-w-0 flex-1 font-body text-[16px] sm:text-[14px] ${err ? 'border-pn-negative' : ''}`}
                       value={c.name}
                       maxLength={SETUP_CATEGORY_NAME_MAX + 20}
                       placeholder={s.categoryPlaceholder}
@@ -511,13 +511,13 @@ export function SetupWizard({
                       onClick={() => removeCategory(c.key)}
                       disabled={locked}
                       aria-label={`${s.remove}: ${c.name || f.categoryLabel(i + 1)}`}
-                      className="bz-btn-icon h-11 w-9 text-[#737373] hover:text-[#B42318] disabled:opacity-30 pointer-fine:h-9"
+                      className="bz-btn-icon h-11 w-9 text-pn-muted hover:text-pn-negative disabled:opacity-30 pointer-fine:h-9"
                     >
                       <Trash2 size={14} strokeWidth={2} />
                     </button>
                   </div>
                   {err && (
-                    <p id={errId} className="mt-1.5 pl-[78px] text-[12px] font-medium text-[#B91C1C]">
+                    <p id={errId} className="mt-1.5 pl-[78px] text-[12px] font-medium text-pn-negative">
                       {s.categoryErrors[err]}
                     </p>
                   )}
@@ -557,11 +557,11 @@ export function SetupWizard({
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-body text-[14px] font-medium text-pn-ink">{c.name.trim()}</span>
-                        <span className={`block text-[12px] ${preview.items.length > 0 ? 'text-[#166534]' : 'text-[#737373]'}`}>
+                        <span className={`block text-[12px] ${preview.items.length > 0 ? 'text-pn-positive' : 'text-pn-muted'}`}>
                           {preview.items.length > 0 ? f.willAdd(Math.min(preview.items.length, MENU_BULK_MAX_ITEMS)) : s.noItemsYet}
                         </span>
                       </span>
-                      <ChevronDown size={16} strokeWidth={2} className={`shrink-0 text-[#737373] ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                      <ChevronDown size={16} strokeWidth={2} className={`shrink-0 text-pn-muted ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </button>
                     <div id={panelId} hidden={!open} className="space-y-2.5 border-t border-pn-line px-4 py-3">
                       <label className="sr-only" htmlFor={`${panelId}-text`}>
@@ -583,13 +583,13 @@ export function SetupWizard({
                               className="inline-flex h-7 items-center gap-1 rounded-full bg-pn-accent-soft px-2.5 text-[12px] font-medium text-pn-ink"
                             >
                               {it.name}
-                              <span className="text-[#525252]">{money(it.priceCents)}</span>
+                              <span className="text-pn-muted">{money(it.priceCents)}</span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      {preview.unreadable > 0 && <p className="text-[12px] text-[#92400E]">{f.unreadable(preview.unreadable)}</p>}
-                      {preview.overLimit && <p className="text-[12px] text-[#92400E]">{s.overLimit}</p>}
+                      {preview.unreadable > 0 && <p className="text-[12px] text-pn-warn">{f.unreadable(preview.unreadable)}</p>}
+                      {preview.overLimit && <p className="text-[12px] text-pn-warn">{s.overLimit}</p>}
                     </div>
                   </li>
                 );

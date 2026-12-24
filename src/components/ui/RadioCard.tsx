@@ -40,7 +40,7 @@ export function RadioCard({ active, onClick, title, body, icon, disabled, classN
           <span className="text-[15px] font-medium">{title}</span>
         </span>
         {body && (
-          <span className={`mt-1 block text-[13px] leading-[1.5] ${active ? "text-white/80" : "text-[#737373]"}`}>
+          <span className={`mt-1 block text-[13px] leading-[1.5] ${active ? "text-white/80" : "text-pn-muted"}`}>
             {body}
           </span>
         )}

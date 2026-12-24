@@ -220,7 +220,7 @@ export default async function FranchiseReportPage({
 
   const change = (value: ChangeText | null) =>
     value && value.arrow ? (
-      <span className={`ml-2 text-[13px] ${value.tone === 'good' ? 'text-[#1F7A35]' : 'text-[#C4271B]'}`}>
+      <span className={`ml-2 text-[13px] ${value.tone === 'good' ? 'text-pn-positive' : 'text-pn-negative'}`}>
         {value.arrow === '↑' ? '+' : '-'}
         {value.text}
       </span>
@@ -254,7 +254,7 @@ export default async function FranchiseReportPage({
       />
 
       {rows.length === 0 ? (
-        <p className="bz-card p-6 text-[14px] text-[#737373]">{t.empty}</p>
+        <p className="bz-card p-6 text-[14px] text-pn-muted">{t.empty}</p>
       ) : (
         <div className="bz-card overflow-x-auto">
           <table className="bz-table w-full min-w-[900px]">
@@ -272,7 +272,7 @@ export default async function FranchiseReportPage({
                 <tr key={r.id}>
                   <th scope="row" className="text-left font-medium text-pn-ink">
                     {r.name}
-                    {!r.isActive && <span className="ml-2 text-[13px] font-normal text-[#737373]">({t.paused})</span>}
+                    {!r.isActive && <span className="ml-2 text-[13px] font-normal text-pn-muted">({t.paused})</span>}
                   </th>
                   <td className="text-right tabular-nums">{nf.format(r.reviews)}</td>
                   <td className="whitespace-nowrap text-right tabular-nums">
@@ -283,7 +283,7 @@ export default async function FranchiseReportPage({
                   <td className="text-right tabular-nums">{answered(r.replied, r.answerable)}</td>
                   <td className="text-right tabular-nums">{nf.format(r.scans)}</td>
                   <td className="text-right tabular-nums">{nf.format(r.redirects)}</td>
-                  <td className={`text-right tabular-nums ${r.brokenLinks > 0 ? 'font-medium text-[#C4271B]' : ''}`}>
+                  <td className={`text-right tabular-nums ${r.brokenLinks > 0 ? 'font-medium text-pn-negative' : ''}`}>
                     {nf.format(r.brokenLinks)}
                   </td>
                 </tr>
@@ -310,7 +310,7 @@ export default async function FranchiseReportPage({
           </table>
         </div>
       )}
-      <p className="px-1 text-[13px] leading-[1.55] text-[#737373]">{t.note}</p>
+      <p className="px-1 text-[13px] leading-[1.55] text-pn-muted">{t.note}</p>
     </div>
   );
 }

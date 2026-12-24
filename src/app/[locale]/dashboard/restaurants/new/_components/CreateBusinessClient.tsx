@@ -88,7 +88,7 @@ const SECTOR_ICON: Record<string, LucideIcon> = {
 // Visible field label (sentence case, not a mono eyebrow).
 const FIELD_LABEL_CLASS = 'text-[14px] font-medium text-pn-ink';
 const LOGO_LABEL_CLASS = `${FIELD_LABEL_CLASS} flex items-center gap-2`;
-const FIELD_ERROR_CLASS = 'text-[13px] text-[#B91C1C]';
+const FIELD_ERROR_CLASS = 'text-[13px] text-pn-negative';
 
 // `provider` drives the logo; `id` is the key of the sector's platform list.
 const PLATFORM_INPUTS = [
@@ -546,13 +546,13 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-medium text-pn-ink">{selectedPlace.displayName}</p>
                     {selectedPlace.formattedAddress && (
-                      <p className="mt-0.5 truncate text-[13px] text-[#525252]">{selectedPlace.formattedAddress}</p>
+                      <p className="mt-0.5 truncate text-[13px] text-pn-muted">{selectedPlace.formattedAddress}</p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={clearSelectedPlace}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-[#F6F6F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors hover:bg-pn-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent"
                     aria-label={isTr ? 'Seçimi kaldır' : 'Remove selection'}
                   >
                     <X size={16} strokeWidth={1.8} />
@@ -596,7 +596,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                   </div>
 
                   {placesError && (
-                    <p className="mt-2.5 text-[13px] leading-snug text-[#92400E]" role="status">
+                    <p className="mt-2.5 text-[13px] leading-snug text-pn-warn" role="status">
                       {placesError}
                     </p>
                   )}
@@ -610,12 +610,12 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                             onClick={() => selectPlace(place)}
                             className="group flex min-h-[64px] w-full items-center gap-3 rounded-[16px] bg-pn-canvas p-3 pr-4 text-left transition-colors hover:bg-pn-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-white"
                           >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-[#F6F6F6]" aria-hidden="true">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas" aria-hidden="true">
                               <MapPin size={16} strokeWidth={1.8} />
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-[14px] font-medium text-pn-ink">{place.displayName}</span>
-                              <span className="mt-0.5 block truncate text-[13px] text-[#737373]">
+                              <span className="mt-0.5 block truncate text-[13px] text-pn-muted">
                                 {[place.category, place.formattedAddress].filter(Boolean).join(', ')}
                               </span>
                             </span>
@@ -671,7 +671,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                           : 'border-pn-line focus-within:border-pn-ink focus-within:shadow-[0_0_0_4px_var(--color-pn-accent-soft)]'
                       }`}
                     >
-                      <span className="shrink-0 text-[14px] text-[#9A9A9A]" aria-hidden="true">
+                      <span className="shrink-0 text-[14px] text-pn-muted" aria-hidden="true">
                         buaze.com/r/
                       </span>
                       <input
@@ -713,7 +713,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
 
                 <fieldset>
                   <legend className={FIELD_LABEL_CLASS}>{isTr ? 'Sektör' : 'Sector'}</legend>
-                  <p className="mt-1 text-[13px] text-[#737373]">
+                  <p className="mt-1 text-[13px] text-pn-muted">
                     {isTr
                       ? 'Önerilen platformlar ve hazır metinler buna göre gelir.'
                       : 'Suggested platforms and ready texts follow it.'}
@@ -741,7 +741,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                             size={16}
                             strokeWidth={1.8}
                             aria-hidden="true"
-                            className={active ? 'text-[var(--pn-green)]' : 'text-[#525252]'}
+                            className={active ? 'text-[var(--pn-green)]' : 'text-pn-muted'}
                           />
                           {sector.display[locale]}
                         </button>
@@ -878,7 +878,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                       {fieldErrors.notificationEmail}
                     </p>
                   ) : (
-                    <p id="cb-email-help" className="text-[13px] text-[#737373]">
+                    <p id="cb-email-help" className="text-[13px] text-pn-muted">
                       {isTr ? 'Yeni yorum ve düşük puan bildirimleri bu adrese gelir.' : 'New review and low-rating alerts go here.'}
                     </p>
                   )}
@@ -950,7 +950,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                   <p className="truncate text-[18px] font-medium leading-6 text-pn-ink">
                     {formData.name || (isTr ? 'Yeni işletme' : 'New business')}
                   </p>
-                  <p className="mt-0.5 truncate text-[13px] text-[#737373]">
+                  <p className="mt-0.5 truncate text-[13px] text-pn-muted">
                     {selectedSector?.display[locale] ?? formData.category}
                   </p>
                 </div>
@@ -985,7 +985,7 @@ export default function CreateBusinessClient({ locale, initialNotificationEmail 
                   }
                 />
               </div>
-              <p className="mt-4 text-[13px] leading-[1.55] text-[#737373]">
+              <p className="mt-4 text-[13px] leading-[1.55] text-pn-muted">
                 {isTr
                   ? 'Oluşturunca panel bu işletmeyle açılır; QR kodunuzu oradan indirirsiniz.'
                   : 'Once created, the panel opens on this business and you download its QR code there.'}

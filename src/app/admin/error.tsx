@@ -26,12 +26,12 @@ export default function AdminError({
         <h1 className="text-[26px] font-medium leading-[1.1] tracking-[-0.025em] text-pn-ink">
           Panel yüklenemedi.
         </h1>
-        <p className="mt-3 text-[14px] text-[#737373] leading-relaxed">
+        <p className="mt-3 text-[14px] text-pn-muted leading-relaxed">
           Admin panelinde geçici bir hata oluştu. Veritabanı bağlantısı yavaşlamış olabilir.
         </p>
 
         {error.digest && (
-          <p className="text-[13px] font-medium mt-4 text-[#A3A3A3]">REFERANS · {error.digest}</p>
+          <p className="text-[13px] font-medium mt-4 text-pn-muted">REFERANS · {error.digest}</p>
         )}
 
         <div className="mt-7 flex flex-col gap-2.5">

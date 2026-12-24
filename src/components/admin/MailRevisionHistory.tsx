@@ -40,8 +40,8 @@ const EDIT_TYPE_LABELS: Record<string, string> = {
 const EDIT_TYPE_BG: Record<string, string> = {
   created: 'bg-pn-accent-soft text-pn-ink',
   updated: 'bg-pn-canvas text-pn-ink',
-  deleted: 'bg-[#FEF2F2] text-[#991B1B]',
-  reverted: 'bg-[#FFFBEB] text-[#92400E]',
+  deleted: 'bg-pn-negative-soft text-pn-negative',
+  reverted: 'bg-pn-warn-soft text-pn-warn',
 };
 
 function formatDate(iso: string): string {
@@ -164,7 +164,7 @@ export default function MailRevisionHistory({ templateKey, locale, open, onClose
         </div>
 
         {error && (
-          <div className="m-4 rounded-[20px] border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-medium text-[#991B1B]">{error}</div>
+          <div className="m-4 rounded-[20px] border border-[#FECACA] bg-pn-negative-soft p-3 text-xs font-medium text-pn-negative">{error}</div>
         )}
 
         {loading ? (
@@ -172,7 +172,7 @@ export default function MailRevisionHistory({ templateKey, locale, open, onClose
             <Loader2 size={22} className="animate-spin text-pn-ink" />
           </div>
         ) : revisions.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center px-6 text-center text-[13px] text-[#737373]">
+          <div className="flex flex-1 items-center justify-center px-6 text-center text-[13px] text-pn-muted">
             Henüz hiç değişiklik yok. İlk kayıt sırasında otomatik kayıtlanacak.
           </div>
         ) : (
@@ -204,8 +204,8 @@ export default function MailRevisionHistory({ templateKey, locale, open, onClose
                             </span>
                           )}
                         </div>
-                        <p className="mt-1.5 text-[12px] text-[#525252]">{formatDate(r.createdAt)}</p>
-                        <p className="text-[12px] text-[#9CA3AF]">{editorLabel}</p>
+                        <p className="mt-1.5 text-[12px] text-pn-muted">{formatDate(r.createdAt)}</p>
+                        <p className="text-[12px] text-pn-muted">{editorLabel}</p>
                       </div>
                       {!isLatest && (
                         <button
@@ -224,21 +224,21 @@ export default function MailRevisionHistory({ templateKey, locale, open, onClose
                       <button
                         type="button"
                         onClick={() => toggleExpand(r.id)}
-                        className="text-[12px] font-medium text-[#737373] hover:text-pn-ink"
+                        className="text-[12px] font-medium text-pn-muted hover:text-pn-ink"
                       >
                         {isExpanded ? 'İçeriği gizle' : 'İçeriği göster'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setDiffOpenFor(isDiffOpen ? null : r.id)}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#737373] hover:text-pn-ink"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-pn-muted hover:text-pn-ink"
                       >
                         <GitCompare size={11} />
                         {isDiffOpen ? 'Farkı gizle' : 'Önceki sürümle farkı göster'}
                       </button>
                     </div>
                     {isExpanded && (
-                      <pre className="mt-2 max-h-64 overflow-auto rounded-[14px] bg-pn-canvas p-2 text-[12px] text-[#525252]">
+                      <pre className="mt-2 max-h-64 overflow-auto rounded-[14px] bg-pn-canvas p-2 text-[12px] text-pn-muted">
                         {JSON.stringify(r.content, null, 2)}
                       </pre>
                     )}

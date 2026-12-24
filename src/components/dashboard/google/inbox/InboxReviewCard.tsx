@@ -260,7 +260,7 @@ export function InboxReviewCard({
           <span
             aria-hidden="true"
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${
-              low ? 'bg-[#FDECEC] text-[#D92D20]' : 'bg-pn-accent text-white'
+              low ? 'bg-pn-negative-soft text-pn-negative' : 'bg-pn-accent text-white'
             }`}
           >
             {avatarInitials || 'G'}
@@ -271,30 +271,30 @@ export function InboxReviewCard({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 break-words text-[14px] font-medium text-pn-ink">{name}</span>
             {rating > 0 && <Stars value={rating} label={isTr ? `5 üzerinden ${rating} yıldız` : `${rating} out of 5 stars`} />}
-            <span className="text-[12px] text-[#9A9A9A]" title={created}>
+            <span className="text-[12px] text-pn-muted" title={created}>
               {relative(review.createTime, locale)}
             </span>
             {lang && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px] text-[#525252]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px] text-pn-muted">
                 <Languages size={11} aria-hidden="true" />
                 {lang}
               </span>
             )}
             {review.hasReply ? (
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#E6F7EA] px-2.5 py-0.5 text-[12px] font-medium text-[#23863A]">
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-pn-positive-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-positive">
                 <CheckCircle2 size={11} aria-hidden="true" />
                 {isTr ? 'Yanıtlandı' : 'Replied'}
               </span>
             ) : low ? (
-              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#FDECEC] px-2.5 py-0.5 text-[12px] font-medium text-[#D92D20]">
+              <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-pn-negative-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-negative">
                 {isTr ? 'Düşük puan' : 'Low rating'}
               </span>
             ) : null}
           </div>
 
-          <p className="mt-2 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-[#262626]">
+          <p className="mt-2 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-pn-ink">
             {review.originalText ?? (
-              <span className="text-[#737373]">{isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Left a rating without text.'}</span>
+              <span className="text-pn-muted">{isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Left a rating without text.'}</span>
             )}
           </p>
 
@@ -304,14 +304,14 @@ export function InboxReviewCard({
                 type="button"
                 onClick={() => setShowTranslation((v) => !v)}
                 aria-expanded={showTranslation}
-                className="min-h-11 text-[13px] font-medium text-[#737373] underline-offset-2 hover:text-pn-ink hover:underline sm:min-h-0"
+                className="min-h-11 text-[13px] font-medium text-pn-muted underline-offset-2 hover:text-pn-ink hover:underline sm:min-h-0"
               >
                 {showTranslation
                   ? isTr ? 'Çeviriyi gizle' : 'Hide translation'
                   : isTr ? 'Çeviriyi göster' : 'Show translation'}
               </button>
               {showTranslation && (
-                <p className="mt-1 whitespace-pre-wrap break-words text-[12px] leading-[1.55] text-[#737373]">
+                <p className="mt-1 whitespace-pre-wrap break-words text-[12px] leading-[1.55] text-pn-muted">
                   {review.translatedText}
                 </p>
               )}
@@ -319,17 +319,17 @@ export function InboxReviewCard({
           )}
 
           {review.hasReply && !open && (
-            <div className="mt-3 rounded-[16px] bg-[#F6F6F6] p-3">
+            <div className="mt-3 rounded-[16px] bg-pn-canvas p-3">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-[13px] font-medium text-pn-ink">{isTr ? 'İşletme yanıtı' : 'Business reply'}</span>
                 {review.autoReplyStatus === 'sent' && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[12px] text-[#525252]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[12px] text-pn-muted">
                     <Bot size={11} aria-hidden="true" />
                     {isTr ? 'Otomatik' : 'Auto'}
                   </span>
                 )}
                 {review.replyUpdateTime && (
-                  <span className="text-[12px] text-[#9A9A9A]">{formatStampInTimeZone(review.replyUpdateTime, locale, tz)}</span>
+                  <span className="text-[12px] text-pn-muted">{formatStampInTimeZone(review.replyUpdateTime, locale, tz)}</span>
                 )}
                 {canWrite && (
                   <span className="ml-auto flex items-center gap-1">
@@ -347,7 +347,7 @@ export function InboxReviewCard({
                           type="button"
                           onClick={() => void remove()}
                           disabled={deleting}
-                          className={`${PILL} bg-[#FDECEC] text-[#D92D20] hover:bg-[#FBDADA]`}
+                          className={`${PILL} bg-pn-negative-soft text-pn-negative hover:bg-[#FBDADA]`}
                         >
                           {deleting ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
                           {isTr ? 'Evet, sil' : 'Yes, delete'}
@@ -365,7 +365,7 @@ export function InboxReviewCard({
                   </span>
                 )}
               </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-[#525252]">
+              <p className="mt-1 whitespace-pre-wrap break-words text-[14px] leading-[1.6] text-pn-muted">
                 {review.replyComment}
               </p>
             </div>
@@ -394,14 +394,14 @@ export function InboxReviewCard({
               <ReplyTemplatesMenu
                 locale={locale}
                 draft={text}
-                triggerClassName="min-h-11 bg-[#F6F6F6] px-4 hover:bg-[#EDEDED] sm:min-h-10 sm:bg-white"
+                triggerClassName="min-h-11 bg-pn-canvas px-4 hover:bg-[#EDEDED] sm:min-h-10 sm:bg-white"
                 onInsert={(tpl) =>
                   openComposer(
                     fillReplyTemplate(tpl, { firstName: reviewerFirstName(review.reviewerName), businessName }),
                   )
                 }
               />
-              <button type="button" onClick={() => openComposer('')} className={`${PILL} bg-[#F6F6F6] hover:bg-[#EDEDED] sm:bg-white`}>
+              <button type="button" onClick={() => openComposer('')} className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED] sm:bg-white`}>
                 <PenLine size={12} aria-hidden="true" />
                 {isTr ? 'Manuel' : 'Manual'}
               </button>
@@ -410,7 +410,7 @@ export function InboxReviewCard({
                 onClick={onToggleFlag}
                 aria-pressed={flagged}
                 className={`${PILL} ${
-                  flagged ? 'bg-[#FFF4D6] text-[#8A5A00] hover:bg-[#FFEDBF]' : 'bg-[#F6F6F6] hover:bg-[#EDEDED] sm:bg-white'
+                  flagged ? 'bg-pn-warn-soft text-pn-warn hover:bg-[#FFEDBF]' : 'bg-pn-canvas hover:bg-[#EDEDED] sm:bg-white'
                 }`}
               >
                 <Flag size={12} aria-hidden="true" />
@@ -422,7 +422,7 @@ export function InboxReviewCard({
           {open && (
             <div className="mt-3 rounded-[20px] bg-white p-3">
               {low && (
-                <p className="mb-2 rounded-[14px] bg-[#FFF4D6] px-3 py-2 text-[12px] leading-[1.5] text-[#8A5A00]">
+                <p className="mb-2 rounded-[14px] bg-pn-warn-soft px-3 py-2 text-[12px] leading-[1.5] text-pn-warn">
                   {isTr
                     ? 'Düşük puanlı yorum: özür ve somut bir çözüm yazın. Bu yanıt yalnız siz gönderince yayınlanır.'
                     : 'Low rating: apologise and name a concrete fix. Published only when you send it.'}
@@ -430,7 +430,7 @@ export function InboxReviewCard({
               )}
               <textarea
                 ref={textareaRef}
-                className="bz-input min-h-[104px] resize-y rounded-[16px] border-0 bg-[#F6F6F6] text-[16px] focus:shadow-[0_0_0_2px_#111110] sm:text-[14px]"
+                className="bz-input min-h-[104px] resize-y rounded-[16px] border-0 bg-pn-canvas text-[16px] focus:shadow-[0_0_0_2px_#111110] sm:text-[14px]"
                 value={text}
                 onChange={(e) => setText(e.target.value.slice(0, 4096))}
                 onKeyDown={(e) => {
@@ -450,7 +450,7 @@ export function InboxReviewCard({
                 enterKeyHint="enter"
               />
               <ReplyRiskNotice risk={risk} locale={locale} className="mt-2" />
-              <label className="mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-relaxed text-[#737373]">
+              <label className="mt-2.5 flex cursor-pointer items-start gap-2 px-0.5 text-[12px] leading-relaxed text-pn-muted">
                 <input
                   type="checkbox"
                   checked={confirmed}
@@ -474,7 +474,7 @@ export function InboxReviewCard({
               </label>
 
               {error && (
-                <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-[#FDECEC] px-3 py-2 text-[12px] text-[#D92D20]">
+                <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-pn-negative-soft px-3 py-2 text-[12px] text-pn-negative">
                   <span className="min-w-0 flex-1">{error}</span>
                   {lastAction && (lastAction === 'send' || lastAction === 'next') && (
                     <button type="button" onClick={retry} className="inline-flex min-h-11 items-center gap-1 font-medium underline sm:min-h-0">
@@ -486,7 +486,7 @@ export function InboxReviewCard({
               )}
 
               <div className="mt-2.5 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-                <button type="button" onClick={() => setOpen(false)} className={`${PILL} bg-[#F6F6F6] hover:bg-[#EDEDED]`}>
+                <button type="button" onClick={() => setOpen(false)} className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}>
                   {isTr ? 'Kapat' : 'Close'}
                 </button>
                 {aiEnabled && (
@@ -494,7 +494,7 @@ export function InboxReviewCard({
                     type="button"
                     onClick={() => void draft()}
                     disabled={drafting}
-                    className={`${PILL} bg-[#F6F6F6] hover:bg-[#EDEDED]`}
+                    className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}
                   >
                     {drafting ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Sparkles size={12} aria-hidden="true" />}
                     {isTr ? 'Yeniden öner' : 'Suggest again'}
@@ -504,7 +504,7 @@ export function InboxReviewCard({
                   type="button"
                   onClick={() => void send(true)}
                   disabled={Boolean(sending) || !text.trim() || risk.blocked}
-                  className={`${PILL} bg-[#F6F6F6] hover:bg-[#EDEDED]`}
+                  className={`${PILL} bg-pn-canvas hover:bg-[#EDEDED]`}
                   title={isTr ? '⌘/Ctrl + Shift + Enter' : '⌘/Ctrl + Shift + Enter'}
                 >
                   {sending === 'next' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : null}
@@ -525,7 +525,7 @@ export function InboxReviewCard({
           )}
 
           {error && !open && (
-            <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-[#FDECEC] px-3 py-2 text-[12px] text-[#D92D20]">
+            <div role="alert" className="mt-2 flex flex-wrap items-center gap-2 rounded-[14px] bg-pn-negative-soft px-3 py-2 text-[12px] text-pn-negative">
               <span className="min-w-0 flex-1">{error}</span>
               {lastAction === 'delete' && (
                 <button type="button" onClick={retry} className="inline-flex min-h-11 items-center gap-1 font-medium underline sm:min-h-0">

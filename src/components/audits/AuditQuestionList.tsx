@@ -163,10 +163,10 @@ function AutoTextarea({
       className={[
         'block w-full resize-none overflow-hidden rounded-[14px] border bg-transparent px-2 py-1.5',
         'text-[16px] leading-snug text-pn-ink sm:text-[14px]',
-        'placeholder:text-[#A3A3A3] hover:border-pn-line hover:bg-white',
+        'placeholder:text-pn-muted hover:border-pn-line hover:bg-white',
         'focus:bg-white focus:outline-none focus:ring-2 focus:ring-pn-accent/50',
         invalid
-          ? 'border-[#FCA5A5] focus:border-[#DC2626]'
+          ? 'border-[#FCA5A5] focus:border-pn-negative'
           : 'border-transparent focus:border-pn-accent',
       ].join(' ')}
     />
@@ -195,7 +195,7 @@ function AnswerToggle({
     <span
       role="radiogroup"
       aria-label={label}
-      className="inline-flex rounded-full bg-white p-0.5 max-sm:bg-[#F6F6F6] [[role=dialog]_&]:!bg-white"
+      className="inline-flex rounded-full bg-white p-0.5 max-sm:bg-pn-canvas [[role=dialog]_&]:!bg-white"
     >
       {([0, 1] as const).map((idx) => (
         <label key={idx} className="relative inline-flex">
@@ -207,7 +207,7 @@ function AnswerToggle({
             onChange={() => onChange(idx)}
             className="peer sr-only"
           />
-          <span className="inline-flex min-h-10 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-[13px] font-medium text-[#737373] transition-colors hover:text-pn-ink peer-checked:bg-pn-accent-soft peer-checked:text-pn-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-pn-accent peer-disabled:cursor-not-allowed @[620px]/items:min-h-8">
+          <span className="inline-flex min-h-10 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-[13px] font-medium text-pn-muted transition-colors hover:text-pn-ink peer-checked:bg-pn-accent-soft peer-checked:text-pn-ink peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-pn-accent peer-disabled:cursor-not-allowed @[620px]/items:min-h-8">
             {value === idx && <Check size={13} strokeWidth={2.4} aria-hidden="true" />}
             {options[idx]}
           </span>
@@ -321,7 +321,7 @@ const QuestionRow = memo(function QuestionRow({
   }
 
   const quietButton =
-    'inline-flex min-h-11 shrink-0 items-center justify-center rounded-full text-[13px] font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent @[620px]/items:min-h-9 max-sm:hover:bg-[#F6F6F6]';
+    'inline-flex min-h-11 shrink-0 items-center justify-center rounded-full text-[13px] font-medium transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent @[620px]/items:min-h-9 max-sm:hover:bg-pn-canvas';
 
   return (
     <li
@@ -329,7 +329,7 @@ const QuestionRow = memo(function QuestionRow({
       style={style}
       data-q-key={q.clientKey}
       className={[
-        'scroll-mt-24 rounded-[16px] bg-pn-canvas p-1.5 transition-[background-color,box-shadow] duration-200 [[role=dialog]_&]:bg-[#F6F6F6]',
+        'scroll-mt-24 rounded-[16px] bg-pn-canvas p-1.5 transition-[background-color,box-shadow] duration-200 [[role=dialog]_&]:bg-pn-canvas',
         isDragging ? 'shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)]' : '',
         error ? 'shadow-[inset_0_0_0_1.5px_#FCA5A5]' : '',
       ].join(' ')}
@@ -337,7 +337,7 @@ const QuestionRow = memo(function QuestionRow({
       <div className="flex items-start">
         <button
           type="button"
-          className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-[#9A9A9A] transition-colors hover:bg-white hover:text-pn-ink active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:hover:bg-[#F6F6F6] @[620px]/items:h-10"
+          className="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-pn-muted transition-colors hover:bg-white hover:text-pn-ink active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:hover:bg-pn-canvas @[620px]/items:h-10"
           aria-label={isTr ? `${noun} ${index + 1}: sırayı değiştir` : `${noun} ${index + 1}: reorder`}
           {...attributes}
           {...listeners}
@@ -346,7 +346,7 @@ const QuestionRow = memo(function QuestionRow({
         </button>
         <span
           aria-hidden="true"
-          className="w-5 shrink-0 text-right text-[13px] leading-[44px] tabular-nums text-[#737373] @[620px]/items:leading-10"
+          className="w-5 shrink-0 text-right text-[13px] leading-[44px] tabular-nums text-pn-muted @[620px]/items:leading-10"
         >
           {index + 1}
         </span>
@@ -362,7 +362,7 @@ const QuestionRow = memo(function QuestionRow({
               placeholder={isTr ? `${noun} metni` : `${noun} text`}
             />
             {notes.length > 0 && (
-              <p className="flex flex-wrap gap-x-3 gap-y-0.5 px-2 pb-1 text-[13px] leading-[1.45] text-[#737373]">
+              <p className="flex flex-wrap gap-x-3 gap-y-0.5 px-2 pb-1 text-[13px] leading-[1.45] text-pn-muted">
                 {notes.map((n) => (
                   <span key={n.key} className="min-w-0 break-words">
                     {n.node}
@@ -371,7 +371,7 @@ const QuestionRow = memo(function QuestionRow({
               </p>
             )}
             {(error || choiceNeedsOptions) && (
-              <p className="px-2 pb-1 text-[13px] font-medium text-[#B91C1C]" role="alert">
+              <p className="px-2 pb-1 text-[13px] font-medium text-pn-negative" role="alert">
                 {error ??
                   (isTr ? 'En az 2 seçenek yazın. "Detay"dan ekleyebilirsiniz.' : 'Write at least 2 options. Add them under "Details".')}
               </p>
@@ -390,7 +390,7 @@ const QuestionRow = memo(function QuestionRow({
                   onChange={(idx) => onExpected(q.clientKey, idx)}
                 />
               ) : (
-                <span className="px-1 text-[13px] text-[#525252]">{humanQuestionType(q.type, locale)}</span>
+                <span className="px-1 text-[13px] text-pn-muted">{humanQuestionType(q.type, locale)}</span>
               )}
             </div>
             <button
@@ -415,7 +415,7 @@ const QuestionRow = memo(function QuestionRow({
                     ? `${noun} ${index + 1}: sil`
                     : `${noun} ${index + 1}: delete`
               }
-              className={`${quietButton} w-11 text-[#737373] hover:text-[#B42318] disabled:cursor-not-allowed disabled:opacity-40 @[620px]/items:w-9`}
+              className={`${quietButton} w-11 text-pn-muted hover:text-pn-negative disabled:cursor-not-allowed disabled:opacity-40 @[620px]/items:w-9`}
             >
               <Trash2 size={15} aria-hidden="true" />
             </button>
@@ -594,7 +594,7 @@ export default function AuditQuestionList({
   return (
     <div className="@container/items space-y-3">
       {/* Hızlı ekleme */}
-      <div className="space-y-3 rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-[#F6F6F6]">
+      <div className="space-y-3 rounded-[18px] bg-pn-canvas p-3 sm:p-4 [[role=dialog]_&]:bg-pn-canvas">
         <label id={quickLabelId} htmlFor={quickInputId} className="sr-only">
           {isTr
             ? `Yeni ${noun.toLocaleLowerCase('tr-TR')}, Enter ile eklenir`
@@ -637,7 +637,7 @@ export default function AuditQuestionList({
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span id={quickTypeLabelId} className="text-[13px] text-[#737373]">
+          <span id={quickTypeLabelId} className="text-[13px] text-pn-muted">
             {isTr ? 'Cevap türü' : 'Answer type'}
           </span>
           <ChipRadioGroup
@@ -647,12 +647,12 @@ export default function AuditQuestionList({
             onChange={setQuickType}
             options={QUICK_ADD_TYPES.map((t) => ({ value: t, label: quickAddLabel(t, locale) }))}
           />
-          <span aria-hidden="true" className="ml-auto hidden text-[13px] text-[#737373] @[620px]/items:inline">
+          <span aria-hidden="true" className="ml-auto hidden text-[13px] text-pn-muted @[620px]/items:inline">
             {isTr ? 'Enter ile ekleyin' : 'Press Enter to add'}
           </span>
         </div>
         {atMax && (
-          <p className="text-[13px] text-[#92400E]">
+          <p className="text-[13px] text-pn-warn">
             {isTr
               ? `En fazla ${max} ${noun.toLocaleLowerCase('tr-TR')} ekleyebilirsiniz.`
               : `You can add up to ${max} ${noun.toLowerCase()}s.`}
@@ -675,7 +675,7 @@ export default function AuditQuestionList({
       )}
 
       {hasYesNo && (
-        <p className="px-1 text-[13px] leading-[1.45] text-[#737373]">
+        <p className="px-1 text-[13px] leading-[1.45] text-pn-muted">
           {kind === 'quiz'
             ? isTr
               ? 'Evet/Hayır sorularında işaretli cevap doğru sayılır.'

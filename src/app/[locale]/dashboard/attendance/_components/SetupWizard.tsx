@@ -143,7 +143,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
                   <li key={person.id} className="flex items-center gap-3 py-1.5">
                     <span className="min-w-0 flex-1 truncate text-[14px] text-pn-ink">
                       {person.name}
-                      {person.title && <span className="text-[#737373]">, {person.title}</span>}
+                      {person.title && <span className="text-pn-muted">, {person.title}</span>}
                     </span>
                     <StaffCode code={person.code} className="text-[16px]" />
                     <button type="button" className="bz-btn-icon-lg shrink-0" aria-label={t.editPerson(person.name)} onClick={() => setEditing(person)}>
@@ -219,7 +219,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
             <>
               {state.failed.hours && <SaveNote state={state} keys={['hours']} locale={locale} />}
               {people.error && step === 1 && (
-                <p role="alert" className="text-[13px] text-[#D92D20]">
+                <p role="alert" className="text-[13px] text-pn-negative">
                   {people.error}
                 </p>
               )}
@@ -232,7 +232,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
             {t.back}
           </button>
         )}
-        <span className="hidden flex-1 px-2 text-[13px] text-[#737373] sm:block">{w.later[step]}</span>
+        <span className="hidden flex-1 px-2 text-[13px] text-pn-muted sm:block">{w.later[step]}</span>
         <button type="button" className={WIZARD_NEXT_CLASS} disabled={busy || (step === 0 && !hours)} onClick={() => void next()}>
           {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {step === 2 ? w.finish : t.next}

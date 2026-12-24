@@ -105,9 +105,9 @@ async function load(restaurant: PlacesPickerRestaurant, placeId: string | null):
 function Row({ label, value, sub, link }: { label: string; value: string; sub: string; link?: { href: string; label: string } }) {
   return (
     <li className="rounded-[16px] bg-pn-canvas p-4">
-      <p className="text-[13px] text-[#525252]">{label}</p>
+      <p className="text-[13px] text-pn-muted">{label}</p>
       <p className="mt-1 text-[18px] font-medium leading-snug text-pn-ink">{value}</p>
-      <p className="mt-1.5 text-[13px] leading-[1.5] text-[#737373]">{sub}</p>
+      <p className="mt-1.5 text-[13px] leading-[1.5] text-pn-muted">{sub}</p>
       {link && (
         <Link
           href={link.href}
@@ -197,7 +197,7 @@ export function GoogleGoalCard({
               {copy.title}
             </h2>
             {goal === null && standing && options.length > 0 && (
-              <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">{copy.intro}</p>
+              <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">{copy.intro}</p>
             )}
           </div>
         </div>
@@ -209,21 +209,21 @@ export function GoogleGoalCard({
       </div>
 
       {!standing ? (
-        <p className="text-[14px] leading-[1.55] text-[#525252]">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {goal === null ? copy.noRating : copy.unreadable(rating(goal))}
         </p>
       ) : goal === null ? (
-        options.length === 0 && <p className="text-[14px] leading-[1.55] text-[#525252]">{copy.top}</p>
+        options.length === 0 && <p className="text-[14px] leading-[1.55] text-pn-muted">{copy.top}</p>
       ) : plan?.reached ? (
         <div role="status">
           <p className="text-[20px] font-medium leading-snug text-pn-ink">{copy.reached(rating(goal))}</p>
-          <p className="mt-1 text-[13px] text-[#737373]">{options.length > 0 ? copy.reachedSub : copy.top}</p>
+          <p className="mt-1 text-[13px] text-pn-muted">{options.length > 0 ? copy.reachedSub : copy.top}</p>
         </div>
       ) : (
         plan && (
           <>
             <p className="pn-num text-[36px] leading-none text-pn-ink sm:text-[44px]">
-              {rating(standing.average)} <span className="text-[#9A9A9A]">→</span> {rating(goal)}
+              {rating(standing.average)} <span className="text-pn-muted">→</span> {rating(goal)}
             </p>
             <ul className={`grid gap-2 ${plan.pace ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
               <Row label={copy.left} value={copy.leftValue(count(plan.reviewsNeeded))} sub={copy.leftSub} />
@@ -272,12 +272,12 @@ export function GoogleGoalCard({
                     {rating(o.goal)}
                     {saving === o.goal && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
                   </span>
-                  <span className="mt-1.5 text-[13px] text-[#737373]">{copy.needed(count(o.reviewsNeeded))}</span>
+                  <span className="mt-1.5 text-[13px] text-pn-muted">{copy.needed(count(o.reviewsNeeded))}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[13px] leading-[1.5] text-[#737373]">{copy.optionNote}</p>
+          <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{copy.optionNote}</p>
           {goal !== null && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="bz-btn min-h-11" disabled={saving !== null} onClick={() => void save(null)}>
@@ -294,12 +294,12 @@ export function GoogleGoalCard({
       )}
 
       {failed && (
-        <p role="alert" className="text-[13px] text-[#B42318]">
+        <p role="alert" className="text-[13px] text-pn-negative">
           {copy.saveError}
         </p>
       )}
       {standing && (
-        <div className="space-y-1 text-[12px] leading-[1.5] text-[#737373]">
+        <div className="space-y-1 text-[12px] leading-[1.5] text-pn-muted">
           <p>{copy.rule}</p>
           {data.fromMaps && <p>{copy.maps}</p>}
         </div>

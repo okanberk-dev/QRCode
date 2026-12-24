@@ -189,11 +189,11 @@ export default function AdminProfilePage() {
             <ShieldCheck size={26} className="text-white" strokeWidth={2} />
           </div>
           <div className="mt-4">
-            <p className="text-[13px] font-medium text-[#737373]">HESAP</p>
+            <p className="text-[13px] font-medium text-pn-muted">HESAP</p>
             <div className="bz-h-tight mt-1 truncate" style={{ fontSize: 16 }}>
               {profile?.username}
             </div>
-            <div className="mt-1 text-[12px] text-[#737373]">
+            <div className="mt-1 text-[12px] text-pn-muted">
               {profile?.role ? adminRoleLabel(profile.role, isTr ? 'tr' : 'en') : '—'}
               {isEnvAdmin && ' · Varsayılan hesap'}
             </div>
@@ -202,7 +202,7 @@ export default function AdminProfilePage() {
             <p className="text-[12px] font-medium text-pn-ink mb-1">
               Güvenlik ipucu
             </p>
-            <p className="text-[12px] leading-[1.55] text-[#525252]">
+            <p className="text-[12px] leading-[1.55] text-pn-muted">
               Şifreni düzenli aralıklarla değiştir. En az 8 karakter olsun; en az bir harf ve
               bir rakam içersin.
             </p>
@@ -221,7 +221,7 @@ export default function AdminProfilePage() {
                 Kurtarma e-postası
               </h3>
             </div>
-            <p className="text-[13px] text-[#525252] leading-[1.55] mb-5">
+            <p className="text-[13px] text-pn-muted leading-[1.55] mb-5">
               Şifreni unuttuğunda 6 haneli doğrulama kodu bu adrese gelir. Kayıtlı bir e-posta
               yoksa kurtarma akışı çalışmaz.
             </p>
@@ -230,7 +230,7 @@ export default function AdminProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="admin-recovery-email"
-                  className="text-[12px] font-medium text-[#737373]"
+                  className="text-[12px] font-medium text-pn-muted"
                 >
                   E-posta
                 </label>
@@ -247,7 +247,7 @@ export default function AdminProfilePage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
-                <p className="text-[12px] text-[#737373]">
+                <p className="text-[12px] text-pn-muted">
                   {profile?.recoveryEmail ? (
                     <>
                       Mevcut:{' '}
@@ -284,7 +284,7 @@ export default function AdminProfilePage() {
               )}
 
               {isEnvAdmin && (
-                <div className="flex items-start gap-2 rounded-[14px] bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2 text-[12px] text-[#92400E]">
+                <div className="flex items-start gap-2 rounded-[14px] bg-pn-warn-soft border border-[#FDE68A] px-3 py-2 text-[12px] text-pn-warn">
                   <AlertCircle size={13} className="shrink-0 mt-0.5" strokeWidth={2} />
                   <span>
                     Varsayılan sistem hesabının bilgileri buradan değiştirilemez. Kurtarma e-postası
@@ -306,7 +306,7 @@ export default function AdminProfilePage() {
               </h3>
             </div>
             <div className="space-y-1.5">
-              <p className="text-[12px] font-medium text-[#737373]">
+              <p className="text-[12px] font-medium text-pn-muted">
                 Kullanıcı adı
               </p>
               <div
@@ -333,7 +333,7 @@ export default function AdminProfilePage() {
                 {isTr ? 'Dil tercihi' : 'Language preference'}
               </h3>
             </div>
-            <p className="text-[13px] text-[#525252] leading-[1.55] mb-4">
+            <p className="text-[13px] text-pn-muted leading-[1.55] mb-4">
               {isTr
                 ? 'Panel arayüzünün dili. Tercih bu cihaza özel saklanır; değişiklik sayfayı yeniler.'
                 : 'Panel UI language. Preference is stored per device; switching reloads the page.'}
@@ -342,7 +342,7 @@ export default function AdminProfilePage() {
               <div className="space-y-1.5 flex-1">
                 <label
                   htmlFor="admin-locale-select"
-                  className="text-[12px] font-medium text-[#737373]"
+                  className="text-[12px] font-medium text-pn-muted"
                 >
                   {isTr ? 'Arayüz dili' : 'Interface language'}
                 </label>
@@ -357,7 +357,7 @@ export default function AdminProfilePage() {
                   <option value="en">English (EN)</option>
                 </select>
               </div>
-              <div className="rounded-[20px] bg-pn-canvas border border-pn-line px-3 py-2 text-[12px] text-[#525252] sm:max-w-[200px]">
+              <div className="rounded-[20px] bg-pn-canvas border border-pn-line px-3 py-2 text-[12px] text-pn-muted sm:max-w-[200px]">
                 <span>{isTr ? 'Şu anki dil:' : 'Current:'}</span>{' '}
                 <span className="font-mono font-medium text-pn-ink">
                   {locale.toUpperCase()}
@@ -381,7 +381,7 @@ export default function AdminProfilePage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="admin-current-password"
-                  className="text-[12px] font-medium text-[#737373]"
+                  className="text-[12px] font-medium text-pn-muted"
                 >
                   Mevcut şifre
                 </label>
@@ -403,7 +403,7 @@ export default function AdminProfilePage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="admin-new-password"
-                    className="text-[12px] font-medium text-[#737373]"
+                    className="text-[12px] font-medium text-pn-muted"
                   >
                     Yeni şifre
                   </label>
@@ -425,7 +425,7 @@ export default function AdminProfilePage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="admin-confirm-password"
-                    className="text-[12px] font-medium text-[#737373]"
+                    className="text-[12px] font-medium text-pn-muted"
                   >
                     Şifreyi tekrarla
                   </label>

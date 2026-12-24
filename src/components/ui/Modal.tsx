@@ -304,7 +304,7 @@ export function Modal({
               <h3 className="bz-h-tight mb-2" style={{ fontSize: 16 }}>
                 {confirmCopy.title}
               </h3>
-              <p className="mb-5 text-[13px] leading-[1.55] text-[#525252]">
+              <p className="mb-5 text-[13px] leading-[1.55] text-pn-muted">
                 {confirmCopy.body}
               </p>
               <div className="flex gap-2">

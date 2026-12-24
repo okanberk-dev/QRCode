@@ -45,19 +45,19 @@ export function Field({ label, hint, htmlFor, error, required, children, classNa
       <span className="mb-2 block text-[14px] font-medium leading-[1.3] text-pn-ink">
         {label}
         {required && (
-          <span className="ml-1 text-[#E5484D]" aria-hidden="true">
+          <span className="ml-1 text-pn-negative" aria-hidden="true">
             *
           </span>
         )}
       </span>
       {hint && (
-        <span id={hintId} className="mb-2 block text-[13px] leading-[1.45] text-[#737373]">
+        <span id={hintId} className="mb-2 block text-[13px] leading-[1.45] text-pn-muted">
           {hint}
         </span>
       )}
       {enhancedChildren}
       {error && (
-        <span id={errorId} role="alert" className="mt-2 block text-[13px] leading-[1.45] text-[#D92D20]">
+        <span id={errorId} role="alert" className="mt-2 block text-[13px] leading-[1.45] text-pn-negative">
           {error}
         </span>
       )}

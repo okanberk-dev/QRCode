@@ -112,7 +112,7 @@ export function LogoField({
             </button>
           )}
         </div>
-        <p className="text-[13px] leading-relaxed text-[#737373]">{copy.design.logoHint}</p>
+        <p className="text-[13px] leading-relaxed text-pn-muted">{copy.design.logoHint}</p>
         <input
           ref={fileRef}
           type="file"

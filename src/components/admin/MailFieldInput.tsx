@@ -84,7 +84,7 @@ export default function MailFieldInput({ field, value, onChange }: Props) {
           </span>
         )}
       </div>
-      {field.hint && <p className="mt-0.5 text-[12px] text-[#9CA3AF]">{field.hint}</p>}
+      {field.hint && <p className="mt-0.5 text-[12px] text-pn-muted">{field.hint}</p>}
       {field.locked && field.lockReason && (
         <p className="mt-0.5 text-[12px] font-medium text-red-700">{field.lockReason}</p>
       )}
@@ -122,7 +122,7 @@ export default function MailFieldInput({ field, value, onChange }: Props) {
         const tone =
           len > max ? 'text-red-600' :
           ratio >= 0.8 ? 'text-amber-600' :
-          'text-[#9CA3AF]';
+          'text-pn-muted';
         return (
           <div className={`mt-1 text-right font-mono text-[12px] ${tone}`}>
             {len} / {max}
@@ -131,7 +131,7 @@ export default function MailFieldInput({ field, value, onChange }: Props) {
       })()}
       {!field.locked && field.placeholders && field.placeholders.length > 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[13px] font-medium text-[12px] text-[#9CA3AF]" title="Bu alanda kullanabileceğin runtime token'lar — tıkla, imleç konumuna eklenir.">
+          <span className="text-[13px] font-medium text-[12px] text-pn-muted" title="Bu alanda kullanabileceğin runtime token'lar — tıkla, imleç konumuna eklenir.">
             ✨ Yerleşik:
           </span>
           {field.placeholders.map((p) => (
@@ -139,7 +139,7 @@ export default function MailFieldInput({ field, value, onChange }: Props) {
               key={p}
               type="button"
               onClick={() => insertPlaceholder(p)}
-              className="min-h-[32px] cursor-pointer rounded-[10px] border border-pn-line bg-pn-canvas px-2.5 py-1 font-mono text-[12px] text-[#525252] transition-colors hover:border-pn-accent-hover hover:bg-pn-accent-soft hover:text-pn-ink active:scale-95"
+              className="min-h-[32px] cursor-pointer rounded-[10px] border border-pn-line bg-pn-canvas px-2.5 py-1 font-mono text-[12px] text-pn-muted transition-colors hover:border-pn-accent-hover hover:bg-pn-accent-soft hover:text-pn-ink active:scale-95"
               title={`Tıkla → imleç konumuna $\{${p}\} ekle`}
             >
               ${'{'}{p}{'}'}

@@ -324,7 +324,7 @@ export default function AdminNewslettersPage() {
           />
 
           <div className="relative w-full flex-1 sm:w-auto sm:min-w-[200px]">
-            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" strokeWidth={2} />
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" strokeWidth={2} />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -368,11 +368,11 @@ export default function AdminNewslettersPage() {
           </div>
         ) : rows.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-pn-canvas text-[#6B7280]">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-pn-canvas text-pn-muted">
               <Mail size={22} strokeWidth={2} />
             </div>
             <p className="text-sm font-medium text-pn-ink">Kriterlere uyan abone yok</p>
-            <p className="mt-1 text-xs font-medium text-[#6B7280]">Filtreleri değiştirerek veya temizleyerek tekrar deneyin.</p>
+            <p className="mt-1 text-xs font-medium text-pn-muted">Filtreleri değiştirerek veya temizleyerek tekrar deneyin.</p>
           </div>
         ) : (
           <>
@@ -380,7 +380,7 @@ export default function AdminNewslettersPage() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-xs">
                 <thead className="bg-pn-canvas">
-                  <tr className="text-[13px] font-medium text-[#737373]">
+                  <tr className="text-[13px] font-medium text-pn-muted">
                     <th className="px-5 py-3">E-posta</th>
                     <th className="px-5 py-3">Dil</th>
                     <th className="px-5 py-3">Kaynak</th>
@@ -396,7 +396,7 @@ export default function AdminNewslettersPage() {
                         <a href={`mailto:${r.email}`} className="hover:underline">{r.email}</a>
                       </td>
                       <td className="px-5 py-3 text-pn-ink-2">
-                        <span className="text-[13px] font-medium text-[#525252]">{r.locale.toUpperCase()}</span>
+                        <span className="text-[13px] font-medium text-pn-muted">{r.locale.toUpperCase()}</span>
                       </td>
                       <td className="px-5 py-3 text-pn-ink-2">{getNewsletterSourceLabel(r.source, 'tr')}</td>
                       <td className="px-5 py-3 text-pn-ink-2">
@@ -410,7 +410,7 @@ export default function AdminNewslettersPage() {
                           onClick={() => deleteSubscriber(r.id, r.email)}
                           disabled={deletingId === r.id}
                           title="Kalıcı sil (KVKK)"
-                          className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2 py-1 text-[12px] font-medium text-[#525252] hover:border-red-300 hover:text-red-600 active:scale-95 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2 py-1 text-[12px] font-medium text-pn-muted hover:border-red-300 hover:text-red-600 active:scale-95 disabled:opacity-50"
                         >
                           {deletingId === r.id ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} strokeWidth={2} />}
                           Sil
@@ -430,7 +430,7 @@ export default function AdminNewslettersPage() {
                     <a href={`mailto:${r.email}`} className="min-w-0 flex-1 truncate text-sm font-medium text-pn-ink hover:underline">{r.email}</a>
                     <StatusPill cancelled={!!r.unsubscribedAt} />
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-[#6B7280]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-pn-muted">
                     <span>{r.locale.toUpperCase()}</span>
                     <span>·</span>
                     <span className="truncate">{getNewsletterSourceLabel(r.source, 'tr')}</span>
@@ -441,7 +441,7 @@ export default function AdminNewslettersPage() {
                     <button
                       onClick={() => deleteSubscriber(r.id, r.email)}
                       disabled={deletingId === r.id}
-                      className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#525252] hover:border-red-300 hover:text-red-600 active:scale-95 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2.5 py-1.5 text-[12px] font-medium text-pn-muted hover:border-red-300 hover:text-red-600 active:scale-95 disabled:opacity-50"
                     >
                       {deletingId === r.id ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} strokeWidth={2} />}
                       Kalıcı sil (KVKK)
@@ -453,7 +453,7 @@ export default function AdminNewslettersPage() {
 
             {totalPages > 1 && (
               <div className="flex items-center justify-between gap-3 border-t border-pn-line bg-pn-canvas px-5 py-3">
-                <p className="text-[13px] font-medium text-[#6B7280]">
+                <p className="text-[13px] font-medium text-pn-muted">
                   Sayfa {data?.meta.page} / {totalPages} · Toplam {data?.meta.total}
                 </p>
                 <div className="flex gap-2">
@@ -484,7 +484,7 @@ export default function AdminNewslettersPage() {
 
 function StatusPill({ cancelled }: { cancelled: boolean }) {
   return cancelled ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2 py-0.5 text-[12px] font-medium text-[#737373]">İptal</span>
+    <span className="inline-flex items-center gap-1 rounded-full border border-pn-line bg-white px-2 py-0.5 text-[12px] font-medium text-pn-muted">İptal</span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F4A6] px-2 py-0.5 text-[12px] font-medium text-pn-ink">
       <span className="h-1.5 w-1.5 rounded-full bg-pn-ink" />Aktif

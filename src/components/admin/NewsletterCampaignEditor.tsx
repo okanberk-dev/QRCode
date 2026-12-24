@@ -227,7 +227,7 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
     <div className="mx-auto max-w-[1280px] space-y-4 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
       <Link
         href="/admin/newsletters/campaigns"
-        className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#737373] hover:text-pn-ink transition-colors"
+        className="inline-flex items-center gap-1.5 text-[12px] font-medium text-pn-muted hover:text-pn-ink transition-colors"
       >
         <ArrowLeft size={12} strokeWidth={2} />
         Kampanyalara dön
@@ -250,14 +250,14 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
       {info && <AlertBanner kind="lime">{info}</AlertBanner>}
 
       {isImmutable && (
-        <div className="rounded-[24px] border border-pn-line bg-pn-canvas p-4 text-xs text-[#525252]">
+        <div className="rounded-[24px] border border-pn-line bg-pn-canvas p-4 text-xs text-pn-muted">
           Bu kampanya {initial?.status === 'sent' ? 'gönderildi' : 'gönderiliyor'} — düzenlenemez. Yeni bir kampanya oluştur.
         </div>
       )}
 
       <div className="space-y-5 rounded-[24px] border border-pn-line bg-white p-5 sm:p-7">
         <div>
-          <label className="text-[13px] font-medium text-[#737373]">Başlık</label>
+          <label className="text-[13px] font-medium text-pn-muted">Başlık</label>
           {/* CLAUDE.md §38.164 (Stage 84): mobile keyboard hints + iOS auto-zoom önleme. */}
           <input
             type="text"
@@ -273,11 +273,11 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
             enterKeyHint="next"
             className="mt-1.5 w-full rounded-[20px] border border-pn-line bg-white px-4 py-2.5 text-[16px] sm:text-[15px] text-pn-ink outline-none focus:ring-2 focus:ring-pn-accent disabled:opacity-60"
           />
-          <p className="mt-1 text-[12px] text-[#9CA3AF]">{value.title.length} / 200</p>
+          <p className="mt-1 text-[12px] text-pn-muted">{value.title.length} / 200</p>
         </div>
 
         <div>
-          <label className="text-[13px] font-medium text-[#737373]">Intro</label>
+          <label className="text-[13px] font-medium text-pn-muted">Intro</label>
           {/* CLAUDE.md §38.164 (Stage 84): mobile keyboard hints + iOS auto-zoom önleme. */}
           <textarea
             value={value.intro}
@@ -293,11 +293,11 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
             enterKeyHint="next"
             className="mt-1.5 w-full rounded-[20px] border border-pn-line bg-white px-4 py-2.5 text-[16px] sm:text-[14px] text-pn-ink outline-none focus:ring-2 focus:ring-pn-accent disabled:opacity-60"
           />
-          <p className="mt-1 text-[12px] text-[#9CA3AF]">{value.intro.length} / 2000</p>
+          <p className="mt-1 text-[12px] text-pn-muted">{value.intro.length} / 2000</p>
         </div>
 
         <div>
-          <label className="text-[13px] font-medium text-[#737373]">Hedef dil</label>
+          <label className="text-[13px] font-medium text-pn-muted">Hedef dil</label>
           <div className="mt-1.5 inline-flex rounded-[20px] border border-pn-line bg-pn-canvas p-1">
             {(['tr', 'en', 'both'] as const).map((opt) => (
               <button
@@ -317,15 +317,15 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
 
         <div>
           <div className="flex items-baseline justify-between">
-            <label className="text-[13px] font-medium text-[#737373]">Blog yazıları (en fazla {MAX_POSTS})</label>
-            <span className="text-[12px] text-[#9CA3AF]">{value.postIds.length} / {MAX_POSTS}</span>
+            <label className="text-[13px] font-medium text-pn-muted">Blog yazıları (en fazla {MAX_POSTS})</label>
+            <span className="text-[12px] text-pn-muted">{value.postIds.length} / {MAX_POSTS}</span>
           </div>
           {postsLoading ? (
-            <div className="mt-3 flex items-center gap-2 text-xs text-[#737373]">
+            <div className="mt-3 flex items-center gap-2 text-xs text-pn-muted">
               <Loader2 size={14} className="animate-spin" /> Blog yazıları yükleniyor…
             </div>
           ) : filteredPosts.length === 0 ? (
-            <p className="mt-3 text-xs text-[#737373]">Bu dilde aktif blog yazısı yok.</p>
+            <p className="mt-3 text-xs text-pn-muted">Bu dilde aktif blog yazısı yok.</p>
           ) : (
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {filteredPosts.map((p) => {
@@ -347,7 +347,7 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-pn-ink">{p.title}</p>
-                      <p className="text-[13px] font-medium mt-0.5 text-[#737373]">{p.locale.toUpperCase()} · {p.slug}</p>
+                      <p className="text-[13px] font-medium mt-0.5 text-pn-muted">{p.locale.toUpperCase()} · {p.slug}</p>
                     </div>
                   </label>
                 );
@@ -357,7 +357,7 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
         </div>
 
         <div>
-          <label className="text-[13px] font-medium text-[#737373]">Gönderim modu</label>
+          <label className="text-[13px] font-medium text-pn-muted">Gönderim modu</label>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
             {([
               { v: 'draft' as const, l: 'Taslak', d: 'Sadece kaydet, gönderme' },
@@ -376,15 +376,15 @@ export default function NewsletterCampaignEditor({ initial }: { initial?: Campai
                 }`}
               >
                 <p className="text-sm font-medium">{opt.l}</p>
-                <p className={`mt-0.5 text-[12px] ${mode === opt.v ? 'text-white/80' : 'text-[#737373]'}`}>{opt.d}</p>
+                <p className={`mt-0.5 text-[12px] ${mode === opt.v ? 'text-white/80' : 'text-pn-muted'}`}>{opt.d}</p>
               </button>
             ))}
           </div>
           {mode === 'scheduled' && (
             <div className="mt-3">
-              <label className="text-[13px] font-medium text-[#737373]">Tarih</label>
+              <label className="text-[13px] font-medium text-pn-muted">Tarih</label>
               <div className="relative mt-1.5">
-                <Calendar size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
+                <Calendar size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" />
                 <input
                   type="datetime-local"
                   value={value.scheduledAt ?? ''}

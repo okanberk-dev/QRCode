@@ -20,7 +20,7 @@ export default function Loading() {
       <div className="bz-card overflow-hidden p-0">
         <div className="grid grid-cols-2 gap-px bg-pn-line lg:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="space-y-3 bg-white p-4 max-sm:bg-[#F6F6F6] sm:p-6">
+            <div key={i} className="space-y-3 bg-white p-4 max-sm:bg-pn-canvas sm:p-6">
               <SkBox className="h-4 w-24" />
               <SkBox className="h-9 w-20" />
               <SkBox className="h-6 w-32 rounded-full" />

@@ -102,7 +102,7 @@ export default function MemberRecentFeedbacksPanel({ userId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
+      <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pn-muted">
         <Loader2 size={14} className="animate-spin" />
         Yorumlar yükleniyor…
       </div>
@@ -111,7 +111,7 @@ export default function MemberRecentFeedbacksPanel({ userId }: Props) {
 
   if (failed) {
     return (
-      <div className="flex flex-col items-center gap-3 py-8 text-center text-[13px] text-[#525252]">
+      <div className="flex flex-col items-center gap-3 py-8 text-center text-[13px] text-pn-muted">
         <p>Son yorumlar yüklenemedi.</p>
         <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="bz-btn-ghost">
           Tekrar dene
@@ -155,7 +155,7 @@ export default function MemberRecentFeedbacksPanel({ userId }: Props) {
                   </Link>
                 )}
                 {f.branch && (
-                  <span className="text-[12px] text-[#737373]">· {f.branch}</span>
+                  <span className="text-[12px] text-pn-muted">· {f.branch}</span>
                 )}
                 {f.platform && (
                   <Badge kind="ghost">
@@ -164,15 +164,15 @@ export default function MemberRecentFeedbacksPanel({ userId }: Props) {
                 )}
               </div>
               {f.comment ? (
-                <p className="mt-2 text-[13px] leading-[1.55] text-[#262626] whitespace-pre-wrap line-clamp-3">
+                <p className="mt-2 text-[13px] leading-[1.55] text-pn-ink whitespace-pre-wrap line-clamp-3">
                   {f.comment}
                 </p>
               ) : (
-                <p className="mt-2 text-[12px] italic text-[#A3A3A3]">
+                <p className="mt-2 text-[12px] italic text-pn-muted">
                   (Yorum metni yok)
                 </p>
               )}
-              <p className="mt-1.5 text-[12px] text-[#737373]">
+              <p className="mt-1.5 text-[12px] text-pn-muted">
                 {f.customerName || 'Anonim'} ·{' '}
                 <span title={fullStamp(f.createdAt)} className="tabular-nums">
                   {timeAgo(f.createdAt)} · {clockStamp(f.createdAt)}

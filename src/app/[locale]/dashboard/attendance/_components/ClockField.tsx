@@ -57,7 +57,7 @@ export function ClockField({
         if (typing !== null) settle(typing);
         setTyping(null);
       }}
-      className={`bz-input !h-11 !min-h-0 !px-0 text-center tabular-nums ${wide ? '!w-full' : '!w-[66px] sm:!w-[74px]'} ${invalid ? '!border-[#D92D20]' : ''}`}
+      className={`bz-input !h-11 !min-h-0 !px-0 text-center tabular-nums ${wide ? '!w-full' : '!w-[66px] sm:!w-[74px]'} ${invalid ? '!border-pn-negative' : ''}`}
     />
   );
 }

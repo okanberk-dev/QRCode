@@ -609,7 +609,7 @@ export default function SurveyEditorClient({
     <WizardFooter
       top={
         missingMessage ? (
-          <p role="status" aria-live="polite" className="text-[13px] font-medium text-[#B91C1C] sm:text-right">
+          <p role="status" aria-live="polite" className="text-[13px] font-medium text-pn-negative sm:text-right">
             {missingMessage}
           </p>
         ) : undefined
@@ -621,7 +621,7 @@ export default function SurveyEditorClient({
 
       <button
         type="button"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#F6F6F6] text-[14px] font-medium text-pn-ink transition-[background-color,transform] duration-200 hover:bg-[#EBEBEB] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto sm:px-5 [@media(min-width:1024px)_and_(min-height:740px)]:hidden"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-pn-canvas text-[14px] font-medium text-pn-ink transition-[background-color,transform] duration-200 hover:bg-[#EBEBEB] active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 sm:w-auto sm:px-5 [@media(min-width:1024px)_and_(min-height:740px)]:hidden"
         aria-label={isTr ? 'Önizle' : 'Preview'}
         onClick={() => setPreviewOpen(true)}
       >
@@ -830,7 +830,7 @@ export default function SurveyEditorClient({
                     onChange={(e) => patch({ title: e.target.value })}
                   />
                   {form.title.length >= 100 && (
-                    <span aria-hidden="true" className="mt-1 block text-right text-[12px] tabular-nums text-[#737373]">
+                    <span aria-hidden="true" className="mt-1 block text-right text-[12px] tabular-nums text-pn-muted">
                       {form.title.length}/{TITLE_MAX}
                     </span>
                   )}
@@ -870,19 +870,19 @@ export default function SurveyEditorClient({
                   <h2 id={`${uid}-questions-h`} className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">
                     {isTr ? 'Sorular' : 'Questions'}
                   </h2>
-                  <p className="text-[13px] text-[#525252]" data-testid="survey-summary">
+                  <p className="text-[13px] text-pn-muted" data-testid="survey-summary">
                     {isTr
                       ? `${questionCount} soru, ${duration}`
                       : `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}, ${duration}`}
                   </p>
                 </div>
-                <p className="text-[14px] text-[#737373]">
+                <p className="text-[14px] text-pn-muted">
                   {isTr
                     ? '3-5 soru en iyisidir, uzun anketler yarım bırakılır.'
                     : '3-5 questions work best, long surveys get abandoned.'}
                 </p>
                 {attempted && validation.questionsError && (
-                  <p role="alert" className="text-[13px] font-medium text-[#B91C1C]">
+                  <p role="alert" className="text-[13px] font-medium text-pn-negative">
                     {validation.questionsError}
                   </p>
                 )}
@@ -913,7 +913,7 @@ export default function SurveyEditorClient({
                   <p id={ids.addLabel} className="text-[14px] font-medium text-pn-ink">
                     {isTr ? 'Soru ekle' : 'Add a question'}
                     {maxReached && (
-                      <span className="ml-2 font-normal text-[#737373]">
+                      <span className="ml-2 font-normal text-pn-muted">
                         {isTr
                           ? `(en fazla ${MAX_QUESTIONS_PER_SURVEY} soru)`
                           : `(up to ${MAX_QUESTIONS_PER_SURVEY} questions)`}
@@ -965,7 +965,7 @@ export default function SurveyEditorClient({
                     <span className="block text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">
                       {isTr ? 'Görünüm ve ayarlar' : 'Appearance and settings'}
                     </span>
-                    <span className="mt-1 block text-[14px] text-[#737373]">
+                    <span className="mt-1 block text-[14px] text-pn-muted">
                       {isTr
                         ? 'Renk, teşekkür mesajı, iletişim bilgisi, kupon'
                         : 'Colour, thank-you message, contact details, coupon'}
@@ -1019,7 +1019,7 @@ export default function SurveyEditorClient({
                       <legend className="float-left mb-1 w-full text-[14px] font-medium text-pn-ink">
                         {isTr ? 'Teşekkür kuponu (isteğe bağlı)' : 'Thank-you coupon (optional)'}
                       </legend>
-                      <p className="text-[12px] leading-[1.45] text-[#737373]">
+                      <p className="text-[12px] leading-[1.45] text-pn-muted">
                         {isTr
                           ? 'Kod, teşekkür ekranında kopyalanabilir kart olarak görünür. Koşulları açıklamaya yazın (örn. geçerlilik).'
                           : 'The code appears as a copyable card on the thank-you screen. Put the terms in the description (e.g. validity).'}

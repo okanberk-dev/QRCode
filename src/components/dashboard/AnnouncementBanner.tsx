@@ -179,7 +179,7 @@ export default function AnnouncementBanner({ announcements, locale }: Props) {
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#737373] hover:text-pn-ink transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-pn-muted hover:text-pn-ink transition-colors"
         >
           <ChevronDown size={14} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} strokeWidth={2} />
           {expanded ? copy.less : copy.more(rest.length)}

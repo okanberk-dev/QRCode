@@ -39,27 +39,27 @@ export function HoursEditor({
                   checked={day.open}
                   onChange={(open) => change(index, { open })}
                   ariaLabel={t.dayOpen(name)}
-                  label={<span className={day.open ? '' : 'font-normal text-[#737373]'}>{name}</span>}
+                  label={<span className={day.open ? '' : 'font-normal text-pn-muted'}>{name}</span>}
                   className="min-h-[44px] min-w-0 flex-1"
                 />
                 {day.open ? (
                   <span className="flex shrink-0 items-center gap-1 sm:gap-1.5">
                     <ClockField value={day.start} onChange={(start) => change(index, { start })} label={t.dayStart(name)} invalid={issue !== null} />
-                    <span aria-hidden="true" className="text-[#737373]">
+                    <span aria-hidden="true" className="text-pn-muted">
                       –
                     </span>
                     <ClockField value={day.end} onChange={(end) => change(index, { end })} label={t.dayEnd(name)} invalid={issue !== null} />
                   </span>
                 ) : (
-                  <span className="text-[14px] text-[#737373]">{t.dayClosed}</span>
+                  <span className="text-[14px] text-pn-muted">{t.dayClosed}</span>
                 )}
               </div>
               {issue ? (
-                <p role="alert" className="pb-1 text-right text-[13px] text-[#D92D20]">
+                <p role="alert" className="pb-1 text-right text-[13px] text-pn-negative">
                   {t.dayIssue[issue]}
                 </p>
               ) : (
-                day.open && endsNextDay(day) && <p className="pb-1 text-right text-[13px] text-[#737373]">{t.nextDay}</p>
+                day.open && endsNextDay(day) && <p className="pb-1 text-right text-[13px] text-pn-muted">{t.nextDay}</p>
               )}
             </li>
           );

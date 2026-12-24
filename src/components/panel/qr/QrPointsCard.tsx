@@ -96,7 +96,7 @@ export function QrPointsCard<T extends QrPointItem>({
               aria-pressed={d === days}
               onClick={() => onDaysChange(d)}
               className={`min-h-[36px] rounded-full px-3.5 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:min-h-[44px] ${
-                d === days ? 'bg-pn-accent text-white' : 'text-[#525252] hover:text-pn-ink'
+                d === days ? 'bg-pn-accent text-white' : 'text-pn-muted hover:text-pn-ink'
               }`}
             >
               {tr ? `${d} gün` : `${d} days`}
@@ -106,8 +106,8 @@ export function QrPointsCard<T extends QrPointItem>({
       </header>
 
       {status === 'error' ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px] text-[#525252]" role="alert">
-          <AlertTriangle size={17} className="shrink-0 text-[#D92D20]" aria-hidden="true" />
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px] text-pn-muted" role="alert">
+          <AlertTriangle size={17} className="shrink-0 text-pn-negative" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             {tr ? 'Okutma ve puan sayıları yüklenemedi. QR kodlarınız aşağıda.' : 'Scan and rating numbers could not be loaded. Your QR codes are below.'}
           </span>
@@ -120,7 +120,7 @@ export function QrPointsCard<T extends QrPointItem>({
         <dl className="mt-4 grid grid-cols-2 gap-y-5 sm:mt-2 sm:grid-cols-4">
           {summary.map((s, i) => (
             <div key={s.label} className={`min-w-0 ${i % 2 ? 'border-l border-pn-line pl-4' : ''} ${i > 0 ? 'sm:border-l sm:border-pn-line sm:pl-5' : ''}`}>
-              <dt className="text-[13px] text-[#525252]">{s.label}</dt>
+              <dt className="text-[13px] text-pn-muted">{s.label}</dt>
               <dd className="pn-num mt-2 text-[28px] leading-none text-pn-ink sm:text-[32px]">
                 {loading ? <SkBox className="h-8 w-16" /> : s.value}
               </dd>
@@ -130,7 +130,7 @@ export function QrPointsCard<T extends QrPointItem>({
       )}
 
       {quiet && (
-        <p className="mt-4 text-[14px] leading-[1.55] text-[#525252]">
+        <p className="mt-4 text-[14px] leading-[1.55] text-pn-muted">
           {tr
             ? `Son ${days} günde okutma yok. QR kodunuz masada ya da kasada durduğu sürece okutmalar burada görünür.`
             : `No scans in the last ${days} days. Once your QR is on a table or at the counter, scans show up here.`}
@@ -147,7 +147,7 @@ export function QrPointsCard<T extends QrPointItem>({
       {rows.length > 0 && (
         <div className="mt-5" role="table" aria-label={tr ? 'QR kodları' : 'QR codes'}>
           <div role="rowgroup" className="hidden lg:block">
-            <div role="row" className={`${GRID} border-b border-pn-line pb-2.5 text-[13px] text-[#737373]`}>
+            <div role="row" className={`${GRID} border-b border-pn-line pb-2.5 text-[13px] text-pn-muted`}>
               <span role="columnheader">{tr ? 'QR kodu' : 'QR code'}</span>
               <span role="columnheader" className="text-right">{tr ? 'Okutma' : 'Scans'}</span>
               <span role="columnheader" className="text-right">{tr ? 'Puan' : 'Ratings'}</span>
@@ -174,14 +174,14 @@ export function QrPointsCard<T extends QrPointItem>({
             ))}
             {(expanded || rows.length <= VISIBLE_ROWS) &&
               rest.map(({ restaurantId, stats }) => (
-                <div role="row" key={`rest:${restaurantId}:${stats.label ?? ''}`} className={`${ROW} text-[#525252]`}>
+                <div role="row" key={`rest:${restaurantId}:${stats.label ?? ''}`} className={`${ROW} text-pn-muted`}>
                   <span role="cell" className="flex min-w-0 items-center gap-3.5">
                     <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#F1F1F1] max-sm:bg-white" aria-hidden="true">
                       <Link2 size={18} />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium text-pn-ink">{qrPointLabel(stats.label, locale)}</span>
-                      <span className="block text-[13px] leading-snug text-[#737373]">
+                      <span className="block text-[13px] leading-snug text-pn-muted">
                         {[
                           businessName?.(restaurantId),
                           stats.label === null
@@ -189,7 +189,7 @@ export function QrPointsCard<T extends QrPointItem>({
                             : tr ? 'Bu kod listenizde yok, basılmış hâli çalışıyor' : 'Not in your list any more; the printed code still works',
                         ].filter(Boolean).join(', ')}
                       </span>
-                      <span className="mt-0.5 block text-[13px] text-[#525252] lg:hidden">{numbersLine(stats, locale)}</span>
+                      <span className="mt-0.5 block text-[13px] text-pn-muted lg:hidden">{numbersLine(stats, locale)}</span>
                     </span>
                   </span>
                   <Numbers stats={stats} locale={locale} />
@@ -206,7 +206,7 @@ export function QrPointsCard<T extends QrPointItem>({
         </button>
       )}
 
-      <p className="mt-5 flex items-start gap-2 text-[13px] leading-[1.55] text-[#737373]">
+      <p className="mt-5 flex items-start gap-2 text-[13px] leading-[1.55] text-pn-muted">
         <Info size={14} className="mt-[3px] shrink-0" aria-hidden="true" />
         <span>
           {tr
@@ -268,9 +268,9 @@ function PointRow({
           >
             {name}
           </button>
-          {sub && <span className="block truncate text-[13px] text-[#737373]">{sub}</span>}
+          {sub && <span className="block truncate text-[13px] text-pn-muted">{sub}</span>}
           {showNumbers && (
-            <span className="mt-0.5 block text-[13px] text-[#525252] lg:hidden">
+            <span className="mt-0.5 block text-[13px] text-pn-muted lg:hidden">
               {loading && !stats
                 ? tr ? 'Sayılar yükleniyor' : 'Loading numbers'
                 : countedAbove
@@ -287,7 +287,7 @@ function PointRow({
           <SkBox className="h-4 w-full" />
         </span>
       ) : countedAbove ? (
-        <span role="cell" className="hidden text-right text-[13px] text-[#737373] lg:col-span-4 lg:block">
+        <span role="cell" className="hidden text-right text-[13px] text-pn-muted lg:col-span-4 lg:block">
           {tr ? 'Aynı etiketli kodla birlikte sayılıyor' : 'Counted with the code of the same label'}
         </span>
       ) : (
@@ -314,7 +314,7 @@ function PointRow({
         >
           {menu}
         </PulseMenu>
-        <ChevronRight size={17} className="hidden text-[#A3A3A3] lg:block" aria-hidden="true" />
+        <ChevronRight size={17} className="hidden text-pn-muted lg:block" aria-hidden="true" />
       </span>
     </div>
   );
@@ -334,7 +334,7 @@ function numbersLine(stats: QrPointRow | null, locale: 'tr' | 'en'): string {
 function Numbers({ stats, locale }: { stats: QrPointRow | null; locale: 'tr' | 'en' }) {
   const cell = 'hidden text-right text-[15px] lg:block';
   const none = !stats || (stats.scans === 0 && stats.ratings === 0);
-  const muted = none ? 'text-[#A3A3A3]' : 'text-pn-ink';
+  const muted = none ? 'text-pn-muted' : 'text-pn-ink';
   return (
     <>
       <span role="cell" className={`${cell} ${muted}`}>{stats?.scans ?? 0}</span>
@@ -348,9 +348,9 @@ function Numbers({ stats, locale }: { stats: QrPointRow | null; locale: 'tr' | '
 function InsightRow({ insight, locale }: { insight: QrInsight; locale: 'tr' | 'en' }) {
   const warn = insight.kind !== 'top';
   return (
-    <li className="flex items-start gap-2.5 text-[14px] leading-[1.5] text-[#404040]">
+    <li className="flex items-start gap-2.5 text-[14px] leading-[1.5] text-pn-ink">
       {warn ? (
-        <AlertTriangle size={16} className="mt-[3px] shrink-0 text-[#B45309]" aria-hidden="true" />
+        <AlertTriangle size={16} className="mt-[3px] shrink-0 text-pn-warn" aria-hidden="true" />
       ) : (
         <Lightbulb size={16} className="mt-[3px] shrink-0 text-pn-ink" aria-hidden="true" />
       )}

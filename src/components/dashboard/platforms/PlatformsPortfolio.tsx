@@ -22,27 +22,27 @@ import { PlatformCard } from './PlatformCard';
 // Soft status circles (Fintora): tinted fill, state icon in the state colour
 // — never colour alone (WCAG 1.4.1), the icon and the label carry it too.
 const CELL_TONE: Record<string, string> = {
-  connected: 'text-[#1F7A35] bg-[#E6F7EA] hover:bg-[#D3F0DA]',
-  issue: 'text-[#C4271B] bg-[#FDECEC] hover:bg-[#FAD9D7]',
-  missing: 'text-[#8A8A8A] hover:bg-pn-accent hover:text-white',
-  off: 'text-[#9A9A9A] bg-pn-canvas',
-  locked: 'text-[#9A9A9A] bg-pn-canvas',
+  connected: 'text-pn-positive bg-pn-positive-soft hover:bg-[#D3F0DA]',
+  issue: 'text-pn-negative bg-pn-negative-soft hover:bg-[#FAD9D7]',
+  missing: 'text-pn-muted hover:bg-pn-accent hover:text-white',
+  off: 'text-pn-muted bg-pn-canvas',
+  locked: 'text-pn-muted bg-pn-canvas',
 };
 
 // Phone cell chips sit on a white business tile (pano.css <640 turns the
 // canvas white) and on a grey one between 640 and 768: neutral chips flip.
 const CHIP_TONE: Record<string, string> = {
-  connected: 'text-[#1F7A35] bg-[#E6F7EA]',
-  issue: 'text-[#C4271B] bg-[#FDECEC]',
-  missing: 'text-[#525252] bg-white max-sm:bg-[#F6F6F6]',
-  off: 'text-[#666666] bg-white max-sm:bg-[#F6F6F6]',
-  locked: 'text-[#666666] bg-white max-sm:bg-[#F6F6F6]',
+  connected: 'text-pn-positive bg-pn-positive-soft',
+  issue: 'text-pn-negative bg-pn-negative-soft',
+  missing: 'text-pn-muted bg-white max-sm:bg-pn-canvas',
+  off: 'text-pn-muted bg-white max-sm:bg-pn-canvas',
+  locked: 'text-pn-muted bg-white max-sm:bg-pn-canvas',
 };
 
 // Small status badge on the chip's logo corner (the icon is the non-colour cue).
 const BADGE_TONE: Record<string, string> = {
-  connected: 'bg-[#23863A] text-white',
-  issue: 'bg-[#D92D20] text-white',
+  connected: 'bg-pn-positive text-white',
+  issue: 'bg-pn-negative text-white',
   missing: 'bg-[#8A8A8A] text-white',
   off: 'bg-[#B5B5B5] text-white',
   locked: 'bg-[#B5B5B5] text-white',
@@ -190,7 +190,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
         title={isTr ? 'İşletme işletme linkler' : 'Links by business'}
         description={intro}
       >
-        <p role="status" aria-live="polite" className="-mt-1 mb-3 text-[13px] text-[#525252] [&:empty]:hidden">
+        <p role="status" aria-live="polite" className="-mt-1 mb-3 text-[13px] text-pn-muted [&:empty]:hidden">
           {progress}
         </p>
 
@@ -220,7 +220,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={matrix.columns.length + 2} className="py-10 text-center text-[14px] text-[#737373]">
+                  <td colSpan={matrix.columns.length + 2} className="py-10 text-center text-[14px] text-pn-muted">
                     {emptyText}
                   </td>
                 </tr>
@@ -232,7 +232,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                       className="sticky left-0 z-[1] max-w-[240px] bg-white !py-3 !pl-5 text-left font-normal transition-colors group-last:border-b-0 group-hover:bg-pn-canvas sm:!pl-6"
                     >
                       <span className="block truncate text-[14px] font-medium text-pn-ink">{row.name}</span>
-                      <span className="mt-0.5 block text-[12px] text-[#737373]">{summaryText(row.summary, isTr)}</span>
+                      <span className="mt-0.5 block text-[12px] text-pn-muted">{summaryText(row.summary, isTr)}</span>
                     </th>
                     {matrix.columns.map((platform) => {
                       const cell = row.cells[platform.slug];
@@ -292,7 +292,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
         {/* Phones: one tile per business, its platforms as status chips. */}
         <ul role="list" className="space-y-2 md:hidden">
           {rows.length === 0 ? (
-            <li className="rounded-[18px] bg-pn-canvas px-4 py-8 text-center text-[14px] text-[#737373]">{emptyText}</li>
+            <li className="rounded-[18px] bg-pn-canvas px-4 py-8 text-center text-[14px] text-pn-muted">{emptyText}</li>
           ) : (
             rows.map((row) => {
               const cells = matrix.columns
@@ -305,13 +305,13 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-[15px] font-medium leading-5 text-pn-ink">{row.name}</h3>
-                      <p className="mt-0.5 text-[12px] text-[#666666]">{summaryText(row.summary, isTr)}</p>
+                      <p className="mt-0.5 text-[12px] text-pn-muted">{summaryText(row.summary, isTr)}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onOpenBusiness(row.id)}
                       aria-label={isTr ? `Ayrıntı: ${row.name}` : `Details: ${row.name}`}
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-[#F6F6F6] max-sm:hover:bg-pn-accent"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors duration-200 hover:bg-pn-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-pn-canvas max-sm:hover:bg-pn-accent"
                     >
                       <ChevronRight size={17} aria-hidden="true" />
                     </button>
@@ -363,7 +363,7 @@ export function PlatformsPortfolio<T extends PlatformLinkRow & { id: string; nam
         </ul>
 
         <ul
-          className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-pn-line pt-4 text-[13px] text-[#525252]"
+          className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-pn-line pt-4 text-[13px] text-pn-muted"
           aria-label={isTr ? 'Simgeler' : 'Legend'}
         >
           {(['connected', 'issue', 'missing', 'off'] as const).map((state) => (

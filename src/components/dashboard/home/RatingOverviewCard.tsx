@@ -65,7 +65,7 @@ export function RatingOverviewCard({
   const peak = peakPoint(points);
 
   const label = (stat: OverviewStat): ReactNode => (
-    <dt className="flex min-h-[22px] items-center gap-1.5 whitespace-nowrap text-[13px] leading-[1.3] text-[#525252]">
+    <dt className="flex min-h-[22px] items-center gap-1.5 whitespace-nowrap text-[13px] leading-[1.3] text-pn-muted">
       {stat.series && (
         <span aria-hidden="true" className="pn-legend-dot shrink-0" style={{ background: VOLUME_SERIES_COLOR[stat.series] }} />
       )}
@@ -93,7 +93,7 @@ export function RatingOverviewCard({
           {/* Whole number and decimal in one colour: in a rating the decimal
               is the part that moves. */}
           <dd className="pn-num mt-2 text-[56px] leading-none text-pn-ink sm:text-[64px]">{average.value}</dd>
-          <dd className="mt-3 flex min-h-[26px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-[#737373]">
+          <dd className="mt-3 flex min-h-[26px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-pn-muted">
             {average.change ? <ChangePill change={average.change} /> : average.caption}
             {average.change && <span>{comparedTo}</span>}
           </dd>
@@ -107,7 +107,7 @@ export function RatingOverviewCard({
             <dd className="ml-auto text-[20px] font-medium leading-none text-pn-ink sm:ml-0 sm:mt-2 sm:text-[32px]">
               <PanoNumber value={stat.value} locale={locale} />
             </dd>
-            <dd className="flex min-w-[84px] justify-end text-[13px] leading-snug text-[#737373] sm:mt-3 sm:min-h-[26px] sm:min-w-0 sm:justify-start">
+            <dd className="flex min-w-[84px] justify-end text-[13px] leading-snug text-pn-muted sm:mt-3 sm:min-h-[26px] sm:min-w-0 sm:justify-start">
               {stat.change ? <ChangePill change={stat.change} /> : stat.caption}
             </dd>
           </div>
@@ -123,7 +123,7 @@ export function RatingOverviewCard({
         heightClassName="h-[180px] sm:h-[220px]"
       />
       {peak && (
-        <p className="mt-2 text-[13px] text-[#737373]">
+        <p className="mt-2 text-[13px] text-pn-muted">
           {isTr ? 'En yoğun' : 'Busiest'}: <span className="text-pn-ink">{peak.longLabel}</span>,{' '}
           {peak.total.toLocaleString(isTr ? 'tr-TR' : 'en-US')} {isTr ? 'puan' : peak.total === 1 ? 'rating' : 'ratings'}
         </p>

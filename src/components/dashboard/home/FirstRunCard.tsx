@@ -40,7 +40,7 @@ export function FirstRunCard({
           <h2 id="home-first-run" className="text-[26px] font-medium leading-[1.15] text-pn-ink sm:text-[32px]">
             {isTr ? 'İlk puanı kendiniz verin' : 'Leave the first rating yourself'}
           </h2>
-          <p className="mt-2.5 text-[15px] leading-[1.55] text-[#525252]">
+          <p className="mt-2.5 text-[15px] leading-[1.55] text-pn-muted">
             {isTr
               ? `${businessName} için QR kodunuz hazır. Masaya koymadan önce müşteriniz gibi deneyin.`
               : `The QR code for ${businessName} is ready. Try it as a customer before you put it on a table.`}

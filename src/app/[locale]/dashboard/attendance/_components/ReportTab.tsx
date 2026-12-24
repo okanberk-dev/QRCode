@@ -69,7 +69,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-2 pb-1.5">
-        <div className="flex gap-1 rounded-full bg-white p-1 max-sm:w-full max-sm:bg-[#F6F6F6]" role="group" aria-label={t.periodLabel}>
+        <div className="flex gap-1 rounded-full bg-white p-1 max-sm:w-full max-sm:bg-pn-canvas" role="group" aria-label={t.periodLabel}>
           {(['week', 'month'] as ReportPeriod[]).map((period) => (
             <Link
               key={period}
@@ -101,7 +101,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
           {reportSentence(view, locale)}
         </h2>
         {nobody ? (
-          <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.nobody}</p>
+          <p className="mt-2 text-[14px] leading-[1.55] text-pn-muted">{t.nobody}</p>
         ) : (
           <dl className="mt-5 flex flex-col sm:mt-7 sm:grid sm:grid-cols-3 sm:gap-y-6 lg:grid-cols-[minmax(0,1.35fr)_repeat(4,minmax(0,1fr))]">
             {figuresOf(view, locale).map((figure) => (
@@ -109,15 +109,15 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
                 key={figure.key}
                 className="flex min-h-[52px] min-w-0 items-center border-t border-pn-line sm:min-h-0 sm:flex-col sm:items-start sm:border-l sm:border-t-0 sm:pl-4 sm:first:border-l-0 sm:first:pl-0 sm:max-lg:[&:nth-child(4)]:border-l-0 sm:max-lg:[&:nth-child(4)]:pl-0"
               >
-                <dt className="flex min-h-[22px] items-center gap-1.5 whitespace-nowrap text-[13px] text-[#525252]">
+                <dt className="flex min-h-[22px] items-center gap-1.5 whitespace-nowrap text-[13px] text-pn-muted">
                   {figure.label}
                   <InfoTip text={countedText(figure.key, graceMinutes, locale)} label={figure.label} isTr={locale === 'tr'} />
                 </dt>
                 <dd className="ml-auto text-right sm:ml-0 sm:mt-1.5 sm:text-left">
-                  <span className={`block whitespace-nowrap text-[18px] font-medium leading-[1.2] tracking-[-0.015em] tabular-nums sm:text-[24px] ${figure.empty ? 'text-[#737373]' : 'text-pn-ink'}`}>
+                  <span className={`block whitespace-nowrap text-[18px] font-medium leading-[1.2] tracking-[-0.015em] tabular-nums sm:text-[24px] ${figure.empty ? 'text-pn-muted' : 'text-pn-ink'}`}>
                     {figure.value}
                   </span>
-                  {figure.caption && <span className="block text-[13px] leading-[1.4] tabular-nums text-[#737373] sm:mt-1">{figure.caption}</span>}
+                  {figure.caption && <span className="block text-[13px] leading-[1.4] tabular-nums text-pn-muted sm:mt-1">{figure.caption}</span>}
                 </dd>
               </div>
             ))}
@@ -155,7 +155,7 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
       {printing && (
         <PrintSheet>
           <h1 className="text-[20px] font-medium leading-[1.25]">{t.reportOf(restaurantName)}</h1>
-          <p className="mt-0.5 text-[13px] text-[#525252]">
+          <p className="mt-0.5 text-[13px] text-pn-muted">
             {periodText(view, locale)}
             {view.period === 'week' && ` ${view.to.slice(0, 4)}`}
           </p>
@@ -163,10 +163,10 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
           <dl className="mb-4 mt-2 flex flex-wrap gap-x-7 gap-y-1 text-[12px]">
             {figuresOf(view, locale).map((figure) => (
               <div key={figure.key} className="flex gap-1.5">
-                <dt className="text-[#525252]">{figure.label}</dt>
+                <dt className="text-pn-muted">{figure.label}</dt>
                 <dd className="font-medium tabular-nums">
                   {figure.value}
-                  {figure.caption && <span className="font-normal text-[#525252]"> ({figure.caption})</span>}
+                  {figure.caption && <span className="font-normal text-pn-muted"> ({figure.caption})</span>}
                 </dd>
               </div>
             ))}
@@ -211,7 +211,7 @@ function Ranking({ rows, locale }: { rows: { id: string; name: string; share: nu
               <span className="min-w-0 flex-1 truncate font-medium text-pn-ink" title={row.name}>
                 {row.name}
               </span>
-              {row.before && <span className="shrink-0 tabular-nums text-[#737373]">{row.before}</span>}
+              {row.before && <span className="shrink-0 tabular-nums text-pn-muted">{row.before}</span>}
               <span className="min-w-[64px] shrink-0 text-right tabular-nums text-pn-ink">{row.value}</span>
             </div>
             <span aria-hidden="true" className="pn-share mt-2">
@@ -233,7 +233,7 @@ function LateCard({ locale, view }: { locale: PanelLocale; view: ReportView }) {
         {t.lateTitle}
       </h2>
       {view.late.length === 0 ? (
-        <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.lateEmpty}</p>
+        <p className="mt-2 text-[14px] leading-[1.55] text-pn-muted">{t.lateEmpty}</p>
       ) : (
         <Ranking
           locale={locale}
@@ -253,7 +253,7 @@ function OvertimeCard({ locale, view, rule }: { locale: PanelLocale; view: Repor
         <InfoTip text={t.overtimeInfo(rule.weekHours, rule.breaks)} label={t.overtimeTitle} isTr={locale === 'tr'} />
       </h2>
       {view.overtime.length === 0 ? (
-        <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.overtimeEmpty(rule.weekHours)}</p>
+        <p className="mt-2 text-[14px] leading-[1.55] text-pn-muted">{t.overtimeEmpty(rule.weekHours)}</p>
       ) : (
         <Ranking locale={locale} rows={view.overtime.map(({ id, name, minutes }) => ({ id, name, share: minutes, value: durationText(minutes, locale) }))} />
       )}
@@ -303,7 +303,7 @@ function ChecksCard({
         {t.checksTitle}
       </h2>
       {view.checks.length === 0 && empty.length === 0 ? (
-        <p className="mt-2 text-[14px] leading-[1.55] text-[#737373]">{t.checksEmpty}</p>
+        <p className="mt-2 text-[14px] leading-[1.55] text-pn-muted">{t.checksEmpty}</p>
       ) : (
         <ul className="pn-list mt-2">
           {empty.map((range) => {
@@ -315,7 +315,7 @@ function ChecksCard({
                   {t.markHoliday}
                 </BusyButton>
                 {failed?.from === range.from && (
-                  <p role="alert" className="basis-full text-[13px] text-[#D92D20]">
+                  <p role="alert" className="basis-full text-[13px] text-pn-negative">
                     {failed.text}
                   </p>
                 )}
@@ -330,7 +330,7 @@ function ChecksCard({
                 onClick={() => onOpenDay({ staffId: check.staffId, day: check.day, add: false })}
               >
                 <span className="min-w-0 flex-1">{checkText(check, locale)}</span>
-                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#9A9A9A]" />
+                <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-pn-muted" />
               </button>
             </li>
           ))}

@@ -118,7 +118,7 @@ export default function UserDetailPage({
     return (
       <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
         <PageHeader eyebrow="YÖNETİCİLER / DETAY" title="Yükleniyor…" />
-        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-[#737373] gap-2">
+        <div className="bz-card p-10 flex items-center justify-center text-[13px] text-pn-muted gap-2">
           <Loader2 size={14} className="animate-spin" />
           Yönetici bilgileri yükleniyor…
         </div>
@@ -150,7 +150,7 @@ export default function UserDetailPage({
     <div className="mx-auto max-w-[1440px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4 space-y-4">
       <Link
         href="/admin/users"
-        className="text-[12px] text-[#737373] hover:text-pn-ink inline-flex items-center gap-1.5"
+        className="text-[12px] text-pn-muted hover:text-pn-ink inline-flex items-center gap-1.5"
       >
         <ArrowLeft size={12} strokeWidth={2} />
         Listeye dön
@@ -162,7 +162,7 @@ export default function UserDetailPage({
         description={
           <span>
             {user.email || (
-              <span className="text-[#D97706] inline-flex items-center gap-1">
+              <span className="text-pn-warn inline-flex items-center gap-1">
                 <Mail size={11} strokeWidth={2} />
                 Kurtarma e-postası yok
               </span>
@@ -263,7 +263,7 @@ export default function UserDetailPage({
                 <span>Yönetici kapsamındaki restorana git</span>
               </Link>
             ) : (
-              <p className="text-[12px] text-[#737373]">
+              <p className="text-[12px] text-pn-muted">
                 Bu yönetici sistem geneli (superadmin) — tek bir restoran kapsamı yok.
               </p>
             )}
@@ -278,7 +278,7 @@ export default function UserDetailPage({
               has no session table yet. passwordChangedAt is the equivalent
               staleness pivot (CLAUDE.md §37.3 #1 closure) and is shown above. */}
           <div className="mt-5 pt-4 border-t border-pn-line">
-            <p className="text-[12px] text-[#737373]">
+            <p className="text-[12px] text-pn-muted">
               <span className="font-medium text-pn-ink">Aktif oturumlar</span> —
               Şifre değiştiğinde bu yöneticinin önceki tüm oturumları kapanır. Üstteki
               &quot;Son şifre değişimi&quot; tarihi, önceki oturumların geçersiz kılındığı andır.
@@ -291,7 +291,7 @@ export default function UserDetailPage({
       <section className="bz-card p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
           <h3 className="text-[15px] font-medium text-pn-ink">Yönetici aksiyon geçmişi</h3>
-          <p className="text-[12px] text-[#737373]">Son 50 işlem (panele yansıyan)</p>
+          <p className="text-[12px] text-pn-muted">Son 50 işlem (panele yansıyan)</p>
         </div>
         <UserAuditTimeline userId={id} />
       </section>
@@ -326,7 +326,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 flex-wrap">
-      <dt className="text-[13px] font-medium text-[#737373] shrink-0">{label}</dt>
+      <dt className="text-[13px] font-medium text-pn-muted shrink-0">{label}</dt>
       <dd
         className={`text-pn-ink text-right ${mono ? 'font-mono text-[12px]' : 'text-[13px] font-medium'}`}
       >

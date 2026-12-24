@@ -43,11 +43,11 @@ export function CustomerRows({
   return (
     <section className="bz-card @container/list overflow-hidden p-0" aria-label={isTr ? 'Müşteri listesi' : 'Customer list'}>
       <div className="flex items-center justify-between gap-3 border-b border-pn-line px-4 sm:px-6">
-        <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[13px] text-[#525252]">
+        <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[13px] text-pn-muted">
           <input type="checkbox" data-select-all className="h-4 w-4 cursor-pointer accent-pn-ink" />
           {isTr ? 'Hepsini seç' : 'Select all'}
         </label>
-        <span className="text-[13px] tabular-nums text-[#737373]">{countLabel}</span>
+        <span className="text-[13px] tabular-nums text-pn-muted">{countLabel}</span>
       </div>
 
       <ul className="divide-y divide-pn-line">
@@ -90,26 +90,26 @@ export function CustomerRows({
                     <SegmentChip segment={row.segment} locale={locale} size="sm" />
                   </span>
                 </div>
-                {contact && <p className="mt-0.5 truncate text-[13px] text-[#737373]">{contact}</p>}
+                {contact && <p className="mt-0.5 truncate text-[13px] text-pn-muted">{contact}</p>}
                 {showBusinessName && row.restaurantName && (
-                  <p className="mt-0.5 truncate text-[13px] text-[#737373]">{row.restaurantName}</p>
+                  <p className="mt-0.5 truncate text-[13px] text-pn-muted">{row.restaurantName}</p>
                 )}
               </div>
 
               <div className="col-start-2 mt-2.5 min-w-0 @3xl/list:col-start-auto @3xl/list:mt-0">
-                <p className={`line-clamp-2 text-[14px] leading-[1.45] ${row.lastComment ? 'text-pn-ink' : 'text-[#737373]'}`}>
+                <p className={`line-clamp-2 text-[14px] leading-[1.45] ${row.lastComment ? 'text-pn-ink' : 'text-pn-muted'}`}>
                   {row.lastComment?.trim() || (isTr ? 'Yalnız puan verdi, yorum yazmadı.' : 'Rated without writing a comment.')}
                 </p>
-                <p className="mt-1 text-[13px] text-[#737373]">
+                <p className="mt-1 text-[13px] text-pn-muted">
                   {[point, when].filter(Boolean).join(', ')}
                 </p>
               </div>
 
               <div className="col-start-2 mt-3 flex items-center justify-between gap-3 @3xl/list:col-start-auto @3xl/list:mt-0 @3xl/list:justify-end @3xl/list:gap-5">
-                <p className="text-[13px] text-[#525252] @3xl/list:text-right">
+                <p className="text-[13px] text-pn-muted @3xl/list:text-right">
                   <span className="@3xl/list:block @3xl/list:text-pn-ink">{times}</span>
                   <span className="@3xl/list:hidden">, </span>
-                  <span className="@3xl/list:mt-0.5 @3xl/list:block @3xl/list:text-[#737373]">{average}</span>
+                  <span className="@3xl/list:mt-0.5 @3xl/list:block @3xl/list:text-pn-muted">{average}</span>
                 </p>
                 <div className="relative z-10 flex shrink-0 gap-1.5 @3xl/list:w-[86px] @3xl/list:justify-end">
                   {row.email && (

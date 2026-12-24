@@ -484,7 +484,7 @@ export default function SurveysClient({
             />
           )}
           {!loadingRows && surveys.length > 0 && (
-            <p className="text-sm text-[#525252]">{summaryLine}</p>
+            <p className="text-sm text-pn-muted">{summaryLine}</p>
           )}
         </div>
       )}
@@ -570,12 +570,12 @@ export default function SurveysClient({
                       {row.isPublished && answers === 0 && <Badge kind="lime">{isTr ? 'Yayında' : 'Live'}</Badge>}
                       {!row.isActive && <Badge kind="warn">{isTr ? 'Pasif' : 'Inactive'}</Badge>}
                     </div>
-                    <p className="mt-1 pl-5 text-[13px] leading-snug text-[#737373]">
+                    <p className="mt-1 pl-5 text-[13px] leading-snug text-pn-muted">
                       {[!listRestaurantId && multiBusiness ? row.restaurant.name : null, questions, last].filter(Boolean).join(', ')}
                     </p>
                   </div>
 
-                  <p className="flex min-w-[88px] items-baseline gap-1.5 pl-5 text-[13px] text-[#737373] sm:justify-end sm:pl-0">
+                  <p className="flex min-w-[88px] items-baseline gap-1.5 pl-5 text-[13px] text-pn-muted sm:justify-end sm:pl-0">
                     <span className="pn-num text-[22px] leading-none text-pn-ink">{answers}</span>
                     {isTr ? 'yanıt' : answers === 1 ? 'response' : 'responses'}
                   </p>
@@ -771,7 +771,7 @@ function EmptyStart({
       <h2 className="pn-card-title text-pn-ink">
         {isTr ? 'İlk anketinizi bir şablonla kurun' : 'Set up your first survey from a template'}
       </h2>
-      <p className="mt-1 max-w-[64ch] text-[14px] leading-[1.55] text-[#737373]">
+      <p className="mt-1 max-w-[64ch] text-[14px] leading-[1.55] text-pn-muted">
         {isTr
           ? `${sectorLabel ? `${sectorLabel} için üç öneri. ` : ''}Soruları dilediğiniz gibi değiştirir, linkini ya da QR kodunu paylaşırsınız.`
           : `${sectorLabel ? `Three suggestions for ${sectorLabel.toLowerCase()}. ` : ''}Change the questions as you like, then share the link or the QR code.`}
@@ -794,10 +794,10 @@ function EmptyStart({
                   <Icon size={18} />
                 </span>
                 <span className="mt-1 text-[16px] font-medium leading-snug text-pn-ink">{template.title[locale]}</span>
-                <span className="text-[13px] leading-snug text-[#525252]">
+                <span className="text-[13px] leading-snug text-pn-muted">
                   {template.description[locale]}
                 </span>
-                <span className="mt-auto pt-1 text-xs text-[#737373]">
+                <span className="mt-auto pt-1 text-xs text-pn-muted">
                   {isTr ? `${count} soru` : `${count} ${count === 1 ? 'question' : 'questions'}`},{' '}
                   {formatSurveyDuration(estimateSurveySeconds(count), locale)}
                 </span>

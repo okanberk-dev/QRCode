@@ -37,7 +37,7 @@ export function PrintSign({ locale, data, settings, children }: { locale: PanelL
         )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
-        <div className="text-[14px] leading-[1.55] text-[#525252]">{children}</div>
+        <div className="text-[14px] leading-[1.55] text-pn-muted">{children}</div>
         <button type="button" className="bz-btn inline-flex items-center justify-center max-sm:w-full" onClick={() => setOpen(true)}>
           <Printer size={16} aria-hidden="true" />
           {t.print}
@@ -57,7 +57,7 @@ export function NfcTag({ locale, url }: { locale: PanelLocale; url: string }) {
   return (
     <div>
       <h3 className="text-[15px] font-medium text-pn-ink">{t.title}</h3>
-      <p className="mt-1 text-[14px] leading-[1.55] text-[#525252]">
+      <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">
         {t.what} {canWrite ? '' : t.elsewhere}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

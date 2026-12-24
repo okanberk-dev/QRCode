@@ -119,7 +119,7 @@ export default function SurveyPhonePreview({ locale, form, business }: Props) {
       <div className="mt-2 flex justify-center">
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-[#525252] hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-pn-muted hover:bg-pn-canvas hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-1"
           onClick={() => setRuns((n) => n + 1)}
         >
           <RotateCcw size={14} aria-hidden="true" />

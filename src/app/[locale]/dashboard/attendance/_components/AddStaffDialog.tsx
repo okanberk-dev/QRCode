@@ -74,7 +74,7 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
         ) : (
           <div className="w-full">
             {people.error && (
-              <p role="alert" className="mb-2 text-[13px] text-[#C9271B]">
+              <p role="alert" className="mb-2 text-[13px] text-pn-negative">
                 {people.error}
               </p>
             )}
@@ -92,7 +92,7 @@ export default function AddStaffDialog({ locale, data, onClose }: { locale: Pane
     >
       {added ? (
         <>
-          <p className="mb-2 max-w-[62ch] text-[14px] leading-[1.5] text-[#525252]">{a.handOver.lead[people.way]}</p>
+          <p className="mb-2 max-w-[62ch] text-[14px] leading-[1.5] text-pn-muted">{a.handOver.lead[people.way]}</p>
           <HandOverList locale={locale} businessName={data.restaurantName} slug={data.slug} handOver={handOver} />
         </>
       ) : (

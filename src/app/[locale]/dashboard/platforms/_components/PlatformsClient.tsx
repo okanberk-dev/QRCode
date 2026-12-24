@@ -400,7 +400,7 @@ export default function PlatformsClient({
                   <p
                     role="status"
                     aria-live="polite"
-                    className="text-[13px] leading-[1.5] text-[#525252] [&:not(:empty)]:-mt-1 [&:not(:empty)]:mb-2"
+                    className="text-[13px] leading-[1.5] text-pn-muted [&:not(:empty)]:-mt-1 [&:not(:empty)]:mb-2"
                   >
                     {retestNotice}
                   </p>
@@ -446,7 +446,7 @@ export default function PlatformsClient({
                   )}
 
                   {linked.length > 0 && (
-                    <p className="mt-2 border-t border-pn-line pt-4 text-[13px] leading-[1.55] text-[#737373]">
+                    <p className="mt-2 border-t border-pn-line pt-4 text-[13px] leading-[1.55] text-pn-muted">
                       {isTr
                         ? 'Linkler her gün kendiliğinden kontrol edilir. Bazı platformlar bu kontrolü engeller; açılmadı görünen bir link tarayıcınızda yine de açılabilir. '
                         : 'Links are checked automatically every day. Some platforms block this check, so a link marked as not opening may still work in your browser. '}

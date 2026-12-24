@@ -64,7 +64,7 @@ export function StatCard({
   return (
     <div className={`bz-card relative flex min-w-0 flex-col p-5 sm:p-6 ${className}`}>
       <div className="flex min-w-0 items-start justify-between gap-2">
-        <span className="inline-flex min-h-[40px] min-w-0 items-center gap-1 text-[14px] leading-[1.3] text-[#737373] [overflow-wrap:anywhere]">
+        <span className="inline-flex min-h-[40px] min-w-0 items-center gap-1 text-[14px] leading-[1.3] text-pn-muted [overflow-wrap:anywhere]">
           {label}
           {info && typeof label === "string" && <InfoTip text={info} label={label} isTr={isTr} />}
         </span>
@@ -88,14 +88,14 @@ export function StatCard({
             {delta}
           </span>
           {deltaSuffix && (
-            <span className="min-w-0 text-[13px] leading-snug text-[#9A9A9A] [overflow-wrap:anywhere]">
+            <span className="min-w-0 text-[13px] leading-snug text-pn-muted [overflow-wrap:anywhere]">
               {deltaSuffix}
             </span>
           )}
         </div>
       ) : (
         caption && (
-          <p className="mt-3 flex min-h-[24px] items-center text-[13px] leading-snug text-[#9A9A9A] [overflow-wrap:anywhere]">
+          <p className="mt-3 flex min-h-[24px] items-center text-[13px] leading-snug text-pn-muted [overflow-wrap:anywhere]">
             {caption}
           </p>
         )

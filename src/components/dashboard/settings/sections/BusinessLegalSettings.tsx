@@ -106,12 +106,12 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
                     {d.label}
                   </div>
                   {d.version > 0 && (
-                    <span className="text-[12px] text-[#A3A3A3]">
+                    <span className="text-[12px] text-pn-muted">
                       v{d.version}
                     </span>
                   )}
                 </div>
-                <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[#737373]">
+                <div className="mt-0.5 flex items-center gap-2 text-[12px] text-pn-muted">
                   {loading ? (
                     // Badge-sized placeholder until the document status loads.
                     <span
@@ -132,7 +132,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
               </div>
               <ExternalLink
                 size={14}
-                className="shrink-0 text-[#A3A3A3] transition-colors group-hover:text-pn-ink"
+                className="shrink-0 text-pn-muted transition-colors group-hover:text-pn-ink"
               />
             </a>
           ))}
@@ -148,9 +148,9 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
             : "Customers who fill in the low-rating form accept the KVKK privacy notice and explicit consent. Each consent is recorded together with the document version."
         }
       >
-        <ul className="space-y-2 text-[13px] leading-[1.6] text-[#525252]">
+        <ul className="space-y-2 text-[13px] leading-[1.6] text-pn-muted">
           <li className="flex gap-2">
-            <span className="text-[#A3A3A3]">·</span>
+            <span className="text-pn-muted">·</span>
             <span>
               {isTr
                 ? "Müşteri, aydınlatma metnini ve açık rızayı onaylamadan formu gönderemez."
@@ -158,7 +158,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-[#A3A3A3]">·</span>
+            <span className="text-pn-muted">·</span>
             <span>
               {isTr
                 ? "Bu formda kampanya izni istenmez. Bıraktığı e-postayı yalnız yanıt vermek için kullanın."
@@ -166,7 +166,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
             </span>
           </li>
           <li className="flex gap-2">
-            <span className="text-[#A3A3A3]">·</span>
+            <span className="text-pn-muted">·</span>
             <span>
               {isTr
                 ? "Müşterilerin IP adresleri 90 gün sonra silinir (KVKK veri en aza indirme ilkesi)."
@@ -176,7 +176,7 @@ export function BusinessLegalSettings({ locale = "tr" }: BusinessLegalSettingsPr
         </ul>
       </SettingsCard>
 
-      <p className="px-1 text-[12px] leading-[1.55] text-[#737373]">
+      <p className="px-1 text-[12px] leading-[1.55] text-pn-muted">
         {isTr
           ? "Metinleri Buaze ekibi günceller. Düzeltme isteğiniz varsa "
           : "The Buaze team maintains these documents. If something needs correcting, write to "}

@@ -84,13 +84,13 @@ export function AIInsightBanner({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'AI özeti' : 'AI summary'}</p>
-          <p className="mt-0.5 line-clamp-2 text-[13px] leading-[1.55] text-[#737373]">{insight}</p>
+          <p className="mt-0.5 line-clamp-2 text-[13px] leading-[1.55] text-pn-muted">{insight}</p>
         </div>
         <button
           type="button"
           onClick={handleDismiss}
           aria-label={isTr ? 'Bu haftalık içgörüyü gizle' : "Hide this week's insight"}
-          className="bz-btn-icon -mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#737373] hover:text-pn-ink sm:hidden"
+          className="bz-btn-icon -mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-pn-muted hover:text-pn-ink sm:hidden"
         >
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -107,7 +107,7 @@ export function AIInsightBanner({
           type="button"
           onClick={handleDismiss}
           aria-label={isTr ? 'Bu haftalık içgörüyü gizle' : "Hide this week's insight"}
-          className="bz-btn-icon hidden shrink-0 items-center justify-center text-[#737373] hover:text-pn-ink sm:inline-flex"
+          className="bz-btn-icon hidden shrink-0 items-center justify-center text-pn-muted hover:text-pn-ink sm:inline-flex"
         >
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>

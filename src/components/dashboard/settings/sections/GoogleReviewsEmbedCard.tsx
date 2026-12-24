@@ -85,11 +85,11 @@ export default function GoogleReviewsEmbedCard({
       </h3>
 
       {status.tenantAllowed === false ? (
-        <p className="text-[13px] leading-[1.6] text-[#525252]">
+        <p className="text-[13px] leading-[1.6] text-pn-muted">
           {ownerGoogleMessage('reply_coming_soon', locale)}
         </p>
       ) : !ready ? (
-        <p className="text-[13px] leading-[1.6] text-[#525252]">
+        <p className="text-[13px] leading-[1.6] text-pn-muted">
           {isTr
             ? 'Google hesabınızı bağlayıp konumunuzu seçtiğinizde yorumlarınız birkaç saat içinde hazırlanır ve kod burada görünür.'
             : 'Once you connect your Google account and pick your location, your reviews are prepared within a few hours and the code appears here.'}{' '}
@@ -109,7 +109,7 @@ export default function GoogleReviewsEmbedCard({
               )}
             </AlertBanner>
           )}
-          <p className="text-[13px] text-[#525252]">
+          <p className="text-[13px] text-pn-muted">
             {isTr
               ? 'Google ortalamanız, toplam yorum sayınız ve son yorumlarınız "Google yorumları" başlığıyla görünür. Yorumlar 6–12 saatte bir yenilenir.'
               : 'Your Google average, total review count and latest reviews appear under a "Google reviews" heading. Reviews refresh every 6–12 hours.'}
@@ -122,7 +122,7 @@ export default function GoogleReviewsEmbedCard({
                   type="button"
                   onClick={() => setTheme(t)}
                   aria-pressed={theme === t}
-                  className={`min-h-[44px] rounded-[10px] px-2.5 py-1 text-[12px] font-medium sm:min-h-0 ${theme === t ? 'bg-pn-accent text-white' : 'text-[#525252] hover:bg-pn-canvas'}`}
+                  className={`min-h-[44px] rounded-[10px] px-2.5 py-1 text-[12px] font-medium sm:min-h-0 ${theme === t ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas'}`}
                 >
                   {t === 'light' ? (isTr ? 'Açık' : 'Light') : isTr ? 'Koyu' : 'Dark'}
                 </button>

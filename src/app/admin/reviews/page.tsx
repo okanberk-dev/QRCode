@@ -1071,7 +1071,7 @@ function AdminReviewsContent() {
                     : 'This review is not in the current filters or is on an older page.'
                 }
                 action={
-                  <button type="button" onClick={onBackToList} className="bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]">
+                  <button type="button" onClick={onBackToList} className="bz-btn bg-pn-canvas hover:bg-[#EDEDED]">
                     {isTr ? 'Yorumlara dön' : 'Back to reviews'}
                   </button>
                 }
@@ -1145,21 +1145,21 @@ function AdminReviewsContent() {
           } ${
             toast.tone === 'success'
               ? 'border-pn-accent-hover bg-pn-accent text-white'
-              : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
+              : 'border-[#FECACA] bg-pn-negative-soft text-pn-negative'
           }`}
         >
           <div className="flex items-start gap-3">
             {toast.tone === 'success' ? (
               <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-white" />
             ) : (
-              <AlertCircle size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-[#DC2626]" />
+              <AlertCircle size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0 text-pn-negative" />
             )}
             <p className="flex-1 text-[13px] leading-snug">{toast.msg}</p>
             <button
               type="button"
               onClick={() => setToast(null)}
               className={`-m-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                toast.tone === 'success' ? 'hover:bg-white/10' : 'hover:bg-[#FEE2E2]'
+                toast.tone === 'success' ? 'hover:bg-white/10' : 'hover:bg-pn-negative-soft'
               }`}
               aria-label={isTr ? 'Bildirimi kapat' : 'Dismiss notice'}
             >

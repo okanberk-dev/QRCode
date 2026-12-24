@@ -262,7 +262,7 @@ export default function MenuAnalyticsPage() {
         <div
           role="group"
           aria-label={t.period}
-          className="flex w-full items-center gap-1 rounded-full bg-white p-1 max-sm:bg-[#F6F6F6] sm:w-auto"
+          className="flex w-full items-center gap-1 rounded-full bg-white p-1 max-sm:bg-pn-canvas sm:w-auto"
         >
           {RANGES.map((key) => (
             <button
@@ -272,7 +272,7 @@ export default function MenuAnalyticsPage() {
               aria-pressed={range === key}
               aria-label={t.rangeLong[key]}
               className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-full px-2 text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent sm:h-9 sm:min-h-0 sm:flex-none sm:px-3.5 ${
-                range === key ? 'bg-pn-accent text-white' : 'text-[#737373] hover:bg-pn-canvas hover:text-pn-ink'
+                range === key ? 'bg-pn-accent text-white' : 'text-pn-muted hover:bg-pn-canvas hover:text-pn-ink'
               }`}
             >
               {t.range[key]}
@@ -401,7 +401,7 @@ function CategoriesCard({ rows, t, fmt }: { rows: CategoryRow[]; t: Text; fmt: F
         {t.categories}
       </h2>
       {shown.length === 0 ? (
-        <p className="text-[14px] leading-[1.55] text-[#737373]">{t.noCategories}</p>
+        <p className="text-[14px] leading-[1.55] text-pn-muted">{t.noCategories}</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {[...shown]
@@ -410,7 +410,7 @@ function CategoriesCard({ rows, t, fmt }: { rows: CategoryRow[]; t: Text; fmt: F
               <li key={r.categoryId}>
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
                   <span className="min-w-0 truncate font-medium text-pn-ink">{r.categoryName}</span>
-                  <span className="shrink-0 text-[13px] text-[#737373]">
+                  <span className="shrink-0 text-[13px] text-pn-muted">
                     {t.categoryLine(fmt.count(r.views), fmt.count(r.clicks + r.productClicks))}
                   </span>
                 </span>
@@ -435,13 +435,13 @@ function LookCard({ data, t, fmt, base }: { data: Report; t: Text; fmt: Format; 
       <h2 id="menu-look" className="pn-card-title text-pn-ink">
         {t.look}
       </h2>
-      {low.length > 0 && <p className="mt-1 text-[14px] leading-[1.55] text-[#737373]">{t.lookBody}</p>}
+      {low.length > 0 && <p className="mt-1 text-[14px] leading-[1.55] text-pn-muted">{t.lookBody}</p>}
       <ul className="pn-list mt-2">
         {low.map((r) => (
           <li key={r.productId} className="pn-list-row">
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-medium leading-snug text-pn-ink">{r.productName}</span>
-              <span className="mt-0.5 block text-[13px] text-[#737373]">
+              <span className="mt-0.5 block text-[13px] text-pn-muted">
                 {t.seenTapped(fmt.count(r.views), fmt.count(r.clicks))}
               </span>
             </span>
@@ -458,7 +458,7 @@ function LookCard({ data, t, fmt, base }: { data: Report; t: Text; fmt: Format; 
           <li key={h.kind} className="pn-list-row">
             <span className="min-w-0">
               <span className="block text-[15px] font-medium leading-snug text-pn-ink">{h.title}</span>
-              <span className="mt-0.5 block max-w-[80ch] text-[13px] leading-[1.5] text-[#737373]">{h.description}</span>
+              <span className="mt-0.5 block max-w-[80ch] text-[13px] leading-[1.5] text-pn-muted">{h.description}</span>
             </span>
           </li>
         ))}
@@ -479,7 +479,7 @@ function ItemsCard({ rows, t, fmt }: { rows: ProductRow[]; t: Text; fmt: Format 
       </h2>
       <table className="mt-3 w-full border-collapse text-left text-[14px]">
         <thead>
-          <tr className="text-[13px] text-[#737373]">
+          <tr className="text-[13px] text-pn-muted">
             <th scope="col" className="pb-2 pr-3 font-normal">
               {t.colItem}
             </th>
@@ -499,7 +499,7 @@ function ItemsCard({ rows, t, fmt }: { rows: ProductRow[]; t: Text; fmt: Format 
             <tr key={r.productId} className="border-t border-pn-line">
               <th scope="row" className="py-3.5 pr-3 font-normal">
                 <span className="block font-medium leading-snug text-pn-ink">{r.productName}</span>
-                {r.categoryName && <span className="mt-0.5 block text-[13px] text-[#737373]">{r.categoryName}</span>}
+                {r.categoryName && <span className="mt-0.5 block text-[13px] text-pn-muted">{r.categoryName}</span>}
               </th>
               <td className="py-3.5 pr-3 max-sm:text-right">
                 <span className="flex items-center gap-3 max-sm:justify-end">

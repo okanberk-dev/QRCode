@@ -360,7 +360,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
               ))}
             </div>
           ) : sessions.length === 0 ? (
-            <p className="text-center text-[13px] text-[#737373] p-6">
+            <p className="text-center text-[13px] text-pn-muted p-6">
               {isTr ? "Aktif oturum yok." : "No active sessions."}
             </p>
           ) : (
@@ -374,7 +374,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
                       aria-hidden="true"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-pn-canvas border border-pn-line"
                     >
-                      <Icon size={15} className="text-[#525252]" />
+                      <Icon size={15} className="text-pn-muted" />
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function BusinessAccountSecuritySettings({ locale = "tr" }: BusinessAccou
                           </span>
                         )}
                       </div>
-                      <div className="tabular-nums text-[12px] text-[#737373] tabular-nums mt-0.5">
+                      <div className="tabular-nums text-[12px] text-pn-muted tabular-nums mt-0.5">
                         {relativeTime(s.lastSeenAt, isTr)}, IP: {s.ipAddress ?? '—'}
                       </div>
                     </div>

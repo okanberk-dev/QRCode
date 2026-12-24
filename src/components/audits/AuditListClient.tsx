@@ -483,7 +483,7 @@ export default function AuditListClient({
               <Search
                 size={14}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted"
               />
               <input
                 type="search"
@@ -636,7 +636,7 @@ export default function AuditListClient({
                         >
                           {row.title}
                         </Link>
-                        <p className="mt-0.5 text-[13px] text-[#737373]">
+                        <p className="mt-0.5 text-[13px] text-pn-muted">
                           {responsesCount(row._count.responses, locale)}
                         </p>
                       </div>
@@ -789,10 +789,10 @@ function AuditRow({
           </Link>
           {chip}
         </div>
-        <p className="mt-1 text-[13px] leading-snug text-[#737373]">{meta}</p>
+        <p className="mt-1 text-[13px] leading-snug text-pn-muted">{meta}</p>
       </div>
 
-      <p className="flex min-w-[88px] items-baseline gap-1.5 text-[13px] text-[#737373] sm:justify-end">
+      <p className="flex min-w-[88px] items-baseline gap-1.5 text-[13px] text-pn-muted sm:justify-end">
         <span className="pn-num text-[22px] leading-none text-pn-ink">{answers}</span>
         {isTr ? 'yanıt' : answers === 1 ? 'response' : 'responses'}
       </p>

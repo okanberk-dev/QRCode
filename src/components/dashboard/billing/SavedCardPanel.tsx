@@ -72,8 +72,8 @@ export default function SavedCardPanel({
       return (
         <div className="bz-card p-5">
           <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
-          <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-[#525252]">
-            <Lock size={14} className="mt-0.5 shrink-0 text-[#A3A3A3]" aria-hidden="true" />
+          <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted">
+            <Lock size={14} className="mt-0.5 shrink-0 text-pn-muted" aria-hidden="true" />
             {billingText('pm.teamOnly', locale)}
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function SavedCardPanel({
     return (
       <div className="bz-card p-5">
         <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
-        <p className="mt-3 text-[13px] text-[#991B1B]" role="alert">
+        <p className="mt-3 text-[13px] text-pn-negative" role="alert">
           {billingText('pm.loadError', locale)}
         </p>
         <button type="button" className="bz-btn-ghost mt-3 min-h-[44px] sm:min-h-[32px]" onClick={() => void query.refetch()}>
@@ -155,7 +155,7 @@ export default function SavedCardPanel({
 
       {card ? (
         <>
-          <p className="mt-3 flex items-center gap-1.5 text-[12px] leading-[1.45] text-[#737373]">
+          <p className="mt-3 flex items-center gap-1.5 text-[12px] leading-[1.45] text-pn-muted">
             <Lock size={12} aria-hidden="true" className="shrink-0" />
             {billingText('pm.meta', locale)}
           </p>
@@ -168,7 +168,7 @@ export default function SavedCardPanel({
             </p>
           ) : null}
           {card.expiresBeforeNextCharge ? (
-            <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-[1.45] text-[#92400E]">
+            <p className="mt-2 flex items-start gap-1.5 text-[12px] leading-[1.45] text-pn-warn">
               <AlertTriangle size={12} aria-hidden="true" className="mt-0.5 shrink-0" />
               {billingText('pm.expiresSoon', locale)}
             </p>
@@ -218,8 +218,8 @@ export default function SavedCardPanel({
         <ul className="mt-4 space-y-2 border-t border-pn-line pt-3">
           {data.otherCards.map((other) => (
             <li key={other.handle} className="flex items-start justify-between gap-3">
-              <div className="min-w-0 text-[12px] leading-[1.45] text-[#737373]">
-                <p className="flex items-center gap-1.5 font-medium text-[#525252]">
+              <div className="min-w-0 text-[12px] leading-[1.45] text-pn-muted">
+                <p className="flex items-center gap-1.5 font-medium text-pn-muted">
                   {data.renewal?.state === 'needs_action' ? (
                     <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
                   ) : null}
@@ -247,14 +247,14 @@ export default function SavedCardPanel({
         </ul>
       ) : null}
 
-      {!manage ? <p className="mt-3 text-[12px] leading-[1.45] text-[#737373]">{billingText('pm.impersonating', locale)}</p> : null}
+      {!manage ? <p className="mt-3 text-[12px] leading-[1.45] text-pn-muted">{billingText('pm.impersonating', locale)}</p> : null}
 
       <p
         ref={statusRef}
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className={`mt-3 min-h-[18px] text-[12px] leading-[1.45] focus:outline-none ${status?.tone === 'error' ? 'text-[#991B1B]' : 'text-[#23863A]'}`}
+        className={`mt-3 min-h-[18px] text-[12px] leading-[1.45] focus:outline-none ${status?.tone === 'error' ? 'text-pn-negative' : 'text-pn-positive'}`}
       >
         {status?.text ?? ''}
       </p>

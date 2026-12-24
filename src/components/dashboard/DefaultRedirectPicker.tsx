@@ -179,7 +179,7 @@ export default function DefaultRedirectPicker({
         >
           <span
             aria-hidden="true"
-            className={`${CHIP_ICON} ${isAutomatic ? 'bg-white/20 text-white' : 'bg-white text-pn-accent max-sm:bg-[#F6F6F6]'}`}
+            className={`${CHIP_ICON} ${isAutomatic ? 'bg-white/20 text-white' : 'bg-white text-pn-accent max-sm:bg-pn-canvas'}`}
           >
             <Route size={15} />
           </span>
@@ -216,7 +216,7 @@ export default function DefaultRedirectPicker({
           );
         })}
       </div>
-      <p className="mt-3 text-[13px] leading-[1.55] text-[#737373]">
+      <p className="mt-3 text-[13px] leading-[1.55] text-pn-muted">
         {enabledPlatforms.length === 0
           ? isTr
             ? 'Seçim yapabilmek için önce bir yorum platformu bağlayın.'
@@ -231,7 +231,7 @@ export default function DefaultRedirectPicker({
       {isOrphan && (
         <div
           role="alert"
-          className="mt-3 flex items-start gap-3 rounded-[18px] bg-[#FFF6DB] px-4 py-3 text-[#7A4F00]"
+          className="mt-3 flex items-start gap-3 rounded-[18px] bg-pn-warn-soft px-4 py-3 text-pn-warn"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div className="flex-1">
@@ -240,7 +240,7 @@ export default function DefaultRedirectPicker({
                 ? `Varsayılan "${orphanLabel}" şu an kullanılamıyor`
                 : `Default "${orphanLabel}" is currently unusable`}
             </div>
-            <div className="mt-1 text-[13px] leading-snug text-[#6B4300]">
+            <div className="mt-1 text-[13px] leading-snug text-pn-warn">
               {isTr
                 ? 'Linki kaldırılmış ya da kapalı. Yüksek puan veren müşteriler şu an sıradaki bağlı platforma geçiyor. Linki yeniden ekleyin ya da başka bir platform seçin.'
                 : 'Its link was removed or switched off. Customers with a high rating go to the next connected platform for now. Add the link again or pick another platform.'}
@@ -249,7 +249,7 @@ export default function DefaultRedirectPicker({
               type="button"
               onClick={() => persistDefault(null, AUTO_KEY)}
               disabled={isPending}
-              className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-[#7A4F00] transition-colors hover:bg-[#FFFBEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
+              className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-pn-warn transition-colors hover:bg-[#FFFBEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50"
             >
               {isTr ? 'Otomatik seçime dön' : 'Switch to automatic'}
             </button>
@@ -257,7 +257,7 @@ export default function DefaultRedirectPicker({
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-[13px] font-medium text-[#C4271B]">
+        <p role="alert" className="mt-2 text-[13px] font-medium text-pn-negative">
           {error}
         </p>
       )}
@@ -265,7 +265,7 @@ export default function DefaultRedirectPicker({
       <p
         role="status"
         aria-live="polite"
-        className="flex items-center gap-1 text-[13px] font-medium text-[#1F6B32] [&:not(:empty)]:mt-2"
+        className="flex items-center gap-1 text-[13px] font-medium text-pn-positive [&:not(:empty)]:mt-2"
       >
         {saved && (
           <>

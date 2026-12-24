@@ -17,7 +17,7 @@ interface GridProps {
   print?: boolean;
 }
 
-const RED = 'text-[#D92D20]';
+const RED = 'text-pn-negative';
 
 /** What a day of the week table says. */
 function WeekCell({ day, locale }: { day: PanelDay; locale: PanelLocale }): ReactNode {
@@ -30,15 +30,15 @@ function WeekCell({ day, locale }: { day: PanelDay; locale: PanelLocale }): Reac
         {day.late > 0 && <span className={`block text-[12px] ${RED}`}>{lateShort(day.late, locale)}</span>}
         <span className={`block ${day.early > 0 ? RED : ''}`}>{open}</span>
         {day.early > 0 && <span className={`block text-[12px] ${RED}`}>{earlyShort(day.early, locale)}</span>}
-        {day.holiday && <span className="block text-[12px] text-[#737373]">{t.holiday}</span>}
+        {day.holiday && <span className="block text-[12px] text-pn-muted">{t.holiday}</span>}
       </>
     );
   }
-  if (day.state === 'leave') return <span className="text-[#737373]">{leaveText(day.leave, locale)}</span>;
+  if (day.state === 'leave') return <span className="text-pn-muted">{leaveText(day.leave, locale)}</span>;
   if (day.state === 'absent') return <span className={RED}>{t.absent}</span>;
   if (day.state === 'late') return <span className={RED}>{t.lateNow}</span>;
-  if (day.state === 'waiting' && day.plan) return <span className="text-[#737373]">{day.plan.text.slice(0, 5)}</span>;
-  if (day.holiday) return <span className="text-[#737373]">{t.holiday}</span>;
+  if (day.state === 'waiting' && day.plan) return <span className="text-pn-muted">{day.plan.text.slice(0, 5)}</span>;
+  if (day.holiday) return <span className="text-pn-muted">{t.holiday}</span>;
   return <span className="text-[#C4C4C4]">–</span>;
 }
 
@@ -56,7 +56,7 @@ function PersonHead({ person, locale, print = false }: { person: PanelPerson; lo
       <span className={`${print ? 'block' : 'line-clamp-2'} break-words text-[14px] font-medium leading-[1.3] text-pn-ink`} title={person.name}>
         {person.name}
       </span>
-      {second && <span className="block truncate text-[12px] font-normal text-[#737373]">{second}</span>}
+      {second && <span className="block truncate text-[12px] font-normal text-pn-muted">{second}</span>}
     </>
   );
 }
@@ -66,9 +66,9 @@ function Totals({ person, locale }: { person: PanelPerson; locale: PanelLocale }
   const { totals } = person;
   return (
     <>
-      <span className={`block whitespace-nowrap text-[14px] tabular-nums ${totals.minutes > 0 ? 'font-medium text-pn-ink' : 'text-[#737373]'}`}>{durationText(totals.minutes, locale)}</span>
+      <span className={`block whitespace-nowrap text-[14px] tabular-nums ${totals.minutes > 0 ? 'font-medium text-pn-ink' : 'text-pn-muted'}`}>{durationText(totals.minutes, locale)}</span>
       {totals.overtimeMinutes > 0 && (
-        <span className="block text-[12px] tabular-nums text-[#525252]">
+        <span className="block text-[12px] tabular-nums text-pn-muted">
           {locale === 'tr' ? `${durationText(totals.overtimeMinutes, 'tr')} fazla` : `${durationText(totals.overtimeMinutes, 'en')} over`}
         </span>
       )}
@@ -104,17 +104,17 @@ export function WeekTable({ locale, view, onOpenDay, print = false }: GridProps)
       )}
       <thead>
         <tr>
-          <th scope="col" className={`${NAME_CELL} ${print ? '' : STICKY} pb-3 text-[13px] text-[#737373]`}>
+          <th scope="col" className={`${NAME_CELL} ${print ? '' : STICKY} pb-3 text-[13px] text-pn-muted`}>
             {t.person}
           </th>
           {view.days.map((day) => (
-            <th key={day} scope="col" className={`px-2.5 pb-3 text-left text-[13px] font-normal ${day === view.today ? 'text-pn-ink' : 'text-[#737373]'}`}>
+            <th key={day} scope="col" className={`px-2.5 pb-3 text-left text-[13px] font-normal ${day === view.today ? 'text-pn-ink' : 'text-pn-muted'}`}>
               <span className={day === view.today ? 'font-medium' : ''}>
                 {weekdayShort(day, locale)} {dayNumber(day)}
               </span>
             </th>
           ))}
-          <th scope="col" className="pb-3 pl-3 text-right text-[13px] font-normal text-[#737373]">
+          <th scope="col" className="pb-3 pl-3 text-right text-[13px] font-normal text-pn-muted">
             {!isAhead(view) && t.total}
           </th>
         </tr>
@@ -207,20 +207,20 @@ export function MonthTable({ locale, view, onOpenDay, print = false }: GridProps
       </colgroup>
       <thead>
         <tr>
-          <th scope="col" className="pb-2 pr-3 text-left text-[13px] font-normal text-[#737373]">
+          <th scope="col" className="pb-2 pr-3 text-left text-[13px] font-normal text-pn-muted">
             {t.person}
           </th>
           {view.days.map((day) => (
             <th
               key={day}
               scope="col"
-              className={`pb-2 text-center text-[12px] ${day === view.today ? 'font-medium text-pn-ink' : 'font-normal text-[#737373]'}`}
+              className={`pb-2 text-center text-[12px] ${day === view.today ? 'font-medium text-pn-ink' : 'font-normal text-pn-muted'}`}
             >
               <span aria-hidden="true">{dayNumber(day)}</span>
               <span className="sr-only">{dayLongText(day, locale)}</span>
             </th>
           ))}
-          <th scope="col" className="pb-2 pl-3 text-right text-[13px] font-normal text-[#737373]">
+          <th scope="col" className="pb-2 pl-3 text-right text-[13px] font-normal text-pn-muted">
             {!isAhead(view) && t.total}
           </th>
         </tr>
@@ -300,7 +300,7 @@ export function PersonCards({ locale, view, onOpenDay }: GridProps) {
           </div>
           <div className="mt-3 grid grid-cols-7">
             {WEEKDAY_NAMES[locale].map((weekday) => (
-              <span key={weekday} aria-hidden="true" className="pb-1 text-center text-[12px] text-[#737373]">
+              <span key={weekday} aria-hidden="true" className="pb-1 text-center text-[12px] text-pn-muted">
                 {weekday}
               </span>
             ))}

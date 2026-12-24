@@ -70,9 +70,9 @@ interface FeedbackDetailProps {
 }
 
 /** Fintora pills inside the white detail card (grey idle, soft tint when on). */
-const PILL_IDLE = 'bz-btn bg-[#F6F6F6] hover:bg-[#EDEDED]';
-const PILL_PENDING_ON = 'bz-btn bg-[#FFF4D6] text-[#8A5A00] hover:bg-[#FFEDBF]';
-const PILL_FLAG_ON = 'bz-btn bg-[#FDECEC] text-[#D92D20] hover:bg-[#FBDADA]';
+const PILL_IDLE = 'bz-btn bg-pn-canvas hover:bg-[#EDEDED]';
+const PILL_PENDING_ON = 'bz-btn bg-pn-warn-soft text-pn-warn hover:bg-[#FFEDBF]';
+const PILL_FLAG_ON = 'bz-btn bg-pn-negative-soft text-pn-negative hover:bg-[#FBDADA]';
 
 /** Detail-pane placeholder while the list loads (rating box, title, comment). */
 export function FeedbackDetailSkeleton() {
@@ -221,7 +221,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                 >
                   {active.customerName || (isTr ? 'İsimsiz' : 'Unnamed')}
                 </h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#525252]">
+                <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-pn-muted">
                   <FeedbackOrigin tableNumber={active.tableNumber} isTr={isTr} iconSize={15} />
                   {showBusiness && active.restaurant?.name && (
                     <span className="min-w-0 break-words">{active.restaurant.name}</span>
@@ -266,11 +266,11 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
 
           {/* Comment */}
           {active.comment ? (
-            <blockquote className="mt-5 whitespace-pre-line break-words rounded-[20px] bg-[#F6F6F6] px-5 py-4 text-[15px] leading-[1.7] text-pn-ink">
+            <blockquote className="mt-5 whitespace-pre-line break-words rounded-[20px] bg-pn-canvas px-5 py-4 text-[15px] leading-[1.7] text-pn-ink">
               {active.comment}
             </blockquote>
           ) : active.redirected ? (
-            <div className="mt-5 rounded-[20px] bg-[#F6F6F6] px-5 py-4 text-[14px] leading-[1.6] text-[#525252]">
+            <div className="mt-5 rounded-[20px] bg-pn-canvas px-5 py-4 text-[14px] leading-[1.6] text-pn-muted">
               <span className="mb-2 inline-flex items-center rounded-full bg-pn-accent-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-accent">
                 {redirectBadgeLabel(active.platform, isTr)}
               </span>
@@ -281,7 +281,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
               </p>
             </div>
           ) : (
-            <p className="mt-5 rounded-[20px] bg-[#F6F6F6] px-5 py-4 text-[14px] text-[#737373]">
+            <p className="mt-5 rounded-[20px] bg-pn-canvas px-5 py-4 text-[14px] text-pn-muted">
               {isTr
                 ? 'Müşteri metin yazmadı, yalnızca puan verdi.'
                 : 'The customer left a rating without text.'}
@@ -306,7 +306,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
               {aspects.map((a) => (
                 <li
                   key={a.key}
-                  className="rounded-full bg-[#F6F6F6] px-3 py-1 text-[13px] text-pn-ink"
+                  className="rounded-full bg-pn-canvas px-3 py-1 text-[13px] text-pn-ink"
                 >
                   {a.label} {a.value}/5
                 </li>
@@ -318,7 +318,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
           {sentReplies.length > 0 && (
             <div className="mt-6">
               <div className="mb-2.5 flex items-center gap-2">
-                <MessageSquare size={14} className="text-[#737373]" strokeWidth={2} aria-hidden="true" />
+                <MessageSquare size={14} className="text-pn-muted" strokeWidth={2} aria-hidden="true" />
                 <span className="text-[13px] font-medium text-pn-ink">
                   {isTr
                     ? `Gönderilen yanıtlar (${sentReplies.length})`
@@ -335,7 +335,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                       : isTr
                         ? 'Dahili kayıt'
                         : 'Internal note';
-                  const tone = rep.status === 'failed' ? 'bg-[#FDECEC]' : 'bg-[#F6F6F6]';
+                  const tone = rep.status === 'failed' ? 'bg-pn-negative-soft' : 'bg-pn-canvas';
                   return (
                     <li key={rep.id} className={`rounded-[16px] ${tone} p-3`}>
                       <div className="mb-2 flex items-center justify-between gap-2 text-[13px]">
@@ -354,22 +354,22 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
                           </span>
                           {channelLabel}
                           {rep.status === 'failed' && (
-                            <span className="font-normal text-[#D92D20]">{isTr ? 'iletilemedi' : 'failed'}</span>
+                            <span className="font-normal text-pn-negative">{isTr ? 'iletilemedi' : 'failed'}</span>
                           )}
                         </span>
                         <time
                           dateTime={rep.createdAt}
-                          className="text-[12px] tabular-nums text-[#9A9A9A]"
+                          className="text-[12px] tabular-nums text-pn-muted"
                           title={formatDateTime(rep.createdAt, locale)}
                         >
                           {formatStamp(rep.createdAt, locale)}
                         </time>
                       </div>
-                      <p className="whitespace-pre-line break-words pl-10 text-[14px] leading-[1.6] text-[#525252]">
+                      <p className="whitespace-pre-line break-words pl-10 text-[14px] leading-[1.6] text-pn-muted">
                         {rep.body}
                       </p>
                       {rep.status === 'failed' && (
-                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[14px] bg-white px-3 py-2 text-[13px] text-[#D92D20]">
+                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[14px] bg-white px-3 py-2 text-[13px] text-pn-negative">
                           <span>
                             {isTr
                               ? 'Bu yanıt iletilemedi. Düzenleyip yeniden göndermek ister misiniz?'
@@ -397,7 +397,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
           {/* Only reviews that have a reply can have a thread to load (a
               failed send also sets isReplied), so no loader flash otherwise. */}
           {sentLoading && sentReplies.length === 0 && active.isReplied && (
-            <div className="mt-6 flex items-center gap-2 text-[13px] text-[#9A9A9A]">
+            <div className="mt-6 flex items-center gap-2 text-[13px] text-pn-muted">
               <Loader2 size={12} className="animate-spin" aria-hidden="true" />
               {isTr ? 'Yanıtlar yükleniyor' : 'Loading replies'}
             </div>
@@ -442,7 +442,7 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
               >
                 <Sparkles size={16} strokeWidth={2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Yanıt gerekmiyor.' : 'No reply needed.'}
                 </strong>
@@ -456,14 +456,14 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
               </p>
             </div>
           ) : noReplyChannel ? (
-            <div role="note" className="mt-6 flex items-start gap-3 rounded-[20px] bg-[#F6F6F6] p-4">
+            <div role="note" className="mt-6 flex items-start gap-3 rounded-[20px] bg-pn-canvas p-4">
               <span
                 aria-hidden="true"
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink"
               >
                 <MailX size={16} strokeWidth={2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {isTr ? 'Müşteri e-posta bırakmadı.' : 'No customer e-mail.'}
                 </strong>
@@ -492,18 +492,18 @@ export function FeedbackDetail(props: FeedbackDetailProps) {
             <div
               role="alert"
               className={`mt-6 flex items-start gap-3 rounded-[20px] p-4 ${
-                props.replyNotice?.tone === 'success' ? 'bg-[#E6F7EA]' : 'bg-[#F6F6F6]'
+                props.replyNotice?.tone === 'success' ? 'bg-pn-positive-soft' : 'bg-pn-canvas'
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                  props.replyNotice?.tone === 'success' ? 'bg-[#23863A] text-white' : 'bg-white text-pn-ink'
+                  props.replyNotice?.tone === 'success' ? 'bg-pn-positive text-white' : 'bg-white text-pn-ink'
                 }`}
               >
                 <Check size={16} strokeWidth={2.2} />
               </span>
-              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-[#525252]">
+              <p className="min-w-0 pt-0.5 text-[14px] leading-[1.55] text-pn-muted">
                 <strong className="block font-medium text-pn-ink">
                   {props.replyNotice?.tone === 'success'
                     ? props.replyNotice.msg + '.'

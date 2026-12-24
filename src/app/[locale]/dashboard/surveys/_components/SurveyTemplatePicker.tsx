@@ -55,7 +55,7 @@ interface Props {
 // White card on the canvas (grey on phones). The whole card is the button; the
 // first questions of the template stand in it, so the choice is made on content.
 const CARD =
-  'group flex h-full min-h-[132px] w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-[#F6F6F6] sm:p-5';
+  'group flex h-full min-h-[132px] w-full flex-col gap-3 rounded-[24px] bg-white p-4 text-left transition-[background-color,box-shadow,transform] duration-200 hover:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 max-sm:bg-pn-canvas sm:p-5';
 
 /** Questions shown on a card; the count line tells how many there are. */
 const SHOWN_QUESTIONS = 3;
@@ -78,36 +78,36 @@ function TemplateCard({
   return (
     <button
       type="button"
-      className={inset ? `${CARD} !bg-[#F6F6F6] max-sm:!bg-white` : CARD}
+      className={inset ? `${CARD} !bg-pn-canvas max-sm:!bg-white` : CARD}
       onClick={() => onPick(template.id)}
     >
       <span className="flex items-center gap-3">
         <span
           aria-hidden="true"
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-pn-ink ${
-            inset ? 'bg-white max-sm:bg-[#F6F6F6]' : 'bg-[#F6F6F6] max-sm:bg-white'
+            inset ? 'bg-white max-sm:bg-pn-canvas' : 'bg-pn-canvas max-sm:bg-white'
           }`}
         >
           <Icon size={18} strokeWidth={1.8} />
         </span>
         <span className="min-w-0 text-[16px] font-medium leading-tight text-pn-ink">{template.title[locale]}</span>
       </span>
-      <span className="block text-[13px] leading-[1.45] text-[#737373]">{template.description[locale]}</span>
+      <span className="block text-[13px] leading-[1.45] text-pn-muted">{template.description[locale]}</span>
       <span className="flex flex-col gap-1.5 border-t border-pn-line pt-3">
         {template.questions.slice(0, SHOWN_QUESTIONS).map((q) => (
-          <span key={q.text[locale]} className="block truncate text-[13px] text-[#3A3A39]">
+          <span key={q.text[locale]} className="block truncate text-[13px] text-pn-ink">
             {q.text[locale]}
           </span>
         ))}
       </span>
       <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="text-[13px] text-[#737373]">
+        <span className="text-[13px] text-pn-muted">
           {locale === 'tr' ? `${count} soru, ${duration}` : `${count} ${count === 1 ? 'question' : 'questions'}, ${duration}`}
         </span>
         <span
           aria-hidden="true"
           className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-medium text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white ${
-            inset ? 'bg-white max-sm:bg-[#F6F6F6]' : 'bg-[#F6F6F6] max-sm:bg-white'
+            inset ? 'bg-white max-sm:bg-pn-canvas' : 'bg-pn-canvas max-sm:bg-white'
           }`}
         >
           {locale === 'tr' ? 'Kullan' : 'Use'}
@@ -143,7 +143,7 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
             >
               <span
                 aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
               >
                 <PencilLine size={18} strokeWidth={1.8} />
               </span>
@@ -151,7 +151,7 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
                 <span className="block text-[16px] font-medium leading-tight text-pn-ink">
                   {isTr ? 'Boş anketle başla' : 'Start from blank'}
                 </span>
-                <span className="mt-1 block text-[13px] leading-[1.45] text-[#737373]">
+                <span className="mt-1 block text-[13px] leading-[1.45] text-pn-muted">
                   {isTr ? 'Kendi sorularınızı yazın.' : 'Write your own questions.'}
                 </span>
               </span>
@@ -161,13 +161,13 @@ export default function SurveyTemplatePicker({ locale, sector, sectorLabel, onPi
       </section>
 
       {others.length > 0 && (
-        <details className="group/more rounded-[24px] bg-white max-sm:bg-[#F6F6F6]">
+        <details className="group/more rounded-[24px] bg-white max-sm:bg-pn-canvas">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-2 rounded-[24px] px-5 py-2 text-[15px] font-medium text-pn-ink marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
             <span>{isTr ? `Diğer şablonlar (${others.length})` : `More templates (${others.length})`}</span>
             <ChevronDown
               size={16}
               aria-hidden="true"
-              className="text-[#737373] transition-transform group-open/more:rotate-180"
+              className="text-pn-muted transition-transform group-open/more:rotate-180"
             />
           </summary>
           <ul className="grid grid-cols-1 gap-2.5 border-t border-pn-line p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">

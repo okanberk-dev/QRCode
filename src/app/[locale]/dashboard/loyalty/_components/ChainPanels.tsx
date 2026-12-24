@@ -93,7 +93,7 @@ export function BranchesCard({
         </span>
         <div className="min-w-0">
           <h3 className="text-[15px] font-medium text-pn-ink">{tr ? 'Şubeler' : 'Branches'}</h3>
-          <p className="mt-0.5 text-[13px] text-[#737373]">
+          <p className="mt-0.5 text-[13px] text-pn-muted">
             {tr
               ? `Kart, ödüller ve müşteri paneli ${homeName} işletmesinden yönetilir. Eklediğiniz şubelerin kasası aynı kartlarla çalışır; müşteri damgasını hangi şubede olursa olsun biriktirir.`
               : `The card, rewards and customer page are managed at ${homeName}. Branches you add use the same cards at their counter; customers collect wherever they visit.`}
@@ -118,7 +118,7 @@ export function BranchesCard({
               {chain.branches.map((b) => (
                 <li key={b.restaurantId} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                   <span className="flex min-w-0 items-center gap-2 text-[14px] text-pn-ink">
-                    <Store size={15} className="shrink-0 text-[#737373]" aria-hidden="true" />
+                    <Store size={15} className="shrink-0 text-pn-muted" aria-hidden="true" />
                     <span className="truncate">{b.name}</span>
                   </span>
                   {canManage && (
@@ -140,7 +140,7 @@ export function BranchesCard({
 
           {canManage && candidates.length > 0 && (
             <div>
-              <p className="text-[13px] font-medium text-[#525252]">{tr ? 'Şube olarak ekle' : 'Add as a branch'}</p>
+              <p className="text-[13px] font-medium text-pn-muted">{tr ? 'Şube olarak ekle' : 'Add as a branch'}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {candidates.map((c) => (
                   <button
@@ -159,13 +159,13 @@ export function BranchesCard({
           )}
 
           {chain.branches.length === 0 && candidates.length === 0 && (
-            <p className="text-[13px] text-[#737373]">
+            <p className="text-[13px] text-pn-muted">
               {tr
                 ? 'Eklenebilecek başka işletmeniz yok. Kendi kartı olmayan işletmeleriniz burada görünür.'
                 : 'No other business to add. Your businesses without a card of their own show up here.'}
             </p>
           )}
-          <p className="text-[12px] text-[#A3A3A3]">
+          <p className="text-[12px] text-pn-muted">
             {tr
               ? 'Şubeyi çıkarmak üyeleri ve bakiyeleri silmez; o şubenin kasası artık bu kartla çalışmaz.'
               : 'Removing a branch keeps members and balances; its counter stops working with this card.'}
@@ -216,7 +216,7 @@ export function JoinChainCard({
           <h2 className="text-[16px] font-medium text-pn-ink">
             {tr ? 'Mevcut kartınız burada da geçerli olsun mu?' : 'Use your existing card here too?'}
           </h2>
-          <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">
+          <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
             {tr
               ? `Bağlarsanız müşteriler ${restaurantName} için de aynı kartı kullanır, kurulum gerekmez.`
               : `If you join it, customers use the same card at ${restaurantName} and there is nothing to set up.`}

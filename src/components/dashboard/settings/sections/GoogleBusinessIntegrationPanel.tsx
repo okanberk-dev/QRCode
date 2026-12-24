@@ -356,8 +356,8 @@ export function GoogleBusinessIntegrationPanel({
 
         {linked && !searchOpen ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex min-w-0 items-start gap-2.5 text-[14px] leading-[1.55] text-[#525252]">
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#23863A]" aria-hidden="true" />
+            <p className="flex min-w-0 items-start gap-2.5 text-[14px] leading-[1.55] text-pn-muted">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-pn-positive" aria-hidden="true" />
               <span>
                 {isTr
                   ? "Google kaydınız seçili. Yüksek puan veren müşteriye bu kaydın yorum yazma sayfası açılır."
@@ -410,14 +410,14 @@ export function GoogleBusinessIntegrationPanel({
               <h3 className="text-[16px] font-medium leading-6 text-pn-ink">
                 {isTr ? "Google yorumlarını yanıtlama" : "Replying to Google reviews"}
               </h3>
-              <p className="mt-1 max-w-[680px] text-[13px] leading-relaxed text-[#737373]">
+              <p className="mt-1 max-w-[680px] text-[13px] leading-relaxed text-pn-muted">
                 {isTr
                   ? "Yorumları buradan okuyup yanıtlamak için işletmenin Google hesabıyla bağlanın. Hesap, Google İşletme Profili'nin sahibi ya da yöneticisi olmalı."
                   : "Connect the business's Google account to read and answer reviews here. It must be an owner or manager of the Google Business Profile."}
               </p>
             </div>
             {reviewManagementEnabled && status?.connected ? (
-              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 self-start rounded-full bg-[#E6F7EA] px-3 text-[12px] font-medium text-[#1F7A35]">
+              <span className="inline-flex h-7 shrink-0 items-center gap-1.5 self-start rounded-full bg-pn-positive-soft px-3 text-[12px] font-medium text-pn-positive">
                 <CheckCircle2 size={13} aria-hidden="true" />
                 {isTr ? "Bağlı" : "Connected"}
               </span>
@@ -459,11 +459,11 @@ export function GoogleBusinessIntegrationPanel({
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-[#F6F6F6]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
                   >
                     <MapPin size={17} />
                   </span>
-                  <div className="min-w-0 text-[14px] text-[#525252]">
+                  <div className="min-w-0 text-[14px] text-pn-muted">
                     {selectedLocation
                       ? `${isTr ? "Seçili konum:" : "Selected location:"} ${selectedLocation.title}`
                       : isTr
@@ -482,7 +482,7 @@ export function GoogleBusinessIntegrationPanel({
                   <button
                     type="button"
                     // White on the grey strip (desktop), grey on the white one (phones).
-                    className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5 bg-white text-[14px] hover:bg-[#EDEDED] max-sm:bg-[#F6F6F6]!"
+                    className="bz-btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5 bg-white text-[14px] hover:bg-[#EDEDED] max-sm:bg-pn-canvas!"
                     onClick={() => loadLocations(true)}
                     disabled={locationsLoading || (locationsRetryAfter !== null && locationsRetryAfter > 0)}
                     title={
@@ -524,7 +524,7 @@ export function GoogleBusinessIntegrationPanel({
                   <p className="text-[15px] font-medium text-pn-ink">
                     {isTr ? 'Konum bulunamadı' : 'No locations found'}
                   </p>
-                  <p className="mx-auto mt-1.5 max-w-[460px] text-[13px] leading-[1.6] text-[#737373]">
+                  <p className="mx-auto mt-1.5 max-w-[460px] text-[13px] leading-[1.6] text-pn-muted">
                     {apiNotProvisioned
                       ? ownerGoogleMessage('reply_connected_not_provisioned', locale)
                       : isTr
@@ -535,7 +535,7 @@ export function GoogleBusinessIntegrationPanel({
               )}
 
               {locations.length > 0 && status?.syncedAt && (
-                <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#737373]">
+                <div className="flex flex-wrap items-center gap-2 text-[13px] text-pn-muted">
                   {isTr ? 'Son senkron' : 'Last sync'}: {formatRelativeTime(status.syncedAt, locale, Date.now())}
                 </div>
               )}
@@ -551,19 +551,19 @@ export function GoogleBusinessIntegrationPanel({
                     >
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-[#F6F6F6]"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink max-sm:bg-pn-canvas"
                       >
                         <MapPin size={17} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-medium text-pn-ink">{location.title}</span>
                         {location.address && (
-                          <span className="mt-0.5 block text-[13px] text-[#666666]">{location.address}</span>
+                          <span className="mt-0.5 block text-[13px] text-pn-muted">{location.address}</span>
                         )}
                       </span>
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-[#F6F6F6]"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-pn-ink transition-colors group-hover:bg-pn-accent group-hover:text-white max-sm:bg-pn-canvas"
                       >
                         <ChevronRight size={17} />
                       </span>
@@ -574,7 +574,7 @@ export function GoogleBusinessIntegrationPanel({
 
               {selectedLocation && (
                 <div className="flex flex-col gap-3 rounded-[18px] bg-pn-accent-soft p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="max-w-[600px] text-[13px] leading-[1.55] text-[#000000]">
+                  <p className="max-w-[600px] text-[13px] leading-[1.55] text-pn-ink">
                     {isTr
                       ? "Konumunuz bağlı. Google yorumlarını Yorumlar sayfasından okuyup yanıtlarsınız."
                       : "Your location is connected. Read and answer Google reviews on the Reviews page."}

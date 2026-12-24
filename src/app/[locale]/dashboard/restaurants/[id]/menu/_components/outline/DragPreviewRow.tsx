@@ -8,11 +8,11 @@ import { formatPrice } from '@/lib/format';
 export function DragPreviewRow({ item, locale }: { item: MenuItemView; locale: 'tr' | 'en' }) {
   return (
     <div className="flex min-h-[56px] w-full max-w-[560px] items-center gap-3 rounded-[20px] border border-pn-line-strong bg-white px-3 py-2 bz-elev-3 motion-safe:scale-[1.02]">
-      <GripVertical size={14} strokeWidth={2} className="shrink-0 text-[#737373]" aria-hidden="true" />
+      <GripVertical size={14} strokeWidth={2} className="shrink-0 text-pn-muted" aria-hidden="true" />
       {item.imageUrl ? (
         <img src={item.imageUrl} alt="" className="h-10 w-10 shrink-0 rounded-[14px] object-cover" />
       ) : (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-pn-canvas text-[#A3A3A3]">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-pn-canvas text-pn-muted">
           <ImageIcon size={14} strokeWidth={2} aria-hidden="true" />
         </span>
       )}

@@ -65,7 +65,7 @@ export function PeopleForm({
 
       {value.mode === 'list' ? (
         <div className="mt-4">
-          <label htmlFor={listId} className="block text-[14px] leading-[1.5] text-[#525252]">
+          <label htmlFor={listId} className="block text-[14px] leading-[1.5] text-pn-muted">
             {t.listHint}
           </label>
           <textarea
@@ -77,18 +77,18 @@ export function PeopleForm({
             autoCorrect="off"
             spellCheck={false}
           />
-          <p role="status" className={`mt-2 text-[13px] ${listed?.tooMany ? 'text-[#D92D20]' : 'text-[#737373]'}`}>
+          <p role="status" className={`mt-2 text-[13px] ${listed?.tooMany ? 'text-pn-negative' : 'text-pn-muted'}`}>
             {listed?.tooMany ? t.tooMany : listed && listed.people.length > 0 ? t.listCount(listed.people.length) : ''}
           </p>
         </div>
       ) : (
         <>
-          <div aria-hidden="true" className="mt-4 hidden gap-2 pb-1.5 pr-[52px] text-[13px] text-[#666666] sm:grid sm:grid-cols-[1.2fr_1.3fr_0.9fr]">
+          <div aria-hidden="true" className="mt-4 hidden gap-2 pb-1.5 pr-[52px] text-[13px] text-pn-muted sm:grid sm:grid-cols-[1.2fr_1.3fr_0.9fr]">
             <span>{t.name}</span>
             <span>{t.contactOptional}</span>
             <span>{t.titleOptional}</span>
           </div>
-          <p className="mt-3 pb-2 text-[13px] leading-[1.5] text-[#666666] sm:hidden">{t.optional}</p>
+          <p className="mt-3 pb-2 text-[13px] leading-[1.5] text-pn-muted sm:hidden">{t.optional}</p>
           <ul className="space-y-2">
             {value.rows.map((row, index) => {
               const issue = issues.get(row.id) ?? null;
@@ -104,7 +104,7 @@ export function PeopleForm({
                 'aria-label': `${t[key]}, ${t.row(index + 1)}`,
                 'aria-invalid': wrong === key || undefined,
                 autoComplete: 'off',
-                className: `bz-input w-full min-w-0 max-sm:!px-3.5 sm:placeholder:text-transparent ${wrong === key ? '!border-[#D92D20]' : ''}`,
+                className: `bz-input w-full min-w-0 max-sm:!px-3.5 sm:placeholder:text-transparent ${wrong === key ? '!border-pn-negative' : ''}`,
               });
               return (
                 <li key={row.id} className="rounded-[18px] max-sm:bg-pn-canvas max-sm:p-2">
@@ -132,7 +132,7 @@ export function PeopleForm({
                     </button>
                   </div>
                   {issue && (
-                    <p role="alert" className="px-2 pt-1.5 text-[13px] text-[#D92D20]">
+                    <p role="alert" className="px-2 pt-1.5 text-[13px] text-pn-negative">
                       {t.issues[issue]}
                     </p>
                   )}

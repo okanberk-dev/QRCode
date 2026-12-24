@@ -22,7 +22,7 @@ export function InfoTip({ text, label, isTr = true }: InfoTipProps) {
         <button
           type="button"
           aria-label={isTr ? `${label}: tanım` : `${label}: definition`}
-          className="-m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#737373] hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover"
+          className="-m-3 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pn-muted hover:text-pn-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent-hover"
         >
           <Info size={13} strokeWidth={2} aria-hidden="true" />
         </button>

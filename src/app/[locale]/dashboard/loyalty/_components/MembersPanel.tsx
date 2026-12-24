@@ -101,7 +101,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">{tr ? 'Üye ara' : 'Search members'}</span>
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#A3A3A3]" aria-hidden="true" />
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pn-muted" aria-hidden="true" />
           <input value={q} onChange={(e) => setQ(e.target.value)} className="bz-input w-full pl-9" placeholder={tr ? 'İsim, telefon ya da kart kodu' : 'Name, phone or card code'} />
         </label>
         <div className="flex flex-wrap gap-2">
@@ -141,7 +141,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
         </div>
       )}
 
-      <p className="mt-3 text-[13px] text-[#737373]">{items ? (tr ? `${total} üye` : `${total} members`) : ''}</p>
+      <p className="mt-3 text-[13px] text-pn-muted">{items ? (tr ? `${total} üye` : `${total} members`) : ''}</p>
 
       {items === null ? (
         <div className="mt-3 space-y-2" aria-busy="true">
@@ -194,7 +194,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
                     >
                       <td>
                         <span className="font-medium text-pn-ink">{m.name || (tr ? 'İsimsiz' : 'Unnamed')}</span>
-                        <span className="ml-2 text-[12px] tabular-nums text-[#737373]">
+                        <span className="ml-2 text-[12px] tabular-nums text-pn-muted">
                           {access.manage && m.phone ? formatPhoneForDisplay(m.phone) : m.phoneMasked}
                         </span>
                         {tier && (
@@ -206,11 +206,11 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
                       <td className="text-[13px] tabular-nums">{formatMemberCode(m.code)}</td>
                       <td className="text-right tabular-nums">
                         {m.balance}
-                        {m.balance >= minCost && <span className="ml-1.5 text-[12px] font-medium text-[#23863A]">{tr ? 'hazır' : 'ready'}</span>}
+                        {m.balance >= minCost && <span className="ml-1.5 text-[12px] font-medium text-pn-positive">{tr ? 'hazır' : 'ready'}</span>}
                       </td>
                       <td className="text-right tabular-nums">{m.visits}</td>
                       <td className="text-right tabular-nums">{m.rewardsRedeemed}</td>
-                      <td className="text-[#737373]">{relativeDay(m.lastVisitAt, locale)}</td>
+                      <td className="text-pn-muted">{relativeDay(m.lastVisitAt, locale)}</td>
                     </tr>
                   );
                 })}
@@ -223,14 +223,14 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
                 <button type="button" onClick={() => setOpen(m)} className="flex w-full items-center justify-between gap-3 rounded-[20px] border border-pn-line px-4 py-3 text-left">
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] font-medium text-pn-ink">{m.name || (tr ? 'İsimsiz' : 'Unnamed')}</span>
-                    <span className="text-[12px] text-[#737373]">
+                    <span className="text-[12px] text-pn-muted">
                       {access.manage && m.phone ? `${formatPhoneForDisplay(m.phone)}, ` : ''}
                       {formatMemberCode(m.code)}, {m.visits} {tr ? 'ziyaret' : 'visits'}, {tr ? 'son ziyaret' : 'last visit'}: {relativeDay(m.lastVisitAt, locale)}
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
                     <span className="block text-[16px] font-medium tabular-nums">{m.balance}</span>
-                    {m.balance >= minCost && <span className="text-[12px] font-medium text-[#23863A]">{tr ? 'ödül hazır' : 'reward ready'}</span>}
+                    {m.balance >= minCost && <span className="text-[12px] font-medium text-pn-positive">{tr ? 'ödül hazır' : 'reward ready'}</span>}
                   </span>
                 </button>
               </li>
@@ -260,7 +260,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
               <div className="flex items-center justify-between gap-2">
                 {confirmDelete ? (
                   <>
-                    <span className="text-[13px] text-[#991B1B]">
+                    <span className="text-[13px] text-pn-negative">
                       {tr ? 'Kart, bakiye ve geçmiş kalıcı olarak silinecek.' : 'The card, balance and history will be deleted for good.'}
                     </span>
                     <span className="flex gap-2">
@@ -274,7 +274,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
                     </span>
                   </>
                 ) : (
-                  <button type="button" className="bz-btn-ghost inline-flex items-center gap-1.5 text-[#B91C1C]" onClick={() => setConfirmDelete(true)}>
+                  <button type="button" className="bz-btn-ghost inline-flex items-center gap-1.5 text-pn-negative" onClick={() => setConfirmDelete(true)}>
                     <Trash2 size={14} /> {tr ? 'Üyeyi sil (KVKK talebi)' : 'Delete member (privacy request)'}
                   </button>
                 )}
@@ -292,7 +292,7 @@ export default function MembersPanel({ locale, restaurantId, restaurantName, pro
             onChange={update}
             withHistory
           />
-          <p className="mt-4 text-[12px] text-[#A3A3A3]">
+          <p className="mt-4 text-[12px] text-pn-muted">
             {tr ? 'Katılım' : 'Joined'}: {new Date(open.createdAt).toLocaleDateString(tr ? 'tr-TR' : 'en-GB')},{' '}
             {joinedViaLabel(open.joinedVia, tr)},{' '}
             {open.marketingConsent ? (tr ? 'kampanya izni var' : 'marketing consent: yes') : tr ? 'kampanya izni yok' : 'marketing consent: no'}

@@ -9,7 +9,7 @@ export type StudioView = 'edit' | 'service' | 'preview';
 const SEGMENT =
   'inline-flex items-center justify-center gap-1.5 rounded-[7px] px-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent';
 const ON = 'bg-white text-pn-ink shadow-[0_1px_2px_rgba(10,10,10,0.08),0_0_0_1px_rgba(10,10,10,0.04)]';
-const OFF = 'text-[#525252] hover:text-pn-ink';
+const OFF = 'text-pn-muted hover:text-pn-ink';
 
 /** Below 1024 px: Düzenle | Servis | Önizle (spec §7.6). */
 export function ViewSwitch({ value, onChange }: { value: StudioView; onChange: (v: StudioView) => void }) {

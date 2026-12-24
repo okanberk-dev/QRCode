@@ -162,7 +162,7 @@ export function ShareDialog({
             type="button"
             onClick={() => void download('svg')}
             disabled={notReady}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-[#525252] underline-offset-2 hover:text-pn-ink hover:underline disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-pn-muted underline-offset-2 hover:text-pn-ink hover:underline disabled:opacity-50"
           >
             {downloading === 'svg' && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
             {downloaded === 'svg' ? copy.share.downloaded : copy.share.downloadPrint}
@@ -227,14 +227,14 @@ export function ShareDialog({
             </p>
           </div>
           {preview.state === 'ready' && preview.adjusted && (
-            <p className="text-[13px] leading-relaxed text-[#525252]">{copy.share.qrAdjusted}</p>
+            <p className="text-[13px] leading-relaxed text-pn-muted">{copy.share.qrAdjusted}</p>
           )}
           {downloadError && (
             <AlertBanner kind="danger" icon={<AlertTriangle size={14} strokeWidth={2} className="mt-0.5" />} onDismiss={() => setDownloadError(null)}>
               {downloadError}
             </AlertBanner>
           )}
-          <p className="text-[13px] leading-relaxed text-[#737373]">
+          <p className="text-[13px] leading-relaxed text-pn-muted">
             {copy.share.shareTip}{' '}
             <Link href={analyticsHref} className="font-medium text-pn-ink underline underline-offset-2">
               {copy.share.openAnalytics}
@@ -246,8 +246,8 @@ export function ShareDialog({
             <img src={preview.imageUrl} alt={copy.share.qrAlt} width={200} height={200} className="h-[200px] w-[200px]" />
           ) : preview.state === 'error' ? (
             <div className="flex h-[200px] w-full flex-col items-center justify-center gap-3 text-center">
-              <AlertTriangle size={22} strokeWidth={2} className="text-[#DC2626]" aria-hidden="true" />
-              <p role="alert" className="text-[13px] text-[#991B1B]">
+              <AlertTriangle size={22} strokeWidth={2} className="text-pn-negative" aria-hidden="true" />
+              <p role="alert" className="text-[13px] text-pn-negative">
                 {preview.message}
               </p>
               <button type="button" onClick={() => setAttempt((n) => n + 1)} className="bz-btn-ghost">
@@ -257,7 +257,7 @@ export function ShareDialog({
             </div>
           ) : (
             <div className="flex h-[200px] w-[200px] items-center justify-center" aria-hidden="true">
-              <Loader2 size={26} className="animate-spin text-[#737373]" />
+              <Loader2 size={26} className="animate-spin text-pn-muted" />
             </div>
           )}
         </div>

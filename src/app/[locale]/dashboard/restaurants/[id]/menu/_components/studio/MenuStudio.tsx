@@ -1244,7 +1244,7 @@ function StudioLoaded({
                   />
                 )}
                 {mode === 'service' && !serviceHintSeen && !pagePreview && (
-                  <div className="flex items-start justify-between gap-3 rounded-[20px] border border-pn-line bg-white px-3 py-2.5 text-[13px] text-[#525252]">
+                  <div className="flex items-start justify-between gap-3 rounded-[20px] border border-pn-line bg-white px-3 py-2.5 text-[13px] text-pn-muted">
                     <p>{isPublished ? copy.service.hintLive : copy.service.hintDraft}</p>
                     <button
                       type="button"
@@ -1322,7 +1322,7 @@ function StudioLoaded({
                     <button
                       type="button"
                       onClick={exitSetup}
-                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-[#525252] hover:text-pn-ink pointer-fine:min-h-8"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-pn-muted hover:text-pn-ink pointer-fine:min-h-8"
                     >
                       <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
                       {copy.setup.backToTemplates}

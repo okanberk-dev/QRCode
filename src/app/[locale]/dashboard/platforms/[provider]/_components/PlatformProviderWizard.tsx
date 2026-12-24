@@ -98,8 +98,8 @@ const FOCUS_RING =
 const BUTTON_ROW_ITEM = `inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-[14px] sm:w-auto ${FOCUS_RING}`;
 
 // Soft result boxes (Pano): tinted fill, no border, 16px corners.
-const RESULT_OK = 'flex items-center gap-2.5 rounded-[16px] bg-[#E6F7EA] px-4 py-3 text-[14px] text-[#1F6B32]';
-const RESULT_FAIL = 'flex items-start gap-2.5 rounded-[16px] bg-[#FDECEC] px-4 py-3 text-[14px] text-[#A3261B]';
+const RESULT_OK = 'flex items-center gap-2.5 rounded-[16px] bg-pn-positive-soft px-4 py-3 text-[14px] text-pn-positive';
+const RESULT_FAIL = 'flex items-start gap-2.5 rounded-[16px] bg-pn-negative-soft px-4 py-3 text-[14px] text-pn-negative';
 
 function readStoredRestaurantId(): string | null {
   try {
@@ -139,8 +139,8 @@ function CheckResultLine({
           <strong className="font-medium">{isTr ? 'Link son kontrolde açılmadı.' : 'The link did not open at the last check.'}</strong>{' '}
           {isTr ? `Son kontrol: ${relative}.` : `Last check: ${relative}.`}
         </div>
-        {check.error && <div className="mt-0.5 break-words text-[13px] text-[#8A2018]">{localizeCheckError(check.error, locale)}</div>}
-        <div className="mt-1 text-[13px] text-[#8A2018]">
+        {check.error && <div className="mt-0.5 break-words text-[13px] text-pn-negative">{localizeCheckError(check.error, locale)}</div>}
+        <div className="mt-1 text-[13px] text-pn-negative">
           {isTr
             ? 'Bazı platformlar otomatik kontrolü engeller; link tarayıcınızda yine de açılabilir.'
             : 'Some platforms block automated checks; the link may still open in your browser.'}
@@ -676,7 +676,7 @@ export default function PlatformProviderWizard({
           {warning && (
             <div
               id={warningId}
-              className="flex items-start gap-2.5 rounded-[16px] bg-[#FFF6DB] px-4 py-3 text-[13px] leading-snug text-[#7A4F00]"
+              className="flex items-start gap-2.5 rounded-[16px] bg-pn-warn-soft px-4 py-3 text-[13px] leading-snug text-pn-warn"
             >
               <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>{warning}</span>
@@ -690,7 +690,7 @@ export default function PlatformProviderWizard({
                 className="min-h-[44px] w-full"
                 label={isTr ? 'Müşterilere göster' : 'Show to customers'}
                 sublabel={
-                  <span className="text-[#666666]">
+                  <span className="text-pn-muted">
                     {isTr
                       ? 'Kapalıyken link kayıtlı kalır, müşterilere önerilmez.'
                       : 'When off, the link stays saved but is not offered to customers.'}
@@ -830,7 +830,7 @@ export default function PlatformProviderWizard({
             </h2>
             <ol className="mt-3 space-y-3">
               {steps.map((step, index) => (
-                <li key={step} className="flex gap-3 text-[14px] leading-[1.5] text-[#525252]">
+                <li key={step} className="flex gap-3 text-[14px] leading-[1.5] text-pn-muted">
                   <span
                     aria-hidden="true"
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pn-canvas text-[13px] font-medium text-pn-ink"
@@ -898,7 +898,7 @@ export default function PlatformProviderWizard({
           provider page only summarises it and offers "make default". */}
       {isReview && currentUrl && (
         <PlatformCard titleId="pl-routing-title" title={isTr ? 'Müşteri yönlendirme' : 'Customer routing'}>
-          <p className="text-[14px] leading-[1.6] text-[#525252]">{describeRouting(selectedRestaurant, checks, locale)}</p>
+          <p className="text-[14px] leading-[1.6] text-pn-muted">{describeRouting(selectedRestaurant, checks, locale)}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {canMakeDefault && (
               <button
@@ -929,7 +929,7 @@ export default function PlatformProviderWizard({
           <p
             role="status"
             aria-live="polite"
-            className={`text-[13px] [&:not(:empty)]:mt-2 ${routingError ? 'text-[#A3261B]' : 'text-[#1F6B32]'}`}
+            className={`text-[13px] [&:not(:empty)]:mt-2 ${routingError ? 'text-pn-negative' : 'text-pn-positive'}`}
           >
             {routingMessage}
           </p>

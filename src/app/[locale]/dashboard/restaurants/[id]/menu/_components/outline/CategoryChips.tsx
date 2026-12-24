@@ -53,12 +53,12 @@ export function CategoryChips({
             aria-current={active ? 'true' : undefined}
             aria-label={[copy.fmt.categoryChipLabel(c.name, count), c.isVisible ? null : copy.category.hidden].filter(Boolean).join(', ')}
             className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-              active ? 'border-[#E3F4A6] bg-pn-accent-soft text-pn-accent' : 'border-pn-line-strong bg-white text-[#525252] hover:text-pn-ink'
+              active ? 'border-[#E3F4A6] bg-pn-accent-soft text-pn-accent' : 'border-pn-line-strong bg-white text-pn-muted hover:text-pn-ink'
             }`}
           >
             {!c.isVisible && <EyeOff size={12} strokeWidth={2} aria-hidden="true" />}
             <span className="max-w-[160px] truncate font-body">{c.name}</span>
-            <span className="text-[12px] tabular-nums text-[#737373]">{count}</span>
+            <span className="text-[12px] tabular-nums text-pn-muted">{count}</span>
           </button>
         );
       })}
@@ -66,7 +66,7 @@ export function CategoryChips({
         <button
           type="button"
           onClick={onAddCategory}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-dashed border-pn-line-strong px-3 text-[13px] font-medium text-[#525252] hover:border-pn-ink hover:text-pn-ink"
+          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-dashed border-pn-line-strong px-3 text-[13px] font-medium text-pn-muted hover:border-pn-ink hover:text-pn-ink"
         >
           <Plus size={13} strokeWidth={2.25} aria-hidden="true" />
           {copy.outline.addCategoryChip}

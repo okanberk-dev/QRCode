@@ -97,7 +97,7 @@ export function InboxAnalysis({
           <BarChart3 size={16} />
         </span>
         <span className="text-[16px] font-medium text-pn-ink">{isTr ? 'Analiz' : 'Analysis'}</span>
-        <span className="hidden text-[13px] text-[#9A9A9A] sm:inline">
+        <span className="hidden text-[13px] text-pn-muted sm:inline">
           {isTr ? 'Sağlık skoru, puan dağılımı, yanıt süresi, sık geçen kelimeler' : 'Health score, rating mix, reply time, frequent words'}
         </span>
         <span
@@ -112,9 +112,9 @@ export function InboxAnalysis({
       {open && (
         <div className={`space-y-5 px-4 pb-4 sm:px-5 ${embedded ? 'pt-4 sm:py-5' : 'pt-1'}`}>
           {error ? (
-            <p className="text-[13px] text-[#D92D20]">{isTr ? 'Analiz yüklenemedi.' : 'Analysis could not be loaded.'}</p>
+            <p className="text-[13px] text-pn-negative">{isTr ? 'Analiz yüklenemedi.' : 'Analysis could not be loaded.'}</p>
           ) : !stats ? (
-            <div className="flex items-center gap-2 text-[13px] text-[#737373]">
+            <div className="flex items-center gap-2 text-[13px] text-pn-muted">
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
               {isTr ? 'Hesaplanıyor' : 'Calculating'}
             </div>
@@ -122,25 +122,25 @@ export function InboxAnalysis({
             <>
               <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
                 <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'Puan dağılımı' : 'Rating mix'}</p>
+                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Puan dağılımı' : 'Rating mix'}</p>
                   <ul className="mt-2 space-y-1.5">
                     {stats.distribution.map((d) => (
                       <li key={d.rating} className="flex items-center gap-2 text-[12px]">
-                        <span className="w-6 tabular-nums text-[#525252]">{d.rating}★</span>
+                        <span className="w-6 tabular-nums text-pn-muted">{d.rating}★</span>
                         <span className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
                           <span
                             className="block h-full rounded-full"
                             style={{ width: `${(d.count / max) * 100}%`, background: d.rating >= 4 ? '#111110' : d.rating === 3 ? '#D97706' : '#D92D20' }}
                           />
                         </span>
-                        <span className="w-10 text-right tabular-nums text-[#525252]">{d.count}</span>
+                        <span className="w-10 text-right tabular-nums text-pn-muted">{d.count}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
                 <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'Yanıt süresi (medyan)' : 'Reply time (median)'}</p>
+                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yanıt süresi (medyan)' : 'Reply time (median)'}</p>
                   <p className="mt-2 text-[28px] font-medium tabular-nums text-pn-ink">
                     {rt?.currentHours != null ? formatDuration(rt.currentHours * 3600_000, isTr) : '—'}
                   </p>
@@ -152,20 +152,20 @@ export function InboxAnalysis({
                         {c.arrow ? `${c.arrow} ` : ''}
                         {c.text}
                         {c.arrow ? (isTr ? (c.tone === 'good' ? ' daha hızlı' : ' daha yavaş') : c.tone === 'good' ? ' faster' : ' slower') : ''}
-                        <span className="text-[#737373] font-normal">
+                        <span className="text-pn-muted font-normal">
                           {', '}
                           {isTr ? 'önceki 30 gün' : 'previous 30 days'}: {formatDuration(rt.previousHours * 3600_000, isTr)}
                         </span>
                       </p>
                     );
                   })() : (
-                    <p className="mt-1 text-[12px] text-[#737373]">
+                    <p className="mt-1 text-[12px] text-pn-muted">
                       {rt?.currentHours == null
                         ? isTr ? 'Son 30 günde gelip yanıtlanan yorum yok.' : 'No review from the last 30 days was replied to.'
                         : isTr ? 'Önceki 30 günle karşılaştırma için yeterli yanıt yok.' : 'Not enough replies to compare with the previous 30 days.'}
                     </p>
                   )}
-                  <p className="mt-0.5 text-[12px] text-[#737373]">
+                  <p className="mt-0.5 text-[12px] text-pn-muted">
                     {isTr ? 'Son 30 günde gelen yorumlar' : 'Reviews from the last 30 days'}
                     {rt && rt.backlogReplies > 0
                       ? isTr
@@ -176,12 +176,12 @@ export function InboxAnalysis({
                 </div>
 
                 <div className="rounded-[18px] bg-pn-canvas p-4">
-                  <p className="text-[13px] font-medium text-[#737373]">{isTr ? 'Yeni yorumlar' : 'New reviews'}</p>
+                  <p className="text-[13px] font-medium text-pn-muted">{isTr ? 'Yeni yorumlar' : 'New reviews'}</p>
                   <p className="mt-2 text-[28px] font-medium tabular-nums text-pn-ink">{stats.newLast30}</p>
-                  <p className="mt-1 text-[12px] text-[#737373]">
+                  <p className="mt-1 text-[12px] text-pn-muted">
                     {isTr ? `Son 30 gün. Önceki 30 gün: ${stats.newPrev30}` : `Last 30 days. Previous 30 days: ${stats.newPrev30}`}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-[#9A9A9A]">
+                  <p className="mt-0.5 text-[12px] text-pn-muted">
                     {isTr ? `Yanıt oranı: %${stats.replyRate ?? 0}` : `Reply rate: ${stats.replyRate ?? 0}%`}
                   </p>
                 </div>
@@ -190,7 +190,7 @@ export function InboxAnalysis({
               <div>
                 <p className="text-[14px] font-medium text-pn-ink">{isTr ? 'Sık geçen kelimeler' : 'Frequent words'}</p>
                 {stats.keywords.length === 0 ? (
-                  <p className="mt-2 text-[13px] text-[#737373]">
+                  <p className="mt-2 text-[13px] text-pn-muted">
                     {isTr ? 'Henüz yeterli yorum metni yok.' : 'Not enough review text yet.'}
                   </p>
                 ) : (
@@ -202,8 +202,8 @@ export function InboxAnalysis({
                           k.sentiment === 'pos'
                             ? 'bg-pn-accent-soft text-pn-accent'
                             : k.sentiment === 'neg'
-                              ? 'bg-[#FDECEC] text-[#D92D20]'
-                              : 'bg-black/[0.05] text-[#525252]'
+                              ? 'bg-pn-negative-soft text-pn-negative'
+                              : 'bg-black/[0.05] text-pn-muted'
                         }`}
                       >
                         {k.word} <span className="tabular-nums opacity-70">{k.mentions}</span>
@@ -211,7 +211,7 @@ export function InboxAnalysis({
                     ))}
                   </ul>
                 )}
-                <p className="mt-2 text-[12px] text-[#9A9A9A]">
+                <p className="mt-2 text-[12px] text-pn-muted">
                   {isTr
                     ? 'Yalnız müşterinin kendi yazdığı metinden; Google çevirileri sayılmaz.'
                     : "From the customer's own words only; Google translations are not counted."}

@@ -62,7 +62,7 @@ export function ThemeCard({
             </span>
           )}
         </span>
-        <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-[#737373]">{vibe}</span>
+        <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-pn-muted">{vibe}</span>
       </span>
     </button>
   );

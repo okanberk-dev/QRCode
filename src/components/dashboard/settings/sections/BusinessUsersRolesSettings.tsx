@@ -375,7 +375,7 @@ export function BusinessUsersRolesSettings({
             <Avatar size={36} name={ownerName || ownerEmail} />
             <span
               aria-label={t.online}
-              className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#16A34A] border-2 border-white"
+              className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-pn-positive border-2 border-white"
             />
           </div>
           <div className="min-w-0 flex-1">
@@ -385,7 +385,7 @@ export function BusinessUsersRolesSettings({
               </span>
               <Badge kind="lime" dot={false}>{roleLabels.owner}</Badge>
             </div>
-            <div className="text-[12px] text-[#525252] truncate">{ownerEmail}</div>
+            <div className="text-[12px] text-pn-muted truncate">{ownerEmail}</div>
           </div>
           <Badge kind="ok">{statusLabels.active}</Badge>
         </div>
@@ -407,7 +407,7 @@ export function BusinessUsersRolesSettings({
             ))}
           </div>
         ) : members.length === 0 ? (
-          <p className="text-[13px] text-[#737373] py-2">{t.empty}</p>
+          <p className="text-[13px] text-pn-muted py-2">{t.empty}</p>
         ) : (
           <div className="space-y-2">
             {members.map((m) => {
@@ -432,7 +432,7 @@ export function BusinessUsersRolesSettings({
                     {online && (
                       <span
                         aria-label={t.online}
-                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#16A34A] border-2 border-white"
+                        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-pn-positive border-2 border-white"
                       />
                     )}
                   </div>
@@ -448,7 +448,7 @@ export function BusinessUsersRolesSettings({
                         {statusLabels[m.status]}
                       </Badge>
                     </div>
-                    <div className="text-[12px] text-[#737373] mt-0.5 flex items-center gap-2 flex-wrap">
+                    <div className="text-[12px] text-pn-muted mt-0.5 flex items-center gap-2 flex-wrap">
                       <span className="bz-mono break-all">{m.email},</span>
                       <span>
                         {locLabel}
@@ -540,9 +540,9 @@ export function BusinessUsersRolesSettings({
             </Field>
             <fieldset>
               <legend className="block text-[12px] font-medium text-pn-ink mb-1.5">{t.locationAccess}</legend>
-              <p className="text-[12px] text-[#737373] mb-2">{t.locationHint}</p>
+              <p className="text-[12px] text-pn-muted mb-2">{t.locationHint}</p>
               {restaurants.length === 0 ? (
-                <p className="text-[12px] text-[#737373]">{t.noBusiness}</p>
+                <p className="text-[12px] text-pn-muted">{t.noBusiness}</p>
               ) : (
                 <div className="space-y-1 max-h-[180px] overflow-y-auto">
                   {restaurants.map((r) => (
@@ -596,7 +596,7 @@ export function BusinessUsersRolesSettings({
                 <div className="bz-h-tight text-[14px] truncate">
                   {editOpen.name || editOpen.email}
                 </div>
-                <div className="tabular-nums text-[12px] text-[#737373] truncate">
+                <div className="tabular-nums text-[12px] text-pn-muted truncate">
                   {editOpen.email}
                 </div>
               </div>
@@ -614,9 +614,9 @@ export function BusinessUsersRolesSettings({
             </Field>
             <fieldset>
               <legend className="block text-[12px] font-medium text-pn-ink mb-1.5">{t.locationAccess}</legend>
-              <p className="text-[12px] text-[#737373] mb-2">{t.locationHint}</p>
+              <p className="text-[12px] text-pn-muted mb-2">{t.locationHint}</p>
               {restaurants.length === 0 ? (
-                <p className="text-[12px] text-[#737373]">{t.noBusiness}</p>
+                <p className="text-[12px] text-pn-muted">{t.noBusiness}</p>
               ) : (
                 <div className="space-y-1 max-h-[180px] overflow-y-auto">
                   {restaurants.map((r) => (

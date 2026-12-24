@@ -158,7 +158,7 @@ export function SaveNote({ state, keys, locale, className = '' }: { state: SaveS
   const failed = keys.map((key) => state.failed[key]).find(Boolean) ?? null;
   const done = state.done !== null && keys.includes(state.done);
   return (
-    <p role="status" className={`text-[13px] leading-[1.45] empty:hidden ${failed ? 'text-[#D92D20]' : 'text-[#23863A]'} ${className}`}>
+    <p role="status" className={`text-[13px] leading-[1.45] empty:hidden ${failed ? 'text-pn-negative' : 'text-pn-positive'} ${className}`}>
       {failed ?? (done ? setupCopy(locale).saved : null)}
     </p>
   );

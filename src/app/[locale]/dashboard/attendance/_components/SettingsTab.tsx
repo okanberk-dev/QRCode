@@ -160,7 +160,7 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
 
         <Card title={t.overtime.title} className="order-4">
           <p className="text-[14px] font-medium text-pn-ink">{t.overtime.limit}</p>
-          <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-[#737373]">{t.overtime.limitHint}</p>
+          <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{t.overtime.limitHint}</p>
           <PulseSelect
             value={String(settings.overtime.weekHours)}
             onChange={(value) => void save('overtime', { overtime: { ...settings.overtime, weekHours: Number(value) } })}
@@ -235,13 +235,13 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
             >
               {t.screen.renew}
             </QuietButton>
-            <p className="text-[13px] leading-[1.45] text-[#737373]">{t.screen.renewWhen}</p>
+            <p className="text-[13px] leading-[1.45] text-pn-muted">{t.screen.renewWhen}</p>
             {note('screen')}
           </div>
         </ScreenCard>
 
         <Card title={settings.isActive ? t.pause.title : t.pause.pausedTitle} className="order-7">
-          <p className="text-[14px] leading-[1.55] text-[#525252]">{settings.isActive ? t.pause.lead : t.pause.pausedLead}</p>
+          <p className="text-[14px] leading-[1.55] text-pn-muted">{settings.isActive ? t.pause.lead : t.pause.pausedLead}</p>
           <button
             type="button"
             className="bz-btn mt-4 max-sm:w-full"
@@ -287,9 +287,9 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
             >
               {t.door.renew}
             </QuietButton>
-            <p className="text-[13px] leading-[1.45] text-[#737373]">{t.door.renewWhen}</p>
+            <p className="text-[13px] leading-[1.45] text-pn-muted">{t.door.renewWhen}</p>
             {state.done === 'door' ? (
-              <p role="status" className="mt-2 text-[13px] text-[#23863A]">
+              <p role="status" className="mt-2 text-[13px] text-pn-positive">
                 {t.door.renewed}
               </p>
             ) : (
@@ -321,7 +321,7 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
               </div>
               <div className="mt-5 border-t border-pn-line pt-5">
                 <p className="text-[14px] font-medium text-pn-ink">{t.place.radius}</p>
-                <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-[#737373]">{t.place.radiusHint}</p>
+                <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{t.place.radiusHint}</p>
                 <Choices
                   label={t.place.radius}
                   value={settings.radiusMeters}
@@ -344,7 +344,7 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
         </Card>
 
         <Card title={a.panel.title} className="order-4">
-          <p className="mb-4 text-[14px] leading-[1.55] text-[#525252]">{a.panel.lead}</p>
+          <p className="mb-4 text-[14px] leading-[1.55] text-pn-muted">{a.panel.lead}</p>
           <APSwitch
             checked={settings.requestsOpen}
             onChange={(requestsOpen) => void save('requestsOpen', { requestsOpen })}
@@ -442,7 +442,7 @@ function HoursCard({
         <HoursEditor locale={locale} value={week} onChange={(next) => setDraft((now) => ({ ...now, week: next }))} />
         <GraceChoice locale={locale} value={grace} onChange={(next) => setDraft((now) => ({ ...now, grace: next }))} className="mt-5 border-t border-pn-line pt-5" />
       </fieldset>
-      <p className="mt-5 text-[13px] leading-[1.45] text-[#737373]">{t.hours.fromToday}</p>
+      <p className="mt-5 text-[13px] leading-[1.45] text-pn-muted">{t.hours.fromToday}</p>
       {dirty && (
         <BusyButton className="bz-btn-primary mt-4 inline-flex items-center justify-center max-sm:w-full" busy={saving} disabled={hours === null} onClick={() => void save()}>
           {t.save}
@@ -471,7 +471,7 @@ function HolidaysCard({
   const coming = dayRanges(settings.holidays).filter((range) => range.to >= today);
   return (
     <Card title={t.title} className="order-1">
-      <p className="mb-4 text-[14px] leading-[1.55] text-[#525252]">{t.lead}</p>
+      <p className="mb-4 text-[14px] leading-[1.55] text-pn-muted">{t.lead}</p>
       <MonthCalendar
         locale={locale}
         startAt={today}
@@ -495,9 +495,9 @@ function NoticeCard({ locale, data }: { locale: PanelLocale; data: AttendancePag
   const gaps = data.noticeGaps;
   return (
     <Card title={t.title} className="order-6">
-      <p className="text-[14px] leading-[1.55] text-[#525252]">{t.lead}</p>
+      <p className="text-[14px] leading-[1.55] text-pn-muted">{t.lead}</p>
       {gaps && (gaps.address || gaps.contact) && (
-        <p className="mt-4 rounded-[14px] bg-[#FFF4D6] px-4 py-3 text-[14px] leading-[1.5] text-pn-ink">
+        <p className="mt-4 rounded-[14px] bg-pn-warn-soft px-4 py-3 text-[14px] leading-[1.5] text-pn-ink">
           {t.gaps(gaps)}{' '}
           <Link
             href={`/${locale}/dashboard/restaurants/${data.restaurantId}/settings?section=general`}
@@ -520,7 +520,7 @@ export function GraceChoice({ locale, value, onChange, className = '' }: { local
   return (
     <div className={className}>
       <p className="text-[14px] font-medium text-pn-ink">{t.grace}</p>
-      <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-[#737373]">{t.graceHint}</p>
+      <p className="mb-3 mt-0.5 text-[13px] leading-[1.45] text-pn-muted">{t.graceHint}</p>
       <Choices label={t.grace} value={value} onChange={onChange} options={withCurrent(GRACE_CHOICES, value).map((minutes) => ({ value: minutes, label: t.minutes(minutes) }))} />
     </div>
   );
@@ -541,7 +541,7 @@ function ScreenCard({ locale, open: initiallyOpen, children }: { locale: PanelLo
         >
           <span className="min-w-0">
             <span className="pn-card-title block text-pn-ink">{t.title}</span>
-            <span className="mt-1 block text-[14px] font-normal leading-[1.5] tracking-normal text-[#737373]">{t.lead}</span>
+            <span className="mt-1 block text-[14px] font-normal leading-[1.5] tracking-normal text-pn-muted">{t.lead}</span>
           </span>
           <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </button>
