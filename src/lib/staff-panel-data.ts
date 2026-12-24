@@ -40,6 +40,12 @@ async function loadSeenAt(staffId: string): Promise<Date | null> {
   return row?.planSeenAt ?? null;
 }
 
+/** Days from today on that were planned since they last looked: the dot on the tab. */
+export async function countNewPlanDays(staffId: string, now: Date = new Date()): Promise<number> {
+  const seenAt = await loadSeenAt(staffId);
+  return seenAt ? prisma.staffDayPlan.count({ where: { staffId, day: { gte: dayKeyInZone(now, resolveDisplayTimeZone()) }, createdAt: { gt: seenAt } } }) : 0;
+}
+
 /** They have looked at their plan: what is written from now on is new again. */
 export async function markPlanSeen(staffId: string, now: Date = new Date()): Promise<void> {
   await prisma.staffMember.updateMany({ where: { id: staffId }, data: { planSeenAt: now } });

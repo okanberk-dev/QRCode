@@ -12,6 +12,7 @@ const PRIVATE_PATHS = [
   '/hesap',
   // Staff check-in pages (CLAUDE.md §68): the door code is in the address.
   '/mesai/',
+  '/personel',
   '/tr/dashboard/',
   '/en/dashboard/',
   // /tr/auth/ and /en/auth/ are NOT disallowed on purpose: the auth pages

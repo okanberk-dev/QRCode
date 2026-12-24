@@ -195,6 +195,8 @@ export interface PlanDay extends DayName {
   past: boolean;
   /** "09:00 – 18:00"; null = no work that day. */
   hours: string | null;
+  /** Where the shift lies between six in the morning and two at night, in percent: early and late shifts are told apart at a glance. */
+  place: { left: number; width: number } | null;
   /** Ends on the next day. */
   overnight: boolean;
   /** Why there is no work, when it is not simply a free day. */
@@ -213,6 +215,14 @@ export interface PlanWeek {
   days: PlanDay[];
   /** Planned time of the week, "40 sa". */
   planned: string | null;
+}
+
+const [DAY_FROM, DAY_TO] = [6 * 60, 26 * 60];
+
+function placeOf(plan: { start: Date; end: Date }, midnight: Date): PlanDay['place'] {
+  const at = (moment: Date) => Math.min(100, Math.max(0, ((minutesBetween(midnight, moment) - DAY_FROM) / (DAY_TO - DAY_FROM)) * 100));
+  const left = Math.min(94, at(plan.start));
+  return { left, width: Math.max(6, at(plan.end) - left) };
 }
 
 export function buildPlanWeeks(input: {
@@ -246,6 +256,7 @@ export function buildPlanWeeks(input: {
         today: day === today,
         past: day < today,
         hours: plan ? planText(plan, timeZone) : null,
+        place: plan ? placeOf(plan, zonedDayStart(day, timeZone)) : null,
         overnight: plan ? dayKeyInZone(new Date(plan.end.getTime() - MINUTE), timeZone) > day : false,
         away,
         changed: usual === undefined || away ? null : { usual: usual ? hoursText(usual) : null },

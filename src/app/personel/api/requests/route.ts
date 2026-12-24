@@ -28,11 +28,14 @@ export const POST = staffRoute({ name: 'requests', perMinute: 30 }, Body, async 
   const settings = await loadAttendanceSettings(me.restaurant.id);
   if (!settings || !isWorkplaceOpen(me, settings)) throw new StaffInputError('REQUESTS_OFF', 403);
   const times = body.kind === 'time' ? {} : { shiftId: null, start: null, end: null };
-  const request = await sendStaffRequest(settings, me.staffId, { ...body, ...times, note: cleanNote(body.note) });
-  after(() =>
-    mailRequest(me.restaurant.id, { id: me.staffId, name: me.name }, request).catch((err) =>
-      console.error('[staff] request mail failed', { error: err instanceof Error ? err.name : 'unknown' }),
-    ),
-  );
+  const { request, isNew } = await sendStaffRequest(settings, me.staffId, { ...body, ...times, note: cleanNote(body.note) });
+  // A second tap sends no second mail.
+  if (isNew) {
+    after(() =>
+      mailRequest(me.restaurant.id, { id: me.staffId, name: me.name }, request).catch((err) =>
+        console.error('[staff] request mail failed', { error: err instanceof Error ? err.name : 'unknown' }),
+      ),
+    );
+  }
   return { request };
 });

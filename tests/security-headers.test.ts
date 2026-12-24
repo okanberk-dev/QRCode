@@ -32,7 +32,7 @@ test('the camera and the position are allowed for our own pages and for nobody e
 
 test('pages that carry a secret in their address send no referrer and stay out of search', async () => {
   const all = await rules();
-  for (const source of ['/l/:path*', '/hesap/:path*', '/mesai/:path*']) {
+  for (const source of ['/l/:path*', '/hesap/:path*', '/mesai/:path*', '/personel', '/personel/:path*']) {
     const headers = new Map(all.filter((r) => r.source === source).flatMap((r) => r.headers.map((h) => [h.key, h.value] as const)));
     assert.equal(headers.get('Referrer-Policy'), 'no-referrer', source);
     assert.match(headers.get('X-Robots-Tag') ?? '', /noindex/, source);

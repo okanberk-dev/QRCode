@@ -15,6 +15,17 @@ import { resolveDisplayTimeZone } from '@/lib/timezone';
 
 export type DoorLocale = 'tr' | 'en';
 
+/** Where a code scanned inside the staff panel leads: only a door of our site counts, and only the path of it is used. */
+export function readDoorAddress(value: string): { slug: string; href: string } | null {
+  try {
+    const url = new URL(value);
+    const slug = /^\/mesai\/([a-z0-9-]{1,80})$/.exec(url.pathname)?.[1];
+    return slug && (url.searchParams.has('k') || url.searchParams.has('t')) ? { slug, href: `${url.pathname}${url.search}` } : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface DoorDay {
   day: string;
   /** "Pzt" / "Mon". */

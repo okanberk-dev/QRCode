@@ -41,6 +41,8 @@ const TR = {
   notMe: (name: string) => `Ben ${name} değilim`,
   keepMe: (name: string) => `${name} olarak devam et`,
   forget: 'Bu telefonda beni unut',
+  /** The staff panel: their plan, hours and requests (CLAUDE.md §69). */
+  panel: 'Planım ve saatlerim',
   notice: 'Aydınlatma metni',
   keeper: (business: string) => `Kayıtlarınızı ${business} tutar.`,
 
@@ -184,6 +186,7 @@ const EN: DoorCopy = {
   notMe: (name) => `I am not ${name}`,
   keepMe: (name) => `Continue as ${name}`,
   forget: 'Forget me on this phone',
+  panel: 'My plan and hours',
   notice: 'Privacy notice',
   keeper: (business) => `${business} keeps your records.`,
 

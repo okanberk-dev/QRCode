@@ -65,7 +65,7 @@ export async function sendStaffRequest(
   staffId: string,
   request: NewRequest,
   now: Date = new Date(),
-): Promise<RequestView> {
+): Promise<{ request: RequestView; isNew: boolean }> {
   if (!settings.requestsOpen) throw new StaffRequestError('REQUESTS_OFF', 403);
   const today = dayKeyInZone(now, resolveDisplayTimeZone());
   return prisma.$transaction(async (tx) => {
@@ -82,13 +82,13 @@ export async function sendStaffRequest(
     const open = await tx.staffRequest.findMany({ where: { staffId, status: 'open' }, select: REQUEST_SELECT });
     const { kind, from, to, shiftId, start, end, note } = request;
     const same = open.find((row) => row.kind === kind && row.from === from && row.to === to && row.shiftId === shiftId && row.start === start && row.end === end);
-    if (same) return toView(same);
+    if (same) return { request: toView(same), isNew: false };
     if (open.length >= REQUEST_LIMITS.openMax) throw new StaffRequestError('TOO_MANY_OPEN', 409);
     const row = await tx.staffRequest.create({
       data: { restaurantId: settings.restaurantId, staffId, kind, from, to, shiftId, start, end, note, createdAt: now },
       select: REQUEST_SELECT,
     });
-    return toView(row);
+    return { request: toView(row), isNew: true };
   });
 }
 

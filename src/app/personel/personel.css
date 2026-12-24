@@ -1,0 +1,757 @@
+/* The staff panel (/personel, CLAUDE.md §69). The time card, the buttons and
+   the colours are those of the door pages (../mesai/mesai.css, imported next
+   to this file); here is what a panel needs on top: tabs, the line of the
+   day, sheets, the calendar. */
+
+/* Behind the scrollbar and past the end of the page: the same canvas. */
+html:has(.sp-page),
+html:has(.sp-page) body {
+  background: #f6f6f6;
+}
+
+.sp-page {
+  --sp-dock-h: 62px;
+  --sp-dock-b: max(12px, calc(env(safe-area-inset-bottom, 0px) - 6px));
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-wide {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.sp-main {
+  flex: 1;
+  padding-block: 8px calc(var(--sp-dock-h) + var(--sp-dock-b) + 28px);
+}
+
+.sp-page :is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--ms-ink);
+  outline-offset: 2px;
+}
+
+/* ─── head ─────────────────────────────────────────────────────────────── */
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.sp-place {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sp-me {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sp-me[aria-current='page'] {
+  background: var(--ms-ink);
+  color: var(--ms-lime);
+}
+
+/* ─── tabs ─────────────────────────────────────────────────────────────── */
+
+.sp-dock {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: var(--sp-dock-b);
+  z-index: 40;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+/* The page fades out under it instead of being cut. */
+.sp-dock::before {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: calc(var(--sp-dock-h) + var(--sp-dock-b) + 16px);
+  background: linear-gradient(to top, #f6f6f6 42%, transparent);
+  pointer-events: none;
+}
+
+.sp-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: var(--sp-dock-h);
+  padding: 5px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(17, 17, 16, 0.07),
+    0 2px 6px -2px rgba(17, 17, 16, 0.1),
+    0 14px 32px -10px rgba(17, 17, 16, 0.24);
+}
+
+/* One black pill slides behind the page that is open. */
+.sp-tabs::before {
+  content: '';
+  position: absolute;
+  inset-block: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 999px;
+  background: var(--ms-ink);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 240ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 160ms ease;
+}
+
+.sp-tabs:not([data-on])::before {
+  opacity: 0;
+}
+
+.sp-tab {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 999px;
+  color: #5f5f5f;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: color 200ms ease;
+}
+
+.sp-tab[aria-current='page'] {
+  color: #fff;
+}
+
+.sp-tab[aria-current='page'] svg {
+  color: var(--ms-lime);
+}
+
+.sp-dot {
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 9px);
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ms-red);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.sp-tab[aria-current='page'] .sp-dot {
+  box-shadow: 0 0 0 2px var(--ms-ink);
+}
+
+/* ─── words ────────────────────────────────────────────────────────────── */
+
+.sp-title {
+  font-size: clamp(30px, 8.4vw, 38px);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.sp-quiet {
+  color: var(--ms-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.sp-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ─── surfaces ─────────────────────────────────────────────────────────── */
+
+.sp-card {
+  border-radius: 28px;
+  background: #fff;
+  padding: 20px;
+}
+
+.sp-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 24px;
+  background: #fff;
+  padding: 14px 14px 14px 18px;
+}
+
+.sp-note[data-tone='good'] {
+  background: var(--ms-lime-soft);
+}
+
+.sp-pill {
+  display: inline-flex;
+  flex: none;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: #f1f1ef;
+  padding-inline: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.sp-pill:active {
+  transform: scale(0.97);
+}
+
+.sp-pill[data-strong] {
+  background: var(--ms-ink);
+  color: #fff;
+}
+
+.sp-pill[data-on-canvas] {
+  background: #fff;
+}
+
+.sp-pill:disabled {
+  opacity: 0.6;
+}
+
+.sp-round {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 140ms ease;
+}
+
+.sp-card .sp-round,
+.sp-sheet .sp-round {
+  background: #f1f1ef;
+}
+
+.sp-round:active {
+  transform: scale(0.94);
+}
+
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  background: #efefec;
+  padding-inline: 10px;
+  color: #4a4a48;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sp-chip[data-tone='good'] {
+  background: #e4f6e8;
+  color: #1a6b2f;
+}
+
+.sp-chip[data-tone='bad'] {
+  background: #fdecec;
+  color: #a11f14;
+}
+
+.sp-chip[data-tone='new'] {
+  background: var(--ms-lime);
+  color: var(--ms-ink);
+}
+
+/* ─── the line of the day ──────────────────────────────────────────────── */
+
+.sp-line {
+  position: relative;
+  height: 34px;
+  border-radius: 12px;
+  background: #f1f1ef;
+  overflow: hidden;
+}
+
+.sp-line > span {
+  position: absolute;
+  inset-block: 0;
+}
+
+/* Planned: a light hatch, like the squares of a paper plan. */
+.sp-line-plan {
+  background: repeating-linear-gradient(-55deg, #d9d9d4 0 2px, transparent 2px 7px);
+}
+
+.sp-line-work {
+  border-radius: 12px;
+  background: var(--ms-ink);
+}
+
+.sp-line-work[data-open]::after {
+  content: '';
+  position: absolute;
+  inset-block: 5px;
+  right: 5px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--ms-lime);
+}
+
+.sp-line-now {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ms-ink);
+}
+
+/* ─── lists ────────────────────────────────────────────────────────────── */
+
+.sp-list > * + * {
+  border-top: 1px solid var(--ms-line);
+}
+
+.sp-row {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  text-align: left;
+}
+
+/* A day of the plan or of the hours: weekday over number, then what it is. */
+.sp-day {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 60px;
+  padding: 7px 12px;
+  border-radius: 18px;
+  text-align: left;
+}
+
+button.sp-day {
+  transition: background-color 140ms ease;
+}
+
+@media (hover: hover) {
+  button.sp-day:hover {
+    background: #f6f6f4;
+  }
+}
+
+.sp-day[data-today] {
+  background: var(--ms-lime-soft);
+}
+
+.sp-day[data-past] {
+  color: var(--ms-muted);
+}
+
+.sp-day-name {
+  display: grid;
+  justify-items: center;
+  line-height: 1.15;
+  font-size: 12.5px;
+  color: var(--ms-muted);
+}
+
+.sp-day-name b {
+  color: var(--ms-ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sp-day[data-past] .sp-day-name b {
+  color: inherit;
+}
+
+.sp-hours {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-span {
+  font-size: clamp(14px, 4vw, 16px);
+  white-space: nowrap;
+}
+
+.sp-hours[data-free] {
+  color: var(--ms-muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Early or late: where the shift lies in the day. */
+.sp-place-of-day {
+  position: relative;
+  width: clamp(64px, 24vw, 110px);
+  height: 6px;
+  border-radius: 999px;
+  background: #ecece9;
+}
+
+.sp-place-of-day > span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 999px;
+  background: var(--ms-ink);
+}
+
+.sp-day[data-today] .sp-place-of-day {
+  background: #dfe8bd;
+}
+
+.sp-day[data-past] .sp-place-of-day > span {
+  background: #a9a9a4;
+}
+
+/* ─── fields ───────────────────────────────────────────────────────────── */
+
+.sp-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  appearance: none;
+  border: 1px solid #8a8a86;
+  border-radius: 18px;
+  background: #fff;
+  padding: 14px 16px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.sp-field::placeholder {
+  color: #767672;
+}
+
+.sp-field[aria-invalid='true'] {
+  border-color: var(--ms-red);
+}
+
+.sp-time {
+  font-family: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sp-switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  border-radius: 999px;
+  background: #f1f1ef;
+  padding: 4px;
+}
+
+.sp-switch > button {
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sp-switch > button[aria-pressed='true'] {
+  background: var(--ms-ink);
+  color: #fff;
+}
+
+/* ─── calendar ─────────────────────────────────────────────────────────── */
+
+.sp-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 3px;
+}
+
+.sp-cal > span {
+  padding-block: 6px;
+  text-align: center;
+  color: var(--ms-muted);
+  font-size: 12.5px;
+}
+
+.sp-cal > button {
+  position: relative;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-cal > button:disabled {
+  color: #b4b4b0;
+}
+
+.sp-cal > button[data-today]::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* From the first to the last day in one piece. */
+.sp-cal > button[aria-pressed='true'] {
+  background: var(--ms-ink);
+  color: #fff;
+}
+
+.sp-cal > button[data-first] {
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+}
+
+.sp-cal > button[data-last] {
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+}
+
+.sp-cal > button[data-first],
+.sp-cal > button[data-last] {
+  color: var(--ms-lime);
+}
+
+/* ─── sheets ───────────────────────────────────────────────────────────── */
+
+html:has(dialog.sp-sheet[open]),
+html:has(dialog.sp-scan[open]) {
+  overflow: hidden;
+}
+
+.sp-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: min(92dvh, 860px);
+  margin: auto auto 0;
+  border-radius: 30px 30px 0 0;
+  background: #fff;
+  color: var(--ms-ink);
+  overscroll-behavior: contain;
+  animation: sp-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sp-sheet::backdrop {
+  background: rgba(17, 17, 16, 0.45);
+  animation: sp-fade 200ms ease;
+}
+
+.sp-sheet[data-leaving] {
+  transform: translateY(24px);
+  opacity: 0;
+  transition: transform 160ms ease-in, opacity 160ms ease-in;
+}
+
+.sp-sheet-body {
+  display: grid;
+  gap: 18px;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.sp-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: -20px;
+  background: #fff;
+  padding: 8px 12px 4px 20px;
+}
+
+@keyframes sp-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes sp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ─── the camera ───────────────────────────────────────────────────────── */
+
+.sp-scan {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: #111110;
+  color: #fff;
+  overflow: hidden;
+}
+
+.sp-scan-frame {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(74vw, 48dvh, 360px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 36px;
+  box-shadow: 0 0 0 200vmax rgba(17, 17, 16, 0.55);
+  outline: 4px solid #fff;
+  transition: outline-color 160ms ease;
+}
+
+.sp-scan-frame[data-found] {
+  outline-color: var(--ms-lime);
+}
+
+/* ─── wider than a phone ───────────────────────────────────────────────── */
+
+@media (min-width: 900px) {
+  .sp-main {
+    padding-block: 28px 64px;
+  }
+
+  .sp-wide {
+    padding-inline: 28px;
+  }
+
+  .sp-head {
+    min-height: 76px;
+  }
+
+  .sp-dock {
+    inset: 14px auto auto 50%;
+    width: 360px;
+    transform: translateX(-50%);
+  }
+
+  .sp-dock::before {
+    display: none;
+  }
+
+  .sp-tabs {
+    height: 48px;
+    box-shadow: none;
+  }
+
+  .sp-tab {
+    flex-direction: row;
+    gap: 7px;
+    font-size: 14px;
+  }
+
+  .sp-tab svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sp-dot {
+    left: calc(100% - 20px);
+    top: 8px;
+  }
+
+  .sp-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+
+  .sp-sheet {
+    margin: auto;
+    border-radius: 30px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 900px) {
+  .sp-head {
+    min-height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-tabs::before,
+  .sp-pill,
+  .sp-round,
+  .sp-sheet[data-leaving] {
+    transition: none;
+  }
+
+  .sp-sheet,
+  .sp-sheet::backdrop {
+    animation: none;
+  }
+}
+
+@media print {
+  .sp-dock,
+  .sp-head,
+  .sp-noprint {
+    display: none !important;
+  }
+}
+
+/* A tap on the field opens the phone's own clock: its small icon only takes the room of "AM". */
+@media (max-width: 899px) {
+  .sp-field[type='time']::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+/* ── narrow phones ─────────────────────────────────────────────────────── */
+
+@media (max-width: 359px) {
+  /* The punch card keeps its line: three narrow columns, the sum in one piece. */
+  .sp-page .ms-row {
+    grid-template-columns: 34px 54px 54px minmax(0, 1fr);
+    column-gap: 6px;
+    padding: 0 8px;
+  }
+
+  .sp-page .ms-note {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .sp-field[type='time'] {
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+}

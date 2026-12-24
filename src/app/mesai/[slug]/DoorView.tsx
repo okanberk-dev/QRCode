@@ -279,6 +279,10 @@ export default function DoorView(props: Props) {
 
       <footer className="mx-auto w-full max-w-[460px] px-5 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-1">
         <div className="flex flex-wrap items-center gap-x-5">
+          {/* The panel's session is not sent to this address: the page behind the link knows whether they are signed in. */}
+          <a className="ms-link" href={`/personel/giris?i=${encodeURIComponent(slug)}`}>
+            {t.panel}
+          </a>
           {person && canScan && !done && !typing && (
             <button type="button" className="ms-link" onClick={() => setTyping(true)}>
               {t.notMe(person.firstName)}

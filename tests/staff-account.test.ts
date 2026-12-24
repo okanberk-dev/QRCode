@@ -305,8 +305,8 @@ describe('staff panel accounts (database)', { skip }, () => {
 
   // ── requests ───────────────────────────────────────────────────────────
 
-  const ask = (cafe: Shop, over: Partial<import('../src/lib/staff-request-rules').NewRequest>, now = NOW) =>
-    requests.sendStaffRequest(cafe.settings, cafe.staff.id, { kind: 'leave', from: '2026-12-28', to: '2026-12-30', shiftId: null, start: null, end: null, note: null, ...over }, now);
+  const ask = async (cafe: Shop, over: Partial<import('../src/lib/staff-request-rules').NewRequest>, now = NOW) =>
+    (await requests.sendStaffRequest(cafe.settings, cafe.staff.id, { kind: 'leave', from: '2026-12-28', to: '2026-12-30', shiftId: null, start: null, end: null, note: null, ...over }, now)).request;
   const decide = (cafe: Shop, id: string, over: Partial<import('../src/lib/staff-requests').RequestDecision> = {}, now = NOW) =>
     requests.decideStaffRequest(cafe.id, id, { approve: true, answer: null, seen: null, ...over }, 'owner', now);
 

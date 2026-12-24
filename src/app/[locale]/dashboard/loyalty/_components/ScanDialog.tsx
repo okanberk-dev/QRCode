@@ -1,47 +1,22 @@
 'use client';
 
-// Reads the QR on a customer's loyalty card with the device camera (§60).
-// Uses the browser's BarcodeDetector (Chrome / Edge / Android); where it is
-// missing (iOS Safari, Firefox) frames are decoded with jsQR, loaded only
-// when the dialog opens. Only when the camera itself is unavailable or
-// denied does the dialog explain the other ways (the phone's Camera app,
-// which opens the card in staff mode §61, or the code under the card).
+// Reads the QR on a customer's loyalty card with the device camera (§60,
+// useQrCamera). Only when the camera is unavailable or denied does the
+// dialog explain the other ways: the phone's Camera app, which opens the
+// card in staff mode (§61), or the code under the card.
 //
 // Motion (loyalty-motion.css): a viewfinder with breathing corners and a
 // sweeping line; on a read the corners lock in, the view flashes, a check
 // draws and the scan sound plays, then the dialog hands the value over.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Camera, Keyboard, Loader2 } from 'lucide-react';
+import { useQrCamera } from '@/components/scan/useQrCamera';
 import { Modal } from '@/components/ui';
 import { haptic, playSound } from '@/lib/loyalty-sound';
 import '@/components/loyalty/loyalty-motion.css';
 
-interface DetectedBarcode {
-  rawValue: string;
-}
-interface BarcodeDetectorLike {
-  detect(source: HTMLVideoElement): Promise<DetectedBarcode[]>;
-}
-type BarcodeDetectorCtor = new (opts: { formats: string[] }) => BarcodeDetectorLike;
-
 /** How long the "read" moment shows before the value is handed over. */
 const SUCCESS_MS = 560;
-
-/** The browser can open the camera from the page (every modern phone). */
-export function cameraScanSupported(): boolean {
-  return typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
-}
-
-/** Chrome / Edge / Android ship a native QR reader; Safari does not, so
- *  there the frames are decoded with jsQR (loaded only when needed). */
-function nativeDetectorAvailable(): boolean {
-  return typeof window !== 'undefined' && 'BarcodeDetector' in window;
-}
-
-/** Longest side of the frame handed to jsQR: enough for a card QR, light on CPU. */
-const FALLBACK_SIZE = 640;
-/** jsQR pass interval (the native reader runs every frame). */
-const FALLBACK_INTERVAL_MS = 140;
 
 // Green reads well on the dimmed camera picture.
 const CORNER = 'absolute h-8 w-8 border-[#C6F24E]';
@@ -56,96 +31,24 @@ export default function ScanDialog({
   onClose: () => void;
 }) {
   const tr = locale === 'tr';
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const handOver = useRef(0);
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
-  const [supported] = useState(() => cameraScanSupported());
-  const [denied, setDenied] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [found, setFound] = useState(false);
+  const { videoRef, state } = useQrCamera((value) => {
+    playSound('card');
+    haptic([12, 40, 20]);
+    handOver.current = window.setTimeout(() => onResultRef.current(value), SUCCESS_MS);
+    return true;
+  });
+  const ready = state === 'ready';
+  const found = state === 'found';
 
-  useEffect(() => {
-    if (!supported) return;
-    let stream: MediaStream | null = null;
-    let raf = 0;
-    let stopped = false;
-    let handOver = 0;
-    let timer = 0;
-
-    (async () => {
-      try {
-        // Native reader where the browser has one, jsQR elsewhere (iPhone).
-        let readFrame: (video: HTMLVideoElement) => Promise<string | null>;
-        if (nativeDetectorAvailable()) {
-          const Detector = (window as unknown as { BarcodeDetector: BarcodeDetectorCtor }).BarcodeDetector;
-          const detector = new Detector({ formats: ['qr_code'] });
-          readFrame = async (video) => (await detector.detect(video))[0]?.rawValue ?? null;
-        } else {
-          const { default: jsQR } = await import('jsqr');
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          readFrame = async (video) => {
-            const w = video.videoWidth;
-            const h = video.videoHeight;
-            if (!ctx || !w || !h) return null;
-            const scale = Math.min(1, FALLBACK_SIZE / Math.max(w, h));
-            canvas.width = Math.round(w * scale);
-            canvas.height = Math.round(h * scale);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            return jsQR(frame.data, frame.width, frame.height, { inversionAttempts: 'dontInvert' })?.data || null;
-          };
-        }
-        const nativeReader = nativeDetectorAvailable();
-
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        const video = videoRef.current;
-        if (!video || stopped) return;
-        video.srcObject = stream;
-        await video.play();
-        setReady(true);
-        const next = () => {
-          if (stopped) return;
-          if (nativeReader) raf = window.requestAnimationFrame(() => void tick());
-          else timer = window.setTimeout(() => void tick(), FALLBACK_INTERVAL_MS);
-        };
-        const tick = async () => {
-          if (stopped || !videoRef.current) return;
-          try {
-            const value = await readFrame(videoRef.current);
-            if (value) {
-              stopped = true;
-              videoRef.current?.pause();
-              setFound(true);
-              playSound('card');
-              haptic([12, 40, 20]);
-              handOver = window.setTimeout(() => onResultRef.current(value), SUCCESS_MS);
-              return;
-            }
-          } catch {
-            /* frame not ready */
-          }
-          next();
-        };
-        void tick();
-      } catch {
-        setDenied(true);
-      }
-    })();
-
-    return () => {
-      stopped = true;
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(timer);
-      window.clearTimeout(handOver);
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [supported]);
+  useEffect(() => () => window.clearTimeout(handOver.current), []);
 
   return (
     <Modal title={tr ? 'Kartı okut' : 'Scan the card'} onClose={onClose} size={420}>
-      {!supported || denied ? (
-        <ScanHelp locale={locale} denied={denied} />
+      {state === 'none' || state === 'denied' ? (
+        <ScanHelp locale={locale} denied={state === 'denied'} />
       ) : (
         <div>
           <div className="relative aspect-square w-full overflow-hidden rounded-[24px] bg-pn-ink">

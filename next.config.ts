@@ -527,6 +527,15 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'no-referrer' },
         ],
       },
+      // The staff panel (CLAUDE.md §69): somebody's hours; an invitation
+      // carries its secret in the address.
+      ...['/personel', '/personel/:path*'].map((source) => ({
+        source,
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      })),
       {
         // Staff check-in and the door screen (CLAUDE.md §68): the address
         // carries the door code or the key of the screen.

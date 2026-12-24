@@ -42,6 +42,12 @@ export function inBusiness(name: string): string {
 
 export const firstNameOf = (name: string): string => name.trim().split(/\s+/)[0] ?? '';
 
+/** "Ayşe Nur Yılmaz" → "AY": the first and the last name. */
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return [parts[0], parts.length > 1 ? parts.at(-1) : undefined].map((part) => (part ? [...part][0].toLocaleUpperCase('tr') : '')).join('');
+}
+
 /** How somebody gets in: with a link, with a password they were given, or only with their number at the door. */
 export type WayIn =
   | { kind: 'link'; url: string }
