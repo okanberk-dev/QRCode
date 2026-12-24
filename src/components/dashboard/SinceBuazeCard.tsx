@@ -7,7 +7,7 @@ import type { SinceBuazeView } from '@/lib/since-buaze';
 export default function SinceBuazeCard({ view, isTr }: { view: SinceBuazeView; isTr: boolean }) {
   return (
     <section className="bz-card p-5 sm:p-6" aria-labelledby="since-buaze-title">
-      <h2 id="since-buaze-title" className="pn-card-title pt-1 text-pn-ink">
+      <h2 id="since-buaze-title" className="pn-card-title text-pn-ink">
         {isTr ? 'Buaze ile' : 'With Buaze'}
       </h2>
       {view.since && <p className="mt-1 text-[13px] text-pn-muted">{view.since}</p>}

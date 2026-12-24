@@ -7,7 +7,7 @@ import { formatQrRating, qrPointLabel } from '@/lib/qr-performance';
 import type { HomePoint, PlatformOpen, StarBucket } from '@/lib/home-overview';
 
 /**
- * Breakdown cards of a period, shared by the owner home and analytics: how
+ * Breakdown cards of a period on the analytics pages (owner and admin): how
  * the stars split, which QR points bring ratings and which review pages
  * customers opened. Same row language in all three: name, number, slim bar.
  */
@@ -177,32 +177,3 @@ export function PlatformsCard({
     </Shell>
   );
 }
-
-/** The three side by side, under the rating overview of the home page. */
-export function HomeBreakdowns({
-  stars,
-  points,
-  platforms,
-  analyticsHref,
-  qrHref,
-  platformsHref,
-  isTr,
-}: {
-  stars: { total: number; buckets: StarBucket[] };
-  points: HomePoint[];
-  platforms: { total: number; items: PlatformOpen[] };
-  analyticsHref: string;
-  qrHref: string;
-  platformsHref: string;
-  isTr: boolean;
-}) {
-  return (
-    <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-      <StarsCard stars={stars} href={analyticsHref} isTr={isTr} />
-      <PointsCard points={points} href={qrHref} isTr={isTr} />
-      <PlatformsCard platforms={platforms} href={platformsHref} isTr={isTr} />
-    </div>
-  );
-}
-
-export default HomeBreakdowns;

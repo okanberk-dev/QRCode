@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { CalendarDays, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PulseMenu, PulseMenuItem } from '@/components/ui';
 import {
   DASHBOARD_SCOPES,
@@ -11,9 +11,9 @@ import {
   type DashboardScope,
 } from '@/lib/home-overview';
 
-// Period picker of the owner home (`?scope=`). The page is rendered on the
-// server for the chosen period, so a choice navigates; the default period
-// keeps the URL clean.
+// Period picker of the owner home (`?scope=`), drawn as the title of the card
+// whose numbers it changes. The page is rendered on the server for the chosen
+// period, so a choice navigates; the default period keeps the URL clean.
 
 export interface ScopeDropdownProps {
   current: DashboardScope;
@@ -46,17 +46,17 @@ export function ScopeDropdown({ current, isTr = true }: ScopeDropdownProps) {
 
   return (
     <PulseMenu
+      align="start"
       trigger={
         <button
           type="button"
-          className={`bz-btn ${pending ? 'opacity-70' : ''}`}
+          className={`pn-title-btn ${pending ? 'opacity-60' : ''}`}
           // Accessible name keeps the visible text (WCAG 2.5.3 label-in-name).
           aria-label={`${isTr ? 'Tarih aralığı' : 'Date range'}: ${triggerLabel}`}
-          disabled={pending}
+          aria-busy={pending || undefined}
         >
-          <CalendarDays size={16} aria-hidden="true" />
           {triggerLabel}
-          <ChevronDown size={15} aria-hidden="true" className={pending ? 'animate-pulse' : ''} />
+          <ChevronDown size={18} aria-hidden="true" />
         </button>
       }
     >

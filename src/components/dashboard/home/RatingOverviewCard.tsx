@@ -11,9 +11,10 @@ import { peakPoint, type VolumePoint } from '@/lib/volume-series';
 /**
  * The owner home's headline card (docs/design/DASHBOARD_DESIGN.md §5.4): the
  * period's average rating, the three counts it is made of and the ratings per
- * day, all for the period picked in the page header. The two counts that are
- * also bar colours carry the colour dot, so the chart needs no legend and no
- * number is written twice.
+ * day. The title is the period itself and switches it, so what the numbers are
+ * about is read first and nothing repeats it. The two counts that are also bar
+ * colours carry the colour dot, so the chart needs no legend and no number is
+ * written twice.
  */
 export interface OverviewStat {
   key: string;
@@ -40,7 +41,7 @@ function ChangePill({ change }: { change: ChangeText }) {
 }
 
 export function RatingOverviewCard({
-  title,
+  period,
   average,
   stats,
   points,
@@ -50,7 +51,8 @@ export function RatingOverviewCard({
   isTr,
   className = '',
 }: {
-  title: string;
+  /** The card's title: the period, as the switch that changes it. */
+  period: ReactNode;
   average: OverviewStat;
   stats: OverviewStat[];
   points: VolumePoint[];
@@ -75,10 +77,10 @@ export function RatingOverviewCard({
   );
 
   return (
-    <section className={`bz-card flex min-w-0 flex-col p-5 sm:p-6 ${className}`} aria-labelledby="home-overview">
-      <header className="flex items-start justify-between gap-3">
-        <h2 id="home-overview" className="pn-card-title min-h-[44px] pt-1 text-pn-ink">
-          {title}
+    <section className={`bz-card min-w-0 p-5 sm:p-6 ${className}`} aria-labelledby="home-overview">
+      <header className="pn-card-head !mb-5">
+        <h2 id="home-overview" className="pn-card-title text-pn-ink">
+          {period}
         </h2>
         <Link href={openHref} className="pn-arrow-btn" aria-label={openLabel}>
           <ArrowUpRight size={18} aria-hidden="true" />
@@ -87,12 +89,12 @@ export function RatingOverviewCard({
 
       {/* Phones: the average, then one row per count. From sm: four columns
           that share the bottom line. */}
-      <dl className="mt-1 flex flex-col sm:grid sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+      <dl className="flex flex-col sm:grid sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
         <div className="min-w-0 pb-5 sm:pb-0 sm:pr-5">
           {label(average)}
           {/* Whole number and decimal in one colour: in a rating the decimal
               is the part that moves. */}
-          <dd className="pn-num mt-2 text-[56px] leading-none text-pn-ink sm:text-[64px]">{average.value}</dd>
+          <dd className="pn-num mt-1.5 text-[56px] leading-none text-pn-ink sm:text-[64px]">{average.value}</dd>
           <dd className="mt-3 flex min-h-[26px] flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-snug text-pn-muted">
             {average.change ? <ChangePill change={average.change} /> : average.caption}
             {average.change && <span>{comparedTo}</span>}
@@ -120,7 +122,7 @@ export function RatingOverviewCard({
         ranges={[{ key: 'scope', label: '', points }]}
         isTr={isTr}
         className="mt-6"
-        heightClassName="h-[180px] sm:h-[220px]"
+        heightClassName="h-[180px] sm:h-[240px]"
       />
       {peak && (
         <p className="mt-2 text-[13px] text-pn-muted">

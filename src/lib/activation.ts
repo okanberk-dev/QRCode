@@ -8,7 +8,8 @@
 //   - profile          → restaurant.name + category dolu
 //   - google_link      → googleReviewUrl + googleEnabled + domain valid
 //   - qr_downloaded    → state.qrDownloadedAt set
-//   - qr_printed_shared → state.qrPrintedSharedAt set (owner manual)
+//   - qr_printed_shared → state.qrPrintedSharedAt set (owner manual), or ratings
+//     keep coming in: then the QR is plainly out there and asking is noise
 //   - first_feedback   → feedbackCount > 0
 
 import { checkProviderUrl } from '@/lib/integration-domains';
@@ -49,6 +50,9 @@ export interface ActivationResult {
   dismissedAt: string | null;
 }
 
+/** An owner tries the QR a few times alone; ten ratings came from customers. */
+export const QR_IS_OUT_AT = 10;
+
 export function computeActivation(input: ActivationInput): ActivationResult {
   const profileDone = Boolean(
     input.restaurant.name?.trim() && input.restaurant.category?.trim(),
@@ -65,7 +69,7 @@ export function computeActivation(input: ActivationInput): ActivationResult {
   );
 
   const qrDownloadedDone = input.qrGenerationCount > 0;
-  const qrPrintedDone = Boolean(input.state?.qrPrintedSharedAt);
+  const qrPrintedDone = Boolean(input.state?.qrPrintedSharedAt) || input.feedbackCount >= QR_IS_OUT_AT;
   const feedbackDone = input.feedbackCount > 0;
 
   const steps: ActivationStepStatus[] = [

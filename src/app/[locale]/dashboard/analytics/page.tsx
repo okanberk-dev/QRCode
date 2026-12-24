@@ -13,7 +13,7 @@ import { AnalyticsKpiGrid, type KpiSpec } from '@/components/dashboard/analytics
 import { BusyHoursCard } from '@/components/dashboard/analytics/BusyHoursCard';
 import { AiInsightsCard } from '@/components/dashboard/analytics/AiInsightsCard';
 import { TopMentionsPolarity } from '@/components/dashboard/analytics/TopMentionsPolarity';
-import { PlatformsCard, PointsCard, StarsCard } from '@/components/dashboard/home/HomeBreakdowns';
+import { PlatformsCard, PointsCard, StarsCard } from '@/components/dashboard/analytics/BreakdownCards';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
 import ModuleTrialNote from '@/components/dashboard/plan/ModuleTrialNote';
 import { VolumeChart } from '@/components/charts/VolumeChart';

@@ -34,7 +34,7 @@
 
   /* Readable on white, on the grey canvas and on grey cards (4.5:1). */
   --pn-text-2: var(--color-pn-muted);
-  --pn-text-3: #737373;
+  --pn-text-3: var(--color-pn-muted);
   /* Edge of something you type in or tick: seen on white and on grey (3:1). */
   --pn-control: #8C8C8C;
   --pn-positive: var(--color-pn-positive);
@@ -237,6 +237,7 @@
   :root:has(.bz-panel) .bz-badge--danger { background: var(--color-pn-negative-soft); color: var(--pn-negative); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--warn { background: var(--color-pn-warn-soft); color: var(--color-pn-warn); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--info { background: var(--color-pn-accent-soft); color: #3F4F00; border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--info .dot { background: #6F8C00; }
   :root:has(.bz-panel) .bz-badge--dark .dot { background: var(--pn-green); }
 
   /* Inputs — 46px, pill single-line fields, 16px textareas. */
@@ -415,8 +416,8 @@
     box-shadow: 0 0 0 2px #FFF;
   }
 
-  /* ↗ "open" circle — grey on a white card; fills black and turns 45° on hover. */
-  .pn-arrow-btn {
+  /* Bare icon button of a card: "open" (↗) and "close". No circle at rest. */
+  .pn-arrow-btn, .pn-quiet-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -424,23 +425,20 @@
     width: 44px;
     height: 44px;
     border-radius: 999px;
-    background: var(--color-pn-canvas);
-    color: var(--color-pn-ink);
+    background: transparent;
+    color: var(--pn-text-3);
     border: 0;
     transition:
-      background-color 200ms var(--pn-ease),
-      color 200ms var(--pn-ease),
+      background-color 160ms var(--pn-ease),
+      color 160ms var(--pn-ease),
       transform 120ms var(--pn-ease);
     outline: none;
   }
-  .pn-arrow-btn > svg { transition: transform 200ms var(--pn-ease); }
-  .pn-arrow-btn:hover,
-  .pn-arrow-btn:focus-visible,
-  a:hover > .pn-arrow-btn { background: var(--color-pn-accent); color: #FFF; }
-  .pn-arrow-btn:hover > svg,
-  .pn-arrow-btn:focus-visible > svg,
-  a:hover > .pn-arrow-btn > svg { transform: rotate(45deg); }
-  .pn-arrow-btn:active { transform: scale(0.94); }
+  :is(.pn-arrow-btn, .pn-quiet-btn):hover,
+  :is(.pn-arrow-btn, .pn-quiet-btn):focus-visible,
+  a:hover > .pn-arrow-btn { background: var(--pn-list-hover, #F6F6F6); color: var(--color-pn-ink); }
+  :is(.pn-arrow-btn, .pn-quiet-btn):active { transform: scale(0.94); }
+  :is(.pn-arrow-btn, .pn-quiet-btn):disabled { opacity: 0.5; }
 
 
   /* List row inside a card — grey fill, 16px corners (reference breakdown rows). */
@@ -509,6 +507,33 @@
     letter-spacing: -0.015em;
     color: inherit;
   }
+
+  /* Head of a card: the title, and at most one thing beside it. The button
+     keeps its 44px touch area without making the row taller, and its icon (not
+     the area around it) lines up with the edge of the card. */
+  .pn-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin-bottom: 12px; }
+  .pn-card-head > :is(.pn-arrow-btn, .pn-quiet-btn) { margin: -8px -13px -8px 0; }
+  /* A title that is also the switch of what the card shows ("Son 30 gün"). */
+  .pn-title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: -9px 0 -9px -12px;
+    padding: 0 10px 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-pn-ink);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 160ms var(--pn-ease);
+  }
+  .pn-title-btn > svg { flex-shrink: 0; color: var(--pn-text-3); }
+  .pn-title-btn:hover, .pn-title-btn[data-state="open"] { background: var(--pn-list-hover, #F6F6F6); }
+  .pn-title-btn:focus-visible { box-shadow: var(--pn-ring); }
 
   /* Number with a grey fraction (PanoNumber). */
   .pn-num {
@@ -790,7 +815,7 @@
     border: 0;
     border-radius: 14px;
     background: transparent;
-    color: #3A3A39;
+    color: var(--color-pn-ink);
     font-family: var(--font-body);
     font-size: 14px;
     font-weight: 500;
@@ -808,7 +833,7 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    color: #525252;
+    color: var(--pn-text-3);
     font-size: 14px;
     transition: background-color 180ms var(--pn-ease), color 180ms var(--pn-ease);
   }
@@ -863,6 +888,7 @@
     padding: 6px 8px 6px 6px;
     border-radius: 16px;
     color: var(--color-pn-ink);
+    text-align: left;
     outline: none;
     transition: background-color 180ms var(--pn-ease), transform 120ms var(--pn-ease);
   }
@@ -888,13 +914,14 @@
     .pn-side-brand { height: 60px; }
     .pn-side-scroll { gap: 10px; }
     .pn-side-list { gap: 0; }
-    .pn-side-item { min-height: 38px; padding-block: 3px; }
-    .pn-side-icon { height: 32px; }
+    .pn-side-item { min-height: 35px; padding-block: 2px; }
+    .pn-side-icon { height: 31px; }
+    .pn-side-heading { padding-bottom: 4px; }
   }
   @media (max-height: 840px) {
     .pn-side-scroll { gap: 8px; }
     .pn-side-heading { padding-bottom: 2px; }
-    .pn-side-item { min-height: 33px; padding-block: 1px; }
+    .pn-side-item { min-height: 32px; padding-block: 1px; }
     .pn-side-icon { height: 30px; }
   }
   .pn-side-user-text { display: flex; flex-direction: column; line-height: 1.25; }
@@ -1286,7 +1313,7 @@
 
 /* Charts (recharts) in the panels — §5.13: grey 12px ticks, dashed hairline
    grid, axis lines off. */
-:root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #737373; font-size: 12px; font-family: var(--font-body); }
+:root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #616161; font-size: 12px; font-family: var(--font-body); }
 :root:has(.bz-panel) .recharts-cartesian-axis-line { display: none; }
 /* Solid: a dashed line means a target or a limit. */
 :root:has(.bz-panel) .recharts-cartesian-grid line { stroke: #F0F0F0; stroke-dasharray: none; }
@@ -1322,12 +1349,12 @@
   :root:has(.bz-panel) [role="dialog"] .bz-card { --color-pn-canvas: #FFFFFF; }
   /* White sheets (menus, dialogs) keep grey secondary buttons; grey cards
      get white ones; a white card nested in a grey card goes back to grey. */
-  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
+  :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
   :root:has(.bz-panel) :is(.bz-menu, [role="dialog"]) .bz-tab:not([aria-selected="true"]) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-card .bz-card { background: #FFFFFF; }
   :root:has(.bz-panel) .bz-card .pn-row { background: #FFFFFF; }
-  :root:has(.bz-panel) .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #FFFFFF; }
-  :root:has(.bz-panel) .bz-card .bz-card :is(.pn-arrow-btn, .bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row),
+  :root:has(.bz-panel) .bz-card :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #FFFFFF; }
+  :root:has(.bz-panel) .bz-card .bz-card :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost, .pn-row),
   :root:has(.bz-panel) .bz-card .pn-row :is(.bz-btn-icon, .bz-btn, .bz-btn-ghost) { background: #F6F6F6; }
   :root:has(.bz-panel) .bz-table tbody tr:hover td { background: transparent; }
   .pn-mobilebar-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }

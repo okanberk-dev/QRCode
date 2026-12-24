@@ -7,8 +7,9 @@ import { Star } from 'lucide-react';
  * the tone carries the sentiment and the badge has a spoken label, so the
  * rating is never colour-only.
  *
- * Three tones that can be told apart at a glance in a list: 4–5 lime,
- * 3 grey, 1–2 soft red.
+ * Good ratings (4–5) are a plain outline and recede; the ones an owner has to
+ * act on carry colour: 3 soft amber, 1–2 soft red. An outline reads the same on
+ * a white card and on the grey cards of a phone.
  */
 
 export type RatingBadgeSize = 'md' | 'lg';
@@ -21,9 +22,9 @@ interface RatingBadgeProps {
 }
 
 function toneFor(rating: number): string {
-  if (rating >= 4) return 'bg-pn-olive text-pn-ink';
-  if (rating === 3) return 'bg-[#E9E9E9] text-pn-ink';
-  return 'bg-[#FDE3E1] text-pn-negative';
+  if (rating >= 4) return 'border border-pn-line-strong text-pn-ink';
+  if (rating === 3) return 'bg-pn-warn-soft text-pn-warn';
+  return 'bg-pn-negative-soft text-pn-negative';
 }
 
 export function RatingBadge({ rating, isTr, size = 'md', className = '' }: RatingBadgeProps) {

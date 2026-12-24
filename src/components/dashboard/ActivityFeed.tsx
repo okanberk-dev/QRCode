@@ -80,7 +80,7 @@ function ConnectionBadge({ status, isTr }: { status: RealtimeStatus; isTr: boole
   return (
     <span role="status" aria-label={label} title={label} className="inline-flex items-center gap-1.5 text-[13px] text-pn-muted">
       {live ? (
-        <span aria-hidden="true" className="bz-pulse-dot" />
+        <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-pn-olive" />
       ) : (
         <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full ${status === 'offline' ? 'bg-pn-negative' : 'bg-[#D97706]'}`} />
       )}
@@ -89,22 +89,19 @@ function ConnectionBadge({ status, isTr }: { status: RealtimeStatus; isTr: boole
   );
 }
 
-/** Phones list fewer: the rest is one tap away behind the ↗ button. */
-const PHONE_ROWS = 5;
+/** On a page left open all day new ratings push the old ones out. */
+const MAX_ROWS = 8;
 
 function ActivityRow({
   event,
   isNew,
   isTr,
   dated,
-  index,
 }: {
   event: ActivityEvent;
   isNew: boolean;
   isTr: boolean;
   dated: boolean;
-  /** Position in the whole list, across the day groups. */
-  index: number;
 }) {
   const locale = isTr ? 'tr' : 'en';
   const Icon = TYPE_ICON[event.type];
@@ -155,7 +152,6 @@ function ActivityRow({
   );
   return (
     <li
-      className={index >= PHONE_ROWS ? 'max-sm:hidden' : undefined}
       style={isNew ? { animation: 'activity-row-in 350ms cubic-bezier(0.4, 0, 0.2, 1)' } : undefined}
     >
       {event.href ? (
@@ -189,20 +185,17 @@ export function ActivityFeed({
     }
   }, [events.length, router]);
 
-  const groups = useMemo(() => groupEventsByDay(events, isTr), [events, isTr]);
-  const position = useMemo(() => new Map(events.map((e, i) => [e.id, i])), [events]);
+  const groups = useMemo(() => groupEventsByDay(events.slice(0, MAX_ROWS), isTr), [events, isTr]);
   const newCount = newEventIds.size;
 
   return (
     <section className={`bz-card min-w-0 p-5 sm:p-6 ${className}`} aria-labelledby="home-activity" aria-busy={status === 'connecting'}>
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex min-h-[44px] items-start gap-3 pt-1">
+      <header className="pn-card-head">
+        <div className="flex items-baseline gap-3">
           <h2 id="home-activity" className="pn-card-title text-pn-ink">
             {isTr ? 'Son hareketler' : 'Latest activity'}
           </h2>
-          <span className="pt-1">
-            <ConnectionBadge status={status} isTr={isTr} />
-          </span>
+          <ConnectionBadge status={status} isTr={isTr} />
         </div>
         {events.length > 0 && (
           <Link href={viewAllHref} className="pn-arrow-btn" aria-label={isTr ? 'Bütün yorumları aç' : 'Open all reviews'}>
@@ -216,7 +209,7 @@ export function ActivityFeed({
       </p>
 
       {groups.length === 0 ? (
-        <p className="pt-1 text-[14px] leading-[1.55] text-pn-muted">
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
           {isTr
             ? 'Henüz puan yok. İlk puan geldiği anda, sayfayı yenilemeden burada görünür.'
             : 'No ratings yet. The first one shows up here the moment it arrives, without a reload.'}
@@ -224,12 +217,8 @@ export function ActivityFeed({
       ) : (
         <div className="flex flex-col gap-3">
           {groups.map((group) => (
-            <section
-              key={group.key}
-              aria-label={group.label}
-              className={(position.get(group.events[0].id) ?? 0) >= PHONE_ROWS ? 'max-sm:hidden' : undefined}
-            >
-              <h3 className="mt-1 text-[13px] font-normal text-pn-muted">{group.label}</h3>
+            <section key={group.key} aria-label={group.label}>
+              <h3 className="text-[13px] font-normal text-pn-muted">{group.label}</h3>
               <ol className="pn-list">
                 {group.events.map((event) => (
                   <ActivityRow
@@ -238,7 +227,6 @@ export function ActivityFeed({
                     isNew={newEventIds.has(event.id)}
                     isTr={isTr}
                     dated={group.key === 'earlier'}
-                    index={position.get(event.id) ?? 0}
                   />
                 ))}
               </ol>

@@ -68,7 +68,7 @@ export default function RatingTrendCanvas({
         interval={tickInterval}
         height={28}
         padding={{ left: 14, right: 14 }}
-        tick={{ fill: '#9A9A9A', fontSize: 12 }}
+        tick={{ fill: '#616161', fontSize: 12 }}
       />
       <YAxis
         axisLine={false}
@@ -77,7 +77,7 @@ export default function RatingTrendCanvas({
         domain={[min, 5]}
         ticks={ticks}
         tickFormatter={(v: number) => String(v).replace('.', isTr ? ',' : '.')}
-        tick={{ fill: '#9A9A9A', fontSize: 12 }}
+        tick={{ fill: '#616161', fontSize: 12 }}
       />
       <Tooltip
         cursor={{ stroke: '#C4C4C8', strokeWidth: 1 }}

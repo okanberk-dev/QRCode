@@ -11,42 +11,36 @@ import { extractThemes, getCachedThemes } from '@/lib/analytics-themes';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/translations';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import OnboardingNudge, { type OnboardingStep } from '@/components/dashboard/OnboardingNudge';
 import ActivationChecklistCard from '@/components/dashboard/ActivationChecklistCard';
-import { computeActivation } from '@/lib/activation';
-import AIInsightBanner from '@/components/dashboard/AIInsightBanner';
+import { computeActivation, QR_IS_OUT_AT } from '@/lib/activation';
 import ActivityFeed from '@/components/dashboard/ActivityFeed';
 import ScopeDropdown from '@/components/dashboard/ScopeDropdown';
 import RatingOverviewCard from '@/components/dashboard/home/RatingOverviewCard';
 import WaitingCard, { type WaitingItem } from '@/components/dashboard/home/WaitingCard';
-import HomeBreakdowns from '@/components/dashboard/home/HomeBreakdowns';
+import TopicsCard from '@/components/dashboard/home/TopicsCard';
 import FirstRunCard from '@/components/dashboard/home/FirstRunCard';
+import WelcomeCard from '@/components/dashboard/home/WelcomeCard';
 import { buildActivityFeed, oneLineQuote } from '@/lib/activity-feed';
 import {
   DASHBOARD_SCOPE_TEXT,
   parseDashboardScope,
   periodTotals,
-  platformOpens,
-  starBreakdown,
-  topPoints,
 } from '@/lib/home-overview';
 import { lastDaysWindow, yearToDateWindow } from '@/lib/period-window';
 import { buildVolumeSeries } from '@/lib/volume-series';
 import {
   NEEDS_REPLY,
-  TOPIC_MIN_MENTIONS,
   describeChange,
   describeRatingChange,
   metricInfo,
   metricLabel,
-  topicSentimentText,
 } from '@/lib/feedback-metrics';
 import { normalizeQrLabel, qrPointLabel } from '@/lib/qr-performance';
 import { defaultQrUrl } from '@/lib/onboarding/first-qr';
 import { PageHeader } from '@/components/ui';
 import { buildPendingTasks, formatRelative } from '@/lib/dashboard-tasks';
-import { resolveDisplayTimeZone } from '@/lib/timezone';
+import { isSameDayInTimeZone, resolveDisplayTimeZone } from '@/lib/timezone';
+import { OPEN_FORGOTTEN_MS } from '@/lib/attendance';
 import SinceBuazeCard from '@/components/dashboard/SinceBuazeCard';
 import ModulesHomeCard from '@/components/dashboard/modules/ModulesHomeCard';
 import { PanelPushPrompt } from '@/components/dashboard/notifications/PanelPushControls';
@@ -67,6 +61,9 @@ export async function generateMetadata({
 }
 
 export const dynamic = 'force-dynamic';
+
+/** Rows of "Son hareketler"; the rest is one tap away in the inbox. */
+const RECENT_EVENTS = 6;
 
 function isExpectedNavigationError(error: unknown) {
   const digest = (error as { digest?: unknown })?.digest;
@@ -99,8 +96,8 @@ async function renderDashboardPage({
   const { locale } = await params;
   const isTr = locale === 'tr';
 
-  // One period for the whole page (?scope=, default the last 30 days): the
-  // average, the counts, the chart and the three breakdowns all use it.
+  // The period of the main card (?scope=, default the last 30 days): the
+  // average, the counts and the chart.
   const sp = searchParams ? await searchParams : {};
   const scope = parseDashboardScope(sp.scope);
 
@@ -268,7 +265,7 @@ async function renderDashboardPage({
     prisma.feedback.findMany({
       where: { restaurantId: restIdIn },
       orderBy: { createdAt: 'desc' },
-      take: 8,
+      take: RECENT_EVENTS,
       select: {
         id: true,
         name: true,
@@ -298,8 +295,8 @@ async function renderDashboardPage({
       where: { restaurantId: restIdIn, redirected: true, createdAt: { gte: period.prevStart, lte: period.prevEnd } },
     }),
     homeStatsQuery,
-    // Every rating of the selected window: average, counts, chart and the
-    // three breakdowns are all worked out from these rows (§58).
+    // Every rating of the selected window: today's line, the average, the
+    // counts and the chart are all worked out from these rows (§58).
     prisma.feedback.findMany({
       where: { restaurantId: restIdIn, createdAt: { gte: period.start } },
       select: { createdAt: true, rating: true, redirected: true, platform: true, tableNumber: true },
@@ -314,7 +311,7 @@ async function renderDashboardPage({
     prisma.feedbackReply.findMany({
       where: { feedback: { restaurantId: restIdIn } },
       orderBy: { createdAt: 'desc' },
-      take: 8,
+      take: RECENT_EVENTS,
       select: {
         id: true,
         createdAt: true,
@@ -340,15 +337,30 @@ async function renderDashboardPage({
     }),
   ]);
   const homeStats = mapHomeFeedbackStats(homeStatsRows[0]);
-  // Leave and time corrections staff wait for (§69). The menu reads the same
-  // numbers, so this costs no query of its own; only for those who may answer.
+  // Staff (§68, §69), for those who may see hours: leave and time corrections
+  // waiting for an answer (the menu reads the same numbers, so they cost no
+  // query of their own) and who is at work right now.
   const teamRole = identity.role === 'team_member' ? await getTeamMemberRole(actorFromUserPayload(identity)) : 'owner';
-  const staffRequests =
-    teamRole === 'owner' || teamRole === 'manager'
-      ? Object.entries(await getOpenStaffRequests(user.restaurants))
-          .filter(([id]) => restIds.includes(id))
-          .map(([, open]) => open)
-      : [];
+  const seesHours = teamRole === 'owner' || teamRole === 'manager';
+  const [openRequests, atWork] = seesHours
+    ? await Promise.all([
+        getOpenStaffRequests(user.restaurants),
+        selectedRestaurant?.attendanceEnabled
+          ? prisma.staffShift.count({
+              where: {
+                restaurantId: selectedRestaurant.id,
+                outAt: null,
+                inAt: { gt: new Date(now - OPEN_FORGOTTEN_MS) },
+                NOT: { flags: { has: 'no_out' } },
+                staff: { archivedAt: null },
+              },
+            })
+          : 0,
+      ])
+    : [{}, 0];
+  const staffRequests = Object.entries(openRequests)
+    .filter(([id]) => restIds.includes(id))
+    .map(([, open]) => open);
 
   // ---- The selected period ----
   const totals = periodTotals(periodRows);
@@ -416,30 +428,8 @@ async function renderDashboardPage({
     isTr,
   });
 
-  // ---- Welcome card (only while the account has no business) ----
-  // QR codes, review links and feedback all belong to a business, so the
-  // one useful step here is adding the first one. With a business the
-  // per-business setup checklist (ActivationChecklistCard) takes over.
-  // Team members cannot add businesses — they get a short note instead.
   const hasRestaurant = user.restaurants.length > 0;
   const isTeamMember = payload.role === 'team_member';
-  const onboardingSteps: OnboardingStep[] = isTeamMember
-    ? []
-    : [
-        {
-          id: 1,
-          label: isTr ? 'İlk işletmeyi ekle' : 'Add your first business',
-          done: false,
-          href: `/${locale}/dashboard/restaurants/new`,
-        },
-      ];
-  const onboardingDescription = isTeamMember
-    ? isTr
-      ? 'Size henüz bir işletme atanmadı. Erişim için işletme sahibine başvurun.'
-      : 'No business has been assigned to you yet. Ask the business owner for access.'
-    : isTr
-      ? 'QR kodları, yorum linkleri ve geri bildirimler bir işletmeye bağlıdır. Başlamak için ilk işletmenizi ekleyin.'
-      : 'QR codes, review links and feedback all belong to a business. Add your first business to get started.';
   const scopedHref = (href: string) => {
     if (!selectedRestaurantId) return href;
     const [path, query = ''] = href.split('?');
@@ -551,7 +541,7 @@ async function renderDashboardPage({
     })),
     aiDrafts: [],
     systemEvents: [],
-    limit: 8,
+    limit: RECENT_EVENTS,
     isTr,
   });
 
@@ -568,7 +558,7 @@ async function renderDashboardPage({
     ? hour >= 5 && hour < 12
       ? 'Günaydın'
       : hour >= 12 && hour < 18
-        ? 'İyi öğleden sonralar'
+        ? 'İyi günler'
         : 'İyi akşamlar'
     : hour >= 5 && hour < 12
       ? 'Good morning'
@@ -576,7 +566,6 @@ async function renderDashboardPage({
         ? 'Good afternoon'
         : 'Good evening';
   const userFirstName = user.name?.trim().split(/\s+/)[0] || '';
-  const primaryRestaurantName = selectedRestaurant?.name ?? user.restaurants[0]?.name ?? '';
 
   // §40.10 anti-double-skeleton — server-compute activation here so the
   // ActivationChecklistCard hydrates with data and skips its own loading
@@ -608,13 +597,6 @@ async function renderDashboardPage({
     }
   }
 
-  const dateText = nowDate.toLocaleDateString(isTr ? 'tr-TR' : 'en-US', {
-    day: 'numeric',
-    month: 'long',
-    weekday: 'long',
-    timeZone: displayTz,
-  });
-
   // ---- What the cards say ----
   const fmtNum = (n: number) => n.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const fmtRating = (n: number) => (isTr ? n.toFixed(1).replace('.', ',') : n.toFixed(1));
@@ -642,18 +624,53 @@ async function renderDashboardPage({
   const hasRatings = ratingCounts.some((r) => r._count._all > 0);
   const firstRunBusiness = !hasRatings ? selectedRestaurant : null;
   const analyticsHref = scopedHref(`/${locale}/dashboard/analytics`);
-  const topThemeCount = dashboardThemes.themes[0]?.count ?? 1;
+  // The setup card leaves by itself once ratings come in.
+  const ratingsEver = ratingCounts.reduce((sum, r) => sum + r._count._all, 0);
+  const showsSetup = activationTarget !== null && !(initialActivation?.isComplete && ratingsEver >= QR_IS_OUT_AT);
+
+  // Under the greeting: today, in one line.
+  const today = periodRows.filter((r) => isSameDayInTimeZone(r.createdAt, nowDate)).length;
+  const todayText = isTr
+    ? today > 0
+      ? `Bugün ${fmtNum(today)} puan geldi.`
+      : 'Bugün henüz puan gelmedi.'
+    : today > 0
+      ? `${fmtNum(today)} ${today === 1 ? 'rating' : 'ratings'} today.`
+      : 'No ratings yet today.';
+  const atWorkText = isTr ? `${atWork} kişi şu an çalışıyor` : `${atWork} ${atWork === 1 ? 'person is' : 'people are'} at work now`;
+  const todayLine =
+    hasRatings || atWork > 0 ? (
+      <>
+        {hasRatings && todayText}
+        {hasRatings && atWork > 0 && ' '}
+        {atWork > 0 && (
+          <Link
+            href={scopedHref(`/${locale}/dashboard/attendance`)}
+            className="text-pn-ink underline decoration-pn-line-strong underline-offset-4 hover:decoration-pn-ink"
+          >
+            {atWorkText}
+          </Link>
+        )}
+      </>
+    ) : undefined;
+
+  const waitingCard = (
+    <WaitingCard
+      items={waitingItems}
+      total={pendingCount}
+      inboxHref={scopedHref(`/${locale}/dashboard/feedbacks?tab=low&hasReply=pending`)}
+      tasks={otherTasks.map((task) => ({ ...task, href: scopedHref(task.href) }))}
+      isTr={isTr}
+      className="lg:col-start-2 lg:row-start-1"
+    />
+  );
 
   return (
     <div className="mx-auto max-w-[1280px] space-y-3 px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
-      <PageHeader
-        title={userFirstName ? `${greeting}, ${userFirstName}` : greeting}
-        subtitle={primaryRestaurantName ? `${primaryRestaurantName}, ${dateText}` : dateText}
-        actions={hasRatings ? <ScopeDropdown current={scope} isTr={isTr} /> : undefined}
-      />
+      <PageHeader title={userFirstName ? `${greeting}, ${userFirstName}` : greeting} subtitle={todayLine} />
 
       {!hasRestaurant && (
-        <OnboardingNudge locale={locale} steps={onboardingSteps} description={onboardingDescription} />
+        <WelcomeCard addHref={isTeamMember ? undefined : `/${locale}/dashboard/restaurants/new`} isTr={isTr} />
       )}
       {firstRunBusiness && (
         <FirstRunCard
@@ -663,8 +680,7 @@ async function renderDashboardPage({
           isTr={isTr}
         />
       )}
-
-      {activationTarget && (
+      {activationTarget && showsSetup && (
         <ActivationChecklistCard
           key={activationTarget.id}
           restaurantId={activationTarget.id}
@@ -672,93 +688,64 @@ async function renderDashboardPage({
           initialResult={initialActivation}
         />
       )}
-      {/* Weekly AI summary (dismissible per ISO week). */}
-      {dashboardThemes.synthesis && (
-        <AIInsightBanner insight={dashboardThemes.synthesis} actionHref={analyticsHref} isTr={isTr} />
-      )}
 
-      {hasRatings && (
-        <>
-          <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-            <RatingOverviewCard
-              title={isTr ? scopeText.tr : scopeText.en}
-              average={{
-                key: 'average',
-                label: metricLabel('avgRating', isTr),
-                info: metricInfo('avgRating', isTr),
-                value: totals.average === null ? '—' : fmtRating(totals.average),
-                change: ratingChange,
-                caption: totals.average === null ? (isTr ? 'Bu dönemde puan yok' : 'No ratings in this period') : undefined,
-              }}
-              stats={[
-                {
-                  key: 'ratings',
-                  label: metricLabel('ratings', isTr),
-                  info: metricInfo('ratings', isTr),
-                  value: fmtNum(totals.ratings),
-                  change: describeChange(totals.ratings, prevRatings, { isTr }),
-                },
-                {
-                  key: 'redirects',
-                  label: isTr ? 'Yönlendirme' : 'Sent on',
-                  info: metricInfo('redirects', isTr),
-                  series: 'redirects',
-                  value: fmtNum(totals.redirects),
-                  change: describeChange(totals.redirects, prevRedirects, { isTr }),
-                },
-                {
-                  key: 'feedback',
-                  label: metricLabel('feedback', isTr),
-                  info: metricInfo('feedback', isTr),
-                  series: 'feedback',
-                  value: fmtNum(totals.feedback),
-                  // More private feedback is neither good nor bad news.
-                  change: { ...describeChange(totals.feedback, prevFeedback, { isTr }), tone: 'neutral' },
-                },
-              ]}
-              points={volumePoints}
-              comparedTo={isTr ? scopeText.vsTr : scopeText.vsEn}
-              openHref={analyticsHref}
-              openLabel={isTr ? 'Analitiği aç' : 'Open analytics'}
-              isTr={isTr}
-            />
-            <WaitingCard
-              items={waitingItems}
-              total={pendingCount}
-              inboxHref={scopedHref(`/${locale}/dashboard/feedbacks?tab=low&hasReply=pending`)}
-              tasks={otherTasks.map((task) => ({ ...task, href: scopedHref(task.href) }))}
-              isTr={isTr}
-            />
-          </div>
-
-          {totals.ratings > 0 && (
-            <HomeBreakdowns
-              stars={starBreakdown(periodRows)}
-              points={topPoints(periodRows, 4)}
-              platforms={platformOpens(periodRows)}
-              analyticsHref={analyticsHref}
-              qrHref={scopedHref(`/${locale}/dashboard/qr`)}
-              platformsHref={scopedHref(`/${locale}/dashboard/platforms`)}
-              isTr={isTr}
-            />
-          )}
-        </>
-      )}
-
-      {/* No ratings yet, but somebody on the staff asks for leave. */}
-      {!hasRatings && otherTasks.length > 0 && (
-        <WaitingCard
-          items={[]}
-          total={0}
-          inboxHref={scopedHref(`/${locale}/dashboard/feedbacks`)}
-          tasks={otherTasks.map((task) => ({ ...task, href: scopedHref(task.href) }))}
-          isTr={isTr}
-        />
-      )}
-
+      {/* One order for everybody: what waits, the numbers and what happened,
+          then the rest. On a wide screen what waits and the rest stand in the
+          right column; the source order stays the phone's. */}
       {hasRestaurant && (
-        <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col gap-2.5">
+        <div
+          className={`flex flex-col gap-3 ${
+            hasRatings ? 'lg:grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start' : ''
+          }`}
+        >
+          {/* Before the first rating only if somebody waits for an answer. */}
+          {(hasRatings || otherTasks.length > 0) && waitingCard}
+
+          <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+            {hasRatings && (
+              <RatingOverviewCard
+                period={<ScopeDropdown current={scope} isTr={isTr} />}
+                average={{
+                  key: 'average',
+                  label: metricLabel('avgRating', isTr),
+                  info: metricInfo('avgRating', isTr),
+                  value: totals.average === null ? '—' : fmtRating(totals.average),
+                  change: ratingChange,
+                  caption: totals.average === null ? (isTr ? 'Bu dönemde puan yok' : 'No ratings in this period') : undefined,
+                }}
+                stats={[
+                  {
+                    key: 'ratings',
+                    label: metricLabel('ratings', isTr),
+                    info: metricInfo('ratings', isTr),
+                    value: fmtNum(totals.ratings),
+                    change: describeChange(totals.ratings, prevRatings, { isTr }),
+                  },
+                  {
+                    key: 'redirects',
+                    label: isTr ? 'Yönlendirme' : 'Sent on',
+                    info: metricInfo('redirects', isTr),
+                    series: 'redirects',
+                    value: fmtNum(totals.redirects),
+                    change: describeChange(totals.redirects, prevRedirects, { isTr }),
+                  },
+                  {
+                    key: 'feedback',
+                    label: metricLabel('feedback', isTr),
+                    info: metricInfo('feedback', isTr),
+                    series: 'feedback',
+                    value: fmtNum(totals.feedback),
+                    // More private feedback is neither good nor bad news.
+                    change: { ...describeChange(totals.feedback, prevFeedback, { isTr }), tone: 'neutral' },
+                  },
+                ]}
+                points={volumePoints}
+                comparedTo={isTr ? scopeText.vsTr : scopeText.vsEn}
+                openHref={analyticsHref}
+                openLabel={isTr ? 'Analitiği aç' : 'Open analytics'}
+                isTr={isTr}
+              />
+            )}
             <ActivityFeed
               key={restIds.join(',')}
               events={activityEvents}
@@ -766,55 +753,17 @@ async function renderDashboardPage({
               isTr={isTr}
               viewAllHref={scopedHref(`/${locale}/dashboard/feedbacks`)}
             />
-            {dashboardThemes.themes.length > 0 && (
-              <section className="bz-card p-5 sm:p-6" aria-labelledby="home-topics">
-                <header className="flex items-start justify-between gap-3">
-                  <h2 id="home-topics" className="pn-card-title min-h-[44px] pt-1 text-pn-ink">
-                    {isTr ? 'Sık bahsedilen konular' : 'Frequent topics'}
-                  </h2>
-                  <Link href={analyticsHref} className="pn-arrow-btn" aria-label={isTr ? 'Konuları analitikte aç' : 'Open topics in analytics'}>
-                    <ArrowUpRight size={18} aria-hidden="true" />
-                  </Link>
-                </header>
-                <ul className="grid gap-x-8 gap-y-4 pt-1 sm:grid-cols-2">
-                  {dashboardThemes.themes.slice(0, 6).map((t) => {
-                    const hasSentiment = typeof t.sentimentPositivePct === 'number';
-                    const pos = hasSentiment ? (t.sentimentPositivePct as number) : 0;
-                    const neu = hasSentiment ? (t.sentimentNeutralPct ?? 0) : 0;
-                    const neg = hasSentiment ? (t.sentimentNegativePct ?? Math.max(0, 100 - pos - neu)) : 0;
-                    // 1–2 mentions: too little to read a share from.
-                    const thin = t.count < TOPIC_MIN_MENTIONS;
-                    return (
-                      <li key={t.theme} className="min-w-0">
-                        <span className="flex items-baseline justify-between gap-3 text-[14px]">
-                          <span className="min-w-0 truncate font-medium text-pn-ink">{t.theme}</span>
-                          <span className="shrink-0 text-[13px] text-pn-muted">
-                            {t.count} {isTr ? 'kez' : t.count === 1 ? 'mention' : 'mentions'}
-                          </span>
-                        </span>
-                        {hasSentiment && !thin ? (
-                          <>
-                            <span className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-                              {pos > 0 && <span className="h-full rounded-full bg-pn-olive" style={{ width: `${pos}%` }} />}
-                              {neu > 0 && <span className="h-full rounded-full bg-[#D9D9D9]" style={{ width: `${neu}%` }} />}
-                              {neg > 0 && <span className="h-full rounded-full bg-pn-negative" style={{ width: `${neg}%` }} />}
-                            </span>
-                            <span className="mt-1.5 block text-[13px] text-pn-muted">{topicSentimentText(pos, neg, isTr)}</span>
-                          </>
-                        ) : (
-                          <span className="pn-share mt-2" aria-hidden="true">
-                            <span style={{ width: `${Math.max(8, (t.count / topThemeCount) * 100)}%` }} />
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+            {(dashboardThemes.themes.length > 0 || dashboardThemes.synthesis) && (
+              <TopicsCard
+                summary={dashboardThemes.synthesis}
+                topics={dashboardThemes.themes}
+                href={analyticsHref}
+                isTr={isTr}
+              />
             )}
           </div>
 
-          <div className="flex min-w-0 flex-col gap-2.5">
+          <div className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-start-2">
             {sinceView && <SinceBuazeCard view={sinceView} isTr={isTr} />}
             {/* Low-rating notifications on this device (§66); renders nothing
                 when they are on, unsupported or dismissed. */}

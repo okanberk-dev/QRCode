@@ -8,7 +8,7 @@ import { AnalyticsKpiGrid } from '@/components/dashboard/analytics/AnalyticsKpiG
 import { VolumeChart } from '@/components/charts/VolumeChart';
 import { TopMentionsPolarity } from '@/components/dashboard/analytics/TopMentionsPolarity';
 import { BusyHoursCard } from '@/components/dashboard/analytics/BusyHoursCard';
-import { PlatformsCard, StarsCard } from '@/components/dashboard/home/HomeBreakdowns';
+import { PlatformsCard, StarsCard } from '@/components/dashboard/analytics/BreakdownCards';
 import { AiInsightsCard } from '@/components/dashboard/analytics/AiInsightsCard';
 import AdminAnalyticsExtras from '@/components/admin/AdminAnalyticsExtras';
 import { buildPanelAnalyticsData } from '@/lib/panel-analytics-data';

@@ -1,14 +1,14 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, Clock, Link2, Users } from 'lucide-react';
+import { Clock, Link2, MessageSquare, Users } from 'lucide-react';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import type { DashboardTask, TaskType } from '@/lib/dashboard-tasks';
 
 /**
  * "Sizi bekleyenler" on the owner home: the unanswered 1–3★ feedback itself
- * (who, what they wrote, where, when) instead of a counter, oldest first, and
+ * (who, what they wrote, where, when) instead of a counter, newest first, and
  * one button into the inbox. Other open jobs (staff asking for leave, a review
- * link that does not open, customers who stopped coming) sit under it as
- * quiet rows.
+ * link that does not open, customers who stopped coming) follow as rows of the
+ * same list. With nothing waiting it is one sentence.
  */
 export interface WaitingItem {
   id: string;
@@ -22,7 +22,7 @@ export interface WaitingItem {
   href: string;
 }
 
-const TASK_ICON: Record<TaskType, typeof Users> = { reply: ArrowRight, staff: Clock, platform: Link2, reminder: Users };
+const TASK_ICON: Record<TaskType, typeof Users> = { reply: MessageSquare, staff: Clock, platform: Link2, reminder: Users };
 
 export function WaitingCard({
   items,
@@ -42,14 +42,14 @@ export function WaitingCard({
 }) {
   const more = total - items.length;
   return (
-    <section className={`bz-card flex min-w-0 flex-col p-5 sm:p-6 ${className}`} aria-labelledby="home-waiting">
-      <header className="flex items-start justify-between gap-3">
-        <h2 id="home-waiting" className="pn-card-title min-h-[44px] pt-1 text-pn-ink">
+    <section className={`bz-card min-w-0 p-5 sm:p-6 ${className}`} aria-labelledby="home-waiting">
+      <header className="pn-card-head !justify-start !gap-2 !mb-1">
+        <h2 id="home-waiting" className="pn-card-title text-pn-ink">
           {isTr ? 'Sizi bekleyenler' : 'Waiting for you'}
         </h2>
         {total > 0 && (
           <span
-            className="inline-flex h-8 min-w-[32px] items-center justify-center rounded-full bg-pn-accent px-2.5 text-[14px] font-medium text-white"
+            className="pn-card-title text-pn-muted"
             aria-label={isTr ? `${total} geri bildirim yanıt bekliyor` : `${total} waiting for a reply`}
           >
             {total}
@@ -57,9 +57,17 @@ export function WaitingCard({
         )}
       </header>
 
-      {items.length > 0 ? (
+      {items.length === 0 && tasks.length === 0 && (
+        <p className="mt-1.5 text-[14px] leading-[1.55] text-pn-muted">
+          {isTr
+            ? 'Şu an bekleyen bir şey yok. Bir müşteri 1-3 yıldız verip e-posta bıraktığında burada görünür.'
+            : 'Nothing is waiting right now. When a customer gives 1-3 stars and leaves an e-mail, it shows up here.'}
+        </p>
+      )}
+
+      {items.length > 0 && (
         <>
-          <ul className="pn-list flex-1">
+          <ul className="pn-list">
             {items.map((item) => (
               <li key={item.id}>
                 <Link href={item.href} className="pn-list-row !items-start">
@@ -78,48 +86,27 @@ export function WaitingCard({
               </li>
             ))}
           </ul>
-          <Link href={inboxHref} className="bz-btn-primary mt-3 w-full justify-center">
+          <Link href={inboxHref} className="bz-btn-primary mt-2 w-full justify-center">
             {isTr ? 'Yanıtlamaya başla' : 'Start replying'}
             {more > 0 && <span className="text-white/70">{isTr ? `${more} tane daha var` : `${more} more`}</span>}
           </Link>
         </>
-      ) : (
-        <div className="flex items-start gap-3.5 pt-1">
-          <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pn-olive text-pn-ink">
-            <Check size={18} strokeWidth={2.4} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[15px] font-medium text-pn-ink">
-              {isTr ? 'Yanıt bekleyen geri bildirim yok' : 'Nothing is waiting for a reply'}
-            </p>
-            <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
-              {isTr
-                ? 'Bir müşteri 1-3 yıldız verip e-posta bıraktığında burada görünür.'
-                : 'When a customer gives 1-3 stars and leaves an e-mail, it shows up here.'}
-            </p>
-          </div>
-        </div>
       )}
 
       {tasks.length > 0 && (
-        <ul className="mt-auto flex flex-col gap-2 pt-5">
+        <ul className={`pn-list ${items.length > 0 ? 'mt-4 border-t border-pn-line pt-1' : ''} -mb-2`}>
           {tasks.map((task) => {
             const Icon = TASK_ICON[task.type];
             return (
               <li key={task.id}>
-                <Link href={task.href} className="pn-row group">
-                  <span className="pn-row-icon" aria-hidden="true">
-                    <Icon size={17} />
+                <Link href={task.href} className="pn-list-row">
+                  <span className="inline-flex w-10 shrink-0 justify-center text-pn-muted" aria-hidden="true">
+                    <Icon size={19} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-medium leading-snug text-pn-ink">{task.title}</span>
+                    <span className="block text-[15px] font-medium leading-snug text-pn-ink">{task.title}</span>
                     {task.meta && <span className="mt-0.5 block text-[13px] leading-snug text-pn-muted">{task.meta}</span>}
                   </span>
-                  <ArrowUpRight
-                    size={16}
-                    aria-hidden="true"
-                    className="shrink-0 text-pn-muted transition-transform duration-200 group-hover:rotate-45 group-hover:text-pn-ink"
-                  />
                 </Link>
               </li>
             );

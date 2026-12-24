@@ -82,7 +82,7 @@ export default function VolumeChartCanvas({
 
   const tickInterval = points.length <= 10 ? 0 : Math.ceil(points.length / 7) - 1;
   // A week of bars would look lost at 14px; short windows get wider ones.
-  const maxBar = points.length <= 10 ? 28 : 14;
+  const maxBar = points.length <= 10 ? 20 : 14;
   const barSize = Math.max(3, Math.min(maxBar, Math.floor((width - 40) / Math.max(points.length, 1)) - 4));
 
   const renderTick = (props: TickProps) => {
@@ -95,7 +95,7 @@ export default function VolumeChartCanvas({
         dy="1em"
         textAnchor="middle"
         fontSize={12}
-        fill={isActive ? '#111110' : '#9A9A9A'}
+        fill={isActive ? '#111110' : '#616161'}
         fontWeight={isActive ? 500 : 400}
         style={{ fontFamily: 'var(--font-body)' }}
       >
@@ -126,7 +126,7 @@ export default function VolumeChartCanvas({
         tick={renderTick}
         height={28}
       />
-      <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={{ fill: '#9A9A9A', fontSize: 12 }} />
+      <YAxis axisLine={false} tickLine={false} allowDecimals={false} width={32} tick={{ fill: '#616161', fontSize: 12 }} />
       <Tooltip
         cursor={false}
         content={({ active, payload }) => (
