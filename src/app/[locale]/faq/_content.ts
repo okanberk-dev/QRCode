@@ -62,7 +62,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Kurulum nasıl yapılır?',
-            a: "Kurulum üç kısa adımdır: işletmenizi Google'da adıyla bulup seçersiniz (kaydınız yoksa elle yazarsınız), sektörünüzü onaylarsınız ve ilk QR kodunuz hazır olur. Google kaydınızı seçtiğinizde Buaze resmi yorum bağlantınızı da oluşturur; ilk QR kodunuz PDF ve PNG olarak e-postanıza gelir. Teknik bilgi gerekmez.",
+            a: "Kurulum tek ekrandır: işletmenizi Google'da adıyla bulup seçersiniz (kaydınız yoksa elle yazarsınız) ve ilk QR kodunuz hazır olur. Google kaydınızı seçtiğinizde Buaze resmi yorum bağlantınızı da oluşturur; ilk QR kodunuz PDF ve PNG olarak e-postanıza gelir. Teknik bilgi gerekmez.",
           },
           {
             q: 'Hangi cihazlarda çalışır?',
@@ -200,7 +200,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'How does setup work?',
-          a: 'Setup is three short steps: find your business on Google by name and pick it (or type it in if it has no listing), confirm your industry, and your first QR code is ready. Picking your Google listing also creates your official review link, and the first QR code arrives by e-mail as PDF and PNG. No technical skills are needed.',
+          a: 'Setup is a single screen: find your business on Google by name and pick it (or type it in if it has no listing), and your first QR code is ready. Picking your Google listing also creates your official review link, and the first QR code arrives by e-mail as PDF and PNG. No technical skills are needed.',
         },
         {
           q: 'Which devices does it work on?',

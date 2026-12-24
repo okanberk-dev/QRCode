@@ -275,7 +275,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Hesabınızı açın',
             paragraphs: [
-              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından üç adımlık kurulum açılır: işletmenizi Google’da adıyla arayıp seçersiniz, sektörünüzü onaylarsınız ve ilk QR kodunuz hazır gelir. Kodu o ekranda A5 PDF ya da PNG olarak indirirsiniz; aynı dosyalar e-postanıza da gönderilir. İşletmeniz Google’da yoksa adını ve şehrini yazmanız yeterlidir. **Sonra tamamla** ile kurulumu geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
+              'Kayıt olduğunuzda 14 günlük ücretsiz deneme başlar; kredi kartı istenmez. Ardından işletmenizi Google’da adıyla arayıp seçersiniz, adını ve türünü kontrol edip **QR kodumu hazırla**’ya dokunursunuz; ilk QR kodunuz hazır gelir. Kodu o ekranda A5 PDF ya da PNG olarak indirirsiniz; aynı dosyalar e-postanıza da gönderilir. İşletmeniz Google’da yoksa adını ve türünü yazmanız yeterlidir. **Sonra tamamla** ile kurulumu geçip işletmenizi daha sonra **İşletmeler** sayfasından da ekleyebilirsiniz.',
             ],
           },
           {
@@ -337,7 +337,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '1. Create your account',
             paragraphs: [
-              'Signing up starts a 14-day free trial; no credit card is required. A three-step setup then opens: you search for your business on Google and pick it, confirm your sector, and your first QR code is ready. You download the code on that screen as an A5 PDF or a PNG; the same files are sent to your e-mail. If your business is not on Google, type its name and city. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
+              'Signing up starts a 14-day free trial; no credit card is required. You then search for your business on Google and pick it, check its name and kind and tap **Create my QR code**; your first QR code is ready. You download the code on that screen as an A5 PDF or a PNG; the same files are sent to your e-mail. If your business is not on Google, type its name and kind. You can also choose **Finish later** and add your business afterwards from the **Locations** page.',
             ],
           },
           {

@@ -4,13 +4,28 @@ Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş �
 
 Son güncelleme: 2026-12-24
 
-## Paneller, personel paneli ve fiyatlar (2026-12-24, CLAUDE.md §38.314–317)
+## Süren iş: owner sayfalarının ikinci turu (2026-12-24)
 
-- [ ] **Yayından önce**: paket başına aktif aboneyi say (Genel, Başlangıç, Büyüme abonesi kendi fiyatıyla kalır). Göçler, bugünkü canlı sürümün boş veritabanı + varsayılan metinleri + örnek abonelerle denendi: abonelikler ve modül şalterleri değişmedi, 38 hukuki metnin hepsi yeni metinle aynı oldu. Üretim yedeğinin bir kopyasında da bir kez çalıştırmak en güvenlisi (yönetimden düzenlenmiş metin varsa göç ona dokunmaz).
+Main'e giden kısım: fiyatlar (Standart 600 TL, Premium 900 TL, Franchise), personel tanımlama ve personel paneli, müşteri paneli, tek sol menü (owner ve yönetim), ana sayfa, mesai takibi ekranları, Abonelikler sayfası ve TL gelir, tek ekranlık ilk kurulum (CLAUDE.md §38.314–318).
+
+Henüz main'de olmayan, `claude/modest-darwin-pc2l5k` dalında süren kısım. Bu sayfalar bugünkü hâliyle çalışıyor; yalnız yeni düzene geçirilmeleri bekliyor:
+
+- [ ] Yorumlar, Google yorumları, Google İşletme Profili, Analitik, Müşteriler.
+- [ ] QR kodları, Platform bağlantıları, İşletmeler (oluşturma sihirbazı ve şube raporu dahil), Hesabım, Modüller.
+- [ ] Sadakat kartı (Kasa, Üyeler, Program, müşteri paneli düzenleyicisi) ve Anketler.
+- [ ] Menü stüdyosu (kurulum sihirbazı dahil), Denetim Merkezi, Kılavuz.
+- [ ] Ardından iki kontrol: bütün sayfaların yan yana görünüşü (320 / 390 / 1440 px, TR + EN) ve her akışın baştan sona denenmesi; sonra test, derleme ve main.
+- [ ] Bu turda toplanacak küçükler: puan kartında "27 puan" iki kez yazıyor; kasa modunda "X dk önce" bazen konsola hidrasyon uyarısı düşürüyor; indirilen QR kartındaki "QR'I OKUT" yazısı yerelde sağdaki noktaya değiyor (canlıdaki yazı tipiyle kontrol et).
+
+## Paneller, personel paneli ve fiyatlar (2026-12-24, CLAUDE.md §38.314–318)
+
+- [ ] **Yayından sonra bak**: paket başına aktif abone sayısı (yönetim → Abonelikler). Genel, Başlangıç ve Büyüme aboneleri kendi fiyatıyla kalmalı. Göçler yayından önce, canlı sürümün boş veritabanı + varsayılan metinleri + örnek abonelerle denendi: abonelikler ve modül şalterleri değişmedi, 38 hukuki metnin hepsi yeni metinle aynı oldu (yönetimden düzenlenmiş metne göç dokunmaz).
 - [ ] Kartla ödemeyi canlıda bir kez dene (Standart aylık, Premium yıllık, 1 ek işletme). Yerelde PayNKolay ayarı olmadığı için yalnız ödeme sayfasına kadar denendi.
 - [ ] Gerçek telefonla dene: personel davetini WhatsApp ve e-postadan açma, sahibin ekranındaki QR ile giriş, panelden "Kapıdaki kodu okut"; `/hesap` ve `/l`'de Google ile giriş (yerelde Firebase anahtarı yok), "Kasada göster" açıkken ekranın sönmemesi, kart bildirimleri ve sesler.
+- [ ] İlk kurulumu canlıda yeni bir hesapla bir kez dene: Google araması yerelde taklit edildi.
 - [ ] **Karar**: KVKK Kurulu'nun 2026/266 sayılı kararı (uyum için son tarih 28.02.2027), sadakat kartının kasada yalnız telefon numarasıyla kullanılmasında ek doğrulama ister. Seçenekler: kasada yalnız QR / kart kodu, ya da telefonla aramaya müşterinin ayrıca izin vermesi. Bugün telefonla arama açık; değişiklik yapılmadı.
 - [ ] Personel paneli aydınlatma metninin yeni cümlelerini (giriş bilgileri, izin ve rapor istekleri) avukat okusun; Mesai takibi maddesiyle birlikte gösterilebilir.
+- [ ] CLAUDE.md 6.500 satıra yaklaştı (kendi kuralı 5.000'de sadeleştirme ister, §41.3); eski aşama kayıtları kısaltılabilir.
 
 ## Site yenilemesi (2026-12-22, CLAUDE.md §62, §67, §38.309)
 

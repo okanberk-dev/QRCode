@@ -40,7 +40,7 @@ const COPY = {
       {
         title: 'İşletmenizi ve platformlarınızı ekleyin',
         body:
-          'Kurulum üç kısa adımdır: işletmenizi Google’da adıyla bulup seçersiniz, sektörünüzü onaylarsınız, ilk QR kodunuz hazır olur. Google kaydınızı seçtiğinizde resmi yorum bağlantınız da oluşturulur; kaydınız yoksa bilgileri elle yazarsınız.',
+          'Kurulum tek ekrandır: işletmenizi Google’da adıyla bulup seçersiniz, ilk QR kodunuz hazır olur. Google kaydınızı seçtiğinizde resmi yorum bağlantınız da oluşturulur; kaydınız yoksa bilgileri elle yazarsınız.',
         details: [
           'Google profilinizi seçmek için Google hesabıyla giriş gerekmez',
           'İlk QR kodunuz PDF ve PNG olarak e-postanıza da gelir',
@@ -118,7 +118,7 @@ const COPY = {
       {
         title: 'Add your business and platforms',
         body:
-          'Setup is three short steps: find your business on Google by name and pick it, confirm your industry, and your first QR code is ready. Picking your Google listing also creates your official review link; if you have no listing, type the details yourself.',
+          'Setup is a single screen: find your business on Google by name, pick it, and your first QR code is ready. Picking your Google listing also creates your official review link; if you have no listing, type the details yourself.',
         details: [
           'No Google sign-in needed to pick your profile',
           'Your first QR code also arrives by e-mail as PDF and PNG',
