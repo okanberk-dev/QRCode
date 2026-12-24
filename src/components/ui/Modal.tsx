@@ -47,6 +47,15 @@ const FOCUSABLE_SELECTOR = [
   "[contenteditable]",
 ].join(",");
 
+/** Open dialogs, the newest last: keys belong to that one alone. */
+const openDialogs: object[] = [];
+
+/** Not in every browser yet (nor in TypeScript's list of them). */
+interface CloseWatcherLike {
+  onclose: (() => void) | null;
+  destroy: () => void;
+}
+
 export function Modal({
   title,
   onClose,
@@ -137,8 +146,28 @@ export function Modal({
       }
     }
 
+    // The back gesture of a phone closes the dialog, not the page behind it
+    // with everything typed. A watcher answers one gesture; the dialog may
+    // stay (it asks about unsaved input), so the next one is set up at once.
+    let watcher: CloseWatcherLike | null = null;
+    const watchBack = () => {
+      const Watcher = (window as unknown as { CloseWatcher?: new () => CloseWatcherLike }).CloseWatcher;
+      if (!Watcher) return;
+      watcher = new Watcher();
+      watcher.onclose = () => {
+        watchBack();
+        requestCloseRef.current();
+      };
+    };
+    watchBack();
+
+    const me = {};
+    openDialogs.push(me);
     const onKey = (e: KeyboardEvent) => {
+      if (openDialogs[openDialogs.length - 1] !== me) return;
       if (e.key === "Escape") {
+        // Prevented, or the watcher would close the dialog under this one with the same key.
+        e.preventDefault();
         e.stopPropagation();
         requestCloseRef.current();
         return;
@@ -171,6 +200,8 @@ export function Modal({
     document.body.style.overflow = "hidden";
 
     return () => {
+      watcher?.destroy();
+      openDialogs.splice(openDialogs.indexOf(me), 1);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       // 4. Restore focus to the element that opened the modal

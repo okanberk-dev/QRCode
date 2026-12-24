@@ -407,7 +407,8 @@ function NumberStep({
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    // Sent before this script is there, a post keeps the address and its door key; a get would drop them.
+    <form method="post" onSubmit={submit} noValidate>
       <h1 className="px-1 text-[26px] leading-[1.15]">{t.numberTitle}</h1>
       <p className="mt-2 px-1 text-[15px] leading-[1.5] text-[var(--ms-muted)]">{t.numberLead}</p>
       <input

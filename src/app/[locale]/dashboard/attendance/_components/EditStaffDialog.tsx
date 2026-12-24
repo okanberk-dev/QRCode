@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { APSwitch, Field, Modal } from '@/components/ui';
 import { ATTENDANCE_LIMITS } from '@/lib/attendance';
 import type { PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
-import { staffPhone } from '@/lib/attendance-phone';
-import { formatPhoneForDisplay } from '@/lib/loyalty';
-import { attendanceErrorText, attendanceRequest } from './attendance-client';
+import { staffPhone, staffPhoneText } from '@/lib/attendance-phone';
+import { staffEmail } from '@/lib/staff-access';
+import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
 import { HoursEditor } from './HoursEditor';
 import { DayField } from './MonthCalendar';
 import { setupCopy } from './setup-copy';
@@ -34,7 +34,9 @@ export function EditStaffDialog({
   const t = setupCopy(locale);
   const [name, setName] = useState(person.name);
   const [title, setTitle] = useState(person.title ?? '');
-  const [phone, setPhone] = useState(formatPhoneForDisplay(person.phone));
+  const [phone, setPhone] = useState(staffPhoneText(person.phone));
+  const [email, setEmail] = useState(person.email ?? '');
+  const [taken, setTaken] = useState(false);
   const [startedOn, setStartedOn] = useState(person.startedOn);
   const [own, setOwn] = useState(person.hours !== null);
   const [week, setWeek] = useState(() => weekDraft(person.hours ?? businessHours));
@@ -45,11 +47,14 @@ export function EditStaffDialog({
   const typed = phone.trim() ? staffPhone(phone) : null;
   const nameError = tried && !name.trim() ? t.people.issues.name : null;
   const phoneError = tried && phone.trim() && !typed ? t.people.issues.phone : null;
+  const address = email.trim() ? staffEmail(email) : null;
+  const emailError = taken ? t.people.issues.taken : tried && email.trim() && !address ? t.people.issues.email : null;
   const hours = own ? draftHours(week) : null;
   const patch = {
     ...(name.trim() !== person.name ? { name: name.trim() } : {}),
     ...(title.trim() !== (person.title ?? '') ? { title: title.trim() || null } : {}),
     ...(typed !== person.phone ? { phone: typed } : {}),
+    ...(address !== person.email ? { email: address } : {}),
     ...(startedOn !== person.startedOn ? { startedOn } : {}),
     ...(own !== (person.hours !== null) || (own && !sameHours(hours, person.hours)) ? { hours } : {}),
   };
@@ -58,7 +63,7 @@ export function EditStaffDialog({
   const save = async () => {
     setTried(true);
     setError(null);
-    if (!name.trim() || (phone.trim() && !typed) || (own && !hours)) return;
+    if (!name.trim() || (phone.trim() && !typed) || (email.trim() && !address) || (own && !hours)) return;
     if (!dirty) return onClose();
     setBusy(true);
     try {
@@ -66,7 +71,8 @@ export function EditStaffDialog({
       onSaved(staff);
       onClose();
     } catch (err) {
-      setError(attendanceErrorText(err, locale));
+      if (err instanceof AttendanceRequestError && err.code === 'EMAIL_TAKEN') setTaken(true);
+      else setError(attendanceErrorText(err, locale));
       setBusy(false);
     }
   };
@@ -106,12 +112,28 @@ export function EditStaffDialog({
         <Field label={t.people.name} error={nameError}>
           <input className="bz-input w-full" value={name} maxLength={ATTENDANCE_LIMITS.nameMax} autoComplete="off" autoCapitalize="words" onChange={(event) => setName(event.target.value)} />
         </Field>
+        <Field label={t.people.titleOptional}>
+          <input className="bz-input w-full" value={title} maxLength={ATTENDANCE_LIMITS.titleMax} autoComplete="off" onChange={(event) => setTitle(event.target.value)} />
+        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t.people.titleOptional}>
-            <input className="bz-input w-full" value={title} maxLength={ATTENDANCE_LIMITS.titleMax} autoComplete="off" onChange={(event) => setTitle(event.target.value)} />
-          </Field>
           <Field label={t.people.phoneOptional} error={phoneError}>
             <input className="bz-input w-full" type="tel" inputMode="tel" value={phone} maxLength={24} autoComplete="off" onChange={(event) => setPhone(event.target.value)} />
+          </Field>
+          <Field label={t.people.emailOptional} error={emailError}>
+            <input
+              className="bz-input w-full"
+              type="email"
+              inputMode="email"
+              value={email}
+              maxLength={254}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setTaken(false);
+              }}
+            />
           </Field>
         </div>
         <DayField locale={locale} label={t.firstDay} hint={t.firstDayHint} value={startedOn} onChange={setStartedOn} {...firstDayChoice(today, person)} today={today} />

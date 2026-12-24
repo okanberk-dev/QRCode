@@ -6,13 +6,14 @@ import { Loader2, Pencil } from 'lucide-react';
 import { WIZARD_BACK_CLASS, WIZARD_NEXT_CLASS, WizardFooter, WizardPanel, WizardSteps } from '@/components/ui/WizardSteps';
 import { DEFAULT_WEEK_HOURS, weekHoursJson } from '@/lib/attendance';
 import type { AttendancePageData, PanelLocale, PanelSettings, PanelStaff } from '@/lib/attendance-panel';
+import { accessCopy } from './access-copy';
 import { attendanceRequest } from './attendance-client';
 import { NfcTag, PrintSign } from './DoorCode';
 import { EditStaffDialog } from './EditStaffDialog';
+import { HandOverList, slipsOf, useHandOver, WayChoice } from './HandOver';
 import { HoursEditor } from './HoursEditor';
 import { PeopleForm, usePeopleForm } from './PeopleForm';
 import { PlacePicker } from './PlaceCard';
-import { NumberList } from './SendNumber';
 import { GraceChoice } from './SettingsTab';
 import { SaveNote, StaffCode, useSave } from './setup-kit';
 import { setupCopy } from './setup-copy';
@@ -28,6 +29,7 @@ const USUAL_GRACE = 5;
  */
 export default function SetupWizard({ locale, data, onFinished }: { locale: PanelLocale; data: AttendancePageData; onFinished: () => void }) {
   const t = setupCopy(locale);
+  const a = accessCopy(locale);
   const w = t.wizard;
   // The page behind the wizard has to know what is saved by the time it closes.
   const router = useRouter();
@@ -38,6 +40,7 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
   const [grace, setGrace] = useState(data.settings?.graceMinutes ?? USUAL_GRACE);
   const people = usePeopleForm(locale, data.restaurantId);
   const [added, setAdded] = useState<PanelStaff[]>([]);
+  const handOver = useHandOver(locale, data.restaurantId);
   const [editing, setEditing] = useState<PanelStaff | null>(null);
   // Leaving while the phone still saves the door would open a page that asks for it again.
   const [placing, setPlacing] = useState(false);
@@ -71,6 +74,8 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
       if (!staff) return;
       setAdded((all) => [...all, ...staff]);
       router.refresh();
+      // The next step shows how it goes; nobody has to wait for the mails.
+      void handOver.start(staff, people.way);
     }
     go(2);
   };
@@ -134,6 +139,9 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
             </div>
           )}
           <PeopleForm locale={locale} {...people.form} />
+          <div className="mt-5 border-t border-pn-line pt-5">
+            <WayChoice locale={locale} value={people.way} onChange={people.setWay} />
+          </div>
         </WizardPanel>
       </div>
 
@@ -161,10 +169,17 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
                   }}
                 />
               </WizardPanel>
-              {added.length > 0 && (
-                <WizardPanel title={w.numbersTitle} description={w.numbersLead} headingId="setup-numbers">
-                  <NumberList people={added} businessName={data.restaurantName} locale={locale} />
-                  <PrintSlipsButton people={added} businessName={data.restaurantName} locale={locale} className="bz-btn mt-3 inline-flex items-center justify-center max-sm:w-full" />
+              {handOver.items.length > 0 && (
+                <WizardPanel title={w.numbersTitle} description={a.handOver.lead[people.way]} headingId="setup-numbers">
+                  <HandOverList locale={locale} businessName={data.restaurantName} slug={data.slug} handOver={handOver} />
+                  <PrintSlipsButton
+                    people={slipsOf(handOver.items, data.slug)}
+                    businessName={data.restaurantName}
+                    locale={locale}
+                    disabled={handOver.working}
+                    onPrinted={handOver.markPrinted}
+                    className="bz-btn mt-3 inline-flex items-center justify-center max-sm:w-full"
+                  />
                 </WizardPanel>
               )}
             </div>
@@ -205,7 +220,10 @@ export default function SetupWizard({ locale, data, onFinished }: { locale: Pane
           person={editing}
           businessHours={settings.hours}
           today={data.currentDay}
-          onSaved={(person) => setAdded((all) => all.map((other) => (other.id === person.id ? person : other)))}
+          onSaved={(person) => {
+            setAdded((all) => all.map((other) => (other.id === person.id ? person : other)));
+            handOver.correct(person);
+          }}
           onClose={() => setEditing(null)}
         />
       )}

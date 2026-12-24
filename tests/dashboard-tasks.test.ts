@@ -105,3 +105,21 @@ test('buildPendingTasks: href format type-prefixed', () => {
   assert.equal(tasks[1].href, '/tr/dashboard/platforms/google');
   assert.match(tasks[2].href, /\/dashboard\/customers/);
 });
+
+test('buildPendingTasks: staff waiting for an answer come first and lead to the requests', () => {
+  const none = { failing: true, lastCheckedAt: new Date() };
+  const base = { unrepliedFeedbacks: { count: 0, oldestUnrepliedAt: null }, googlePlatformCheck: none, churnedCustomers: { count: 2 } };
+  const [first, ...rest] = buildPendingTasks({ ...base, staffRequests: { count: 2, oldestAt: new Date(Date.now() - 2 * 3_600_000) } });
+  assert.equal(first.type, 'staff');
+  assert.equal(first.title, '2 personel isteği onayınızı bekliyor');
+  assert.equal(first.meta, 'En eskisi 2 saat önce geldi');
+  assert.equal(first.href, '/tr/dashboard/attendance');
+  assert.deepEqual(rest.map((task) => task.type), ['platform', 'reminder']);
+
+  const [english] = buildPendingTasks({ ...base, isTr: false, staffRequests: { count: 1, oldestAt: null } });
+  assert.equal(english.title, '1 staff request needs your answer');
+  assert.equal(english.meta, undefined);
+  assert.equal(english.href, '/en/dashboard/attendance');
+
+  assert.ok(!buildPendingTasks({ ...base, staffRequests: { count: 0, oldestAt: null } }).some((task) => task.type === 'staff'));
+});

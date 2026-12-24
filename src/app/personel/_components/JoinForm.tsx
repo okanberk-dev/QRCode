@@ -28,8 +28,10 @@ export default function JoinForm({ locale, token, reset }: { locale: 'tr' | 'en'
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4">
-      {withPassword && <PasswordField label={t.me.next} hint={t.me.passwordHint} value={password} onChange={setPassword} words={t.me} fresh autoFocus={!reset} />}
+    // A tap before this script is there: the browser posts the form itself.
+    <form action="/personel/api/join" method="post" onSubmit={submit} className="grid gap-4">
+      <input type="hidden" name="token" value={token} />
+      {withPassword && <PasswordField name="password" label={t.me.next} hint={t.me.passwordHint} value={password} onChange={setPassword} words={t.me} fresh autoFocus={!reset} />}
       {error && (
         <p className="ms-alert" role="alert">
           {error}

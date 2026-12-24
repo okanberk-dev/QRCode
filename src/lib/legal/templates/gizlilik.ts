@@ -22,7 +22,7 @@ Bu politika, {{COMPANY_NAME}} ("Buaze", "biz") tarafından sunulan platform ve i
 
 **Müşteri formlarından:** verdiğiniz puan, opsiyonel yorum metni, isim ve iletişim (paylaşmayı seçtiyseniz).
 
-**İş yeriniz mesai takibini kullanıyorsa:** iş yerinizin eklediği ad, görev, personel numarası ve isteğe bağlı telefon numarası; giriş ve çıkış saatleriniz; kapıya metre cinsinden uzaklığınız; telefonunuzu tanıyan rastgele bir çerez. Konumunuz saklanmaz, biyometrik veri alınmaz.
+**İş yeriniz mesai takibini kullanıyorsa:** iş yerinizin eklediği ad, görev, personel numarası ve isteğe bağlı telefon numarası ile e-posta adresi; giriş ve çıkış saatleriniz; kapıya metre cinsinden uzaklığınız; telefonunuzu tanıyan rastgele bir çerez; personel panelinizi kullanıyorsanız istekleriniz ve girişi açık telefonlarınız. Konumunuz saklanmaz, biyometrik veri alınmaz.
 
 **Pazarlama (opsiyonel):** kampanya etkileşim verileri ve iletişim tercihleri — yalnız ayrı açık rıza vermişseniz.
 
@@ -115,7 +115,7 @@ This policy explains what information {{COMPANY_NAME}} ("Buaze", "we") collects 
 
 **From customer feedback forms:** rating, optional comment text, name and contact (if you choose to share).
 
-**If your workplace uses staff hours:** the name, job, staff number and optional phone number your workplace added; the times you arrive and leave; your distance to the door in metres; a random cookie that recognises your phone. Your location is not stored and no biometric data is taken.
+**If your workplace uses staff hours:** the name, job, staff number and optional phone number and e-mail address your workplace added; the times you arrive and leave; your distance to the door in metres; a random cookie that recognises your phone; if you use your staff panel, your requests and the phones that are signed in. Your location is not stored and no biometric data is taken.
 
 **Marketing (optional):** campaign interactions and contact preferences — only if you have given separate explicit consent.
 

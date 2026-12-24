@@ -129,6 +129,8 @@ export function suggestStaffPassword(random: (below: number) => number): string 
 
 /** How long an invitation can be used. */
 export const INVITE_DAYS = 7;
+/** How long the code on the owner's screen can be scanned. */
+export const SCREEN_LINK_MINUTES = 15;
 
 /**
  * - `none`    only the number for the door;

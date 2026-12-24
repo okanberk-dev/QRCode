@@ -2,7 +2,7 @@
 
 import { Send } from 'lucide-react';
 import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
-import { CopyButton, StaffCode } from './setup-kit';
+import { CopyButton } from './setup-kit';
 import { setupCopy } from './setup-copy';
 import { inviteMessage, whatsAppLink } from '@/lib/staff-words';
 
@@ -25,23 +25,5 @@ export function SendNumber({ person, businessName, locale, className = '' }: { p
         {whose}
       </span>
     </a>
-  );
-}
-
-/** Who has which number, each with its send button. */
-export function NumberList({ people, businessName, locale }: { people: readonly NumberOwner[]; businessName: string; locale: PanelLocale }) {
-  return (
-    <ul className="pn-list">
-      {people.map((person) => (
-        <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-          <span className="min-w-0 flex-1 basis-[120px]">
-            <span className="line-clamp-2 break-words text-[14px] font-medium leading-[1.35] text-pn-ink">{person.name}</span>
-            {person.title && <span className="block truncate text-[13px] text-[#737373]">{person.title}</span>}
-          </span>
-          <StaffCode code={person.code} className="text-[20px]" />
-          <SendNumber person={person} businessName={businessName} locale={locale} className="max-sm:w-full" />
-        </li>
-      ))}
-    </ul>
   );
 }

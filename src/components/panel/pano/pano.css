@@ -1100,6 +1100,14 @@
 }
 :root:has(.bz-panel) :is(h1, h2, h3, h4):is(.font-semibold, .font-bold) { font-weight: 500; }
 
+/* Something has just worked: a tick that arrives. */
+@keyframes pn-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 @keyframes pn-skeleton {
   0%, 100% { background-color: #EFEFEF; }
   50% { background-color: #E6E6E6; }

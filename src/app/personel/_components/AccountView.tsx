@@ -4,7 +4,7 @@ import { useCallback, useId, useState, type FormEvent, type ReactNode } from 're
 import { useRouter } from 'next/navigation';
 import { ChevronRight, LogOut } from 'lucide-react';
 import { send } from '@/app/mesai/_lib/send';
-import { formatPhoneForDisplay } from '@/lib/loyalty';
+import { staffPhoneText } from '@/lib/attendance-phone';
 import { staffCopy, staffError, type StaffCopy } from '../_lib/copy';
 import PasswordField from './PasswordField';
 import Sheet from './Sheet';
@@ -74,7 +74,7 @@ export default function AccountView({ locale, person, business, workplaces, phon
             <div className="sp-list mt-1">
               <SettingRow label={t.me.email} value={person.email ?? t.me.noEmail} onOpen={() => setSheet('email')} />
               <SettingRow label={t.me.password} value={passwordWord} onOpen={() => setSheet('password')} />
-              {person.phone && <SettingRow label={t.me.phone} value={formatPhoneForDisplay(person.phone)} note={t.me.phoneLead} />}
+              {person.phone && <SettingRow label={t.me.phone} value={staffPhoneText(person.phone)} note={t.me.phoneLead} />}
             </div>
           </section>
 

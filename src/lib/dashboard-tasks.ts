@@ -9,13 +9,14 @@
 //                                             public API yok, anlamlı sync
 //                                             check imkansız)
 //   - reminder    (kayıp müşteri churn)   → Düşük
+//   - staff       (izin / saat düzeltme isteği, §69) → Acil
 // `campaign` task tipi schema'da Campaign tablosu yok ve kullanıcı kararı
 // "scope dışı, sil" → eklenmedi.
 //
 // Saf fonksiyon — DB çağrısı yok, caller helper'a hazır row'ları geçirir.
 // Test edilebilir, sort/severity ranking deterministik.
 
-export type TaskType = 'reply' | 'platform' | 'reminder';
+export type TaskType = 'reply' | 'staff' | 'platform' | 'reminder';
 export type TaskSeverity = 'high' | 'medium' | 'low';
 
 /** Stable severity ranking — UI sort key. */
@@ -59,8 +60,16 @@ export interface ChurnedCustomerInput {
   count: number;
 }
 
+export interface StaffRequestsInput {
+  /** Leave and time corrections nobody has answered yet. */
+  count: number;
+  /** When the longest-waiting one was sent. */
+  oldestAt: Date | null;
+}
+
 export interface BuildPendingTasksInput {
   unrepliedFeedbacks: UnrepliedFeedbackInput;
+  staffRequests?: StaffRequestsInput;
   googlePlatformCheck: GooglePlatformCheckInput;
   churnedCustomers: ChurnedCustomerInput;
   /** Default 4 — UI render limit (tasarım line 257 "4 görev"). */
@@ -77,6 +86,8 @@ const COPY = {
     replyTitle: (n: number) => `${n} geri bildirim yanıtsız`,
     replyMeta: (when: string) => `en eski ${when}`,
     replyMetaNoTime: 'Yanıt bekliyor',
+    staffTitle: (n: number) => `${n} personel isteği onayınızı bekliyor`,
+    staffMeta: (when: string) => `En eskisi ${when} geldi`,
     platformTitle: 'Google yorum bağlantısı açılmıyor',
     platformMeta: (when: string) => `Son kontrol ${when}`,
     platformMetaNow: 'Son kontrol az önce',
@@ -87,6 +98,8 @@ const COPY = {
     replyTitle: (n: number) => `${n} reviews awaiting reply`,
     replyMeta: (when: string) => `oldest ${when}`,
     replyMetaNoTime: 'Reply pending',
+    staffTitle: (n: number) => `${n} staff ${n === 1 ? 'request needs' : 'requests need'} your answer`,
+    staffMeta: (when: string) => `The oldest came ${when}`,
     platformTitle: 'Google review link does not open',
     platformMeta: (when: string) => `Last checked ${when}`,
     platformMetaNow: 'Last checked just now',
@@ -115,6 +128,7 @@ export function formatRelative(date: Date | null, now: Date, isTr: boolean): str
 
 export function buildPendingTasks({
   unrepliedFeedbacks,
+  staffRequests,
   googlePlatformCheck,
   churnedCustomers,
   limit = 4,
@@ -143,6 +157,19 @@ export function buildPendingTasks({
       // Low ratings, unreplied only — the inbox's real URL filters (the old
       // `tab=unreplied` was a legacy client tab that matched no toolbar tab).
       href: `${lp}/dashboard/feedbacks?tab=low&hasReply=pending`,
+    });
+  }
+
+  // Somebody on the staff waits for a yes or no (Acil). Attendance opens on
+  // "Bugün", where the requests stand at the top.
+  if (staffRequests && staffRequests.count > 0) {
+    tasks.push({
+      id: 'staff:requests',
+      type: 'staff',
+      severity: 'high',
+      title: c.staffTitle(staffRequests.count),
+      meta: staffRequests.oldestAt ? c.staffMeta(formatRelative(staffRequests.oldestAt, now, isTr)) : undefined,
+      href: `${lp}/dashboard/attendance`,
     });
   }
 

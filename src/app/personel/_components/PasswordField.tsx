@@ -5,6 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 /** One password field: it can be shown, pasted into and filled by the phone. */
 export default function PasswordField({
+  name,
   label,
   hint,
   value,
@@ -13,6 +14,8 @@ export default function PasswordField({
   words,
   autoFocus = false,
 }: {
+  /** Only in a form that posts: a field with a name in any other form ends up in the address. */
+  name?: string;
   label: string;
   hint?: string;
   value: string;
@@ -32,6 +35,7 @@ export default function PasswordField({
       <div className="relative">
         <input
           id={id}
+          name={name}
           type={shown ? 'text' : 'password'}
           className="sp-field !pr-14"
           autoComplete={fresh ? 'new-password' : 'current-password'}

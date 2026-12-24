@@ -75,7 +75,8 @@ describe('staff panel handlers (route + database)', { skip }, () => {
     const res = await work.run({ afterContext: { after: (task: () => unknown) => void later.push(task) } } as never, () => handlers.get(route)!(req));
     const cookies = res.headers.getSetCookie();
     for (const line of cookies) {
-      const [name, value] = line.split(';')[0].split(/=(.*)/s);
+      const [pair] = line.split(';');
+      const [name, value] = [pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)];
       if (value && !/max-age=0/i.test(line)) jar.set(name, value);
       else jar.delete(name);
     }
@@ -107,6 +108,22 @@ describe('staff panel handlers (route + database)', { skip }, () => {
     assert.deepEqual([again.status, again.body.code, again.cookies], [409, 'LINK_USED', []]);
     // Without a password the panel has nothing to ask them for later: they set one while signed in.
     assert.deepEqual((await sessionOf(jar)).map((s) => [s.staffId, s.hasPassword]), [[cafe.staff.id, false]]);
+  });
+
+  it('the button before the page’s script is there: the browser posts the form and gets a page', async () => {
+    const cafe = await shop();
+    const token = await linkOf(cafe);
+    const post = async (fields: Record<string, string>, headers: Record<string, string> = {}) => {
+      const body = new URLSearchParams(fields).toString();
+      const req = new Req('http://localhost/personel/api/join', { method: 'POST', body, headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': String(body.length), 'x-forwarded-for': '10.9.0.1', origin: 'null', 'sec-fetch-site': 'same-origin', ...headers } });
+      const res = await work.run({ afterContext: { after: () => undefined } } as never, () => handlers.get('join')!(req));
+      return [res.status, res.headers.get('location'), res.headers.getSetCookie().map((line) => line.split('=')[0])];
+    };
+    const back = `/personel/katil?t=${encodeURIComponent(token)}`;
+    assert.deepEqual(await post({ token }, { 'sec-fetch-site': 'cross-site' }), [303, back, []], 'not from another site');
+    assert.deepEqual(await post({ token }), [303, '/personel', ['buaze_staff', `bzm_${cafe.slug}`]]);
+    assert.deepEqual(await post({ token }), [303, back, []], 'used: that page says so');
+    assert.deepEqual(await post({}), [303, '/personel/katil?t=', []]);
   });
 
   it('a password: one answer for a wrong one and for somebody nobody knows, and an end to guessing', async () => {

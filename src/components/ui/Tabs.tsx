@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyboardEvent, ReactNode, useRef } from "react";
+import { KeyboardEvent, ReactNode, useEffect, useRef } from "react";
 
 export interface TabItem {
   id: string;
@@ -28,6 +28,19 @@ export function Tabs({
   variant = "horizontal",
 }: TabsProps) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  // A strip wider than the screen opens on the tab that is on, not on the first one.
+  const placed = useRef(false);
+  useEffect(() => {
+    const tab = refs.current[active];
+    const strip = tab?.parentElement;
+    if (!tab || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    const [on, box] = [tab.getBoundingClientRect(), strip.getBoundingClientRect()];
+    const left = strip.scrollLeft + on.left - box.left - (box.width - on.width) / 2;
+    const still = !placed.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+    placed.current = true;
+  }, [active]);
 
   const handleKey = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     const isVertical = variant === "vertical";

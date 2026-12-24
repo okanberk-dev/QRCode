@@ -558,7 +558,8 @@ export interface AttendancePageData {
   currentDay: string;
   tab: AttendanceTab;
   today: TodayView | null;
-  /** What staff ask for and nobody has answered; only on the today tab. */
+  /** What staff ask for and nobody has answered: how many, and on the today tab what. */
+  openRequests: number;
   requests: OpenRequestView[];
   report: ReportView | null;
   plan: PlanView | null;

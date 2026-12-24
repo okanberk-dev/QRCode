@@ -1,13 +1,14 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, Link2, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock, Link2, Users } from 'lucide-react';
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import type { DashboardTask, TaskType } from '@/lib/dashboard-tasks';
 
 /**
  * "Sizi bekleyenler" on the owner home: the unanswered 1–3★ feedback itself
  * (who, what they wrote, where, when) instead of a counter, oldest first, and
- * one button into the inbox. Other open jobs (a review link that does not
- * open, customers who stopped coming) sit under it as quiet rows.
+ * one button into the inbox. Other open jobs (staff asking for leave, a review
+ * link that does not open, customers who stopped coming) sit under it as
+ * quiet rows.
  */
 export interface WaitingItem {
   id: string;
@@ -21,7 +22,7 @@ export interface WaitingItem {
   href: string;
 }
 
-const TASK_ICON: Record<TaskType, typeof Users> = { reply: ArrowRight, platform: Link2, reminder: Users };
+const TASK_ICON: Record<TaskType, typeof Users> = { reply: ArrowRight, staff: Clock, platform: Link2, reminder: Users };
 
 export function WaitingCard({
   items,

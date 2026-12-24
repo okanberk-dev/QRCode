@@ -871,25 +871,39 @@ function phoneIn(line: string): string | null {
 /** Copied along from another list; nothing here needs it, so it is not kept. (No lookbehind: tablets with an older Safari read this file too.) */
 const NATIONAL_ID = /(^|\D)[1-9]\d{10}(?!\d)/g;
 
+/** An address in a line, also the way mail programs write it: "Ayşe Yılmaz <ayse@example.com>". */
+const EMAIL_IN = /[^\s,;<>()"']+@[^\s,;<>()"']+/;
+
+export interface PastedPerson extends StaffLine {
+  phone: string | null;
+  email: string | null;
+}
+
 /**
- * "Ayşe Yılmaz, Garson, 0532 123 45 67" per line → people. Blank lines are
- * skipped, and a line that says the same as an earlier one; two people with
- * one name are two people when their job or phone differs. Lists come from
+ * "Ayşe Yılmaz, Garson, 0532 123 45 67" per line → people; an e-mail address
+ * is found wherever it stands. Blank lines are skipped, and a line that says
+ * the same as an earlier one; two people with one name are two people when
+ * their job, phone or address differs. A line with a contact and no name
+ * comes back without one, so the form can ask for it. Lists come from
  * everywhere: numbered, with dashes, with columns from a table.
  */
-export function parseStaffLines(text: string): (StaffLine & { phone: string | null })[] {
+export function parseStaffLines(text: string): PastedPerson[] {
   const seen = new Set<string>();
-  const out: (StaffLine & { phone: string | null })[] = [];
+  const out: PastedPerson[] = [];
   for (const line of text.split(/\r?\n/)) {
     const entry = line.replace(LINE_MARK, '');
-    const phone = phoneIn(entry);
-    const [first, ...rest] = (phone ? entry.replace(phone, '') : entry).replace(NATIONAL_ID, '$1').split(/[,;\t]|\s[-–]\s/);
-    const name = cleanStaffName(first ?? '');
-    const title = cleanStaffTitle(rest.join(' '));
-    const key = [name, title ?? '', phone?.replace(/\D/g, '') ?? ''].join('|').toLocaleLowerCase('tr');
-    if (!name || seen.has(key)) continue;
+    const email = EMAIL_IN.exec(entry)?.[0] ?? null;
+    const rest = email ? entry.replace(email, ' ').replace(/[<>()"]/g, ' ') : entry;
+    const phone = phoneIn(rest);
+    const parts = (phone ? rest.replace(phone, '') : rest).replace(NATIONAL_ID, '$1').split(/[,;\t]|\s[-–]\s/);
+    // A table can begin with the contact: the name is in the first column that still says something.
+    const first = phone || email ? Math.max(0, parts.findIndex((part) => part.trim())) : 0;
+    const name = cleanStaffName(parts[first] ?? '');
+    const title = cleanStaffTitle(parts.slice(first + 1).join(' '));
+    const key = [name, title ?? '', phone?.replace(/\D/g, '') ?? '', email ?? ''].join('|').toLocaleLowerCase('tr');
+    if ((!name && !phone && !email) || seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, title, phone });
+    out.push({ name, title, phone, email });
     if (out.length >= ATTENDANCE_LIMITS.bulkMax) break;
   }
   return out;

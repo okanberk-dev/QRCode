@@ -503,9 +503,9 @@ describe('the door', () => {
 describe('the staff list', () => {
   test('one person per line, the job after a comma', () => {
     assert.deepEqual(parseStaffLines('Ayşe Yılmaz, Garson\n\n  Mehmet   Kaya\nayşe yılmaz, garson\nCan;Mutfak'), [
-      { name: 'Ayşe Yılmaz', title: 'Garson', phone: null },
-      { name: 'Mehmet Kaya', title: null, phone: null },
-      { name: 'Can', title: 'Mutfak', phone: null },
+      { name: 'Ayşe Yılmaz', title: 'Garson', phone: null, email: null },
+      { name: 'Mehmet Kaya', title: null, phone: null, email: null },
+      { name: 'Can', title: 'Mutfak', phone: null, email: null },
     ]);
   });
 
@@ -539,6 +539,17 @@ describe('the staff list', () => {
     assert.deepEqual(phones('Ece, 0532 123 45'), [['Ece', null, '0532 123 45']]);
     // A date stays where it was; a national id is no business of this list.
     assert.deepEqual(phones('Ece, 12.05.2024\nUmut, 12345678901\nCan 12345678901, Garson'), [['Ece', '12.05.2024', null], ['Umut', null, null], ['Can', 'Garson', null]]);
+  });
+
+  test('one person per line: an e-mail address is found wherever it stands', () => {
+    const rows = (text: string) => parseStaffLines(text).map(({ name, title, phone, email }) => [name, title, phone, email]);
+    assert.deepEqual(rows('Ayşe Yılmaz, Garson, ayse@ornek.com\nCan Er <can.er@ornek.com>\nelif@ornek.com\tElif Su\tKasa\nUmut, 0532 123 45 67, umut@ornek.com, Aşçı'), [
+      ['Ayşe Yılmaz', 'Garson', null, 'ayse@ornek.com'],
+      ['Can Er', null, null, 'can.er@ornek.com'],
+      ['Elif Su', 'Kasa', null, 'elif@ornek.com'],
+      ['Umut', 'Aşçı', '0532 123 45 67', 'umut@ornek.com'],
+    ]);
+    assert.deepEqual(rows('0532 123 45 67\n\n  '), [['', null, '0532 123 45 67', null]], 'a contact without a name is not lost');
   });
 
   test('numbers are free, four digits and not the first ones people try', () => {

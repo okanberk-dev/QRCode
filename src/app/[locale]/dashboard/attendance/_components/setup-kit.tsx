@@ -2,7 +2,7 @@
 
 // Small shared pieces of the staff list, the settings and the setup wizard.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Check, Copy, Loader2 } from 'lucide-react';
 import type { PanelLocale } from '@/lib/attendance-panel';
 import { qrMatrixPath, type QrMatrix } from '@/lib/print-kit';
 import { attendanceErrorText } from './attendance-client';
@@ -84,7 +84,7 @@ export function Choices<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex max-w-full gap-1 rounded-full bg-pn-canvas p-1"
+      className={`inline-flex max-w-full gap-1 rounded-full bg-pn-canvas p-1 ${options.length > 2 && typeof options[0].value === 'string' ? 'max-[359px]:w-full max-[359px]:flex-col max-[359px]:rounded-[26px]' : ''}`}
       onKeyDown={(event) => {
         const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
         if (!step || disabled) return;
@@ -174,6 +174,35 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Copies with an icon alone; the icon turns into a tick. */
+export function CopyIconButton({ text, label, done, onCopied, className = '' }: { text: string; label: string; done: string; onCopied?: () => void; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2_500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      className={`bz-btn-icon-lg shrink-0 ${className}`}
+      aria-label={label}
+      title={label}
+      onClick={() =>
+        void copyText(text).then((ok) => {
+          setCopied(ok);
+          if (ok) onCopied?.();
+        })
+      }
+    >
+      {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+      <span className="sr-only" aria-live="polite">
+        {copied ? done : ''}
+      </span>
+    </button>
+  );
+}
+
 /** A button that copies and says so on itself. */
 export function CopyButton({
   text,
@@ -182,6 +211,7 @@ export function CopyButton({
   failed,
   icon,
   after,
+  onCopied,
   className = 'bz-btn',
 }: {
   text: string;
@@ -190,6 +220,7 @@ export function CopyButton({
   failed: string;
   icon?: ReactNode;
   after?: ReactNode;
+  onCopied?: () => void;
   className?: string;
 }) {
   const [result, setResult] = useState<'done' | 'failed' | null>(null);
@@ -199,7 +230,16 @@ export function CopyButton({
     return () => window.clearTimeout(timer);
   }, [result]);
   return (
-    <button type="button" className={className} onClick={() => void copyText(text).then((ok) => setResult(ok ? 'done' : 'failed'))}>
+    <button
+      type="button"
+      className={className}
+      onClick={() =>
+        void copyText(text).then((ok) => {
+          setResult(ok ? 'done' : 'failed');
+          if (ok) onCopied?.();
+        })
+      }
+    >
       {icon}
       <span aria-live="polite">{result === 'done' ? done : result === 'failed' ? failed : label}</span>
       {after}
@@ -217,7 +257,18 @@ export interface QrShape {
 type QrLib = { create: (text: string, options: { errorCorrectionLevel: 'M' | 'Q' }) => { modules: QrMatrix } };
 let qrLib: Promise<QrLib> | null = null;
 
-/** The code as one SVG path without a margin; null while the library loads. */
+/** The code as one SVG path without a margin. */
+export async function qrShapeOf(text: string, level: 'M' | 'Q' = 'M'): Promise<QrShape> {
+  qrLib ??= import('qrcode').then((mod) => (mod.default ?? mod) as unknown as QrLib);
+  try {
+    return qrMatrixPath((await qrLib).create(text, { errorCorrectionLevel: level }).modules, 0);
+  } catch (err) {
+    qrLib = null; // the next code tries again
+    throw err;
+  }
+}
+
+/** The same for a page: null while the library loads. */
 export function useQrShape(text: string | null, level: 'M' | 'Q' = 'M'): QrShape | null {
   const [shape, setShape] = useState<QrShape | null>(null);
   useEffect(() => {
@@ -226,14 +277,12 @@ export function useQrShape(text: string | null, level: 'M' | 'Q' = 'M'): QrShape
       return;
     }
     let stopped = false;
-    qrLib ??= import('qrcode').then((mod) => (mod.default ?? mod) as unknown as QrLib);
-    qrLib
-      .then((lib) => {
-        if (!stopped) setShape(qrMatrixPath(lib.create(text, { errorCorrectionLevel: level }).modules, 0));
-      })
-      .catch(() => {
-        qrLib = null; // the next code tries again
-      });
+    qrShapeOf(text, level).then(
+      (next) => {
+        if (!stopped) setShape(next);
+      },
+      () => undefined,
+    );
     return () => {
       stopped = true;
     };

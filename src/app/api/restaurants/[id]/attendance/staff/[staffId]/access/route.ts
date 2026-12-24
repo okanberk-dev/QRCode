@@ -84,12 +84,12 @@ export const POST = attendanceRoute<Params>({ name: 'staff-access-change', perMi
       const password = body.password?.trim() || newStaffPassword();
       await giveStaffPassword(business.id, person.id, password);
       await log('password');
-      return answer({ password });
+      return answer({ password, phones: await phonesOf(person.id) });
     }
     case 'close':
       await closeStaffAccess(business.id, person.id);
       await log('close');
-      return answer();
+      return answer({ phones: await phonesOf(person.id) });
     case 'signout':
       await signOutStaffPhone(person.id, body.phone);
       await log('signout');

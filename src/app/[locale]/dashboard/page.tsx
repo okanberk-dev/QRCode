@@ -4,8 +4,8 @@ import { Prisma } from '@prisma/client';
 import { verifyJwt } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { readAll } from '@/lib/db-batch';
-import { resolveUserPayloadIdentity } from '@/lib/panel-access';
-import { getPanelRestaurants, getPanelUser } from './_lib/panel-data';
+import { actorFromUserPayload, getTeamMemberRole, resolveUserPayloadIdentity } from '@/lib/panel-access';
+import { getOpenStaffRequests, getPanelRestaurants, getPanelUser } from './_lib/panel-data';
 import { mapHomeFeedbackStats, type HomeFeedbackStatsRow } from './_lib/home-feedback-stats';
 import { extractThemes, getCachedThemes } from '@/lib/analytics-themes';
 import type { Metadata } from 'next';
@@ -340,6 +340,15 @@ async function renderDashboardPage({
     }),
   ]);
   const homeStats = mapHomeFeedbackStats(homeStatsRows[0]);
+  // Leave and time corrections staff wait for (§69). The menu reads the same
+  // numbers, so this costs no query of its own; only for those who may answer.
+  const teamRole = identity.role === 'team_member' ? await getTeamMemberRole(actorFromUserPayload(identity)) : 'owner';
+  const staffRequests =
+    teamRole === 'owner' || teamRole === 'manager'
+      ? Object.entries(await getOpenStaffRequests(user.restaurants))
+          .filter(([id]) => restIds.includes(id))
+          .map(([, open]) => open)
+      : [];
 
   // ---- The selected period ----
   const totals = periodTotals(periodRows);
@@ -389,16 +398,21 @@ async function renderDashboardPage({
 
   // ---- "Sizi bekleyenler" ----
   // The waiting feedback itself is listed, so the "reply" task is left out;
-  // the other tasks (review link does not open, customers gone quiet) stay.
+  // the other tasks (staff requests, a review link that does not open,
+  // customers gone quiet) stay.
   const pendingCount = homeStats.unrepliedCount;
   const otherTasks = buildPendingTasks({
     unrepliedFeedbacks: { count: 0, oldestUnrepliedAt: null },
+    staffRequests: {
+      count: staffRequests.reduce((sum, open) => sum + open.count, 0),
+      oldestAt: staffRequests.map((open) => open.oldestAt).sort((a, b) => Number(a) - Number(b))[0] ?? null,
+    },
     googlePlatformCheck: {
       failing: homeStats.googleFailingCheckAt !== null,
       lastCheckedAt: homeStats.googleFailingCheckAt,
     },
     churnedCustomers: { count: homeStats.churnedCustomers },
-    limit: 2,
+    limit: 3,
     isTr,
   });
 
@@ -729,6 +743,17 @@ async function renderDashboardPage({
             />
           )}
         </>
+      )}
+
+      {/* No ratings yet, but somebody on the staff asks for leave. */}
+      {!hasRatings && otherTasks.length > 0 && (
+        <WaitingCard
+          items={[]}
+          total={0}
+          inboxHref={scopedHref(`/${locale}/dashboard/feedbacks`)}
+          tasks={otherTasks.map((task) => ({ ...task, href: scopedHref(task.href) }))}
+          isTr={isTr}
+        />
       )}
 
       {hasRestaurant && (

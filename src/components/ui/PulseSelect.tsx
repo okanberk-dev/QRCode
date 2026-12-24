@@ -114,6 +114,7 @@ export function PulseSelect({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // Only the list closes, not the dialog it stands in.
+        e.preventDefault();
         e.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();

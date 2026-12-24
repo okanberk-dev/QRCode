@@ -36,7 +36,7 @@ export default function ForgotForm({ locale }: { locale: 'tr' | 'en' }) {
     );
   }
   return (
-    <form onSubmit={submit} className="grid gap-4" noValidate>
+    <form method="post" onSubmit={submit} className="grid gap-4" noValidate>
       <div>
         <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium">
           {t.forgot.email}

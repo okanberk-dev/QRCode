@@ -265,7 +265,7 @@ function AdminLoginContent() {
                 </div>
               )}
 
-              <form onSubmit={handleLogin} className="space-y-4" noValidate>
+              <form method="post" onSubmit={handleLogin} className="space-y-4" noValidate>
                 {/* Username */}
                 <div className="space-y-2">
                   <label htmlFor="adminUsername" className="text-[14px] text-[#737373]">

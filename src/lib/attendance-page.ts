@@ -8,7 +8,7 @@ import { resolveDisplayTimeZone } from '@/lib/timezone';
 import { isDayKey, periodRange, weekHoursJson, type ReportPeriod } from '@/lib/attendance';
 import { loadStaffNoticeInfo, staffNoticeGaps } from '@/lib/legal/staff-notice';
 import { loadStaffAccess } from '@/lib/staff-account';
-import { listOpenRequests } from '@/lib/staff-requests';
+import { countOpenRequests, listOpenRequests } from '@/lib/staff-requests';
 import {
   doorUrl,
   loadAttendanceReport,
@@ -81,13 +81,14 @@ export function readAttendanceQuery(params: { tab?: string; period?: string; day
 }
 
 export async function loadAttendancePage(restaurantId: string, query: AttendanceQuery, now: Date = new Date()): Promise<AttendancePageData | null> {
-  const [business, settings, staffCount] = await Promise.all([
+  const [business, settings, staffCount, openRequests] = await Promise.all([
     prisma.restaurant.findUnique({
       where: { id: restaurantId },
       select: { id: true, name: true, slug: true, isActive: true, attendanceEnabled: true, notificationEmail: true, user: { select: { email: true } } },
     }),
     loadAttendanceSettings(restaurantId),
     prisma.staffMember.count({ where: { restaurantId, archivedAt: null } }),
+    countOpenRequests([restaurantId]),
   ]);
   if (!business) return null;
   const base: AttendancePageData = {
@@ -102,6 +103,7 @@ export async function loadAttendancePage(restaurantId: string, query: Attendance
     currentDay: dayKeyInZone(now, resolveDisplayTimeZone()),
     tab: query.tab,
     today: null,
+    openRequests,
     requests: [],
     report: null,
     plan: null,

@@ -96,6 +96,30 @@ export async function getPanelRestaurants(
   return [...(await panelRestaurantsForIdentity(userId, role, email))];
 }
 
+const openStaffRequests = cache((ids: string) =>
+  prisma.staffRequest.groupBy({
+    by: ['restaurantId'],
+    where: { restaurantId: { in: ids.split(',') }, status: 'open', staff: { archivedAt: null } },
+    _count: { _all: true },
+    _min: { createdAt: true },
+  }),
+);
+
+/**
+ * Leave and time corrections staff asked for and nobody has answered (§69),
+ * per business, for the number in the menu and the row on the home page (one
+ * query for both). Only where the staff hours module is on: with it off
+ * nothing can be answered. Callers check who may see it.
+ */
+export async function getOpenStaffRequests(
+  restaurants: ReadonlyArray<{ id: string; attendanceEnabled: boolean }>,
+): Promise<Record<string, { count: number; oldestAt: Date | null }>> {
+  const ids = restaurants.filter((restaurant) => restaurant.attendanceEnabled).map((restaurant) => restaurant.id);
+  if (ids.length === 0) return {};
+  const rows = await openStaffRequests(ids.sort().join(','));
+  return Object.fromEntries(rows.map((row) => [row.restaurantId, { count: row._count._all, oldestAt: row._min.createdAt }]));
+}
+
 /**
  * Own surveys / audits of a workspace, for the menu (§57, feature-visibility).
  * Audits count the workspace's own templates and assignments (the 24 shared

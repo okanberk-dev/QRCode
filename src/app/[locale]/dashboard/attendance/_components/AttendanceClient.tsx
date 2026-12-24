@@ -27,6 +27,7 @@ import DayDialog from './DayDialog';
 import KeptRecords from './KeptRecords';
 import PlanTab from './PlanTab';
 import ReportTab from './ReportTab';
+import RequestsCard from './RequestsCard';
 import TodayTab from './TodayTab';
 
 interface Props {
@@ -245,7 +246,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
         ariaLabel={t.tabsLabel}
         active={tab}
         onChange={(id) => id !== tab && goTo(id as AttendanceTab)}
-        items={ATTENDANCE_TABS.map((id) => ({ id, label: t.tabs[id] }))}
+        items={ATTENDANCE_TABS.map((id) => ({ id, label: t.tabs[id], ...(id === 'today' && data.openRequests > 0 ? { count: data.openRequests } : {}) }))}
         className="no-scrollbar max-sm:-mx-4 max-sm:max-w-[100vw] max-sm:overflow-x-auto max-sm:px-4"
       />
       {errorBanner}
@@ -256,6 +257,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
         <>
           {data.tab === 'today' && (
             <>
+              {data.requests.length > 0 && <RequestsCard locale={locale} restaurantId={data.restaurantId} requests={data.requests} onError={setError} />}
               {data.today && (
                 <TodayTab
                   locale={locale}

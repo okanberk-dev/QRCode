@@ -9,6 +9,7 @@ import { dayRanges, holidaysAfter, OVERTIME_HOURS, weekdayOf } from '@/lib/atten
 import type { AttendancePageData, PanelLocale, PanelSettings } from '@/lib/attendance-panel';
 import { shiftDayKey } from '@/lib/period-window';
 import { rangeWords } from '@/lib/staff-words';
+import { accessCopy } from './access-copy';
 import { attendanceRequest } from './attendance-client';
 import { NfcTag, PrintSign } from './DoorCode';
 import { HoursEditor } from './HoursEditor';
@@ -33,6 +34,7 @@ const KEYS = {
   overtime: ['overtime'],
   screen: ['keypad', 'doorMode', 'screen'],
   active: ['isActive'],
+  panel: ['requestsOpen', 'requestMails'],
 } as const;
 
 /** Changed working hours that wait for "Kaydet"; everything else here saves at once. */
@@ -57,6 +59,7 @@ export default function SettingsTab({ data, ...props }: Props) {
 
 function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: PanelSettings }) {
   const t = setupCopy(locale);
+  const a = accessCopy(locale);
   const router = useRouter();
   const [confirm, ask] = useConfirmDialog();
   const { state, run } = useSave(locale);
@@ -338,6 +341,33 @@ function Settings({ locale, data, initial, draft, onDraft }: Props & { initial: 
             </>
           )}
           {note('place')}
+        </Card>
+
+        <Card title={a.panel.title} className="order-4">
+          <p className="mb-4 text-[14px] leading-[1.55] text-[#525252]">{a.panel.lead}</p>
+          <APSwitch
+            checked={settings.requestsOpen}
+            onChange={(requestsOpen) => void save('requestsOpen', { requestsOpen })}
+            label={a.panel.requests}
+            sublabel={a.panel.requestsHint}
+            className="min-h-[44px]"
+          />
+          {settings.requestsOpen && (
+            <APSwitch
+              checked={settings.requestMails}
+              onChange={(requestMails) => void save('requestMails', { requestMails })}
+              label={a.panel.mails}
+              sublabel={a.panel.mailsTo(data.reportEmail)}
+              className="mt-4 min-h-[44px]"
+            />
+          )}
+          {note('panel')}
+          <div className="mt-5">
+            <a className="bz-btn inline-flex items-center justify-center max-sm:w-full" href={`/personel/giris?i=${data.slug}`} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={16} aria-hidden="true" />
+              {a.panel.open}
+            </a>
+          </div>
         </Card>
 
         <NoticeCard locale={locale} data={data} />

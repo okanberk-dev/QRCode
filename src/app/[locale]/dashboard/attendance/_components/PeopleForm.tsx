@@ -5,6 +5,7 @@ import { Plus, X } from 'lucide-react';
 import { ATTENDANCE_LIMITS } from '@/lib/attendance';
 import type { PanelLocale, PanelStaff } from '@/lib/attendance-panel';
 import { AttendanceRequestError, attendanceErrorText, attendanceRequest } from './attendance-client';
+import type { HandOverWay } from './HandOver';
 import { Choices } from './setup-kit';
 import { setupCopy } from './setup-copy';
 import { checkPeople, emptyPeople, emptyRow, listToRows, type PeopleDraft, type PersonRow, type RowIssue } from './setup-text';
@@ -76,16 +77,17 @@ export function PeopleForm({
         </div>
       ) : (
         <>
-          <div aria-hidden="true" className="mt-4 hidden gap-2 pb-1.5 pr-[52px] text-[13px] text-[#737373] sm:grid sm:grid-cols-[1.3fr_1fr_1fr]">
+          <div aria-hidden="true" className="mt-4 hidden gap-2 pb-1.5 pr-[52px] text-[13px] text-[#666666] sm:grid sm:grid-cols-[1.2fr_1.3fr_0.9fr]">
             <span>{t.name}</span>
+            <span>{t.contactOptional}</span>
             <span>{t.titleOptional}</span>
-            <span>{t.phoneOptional}</span>
           </div>
-          <p className="mt-3 pb-2 text-[13px] text-[#737373] sm:hidden">{t.optional}</p>
+          <p className="mt-3 pb-2 text-[13px] leading-[1.5] text-[#666666] sm:hidden">{t.optional}</p>
           <ul className="space-y-2">
             {value.rows.map((row, index) => {
               const issue = issues.get(row.id) ?? null;
-              const field = (key: 'name' | 'title' | 'phone') => ({
+              const wrong = issue === 'taken' ? 'contact' : issue;
+              const field = (key: 'name' | 'title' | 'contact') => ({
                 value: row[key],
                 onChange: (event: { target: { value: string } }) => change(row.id, { [key]: event.target.value }),
                 onKeyDown: (event: KeyboardEvent) => {
@@ -94,20 +96,23 @@ export function PeopleForm({
                   next(index);
                 },
                 'aria-label': `${t[key]}, ${t.row(index + 1)}`,
-                'aria-invalid': issue === key || undefined,
+                'aria-invalid': wrong === key || undefined,
                 autoComplete: 'off',
-                className: `bz-input w-full min-w-0 sm:placeholder:text-transparent ${issue === key ? '!border-[#D92D20]' : ''}`,
+                className: `bz-input w-full min-w-0 max-sm:!px-3.5 sm:placeholder:text-transparent ${wrong === key ? '!border-[#D92D20]' : ''}`,
               });
               return (
                 <li key={row.id} className="rounded-[18px] max-sm:bg-pn-canvas max-sm:p-2">
-                  {/* Phones: the name with the remove button, job and phone under them. */}
-                  <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2 sm:grid-cols-[1.3fr_1fr_1fr_44px]">
+                  {/* Phones: the name with the remove button, contact and job under them. */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_60px_44px] items-center gap-2 sm:grid-cols-[1.2fr_1.3fr_0.9fr_44px]">
                     <div className="max-sm:col-span-2">
                       <input {...field('name')} data-field="name" maxLength={ATTENDANCE_LIMITS.nameMax} placeholder={t.name} autoCapitalize="words" enterKeyHint="next" />
                     </div>
-                    <input {...field('title')} maxLength={ATTENDANCE_LIMITS.titleMax} placeholder={t.title} enterKeyHint="next" />
-                    <div className="max-sm:col-span-2">
-                      <input {...field('phone')} type="tel" inputMode="tel" maxLength={20} placeholder={t.phone} enterKeyHint="next" />
+                    <div className="max-[359px]:col-span-3">
+                      {/* The keyboard of an address: it has the digits too. */}
+                      <input {...field('contact')} type="text" inputMode="email" maxLength={300} placeholder={t.contactShort} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" />
+                    </div>
+                    <div className="max-sm:col-span-2 max-[359px]:col-span-3">
+                      <input {...field('title')} maxLength={ATTENDANCE_LIMITS.titleMax} placeholder={t.title} enterKeyHint="next" />
                     </div>
                     <button
                       type="button"
@@ -141,10 +146,14 @@ export function PeopleForm({
   );
 }
 
+/** What the server says about one row. */
+const ROW_ISSUES: Record<string, RowIssue | undefined> = { INVALID_PHONE: 'contact', INVALID_EMAIL: 'contact', EMAIL_TAKEN: 'taken' };
+
 /** The form's draft and its save, for the dialog and the setup wizard. */
 export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
   const t = setupCopy(locale).people;
   const [draft, setDraft] = useState<PeopleDraft>(emptyPeople);
+  const [way, setWay] = useState<HandOverWay>('invite');
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<ReadonlyMap<number, RowIssue>>(new Map());
   const [busy, setBusy] = useState(false);
@@ -176,9 +185,10 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
       setTried(false);
       return staff;
     } catch (err) {
-      const index = err instanceof AttendanceRequestError && err.code === 'INVALID_PHONE' ? err.data.index : null;
+      const issue = err instanceof AttendanceRequestError ? ROW_ISSUES[err.code] : undefined;
+      const index = err instanceof AttendanceRequestError ? err.data.index : null;
       const row = typeof index === 'number' ? check.rowIds[index] : undefined;
-      if (row !== undefined) setRefused(new Map([[row, 'phone']]));
+      if (issue && row !== undefined) setRefused(new Map([[row, issue]]));
       else setError(attendanceErrorText(err, locale));
       return null;
     } finally {
@@ -193,6 +203,9 @@ export function usePeopleForm(locale: PanelLocale, restaurantId: string) {
   };
   return {
     form: { value: draft, onChange: change, issues: tried ? new Map([...check.issues, ...refused]) : refused },
+    /** How they get into their panel. */
+    way,
+    setWay,
     count: check.people.length,
     /** Something is typed that has not been saved. */
     dirty: check.people.length > 0 || check.issues.size > 0,

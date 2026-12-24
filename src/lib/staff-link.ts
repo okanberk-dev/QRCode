@@ -9,13 +9,13 @@
  */
 import { createHmac, hkdfSync } from 'node:crypto';
 import { sameSecret } from '@/lib/attendance-door';
-import { INVITE_DAYS } from '@/lib/staff-access';
+import { INVITE_DAYS, SCREEN_LINK_MINUTES } from '@/lib/staff-access';
 
 export type StaffLinkKind = 'join' | 'reset';
 
 const MINUTE = 60_000;
 /** The code on the owner's screen is scanned at once; a mail is read tomorrow. */
-export const STAFF_LINK_MS = { join: INVITE_DAYS * 24 * 60 * MINUTE, screen: 15 * MINUTE, reset: 60 * MINUTE } as const;
+export const STAFF_LINK_MS = { join: INVITE_DAYS * 24 * 60 * MINUTE, screen: SCREEN_LINK_MINUTES * MINUTE, reset: 60 * MINUTE } as const;
 
 export interface StaffLink {
   kind: StaffLinkKind;

@@ -11,6 +11,7 @@ import {
   lastDayChoice,
   listToRows,
   readClock,
+  readContact,
   slipSheets,
   weekDraft,
   weekText,
@@ -96,31 +97,42 @@ const draftWith = (rows: Partial<PeopleDraft['rows'][number]>[], list = ''): Peo
 });
 
 test('rows and the pasted list are saved together, blank rows are not', () => {
-  const draft = draftWith([{ name: ' Ayşe ', title: 'Garson', phone: '0532 123 45 67' }, {}], 'Can, Aşçı, 0533 222 11 00\n\nElif');
+  const draft = draftWith([{ name: ' Ayşe ', title: 'Garson', contact: '0532 123 45 67' }, {}], 'Can, Aşçı, 0533 222 11 00\n\nElif, elif@ornek.com');
   const { people, issues, rowIds } = checkPeople(draft);
   assert.deepEqual(people, [
-    { name: 'Ayşe', title: 'Garson', phone: '0532 123 45 67' },
-    { name: 'Can', title: 'Aşçı', phone: '0533 222 11 00' },
-    { name: 'Elif', title: null, phone: null },
+    { name: 'Ayşe', title: 'Garson', phone: '+905321234567', email: null },
+    { name: 'Can', title: 'Aşçı', phone: '+905332221100', email: null },
+    { name: 'Elif', title: null, phone: null, email: 'elif@ornek.com' },
   ]);
   assert.equal(issues.size, 0);
   assert.deepEqual(rowIds, [draft.rows[0].id]);
 });
 
-test('a row without a name or with a broken phone is pointed at', () => {
-  const draft = draftWith([{ title: 'Garson' }, { name: 'Can', phone: '0532' }]);
+test('one field takes a phone number, an e-mail address or both', () => {
+  assert.deepEqual(readContact(''), { phone: null, email: null, ok: true });
+  assert.deepEqual(readContact(' 0532 123 45 67 '), { phone: '+905321234567', email: null, ok: true });
+  assert.deepEqual(readContact('Ayse@Ornek.com'), { phone: null, email: 'ayse@ornek.com', ok: true });
+  assert.deepEqual(readContact('0532 123 45 67, ayse@ornek.com'), { phone: '+905321234567', email: 'ayse@ornek.com', ok: true });
+  assert.deepEqual(readContact('ayse@ornek.com 05321234567'), { phone: '+905321234567', email: 'ayse@ornek.com', ok: true });
+  for (const bad of ['ayse@ornek', 'ayse ornek com', '0532', 'ayse@ornek.com, 0532', '@']) assert.equal(readContact(bad).ok, false, bad);
+});
+
+test('a row without a name, with a broken contact or somebody else’s address is pointed at', () => {
+  const draft = draftWith([{ title: 'Garson' }, { name: 'Can', contact: '0532' }, { name: 'Ece', contact: 'ece@ornek.com' }, { name: 'Umut', contact: 'ECE@ornek.com' }]);
   const { issues } = checkPeople(draft);
-  assert.equal(issues.get(draft.rows[0].id), 'name');
-  assert.equal(issues.get(draft.rows[1].id), 'phone');
+  assert.deepEqual(draft.rows.map((row) => issues.get(row.id)), ['name', 'contact', undefined, 'taken']);
 });
 
 test('a broken phone in a pasted list is pointed at too, and becomes a row to correct', () => {
   const draft: PeopleDraft = { ...draftWith([{}], 'Can, Aşçı, 0533 222 11 00\nElif, Kasa, 0532 123 45'), mode: 'list' };
-  assert.deepEqual([...checkPeople(draft).issues.values()], ['phone']);
+  assert.deepEqual([...checkPeople(draft).issues.values()], ['contact']);
   const rows = listToRows(draft);
   const elif = rows.rows.find((row) => row.name === 'Elif')!;
-  assert.equal(checkPeople(rows).issues.get(elif.id), 'phone');
-  assert.deepEqual([rows.mode, elif.phone], ['rows', '0532 123 45']);
+  assert.equal(checkPeople(rows).issues.get(elif.id), 'contact');
+  assert.deepEqual([rows.mode, elif.contact], ['rows', '0532 123 45']);
+  // A line with an address and no name: the row asks for the name.
+  const nameless = listToRows({ ...draftWith([{}], 'umut@ornek.com'), mode: 'list' });
+  assert.deepEqual([nameless.rows[0].contact, checkPeople(nameless).issues.get(nameless.rows[0].id)], ['umut@ornek.com', 'name']);
 });
 
 test('the first day: a year back, 60 days ahead', () => {
@@ -160,7 +172,7 @@ test('lines after the limit are reported, not dropped', () => {
 
 test('switching from the list to rows keeps both', () => {
   const next = listToRows({ ...draftWith([{ name: 'Ayşe' }, {}], 'Can, Aşçı, 0533 222 11 00'), mode: 'list' });
-  assert.deepEqual(next.rows.map((row) => [row.name, row.title, row.phone]), [['Ayşe', '', ''], ['Can', 'Aşçı', '0533 222 11 00']]);
+  assert.deepEqual(next.rows.map((row) => [row.name, row.title, row.contact]), [['Ayşe', '', ''], ['Can', 'Aşçı', '0533 222 11 00']]);
   assert.equal(next.list, '');
 });
 

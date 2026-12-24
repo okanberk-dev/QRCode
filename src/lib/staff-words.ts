@@ -80,6 +80,7 @@ export function inviteMessage(person: { name: string; code: string }, businessNa
     : `${lead} Sign in here:\n${way.url}\n\nSign in with: ${way.who}\nPassword: ${way.password}\n${door}`;
 }
 
-export function whatsAppLink(phone: string, message: string): string {
-  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+/** Opens WhatsApp with the message; without a number it asks whom to send it to. */
+export function whatsAppLink(phone: string | null, message: string): string {
+  return `https://wa.me/${(phone ?? '').replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 }

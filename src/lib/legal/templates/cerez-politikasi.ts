@@ -24,6 +24,7 @@ Hizmetin temel işleyişi için şarttır; reddedilemez. Örnekler:
 - CSRF koruma çerezi — formların güvenliği için.
 - Çerez tercih kaydı — onayınızın hatırlanması için.
 - Personel telefonu ('bzm_' ve işletmenin sayfa adı) — iş yeriniz mesai takibini kullanıyorsa, kapıdaki kodu okutan çalışanın telefonunu tanır. Rastgele bir değerdir, yalnız o işletmenin mesai sayfalarına gönderilir ve sayfadaki betikler onu okuyamaz.
+- Personel paneli ('buaze_staff', 'buaze_staff_lang') — personel paneline giren çalışanın oturumunu ve seçtiği dili tutar. Yalnız personel paneline gönderilir.
 - Mesai tableti ('bzt_' ve işletmenin sayfa adı) — kapıya konan tabletin giriş kodunu göstermesini sağlar. Yalnız o tabletin sayfasına gönderilir ve sayfadaki betikler onu okuyamaz.
 
 Hukuki dayanak: KVKK m. 5/2-(c) sözleşmenin ifası ve m. 5/2-(f) meşru menfaat.
@@ -67,6 +68,7 @@ Bu hizmetlerin gizlilik politikalarına ilgili sağlayıcının web sitesinden u
 - Oturum çerezleri: tarayıcı kapatıldığında silinir.
 - Kalıcı çerezler: en fazla 12 ay (kullanım profiline göre kısalabilir).
 - Personel telefonu çerezi: numara yazıldıktan sonra en fazla 400 gün; çalışan “Bu telefonda beni unut” dediğinde hemen silinir.
+- Personel paneli çerezleri: son kullanımdan sonra en fazla 400 gün; oturum çerezi çıkış yapıldığında hemen silinir.
 - Mesai tableti çerezi: tabletin son kullanımından sonra en fazla 400 gün.
 - reCAPTCHA çerezleri: Google politikalarına göre değişir (genellikle 6 ay).
 
@@ -105,6 +107,7 @@ Required for the basic operation of the service; cannot be refused. Examples:
 - CSRF protection cookies — secure form submissions.
 - Cookie preference record — remembers your consent.
 - Staff phone ('bzm_' and the page name of the business) — if your workplace uses staff hours, it recognises the phone of a staff member who scans the code at the door. It is a random value, sent only to the staff pages of that business, and scripts on the page cannot read it.
+- Staff panel ('buaze_staff', 'buaze_staff_lang') — keeps a staff member signed in to the staff panel and remembers the language they chose. Sent only to the staff panel.
 - Door tablet ('bzt_' and the page name of the business) — lets the tablet at the door show the check-in code. It is sent only to that tablet's page, and scripts on the page cannot read it.
 
 Legal basis: KVKK Art. 5/2-(c) performance of the contract and Art. 5/2-(f) legitimate interests.
@@ -148,6 +151,7 @@ You can access the privacy policies of these providers from their websites.
 - Session cookies: deleted when the browser closes.
 - Persistent cookies: up to 12 months (may be shorter depending on usage).
 - Staff phone cookie: up to 400 days after the number was typed; deleted at once when the staff member chooses “Forget me on this phone”.
+- Staff panel cookies: up to 400 days after the last use; the sign-in cookie is deleted at once when the person signs out.
 - Door tablet cookie: up to 400 days after the tablet was last used.
 - reCAPTCHA cookies: subject to Google's policies (usually 6 months).
 

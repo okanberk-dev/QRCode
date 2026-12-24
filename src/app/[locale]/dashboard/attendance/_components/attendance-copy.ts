@@ -109,7 +109,7 @@ export const COPY = {
     leaveDo: 'Çık',
 
     noStaff: 'Personelinizi ekleyin',
-    noStaffBody: 'Her kişiye bir numara verilir. Kapıdaki kodu okutup numarasını bir kez yazan, artık tek dokunuşla giriş çıkış yapar.',
+    noStaffBody: 'Adlarını yazmanız yeterli. Telefonu ya da e-postası olana panel daveti gider, herkes kapıdaki kodu okutarak giriş çıkış yapar.',
     allOff: 'Bugün kimse çalışmıyor',
     holidayToday: 'Bugün tatil',
     allOffBody: 'Yine de gelen olursa kapıdaki kodu okutması yeterlidir, kaydı burada görünür.',
@@ -236,7 +236,7 @@ export const COPY = {
     leaveDo: 'Leave',
 
     noStaff: 'Add your staff',
-    noStaffBody: 'Everyone gets a number. They scan the code at the door, type it once, and from then on check in and out with one tap.',
+    noStaffBody: 'Their names are enough. Whoever has a phone number or an e-mail address gets an invitation to the panel, and everybody checks in and out with the code at the door.',
     allOff: 'Nobody works today',
     holidayToday: 'Closed today',
     allOffBody: 'If someone comes in anyway, they just scan the code at the door and show up here.',

@@ -9,7 +9,7 @@ import type { LegalDocumentKey } from '../src/lib/legal/keys';
  * the database, so the sentences of the templates and of the migration that
  * brings them to published copies have to be the same.
  */
-const SQL = readFileSync('prisma/migrations/20261223100000_dpa_staff_hours/migration.sql', 'utf8');
+const MIGRATIONS = ['20261223100000_dpa_staff_hours', '20261228090000_staff_panel_notice'].map((name) => readFileSync(`prisma/migrations/${name}/migration.sql`, 'utf8'));
 
 const sqlQuote = (text: string) => text.replace(/'/g, "''");
 
@@ -28,38 +28,69 @@ interface Change {
   guarded: boolean;
 }
 
-const changes: Change[] = SQL.split(/;\n/).flatMap((statement) => {
-  const m = /SET "(content|description)" = replace\("\1",\n {2}(.+),\n {2}(.+)\)\nWHERE "key" = '([a-z-]+)'/.exec(statement);
-  if (!m) return [];
-  const after = sqlText(m[3]);
-  return [
-    {
-      column: m[1] as Change['column'],
-      before: sqlText(m[2]),
-      after,
-      key: m[4] as LegalDocumentKey,
-      guarded: statement.includes(' = 0') && sqlText(statement.slice(statement.lastIndexOf('position('))).startsWith(after),
-    },
-  ];
+const read = (sql: string): Change[] =>
+  sql.split(/;\n/).flatMap((statement) => {
+    const m = /SET "(content|description)" = replace\("\1",\n {2}(.+),\n {2}(.+)\)\nWHERE "key" = '([a-z-]+)'/.exec(statement);
+    if (!m) return [];
+    const after = sqlText(m[3]);
+    return [
+      {
+        column: m[1] as Change['column'],
+        before: sqlText(m[2]),
+        after,
+        key: m[4] as LegalDocumentKey,
+        guarded: statement.includes(' = 0') && sqlText(statement.slice(statement.lastIndexOf('position('))).startsWith(after),
+      },
+    ];
+  });
+
+const steps = MIGRATIONS.map(read);
+
+/** What a later migration made of a sentence an earlier one had written. */
+const today = (change: Change, step: number): string =>
+  steps
+    .slice(step + 1)
+    .flat()
+    .filter((later) => later.key === change.key && later.column === change.column)
+    .reduce((text, later) => text.replace(later.before, () => later.after), change.after);
+
+test('every statement of the migrations was read', () => {
+  assert.deepEqual(steps.map((changes) => changes.length), MIGRATIONS.map((sql) => sql.match(/^UPDATE /gm)?.length));
+  assert.ok(steps.every((changes) => changes.length > 20));
 });
 
-test('every statement of the migration was read', () => {
-  assert.equal(changes.length, SQL.match(/^UPDATE /gm)?.length);
-  assert.ok(changes.length > 20);
-});
-
-test('templates and migration carry the same sentences', () => {
-  for (const { key, column, before, after } of changes) {
-    const texts = (['tr', 'en'] as const).map((locale) => getLegalTemplateDefault(key, locale)[column]);
-    assert.equal(texts.filter((text) => text.includes(after)).length, 1, `${key}: ${after.slice(0, 80)}`);
-    if (!after.includes(before)) assert.ok(!texts.some((text) => text.includes(before)), `${key} still says: ${before}`);
-  }
+test('templates and migrations carry the same sentences', () => {
+  steps.forEach((changes, step) => {
+    for (const change of changes) {
+      const { key, column, before } = change;
+      // The terms were reworded with the 2026-12-24 plans (tests/plan-catalog-migration.test.ts checks them).
+      if (key === 'kullanim-sozlesmesi') continue;
+      const after = today(change, step);
+      const texts = (['tr', 'en'] as const).map((locale) => getLegalTemplateDefault(key, locale)[column]);
+      assert.equal(texts.filter((text) => text.includes(after)).length, 1, `${key}: ${after.slice(0, 80)}`);
+      if (!after.includes(before)) assert.ok(!texts.some((text) => text.includes(before)), `${key} still says: ${before}`);
+    }
+  });
 });
 
 test('a copy that already has the new text is left alone', () => {
-  for (const { before, after, guarded } of changes) {
-    assert.ok(SQL.includes(`position('${sqlQuote(before)}' in`), before);
-    if (after.includes(before)) assert.ok(guarded, `no guard for: ${before}`);
+  steps.forEach((changes, step) => {
+    for (const { before, after, guarded } of changes) {
+      assert.ok(MIGRATIONS[step].includes(`position('${sqlQuote(before)}' in`), before);
+      if (after.includes(before)) assert.ok(guarded, `no guard for: ${before}`);
+    }
+  });
+});
+
+test('staff read what their panel keeps, in both languages', () => {
+  const notice = {
+    tr: ['e-posta adresiniz', 'Personel paneli (kullanıyorsanız)', 'geri çevrilemeyen özeti', 'girişi açık telefonların', 'saat düzeltme istekleriniz', 'paneliniz kapanır'],
+    en: ['the e-mail address', 'Staff panel (if you use it)', 'irreversible hash of your password', 'phone that is signed in', 'your requests for time off', 'Your panel closes'],
+  };
+  for (const locale of ['tr', 'en'] as const) {
+    const { content } = getLegalTemplateDefault('mesai-aydinlatma', locale);
+    for (const words of notice[locale]) assert.ok(content.includes(words), `${locale}: ${words}`);
+    assert.ok(getLegalTemplateDefault('cerez-politikasi', locale).content.includes("'buaze_staff', 'buaze_staff_lang'"), locale);
   }
 });
 

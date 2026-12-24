@@ -27,7 +27,7 @@ export default function LoginForm({ locale, slug }: { locale: 'tr' | 'en'; slug:
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4" noValidate>
+    <form method="post" onSubmit={submit} className="grid gap-4" noValidate>
       <div>
         <label htmlFor={id} className="mb-1.5 block text-[14px] font-medium">
           {slug ? t.login.whoAt : t.login.who}
