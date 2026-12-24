@@ -83,7 +83,7 @@ const COPY = {
     heroSecondary: 'Nasıl çalışır',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} yorum platformu, dört grupta`,
     platformsLead:
-      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır. Google her pakette vardır; diğer dokuzu denemede açıktır, sonra Genel pakete aylık ücretli modül olarak eklenir.',
+      'Buaze bu platformlardaki yorum sayfanızın bağlantısını tutar. Yorumlar platformun kendisinde yazılır ve orada kalır. Bütün paketlerde onu da vardır; ödeme yapmazsanız yalnız Google açık kalır.',
     modelTitle: 'Bağlantılar nasıl çalışır',
     modelLead: 'Buaze bu platformlardan yorum çekmez; doğru yorum sayfasının adresini tutar ve bağlantının çalışıp çalışmadığını izler.',
     model: [
@@ -153,7 +153,7 @@ const COPY = {
     heroSecondary: 'How it works',
     platformsTitle: `${REVIEW_PLATFORM_COUNT} review platforms in four groups`,
     platformsLead:
-      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there. Google is in every plan; the other nine are on during the trial and are a monthly module on the General plan after it.',
+      'Buaze keeps the link to your review page on these platforms. Reviews are written on the platform itself and stay there. Every plan has all ten; if you do not pay, only Google stays on.',
     modelTitle: 'How platform links work',
     modelLead: 'Buaze does not pull reviews from these platforms; it keeps the address of the right review page and checks that the link still works.',
     model: [

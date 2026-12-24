@@ -782,30 +782,7 @@ export async function sendTrialEndingEmail(params: TrialEndingParams & { to: str
       plans = [];
     }
   }
-  // Module prices (Genel model, CLAUDE.md §15.2): the mail lists what each module costs after the trial.
-  let modules = rest.modules;
-  if (!modules) {
-    try {
-      const [{ getModuleAddonRows }, { moduleAddonPrices }, { formatAddonPrice }, { moduleName }] = await Promise.all([
-        import('@/lib/module-addons-server'),
-        import('@/lib/module-addons'),
-        import('@/lib/plan-offer'),
-        import('@/lib/module-addon-copy'),
-      ]);
-      const loc = locale ?? 'tr';
-      const closing = rest.closingModules ? new Set(rest.closingModules) : null;
-      modules = moduleAddonPrices(await getModuleAddonRows())
-        .filter((m) => !closing || closing.has(m.key))
-        .map((m) => ({
-        name: moduleName(m.key, loc),
-        price: formatAddonPrice(m, loc),
-      }));
-    } catch (err) {
-      console.error('[TRIAL_ENDING] module prices unavailable', { errName: err instanceof Error ? err.name : 'unknown' });
-      modules = [];
-    }
-  }
-  const rendered = await renderTrialEnding({ ...rest, plans, modules }, locale ?? 'tr');
+  const rendered = await renderTrialEnding({ ...rest, plans }, locale ?? 'tr');
   return sendResendEmail({
     template: 'trial-ending',
     locale: locale ?? 'tr',

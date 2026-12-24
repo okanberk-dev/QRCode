@@ -16,8 +16,8 @@ import { relatedFeatureLinks } from '../_components/feature-catalog';
 // The panel's "Google İşletme Profili" page adds "Google işletme sağlığı": a
 // score from the profile (rating, review count, phone, website, hours,
 // photos, category) and your replies, for every plan; "AI ile analiz et"
-// turns it into a short prioritised plan and needs the AI analytics module
-// (an add-on on Genel, included in Franchise). Google review texts are never sent to
+// turns it into a short prioritised plan and needs AI analytics
+// (Premium and Franchise). Google review texts are never sent to
 // the AI, and the AI runs only when the owner presses the button (§5.1.2, §15).
 
 const SLUG = 'google-reviews';
@@ -79,11 +79,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Google işletme sağlığı',
-            body: 'Google puanınız ve yorum sayınız; profilinizdeki telefon, web sitesi, çalışma saatleri, fotoğraflar ve kategori; QR ile gelen puanlarınız ve yorumlara yanıtlarınız tek bir sağlık skorunda toplanır. Eksik maddenin yanında ne yapmanız gerektiği yazar. Her pakette açıktır.',
+            body: 'Google puanınız ve yorum sayınız; profilinizdeki telefon, web sitesi, çalışma saatleri, fotoğraflar ve kategori; QR ile gelen puanlarınız ve yorumlara yanıtlarınız tek bir sağlık skorunda toplanır. Eksik maddenin yanında ne yapmanız gerektiği yazar. Her pakette ve ücretsiz kullanımda açıktır.',
           },
           {
             title: 'AI ile analiz et',
-            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider; yorum metinleri ve iletişim bilgileriniz gönderilmez. AI analitik modülü gerekir: deneme süresinde açıktır, Franchise paketinde vardır, Genel pakete aylık modül olarak eklenir.',
+            body: 'Düğmeye bastığınızda yapay zekâ sağlık puanınızı, profilinizdeki eksikleri ve yorum sayılarını kısa, öncelik sıralı bir yapılacaklar listesine çevirir. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider; yorum metinleri ve iletişim bilgileriniz gönderilmez. Premium ve Franchise paketlerinde vardır, deneme süresinde de açıktır.',
           },
           {
             title: 'Google puan hedefi',
@@ -170,11 +170,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Google işletme sağlığı skoru neye göre hesaplanır?',
-            a: 'Google puanınız ve yorum sayınız; profilinizdeki telefon, web sitesi, çalışma saatleri, fotoğraflar ve kategori; QR ile gelen puanlarınız ve yorumlara yanıt vermeniz skoru belirler. Çalışmayan yorum bağlantıları önerilerde ayrıca gösterilir. Hesap her açılışta aynı kurallarla yapılır; skor her pakette ve 14 günlük denemede görünür.',
+            a: 'Google puanınız ve yorum sayınız; profilinizdeki telefon, web sitesi, çalışma saatleri, fotoğraflar ve kategori; QR ile gelen puanlarınız ve yorumlara yanıt vermeniz skoru belirler. Çalışmayan yorum bağlantıları önerilerde ayrıca gösterilir. Hesap her açılışta aynı kurallarla yapılır; skor her pakette, denemede ve ücretsiz kullanımda görünür.',
           },
           {
             q: '“AI ile analiz et” için hangi paket gerekir?',
-            a: 'AI analizi AI analitik modülüyle çalışır: ücretsiz Genel pakete aylık ücretle tek başına eklenir, Franchise paketinde dahildir ve 14 günlük denemede açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider: sağlık puanı, profildeki eksikler, son 90 günde QR ile gelen puanların sayısı ve ortalaması, yanıt oranı ve çalışmayan bağlantı sayısı; Google’dan yanıt erişimi olan işletmelerde Google yorumlarının sayısı ve yıldız dağılımı da eklenir. Yorum metinleri ve iletişim bilgileriniz gönderilmez.',
+            a: 'Premium ya da Franchise. 14 günlük denemede de açıktır. Analiz yalnız düğmeye bastığınızda hazırlanır. Yapay zekâya yalnız sayılar ve var / yok bilgisi gider: sağlık puanı, profildeki eksikler, son 90 günde QR ile gelen puanların sayısı ve ortalaması, yanıt oranı ve çalışmayan bağlantı sayısı; Google’dan yanıt erişimi olan işletmelerde Google yorumlarının sayısı ve yıldız dağılımı da eklenir. Yorum metinleri ve iletişim bilgileriniz gönderilmez.',
           },
         ],
         more: { href: `${base}/google-compliance`, label: 'Google yorum kuralları' },
@@ -219,7 +219,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Analyse with AI',
-          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only numbers and yes / no facts go to the AI; review texts and contact details are not sent. It needs the AI analytics module: on during the trial, included in Franchise, and a monthly add-on for the General plan.',
+          body: 'Press the button and the AI turns your health score, the gaps on your profile and your review counts into a short, prioritised to-do list. Only numbers and yes / no facts go to the AI; review texts and contact details are not sent. It is in the Premium and Franchise plans and on during the trial.',
         },
         {
           title: 'Google rating goal',
@@ -306,11 +306,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'How is the Google profile health score calculated?',
-          a: 'Your Google rating and review count; the phone, website, opening hours, photos and category on your profile; your QR ratings and whether you reply to reviews set the score. Review links that do not work are shown separately in the suggestions. It is calculated with the same rules every time, and it shows on every plan and during the 14-day trial.',
+          a: 'Your Google rating and review count; the phone, website, opening hours, photos and category on your profile; your QR ratings and whether you reply to reviews set the score. Review links that do not work are shown separately in the suggestions. It is calculated with the same rules every time, and it shows on every plan, during the trial and with free use.',
         },
         {
           q: 'Which plan do I need for “Analyse with AI”?',
-          a: 'The AI analysis runs on the AI analytics module: you add it to the free General plan for a monthly price, it is included in Franchise and it is on during the 14-day trial. The analysis is prepared only when you press the button. Only numbers and yes / no facts go to the AI: the health score, what is missing on your profile, the count and average of your QR ratings over the last 90 days, your reply rate and the number of broken links; for businesses with Google reply access, the count and star split of their Google reviews too. Review texts and contact details are not sent.',
+          a: 'Premium or Franchise. It is also on during the 14-day trial. The analysis is prepared only when you press the button. Only numbers and yes / no facts go to the AI: the health score, what is missing on your profile, the count and average of your QR ratings over the last 90 days, your reply rate and the number of broken links; for businesses with Google reply access, the count and star split of their Google reviews too. Review texts and contact details are not sent.',
         },
       ],
       more: { href: `${base}/google-compliance`, label: 'Google review rules' },
@@ -338,9 +338,9 @@ export default async function FeatureGoogleReviewsPage({ params }: { params: Pro
       slug={SLUG}
       planNote={{
         everyPlan: true,
-        only: {
-          tr: 'Profil kontrolü ve Google işletme sağlığı skoru ücretsiz Genel pakette ve 14 günlük denemede açıktır. “AI ile analiz et” AI analitik modülüyle çalışır: Genel pakete aylık ücretle eklenir, Franchise paketinde dahildir. Panelden Google yorumlarına yanıt yalnızca Franchise paketinde ve Google erişimi açıldığında kullanılabilir.',
-          en: 'The profile check and the Google profile health score are in the free General plan and in the 14-day trial. “Analyse with AI” runs on the AI analytics module: you add it to General for a monthly price, and it is included in Franchise. Replying to Google reviews from the panel is only in the Franchise plan, once Google opens access.',
+        extra: {
+          tr: '“AI ile analiz et” Premium ve Franchise paketlerindedir. Panelden Google yorumlarına yanıt yalnızca Franchise paketinde ve Google erişimi açıldığında kullanılabilir.',
+          en: '“Analyse with AI” is in the Premium and Franchise plans. Replying to Google reviews from the panel is only in the Franchise plan, once Google opens access.',
         },
       }}
       copy={getCopy(locale)}

@@ -163,9 +163,9 @@ export function PaletteFrame({
         <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-[max(12px,env(safe-area-inset-top))] sm:gap-2 sm:p-3">
           <label className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full bg-pn-canvas pl-4 pr-1 transition-shadow duration-200 focus-within:shadow-[inset_0_0_0_1.5px_var(--color-pn-accent)] sm:pl-5">
             {loading ? (
-              <Loader2 size={19} className="shrink-0 animate-spin text-[#737373]" aria-hidden="true" />
+              <Loader2 size={19} className="shrink-0 animate-spin text-pn-muted" aria-hidden="true" />
             ) : (
-              <SearchIcon size={19} className="shrink-0 text-[#737373]" aria-hidden="true" />
+              <SearchIcon size={19} className="shrink-0 text-pn-muted" aria-hidden="true" />
             )}
             <input
               ref={inputRef}
@@ -185,7 +185,7 @@ export function PaletteFrame({
               autoCorrect="off"
               autoCapitalize="off"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent text-[16px] text-pn-ink outline-none placeholder:text-[#9A9A9A] sm:text-[15px]"
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-pn-ink outline-none placeholder:text-pn-muted sm:text-[15px]"
             />
             {query && (
               <button
@@ -195,7 +195,7 @@ export function PaletteFrame({
                   inputRef.current?.focus();
                 }}
                 aria-label={copy.clear}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#737373] outline-none hover:text-pn-ink focus-visible:shadow-[0_0_0_2px_var(--color-pn-accent)]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pn-muted outline-none hover:text-pn-ink focus-visible:shadow-[0_0_0_2px_var(--color-pn-accent)]"
               >
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#E4E4E4]">
                   <X size={13} strokeWidth={2.25} aria-hidden="true" />
@@ -211,7 +211,7 @@ export function PaletteFrame({
             {/* Phones: a "Vazgeç" text button (iOS search pattern). Desktop:
                 the esc key chip, named "esc Kapat" for screen readers. */}
             <span className="sm:hidden">{copy.cancel}</span>
-            <span className="hidden h-7 items-center rounded-full bg-pn-canvas px-2.5 text-[12px] font-medium text-[#737373] sm:inline-flex">
+            <span className="hidden h-7 items-center rounded-full bg-pn-canvas px-2.5 text-[12px] font-medium text-pn-muted sm:inline-flex">
               esc
             </span>
             <span className="hidden sm:sr-only sm:inline">{copy.close}</span>
@@ -231,7 +231,7 @@ export function PaletteFrame({
           {status}
         </p>
 
-        <div className="hidden shrink-0 items-center gap-5 border-t border-pn-line px-5 py-3 text-[12px] text-[#737373] sm:flex">
+        <div className="hidden shrink-0 items-center gap-5 border-t border-pn-line px-5 py-3 text-[12px] text-pn-muted sm:flex">
           <span className="inline-flex items-center gap-1.5">
             <KeyChip>
               <ArrowUp size={11} aria-hidden="true" />
@@ -259,7 +259,7 @@ export function PaletteFrame({
 
 export function KeyChip({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-pn-canvas px-1.5 [font-family:inherit] text-[12px] font-medium text-[#525252]">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-pn-canvas px-1.5 [font-family:inherit] text-[12px] font-medium text-pn-muted">
       {children}
     </kbd>
   );
@@ -280,9 +280,9 @@ export function PaletteGroup({
   return (
     <div role="group" aria-labelledby={headId} className="pt-2 first:pt-1">
       <div className="flex min-h-8 items-center justify-between gap-3 px-3 pb-1">
-        <span id={headId} className="text-[13px] font-medium text-[#737373]">
+        <span id={headId} className="text-[13px] font-medium text-pn-muted">
           {title}
-          {count !== undefined && <span className="ml-1.5 tabular-nums text-[#9A9A9A]">{count}</span>}
+          {count !== undefined && <span className="ml-1.5 tabular-nums text-pn-muted">{count}</span>}
         </span>
         {action}
       </div>
@@ -329,12 +329,12 @@ export function PaletteOption({
       {leading}
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14px] font-medium leading-5 text-pn-ink">{primary}</div>
-        {secondary && <div className="mt-0.5 truncate text-[13px] leading-[18px] text-[#737373]">{secondary}</div>}
+        {secondary && <div className="mt-0.5 truncate text-[13px] leading-[18px] text-pn-muted">{secondary}</div>}
       </div>
-      {trailing && <div className="shrink-0 text-[12px] tabular-nums text-[#9A9A9A]">{trailing}</div>}
+      {trailing && <div className="shrink-0 text-[12px] tabular-nums text-pn-muted">{trailing}</div>}
       <span
         aria-hidden="true"
-        className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#737373] sm:group-aria-selected:inline-flex"
+        className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-pn-muted sm:group-aria-selected:inline-flex"
       >
         <CornerDownLeft size={12} />
       </span>
@@ -428,7 +428,7 @@ export function PaletteEmpty({ title, body }: { title: string; body: string }) {
         <SearchX size={20} strokeWidth={1.75} aria-hidden="true" />
       </span>
       <p className="text-[15px] font-medium text-pn-ink">{title}</p>
-      <p className="mt-1 max-w-[320px] text-[13px] leading-5 text-[#737373]">{body}</p>
+      <p className="mt-1 max-w-[320px] text-[13px] leading-5 text-pn-muted">{body}</p>
     </div>
   );
 }
@@ -439,7 +439,7 @@ export function GroupAction({ label, onClick }: { label: string; onClick: () => 
     <button
       type="button"
       onClick={onClick}
-      className="-mr-1 inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-medium text-[#737373] outline-none transition-colors duration-150 hover:bg-pn-canvas hover:text-pn-ink focus-visible:shadow-[0_0_0_2px_var(--color-pn-accent)]"
+      className="-mr-1 inline-flex min-h-8 items-center rounded-full px-2.5 text-[13px] font-medium text-pn-muted outline-none transition-colors duration-150 hover:bg-pn-canvas hover:text-pn-ink focus-visible:shadow-[0_0_0_2px_var(--color-pn-accent)]"
     >
       {label}
     </button>

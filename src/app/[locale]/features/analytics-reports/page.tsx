@@ -78,7 +78,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Öne çıkan konular',
-            body: 'AI analitik modülü, geri bildirim metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
+            body: 'AI analitik, geri bildirim metinlerinden müşterilerin en çok övdüğü ve şikâyet ettiği konuları çıkarır, bunlara göre bir öneri kartı hazırlar.',
           },
           {
             title: 'CSV ve haftalık özet',
@@ -199,7 +199,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Recurring topics',
-          body: 'The AI analytics module picks out the topics customers praise and complain about most in the feedback and prepares a recommendation card from them.',
+          body: 'AI analytics picks out the topics customers praise and complain about most in the feedback and prepares a recommendation card from them.',
         },
         {
           title: 'CSV and weekly summary',
@@ -298,7 +298,7 @@ export default async function AnalyticsReportsPage({ params }: { params: Promise
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ everyPlan: true, extra: { tr: 'AI ile tema ve haftalık içgörü ayrı bir modüldür (AI analitik); Genel pakete aylık ücretle eklenir.', en: 'AI themes and weekly insights are a separate module (AI analytics), added to the General plan for a monthly price.' } }}
+      planNote={{ everyPlan: true, extra: { tr: 'Yapay zekâyla temalar ve haftalık içgörü Premium ve Franchise paketlerindedir.', en: 'AI themes and the weekly insight are in the Premium and Franchise plans.' } }}
       copy={getCopy(locale)}
       scenes={[{ figure: 'rating-analytics' }]}
       schema={SCHEMA[locale]}

@@ -46,7 +46,7 @@ function planLine(o: ModuleOverview): string {
   }
   if (o.isTrial) {
     const days = o.trialDaysLeft != null ? ` (${o.trialDaysLeft} gün kaldı)` : '';
-    return `Deneme sürüyor${days}. Deneme bitince şalterler ödenen pakete, ödeme yoksa ücretsiz Genel pakete göre ayarlanır.`;
+    return `Deneme sürüyor${days}. Deneme bitince şalterler ödenen pakete, ödeme yoksa ücretsiz kullanıma göre ayarlanır.`;
   }
   return `${plan}. Paket şalterleri yönetmiyor: işletme sayfasında açtığınız modül açık kalır.`;
 }
@@ -73,7 +73,7 @@ export default function MemberModulesPanel({ userId, onManage }: { userId: strin
     };
   }, [userId]);
 
-  if (failed) return <p className="text-[12px] text-[#737373]">Modüller yüklenemedi.</p>;
+  if (failed) return <p className="text-[12px] text-pn-muted">Modüller yüklenemedi.</p>;
   if (!data) {
     return (
       <div className="space-y-2" aria-busy="true">
@@ -86,15 +86,15 @@ export default function MemberModulesPanel({ userId, onManage }: { userId: strin
 
   return (
     <div>
-      <p className="mb-3 text-[12px] leading-relaxed text-[#525252]">{planLine(data)}</p>
+      <p className="mb-3 text-[12px] leading-relaxed text-pn-muted">{planLine(data)}</p>
       <ul className="space-y-1.5">
         {data.rows.map((row) => {
           const state = stateOf(row);
           return (
             <li key={row.key} className="flex items-center gap-3 rounded-[16px] bg-pn-canvas px-3 py-2">
-              <span className="text-[#737373]">{moduleIcon(row.key, 16)}</span>
+              <span className="text-pn-muted">{moduleIcon(row.key, 16)}</span>
               <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-pn-ink">{row.name}</span>
-              <span className="hidden text-[12px] text-[#737373] sm:inline">{SOURCE_LABEL[moduleSource(row)]}</span>
+              <span className="hidden text-[12px] text-pn-muted sm:inline">{SOURCE_LABEL[moduleSource(row)]}</span>
               <Badge kind={state.kind}>{state.label}</Badge>
             </li>
           );
@@ -104,7 +104,7 @@ export default function MemberModulesPanel({ userId, onManage }: { userId: strin
         <button
           type="button"
           onClick={onManage}
-          className="mt-3 text-[12px] text-[#737373] underline underline-offset-4 hover:text-pn-ink"
+          className="mt-3 text-[12px] text-pn-muted underline underline-offset-4 hover:text-pn-ink"
         >
           Şalterleri işletme sayfasında değiştirin
         </button>

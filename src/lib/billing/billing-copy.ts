@@ -87,18 +87,18 @@ export const BILLING_COPY = {
   'hero.payNow': { tr: 'Şimdi öde', en: 'Pay now' },
   'hero.changePlan': { tr: 'Paketi değiştir', en: 'Change plan' },
   'hero.extend': { tr: 'Süreyi uzat', en: 'Extend period' },
-  'hero.upgrade': { tr: 'Paketi yükselt', en: 'Upgrade plan' },
+  'hero.pick': { tr: 'Paket seç', en: 'Choose a plan' },
   'hero.autoOff': {
     tr: 'Otomatik çekim yok. Her ödeme bir dönem açar; süre bitmeden uzatabilirsiniz.',
     en: 'No automatic charge. Each payment opens one period; extend before it ends.',
   },
   'hero.pickPlan': {
-    tr: 'Paketinizi seçin, PayNKolay güvenli ödeme sayfasına geçin.',
-    en: 'Pick a plan and continue to the secure PayNKolay page.',
+    tr: 'Paketinizi seçince PayNKolay\'ın güvenli ödeme sayfasına geçersiniz.',
+    en: 'After you choose a plan you go to the secure PayNKolay page.',
   },
   'hero.trialPick': {
-    tr: 'Deneme bitmeden paketinizi seçin; verileriniz ve QR kodlarınız aynı kalır.',
-    en: 'Pick a plan before the trial ends; your data and QR codes stay the same.',
+    tr: 'Deneme bitince seçtiğiniz paketteki modüller açık kalır. Verileriniz ve QR kodlarınız her durumda aynı kalır.',
+    en: 'When the trial ends, the modules in the plan you choose stay on. Your data and QR codes stay the same either way.',
   },
   'hero.statusActive': { tr: 'Aktif', en: 'Active' },
   'hero.statusPastDue': { tr: 'Ödeme bekliyor', en: 'Payment past due' },
@@ -359,46 +359,18 @@ export const BILLING_COPY = {
   'result.support': { tr: 'Destek: {email}', en: 'Support: {email}' },
 
   // ── Plan picker (§12.7) ──
-  'picker.title': { tr: 'Paket seç', en: 'Pick a plan' },
-  'picker.intro': {
-    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz.",
-    en: "Payment is taken on PayNKolay's secure page. Each payment opens one month or one year; your card is never charged automatically.",
+  'picker.title': { tr: 'Paketler', en: 'Plans' },
+  'picker.none': {
+    tr: 'Hesabınız için şu an kartla ödenebilecek bir paket yok.',
+    en: 'There is no plan you can pay for by card on this account right now.',
   },
-  'picker.introLegacy': {
-    tr: "Ödeme PayNKolay'ın güvenli sayfasında alınır. Her ödeme bir ay ya da bir yıl açar; kartınızdan otomatik çekim yapılmaz.",
-    en: "Payment is taken on PayNKolay's secure page. Each payment opens one month or one year; your card is never charged automatically.",
-  },
-  'picker.footer': { tr: 'Güvenli ödeme, 3D Secure, taahhüt yok', en: 'Secure payment, 3D Secure, no commitment' },
-  'picker.continue': { tr: 'Devam et, {price}', en: 'Continue, {price}' },
-  'picker.extend': { tr: 'Süreyi uzat, {price}', en: 'Extend, {price}' },
-  'picker.current': { tr: 'Mevcut paket', en: 'Current plan' },
-  'picker.featured': { tr: 'Önerilen', en: 'Recommended' },
-  'picker.soon': { tr: 'Yakında', en: 'Coming soon' },
-  'picker.soonHint': { tr: 'Bu paket için kartla ödeme henüz açılmadı.', en: 'Card payment is not set up for this plan yet.' },
-  'picker.tooSmall': {
-    tr: '{count} işletmeniz var; bu paket en çok {max} işletme içindir.',
-    en: 'You have {count} businesses; this plan covers up to {max}.',
-  },
-  'picker.tooSmallButton': { tr: 'İşletme sayınıza yetmez', en: 'Too small for your businesses' },
-  'picker.loses': { tr: 'Bu pakette kapanır: {list}', en: 'Turns off on this plan: {list}' },
-  'picker.lossLoyalty': { tr: 'Sadakat kartı ({count} üye)', en: 'Loyalty card ({count} members)' },
-  'picker.lossLoyaltyOne': { tr: 'Sadakat kartı ({count} üye)', en: 'Loyalty card ({count} member)' },
-  'picker.lossMenu': { tr: 'Dijital menü ({count} yayında)', en: 'Digital menu ({count} published)' },
-  'picker.lossSurveys': { tr: 'Anketler ({count} yayında)', en: 'Surveys ({count} live)' },
-  // Shown under every loss line. Turning the menu module off unpublishes the
-  // menu (src/lib/plan-modules.ts) and turning it back on does not publish it
-  // again, so the note must not promise that the menu comes back as it was.
-  'picker.dataKept': {
-    tr: 'Veriler silinmez; daha büyük bir pakete geçince bu özellikler yeniden açılır. Dijital menü kapanırsa yayından da kalkar; müşterilere yeniden göstermek için menü sayfasından yayına almanız gerekir.',
-    en: 'Nothing is deleted; these features turn back on with a larger plan. If the digital menu turns off, it is also unpublished; publish it again from the menu page to show it to customers.',
-  },
+  'picker.meeting': { tr: 'Görüşme planlayın', en: 'Book a meeting' },
+  'picker.write': { tr: 'Bize yazın', en: 'Write to us' },
   'picker.preInfoBefore': { tr: 'Ödemeye geçerek ', en: 'By continuing to payment you accept the ' },
   'picker.preInfoContract': { tr: 'Mesafeli Hizmet Sözleşmesi’ni', en: 'Distance Services Agreement' },
   'picker.preInfoMiddle': { tr: ' ve ', en: ' and the ' },
   'picker.preInfoRefund': { tr: 'İade ve İptal Politikası’nı', en: 'Refund and Cancellation Policy' },
   'picker.preInfoAfter': { tr: ' kabul edersiniz.', en: '.' },
-  'picker.monthlyShort': { tr: '/ay', en: '/mo' },
-  'picker.yearlyShort': { tr: '/yıl', en: '/yr' },
 } as const satisfies Record<string, Copy>;
 
 export type BillingCopyKey = keyof typeof BILLING_COPY;

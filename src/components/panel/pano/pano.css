@@ -33,12 +33,12 @@
   --color-pn-ink-3: #2B2B2A;
 
   /* Readable on white, on the grey canvas and on grey cards (4.5:1). */
-  --pn-text-2: #666666;
+  --pn-text-2: var(--color-pn-muted);
   --pn-text-3: #737373;
   /* Edge of something you type in or tick: seen on white and on grey (3:1). */
   --pn-control: #8C8C8C;
-  --pn-positive: #1E7A33;
-  --pn-negative: #C9271B;
+  --pn-positive: var(--color-pn-positive);
+  --pn-negative: var(--color-pn-negative);
   /* The one focus ring: a gap, then black. */
   --pn-ring: 0 0 0 2px #FFF, 0 0 0 4px var(--color-pn-ink);
   /* Deep black for dark blocks; Pulse lime for highlights (the brand accent). */
@@ -233,9 +233,9 @@
   :root:has(.bz-panel) .bz-badge--lime .dot { background: #FFF; }
   :root:has(.bz-panel) .bz-badge--dark { background: var(--pn-deep); color: #FFF; border-color: var(--pn-deep); }
   /* Soft status pills (reference "+7.5%" / "-11%"); "ok" stays green. */
-  :root:has(.bz-panel) .bz-badge--ok { background: #E7F6EA; color: var(--pn-positive); border-color: transparent; }
-  :root:has(.bz-panel) .bz-badge--danger { background: #FDECEC; color: var(--pn-negative); border-color: transparent; }
-  :root:has(.bz-panel) .bz-badge--warn { background: #FFF4D6; color: #8A5A00; border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--ok { background: var(--color-pn-positive-soft); color: var(--pn-positive); border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--danger { background: var(--color-pn-negative-soft); color: var(--pn-negative); border-color: transparent; }
+  :root:has(.bz-panel) .bz-badge--warn { background: var(--color-pn-warn-soft); color: var(--color-pn-warn); border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--info { background: var(--color-pn-accent-soft); color: #3F4F00; border-color: transparent; }
   :root:has(.bz-panel) .bz-badge--dark .dot { background: var(--pn-green); }
 
@@ -720,7 +720,37 @@
   }
   .pn-side-brand .pn-brand { gap: 10px; }
   .pn-side-brand .pn-brand-word { font-size: 22px; }
-  .pn-side-top { flex-shrink: 0; padding-bottom: 12px; }
+  .pn-side-top { flex-shrink: 0; padding-bottom: 8px; }
+  /* Open menu: the bell beside the logo, search as the first row. */
+  .pn-side-brand-action { margin-left: auto; padding-right: 4px; }
+  .pn-side-brand-action .pn-icon-btn { width: 40px; height: 40px; }
+  .pn-side-find { flex-shrink: 0; padding-bottom: 12px; }
+  .pn-side-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 42px;
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--color-pn-line-strong);
+    border-radius: 14px;
+    background: #FFF;
+    color: var(--pn-text-2);
+    font-family: var(--font-body);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 150ms var(--pn-ease), color 150ms var(--pn-ease);
+  }
+  .pn-side-search:hover { border-color: var(--pn-control); color: var(--color-pn-ink); }
+  .pn-side-search:focus-visible { box-shadow: var(--pn-ring); }
+  .pn-side-search kbd {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--color-pn-canvas);
+    font: 500 12px/1.2 var(--font-body);
+  }
   .pn-side-scroll {
     display: flex;
     flex: 1 1 auto;
@@ -1063,6 +1093,7 @@
     background: #FFF;
   }
   .pn-mobilebar .pn-brand-word { font-size: 22px; }
+  .pn-mobilebar:has(> [aria-haspopup="listbox"]) { padding-left: 8px; }
   .pn-mobilebar .pn-icon-btn,
   .pn-mobilebar .pn-avatar-btn { width: 44px; height: 44px; }
   .pn-mobilebar .pn-icon-btn { background: #F6F6F6; }
@@ -1071,6 +1102,13 @@
 /* next/font puts Inter on <body> with an unlayered class; portaled menus,
    dialogs and toasts live in <body>, so the panel font must be unlayered too. */
 :root:has(.bz-panel) body { font-family: var(--font-body); }
+
+/* The open side menu carries the daily pages, search and the bell, so the row over the page
+   goes and the page starts at the top. Unlayered: the row's own `lg:flex` is a utility. */
+.pn-side[data-collapsed="false"] ~ div > .pn-topbar[data-folded-only] { display: none; }
+@media (min-width: 1440px) {
+  .pn-side[data-collapsed="auto"] ~ div > .pn-topbar[data-folded-only] { display: none; }
+}
 
 /* ── Safety net for markup written before Pano (unlayered on purpose) ─────
  * Segmented controls built inline — a canvas track with the active button

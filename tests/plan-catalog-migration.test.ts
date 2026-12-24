@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLAN_CATALOG, RETIRED_PLAN_MATCH_NAMES, SELF_SERVE_MAX_BUSINESSES, isFreeBasePlanRow } from '../src/lib/plan-catalog';
+import { PLAN_CATALOG, RETIRED_PLAN_MATCH_NAMES, SELF_SERVE_MAX_BUSINESSES } from '../src/lib/plan-catalog';
+import { MAIL_INLINE_DEFAULTS } from '../src/lib/email/templates/mail-template-defaults';
+import { KULLANIM_SOZLESMESI_EN, KULLANIM_SOZLESMESI_TR } from '../src/lib/legal/templates/kullanim-sozlesmesi';
 import { MODULE_ADDON_CATALOG } from '../src/lib/module-addons';
 
 // Plan data migrations copy src/lib/plan-catalog.ts into SQL (CLAUDE.md
@@ -73,7 +75,7 @@ for (const plan of PLAN_CATALOG) {
   });
 }
 
-test('Genel is the free base plan (modules one by one, extra businesses paid); Franchise is contact-sales', () => {
+test('two card plans for one business with paid extras up to the card limit; Franchise is contact-sales', () => {
   for (const plan of PLAN_CATALOG) {
     if (plan.contactSales) {
       assert.equal(plan.maxBusinesses, null, plan.key);
@@ -81,25 +83,51 @@ test('Genel is the free base plan (modules one by one, extra businesses paid); F
       assert.equal(plan.priceTry, 0, plan.key);
       continue;
     }
-    assert.equal(plan.key, 'genel');
-    assert.equal(plan.priceTry, 0, 'Genel is free');
-    assert.equal(plan.priceUsd, 0);
-    assert.deepEqual(plan.moduleKeys, [], 'every module is sold one by one');
+    assert.ok(plan.priceTry > 0 && plan.priceUsd > 0, plan.key);
+    assert.equal(plan.priceYearlyTry, plan.priceTry * 10, plan.key);
+    assert.equal(plan.priceYearlyUsd, plan.priceUsd * 10, plan.key);
     assert.equal(plan.maxBusinesses, 1, plan.key);
-    assert.ok((plan.extraBusinessPriceTry ?? 0) > 0, 'extra businesses have a TL price');
-    assert.ok((plan.extraBusinessPriceUsd ?? 0) > 0);
+    assert.ok((plan.extraBusinessPriceTry ?? 0) > 0 && (plan.extraBusinessPriceUsd ?? 0) > 0, plan.key);
     assert.equal(1 + (plan.maxExtraBusinesses ?? 0), SELF_SERVE_MAX_BUSINESSES, plan.key);
-    assert.ok(isFreeBasePlanRow({ ...plan, paymentProvider: 'paynkolay', modulesManaged: true }));
   }
   assert.equal(PLAN_CATALOG.filter((p) => p.contactSales).length, 1);
-  assert.deepEqual([...RETIRED_PLAN_MATCH_NAMES].sort(), ['growth', 'starter']);
+  assert.equal(PLAN_CATALOG.filter((p) => p.isFeatured).length, 1);
 });
 
-test('the Genel migration retires Başlangıç and Büyüme and features Genel', () => {
-  assert.match(SQL, /SET\s+"is_active" = FALSE, "is_featured" = FALSE[^;]*WHERE lower\(trim\("nameEn"\)\) IN \('starter', 'growth'\);/);
-  assert.match(SQL, /"is_featured" = \(lower\(trim\("nameEn"\)\) = 'general'\)/);
-  // No module switch changes: retired subscribers keep their plan until the period ends.
-  assert.ok(!/UPDATE "restaurants"/.test(SQL));
+test('the newest migration retires Genel, Başlangıç and Büyüme and features Premium', () => {
+  const retired = RETIRED_PLAN_MATCH_NAMES.map(sqlString).join(', ');
+  assert.ok(
+    SQL.includes(
+      `UPDATE "subscription_plans" SET\n  "is_active" = FALSE, "is_featured" = FALSE, "updated_at" = NOW()\nWHERE lower(trim("nameEn")) IN (${retired});`,
+    ),
+  );
+  const featured = PLAN_CATALOG.find((p) => p.isFeatured)!.matchNames[0];
+  assert.ok(SQL.includes(`"is_featured" = (lower(trim("nameEn")) = ${sqlString(featured)})`));
+});
+
+test('the newest migration touches no switch, menu, subscription or add-on price', () => {
+  const tables = new Set([...SQL.matchAll(/^(?:UPDATE|INSERT INTO|DELETE FROM|ALTER TABLE) "(\w+)"/gm)].map((m) => m[1]));
+  assert.deepEqual([...tables].sort(), ['legal_documents', 'mail_templates', 'subscription_plans']);
+});
+
+test('stored mail copy is dropped only for fields whose default changed, never the new wording', () => {
+  for (const m of SQL.matchAll(/WHERE "key" = '([a-z-]+)' AND "content"->>'(\w+)' IN \(([\s\S]*?)\);/g)) {
+    const [, key, field, values] = m;
+    for (const locale of ['tr', 'en'] as const) {
+      const now = MAIL_INLINE_DEFAULTS[key as keyof typeof MAIL_INLINE_DEFAULTS]?.[locale] as Record<string, string>;
+      if (field in now) assert.ok(!values.includes(`$q$${now[field]}$q$`), `${key}.${field} removes the new ${locale} default`);
+    }
+  }
+});
+
+test('terms of use: the template carries the sentences the migration writes', () => {
+  const texts = [KULLANIM_SOZLESMESI_TR.content, KULLANIM_SOZLESMESI_EN.content].join('\n');
+  const changes = [...SQL.matchAll(/replace\("content",\n {2}'((?:[^']|'')*)',\n {2}'((?:[^']|'')*)'\)/g)];
+  assert.equal(changes.length, 6);
+  for (const [, before, after] of changes) {
+    assert.ok(texts.includes(after.replace(/''/g, "'")), after);
+    assert.ok(!texts.includes(before.replace(/''/g, "'")), before);
+  }
 });
 
 test('migration sets contact_sales for every tier', () => {
@@ -146,12 +174,15 @@ test('migration leaves admin-owned plan fields alone (Franchise gets its meeting
       assert.ok(!stmt.includes(`"${column}" =`), `${plan.key}: migration must not set ${column}`);
     }
   }
-  // The only insert is Genel when it is missing (matched by English name, never a duplicate).
-  const inserts = SQL.match(/INSERT\s+INTO\s+"subscription_plans"[\s\S]*?;/gi) ?? [];
-  for (const ins of inserts) {
-    assert.match(ins, /WHERE NOT EXISTS \(SELECT 1 FROM "subscription_plans" WHERE lower\(trim\("nameEn"\)\) IN \('general'\)\)/);
-  }
-  assert.ok(inserts.length <= 1, 'one plan insert at most');
+  // Standart and Premium are inserted when missing (matched by English name, never a duplicate).
+  const inserts = SQL.match(/INSERT INTO "subscription_plans"[\s\S]*?\n(?=\n)/g) ?? [];
+  const cards = PLAN_CATALOG.filter((p) => !p.contactSales);
+  assert.equal(inserts.length, cards.length);
+  cards.forEach((plan, i) => {
+    assert.ok(inserts[i].includes(`'bzplan_${plan.key}'`), plan.key);
+    const names = plan.matchNames.map(sqlString).join(', ');
+    assert.ok(inserts[i].includes(`WHERE NOT EXISTS (SELECT 1 FROM "subscription_plans" WHERE lower(trim("nameEn")) IN (${names}));`));
+  });
 });
 
 test('catalog migrations only switch the menu on, never off', () => {

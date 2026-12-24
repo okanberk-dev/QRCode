@@ -2,10 +2,11 @@
 import { PLAN_MODULES, isMembershipModule, isPlanModuleKey, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
- * Paid add-on modules (CLAUDE.md §5.2, §15.2). An owner with an active
- * card-paid package on a `modulesManaged` plan can buy a module the package
- * does not include. Monthly price per owner account (the module turns on for
- * all of the owner's businesses); yearly = 10 months, the same "2 months free"
+ * Add-on modules (CLAUDE.md §5.2, §15.2). Single modules are no longer sold
+ * (2026-12-24): each one comes in a package. Owners who bought one before keep
+ * it for as long as they renew the plan they bought it on, and these prices
+ * are what they pay. Monthly price per owner account (the module is on for all
+ * of the owner's businesses); yearly = 10 months, the same "2 months free"
  * rule as the plans and extra businesses. Superadmin edits prices in
  * /admin/plans (table `module_addons`); these are the defaults.
  */
@@ -29,9 +30,9 @@ export interface ModuleAddonOffer {
 }
 
 /**
- * Defaults. googleReviews is not sold: Google review management depends on
- * Google opening Business Profile access (CLAUDE.md §53). attendance is not
- * sold either: it comes with every subscription (MEMBERSHIP_MODULES).
+ * Defaults. googleReviews was never sold alone: Google review management depends on
+ * Google opening Business Profile access (CLAUDE.md §53). Neither was
+ * attendance: it comes with every subscription (MEMBERSHIP_MODULES).
  * Changing a price here needs a data migration (see
  * 20261209090000_module_addons) or the admin form;
  * tests/plan-catalog-migration.test.ts checks the seed.
@@ -94,30 +95,39 @@ function toOffer(row: ModuleAddonRow & { priceTry: number }): ModuleAddonOffer {
 }
 
 /**
- * Add-ons the owner of `plan` can buy: modules the plan does not include,
- * active and priced in TL. Only card-paid (`paynkolay`) plans that manage
- * modules sell add-ons (a manual plan's switches are set by the admin).
- * Catalogue order (PLAN_MODULES).
+ * Add-ons an owner can pay for on `plan`: the ones they already have on it
+ * (`held`, see heldAddons) that still have a price and are not part of the
+ * plan. A plan never sells a new one: checkout, settlement and renewals all
+ * ask here, so a request can drop an add-on but not add one. Only card-paid
+ * (`paynkolay`) plans that manage modules carry add-ons (a manual plan's
+ * switches are set by the admin). Catalogue order (PLAN_MODULES).
  */
 export function addonOffersForPlan(
   plan: { moduleKeys: readonly string[]; modulesManaged: boolean; paymentProvider: string | null } | null,
   rows: readonly ModuleAddonRow[],
+  held: readonly string[] | null | undefined,
 ): ModuleAddonOffer[] {
   if (!plan || !plan.modulesManaged || plan.paymentProvider !== 'paynkolay') return [];
   const included = new Set(plan.moduleKeys);
+  const kept = new Set(held ?? []);
   return PLAN_MODULES.flatMap((m) => {
-    if (included.has(m.key)) return [];
+    if (included.has(m.key) || !kept.has(m.key)) return [];
     const row = rowFor(rows, m.key);
     return isSold(row) ? [toOffer(row)] : [];
   });
 }
 
-/** Every sold module (marketing tables), plan-independent, catalogue order. */
-export function moduleAddonPrices(rows: readonly ModuleAddonRow[]): Array<ModuleAddonOffer & { isActive: boolean }> {
-  return PLAN_MODULES.flatMap((m) => {
-    const row = rowFor(rows, m.key);
-    return isSold(row) ? [{ ...toOffer(row), isActive: row.isActive }] : [];
-  });
+/**
+ * The add-ons a subscription holds on `planId`: only while it runs on that
+ * plan (planCheckoutAllowed uses the same two statuses). Moving to another
+ * plan leaves them behind; the new plan's own modules replace them.
+ */
+export function heldAddons(
+  sub: { subscriptionPlanId: string | null; status: string; addonModules?: readonly string[] | null } | null | undefined,
+  planId: string,
+): readonly string[] {
+  if (!sub || sub.subscriptionPlanId !== planId || (sub.status !== 'active' && sub.status !== 'past_due')) return [];
+  return sub.addonModules ?? [];
 }
 
 /** `"pulseAi,loyalty"` or `string[]` → known keys, catalogue order, deduped. */
@@ -132,7 +142,7 @@ export function parseAddonModulesParam(value: unknown): PlanModuleKey[] {
   return PLAN_MODULES.filter((m) => wanted.has(m.key)).map((m) => m.key);
 }
 
-/** Requested add-ons → only the offered ones (never charge a module that is not for sale on this plan). */
+/** Requested add-ons → only the offered ones (never charge a module the owner cannot pay for on this plan). */
 export function clampAddonModules(offers: readonly ModuleAddonOffer[], requested: unknown): PlanModuleKey[] {
   const offered = new Set(offers.map((o) => o.key));
   return parseAddonModulesParam(requested).filter((k) => offered.has(k));

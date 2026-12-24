@@ -2,35 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import { paymentResultMessage } from '@/lib/billing/payment-result-copy';
-import { lostModulesLine, planFit, type WorkspaceUsage } from '@/lib/billing/owner-plan-view';
 import type { RenewalNoticeData } from '@/lib/billing/card-types';
-import { Check, Download, FileText, Loader2, Minus, Receipt } from 'lucide-react';
+import { Check, Download, FileText, Receipt } from 'lucide-react';
 import SavedCardPanel from '@/components/dashboard/billing/SavedCardPanel';
 import RenewalNotice from '@/components/dashboard/billing/RenewalNotice';
 import { billingText } from '@/components/dashboard/billing/billing-copy';
 import { AlertBanner, Badge, Eyebrow, Modal } from '@/components/ui';
 import type { BadgeKind } from '@/components/ui/Badge';
 import { SkBox } from '@/components/ui/skeletons/PageSkeleton';
-import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
-import { FRANCHISE_CONTACT_PATH, businessCountLabel } from '@/lib/plan-catalog';
+import type { ExtraBusinessOffer } from '@/lib/subscription-plans';
+import { FRANCHISE_CONTACT_PATH } from '@/lib/plan-catalog';
+import { SUPPORT_EMAIL } from '@/lib/company-constants';
 import { PLAN_LABELS } from '@/lib/constants';
 import { FREE_TIER } from '@/lib/free-tier';
 import { resolveDisplayTimeZone } from '@/lib/timezone';
-import {
-  canAddExtraBusiness,
-  checkoutTryWithExtras,
-  isPerBusinessOffer,
-  pickerExtras,
-  planExtrasCopy,
-} from '@/components/dashboard/billing/plan-extras';
+import { canAddExtraBusiness, planExtrasCopy } from '@/components/dashboard/billing/plan-extras';
 import {
   EMPTY_ADDONS,
   billingAddonsCopy,
-  carriedAddons,
-  carriedAddonsTry,
   readSummaryAddons,
 } from '@/components/dashboard/billing/billing-addons';
 import ModuleAddonsPanel from '@/components/dashboard/billing/ModuleAddonsPanel';
+import PreContractInfo from '@/components/dashboard/billing/PreContractInfo';
+import PlanChoice from '@/components/dashboard/plan/PlanChoice';
+import { useModuleOverview } from '@/components/dashboard/plan/useModuleOverview';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { moduleName } from '@/lib/module-addon-copy';
 
@@ -56,8 +51,7 @@ interface BillingSummary {
   trialDaysLeft: number | null;
   renewsAt: string | null;
   quota: { used: number; limit: number };
-  /** Workspace counts: business cap + what a smaller plan would turn off. */
-  usage?: WorkspaceUsage;
+  usage?: { businessCount: number };
   paymentMethod: { brand: string; last4: string } | null;
   amount: number | null;
   /** §15.2 canonical billing — yıllık toplam (tier'a bağlı subscription'da). */
@@ -88,8 +82,6 @@ interface BillingSummary {
   free?: { maxBusinesses: number } | null;
   /** Module keys switched on in the businesses in use (an admin can turn one on by hand). */
   modulesOn?: string[];
-  /** Modules an admin pinned on in every business where they are on: no plan turns them off. */
-  modulesPinned?: string[];
   /** §44 self-service provider signals — null/'manual' = manual admin flow.
    *  'paynkolay' = owner paid a period by card (no auto-renewal).
    *  Stage 149 §38.229 — eski 'iyzico' enum slot kaldırıldı (provider iptal). */
@@ -163,16 +155,17 @@ function formatCurrency(amount: number, currency: string | null, locale: 'tr' | 
  * Card payments go through PayNKolay (§44): one payment buys one period and
  * the owner extends from this card; admin-managed plans stay manual (§44.5).
  *
- * Free plan and extra businesses (CLAUDE.md §15.2): status 'free' shows what
- * the free plan covers and what is off, with "Paket seç". Every checkout link
- * for the plan the owner pays for carries `&extra=<paid extras>`; the picker
- * adds the extras a plan needs for the owner's businesses; "Ek işletme ekle"
- * buys one more extra (a new period, unused days carried over).
+ * Free use and extra businesses (CLAUDE.md §15.2): status 'free' shows what
+ * free use covers, with "Paket seç". Every checkout link for
+ * the plan the owner pays for carries `&extra=<paid extras>`; "İşletme ekle"
+ * buys one more extra (a new period, unused days carried over). Choosing or
+ * changing a plan is the same window for everybody who pays by card
+ * (PlanChoice, also on the Modüller page).
  *
- * Add-on modules (CLAUDE.md §5.2, §15.2): every checkout link also carries the
- * add-ons the owner pays for (paynkolayCheckoutHref `modules`), so extending
- * never drops one; the "Ek modüller" card lists them and the modules the
- * owner can add (summary `addons.offers`).
+ * Add-on modules (CLAUDE.md §15.2): an owner who bought modules one by one
+ * keeps them when they extend (paynkolayCheckoutHref `modules`); the "Ek
+ * modüller" card lists them. Another plan does not take them along: the plan
+ * window names what would turn off.
  */
 export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCardProps) {
   const [summary, setSummary] = useState<BillingSummary | null>(null);
@@ -212,7 +205,6 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
       summary?.renewal?.state === 'retry_wait' ||
       summary?.renewal?.state === 'needs_action' ||
       summary?.renewal?.state === 'manual_review');
-  const [pickerCycle, setPickerCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   // Result of a PayNKolay payment: the return route sends the owner back
   // with `?payment=<status>` (CLAUDE.md §44). Shown once, then dropped from
@@ -228,14 +220,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
   }, [isTr]);
 
-  // §44 Stage 148 (§38.228) — Owner-side plan picker modal for self-service
-  // plan choice. Opened by "Paketi yükselt" / "Paketi değiştir". Fetches the
-  // public plan catalog (/api/plans) lazily on open so the card mount stays
-  // cheap. Each card-payable tier opens the PayNKolay checkout.
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerPlans, setPickerPlans] = useState<PublicPlan[] | null>(null);
-  const [pickerLoading, setPickerLoading] = useState(false);
-  const [pickerError, setPickerError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -275,29 +260,6 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
     return () => clearTimeout(t);
   }, [notice]);
 
-
-  // §44 Stage 148 — open plan picker modal + lazy-load /api/plans.
-  // Cache plans across re-opens (DB değişikliği nadir, owner aynı modal'ı
-  // birkaç kez açabilir). 10s fresh + 60s SWR header (/api/plans, §38.219)
-  // browser cache'inde zaten korunuyor; bu state mount-scope cache.
-  const handleOpenPicker = async () => {
-    setPickerCycle(summary?.billingCycle === 'yearly' ? 'yearly' : 'monthly');
-    setPickerOpen(true);
-    if (pickerPlans !== null || pickerLoading) return;
-    setPickerLoading(true);
-    setPickerError(null);
-    try {
-      const localeParam = isTr ? 'tr' : 'en';
-      const res = await fetch(`/api/plans?locale=${localeParam}`);
-      if (!res.ok) throw new Error('plans_failed');
-      const json = (await res.json()) as { data?: PublicPlan[] };
-      setPickerPlans(json.data ?? []);
-    } catch {
-      setPickerError(isTr ? 'Paketler yüklenemedi.' : 'Plans could not load.');
-    } finally {
-      setPickerLoading(false);
-    }
-  };
 
   const dateFormat = (iso: string) => {
     try {
@@ -363,15 +325,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         { label: billingText('usage.team', locale), used: usage.teamCount, limit: null },
       ]
     : [];
-  // Workspace counts for the picker; an older summary without `usage` still
-  // blocks too-small plans from the business count the page knows.
-  const workspaceUsage: WorkspaceUsage | null =
-    summary?.usage ?? (usage ? { businessCount, loyaltyMembers: 0, publishedMenus: 0, activeSurveys: 0 } : null);
-
   const isTrial = summary?.status === 'trial' || summary?.plan === 'trial';
   const status = summary?.status ?? 'active';
   // Franchise (contact sales, CLAUDE.md §15.2): renewed through a meeting, not by card.
   const onContactPlan = !isFree && summary?.tier?.contactSales === true;
+  // Billed by an admin: the plan and its payment go through us, not by card.
+  const billedByUs = !isFree && !isTrial && summary?.source === 'manual' && (status === 'active' || status === 'past_due');
+  // A failed card payment is paid first; the plan can change after it.
+  const canPickPlan = !billedByUs && !needsPayment && status !== 'past_due';
   const statusBadge: { kind: BadgeKind; label: string } = isTrial
     ? {
         kind: (summary?.trialDaysLeft ?? 0) <= 3 ? 'warn' : 'lime',
@@ -412,22 +373,6 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
       ? checkoutHref(summary.subscriptionPlanId, currentCycle, currentExtras + 1, currentAddons)
       : null;
 
-  // Pre-contract information next to every pay button (Mesafeli Sözleşmeler
-  // Yönetmeliği), same wording as the pricing page.
-  const preInfo = (
-    <p className="text-[12px] leading-[1.5] text-[#737373]">
-      {billingText('picker.preInfoBefore', locale)}
-      <a href={`/${locale}/mesafeli-hizmet-sozlesmesi`} target="_blank" rel="noopener noreferrer" className="text-pn-ink underline underline-offset-2">
-        {billingText('picker.preInfoContract', locale)}
-      </a>
-      {billingText('picker.preInfoMiddle', locale)}
-      <a href={`/${locale}/iade-iptal-politikasi`} target="_blank" rel="noopener noreferrer" className="text-pn-ink underline underline-offset-2">
-        {billingText('picker.preInfoRefund', locale)}
-      </a>
-      {billingText('picker.preInfoAfter', locale)}
-    </p>
-  );
-
   // The settings section above already titles this block ("Plan ve
   // faturalama"), so the old in-card eyebrow + title + "contact us" caption
   // (which contradicted the self-service upgrade button) are gone.
@@ -462,7 +407,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-3.5">
         {/* Plan hero — white Pano card (DASHBOARD_DESIGN.md: no dark hero). */}
         <div className="bz-card p-5 sm:p-6">
-          <p className="text-[13px] text-[#737373]">{billingText('hero.currentPlan', locale)}</p>
+          <p className="text-[13px] text-pn-muted">{billingText('hero.currentPlan', locale)}</p>
           <h3 className="bz-h-tight-2 mt-1.5 text-[32px] sm:text-[36px] text-pn-ink">{planName}</h3>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge kind={statusBadge.kind}>{statusBadge.label}</Badge>
@@ -473,55 +418,18 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                   : extrasCopy.extrasBadge(currentExtras)}
               </Badge>
             ) : null}
-            {onContactPlan && !isTrial ? <Badge kind="ghost">{extrasCopy.contactCurrent(planName)}</Badge> : null}
+            {onContactPlan && !isTrial ? <Badge kind="ghost">{extrasCopy.contactCurrent}</Badge> : null}
           </div>
           {currentAddons.length > 0 && !isTrial ? (
-            <p className="mt-2 text-[13px] leading-[1.5] text-[#525252]">
+            <p className="mt-2 text-[13px] leading-[1.5] text-pn-muted">
               {addonsCopy.heroLine(currentAddons.map((k) => moduleName(k, locale)).join(', '))}
             </p>
           ) : null}
 
-          {/* Free plan (§15.2): what it covers and what is off until a plan is chosen. */}
           {isFree ? (
-            <div className="mt-4 space-y-3">
-              <p className="text-[13px] leading-[1.5] text-[#525252]">
-                {extrasCopy.freeLead(!modulesOn.has('externalPlatforms'))}
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-[16px] bg-pn-canvas p-3.5">
-                  <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {(isTr ? FREE_TIER.featuresTr : FREE_TIER.featuresEn).map((feat) => (
-                      <li key={feat} className="flex items-start gap-2 text-[12px] leading-[1.45] text-pn-ink">
-                        <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
-                        {feat}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-[16px] bg-pn-canvas p-3.5">
-                  <p className="text-[12px] font-medium text-pn-ink">{extrasCopy.freeOff}</p>
-                  <ul className="mt-2 space-y-1.5">
-                    {extrasCopy.freeOffModules.map(({ key, label }) =>
-                      modulesOn.has(key) ? (
-                        // Already switched on in a business: not something to add.
-                        <li key={key} className="flex items-start gap-2 text-[12px] leading-[1.45] text-pn-ink">
-                          <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
-                          <span>
-                            {label}<span className="text-[#737373]">, {extrasCopy.freeOn}</span>
-                          </span>
-                        </li>
-                      ) : (
-                        <li key={key} className="flex items-start gap-2 text-[12px] leading-[1.45] text-[#525252]">
-                          <Minus size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-[#A3A3A3]" aria-hidden />
-                          {label}
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                </div>
-              </div>
-            </div>
+            <p className="mt-4 max-w-[56ch] text-[13px] leading-[1.55] text-pn-muted">
+              {extrasCopy.freeLead(!modulesOn.has('externalPlatforms'))}
+            </p>
           ) : null}
 
           {/* §15.2 canonical amount — yearly cycle shows the yearly total +
@@ -533,7 +441,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 <span className="bz-h-tight-2 text-[28px] sm:text-[32px] text-pn-ink">
                   {formatCurrency(summary.amount, summary.currency, locale)}
                 </span>
-                <span className="text-[13px] text-[#737373]">
+                <span className="text-[13px] text-pn-muted">
                   {summary.billingCycle === 'yearly'
                     ? billingText('price.perYear', locale)
                     : summary.billingCycle === 'monthly'
@@ -542,7 +450,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 </span>
               </div>
               {summary.billingCycle === 'yearly' && summary.yearlyTotal != null ? (
-                <div className="mt-1 text-[12px] text-[#737373]">
+                <div className="mt-1 text-[12px] text-pn-muted">
                   ≈ {formatCurrency(Math.round(summary.yearlyTotal / 12), summary.currency, locale)}{' '}
                   {billingText('price.perMonth', locale)}
                 </div>
@@ -551,7 +459,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           ) : null}
 
           {isFree ? null : (
-            <p className="mt-4 text-[13px] text-[#525252]">
+            <p className="mt-4 text-[13px] text-pn-muted">
               {isTrial
                 ? billingText('hero.trialPick', locale)
                 : summary?.renewsAt
@@ -575,61 +483,69 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 {billingText('hero.extend', locale)}
               </a>
             ) : null}
-            {isFree ? (
-              // Genel (free): modules are bought one by one on the Modüller page, which shows each price.
-              <a href={`/${locale}/dashboard/modules`} className="bz-btn-primary inline-flex items-center">
-                {extrasCopy.chooseCta}
-              </a>
-            ) : (
+            {canPickPlan ? (
               <button
                 type="button"
-                onClick={handleOpenPicker}
-                className={`${needsPayment || extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
+                onClick={() => setPickerOpen(true)}
+                className={`${extendHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex items-center`}
               >
-                {billingText(needsPayment || extendHref || paidByCard ? 'hero.changePlan' : 'hero.upgrade', locale)}
+                {billingText(extendHref ? 'hero.changePlan' : 'hero.pick', locale)}
               </button>
-            )}
+            ) : null}
             {addBusinessHref && !needsPayment ? (
               <a href={addBusinessHref} rel="nofollow" className="bz-btn-ghost inline-flex items-center">
                 {extrasCopy.addBusiness}
               </a>
             ) : null}
           </div>
-          {isTrial ? null : (
-            <p className="mt-3 text-[12px] leading-[1.5] text-[#737373]">
+          {isTrial || billedByUs ? null : (
+            <p className="mt-3 text-[12px] leading-[1.5] text-pn-muted">
               {isFree
                 ? extrasCopy.freeCaption
                 : billingText(paidByCard ? 'hero.autoOff' : 'hero.pickPlan', locale)}
             </p>
           )}
           {addBusinessHref && !needsPayment ? (
-            <p className="mt-1.5 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.addBusinessHint}</p>
+            <p className="mt-1.5 text-[12px] leading-[1.5] text-pn-muted">{extrasCopy.addBusinessHint}</p>
           ) : null}
-          {onContactPlan && !isTrial ? (
+          {billedByUs ? (
             <div className="mt-3 rounded-[16px] bg-pn-canvas p-3.5">
               <a
-                href={`/${locale}${FRANCHISE_CONTACT_PATH}`}
+                href={onContactPlan ? `/${locale}${FRANCHISE_CONTACT_PATH}` : `mailto:${SUPPORT_EMAIL}`}
                 className="text-[13px] font-medium text-pn-ink underline underline-offset-2"
               >
-                {extrasCopy.contactRenew}
+                {onContactPlan ? extrasCopy.contactRenew : extrasCopy.writeToUs}
               </a>
-              <p className="mt-1 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.contactRenewHint}</p>
+              <p className="mt-1 text-[12px] leading-[1.5] text-pn-muted">{onContactPlan ? extrasCopy.contactRenewHint : extrasCopy.billedByUsHint}</p>
             </div>
           ) : null}
-          {extendHref && !needsPayment ? <div className="mt-1.5">{preInfo}</div> : null}
+          {extendHref && !needsPayment ? <div className="mt-1.5"><PreContractInfo locale={locale} /></div> : null}
           </>
           )}
+          {isFree ? (
+            <div className="mt-5 border-t border-pn-line pt-5">
+              <p className="text-[13px] font-medium text-pn-ink">{extrasCopy.freeIncluded}</p>
+              <ul className="mt-2.5 space-y-1.5">
+                {(isTr ? FREE_TIER.featuresTr : FREE_TIER.featuresEn).map((feat) => (
+                  <li key={feat} className="flex items-start gap-2 text-[13px] leading-[1.5] text-pn-muted">
+                    <Check size={14} strokeWidth={2.25} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
+                    {feat}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
 
         {/* Payment method + Billing address (right column stacked) */}
         <div className="flex flex-col gap-3.5">
           {cardStorage ? (
             summary?.viewerIsOwner ? (
-              <SavedCardPanel locale={locale} renewable={renewable} onPickPlan={handleOpenPicker} />
+              <SavedCardPanel locale={locale} renewable={renewable} onPickPlan={() => setPickerOpen(true)} />
             ) : (
               <div className="bz-card p-5">
                 <Eyebrow>{billingText('pm.eyebrow', locale)}</Eyebrow>
-                <p className="mt-3 text-[13px] leading-[1.5] text-[#525252]">{billingText('pm.teamOnly', locale)}</p>
+                <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
               </div>
             )
           ) : (
@@ -637,7 +553,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             <Eyebrow>{isTr ? 'Ödeme yöntemi' : 'Payment method'}</Eyebrow>
             {summary?.viewerIsOwner === false ? (
               // D9: the summary carries no card data for team members.
-              <p className="mt-3 text-[13px] leading-[1.5] text-[#525252]">{billingText('pm.teamOnly', locale)}</p>
+              <p className="mt-3 text-[13px] leading-[1.5] text-pn-muted">{billingText('pm.teamOnly', locale)}</p>
             ) : summary?.paymentMethod ? (
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex h-9 w-12 items-center justify-center rounded-[10px] bg-[#1A1F71] text-[12px] font-medium text-white ">
@@ -648,12 +564,12 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     •••• {summary.paymentMethod.last4}
                   </div>
                   {summary.source === 'manual' ? (
-                    <div className="text-[12px] text-[#737373] mt-0.5">{billingText('pm.legacyManual', locale)}</div>
+                    <div className="text-[12px] text-pn-muted mt-0.5">{billingText('pm.legacyManual', locale)}</div>
                   ) : null}
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-[13px] text-[#737373]">{billingText('pm.legacyNone', locale)}</p>
+              <p className="mt-3 text-[13px] text-pn-muted">{billingText('pm.legacyNone', locale)}</p>
             )}
           </div>
           )}
@@ -668,21 +584,21 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                   <div className="font-medium">{summary.billingAddress.companyName}</div>
                 )}
                 {summary.billingAddress.taxNumber && (
-                  <div className="text-[12px] text-[#737373]">
+                  <div className="text-[12px] text-pn-muted">
                     {isTr ? 'VKN' : 'Tax No'}: {summary.billingAddress.taxNumber}
                   </div>
                 )}
                 {summary.billingAddress.address && (
-                  <div className="text-[#525252] mt-1 whitespace-pre-line">
+                  <div className="text-pn-muted mt-1 whitespace-pre-line">
                     {summary.billingAddress.address}
                   </div>
                 )}
                 {summary.billingAddress.city && (
-                  <div className="text-[#525252]">{summary.billingAddress.city}</div>
+                  <div className="text-pn-muted">{summary.billingAddress.city}</div>
                 )}
               </div>
             ) : (
-              <p className="mt-3 text-[13px] text-[#737373]">
+              <p className="mt-3 text-[13px] text-pn-muted">
                 {isTr ? 'Henüz fatura adresi eklenmedi.' : 'No billing address on file.'}
               </p>
             )}
@@ -695,10 +611,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         <ModuleAddonsPanel
           locale={locale}
           addons={addons}
-          cycle={currentCycle ?? 'monthly'}
           canPay={summary.viewerIsOwner !== false && paidByCard && status === 'active' && !needsPayment}
-          teamView={summary.viewerIsOwner === false}
-          preInfo={preInfo}
         />
       ) : null}
 
@@ -712,13 +625,13 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                 : null;
             return (
               <div key={item.label} className="min-w-0 p-3 sm:p-5">
-                <div className="text-[12px] leading-tight text-[#737373]">{item.label}</div>
+                <div className="text-[12px] leading-tight text-pn-muted">{item.label}</div>
                 <div className="mt-1 flex items-baseline gap-1">
                   <span className="bz-h-tight tabular-nums text-[20px] text-pn-ink">
                     {item.used.toLocaleString(intLocale)}
                   </span>
                   {item.limit != null && (
-                    <span className="tabular-nums text-[12px] text-[#737373]">
+                    <span className="tabular-nums text-[12px] text-pn-muted">
                       / {item.limit.toLocaleString(intLocale)}
                     </span>
                   )}
@@ -757,8 +670,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
           </h3>
         </div>
         {invoices.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 p-8 text-[13px] text-[#737373]">
-            <FileText size={14} className="text-[#A3A3A3]" strokeWidth={2} />
+          <div className="flex items-center justify-center gap-2 p-8 text-[13px] text-pn-muted">
+            <FileText size={14} className="text-pn-muted" strokeWidth={2} />
             {isTr
               ? 'Henüz fatura yok. İlk faturanız oluşturulduğunda burada görünür.'
               : 'No invoices yet. Your first invoice will appear here.'}
@@ -770,7 +683,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
             <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-pn-line bg-pn-canvas text-[12px] text-[#737373]">
+                <tr className="border-b border-pn-line bg-pn-canvas text-[12px] text-pn-muted">
                   <th className="px-5 py-3 font-medium">{isTr ? 'Tarih' : 'Date'}</th>
                   <th className="px-5 py-3 font-medium">{isTr ? 'Fatura no' : 'Invoice'}</th>
                   <th className="px-5 py-3 font-medium">{isTr ? 'Tutar' : 'Amount'}</th>
@@ -784,8 +697,8 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                     key={inv.id}
                     className="border-b border-pn-line last:border-0 hover:bg-pn-canvas/50"
                   >
-                    <td className="px-5 py-3.5 text-[#525252]">{dateFormat(inv.date)}</td>
-                    <td className="tabular-nums px-5 py-3.5 text-[12px] text-[#525252]">
+                    <td className="px-5 py-3.5 text-pn-muted">{dateFormat(inv.date)}</td>
+                    <td className="tabular-nums px-5 py-3.5 text-[12px] text-pn-muted">
                       {inv.invoiceNumber || inv.id.slice(0, 10).toUpperCase()}
                     </td>
                     <td className="px-5 py-3.5">
@@ -793,7 +706,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                         {formatCurrency(inv.amount, inv.currency || null, isTr ? 'tr' : 'en')}
                       </div>
                       {inv.description && (
-                        <div className="text-[12px] text-[#737373] mt-0.5">{inv.description}</div>
+                        <div className="text-[12px] text-pn-muted mt-0.5">{inv.description}</div>
                       )}
                     </td>
                     <td className="px-5 py-3.5">
@@ -807,13 +720,13 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                           href={inv.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[12px] text-[#525252] hover:text-pn-ink"
+                          className="inline-flex items-center gap-1.5 text-[12px] text-pn-muted hover:text-pn-ink"
                         >
                           {isTr ? 'PDF indir' : 'Download PDF'}
                           <Download size={12} aria-hidden />
                         </a>
                       ) : (
-                        <span className="text-[12px] text-[#A3A3A3]">—</span>
+                        <span className="text-[12px] text-pn-muted">—</span>
                       )}
                     </td>
                   </tr>
@@ -835,14 +748,14 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                         {(isTr ? STATUS_LABELS_TR : STATUS_LABELS_EN)[inv.status]}
                       </Badge>
                     </div>
-                    <div className="mt-1 text-[12px] text-[#737373] flex items-center gap-2">
+                    <div className="mt-1 text-[12px] text-pn-muted flex items-center gap-2">
                       <span>{dateFormat(inv.date)},</span>
                       <span className="bz-mono">
                         {inv.invoiceNumber || inv.id.slice(0, 8).toUpperCase()}
                       </span>
                     </div>
                     {inv.description && (
-                      <div className="mt-0.5 text-[12px] text-[#737373]">{inv.description}</div>
+                      <div className="mt-0.5 text-[12px] text-pn-muted">{inv.description}</div>
                     )}
                   </div>
                   {inv.url && (
@@ -850,7 +763,7 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
                       href={inv.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-pn-line px-3 py-1.5 text-[12px] text-[#525252] hover:text-pn-ink hover:border-pn-ink"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-pn-line px-3 py-1.5 text-[12px] text-pn-muted hover:text-pn-ink hover:border-pn-ink"
                     >
                       <Download size={11} aria-hidden />
                       PDF
@@ -863,267 +776,34 @@ export default function BillingReadOnlyCard({ isTr, usage }: BillingReadOnlyCard
         )}
       </div>
 
-      {/* §44 — Cancel modal kaldırıldı (PayNKolay'da otomatik yenileme yok).
-          customer portal içinde tam UI ile yapılır (renewsAt countdown,
-          grace period info, payment method update — hepsi tek surface).
-          "Aboneliği yönet" buton portal'a yönlendirir. */}
-
-      {/* §44 Stage 148 (§38.228) — Plan picker modal. Owner panel'da inline
-          tier seçimi yaparak marketing /pricing turunu atlatır. PayNKolay ile
-          ödenebilen tier'lar checkout'a gider; TL fiyatı olmayanlar
-          "Yakında" + disabled. Her kart tüm maddelerini gösterir; işletme
-          sayısına yetmeyen paket seçilemez, sahibin kullandığı modülleri
-          kapatan paket bunu satırda söyler (engellemez, §5.2).
-
-          Modal primitive `open` prop almıyor — conditional render kullanılır
-          (CLAUDE.md §23.3, mevcut customer + restaurants + menu callsite
-          paterni). `description` field'ı da yok; children içinde subtitle. */}
-      {pickerOpen && (
-      <Modal
-        onClose={() => setPickerOpen(false)}
-        size={780}
-        title={billingText('picker.title', locale)}
-      >
-        <p className="-mt-1 mb-4 text-[13px] text-[#737373] leading-snug">
-          {billingText(cardStorage ? 'picker.intro' : 'picker.introLegacy', locale)}
-        </p>
-        <div role="group" aria-label={billingText('review.cycle', locale)} className="mb-4 inline-flex rounded-full bg-pn-canvas p-1">
-          {(['monthly', 'yearly'] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={pickerCycle === c}
-              onClick={() => setPickerCycle(c)}
-              className={`min-h-[36px] rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent ${
-                pickerCycle === c ? 'bg-pn-ink text-white' : 'text-[#525252] hover:text-pn-ink'
-              }`}
-            >
-              {billingText(c === 'monthly' ? 'review.monthly' : 'review.yearly', locale)}
-              {c === 'yearly' ? <span className={`ml-1.5 text-[12px] ${pickerCycle === c ? 'text-white/70' : 'text-[#737373]'}`}>{billingText('review.yearlyHint', locale)}</span> : null}
-            </button>
-          ))}
-        </div>
-        {pickerLoading && (
-          <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-[#737373]">
-            <Loader2 size={14} className="animate-spin" />
-            {isTr ? 'Paketler yükleniyor' : 'Loading plans'}
-          </div>
-        )}
-        {pickerError && (
-          <div className="my-4">
-            <AlertBanner kind="danger">{pickerError}</AlertBanner>
-          </div>
-        )}
-        {!pickerLoading && !pickerError && pickerPlans && pickerPlans.length === 0 && (
-          <p className="py-10 text-center text-[13px] text-[#737373]">
-            {isTr
-              ? 'Henüz aktif paket bulunmuyor. Lütfen daha sonra tekrar deneyin.'
-              : 'No active plans yet. Please try again later.'}
-          </p>
-        )}
-        {!pickerLoading && !pickerError && pickerPlans && pickerPlans.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {pickerPlans.map((p) => {
-              // Extra businesses (§15.2): what the owner's businesses need,
-              // and on the plan they pay for at least the extras they have.
-              // Null = too small even with every extra (checkout refuses it).
-              const planExtras = pickerExtras(
-                p,
-                workspaceUsage?.businessCount ?? null,
-                isFree ? null : { planId: summary?.subscriptionPlanId ?? null, extras: currentExtras },
-              );
-              const extras = planExtras ?? 0;
-              // The add-ons this plan does not include are kept (§15.2).
-              const keptAddons = isFree ? [] : carriedAddons(p, currentAddons);
-              const keptAddonsTry = carriedAddonsTry(keptAddons, addons.prices, pickerCycle);
-              // Card payment (PayNKolay, TRY) for the chosen cycle, extras included.
-              const baseTry = checkoutTryWithExtras(p, pickerCycle, extras);
-              // Genel: its 0 needs extras or kept add-ons to make a payment.
-              const wired = baseTry != null && (baseTry > 0 || (keptAddonsTry ?? 0) > 0);
-              // Null = an add-on kept here has no known price: no amount on the button.
-              const checkoutTry = wired && keptAddonsTry != null ? (baseTry as number) + keptAddonsTry : null;
-              const isCurrent =
-                !isFree && !!summary?.subscriptionPlanId && summary.subscriptionPlanId === p.id && summary.billingCycle === pickerCycle;
-              const fit = {
-                ...planFit(p, workspaceUsage, {
-                  on: Array.isArray(summary?.modulesOn) ? summary.modulesOn : null,
-                  keptAddons,
-                  pinned: Array.isArray(summary?.modulesPinned) ? summary.modulesPinned : null,
-                }),
-                tooSmall: planExtras == null,
-              };
-              const lossLine = lostModulesLine(fit.lostModules, locale);
-              const featured = p.isFeatured;
-              const monthlyShown = p.discount.active ? p.discount.discountedMonthly : p.priceMonthly;
-              const tryLabel =
-                checkoutTry != null
-                  ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(checkoutTry)
-                  : wired
-                    ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(baseTry as number)
-                    : null;
-              const extendsCurrent = isCurrent && paidByCard && extras === currentExtras;
-              const contact = p.contactSales === true;
-              // Per-business plan (§15.2): price of one business, and the businesses the payment covers.
-              const unitTry = checkoutTryWithExtras(p, 'monthly', 0);
-              const perBusiness = isPerBusinessOffer(p, unitTry);
-              const unitLabel =
-                perBusiness && unitTry != null
-                  ? new Intl.NumberFormat(intLocale, { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(unitTry)
-                  : null;
-              if (contact) {
-                return (
-                  <div key={p.id} className="flex flex-col rounded-[24px] border border-pn-line bg-white p-5">
-                    {!isFree && summary?.subscriptionPlanId === p.id ? (
-                      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                        <Badge kind="ok">{billingText('picker.current', locale)}</Badge>
-                      </div>
-                    ) : null}
-                    <h3 className="text-[18px] font-medium tracking-[-0.02em] text-pn-ink">{p.name}</h3>
-                    <p className="mt-1 text-[12px] leading-snug text-[#525252]">{p.description}</p>
-                    <p className="mt-3 bz-h-tight text-[24px] font-medium leading-none tracking-[-0.03em] text-pn-ink">
-                      {extrasCopy.customPrice}
-                    </p>
-                    <p className="mt-1.5 text-[12px] text-[#737373]">{extrasCopy.contactLine}</p>
-                    <p className="mt-2 text-[12px] font-medium text-pn-ink">{extrasCopy.unlimited}</p>
-                    <ul className="mt-3 mb-4 flex-1 space-y-1.5">
-                      {p.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-[12px] text-pn-ink">
-                          <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
-                          {feat}
-                        </li>
-                      ))}
-                    </ul>
-                    <a
-                      href={`/${locale}${FRANCHISE_CONTACT_PATH}`}
-                      className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-pn-canvas px-3 py-2.5 text-center text-[13px] font-medium text-pn-ink transition-colors hover:bg-pn-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2"
-                    >
-                      {extrasCopy.bookMeeting}
-                    </a>
-                  </div>
-                );
-              }
-              return (
-                <div
-                  key={p.id}
-                  className={`flex flex-col rounded-[24px] bg-white p-5 ${
-                    featured ? 'border-2 border-pn-ink' : 'border border-pn-line'
-                  }`}
-                >
-                  {(featured || isCurrent) && (
-                    <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                      {featured ? (
-                        <span className="inline-block rounded-full bg-pn-olive px-3 py-1 text-[12px] font-medium text-pn-ink">
-                          {billingText('picker.featured', locale)}
-                        </span>
-                      ) : null}
-                      {isCurrent ? <Badge kind="ok">{billingText('picker.current', locale)}</Badge> : null}
-                    </div>
-                  )}
-                  <h3 className="text-[18px] font-medium tracking-[-0.02em] text-pn-ink">{p.name}</h3>
-                  <p className="mt-1 text-[12px] leading-snug text-[#525252]">{p.description}</p>
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="bz-h-tight text-[28px] font-medium leading-none tracking-[-0.03em] text-pn-ink">
-                      {tryLabel ?? (monthlyShown === 0 ? (isTr ? 'Ücretsiz' : 'Free') : `$${monthlyShown.toLocaleString('en-US')}`)}
-                    </span>
-                    {(monthlyShown > 0 || wired) && (
-                      <span className="text-[13px] text-[#737373]">
-                        {billingText(wired && pickerCycle === 'yearly' ? 'price.perYear' : 'price.perMonth', locale)}
-                      </span>
-                    )}
-                  </div>
-                  {p.maxBusinesses != null && (
-                    <p className="mt-2 text-[12px] font-medium text-pn-ink">
-                      {perBusiness && unitLabel ? (
-                        <>
-                          {extrasCopy.pickerBusinesses(p.maxBusinesses + extras)}
-                          <span className="font-normal text-[#525252]">, {extrasCopy.perBusiness(unitLabel)}</span>
-                        </>
-                      ) : (
-                        <>
-                          {businessCountLabel(p.maxBusinesses, locale)}
-                          {extras > 0 ? <span className="font-normal text-[#525252]">, {extrasCopy.pickerExtras(extras)}</span> : null}
-                        </>
-                      )}
-                    </p>
-                  )}
-                  {/* Every bullet: the module differences between plans are the reason to pick one. */}
-                  <ul className="mt-3 mb-4 flex-1 space-y-1.5">
-                    {p.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2 text-[12px] text-pn-ink">
-                        <Check size={11} strokeWidth={2.5} className="mt-0.5 shrink-0 text-pn-ink" aria-hidden />
-                        {feat}
-                      </li>
-                    ))}
-                  </ul>
-                  {lossLine && !fit.tooSmall ? (
-                    <div className="mb-3 rounded-[12px] bg-pn-canvas px-3 py-2 text-[12px] leading-[1.45] text-[#525252]">
-                      <p className="font-medium text-pn-ink">{lossLine}</p>
-                      <p className="mt-0.5">{billingText('picker.dataKept', locale)}</p>
-                    </div>
-                  ) : null}
-                  {keptAddons.length > 0 && wired && !fit.tooSmall ? (
-                    <p className="mb-3 text-[12px] leading-[1.45] text-[#525252]">
-                      {(checkoutTry != null ? addonsCopy.pickerKept : addonsCopy.pickerKeptUnknown)(
-                        keptAddons.map((k) => moduleName(k, locale)).join(', '),
-                      )}
-                    </p>
-                  ) : null}
-                  {fit.tooSmall && p.maxBusinesses != null ? (
-                    <p className="mb-3 text-[12px] leading-[1.45] text-[#B42318]">
-                      {billingText('picker.tooSmall', locale, {
-                        count: workspaceUsage?.businessCount ?? 0,
-                        max: p.maxBusinesses + (p.extraBusiness?.max ?? 0),
-                      })}
-                    </p>
-                  ) : null}
-                  {fit.tooSmall ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="block min-h-[44px] w-full cursor-not-allowed rounded-full bg-pn-canvas py-2.5 text-center text-[13px] font-medium text-[#A3A3A3]"
-                    >
-                      {billingText('picker.tooSmallButton', locale)}
-                    </button>
-                  ) : wired ? (
-                    <a
-                      href={checkoutHref(p.id, pickerCycle, extras, keptAddons)}
-                      rel="nofollow"
-                      className={`flex min-h-[44px] w-full items-center justify-center rounded-full px-3 py-2.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-ink focus-visible:ring-offset-2 ${
-                        featured ? 'bg-pn-ink text-white hover:bg-pn-ink-3' : 'bg-pn-canvas text-pn-ink hover:bg-pn-line'
-                      }`}
-                    >
-                      {checkoutTry != null
-                        ? billingText(extendsCurrent ? 'picker.extend' : 'picker.continue', locale, {
-                            price: `${tryLabel}${billingText(pickerCycle === 'yearly' ? 'picker.yearlyShort' : 'picker.monthlyShort', locale)}`,
-                          })
-                        : extendsCurrent
-                          ? addonsCopy.extend
-                          : addonsCopy.continue}
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      className="block min-h-[44px] w-full cursor-not-allowed rounded-full bg-pn-canvas py-2.5 text-center text-[13px] font-medium text-[#A3A3A3]"
-                      title={billingText('picker.soonHint', locale)}
-                    >
-                      {billingText('picker.soon', locale)}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        <div className="mt-5">{preInfo}</div>
-        {paidByCard && status === 'active' ? (
-          <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">{extrasCopy.pickerCarry}</p>
-        ) : null}
-        <p className="mt-3 text-[12px] font-medium text-[#737373]">
-          {billingText('picker.footer', locale)}
-        </p>
-      </Modal>
-      )}
+      {pickerOpen && <PlanWindow locale={locale} onClose={() => setPickerOpen(false)} />}
     </section>
+  );
+}
+
+/** "Paket seç" / "Paketi değiştir": the plans with the total for the owner's businesses. */
+function PlanWindow({ locale, onClose }: { locale: 'tr' | 'en'; onClose: () => void }) {
+  const { data, isLoading } = useModuleOverview(locale);
+  return (
+    <Modal onClose={onClose} size={860} title={billingText('picker.title', locale)}>
+      {data?.basket ? (
+        <PlanChoice basket={data.basket} locale={locale} surface="card" />
+      ) : isLoading ? (
+        <div className="grid gap-2.5 md:grid-cols-2" aria-busy="true">
+          <SkBox className="h-80 w-full rounded-[24px]" />
+          <SkBox className="h-80 w-full rounded-[24px]" />
+        </div>
+      ) : (
+        <p className="text-[14px] leading-[1.55] text-pn-muted">
+          {billingText('picker.none', locale)}{' '}
+          <a
+            href={data?.needsMeeting ? `/${locale}${FRANCHISE_CONTACT_PATH}` : `mailto:${SUPPORT_EMAIL}`}
+            className="text-pn-ink underline underline-offset-4"
+          >
+            {billingText(data?.needsMeeting ? 'picker.meeting' : 'picker.write', locale)}
+          </a>
+        </p>
+      )}
+    </Modal>
   );
 }

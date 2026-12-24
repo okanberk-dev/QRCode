@@ -7,6 +7,7 @@ import {
   addonModulesMonthlyTry,
   addonOffersForPlan,
   clampAddonModules,
+  heldAddons,
   parseAddonModulesParam,
   type ModuleAddonRow,
 } from '@/lib/module-addons';
@@ -286,8 +287,8 @@ export async function checkoutPostCore(
   if (!plan || !planCheckoutAllowed(plan, sub)) return fail('unavailable');
   const planRow = toAdminRow(plan);
   const extraBusinesses = clampExtraBusinesses(planRow, requestedExtras);
-  // Add-on prices come from the module_addons rows; a module the plan does not sell is dropped, never charged.
-  const addonOffers = addonOffersForPlan(planRow, deps.addonRows ?? MODULE_ADDON_CATALOG);
+  // Add-on prices come from the module_addons rows; a module the owner does not already pay for on this plan is dropped, never charged.
+  const addonOffers = addonOffersForPlan(planRow, deps.addonRows ?? MODULE_ADDON_CATALOG, heldAddons(sub, plan.id));
   const addonModules = clampAddonModules(addonOffers, requestedAddons);
   const amounts = paynkolayCheckoutAmounts(planRow, extraBusinesses, addonModulesMonthlyTry(addonOffers, addonModules));
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;

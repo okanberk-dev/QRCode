@@ -8,7 +8,7 @@ import Link from '@/components/navigation/IntentLink';
 /**
  * Pano top row (docs/design/DASHBOARD_DESIGN.md §5.1): white pill tabs on the
  * canvas, round actions on the right. The active tab is one black pill that
- * slides to the selected tab (420ms, §6). The brand sits in the icon rail
+ * slides to the selected tab (260ms, §6). The brand sits in the icon rail
  * (PanelRail); pass `brand` only when there is no rail. Shared by the owner
  * shell and the admin layout; each passes its own entries with `active`
  * already resolved.
@@ -55,6 +55,8 @@ interface PanelTopNavProps {
   ariaLabel: string;
   moreLabel: string;
   newLabel?: string;
+  /** The open side menu has these pages, search and the bell: then this row is not drawn. */
+  foldedOnly?: boolean;
 }
 
 export function MenuLinks({ items, newLabel }: { items: PanoNavChild[]; newLabel?: string }) {
@@ -117,7 +119,7 @@ function NavMenu({
   );
 }
 
-export function PanelTopNav({ brand, entries, actions, ariaLabel, moreLabel, newLabel }: PanelTopNavProps) {
+export function PanelTopNav({ brand, entries, actions, ariaLabel, moreLabel, newLabel, foldedOnly = false }: PanelTopNavProps) {
   const navRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -169,7 +171,7 @@ export function PanelTopNav({ brand, entries, actions, ariaLabel, moreLabel, new
   }, [activeKey]);
 
   return (
-    <header className="pn-topbar hidden lg:flex">
+    <header className="pn-topbar hidden lg:flex" data-folded-only={foldedOnly ? '' : undefined}>
       {brand}
       <nav ref={navRef} aria-label={ariaLabel} className="pn-nav">
         <div ref={trackRef} className="pn-nav-track">

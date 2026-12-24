@@ -260,7 +260,7 @@ const PAYMENT_SELECT = {
 const RENEWAL_CONTEXT_SELECT = { id: true, state: true, periodEnd: true, succeededPaymentId: true } as const;
 
 /**
- * The owner's add-ons that `planId` still sells (the set a renewal charges, renewalAddons / checkout clamp).
+ * The owner's add-ons that can still be paid for on `planId` (the set a renewal charges, renewalAddons / checkout clamp).
  * Reads inside the settle transaction; a plan without add-on rows uses the catalogue defaults.
  */
 async function stillSoldAddons(tx: Prisma.TransactionClient, planId: string, current: readonly string[] | null): Promise<string[]> {
@@ -272,7 +272,7 @@ async function stillSoldAddons(tx: Prisma.TransactionClient, planId: string, cur
   });
   if (!plan) return [];
   const rows = await tx.moduleAddon.findMany({ select: { key: true, priceTry: true, priceUsd: true, isActive: true, sortOrder: true } });
-  return clampAddonModules(addonOffersForPlan(plan, mergeModuleAddonRows(rows)), keys);
+  return clampAddonModules(addonOffersForPlan(plan, mergeModuleAddonRows(rows), keys), keys);
 }
 
 async function settleOnce(paymentId: string, decision: SettleDecision, deps: SettleDeps): Promise<SettleOutcome> {
@@ -583,6 +583,9 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
     }
 
     // 9. Invoice: money was received in every branch.
+    const paidPlan = payment.subscriptionPlanId
+      ? await tx.subscriptionPlan.findUnique({ where: { id: payment.subscriptionPlanId }, select: { nameTr: true } })
+      : null;
     await tx.billingInvoice.create({
       data: {
         userId: payment.userId,
@@ -592,6 +595,7 @@ async function settleOnce(paymentId: string, decision: SettleDecision, deps: Set
         status: 'paid',
         providerRef: rf ?? `paynkolay:${paymentId}`,
         description: [
+          paidPlan ? `${paidPlan.nameTr} paketi` : null,
           payment.kind === 'renewal_auto'
             ? 'Aylık abonelik · otomatik yenileme'
             : cycle === 'yearly'

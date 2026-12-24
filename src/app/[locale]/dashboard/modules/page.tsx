@@ -41,10 +41,9 @@ async function initialOverview(locale: 'tr' | 'en'): Promise<ModuleOverview | un
 }
 
 /**
- * Modüller — the plan modules with their prices: in the package, paid
- * add-ons, on during the trial, or available for a monthly fee
- * (CLAUDE.md §5.2, §15.2). Not business-scoped. `?add=<module>` (from a
- * module page) opens with that module picked.
+ * Modüller — what the account has now, the plans it can choose and the state
+ * of every module (CLAUDE.md §5.2, §15.2). Not business-scoped. `?add=<module>`
+ * (from a module page) marks the plan that has that module.
  */
 export default async function ModulesPage({
   params,

@@ -36,7 +36,7 @@ export interface SwitcherBusiness {
   feedbackCount?: number;
 }
 
-export type BusinessSwitcherVariant = 'sidebar' | 'collapsed' | 'topbar' | 'mobile';
+export type BusinessSwitcherVariant = 'sidebar' | 'collapsed' | 'topbar' | 'mobile' | 'bar';
 
 interface BusinessSwitcherProps {
   locale: 'tr' | 'en';
@@ -138,7 +138,7 @@ export function BusinessSwitcher({
     const width = Math.min(PANEL_WIDTH, vw - 16);
     if (variant === 'collapsed') {
       setPosition({ position: 'fixed', top: rect.top, left: rect.right + 8, width });
-    } else if (variant === 'sidebar') {
+    } else if (variant === 'sidebar' || variant === 'bar') {
       setPosition({ position: 'fixed', top: rect.bottom + 6, left: rect.left, width: Math.max(rect.width, width) });
     } else {
       setPosition({ position: 'fixed', top: rect.bottom + 6, left: Math.max(8, rect.right - width), width });
@@ -266,9 +266,26 @@ export function BusinessSwitcher({
         <BusinessChip business={active} size={40} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-medium leading-tight text-pn-ink">{activeName}</span>
-          {caption && <span className="mt-0.5 block truncate text-[13px] text-[#9A9A9A]">{caption}</span>}
+          {caption && <span className="mt-0.5 block truncate text-[13px] text-pn-muted">{caption}</span>}
         </span>
-        <ChevronsUpDown size={16} className="shrink-0 text-[#737373]" aria-hidden="true" />
+        <ChevronsUpDown size={16} className="shrink-0 text-pn-muted" aria-hidden="true" />
+      </button>
+    );
+  } else if (variant === 'bar') {
+    // Phones: whose numbers these are, where the logo would be.
+    trigger = (
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => (open ? closePanel(false) : openPanel())}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${label}: ${activeName}`}
+        className={`flex h-11 min-w-0 items-center gap-2.5 rounded-full pr-2 text-left focus-visible:outline-none focus-visible:shadow-[var(--pn-ring)] active:opacity-70 ${className}`}
+      >
+        <BusinessChip business={active} size={36} />
+        <span className="min-w-0 truncate text-[16px] font-medium leading-tight text-pn-ink">{activeName}</span>
+        <ChevronDown size={16} className="-ml-1 shrink-0 text-pn-muted" aria-hidden="true" />
       </button>
     );
   } else {
@@ -286,7 +303,7 @@ export function BusinessSwitcher({
       >
         <BusinessChip business={active} size={30} />
         <span className="min-w-0 truncate">{activeName}</span>
-        <ChevronDown size={16} className="shrink-0 text-[#737373]" aria-hidden="true" />
+        <ChevronDown size={16} className="shrink-0 text-pn-muted" aria-hidden="true" />
       </button>
     );
   }
@@ -315,10 +332,10 @@ export function BusinessSwitcher({
         <BusinessChip business={business} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-medium text-pn-ink">{business.name}</span>
-          <span className="mt-0.5 block truncate text-[12px] text-[#737373]">{meta}</span>
+          <span className="mt-0.5 block truncate text-[12px] text-pn-muted">{meta}</span>
         </span>
         {business.isActive === false && (
-          <span className="shrink-0 rounded-[10px] bg-[#FEF2F2] px-1.5 py-0.5 text-[12px] font-medium text-[#991B1B]">
+          <span className="shrink-0 rounded-[10px] bg-pn-negative-soft px-1.5 py-0.5 text-[12px] font-medium text-pn-negative">
             {isTr ? 'Duraklatıldı' : 'Paused'}
           </span>
         )}
@@ -338,7 +355,7 @@ export function BusinessSwitcher({
       >
         {showSearch && (
           <div className="flex items-center gap-2 border-b border-pn-line px-3 py-2">
-            <Search size={14} className="shrink-0 text-[#737373]" aria-hidden="true" />
+            <Search size={14} className="shrink-0 text-pn-muted" aria-hidden="true" />
             <input
               ref={searchRef}
               type="text"
@@ -355,9 +372,9 @@ export function BusinessSwitcher({
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="go"
-              className="h-8 min-w-0 flex-1 bg-transparent text-[16px] text-pn-ink outline-none placeholder:text-[#A3A3A3] sm:text-[13px]"
+              className="h-8 min-w-0 flex-1 bg-transparent text-[16px] text-pn-ink outline-none placeholder:text-pn-muted sm:text-[13px]"
             />
-            <span className="shrink-0 rounded border border-pn-line-strong px-1.5 py-px text-[12px] text-[#737373]">
+            <span className="shrink-0 rounded border border-pn-line-strong px-1.5 py-px text-[12px] text-pn-muted">
               {businesses.length}
             </span>
           </div>
@@ -373,7 +390,7 @@ export function BusinessSwitcher({
           style={{ maxHeight: 'min(360px, 60vh)' }}
         >
           {flat.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[13px] text-[#737373]">
+            <p className="px-3 py-6 text-center text-[13px] text-pn-muted">
               {isTr ? 'Bu aramayla eşleşen işletme yok.' : 'No business matches this search.'}
             </p>
           ) : (

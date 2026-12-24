@@ -6,11 +6,12 @@
  * A plan only counts as including a module when it manages modules
  * (`PublicPlan.moduleKeys` is empty otherwise, see toPublicPlan).
  */
+import { isMembershipModule } from '@/lib/plan-modules-catalog';
 import type { ExtraBusinessOffer, PublicPlan } from '@/lib/subscription-plans';
 
 export type OfferPlan = Pick<
   PublicPlan,
-  'id' | 'name' | 'moduleKeys' | 'maxBusinesses' | 'sortOrder' | 'priceMonthly' | 'tryPrices' | 'discount' | 'freeBase' | 'modulesManaged'
+  'id' | 'name' | 'moduleKeys' | 'maxBusinesses' | 'sortOrder' | 'priceMonthly' | 'tryPrices' | 'discount' | 'modulesManaged'
 > & {
   /** Contact-sales plan (Franchise): never recommended as the cheapest buy. */
   contactSales?: boolean;
@@ -23,6 +24,11 @@ export interface OfferQuery {
   module?: string;
   /** Minimum number of businesses the plan must cover. */
   minBusinesses?: number;
+}
+
+/** True when the plan opens the module; a membership module (staff hours) comes with every plan. */
+export function planIncludes(p: Pick<OfferPlan, 'moduleKeys'>, module: string): boolean {
+  return isMembershipModule(module) || p.moduleKeys.includes(module);
 }
 
 /** Monthly price shown today: TRY on the Turkish page, USD otherwise; discount applied. */
@@ -52,7 +58,7 @@ function extraMonthlyPrice(p: OfferPlan): number {
 }
 
 function covers(p: OfferPlan, q: OfferQuery): boolean {
-  if (q.module && !p.moduleKeys.includes(q.module)) return false;
+  if (q.module && !planIncludes(p, q.module)) return false;
   if (q.minBusinesses != null && q.minBusinesses > 1 && extrasNeeded(p, q.minBusinesses) == null) return false;
   return true;
 }
@@ -64,10 +70,8 @@ function capacity(p: OfferPlan): number {
 
 /**
  * Cheapest first for the businesses asked about (the plan plus the extra
- * businesses it needs). Genel (the free base plan, 2026-12-14) costs only its
- * extra businesses; the module query leaves it out (it includes no module:
- * modules are add-ons, cheapestAddonRoute). On a tie the larger plan wins
- * (more businesses, then more modules), then the tier order.
+ * businesses it needs). On a tie the larger plan wins (more businesses, then
+ * more modules), then the tier order.
  */
 function byPrice(businesses: number | undefined) {
   return (a: OfferPlan, b: OfferPlan): number =>
@@ -95,14 +99,6 @@ export function plansByPrice<T extends OfferPlan>(plans: readonly T[], q: OfferQ
   return plans.filter((p) => !p.contactSales && covers(p, q)).sort(byPrice(q.minBusinesses));
 }
 
-/**
- * The free base plan (Genel, CLAUDE.md §15.2) among `plans`, if any: no own
- * price, every module bought one by one on top of it.
- */
-export function freeBasePlan<T extends OfferPlan>(plans: readonly T[]): T | null {
-  return plans.find((p) => p.freeBase === true && !p.contactSales) ?? null;
-}
-
 /** The contact-sales plan (Franchise) among `plans`, if any. */
 export function contactSalesPlan<T extends OfferPlan>(plans: readonly T[]): T | null {
   return plans.find((p) => p.contactSales) ?? null;
@@ -117,26 +113,25 @@ export function cheapestPlanFor<T extends OfferPlan>(plans: readonly T[], q: Off
   return plansByPrice(plans, q)[0] ?? null;
 }
 
+/**
+ * The plan that fits what the owner uses (CLAUDE.md §15.2): the cheapest one
+ * for their businesses that opens every module in `usedModules` a priced plan
+ * has. The loyalty card, Pulse AI or AI analytics in use suggests Premium,
+ * otherwise Standart. Null when no priced plan covers the businesses.
+ */
+export function suggestPlanFor<T extends OfferPlan>(
+  plans: readonly T[],
+  usedModules: readonly string[],
+  minBusinesses?: number,
+): T | null {
+  const priced = plansByPrice(plans, { minBusinesses });
+  const wanted = usedModules.filter((key) => priced.some((p) => planIncludes(p, key)));
+  return priced.find((p) => wanted.every((key) => planIncludes(p, key))) ?? priced[0] ?? null;
+}
+
 /** True when every plan satisfies the query (e.g. a core feature). */
 export function inEveryPlan(plans: readonly OfferPlan[], q: OfferQuery): boolean {
   return plans.length > 0 && plans.every((p) => covers(p, q));
-}
-
-/**
- * Per-business plan (CLAUDE.md §15.2, 2026-12): the price covers one business
- * and every further business costs the same price, so surfaces print
- * "işletme başına" instead of a business count. Never true for a
- * contact-sales plan.
- */
-export function isPerBusinessPlan(p: OfferPlan): boolean {
-  if (p.contactSales || p.maxBusinesses !== 1) return false;
-  const unit = extraMonthlyPrice(p);
-  return unit > 0 && unit === effectiveMonthlyPrice(p);
-}
-
-/** Most businesses a plan covers by card (its own plus the extras); null = no limit. */
-export function planBusinessCapacity(p: OfferPlan): number | null {
-  return p.maxBusinesses == null ? null : p.maxBusinesses + (p.extraBusiness?.max ?? 0);
 }
 
 /** Monthly price for `businesses` businesses: the plan plus the extra businesses it needs. */
@@ -149,26 +144,7 @@ export function monthlyPriceFor(p: OfferPlan, businesses?: number): number {
  * `businesses`, the extra businesses the plan needs for them are included.
  */
 export function formatPlanPrice(p: OfferPlan, locale: 'tr' | 'en', businesses?: number): string {
-  const value = monthlyPriceFor(p, businesses);
-  if (p.tryPrices) {
-    return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      style: 'currency',
-      currency: 'TRY',
-      maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    }).format(value);
-  }
-  return `$${value.toLocaleString('en-US')}`;
-}
-
-/**
- * Add-on module prices (src/lib/module-addons.ts `ModuleAddonOffer`): a
- * module a package does not include, bought monthly per owner account
- * (CLAUDE.md §5.2, §15.2). Only the fields these helpers need.
- */
-export interface AddonPrice {
-  key: string;
-  monthlyTry: number;
-  monthlyUsd: number | null;
+  return formatMoney(monthlyPriceFor(p, businesses), p.tryPrices ? 'TRY' : 'USD', locale);
 }
 
 /** "₺249" / "$5". */
@@ -177,59 +153,25 @@ export function formatMoney(value: number, currency: 'TRY' | 'USD', locale: 'tr'
   return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
     style: 'currency',
     currency: 'TRY',
+    // "₺600" on the English page too (the default there is "TRY 600").
+    currencyDisplay: 'narrowSymbol',
     maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
   }).format(value);
 }
 
 /**
- * Monthly price of an add-on module in the page's currency: TL on the
- * Turkish page, USD on the English one (TL when it has no USD price), the
- * same rule as the plan prices.
+ * A monthly price that has both currencies (an extra business, an add-on
+ * module): TL on the Turkish page, USD on the English one (TL when it has no
+ * USD price), the same rule as the plan prices.
  */
-export function formatAddonPrice(price: Pick<AddonPrice, 'monthlyTry' | 'monthlyUsd'>, locale: 'tr' | 'en'): string {
+export function formatMonthlyPrice(price: { monthlyTry: number; monthlyUsd: number | null }, locale: 'tr' | 'en'): string {
   if (locale === 'en' && price.monthlyUsd != null && price.monthlyUsd > 0) {
     return formatMoney(price.monthlyUsd, 'USD', locale);
   }
   return formatMoney(price.monthlyTry, 'TRY', locale);
 }
 
-/** A plan that may sell add-ons: card-paid and deciding its modules (moduleKeys is empty otherwise). */
-export type AddonPlan = OfferPlan & { paymentProvider?: string | null };
-
-function sellsAddons(p: AddonPlan): boolean {
-  // moduleKeys is empty for a plan that does not manage modules; Genel manages them with none included.
-  return p.paymentProvider === 'paynkolay' && (p.modulesManaged === true || p.moduleKeys.length > 0);
-}
-
-/**
- * The module's add-on price on this plan, or null when the plan includes it,
- * cannot sell add-ons or the module is not sold.
- */
-export function addonPriceOn(p: AddonPlan, module: string, prices: readonly AddonPrice[]): AddonPrice | null {
-  if (!sellsAddons(p) || p.moduleKeys.includes(module)) return null;
-  const price = prices.find((a) => a.key === module);
-  return price && price.monthlyTry > 0 ? price : null;
-}
-
-/**
- * Cheapest plan that does not include `module` but can add it for a monthly
- * price (Genel + ₺249/ay), with that price. Covers `minBusinesses` the
- * same way plansFor does. Null when no plan sells it.
- */
-export function cheapestAddonRoute<T extends AddonPlan>(
-  plans: readonly T[],
-  module: string,
-  prices: readonly AddonPrice[],
-  minBusinesses?: number,
-): { plan: T; addon: AddonPrice } | null {
-  for (const plan of plansByPrice(plans, { minBusinesses })) {
-    const addon = addonPriceOn(plan, module, prices);
-    if (addon) return { plan, addon };
-  }
-  return null;
-}
-
-/** "Büyüme ve Franchise" / "Growth and Franchise" — plan names joined for a sentence. */
+/** "Standart ve Premium" / "Standard and Premium" — plan names joined for a sentence. */
 export function joinPlanNames(names: readonly string[], locale: 'tr' | 'en'): string {
   if (names.length <= 1) return names[0] ?? '';
   const and = locale === 'tr' ? ' ve ' : ' and ';

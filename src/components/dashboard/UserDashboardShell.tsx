@@ -1,12 +1,13 @@
 'use client';
 
+import { initialOf } from '@/lib/initial';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import Link from '@/components/navigation/IntentLink';
 import { useIdlePrefetch } from '@/components/navigation/useIdlePrefetch';
 import nextDynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, Headset, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
+import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -14,11 +15,11 @@ import TrialBanner from './TrialBanner';
 import ImpersonationBanner from './ImpersonationBanner';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 import BusinessSwitcher from './BusinessSwitcher';
-import ViewportMount from '@/components/ui/ViewportMount';
 import { SearchTrigger } from '@/components/panel/search/SearchTrigger';
 import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTopNav';
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
+import { ShownWith } from '@/components/panel/pano/panel-menu';
 import { detectSector } from '@/lib/sector-platforms';
 import { forgetPanelPushOnThisDevice } from '@/components/dashboard/notifications/usePanelPush';
 import { lowRatingBadge, useLowRatingCount } from '@/components/notifications/useLowRatingCount';
@@ -63,8 +64,6 @@ interface DashboardUser {
    * replies left out). The free-plan banner does not offer these (§15.2).
    */
   modulesOn?: PlanModuleKey[];
-  /** What an unpaid trial end turns off, and the pinned modules that stay. */
-  lapseModules?: { closing: PlanModuleKey[]; kept: PlanModuleKey[] };
 }
 
 interface DashboardWorkspace {
@@ -113,7 +112,17 @@ interface UserDashboardShellProps {
   paletteRestaurants?: Array<{ id: string; name: string; slug: string; category: string; primaryColor?: string | null }>;
   /** §57 — secondary tools shown in the menu (feature-visibility). */
   tools?: { surveys: boolean; audits: boolean; attendance: boolean };
+  /** Staff asking for leave or a time correction (§69), by business. */
+  staffRequests?: Record<string, number>;
   children: React.ReactNode;
+}
+
+function staffRequestBadge(count: number, isTr: boolean): { badge?: string; badgeLabel?: string } {
+  if (count <= 0) return {};
+  return {
+    badge: count > 99 ? '99+' : String(count),
+    badgeLabel: isTr ? `${count} personel isteği yanıt bekliyor` : `${count} staff ${count === 1 ? 'request' : 'requests'} to answer`,
+  };
 }
 
 function getDaysLeft(trialEndsAt: string | null) {
@@ -139,7 +148,7 @@ export function getOwnerShellActiveRestaurantId(): string | null | undefined {
   return ownerShellActiveRestaurantId;
 }
 
-export default function UserDashboardShell({ locale, user, workspace, announcements = [], logoUrl, viewerMode = false, canAddBusiness = true, isImpersonating = false, paletteRestaurants, tools, children }: UserDashboardShellProps) {
+export default function UserDashboardShell({ locale, user, workspace, announcements = [], logoUrl, viewerMode = false, canAddBusiness = true, isImpersonating = false, paletteRestaurants, tools, staffRequests, children }: UserDashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   // §38.58 — Faturalama nav item href'i `?section=billing` query taşır
@@ -370,6 +379,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   const showAudits = tools?.audits ?? true;
   // §68 — colleagues' hours: only for people who may see them.
   const showAttendance = tools?.attendance ?? true;
+  // Staff waiting for an answer (§69), in the business on the screen.
+  const openStaffRequests = (activeRestaurantId && staffRequests?.[activeRestaurantId]) || 0;
 
   // Cmd/Ctrl+K toggles the command palette anywhere in the dashboard.
   // We listen on window since the user may not have a focused input.
@@ -433,7 +444,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   type NavItem = { type: 'item'; href: string; icon: LucideIcon; label: string; badge?: number };
   // §38.56 — `isNew` opsiyonel: tasarım a/shell.jsx Kampanyalar item'ı "Yeni"
   // badge ile gösterir. Tek-shot signal flag, badge text style "lime + 10px".
-  type NavChild = { href: string; icon: LucideIcon; label: string; isNew?: boolean };
+  type NavChild = { href: string; icon: LucideIcon; label: string; isNew?: boolean; badge?: string; badgeLabel?: string };
   type NavGroup = { type: 'group'; id: string; icon: LucideIcon; label: string; children: NavChild[] };
   type Nav = NavItem | NavGroup;
 
@@ -450,7 +461,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       ? [{ href: `/${locale}/dashboard/loyalty`, icon: Gift, label: copy.loyalty }]
       : []),
     ...(showAttendance
-      ? [{ href: `/${locale}/dashboard/attendance`, icon: Clock, label: copy.attendance }]
+      ? [{ href: `/${locale}/dashboard/attendance`, icon: Clock, label: copy.attendance, ...staffRequestBadge(openStaffRequests, locale === 'tr') }]
       : []),
     ...(showSurveys
       ? [{ href: `/${locale}/dashboard/surveys`, icon: ClipboardList, label: copy.surveys }]
@@ -489,7 +500,7 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   const categoryLabel = (category: string) => getSectorByLabel(category)?.display[locale] ?? category;
 
   const displayName = user.name?.trim() || user.email.split('@')[0];
-  const initial = displayName.charAt(0).toUpperCase();
+  const initial = initialOf(displayName);
 
   const handleLogout = async () => {
     // This browser stops getting this account's low-rating notifications
@@ -547,6 +558,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         label: child.label,
         icon: child.icon,
         isNew: child.isNew,
+        badge: child.badge,
+        badgeLabel: child.badgeLabel,
       })),
     };
   });
@@ -576,7 +589,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       : [],
   );
   const railSections: RailSection[] = [
-    { id: 'daily', label: isTr ? 'Genel' : 'Overview', items: dailyItems },
+    // The first four need no heading.
+    { id: 'daily', items: dailyItems },
     { id: 'manage', label: isTr ? 'Yönetim' : 'Manage', items: manageItems },
     { id: 'tools', label: isTr ? 'Araçlar' : 'Tools', items: toolSectionItems },
   ].filter((section) => section.items.length > 0);
@@ -591,14 +605,13 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           : 'Trial'
       : user.plan === 'free'
         ? isTr
-          ? 'Ücretsiz paket'
-          : 'Free plan'
+          ? 'Ücretsiz kullanım'
+          : 'Free use'
         : user.planName && user.plan !== 'team' && user.plan !== 'expired'
           ? isTr
             ? `${user.planName} paketi`
             : `${user.planName} plan`
           : user.email;
-  const helpLabel = isTr ? 'Yardım merkezi' : 'Help center';
   const createQrHref = hrefWithActiveRestaurant(`/${locale}/dashboard/qr?new=1`);
   const railBrand = (
     <Link href={hrefWithActiveRestaurant(`/${locale}/dashboard`)} className="pn-brand" aria-label="Buaze" title="Buaze">
@@ -620,29 +633,19 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       : categoryLabel(activeRestaurant.category)
     : `${locationCount} ${isTr ? 'konum' : 'locations'}`;
 
-  // One orchestrated moment per route (§6): the page rises 8px into place.
-  // Web Animations on <main> instead of a keyed wrapper, so nested layouts
-  // and page state are never remounted.
-  const mainRef = useRef<HTMLElement | null>(null);
-  const firstRouteRef = useRef(true);
-  useEffect(() => {
-    if (firstRouteRef.current) {
-      firstRouteRef.current = false;
-      return;
-    }
-    const el = mainRef.current;
-    if (!el || typeof el.animate !== 'function') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    el.animate(
-      [
-        { opacity: 0, transform: 'translateY(8px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-    );
-  }, [pathname]);
-
-  const desktopActions = (
+  const bell = (align: 'start' | 'end') => (
+    <NotificationBell
+      locale={locale}
+      announcements={announcements}
+      panelBase={`/${locale}/dashboard`}
+      reviewsHref={hrefWithActiveRestaurant(`/${locale}/dashboard/feedbacks`)}
+      notificationsSettingsHref={`/${locale}/dashboard/notifications`}
+      restaurantId={activeRestaurantId}
+      align={align}
+    />
+  );
+  // Only while the side menu is folded; open, it has search and the bell itself.
+  const foldedActions = (
     <>
       {/* The QR page has this button in its own header. */}
       {!pathname.endsWith('/dashboard/qr') && (
@@ -651,59 +654,37 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           {isTr ? 'QR oluştur' : 'Create QR'}
         </Link>
       )}
-      {/* Search field from xl, the round button below that. */}
-      <SearchTrigger
-        locale={locale}
-        variant="pill-xl"
-        onOpen={() => setPaletteOpen(true)}
-      />
-      <ViewportMount query="(min-width: 1024px)" fallback={<span aria-hidden className="inline-flex h-[46px] w-[46px] shrink-0" />}>
-        <NotificationBell
-          locale={locale}
-          announcements={announcements}
-          panelBase={`/${locale}/dashboard`}
-          reviewsHref={hrefWithActiveRestaurant(`/${locale}/dashboard/feedbacks`)}
-          notificationsSettingsHref={`/${locale}/dashboard/notifications`}
-          restaurantId={activeRestaurantId}
-        />
-      </ViewportMount>
-      <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger asChild>
-          <button type="button" className="pn-avatar-btn" aria-label={`${displayName}, ${isTr ? 'hesap menüsü' : 'account menu'}`}>
-            {initial}
-          </button>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content align="end" sideOffset={14} collisionPadding={12} className="bz-menu z-[70] min-w-[260px] focus:outline-none">
-            <div className="px-3.5 pb-2 pt-2.5">
-              <p className="truncate text-[15px] font-medium text-pn-ink">{displayName}</p>
-              <p className="truncate text-[13px] text-[#9A9A9A]">{user.email}</p>
-            </div>
-            <DropdownMenu.Separator className="bz-menu-divider" />
-            {accountLinks.map((item) => {
-              const Icon = item.icon;
-              return (
-                <DropdownMenu.Item key={item.href} asChild>
-                  <Link href={item.href} className="bz-menu-item">
-                    <Icon size={17} aria-hidden="true" />
-                    <span className="flex-1 truncate">{item.label}</span>
-                  </Link>
-                </DropdownMenu.Item>
-              );
-            })}
-            <DropdownMenu.Separator className="bz-menu-divider" />
-            <DropdownMenu.Item className="bz-menu-item danger" onSelect={() => void handleLogout()}>
-              <LogOut size={17} aria-hidden="true" />
-              <span className="flex-1">{copy.logout}</span>
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
+      <SearchTrigger locale={locale} variant="pill-xl" onOpen={() => setPaletteOpen(true)} />
+      <ShownWith menu="folded" fallback={<span aria-hidden className="inline-flex h-[46px] w-[46px] shrink-0" />}>
+        {bell('end')}
+      </ShownWith>
+    </>
+  );
+  const accountMenu = (
+    <>
+      <p className="truncate px-3.5 pb-1.5 pt-2.5 text-[13px] text-pn-muted">{user.email}</p>
+      {accountLinks.map((item) => {
+        const Icon = item.icon;
+        return (
+          <DropdownMenu.Item key={item.href} asChild>
+            <Link href={item.href} className="bz-menu-item">
+              <Icon size={17} aria-hidden="true" />
+              <span className="flex-1 truncate">{item.label}</span>
+            </Link>
+          </DropdownMenu.Item>
+        );
+      })}
+      <DropdownMenu.Separator className="bz-menu-divider" />
+      <DropdownMenu.Item className="bz-menu-item danger" onSelect={() => void handleLogout()}>
+        <LogOut size={17} aria-hidden="true" />
+        <span className="flex-1">{copy.logout}</span>
+      </DropdownMenu.Item>
     </>
   );
 
   return (
-    // Pano shell: icon rail on the left, pill tabs on top, canvas background.
+    // Pano shell: the menu on the left (open: names, search, bell; folded: icons, with
+    // the daily pages as pill tabs over the page), canvas background.
     // From lg up the page scrolls in its own column under the tabs, so
     // full-height pages (feedback inbox, menu studio) keep their
     // viewport-sized layout (§42.5.1: vertical scroll only, horizontal
@@ -717,6 +698,12 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       <div className="flex min-h-0 flex-1">
       <PanelRail
         brand={railBrand}
+        brandAction={
+          <ShownWith menu="open" fallback={<span aria-hidden className="inline-flex h-10 w-10" />}>
+            {bell('start')}
+          </ShownWith>
+        }
+        search={<SearchTrigger locale={locale} variant="menu" onOpen={() => setPaletteOpen(true)} />}
         top={
           workspaceRestaurants.length > 0 ? (
             <BusinessSwitcher
@@ -749,13 +736,13 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           ) : null
         }
         sections={railSections}
-        footer={[{ href: `/${locale}/help`, label: helpLabel, icon: Headset, active: false }]}
         user={{
           name: displayName,
           sub: planLine,
           initial,
           href: `/${locale}/dashboard/account`,
           label: copy.account,
+          menu: accountMenu,
         }}
         ariaLabel={isTr ? 'Yan menü' : 'Side menu'}
         labels={{ fold: isTr ? 'Menüyü daralt' : 'Collapse menu', unfold: isTr ? 'Menüyü genişlet' : 'Expand menu' }}
@@ -764,14 +751,31 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
       <PanelTopNav
         entries={topEntries}
-        actions={desktopActions}
+        actions={foldedActions}
+        foldedOnly
         ariaLabel={isTr ? 'Panel menüsü' : 'Panel menu'}
         moreLabel={isTr ? 'Diğer' : 'More'}
         newLabel={isTr ? 'Yeni' : 'New'}
       />
 
       <PanelMobileNav
-        brand={brand}
+        brand={
+          workspaceRestaurants.length > 0 ? (
+            <BusinessSwitcher
+              locale={locale}
+              variant="bar"
+              businesses={workspaceRestaurants}
+              activeId={pausedOnScreen ? null : activeRestaurantId}
+              outside={pausedOnScreen}
+              onSelect={selectRestaurantScope}
+              categoryLabel={categoryLabel}
+              manageHref={`/${locale}/dashboard/restaurants`}
+              newHref={canAddBusiness ? `/${locale}/dashboard/restaurants/new` : null}
+            />
+          ) : (
+            brand
+          )
+        }
         tabs={topEntries}
         sections={railSections.filter((section) => section.id !== 'daily')}
         labels={{
@@ -785,33 +789,10 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
         actions={
           <>
             <SearchTrigger locale={locale} variant="icon" onOpen={() => setPaletteOpen(true)} />
-            <ViewportMount query="(max-width: 1023.98px)" fallback={<span aria-hidden className="inline-flex h-11 w-11 shrink-0" />}>
-              <NotificationBell
-                locale={locale}
-                announcements={announcements}
-                panelBase={`/${locale}/dashboard`}
-                reviewsHref={hrefWithActiveRestaurant(`/${locale}/dashboard/feedbacks`)}
-                notificationsSettingsHref={`/${locale}/dashboard/notifications`}
-                restaurantId={activeRestaurantId}
-              />
-            </ViewportMount>
+            <ShownWith menu="phone" fallback={<span aria-hidden className="inline-flex h-11 w-11 shrink-0" />}>
+              {bell('end')}
+            </ShownWith>
           </>
-        }
-        menuTop={
-          workspaceRestaurants.length > 0 ? (
-            <BusinessSwitcher
-              locale={locale}
-              variant="sidebar"
-              businesses={workspaceRestaurants}
-              activeId={pausedOnScreen ? null : activeRestaurantId}
-              outside={pausedOnScreen}
-              onSelect={selectRestaurantScope}
-              caption={switcherCaption}
-              categoryLabel={categoryLabel}
-              manageHref={`/${locale}/dashboard/restaurants`}
-              newHref={canAddBusiness ? `/${locale}/dashboard/restaurants/new` : null}
-            />
-          ) : null
         }
         menuFoot={
           <>
@@ -819,9 +800,9 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
               <span className="pn-avatar-btn !h-10 !w-10" aria-hidden="true">{initial}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-medium leading-[1.3] text-pn-ink">{displayName}</span>
-                <span className="block truncate text-[13px] leading-[1.35] text-[#737373]">{planLine}</span>
+                <span className="block truncate text-[13px] leading-[1.35] text-pn-muted">{planLine}</span>
               </span>
-              <span className="shrink-0 text-[13px] text-[#737373]">{copy.account}</span>
+              <span className="shrink-0 text-[13px] text-pn-muted">{copy.account}</span>
             </Link>
             <div className="pn-menu-links">
               {accountLinks.slice(1).map((item) => (
@@ -841,7 +822,6 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           in here; otherwise it stretches the locked frame around it. */}
       <div className="relative flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-gutter:stable]">
         <main
-          ref={mainRef}
           id="panel-main-content"
           tabIndex={-1}
           // `[&>*]:w-full` — page wrappers are `mx-auto max-w-[N]` flex items;
@@ -859,16 +839,14 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
                 locale={locale}
                 plan={user.plan}
                 trialDaysLeft={trialDaysLeft}
-                businessCount={workspace?.locationCount ?? null}
                 modulesOn={user.modulesOn ?? null}
-                lapseModules={user.lapseModules ?? null}
               />
             )}
           {viewerMode && (
             <div
               role="status"
               aria-live="polite"
-              className="mx-2 mt-2 flex items-center gap-2 rounded-full bg-[#FFFAEB] px-5 py-2.5 text-[13px] text-[#93370D] lg:mx-2"
+              className="mx-2 mt-2 flex items-center gap-2 rounded-full bg-[#FFFAEB] px-5 py-2.5 text-[13px] text-pn-warn lg:mx-2"
             >
               <span aria-hidden className="inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
               <span className="font-medium">{isTr ? 'Sadece okuma yetkiniz var.' : 'Read-only access.'}</span>

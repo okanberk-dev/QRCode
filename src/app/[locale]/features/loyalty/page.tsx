@@ -164,7 +164,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Sadakat kartı nasıl satın alınır?',
-            a: 'Sadakat kartı ayrı bir modüldür: ücretsiz Genel pakete aylık ücretle eklersiniz, Franchise paketinde dahildir ve 14 günlük ücretsiz denemede açıktır. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
+            a: 'Sadakat kartı Premium ve Franchise paketlerindedir; 14 günlük ücretsiz denemede de açıktır. Ayrı satılmaz, üye sayısına göre ücret alınmaz. Birden çok işletmeniz varsa her biri kendi kartını kurabilir ya da şube olarak tek karta bağlanabilir.',
           },
         ],
         more: { href: `${base}/faq`, label: 'Tüm soruları görün' },
@@ -302,7 +302,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'How do I get the loyalty card?',
-          a: 'The loyalty card is a separate module: add it to the free General plan for a monthly price; it is included in Franchise and on during the 14-day free trial. With several businesses, each can set up its own card or join one card as a branch.',
+          a: 'The loyalty card is in the Premium and Franchise plans, and it is on during the 14-day free trial. It is not sold on its own, and there is no fee per member. With several businesses, each can set up its own card or join one card as a branch.',
         },
       ],
       more: { href: `${base}/faq`, label: 'See all questions' },

@@ -308,8 +308,8 @@ export default async function FeatureQrCodesPage({ params }: { params: Promise<{
       planNote={{
         everyPlan: true,
         extra: {
-          tr: 'Google dışındaki 9 yorum platformu ayrı bir modüldür; Genel pakete aylık ücretle eklenir.',
-          en: 'The 9 review platforms other than Google are a separate module, added to the General plan for a monthly price.',
+          tr: 'Google dışındaki 9 yorum platformu için paket gerekir; bütün paketlerde vardır.',
+          en: 'The 9 review platforms other than Google need a plan; every plan has them.',
         },
       }}
       copy={getCopy(locale)}

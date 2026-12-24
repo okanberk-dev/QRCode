@@ -102,42 +102,6 @@ const NEWSLETTER_EN: FlatCopy = {
   exploreCta: 'Browse all issues →',
 };
 
-const TRIAL_ENDING_TR: FlatCopy = {
-  headerEyebrow: 'Faturalandırma · Hatırlatma',
-  eyebrow: 'Deneme · ${daysLeft} gün kaldı',
-  titleA: 'Denemeniz bitmek üzere',
-  titleB: 'Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin',
-  usageEyebrow: 'Deneme sürenizde',
-  statReviews: 'müşteri puanı',
-  statAvg: 'ortalama puan',
-  statAi: 'Pulse AI yanıtı',
-  plansEyebrow: 'Modül fiyatları (aylık)',
-  featuredBadge: 'Önerilen',
-  carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: deneme sonuna kadar tüm modüller açık kalır, seçtiğiniz modüllerin dönemi deneme bitince başlar.',
-  paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
-  dataNote: 'Deneme bitince hesabınız ücretsiz Genel pakette (yalnız Google) tüm işletmelerinizle devam eder; eklemediğiniz modüller kapanır. Verileriniz silinmez.',
-  cta: 'Modülleri seç →',
-  comparisonLink: 'Fiyatları gör',
-};
-
-const TRIAL_ENDING_EN: FlatCopy = {
-  headerEyebrow: 'Billing · Reminder',
-  eyebrow: 'Trial · ${daysLeft} days left',
-  titleA: 'Your trial is almost over',
-  titleB: 'Add the modules you use and carry on where you left off',
-  usageEyebrow: 'During your trial',
-  statReviews: 'customer ratings',
-  statAvg: 'average rating',
-  statAi: 'Pulse AI replies',
-  plansEyebrow: 'Module prices (monthly)',
-  featuredBadge: 'Recommended',
-  carryNote: 'Pay now and you keep your remaining trial days: every module stays on until the trial ends, and the period of the modules you pick starts then.',
-  paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
-  dataNote: 'After the trial, your account continues on the free General plan (Google only) with all your businesses; modules you have not added turn off. Your data is kept.',
-  cta: 'Pick modules →',
-  comparisonLink: 'See prices',
-};
-
 // ───────────────────────────────────────────────────────────────────────
 // Wave 2 — Phase 2 templates: forgot-password / low-rating-alert /
 // new-review / weekly-report / customer-reply.
@@ -779,7 +743,7 @@ export const MAIL_INLINE_DEFAULTS: Record<
 > = {
   welcome: { tr: WELCOME_TR, en: WELCOME_EN },
   newsletter: { tr: NEWSLETTER_TR, en: NEWSLETTER_EN },
-  'trial-ending': { tr: TRIAL_ENDING_TR, en: TRIAL_ENDING_EN },
+  'trial-ending': LIFECYCLE_INLINE_DEFAULTS['trial-ending'],
   'forgot-password': { tr: FORGOT_PASSWORD_TR, en: FORGOT_PASSWORD_EN },
   'low-rating-alert': { tr: LOW_RATING_ALERT_TR, en: LOW_RATING_ALERT_EN },
   'new-review': { tr: NEW_REVIEW_TR, en: NEW_REVIEW_EN },

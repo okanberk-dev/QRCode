@@ -20,7 +20,7 @@ export const BILLING_RENEWAL_UPCOMING_TR = {
   perMonth: 'aylık, KDV dahil',
   perYear: 'yıllık, KDV dahil',
   cta: 'Aboneliği yenile',
-  footnote: 'Yenilemezseniz panel erişiminiz dönem sonunda durur; verileriniz silinmez.',
+  footnote: 'Yenilemezseniz dönem sonunda paketinizdeki modüller kapanır; hesabınız ücretsiz kullanımla açık kalır, verileriniz silinmez.',
 };
 
 export const BILLING_RENEWAL_UPCOMING_EN = {
@@ -39,14 +39,14 @@ export const BILLING_RENEWAL_UPCOMING_EN = {
   perMonth: 'monthly, VAT included',
   perYear: 'yearly, VAT included',
   cta: 'Renew subscription',
-  footnote: "If you don't renew, dashboard access stops at the end of the period; your data is not deleted.",
+  footnote: "If you don't renew, the modules in your plan turn off at the end of the period; your account stays open on free use and your data is not deleted.",
 };
 
 export const BILLING_PERIOD_ENDED_TR = {
   headerEyebrow: 'Plan ve faturalama',
   eyebrow: 'Dönem sona erdi',
   title: 'Planınızın süresi doldu.',
-  intro: '${planName} döneminiz sona erdi ve panel erişiminiz durdu. Verileriniz yerinde duruyor; bir paket seçip ödediğinizde kaldığınız yerden devam edersiniz.',
+  intro: '${planName} döneminiz sona erdi. Hesabınız ücretsiz kullanımla açık kalır ve verileriniz yerinde durur; paket seçtiğinizde içindeki modüller yeniden açılır.',
   cta: 'Paketleri gör',
   footnote: "Ödeme PayNKolay'ın güvenli sayfasında 3D Secure ile alınır.",
 };
@@ -55,7 +55,7 @@ export const BILLING_PERIOD_ENDED_EN = {
   headerEyebrow: 'Plan & billing',
   eyebrow: 'Period ended',
   title: 'Your plan has ended.',
-  intro: 'Your ${planName} period has ended and dashboard access has stopped. Your data is still here; pick a plan and pay to continue where you left off.',
+  intro: 'Your ${planName} period has ended. Your account stays open on free use and your data is still here; when you choose a plan, its modules turn back on.',
   cta: 'See plans',
   footnote: "Payment is taken on PayNKolay's secure page with 3D Secure.",
 };

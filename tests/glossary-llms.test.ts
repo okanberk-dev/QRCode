@@ -68,9 +68,11 @@ test('the full text carries every feature, term and question once', () => {
 test('Turkish prices come from the same numbers as the English ones', () => {
   const tr = buildLlmsFull(input('tr'));
   const en = buildLlmsFull(input('en'));
-  for (const addon of catalogLlmsPrices().addons) {
-    assert.ok(tr.includes(`${addon.monthlyTry.toLocaleString('tr-TR')} TL`), addon.nameEn);
-    assert.ok(en.includes(`${addon.monthlyTry.toLocaleString('en-US')} TL`), addon.nameEn);
+  const priced = catalogLlmsPrices().plans.filter((p) => !p.contactSales);
+  assert.ok(priced.length > 0);
+  for (const amount of priced.flatMap((p) => [p.monthlyTry, p.extraTry ?? 0])) {
+    assert.ok(tr.includes(`${amount.toLocaleString('tr-TR')} TL`), String(amount));
+    assert.ok(en.includes(`${amount.toLocaleString('en-US')} TL`), String(amount));
   }
 });
 

@@ -41,6 +41,8 @@ export interface MarketingAccount {
   currentPlanId: string | null;
   /** Extra businesses paid for on that plan (0 without a card period). */
   extraBusinesses: number;
+  /** Our team arranges the plan and payment (active admin-billed plan): no card button. */
+  contract: boolean;
 }
 
 export interface MarketingAuthState {
@@ -73,6 +75,7 @@ export function readAccount(value: unknown): MarketingAccount | null {
       typeof a.extraBusinesses === 'number' && Number.isInteger(a.extraBusinesses) && a.extraBusinesses > 0
         ? a.extraBusinesses
         : 0,
+    contract: a.contract === true,
   };
 }
 

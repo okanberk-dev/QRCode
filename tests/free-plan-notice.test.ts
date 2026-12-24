@@ -3,16 +3,12 @@ import assert from 'node:assert/strict';
 import {
   FREE_PLAN_NOTICE_COOLDOWN_DAYS,
   freePlanNoticeEligible,
-  freePlanPricingUrl,
+  freePlanPlansUrl,
   runFreePlanStartedNotice,
   type FreePlanNoticeDeps,
   type FreePlanNoticeUser,
 } from '../src/lib/free-plan-notice';
-import {
-  FREE_PLAN_OFF_ITEMS,
-  freePlanIncludedItems,
-  renderFreePlanStarted,
-} from '../src/lib/email/templates/free-plan-started';
+import { FREE_PLAN_OFF_ITEMS, renderFreePlanStarted } from '../src/lib/email/templates/free-plan-started';
 import { FREE_TIER } from '../src/lib/free-tier';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 
@@ -70,9 +66,9 @@ test('only an active restaurant owner who is on the free plan gets the notice', 
   assert.equal(freePlanNoticeEligible(owner({ plan: 'monthly' })), false);
 });
 
-test('pricing link follows the owner language', () => {
-  assert.equal(freePlanPricingUrl('https://www.buaze.com/', 'tr'), 'https://www.buaze.com/tr/pricing');
-  assert.equal(freePlanPricingUrl('https://www.buaze.com', 'en'), 'https://www.buaze.com/en/pricing');
+test('the button opens the plans in the owner language', () => {
+  assert.equal(freePlanPlansUrl('https://www.buaze.com/', 'tr'), 'https://www.buaze.com/tr/dashboard/modules');
+  assert.equal(freePlanPlansUrl('https://www.buaze.com', 'en'), 'https://www.buaze.com/en/dashboard/modules');
 });
 
 test('sends, then records the log with the reason', async () => {
@@ -80,7 +76,7 @@ test('sends, then records the log with the reason', async () => {
   assert.equal(await runFreePlanStartedNotice('u1', 'plan', d), 'sent');
   assert.deepEqual(calls.checked, [{ userId: 'u1', type: 'free_plan_started', cooldownDays: FREE_PLAN_NOTICE_COOLDOWN_DAYS }]);
   assert.deepEqual(calls.sent, [
-    { to: 'owner@example.com', locale: 'en', firstName: 'Ayşe', reason: 'plan', pricingUrl: 'https://www.buaze.com/en/pricing' },
+    { to: 'owner@example.com', locale: 'en', firstName: 'Ayşe', reason: 'plan', pricingUrl: 'https://www.buaze.com/en/dashboard/modules' },
   ]);
   assert.deepEqual(calls.recorded, [{ userId: 'u1', type: 'free_plan_started', metadata: { reason: 'plan' } }]);
   assert.equal(FREE_PLAN_NOTICE_COOLDOWN_DAYS, 20);
@@ -120,33 +116,31 @@ test('a failed send is not recorded, and errors never escape', async () => {
 });
 
 test('mail (tr, trial): why, what is included, what turned off, data kept, pricing button', async () => {
-  const pricingUrl = 'https://www.buaze.com/tr/pricing';
+  const pricingUrl = 'https://www.buaze.com/tr/dashboard/modules';
   const { subject, html, text } = await renderFreePlanStarted({ firstName: 'Ayşe', reason: 'trial', pricingUrl }, 'tr');
-  assert.equal(subject, 'Hesabınız ücretsiz Genel pakette devam ediyor');
-  assert.ok(text.includes('Merhaba Ayşe, hesabınız Genel pakette devam ediyor'));
+  assert.equal(subject, 'Hesabınız ücretsiz kullanımla açık kalıyor');
+  assert.ok(text.includes('Merhaba Ayşe, hesabınız açık kalıyor'));
   assert.ok(text.includes('Deneme süreniz sona erdi.'));
-  for (const item of FREE_TIER.featuresTr.slice(1)) assert.ok(text.includes(`• ${item}`), item);
-  // Every business the owner had stays open (2026-12-14): no "1 işletme dahil" cut in the mail.
-  assert.ok(text.includes('• İşletmeleriniz açık kalır (yeni işletme eklemek ücretlidir)'));
-  assert.ok(!text.includes('• 1 işletme dahil'));
+  for (const item of FREE_TIER.featuresTr) assert.ok(text.includes(`• ${item}`), item);
   for (const item of FREE_PLAN_OFF_ITEMS.tr) assert.ok(text.includes(`• ${item}`), item);
   assert.ok(text.includes('menünüz müşterilere artık gösterilmiyor'));
   assert.ok(text.includes('yalnız Google yorum sayfası'));
+  assert.ok(text.includes('personel giriş çıkış yapamaz'));
   assert.ok(text.includes('Verileriniz silinmez'));
-  assert.ok(text.includes(`Modülleri ve fiyatları gör: ${pricingUrl}`));
+  assert.ok(text.includes(`Paketleri görün: ${pricingUrl}`));
   assert.ok(html.includes(pricingUrl));
   assert.ok(!/indirim|discount|son şans|hemen|acele/i.test(text));
 });
 
 test('mail (en, plan, no name): paid period reason and no leftover token', async () => {
   const { subject, text } = await renderFreePlanStarted(
-    { firstName: null, reason: 'plan', pricingUrl: 'https://www.buaze.com/en/pricing' },
+    { firstName: null, reason: 'plan', pricingUrl: 'https://www.buaze.com/en/dashboard/modules' },
     'en',
   );
-  assert.equal(subject, 'Your account continues on the free General plan');
-  assert.ok(text.includes('Your account continues on the General plan'));
+  assert.equal(subject, 'Your account stays open with free use');
+  assert.ok(text.includes('Your account stays open'));
   assert.ok(!text.includes('${firstName}'));
   assert.ok(text.includes('Your paid period has ended.'));
-  assert.deepEqual(freePlanIncludedItems('en'), ['Your businesses stay open (adding a new one is paid)', ...FREE_TIER.featuresEn.slice(1)]);
+  for (const item of FREE_TIER.featuresEn) assert.ok(text.includes(`• ${item}`), item);
   assert.ok(text.includes('Your data is not deleted.'));
 });

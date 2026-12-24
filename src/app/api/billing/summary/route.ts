@@ -6,7 +6,6 @@ import { PLAN_QUOTA, PLAN_LABELS } from '@/lib/constants';
 import { extraBusinessOffer, resolveBillingAmount, toAdminRow } from '@/lib/subscription-plans';
 import { FREE_PLAN, FREE_TIER, freeTierCoveredBusinesses } from '@/lib/free-tier';
 import { MODULE_SWITCH_SELECT, modulesOnInUse, normalizeModuleKeys } from '@/lib/plan-modules-catalog';
-import { modulesPinnedOn } from '@/lib/module-overrides';
 
 import { openRenewalFor } from '@/lib/billing/card-api';
 import { loadBillingFlags } from '@/lib/billing/flags';
@@ -67,10 +66,10 @@ async function handleGET(req: NextRequest) {
       },
     }),
     // Every business of the owner (the plan's business cap counts them all,
-    // src/lib/plan-limits.ts) + whether its menu is published.
+    // src/lib/plan-limits.ts) and its module switches.
     prisma.restaurant.findMany({
       where: { userId },
-      select: { id: true, menuPublished: true, isActive: true, moduleOverrides: true, ...MODULE_SWITCH_SELECT },
+      select: { id: true, isActive: true, ...MODULE_SWITCH_SELECT },
     }),
   ]);
 
@@ -128,32 +127,18 @@ async function handleGET(req: NextRequest) {
   const trialEnd = subscription?.trialEndsAt ?? user.trialEndsAt ?? null;
   const isTrial = plan === 'trial';
 
-  // Usage: feedback rows this month across every restaurant of the owner,
-  // plus what a smaller plan would turn off (plan modules, CLAUDE.md §5.2):
-  // loyalty members, published menus, live surveys. One transaction (§40.1).
+  // Usage: feedback rows this month across every restaurant of the owner.
   const restaurantIds = restaurants.map((r) => r.id);
-  const publishedMenus = restaurants.filter((r) => r.menuPublished).length;
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
 
-  const [used, loyaltyMembers, activeSurveys] =
+  const used =
     restaurantIds.length === 0
-      ? [0, 0, 0]
-      : await prisma.$transaction([
-          prisma.feedback.count({
-            where: {
-              restaurantId: { in: restaurantIds },
-              createdAt: { gte: monthStart },
-            },
-          }),
-          prisma.loyaltyMember.count({
-            where: { program: { restaurantId: { in: restaurantIds } } },
-          }),
-          prisma.survey.count({
-            where: { restaurantId: { in: restaurantIds }, isPublished: true, isActive: true },
-          }),
-        ]);
+      ? 0
+      : await prisma.feedback.count({
+          where: { restaurantId: { in: restaurantIds }, createdAt: { gte: monthStart } },
+        });
 
   const limit = PLAN_QUOTA[plan] ?? PLAN_QUOTA.trial;
 
@@ -163,15 +148,12 @@ async function handleGET(req: NextRequest) {
   const flags = await loadBillingFlags();
   const viewerIsOwner = actor.source === 'user' && actor.role === 'restaurant_owner' && actor.id === userId;
   const paymentMethod = summaryPaymentMethod(subscription ?? null, viewerIsOwner);
-  // Paid add-on modules (CLAUDE.md §5.2): what is on and what the owner can buy.
+  // Add-on modules an earlier buyer still pays for (CLAUDE.md §15.2).
   const addons = buildAddonsPayload({
     sub: isFree ? null : subscription ?? null,
     plan: tierRow,
-    // past_due too: the plan picker prices a checkout that keeps the add-ons paid for in grace.
     rows:
-      viewerIsOwner &&
-      (subscription?.status === 'active' || subscription?.status === 'past_due') &&
-      subscription.source === 'paynkolay'
+      viewerIsOwner && subscription?.status === 'active' && (subscription.addonModules ?? []).length > 0
         ? await getModuleAddonRows()
         : [],
     viewerIsOwner,
@@ -208,12 +190,7 @@ async function handleGET(req: NextRequest) {
       trialDaysLeft: isTrial ? trialDaysLeft(trialEnd) : null,
       renewsAt: renewsAt ? renewsAt.toISOString() : null,
       quota: { used, limit },
-      usage: {
-        businessCount: restaurantIds.length,
-        loyaltyMembers,
-        publishedMenus,
-        activeSurveys,
-      },
+      usage: { businessCount: restaurantIds.length },
       paymentMethod,
       // Pricing snapshot — Faz 2 owner-readonly billing card. Null when admin
       // hasn't seeded values yet; UI falls back to plan-derived label.
@@ -244,8 +221,6 @@ async function handleGET(req: NextRequest) {
       addons,
       // Modules switched on in the businesses in use right now (an admin can turn one on by hand).
       modulesOn: modulesOnInUse(restaurants),
-      // Pinned on by an admin in every business where they are on: no plan turns them off.
-      modulesPinned: modulesPinnedOn(restaurants),
       // §44 — 'paynkolay' = owner paid a period by card (UI shows
       // "Süreyi uzat"); 'manual' = admin-managed.
       source: subscription?.source ?? null,

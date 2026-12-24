@@ -12,7 +12,7 @@ import {
 } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getTeamMemberRole } from '@/lib/panel-access';
-import { getPanelRestaurants, getPanelUser, getToolUsage } from './_lib/panel-data';
+import { getOpenStaffRequests, getPanelRestaurants, getPanelUser, getToolUsage } from './_lib/panel-data';
 import { toolVisibility } from '@/lib/feature-visibility';
 import { panelAccess } from '@/lib/workspace-access';
 import { findWorkspaceOwnerPlan } from '@/lib/workspace-access-server';
@@ -30,7 +30,6 @@ import { siteIcons } from '@/lib/root-metadata';
 // provider lives here instead of the root layout — public pages don't ship it.
 import { QueryProvider } from '@/components/providers/QueryProvider';
 import { modulesOnInUse } from '@/lib/plan-modules-catalog';
-import { modulesClosingOn, modulesPinnedOn } from '@/lib/module-overrides';
 import '@/components/panel/pano/pano.css';
 
 export const dynamic = 'force-dynamic';
@@ -271,8 +270,6 @@ export default async function DashboardLayout({
   // Modules switched on in the active businesses (same count as the Modüller
   // page's "Kullanılıyor"); the free-plan banner does not offer them (§15.2).
   const modulesOn = modulesOnInUse(allRestaurants).filter((key) => key !== 'googleReviews');
-  // What an unpaid trial end turns off (the free plan keeps pinned switches only).
-  const lapseModules = { closing: modulesClosingOn(allRestaurants, []), kept: modulesPinnedOn(allRestaurants) };
   // Cmd+K palette list — what `GET /api/restaurants` returned to it on every
   // open: active businesses in scope, newest first, at most 20.
   const paletteRestaurants = allRestaurants
@@ -292,8 +289,11 @@ export default async function DashboardLayout({
   // also when a business in scope has the surveys module on (trials, and the
   // plans that include it), since they are part of what the owner pays for.
   const scopedIds = allRestaurants.map((r) => r.id);
-  const [toolUsage, surveysOnBusiness, planName] = await Promise.all([
+  // §68 — the same people `canManageAttendance` lets in.
+  const managesStaff = !isTeamMember || teamRole === 'owner' || teamRole === 'manager';
+  const [toolUsage, staffRequests, surveysOnBusiness, planName] = await Promise.all([
     getToolUsage(scopedIds),
+    getOpenStaffRequests(managesStaff ? allRestaurants : []),
     scopedIds.length > 0
       ? prisma.restaurant.findFirst({
           where: { id: { in: scopedIds }, surveysEnabled: true },
@@ -316,9 +316,9 @@ export default async function DashboardLayout({
   ]);
   const tools = {
     ...toolVisibility({ ...toolUsage, surveysEnabled: surveysOnBusiness !== null }),
-    // §68 — the same people `canManageAttendance` lets in.
-    attendance: !isTeamMember || teamRole === 'owner' || teamRole === 'manager',
+    attendance: managesStaff,
   };
+  const staffRequestCounts = Object.fromEntries(Object.entries(staffRequests).map(([id, open]) => [id, open.count]));
 
   return (
     <>
@@ -331,6 +331,7 @@ export default async function DashboardLayout({
       isImpersonating={isImpersonating}
       paletteRestaurants={paletteRestaurants}
       tools={tools}
+      staffRequests={staffRequestCounts}
       user={{
         name: user.name,
         email: user.email,
@@ -338,7 +339,6 @@ export default async function DashboardLayout({
         trialEndsAt: user.trialEndsAt?.toISOString() || null,
         planName,
         modulesOn,
-        lapseModules,
       }}
       workspace={{
         primaryName: restaurants[0]?.name ?? null,

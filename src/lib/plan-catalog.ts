@@ -1,26 +1,25 @@
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 
 /**
- * Recommended package lineup (CLAUDE.md §15.2 "Modüler fiyat"). Client-safe:
- * no Prisma. The seed route and the data migrations use these values;
- * admins can still change everything in /admin/plans afterwards. Changing a
- * value here needs a new data migration (copy of
- * prisma/migrations/20261214090000_genel_plan), otherwise
- * tests/plan-catalog-migration.test.ts fails.
+ * Recommended package lineup (CLAUDE.md §15.2). Client-safe: no Prisma. The
+ * seed route and the data migrations use these values; admins can still change
+ * everything in /admin/plans afterwards. Changing a value here needs a new
+ * data migration (copy of prisma/migrations/20261226090000_standard_premium_plans),
+ * otherwise tests/plan-catalog-migration.test.ts fails.
  *
- * Strategy (2026-12-14, user decision): the 14-day trial opens every module;
- * when it ends the account continues on Genel, the free core plan (one
- * business, the review loop, Google only). Every module is then bought one by
- * one for a monthly price (src/lib/module-addons.ts, table `module_addons`);
- * every further business has a monthly price, up to
- * SELF_SERVE_MAX_BUSINESSES. Franchise has no list price: a meeting sets the
- * price, an admin bills it (`contactSales`). Başlangıç and Büyüme are no longer
- * sold (RETIRED_PLAN_MATCH_NAMES); their subscribers renew at their own price.
+ * Strategy (2026-12-24, user decision): the smallest membership is 600 TL a
+ * month. Two paid packages, Standart and Premium, each for one business plus a
+ * monthly price for every further one, up to SELF_SERVE_MAX_BUSINESSES.
+ * Premium is exactly what the 14-day trial opens. Franchise has no list price:
+ * a meeting sets it, an admin bills it (`contactSales`). Single modules are not
+ * sold any more. Without a payment the account goes on with free use, which is
+ * not a package (src/lib/free-tier.ts). Genel, Başlangıç and Büyüme are off
+ * sale (RETIRED_PLAN_MATCH_NAMES); their subscribers renew at their own price.
  *
  * Every bullet below must stay true for today's product.
  */
 export interface CatalogPlan {
-  key: 'genel' | 'scale';
+  key: 'standard' | 'premium' | 'scale';
   /** English names the migration and the seed use to find an existing row. */
   matchNames: readonly string[];
   nameTr: string;
@@ -37,6 +36,7 @@ export interface CatalogPlan {
   extraBusinessPriceUsd: number | null;
   /** How many extra businesses may be added on top of `maxBusinesses`. */
   maxExtraBusinesses: number | null;
+  /** Staff hours are never listed: they come with every paid membership (MEMBERSHIP_MODULES). */
   moduleKeys: PlanModuleKey[];
   featuresTr: string[];
   featuresEn: string[];
@@ -46,52 +46,81 @@ export interface CatalogPlan {
   sortOrder: number;
 }
 
-/**
- * What Genel (the free core plan) includes: the review loop every account
- * keeps after the trial. Also the free plan's bullets (src/lib/free-tier.ts).
- */
-export const GENEL_FEATURES_TR = [
-  'Sınırsız QR kod, masa etiketi ve ekip üyesi',
-  'Google yorum sayfasına yönlendirme ve özel geri bildirim formu',
-  'Düşük puanda anında e-posta uyarısı ve haftalık özet',
-  'Geri bildirim kutusu, e-postayla yanıt ve yanıt şablonları',
-  'Google profil analizi ve müşteri listesi',
-  'Analitik raporlar ve CSV dışa aktarma',
-];
-export const GENEL_FEATURES_EN = [
-  'Unlimited QR codes, table labels and team members',
-  'Links to your Google review page and a private feedback form',
-  'Instant e-mail alert for low ratings and a weekly summary',
-  'Feedback inbox, e-mail replies and reply templates',
-  'Google profile check and customer list',
-  'Analytics reports and CSV export',
-];
-
 export const PLAN_CATALOG: readonly CatalogPlan[] = [
   {
-    key: 'genel',
-    matchNames: ['general'],
-    nameTr: 'Genel',
-    nameEn: 'General',
-    descriptionTr: 'Yorum akışının çekirdeği ücretsiz. İhtiyacınız olan modülleri tek tek ekleyin.',
-    descriptionEn: 'The core review flow is free. Add only the modules you need, one by one.',
-    priceTry: 0,
-    priceYearlyTry: 0,
-    priceUsd: 0,
-    priceYearlyUsd: 0,
-    // One business free; every further business has a monthly price, up to
-    // SELF_SERVE_MAX_BUSINESSES; above that, the Franchise plan (a meeting).
+    key: 'standard',
+    matchNames: ['standard'],
+    nameTr: 'Standart',
+    nameEn: 'Standard',
+    descriptionTr: 'Menünüz, personel giriş çıkışınız ve müşteri yorumlarınız tek pakette.',
+    descriptionEn: 'Your menu, staff hours and customer reviews in one package.',
+    priceTry: 600,
+    priceYearlyTry: 6000,
+    priceUsd: 12,
+    priceYearlyUsd: 120,
     maxBusinesses: 1,
-    extraBusinessPriceTry: 499,
+    extraBusinessPriceTry: 500,
     extraBusinessPriceUsd: 10,
     maxExtraBusinesses: 9,
-    // No module included: each one is a paid add-on (module_addons).
-    moduleKeys: [],
-    featuresTr: GENEL_FEATURES_TR,
-    featuresEn: GENEL_FEATURES_EN,
-    isFeatured: true,
+    moduleKeys: ['externalPlatforms', 'menu', 'surveys'],
+    featuresTr: [
+      'Mesai takibi: kapıdaki QR kodla personel giriş çıkışı, vardiya planı ve haftalık rapor',
+      'Dijital QR menü: elinizdeki menünün fotoğrafından kurulur, fiyat değişince QR kod aynı kalır',
+      'Google dışında 9 platformdaki yorum sayfanıza yönlendirme: Yemeksepeti, Getir, Booking.com ve diğerleri',
+      'Müşteri anketleri: hazır şablonlar, QR kodla paylaşım, sonuçlar panelde',
+      'QR ile puan ve özel geri bildirim, düşük puanda anında uyarı, e-postayla yanıt',
+      'Analitik raporlar, müşteri listesi ve Google profil analizi',
+      'Sınırsız QR kod ve ekip üyesi',
+    ],
+    featuresEn: [
+      'Staff hours: staff check in and out with the QR code at the door, with a shift plan and a weekly report',
+      'Digital QR menu: set up from a photo of your menu; when a price changes, the QR code stays the same',
+      'Links to your review pages on 9 platforms besides Google: Tripadvisor, Booking.com, Airbnb and others',
+      'Customer surveys: ready-made templates, shared by QR code, results in the panel',
+      'QR ratings and private feedback, instant alerts for low ratings, replies by e-mail',
+      'Analytics reports, a customer list and a Google profile check',
+      'Unlimited QR codes and team members',
+    ],
+    isFeatured: false,
     contactSales: false,
     sortOrder: 10,
+  },
+  {
+    key: 'premium',
+    matchNames: ['premium'],
+    nameTr: 'Premium',
+    nameEn: 'Premium',
+    descriptionTr: 'Müşterisini sadakat kartıyla tutan, geri bildirimlere yapay zekâ desteğiyle yanıt veren işletmeler için.',
+    descriptionEn: 'For businesses that keep customers with a loyalty card and answer feedback with the help of AI.',
+    priceTry: 900,
+    priceYearlyTry: 9000,
+    priceUsd: 18,
+    priceYearlyUsd: 180,
+    maxBusinesses: 1,
+    extraBusinessPriceTry: 500,
+    extraBusinessPriceUsd: 10,
+    maxExtraBusinesses: 9,
+    // Exactly the modules the trial opens (tests/standard-premium-plans.test.ts).
+    moduleKeys: ['externalPlatforms', 'menu', 'surveys', 'loyalty', 'pulseAi', 'aiAnalytics'],
+    featuresTr: [
+      'Standart paketindeki her şey',
+      'Dijital sadakat kartı: damga ya da puan; müşteriniz uygulama indirmez',
+      'Bütün şubelerinizde geçen tek sadakat kartı',
+      'Pulse AI: geri bildirimlere yanıt taslağı; siz onaylamadan gönderilmez',
+      'AI analitik: yorumlarda öne çıkan konular ve haftalık içgörü',
+      'Google işletme profiliniz için yapay zekâ analizi',
+    ],
+    featuresEn: [
+      'Everything in Standard',
+      'Digital loyalty card: stamps or points; your customers install no app',
+      'One loyalty card that works in all your branches',
+      'Pulse AI: reply drafts for feedback; nothing is sent without your approval',
+      'AI analytics: the topics that come up in reviews and a weekly insight',
+      'An AI check of your Google Business Profile',
+    ],
+    isFeatured: true,
+    contactSales: false,
+    sortOrder: 20,
   },
   {
     key: 'scale',
@@ -130,14 +159,19 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
 ];
 
 /**
- * Plans that are no longer sold (2026-12-14): Başlangıç and Büyüme, matched by
- * English name. The migration and "Önerilen yapıyı uygula" set them inactive;
- * rows stay so subscription links survive, and a subscriber renews their own
- * plan (src/lib/billing/plan-availability.ts).
+ * Plans that are no longer sold, matched by English name: Başlangıç and Büyüme
+ * (2026-12-14) and Genel, the free base plan whose modules were bought one by
+ * one (2026-12-24). The migration and "Önerilen yapıyı uygula" set them
+ * inactive; rows stay so subscription links survive, and a subscriber renews
+ * their own plan with what they already pay for
+ * (src/lib/billing/plan-availability.ts, src/lib/module-addons.ts).
  */
-export const RETIRED_PLAN_MATCH_NAMES: readonly string[] = ['starter', 'growth'];
+export const RETIRED_PLAN_MATCH_NAMES: readonly string[] = ['starter', 'growth', 'general'];
 
-/** True for the catalog's free base plan (Genel): card-paid, no own price, modules sold one by one. */
+/**
+ * True for Genel's row, the retired free base plan: card-paid, no own price;
+ * its subscribers pay for their add-on modules and extra businesses only.
+ */
 export function isFreeBasePlanRow(row: {
   priceTry: number;
   priceUsd?: number | null;
@@ -198,8 +232,8 @@ export function catalogPlanData(plan: CatalogPlanData) {
   return {
     ...catalogOwnedPlanData(plan),
     period: 'month',
-    buttonTextTr: plan.contactSales ? 'Görüşme planlayın' : 'Ücretsiz başlayın',
-    buttonTextEn: plan.contactSales ? 'Book a meeting' : 'Start for free',
+    buttonTextTr: plan.contactSales ? 'Görüşme planlayın' : 'Ücretsiz deneyin',
+    buttonTextEn: plan.contactSales ? 'Book a meeting' : 'Start free trial',
     buttonHref: plan.contactSales ? FRANCHISE_CONTACT_PATH : '/auth/register',
     isActive: true,
     isFeatured: plan.isFeatured,
@@ -228,13 +262,12 @@ export function businessCountLabel(max: number, locale: 'tr' | 'en'): string {
 
 /**
  * The plans' business rule in one sentence (/features/multi-location,
- * llms.txt): one business free on Genel, each further business has a monthly
+ * llms.txt): a paid plan covers one business, each further one has a monthly
  * price up to the self-serve cap, Franchise above it.
  */
 export function businessLimitsSentence(locale: 'tr' | 'en', extraMonthly?: string | null): string {
   const n = SELF_SERVE_MAX_BUSINESSES;
-  const price = extraMonthly ? (locale === 'tr' ? ` aylık ${extraMonthly}` : ` ${extraMonthly}/mo`) : '';
   return locale === 'tr'
-    ? `Genel pakette bir işletme ücretsizdir; her ek işletme${price ? price + ' ile' : ' aylık ücretle'} eklenir, ${n} işletmeye kadar kartla ödenir. Franchise ve ${n} işletmeden büyük zincirler için fiyatı görüşmede belirleriz.`
-    : `One business is free on the General plan; each further business is added${price ? ' for' + price : ' for a monthly price'}, up to ${n} businesses paid by card. For franchises and chains with more than ${n} businesses, the Franchise plan's price is agreed in a meeting.`;
+    ? `Standart ve Premium paketleri bir işletmeyi kapsar; her ek işletme ${extraMonthly ? `aylık ${extraMonthly} ile` : 'aylık ücretle'} eklenir, ${n} işletmeye kadar kartla ödersiniz. Franchise yapıları ve ${n} işletmeden büyük zincirler için fiyatı görüşmede belirleriz.`
+    : `The Standard and Premium plans cover one business; each further business is added for ${extraMonthly ? `${extraMonthly} a month` : 'a monthly price'}, and you can pay by card for up to ${n} businesses. For franchises and chains with more than ${n} businesses, the price is agreed in a meeting.`;
 }

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { getActivePlans, type PublicPlan } from '@/lib/subscription-plans';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
+import { loadUsedModules } from '@/lib/module-usage';
 import { loadBillingFlags } from '@/lib/billing/flags';
 import { pinnedOnCounts } from '@/lib/module-overrides';
 import { MODULE_SWITCH_SELECT, PLAN_MODULES, businessesInUse, moduleSwitchCounts } from '@/lib/plan-modules-catalog';
@@ -70,10 +71,10 @@ export async function loadModuleOverview(params: {
             id: true,
             nameTr: true,
             nameEn: true,
+            priceTry: true,
             moduleKeys: true,
             modulesManaged: true,
             paymentProvider: true,
-            isActive: true,
           },
         },
       },
@@ -96,6 +97,8 @@ export async function loadModuleOverview(params: {
   const activeBusinesses = businessesInUse(businesses);
   const coverageOn = moduleSwitchCounts(activeBusinesses);
   const enabledModules = PLAN_MODULES.filter((m) => (coverageOn[m.key] ?? 0) > 0).map((m) => m.key);
+  // Only the owner's payment card needs it.
+  const usedModules = role === 'owner' ? await loadUsedModules(ownerId, enabledModules) : [];
   const googleRepliesReady = coverageOn.googleReviews ? await isGoogleTenantAllowed(ownerId) : false;
 
   return buildModuleOverview({
@@ -118,10 +121,10 @@ export async function loadModuleOverview(params: {
       ? {
           id: tier.id,
           name: (locale === 'en' ? tier.nameEn : tier.nameTr) || tier.nameTr || tier.nameEn,
+          priceTry: tier.priceTry,
           moduleKeys: tier.moduleKeys,
           modulesManaged: tier.modulesManaged,
           paymentProvider: tier.paymentProvider,
-          isActive: tier.isActive,
         }
       : null,
     plans,
@@ -129,6 +132,7 @@ export async function loadModuleOverview(params: {
     ownedBusinesses: businesses.length,
     enabledModules,
     switchCoverage: { total: activeBusinesses.length, on: coverageOn, pinnedOn: pinnedOnCounts(activeBusinesses) },
+    usedModules,
     googleRepliesReady,
     // Same rule as /api/billing/summary: the review page when card storage is on.
     review: flags?.cardStorage ?? false,

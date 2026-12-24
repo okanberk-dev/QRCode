@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/translations';
 import { SUPPORT_EMAIL, SUPPORT_HOURS } from '@/lib/company-constants';
+import { freeUseList } from '@/lib/free-tier';
 import { HELP_CATEGORIES } from '@/lib/help-categories';
 import { normalizeHelpSearchText } from '@/lib/help-search';
 
@@ -71,12 +72,12 @@ export const HELP_CONTENT_UPDATED_AT = new Date('2026-11-14T09:00:00.000Z');
  * structured data all show it.
  */
 export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
-  'quick-start': '2026-12-22',
-  'dashboard-tour': '2026-12-23',
+  'quick-start': '2026-12-24',
+  'dashboard-tour': '2026-12-24',
   'common-onboarding-pitfalls': '2026-12-01',
   'menu-from-photo': '2026-12-20',
-  'loyalty-card-setup': '2026-12-22',
-  'customer-survey-setup': '2026-12-22',
+  'loyalty-card-setup': '2026-12-24',
+  'customer-survey-setup': '2026-12-24',
   'audit-center': '2026-12-23',
   'qr-placement-guide': '2026-12-22',
   'bulk-qr-generation': '2026-12-22',
@@ -89,23 +90,23 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'notification-emails': '2026-12-22',
   'csv-export-bi': '2026-12-23',
   'phone-notifications': '2026-12-20',
-  'google-review-link': '2026-12-14',
+  'google-review-link': '2026-12-24',
   'delivery-platform-links': '2026-11-30',
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
   'google-rating-goal': '2026-12-23',
   'role-permissions': '2026-12-23',
-  'plans-trial-upgrade': '2026-12-23',
-  'invoices-cancelation': '2026-12-23',
-  'annual-vs-monthly-plans': '2026-12-02',
+  'plans-trial-upgrade': '2026-12-24',
+  'invoices-cancelation': '2026-12-24',
+  'annual-vs-monthly-plans': '2026-12-24',
   'kvkk-consent-data': '2026-12-23',
   'security-best-practices': '2026-11-29',
   'incident-response-basics': '2026-11-29',
   'brand-colors-logo': '2026-12-22',
   'first-restaurant-setup': '2026-12-22',
   'qr-platform-table-links': '2026-12-22',
-  'staff-hours-setup': '2026-12-23',
-  'staff-hours-report': '2026-12-23',
+  'staff-hours-setup': '2026-12-24',
+  'staff-hours-report': '2026-12-24',
   'staff-shift-plan': '2026-12-23',
   'staff-hours-for-staff': '2026-12-23',
   'export-and-pii': '2026-12-23',
@@ -278,7 +279,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '2. Yorum bağlantılarınızı ekleyin',
             paragraphs: [
-              'Kurulumda işletmenizi Google’dan seçtiyseniz Google yorum bağlantınız hazırdır. Seçmediyseniz panelde **Platform bağlantıları** sayfasını açın, Google satırındaki **Bağla** düğmesine basın ve işletmenizi adıyla arayıp seçin; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Google dışındaki platformlar deneme süresince açıktır, sonrasında modül olarak eklenir. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
+              'Kurulumda işletmenizi Google’dan seçtiyseniz Google yorum bağlantınız hazırdır. Seçmediyseniz panelde **Platform bağlantıları** sayfasını açın, Google satırındaki **Bağla** düğmesine basın ve işletmenizi adıyla arayıp seçin; Buaze resmi “yorum yaz” bağlantınızı oluşturur. Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor ve diğer platformlarda ise ilgili satırı açıp yorum sayfanızın bağlantısını yapıştırın. Google dışındaki platformlar deneme süresince ve bütün paketlerde açıktır. Ayrıntılar: [Google yorum bağlantısını ekleme](/tr/help/google-review-link).',
             ],
           },
           {
@@ -340,7 +341,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: '2. Add your review links',
             paragraphs: [
-              'If you picked your business from Google during setup, your Google review link is ready. If not, open the **Platform links** page in the panel, press **Add link** on the Google row, search for your business by name and pick it; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. Platforms other than Google are open during the trial and are added as a module afterwards. See [Adding your Google review link](/en/help/google-review-link).',
+              'If you picked your business from Google during setup, your Google review link is ready. If not, open the **Platform links** page in the panel, press **Add link** on the Google row, search for your business by name and pick it; Buaze builds your official “write a review” link. For Yemeksepeti, Getir, Uber Eats Trendyol Go, Tripadvisor and the other platforms, open that platform’s row and paste the link to your review page. Platforms other than Google are on during the trial and in every plan. See [Adding your Google review link](/en/help/google-review-link).',
             ],
           },
           {
@@ -524,7 +525,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Panel:** seçtiğiniz dönemin ortalama puanı, gelen puanlar ve günlük grafiği; yanıtınızı bekleyen düşük puanlar; puanların hangi QR kodundan geldiği ve hangi yorum sayfalarının açıldığı.',
               '**Yorumlar:** QR akışından gelen tüm geri bildirimler. Düşük puanlara yanıt yazdığınız, geri bildirimleri işaretleyip takip ettiğiniz yer burasıdır.',
-              '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi AI analitik modülüyle kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
+              '**Google İşletme Profili:** Google puanınız, yorum sayınız, Google’ın gösterdiği en fazla 5 yorum, 6 maddelik profil kontrol listesi ve bunları tek skorda toplayan **Google işletme sağlığı**. **AI ile analiz et** düğmesi (Premium) kısa bir yapılacaklar listesi hazırlar. Google hesabıyla giriş gerekmez.',
             ],
           },
           {
@@ -584,7 +585,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Dashboard:** the average rating, incoming ratings and daily chart of the period you pick; the low ratings waiting for your reply; which QR code the ratings came from and which review pages were opened.',
               '**Reviews:** all feedback from your QR flow. This is where you reply to low ratings and flag and follow up on feedback.',
-              '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button prepares a short to-do list with the AI analytics module. No Google sign-in is needed.',
+              '**Google Business Profile:** your Google rating, review count, up to 5 reviews that Google returns, a 6-item profile checklist and **Google profile health**, which brings them into one score. The **Analyse with AI** button (Premium) prepares a short to-do list. No Google sign-in is needed.',
             ],
           },
           {
@@ -2448,7 +2449,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'Google İşletme Profili sayfası',
             paragraphs: [
               'İşletmenizi seçtikten sonra **Google İşletme Profili** sayfasında Google puanınızı, yorum sayınızı, Google’ın gösterdiği en fazla 5 yorumu ve 6 maddelik profil kontrol listesini görürsünüz. Bu görünüm için Google hesabıyla giriş yapmanız gerekmez. Google yorumlarına panelden yanıt verme, Google’ın erişim onayına bağlıdır ve şu an genel kullanıma açık değildir.',
-              'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; ücretsiz Genel pakette açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: AI analitik modülü gerekir (Genel pakete aylık ücretle eklenir, Franchise paketinde dahildir). Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
+              'Aynı sayfadaki **Google işletme sağlığı** skoru Google puanınızı, yorum sayınızı, profilinizin eksiksiz olmasını, QR ile gelen puanlarınızı ve yorumlara yanıt vermenizi birlikte değerlendirir; her pakette ve ücretsiz kullanımda açıktır. **AI ile analiz et** düğmesi bu tabloyu kısa, öncelik sıralı bir yapılacaklar listesine çevirir: Premium ve Franchise paketlerinde vardır, denemede de açıktır. Yapay zekâya yalnız sağlık puanı, profildeki eksikler (var / yok) ve yorum sayıları gider; yorum metinleri, Google puanınız ve iletişim bilgileriniz gönderilmez.',
             ],
           },
         ],
@@ -2505,7 +2506,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             title: 'The Google Business Profile page',
             paragraphs: [
               'Once your business is selected, the **Google Business Profile** page shows your Google rating, review count, up to 5 reviews that Google returns and a 6-item profile checklist. You do not need to sign in with Google for this view. Replying to Google reviews from the panel depends on Google’s access approval and is not generally available yet.',
-              'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in the free General plan. The **Analyse with AI** button turns it into a short, prioritised to-do list: it needs the AI analytics module (added to General for a monthly price, included in Franchise). Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
+              'The **Google profile health** score on the same page looks at your Google rating, your review count, how complete your profile is, your QR ratings and whether you reply to reviews; it is in every plan and stays on with free use. The **Analyse with AI** button turns it into a short, prioritised to-do list: it is in the Premium and Franchise plans and on during the trial. Only the health score, what is missing on your profile (yes / no) and review counts go to the AI; review texts, your Google rating and your contact details are not sent.',
             ],
           },
         ],
@@ -3752,14 +3753,14 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
   /* --------------------------- Faturalandırma ------------------------ */
   ...pair('billing', 10, 'plans-trial-upgrade', {
     tr: {
-      title: 'Ücretsiz deneme ve modül ekleme',
+      title: 'Ücretsiz deneme ve paket seçimi',
       excerpt:
-        '14 günlük deneme kredi kartı istemeden başlar ve tüm ek modüller açıktır. Deneme bitince ücretsiz Genel pakette devam eder, modülleri tek tek eklersiniz.',
-      tags: ['deneme süresi', 'genel paket', 'modül', 'fiyat', 'abonelik'],
+        '14 günlük deneme kredi kartı istemeden başlar ve Premium paketindeki her şey açıktır. Sonra Standart ya da Premium paketini seçersiniz.',
+      tags: ['deneme süresi', 'standart', 'premium', 'paket', 'fiyat', 'abonelik'],
       body: {
-        lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini ve deneme sonrasında modüllerin nasıl çalıştığını anlatır.',
+        lead: 'Buaze’yi 14 gün boyunca ücretsiz deneyebilirsiniz. Bu rehber, deneme süresinde nelere bakmanız gerektiğini, iki paketin farkını ve ödeme yapmazsanız nelerin açık kaldığını anlatır.',
         keyInsight:
-          'Deneme kart bilgisi olmadan başlar; deneme sonrasında ücretsiz Genel paket kalır ve istediğiniz modülü **Modüller** sayfasından eklersiniz.',
+          'Sadakat kartını, Pulse AI taslaklarını ya da yapay zekâ analitiğini kullanıyorsanız Premium, kullanmıyorsanız Standart size yeter.',
         sections: [
           {
             title: 'Deneme süresince',
@@ -3767,24 +3768,31 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'İşletmenizi, yorum bağlantılarınızı ve ilk QR kodunuzu kurun.',
               'QR kodunu gerçek müşterilerle kullanın ve geri bildirimlerin nasıl geldiğini görün.',
               'Ekibinizi davet edip yanıt akışını deneyin.',
-              'Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı, diğer yorum platformları ve mesai takibi deneme boyunca açıktır; hangisini kullandığınıza bakarak ekleyeceğiniz modülleri seçin.',
+              'Dijital menü, mesai takibi, anketler, sadakat kartı, Pulse AI, AI analitik ve 10 yorum platformu deneme boyunca açıktır; hangilerini kullandığınıza bakarak paketinizi seçin.',
               'Deneme bitimine 3 gün ve 1 gün kala hatırlatma e-postası gelir.',
             ],
           },
           {
-            title: 'Modül ekleme',
-            paragraphs: [
-              'Panelde **Modüller** sayfasında her modülün aylık fiyatı ve **Ekleyin** düğmesi vardır. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme seçtiğiniz modüller için bir ay ya da bir yıl açar. Güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
-              'Genel pakette bir işletme ücretsizdir; her ek işletme aylık ücretlidir ve yıllık ödemede 10 ayın fiyatıdır. Kartla 10 işletmeye kadar ödeme yapılır; daha fazla şube ya da franchise yapısı için [görüşme planlayın](/tr/contact?konu=franchise), Franchise paketinin fiyatını şube sayınıza göre birlikte belirleriz.',
-              'Modülleri tek tek eklersiniz: yalnız Pulse AI, yalnız sadakat kartı ya da hepsi. Eklediğiniz modül hesabınızdaki tüm işletmelerde açılır. Deneme sırasında ödeme yaparsanız deneme sonuna kadar tüm modüller açık kalır; seçtiğiniz modüllerin dönemi deneme bitince başlar.',
-              '[Mesai takibi](/tr/help/staff-hours-setup) ayrı satılmaz: ücretli her üyeliğe dahildir. En düşük fiyatlı modülü ekleseniz bile ek ücret ödemeden açılır.',
+            title: 'Hangi paket?',
+            items: [
+              '**Standart:** dijital menü, [mesai takibi](/tr/help/staff-hours-setup), müşteri anketleri, 10 yorum platformu ve QR ile geri bildirimin tamamı.',
+              '**Premium:** Standart’taki her şey, dijital sadakat kartı, Pulse AI yanıt taslakları ve AI analitik. Denemede açık olan her şey açık kalır.',
+              '**Franchise:** 10 işletmeden büyük yapılar için bütün özellikler, sınırsız şube ve birebir kurulum. Fiyatı görüşmede, şube sayınıza göre belirlenir: [görüşme planlayın](/tr/contact?konu=franchise).',
             ],
           },
           {
-            title: 'Deneme biterse',
+            title: 'Ödeme',
             paragraphs: [
-              'Deneme bittiğinde hesabınız ücretsiz Genel pakette devam eder: işletmeleriniz açık kalır; Google yönlendirmesi, geri bildirim kutusu, uyarılar ve analitik çalışır. Yeni işletme eklemek ücretlidir. Eklemediğiniz modüller kapanır; istediğiniz zaman Modüller sayfasından ekleyip yeniden açabilirsiniz. Mesai takibi de kapanır: yeni giriş çıkış alınmaz, eski kayıtlar silinmez ve tablo olarak indirilebilir.',
-              `Birden çok işletmeniz varsa hepsi Genel pakette açık kalır; Genel bir işletmeyi kapsadığı için yeni işletme eklemek ve modül almak, ek işletmeleri kartla ödemenizi gerektirir. Verileriniz silinmez. Sorularınız için [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazabilirsiniz.`,
+              'Paketi panelde **Hesabım → Plan ve faturalama** bölümünden seçersiniz. Ödeme Türk lirası olarak, kartla, PayNKolay’ın güvenli sayfasında alınır; her ödeme bir ay ya da bir yıl açar ve otomatik çekim yapılmaz. Güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
+              'Her paket bir işletmeyi kapsar ve hesabınızdaki bütün işletmeler için alınır: ek işletmelerin her biri aylık ücretlidir, yıllık ödemede 10 ayın fiyatıdır. Kartla 10 işletmeye kadar ödersiniz.',
+              'Deneme sırasında ödeme yaparsanız kalan deneme günleriniz kaybolmaz: deneme sonuna kadar her şey açık kalır, paketinizin dönemi deneme bitince başlar.',
+            ],
+          },
+          {
+            title: 'Ödeme yapmazsanız',
+            paragraphs: [
+              `Hesabınız kapanmaz, ücretsiz kullanımla devam eder: ${freeUseList('tr')}.`,
+              'Dijital menü, mesai takibi, anketler, sadakat kartı, yapay zekâ özellikleri ve Google dışındaki yorum platformları paket seçene kadar kapanır. Yeni işletme eklemek için de paket gerekir. Verileriniz silinmez; mesai kayıtlarınızı tablo olarak indirmeye devam edebilirsiniz.',
             ],
           },
         ],
@@ -3792,33 +3800,37 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'Deneme bitiş tarihi biliniyor.',
           'QR akışı gerçek müşterilerle denendi.',
           'Ekip davet edildi.',
-          'Eklenecek modüller deneme bitmeden seçildi.',
+          'Paket, deneme bitmeden seçildi.',
         ],
         faq: [
           {
             q: 'Deneme için kredi kartı gerekiyor mu?',
-            a: 'Hayır. Deneme kart bilgisi olmadan başlar; kart bilgisi yalnızca modül ya da ek işletme satın alırken istenir.',
+            a: 'Hayır. Deneme kart bilgisi olmadan başlar; kart bilgisi yalnızca paket satın alırken istenir.',
           },
           {
-            q: 'Genel ve Franchise arasındaki fark ne?',
-            a: `Genel ücretsizdir; modülleri tek tek ve aylık ücretle eklersiniz, ilk modülle birlikte mesai takibi de açılır. Franchise tüm modülleri, sınırsız şubeyi ve birebir kurulumu kapsar; fiyatı görüşmede belirlenir. Fiyatlar fiyatlandırma sayfasındadır. Sorunuz varsa satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+            q: 'Yalnız bir özelliği satın alabilir miyim?',
+            a: `Hayır, özellikler paketle gelir. Hangi paketin size uyduğundan emin değilseniz satın almadan önce [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) adresine yazın.`,
+          },
+          {
+            q: 'Standart’tan Premium’a sonradan geçebilir miyim?',
+            a: 'Evet. Kullanmadığınız günlerin değeri yeni döneme ek gün olarak eklenir (en çok 365 gün).',
           },
           {
             q: 'Fiyatlar hangi para biriminde?',
-            a: 'Türkçe fiyatlandırma sayfası fiyatları Türk lirası, İngilizce sayfa ABD doları olarak gösterir. Kartla ödeme her zaman Türk lirası olarak alınır.',
+            a: 'Türkçe fiyatlandırma sayfası fiyatları Türk lirası olarak gösterir. İngilizce sayfada fiyat ABD dolarıdır, yanında kartınızdan çekilecek lira tutarı yazar. Kartla ödeme her zaman Türk lirası olarak alınır.',
           },
         ],
       },
     },
     en: {
-      title: 'Your free trial and adding modules',
+      title: 'Your free trial and choosing a plan',
       excerpt:
-        'The 14-day trial starts without a credit card and every add-on module is on. When it ends you continue on the free General plan and add modules one by one.',
-      tags: ['free trial', 'general plan', 'module', 'pricing', 'subscription'],
+        'The 14-day trial starts without a credit card and everything in Premium is on. After it you choose Standard or Premium.',
+      tags: ['free trial', 'standard', 'premium', 'plan', 'pricing', 'subscription'],
       body: {
-        lead: 'You can try Buaze free for 14 days. This guide explains what to look at during the trial and how modules work after it.',
+        lead: 'You can try Buaze free for 14 days. This guide explains what to look at during the trial, how the two plans differ and what stays on if you do not pay.',
         keyInsight:
-          'The trial starts without card details; after it you keep the free General plan and add the modules you want from the **Modules** page.',
+          'If you use the loyalty card, Pulse AI drafts or AI analytics, you need Premium; if not, Standard is enough.',
         sections: [
           {
             title: 'During the trial',
@@ -3826,24 +3838,31 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Set up your business, your review links and your first QR code.',
               'Use the QR code with real customers and see how feedback comes in.',
               'Invite your team and try the reply flow.',
-              'Pulse AI, AI analytics, the digital menu, surveys, the loyalty card, other review platforms and staff hours are on throughout the trial; pick the modules to add by what you actually use.',
+              'The digital menu, staff hours, surveys, the loyalty card, Pulse AI, AI analytics and 10 review platforms are on throughout the trial; pick your plan by what you actually use.',
               'A reminder e-mail arrives 3 days and 1 day before the trial ends.',
             ],
           },
           {
-            title: 'Adding modules',
-            paragraphs: [
-              'The **Modules** page in the panel shows each module’s monthly price and an **Add** button. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year for the modules you pick. Current prices are on the [pricing page](/en/pricing).',
-              'One business is free on the General plan; each extra business has a monthly price and costs 10 months with yearly payment. You can pay by card for up to 10 businesses; for more branches or a franchise, [book a meeting](/en/contact?konu=franchise) and we agree the Franchise price with you, based on your branches.',
-              'You add modules one by one: just Pulse AI, just the loyalty card or all of them. A module you add switches on for every business in your account. If you pay during the trial, every module stays on until the trial ends and the period of the modules you pick starts then.',
-              '[Staff hours](/en/help/staff-hours-setup) is not sold separately: it is included in every paid membership. Even the lowest-priced module switches it on at no extra cost.',
+            title: 'Which plan?',
+            items: [
+              '**Standard:** the digital menu, [staff hours](/en/help/staff-hours-setup), customer surveys, 10 review platforms and all of the QR feedback features.',
+              '**Premium:** everything in Standard, the digital loyalty card, Pulse AI reply drafts and AI analytics. Everything that was on in your trial stays on.',
+              '**Franchise:** for more than 10 businesses, with every feature, unlimited branches and one-to-one onboarding. The price is agreed in a meeting, based on your branches: [book a meeting](/en/contact?konu=franchise).',
             ],
           },
           {
-            title: 'If the trial ends',
+            title: 'Paying',
             paragraphs: [
-              'When the trial ends, your account continues on the free General plan: your businesses stay open, with Google links, the feedback inbox, alerts and analytics. Adding a new business is paid. The modules you have not added turn off; you can add them from the Modules page at any time to switch them back on. Staff hours turns off too: no new check-ins are taken, earlier records are not deleted and can still be downloaded as a table.',
-              `If you have more businesses, they all stay open on the General plan; as General includes one business, adding a new one or buying a module means paying for the extra businesses by card. Your data is not deleted. For questions, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}).`,
+              'You choose the plan in the panel under **Account → Plan & billing**. Payment is taken in Turkish lira, by card, on PayNKolay’s secure page; each payment opens one month or one year and nothing is charged automatically. Current prices are on the [pricing page](/en/pricing).',
+              'Each plan covers one business and is bought for all the businesses in your account: every further one has a monthly price, and costs 10 months with yearly payment. You can pay by card for up to 10 businesses.',
+              'If you pay during the trial you do not lose the days you have left: everything stays on until the trial ends, and the period of your plan starts then.',
+            ],
+          },
+          {
+            title: 'If you do not pay',
+            paragraphs: [
+              `Your account is not closed; it continues with free use: ${freeUseList('en')}.`,
+              'The digital menu, staff hours, surveys, the loyalty card, the AI features and the review platforms besides Google turn off until you choose a plan. Adding a new business needs a plan too. Your data is not deleted, and you can still download your staff hours as a table.',
             ],
           },
         ],
@@ -3851,20 +3870,24 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'You know when the trial ends.',
           'The QR flow was tried with real customers.',
           'The team has been invited.',
-          'The modules to add were picked before the trial ended.',
+          'The plan was picked before the trial ended.',
         ],
         faq: [
           {
             q: 'Do I need a credit card for the trial?',
-            a: 'No. The trial starts without card details; they are asked for only when you buy a module or an extra business.',
+            a: 'No. The trial starts without card details; they are asked for only when you buy a plan.',
           },
           {
-            q: 'How do General and Franchise differ?',
-            a: `General is free; you add modules one by one for a monthly price, and staff hours comes with the first one. Franchise includes every module, unlimited branches and one-to-one onboarding; its price is agreed in a meeting. Prices are on the pricing page. If you have a question, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
+            q: 'Can I buy a single feature?',
+            a: `No, features come with a plan. If you are not sure which plan fits, write to [${SUPPORT_EMAIL}](mailto:${SUPPORT_EMAIL}) before buying.`,
+          },
+          {
+            q: 'Can I move from Standard to Premium later?',
+            a: 'Yes. The value of the days you have not used is added to the new period as extra days (up to 365).',
           },
           {
             q: 'Which currency are prices in?',
-            a: 'The Turkish pricing page shows prices in Turkish lira and the English page in USD. Card payments are always taken in Turkish lira.',
+            a: 'The Turkish pricing page shows prices in Turkish lira. The English page shows US dollars with the lira amount your card is charged next to it. Card payments are always taken in Turkish lira.',
           },
         ],
       },
@@ -3891,7 +3914,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Kartı değiştirme ve iptal',
             paragraphs: [
-              'Kartla ödemelerde otomatik çekim yoktur: ödediğiniz dönem bitince modülleriniz kapanır ve hesabınız ücretsiz Genel pakette, tüm işletmelerinizle devam eder; verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
+              'Kartla ödemelerde otomatik çekim yoktur: ödediğiniz dönem bitince hesabınız tüm işletmelerinizle ücretsiz kullanımda devam eder. Menü, mesai takibi ve paketle gelen diğer özellikler kapanır; verileriniz silinmez. Süreyi **Hesabım → Plan ve faturalama → Süreyi uzat** ile, dönem bitmeden uzatabilirsiniz. Kart bilgileriniz PayNKolay’da girilir ve Buaze’de saklanmaz. Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
             ],
           },
           {
@@ -3944,7 +3967,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Changing your card and cancelling',
             paragraphs: [
-              'Card payments are never charged automatically: when the paid period ends your modules turn off and your account continues on the free General plan with all your businesses. Your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
+              'Card payments are never charged automatically: when the paid period ends your account continues with free use and all your businesses. The menu, staff hours and the other features that come with a plan turn off; your data is not deleted. Extend it before it ends under **Account → Plan & billing → Extend period**. Card details are entered on PayNKolay and never stored by Buaze. Only the account owner can manage billing.',
             ],
           },
           {
@@ -4000,7 +4023,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Yıllık ödeme',
             paragraphs: [
-              'Ödeme ekranında yıllık seçeneği de vardır; yıllık ödeme tek seferde bir yıl açar. Güncel yıllık fiyatlar fiyatlandırma sayfasında yer alır.',
+              'Ödeme ekranında yıllık seçeneği de vardır; yıllık ödeme tek seferde bir yıl açar. Bir yıl kullanır, 10 ayın fiyatını ödersiniz; güncel fiyatlar [fiyatlandırma sayfasında](/tr/pricing) yer alır.',
             ],
           },
           {
@@ -4023,8 +4046,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Evet. Bir sonraki ödemenizde yıllık seçeneğini seçmeniz yeterlidir; yeni süre mevcut dönemin sonuna eklenir.',
           },
           {
-            q: 'Dönem ortasında paketi, işletme sayısını ya da modülleri değiştirirsem ne olur?',
-            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz, işletme sayısını ya da eklediğiniz modülleri değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
+            q: 'Dönem ortasında paketi ya da işletme sayısını değiştirirsem ne olur?',
+            a: 'Kartla ödediğiniz dönem sürerken başka bir pakete geçerseniz ya da işletme sayısını değiştirirseniz, kullanmadığınız günlerin değeri yeni pakete ek gün olarak eklenir (en çok 365 gün).',
           },
           {
             q: 'Yıllık paketi erken iptal edersem ne olur?',
@@ -4052,7 +4075,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Yearly billing',
             paragraphs: [
-              'The payment screen also offers a yearly option; a yearly payment opens one year at once. Current yearly prices are on the pricing page.',
+              'The payment screen also offers a yearly option; a yearly payment opens one year at once. You use the plan for a year and pay for 10 months; current prices are on the [pricing page](/en/pricing).',
             ],
           },
           {
@@ -4075,8 +4098,8 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             a: 'Yes. Choose the yearly option at your next payment; the new period is added to the end of your current one.',
           },
           {
-            q: 'What happens if I change plan, the number of businesses or my modules in the middle of a period?',
-            a: 'If you move to another plan, or change the number of businesses or the modules you added while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
+            q: 'What happens if I change my plan or the number of businesses in the middle of a period?',
+            a: 'If you move to another plan or change the number of businesses while a card-paid period is running, the value of the days you have not used is added to the new plan as extra days (up to 365 days).',
           },
           {
             q: 'What if I cancel a yearly plan early?',
@@ -5466,7 +5489,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Sadakat kartı hangi pakette?',
-            a: 'Sadakat kartı bir ek modüldür. 14 günlük denemede açıktır, sonra Genel pakete aylık ücretle eklenir; güncel ücret [fiyat sayfasında](/tr/pricing) yazar.',
+            a: 'Premium ve Franchise paketlerindedir, 14 günlük denemede de açıktır. Güncel fiyatlar [fiyat sayfasında](/tr/pricing).',
           },
         ],
       },
@@ -5540,7 +5563,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Which plan includes the loyalty card?',
-            a: 'The loyalty card is an add-on module. It is on during the 14-day trial and can then be added to the General plan for a monthly fee; the current fee is on the [pricing page](/en/pricing).',
+            a: 'It is in the Premium and Franchise plans, and it is on during the 14-day trial. Current prices are on the [pricing page](/en/pricing).',
           },
         ],
       },
@@ -5607,7 +5630,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Panelde Anketler menüsü neden görünmüyor?',
-            a: 'Anketler, anket modülü işletmenizde açıksa menüde yer alır. Modülü panelde Modüller sayfasından ekleyebilirsiniz; daha önce hazırladığınız anketler silinmez.',
+            a: 'Anketler denemede ve bütün paketlerde menüde yer alır. Paket almadan devam ediyorsanız kapalıdır; daha önce hazırladığınız anketler silinmez, paket seçtiğinizde geri gelir.',
           },
           {
             q: 'Anketi durdurabilir miyim?',
@@ -5676,7 +5699,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Why is Surveys missing from my panel menu?',
-            a: 'Surveys is in the menu when the survey module is on for your business. You can add the module on the Modules page of the panel; surveys you made before are not deleted.',
+            a: 'Surveys is in the menu during the trial and in every plan. It is off if you continue without a plan; surveys you made before are not deleted and come back when you choose one.',
           },
           {
             q: 'Can I stop a survey?',
@@ -5926,7 +5949,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Mesai takibi hangi pakette?',
-            a: '14 günlük denemede açıktır, sonra ücretli her üyeliğe dahildir: hangi modülü eklerseniz ekleyin, ek ücret ödemeden açılır. Ücretsiz Genel pakette kapalıdır; kapandığında kayıtlarınız silinmez ve tabloyu yine indirebilirsiniz. Fiyatlar [fiyat sayfasında](/tr/pricing).',
+            a: 'Bütün paketlerde vardır ve 14 günlük denemede açıktır; personel başına ücret alınmaz. Paket almadan devam ederseniz kapanır; kayıtlarınız silinmez ve tabloyu yine indirebilirsiniz. Fiyatlar [fiyat sayfasında](/tr/pricing).',
           },
           {
             q: 'Birden çok şubem varsa ne yapmalıyım?',
@@ -6017,7 +6040,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Which plan includes staff hours?',
-            a: 'It is on during the 14-day trial and then included in every paid membership: add any module and it is on at no extra cost. It is off on the free General plan; when it turns off your records are not deleted and you can still download the table. Prices are on the [pricing page](/en/pricing).',
+            a: 'It is in every plan and on during the 14-day trial, with no fee per person. Without a plan it turns off; your records are not deleted and you can still download the table. Prices are on the [pricing page](/en/pricing).',
           },
           {
             q: 'What if I have several branches?',
@@ -6115,7 +6138,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Mesai takibi kapanırsa kayıtlarım ne olur?',
-            a: 'Silinmez. Modül kapalıyken yeni kayıt alınmaz, ama tabloyu indirmeye devam edebilir, istenirse bir kişiyi bütün kayıtlarıyla silebilirsiniz. Ücretli bir üyelik başladığında kaldığı yerden sürer.',
+            a: 'Silinmez. Mesai takibi kapalıyken yeni kayıt alınmaz, ama tabloyu indirmeye devam edebilir, istenirse bir kişiyi bütün kayıtlarıyla silebilirsiniz. Paket seçtiğinizde kaldığı yerden sürer.',
           },
         ],
       },
@@ -6207,7 +6230,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'What happens to my records if staff hours turns off?',
-            a: 'They are not deleted. While the module is off no new records are taken, but you can keep downloading the table and, when asked to, delete a person with all their records. When a paid membership starts, it carries on where it left off.',
+            a: 'They are not deleted. While staff hours are off no new records are taken, but you can keep downloading the table and, when asked to, delete a person with all their records. When you choose a plan, it carries on where it left off.',
           },
         ],
       },

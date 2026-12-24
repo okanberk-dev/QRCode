@@ -206,6 +206,19 @@ export async function PATCH(
       );
     }
 
+    // A card plan on sale needs its own TL price (Genel, the retired plan, has none: it stays off sale).
+    const nextPriceTry = data.priceTry !== undefined ? data.priceTry : before.priceTry;
+    const nextActive = data.isActive !== undefined ? data.isActive : before.isActive;
+    if (
+      (touchesSale || data.priceTry !== undefined || data.isActive !== undefined) &&
+      nextActive && !nextContact && nextProvider === 'paynkolay' && !(nextPriceTry > 0)
+    ) {
+      return NextResponse.json(
+        { error: 'Kartla ödenen paket satışa açılırken aylık TL fiyatı zorunlu.' },
+        { status: 400 },
+      );
+    }
+
     // Subscribers who pay for extra businesses renew with the same number: the
     // add-on cannot drop below what they use or lose its lira price (renewals
     // would have no amount to charge).

@@ -7,9 +7,8 @@ import { getHomeStartPrice } from './home-start-price';
 /**
  * Closing panel: one action (e-mail → sign-up). The facts are TRIAL_FACTS
  * (14-day trial, no card at sign-up, no automatic charge). The small line
- * says what the account costs afterwards: when the cheapest plan is free
- * (Genel) it says so; otherwise it prints that plan's price. Left out when
- * the plans cannot be read.
+ * says that the account stays open without a payment and prints the cheapest
+ * plan's price (left out when the plans cannot be read).
  */
 
 const COPY = {
@@ -19,8 +18,8 @@ const COPY = {
     button: 'Ücretsiz deneyin',
     placeholder: 'E-posta adresiniz',
     label: 'E-posta adresi',
-    free: 'Deneme bitince ücretsiz Genel pakette devam edersiniz; modülleri isterseniz tek tek eklersiniz.',
-    startsAt: (price: string) => `Paketler işletme başına aylık ${price} ile başlar.`,
+    free: 'Ödeme yapmazsanız hesabınız kapanmaz, ücretsiz kullanımla devam eder.',
+    startsAt: (price: string) => `Paketler ayda ${price} ile başlar, KDV dahildir.`,
     link: 'Fiyatları görün',
   },
   en: {
@@ -29,8 +28,8 @@ const COPY = {
     button: 'Start free trial',
     placeholder: 'Your e-mail',
     label: 'E-mail address',
-    free: 'After the trial you continue on the free General plan; add modules one by one if you want them.',
-    startsAt: (price: string) => `Plans start at ${price} per business per month.`,
+    free: 'Your account is not closed if you do not pay; it continues with free use.',
+    startsAt: (price: string) => `Plans start at ${price} a month.`,
     link: 'See pricing',
   },
 } as const;
@@ -42,7 +41,7 @@ export default async function HomeFinalCta({ locale }: { locale: 'tr' | 'en' }) 
     <ClosingPanel id="final-cta-title" locale={locale} title={copy.title} lead={copy.lead} facts={TRIAL_FACTS[locale]}>
       <RtCapture locale={locale} button={copy.button} placeholder={copy.placeholder} label={copy.label} />
       <p className="rt-hero__note">
-        {start ? `${start.free ? copy.free : copy.startsAt(start.price)} ` : null}
+        {copy.free} {start ? `${copy.startsAt(start)} ` : null}
         <Link href={`/${locale}/pricing`}>{copy.link}</Link>
       </p>
     </ClosingPanel>

@@ -8,6 +8,7 @@ import { PhotoHero } from '@/components/marketing/ritim/blocks';
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
 import { getActivePlans } from '@/lib/subscription-plans';
+import { freeUseList } from '@/lib/free-tier';
 import { cheapestPlanFor, formatPlanPrice } from '@/lib/plan-offer';
 import type { Locale } from '@/lib/translations';
 
@@ -90,7 +91,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Müşteriye yanıt',
           cells: {
-            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı ayrı bir modül' },
+            buaze: { kind: 'yes', text: 'E-posta bırakan müşteriye; Pulse AI taslağı Premium’da' },
             qr: { kind: 'no', text: 'Yok' },
             sheet: { kind: 'partial', text: 'Ayrı bir e-\u2060postayla' },
             paper: { kind: 'no', text: 'Yok' },
@@ -111,11 +112,9 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             buaze: {
               kind: 'text',
               text:
-                from === 'free'
-                  ? '14 gün tüm ek modüller ücretsiz; sonra ücretsiz Genel paket, modüller tek tek ücretli'
-                  : from
-                    ? `14 gün ücretsiz; paketler işletme başına ${from}/ay’dan başlar`
-                    : '14 gün ücretsiz',
+                from
+                  ? `14 gün ücretsiz; paketler ayda ${from} ile başlar. Ödeme yapmazsanız hesabınız ücretsiz kullanımla açık kalır`
+                  : '14 gün ücretsiz',
             },
             qr: { kind: 'text', text: 'Ücretsiz' },
             sheet: { kind: 'text', text: 'Mevcut lisansınız' },
@@ -172,7 +171,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Replying to the customer',
           cells: {
-            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are a separate module' },
+            buaze: { kind: 'yes', text: 'By e-mail if they left an address; Pulse AI drafts are in Premium' },
             qr: { kind: 'no', text: 'None' },
             sheet: { kind: 'partial', text: 'In a separate e-\u2060mail' },
             paper: { kind: 'no', text: 'None' },
@@ -193,11 +192,9 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             buaze: {
               kind: 'text',
               text:
-                from === 'free'
-                  ? 'Every add-on module free for 14 days; then the free General plan, modules priced one by one'
-                  : from
-                    ? `14 days free; plans start at ${from}/month per business`
-                    : '14 days free',
+                from
+                  ? `14 days free; plans start at ${from} a month. Without a payment your account stays open with free use`
+                  : '14 days free',
             },
             qr: { kind: 'text', text: 'Free' },
             sheet: { kind: 'text', text: 'Your existing licence' },
@@ -256,14 +253,10 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             q: 'Kâğıt anket formundan QR koda geçmek için ne gerekir?',
             a: 'Bir QR kod ve onu koyacağınız bir yer yeterlidir. Buaze’de ilk QR kodunuz kurulumda hazır olur; masa kartı, çıkartma ya da adisyon kartı olarak yazdırırsınız. Müşteri uygulama indirmez, telefonunun tarayıcısında puan verir.',
           },
-          ...(from === 'free'
-            ? [
-                {
-                  q: 'Buaze’nin ücretsiz paketi var mı?',
-                  a: 'Evet. 14 günlük denemede tüm ek modüller açıktır. Deneme bitince ücretsiz Genel pakette devam edersiniz; ek modülleri tek tek seçip aylık alırsınız. Kredi kartı istenmez, otomatik çekim yapılmaz.',
-                },
-              ]
-            : []),
+          {
+            q: 'Buaze’yi ücretsiz kullanabilir miyim?',
+            a: `14 günlük denemede Premium paketindeki her şey açıktır; kredi kartı istenmez, otomatik çekim yapılmaz. Ödeme yapmazsanız hesabınız kapanmaz: ${freeUseList('tr')}.`,
+          },
         ],
         ctaTitle: 'Buaze’yi kendi işletmenizde deneyin',
         crumb: 'Karşılaştırma',
@@ -319,14 +312,10 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
             q: 'What do I need to move from paper forms to a QR code?',
             a: 'A QR code and a place to put it. In Buaze your first QR code is ready during setup; print it as a table card, a sticker or a bill card. Customers install nothing and rate in their phone’s browser.',
           },
-          ...(from === 'free'
-            ? [
-                {
-                  q: 'Is there a free Buaze plan?',
-                  a: 'Yes. Every add-on module is on during the 14-day trial. After it you continue on the free General plan and add modules one by one, paid monthly. No credit card is needed and nothing is charged automatically.',
-                },
-              ]
-            : []),
+          {
+            q: 'Can I use Buaze for free?',
+            a: `Everything in Premium is on during the 14-day trial; no credit card is needed and nothing is charged automatically. Without a payment your account is not closed: ${freeUseList('en')}.`,
+          },
         ],
         ctaTitle: 'Try Buaze in your own business',
         crumb: 'Comparison',
@@ -341,8 +330,7 @@ export default async function ComparePage({ params }: { params: Promise<{ locale
   let from = '';
   try {
     const first = cheapestPlanFor(await getActivePlans(locale), {});
-    // Genel (free base, CLAUDE.md §15.2): the comparison says "free" instead of a price.
-    if (first) from = first.freeBase ? 'free' : formatPlanPrice(first, locale);
+    if (first) from = formatPlanPrice(first, locale);
   } catch {
     from = '';
   }

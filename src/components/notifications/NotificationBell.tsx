@@ -36,6 +36,8 @@ interface NotificationBellProps {
   notificationsSettingsHref?: string | null;
   /** Active owner business scope. When present, low-rating feedback notifications are scoped to it. */
   restaurantId?: string | null;
+  /** Which edge of the bell the panel hangs from: `start` where the bell sits at the left of the screen. */
+  align?: 'start' | 'end';
 }
 
 // Unread-state storage key. We keep one key per `panelBase` so that admin
@@ -92,6 +94,7 @@ export default function NotificationBell({
   reviewsHref,
   notificationsSettingsHref,
   restaurantId,
+  align = 'end',
 }: NotificationBellProps) {
   const isTr = locale === 'tr';
   const base = panelBase ?? '/admin';
@@ -442,7 +445,7 @@ export default function NotificationBell({
             aria-label={isTr ? 'Bildirimler' : 'Notifications'}
             // Below sm it hangs from the window, not from the bell: anchored to
             // the bell it ran past the left edge and was cut off.
-            className="absolute right-0 top-[calc(100%+12px)] z-50 flex max-h-[min(640px,calc(100dvh-112px))] w-[400px] origin-top-right flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] animate-slide-in max-sm:fixed max-sm:inset-x-3 max-sm:top-[80px] max-sm:w-auto"
+            className={`absolute top-[calc(100%+12px)] z-50 flex max-h-[min(640px,calc(100dvh-112px))] w-[400px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_24px_64px_-16px_rgba(0,0,0,0.3)] animate-slide-in max-sm:fixed max-sm:inset-x-3 max-sm:top-[80px] max-sm:w-auto ${align === 'start' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'}`}
           >
             <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
               <h2 className="text-[20px] font-medium text-pn-ink">{isTr ? 'Bildirimler' : 'Notifications'}</h2>
@@ -506,7 +509,7 @@ export default function NotificationBell({
                               setOpen(false);
                               void markFeedbackRead(f.id);
                             }}
-                            className={`${ROW} hover:bg-[#F6F6F6]`}
+                            className={`${ROW} hover:bg-pn-canvas`}
                           >
                             <RatingBadge rating={f.rating} isTr={isTr} />
                             <span className="min-w-0 flex-1">
@@ -514,16 +517,16 @@ export default function NotificationBell({
                                 <span className="truncate text-[14px] font-medium text-pn-ink">
                                   {f.name || (isTr ? 'İsimsiz' : 'No name')}
                                 </span>
-                                <span className="shrink-0 text-[12px] text-[#737373]">
+                                <span className="shrink-0 text-[12px] text-pn-muted">
                                   {formatRelativeTime(f.createdAt, locale, Date.now())}
                                 </span>
                               </span>
-                              <span className="mt-0.5 line-clamp-2 text-[13px] leading-[1.45] text-[#525252]">
+                              <span className="mt-0.5 line-clamp-2 text-[13px] leading-[1.45] text-pn-muted">
                                 {f.comment?.trim() || (isTr ? 'Yorum yazmadı.' : 'Left no comment.')}
                               </span>
                               {/* One business in view: its name would repeat on every row. */}
                               {!restaurantId && f.restaurant?.name && (
-                                <span className="mt-1 block truncate text-[12px] text-[#737373]">{f.restaurant.name}</span>
+                                <span className="mt-1 block truncate text-[12px] text-pn-muted">{f.restaurant.name}</span>
                               )}
                             </span>
                           </Link>
@@ -553,14 +556,14 @@ export default function NotificationBell({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[14px] font-medium leading-[1.35] text-pn-ink">{a.title}</span>
-                            <span className="mt-0.5 line-clamp-3 text-[13px] leading-[1.45] text-[#525252]">{a.message}</span>
+                            <span className="mt-0.5 line-clamp-3 text-[13px] leading-[1.45] text-pn-muted">{a.message}</span>
                           </span>
                         </>
                       );
                       return (
                         <li key={a.id}>
                           {a.ctaLink ? (
-                            <Link href={a.ctaLink} onClick={() => setOpen(false)} className={`${ROW} hover:bg-[#F6F6F6]`}>
+                            <Link href={a.ctaLink} onClick={() => setOpen(false)} className={`${ROW} hover:bg-pn-canvas`}>
                               {body}
                             </Link>
                           ) : (
@@ -579,7 +582,7 @@ export default function NotificationBell({
                     <Check size={20} aria-hidden="true" />
                   </span>
                   <p className="mt-4 text-[16px] font-medium text-pn-ink">{isTr ? 'Yeni bildirim yok' : 'Nothing new'}</p>
-                  <p className="mt-1 text-[14px] leading-[1.5] text-[#737373]">
+                  <p className="mt-1 text-[14px] leading-[1.5] text-pn-muted">
                     {isTr
                       ? 'Düşük puanlı yeni bir geri bildirim gelince burada görünür.'
                       : 'New low ratings show up here.'}
@@ -603,12 +606,12 @@ export default function NotificationBell({
 const ROW =
   'flex gap-3 rounded-[16px] px-3 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-pn-accent';
 const QUIET_LINK =
-  'rounded-full text-[13px] text-[#525252] underline underline-offset-2 hover:text-pn-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:py-2';
+  'rounded-full text-[13px] text-pn-muted underline underline-offset-2 hover:text-pn-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:py-2';
 
 function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 px-3 pb-1 pt-2">
-      <h3 className="text-[13px] font-normal text-[#737373]">{title}</h3>
+      <h3 className="text-[13px] font-normal text-pn-muted">{title}</h3>
       {action}
     </div>
   );

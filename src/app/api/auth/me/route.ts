@@ -24,8 +24,8 @@ import { prisma } from '@/lib/prisma';
 //     For an owner paying by card (active PayNKolay subscription) it also
 //     carries the plan id and the extra businesses they pay for, so the
 //     pricing stepper starts their own plan at those extras and "continue"
-//     never drops a paid extra by itself (same rule as the billing card,
-//     pickerExtras in src/components/dashboard/billing/plan-extras.ts).
+//     never drops a paid extra by itself (same rule as the panel's plan
+//     choice, buildModuleBasket in src/lib/module-basket.ts).
 //   - Cache-Control: `private, no-store` — the plan changes right after a
 //     card payment, so the answer must not be reused.
 //
@@ -64,6 +64,7 @@ export async function GET(req: NextRequest) {
     businessCount: number;
     currentPlanId: string | null;
     extraBusinesses: number;
+    contract: boolean;
   } | null = null;
   if (userId) {
     try {
@@ -88,6 +89,8 @@ export async function GET(req: NextRequest) {
           businessCount,
           currentPlanId: card?.subscriptionPlanId ?? null,
           extraBusinesses: card ? Math.max(0, card.extraBusinesses ?? 0) : 0,
+          // A card payment would replace the period our team already invoiced.
+          contract: user.plan !== 'trial' && sub?.source === 'manual' && sub.status === 'active' && !!sub.subscriptionPlanId,
         };
       }
     } catch (error) {

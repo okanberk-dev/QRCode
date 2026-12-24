@@ -35,15 +35,15 @@ const SUMMARY_SELECT = {
 
 // Recommended lineup from src/lib/plan-catalog.ts (CLAUDE.md §15.2).
 // Without `force` an existing table is left alone. With `force`, the catalog
-// tiers (Genel, Franchise) are updated in place (matched by English name, so subscription links
-// keep their plan id) and missing tiers are created; nothing is deleted.
+// tiers (Standart, Premium, Franchise) are updated in place (matched by English
+// name, so subscription links keep their plan id) and missing tiers are created; nothing is deleted.
 // Existing tiers get only the catalog-owned fields (names, descriptions,
 // prices, bullets, modules, business limit); discount, button, visibility,
 // payment provider and order keep the admin's values. The extra-business cap
 // never drops below what an active or past_due subscriber pays for (they renew
 // with the same number; the plan PATCH refuses it with PLAN_EXTRAS_IN_USE).
 // The catalog's featured tier becomes the only featured plan. Retired tiers
-// (Başlangıç, Büyüme; RETIRED_PLAN_MATCH_NAMES) are set inactive and not
+// (Genel, Başlangıç, Büyüme; RETIRED_PLAN_MATCH_NAMES) are set inactive and not
 // featured: their subscribers keep renewing their own plan.
 export async function POST(req: NextRequest) {
   const admin = await getAdminFromRequest(req);
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
       return { before, after, created, updated, touched };
     });
 
-    // Add-on module prices (§5.2): only missing rows are created, edited prices stay.
+    // Add-on module prices (§5.2), read when an older subscription renews: only missing rows are created.
     const addonsCreated = await seedMissingModuleAddons().catch((err: Error) => {
       console.error('[plans seed] module add-ons not seeded', { error: err.message });
       return 0;

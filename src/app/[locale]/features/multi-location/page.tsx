@@ -116,7 +116,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       facts: {
         title: 'Çok şubeli kullanım bir bakışta',
         items: [
-          { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'işletmeye kadar işletme başı fiyat; fazlası için Franchise görüşmesi' },
+          { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'işletmeye kadar kartla ödeme; fazlası için Franchise görüşmesi' },
           { value: '7 / 30 / 90', label: 'Şube raporu dönemleri (gün)' },
           { value: '3', label: 'Ekip rolü: yönetici, personel, görüntüleyici' },
           { value: 'PDF', label: 'Şube raporunu yazdırma ve paylaşma' },
@@ -239,7 +239,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
     facts: {
       title: 'Multi-location use at a glance',
       items: [
-        { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'businesses at a per-business price; more: a Franchise meeting' },
+        { value: String(SELF_SERVE_MAX_BUSINESSES), label: 'businesses by card; for more, a Franchise meeting' },
         { value: '7 / 30 / 90', label: 'Branch report periods (days)' },
         { value: '3', label: 'Team roles: manager, staff, viewer' },
         { value: 'PDF', label: 'Print and share the branch report' },

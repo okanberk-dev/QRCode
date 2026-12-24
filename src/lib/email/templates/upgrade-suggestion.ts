@@ -22,8 +22,8 @@ export interface UpgradeSuggestionParams {
   offer?: UpgradeOffer | null;
 }
 
-// Lifecycle email — Genel paketteki (ücretsiz ya da modül alan) sahip + ≥50
-// puan → tek modül önerisi, önce Pulse AI (CLAUDE.md §21.34, §15.2). Cooldown: 30 gün.
+// Lifecycle email — ücretsiz kullanımdaki ya da küçük paketteki sahip + ≥50
+// puan → Pulse AI içeren paket önerisi (CLAUDE.md §21.34, §15.2). Cooldown: 30 gün.
 
 export async function renderUpgradeSuggestion(
   params: UpgradeSuggestionParams,
@@ -34,13 +34,9 @@ export async function renderUpgradeSuggestion(
   const offer = params.offer ?? null;
   const count = params.feedbackCount.toLocaleString(isTr ? 'tr-TR' : 'en-US');
   const subject = offer
-    ? offer.kind === 'module'
-      ? isTr
-        ? `${params.restaurantName} için ${offer.name}`
-        : `${offer.name} for ${params.restaurantName}`
-      : isTr
-        ? `${offer.name} paketi ${params.restaurantName} için neler açar`
-        : `What ${offer.name} adds for ${params.restaurantName}`
+    ? isTr
+      ? `${offer.name} paketi ${params.restaurantName} için neler açar`
+      : `What ${offer.name} adds for ${params.restaurantName}`
     : isTr
       ? `${params.restaurantName} için bir üst paket`
       : `The next plan for ${params.restaurantName}`;
@@ -66,8 +62,8 @@ export async function renderUpgradeSuggestion(
   const copy = deepSubstitute(merged, vars, 'html');
   const copyText = deepSubstitute(merged, vars, 'text');
 
-  // Dark hero → plan card (name, price, business count, the bullets the plan
-  // adds — the same lines as the pricing page) → lime CTA.
+  // Hero, plan card (name, the price for all businesses and the bullets the plan adds,
+  // the same lines as the pricing page), then the button.
   const gainRows = (offer?.gains ?? []).map((g, i) => `
     <tr>
       <td valign="top" width="40" style="width:40px;padding:14px 12px 14px 0;${i > 0 ? `border-top:1px solid ${PULSE.n200};` : ''}">${lcChip('✓', { size: 28, bg: PULSE.lime, fg: PULSE.graphite, fontSize: 13, radius: 8 })}</td>
@@ -79,7 +75,7 @@ export async function renderUpgradeSuggestion(
           <td class="stack-col" valign="middle" style="padding:16px 8px 14px 0;font-family:${FONTS.heading};font-size:18px;font-weight:600;line-height:1.3;color:${PULSE.graphite};">${escapeHtml(offer.name)}</td>
           <td class="stack-col" valign="middle" align="right" style="padding:16px 0 14px;text-align:right;">
             <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(offer.price)}</div>
-            <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n500};">${escapeHtml(planPeriodLabel(offer.maxBusinesses, loc, offer.perBusiness))}</div>
+            <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${PULSE.n500};">${escapeHtml(planPeriodLabel(offer.businesses, loc))}</div>
           </td>
         </tr>
       </table>`
@@ -109,7 +105,7 @@ export async function renderUpgradeSuggestion(
     '',
     copyText.intro,
     ...(offer
-      ? ['', `${offer.name}: ${offer.price} ${planPeriodLabel(offer.maxBusinesses, loc, offer.perBusiness)}`, ...offer.gains.map((g) => `• ${g}`)]
+      ? ['', `${offer.name}: ${offer.price} ${planPeriodLabel(offer.businesses, loc)}`, ...offer.gains.map((g) => `• ${g}`)]
       : []),
     '',
     `→ ${copyText.cta}: ${params.pricingUrl}`,

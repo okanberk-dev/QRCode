@@ -22,7 +22,7 @@ function planText(plan: string | null, trialEndsAt: string | null, isTr: boolean
     if (isTr) return `Deneme, ${days} gün kaldı`;
     return `Trial, ${days} ${days === 1 ? "day" : "days"} left`;
   }
-  if (plan === FREE_PLAN) return isTr ? `${FREE_TIER.nameTr} paket` : `${FREE_TIER.nameEn} plan`;
+  if (plan === FREE_PLAN) return isTr ? FREE_TIER.nameTr : FREE_TIER.nameEn;
   if (plan === "team") return isTr ? "Ekip üyesi" : "Team member";
   return plan ? (PLAN_LABELS[plan]?.[lang] ?? null) : null;
 }
@@ -192,14 +192,14 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
             <Avatar size={52} name={saved.name || saved.email} />
             <div className="min-w-0">
               <h3 className="pn-card-title truncate">{saved.name || saved.email}</h3>
-              {saved.name && <p className="mt-0.5 truncate text-[13px] text-[#737373]">{saved.email}</p>}
+              {saved.name && <p className="mt-0.5 truncate text-[13px] text-pn-muted">{saved.email}</p>}
             </div>
           </div>
           {(saved.plan || saved.since) && (
             <div className="text-[13px] leading-[1.5] sm:shrink-0 sm:text-right">
               {saved.plan && <p className="font-medium text-pn-ink">{saved.plan}</p>}
               {saved.since && (
-                <p className="text-[#737373]">{isTr ? `Üyelik başlangıcı: ${saved.since}` : `Member since ${saved.since}`}</p>
+                <p className="text-pn-muted">{isTr ? `Üyelik başlangıcı: ${saved.since}` : `Member since ${saved.since}`}</p>
               )}
             </div>
           )}
@@ -234,7 +234,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
                 </span>
                 {emailVerified && (
                   <span
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#16A34A]"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-pn-positive"
                     title={isTr ? "E-posta doğrulandı" : "Email verified"}
                   >
                     <Check size={10} strokeWidth={2.5} />
@@ -308,7 +308,7 @@ export function BusinessProfileSettings({ locale = "tr" }: BusinessProfileSettin
       <div className="bz-card p-5 sm:p-6 space-y-4">
         <div>
           <h3 className="pn-card-title">{isTr ? "Panel dili" : "Panel language"}</h3>
-          <p className="mt-1 text-[13px] leading-[1.5] text-[#737373]">
+          <p className="mt-1 text-[13px] leading-[1.5] text-pn-muted">
             {isTr
               ? "Bu ayar yalnız sizin panelinizin dilini değiştirir. Müşteri yorum sayfası ayrıdır."
               : "This only changes the language of your panel. The customer review page is not affected."}

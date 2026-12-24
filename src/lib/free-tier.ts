@@ -1,57 +1,81 @@
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
-import { GENEL_FEATURES_EN, GENEL_FEATURES_TR } from '@/lib/plan-catalog';
 
 /**
- * The free plan = Genel without paid extras (CLAUDE.md §15.2 "Modüler fiyat").
- * Client-safe, no Prisma.
+ * Free use: what an account keeps when nobody pays (CLAUDE.md §15.2).
+ * Client-safe, no Prisma. It is not a package, has no price card and no row in
+ * `subscription_plans`; this constant is its only source (panel, mails, pricing
+ * page, structured data).
  *
  * The 14-day trial opens every module. When the trial or a paid card period
- * ends without a payment, every owner continues on Genel (`User.plan =
- * 'free'`, 2026-12-14 user decision): the businesses they already have stay
- * open, reviews go to Google only, no paid module. Genel includes one
- * business; a new one beyond what the owner already has is paid for
- * (src/lib/plan-limits.ts). Each module (menu, Pulse AI, AI analytics,
- * surveys, loyalty card, other review platforms) is bought one by one; a
- * payment moves the owner to a card subscription on the Genel plan row and
- * covers every business they have (the checkout's plan size rule). Data is
- * never deleted.
+ * ends without a payment, the account stays open with every business it has
+ * (`User.plan = 'free'`, 2026-12-14 user decision): the review loop goes on,
+ * reviews go to Google only, no paid module. Modules and new businesses need a
+ * package (Standart or Premium, src/lib/plan-catalog.ts) that covers every
+ * business the owner has. Data is never deleted.
  */
 export const FREE_PLAN = 'free';
 
 export const FREE_TIER = {
   maxBusinesses: 1,
   moduleKeys: [] as PlanModuleKey[],
-  nameTr: 'Genel',
-  nameEn: 'General',
-  featuresTr: ['1 işletme dahil', ...GENEL_FEATURES_TR],
-  featuresEn: ['One business included', ...GENEL_FEATURES_EN],
+  nameTr: 'Ücretsiz kullanım',
+  nameEn: 'Free use',
+  featuresTr: [
+    'İşletmeleriniz açık kalır',
+    'Sınırsız değerlendirme QR kodu, masa etiketi ve ekip üyesi',
+    'Google yorum sayfasına yönlendirme ve özel geri bildirim formu',
+    'Düşük puanda anında e-posta uyarısı ve haftalık özet',
+    'Geri bildirim kutusu, e-postayla yanıt ve yanıt şablonları',
+    'Google profil analizi ve müşteri listesi',
+    'Analitik raporlar ve CSV dışa aktarma',
+  ],
+  featuresEn: [
+    'Your businesses stay open',
+    'Unlimited rating QR codes, table labels and team members',
+    'Links to your Google review page and a private feedback form',
+    'Instant e-mail alert for low ratings and a weekly summary',
+    'Feedback inbox, e-mail replies and reply templates',
+    'Google profile check and customer list',
+    'Analytics reports and CSV export',
+  ],
 } as const;
 
+/** Everything free use keeps, as one phrase to put after a colon ("işletmeleriniz açık kalır; sınırsız …"). */
+export function freeUseList(locale: 'tr' | 'en'): string {
+  const items = locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr;
+  const lower = locale === 'en' ? 'en-US' : 'tr-TR';
+  return items
+    .map((item) => (item.startsWith('Google') ? item : `${item.charAt(0).toLocaleLowerCase(lower)}${item.slice(1)}`))
+    .join('; ');
+}
+
 /**
- * Businesses an owner on the free plan keeps without paying: the one Genel
- * includes, or every business they already had when they moved to it (a
- * multi-business owner is never locked out). Adding one more is paid.
+ * Businesses an owner keeps without paying: every one they already have, at
+ * least one (a multi-business owner is never locked out). One more needs a
+ * package.
  */
 export function freeTierCoveredBusinesses(businessCount: number): number {
   const n = Number.isFinite(businessCount) ? Math.floor(businessCount) : 0;
   return Math.max(FREE_TIER.maxBusinesses, n);
 }
 
-/** Modules an owner adds one by one; the other two have a sentence of their own. */
-type AddedModuleKey = Exclude<PlanModuleKey, 'attendance' | 'googleReviews'>;
+/** Google replies have a sentence of their own (they depend on Google's access, §5.2). */
+type NamedModuleKey = Exclude<PlanModuleKey, 'googleReviews'>;
 
 /** Lapse wording order (the menu first: what owners use most). */
-const LAPSE_ORDER: readonly AddedModuleKey[] = [
+const LAPSE_ORDER: readonly NamedModuleKey[] = [
   'menu',
-  'pulseAi',
+  'attendance',
   'loyalty',
   'surveys',
   'externalPlatforms',
+  'pulseAi',
   'aiAnalytics',
 ];
 
-const LAPSE_NAMES: Record<AddedModuleKey, { tr: string; en: string }> = {
+const LAPSE_NAMES: Record<NamedModuleKey, { tr: string; en: string }> = {
   menu: { tr: 'menü', en: 'the menu' },
+  attendance: { tr: 'mesai takibi', en: 'staff hours' },
   pulseAi: { tr: 'Pulse AI', en: 'Pulse AI' },
   loyalty: { tr: 'sadakat kartı', en: 'the loyalty card' },
   surveys: { tr: 'anketler', en: 'surveys' },
@@ -59,22 +83,9 @@ const LAPSE_NAMES: Record<AddedModuleKey, { tr: string; en: string }> = {
   aiAnalytics: { tr: 'AI analitik', en: 'AI analytics' },
 };
 
-/** What turns off when nothing tells otherwise (every trial module). */
-const DEFAULT_CLOSING: readonly PlanModuleKey[] = ['menu', 'pulseAi', 'loyalty', 'surveys', 'externalPlatforms', 'aiAnalytics', 'attendance'];
-
-/**
- * Staff hours when the free plan begins: never sold alone, so "add it" would
- * point at a purchase that does not exist. Whatever is bought opens them.
- */
-export const STAFF_HOURS_LAPSE = {
-  tr: 'Mesai takibi ücretsiz pakette kapanır; herhangi bir modül ya da ek işletme eklediğinizde yeniden açılır.',
-  en: 'Staff hours turn off on the free plan and come back when you add any module or an extra business.',
-} as const;
-
-/** Not sold either (CLAUDE.md §5.2): it only says that it turns off. */
 const GOOGLE_REPLIES_LAPSE = {
-  tr: 'Google yorumlarına panelden yanıt da kapanır.',
-  en: 'Replying to Google reviews from the panel turns off too.',
+  tr: ' Google yorumlarına panelden yanıt da kapanır.',
+  en: ' Replying to Google reviews from the panel turns off too.',
 } as const;
 
 function joinNames(names: readonly string[], locale: 'tr' | 'en'): string {
@@ -95,32 +106,18 @@ export function afterLapseSentence(
   modules?: { closing: readonly string[]; kept?: readonly string[] } | null,
 ): string {
   const en = locale === 'en';
-  const closing: readonly string[] = modules?.closing ?? DEFAULT_CLOSING;
+  const closing: readonly string[] = modules?.closing ?? LAPSE_ORDER;
   const googleOnly = !(modules?.kept ?? []).includes('externalPlatforms');
-  const names = LAPSE_ORDER.filter((k) => closing.includes(k)).map((k) => LAPSE_NAMES[k][locale]);
-  const others = [
-    ...(closing.includes('googleReviews') ? [GOOGLE_REPLIES_LAPSE[locale]] : []),
-    ...(closing.includes('attendance') ? [STAFF_HOURS_LAPSE[locale]] : []),
-  ].map((sentence) => ` ${sentence}`).join('');
-  const list = joinNames(names, locale);
-  const List = en ? `${list.charAt(0).toUpperCase()}${list.slice(1)}` : `${list.charAt(0).toLocaleUpperCase('tr-TR')}${list.slice(1)}`;
-  const single = businessCount <= FREE_TIER.maxBusinesses;
+  const list = joinNames(LAPSE_ORDER.filter((k) => closing.includes(k)).map((k) => LAPSE_NAMES[k][locale]), locale);
+  const List = `${en ? list.charAt(0).toUpperCase() : list.charAt(0).toLocaleUpperCase('tr-TR')}${list.slice(1)}`;
+  const many = businessCount > FREE_TIER.maxBusinesses;
+  const google = closing.includes('googleReviews') ? GOOGLE_REPLIES_LAPSE[locale] : '';
   if (en) {
-    const head = single
-      ? `If you do not pay, your account continues on the free General plan: one business${googleOnly ? ' and links to Google only' : ''}.`
-      : `If you do not pay, your account continues on the free General plan: all your businesses stay open${googleOnly ? ' and reviews go to Google only' : ''}.`;
-    const off =
-      names.length === 0
-        ? ''
-        : ` ${List} will turn off until you add ${names.length === 1 ? 'that module' : 'them one by one'}${single ? '' : '; adding a new business is paid'}.`;
-    const extra = names.length === 0 && !single ? ' Adding a new business is paid.' : '';
-    return `${head}${off}${extra}${others} Your data is not deleted.`;
+    const head = `If you do not pay, your account is not closed: ${many ? 'all your businesses stay' : 'your business stays'} open on free use${googleOnly ? ' and reviews go to Google only' : ''}.`;
+    const off = list ? ` ${List} will turn off until you choose a plan.` : '';
+    return `${head}${off}${google}${many ? ' Adding a new business needs a plan.' : ''} Your data is not deleted.`;
   }
-  const head = single
-    ? `Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tek işletme${googleOnly ? ' ve yalnız Google yönlendirmesi' : ''}.`
-    : `Ödeme yapmazsanız hesabınız ücretsiz Genel pakette devam eder: tüm işletmeleriniz açık kalır${googleOnly ? ", yorumlar yalnız Google'a yönlendirilir" : ''}.`;
-  const off =
-    names.length === 0 ? '' : ` ${List}, ${names.length === 1 ? 'siz' : 'tek tek'} ekleyene kadar kapanır${single ? '' : '; yeni işletme eklemek ücretlidir'}.`;
-  const extra = names.length === 0 && !single ? ' Yeni işletme eklemek ücretlidir.' : '';
-  return `${head}${off}${extra}${others} Verileriniz silinmez.`;
+  const head = `Ödeme yapmazsanız hesabınız kapanmaz: ${many ? 'tüm işletmeleriniz' : 'işletmeniz'} ücretsiz kullanımda açık kalır${googleOnly ? ", yorumlar yalnız Google'a yönlendirilir" : ''}.`;
+  const off = list ? ` ${List} siz paket seçene kadar kapanır.` : '';
+  return `${head}${off}${google}${many ? ' Yeni işletme eklemek için paket gerekir.' : ''} Verileriniz silinmez.`;
 }

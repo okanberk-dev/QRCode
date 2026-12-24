@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { PLAN_CATALOG, SELF_SERVE_MAX_BUSINESSES, businessLimitsSentence } from '../src/lib/plan-catalog';
 import { LEGACY_PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { cheapestPlanFor, plansFor, formatPlanPrice, type OfferPlan } from '../src/lib/plan-offer';
-import { BILLING_COPY } from '../src/lib/billing/billing-copy';
 
 // Copy fixes from the package review (CLAUDE.md §15.2): business limits with
 // extra businesses, the "from" price of the multi-location plan note, branch
@@ -16,15 +15,16 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 /* ─── Finding 2: business limits include extra businesses ─── */
 
-test('business limits sentence: one business free, extra businesses up to the self-serve cap, Franchise above', () => {
+test('business limits sentence: one business in a plan, extra businesses up to the self-serve cap, Franchise above', () => {
   const tr = businessLimitsSentence('tr');
   const en = businessLimitsSentence('en');
-  assert.match(tr, /bir işletme ücretsizdir/);
+  assert.match(tr, /Standart ve Premium paketleri bir işletmeyi kapsar/);
   assert.match(tr, new RegExp(`${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar`));
   assert.match(tr, /Franchise/);
-  assert.match(en, /One business is free/);
-  assert.match(en, /Franchise/);
-  assert.match(businessLimitsSentence('tr', '₺499'), /her ek işletme aylık ₺499 ile eklenir/);
+  assert.match(en, /The Standard and Premium plans cover one business/);
+  assert.match(en, /franchises and chains/);
+  assert.match(businessLimitsSentence('tr', '₺500'), /her ek işletme aylık ₺500 ile eklenir/);
+  assert.match(businessLimitsSentence('en', '$10'), /each further business is added for \$10 a month/);
 });
 
 test('multi-location page reads its limits from the catalog', () => {
@@ -82,8 +82,9 @@ test('Franchise (contact sales) is never the cheapest buy', () => {
 
 test('feature plan note keeps Franchise out of the "from" price', () => {
   const src = read('src/components/marketing/FeaturePageLayout.tsx');
-  assert.match(src, /filter\(\(p\) => !p\.contactSales\)/);
-  assert.match(src, /SELF_SERVE_MAX_BUSINESSES/);
+  // cheapestPlanFor leaves contact-sales plans out (tests/plan-offer.test.ts).
+  assert.match(src, /cheapestPlanFor\(plans, note\)/);
+  assert.match(src, /businessLimitsSentence\(locale,/);
 });
 
 /* ─── Finding 4: branch switching and the branch report are not sold as Büyüme ─── */
@@ -117,14 +118,4 @@ test('no surface sells branch switching or the branch report as a plan feature',
       assert.ok(!src.includes(claim), `${path}: ${claim}`);
     }
   }
-});
-
-/* ─── Finding 6: the plan picker does not promise the menu comes back published ─── */
-
-test('picker note says the menu must be published again', () => {
-  const note = BILLING_COPY['picker.dataKept'];
-  assert.ok(!/kaldığı yerden/.test(note.tr));
-  assert.ok(!/as it was/.test(note.en));
-  assert.match(note.tr, /yayına almanız gerekir/);
-  assert.match(note.en, /publish it again/);
 });

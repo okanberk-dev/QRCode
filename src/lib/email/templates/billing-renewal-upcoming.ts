@@ -3,7 +3,7 @@
 // owner to a 3D Secure payment on PayNKolay's hosted page. Sent at E−7d
 // (`reminder_7`) and E−1d (`reminder_1`), inside 09:00–21:00 Istanbul.
 // With the owner's business count, the footnote says what an unpaid lapse
-// means for them (afterLapseSentence: the free General plan, with every
+// means for them (afterLapseSentence: free use, with every
 // business they have), like the plan-ending reminder.
 
 import { PULSE } from '../tokens';

@@ -107,7 +107,7 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
       setDraft(next);
       setNotice({
         kind: 'success',
-        message: 'Modül fiyatları kaydedildi. Fiyatlandırma sayfası güncellendi; yeni fiyat bir sonraki ödemeden itibaren geçerlidir.',
+        message: 'Modül fiyatları kaydedildi. Yeni fiyat, bu modülleri kullanan sahiplerin bir sonraki ödemesinden itibaren geçerlidir.',
       });
     } catch {
       setNotice({ kind: 'danger', message: 'Modül fiyatları kaydedilemedi. Lütfen tekrar deneyin.' });
@@ -130,11 +130,10 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
             <h2 id="module-addons-title" className="pn-card-title">
               Modül eklentileri
             </h2>
-            <p className="mt-1 max-w-[720px] text-[13px] leading-[1.55] text-[#737373]">
-              Kartla ödeyen bir işletme sahibi, paketinde olmayan modülü aylık ücretle hesabına ekleyebilir; modül tüm
-              işletmelerinde açılır. Fiyat boşsa ya da modül kapalıysa satılmaz. Yıllık ödemede 10 ayın fiyatı alınır.
-              Mevcut aboneler yeni fiyatı bir sonraki ödemelerinde öder. Mesai takibi satılmaz; ücretli her üyelikte
-              dahildir.
+            <p className="mt-1 max-w-[720px] text-[13px] leading-[1.55] text-pn-muted">
+              Modüller artık tek başına satılmaz. Bu fiyatlar yalnız daha önce tek tek modül almış sahiplerin üyelik
+              uzatırken ödediği tutardır; yıllık ödemede 10 ayın fiyatı alınır. Fiyatı değiştirirseniz bir sonraki
+              ödemelerinde yeni fiyatı öderler; fiyatı siler ya da modülü kapatırsanız modülü o ödemede kaybederler.
             </p>
           </div>
         </div>
@@ -170,17 +169,17 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
             >
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-pn-ink">{d.nameTr}</p>
-                <p className="mt-0.5 text-[12px] leading-[1.45] text-[#737373]">
+                <p className="mt-0.5 text-[12px] leading-[1.45] text-pn-muted">
                   {moduleBody(d.key, 'tr')}
                   {d.key === 'googleReviews' ? ' Google erişimi açılmadan satışa açmayın.' : ''}
                 </p>
-                <p className={`mt-1 text-[12px] ${sold ? 'text-pn-ink' : 'text-[#9A9A9A]'}`}>
+                <p className={`mt-1 text-[12px] ${sold ? 'text-pn-ink' : 'text-pn-muted'}`}>
                   {sold ? 'Satışta' : 'Satılmıyor'}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3 lg:contents">
                 <div>
-                  <label htmlFor={tryId} className="mb-1 block text-[12px] text-[#737373]">
+                  <label htmlFor={tryId} className="mb-1 block text-[12px] text-pn-muted">
                     Aylık TL
                   </label>
                   <input
@@ -194,13 +193,13 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
                     className="bz-input w-full tabular-nums"
                   />
                   {err.priceTry ? (
-                    <p id={`${tryId}-err`} className="mt-1 text-[12px] text-[#D92D20]">
+                    <p id={`${tryId}-err`} className="mt-1 text-[12px] text-pn-negative">
                       0–{MAX_TRY.toLocaleString('tr-TR')} arası tam sayı
                     </p>
                   ) : null}
                 </div>
                 <div>
-                  <label htmlFor={usdId} className="mb-1 block text-[12px] text-[#737373]">
+                  <label htmlFor={usdId} className="mb-1 block text-[12px] text-pn-muted">
                     Aylık USD
                   </label>
                   <input
@@ -214,7 +213,7 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
                     className="bz-input w-full tabular-nums"
                   />
                   {err.priceUsd ? (
-                    <p id={`${usdId}-err`} className="mt-1 text-[12px] text-[#D92D20]">
+                    <p id={`${usdId}-err`} className="mt-1 text-[12px] text-pn-negative">
                       0–{MAX_USD.toLocaleString('tr-TR')} arası tam sayı
                     </p>
                   ) : null}
@@ -231,7 +230,7 @@ export default function ModuleAddonsManager({ initialAddons }: { initialAddons: 
           );
         })}
       </ul>
-      <p className="mt-3 text-[12px] leading-[1.5] text-[#737373]">
+      <p className="mt-3 text-[12px] leading-[1.5] text-pn-muted">
         USD fiyatı İngilizce sayfada bilgi için gösterilir; kartla ödeme her zaman TL fiyattan alınır.
       </p>
     </section>

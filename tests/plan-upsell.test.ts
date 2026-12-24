@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { resolveModuleLock, type ModuleLockInput } from '../src/lib/plan-upsell';
 import type { OfferPlan } from '../src/lib/plan-offer';
 import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
+import { salePlans } from './fixtures/sale-plans';
 
 const PLANS: OfferPlan[] = PLAN_CATALOG.map((c) => ({
   id: c.key,
@@ -120,65 +121,31 @@ test('price follows the locale when the plan has no TRY price', () => {
   assert.equal(lock.kind === 'upgrade' && lock.price, '$20');
 });
 
-// ── Add-on modules (CLAUDE.md §5.2, §15.2) ───────────────────────────────────
+// ── The plans on sale since 2026-12-24 ───────────────────────────────────────
 
-const loyaltyAddon = {
-  key: 'loyalty',
-  monthlyTry: 299,
-  monthlyUsd: 6,
-  href: '/api/billing/paynkolay/checkout?planId=starter&cycle=monthly&locale=tr&modules=loyalty',
-};
+const NOW_ON_SALE = salePlans('tr');
 
-test('owner with a card-paid package is offered the add-on first, the bigger plan second', () => {
-  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon] }));
-  assert.equal(lock.kind, 'add_module');
-  if (lock.kind !== 'add_module') return;
-  assert.equal(lock.href, loyaltyAddon.href);
-  assert.match(lock.price, /299/);
-  assert.equal(lock.planName, 'Büyüme');
-  assert.match(lock.planPrice ?? '', /999/);
-});
-
-test('the add-on price follows the locale (USD on the English panel when it has one)', () => {
-  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon], locale: 'en' }));
-  assert.equal(lock.kind === 'add_module' && lock.price, '$6');
-  const tlOnly = resolveModuleLock(
-    input({ ownerPlan: starterActive, addonOffers: [{ ...loyaltyAddon, monthlyUsd: null }], locale: 'en' }),
-  );
-  assert.match(tlOnly.kind === 'add_module' ? tlOnly.price : '', /299/);
-});
-
-test('an offer for another module does not change the answer', () => {
-  const lock = resolveModuleLock(
-    input({ ownerPlan: starterActive, addonOffers: [{ ...loyaltyAddon, key: 'surveys' }] }),
-  );
-  assert.equal(lock.kind, 'upgrade');
-});
-
-test('an add-on with no price or link is ignored', () => {
-  for (const bad of [{ ...loyaltyAddon, monthlyTry: 0 }, { ...loyaltyAddon, href: '' }]) {
-    assert.equal(resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [bad] })).kind, 'upgrade');
+test('a module in every plan is opened by the cheapest one, staff hours too', () => {
+  for (const key of ['menu', 'surveys', 'externalPlatforms', 'attendance']) {
+    const lock = resolveModuleLock(input({ module: key, plans: NOW_ON_SALE }));
+    assert.equal(lock.kind === 'upgrade' && lock.planName, 'Standart', key);
+    assert.match(lock.kind === 'upgrade' ? lock.price : '', /600/);
   }
 });
 
-test('team members still ask the owner, even when the owner could buy the add-on', () => {
-  assert.deepEqual(resolveModuleLock(input({ role: 'team', ownerPlan: starterActive, addonOffers: [loyaltyAddon] })), {
-    kind: 'ask_owner',
-    planName: 'Büyüme',
-  });
+test('the loyalty card and AI are opened by Premium, for all businesses of the owner', () => {
+  for (const key of ['loyalty', 'pulseAi', 'aiAnalytics']) {
+    const lock = resolveModuleLock(input({ module: key, plans: NOW_ON_SALE, ownedBusinesses: 3 }));
+    assert.equal(lock.kind === 'upgrade' && lock.planName, 'Premium', key);
+    // 900 + 2 × 500.
+    assert.match(lock.kind === 'upgrade' ? lock.price : '', /1\.900/);
+  }
 });
 
-test('an add-on the owner already pays for counts as included: the switch was turned off by hand', () => {
-  const lock = resolveModuleLock(
-    input({ ownerPlan: starterActive, activeAddons: ['loyalty'], addonOffers: [loyaltyAddon] }),
-  );
-  assert.deepEqual(lock, { kind: 'contact' });
-});
-
-test('add-on without a bigger plan to name', () => {
-  const lock = resolveModuleLock(input({ ownerPlan: starterActive, addonOffers: [loyaltyAddon], plans: [] }));
-  assert.equal(lock.kind, 'add_module');
-  if (lock.kind !== 'add_module') return;
-  assert.equal(lock.planName, null);
-  assert.equal(lock.planPrice, null);
+test('a Genel subscriber is sent to a plan for a new module; one they pay for was turned off by hand', () => {
+  const genel = { id: 'genel', moduleKeys: [], modulesManaged: true, status: 'active' };
+  const lock = resolveModuleLock(input({ plans: NOW_ON_SALE, ownerPlan: genel }));
+  assert.equal(lock.kind === 'upgrade' && lock.planId, 'premium');
+  assert.deepEqual(resolveModuleLock(input({ plans: NOW_ON_SALE, ownerPlan: genel, activeAddons: ['loyalty'] })), { kind: 'contact' });
+  assert.deepEqual(resolveModuleLock(input({ plans: NOW_ON_SALE, ownerPlan: genel, module: 'attendance' })), { kind: 'contact' });
 });

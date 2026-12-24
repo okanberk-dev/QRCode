@@ -15,7 +15,7 @@ const TEMPLATES = [
   { key: 'customer-reply', label: 'Müşteriye yanıt', desc: 'Düşük puanlı müşteriye kişisel cevap' },
   { key: 'trial-ending', label: 'Deneme bitiyor', desc: 'Plan kartları + ÖNERİLEN rozeti' },
   { key: 'plan-ending-reminder', label: 'Paket süresi doluyor', desc: 'Ücretli dönem bitmeden 7 gün ve 1 gün önce hatırlatma' },
-  { key: 'free-plan-started', label: 'Genel pakete geçiş', desc: 'Deneme ya da ödenen dönem bitince: Genel pakette olanlar ve kapanan modüller' },
+  { key: 'free-plan-started', label: 'Ücretsiz kullanıma geçiş', desc: 'Deneme ya da ödenen dönem bitince: açık kalanlar ve kapanan modüller' },
   { key: 'contact-admin', label: 'İletişim formu (admin)', desc: 'Yeni iletişim talebi bildirimi' },
   { key: 'verify-email', label: 'E-posta onayı', desc: 'Davet sonrası zorunlu e-posta doğrulaması' },
   { key: 'roi-customer-report', label: 'ROI raporu (müşteri)', desc: 'Tahmini zaman tasarrufu + özet + PDF' },
@@ -103,8 +103,8 @@ export default function MailPreviewIndex() {
         {TEMPLATES.map((t) => (
           <div key={t.key} className="rounded-[24px] border border-pn-line bg-white p-5 hover:border-pn-accent transition-colors">
             <p className="text-sm font-medium text-pn-ink">{t.label}</p>
-            <p className="mt-1 text-[12px] text-[#737373] min-h-[32px]">{t.desc}</p>
-            <p className="text-[13px] font-medium mt-2 text-[#9CA3AF]">{t.key}</p>
+            <p className="mt-1 text-[12px] text-pn-muted min-h-[32px]">{t.desc}</p>
+            <p className="text-[13px] font-medium mt-2 text-pn-muted">{t.key}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <a
                 href={previewUrl(t.key)}

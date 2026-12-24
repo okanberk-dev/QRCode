@@ -36,16 +36,15 @@ import type {
 const DAY_MS = 24 * 60 * 60_000;
 
 /**
- * The owner's add-on modules a renewal charges: only those the plan still sells
- * (an add-on the admin stopped selling, or one the plan now includes, is
- * dropped rather than charged). No database read without add-ons.
+ * The owner's add-on modules a renewal charges (an add-on the admin took the
+ * price off, or one the plan now includes, is dropped rather than charged). No database read without add-ons.
  */
 async function renewalAddons(
   plan: AdminPlanRow | null,
   current: readonly string[] | null | undefined,
 ): Promise<{ keys: string[]; monthlyTry: number }> {
   if (!plan || !current || current.length === 0) return { keys: [], monthlyTry: 0 };
-  const offers = addonOffersForPlan(plan, await getModuleAddonRows());
+  const offers = addonOffersForPlan(plan, await getModuleAddonRows(), current);
   const keys = clampAddonModules(offers, current);
   return { keys, monthlyTry: addonModulesMonthlyTry(offers, keys) };
 }

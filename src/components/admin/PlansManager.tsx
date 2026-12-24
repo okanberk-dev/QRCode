@@ -230,7 +230,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
     if (
       force &&
       !window.confirm(
-        'Genel ve Franchise paketleri önerilen yapıya göre güncellenecek (yoksa oluşturulacak): Genel ücretsizdir, modüller tek tek satılır ve ek işletme aylık ücretlidir; Franchise fiyatı görüşmede belirlenir. Başlangıç ve Büyüme satıştan kaldırılır (aboneleri kendi paketlerini yenileyebilir). İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Genel öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
+        'Standart, Premium ve Franchise paketleri önerilen yapıya göre güncellenecek (yoksa oluşturulacak): fiyatlar, özellik maddeleri ve modüller yeniden yazılır; Franchise fiyatı görüşmede belirlenir. Genel, Başlangıç ve Büyüme satıştan kaldırılır; aboneleri kendi paketlerini aynı fiyatla yenilemeye devam eder. İndirim, düğme, sıra ve görünürlük ayarlarınız korunur; Premium öne çıkan paket olur. Bu paketlerdeki sahiplerin modülleri de yeniden ayarlanır. Devam edilsin mi?',
       )
     ) {
       return;
@@ -417,7 +417,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
       setNotice({
         kind: 'success',
         message:
-          'Fiyat güncellendi. Marketing /pricing sayfasında 30 saniye içinde yansıyacak.',
+          'Fiyat güncellendi. Fiyat sayfası ve panel birazdan yeni fiyatı gösterir.',
       });
       return true;
     } catch {
@@ -448,7 +448,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="bz-h-tight text-[20px] sm:text-[22px]">Paket yönetimi</h2>
-          <p className="text-[13px] text-[#737373]">
+          <p className="text-[13px] text-pn-muted">
             Fiyatlandırma sayfasında görünen paketler. Değişiklikler anında yansır.
           </p>
         </div>
@@ -493,7 +493,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
 
       {sortedPlans.length === 0 ? (
         <div className="rounded-[28px] border border-dashed border-pn-line bg-pn-canvas p-10 text-center">
-          <p className="text-[14px] text-[#525252]">
+          <p className="text-[14px] text-pn-muted">
             Henüz paket yok. <strong>Varsayılan paketleri yükle</strong> butonuyla 3 hazır paketi
             yükle veya <strong>Yeni paket</strong> ile sıfırdan oluştur.
           </p>
@@ -522,15 +522,15 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 key={p.id}
                 className={`relative flex flex-col rounded-[28px] p-6 sm:p-7 ${
                   isDark
-                    ? 'bg-[#000000] text-white shadow-[0_20px_60px_rgba(59,31,143,0.22)]'
+                    ? 'bg-[#000000] text-white'
                     : 'border border-pn-line bg-white'
                 } ${!p.isActive ? 'opacity-70' : ''}`}
               >
-                {/* "En popüler" badge — top-center (featured) */}
+                {/* "Öne çıkan" badge: the plan the pricing page highlights */}
                 {isDark && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                     <span className="text-[13px] font-medium whitespace-nowrap rounded-full bg-pn-accent px-4 py-1.5 text-white">
-                      <Crown size={10} className="inline mr-1 -mt-0.5" /> EN POPÜLER
+                      <Crown size={10} className="inline mr-1 -mt-0.5" /> Öne çıkan
                     </span>
                   </div>
                 )}
@@ -561,7 +561,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                         {p.nameTr}
                       </h2>
                       <p
-                        className={`text-[12px] mt-0.5 ${isDark ? 'text-white/75' : 'text-[#A3A3A3]'}`}
+                        className={`text-[12px] mt-0.5 ${isDark ? 'text-white/75' : 'text-pn-muted'}`}
                       >
                         / {p.nameEn}
                       </p>
@@ -569,7 +569,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   </div>
                   <p
                     className={`mt-2.5 text-[13px] leading-snug line-clamp-2 ${
-                      isDark ? 'text-white/70' : 'text-[#525252]'
+                      isDark ? 'text-white/70' : 'text-pn-muted'
                     }`}
                   >
                     {p.descriptionTr || '—'}
@@ -582,7 +582,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                           ? 'bg-white/10 text-white'
                           : userCount > 0
                             ? 'bg-pn-accent-soft text-pn-ink'
-                            : 'bg-pn-canvas text-[#737373]'
+                            : 'bg-pn-canvas text-pn-muted'
                       }`}
                     >
                       <span
@@ -600,51 +600,60 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 {p.contactSales ? (
                   <div className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}>
                     <p className={`bz-h-tight text-[24px] ${isDark ? 'text-white' : 'text-pn-ink'}`}>Size özel fiyat</p>
-                    <p className={`mt-1 text-[12px] ${isDark ? 'text-white/75' : 'text-[#737373]'}`}>
+                    <p className={`mt-1 text-[12px] ${isDark ? 'text-white/75' : 'text-pn-muted'}`}>
                       Fiyat sayfasında görüşme bağlantısı çıkar; faturayı üye fatura ekranından düzenleyin.
                     </p>
                   </div>
                 ) : (
-                  <>
-                  {/* Price hero — Aylık USD (large) + Yıllık USD (sub).
-                      §38.225 Stage 145: USD-only. TRY field'ları schema'da kalır
-                      (backwards-compat) ama admin UI'da gösterilmez. */}
-                  <div
-                    className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}
-                  >
+                  // The card is charged in lira; the English page shows the dollar prices.
+                  <div className={`mb-5 border-b pb-5 ${isDark ? 'border-white/10' : 'border-pn-line'}`}>
                     <div className="flex items-baseline gap-2">
                       <InlinePriceCell
                         planId={p.id}
-                        field="priceUsd"
-                        value={p.priceUsd}
-                        currency="USD"
-                        label="Aylık USD fiyat"
+                        field="priceTry"
+                        value={p.priceTry}
+                        currency="TRY"
+                        label="Aylık TL fiyat"
                         busy={busyRowId === p.id}
                         onSave={savePriceInline}
                         required
                         variant="hero"
                         dark={isDark}
                       />
-                      <span
-                        className={`text-[13px] font-medium ${isDark ? 'text-white/75' : 'text-[#737373]'}`}
-                      >
-                        /ay
-                      </span>
+                      <span className={`text-[13px] font-medium ${isDark ? 'text-white/75' : 'text-pn-muted'}`}>/ay</span>
                     </div>
-                    {/* Yıllık USD row */}
-                    <div
-                      className={`mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] ${
-                        isDark ? 'text-white/75' : 'text-[#525252]'
+                    <dl
+                      className={`mt-2 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-[12px] ${
+                        isDark ? 'text-white/75' : 'text-pn-muted'
                       }`}
                     >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`text-[12px] ${
-                            isDark ? 'text-white/65' : 'text-[#A3A3A3]'
-                          }`}
-                        >
-                          Yıllık toplam
-                        </span>
+                      <dt>Yıllık toplam</dt>
+                      <dd>
+                        <InlinePriceCell
+                          planId={p.id}
+                          field="priceYearlyTry"
+                          value={p.priceYearlyTry}
+                          currency="TRY"
+                          label="Yıllık TL fiyat (toplam)"
+                          busy={busyRowId === p.id}
+                          onSave={savePriceInline}
+                          dark={isDark}
+                        />
+                      </dd>
+                      <dt>İngilizce sayfada</dt>
+                      <dd className="flex flex-wrap items-center gap-x-1">
+                        <InlinePriceCell
+                          planId={p.id}
+                          field="priceUsd"
+                          value={p.priceUsd}
+                          currency="USD"
+                          label="Aylık USD fiyat"
+                          busy={busyRowId === p.id}
+                          onSave={savePriceInline}
+                          required
+                          dark={isDark}
+                        />
+                        /ay,
                         <InlinePriceCell
                           planId={p.id}
                           field="priceYearlyUsd"
@@ -655,23 +664,10 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                           onSave={savePriceInline}
                           dark={isDark}
                         />
-                      </div>
-                      {p.priceYearlyUsd == null && p.priceUsd != null && p.priceUsd > 0 && (
-                        <>
-                          <span className={isDark ? 'text-white/20' : 'text-[#D4D4D4]'}>·</span>
-                          <span
-                            className={`text-[12px] ${
-                              isDark ? 'text-white/65' : 'text-[#A3A3A3]'
-                            }`}
-                            title="Formula fallback: monthly × 12 × 0.8 (≈%20 indirim)"
-                          >
-                            Otomatik ${Math.round(p.priceUsd * 12 * 0.8)}
-                          </span>
-                        </>
-                      )}
-                    </div>
+                        /yıl
+                      </dd>
+                    </dl>
                   </div>
-                  </>
                 )}
 
                 {/* Features list — first 5 + "+ N daha" */}
@@ -696,7 +692,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   {p.featuresTr.length > 5 && (
                     <li
                       className={`text-[12px] ${
-                        isDark ? 'text-white/70' : 'text-[#737373]'
+                        isDark ? 'text-white/70' : 'text-pn-muted'
                       } pl-6`}
                     >
                       + {p.featuresTr.length - 5} özellik daha
@@ -705,7 +701,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   {p.featuresTr.length === 0 && (
                     <li
                       className={`text-[12px] italic ${
-                        isDark ? 'text-white/65' : 'text-[#A3A3A3]'
+                        isDark ? 'text-white/65' : 'text-pn-muted'
                       }`}
                     >
                       Henüz özellik eklenmemiş — Düzenle ile ekle
@@ -721,7 +717,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 >
                   <div
                     className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] ${
-                      isDark ? 'text-white/70' : 'text-[#737373]'
+                      isDark ? 'text-white/70' : 'text-pn-muted'
                     }`}
                   >
                     <span>Sıra {p.sortOrder}</span>
@@ -736,7 +732,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                           }`}
                         >
                           PayNKolay
-                          {p.priceTry > 0 ? ` · ₺${p.priceTry}` : p.modulesManaged ? ' · ücretsiz temel paket' : ' (TL fiyat eksik)'}
+                          {p.priceTry > 0 ? '' : ' (TL fiyat yok)'}
                         </span>
                       </>
                     )}
@@ -749,7 +745,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                         isDark
                           ? 'border border-white/15 text-white/70 hover:bg-white/10 disabled:opacity-30'
-                          : 'border border-pn-line text-[#525252] hover:border-pn-ink disabled:opacity-40'
+                          : 'border border-pn-line text-pn-muted hover:border-pn-ink disabled:opacity-40'
                       }`}
                       aria-label="Yukarı taşı"
                     >
@@ -762,7 +758,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                         isDark
                           ? 'border border-white/15 text-white/70 hover:bg-white/10 disabled:opacity-30'
-                          : 'border border-pn-line text-[#525252] hover:border-pn-ink disabled:opacity-40'
+                          : 'border border-pn-line text-pn-muted hover:border-pn-ink disabled:opacity-40'
                       }`}
                       aria-label="Aşağı taşı"
                     >
@@ -779,12 +775,12 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                             : 'bg-pn-accent text-white'
                           : isDark
                             ? 'border border-white/15 text-white/70 hover:bg-white/10'
-                            : 'border border-pn-line text-[#525252] hover:border-pn-ink'
+                            : 'border border-pn-line text-pn-muted hover:border-pn-ink'
                       }`}
-                      aria-label={p.isFeatured ? 'En popüler tier' : 'En popüler yap'}
+                      aria-label={p.isFeatured ? 'Öne çıkan paket' : 'Öne çıkar'}
                     >
                       <Crown size={10} />
-                      {p.isFeatured ? 'Popüler' : 'Popüler yap'}
+                      {p.isFeatured ? 'Öne çıkan' : 'Öne çıkar'}
                     </button>
                     <button
                       type="button"
@@ -793,7 +789,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
                         isDark
                           ? 'border border-white/15 text-white/70 hover:bg-white/10'
-                          : 'border border-pn-line text-[#525252] hover:border-pn-ink'
+                          : 'border border-pn-line text-pn-muted hover:border-pn-ink'
                       }`}
                     >
                       <span
@@ -821,7 +817,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors disabled:opacity-60 ${
                         isDark
                           ? 'border border-white/10 text-white/50 hover:bg-red-500/20 hover:text-red-200'
-                          : 'border border-[#FECACA] bg-white text-[#991B1B] hover:bg-[#FEF2F2]'
+                          : 'border border-[#FECACA] bg-white text-pn-negative hover:bg-pn-negative-soft'
                       }`}
                       aria-label="Paketi sil"
                     >
@@ -1057,7 +1053,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
               onChange={(v) => setForm((f) => ({ ...f, isActive: v }))}
             />
             <SwitchCard
-              label="En popüler"
+              label="Öne çıkan"
               hint="Aynı anda tek paket öne çıkarılabilir"
               value={form.isFeatured}
               onChange={(v) => setForm((f) => ({ ...f, isFeatured: v }))}
@@ -1129,7 +1125,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
             <div className="bz-card-soft p-4">
               <div className="mb-3">
                 <p className="text-[13px] font-medium text-pn-ink">Ödeme ve paket modülleri</p>
-                <p className="mt-0.5 text-[12px] text-[#737373]">
+                <p className="mt-0.5 text-[12px] text-pn-muted">
                   <strong>Elle</strong> = admin üyenin faturasını yönetir.{' '}
                   <strong>PayNKolay</strong> = işletme sahibi kartla öder; TL fiyatı girin
                   (PayNKolay yalnız TL tahsil eder). Her ödeme bir dönem (ay / yıl) açar,
@@ -1253,7 +1249,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                 {form.modulesManaged && (
                   <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                     {PLAN_MODULES.filter((m) => !isMembershipModule(m.key)).map((m) => (
-                      <label key={m.key} className="flex items-center gap-2 text-[12px] text-[#525252]">
+                      <label key={m.key} className="flex items-center gap-2 text-[12px] text-pn-muted">
                         <input
                           type="checkbox"
                           checked={form.moduleKeys.includes(m.key)}
@@ -1272,10 +1268,9 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
                   </div>
                 )}
                 {form.modulesManaged && (
-                  <p className="mt-2 text-[12px] leading-[1.5] text-[#737373]">
-                    Pakette işaretli olmayan modüller, kartla ödeyen sahiplere aylık eklenti olarak satılabilir
-                    (fiyatlar sayfanın altındaki Modül eklentileri bölümünde). Mesai takibi burada yoktur: ücretli her
-                    üyelikte kendiliğinden dahildir.
+                  <p className="mt-2 text-[12px] leading-[1.5] text-pn-muted">
+                    İşaretli olmayan modüller bu pakette kapalıdır; tek başına satılmaz. Mesai takibi burada yoktur:
+                    ücretli her üyelikte kendiliğinden dahildir.
                   </p>
                 )}
               </div>
@@ -1306,7 +1301,7 @@ export default function PlansManager({ initialPlans, initialUsage }: PlansManage
           </>
         }
       >
-        <p className="text-[13px] text-[#525252]">
+        <p className="text-[13px] text-pn-muted">
           Bu işlem geri alınamaz. Public sayfada bu paket artık görünmez.
         </p>
       </Modal>
@@ -1328,12 +1323,12 @@ function Field({
 }) {
   return (
     <div>
-      <label className="text-[12px] font-medium text-[#525252]">
+      <label className="text-[12px] font-medium text-pn-muted">
         {label}
-        {required && <span className="ml-1 text-[#DC2626]">*</span>}
+        {required && <span className="ml-1 text-pn-negative">*</span>}
       </label>
       <div className="mt-1.5">{children}</div>
-      {hint && <p className="mt-1 text-[12px] text-[#737373]">{hint}</p>}
+      {hint && <p className="mt-1 text-[12px] text-pn-muted">{hint}</p>}
     </div>
   );
 }
@@ -1379,9 +1374,9 @@ function YearlyDisplayHint({
     isOverride && hasMonthly && formulaPerMonth > 0 && perMonthYearly < formulaPerMonth * 0.7;
 
   return (
-    <p className={`mt-1 text-[12px] ${stale ? 'text-[#92400E]' : 'text-[#525252]'}`}>
+    <p className={`mt-1 text-[12px] ${stale ? 'text-pn-warn' : 'text-pn-muted'}`}>
       Public sayfada gösterilecek: <strong>{formatted}/ay</strong> (yıllık){' '}
-      <span className="text-[#737373]">
+      <span className="text-pn-muted">
         — {isOverride ? 'manuel override' : 'aylık × 12 × 0.8'}
       </span>
       {stale && (
@@ -1416,7 +1411,7 @@ function SwitchCard({
     <>
       <div className="min-w-0">
         <p className="text-[13px] font-medium text-pn-ink">{label}</p>
-        {hint && <p className="mt-0.5 text-[12px] text-[#737373]">{hint}</p>}
+        {hint && <p className="mt-0.5 text-[12px] text-pn-muted">{hint}</p>}
       </div>
       <APSwitch checked={value} onChange={onChange} ariaLabel={label} />
     </>
@@ -1561,7 +1556,7 @@ function InlinePriceCell({
           <Pencil
             size={12}
             className={`ml-1.5 opacity-0 transition-opacity group-hover:opacity-50 group-focus-visible:opacity-60 ${
-              dark ? 'text-white' : 'text-[#737373]'
+              dark ? 'text-white' : 'text-pn-muted'
             }`}
             aria-hidden
           />
@@ -1584,7 +1579,7 @@ function InlinePriceCell({
         {value != null ? (
           formatDisplay(value)
         ) : (
-          <span className={dark ? 'text-white/65' : 'text-[#A3A3A3]'}>—</span>
+          <span className={dark ? 'text-white/65' : 'text-pn-muted'}>—</span>
         )}
         <Pencil
           size={9}
@@ -1640,9 +1635,9 @@ function InlinePriceCell({
           }}
         />
         {saving ? (
-          <Loader2 size={14} className="animate-spin text-[#737373]" aria-hidden />
+          <Loader2 size={14} className="animate-spin text-pn-muted" aria-hidden />
         ) : (
-          <span className={`text-[12px] ${dark ? 'text-white/65' : 'text-[#A3A3A3]'}`} aria-hidden>
+          <span className={`text-[12px] ${dark ? 'text-white/65' : 'text-pn-muted'}`} aria-hidden>
             ↵
           </span>
         )}
@@ -1656,7 +1651,7 @@ function InlinePriceCell({
         dark ? 'bg-white/10' : 'bg-white'
       }`}
     >
-      <span className={`text-[12px] ${dark ? 'text-white/75' : 'text-[#737373]'}`}>
+      <span className={`text-[12px] ${dark ? 'text-white/75' : 'text-pn-muted'}`}>
         {currency === 'TRY' ? '₺' : '$'}
       </span>
       <input
@@ -1684,9 +1679,9 @@ function InlinePriceCell({
         style={{ fontFamily: 'var(--font-mono)' }}
       />
       {saving ? (
-        <Loader2 size={10} className="animate-spin text-[#737373]" aria-hidden />
+        <Loader2 size={10} className="animate-spin text-pn-muted" aria-hidden />
       ) : (
-        <span className={`text-[12px] ${dark ? 'text-white/65' : 'text-[#A3A3A3]'}`} aria-hidden>
+        <span className={`text-[12px] ${dark ? 'text-white/65' : 'text-pn-muted'}`} aria-hidden>
           ↵
         </span>
       )}

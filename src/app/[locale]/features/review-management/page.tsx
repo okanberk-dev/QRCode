@@ -303,8 +303,8 @@ export default async function ReviewManagementPage({ params }: { params: Promise
       planNote={{
         everyPlan: true,
         extra: {
-          tr: 'Google dışındaki 9 yorum platformu ve Pulse AI taslakları ayrı modüllerdir; Genel pakete aylık ücretle eklenir.',
-          en: 'The 9 review platforms other than Google and Pulse AI drafts are separate modules, added to the General plan for a monthly price.',
+          tr: 'Google dışındaki 9 yorum platformu bütün paketlerde, Pulse AI taslakları Premium ve Franchise paketlerindedir.',
+          en: 'The 9 review platforms other than Google are in every plan; Pulse AI drafts are in Premium and Franchise.',
         },
       }}
       copy={getCopy(locale)}

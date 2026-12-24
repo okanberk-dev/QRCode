@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { CalendarClock, Crown, Sparkles, X } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import { renewalDaysLeft } from '@/lib/billing/owner-plan-view';
-import { afterLapseSentence } from '@/lib/free-tier';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import { parseAddonModulesParam } from '@/lib/module-addons';
 import { freePlanBannerCopy } from '@/lib/free-plan-banner';
@@ -15,14 +14,13 @@ import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
 /**
  * Panel top banner for the workspace owner (never for team members, they
  * cannot pay):
- * - trial: shown in the last 7 days, links to the in-panel billing section
- *   and says what happens if the owner does not pay (the free plan for one
- *   business, otherwise the panel waits for a plan; CLAUDE.md §15.2);
+ * - trial: shown in the last 7 days, links to the plans on the Modüller page
+ *   (CLAUDE.md §15.2), which says what stays on and what turns off;
  * - paid card period (PayNKolay, CLAUDE.md §44): there is no automatic
  *   charge, so in the last 7 days it asks to extend and links straight to
  *   the checkout for the same plan, cycle, extra businesses and add-on
  *   modules (a renewal never drops a paid add-on, CLAUDE.md §15.2);
- * - free plan: a slim reminder of the modules that are still off (never one
+ * - free use: a slim reminder of the modules that are still off (never one
  *   already switched on in a business, src/lib/free-plan-banner.ts), linking
  *   to the Modüller page.
  * ≤3 days uses the danger tone.
@@ -59,20 +57,14 @@ export default function TrialBanner({
   locale,
   plan,
   trialDaysLeft,
-  businessCount,
   modulesOn = null,
-  lapseModules = null,
 }: {
   locale: Locale;
   /** `User.plan` of the owner: 'trial', 'free', or the paid cycle ('monthly' | 'yearly'). */
   plan: string;
   trialDaysLeft: number | null;
-  /** The owner's businesses, for "what happens after the trial"; null = unknown. */
-  businessCount?: number | null;
-  /** Free plan: modules already switched on in a business; null = unknown. */
+  /** Free use: modules already switched on in a business; null = unknown. */
   modulesOn?: readonly PlanModuleKey[] | null;
-  /** Trial: the modules its end turns off and the pinned ones that stay; null = unknown. */
-  lapseModules?: { closing: readonly PlanModuleKey[]; kept?: readonly PlanModuleKey[] } | null;
 }) {
   const isTr = locale === 'tr';
   const isTrial = plan === 'trial';
@@ -143,13 +135,15 @@ export default function TrialBanner({
     </button>
   );
 
+  // The Modüller page is what these two point to.
+  if ((isFree || isTrial) && onModulesPage) return null;
+
   if (isFree) {
-    // The Modüller page is what the banner points to.
-    if (dismissed || onModulesPage) return null;
+    if (dismissed) return null;
     const copy = freePlanBannerCopy(modulesOn, isTr ? 'tr' : 'en');
     return (
       <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">
-        {/* Slim, informational: the free plan is a normal state, not a warning. */}
+        {/* Slim, informational: free use is a normal state, not a warning. */}
         <div
           role="status"
           className="flex items-center gap-3 rounded-[28px] bg-[#000000] py-1.5 pl-5 pr-1.5 text-[14px] text-white sm:rounded-full"
@@ -192,13 +186,10 @@ export default function TrialBanner({
         : isTr
           ? `Paketinizin süresi ${daysLeft} gün sonra bitiyor.`
           : `Your plan ends in ${daysLeft} days.`;
-  // What happens after the trial, for the owner's business count (§15.2).
   const detail = isTrial
-    ? businessCount != null
-      ? afterLapseSentence(businessCount, isTr ? 'tr' : 'en', lapseModules)
-      : isTr
-        ? 'Deneme bitince hesabınız ücretsiz Genel pakette devam eder; modülleri tek tek eklersiniz, verileriniz silinmez.'
-        : 'When the trial ends, your account continues on the free General plan; you add modules one by one and your data is not deleted.'
+    ? isTr
+      ? 'Paket seçmezseniz hesabınız ücretsiz kullanımla açık kalır; verileriniz silinmez.'
+      : 'If you choose no plan, your account stays open on free use; your data is kept.'
     : isTr
       ? 'Süreyi uzatın; verileriniz ve QR kodlarınız aynı kalır.'
       : 'Extend it; your data and QR codes stay the same.';
@@ -207,14 +198,11 @@ export default function TrialBanner({
 
   return (
     <div className="legal-print-hide mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-7">
-      {/* Pano: a black pill with a white call to action (DASHBOARD_DESIGN.md §5.4).
-          The trial detail runs to two lines, so that pill keeps a 28 px radius. */}
+      {/* Pano: a black pill with a white call to action (DASHBOARD_DESIGN.md §5.4). */}
       <div
         role="status"
         aria-live="polite"
-        className={`flex items-center gap-3 rounded-[28px] bg-[#000000] py-2 pl-5 pr-2 text-[14px] text-white ${
-          isTrial ? '' : 'sm:rounded-full'
-        }`}
+        className="flex items-center gap-3 rounded-[28px] bg-[#000000] py-2 pl-5 pr-2 text-[14px] text-white"
       >
         <Icon size={18} className="shrink-0 text-white" aria-hidden="true" />
         {/* Wraps instead of truncating: on a phone the ellipsis cut off the
@@ -227,7 +215,7 @@ export default function TrialBanner({
         </span>
         {isTrial ? (
           <Link href={`/${locale}/dashboard/modules`} className={ctaClass}>
-            {isTr ? 'Modülleri gör' : 'See modules'}
+            {isTr ? 'Paketleri gör' : 'See plans'}
           </Link>
         ) : renewal ? (
           <a href={renewal.href} rel="nofollow" className={ctaClass}>

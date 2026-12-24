@@ -10,7 +10,7 @@ import { relatedFeatureLinks } from '../_components/feature-catalog';
 // the marks a record carries), attendance-door.ts (fixed code, 30-second code
 // on a tablet), attendance-server.ts (position compared at the tap, only the
 // distance kept; same phone / new phone notes) and /mesai/<slug> (number typed
-// once, time card, no app). It comes with every paid membership and the
+// once, time card, no app). It comes with every plan and the
 // trial, never alone (MEMBERSHIP_MODULES). Not payroll, no biometrics. The
 // page never says cheating is impossible: it says what is checked and what
 // the owner sees.
@@ -35,10 +35,12 @@ const SCHEMA: Record<FeatureLocale, FeatureSchemaInfo> = {
   en: { name: 'Staff hours', serviceType: 'QR code staff attendance tracking', howToName: 'How to set up staff clock-in with a QR code' },
 };
 
-/** Not sold on its own, so the generated "from … a month" sentence does not apply. */
 const PLAN_NOTE = {
-  tr: 'Mesai takibi ücretli her üyelikte ek ücret olmadan vardır: Genel pakete tek bir modül ya da ek işletme eklemeniz yeter. 14 günlük ücretsiz denemede de açıktır; deneme bitince hiçbir şey eklemezseniz ücretsiz Genel pakette kapanır, kayıtlarınız silinmez.',
-  en: 'Staff hours come with every paid membership at no extra cost: adding a single module or an extra business to the General plan is enough. They are also on during the 14-day free trial. If you add nothing after the trial they turn off on the free General plan, and your records are not deleted.',
+  module: 'attendance',
+  extra: {
+    tr: 'Kaç personel eklediğiniz fiyatı değiştirmez. Paket almazsanız deneme bitince kapanır, kayıtlarınız silinmez.',
+    en: 'The number of people you add does not change the price. Without a plan it turns off after the trial, and your records are not deleted.',
+  },
 };
 
 function getCopy(locale: FeatureLocale): FeaturePageCopy {
@@ -178,7 +180,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Mesai takibi ücretli mi?',
-            a: 'Ayrı satılmaz. Ücretli her üyelikte ek ücret olmadan vardır: Genel pakete tek bir modül ya da ek işletme eklediğinizde açılır, Franchise paketine de dahildir. 14 günlük ücretsiz denemede açıktır. Yalnız ücretsiz Genel paketi kullanıyorsanız deneme bitince kapanır; kayıtlarınız silinmez.',
+            a: 'Her pakette vardır: Standart, Premium ve Franchise. Personel başına ücret alınmaz, ayrı satılmaz. 14 günlük ücretsiz denemede de açıktır. Deneme bitince paket almazsanız kapanır; kayıtlarınız silinmez.',
           },
           {
             q: 'Maaş ya da fazla mesai ücreti hesaplıyor mu?',
@@ -333,7 +335,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Does it cost extra?',
-          a: 'It is not sold on its own. Staff hours come with every paid membership at no extra cost: they turn on when you add a single module or an extra business to the General plan, and they are included in Franchise. They are on during the 14-day free trial. If you stay on the free General plan they turn off after the trial; your records are not deleted.',
+          a: 'They are in every plan: Standard, Premium and Franchise. There is no fee per person and they are not sold on their own. They are also on during the 14-day free trial. Without a plan they turn off when the trial ends; your records are not deleted.',
         },
         {
           q: 'Does it calculate pay or overtime?',
@@ -367,7 +369,7 @@ export default async function AttendanceFeaturePage({ params }: { params: Promis
     <FeaturePageLayout
       locale={locale}
       slug={SLUG}
-      planNote={{ only: PLAN_NOTE }}
+      planNote={PLAN_NOTE}
       copy={getCopy(locale)}
       schema={SCHEMA[locale]}
       scenes={[{ figure: 'staff-hours' }]}

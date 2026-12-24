@@ -11,7 +11,7 @@
  * business, so the plan price is the price of one business. Contact-sales
  * plans (Franchise) have no price and are left out.
  */
-import { addonPriceOn, freeBasePlan, plansFor, type AddonPlan, type AddonPrice, type OfferPlan } from '@/lib/plan-offer';
+import { plansFor, type OfferPlan } from '@/lib/plan-offer';
 import { roiCurrency, type RoiLocale } from './roi-model';
 
 /** A plan as the calculator needs it. */
@@ -30,34 +30,14 @@ function monthlyPriceIn(plan: OfferPlan, locale: RoiLocale): number | null {
 }
 
 /**
- * Pulse AI drafts are a module (CLAUDE.md §15.2 "Modüler fiyat"): on the free
- * Genel plan they cost the Pulse AI module price, so the calculator compares
- * against "Genel + Pulse AI" (id = the Genel plan id). Plans that include the
- * module are listed too, cheapest tier first. When neither exists (modules
- * not managed), every plan is offered. `addonPrices` = moduleAddonPrices(rows),
- * the same list on the page and in /api/roi/save.
+ * The calculator estimates the time Pulse AI drafts save, so it compares with
+ * the plans that include them, cheapest first; every priced plan when none does.
  */
-export function roiPlanOptions(
-  plans: readonly OfferPlan[],
-  locale: RoiLocale,
-  addonPrices: readonly AddonPrice[] = [],
-): RoiPlanOption[] {
-  const options: RoiPlanOption[] = [];
-  const base = freeBasePlan(plans);
-  const pulse = base ? addonPriceOn(base as AddonPlan, 'pulseAi', addonPrices) : null;
-  if (base && pulse) {
-    const price = roiCurrency(locale) === 'TRY' ? pulse.monthlyTry : pulse.monthlyUsd ?? null;
-    if (price != null && Number.isFinite(price) && price > 0) {
-      options.push({ id: base.id, name: `${base.name} + Pulse AI`, priceMonthly: price });
-    }
-  }
-  const withAi = plansFor(plans, { module: 'pulseAi' }).filter((p) => !p.contactSales);
-  const pool = withAi.length > 0 || options.length > 0 ? withAi : plansFor(plans, {});
-  for (const p of pool) {
-    if (p.contactSales) continue;
+export function roiPlanOptions(plans: readonly OfferPlan[], locale: RoiLocale): RoiPlanOption[] {
+  const priced = plansFor(plans, {}).filter((p) => !p.contactSales);
+  const withAi = priced.filter((p) => p.moduleKeys.includes('pulseAi'));
+  return (withAi.length > 0 ? withAi : priced).flatMap((p) => {
     const price = monthlyPriceIn(p, locale);
-    if (price === null || !Number.isFinite(price) || price < 0) continue;
-    options.push({ id: p.id, name: p.name, priceMonthly: price });
-  }
-  return options;
+    return price != null && price > 0 ? [{ id: p.id, name: p.name, priceMonthly: price }] : [];
+  });
 }

@@ -19,7 +19,7 @@ import { buildHostedCheckout, getPaynkolayConfig } from '@/lib/payment/paynkolay
 import { clampExtraBusinesses, paynkolayCheckoutAmounts, toAdminRow } from '@/lib/subscription-plans';
 import { planChangeCreditDays, planChangePeriodStart } from '@/lib/billing/paynkolay-billing';
 import { withServerTiming } from '@/lib/server-timing';
-import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules, parseAddonModulesParam, sameAddonModules } from '@/lib/module-addons';
+import { addonModulesMonthlyTry, addonOffersForPlan, clampAddonModules, heldAddons, parseAddonModulesParam, sameAddonModules } from '@/lib/module-addons';
 import { getModuleAddonRows } from '@/lib/module-addons-server';
 
 export const dynamic = 'force-dynamic';
@@ -65,7 +65,7 @@ async function handleGET(req: NextRequest) {
   const cycle = sp.get('cycle') === 'yearly' ? 'yearly' : 'monthly';
   // Extra businesses on top of the plan (CLAUDE.md §15.2); clamped to the plan's maximum below.
   const extraParam = sp.get('extra');
-  // Paid add-on modules (CLAUDE.md §5.2); only modules the plan really sells are charged (below).
+  // Paid add-on modules (CLAUDE.md §5.2); only the ones the owner already pays for on this plan are kept (below).
   const modulesParam = sp.get('modules');
 
   const flags = await loadBillingFlags();
@@ -130,10 +130,21 @@ async function handleGET(req: NextRequest) {
 
   const row = await prisma.subscriptionPlan.findUnique({ where: { id: planId } });
   // A plan taken off sale stays payable for its own subscribers (renewal at their price).
-  const ownSub = row && !row.isActive
-    ? await prisma.billingSubscription.findUnique({ where: { userId: actor.id }, select: { subscriptionPlanId: true, status: true } })
-    : null;
-  if (!row || !planCheckoutAllowed(row, ownSub)) return NextResponse.redirect(refuseUrl('unavailable'));
+  const current = await prisma.billingSubscription.findUnique({
+    where: { userId: actor.id },
+    select: {
+      source: true,
+      status: true,
+      renewsAt: true,
+      amount: true,
+      currency: true,
+      billingCycle: true,
+      subscriptionPlanId: true,
+      extraBusinesses: true,
+      addonModules: true,
+    },
+  });
+  if (!row || !planCheckoutAllowed(row, current)) return NextResponse.redirect(refuseUrl('unavailable'));
   const adminRow = toAdminRow(row);
   const extraBusinesses = clampExtraBusinesses(adminRow, extraParam);
   // A plan (with its extra businesses) smaller than the businesses the owner
@@ -143,7 +154,7 @@ async function handleGET(req: NextRequest) {
     if (owned > row.maxBusinesses + extraBusinesses) return NextResponse.redirect(refuseUrl('plan_too_small'));
   }
   // Prices come from the module_addons rows, never from the request.
-  const addonOffers = addonOffersForPlan(adminRow, await getModuleAddonRows());
+  const addonOffers = addonOffersForPlan(adminRow, await getModuleAddonRows(), heldAddons(current, row.id));
   const addonModules = clampAddonModules(addonOffers, modulesParam);
   const amounts = paynkolayCheckoutAmounts(adminRow, extraBusinesses, addonModulesMonthlyTry(addonOffers, addonModules));
   const amountTry = cycle === 'yearly' ? amounts?.yearlyTry : amounts?.monthlyTry;
@@ -167,20 +178,6 @@ async function handleGET(req: NextRequest) {
   // Plan change while a card period is running: show the days that carry over
   // (display only; settlement computes them again with the same function).
   const now = new Date();
-  const current = await prisma.billingSubscription.findUnique({
-    where: { userId: actor.id },
-    select: {
-      source: true,
-      status: true,
-      renewsAt: true,
-      amount: true,
-      currency: true,
-      billingCycle: true,
-      subscriptionPlanId: true,
-      extraBusinesses: true,
-      addonModules: true,
-    },
-  });
   const isChange =
     !!current &&
     (current.subscriptionPlanId !== row.id ||

@@ -21,9 +21,9 @@ export interface OwnerBusinessLimit {
   /** True on the free plan (src/lib/free-tier.ts). */
   isFree: boolean;
   /**
-   * The paid plan can still take extra businesses (CLAUDE.md §15.2): checkout
-   * link parameters and the price of one more. Null on the free plan or when
-   * the plan has no add-on left.
+   * How one more business is paid for (CLAUDE.md §15.2): checkout link
+   * parameters and the price of an extra one. Null when the plan has no add-on
+   * left.
    */
   extra: {
     planId: string;
@@ -33,6 +33,11 @@ export interface OwnerBusinessLimit {
     usdMonthly: number | null;
     /** The owner's current add-on modules: the checkout keeps them (src/lib/module-addons.ts). */
     modules: string[];
+    /**
+     * On free use the owner chooses a package first: its name and what it costs
+     * a month for all of their businesses and the new one.
+     */
+    firstPlan?: { nameTr: string; nameEn: string; businesses: number; totalTry: number };
   } | null;
 }
 
@@ -68,23 +73,24 @@ export interface OwnerBusinessLimitRows {
   } | null;
   userPlan: string | null;
   /**
-   * The owner's businesses now. On the free plan every business they already
-   * have stays covered (freeTierCoveredBusinesses); adding one more means
-   * paying for all of them beyond the one Genel includes, the checkout's plan
-   * size rule. Optional for older callers (0).
+   * The owner's businesses now. On free use every business they already have
+   * stays covered (freeTierCoveredBusinesses); adding one more means a package
+   * for all of them, the checkout's plan size rule. Optional for older callers (0).
    */
   businessCount?: number;
-  /**
-   * The active free base plan (Genel, CLAUDE.md §15.2), when one exists: a
-   * free-plan owner adds a business by paying for it on this plan.
-   */
-  freeBasePlan?: {
-    id: string;
-    maxBusinesses: number | null;
-    maxExtraBusinesses: number | null;
-    extraBusinessPriceTry: number | null;
-    extraBusinessPriceUsd: number | null;
-  } | null;
+  /** The cheapest package on sale: what an owner on free use starts with. */
+  entryPlan?: EntryPlan | null;
+}
+
+export interface EntryPlan {
+  id: string;
+  nameTr: string;
+  nameEn: string;
+  priceTry: number;
+  maxBusinesses: number | null;
+  maxExtraBusinesses: number | null;
+  extraBusinessPriceTry: number | null;
+  extraBusinessPriceUsd: number | null;
 }
 
 /**
@@ -99,7 +105,7 @@ export interface OwnerBusinessLimitRows {
  *   price. A USD-only extra price cannot be charged (paynkolayCheckoutAmounts
  *   refuses it), so the link would always fail.
  */
-export function ownerBusinessLimitFrom({ sub, userPlan, businessCount = 0, freeBasePlan }: OwnerBusinessLimitRows): OwnerBusinessLimit | null {
+export function ownerBusinessLimitFrom({ sub, userPlan, businessCount = 0, entryPlan }: OwnerBusinessLimitRows): OwnerBusinessLimit | null {
   const plan = sub?.subscriptionPlan;
   if (sub && sub.status === 'active' && plan && plan.maxBusinesses != null && plan.maxBusinesses > 0) {
     const extras = Math.max(0, sub.extraBusinesses ?? 0);
@@ -128,32 +134,32 @@ export function ownerBusinessLimitFrom({ sub, userPlan, businessCount = 0, freeB
     };
   }
   if (userPlan === FREE_PLAN) {
-    // Genel (the free plan): the businesses the owner has stay free; one more is a
-    // card payment on the free base plan for every business beyond the included one.
-    const base = freeBasePlan;
+    // The businesses the owner has stay open; one more is a package for all of them.
     const covered = freeTierCoveredBusinesses(businessCount);
-    const next = covered + 1 - FREE_TIER.maxBusinesses;
-    const canAdd =
-      !!base &&
-      (base.maxBusinesses ?? 0) === FREE_TIER.maxBusinesses &&
-      next <= (base.maxExtraBusinesses ?? 0) &&
-      (base.extraBusinessPriceTry ?? 0) > 0;
+    const next = entryPlan ? Math.max(0, covered + 1 - (entryPlan.maxBusinesses ?? covered + 1)) : 0;
+    const unit = entryPlan?.extraBusinessPriceTry ?? 0;
+    const canAdd = !!entryPlan && (next === 0 || (next <= (entryPlan.maxExtraBusinesses ?? 0) && unit > 0));
     return {
       maxBusinesses: covered,
       planNameTr: FREE_TIER.nameTr,
       planNameEn: FREE_TIER.nameEn,
       isFree: true,
-      extra:
-        canAdd && base
-          ? {
-              planId: base.id,
-              cycle: 'monthly',
-              next,
-              tryMonthly: base.extraBusinessPriceTry ?? null,
-              usdMonthly: base.extraBusinessPriceUsd ?? null,
-              modules: [],
-            }
-          : null,
+      extra: canAdd
+        ? {
+            planId: entryPlan.id,
+            cycle: 'monthly',
+            next,
+            tryMonthly: entryPlan.extraBusinessPriceTry,
+            usdMonthly: entryPlan.extraBusinessPriceUsd,
+            modules: [],
+            firstPlan: {
+              nameTr: entryPlan.nameTr,
+              nameEn: entryPlan.nameEn,
+              businesses: covered + 1,
+              totalTry: entryPlan.priceTry + next * unit,
+            },
+          }
+        : null,
     };
   }
   return null;
@@ -162,10 +168,10 @@ export function ownerBusinessLimitFrom({ sub, userPlan, businessCount = 0, freeB
 /**
  * Owner's business cap; null = no cap (trial, manual plan without a tier, a
  * plan without a limit). Active plan: the plan's limit plus the extra
- * businesses paid for. Free plan: the businesses the owner already has (at least one).
+ * businesses paid for. Free use: the businesses the owner already has (at least one).
  */
 export async function getOwnerBusinessLimit(ownerUserId: string): Promise<OwnerBusinessLimit | null> {
-  const [sub, user, freeBasePlan, businessCount] = await Promise.all([
+  const [sub, user, entryPlan, businessCount] = await Promise.all([
     prisma.billingSubscription.findUnique({
       where: { userId: ownerUserId },
       select: {
@@ -193,35 +199,27 @@ export async function getOwnerBusinessLimit(ownerUserId: string): Promise<OwnerB
       },
     }),
     prisma.user.findUnique({ where: { id: ownerUserId }, select: { plan: true } }),
-    findFreeBasePlan(),
+    findEntryPlan(),
     ownerBusinessCount(ownerUserId),
   ]);
-  return ownerBusinessLimitFrom({ sub, userPlan: user?.plan ?? null, businessCount, freeBasePlan });
+  return ownerBusinessLimitFrom({ sub, userPlan: user?.plan ?? null, businessCount, entryPlan });
 }
 
-/**
- * The active free base plan (Genel): a card plan with no own price that
- * manages modules (src/lib/plan-catalog.ts isFreeBasePlanRow). Null when the
- * admin has none.
- */
-export async function findFreeBasePlan(): Promise<{
-  id: string;
-  maxBusinesses: number | null;
-  maxExtraBusinesses: number | null;
-  extraBusinessPriceTry: number | null;
-  extraBusinessPriceUsd: number | null;
-} | null> {
+/** The cheapest package on sale for card payment (Standart today). Null when the admin has none. */
+export async function findEntryPlan(): Promise<EntryPlan | null> {
   return prisma.subscriptionPlan.findFirst({
-    where: {
-      isActive: true,
-      priceTry: 0,
-      paymentProvider: 'paynkolay',
-      modulesManaged: true,
-      contactSales: false,
-      OR: [{ priceUsd: null }, { priceUsd: 0 }],
+    where: { isActive: true, priceTry: { gt: 0 }, paymentProvider: 'paynkolay', contactSales: false },
+    orderBy: [{ priceTry: 'asc' }, { sortOrder: 'asc' }],
+    select: {
+      id: true,
+      nameTr: true,
+      nameEn: true,
+      priceTry: true,
+      maxBusinesses: true,
+      maxExtraBusinesses: true,
+      extraBusinessPriceTry: true,
+      extraBusinessPriceUsd: true,
     },
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    select: { id: true, maxBusinesses: true, maxExtraBusinesses: true, extraBusinessPriceTry: true, extraBusinessPriceUsd: true },
   });
 }
 
@@ -245,7 +243,7 @@ export function keepExtraBusinessesInUse<
   return keepPrice as Omit<T, 'extraBusinessPriceTry'>;
 }
 
-/** Checkout link that adds one extra business to the owner's plan, or null. */
+/** Checkout link for one more business (on free use: the first package, for all of them), or null. */
 export function extraBusinessCheckoutHref(limit: OwnerBusinessLimit, locale: 'tr' | 'en'): string | null {
   if (!limit.extra) return null;
   return paynkolayCheckoutHref({
@@ -264,34 +262,24 @@ export function ownerBusinessCount(ownerUserId: string): Promise<number> {
 /** Message for the PLAN_BUSINESS_LIMIT error (owner panel + API). */
 export function businessLimitMessage(limit: OwnerBusinessLimit, locale: 'tr' | 'en' = 'tr'): string {
   if (limit.isFree) {
-    const price = limit.extra?.tryMonthly ?? null;
-    const extras = limit.extra?.next ?? 1;
-    // An owner who kept several businesses on Genel pays for each business beyond the included one.
+    const plan = limit.extra?.firstPlan;
     const kept = limit.maxBusinesses > FREE_TIER.maxBusinesses;
     if (locale === 'en') {
-      const lead = kept
-        ? 'Your businesses stay free on the General plan, which includes one business.'
-        : 'The General plan covers one business for free.';
-      if (!price) {
-        return limit.maxBusinesses >= SELF_SERVE_MAX_BUSINESSES
-          ? `${lead} For more businesses, book a Franchise meeting from the contact page.`
-          : `${lead} Write to us to add another.`;
+      const lead = `Your ${kept ? 'businesses stay' : 'business stays'} open on free use; adding a new one needs a plan.`;
+      if (plan) {
+        return `${lead} The ${plan.nameEn} plan is ${plan.totalTry.toLocaleString('en-US')} TL a month for ${plan.businesses} businesses, paid by card.`;
       }
-      return extras > 1
-        ? `${lead} To add a new one, pay by card for ${extras} extra businesses: ${(price * extras).toLocaleString('en-US')} TL a month.`
-        : `${lead} Add another for ${price.toLocaleString('en-US')} TL a month, paid by card.`;
-    }
-    const lead = kept
-      ? 'İşletmeleriniz Genel pakette ücretsiz kalır; Genel paket bir işletmeyi kapsar.'
-      : 'Genel paket bir işletmeyi ücretsiz kapsar.';
-    if (!price) {
       return limit.maxBusinesses >= SELF_SERVE_MAX_BUSINESSES
-        ? `${lead} Daha fazla işletme için iletişim sayfasından Franchise görüşmesi planlayın.`
-        : `${lead} Yeni işletme eklemek için bize yazın.`;
+        ? `${lead} For more businesses, book a Franchise meeting from the contact page.`
+        : `${lead} Write to us to add one.`;
     }
-    return extras > 1
-      ? `${lead} Yeni işletme eklemek için ${extras} ek işletmeyi kartla ödersiniz: aylık ${(price * extras).toLocaleString('tr-TR')} TL.`
-      : `${lead} Yeni işletmeyi aylık ${price.toLocaleString('tr-TR')} TL ile kartla ekleyebilirsiniz.`;
+    const lead = `${kept ? 'İşletmeleriniz' : 'İşletmeniz'} ücretsiz kullanımda açık kalır; yeni işletme eklemek için paket gerekir.`;
+    if (plan) {
+      return `${lead} ${plan.nameTr} paketi ${plan.businesses} işletme için aylık ${plan.totalTry.toLocaleString('tr-TR')} TL, kartla ödersiniz.`;
+    }
+    return limit.maxBusinesses >= SELF_SERVE_MAX_BUSINESSES
+      ? `${lead} Daha fazla işletme için iletişim sayfasından Franchise görüşmesi planlayın.`
+      : `${lead} Eklemek için bize yazın.`;
   }
   // The add-on is paid by card in lira (the offer exists only for card plans
   // with a TL price). Adding one starts a new period; unused days carry over.

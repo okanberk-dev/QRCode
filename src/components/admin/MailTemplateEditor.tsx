@@ -54,10 +54,9 @@ const FIELDS_BY_TEMPLATE: Record<string, FieldDef[]> = {
     { key: 'titleB', label: 'Başlık 2. satır', hint: '"Paketinizi seçin, kaldığınız yerden devam edin"', placeholders: MAIL_PLACEHOLDERS['trial-ending'] },
     { key: 'usageEyebrow', label: 'Kullanım kart etiketi' },
     { key: 'plansEyebrow', label: 'Plan bölüm etiketi', hint: '"Paketler"' },
-    { key: 'featuredBadge', label: 'Önerilen rozet metni' },
+    { key: 'featuredBadge', label: 'Premium kartının rozeti' },
     { key: 'carryNote', label: 'Deneme günleri notu', multiline: true },
     { key: 'paymentNote', label: 'Ödeme notu', multiline: true },
-    { key: 'dataNote', label: 'Veri notu', multiline: true },
     { key: 'cta', label: 'Birincil CTA' },
     { key: 'comparisonLink', label: 'Detay link metni' },
   ],
@@ -623,22 +622,22 @@ function FlatTemplateEditor({ templateKey, locale }: Props) {
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 md:p-8">
       <div className="flex items-center justify-between">
-        <Link href="/admin/mail-templates" className="inline-flex items-center gap-2 text-xs font-medium text-[#525252] hover:text-pn-ink">
+        <Link href="/admin/mail-templates" className="inline-flex items-center gap-2 text-xs font-medium text-pn-muted hover:text-pn-ink">
           <ArrowLeft size={14} />
           Mail İçeriklerine dön
         </Link>
-        <span className="text-[13px] font-medium rounded-full bg-pn-canvas px-3 py-1 text-[#525252]">{locale.toUpperCase()}</span>
+        <span className="text-[13px] font-medium rounded-full bg-pn-canvas px-3 py-1 text-pn-muted">{locale.toUpperCase()}</span>
       </div>
 
       <div className="rounded-[24px] border border-pn-line bg-white p-5 sm:p-7">
-        <p className="text-[13px] font-medium text-[#737373]">MAIL İÇERİĞİ / {templateKey.toUpperCase()}</p>
+        <p className="text-[13px] font-medium text-pn-muted">MAIL İÇERİĞİ / {templateKey.toUpperCase()}</p>
         {/* CLAUDE.md §38.164 (Stage 84): inline fontFamily redundancy kaldırıldı. */}
         <h1 className="mt-1 flex flex-wrap items-center gap-3 text-[24px] sm:text-[28px] font-medium text-pn-ink tracking-[-0.025em]">
           <Mail size={20} strokeWidth={2} />
           <span>{TEMPLATE_LABELS[templateKey] ?? templateKey} · {isEnglish ? 'English' : 'Türkçe'}</span>
           {isDirty && !loading && (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[12px] font-medium text-[#92400E] border border-[#FDE68A]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-pn-warn-soft px-2.5 py-0.5 text-[12px] font-medium text-pn-warn border border-[#FDE68A]"
               style={{ fontFamily: 'var(--font-sans)' }}
               title="Kaydedilmemiş değişiklikler var"
             >
@@ -647,7 +646,7 @@ function FlatTemplateEditor({ templateKey, locale }: Props) {
             </span>
           )}
         </h1>
-        <p className="mt-1.5 text-[13px] sm:text-[14px] text-[#525252]">
+        <p className="mt-1.5 text-[13px] sm:text-[14px] text-pn-muted">
           Aşağıdaki alanlar mailde görünür. Boş bıraktıkların kod-içi varsayılan
           değer ile doldurulur. Değişikliklerin 1 dakika içinde tüm gönderimlerde aktif olur.
         </p>

@@ -1,17 +1,16 @@
 /**
- * The basket on the Modüller page (CLAUDE.md §15.2): the owner picks the
- * modules they want and pays once. Pure and client-safe; the page keeps the
- * selection, every amount comes from here (tests/module-basket.test.ts) and
- * the checkout recomputes it from the database anyway.
+ * The plan choice on the Modüller page and in the billing card (CLAUDE.md
+ * §15.2): the paid plans side by side, each with one total for all of the
+ * owner's businesses. Pure and client-safe; every amount comes from here
+ * (tests/module-basket.test.ts) and the checkout recomputes it from the
+ * database anyway.
  *
- * Genel has no price of its own, so a payment is the picked modules plus the
- * businesses Genel does not cover. The basket shows both lines: that is why a
- * ₺249 module is a ₺1.746 payment for an owner with four businesses.
+ * A plan covers one business; the ones beyond it are their own line, so a
+ * ₺600 plan reads as a ₺2.100 payment for an owner with four businesses.
  */
-import { addonOffersForPlan, addonYearlyPrice, type ModuleAddonRow } from '@/lib/module-addons';
 import { extraBusinessYearlyPrice } from '@/lib/plan-catalog';
-import { effectiveMonthlyPrice, extrasNeeded, type AddonPlan } from '@/lib/plan-offer';
-import { normalizeModuleKeys, type PlanModuleKey } from '@/lib/plan-modules-catalog';
+import { effectiveMonthlyPrice, extrasNeeded, planIncludes, plansByPrice, suggestPlanFor, type OfferPlan } from '@/lib/plan-offer';
+import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 import { paynkolayCheckoutHref } from '@/lib/billing/checkout-href';
 import type { PublicPlan } from '@/lib/subscription-plans';
 
@@ -19,20 +18,15 @@ type Locale = 'tr' | 'en';
 export type BasketCycle = 'monthly' | 'yearly';
 
 /** The plan fields a basket needs. */
-export type BasketPlan = AddonPlan & Pick<PublicPlan, 'checkout'> & { priceYearlyTotal?: number };
+export type BasketPlan = OfferPlan & Pick<PublicPlan, 'checkout' | 'paymentProvider' | 'description'> & { priceYearlyTotal?: number };
 
-export interface ModuleBasketItem {
-  key: PlanModuleKey;
-  /** Monthly price in the basket's currency. */
-  monthly: number;
-}
-
-export interface ModuleBasket {
+/** One plan the owner can choose. */
+export interface BasketOption {
   planId: string;
   planName: string;
-  /** One currency for every amount: TL, or USD on the English page when everything has a USD price. */
-  currency: 'TRY' | 'USD';
-  /** The plan's own price; 0 on Genel. */
+  /** One sentence from the plan row: who it is for. */
+  description: string;
+  /** The plan's own price in the basket's currency. */
   planMonthly: number;
   planYearly: number;
   /** Businesses the plan covers by itself (null = no limit). */
@@ -40,9 +34,25 @@ export interface ModuleBasket {
   /** Extra businesses in the payment and the monthly price of one. */
   extra: number;
   extraEach: number;
-  items: ModuleBasketItem[];
-  /** Add-ons the owner pays for now and can keep: picked at the start. */
-  held: PlanModuleKey[];
+  /** What the card is charged in lira for all businesses, when the amounts above are in dollars. */
+  lira: { monthly: number; yearly: number } | null;
+  /** What the plan opens, staff hours included (catalogue order). */
+  modules: PlanModuleKey[];
+  /** On in the owner's businesses now and off on this plan. */
+  turnsOff: PlanModuleKey[];
+}
+
+export interface ModuleBasket {
+  /** Cheapest first; never empty. */
+  options: BasketOption[];
+  /** The plan the owner pays for now, else the one that fits what they use. */
+  suggestedPlanId: string;
+  /** The plan the owner pays for now, when it is among the options. */
+  currentPlanId: string | null;
+  /** One currency for every amount: TL, or USD on the English page when everything has a USD price. */
+  currency: 'TRY' | 'USD';
+  /** Businesses the payment covers. */
+  businesses: number;
   cycle: BasketCycle;
   /** A card-paid period is running: the payment replaces it and its unused days carry over. */
   running: boolean;
@@ -53,12 +63,16 @@ export interface ModuleBasket {
 }
 
 export interface ModuleBasketInput {
-  plan: BasketPlan;
-  rows: readonly ModuleAddonRow[];
+  plans: readonly BasketPlan[];
   ownedBusinesses: number;
   /** Extra businesses the owner pays for now. */
   paidExtras?: number;
-  held?: readonly string[];
+  /** The plan the owner pays for now by card. */
+  currentPlanId?: string | null;
+  /** Modules the owner uses (src/lib/module-usage.ts): decides the suggestion. */
+  usedModules?: readonly string[];
+  /** Modules on now that a plan without them would turn off. */
+  modulesOn?: readonly string[];
   cycle?: BasketCycle;
   running: boolean;
   afterTrial: boolean;
@@ -66,53 +80,55 @@ export interface ModuleBasketInput {
   locale: Locale;
 }
 
-/** The basket for one plan, or null when the plan cannot sell modules to this owner by card. */
+/** The plans this owner can pay for by card, or null when there is none (Franchise, a meeting). */
 export function buildModuleBasket(input: ModuleBasketInput): ModuleBasket | null {
-  const { plan, locale } = input;
-  if (plan.contactSales || plan.paymentProvider !== 'paynkolay' || !plan.checkout) return null;
-  const needed = extrasNeeded(plan, Math.max(1, input.ownedBusinesses));
-  // More businesses than the plan can cover: Franchise, a meeting.
-  if (needed == null) return null;
-  const offers = addonOffersForPlan(
-    { moduleKeys: plan.moduleKeys, modulesManaged: plan.modulesManaged === true, paymentProvider: plan.paymentProvider },
-    input.rows,
-  );
-  if (offers.length === 0) return null;
-
-  const extra = Math.min(Math.max(needed, input.paidExtras ?? 0), Math.max(needed, plan.extraBusiness?.max ?? 0));
-  const extraTry = plan.extraBusiness?.tryMonthly ?? null;
-  const extraUsd = plan.extraBusiness?.usdMonthly ?? null;
-  // The card is charged in lira: without a lira price for the extras there is nothing to sell.
-  if (extra > 0 && extraTry == null) return null;
+  const { locale } = input;
+  const businesses = Math.max(1, input.ownedBusinesses, 1 + (input.paidExtras ?? 0));
+  const plans = plansByPrice(
+    input.plans.filter((p) => p.paymentProvider === 'paynkolay' && !!p.checkout?.monthlyTry),
+    { minBusinesses: businesses },
+    // The card is charged in lira: extras without a lira price cannot be paid for.
+  ).filter((p) => !extrasNeeded(p, businesses) || p.extraBusiness?.tryMonthly != null);
+  if (plans.length === 0) return null;
 
   const usd =
     locale === 'en' &&
-    !plan.tryPrices &&
-    offers.every((o) => o.monthlyUsd != null && o.monthlyUsd > 0) &&
-    (extra === 0 || (extraUsd != null && extraUsd > 0));
-  const planMonthly = plan.freeBase
-    ? 0
-    : usd
-      ? effectiveMonthlyPrice(plan)
-      : plan.tryPrices?.monthly ?? plan.checkout.monthlyTry ?? 0;
-  const planYearly = plan.freeBase
-    ? 0
-    : usd
-      ? plan.priceYearlyTotal ?? planMonthly * 10
-      : plan.tryPrices?.yearlyTotal ?? plan.checkout.yearlyTry ?? planMonthly * 10;
-
-  const sellable = new Set(offers.map((o) => o.key));
+    plans.every(
+      (p) =>
+        !p.tryPrices &&
+        effectiveMonthlyPrice(p) > 0 &&
+        (!extrasNeeded(p, businesses) || (p.extraBusiness?.usdMonthly ?? 0) > 0),
+    );
+  const options = plans.map((p): BasketOption => {
+    const extra = extrasNeeded(p, businesses) ?? 0;
+    const monthly = usd ? effectiveMonthlyPrice(p) : (p.checkout?.monthlyTry ?? 0);
+    const extraLira = extra * (p.extraBusiness?.tryMonthly ?? 0);
+    return {
+      planId: p.id,
+      planName: p.name,
+      description: p.description,
+      planMonthly: monthly,
+      planYearly: (usd ? p.priceYearlyTotal : p.checkout?.yearlyTry) ?? monthly * 10,
+      included: p.maxBusinesses ?? null,
+      extra,
+      extraEach: extra > 0 ? ((usd ? p.extraBusiness?.usdMonthly : p.extraBusiness?.tryMonthly) ?? 0) : 0,
+      lira: usd
+        ? {
+            monthly: (p.checkout?.monthlyTry ?? 0) + extraLira,
+            yearly: (p.checkout?.yearlyTry ?? 0) + extraBusinessYearlyPrice(extraLira),
+          }
+        : null,
+      modules: PLAN_MODULES.filter((m) => planIncludes(p, m.key)).map((m) => m.key),
+      turnsOff: PLAN_MODULES.filter((m) => input.modulesOn?.includes(m.key) && !planIncludes(p, m.key)).map((m) => m.key),
+    };
+  });
+  const currentPlanId = options.find((o) => o.planId === input.currentPlanId)?.planId ?? null;
   return {
-    planId: plan.id,
-    planName: plan.name,
+    options,
+    suggestedPlanId: currentPlanId ?? suggestPlanFor(plans, input.usedModules ?? [], businesses)?.id ?? options[0].planId,
+    currentPlanId,
     currency: usd ? 'USD' : 'TRY',
-    planMonthly,
-    planYearly,
-    included: plan.maxBusinesses ?? null,
-    extra,
-    extraEach: extra > 0 ? (usd ? extraUsd! : extraTry!) : 0,
-    items: offers.map((o) => ({ key: o.key, monthly: usd ? o.monthlyUsd! : o.monthlyTry })),
-    held: normalizeModuleKeys([...(input.held ?? [])]).filter((k) => sellable.has(k)),
+    businesses,
     cycle: input.cycle ?? 'monthly',
     running: input.running,
     afterTrial: input.afterTrial,
@@ -121,72 +137,53 @@ export function buildModuleBasket(input: ModuleBasketInput): ModuleBasket | null
 }
 
 export interface BasketLine {
-  id: string;
-  kind: 'plan' | 'module' | 'extra';
-  /** Module key for a module line. */
-  key?: PlanModuleKey;
+  kind: 'plan' | 'extra';
   /** Amount for the chosen cycle. */
   amount: number;
 }
 
 export interface BasketSummary {
+  option: BasketOption;
   lines: BasketLine[];
   /** What is charged for the chosen cycle. */
   total: number;
   /** Different from what the owner pays now (always true before a first payment). */
   changed: boolean;
-  /** The checkout, or null when there is nothing to pay. */
+  /** The checkout, or null when this is what the owner already pays for. */
   href: string | null;
 }
 
-/** Amounts, total and checkout link for a selection. */
-export function basketSummary(
-  basket: ModuleBasket,
-  selected: readonly string[],
-  cycle: BasketCycle,
-  locale: Locale,
-): BasketSummary {
-  const picked = basket.items.filter((i) => selected.includes(i.key));
+/** Amounts, total and checkout link for the chosen plan and cycle. */
+export function basketSummary(basket: ModuleBasket, planId: string, cycle: BasketCycle, locale: Locale): BasketSummary {
+  const option = basket.options.find((o) => o.planId === planId) ?? basket.options[0];
   const yearly = cycle === 'yearly';
-  const lines: BasketLine[] = [];
-  const planAmount = yearly ? basket.planYearly : basket.planMonthly;
-  if (planAmount > 0) lines.push({ id: 'plan', kind: 'plan', amount: planAmount });
-  for (const item of picked) {
-    lines.push({ id: item.key, kind: 'module', key: item.key, amount: yearly ? addonYearlyPrice(item.monthly) : item.monthly });
+  const lines: BasketLine[] = [{ kind: 'plan', amount: yearly ? option.planYearly : option.planMonthly }];
+  if (option.extra > 0) {
+    lines.push({
+      kind: 'extra',
+      amount: option.extra * (yearly ? extraBusinessYearlyPrice(option.extraEach) : option.extraEach),
+    });
   }
-  // On Genel the businesses the owner already has stay open for free: without a module there is nothing to pay.
-  const nothing = planAmount === 0 && picked.length === 0;
-  if (!nothing && basket.extra > 0) {
-    const each = yearly ? extraBusinessYearlyPrice(basket.extraEach) : basket.extraEach;
-    lines.push({ id: 'extra', kind: 'extra', amount: basket.extra * each });
-  }
-  const total = lines.reduce((sum, l) => sum + l.amount, 0);
-  const same =
-    basket.running &&
-    cycle === basket.cycle &&
-    picked.length === basket.held.length &&
-    picked.every((i) => basket.held.includes(i.key));
+  const changed = !(basket.running && option.planId === basket.currentPlanId && cycle === basket.cycle);
   return {
+    option,
     lines,
-    total,
-    changed: !same,
-    href:
-      total > 0 && !same
-        ? paynkolayCheckoutHref({
-            planId: basket.planId,
-            cycle,
-            locale,
-            extra: basket.extra,
-            modules: picked.map((i) => i.key),
-            review: basket.review,
-          })
-        : null,
+    total: lines.reduce((sum, l) => sum + l.amount, 0),
+    changed,
+    href: changed
+      ? paynkolayCheckoutHref({ planId: option.planId, cycle, locale, extra: option.extra, review: basket.review })
+      : null,
   };
 }
 
-/** What yearly billing saves on this selection, in months (10 months are charged); 0 when nothing is picked. */
-export function yearlySaving(basket: ModuleBasket, selected: readonly string[], locale: Locale): number {
-  const monthly = basketSummary(basket, selected, 'monthly', locale).total;
-  const yearly = basketSummary(basket, selected, 'yearly', locale).total;
-  return Math.max(0, monthly * 12 - yearly);
+/**
+ * Months a yearly payment gives on top of the ones paid for (12 for the price
+ * of 10 → 2), when that holds for every plan; null when it does not.
+ */
+export function yearlyFreeMonths(basket: ModuleBasket, locale: Locale): number | null {
+  const months = basket.options.map((o) => {
+    const monthly = basketSummary(basket, o.planId, 'monthly', locale).total;
+    return 12 - basketSummary(basket, o.planId, 'yearly', locale).total / monthly;
+  });
+  return Number.isInteger(months[0]) && months[0] > 0 && months.every((m) => m === months[0]) ? months[0] : null;
 }

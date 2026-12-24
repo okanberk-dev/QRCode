@@ -7,8 +7,6 @@ import { PageHead, PulseSteps, SitePhoto } from '@/components/marketing/ritim/bl
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { buildPageGraph, buildPageMetadata } from '@/lib/seo/page';
 import { getActivePlans } from '@/lib/subscription-plans';
-import { getModuleAddonRows } from '@/lib/module-addons-server';
-import { moduleAddonPrices } from '@/lib/module-addons';
 import { roiPlanOptions, type RoiPlanOption } from '@/lib/roi/roi-plans';
 import type { Locale } from '@/lib/translations';
 
@@ -137,8 +135,8 @@ export default async function RoiPage({ params }: { params: Promise<{ locale: Lo
   // Real plan prices from the DB: monthly TL card price on the Turkish page,
   // USD list price on the English page (src/lib/roi/roi-plans.ts). If they
   // cannot be loaded, the calculator asks for the monthly cost instead.
-  const plans: RoiPlanOption[] = await Promise.all([getActivePlans(locale), getModuleAddonRows()])
-    .then(([all, rows]) => roiPlanOptions(all, locale, moduleAddonPrices(rows)))
+  const plans: RoiPlanOption[] = await getActivePlans(locale)
+    .then((all) => roiPlanOptions(all, locale))
     .catch((err: unknown) => {
       console.error('[roi] plans unavailable', err instanceof Error ? err.message : err);
       return [];

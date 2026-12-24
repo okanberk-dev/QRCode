@@ -32,7 +32,7 @@ export function adminFreePlanSubscriptionRefusal(
   sub: { status: string | null; subscriptionPlanId: string | null } | null | undefined,
 ): string | null {
   if (!sub || sub.status !== 'active' || !sub.subscriptionPlanId) return null;
-  return 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz Genel pakete almak için önce faturalandırmada aboneliği iptal edin.';
+  return 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz kullanıma almak için önce faturalandırmada aboneliği iptal edin.';
 }
 
 /** Extra businesses typed in the admin form → whole number ≥ 0 (anything else → 0). */

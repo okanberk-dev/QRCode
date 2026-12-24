@@ -9,8 +9,8 @@ import { paymentResultMessage, type PaymentNoticeKind } from '@/lib/billing/paym
  * statically rendered):
  *   • `?trial=expired` / `?plan=expired` — the dashboard sends an owner whose
  *     trial or paid card period ended here (src/app/[locale]/dashboard/layout.tsx).
- *     Every lapsed owner continues on the free Genel plan (CLAUDE.md §15.2),
- *     so the notice says so and points at the modules. An old `&free=too_many`
+ *     The account goes on with free use (src/lib/free-tier.ts), so the notice
+ *     says so and points at the plans. An old `&free=too_many`
  *     link (before 2026-12-14) shows the same notice.
  *   • `?payment=<status>` — the result of a card payment (success, failed,
  *     pending, review) or a refused checkout (unavailable, owner_only,
@@ -22,12 +22,12 @@ import { paymentResultMessage, type PaymentNoticeKind } from '@/lib/billing/paym
 
 const LAPSED = {
   trial: {
-    tr: 'Deneme süreniz bitti. Hesabınız ücretsiz Genel pakette devam ediyor; işletmeleriniz, QR kodlarınız ve verileriniz duruyor. İstediğiniz modülü buradan ekleyebilirsiniz.',
-    en: 'Your free trial has ended. Your account continues on the free General plan; your businesses, QR codes and data are still here. Add any module you want from here.',
+    tr: 'Deneme süreniz bitti. Hesabınız ücretsiz kullanımla devam ediyor; işletmeleriniz, değerlendirme QR kodlarınız ve verileriniz duruyor. Menü, mesai takibi ve diğer özellikler için aşağıdan paket seçin.',
+    en: 'Your free trial has ended. Your account continues with free use; your businesses, rating QR codes and data are still here. For the menu, staff hours and the other features, pick a plan below.',
   },
   plan: {
-    tr: 'Ödediğiniz dönem bitti. Hesabınız ücretsiz Genel pakette devam ediyor; işletmeleriniz, QR kodlarınız ve verileriniz duruyor. İstediğiniz modülü buradan ekleyebilirsiniz.',
-    en: 'Your paid period has ended. Your account continues on the free General plan; your businesses, QR codes and data are still here. Add any module you want from here.',
+    tr: 'Ödediğiniz dönem bitti. Hesabınız ücretsiz kullanımla devam ediyor; işletmeleriniz, değerlendirme QR kodlarınız ve verileriniz duruyor. Menü, mesai takibi ve diğer özellikler için aşağıdan paket seçin.',
+    en: 'Your paid period has ended. Your account continues with free use; your businesses, rating QR codes and data are still here. For the menu, staff hours and the other features, pick a plan below.',
   },
 } as const;
 

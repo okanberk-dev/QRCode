@@ -5,6 +5,7 @@ import {
   addonModulesMonthlyTry,
   addonOffersForPlan,
   clampAddonModules,
+  heldAddons,
   sameAddonModules,
   type ModuleAddonRow,
 } from '@/lib/module-addons';
@@ -158,7 +159,7 @@ export async function loadCheckoutReview(input: ReviewInput): Promise<ReviewMode
   if (!row || !planCheckoutAllowed(row, sub)) return emptyModel(input, intent !== input.intent ? 'expired' : 'no_plan');
   const admin = toAdminRow(row);
   const extraBusinesses = clampExtraBusinesses(admin, requestedExtras ?? 0);
-  const addonOffers = addonOffersForPlan(admin, input.addonRows ?? MODULE_ADDON_CATALOG);
+  const addonOffers = addonOffersForPlan(admin, input.addonRows ?? MODULE_ADDON_CATALOG, heldAddons(sub, row.id));
   const addonKeys = clampAddonModules(addonOffers, requestedAddons);
   const addons = addonOffers
     .filter((o) => addonKeys.includes(o.key))

@@ -7,10 +7,10 @@ import { loadModuleOverview, moduleOverviewRole } from '@/lib/module-overview-se
 /**
  * GET /api/billing/modules?locale=tr|en → ModuleOverview (src/lib/module-overview.ts)
  *
- * Every plan module with its status for the workspace (in the package, paid
- * add-on, on during the trial, can be added, closed, waiting for Google
- * access), its monthly add-on price and the next step. Team members get their
- * owner's overview without buttons. No PII: plan names, module keys, prices
+ * The plans the owner can choose and every module with its status for the
+ * workspace (in the package, an add-on they still pay for, on during the trial,
+ * off, waiting for Google access). Team members get their owner's overview
+ * without buttons. No PII: plan names, module keys, prices
  * and checkout links only (CLAUDE.md §5.2, §15.2).
  */
 export const dynamic = 'force-dynamic';

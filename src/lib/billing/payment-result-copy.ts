@@ -24,12 +24,12 @@ const MESSAGES: Record<string, { kind: PaymentNoticeKind; tr: string; en: string
     tr: 'Ödemeniz incelemeye alındı. Gerekirse tutar kartınıza iade edilir; destek ekibimiz sizinle iletişime geçer.',
     en: 'Your payment is under review. If needed, the amount is refunded to your card; our support team will contact you.',
   },
-  unavailable: { kind: 'danger', tr: 'Bu paket için kartla ödeme şu an açık değil.', en: 'Card payment is not available for this plan right now.' },
+  unavailable: { kind: 'danger', tr: 'Bu paket artık satılmıyor ya da kartla ödemeye kapalı. Paketlerden birini seçip yeniden deneyin.', en: 'This plan is no longer sold or cannot be paid for by card. Choose one of the plans and try again.' },
   owner_only: { kind: 'danger', tr: 'Ödemeyi yalnızca hesap sahibi yapabilir.', en: 'Only the account owner can pay.' },
   plan_too_small: {
     kind: 'danger',
-    tr: 'Bu plan, sahip olduğunuz işletme sayısından az işletmeyi kapsıyor. Daha büyük bir plan seçin.',
-    en: 'This plan covers fewer businesses than you already have. Choose a larger plan.',
+    tr: 'Bu ödeme bütün işletmelerinizi kapsamıyor. Paketi panelden seçin; tutar işletme sayınıza göre hesaplanır.',
+    en: 'This payment does not cover all your businesses. Choose the plan in the panel; the amount follows your number of businesses.',
   },
   rate_limited: { kind: 'danger', tr: 'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.', en: 'Too many attempts. Please try again shortly.' },
 };

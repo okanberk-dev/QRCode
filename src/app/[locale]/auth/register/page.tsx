@@ -62,19 +62,19 @@ export default async function RegisterPage({
   const isTr = locale === 'tr';
 
   // What the 14-day trial includes (CLAUDE.md §15.2, §51): TRIAL_FACTS for
-  // the card / charge facts, then the modules that are on during the trial and
-  // what happens to a single-business account afterwards (src/lib/free-tier.ts).
+  // the card / charge facts, then the features that are on during the trial and
+  // what happens without a payment (src/lib/free-tier.ts).
   // Google review replies are not listed: they depend on Google's access approval.
   const included = isTr
     ? [
         'Pulse AI, AI analitik, dijital menü, anketler, sadakat kartı ve mesai takibi 14 gün boyunca açık',
         ...TRIAL_FACTS.tr.slice(1),
-        'Deneme bitince ücretsiz Genel pakette devam edersiniz; modülleri tek tek eklersiniz',
+        'Ödeme yapmazsanız hesabınız kapanmaz, ücretsiz kullanımla devam eder',
       ]
     : [
         'Pulse AI, AI analytics, the digital menu, surveys, the loyalty card and staff hours are on for 14 days',
         ...TRIAL_FACTS.en.slice(1),
-        'After the trial you continue on the free General plan and add modules one by one',
+        'Your account is not closed if you do not pay; it continues with free use',
       ];
 
   const lang = isTr ? 'tr' : 'en';
@@ -95,7 +95,7 @@ export default async function RegisterPage({
       </ul>
       <p className="mt-4 text-[16px]">
         <Link href={`/${locale}/pricing`} className={TEXT_LINK}>
-          {isTr ? 'Paket ve modül fiyatlarını görün' : 'See plan and module prices'}
+          {isTr ? 'Paketleri ve fiyatları görün' : 'See plans and prices'}
         </Link>
       </p>
     </>

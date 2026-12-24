@@ -38,9 +38,9 @@ Buaze'nin müşteriye, müşteri geri bildirim toplama, yönlendirme ve raporlam
 ## 4. Abonelik ve ödeme
 
 - Abonelik {{TRIAL_DAYS}} günlük ücretsiz deneme ile başlar.
-- Deneme bitiminde otomatik ödeme alınmaz. Hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz Genel pakette, mevcut işletmeleriyle devam eder; modüller ve yeni eklenen işletmeler ayrıca, seçilen dönem için ödenir. Veriler bu nedenle silinmez.
-- Ücretli modüller, ek işletmeler ve ücretli paketler seçilen döneme göre (aylık ya da yıllık), her dönem için ayrı ödenir.
-- Mesai takibi ayrı satılmaz: deneme süresince açıktır, ücretli her üyeliğe dahildir, ücretsiz Genel pakette kapalıdır. Kapandığında kayıtlar silinmez; Müşteri kayıtlarını indirebilir.
+- Deneme bitiminde otomatik ödeme alınmaz. Hesap, kapsamı {{PRICING_PAGE_URL}} adresinde duyurulan ücretsiz kullanımda, mevcut işletmeleriyle açık kalır; ücretli özellikler ve yeni eklenen işletmeler için Müşteri bir paket seçer ve seçtiği dönem için öder. Veriler bu nedenle silinmez.
+- Ücretli paketler ve ek işletmeler seçilen döneme göre (aylık ya da yıllık), her dönem için ayrı ödenir. Daha önce tek tek alınmış modüller, üyelik uzatılırken yenilenebilir.
+- Mesai takibi ayrı satılmaz: deneme süresince açıktır, ücretli her üyeliğe dahildir, ücretsiz kullanımda kapalıdır. Kapandığında kayıtlar silinmez; Müşteri kayıtlarını indirebilir.
 - Mevcut planın ücreti ödeme sayfasında ve {{PRICING_PAGE_URL}} adresinde duyurulur. Buaze, fiyat değişikliğini en az 30 gün önceden bildirim koşuluyla uygulayabilir.
 - Ödeme; kredi kartı, banka kartı veya {{PAYMENT_PROVIDER}} altyapısı üzerinden alınır.
 - Kart bilgileri Buaze tarafında saklanmaz; ödeme altyapı sağlayıcısı tarafından PCI-DSS standardında işlenir.
@@ -148,9 +148,9 @@ Buaze provides the Customer with a SaaS service for collecting, redirecting and 
 ## 4. Subscription and payment
 
 - The subscription starts with a {{TRIAL_DAYS}}-day free trial.
-- No payment is taken automatically when the trial ends. The account continues, with its existing businesses, on the free General plan described at {{PRICING_PAGE_URL}}; modules and newly added businesses are paid for separately, for the chosen period. Data is not deleted for this reason.
-- Paid modules, extra businesses and paid plans are paid for the chosen period (monthly or yearly), separately for each period.
-- Staff hours is not sold separately: it is on during the trial, included in every paid membership and off on the free General plan. When it turns off, records are not deleted and the Customer can download them.
+- No payment is taken automatically when the trial ends. The account stays open, with its existing businesses, on the free use described at {{PRICING_PAGE_URL}}; for paid features and newly added businesses the Customer chooses a plan and pays for the chosen period. Data is not deleted for this reason.
+- Paid plans and extra businesses are paid for the chosen period (monthly or yearly), separately for each period. Modules bought one by one earlier can be renewed when the membership is extended.
+- Staff hours is not sold separately: it is on during the trial, included in every paid membership and off on free use. When it turns off, records are not deleted and the Customer can download them.
 - Pricing is published on the checkout page and at {{PRICING_PAGE_URL}}. Buaze may amend pricing with at least 30 days' prior notice.
 - Payments are taken via credit card, debit card or {{PAYMENT_PROVIDER}}.
 - Card data is not stored by Buaze; it is processed by the payment provider in line with PCI-DSS.

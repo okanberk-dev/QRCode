@@ -5,8 +5,9 @@ import { renderEyebrow, renderP, renderButton, renderBadge, spacer } from '../co
 import { LC_TABLE, lcPage, lcSection, lcHero, lcTextLink, lcSubLine, lcMapStrings, lcFootnote } from './lifecycle-ui';
 import { loadMailCopy } from '../copy-loader';
 import { deepSubstitute } from '../placeholders';
-import { STAFF_HOURS_LAPSE } from '@/lib/free-tier';
-import { formatPlanPrice, isPerBusinessPlan } from '@/lib/plan-offer';
+import { TRIAL_ENDING_DEFAULTS } from './lifecycle-defaults';
+import { afterLapseSentence } from '@/lib/free-tier';
+import { formatPlanPrice, planIncludes } from '@/lib/plan-offer';
 import { orderPlansForMail, planHighlights, planPeriodLabel, type MailPlan } from '../plan-offer-mail';
 
 export interface TrialEndingParams {
@@ -24,22 +25,14 @@ export interface TrialEndingParams {
   comparisonUrl?: string;
   /**
    * Active plans for this locale (`getActivePlans(locale)`): the mail shows the
-   * featured plan first, then the others, with the pricing page's names,
-   * prices and bullets. The sender loads them; empty = no plan cards.
+   * featured plan first, then the others, with the pricing page's names and
+   * bullets and one price for all of the owner's businesses. The sender loads them; empty = no plan cards.
    */
   plans?: readonly MailPlan[];
-  /**
-   * Module prices (Genel model, CLAUDE.md §15.2): with a free base plan among
-   * `plans`, the mail lists each module and its monthly price instead of the
-   * plan cards. The sender loads them; empty = no list.
-   */
-  modules?: readonly { name: string; price: string }[];
-  /**
-   * Module keys that are on now and turn off at the trial end (modulesClosingOn).
-   * The price list names only these; undefined = every module sold. Staff
-   * hours have no price: a line under the list says what turns them on again.
-   */
-  closingModules?: readonly string[];
+  /** Businesses of the owner: the prices cover all of them, and so does the sentence about not paying. */
+  businessCount?: number;
+  /** Modules that would turn off at the trial end, and the ones an admin pinned on (they stay). */
+  lapseModules?: { closing: readonly string[]; kept?: readonly string[] } | null;
 }
 
 export async function renderTrialEnding(
@@ -63,52 +56,19 @@ export async function renderTrialEnding(
     params.usage.avgRating != null
       ? params.usage.avgRating.toLocaleString(isTr ? 'tr-TR' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : '—';
+  const pick = isTr ? 'Paketinizi seçin, kaldığınız yerden devam edin.' : 'Choose your plan and carry on where you left off.';
   const preheader = !hasUsage
-    ? (isTr ? 'Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin.' : 'Add the modules you use and carry on where you left off.')
+    ? pick
     : isTr
-      ? `${params.usage.reviews ?? 0} müşteri puanı · ${avgText} ortalama. Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin.`
-      : `${params.usage.reviews ?? 0} customer ratings · ${avgText} average. Add the modules you use and carry on where you left off.`;
+      ? `${params.usage.reviews ?? 0} müşteri puanı, ortalama ${avgText}. ${pick}`
+      : `${params.usage.reviews ?? 0} customer ratings, ${avgText} on average. ${pick}`;
 
   const baseAppUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.buaze.com';
   const comparisonUrl = params.comparisonUrl ?? `${baseAppUrl}/${loc}/pricing`;
 
-  const inlineDefault = isTr ? {
-    headerEyebrow: 'Faturalandırma · Hatırlatma',
-    eyebrow: 'Deneme · ${daysLeft} gün kaldı',
-    titleA: 'Denemeniz bitmek üzere',
-    titleB: 'Kullandığınız modülleri ekleyin, kaldığınız yerden devam edin',
-    usageEyebrow: 'Deneme sürenizde',
-    statReviews: 'müşteri puanı',
-    statAvg: 'ortalama puan',
-    statAi: 'Pulse AI yanıtı',
-    plansEyebrow: 'Modül fiyatları (aylık)',
-    featuredBadge: 'Önerilen',
-    carryNote: 'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: açık modülleriniz deneme sonuna kadar açık kalır, seçtiğiniz modüllerin dönemi deneme bitince başlar.',
-    paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
-    dataNote: 'Deneme bitince hesabınız ücretsiz Genel pakette (yalnız Google) tüm işletmelerinizle devam eder; eklemediğiniz modüller kapanır. Verileriniz silinmez.',
-    cta: 'Modülleri seç →',
-    comparisonLink: 'Fiyatları gör',
-  } : {
-    headerEyebrow: 'Billing · Reminder',
-    eyebrow: 'Trial · ${daysLeft} days left',
-    titleA: 'Your trial is almost over',
-    titleB: 'Add the modules you use and carry on where you left off',
-    usageEyebrow: 'During your trial',
-    statReviews: 'customer ratings',
-    statAvg: 'average rating',
-    statAi: 'Pulse AI replies',
-    plansEyebrow: 'Module prices (monthly)',
-    featuredBadge: 'Recommended',
-    carryNote: 'Pay now and you keep your remaining trial days: the modules you have on stay on until the trial ends, and the period of the modules you pick starts then.',
-    paymentNote: 'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
-    dataNote: 'After the trial, your account continues on the free General plan (Google only) with all your businesses; modules you have not added turn off. Your data is kept.',
-    cta: 'Pick modules →',
-    comparisonLink: 'See prices',
-  };
-
   // DB-driven override + placeholder substitution. `${firstName}`,
   // `${restaurantName}`, `${daysLeft}` admin tarafından kullanılabilir.
-  const loaded = await loadMailCopy('trial-ending', locale, inlineDefault);
+  const loaded = await loadMailCopy('trial-ending', locale, TRIAL_ENDING_DEFAULTS[loc]);
   // EN singular: "${daysLeft} days left" must read "1 day left" (the subject
   // already does). Done on the raw copy so admin overrides get it too.
   const merged = !isTr && days === 1
@@ -151,6 +111,10 @@ export async function renderTrialEnding(
   // Inside: [badge + title | price + period] on one line, bullets underneath.
   // The inner cells carry stack-col so phones read title → price → bullets.
   // The badge sits above the title (Gmail / Outlook drop position:absolute).
+  const businesses = Math.max(1, params.businessCount ?? 1);
+  const closing = params.lapseModules?.closing ?? [];
+  // "Everything from your trial stays on": only on a plan that has every module on now.
+  const keepsAll = (plan: MailPlan) => plan.isFeatured && closing.every((key) => planIncludes(plan, key));
   const planCard = (plan: MailPlan) => {
     const featured = plan.isFeatured;
     const { base, items } = planHighlights(plan.features, 3);
@@ -167,12 +131,12 @@ export async function renderTrialEnding(
           <table ${LC_TABLE} width="100%" class="stack-row" style="width:100%;">
             <tr>
               <td class="stack-col" valign="middle" style="padding:0 8px 0 0;">
-                ${featured ? `<div style="margin-bottom:8px;">${renderBadge({ text: copy.featuredBadge, variant: 'lime-on-dark' })}</div>` : ''}
+                ${keepsAll(plan) ? `<div style="margin-bottom:8px;">${renderBadge({ text: copy.featuredBadge, variant: 'lime-on-dark' })}</div>` : ''}
                 <div style="font-family:${FONTS.heading};font-size:17px;font-weight:600;line-height:1.3;color:${PULSE.graphite};">${escapeHtml(plan.name)}</div>
               </td>
               <td class="stack-col" valign="middle" align="right" style="padding:0;text-align:right;">
-                <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(formatPlanPrice(plan, loc))}</div>
-                <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(planPeriodLabel(plan.maxBusinesses, loc, isPerBusinessPlan(plan)))}</div>
+                <div class="bz-price-mobile" style="font-family:${FONTS.heading};font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:${PULSE.graphite};">${escapeHtml(formatPlanPrice(plan, loc, businesses))}</div>
+                <div style="margin-top:3px;font-family:${FONTS.body};font-size:12px;line-height:1.4;color:${featured ? PULSE.n600 : PULSE.n500};">${escapeHtml(planPeriodLabel(businesses, loc))}</div>
               </td>
             </tr>
             <tr>
@@ -186,24 +150,9 @@ export async function renderTrialEnding(
       </tr>
     </table>`;
   };
-  // Genel model: a free base plan sells every module one by one, so the mail lists module prices, not plans.
-  const freeBase = (params.plans ?? []).some((p) => p.freeBase === true);
-  const moduleList = freeBase ? params.modules ?? [] : [];
-  const plans = freeBase ? [] : orderPlansForMail(params.plans ?? []);
-  const moduleRows = moduleList
-    .map(
-      (m, i) => `
-      <tr>
-        <td style="padding:12px 0;${i > 0 ? `border-top:1px solid ${PULSE.n200};` : ''}font-family:${FONTS.body};font-size:14px;line-height:1.45;color:${PULSE.graphite};">${escapeHtml(m.name)}</td>
-        <td align="right" style="padding:12px 0;${i > 0 ? `border-top:1px solid ${PULSE.n200};` : ''}font-family:${FONTS.heading};font-size:15px;font-weight:600;white-space:nowrap;color:${PULSE.graphite};">${escapeHtml(m.price)}</td>
-      </tr>`,
-    )
-    .join('');
-  const moduleTable = moduleRows
-    ? `<div style="border:1px solid ${PULSE.line};border-radius:16px;padding:6px 20px;"><table ${LC_TABLE} width="100%" style="width:100%;">${moduleRows}</table></div>`
-    : '';
-  const planCards = moduleTable || plans.map(planCard).join(spacer(12));
-  const staffHours = freeBase && (params.closingModules?.includes('attendance') ?? true) ? STAFF_HOURS_LAPSE[loc] : '';
+  const plans = orderPlansForMail(params.plans ?? [], businesses);
+  const planCards = plans.map(planCard).join(spacer(12));
+  const lapse = afterLapseSentence(businesses, loc, params.lapseModules);
 
   const content = lcPage([
     lcHero({
@@ -224,7 +173,6 @@ export async function renderTrialEnding(
       : []),
     lcSection(
       `${planCards ? `${renderEyebrow(copy.plansEyebrow)}${spacer(14)}${planCards}${spacer(16)}` : ''}
-       ${staffHours ? `${renderP(staffHours, { size: 13, color: PULSE.n700 })}${spacer(6)}` : ''}
        ${renderP(copy.carryNote, { size: 13, color: PULSE.n700 })}
        ${spacer(6)}
        ${renderP(copy.paymentNote, { size: 13, color: PULSE.n500 })}`,
@@ -234,7 +182,7 @@ export async function renderTrialEnding(
       `${renderButton({ href: escapeHtml(params.upgradeUrl), label: copy.cta, size: 'lg' })}${spacer(6)}${lcTextLink(comparisonUrl, copy.comparisonLink)}`,
       { padding: '24px 40px 28px' },
     ),
-    lcFootnote(copy.dataNote),
+    lcFootnote(lapse),
   ]);
 
   const html = pulseLayout({
@@ -246,22 +194,21 @@ export async function renderTrialEnding(
     eyebrow: `<span style="overflow-wrap:anywhere;word-break:break-word;">${copy.headerEyebrow}</span>`,
     footer: { locale, unsubText: isTr ? 'Faturalandırma maillerini ayarlamak için' : 'To adjust billing emails' },
   });
-  const textStats = hasUsage ? stats.filter((s) => s.v !== '—').map((s) => `${s.v} ${s.k}`).join(' · ') : '';
-  const textModules = moduleList.map((m) => `${m.name}: ${m.price}`).join('\n');
-  const textPlans = textModules || plans
+  const textStats = hasUsage ? stats.filter((s) => s.v !== '—').map((s) => `${s.v} ${s.k}`).join(', ') : '';
+  const textPlans = plans
     .map((p) => {
       const { items } = planHighlights(p.features, 3);
-      const head = `${p.name}${p.isFeatured ? ` (${copyText.featuredBadge})` : ''}: ${formatPlanPrice(p, loc)} ${planPeriodLabel(p.maxBusinesses, loc, isPerBusinessPlan(p))}`;
+      const head = `${p.name}: ${formatPlanPrice(p, loc, businesses)} ${planPeriodLabel(businesses, loc)}${keepsAll(p) ? `\n${copyText.featuredBadge}` : ''}`;
       return [head, ...items.map((i) => `  - ${i}`)].join('\n');
     })
     .join('\n');
   const text = [
     `${copyText.titleA}\n${copyText.titleB}`,
     textStats,
-    [textPlans, staffHours].filter(Boolean).join('\n\n'),
+    textPlans,
     `${copyText.carryNote}\n${copyText.paymentNote}`,
     `${copyText.cta} ${params.upgradeUrl}\n${copyText.comparisonLink}: ${comparisonUrl}`,
-    copyText.dataNote,
+    lapse,
   ]
     .filter(Boolean)
     .join('\n\n');

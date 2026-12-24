@@ -11,7 +11,7 @@ import {
 import { LEGACY_PLAN_CATALOG as PLAN_CATALOG } from './fixtures/legacy-plan-catalog';
 import { setMailCopyDraft } from '../src/lib/email/copy-loader';
 import { renderTrialEnding } from '../src/lib/email/templates/trial-ending';
-import { STAFF_HOURS_LAPSE } from '../src/lib/free-tier';
+import { salePlans } from './fixtures/sale-plans';
 import { renderUpgradeSuggestion } from '../src/lib/email/templates/upgrade-suggestion';
 import { planChangePeriodStart } from '../src/lib/billing/paynkolay-billing';
 
@@ -60,18 +60,17 @@ describe('plan data for conversion mails', () => {
     assert.equal(starter.items.length, 3);
   });
 
-  it('prints "per business" or the business count under the price', () => {
-    assert.equal(planPeriodLabel(1, 'tr', true), '/ ay · işletme başına');
-    assert.equal(planPeriodLabel(1, 'en', true), '/ mo · per business');
-    assert.equal(planPeriodLabel(3, 'tr'), '/ ay · 3 işletme dahil');
-    assert.equal(planPeriodLabel(1, 'tr'), '/ ay · 1 işletme');
-    assert.equal(planPeriodLabel(10, 'en'), '/ mo · 10 businesses included');
-    assert.equal(planPeriodLabel(null, 'en'), '/ mo');
+  it('says how many businesses the price covers', () => {
+    assert.equal(planPeriodLabel(1, 'tr'), '/ ay, 1 işletme için');
+    assert.equal(planPeriodLabel(3, 'tr'), '/ ay, 3 işletme için');
+    assert.equal(planPeriodLabel(1, 'en'), '/ mo, for 1 business');
+    assert.equal(planPeriodLabel(10, 'en'), '/ mo, for 10 businesses');
   });
 
   it('orders the featured plan first, then the cheaper tiers, and drops free and contact-sales plans', () => {
     const list = [...plans('tr'), { ...plans('tr')[0], id: 'free', name: 'Ücretsiz', tryPrices: null, priceMonthly: 0, discount: { active: false, type: null, value: null, label: '', discountedMonthly: 0 } }];
     assert.deepEqual(orderPlansForMail(list).map((p) => p.id), ['growth', 'starter']);
+    assert.deepEqual(orderPlansForMail(list, 11), [], 'no price for more businesses than a card plan covers');
   });
 
   it('recognises the entry tier by modules, not by name', () => {
@@ -97,8 +96,7 @@ describe('plan data for conversion mails', () => {
     assert.equal(offer.planId, 'growth');
     assert.equal(offer.name, 'Büyüme');
     assert.equal(offer.price, '₺999');
-    assert.equal(offer.maxBusinesses, 1);
-    assert.equal(offer.perBusiness, true);
+    assert.equal(offer.businesses, 1);
     assert.ok(offer.gains.includes('Pulse AI yanıt taslakları'));
     assert.ok(offer.gains.some((g) => g.startsWith('Dijital sadakat kartı')));
     assert.ok(offer.gains.includes('Müşteri anketleri'));
@@ -107,6 +105,18 @@ describe('plan data for conversion mails', () => {
     assert.equal(pickUpgradeOffer(plans('tr'), 'starter', 11, 'tr'), null, 'never the contact-sales Franchise');
     assert.equal(pickUpgradeOffer(plans('en'), 'starter', 1, 'en')?.price, '$20');
     assert.equal(pickUpgradeOffer(plans('tr').filter((p) => p.id === 'starter'), 'starter', 1, 'tr'), null);
+  });
+
+  it('plans on sale: Premium, for an owner on free use, on Standart or on Genel', () => {
+    for (const current of [null, 'standard', 'genel']) {
+      const offer = pickUpgradeOffer(salePlans('tr'), current, 1, 'tr');
+      assert.equal(offer?.planId, 'premium');
+      assert.equal(offer?.price, '₺900');
+    }
+    const three = pickUpgradeOffer(salePlans('tr'), null, 3, 'tr');
+    assert.equal(three?.price, '₺1.900', 'the plan and two more businesses');
+    assert.equal(three?.businesses, 3);
+    assert.equal(pickUpgradeOffer(salePlans('tr'), 'premium', 1, 'tr'), null);
   });
 
   it('starts the paid period at the trial end while the trial end is ahead, paid or not', () => {
@@ -145,13 +155,13 @@ describe('conversion mail rendering', () => {
     assert.ok(html.indexOf('Büyüme') < html.indexOf('Başlangıç'), 'featured plan first');
     assert.match(html, /₺999/);
     assert.doesNotMatch(html, /₺0\b/);
-    assert.match(html, /işletme başına/);
+    assert.match(html, /1 işletme için/);
     assert.match(html, /Pulse AI yanıt taslakları/);
     assert.match(html, /otomatik çekim yoktur/);
     assert.match(html, /kalan deneme günleriniz kaybolmaz/);
     assert.doesNotMatch(html, /Pulse (Starter|Pro)|%50|webhook|OAuth|organik/i);
     assert.doesNotMatch(html, /\+100%/, 'no growth stat for a trial');
-    assert.match(text, /Büyüme \(Önerilen\): ₺999 \/ ay · işletme başına/);
+    assert.match(text, /Büyüme: ₺999 \/ ay, 1 işletme için/);
     assert.ok(!/\$\{/.test(html + text), 'no leaked placeholder');
   });
 
@@ -160,67 +170,34 @@ describe('conversion mail rendering', () => {
       { daysLeft: 1, usage: { reviews: null, avgRating: null, aiReplies: null }, upgradeUrl: 'https://x.test/a' },
       'en',
     );
-    assert.match(html, /Pick modules/);
-    assert.doesNotMatch(html, /Recommended/);
+    assert.match(html, /Choose your plan/);
+    assert.doesNotMatch(html, /Everything from your trial/);
     assert.match(text, /no automatic charge/);
   });
 
-  it('trial-ending under the Genel model lists module prices, not plans', async () => {
-    const genel = {
-      ...plans('tr')[0],
-      id: 'genel',
-      name: 'Genel',
-      moduleKeys: [],
-      modulesManaged: true,
-      freeBase: true,
-      isFeatured: true,
-      tryPrices: { monthly: 0, listMonthly: 0, yearlyTotal: 0, yearlyMonthly: 0 },
-      priceMonthly: 0,
-      features: ['Tek işletme'],
-    };
+  it('trial-ending: Premium first, then Standart, and what happens without a payment', async () => {
     const params = {
       firstName: 'Mert',
       daysLeft: 3,
       usage: { reviews: null, avgRating: null, aiReplies: null },
       upgradeUrl: 'https://www.buaze.com/tr/dashboard/modules',
-      plans: [genel],
-      modules: [
-        { name: 'Pulse AI yanıt taslakları', price: '₺249' },
-        { name: 'Sadakat kartı', price: '₺299' },
-      ],
+      plans: salePlans('tr'),
+      businessCount: 2,
+      lapseModules: { closing: ['menu', 'attendance'], kept: ['externalPlatforms'] },
     };
-    const { html, text } = await renderTrialEnding({ ...params, closingModules: ['pulseAi', 'loyalty', 'attendance'] }, 'tr');
-    assert.match(html, /Modül fiyatları \(aylık\)/);
-    assert.match(html, /Sadakat kartı/);
-    assert.match(html, /₺299/);
-    assert.doesNotMatch(html, /Önerilen/, 'no plan card');
-    assert.match(text, /Pulse AI yanıt taslakları: ₺249/);
-    assert.match(html, /ücretsiz Genel pakette/);
-    // Staff hours have no price of their own: under the list, and only when they turn off.
-    assert.ok(html.indexOf(STAFF_HOURS_LAPSE.tr) > html.indexOf('₺299'));
-    assert.ok(text.includes(STAFF_HOURS_LAPSE.tr));
-    const kept = await renderTrialEnding({ ...params, closingModules: ['pulseAi', 'loyalty'] }, 'tr');
-    assert.ok(!(kept.html + kept.text).includes(STAFF_HOURS_LAPSE.tr));
-  });
-
-  it('upgrade suggestion under the Genel model offers one module with its price', async () => {
-    const genel = { ...plans('tr')[0], id: 'genel', name: 'Genel', moduleKeys: [], modulesManaged: true, freeBase: true, paymentProvider: 'paynkolay' as const };
-    const prices = [
-      { key: 'pulseAi', monthlyTry: 249, monthlyUsd: 5 },
-      { key: 'loyalty', monthlyTry: 299, monthlyUsd: 6 },
-    ];
-    const offer = pickUpgradeOffer([genel], null, 1, 'tr', prices, [])!;
-    assert.equal(offer.kind, 'module');
-    assert.equal(offer.moduleKey, 'pulseAi');
-    assert.match(offer.price, /249/);
-    // Pulse AI already bought: the loyalty card is next.
-    assert.equal(pickUpgradeOffer([genel], null, 1, 'tr', prices, ['pulseAi'])?.moduleKey, 'loyalty');
-    assert.equal(pickUpgradeOffer([genel], null, 1, 'tr', prices, ['pulseAi', 'loyalty']), null);
-    const { subject } = await renderUpgradeSuggestion(
-      { firstName: 'Mert', restaurantName: 'Kahve Dükkanı', feedbackCount: 60, pricingUrl: 'https://x.test/m', offer },
-      'tr',
-    );
-    assert.equal(subject, `Kahve Dükkanı için ${offer.name}`);
+    const { html, text } = await renderTrialEnding(params, 'tr');
+    assert.match(text, /Premium: ₺1\.400 \/ ay, 2 işletme için\nDenemedeki her şey açık kalır[\s\S]*Standart: ₺1\.100 \/ ay, 2 işletme için/);
+    assert.match(html, /Standart paketindeki her şey/);
+    assert.equal(html.match(/Denemedeki her şey açık kalır/g)?.length, 1, 'only on Premium');
+    // A module no plan on the list has: the promise would be false.
+    const google = await renderTrialEnding({ ...params, lapseModules: { closing: ['menu', 'googleReviews'] } }, 'tr');
+    assert.doesNotMatch(google.html, /Denemedeki her şey açık kalır/);
+    const lapse = 'tüm işletmeleriniz ücretsiz kullanımda açık kalır. Menü ve mesai takibi siz paket seçene kadar kapanır.';
+    assert.ok(text.includes(lapse));
+    assert.ok(html.includes(lapse));
+    assert.doesNotMatch(html + text, /Genel paket|modül|→/i);
+    const en = await renderTrialEnding({ ...params, plans: salePlans('en') }, 'en');
+    assert.match(en.text, /Premium: \$28 \/ mo, for 2 businesses\nEverything from your trial stays on/);
   });
 
   it('upgrade-suggestion names the plan, its price and what it adds', async () => {
@@ -232,9 +209,9 @@ describe('conversion mail rendering', () => {
     assert.equal(subject, 'Büyüme paketi Kahve Dükkanı için neler açar');
     assert.match(html, /₺999/);
     assert.doesNotMatch(html, /Buaze Pro/);
-    assert.match(html, /işletme başına/);
+    assert.match(html, /1 işletme için/);
     assert.match(html, /Müşteri anketleri/);
-    assert.match(text, /Büyüme: ₺999 \/ ay · işletme başına/);
+    assert.match(text, /Büyüme: ₺999 \/ ay, 1 işletme için/);
     assert.match(text, /1\.204/);
   });
 });

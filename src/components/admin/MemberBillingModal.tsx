@@ -30,7 +30,8 @@ interface TierCatalogRow {
   extraBusiness?: ExtraBusinessOffer | null;
   /** Contact-sales plan (Franchise): no list price, the agreed amount is typed in. */
   contactSales?: boolean;
-  isFeatured: boolean;
+  /** False for the owner's current plan once it is off sale. */
+  isActive: boolean;
 }
 
 interface BillingForm {
@@ -108,7 +109,7 @@ const ERROR_LABELS: Record<string, string> = {
   invalid_billing_city: 'Şehir 100 karakteri aşamaz.',
   invalid_admin_notes: 'Admin notu 2000 karakteri aşamaz.',
   invalid_extra_businesses: 'Ek işletme 0 ile 1000 arasında bir tam sayı olmalı.',
-  free_plan_refused: 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz Genel pakete almak için önce aboneliği iptal edin.',
+  free_plan_refused: 'Bu sahibin aktif bir paket aboneliği var. Ücretsiz kullanıma almak için önce aboneliği iptal edin.',
   forbidden: 'Yetkisiz erişim.',
   user_not_found: 'Kullanıcı bulunamadı.',
 };
@@ -342,16 +343,16 @@ export default function MemberBillingModal({
       onClose={onClose}
       title={
         <div>
-          <p className="text-[13px] font-medium text-[#737373]">FATURALANDIRMA</p>
+          <p className="text-[13px] font-medium text-pn-muted">FATURALANDIRMA</p>
           <h2 className="mt-1 text-[20px] font-medium tracking-[-0.015em] text-pn-ink">
             {name || email}
           </h2>
-          <p className="mt-1 text-[12px] text-[#525252]">{email}</p>
+          <p className="mt-1 text-[12px] text-pn-muted">{email}</p>
         </div>
       }
     >
       {loading ? (
-        <div className="flex items-center gap-2 py-10 justify-center text-[13px] text-[#737373]">
+        <div className="flex items-center gap-2 py-10 justify-center text-[13px] text-pn-muted">
           <Loader2 size={14} className="animate-spin" />
           Yükleniyor…
         </div>
@@ -396,7 +397,7 @@ export default function MemberBillingModal({
               {catalog.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.nameTr || t.nameEn}
-                  {t.isFeatured ? ' · En popüler' : ''}
+                  {t.isActive ? '' : ' (satışta değil)'}
                 </option>
               ))}
             </select>
@@ -522,7 +523,7 @@ export default function MemberBillingModal({
           {/* Canonical preview — tier+cycle seçildiğinde marketing /pricing'de
               gözükecek tutarı admin'e göster (parity reassurance). */}
           {selectedTier && form.billingCycle ? (
-            <div className="rounded-[20px] bg-pn-canvas border border-pn-line px-3 py-2 text-[12px] text-[#525252] flex items-center gap-2">
+            <div className="rounded-[20px] bg-pn-canvas border border-pn-line px-3 py-2 text-[12px] text-pn-muted flex items-center gap-2">
               <ShieldCheck size={12} strokeWidth={2} className="text-pn-ink shrink-0" />
               <span>
                 Marketing /pricing eşi:{' '}
@@ -646,7 +647,7 @@ export default function MemberBillingModal({
             />
           </Field>
 
-          <div className="flex items-start gap-1.5 text-[12px] text-[#737373] leading-[1.55]">
+          <div className="flex items-start gap-1.5 text-[12px] text-pn-muted leading-[1.55]">
             <ShieldCheck size={12} className="mt-0.5 shrink-0" strokeWidth={2} />
             <span>
               Değişiklikler audit log&apos;a kaydedilir (admin.billing.update). Müşteri yalnızca okuma erişimine sahiptir.
@@ -690,9 +691,9 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[13px] font-medium text-[#737373] block">{label}</label>
+      <label className="text-[13px] font-medium text-pn-muted block">{label}</label>
       {children}
-      {hint && <p className="text-[12px] text-[#A3A3A3] leading-[1.55]">{hint}</p>}
+      {hint && <p className="text-[12px] text-pn-muted leading-[1.55]">{hint}</p>}
     </div>
   );
 }

@@ -68,7 +68,7 @@ export async function renderPlanEndingReminder(
   const subject = isTr
     ? `Paket süreniz doluyor: ${daysLabel} kaldı`
     : `Your plan ends in ${daysLabel}`;
-  const preheader = `${planName} · ${date}`;
+  const preheader = `${planName}, ${date}`;
 
   const loaded = await loadMailCopy('plan-ending-reminder', loc, PLAN_ENDING_REMINDER_DEFAULTS[loc]);
   // No first name: drop the token + its greeting/punctuation (no filler word).

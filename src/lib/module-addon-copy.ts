@@ -1,8 +1,7 @@
 /**
  * Owner-facing names and one plain sentence per plan module (client-safe, no
- * Prisma). Used where modules are sold one by one (CLAUDE.md §5.2, §15.2):
- * the pricing page add-on table, the panel billing card and the admin add-on
- * prices. Prices come from src/lib/module-addons.ts, never from here.
+ * Prisma), for the add-ons earlier buyers still pay for (CLAUDE.md §15.2): the
+ * panel billing card and the admin add-on prices. Prices come from src/lib/module-addons.ts, never from here.
  */
 import { PLAN_MODULES, type PlanModuleKey } from '@/lib/plan-modules-catalog';
 

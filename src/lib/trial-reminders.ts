@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { MODULE_SWITCH_SELECT } from '@/lib/plan-modules-catalog';
-import { modulesClosingOn } from '@/lib/module-overrides';
+import { modulesClosingOn, modulesPinnedOn } from '@/lib/module-overrides';
 import { sendTrialEndingEmail } from '@/lib/email';
 import { notifyOpsOfMailFailure } from '@/lib/email/ops-alert';
 import { MAIL_SEND_GAP_MS } from '@/lib/email-internal';
@@ -99,9 +99,7 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
     dayBuckets[String(daysLeft)] = (dayBuckets[String(daysLeft)] || 0) + 1;
 
     const userLocale: 'tr' | 'en' = user.locale === 'en' ? 'en' : 'tr';
-    // CLAUDE.md §38.132 — /dashboard/billing route YOK; account tab
-    // section deeplink (CLAUDE.md §38.51 SettingsLayout 7 tab — billing
-    // tab profile/security/notifications/ai/billing/team/legal).
+    // The page where the owner picks the plan and pays.
     const upgradeUrl = `${appUrl}/${userLocale}/dashboard/modules`;
 
     // Wave A1 (CLAUDE.md §38.A): per-user try/catch wrap covers BOTH
@@ -119,8 +117,9 @@ export async function runTrialReminders(): Promise<TrialReminderSummary> {
         daysLeft,
         usage,
         upgradeUrl,
-        // Only the modules that really turn off are priced (pinned switches stay).
-        closingModules: modulesClosingOn(user.restaurants, []),
+        businessCount: user.restaurants.length,
+        // What turns off if they do not pay (pinned switches stay).
+        lapseModules: { closing: modulesClosingOn(user.restaurants, []), kept: modulesPinnedOn(user.restaurants) },
       });
       if (ok) {
         sent++;

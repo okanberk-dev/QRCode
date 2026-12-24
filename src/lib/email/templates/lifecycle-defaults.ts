@@ -75,21 +75,61 @@ export const FIRST_FEEDBACK_TIPS_DEFAULTS: Record<MailLocale, Record<string, str
 
 export const UPGRADE_SUGGESTION_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'Modül önerisi',
+    eyebrow: 'Paket önerisi',
     title: 'Merhaba ${firstName}, ${restaurantName} büyüyor',
     intro:
-      '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde şu modül işinizi kolaylaştırır; tek başına, aylık ücretle eklenir:',
-    cta: 'Modülü ekleyin',
-    footnote: 'Bu öneri en fazla ayda bir gönderilir. Eklemek istemezseniz bir şey yapmanız gerekmez.',
+      '${restaurantName} için ${feedbackCount} müşteri puanı topladınız. Bu hacimde şu paket işinizi kolaylaştırır:',
+    cta: 'Paketi seçin',
+    footnote: 'Bu öneri en fazla ayda bir gönderilir. Değişiklik istemezseniz bir şey yapmanız gerekmez.',
   },
   en: {
-    eyebrow: 'Module suggestion',
+    eyebrow: 'Plan suggestion',
     title: 'Hi ${firstName}, ${restaurantName} is growing',
     intro:
-      "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume this module makes the work easier; you add it on its own for a monthly price:",
-    cta: 'Add the module',
+      "You've collected ${feedbackCount} customer ratings for ${restaurantName}. At this volume, this plan makes the work easier:",
+    cta: 'Choose the plan',
     footnote:
-      'We send this suggestion at most once a month. If you do not want to add it, you do not need to do anything.',
+      'We send this suggestion at most once a month. If you do not want to change, you do not need to do anything.',
+  },
+};
+
+// "Denemeniz bitmek üzere" — what happens without a payment is rendered in code
+// (afterLapseSentence), so it always names the modules that really turn off.
+export const TRIAL_ENDING_DEFAULTS: Record<MailLocale, Record<string, string>> = {
+  tr: {
+    headerEyebrow: 'Faturalandırma · Hatırlatma',
+    eyebrow: 'Denemede ${daysLeft} gün kaldı',
+    titleA: 'Denemeniz bitmek üzere',
+    titleB: 'Paketinizi seçin, kaldığınız yerden devam edin',
+    usageEyebrow: 'Deneme sürenizde',
+    statReviews: 'müşteri puanı',
+    statAvg: 'ortalama puan',
+    statAi: 'Pulse AI yanıtı',
+    plansEyebrow: 'Paketler',
+    featuredBadge: 'Denemedeki her şey açık kalır',
+    carryNote:
+      'Şimdi öderseniz kalan deneme günleriniz kaybolmaz: açık özellikler deneme sonuna kadar açık kalır, paketinizin dönemi deneme bitince başlar.',
+    paymentNote: 'Kartla ödeme TL ile yapılır. Her ödeme bir ay ya da bir yıl açar, otomatik çekim yoktur.',
+    cta: 'Paketinizi seçin',
+    comparisonLink: 'Paketleri karşılaştırın',
+  },
+  en: {
+    headerEyebrow: 'Billing · Reminder',
+    eyebrow: '${daysLeft} days left in your trial',
+    titleA: 'Your trial is almost over',
+    titleB: 'Choose your plan and carry on where you left off',
+    usageEyebrow: 'During your trial',
+    statReviews: 'customer ratings',
+    statAvg: 'average rating',
+    statAi: 'Pulse AI replies',
+    plansEyebrow: 'Plans',
+    featuredBadge: 'Everything from your trial stays on',
+    carryNote:
+      'Pay now and you keep your remaining trial days: what is on stays on until the trial ends, and your plan period starts then.',
+    paymentNote:
+      'Card payments are made in Turkish lira. Each payment covers one month or one year; there is no automatic charge.',
+    cta: 'Choose your plan',
+    comparisonLink: 'Compare plans',
   },
 };
 
@@ -133,34 +173,34 @@ export const PLAN_ENDING_REMINDER_DEFAULTS: Record<MailLocale, Record<string, st
   },
 };
 
-// "Hesabınız ücretsiz pakete geçti" — sent once when a lapsed
-// owner moves to the free plan (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
+// "Hesabınız açık kalıyor" — sent once when a lapsed
+// owner moves to free use (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
 // The included / turned-off lists are rendered in code from the product
-// facts (FREE_TIER and the free plan's switches), not from this copy.
+// facts (FREE_TIER and the modules that were on), not from this copy.
 export const FREE_PLAN_STARTED_DEFAULTS: Record<MailLocale, Record<string, string>> = {
   tr: {
-    eyebrow: 'Genel paket',
-    title: 'Merhaba ${firstName}, hesabınız Genel pakette devam ediyor',
-    introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
-    introPlan: 'Ödediğiniz dönem sona erdi. Hesabınız kapanmadı; ücretsiz Genel pakette devam ediyor. İstediğiniz modülü tek tek ekleyebilirsiniz.',
-    includedTitle: 'Genel pakette olanlar',
-    offTitle: 'Kapanan modüller',
+    eyebrow: 'Ücretsiz kullanım',
+    title: 'Merhaba ${firstName}, hesabınız açık kalıyor',
+    introTrial: 'Deneme süreniz sona erdi. Hesabınız kapanmadı; ücretsiz kullanımla devam ediyor. İstediğiniz zaman paket seçebilirsiniz.',
+    introPlan: 'Ödediğiniz dönem sona erdi. Hesabınız kapanmadı; ücretsiz kullanımla devam ediyor. İstediğiniz zaman paket seçebilirsiniz.',
+    includedTitle: 'Açık kalanlar',
+    offTitle: 'Kapananlar',
     dataNote:
-      'Verileriniz silinmez. Bir modülü eklediğinizde yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
-    cta: 'Modülleri ve fiyatları gör',
-    footnote: 'Bu e-postayı hesabınız Genel pakete geçtiğinde bir kez göndeririz.',
+      'Verileriniz silinmez. Paket seçtiğinizde içindeki özellikler yeniden açılır; menünüzü müşterilere yeniden göstermek için menü sayfasından yayına almanız yeterli.',
+    cta: 'Paketleri görün',
+    footnote: 'Bu e-postayı hesabınız ücretsiz kullanıma geçtiğinde bir kez göndeririz.',
   },
   en: {
-    eyebrow: 'General plan',
-    title: 'Hi ${firstName}, your account continues on the General plan',
-    introTrial: 'Your trial has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',
-    introPlan: 'Your paid period has ended. Your account is still open and continues on the free General plan. You can add any module one by one.',
-    includedTitle: 'What the General plan includes',
-    offTitle: 'Modules that turned off',
+    eyebrow: 'Free use',
+    title: 'Hi ${firstName}, your account stays open',
+    introTrial: 'Your trial has ended. Your account is not closed; it continues with free use. You can choose a plan whenever you want.',
+    introPlan: 'Your paid period has ended. Your account is not closed; it continues with free use. You can choose a plan whenever you want.',
+    includedTitle: 'What stays on',
+    offTitle: 'What turned off',
     dataNote:
-      'Your data is not deleted. A module turns back on when you add it; to show your menu to customers again, publish it from the menu page.',
-    cta: 'See modules and prices',
-    footnote: 'We send this e-mail once, when your account moves to the General plan.',
+      'Your data is not deleted. When you choose a plan, what it includes turns back on; to show your menu to customers again, publish it from the menu page.',
+    cta: 'See plans',
+    footnote: 'We send this e-mail once, when your account moves to free use.',
   },
 };
 
@@ -174,6 +214,7 @@ export const LIFECYCLE_INLINE_DEFAULTS: Record<
   'qr-not-downloaded': QR_NOT_DOWNLOADED_DEFAULTS,
   'first-feedback-tips': FIRST_FEEDBACK_TIPS_DEFAULTS,
   'upgrade-suggestion': UPGRADE_SUGGESTION_DEFAULTS,
+  'trial-ending': TRIAL_ENDING_DEFAULTS,
   'plan-ending-reminder': PLAN_ENDING_REMINDER_DEFAULTS,
   'free-plan-started': FREE_PLAN_STARTED_DEFAULTS,
 };

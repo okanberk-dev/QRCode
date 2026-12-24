@@ -99,7 +99,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Mutfak ve servisin mesaisi',
           body:
-            'Personel kapıdaki QR kodu girerken ve çıkarken kendi telefonuyla okutur; geç kalanları ve çalışma sürelerini panelde görürsünüz. Gece yarısını geçen kapanış vardiyası başladığı güne yazılır. Mesai takibi ücretli her üyeliğe dahildir.',
+            'Personel kapıdaki QR kodu girerken ve çıkarken kendi telefonuyla okutur; geç kalanları ve çalışma sürelerini panelde görürsünüz. Gece yarısını geçen kapanış vardiyası başladığı güne yazılır. Mesai takibi her pakette vardır, personel başına ücret alınmaz.',
         },
       ],
     },
@@ -264,7 +264,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Hours for the kitchen and the floor',
           body:
-            'Staff scan the QR code at the staff door with their own phone on the way in and out; you see late arrivals and hours worked in the panel. A closing shift past midnight is recorded on the day it began. Staff hours come with every paid membership.',
+            'Staff scan the QR code at the staff door with their own phone on the way in and out; you see late arrivals and hours worked in the panel. A closing shift past midnight is recorded on the day it began. Staff hours are in every plan, with no fee per person.',
         },
       ],
     },

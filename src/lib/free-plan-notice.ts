@@ -59,9 +59,9 @@ export function freePlanNoticeEligible(user: FreePlanNoticeUser | null): user is
   return user.plan === FREE_PLAN;
 }
 
-/** `${appUrl}/${locale}/pricing`. */
-export function freePlanPricingUrl(appUrl: string, locale: 'tr' | 'en'): string {
-  return `${appUrl.replace(/\/+$/, '')}/${locale}/pricing`;
+/** The page where the owner picks the plan and pays. */
+export function freePlanPlansUrl(appUrl: string, locale: 'tr' | 'en'): string {
+  return `${appUrl.replace(/\/+$/, '')}/${locale}/dashboard/modules`;
 }
 
 export interface FreePlanNoticeDeps {
@@ -103,7 +103,7 @@ export async function runFreePlanStartedNotice(
       locale,
       firstName: user.name,
       reason,
-      pricingUrl: freePlanPricingUrl(deps.appUrl, locale),
+      pricingUrl: freePlanPlansUrl(deps.appUrl, locale),
     };
     if (opts.offModules != null) params.offModules = opts.offModules;
     if (opts.catchUp) params.catchUp = true;

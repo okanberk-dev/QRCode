@@ -96,7 +96,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Paket serviste öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez ekler, her QR kodun hangi platforma sabitleneceğini siz seçersiniz. Google dışındaki platformlar denemede açıktır; sonra Genel pakete aylık ücretli modül olarak eklenir.',
+        'Sektör olarak “Paket Servis”i seçtiğinizde panel Google, Yemeksepeti, Getir ve Uber Eats Trendyol Go bağlantılarını gösterir. Bağlantıları bir kez ekler, her QR kodun hangi platforma sabitleneceğini siz seçersiniz. Google dışındaki platformlar denemede ve bütün paketlerde açıktır; ödeme yapmazsanız yalnız Google kalır.',
       note:
         'Buaze teslimat platformlarına bağlanmaz: siparişleri, kurye bilgisini ya da platformdaki puanınızı göremez. Bu platformlarda yorumu genellikle yalnızca o platformdan sipariş veren müşteri yazabildiği için kartı siparişin geldiği platforma sabitlemek en anlamlısıdır. Google’a sabitlenmiş bir kart ise siparişi nereden verirse versin her müşteri için çalışır.',
     },
@@ -243,7 +243,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for delivery',
       lead:
-        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and choose which platform each QR code is pinned to. Platforms other than Google are on during the trial; after it they are a monthly module on the General plan.',
+        'When you pick “Delivery” as your industry, the panel shows Google, Yemeksepeti, Getir and Uber Eats Trendyol Go links. You add the links once and choose which platform each QR code is pinned to. Platforms other than Google are on during the trial and in every plan; if you do not pay, only Google stays on.',
       note:
         'Buaze doesn’t connect to delivery platforms: it can’t see your orders, courier details or your rating there. On these platforms, usually only customers who ordered through them can write a review, so pinning the card to the platform the order came from makes the most sense. A card pinned to Google works for every customer, wherever they ordered.',
     },

@@ -103,16 +103,16 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         items: [
           {
             q: 'Ücretsiz deneme var mı, kredi kartı gerekir mi?',
-            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve deneme süresince tüm ek modüller açıktır. Deneme bitince hesabınız ücretsiz Genel pakette devam eder (işletmeleriniz açık kalır, yalnız Google yönlendirmesi); menü, Pulse AI, sadakat kartı gibi modülleri tek tek aylık ücretle eklersiniz. Mesai takibi ücretli her üyeliğe dahildir. Yeni işletme eklemek ücretlidir. Verileriniz silinmez.',
+            a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve denemede Premium paketindeki her şey açıktır. Deneme bitince Standart ya da Premium paketini seçersiniz. Ödeme yapmazsanız hesabınız kapanmaz: işletmeleriniz, değerlendirme QR kodlarınız ve uyarılar ücretsiz çalışmaya devam eder, verileriniz silinmez.',
           },
           {
             q: 'Fiyatlandırma nasıl işliyor?',
-            a: `Güncel planlar ve fiyatlar Fiyatlandırma sayfasında yer alır; kartla ödeme Türk lirası olarak PayNKolay üzerinden alınır ve her ödeme bir ay ya da bir yıl açar. Kurumsal faturalama için ${SUPPORT_EMAIL} adresine yazabilirsiniz.`,
+            a: `İki paket vardır: Standart (dijital menü, mesai takibi, anketler, 10 yorum platformu) ve Premium (bunlara ek olarak sadakat kartı ve yapay zekâ özellikleri). Her paket bir işletmeyi kapsar, ek işletmeler aylık ücretle eklenir. Güncel fiyatlar Fiyatlandırma sayfasındadır; kartla ödeme Türk lirası olarak PayNKolay üzerinden alınır ve her ödeme bir ay ya da bir yıl açar. Kurumsal faturalama için ${SUPPORT_EMAIL} adresine yazabilirsiniz.`,
             links: [{ href: p('/pricing'), label: 'Fiyatlandırma' }],
           },
           {
             q: 'Aboneliğimi nasıl iptal ederim?',
-            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince modülleriniz kapanır ve hesabınız ücretsiz Genel pakette, tüm işletmelerinizle devam eder. Verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
+            a: "Kartla ödenen paketlerde otomatik çekim yoktur; her ödeme bir ay ya da bir yıl açar. Devam etmek istemezseniz yeni ödeme yapmamanız yeterlidir: dönem bitince hesabınız tüm işletmelerinizle ücretsiz kullanımda devam eder; menü, mesai takibi ve paketle gelen diğer özellikler kapanır. Verileriniz silinmez. İade koşulları İade ve İptal Politikası'nda yer alır.",
             links: [{ href: p('/iade-iptal-politikasi'), label: 'İade ve İptal Politikası' }],
           },
         ],
@@ -127,7 +127,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
           },
           {
             q: 'Personelin giriş çıkışını QR kodla takip edebilir miyim?',
-            a: 'Evet. Kapıya bir kez yazdırdığınız QR kodu asarsınız; personel girerken ve çıkarken kendi telefonuyla okutur. Düğmeye dokunulunca telefonun yeri bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Geç kalanları, eksik çıkışları ve çalışma sürelerini panelde ve pazartesi gelen haftalık e-postada görürsünüz. Mesai takibi 14 günlük denemede açıktır ve ücretli her üyelikte ek ücret olmadan vardır; bordro hesaplamaz.',
+            a: 'Evet. Kapıya bir kez yazdırdığınız QR kodu asarsınız; personel girerken ve çıkarken kendi telefonuyla okutur. Düğmeye dokunulunca telefonun yeri bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Geç kalanları, eksik çıkışları ve çalışma sürelerini panelde ve pazartesi gelen haftalık e-postada görürsünüz. Mesai takibi 14 günlük denemede açıktır ve her pakette vardır, personel başına ücret alınmaz; bordro hesaplamaz.',
             links: [{ href: p('/features/attendance'), label: 'Mesai takibi' }],
           },
           {
@@ -241,16 +241,16 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
       items: [
         {
           q: 'Is there a free trial, and do I need a credit card?',
-          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and every add-on module is on during the trial. When the trial ends your account continues on the free General plan (your businesses stay open, links to Google only); you add modules such as the menu, Pulse AI and the loyalty card one by one for a monthly price. Staff hours come with every paid membership. Adding a new business is paid. Your data is not deleted.',
+          a: 'You can try Buaze free for 14 days; no credit card is required at sign-up and everything in Premium is on during the trial. When it ends you choose Standard or Premium. If you do not pay, your account is not closed: your businesses, rating QR codes and alerts keep working for free, and your data is not deleted.',
         },
         {
           q: 'How does pricing work?',
-          a: `Current plans and prices are on the Pricing page; card payments are taken in Turkish lira through PayNKolay and each payment opens one month or one year. For invoiced billing, write to ${SUPPORT_EMAIL}.`,
+          a: `There are two plans: Standard (digital menu, staff hours, surveys, 10 review platforms) and Premium (all of that plus the loyalty card and the AI features). Each plan covers one business, and further businesses are added for a monthly price. Current prices are on the Pricing page; card payments are taken in Turkish lira through PayNKolay and each payment opens one month or one year. For invoiced billing, write to ${SUPPORT_EMAIL}.`,
           links: [{ href: p('/pricing'), label: 'Pricing' }],
         },
         {
           q: 'How do I cancel my subscription?',
-          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends your modules turn off and your account continues on the free General plan with all your businesses. Your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
+          a: 'Plans paid by card are never charged automatically; each payment opens one month or one year. If you do not want to continue, simply do not pay again: when the period ends your account continues with free use and all your businesses; the menu, staff hours and the other features that come with a plan turn off. Your data is not deleted. Refund terms are in the Refund and Cancellation Policy.',
           links: [{ href: p('/iade-iptal-politikasi'), label: 'Refund and Cancellation Policy' }],
         },
       ],
@@ -265,7 +265,7 @@ export function buildFaqGroups(lang: Lang): FaqGroup[] {
         },
         {
           q: 'Can I track when my staff come and go with a QR code?',
-          a: 'Yes. You print one QR code and put it by the door; staff scan it with their own phone on the way in and out. When they tap the button, the phone’s position is compared with the door once and not stored. Late arrivals, missing check-outs and hours worked are in the panel and in a weekly e-mail on Monday. Staff hours are on during the 14-day trial and come with every paid membership at no extra cost; they do not calculate payroll.',
+          a: 'Yes. You print one QR code and put it by the door; staff scan it with their own phone on the way in and out. When they tap the button, the phone’s position is compared with the door once and not stored. Late arrivals, missing check-outs and hours worked are in the panel and in a weekly e-mail on Monday. Staff hours are on during the 14-day trial and are in every plan, with no fee per person; they do not calculate payroll.',
           links: [{ href: p('/features/attendance'), label: 'Staff hours' }],
         },
         {

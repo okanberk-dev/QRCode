@@ -11,13 +11,13 @@ import { HOME_DEFINITION } from './home-faq';
 const FACTS = {
   tr: [
     { value: '10', label: 'yorum platformunun bağlantısı tek panelde, her gün kontrol edilir' },
-    { value: '14 gün', label: 'ücretsiz deneme; tüm ek modüller açık, kredi kartı istenmez' },
+    { value: '14 gün', label: 'ücretsiz deneme; Premium paketindeki her şey açık, kredi kartı istenmez' },
     { value: '4 ya da 5', label: 'yıldız eşiği; hangisi olacağını siz seçersiniz' },
     { value: 'TR + EN', label: 'müşteri ekranı, panel ve Pulse AI taslakları iki dilde' },
   ],
   en: [
     { value: '10', label: 'review platforms linked in one panel, checked every day' },
-    { value: '14 days', label: 'free trial with every add-on module on, no credit card' },
+    { value: '14 days', label: 'free trial with everything in Premium on, no credit card' },
     { value: '4 or 5', label: 'star threshold; you choose which' },
     { value: 'TR + EN', label: 'customer screen, panel and Pulse AI drafts in two languages' },
   ],

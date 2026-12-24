@@ -5,9 +5,7 @@ import {
   effectiveMonthlyPrice,
   formatPlanPrice,
   inEveryPlan,
-  isPerBusinessPlan,
   joinPlanNames,
-  planBusinessCapacity,
   plansFor,
   type OfferPlan,
 } from '../src/lib/plan-offer';
@@ -104,16 +102,3 @@ test('catalog: tiers only use known modules and each tier contains the one below
   }
 });
 
-test('isPerBusinessPlan and planBusinessCapacity', () => {
-  const [starter, growth, franchise] = PLANS_WITH_EXTRAS;
-  assert.equal(isPerBusinessPlan(starter), true);
-  assert.equal(isPerBusinessPlan(growth), true);
-  assert.equal(isPerBusinessPlan(franchise), false);
-  assert.equal(planBusinessCapacity(starter), 10);
-  assert.equal(planBusinessCapacity(franchise), null);
-  // An extra business priced differently from the plan is not per business.
-  assert.equal(
-    isPerBusinessPlan({ ...starter, extraBusiness: { max: 2, tryMonthly: 500, usdMonthly: 10 } }),
-    false,
-  );
-});

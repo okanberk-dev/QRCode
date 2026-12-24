@@ -70,8 +70,8 @@ export async function GET(
   const { id: userId } = await params;
 
   // §15.2 canonical billing — admin needs both the subscription row AND the
-  // full active tier catalog (Starter/Growth/Pro) for the modal dropdown +
-  // amount auto-fill. `$transaction` keeps it on one pooler connection
+  // plans on sale for the modal dropdown + amount auto-fill, plus the
+  // owner's own plan when it is off sale (it stays selected and renewable). `$transaction` keeps it on one pooler connection
   // (CLAUDE.md §40.1).
   const [user, subscription, plans] = await prisma.$transaction([
     prisma.user.findUnique({
@@ -80,7 +80,7 @@ export async function GET(
     }),
     prisma.billingSubscription.findUnique({ where: { userId } }),
     prisma.subscriptionPlan.findMany({
-      where: { isActive: true },
+      where: { OR: [{ isActive: true }, { billingSubscriptions: { some: { userId } } }] },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     }),
   ]);
@@ -113,7 +113,7 @@ export async function GET(
       // Extra-business add-on (CLAUDE.md §15.2): the modal adds n × the extra
       // price to the canonical amount (a year = 10 months).
       extraBusiness: extraBusinessOffer(admin),
-      isFeatured: admin.isFeatured,
+      isActive: admin.isActive,
     };
   });
 

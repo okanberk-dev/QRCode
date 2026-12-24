@@ -142,10 +142,10 @@ describe('billing reminder footnote (finding 14)', () => {
     assert.ok(text.includes(afterLapseSentence(1, 'tr')));
     assert.ok(!text.includes(BILLING_RENEWAL_UPCOMING_TR.footnote));
     assert.ok(!html.includes('panel erişiminiz dönem sonunda durur'));
-    assert.ok(text.includes('ücretsiz Genel pakette devam eder'));
+    assert.ok(text.includes('ücretsiz kullanımda açık kalır'));
   });
 
-  it('several businesses: they all stay open on the free General plan (en)', async () => {
+  it('several businesses: they all stay open on free use (en)', async () => {
     const { text } = await renderBillingRenewalUpcoming({ ...base, businessCount: 3 }, 'en');
     assert.ok(text.includes(afterLapseSentence(3, 'en')));
     assert.ok(text.includes('all your businesses stay open'));
@@ -414,7 +414,7 @@ describe('free plan notice retry (finding 15)', () => {
       locale: 'tr',
       firstName: 'Ayşe',
       reason: 'plan',
-      pricingUrl: 'https://www.buaze.com/tr/pricing',
+      pricingUrl: 'https://www.buaze.com/tr/dashboard/modules',
       offModules: ['menu'],
       catchUp: true,
     });
@@ -446,7 +446,7 @@ describe('free plan notice: what turned off (finding 16)', () => {
     assert.deepEqual(freePlanOffItems('en', ['aiAnalytics', 'googleReviews']), ['AI analytics', 'Replying to Google reviews from the panel']);
     assert.deepEqual(freePlanOffItems('en', ['pulseAi', 'aiAnalytics']), ['Pulse AI reply drafts and AI analytics']);
     assert.equal(FREE_PLAN_OFF_ITEMS.tr.length, 6, 'preview: what a trial owner loses');
-    assert.match(freePlanOffItems('tr', ['attendance'])[0], /^Mesai takibi \(ücretli her üyeliğe dahildir/);
+    assert.match(freePlanOffItems('tr', ['attendance'])[0], /^Mesai takibi: personel giriş çıkış yapamaz/);
   });
 
   it('a Başlangıç owner is not told that Pulse AI, surveys or the loyalty card turned off', async () => {
@@ -454,7 +454,7 @@ describe('free plan notice: what turned off (finding 16)', () => {
       { firstName: 'Ayşe', reason: 'plan', pricingUrl: 'https://www.buaze.com/tr/pricing', offModules: ['menu', 'externalPlatforms'] },
       'tr',
     );
-    assert.ok(text.includes('Kapanan modüller:'));
+    assert.ok(text.includes('Kapananlar:'));
     assert.ok(text.includes('• QR menü: menünüz müşterilere artık gösterilmiyor.'));
     assert.ok(!text.includes('Pulse AI'));
     assert.ok(!text.includes('Anketler'));
@@ -466,9 +466,9 @@ describe('free plan notice: what turned off (finding 16)', () => {
       { firstName: null, reason: 'plan', pricingUrl: 'https://www.buaze.com/en/pricing', offModules: [] },
       'en',
     );
-    assert.ok(!text.includes('Modules that turned off'));
-    assert.ok(!html.includes('Modules that turned off'));
-    assert.ok(text.includes('What the General plan includes'));
+    assert.ok(!text.includes('What turned off'));
+    assert.ok(!html.includes('What turned off'));
+    assert.ok(text.includes('What stays on'));
   });
 });
 

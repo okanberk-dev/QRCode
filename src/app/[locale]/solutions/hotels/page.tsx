@@ -103,7 +103,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Otellerde öne çıkan yorum platformları',
       lead:
-        'Sektör olarak “Otel & Konaklama”yı seçtiğinizde panel yedi platformun bağlantısını gösterir: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare ve Yandex. Her QR kodu Google, Tripadvisor, Booking.com, Airbnb ya da Yandex’e sabitleyebilirsiniz; Yelp ve Foursquare varsayılan platform olarak seçilir. Google dışındaki platformlar denemede açıktır; sonra Genel pakete aylık ücretli modül olarak eklenir.',
+        'Sektör olarak “Otel & Konaklama”yı seçtiğinizde panel yedi platformun bağlantısını gösterir: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare ve Yandex. Her QR kodu Google, Tripadvisor, Booking.com, Airbnb ya da Yandex’e sabitleyebilirsiniz; Yelp ve Foursquare varsayılan platform olarak seçilir. Google dışındaki platformlar denemede ve bütün paketlerde açıktır; ödeme yapmazsanız yalnız Google kalır.',
       note:
         'Booking.com ve Airbnb’de yalnızca o platformdan rezervasyon yapan misafirler yorum yazabilir ve davetlerini platformun kendisi gönderir; QR akışında genellikle Google veya Tripadvisor’ı seçmek daha anlamlıdır. Tripadvisor veya Yandex bağlantınızı eklerseniz, özel geri bildirim bırakan misafirin teşekkür ekranında bu platformlarda da paylaşma seçeneği görünür. Buaze rezervasyon sisteminize ya da kanal yöneticinize bağlanmaz.',
     },
@@ -255,7 +255,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     platforms: {
       title: 'Review platforms that matter for hotels',
       lead:
-        'When you pick “Hotel & Hospitality” as your industry, the panel shows links for seven platforms: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare and Yandex. You can pin each QR code to Google, Tripadvisor, Booking.com, Airbnb or Yandex; Yelp and Foursquare can be set as the default platform. Platforms other than Google are on during the trial; after it they are a monthly module on the General plan.',
+        'When you pick “Hotel & Hospitality” as your industry, the panel shows links for seven platforms: Google, Tripadvisor, Booking.com, Airbnb, Yelp, Foursquare and Yandex. You can pin each QR code to Google, Tripadvisor, Booking.com, Airbnb or Yandex; Yelp and Foursquare can be set as the default platform. Platforms other than Google are on during the trial and in every plan; if you do not pay, only Google stays on.',
       note:
         'On Booking.com and Airbnb, only guests who booked through that platform can write a review, and the platform sends the invitation itself, so in the QR flow Google or Tripadvisor is usually the better choice. If you add your Tripadvisor or Yandex link, guests who leave private feedback also see the option to share on those platforms on the thank-you screen. Buaze doesn’t connect to your booking system or channel manager.',
     },

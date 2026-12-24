@@ -292,14 +292,14 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
         path: '/modules',
         article: 'plans-trial-upgrade',
         tr: {
-          title: 'Modül eklemek ya da çıkarmak',
-          body: 'Kullanmak istediklerinizi seçin, toplamı görün, tek ödemeyle açın. Genel paket ücretsizdir.',
-          words: 'paket ücret fiyat ödeme deneme abonelik',
+          title: 'Paket seçmek ya da değiştirmek',
+          body: 'Hangi modülün hangi pakette olduğuna bakın, toplamı görün, tek ödemeyle açın.',
+          words: 'modül ücret fiyat ödeme deneme abonelik',
         },
         en: {
-          title: 'Add or drop modules',
-          body: 'Pick what you want to use, see the total and turn it on with one payment. The General plan is free.',
-          words: 'plan price payment trial subscription',
+          title: 'Choose or change your plan',
+          body: 'See which plan has which module, check the total and turn it on with one payment.',
+          words: 'module price payment trial subscription',
         },
       },
       {

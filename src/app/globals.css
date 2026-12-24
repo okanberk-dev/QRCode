@@ -45,6 +45,14 @@
   --color-pn-ink: #0A0A0A;
   --color-pn-ink-2: #1A1A1A;
   --color-pn-ink-3: #262626;
+  /* Text that is not the main text, and the three states; 4.5:1 on white and on grey. */
+  --color-pn-muted: #616161;
+  --color-pn-positive: #1E7A33;
+  --color-pn-positive-soft: #E6F7EA;
+  --color-pn-negative: #C9271B;
+  --color-pn-negative-soft: #FDECEC;
+  --color-pn-warn: #8A5A00;
+  --color-pn-warn-soft: #FFF4D6;
 
   /* CSS Performance §38.60 — silinmiş semantic + legacy alias'lar (0 callsite):
    *   --color-primary-50/100/500/600/700, --color-accent-400/500

@@ -99,6 +99,8 @@ test('/api/auth/me account passes the card plan and its extras through', () => {
   const old = readAccount({ role: 'restaurant_owner', plan: 'trial', businessCount: 1 });
   assert.equal(old?.currentPlanId, null);
   assert.equal(old?.extraBusinesses, 0);
+  assert.equal(old?.contract, false);
+  assert.equal(readAccount({ role: 'restaurant_owner', plan: 'yearly', businessCount: 3, contract: true })?.contract, true);
 });
 
 test('/api/auth/me reads extras only from an active card subscription', () => {

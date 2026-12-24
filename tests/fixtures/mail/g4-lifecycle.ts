@@ -158,7 +158,7 @@ export const FIXTURES_G4: MailFixture[] = [
     stress: true,
     render: (locale) =>
       renderUpgradeSuggestion(
-        { firstName: LONG_WORD, restaurantName: LONG_NAME, feedbackCount: 1234567, pricingUrl: LONG_URL, offer: { planId: 'g', name: LONG_NAME, price: '₺124.499,90', maxBusinesses: 3, gains: [LONG_WORD, LONG_NAME] } },
+        { firstName: LONG_WORD, restaurantName: LONG_NAME, feedbackCount: 1234567, pricingUrl: LONG_URL, offer: { planId: 'g', name: LONG_NAME, price: '₺124.499,90', businesses: 3, gains: [LONG_WORD, LONG_NAME] } },
         locale,
       ),
   },

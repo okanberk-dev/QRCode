@@ -1,11 +1,11 @@
-// "Hesabınız Genel pakette devam ediyor" — sent once when an owner whose trial or
-// paid card period ended without payment is moved to the free plan, whatever
-// their business count (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
+// "Hesabınız açık kalıyor": sent once when an owner whose trial or paid card
+// period ended without payment moves to free use, whatever their business count
+// (CLAUDE.md §15.2, src/lib/free-tier-server.ts).
 // Sender: sendFreePlanStartedNotice (src/lib/free-plan-notice.ts).
 //
 // Copy (headings, intros, data note, button) is DB-editable. The two lists
-// are rendered in code so they always match the product: what the free plan
-// includes comes from FREE_TIER, what turned off from the modules that were
+// are rendered in code so they always match the product: what stays on
+// comes from FREE_TIER, what turned off from the modules that were
 // actually on before the move (freePlanOffItems); no card when none were.
 
 import { PULSE, FONTS } from '../tokens';
@@ -23,7 +23,7 @@ export interface FreePlanStartedParams {
   firstName?: string | null;
   /** Why the account moved: the 14-day trial or a paid card period ended. */
   reason: 'trial' | 'plan';
-  /** `${appUrl}/${locale}/pricing`. */
+  /** Where the button goes: the plan choice in the panel. */
   pricingUrl: string;
   /**
    * Plan modules that were on before the move and turned off with it
@@ -34,8 +34,8 @@ export interface FreePlanStartedParams {
 }
 
 /**
- * What the free plan turns off, per plan module (CLAUDE.md §5.2; the free plan
- * has no modules): the menu is unpublished, the customer QR page offers
+ * What turns off with free use, per plan module (CLAUDE.md §5.2; free use has
+ * no modules): the menu is unpublished, the customer QR page offers
  * Google only, and so on. Pulse AI and AI analytics share a line when both
  * were on.
  */
@@ -53,8 +53,8 @@ const OFF_LINES: readonly { keys: readonly PlanModuleKey[]; tr: string; en: stri
   { keys: ['loyalty'], tr: 'Sadakat kartı', en: 'Loyalty card' },
   {
     keys: ['attendance'],
-    tr: 'Mesai takibi (ücretli her üyeliğe dahildir; herhangi bir modül eklediğinizde açılır)',
-    en: 'Staff hours (included in every paid membership; any module you add turns it on)',
+    tr: 'Mesai takibi: personel giriş çıkış yapamaz, kayıtlarınız durur.',
+    en: 'Staff hours: staff cannot check in or out, your records are kept.',
   },
   { keys: ['googleReviews'], tr: 'Google yorumlarına panelden yanıt', en: 'Replying to Google reviews from the panel' },
 ];
@@ -91,28 +91,12 @@ export const FREE_PLAN_OFF_ITEMS: Record<'tr' | 'en', readonly string[]> = {
 type ModuleSwitchRow = Partial<Record<PlanModuleField, boolean | null>>;
 
 /**
- * Plan modules switched on in any of the owner's businesses that the free
- * plan (`keep` = its module list) turns off. Read before the move.
+ * Plan modules switched on in any of the owner's businesses that free use
+ * (`keep` = its module list) turns off. Read before the move.
  */
 export function modulesTurnedOff(rows: readonly ModuleSwitchRow[], keep: readonly string[] = []): PlanModuleKey[] {
   const kept = new Set(keep);
   return PLAN_MODULES.filter((m) => !kept.has(m.key) && rows.some((r) => r[m.field] === true)).map((m) => m.key);
-}
-
-/**
- * The owner keeps every business they had (src/lib/free-tier.ts): the first
- * line of the pricing list ("1 işletme dahil") reads as a cut here, so the
- * mail says what really happens instead.
- */
-const KEPT_BUSINESSES_LINE = {
-  tr: 'İşletmeleriniz açık kalır (yeni işletme eklemek ücretlidir)',
-  en: 'Your businesses stay open (adding a new one is paid)',
-} as const;
-
-/** What the free plan includes: the pricing page list (FREE_TIER), businesses line first. */
-export function freePlanIncludedItems(locale: 'tr' | 'en'): readonly string[] {
-  const list = locale === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr;
-  return [KEPT_BUSINESSES_LINE[locale], ...list.slice(1)];
 }
 
 function listRows(items: readonly string[], chip: string, chipBg: string, chipFg: string): string {
@@ -139,7 +123,7 @@ export async function renderFreePlanStarted(
   locale: 'tr' | 'en' = 'tr',
 ): Promise<{ subject: string; html: string; text: string }> {
   const loc: 'tr' | 'en' = locale === 'en' ? 'en' : 'tr';
-  const subject = loc === 'en' ? 'Your account continues on the free General plan' : 'Hesabınız ücretsiz Genel pakette devam ediyor';
+  const subject = loc === 'en' ? 'Your account stays open with free use' : 'Hesabınız ücretsiz kullanımla açık kalıyor';
 
   const loaded = await loadMailCopy('free-plan-started', loc, FREE_PLAN_STARTED_DEFAULTS[loc]);
   // No first name: drop the token + its greeting/punctuation (no filler word).
@@ -151,7 +135,7 @@ export async function renderFreePlanStarted(
 
   const intro = params.reason === 'trial' ? copy.introTrial : copy.introPlan;
   const introText = params.reason === 'trial' ? copyText.introTrial : copyText.introPlan;
-  const included = freePlanIncludedItems(loc);
+  const included = loc === 'en' ? FREE_TIER.featuresEn : FREE_TIER.featuresTr;
   const off = freePlanOffItems(loc, params.offModules);
 
   const content = lcPage([
@@ -182,7 +166,7 @@ export async function renderFreePlanStarted(
     ...(off.length > 0 ? [`${copyText.offTitle}:`, ...off.map((item) => `• ${item}`), ''] : []),
     copyText.dataNote,
     '',
-    `→ ${copyText.cta}: ${params.pricingUrl}`,
+    `${copyText.cta}: ${params.pricingUrl}`,
     '',
     copyText.footnote,
   ].join('\n');

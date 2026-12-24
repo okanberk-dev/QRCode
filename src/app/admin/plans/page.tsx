@@ -206,7 +206,7 @@ export default async function AdminPlansPage() {
                   <div key={b.key}>
                     <div className="flex justify-between text-xs mb-1">
                       <span style={{ fontWeight: 500 }}>{b.label}</span>
-                      <span className="tabular-nums text-[#525252]">
+                      <span className="tabular-nums text-pn-muted">
                         {b.count}
                       </span>
                     </div>
@@ -272,7 +272,7 @@ export default async function AdminPlansPage() {
           (marketing /pricing parity) + per-plan user count badge. */}
       <PlansManager initialPlans={managedPlans} initialUsage={planUsage} />
 
-      {/* Add-on modules sold one by one (/api/admin/module-addons, superadmin). */}
+      {/* Prices of the modules earlier buyers renew one by one (/api/admin/module-addons, superadmin). */}
       {payload.role === 'superadmin' ? <ModuleAddonsManager initialAddons={addonAdminRows} /> : null}
 
       {/* Ödeme entegrasyonu notu — sade, operatöre yönelik dil (§38.233). */}

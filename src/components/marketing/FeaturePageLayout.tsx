@@ -10,18 +10,12 @@ import { buildFeaturePageJsonLd } from '@/lib/seo/feature-schema';
 import { RELATED_SOLUTIONS_LIST, SECTOR_COUNT } from '@/lib/related-solutions';
 import { SUPPORT_EMAIL, SUPPORT_HOURS, TRIAL_FACTS, trialFactsLine } from '@/lib/company-constants';
 import { getActivePlans } from '@/lib/subscription-plans';
-import { SELF_SERVE_MAX_BUSINESSES } from '@/lib/plan-catalog';
-import { moduleAddonPrices } from '@/lib/module-addons';
-import { getModuleAddonRows } from '@/lib/module-addons-server';
+import { businessLimitsSentence } from '@/lib/plan-catalog';
 import {
-  cheapestAddonRoute,
   cheapestPlanFor,
-  formatAddonPrice,
   formatMoney,
   formatPlanPrice,
-  inEveryPlan,
   joinPlanNames,
-  monthlyPriceFor,
   plansFor,
   type OfferQuery,
 } from '@/lib/plan-offer';
@@ -257,10 +251,6 @@ export interface FeaturePlanNote extends OfferQuery {
   everyPlan?: boolean;
   /** Extra sentence appended after the plan sentence. */
   extra?: { tr: string; en: string };
-  /** Set false when the free trial does not cover the whole feature. */
-  trial?: boolean;
-  /** Replaces the whole generated text with one custom sentence. */
-  only?: { tr: string; en: string };
 }
 
 /** "Which plan?" note near the closing CTA. Renders nothing without plans. */
@@ -273,81 +263,36 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
   }
   if (plans.length === 0) return null;
   const tr = locale === 'tr';
-  const query: OfferQuery = { module: note.module, minBusinesses: note.minBusinesses };
   let sentence = '';
-  if (note.only) {
-    sentence = tr ? note.only.tr : note.only.en;
-  } else if (note.everyPlan || (!note.module && !note.minBusinesses)) {
-    const first = cheapestPlanFor(plans, {});
-    if (!first) return null;
-    if (first.freeBase) {
-      // Genel (CLAUDE.md §15.2): the core features are free; modules are added one by one.
-      sentence = tr ? `Bu özellik ücretsiz ${first.name} pakette var.` : `This feature is in the free ${first.name} plan.`;
-    } else {
-      const price = formatPlanPrice(first, locale);
-      sentence = tr
-        ? `${inEveryPlan(plans, query) ? 'Bu özellik her pakette var. ' : ''}Paketler işletme başına ${price}/ay'dan başlar.`
-        : `${inEveryPlan(plans, query) ? 'This feature is in every plan. ' : ''}Plans start at ${price}/month per business.`;
-    }
+  if (note.everyPlan) {
+    // The free core (src/lib/free-tier.ts): this feature stays on without a payment too.
+    sentence = tr
+      ? 'Bu özellik paketlerin hepsinde ve ücretsiz kullanımda var.'
+      : 'This feature is in every plan and stays on with free use.';
   } else {
-    const matching = plansFor(plans, query);
-    // A module sold one by one on Genel (CLAUDE.md §5.2, §15.2).
-    const route = note.module
-      ? cheapestAddonRoute(plans, note.module, moduleAddonPrices(await getModuleAddonRows()))
-      : null;
-    if (matching.length === 0 && !route) return null;
-    // Contact-sales plans (Franchise) have no list price; the "from" price
-    // comes from the plans you can buy by card.
-    const priced = matching.filter((p) => !p.contactSales);
-    const franchise = matching.find((p) => p.contactSales) ?? null;
-    if (note.minBusinesses && cheapestPlanFor(plans, {})?.freeBase) {
-      const base = cheapestPlanFor(plans, {})!;
-      const unit = base.extraBusiness ? (base.tryPrices ? base.extraBusiness.tryMonthly : base.extraBusiness.usdMonthly) : null;
-      const extra = unit ? formatMoney(unit, base.tryPrices ? 'TRY' : 'USD', locale) : null;
-      sentence = tr
-        ? `${base.name} pakette bir işletme ücretsizdir${extra ? `; her ek işletme aylık ${extra}` : ''}. ${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar kartla ödersiniz${franchise ? `; daha fazlası ya da franchise yapısı için ${franchise.name} görüşmesi planlayın` : ''}.`
-        : `One business is free on the ${base.name} plan${extra ? `; each extra business is ${extra}/month` : ''}. Pay by card for up to ${SELF_SERVE_MAX_BUSINESSES} businesses${franchise ? `; for more, or a franchise, book a ${franchise.name} meeting` : ''}.`;
-    } else if (route?.plan.freeBase && !note.minBusinesses) {
-      const price = formatAddonPrice(route.addon, locale);
-      sentence = tr
-        ? `Bu modülü ücretsiz ${route.plan.name} pakete aylık ${price} ile eklersiniz; eklediğiniz modül tüm işletmelerinizde açılır.`
-        : `Add this module to the free ${route.plan.name} plan for ${price}/month; it turns on for all your businesses.`;
-    } else if (note.minBusinesses) {
-      const unit = cheapestPlanFor(plans, {});
-      const unitPrice = unit ? formatPlanPrice(unit, locale) : null;
-      sentence = tr
-        ? `${unitPrice ? `Fiyat işletme başınadır: her işletme ${unitPrice}/ay'dan. ` : ''}${SELF_SERVE_MAX_BUSINESSES} işletmeye kadar kartla ödersiniz${franchise ? `; daha fazlası ya da franchise yapısı için ${franchise.name} görüşmesi planlayın` : ''}.`
-        : `${unitPrice ? `Pricing is per business: from ${unitPrice}/month each. ` : ''}Pay by card for up to ${SELF_SERVE_MAX_BUSINESSES} businesses${franchise ? `; for more, or a franchise, book a ${franchise.name} meeting` : ''}.`;
-    } else if (priced.length === 0) {
-      const names = joinPlanNames(
-        matching.map((p) => p.name),
-        locale,
-      );
-      sentence = tr
-        ? `Bu özellik ${names} paketinde var; fiyatı görüşmede şube sayınıza göre belirlenir.`
-        : `This feature is on the ${names} plan; its price is agreed in a meeting, based on your branches.`;
+    // Contact-sales plans (Franchise) have no list price; the price comes from
+    // the plans you can buy by card.
+    const matching = plansFor(plans, note);
+    const cheapest = cheapestPlanFor(plans, note);
+    if (!cheapest) return null;
+    if (note.minBusinesses) {
+      const extra = cheapest.extraBusiness;
+      const unit = tr ? extra?.tryMonthly : extra?.usdMonthly;
+      sentence = businessLimitsSentence(locale, unit ? formatMoney(unit, tr ? 'TRY' : 'USD', locale) : null);
     } else {
       const names = joinPlanNames(
         matching.map((p) => p.name),
         locale,
       );
-      const cheapest = priced.reduce((best, p) => (monthlyPriceFor(p) < monthlyPriceFor(best) ? p : best));
       const price = formatPlanPrice(cheapest, locale);
       const many = matching.length > 1;
-      // A smaller plan can also buy the module on its own (CLAUDE.md §5.2, §15.2).
-      const addon = route
-        ? tr
-          ? `; ${route.plan.name} paketine de aylık ${formatAddonPrice(route.addon, locale)} ile eklenebilir`
-          : `, or can be added to the ${route.plan.name} plan for ${formatAddonPrice(route.addon, locale)}/month`
-        : '';
       sentence = tr
-        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var (işletme başına ${price}/ay'dan)${addon}.`
-        : `This feature is on the ${names} ${many ? 'plans' : 'plan'} (from ${price}/month per business)${addon}.`;
+        ? `Bu özellik ${names} ${many ? 'paketlerinde' : 'paketinde'} var. ${cheapest.name} paketi bir işletme için ayda ${price}.`
+        : `This feature is on the ${names} ${many ? 'plans' : 'plan'}. ${cheapest.name} costs ${price} a month for one business.`;
     }
   }
-  const parts = [sentence];
-  if (!note.only && note.trial !== false) parts.push(tr ? 'Bu özellik 14 günlük ücretsiz denemede de açıktır.' : 'This feature is also open during the 14-day free trial.');
-  if (!note.only && note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
+  const parts = [sentence, tr ? '14 günlük ücretsiz denemede de açıktır.' : 'It is also on during the 14-day free trial.'];
+  if (note.extra) parts.push(tr ? note.extra.tr : note.extra.en);
   const shared = SHARED[locale];
   return (
     <section aria-labelledby="feature-plan-title" className={FEATURE_SECTION_Y}>
@@ -369,7 +314,18 @@ export async function FeaturePlanNoteSection({ locale, note }: { locale: Feature
 }
 
 /** Closing panel shared by the feature, sector and tool pages. */
-export function FeatureCtaSection({ locale, title, photo }: { locale: FeatureLocale; title: string; photo?: SiteImageName }) {
+export function FeatureCtaSection({
+  locale,
+  title,
+  photo,
+  pricingLink = true,
+}: {
+  locale: FeatureLocale;
+  title: string;
+  photo?: SiteImageName;
+  /** Off on the pricing page itself. */
+  pricingLink?: boolean;
+}) {
   const shared = SHARED[locale];
   return (
     <ClosingPanel id="feature-cta-title" locale={locale} title={title} facts={shared.ctaFacts} photo={photo}>
@@ -377,9 +333,11 @@ export function FeatureCtaSection({ locale, title, photo }: { locale: FeatureLoc
         <Link href={`/${locale}/auth/register`} rel="nofollow" className="rt-btn rt-btn--primary">
           {shared.primary}
         </Link>
-        <Link href={`/${locale}/pricing`} className="rt-btn rt-btn--ghost-white">
-          {shared.ctaSecondary}
-        </Link>
+        {pricingLink ? (
+          <Link href={`/${locale}/pricing`} className="rt-btn rt-btn--ghost-white">
+            {shared.ctaSecondary}
+          </Link>
+        ) : null}
       </div>
     </ClosingPanel>
   );

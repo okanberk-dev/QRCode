@@ -53,7 +53,9 @@ export default async function NewRestaurantPage({ params }: PageProps) {
   const limit = await getOwnerBusinessLimit(user.id);
   if (limit && isBusinessLimitReached(await ownerBusinessCount(user.id), limit.maxBusinesses)) {
     const isTr = locale === 'tr';
-    // Extra business on the current plan (CLAUDE.md §15.2): straight to the card payment.
+    // One more business (CLAUDE.md §15.2), straight to the card payment: an extra one on the
+    // current plan, or on free use the first plan for all businesses and the new one.
+    const firstPlan = limit.extra?.firstPlan;
     const addOneHref = extraBusinessCheckoutHref(limit, locale);
     return (
       <div className="mx-auto max-w-[920px] px-4 sm:px-7 py-6 lg:pb-8 lg:pt-4">
@@ -61,7 +63,7 @@ export default async function NewRestaurantPage({ params }: PageProps) {
           <h1 className="text-[20px] font-medium text-pn-ink">
             {isTr ? 'İşletme sınırına ulaştınız' : 'You have reached your business limit'}
           </h1>
-          <p className="mt-2 max-w-[60ch] text-[14px] leading-[1.6] text-[#525252]">
+          <p className="mt-2 max-w-[60ch] text-[14px] leading-[1.6] text-pn-muted">
             {businessLimitMessage(limit, locale)}
           </p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -71,14 +73,20 @@ export default async function NewRestaurantPage({ params }: PageProps) {
                 href={addOneHref}
                 className="bz-btn-primary inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]"
               >
-                {isTr ? 'Ek işletme ekle' : 'Add a business'}
+                {firstPlan
+                  ? isTr
+                    ? `${firstPlan.nameTr} paketini alın`
+                    : `Get the ${firstPlan.nameEn} plan`
+                  : isTr
+                    ? 'Ek işletme ekle'
+                    : 'Add a business'}
               </a>
             ) : null}
             <Link
               href={limit.isFree ? `/${locale}/pricing` : `/${locale}/dashboard/account?section=billing`}
               className={`${addOneHref ? 'bz-btn-ghost' : 'bz-btn-primary'} inline-flex min-h-[44px] items-center justify-center px-5 text-[14px]`}
             >
-              {limit.isFree ? (isTr ? 'Paketleri gör' : 'See plans') : isTr ? 'Paketi yükselt' : 'Upgrade plan'}
+              {limit.isFree ? (isTr ? 'Paketleri karşılaştırın' : 'Compare plans') : isTr ? 'Paketi yükselt' : 'Upgrade plan'}
             </Link>
             <Link
               href={`/${locale}/dashboard/restaurants`}

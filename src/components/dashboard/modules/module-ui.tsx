@@ -3,7 +3,6 @@ import { BadgeCheck, ClipboardList, Clock, Gift, Plug, Sparkles, TrendingUp, Ute
 import type { BadgeKind } from '@/components/ui';
 import type { ModuleOverviewRow, ModuleRowStatus } from '@/lib/module-overview';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
-import { joinPlanNames } from '@/lib/plan-offer';
 
 /** Shared bits of the Modüller page and the home card (no hooks; server-safe). */
 
@@ -35,7 +34,6 @@ const STATUS: Record<ModuleRowStatus, { kind: BadgeKind; tr: string; en: string 
   trial: { kind: 'info', tr: 'Denemede açık', en: 'On during the trial' },
   active: { kind: 'ok', tr: 'Kullanılıyor', en: 'In use' },
   switched_off: { kind: 'off', tr: 'Kapalı', en: 'Off' },
-  available: { kind: 'off', tr: 'Eklenebilir', en: 'Can be added' },
   locked: { kind: 'off', tr: 'Kapalı', en: 'Off' },
   not_sold: { kind: 'off', tr: 'Paketinizde yok', en: 'Not in your plan' },
   access_gated: { kind: 'warn', tr: 'Erişim bekleniyor', en: 'Waiting for access' },
@@ -44,14 +42,6 @@ const STATUS: Record<ModuleRowStatus, { kind: BadgeKind; tr: string; en: string 
 export function statusBadge(status: ModuleRowStatus, isTr: boolean): { kind: BadgeKind; label: string } {
   const s = STATUS[status];
   return { kind: s.kind, label: isTr ? s.tr : s.en };
-}
-
-/** "Büyüme ve Franchise paketlerinde var" / "In the Growth and Franchise plans". */
-export function includedInLine(row: ModuleOverviewRow, isTr: boolean): string | null {
-  const names = row.includedIn;
-  if (names.length === 0) return null;
-  if (isTr) return `${joinPlanNames(names, 'tr')} ${names.length > 1 ? 'paketlerinde' : 'paketinde'} var`;
-  return `In the ${joinPlanNames(names, 'en')} plan${names.length > 1 ? 's' : ''}`;
 }
 
 /** The module can be opened now (its page is usable). */

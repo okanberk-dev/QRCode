@@ -3,7 +3,7 @@
 // Per user × active restaurant 3 lifecycle email kuralı:
 //   1. qr_not_downloaded      — account ≥ 1 gün, qrGenerationCount=0, lifetime
 //   2. first_feedback_tips    — qrGenerationCount>0, feedbackCount=0, ≥ 2 gün QR sonrası, lifetime
-//   3. upgrade_suggestion     — feedbackCount ≥ 50, Genel pakette (ücretsiz ya da Pulse AI / sadakat kartı almamış) sahip; tek modül önerir, sahip başına 30g cooldown
+//   3. upgrade_suggestion     — feedbackCount ≥ 50, ücretsiz kullanımda ya da Pulse AI ve sadakat kartı olmayan pakette sahip; paket önerir, sahip başına 30g cooldown
 //
 // 2026-11 (CLAUDE.md §21.39): inactive_reactivation kaldırıldı — "aktivite"
 // user.updatedAt'ten okunuyordu (giriş bunu güncellemez), panele her gün
@@ -27,7 +27,6 @@ import {
 } from './email';
 import { ownerModuleKeys } from './plan-modules';
 import { runWeek1Reminders, type Week1Summary } from './week1-return';
-import type { AddonPrice } from './plan-offer';
 import {
   isEntryTierSubscription,
   pickUpgradeOffer,
@@ -47,10 +46,7 @@ export interface LifecycleUserContext {
   subscription?: MailSubscription | null;
   /** Active businesses of the owner; the suggested plan must cover them. */
   businessCount?: number;
-  /**
-   * Modules switched on in the owner's active businesses. On the free Genel
-   * plan such a switch stays (an admin turned it on): never offer it again.
-   */
+  /** Modules switched on in the owner's active businesses (an admin can pin one on free use). */
   modulesOn?: readonly string[];
 }
 
@@ -71,8 +67,6 @@ export interface LifecycleApplyParams {
   appUrl: string;
   /** Active plans per locale (test override); loaded on demand otherwise. */
   loadPlans?: (locale: 'tr' | 'en') => Promise<readonly MailPlan[]>;
-  /** Module prices for the Genel model (test override); loaded on demand otherwise. */
-  loadModulePrices?: () => Promise<readonly AddonPrice[]>;
   /** Log and mail calls (tests replace them: no database, no Resend). */
   io?: Partial<LifecycleIo>;
 }
@@ -132,14 +126,6 @@ export function toMailSubscription(row: {
 async function defaultLoadPlans(locale: 'tr' | 'en'): Promise<readonly MailPlan[]> {
   const { getActivePlans } = await import('./subscription-plans');
   return getActivePlans(locale);
-}
-
-async function defaultLoadModulePrices(): Promise<readonly AddonPrice[]> {
-  const [{ getModuleAddonRows }, { moduleAddonPrices }] = await Promise.all([
-    import('./module-addons-server'),
-    import('./module-addons'),
-  ]);
-  return moduleAddonPrices(await getModuleAddonRows()).map((m) => ({ key: m.key, monthlyTry: m.monthlyTry, monthlyUsd: m.monthlyUsd }));
 }
 
 function daysBetween(a: Date, b: Date): number {
@@ -218,31 +204,24 @@ export async function applyLifecycleRules(
   });
 
   // Rule 3: upgrade_suggestion
-  // ≥ 50 puan + aktif Başlangıç aboneliği (plan modüllerine göre: Pulse AI ve
-  // sadakat kartı yok) + 30 gün cooldown. Deneme kullanıcıları bu maili almaz
-  // (tüm modüller açık; dönüşüm maili trial-ending). `User.plan` hiçbir zaman
-  // 'starter' yazılmadığı için eski koşul hiç tutmuyordu.
+  // ≥ 50 puan + Pulse AI ve sadakat kartı olmayan sahip (ücretsiz kullanım ya da
+  // daha küçük paket) + 30 gün cooldown. Deneme kullanıcıları bu maili almaz
+  // (tüm modüller açık; dönüşüm maili trial-ending).
   // Öneri sahibin paketi içindir: cooldown işletmeye değil sahibe bağlı, yoksa
   // ek işletmeli bir sahip aynı sabah her işletme için aynı maili alırdı
   // ("en fazla ayda bir" notu). Kayıt yine tetikleyen işletmeyi tutar.
-  // Genel model (CLAUDE.md §15.2): an owner on the free Genel plan qualifies too; the offer is one module.
   let offer: UpgradeOffer | null = null;
-  const onFreeGenel = user.plan === 'free' && user.subscription?.status !== 'active';
-  if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && (onFreeGenel || isEntryTierSubscription(user.subscription, now))) {
-    const loadPlans = params.loadPlans ?? defaultLoadPlans;
-    const loadModulePrices = params.loadModulePrices ?? defaultLoadModulePrices;
+  const onFreeUse = user.plan === 'free' && user.subscription?.status !== 'active';
+  const missesPremium = onFreeUse
+    ? !user.modulesOn?.some((key) => key === 'pulseAi' || key === 'loyalty')
+    : isEntryTierSubscription(user.subscription, now);
+  if (restaurant.feedbackCount >= UPGRADE_MIN_RATINGS && missesPremium) {
     try {
-      const sub = onFreeGenel ? null : user.subscription;
       offer = pickUpgradeOffer(
-        await loadPlans(user.locale),
-        sub?.plan?.id ?? null,
+        await (params.loadPlans ?? defaultLoadPlans)(user.locale),
+        onFreeUse ? null : user.subscription?.plan?.id ?? null,
         user.businessCount ?? 1,
         user.locale,
-        await loadModulePrices(),
-        [
-          ...((sub?.ownerModuleKeys ?? sub?.plan?.moduleKeys ?? []) as string[]),
-          ...(onFreeGenel ? user.modulesOn ?? [] : []),
-        ],
       );
     } catch (err) {
       console.error('[lifecycle-emails] plan list unavailable', {
@@ -264,8 +243,8 @@ export async function applyLifecycleRules(
         firstName: user.name,
         restaurantName: restaurant.name,
         feedbackCount: restaurant.feedbackCount,
-        // A module offer goes to the Modüller page (price + buy button); a plan offer to /pricing.
-        pricingUrl: offer?.kind === 'module' ? `${localeRoot}/dashboard/modules` : `${localeRoot}/pricing`,
+        // The page where the owner picks the plan and pays.
+        pricingUrl: `${localeRoot}/dashboard/modules`,
         offer,
         locale: user.locale,
       }),
@@ -400,6 +379,8 @@ export async function buildLifecycleContexts(
       createdAt: true,
       // Durdurulmuş işletme için "QR'ını indir" hatırlatması anlamsız.
       restaurants: { where: { isActive: true }, select: { id: true, name: true, ...MODULE_SWITCH_SELECT } },
+      // Paused ones too: the checkout charges for every business of the owner.
+      _count: { select: { restaurants: true } },
     },
   });
 
@@ -425,7 +406,7 @@ export async function buildLifecycleContexts(
   );
   // upgrade_suggestion: the owner's subscription, its linked plan modules and
   // the add-ons paid by card (an owner who bought Pulse AI or the loyalty card
-  // on top of Başlangıç is not asked to upgrade for them).
+  // on an older plan is not asked to upgrade for them).
   const subscriptions = await prisma.billingSubscription.findMany({
     where: { userId: { in: users.map((u) => u.id) } },
     select: {
@@ -459,7 +440,7 @@ export async function buildLifecycleContexts(
           locale: userLocale,
           createdAt: u.createdAt,
           subscription: subscriptionByUser.get(u.id) ?? null,
-          businessCount: u.restaurants.length,
+          businessCount: u._count.restaurants,
           modulesOn: modulesOnInUse(u.restaurants),
         },
         restaurant: {
@@ -526,17 +507,6 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
   let skipped = 0;
   let failures = 0;
 
-  // One module price read per run (upgrade_suggestion, Genel model).
-  let modulePriceCache: Promise<readonly AddonPrice[]> | null = null;
-  const loadModulePrices = () => {
-    if (!modulePriceCache) {
-      modulePriceCache = defaultLoadModulePrices();
-      modulePriceCache.catch(() => {
-        modulePriceCache = null;
-      });
-    }
-    return modulePriceCache;
-  };
   // One plan-list read per locale per run (upgrade_suggestion).
   const planCache = new Map<'tr' | 'en', Promise<readonly MailPlan[]>>();
   const loadPlans = (locale: 'tr' | 'en') => {
@@ -552,7 +522,7 @@ export async function runLifecycleEmails(): Promise<LifecycleSummary> {
 
   for (const ctx of contexts) {
     try {
-      const results = await applyLifecycleRules({ ...ctx, loadPlans, loadModulePrices });
+      const results = await applyLifecycleRules({ ...ctx, loadPlans });
       for (const r of results) {
         if (r.sent) sent[r.type as ActiveLifecycleRule] = (sent[r.type as ActiveLifecycleRule] ?? 0) + 1;
         else if (r.error) failures++;

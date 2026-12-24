@@ -72,7 +72,7 @@ const ROI_PREVIEW = {
   restaurantName: 'Kadıköy Bistro',
   email: 'mert@kadikoybistro.co',
   sector: 'restaurant',
-  planName: 'Growth',
+  planName: 'Premium',
 } as const;
 
 function roiPreviewScenario() {
@@ -83,9 +83,9 @@ function roiPreviewScenario() {
       replySharePct: 60,
       minutesManual: 6,
       minutesWithDraft: 2,
-      // TL on the Turkish page (roi-model roiCurrency); Büyüme catalog price.
+      // TL on the Turkish page (roi-model roiCurrency); Premium catalog price.
       hourlyCost: 250,
-      planMonthly: 999,
+      planMonthly: 900,
     },
     'tr',
   );
@@ -215,25 +215,25 @@ export const SEEDS = {
     firstName: 'Mert',
     daysLeft: 3,
     usage: { reviews: 47, avgRating: 4.6, aiReplies: 38 },
-    // CLAUDE.md §38.132 — /dashboard/billing route YOK, account tab deeplink.
-    upgradeUrl: `${APP_URL}/tr/dashboard/account?section=billing`,
+    upgradeUrl: `${APP_URL}/tr/dashboard/modules`,
+    businessCount: 2,
     // The sender reads the live plan list; the preview uses the catalog lineup.
     plans: PREVIEW_PLANS,
   }),
   'plan-ending-reminder': (): PlanEndingReminderParams => ({
     firstName: 'Mert',
-    planName: 'Büyüme',
+    planName: 'Premium',
     periodEnd: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     daysLeft: 7,
     cycle: 'monthly',
-    renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale: 'tr', planId: 'growth', cycle: 'monthly', purchasable: true }),
+    renewUrl: planEndingRenewUrl({ appUrl: APP_URL, locale: 'tr', planId: 'premium', cycle: 'monthly', purchasable: true }),
     businessCount: 1,
     variant: '7d',
   }),
   'free-plan-started': (): FreePlanStartedParams => ({
     firstName: 'Mert',
     reason: 'trial',
-    pricingUrl: `${APP_URL}/tr/pricing`,
+    pricingUrl: `${APP_URL}/tr/dashboard/modules`,
   }),
   'contact-admin': (): ContactAdminParams => ({
     name: 'Mert Demir',
