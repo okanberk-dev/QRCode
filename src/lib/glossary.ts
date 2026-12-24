@@ -449,6 +449,20 @@ export const GLOSSARY: readonly GlossaryGroup[] = [
         },
         link: { path: '/help/staff-hours-report', tr: 'Mesai raporu nasıl okunur?', en: 'How to read the staff hours report' },
       },
+      {
+        id: 'shift-schedule',
+        tr: {
+          term: 'Vardiya çizelgesi',
+          definition:
+            'Hangi çalışanın hangi gün, hangi saatler arasında çalışacağını gösteren haftalık ya da aylık plandır. Geç kalma ve eksik gün bu plana göre anlaşılır. Çizelge duvara asılabilir, mesajla gönderilebilir ya da her çalışanın kendi telefonunda açılabilir.',
+        },
+        en: {
+          term: 'Shift schedule',
+          definition:
+            'A weekly or monthly plan, also called a rota, that shows who works on which day and between which hours. Late arrivals and missed days are read against it. It can hang on the wall, go out as a message or open on each employee’s own phone.',
+        },
+        link: { path: '/help/staff-shift-plan', tr: 'Vardiya planı nasıl yapılır?', en: 'How to plan shifts' },
+      },
     ],
   },
   {

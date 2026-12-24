@@ -1380,3 +1380,134 @@ export function StaffHoursScene({ tr, sample }: SceneProps & { sample?: SceneSam
     </>
   );
 }
+
+/** The staff panel next to the owner's "Bugün" tab: leave is asked for, approved, and stands in the plan. */
+export function StaffPanelScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
+  const biz = sampleCopy(sample, tr);
+  const names = tr ? ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  /** Hours of the week; the strip behind them runs from 06:00 to 24:00. */
+  const hours: ([number, number] | null)[] = [[9, 18], [9, 18], [9, 18], [9, 18], [11, 20], [9, 18], null];
+  const two = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+  const bar = ([from, to]: [number, number]): CSSProperties => ({ left: `${((from - 6) / 18) * 100}%`, width: `${((to - from) / 18) * 100}%` });
+  const today = 2;
+  const asked = 5;
+  const staff = tr
+    ? [
+        { initials: 'AY', name: 'Ayşe Y.', job: 'Garson', state: 'Panelini kullanıyor', on: true },
+        { initials: 'MK', name: 'Mehmet K.', job: 'Aşçı', state: 'Davet gönderildi', on: false },
+        { initials: 'ET', name: 'Elif T.', job: 'Kasa', state: 'Şifresi var', on: false },
+      ]
+    : [
+        { initials: 'AY', name: 'Ayşe Y.', job: 'Waiter', state: 'Uses the panel', on: true },
+        { initials: 'MK', name: 'Mehmet K.', job: 'Cook', state: 'Invited', on: false },
+        { initials: 'ET', name: 'Elif T.', job: 'Till', state: 'Has a password', on: false },
+      ];
+  return (
+    <>
+      <Phone>
+        <div className="bf-screen bf-sp__phone">
+          <div className="bf-sp__top">
+            <span>{biz.name}</span>
+            <i>AY</i>
+          </div>
+          <div className="bf-sp__title">
+            <b>{tr ? 'Planım' : 'My shifts'}</b>
+            <span className="bf-swap">
+              <span className="bf-btn bf-sp__ask bf-a">{tr ? 'İzin iste' : 'Ask for leave'}</span>
+              <i className="bf-sp__tap bf-sp__tap--ask bf-a" />
+            </span>
+          </div>
+          <div className="bf-sp__card">
+            <b className="bf-sp__week">{tr ? 'Bu hafta' : 'This week'}</b>
+            {names.map((name, i) => {
+              const plan = hours[i];
+              return (
+                <div key={name} className={`bf-sp__day${i === today ? ' bf-sp__day--today' : i < today ? ' bf-sp__day--past' : ''}`}>
+                  <span className="bf-sp__date">
+                    {name}
+                    <b>{21 + i}</b>
+                  </span>
+                  {i === asked ? (
+                    <span className="bf-swap bf-sp__change">
+                      <span className="bf-sp__plan bf-sp__plan--was bf-a">
+                        {two(9)} – {two(18)}
+                      </span>
+                      <span className="bf-sp__plan bf-sp__plan--leave bf-a">{tr ? 'İzinli' : 'On leave'}</span>
+                    </span>
+                  ) : (
+                    <span className={`bf-sp__plan${plan ? '' : ' bf-sp__plan--free'}`}>{plan ? `${two(plan[0])} – ${two(plan[1])}` : tr ? 'Boş' : 'Off'}</span>
+                  )}
+                  {i === asked ? (
+                    <span className="bf-swap bf-sp__mark">
+                      <span className="bf-sp__strip bf-sp__strip--was bf-a">
+                        <i style={plan ? bar(plan) : undefined} />
+                      </span>
+                      <em className="bf-sp__asked bf-a">{tr ? 'İstendi' : 'Asked'}</em>
+                    </span>
+                  ) : (
+                    <span className="bf-sp__strip">{plan ? <i style={bar(plan)} /> : null}</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="bf-swap bf-sp__note">
+            <span className="bf-sp__sent bf-a">{tr ? 'İsteğiniz yöneticinizde' : 'Your manager has your request'}</span>
+            <span className="bf-sp__ok bf-a">
+              <Check size={13} strokeWidth={3} aria-hidden="true" />
+              {tr ? 'İzin isteğiniz onaylandı' : 'Your leave was approved'}
+            </span>
+          </div>
+        </div>
+      </Phone>
+
+      <div className="bf-panel bf-sp__panel">
+        <div className="bf-swap bf-sp__head">
+          <span className="bf-sp__quiet bf-a">{tr ? 'Bekleyen istek yok' : 'No requests waiting'}</span>
+          <span className="bf-sp__waiting bf-a">{tr ? '1 istek yanıtınızı bekliyor' : '1 request is waiting for you'}</span>
+        </div>
+        <div className="bf-swap bf-sp__body">
+          <span className="bf-sp__hint bf-a">{tr ? 'İzin ve saat düzeltme istekleri burada görünür.' : 'Requests for leave and corrected times appear here.'}</span>
+          <div className="bf-sp__request bf-a">
+            <span>
+              <b>Ayşe Y.</b>, {tr ? 'Garson' : 'Waiter'}
+            </span>
+            <span>{tr ? 'İzin, 26 Aralık Cumartesi' : 'Leave, Saturday 26 December'}</span>
+            <q>{tr ? 'Kardeşimin düğünü var' : 'My sister is getting married'}</q>
+            <div className="bf-sp__acts">
+              <span className="bf-btn bf-btn--ghost">{tr ? 'Reddet' : 'Decline'}</span>
+              <span className="bf-swap">
+                <span className="bf-btn bf-sp__approve bf-a">{tr ? 'Onayla' : 'Approve'}</span>
+                <span className="bf-btn bf-btn--lime bf-sp__approved bf-a">
+                  <Check size={14} strokeWidth={2.6} aria-hidden="true" />
+                  {tr ? 'Onaylandı' : 'Approved'}
+                </span>
+                <i className="bf-sp__tap bf-sp__tap--approve bf-a" />
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="bf-sp__staff bf-narrow-hide">
+          <span className="bf-sp__staff-title">{tr ? 'Personel' : 'Staff'}</span>
+          {staff.map((person) => (
+            <div key={person.initials} className="bf-sp__person">
+              <i>{person.initials}</i>
+              <span>
+                <b>{person.name}</b>
+                <em>{person.job}</em>
+              </span>
+              <span className={`bf-sp__state${person.on ? ' bf-sp__state--on' : ''}`}>
+                {person.on ? (
+                  <i>
+                    <Check size={10} strokeWidth={3.4} aria-hidden="true" />
+                  </i>
+                ) : null}
+                {person.state}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}

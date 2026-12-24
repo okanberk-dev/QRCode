@@ -27,6 +27,7 @@ export const BLOG_FIGURE_KEYS = [
   'qr-report',
   'phone-alert',
   'staff-hours',
+  'staff-panel',
 ] as const;
 
 export type BlogFigureKey = (typeof BLOG_FIGURE_KEYS)[number];

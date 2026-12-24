@@ -98,11 +98,11 @@ export function renderStaffInvite(p: StaffInviteParams, locale: MailLocale = 'tr
     lines: tr
       ? [
           `${at} vardiyalarınızı ve çalışma saatlerinizi artık telefonunuzdan görürsünüz. İzin de oradan istenir.`,
-          'Daveti telefonunuzda açın ve kendinize bir şifre belirleyin. Uygulama indirmeniz gerekmez.',
+          'Daveti telefonunuzda açıp Devam et’e dokunun. Uygulama indirmeniz ya da şifre belirlemeniz gerekmez.',
         ]
       : [
           `See your shifts and hours at ${business} on your phone, and ask for days off there.`,
-          'Open the invitation on your phone and choose a password. There is no app to install.',
+          'Open the invitation on your phone and tap Continue. There is no app to install and you do not need a password.',
         ],
     fact: { label: tr ? 'Kapıdaki QR kod için numaranız' : 'Your number for the QR code at the door', value: p.code, mono: true },
     buttons: [{ href: p.url, label: tr ? 'Daveti aç' : 'Open the invitation' }],

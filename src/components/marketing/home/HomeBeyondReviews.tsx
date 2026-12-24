@@ -93,8 +93,8 @@ function tools(locale: 'tr' | 'en'): Tool[] {
         body: 'Personel kapıdaki QR kodu girerken ve çıkarken kendi telefonuyla okutur. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Kimin içeride olduğunu ve kimin geciktiğini gün çizelgesinde görürsünüz.',
         points: [
           'Uygulama yok; personel numarası yalnız ilk seferde yazılır',
-          'Geç kalanlar, eksik çıkışlar ve çalışma süreleri',
-          'Her pazartesi e-posta özeti, tablo olarak indirme',
+          'Geç kalanlar, çalışma süreleri ve her pazartesi e-posta özeti',
+          'Çalışan kendi panelinde vardiyasını görür, izin ister',
         ],
         link: 'Mesai takibini inceleyin',
         href: `${b}/features/attendance`,
@@ -167,8 +167,8 @@ function tools(locale: 'tr' | 'en'): Tool[] {
       body: 'Staff scan the QR code at the door with their own phone on the way in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. The day line shows who is in and who is late.',
       points: [
         'No app; staff type their number only the first time',
-        'Late arrivals, missing check-outs and hours worked',
-        'A summary by e-mail every Monday and a table to download',
+        'Late arrivals, hours worked and a summary by e-mail every Monday',
+        'Staff see their shifts and ask for leave in a panel of their own',
       ],
       link: 'Explore staff hours',
       href: `${b}/features/attendance`,

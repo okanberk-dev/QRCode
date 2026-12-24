@@ -10,8 +10,9 @@ import { relatedFeatureLinks } from '../_components/feature-catalog';
 // the marks a record carries), attendance-door.ts (fixed code, 30-second code
 // on a tablet), attendance-server.ts (position compared at the tap, only the
 // distance kept; same phone / new phone notes) and /mesai/<slug> (number typed
-// once, time card, no app). It comes with every plan and the
-// trial, never alone (MEMBERSHIP_MODULES). Not payroll, no biometrics. The
+// once, time card, no app), staff-account.ts + staff-requests.ts (the staff
+// panel /personel, CLAUDE.md §69: three ways in, requests the owner answers).
+// It comes with every plan and the trial, never alone (MEMBERSHIP_MODULES). Not payroll, no biometrics. The
 // page never says cheating is impossible: it says what is checked and what
 // the owner sees.
 
@@ -54,7 +55,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'QR kodlu mesai takibi nedir?',
         paragraphs: [
           'QR kodlu mesai takibi, personelin iş yerinin kapısındaki kodu telefonuyla okutarak giriş ve çıkış saatini kaydettiği yöntemdir. İmza föyünün ve kart basma cihazının yerini tutar. Buaze’de kodu bir kez yazdırıp kapıya asarsınız; personel numarasını yalnız ilk seferde yazar, saati sistem kaydeder. Uygulama indirmek ya da cihaz almak gerekmez.',
-          'Kodu yalnız işe gelirken ve işten çıkarken okuturlar. Ekranda tek bir büyük düğme çıkar: içeride değilse “Giriş yap”, içerideyse “Çıkış yap”. Herkes telefonunda kendi haftasını görür; başkasının saatlerini göremez.',
+          'Kodu yalnız işe gelirken ve işten çıkarken okuturlar. Ekranda tek bir büyük düğme çıkar: içeride değilse “Giriş yap”, içerideyse “Çıkış yap”. İsterseniz her çalışana kendi panelini de açarsınız; orada yalnız kendi vardiyasını ve saatlerini görür, izin ister.',
           'Siz çalışma saatlerini bir kez yazarsınız. Panel planla gerçeği yan yana koyar: geç kalan, erken çıkan, gelmeyen ve çıkışını okutmayı unutan kişi ayrı ayrı görünür. Buaze bordro programı değildir; ücret hesaplamaz, saatleri tablo olarak verir.',
         ],
       },
@@ -90,20 +91,24 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
             body: 'Sık kullandığınız vardiyalara ad verir, seçip günlere dokunursunuz. Geçen haftayı kopyalayabilir, planı WhatsApp’tan gönderebilir ya da yazdırabilirsiniz. Geç kalma o günün planına göre hesaplanır.',
           },
           {
-            title: 'Personel kendi haftasını görür',
-            body: 'Okutunca telefonda o haftanın giriş ve çıkış saatleri ile toplam çalışma süresi görünür. Böylece bir yanlışlık varsa ay sonunu beklemeden söyleyebilir.',
+            title: 'Personel paneli',
+            body: 'Çalışan kendi telefonunda bugünkü vardiyasını, gelecek haftaların planını ve ay ay saatlerini görür. Uygulama indirmez, başkasının kaydını göremez. Paneli olmayan kişi de kodu okutunca o haftaki saatlerini görür.',
+          },
+          {
+            title: 'Personeli kolayca ekleme',
+            body: 'Adları yazar ya da listenizi yapıştırırsınız. E-postası olana davet kendiliğinden gider; diğerlerine WhatsApp’tan bağlantı gönderir, ekranınızdaki QR kodu okutur ya da bir şifre verirsiniz.',
+          },
+          {
+            title: 'İzin ve saat düzeltme istekleri',
+            body: 'Personel izni, raporlu gününü ve unuttuğu çıkışı panelinden gönderir. İstek panelinizde bekler; onaylayınca plana ve kayda kendiliğinden yazılır. Siz onaylamadan hiçbir şey değişmez.',
           },
           {
             title: 'Fazla mesai özeti',
             body: 'Haftalık çalışma süresini (varsayılan 45 saat) aşan zaman kişi başına toplanır. Mola için okutulmayan günlerden mola süresi düşülür; süreyi ve molayı ayarlardan değiştirirsiniz.',
           },
           {
-            title: 'Haftalık rapor e-postası',
-            body: 'Her pazartesi geçen haftanın özeti e-postanıza gelir: geç kalanlar, gelmeyenler, eksik çıkışlar ve çalışma süreleri. İstemezseniz kapatırsınız.',
-          },
-          {
-            title: 'Puantaj için tablo',
-            body: 'Haftanın ya da ayın tablosunu indirirsiniz: kişi ve gün başına planlanan saat, giriş, çıkış, çalışma süresi ve gecikme. Muhasebecinize gönderebilir ya da yazdırabilirsiniz.',
+            title: 'Haftalık rapor ve puantaj tablosu',
+            body: 'Her pazartesi geçen haftanın özeti e-postanıza gelir: geç kalanlar, gelmeyenler, eksik çıkışlar ve çalışma süreleri. Haftanın ya da ayın tablosunu istediğiniz an indirir, muhasebecinize gönderir ya da yazdırırsınız.',
           },
           {
             title: 'Tatil, izin ve düzeltme',
@@ -123,7 +128,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'Mesai takibini dört adımda kurun',
         items: [
           { title: 'Çalışma saatlerini yazın', body: 'Haftanın günleri için başlangıç ve bitiş saatini, bir de geç kalma toleransını girin. Saati farklı olan kişiye kendi saatlerini verirsiniz.' },
-          { title: 'Personeli ekleyin', body: 'Adları tek tek yazın ya da listenizi yapıştırın. Her kişiye bir personel numarası verilir; numarayı WhatsApp’tan gönderir ya da fiş olarak yazdırırsınız.' },
+          { title: 'Personeli ekleyin', body: 'Adları tek tek yazın ya da listenizi yapıştırın. Herkese kapı için bir numara verilir; isterseniz panelini davetle, QR kodla ya da şifreyle açarsınız.' },
           { title: 'Kodu kapıya asın', body: 'Afişi yazdırıp personelin girip çıktığı kapıya asın. Kapının önünde durup telefonunuzla konumunu bir kez kaydedin.' },
           { title: 'Raporu okuyun', body: 'Günü panelden izleyin, her pazartesi gelen özete bakın, ay sonunda tabloyu indirin.' },
         ],
@@ -133,7 +138,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           { value: '1 kez', label: 'Personel numarasını telefonuna yazar, telefon hatırlar' },
           { value: '0', label: 'İndirilmesi gereken uygulama ya da alınması gereken cihaz' },
-          { value: '30 sn', label: 'İsteğe bağlı kapı tabletinde kodun değişme süresi' },
+          { value: '3 yol', label: 'Personele panel açmak için: davet bağlantısı, QR kod ya da şifre' },
           { value: 'TR + EN', label: 'Personel ekranı iki dilde' },
         ],
       },
@@ -153,6 +158,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           {
             q: 'Personel kodu evden okutabilir mi?',
             a: 'Konum kontrolü açıkken ve kapının yeri kayıtlıyken, telefonu kapıdan uzakta olan kişinin girişi kaydedilmez; kodun fotoğrafı bu yüzden işe yaramaz. Hiçbir yöntem kötüye kullanımı tümüyle önlemez. Bu nedenle rapor, iki kişinin aynı telefonla okutmasını ve yeni bir telefonun kullanılmasını ayrıca gösterir.',
+          },
+          {
+            q: 'Personel kendi vardiyasını ve saatlerini görebilir mi?',
+            a: 'Evet. Davet bağlantısı, QR kod ya da şifreyle kendi panelini açar; vardiyasını, saatlerini ve isteklerini görür, başkalarının kaydını göremez. Panel açmak zorunlu değildir: yalnız numarasıyla giriş çıkış yapan personel de olur.',
           },
           {
             q: 'QR kod her gün değişiyor mu, yeniden yazdırmam gerekir mi?',
@@ -209,7 +218,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'What is QR code time tracking?',
       paragraphs: [
         'QR code time tracking lets staff record when they arrive and leave by scanning a code at the door. It replaces the sign-in sheet and the punch clock. With Buaze you print the code once, staff type their number only the first time, and the system writes the time. There is no app to install and no device to buy.',
-        'They scan only on the way in and on the way out. The screen shows one big button: “Check in” for someone who is not in yet, “Check out” for someone who is. Everyone sees their own week on their phone and nobody else’s.',
+        'They scan only on the way in and on the way out. The screen shows one big button: “Check in” for someone who is not in yet, “Check out” for someone who is. If you like, you open a panel for each employee as well; there they see only their own shifts and hours, and ask for leave.',
         'You enter the working hours once. The panel puts the plan next to what happened: late arrivals, early leaves, no-shows and forgotten check-outs each stand out. Buaze is not a payroll program; it does not calculate pay, it gives you the hours as a table.',
       ],
     },
@@ -245,20 +254,24 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           body: 'Name the shifts you use often, pick one and tap the days. You can copy last week, send the plan by WhatsApp or print it. Late arrivals are counted against the plan of that day.',
         },
         {
-          title: 'Staff see their own week',
-          body: 'After a scan the phone shows that week’s times in and out and the total time worked. If something is wrong they can say so without waiting for the end of the month.',
+          title: 'A panel for your staff',
+          body: 'On their own phone employees see today’s shift, the plan of the coming weeks and their hours month by month. They install no app and cannot see anyone else’s records. Without a panel, a scan still shows their times of that week.',
+        },
+        {
+          title: 'Adding staff is quick',
+          body: 'Type the names or paste your list. Whoever has an e-mail address is invited by itself; to the others you send a link on WhatsApp, show a QR code on your screen or give a password.',
+        },
+        {
+          title: 'Requests for leave and corrected times',
+          body: 'Staff send leave, sick days and a forgotten check-out from their panel. The request waits in yours; once you approve it, the plan and the record are filled in for you. Nothing changes until you do.',
         },
         {
           title: 'A summary of overtime',
           body: 'Time above your weekly hours (45 unless you change it) is added up for each person. A break is taken off on days without a scan for one; both the hours and the break can be changed in the settings.',
         },
         {
-          title: 'Weekly report by e-mail',
-          body: 'Every Monday a summary of last week arrives by e-mail: late arrivals, no-shows, missing check-outs and hours worked. You can turn it off.',
-        },
-        {
-          title: 'A table for your timesheets',
-          body: 'Download the week or the month as a table: planned hours, in, out, time worked and minutes late for each person and day. Send it to your accountant or print it.',
+          title: 'Weekly report and timesheet table',
+          body: 'Every Monday a summary of last week arrives by e-mail: late arrivals, no-shows, missing check-outs and hours worked. Download the week or the month as a table whenever you need it, for your accountant or to print.',
         },
         {
           title: 'Closed days, leave and corrections',
@@ -278,7 +291,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'Set up staff hours in four steps',
       items: [
         { title: 'Enter the working hours', body: 'Type the start and end for each day of the week and how many minutes do not count as late. People with different hours get their own.' },
-        { title: 'Add your staff', body: 'Type the names or paste your list. Everyone gets a staff number, which you send by WhatsApp or print as a slip.' },
+        { title: 'Add your staff', body: 'Type the names or paste your list. Everyone gets a number for the door; if you like, you open their panel with an invite, a QR code or a password.' },
         { title: 'Put the code by the door', body: 'Print the poster and hang it at the door your staff use. Stand in front of it and save the location of the door once with your phone.' },
         { title: 'Read the report', body: 'Follow the day in the panel, look at the summary that comes every Monday and download the table at the end of the month.' },
       ],
@@ -288,7 +301,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         { value: 'Once', label: 'Staff type their number on their phone, then it remembers them' },
         { value: '0', label: 'Apps you must install or devices you must buy' },
-        { value: '30 sec', label: 'How often the code changes on the optional door tablet' },
+        { value: '3 ways', label: 'To open the staff panel: an invite link, a QR code or a password' },
         { value: 'EN + TR', label: 'The staff screen works in two languages' },
       ],
     },
@@ -308,6 +321,10 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         {
           q: 'Can staff scan the code from home?',
           a: 'With the location check on and the location of the door saved, a scan from a phone that is far from the door is not recorded, so a photo of the code is not enough. No method rules out misuse completely. That is why the report also points out one phone used for two people and scans from a new phone.',
+        },
+        {
+          q: 'Can staff see their own shifts and hours?',
+          a: 'Yes. With an invite link, a QR code or a password they open their own panel and see their shifts, hours and requests, and nobody else’s records. The panel is optional: people can also check in and out with just their number.',
         },
         {
           q: 'Does the QR code change every day, and do I have to print it again?',
@@ -372,7 +389,7 @@ export default async function AttendanceFeaturePage({ params }: { params: Promis
       planNote={PLAN_NOTE}
       copy={getCopy(locale)}
       schema={SCHEMA[locale]}
-      scenes={[{ figure: 'staff-hours' }]}
+      scenes={[{ figure: 'staff-hours' }, { figure: 'staff-panel' }]}
     />
   );
 }

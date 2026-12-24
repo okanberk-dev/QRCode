@@ -17,6 +17,7 @@ import {
   RecommendScoreScene,
   ReplyInboxScene,
   StaffHoursScene,
+  StaffPanelScene,
   SurveyScene,
   type SceneSample,
 } from './scenes';
@@ -50,6 +51,7 @@ const SCENES: Record<BlogFigureKey, { stage: string; Scene: SceneComponent }> = 
   'qr-report': { stage: 'bf-qr', Scene: QrReportScene },
   'phone-alert': { stage: 'bf-pa', Scene: PhoneAlertScene },
   'staff-hours': { stage: 'bf-sh', Scene: StaffHoursScene },
+  'staff-panel': { stage: 'bf-sp', Scene: StaffPanelScene },
 };
 
 export function ProductScene({

@@ -95,7 +95,7 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'tripadvisor-foursquare': '2026-11-30',
   'nearby-business-comparison': '2026-12-20',
   'google-rating-goal': '2026-12-23',
-  'role-permissions': '2026-12-23',
+  'role-permissions': '2026-12-24',
   'plans-trial-upgrade': '2026-12-24',
   'invoices-cancelation': '2026-12-24',
   'annual-vs-monthly-plans': '2026-12-24',
@@ -106,9 +106,11 @@ export const HELP_ARTICLE_UPDATED: Readonly<Record<string, string>> = {
   'first-restaurant-setup': '2026-12-22',
   'qr-platform-table-links': '2026-12-22',
   'staff-hours-setup': '2026-12-24',
+  'staff-panel-access': '2026-12-24',
   'staff-hours-report': '2026-12-24',
-  'staff-shift-plan': '2026-12-23',
-  'staff-hours-for-staff': '2026-12-23',
+  'staff-shift-plan': '2026-12-24',
+  'staff-hours-for-staff': '2026-12-24',
+  'staff-panel-guide': '2026-12-24',
   'export-and-pii': '2026-12-23',
   'data-retention-anonymization': '2026-12-23',
 };
@@ -534,7 +536,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analitik:** son 7, 30 ve 90 gün, 12 ay ya da seçtiğiniz bir aralık için puanlar, ortalamanın gidişi, yanıt süresi, yoğun saatler ve puan dağılımı. Raporu CSV olarak indirebilirsiniz.',
               '**Müşteriler:** puan verirken e-posta ya da telefon bırakan müşterileriniz, son yazdıkları ve müşteri grupları (VIP, düzenli, yeni, risk, kayıp).',
               '**Anketler** ve **Denetim Merkezi:** QR ile açılan kısa anketler ve ekibiniz için kontrol listeleri.',
-              '**Mesai takibi:** personelin kapıdaki kodu okutarak giriş çıkışı; o an kim içeride, kim geç kaldı ve haftalık rapor.',
+              '**Mesai takibi:** personelin kapıdaki kodu okutarak giriş çıkışı; o an kim içeride, kim geç kaldı, vardiya planı ve haftalık rapor. Personelinize [kendi panelini](/tr/help/staff-panel-access) de buradan açarsınız.',
             ],
           },
           {
@@ -594,7 +596,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               '**Analytics:** ratings, how the average moved, reply time, busy hours and the rating split for the last 7, 30 or 90 days, 12 months or a range you choose. You can download the report as CSV.',
               '**Customers:** customers who left an e-mail or phone number with their rating, the last thing they wrote and their group (VIP, regular, new, at risk, lost).',
               '**Surveys** and **Audit Center:** short surveys opened by QR, and checklists for your team.',
-              '**Staff hours:** staff checking in and out with the code at the door; who is in right now, who was late and the weekly report.',
+              '**Staff hours:** staff checking in and out with the code at the door; who is in right now, who was late, the shift plan and the weekly report. You also open a [panel of their own](/en/help/staff-panel-access) for your staff here.',
             ],
           },
           {
@@ -3262,7 +3264,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Kapıda kod okutan çalışanları ekibe davet etmem gerekir mi?',
-            a: 'Hayır. Mesai takibindeki çalışanların Buaze hesabı olmaz ve paneli görmezler; onlara yalnız bir personel numarası verirsiniz. Ekip daveti, panelde iş yapacak kişiler içindir.',
+            a: 'Hayır. Onlar işletme panelini görmez; kendi vardiyalarını ve saatlerini gösteren ayrı bir [personel paneli](/tr/help/staff-panel-access) açarsınız ya da yalnız bir numara verirsiniz. Ekip daveti, işletme panelinde iş yapacak kişiler içindir.',
           },
         ],
       },
@@ -3322,7 +3324,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Do I have to invite employees who scan the code at the door to the team?',
-            a: 'No. Employees in staff hours have no Buaze account and do not see the panel; you only give them a staff number. Team invites are for people who will work in the panel.',
+            a: 'No. They do not see the business panel; you open a separate [staff panel](/en/help/staff-panel-access) with their own shifts and hours, or give them only a number. Team invites are for people who will work in the business panel.',
           },
         ],
       },
@@ -5873,7 +5875,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'Çalışma saatlerini girin, personelinizi ekleyin, kapı kodunu bir kez yazdırıp asın ve kapının yerini telefonunuzla kaydedin. Adım adım kurulum.',
       tags: ['mesai takibi', 'personel giriş çıkış', 'pdks', 'puantaj', 'kapı kodu', 'nfc', 'konum', 'tablet'],
       body: {
-        lead: 'Mesai takibinde personeliniz işe gelirken ve çıkarken kapıdaki QR kodu kendi telefonuyla okutur; saat kendiliğinden yazılır. Kod sabittir: bir kez yazdırıp asarsınız. Personelin uygulama indirmesi ya da panele girmesi gerekmez, her birine bir personel numarası verilir.',
+        lead: 'Mesai takibinde personeliniz işe gelirken ve çıkarken kapıdaki QR kodu kendi telefonuyla okutur; saat kendiliğinden yazılır. Kod sabittir: bir kez yazdırıp asarsınız. Personel uygulama indirmez; her birine bir numara verilir, isterseniz vardiyasını ve saatlerini gördüğü bir panel de açarsınız.',
         keyInsight:
           'Panelde **Araçlar → Mesai takibi**’ni açın; kurulum üç adımdır: çalışma saatleri, personel ve kapı. En son, kapının önünde durup konumu telefonunuzla kaydedin.',
         sections: [
@@ -5882,16 +5884,16 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               '**Çalışma saatleri:** haftanın her günü için başlangıç ve bitişi yazın, kapalı olduğunuz günleri kapatın. Mesai gece yarısından sonra bitiyorsa bitişi olduğu gibi yazın (örneğin 18:00 ve 02:00); ertesi gün sayılır. Kaç dakikaya kadar geç sayılmayacağını da burada seçersiniz.',
-              '**Personel:** adları tek tek yazın ya da listenizi yapıştırın (her satıra bir kişi, virgülden sonra isterseniz görevi ve telefonu). Herkese otomatik olarak bir personel numarası verilir.',
+              '**Personel:** adları tek tek yazın ya da listenizi yapıştırın (her satıra bir kişi; görevini, telefonunu ya da e-postasını virgülle ekleyebilirsiniz). Herkese otomatik olarak bir numara verilir. Panele davetle mi, şifreyle mi gireceklerini ya da yalnız numara mı kullanacaklarını da burada seçersiniz.',
               '**Kapı:** kapı kodunu yazdırıp girişte herkesin göreceği bir yere asın, sonra kapının konumunu kaydedin.',
               'Kodu panele giriş yaptığınız telefonla okutun. **Kod çalışıyor** yazısını görüyorsanız kurulum tamamdır.',
             ],
           },
           {
-            title: 'Personel numaralarını dağıtmak',
+            title: 'Personelinize davet ya da numara vermek',
             paragraphs: [
-              '**Personel** sekmesinde her adın yanında numarası ve **Numarayı gönder** düğmesi vardır. Telefon numarasını eklediyseniz WhatsApp’ta hazır bir mesaj açılır, eklemediyseniz mesaj kopyalanır. Telefon numarası isteğe bağlıdır ve yalnız bu mesaj için kullanılır.',
-              'Numaraları elden vermek isterseniz **Numara fişlerini yazdır** ile her kişi için kesip verebileceğiniz bir fiş alırsınız. Personel numarasını yalnız ilk okutmada yazar; telefonu sonraki okutmalarda tanınır. İlk okutma ve konum izni için personelinize [bu rehberi](/tr/help/staff-hours-for-staff) gönderebilirsiniz.',
+              'Her kişiye üç şeyden birini verirsiniz: panelini açan bir davet, bir şifre ya da yalnız kapıda yazacağı numara. Davet e-postayla kendiliğinden ya da WhatsApp’tan hazır mesajla gider. Hepsinin nasıl çalıştığı [personel paneli rehberinde](/tr/help/staff-panel-access).',
+              'Elden vermek isterseniz **Fişleri yazdır** ile her kişi için kesip verebileceğiniz bir fiş alırsınız. Numara yalnız ilk okutmada yazılır, telefon sonraki okutmalarda tanınır. İlk okutma ve konum izni için personelinize [bu rehberi](/tr/help/staff-hours-for-staff) gönderebilirsiniz.',
               'Vardiyası farklı olan biri için **Düzenle**’yi açıp kendi çalışma saatlerini girin; diğer herkes için işletme saatleri geçerlidir. İşe ileride başlayacak birini şimdiden eklerken **İlk günü**’nü seçin; o günden önce gelmedi ya da geç sayılmaz.',
             ],
           },
@@ -5932,7 +5934,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'Kapı kodu girişte, göz hizasında asılı.',
           'Kapının konumu kapının önünde kaydedildi.',
           'Kod kendi telefonunuzla denendi.',
-          'Herkes numarasını aldı ve kayıtların tutulduğunu biliyor.',
+          'Herkes davetini ya da numarasını aldı ve kayıtların tutulduğunu biliyor.',
         ],
         faq: [
           {
@@ -5964,7 +5966,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         'Enter your working hours, add your staff, print the door code once and save where the door is with your phone. A step-by-step setup for staff hours.',
       tags: ['staff hours', 'time clock', 'attendance', 'check in', 'door code', 'nfc', 'location', 'tablet'],
       body: {
-        lead: 'With staff hours, your people scan the QR code at the door with their own phone when they arrive and when they leave, and the time is written down by itself. The code is fixed: you print it once and put it up. Staff do not install an app or sign in to the panel; each person gets a staff number.',
+        lead: 'With staff hours, your people scan the QR code at the door with their own phone when they arrive and when they leave, and the time is written down by itself. The code is fixed: you print it once and put it up. Staff do not install an app; each person gets a number, and if you like you open a panel for them with their shifts and hours.',
         keyInsight:
           'Open **Tools → Staff hours** in the panel; the setup has three steps: working hours, staff and the door. Finish by standing at the door and saving its location with your phone.',
         sections: [
@@ -5973,16 +5975,16 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               '**Working hours:** enter the start and end for each day of the week and switch off the days you are closed. If a shift ends after midnight, type the end as it is (18:00 and 02:00, for example); it counts as the next day. You also choose here how many minutes do not count as late.',
-              '**Staff:** type the names one by one or paste your list (one person per line, with the job and phone number after commas if you like). Everyone gets a staff number automatically.',
+              '**Staff:** type the names one by one or paste your list (one person per line; add the job, phone number or e-mail address after commas if you like). Everyone gets a number automatically. You also choose here whether they get into their panel with an invite or a password, or use only the number.',
               '**The door:** print the door code, put it up where everyone sees it on the way in, then save the location of the door.',
               'Scan the code with the phone you are signed in to the panel with. When you see **The code works**, the setup is done.',
             ],
           },
           {
-            title: 'Handing out the staff numbers',
+            title: 'Giving your staff an invite or a number',
             paragraphs: [
-              'On the **Staff** tab each name has its number and a **Send the number** button. If you added a phone number, a ready message opens in WhatsApp; if not, the message is copied. The phone number is optional and used only for this message.',
-              'To hand the numbers out on paper, **Print the number slips** gives you a slip to cut out for each person. Staff type the number only at the first scan; after that their phone is recognised. You can send your staff [this guide](/en/help/staff-hours-for-staff) about the first scan and location access.',
+              'Each person gets one of three things: an invite that opens their panel, a password, or only the number they type at the door. An invite goes out by e-mail by itself or as a ready message on WhatsApp. How each of them works is in the [guide to the staff panel](/en/help/staff-panel-access).',
+              'To hand them out on paper, **Print the slips** gives you a slip to cut out for each person. The number is typed only at the first scan; after that the phone is recognised. You can send your staff [this guide](/en/help/staff-hours-for-staff) about the first scan and location access.',
               'For someone with a different shift, open **Edit** and enter their own working hours; the business hours apply to everyone else. When you add someone who starts later, choose their **First day**; nothing before it counts as absent or late.',
             ],
           },
@@ -6023,7 +6025,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           'The door code hangs at the entrance at eye level.',
           'The location of the door was saved while standing at the door.',
           'You tried the code with your own phone.',
-          'Everyone has their number and knows that records are kept.',
+          'Everyone has their invite or number and knows that records are kept.',
         ],
         faq: [
           {
@@ -6045,6 +6047,176 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             q: 'What if I have several branches?',
             a: 'Each business has its own staff list, working hours, door code and location. Pick the branch in the sidebar and do the setup once for each.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 85, 'staff-panel-access', {
+    tr: {
+      title: 'Personele panel açmak: davet, QR kod ya da şifre',
+      excerpt:
+        'Personelinizi e-posta ya da WhatsApp ile davet edin, kodu ekranınızdan okutun ya da şifre verin. İzin ve saat düzeltme isteklerini tek dokunuşla yanıtlayın.',
+      tags: ['personel paneli', 'personel ekleme', 'personel daveti', 'personel şifresi', 'izin isteği', 'saat düzeltme', 'vardiya', 'mesai takibi'],
+      body: {
+        lead: 'Personel paneli, çalışanınızın kendi telefonunda açtığı sade bir sayfadır: bugünkü vardiyası, haftalık planı, çalıştığı saatler ve izin istekleri orada durur. Uygulama indirmez, kayıt olmaz; onu siz eklersiniz. Kimin nasıl gireceğini **Mesai takibi → Personel** sekmesinde siz seçersiniz.',
+        keyInsight:
+          'Kişi uzaktaysa davet gönderin: bağlantıya dokunan doğrudan paneline girer. Karşınızdaysa ekranınızdaki QR kodu telefonuyla okutması yeter.',
+        sections: [
+          {
+            title: 'Personel eklerken yolu seçin',
+            paragraphs: [
+              '**Personel ekle**’ye dokunup adları yazın ya da listenizi yapıştırın. Yalnız ad yeterlidir; telefonu ya da e-postası olanınkini yanına ekleyin. Sonra **Panele nasıl girsinler?** sorusunu yanıtlayın:',
+            ],
+            items: [
+              '**Davet gönder:** e-postası olana davet hemen gider. Diğerlerine hazır mesajı WhatsApp’tan siz gönderirsiniz. Bağlantı bir kez kullanılır, 7 gün geçerlidir.',
+              '**Şifre ver:** herkese kolay bir şifre hazırlanır. Mesajla gönderir ya da fişini yazdırıp elden verirsiniz. Şifreler yalnız o anda görünür, kaybolursa yenisini verirsiniz.',
+              '**Yalnız numara:** panel açılmaz. Kişi kapıdaki kodu okutup numarasını yazar, giriş çıkış yapar.',
+            ],
+          },
+          {
+            title: 'Listedeki birini davet etmek',
+            items: [
+              '**Personel** sekmesinde kişinin yanındaki **Davet et**’e dokunun. Bekleyen birden çok kişi varsa listenin üstündeki düğme hepsini birden davet eder.',
+              '**Bağlantı** ile e-posta ya da WhatsApp’tan gönderirsiniz.',
+              '**QR kod** ekranınızda görünür; kişi kodu telefonunun kamerasıyla okutur. Kod 15 dakika geçerlidir, panel açılınca ekranınızda **Panel açıldı** yazar.',
+              '**Şifre**’yi biz hazırlayabiliriz ya da **Kendim yazayım** ile siz belirlersiniz. Kişi, telefonu, e-postası ya da numarasıyla birlikte bu şifreyi yazar.',
+              'Listede herkesin durumu yazar: **Davet edilmedi**, **Davet gönderildi**, **Şifresi var, henüz girmedi** ya da **Panelini kullanıyor**.',
+            ],
+          },
+          {
+            title: 'Telefon değişirse ya da şifre unutulursa',
+            paragraphs: [
+              'Kişinin satır menüsünden **Panel erişimi**’ni açın ve ona yeni bir bağlantı, kod ya da şifre verin. Yeni şifre verdiğinizde eskisi çalışmaz olur, açık telefonlarında oturumu kapanır. E-postası kayıtlı olan kişi giriş sayfasındaki **Şifremi unuttum** ile şifresini kendisi de yenileyebilir.',
+              'Aynı pencerede **Girişi açık telefonlar** listelenir; kaybolan telefonu **Çıkar** ile kapatırsınız. **Panelini kapat** bütün girişlerini bitirir, kişi kapıda numarasıyla giriş çıkış yapmaya devam eder. **İşten ayrıldı**’yı seçtiğinizde paneli de kapanır.',
+            ],
+          },
+          {
+            title: 'İzin ve saat düzeltme istekleri',
+            paragraphs: [
+              'Personel panelinden izin ister, raporlu günlerini bildirir ve unuttuğu bir çıkışın saatini gönderir. İstekler **Bugün** sekmesinin başında bekler. **Onayla**’ya dokununca izin plana, saat kayda yazılır; **Reddet**’te kısa bir neden ekleyebilirsiniz. Siz onaylamadan hiçbir şey değişmez.',
+              'Yeni istekler işletmenin bildirim e-postasına da haber verilir. Bunu ve isteklerin tamamını **Ayarlar** sekmesindeki **Personel paneli** bölümünden kapatabilirsiniz. Raporda yalnız tarih istenir; sayfa çalışana hastalığını yazmamasını söyler.',
+            ],
+          },
+          {
+            title: 'Kim neyi görür?',
+            items: [
+              '**Personel** yalnız kendi vardiyasını, saatlerini, isteklerini ve kaydında yaptığınız düzeltmeleri görür. İş arkadaşlarının kayıtları ona kapalıdır.',
+              '**Siz** kimin panelini açtığını, hangi telefonlarda girişi olduğunu ve isteklerini görürsünüz. Çalışanın kendi belirlediği şifreyi göremezsiniz.',
+              'İşletme panelinizde iş yapacak bir yönetici ya da kasiyer için personel paneli değil, [ekip daveti](/tr/help/invite-team-members) gerekir.',
+            ],
+          },
+        ],
+        checklist: [
+          'Herkesin telefonu ya da e-postası yazıldı.',
+          'Davetler gönderildi ya da fişler verildi.',
+          'Listede davet edilmemiş kişi kalmadı.',
+          'İsteklerin geleceği bildirim e-postası doğru.',
+        ],
+        faq: [
+          {
+            q: 'Personel paneli ayrıca ücretli mi?',
+            a: 'Hayır. Mesai takibinin parçasıdır: bütün paketlerde vardır ve 14 günlük denemede açıktır. Personel başına ücret alınmaz.',
+          },
+          {
+            q: 'E-postası ya da akıllı telefonu olmayan personel ne yapar?',
+            a: 'E-posta gerekmez, QR kod ya da şifre yeter. Akıllı telefonu yoksa **Yalnız numara** ile ekleyin; kapıya koyacağınız bir tablette numarasını yazarak giriş çıkış yapar. Tableti [kurulum rehberindeki](/tr/help/staff-hours-setup) gibi açarsınız.',
+          },
+          {
+            q: 'Davet bağlantısını yanlış kişi açarsa ne olur?',
+            a: 'Bağlantı bir kez çalışır. Yanlış kişi açtıysa **Panel erişimi** penceresinde o telefonu **Çıkar** ile kapatın ve doğru kişiye yeni bağlantı gönderin.',
+          },
+          {
+            q: 'Aynı kişi iki şubemde çalışıyorsa ne yapmalıyım?',
+            a: 'Onu iki şubenin de personel listesine ekleyip her birinden davet edin. Telefonunda ikisi de açık kalır, panelin üstünden şubeler arasında geçer.',
+          },
+          {
+            q: 'Personel evden panelden giriş yapmış görünebilir mi?',
+            a: 'Hayır. Panel yalnız bilgi gösterir ve istek gönderir. Giriş ve çıkış kapıdaki kodla kaydedilir; paneldeki **Kapıdaki kodu okut** düğmesi yalnız kamerayı açar.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'Opening the staff panel: invite, QR code or password',
+      excerpt:
+        'Invite your staff by e-mail or WhatsApp, let them scan a code on your screen or give them a password, and answer leave and time requests with one tap.',
+      tags: ['staff panel', 'add staff', 'invite staff', 'staff password', 'leave request', 'time correction', 'shifts', 'staff hours'],
+      body: {
+        lead: 'The staff panel is a simple page your employees open on their own phone: today’s shift, the plan of the week, the hours they worked and their leave requests are all there. They install nothing and do not sign up; you add them. You choose who gets in, and how, on the **Staff hours → Staff** tab.',
+        keyInsight:
+          'For someone who is not with you, send an invite: whoever taps the link is in their panel at once. For someone in front of you, scanning the QR code on your screen with their phone is enough.',
+        sections: [
+          {
+            title: 'Choose the way in while you add people',
+            paragraphs: [
+              'Tap **Add staff** and type the names or paste your list. A name is enough; add a phone number or an e-mail address if you have one. Then answer **How will they get into their panel?**:',
+            ],
+            items: [
+              '**Send an invite:** whoever has an e-mail address is invited at once. To the others you send the ready message on WhatsApp. A link works once and is good for 7 days.',
+              '**Give a password:** everybody gets an easy password. Send it in a message or print the slip and hand it over. The passwords are shown only then; if one is lost, you give a new one.',
+              '**Number only:** no panel is opened. The person scans the code at the door, types their number and checks in and out.',
+            ],
+          },
+          {
+            title: 'Inviting someone who is on the list',
+            items: [
+              'On the **Staff** tab tap **Invite** next to the person. If several people are waiting, the button above the list invites all of them.',
+              '**Link** sends it by e-mail or on WhatsApp.',
+              '**QR code** appears on your screen and the person scans it with their phone camera. The code is good for 15 minutes, and your screen says **The panel is open** once they are in.',
+              'We can make the **Password**, or you choose it with **Write my own**. The person types it together with their phone number, e-mail address or staff number.',
+              'The list says where everybody stands: **Not invited**, **Invited**, **Has a password, not signed in yet** or **Uses the panel**.',
+            ],
+          },
+          {
+            title: 'A new phone or a forgotten password',
+            paragraphs: [
+              'Open **Panel access** in the menu of the person’s row and give them a new link, code or password. A new password replaces the old one and signs their phones out. Whoever has an e-mail address on record can also set a new one with **I forgot my password** on the sign-in page.',
+              'The same window lists the **Phones that are signed in**; close a lost phone with **Sign out**. **Close the panel** ends all of their sign-ins, and they still check in and out at the door with their number. Choosing **No longer works here** closes the panel too.',
+            ],
+          },
+          {
+            title: 'Requests for leave and corrected times',
+            paragraphs: [
+              'In the panel your staff ask for leave, report sick days and send the time of a check-out they forgot. Requests wait at the top of the **Today** tab. When you tap **Approve**, the leave goes into the plan and the time into the record; with **Decline** you can add a short reason. Nothing changes until you approve.',
+              'New requests are also sent to the notification address of the business. You can switch that off, or the requests as a whole, under **Staff panel** on the **Settings** tab. For sick leave only the dates are asked for; the page tells people not to write what they have.',
+            ],
+          },
+          {
+            title: 'Who sees what?',
+            items: [
+              '**Your staff** see only their own shifts, hours, requests and the corrections you made to their records. The records of colleagues are closed to them.',
+              '**You** see who has opened their panel, on which phones they are signed in, and their requests. You cannot see a password someone chose themselves.',
+              'A manager or cashier who will work in your business panel needs a [team invite](/en/help/invite-team-members) instead of the staff panel.',
+            ],
+          },
+        ],
+        checklist: [
+          'Everybody has a phone number or an e-mail address on record.',
+          'The invites were sent or the slips handed out.',
+          'Nobody on the list is still waiting for an invite.',
+          'The notification address for requests is right.',
+        ],
+        faq: [
+          {
+            q: 'Does the staff panel cost extra?',
+            a: 'No. It is part of staff hours: it is in every plan and on during the 14-day trial, with no fee per person.',
+          },
+          {
+            q: 'What about staff without an e-mail address or a smartphone?',
+            a: 'An e-mail address is not needed; a QR code or a password is enough. Without a smartphone, add the person with **Number only**: they check in and out by typing the number on a tablet at the door. You open the tablet as described in the [setup guide](/en/help/staff-hours-setup).',
+          },
+          {
+            q: 'What if the wrong person opens the invite link?',
+            a: 'A link works once. If the wrong person opened it, close that phone with **Sign out** in the **Panel access** window and send a new link to the right person.',
+          },
+          {
+            q: 'What if someone works at two of my branches?',
+            a: 'Add them to the staff list of both branches and invite them from each. Both stay open on their phone, and they switch between the branches at the top of the panel.',
+          },
+          {
+            q: 'Can staff check in from home with the panel?',
+            a: 'No. The panel only shows information and sends requests. Checking in and out is recorded with the code at the door; the **Scan the code at the door** button in the panel just opens the camera.',
           },
         ],
       },
@@ -6088,6 +6260,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Günü açıp **İzinli** ya da **Raporlu** seçin; o gün artık “gelmedi” sayılmaz. Birkaç gün sürecekse **Son gün**’ü de seçin. Bugün için aynı seçenekler **Bugün** sekmesindeki satır menüsünde de vardır.',
               '**Rapor** sekmesinde önümüzdeki haftaları da açabilirsiniz (en çok 60 gün sonrası); yaklaşan bir izni oradan önceden yazarsınız. İzinden vazgeçilirse izin yazılı günü açıp **Çalışma günü**’nü seçin. Bunu dilediğiniz zaman yapabilirsiniz.',
               'İşletme bütün gün kapalıysa herkese tek tek izin yazmayın: **Ayarlar** sekmesindeki **Tatil günleri**’nde o günü bir kez seçmeniz yeter.',
+              'Panelini açtığınız personel izni, raporu ve unuttuğu bir saati kendisi de gönderebilir. İstek **Bugün** sekmesinin başında bekler; **Onayla**’ya dokununca gün ya da saat kendiliğinden yazılır. Ayrıntılar [personel paneli rehberinde](/tr/help/staff-panel-access).',
             ],
           },
           {
@@ -6122,7 +6295,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Mesai kayıtlarını kimler görür?',
-            a: 'Hesap sahibi ile yönetici rolündeki ekip arkadaşlarınız, erişebildikleri işletmeler için görür. Personel ve görüntüleyici rolündeki ekip üyeleri sayfayı açamaz. Çalışanlarınız kendi telefonlarında yalnız kendi haftalarını görür.',
+            a: 'Hesap sahibi ile yönetici rolündeki ekip arkadaşlarınız, erişebildikleri işletmeler için görür. Personel ve görüntüleyici rolündeki ekip üyeleri sayfayı açamaz. Çalışanlarınız kendi telefonlarında yalnız kendi kayıtlarını görür.',
           },
           {
             q: 'Rapor fazla mesai ücretini hesaplar mı?',
@@ -6180,6 +6353,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
               'Open the day and choose **Day off** or **Sick**; it no longer counts as absent. If it lasts several days, pick the **Last day** as well. For today, the same choices are in the row menu on the **Today** tab.',
               'You can also open the coming weeks on the **Report** tab, up to 60 days ahead, and enter time off there before it starts. If plans change, open the day that is marked and choose **Working day**. You can do this at any time.',
               'If the whole business is closed, do not enter a day off for each person: choose the day once under **Closed days** on the **Settings** tab.',
+              'People whose panel you opened can also send leave, sick days and a forgotten time themselves. The request waits at the top of the **Today** tab; tap **Approve** and the day or the time is written for you. More in the [guide to the staff panel](/en/help/staff-panel-access).',
             ],
           },
           {
@@ -6214,7 +6388,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
         faq: [
           {
             q: 'Who can see the staff records?',
-            a: 'The account owner and team members with the manager role, for the businesses they can access. Team members with the staff or viewer role cannot open the page. On their own phone, your employees see only their own week.',
+            a: 'The account owner and team members with the manager role, for the businesses they can access. Team members with the staff or viewer role cannot open the page. On their own phone, your employees see only their own records.',
           },
           {
             q: 'Does the report work out overtime pay?',
@@ -6269,7 +6443,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Personele gönder:** herkesin haftasını WhatsApp grubunuza ya da her kişiye kendi haftasını gönderirsiniz. Mesaj WhatsApp’ta hazır açılır, siz gönderirsiniz.',
               '**Yazdır:** haftanın çizelgesini duvara asmak için kâğıda alırsınız. İzinli ve raporlu günler kâğıtta ve mesajda yalnız “Boş” yazar.',
-              '**Personelin telefonu:** kapıdaki kodu okutan kişi bu haftayı, planladıysanız gelecek haftayı da kendi ekranında görür.',
+              '**Personelin telefonu:** panelini açtığınız kişi planını haftalar öncesinden görür, değiştirdiğiniz gün işaretlenir. Paneli olmayan da kapıdaki kodu okutunca bu haftayı, planladıysanız gelecek haftayı görür.',
             ],
           },
           {
@@ -6338,7 +6512,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             items: [
               '**Send to staff:** send everybody’s week to your WhatsApp group, or each person their own week. The message opens in WhatsApp ready to send; you press send.',
               '**Print:** put the week on paper for the wall. Time off and sick days only say “Off” on paper and in messages.',
-              '**The phone of your staff:** whoever scans the code at the door sees this week, and next week too once you have planned it.',
+              '**The phone of your staff:** people whose panel you opened see their plan weeks ahead, and a day you change is marked. Without a panel, the code at the door shows this week, and next week too once you have planned it.',
             ],
           },
           {
@@ -6393,7 +6567,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               'Telefonunuzun kamerasını kapıdaki koda tutun ve çıkan bağlantıya dokunun. Kapıda NFC etiketi varsa telefonunuzu etikete yaklaştırmanız da olur.',
-              'Personel numaranızı yazıp **Devam et**’e dokunun. Telefonunuz sizi hatırlar, numarayı bir daha sormaz.',
+              'Personel numaranızı yazıp **Devam et**’e dokunun. Telefonunuz sizi hatırlar, numarayı bir daha sormaz. [Personel panelinize](/tr/help/staff-panel-guide) bu telefondan girdiyseniz numara hiç sorulmaz.',
               '**Giriş yap**’a dokunun. Telefonunuz konumunuza erişmek için izin isterse **İzin ver**’i seçin.',
               '**Girişiniz kaydedildi** yazısını görünce sayfayı kapatabilirsiniz. Çıkarken kodu yeniden okutup **Çıkış yap**’a dokunun.',
             ],
@@ -6435,7 +6609,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'Çıkışı okutmayı unuttuysanız',
             paragraphs: [
-              'Yöneticinize kaçta çıktığınızı söyleyin; saati panelden ekler. Sonraki okutmada sayfa son girişinizi gösterip ne yaptığınızı sorarsa, işe yeni geldiyseniz **Yeni giriş yapıyorum**’a dokunun. Eve gittikten sonra okutmaya çalışmayın: kapıdan uzakta kayıt yapılmaz.',
+              'Personel paneliniz varsa saati oradan kendiniz gönderirsiniz; yoksa yöneticinize kaçta çıktığınızı söyleyin, saati o ekler. Sonraki okutmada sayfa son girişinizi gösterip ne yaptığınızı sorarsa, işe yeni geldiyseniz **Yeni giriş yapıyorum**’a dokunun. Eve gittikten sonra okutmaya çalışmayın: kapıdan uzakta kayıt yapılmaz.',
             ],
           },
         ],
@@ -6464,7 +6638,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'Yazılan saat yanlışsa ne olur?',
-            a: 'Yöneticinize söyleyin; giriş ve çıkış saatini düzeltebilir. Düzeltilen saat kendi sayfanızda da görünür. Saat telefonunuzdan değil Buaze’nin sunucusundan alınır, telefonunuzun saati yanlış olsa bile kayıt doğru yazılır.',
+            a: 'Personel panelinizden doğru saati gönderin ya da yöneticinize söyleyin; giriş ve çıkış saatini düzeltebilir. Düzeltilen saat kendi sayfanızda da görünür. Saat telefonunuzdan değil Buaze’nin sunucusundan alınır, telefonunuzun saati yanlış olsa bile kayıt doğru yazılır.',
           },
         ],
       },
@@ -6484,7 +6658,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
             ordered: true,
             items: [
               'Point your phone camera at the code at the door and tap the link that appears. If there is an NFC tag at the door, you can hold your phone to the tag instead.',
-              'Type your staff number and tap **Continue**. Your phone remembers you and will not ask again.',
+              'Type your staff number and tap **Continue**. Your phone remembers you and will not ask again. If you are signed in to your [staff panel](/en/help/staff-panel-guide) on this phone, the number is not asked for at all.',
               'Tap **Check in**. If your phone asks for access to your location, choose **Allow**.',
               'Once you see **You are checked in**, you can close the page. When you leave, scan the code again and tap **Check out**.',
             ],
@@ -6526,7 +6700,7 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           {
             title: 'If you forgot to check out',
             paragraphs: [
-              'Tell your manager when you left; they add the time in the panel. If the page shows your last check-in at the next scan and asks what you are doing, tap **I am arriving** when you have just come to work. Do not try to scan from home: nothing is recorded away from the door.',
+              'If you have a staff panel, send the time from there yourself; if not, tell your manager when you left and they add it. If the page shows your last check-in at the next scan and asks what you are doing, tap **I am arriving** when you have just come to work. Do not try to scan from home: nothing is recorded away from the door.',
             ],
           },
         ],
@@ -6555,7 +6729,183 @@ export const STATIC_HELP_ARTICLES: StaticHelpArticle[] = [
           },
           {
             q: 'What if the time shown is wrong?',
-            a: 'Tell your manager; they can correct your check-in and check-out times, and the corrected time appears on your own page too. The time comes from Buaze’s server, not from your phone, so it is right even if your phone’s clock is wrong.',
+            a: 'Send the right time from your staff panel or tell your manager; they can correct your check-in and check-out times, and the corrected time appears on your own page too. The time comes from Buaze’s server, not from your phone, so it is right even if your phone’s clock is wrong.',
+          },
+        ],
+      },
+    },
+  }),
+  ...pair('team-roles', 105, 'staff-panel-guide', {
+    tr: {
+      title: 'Personel için: personel panelini kullanmak',
+      excerpt:
+        'Bağlantıyla, QR kodla ya da şifreyle giriş; vardiyanızı görmek, izin istemek, unutulan çıkışı bildirmek ve yeni telefona geçmek: çalışanlar için rehber.',
+      tags: ['personel paneli', 'personel girişi', 'vardiyam', 'izin isteme', 'saatlerim', 'şifremi unuttum', 'davet bağlantısı', 'yeni telefon'],
+      body: {
+        lead: 'Personel paneli, vardiyanızı, çalıştığınız saatleri ve izinlerinizi gösteren size özel bir sayfadır. Telefonunuzun tarayıcısında açılır, uygulama indirmezsiniz. Hesabınızı iş yeriniz açar, kayıt olmanız gerekmez.',
+        keyInsight:
+          'Yöneticinizin gönderdiği bağlantıya dokunun ya da ekranındaki QR kodu okutun ve **Devam et**’i seçin. Girişiniz açık kalır; sonraki sefere yalnız sayfayı açarsınız.',
+        sections: [
+          {
+            title: 'İlk giriş',
+            items: [
+              '**Bağlantı:** WhatsApp’tan ya da e-postayla gelen bağlantıya telefonunuzda dokunun, **Devam et**’i seçin. Bağlantı bir kez çalışır, 7 gün geçerlidir.',
+              '**QR kod:** yöneticinizin ekranındaki kodu ya da fişinizdeki kodu telefonunuzun kamerasıyla okutun.',
+              '**Şifre:** size verilen şifreyi [personel giriş sayfasında](/personel/giris) telefonunuz ya da e-postanızla birlikte yazın. İş yerinizin gönderdiği adresi açtıysanız personel numaranız da olur.',
+              'Panelinizi bir dokunuşla açmak için sayfadaki **Ana ekrana ekleyin** kutusunu izleyin.',
+            ],
+          },
+          {
+            title: 'Vardiyanız ve saatleriniz',
+            items: [
+              '**Bugün:** vardiyanızın saati, içeride olup olmadığınız ve o gün çalıştığınız süre.',
+              '**Planım:** bu hafta, gelecek hafta ve sonraki haftalar. İş yeriniz bir günü değiştirdiyse yanında **Değişti** yazar ve önceki saat de görünür.',
+              '**Saatlerim:** ay ay giriş ve çıkış saatleriniz ile toplam süreniz. **Listeyi indir** ile kendinize kaydedebilirsiniz.',
+            ],
+          },
+          {
+            title: 'Giriş ve çıkış yine kapıda yapılır',
+            paragraphs: [
+              'Panel saatinizi kendiliğinden yazmaz. Gelirken ve giderken kapıdaki kodu okutursunuz; paneldeki **Kapıdaki kodu okut** düğmesi bunun için kamerayı açar. Panelinize girdiğiniz telefon kapıda tanınır, numaranız sorulmaz. Konum izni için [kapı kodu rehberine](/tr/help/staff-hours-for-staff) bakın.',
+            ],
+          },
+          {
+            title: 'İzin istemek ve raporu bildirmek',
+            ordered: true,
+            items: [
+              '**Planım** sayfasında **İzin iste**’ye dokunun.',
+              '**İzin** ya da **Rapor**’u seçip takvimde günü işaretleyin. Birden çok gün için ilk ve son güne dokunun.',
+              'İsterseniz kısa bir not yazın ve **Yöneticime gönder**’e dokunun. Raporda hastalığınızı yazmayın, tarih yeterli.',
+              'Yanıt aynı sayfada görünür, e-postanız kayıtlıysa oraya da gelir. Yanıtlanmadan önce isteğinizi **Geri çek** ile kaldırabilirsiniz.',
+            ],
+          },
+          {
+            title: 'Saatiniz yanlışsa ya da çıkışı unuttuysanız',
+            paragraphs: [
+              '**Saatlerim** sayfasında o güne dokunun, **Saatim yanlış** ya da **Saatimi bildir**’i seçip doğru saati yazın. Yöneticiniz onaylayınca kaydınız düzelir. Son 31 günün saatlerini bildirebilirsiniz.',
+            ],
+          },
+          {
+            title: 'Şifre, yeni telefon ve çıkış',
+            paragraphs: [
+              '**Hesabım** sayfasında bir şifre belirlerseniz yeni telefonunuzdan da girersiniz. Şifrenizi iş yeriniz verdiyse değiştirin; yenisini yalnız siz bilirsiniz. E-postanızı eklerseniz unuttuğunuz şifreyi **Şifremi unuttum** ile kendiniz yenilersiniz. E-postanız yoksa yöneticinizden yeni bağlantı isteyin.',
+              'Telefonunuz kaybolduysa **Girişi açık telefonlar** listesinden onu **Çıkar** ile kapatın. Başkasının telefonundan girdiyseniz işiniz bitince **Çıkış yap**’ı seçin.',
+            ],
+          },
+        ],
+        checklist: [
+          'Panelinizi açtınız ve ana ekrana eklediniz.',
+          'Kendi şifrenizi belirlediniz.',
+          'E-postanızı eklediniz ya da kontrol ettiniz.',
+          'Gelecek haftanın planına baktınız.',
+        ],
+        faq: [
+          {
+            q: 'İş yerim panelimde neleri görür?',
+            a: 'Adınızı, görevinizi, telefonunuzu ve e-postanızı; giriş çıkış saatlerinizi, kapıya uzaklığınızı, isteklerinizi ve panelinize girip girmediğinizi görür. Belirlediğiniz şifreyi, konumunuzu ve başka iş yerlerindeki kayıtlarınızı görmez.',
+          },
+          {
+            q: 'İki iş yerinde çalışıyorum, ikisi de görünür mü?',
+            a: 'Evet. İkisi de sizi eklediyse aynı telefonda ikisine de girer, panelin üstünden geçiş yaparsınız. İş yerleri birbirinin kaydını görmez.',
+          },
+          {
+            q: 'Bağlantım açılmıyor, ne yapmalıyım?',
+            a: 'Her bağlantı bir kez çalışır ve 7 gün sonra süresi dolar. Daha önce girdiyseniz [giriş sayfasını](/personel/giris) açın; hiç girmediyseniz yöneticinizden yeni bağlantı isteyin.',
+          },
+          {
+            q: 'İzin iste düğmesini göremiyorum, neden?',
+            a: 'İş yeriniz panelden istek almayı kapatmış olabilir. İzninizi doğrudan yöneticinize söyleyin; yazdığında planınızda görünür.',
+          },
+          {
+            q: 'İşten ayrılırsam panelime ne olur?',
+            a: 'İş yeriniz kaydınızı kapatınca paneliniz de kapanır. Saatlerinizin listesini ayrılmadan önce indirin; sonrasında kayıtlarınız için iş yerinize başvurabilirsiniz.',
+          },
+        ],
+      },
+    },
+    en: {
+      title: 'For staff: using the staff panel',
+      excerpt:
+        'Signing in with a link, a QR code or a password, seeing your shifts, asking for leave, sending a forgotten check-out and changing phones: a guide for staff.',
+      tags: ['staff panel', 'staff sign-in', 'my shifts', 'ask for leave', 'my hours', 'forgot password', 'invite link', 'new phone'],
+      body: {
+        lead: 'The staff panel is your own page with your shifts, the hours you worked and your leave. It opens in the browser of your phone, with no app to install. Your workplace opens the account; you do not have to sign up.',
+        keyInsight:
+          'Tap the link your manager sent, or scan the QR code on their screen, and choose **Continue**. You stay signed in; next time you just open the page.',
+        sections: [
+          {
+            title: 'Signing in for the first time',
+            items: [
+              '**Link:** tap the link from WhatsApp or the e-mail on your phone and choose **Continue**. A link works once and is good for 7 days.',
+              '**QR code:** scan the code on your manager’s screen, or the one on your slip, with your phone camera.',
+              '**Password:** type the password you were given on the [staff sign-in page](/personel/giris), together with your phone number or e-mail address. If you opened the address your workplace sent you, your staff number works too.',
+              'To open your panel with one tap, follow the **Add it to your home screen** box on the page.',
+            ],
+          },
+          {
+            title: 'Your shifts and hours',
+            items: [
+              '**Today:** the time of your shift, whether you are at work, and how long you have worked that day.',
+              '**My shifts:** this week, next week and the weeks after. If your workplace changes a day, it says **Changed** and still shows what it was.',
+              '**My hours:** your times in and out month by month, with the total. **Download the list** saves them for you.',
+            ],
+          },
+          {
+            title: 'You still check in and out at the door',
+            paragraphs: [
+              'The panel does not write your time by itself. You scan the code at the door when you arrive and when you leave; the **Scan the code at the door** button in the panel opens the camera for that. The door recognises a phone that is signed in to your panel, so it does not ask for your number. For location access, see the [guide to the door code](/en/help/staff-hours-for-staff).',
+            ],
+          },
+          {
+            title: 'Asking for leave and reporting sick days',
+            ordered: true,
+            items: [
+              'On the **My shifts** page tap **Ask for leave**.',
+              'Choose **Leave** or **Sick leave** and mark the day in the calendar. For several days, tap the first and the last one.',
+              'Add a short note if you like and tap **Send to my manager**. For sick leave do not write what you have; the dates are enough.',
+              'The answer appears on the same page, and in your e-mail if your address is on record. Until it is answered you can remove the request with **Take back**.',
+            ],
+          },
+          {
+            title: 'If your time is wrong or you forgot to check out',
+            paragraphs: [
+              'On the **My hours** page tap that day, choose **My time is wrong** or **Send my time** and type the right time. Your record changes once your manager approves. You can send times for the last 31 days.',
+            ],
+          },
+          {
+            title: 'Password, a new phone and signing out',
+            paragraphs: [
+              'Set a password on the **My account** page and you can sign in on a new phone too. If your workplace gave you the password, change it; then only you know it. With your e-mail address on record you can renew a forgotten password yourself with **I forgot my password**. Without one, ask your manager for a new link.',
+              'If you lose your phone, close it with **Sign out** in the list of **Phones that are signed in**. If you signed in on somebody else’s phone, choose **Sign out** when you are done.',
+            ],
+          },
+        ],
+        checklist: [
+          'You opened your panel and added it to your home screen.',
+          'You set your own password.',
+          'You added or checked your e-mail address.',
+          'You looked at the plan for next week.',
+        ],
+        faq: [
+          {
+            q: 'What does my workplace see in my panel?',
+            a: 'Your name, job, phone number and e-mail address; your times in and out, how far from the door you were, your requests and whether you have opened your panel. It does not see the password you chose, your location or your records at other workplaces.',
+          },
+          {
+            q: 'I work at two places; do I see both?',
+            a: 'Yes. If both have added you, you sign in to both on the same phone and switch at the top of the panel. The workplaces do not see each other’s records.',
+          },
+          {
+            q: 'My link does not open; what can I do?',
+            a: 'A link works once and expires after 7 days. If you have signed in before, open the [sign-in page](/personel/giris); if you never have, ask your manager for a new link.',
+          },
+          {
+            q: 'Why can I not see the button to ask for leave?',
+            a: 'Your workplace may have switched off requests in the panel. Tell your manager directly; once they enter your leave, it shows in your plan.',
+          },
+          {
+            q: 'What happens to my panel if I leave the job?',
+            a: 'When your workplace closes your record, your panel closes too. Download the list of your hours before you leave; afterwards you can ask your workplace for your records.',
           },
         ],
       },

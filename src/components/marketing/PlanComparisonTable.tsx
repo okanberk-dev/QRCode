@@ -119,8 +119,8 @@ const CORE_ROWS: readonly { key: string; tr: string; en: string; href?: string }
 const MODULE_ROWS: readonly { key: string; tr: string; en: string; href?: string }[] = [
   {
     key: 'attendance',
-    tr: 'Mesai takibi: kapıdaki QR kodla giriş çıkış, vardiya planı ve haftalık rapor',
-    en: 'Staff hours: check-in with the QR code at the door, a shift plan and a weekly report',
+    tr: 'Mesai takibi: kapıdaki QR kodla giriş çıkış, vardiya planı ve personel paneli',
+    en: 'Staff hours: check-in with the QR code at the door, a shift plan and a staff panel',
     href: '/features/attendance',
   },
   { key: 'menu', tr: 'Dijital QR menü ve menü analitiği', en: 'Digital QR menu and menu analytics', href: '/features/menu' },

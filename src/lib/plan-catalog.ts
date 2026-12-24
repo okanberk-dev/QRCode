@@ -64,7 +64,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
     maxExtraBusinesses: 9,
     moduleKeys: ['externalPlatforms', 'menu', 'surveys'],
     featuresTr: [
-      'Mesai takibi: kapıdaki QR kodla personel giriş çıkışı, vardiya planı ve haftalık rapor',
+      'Mesai takibi: kapıdaki QR kodla personel giriş çıkışı, vardiya planı ve personel paneli',
       'Dijital QR menü: elinizdeki menünün fotoğrafından kurulur, fiyat değişince QR kod aynı kalır',
       'Google dışında 9 platformdaki yorum sayfanıza yönlendirme: Yemeksepeti, Getir, Booking.com ve diğerleri',
       'Müşteri anketleri: hazır şablonlar, QR kodla paylaşım, sonuçlar panelde',
@@ -73,7 +73,7 @@ export const PLAN_CATALOG: readonly CatalogPlan[] = [
       'Sınırsız QR kod ve ekip üyesi',
     ],
     featuresEn: [
-      'Staff hours: staff check in and out with the QR code at the door, with a shift plan and a weekly report',
+      'Staff hours: staff check in and out with the QR code at the door, with a shift plan and a staff panel',
       'Digital QR menu: set up from a photo of your menu; when a price changes, the QR code stays the same',
       'Links to your review pages on 9 platforms besides Google: Tripadvisor, Booking.com, Airbnb and others',
       'Customer surveys: ready-made templates, shared by QR code, results in the panel',

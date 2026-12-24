@@ -196,12 +196,12 @@ export const FEATURE_CATALOG: readonly FeatureCatalogEntry[] = [
     group: 'operations',
     name: { tr: 'Mesai takibi', en: 'Staff hours' },
     summary: {
-      tr: 'Personel kapıdaki QR kodu kendi telefonuyla okutup giriş ve çıkış yapar. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Değişen vardiyaları haftalık planda yazar, kimin içeride olduğunu, geç kalanları, çalışma sürelerini ve fazla mesaiyi panelde görür, her pazartesi özetini e-postayla alırsınız. Her pakette vardır, personel başına ücret alınmaz.',
-      en: 'Staff scan the QR code at the door with their own phone to check in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. You plan changing shifts week by week and see who is in, who was late, the hours worked and the overtime in the panel, with a summary by e-mail every Monday. It is in every plan, with no fee per person.',
+      tr: 'Personel kapıdaki QR kodu kendi telefonuyla okutup giriş ve çıkış yapar. Yazdırdığınız kod sabittir; telefonun yeri, düğmeye dokunulunca bir kez kapının yeriyle karşılaştırılır ve saklanmaz. Değişen vardiyaları haftalık planda yazar, kimin içeride olduğunu, geç kalanları, çalışma sürelerini ve fazla mesaiyi panelde görür, her pazartesi özetini e-postayla alırsınız. Çalışan da davetle açtığı kendi panelinde vardiyasını ve saatlerini görür, izin ister. Her pakette vardır, personel başına ücret alınmaz.',
+      en: 'Staff scan the QR code at the door with their own phone to check in and out. The printed code stays the same; when they tap the button, the phone’s position is compared with the door once and not stored. You plan changing shifts week by week and see who is in, who was late, the hours worked and the overtime in the panel, with a summary by e-mail every Monday. Employees open their own panel with an invite to see their shifts and hours and to ask for leave. It is in every plan, with no fee per person.',
     },
     short: {
-      tr: 'Kapıdaki QR kodla personel giriş çıkışı; geç kalanlar ve haftalık rapor.',
-      en: 'Staff check in and out with the QR code at the door; late arrivals and a weekly report.',
+      tr: 'Kapıdaki QR kodla personel giriş çıkışı, vardiya planı ve çalışanın kendi paneli.',
+      en: 'Staff check in and out with the QR code at the door; a shift plan and a panel of their own.',
     },
     linkLabel: { tr: 'Mesai takibini inceleyin', en: 'Explore staff hours' },
   },

@@ -58,7 +58,7 @@ export const FEATURE_GUIDES: Record<string, GuideSet> = {
   attendance: {
     // No post covers staff hours yet; an unrelated one would not help the reader.
     posts: { tr: [], en: [] },
-    help: ['staff-hours-setup', 'staff-shift-plan', 'staff-hours-report', 'staff-hours-for-staff'],
+    help: ['staff-hours-setup', 'staff-panel-access', 'staff-shift-plan', 'staff-hours-report', 'staff-panel-guide'],
   },
   surveys: {
     posts: { tr: ['musteri-memnuniyeti-anketi-nasil-hazirlanir'], en: ['customer-satisfaction-survey-questions'] },

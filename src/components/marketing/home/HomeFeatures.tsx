@@ -88,7 +88,7 @@ function cards(locale: 'tr' | 'en'): { reviews: Card[]; manage: Card[]; tools: C
       },
       {
         title: tr ? 'Mesai takibi' : 'Staff hours',
-        text: tr ? 'Kapıdaki QR kodla giriş çıkış, geç kalanlar, haftalık rapor.' : 'In and out with the QR code at the door, late arrivals, a weekly report.',
+        text: tr ? 'Kapıdaki QR kodla giriş çıkış, vardiya planı, personel paneli.' : 'In and out with the QR code at the door, a shift plan, a staff panel.',
         photo: 'mesai-telefon',
         href: `${b}/features/attendance`,
       },

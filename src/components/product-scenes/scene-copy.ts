@@ -164,4 +164,14 @@ export const SCENE_COPY: Record<BlogFigureKey, Record<SceneLang, SceneText>> = {
       body: 'A staff member scans the code at the door and taps “Check in”; the time is stamped on the time card on their phone. On your day line their row fills as they work: planned hours are pale, real hours solid and a late start is hatched in red. Names and times are sample data.',
     },
   },
+  'staff-panel': {
+    tr: {
+      title: 'Personel paneli ve izin isteği',
+      body: 'Çalışan kendi telefonunda vardiyasını görür ve izin ister. İstek sizin “Bugün” sekmenizde bekler; onayladığınız anda onun planında “İzinli” yazar. Kimin panelini kullandığı, kime davet gittiği personel listesinde görünür. Adlar ve saatler örnektir.',
+    },
+    en: {
+      title: 'The staff panel and a leave request',
+      body: 'An employee sees their shifts on their own phone and asks for leave. The request waits on your “Today” tab; once you approve it, their plan says “On leave”. The staff list shows who uses their panel and who has been invited. Names and times are sample data.',
+    },
+  },
 };

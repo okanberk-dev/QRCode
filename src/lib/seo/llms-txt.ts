@@ -286,8 +286,12 @@ optional tablet at the door shows a changing code and can take the staff number 
 a phone. The owner sets the working hours, the days the business is closed and a tolerance for
 lateness, plans changing shifts week by week (named shifts, copy last week, send by WhatsApp or
 print), and sees who is in, late arrivals, missing check-outs, hours worked and the time above the
-weekly hours (45 by default), with a summary e-mail every Monday and a table to download. No fingerprint or other biometric data is taken, and
-it does not calculate payroll. It is in every plan with no fee per person and in the 14-day
+weekly hours (45 by default), with a summary e-mail every Monday and a table to download.
+Employees can have their own staff panel on their phone, opened with an invite link by e-mail or
+WhatsApp, a QR code on the owner's screen or a password the owner gives them: today's shift, the
+plan of the coming weeks, their hours month by month, and requests for leave and corrected times
+that the owner approves or declines. They see only their own records.
+No fingerprint or other biometric data is taken, and it does not calculate payroll. It is in every plan with no fee per person and in the 14-day
 trial, not in free use.
 → https://www.buaze.com/en/features/attendance
 
@@ -333,7 +337,7 @@ drafts.
 - https://www.buaze.com/tr/features/surveys — QR surveys
 - https://www.buaze.com/tr/features/audit-center — checklists and audits (Denetim Merkezi)
 - https://www.buaze.com/tr/features/loyalty — digital loyalty card (stamps or points)
-- https://www.buaze.com/tr/features/attendance — staff hours: clock-in and clock-out with a fixed QR code at the door, late arrivals, weekly report, table download
+- https://www.buaze.com/tr/features/attendance — staff hours: clock-in and clock-out with a fixed QR code at the door, shift plan, late arrivals, weekly report, table download, and a staff panel where employees see their shifts and hours and ask for leave
 - https://www.buaze.com/tr/features/multi-location — several businesses in one account: businesses table, branch report, per-location team access
 - https://www.buaze.com/tr/how-it-works — how the QR review flow works
 - https://www.buaze.com/tr/integrations — review platform links
