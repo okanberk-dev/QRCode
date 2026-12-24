@@ -4,10 +4,9 @@
 // what to check, then every person's days (CLAUDE.md §68). The period is in
 // the address; the arrows are links.
 import { useState, useTransition, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronRight, Printer } from 'lucide-react';
-import { InfoTip } from '@/components/ui';
+import { InfoTip, Segmented } from '@/components/ui';
 import { dayRanges, durationText, type OvertimeRule, type ReportPeriod } from '@/lib/attendance';
 import type { PanelLocale, ReportView } from '@/lib/attendance-panel';
 import type { OpenDay } from './AttendanceClient';
@@ -69,21 +68,16 @@ export default function ReportTab({ locale, restaurantId, restaurantName, view, 
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-2 pb-1.5">
-        <div className="flex gap-1 rounded-full bg-white p-1 max-sm:w-full max-sm:bg-pn-canvas" role="group" aria-label={t.periodLabel}>
-          {(['week', 'month'] as ReportPeriod[]).map((period) => (
-            <Link
-              key={period}
-              href={attendanceHref(locale, restaurantId, { tab: 'report', period, day: anchor })}
-              scroll={false}
-              aria-current={view.period === period ? 'true' : undefined}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[14px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent max-sm:flex-1 sm:min-h-9 ${
-                view.period === period ? 'bg-pn-accent text-white' : 'text-pn-ink hover:bg-[#EDEDED]'
-              }`}
-            >
-              {t[period]}
-            </Link>
-          ))}
-        </div>
+        <Segmented
+          ariaLabel={t.periodLabel}
+          value={view.period}
+          fill
+          items={(['week', 'month'] as ReportPeriod[]).map((period) => ({
+            id: period,
+            label: t[period],
+            href: attendanceHref(locale, restaurantId, { tab: 'report', period, day: anchor }),
+          }))}
+        />
         <PeriodStepper locale={locale} restaurantId={restaurantId} view={view} />
         {!nobody && (
           <div className="flex gap-2 max-sm:w-full sm:ml-auto">

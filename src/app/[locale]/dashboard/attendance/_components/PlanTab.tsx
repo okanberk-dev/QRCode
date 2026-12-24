@@ -4,7 +4,7 @@
 // and tap the days; without one a tap opens the day. Every tap saves itself
 // (plan-edits). Days that are off anyway (closed, sick, not here yet) cannot
 // be planned.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarClock, Copy, Pencil, Plus, Printer, Send, Undo2 } from 'lucide-react';
 import { EmptyState, InfoTip } from '@/components/ui';
 import { clockText, dayMinutes, overtimeMinutes, workMinutes, type OvertimeRule, type ShiftType } from '@/lib/attendance';
@@ -54,6 +54,18 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
     const day = person.days[index];
     return closedDay(day.day) || day.leave !== null || day.before;
   };
+  const failed = typeof status === 'object' ? status.error : null;
+  const note = failed ?? said ?? (status === 'saving' ? t.saving : status === 'saved' ? t.saved : null);
+  /** Below lg the note floats over the cards, within reach of the thumb: it leaves by itself. */
+  const [rested, setRested] = useState(true);
+  useEffect(() => {
+    if (!note && !before) return;
+    setRested(false);
+    if (failed) return;
+    const id = window.setTimeout(() => setRested(true), 8000);
+    return () => window.clearTimeout(id);
+  }, [note, before, failed]);
+
   const typeOf = (hours: PlanHours) => (hours === 'off' ? null : (shiftTypes.find((type) => type.start === hours[0] && type.end === hours[1])?.name ?? null));
 
   /** Writes days and remembers how they were; nothing is sent for days that stay the same. */
@@ -170,7 +182,7 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
       type="button"
       aria-pressed={brush === value}
       onClick={() => setBrush(brush === value ? null : value)}
-      className={`${CHIP} ${brush === value ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED] sm:max-lg:bg-white'}`}
+      className={`${CHIP} ${brush === value ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED] max-sm:bg-[var(--pn-row-icon-bg)] sm:max-lg:bg-white'}`}
     >
       {text}
       {times && <span className={`font-normal ${brush === value ? 'text-white/75' : 'text-pn-muted'}`}>{times}</span>}
@@ -197,7 +209,6 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
   }
 
   const opened = dialog !== null && typeof dialog === 'object' ? view.people.find((person) => person.id === dialog.personId) : undefined;
-  const failed = typeof status === 'object' ? status.error : null;
   const canCopy = view.to >= view.today && view.people.some((person) => person.lastWeek.some((hours) => hours !== null));
 
   return (
@@ -229,7 +240,7 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
         </h2>
         <p className="mt-1 max-w-[68ch] text-[14px] leading-[1.5] text-pn-muted">{brush === null ? t.lead : t.leadBrush}</p>
         <div
-          className="no-scrollbar flex gap-2 max-lg:sticky max-lg:top-[71px] max-lg:z-20 max-lg:-mx-4 max-lg:mt-3 max-lg:overflow-x-auto max-lg:bg-pn-canvas max-lg:px-4 max-lg:py-2 max-sm:bg-white sm:max-lg:-mx-7 sm:max-lg:px-7 lg:mt-4 lg:flex-wrap"
+          className="no-scrollbar flex gap-2 max-lg:sticky max-lg:top-[71px] max-lg:z-20 max-lg:-mx-4 max-lg:mb-2 max-lg:mt-3 max-lg:overflow-x-auto max-lg:bg-pn-canvas max-lg:px-4 max-lg:py-2 max-sm:bg-white sm:max-lg:-mx-7 sm:max-lg:px-7 lg:mt-4 lg:flex-wrap"
           role="group"
           aria-label={t.paletteLabel}
         >
@@ -241,17 +252,24 @@ export default function PlanTab({ locale, restaurantId, restaurantName, view, sh
             {shiftTypes.length > 0 ? t.editShifts : t.addShift}
           </button>
         </div>
-        <div className="mb-2 mt-1 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 text-[13px] lg:mb-0 lg:mt-3 lg:min-h-9">
-          <p role="status" className={failed ? 'text-pn-negative' : 'text-pn-muted'}>
-            {failed ?? said ?? (status === 'saving' ? t.saving : status === 'saved' ? t.saved : null)}
-          </p>
+        <p role="status" className="sr-only">
+          {note}
+        </p>
+        <div
+          className={`flex items-center gap-x-4 text-[13px] max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[calc(var(--dash-bottom-nav-h)+12px)] max-lg:z-30 max-lg:mx-auto max-lg:min-h-[52px] max-lg:w-fit max-lg:rounded-[26px] max-lg:bg-pn-ink max-lg:py-2 max-lg:pl-5 max-lg:pr-2 max-lg:text-white lg:mt-3 lg:min-h-9 lg:text-pn-muted ${rested ? 'max-lg:invisible' : 'max-lg:animate-[bz-fade-in_220ms_ease_both]'}`}
+        >
+          {note && (
+            <p aria-hidden="true" className={`max-lg:pr-3 ${failed ? 'lg:text-pn-negative' : ''}`}>
+              {note}
+            </p>
+          )}
           {failed ? (
-            <button type="button" className="bz-btn bz-btn-sm" onClick={retry}>
+            <button type="button" className="bz-btn bz-btn-sm shrink-0" onClick={retry}>
               {t.retry}
             </button>
           ) : (
             before && (
-              <button type="button" className="bz-btn bz-btn-sm" onClick={undo}>
+              <button type="button" className="bz-btn bz-btn-sm shrink-0" onClick={undo}>
                 <Undo2 size={14} aria-hidden="true" />
                 {t.undo}
               </button>

@@ -236,7 +236,7 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
       <Notice text={t.paused} action={t.restart} busy={restarting} onAction={() => void restart()} />
     ) : unsaved && DRAFTS.has(data.restaurantId) && tab !== 'settings' ? (
       <Notice text={t.unsavedHours} action={t.openSettings} onAction={() => goTo('settings')} />
-    ) : settings && settings.geoCheck && !settings.place && settings.doorMode === 'print' && tab === 'today' ? (
+    ) : settings && settings.geoCheck && !settings.place && settings.doorMode === 'print' && tab === 'today' && data.staffCount > 0 ? (
       <Notice text={t.noPlace} action={t.savePlace} onAction={() => goTo('settings', '#konum')} />
     ) : null;
 

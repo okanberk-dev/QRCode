@@ -62,7 +62,7 @@ export function StaffCode({ code, className = '' }: { code: string; className?: 
   );
 }
 
-/** A few short choices side by side; the chosen one is black. */
+/** A few short choices side by side, one of them on (the look of `Segmented`, spoken as radio buttons). */
 export function Choices<T extends string | number>({
   options,
   value,
@@ -84,7 +84,7 @@ export function Choices<T extends string | number>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`inline-flex max-w-full gap-1 rounded-full bg-pn-canvas p-1 ${options.length > 2 && typeof options[0].value === 'string' ? 'max-[359px]:w-full max-[359px]:flex-col max-[359px]:rounded-[26px]' : ''}`}
+      className={`pn-seg ${options.length > 2 && typeof options[0].value === 'string' ? 'max-[359px]:w-full max-[359px]:flex-col max-[359px]:!rounded-[26px]' : ''}`}
       onKeyDown={(event) => {
         const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
         if (!step || disabled) return;
@@ -106,9 +106,7 @@ export function Choices<T extends string | number>({
             tabIndex={on ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`min-h-[44px] min-w-[52px] whitespace-nowrap rounded-full px-4 text-[14px] font-medium tabular-nums transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 disabled:opacity-50 max-sm:px-3 sm:min-h-[40px] ${
-              on ? 'bg-pn-accent text-white' : 'text-pn-ink hover:bg-[#EDEDED]'
-            }`}
+            className="pn-seg-item tabular-nums max-sm:!px-3"
           >
             {option.label}
           </button>
