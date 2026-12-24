@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Clock } from 'lucide-react';
-import { AlertBanner, EmptyState, PageHeader, Tabs, useConfirmDialog } from '@/components/ui';
+import { AlertBanner, EmptyState, PageHeader, Tabs, useConfirmDialog, type HeaderMoreItem } from '@/components/ui';
 import { useActiveBusinessSelection } from '@/components/audits/useActiveBusinessSelection';
 import { useUnsavedGuard } from '@/components/audits/useUnsavedGuard';
 import PlanLockedNotice from '@/components/dashboard/plan/PlanLockedNotice';
@@ -165,9 +165,9 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
     }
   };
 
-  const shell = (children: React.ReactNode, actions?: React.ReactNode) => (
+  const shell = (children: React.ReactNode, actions?: React.ReactNode, more?: HeaderMoreItem[]) => (
     <div className="mx-auto w-full max-w-[1280px] space-y-4 px-4 py-6 sm:px-7 lg:pb-8 lg:pt-4">
-      <PageHeader title={t.title} description={t.description} actions={actions} />
+      <PageHeader title={t.title} description={t.description} actions={actions} more={more} />
       {children}
       {/* Here, so that a link stopped by the guard is asked about whatever the page shows. */}
       {confirm}
@@ -247,7 +247,6 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
         active={tab}
         onChange={(id) => id !== tab && goTo(id as AttendanceTab)}
         items={ATTENDANCE_TABS.map((id) => ({ id, label: t.tabs[id], ...(id === 'today' && data.openRequests > 0 ? { count: data.openRequests } : {}) }))}
-        className="no-scrollbar max-sm:-mx-4 max-sm:max-w-[100vw] max-sm:overflow-x-auto max-sm:px-4"
       />
       {errorBanner}
       {notice}
@@ -326,14 +325,10 @@ export default function AttendanceClient({ locale, restaurants, activeId, allowe
         />
       )}
     </>,
-    <>
-      <button type="button" className="bz-btn" onClick={() => setDialog('poster')}>
-        {t.printDoor}
-      </button>
-      <button type="button" className="bz-btn-primary" onClick={() => setDialog('staff')}>
-        {t.addStaff}
-      </button>
-    </>,
+    <button type="button" className="bz-btn-primary" onClick={() => setDialog('staff')}>
+      {t.addStaff}
+    </button>,
+    [{ id: 'poster', label: t.printDoor, onSelect: () => setDialog('poster') }],
   );
 }
 

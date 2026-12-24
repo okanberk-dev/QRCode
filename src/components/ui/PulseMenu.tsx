@@ -25,6 +25,7 @@
  * (listbox) kullan; action menu (transient command list) için PulseMenu.
  */
 
+import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -86,6 +87,8 @@ export function PulseMenu({
 export interface PulseMenuItemProps {
   children: ReactNode;
   onSelect?: () => void;
+  /** The item is a link: to a page, or (under `/api/`) to a file. */
+  href?: string;
   /** Show trailing check icon (single-choice menus). */
   selected?: boolean;
   /** Apply danger styling (destructive actions). */
@@ -105,6 +108,7 @@ export interface PulseMenuItemProps {
 export function PulseMenuItem({
   children,
   onSelect,
+  href,
   selected = false,
   danger = false,
   disabled = false,
@@ -115,6 +119,32 @@ export function PulseMenuItem({
   const classes = ['bz-menu-item', selected ? 'justify-between' : '', danger ? 'danger' : '']
     .filter(Boolean)
     .join(' ');
+
+  const inside = (
+    <>
+      {icon ? <span aria-hidden="true">{icon}</span> : null}
+      <span className="flex-1 truncate">{children}</span>
+      {selected ? (
+        <Check size={13} strokeWidth={2.5} className="!text-pn-accent-ink" aria-hidden="true" />
+      ) : trailing ? (
+        <span aria-hidden="true">{trailing}</span>
+      ) : null}
+    </>
+  );
+
+  if (href && !disabled) {
+    return (
+      <DropdownMenu.Item asChild onSelect={onSelect} className={classes}>
+        {href.startsWith('/api/') ? (
+          <a href={href}>{inside}</a>
+        ) : (
+          <Link href={href} prefetch={false}>
+            {inside}
+          </Link>
+        )}
+      </DropdownMenu.Item>
+    );
+  }
 
   return (
     <DropdownMenu.Item
@@ -130,13 +160,7 @@ export function PulseMenuItem({
       aria-keyshortcuts={ariaKeyShortcuts}
       className={classes}
     >
-      {icon ? <span aria-hidden="true">{icon}</span> : null}
-      <span className="flex-1 truncate">{children}</span>
-      {selected ? (
-        <Check size={13} strokeWidth={2.5} className="!text-pn-accent-ink" aria-hidden="true" />
-      ) : trailing ? (
-        <span aria-hidden="true">{trailing}</span>
-      ) : null}
+      {inside}
     </DropdownMenu.Item>
   );
 }

@@ -16,6 +16,7 @@ export { Eyebrow } from "./Eyebrow";
 export { Field } from "./Field";
 export { Modal } from "./Modal";
 export { PageHeader, PAGE_TITLE_CLASS } from "./PageHeader";
+export { HeaderMore, type HeaderMoreItem } from "./HeaderMore";
 export { PanelSelectionBar, type PanelSelectionAction } from "./PanelSelectionBar";
 export { PlatformChip, PLATFORMS, type PlatformId, type PlatformConfig } from "./PlatformChip";
 export { ProgressBar } from "./ProgressBar";
@@ -37,6 +38,7 @@ export { StarRow } from "./StarRow";
 export { StatCard, StatCardSkeleton, type DeltaKind } from "./StatCard";
 export { InfoTip } from "./InfoTip";
 export { Tabs, type TabItem } from "./Tabs";
+export { Segmented, type SegmentedItem } from "./Segmented";
 export { WizardSteps, type WizardStep } from "./WizardSteps";
 
 export { APCheckbox, type APCheckboxProps } from "./APCheckbox";
