@@ -58,7 +58,7 @@ export default function ProfileView({ locale, account: initial }: { locale: Acco
     <>
       <CustomerPage
         start={
-          <a href={`/hesap${locale === account.locale ? '' : `?lang=${locale}`}`} className="-ml-1 inline-flex min-h-[44px] items-center gap-2.5 text-[17px] font-semibold tracking-[-0.02em]">
+          <a href={`/hesap${locale === account.locale ? '' : `?lang=${locale}`}`} className="inline-flex min-h-[44px] items-center gap-2.5 text-[17px] font-semibold tracking-[-0.02em]">
             <span className="cp-round">
               <ChevronLeft size={20} aria-hidden="true" />
             </span>
