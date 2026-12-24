@@ -1,26 +1,19 @@
-import type { Metadata } from 'next';
-import { headers } from 'next/headers';
-import { pickPublicLocale } from '@/app/l/loyalty-public';
-import AccountAuthShell from '../_components/AccountAuthShell';
+import AuthFrame from '../_components/AuthFrame';
 import PasswordView from '../_components/PasswordView';
+import { accountLocale, accountMetadata, one, type AccountSearchParams } from '../_components/sign-in-page';
 
 // Forgot password (no token) and set a new one from the e-mail link (CLAUDE.md §61).
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Şifre · Buaze hesabım', robots: { index: false, follow: false } };
+export const generateMetadata = accountMetadata('Şifre', 'Password');
 
-export default async function AccountPasswordPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function AccountPasswordPage({ searchParams }: { searchParams: AccountSearchParams }) {
   const sp = await searchParams;
-  const lang = Array.isArray(sp.lang) ? sp.lang[0] : sp.lang;
-  const token = Array.isArray(sp.token) ? sp.token[0] : sp.token;
-  const locale = pickPublicLocale(lang, (await headers()).get('accept-language'));
+  const token = one(sp.token);
+  const locale = await accountLocale(one(sp.lang), null);
   return (
-    <AccountAuthShell locale={locale}>
+    <AuthFrame locale={locale} query={token ? null : ''}>
       <PasswordView locale={locale} token={token && token.length < 2000 ? token : null} />
-    </AccountAuthShell>
+    </AuthFrame>
   );
 }

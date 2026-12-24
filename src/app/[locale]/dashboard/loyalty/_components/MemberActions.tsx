@@ -18,6 +18,7 @@ import { webNfcSupported } from '@/lib/web-nfc';
 import NfcDialog from '@/components/panel/nfc/NfcDialog';
 import {
   birthdayGiftAvailable,
+  cardStatus,
   computeEarn,
   expiresAt,
   formatMemberCode,
@@ -168,7 +169,7 @@ export default function MemberActions({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-[17px] font-medium text-pn-ink">{member.name || (tr ? 'İsimsiz üye' : 'Unnamed member')}</p>
-          <p className="mt-0.5 text-[13px] text-[#737373]">
+          <p className="mt-0.5 text-[13px] text-pn-muted">
             <span className="tabular-nums">{formatMemberCode(member.code)}</span>
             {(member.phone || member.phoneMasked) && (
               <>
@@ -226,6 +227,9 @@ export default function MemberActions({
             balance={member.balance}
             rewards={program.rewards}
             accentColor={program.accentColor}
+            stampShape={program.stampShape}
+            logoUrl={program.portal.logoUrl}
+            status={cardStatus(program, member, new Date(), locale).text}
             memberName={member.name?.split(/\s+/)[0] ?? null}
             code={member.code}
             tierName={tier?.name ?? null}
@@ -265,7 +269,7 @@ export default function MemberActions({
               ) : (
                 <div className="flex flex-wrap items-center gap-3">
                   {program.pointsPerSpend > 0 && program.spendStep > 0 && (
-                    <label className="flex items-center gap-2 text-[13px] text-[#525252]">
+                    <label className="flex items-center gap-2 text-[13px] text-pn-muted">
                       {tr ? 'Harcama' : 'Spend'}
                       <input
                         type="number"
@@ -287,7 +291,7 @@ export default function MemberActions({
                 </div>
               )}
               {cooldown && (
-                <button type="button" className="mt-2 text-[13px] font-medium text-[#92400E] underline underline-offset-4" onClick={() => void earn(true)} disabled={busy !== null}>
+                <button type="button" className="mt-2 text-[13px] font-medium text-pn-warn underline underline-offset-4" onClick={() => void earn(true)} disabled={busy !== null}>
                   {tr ? 'Yine de ekle (yeni ziyaret)' : 'Add anyway (new visit)'}
                 </button>
               )}
@@ -307,7 +311,7 @@ export default function MemberActions({
                   <span className="flex items-center gap-2 text-[14px] font-medium text-pn-ink">
                     <Gift size={16} aria-hidden="true" /> {r.title}
                   </span>
-                  <span className="text-[13px] text-[#525252]">
+                  <span className="text-[13px] text-pn-muted">
                     {tr ? 'Ödülü ver' : 'Give reward'} (−{r.cost} {unitLabel(kind, r.cost, locale)})
                   </span>
                 </button>
@@ -322,13 +326,13 @@ export default function MemberActions({
                   <span className="flex items-center gap-2 text-[14px] font-medium text-pn-ink">
                     <Cake size={16} aria-hidden="true" /> {program.birthdayReward}
                   </span>
-                  <span className="text-[13px] text-[#525252]">{tr ? 'Doğum günü ayı' : 'Birthday month'}</span>
+                  <span className="text-[13px] text-pn-muted">{tr ? 'Doğum günü ayı' : 'Birthday month'}</span>
                 </button>
               )}
             </div>
           )}
 
-          <p className="text-[13px] text-[#737373]">
+          <p className="text-[13px] text-pn-muted">
             {upcoming
               ? tr
                 ? `${upcoming.visitsLeft} ziyaret sonra ${upcoming.tier.name} seviyesi.`
@@ -360,7 +364,7 @@ export default function MemberActions({
 
           {access.manage && (
             <details className="rounded-[18px] bg-pn-canvas p-3">
-              <summary className="cursor-pointer text-[13px] font-medium text-[#525252]">{tr ? 'Bakiyeyi düzelt' : 'Correct the balance'}</summary>
+              <summary className="cursor-pointer text-[13px] font-medium text-pn-muted">{tr ? 'Bakiyeyi düzelt' : 'Correct the balance'}</summary>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="number"
@@ -402,22 +406,22 @@ export default function MemberActions({
         <div>
           <p className="text-[13px] font-medium text-pn-ink">{tr ? 'Hareketler' : 'History'}</p>
           {events === null ? (
-            <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'Yükleniyor' : 'Loading'}</p>
+            <p className="mt-2 text-[13px] text-pn-muted">{tr ? 'Yükleniyor' : 'Loading'}</p>
           ) : events.length === 0 ? (
-            <p className="mt-2 text-[13px] text-[#737373]">{tr ? 'Henüz hareket yok.' : 'No activity yet.'}</p>
+            <p className="mt-2 text-[13px] text-pn-muted">{tr ? 'Henüz hareket yok.' : 'No activity yet.'}</p>
           ) : (
             <ul className="mt-2 divide-y divide-[#F0F0F0] rounded-[20px] border border-pn-line">
               {events.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13px]">
-                  <span className="min-w-0 truncate text-[#262626]">{eventLabel(e, unitLabel(kind, Math.abs(e.amount), locale), locale)}</span>
+                  <span className="min-w-0 truncate text-pn-ink">{eventLabel(e, unitLabel(kind, Math.abs(e.amount), locale), locale)}</span>
                   <span className="flex shrink-0 items-center gap-3">
                     {e.amount !== 0 && (
-                      <span className={`tabular-nums font-medium ${e.amount > 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>
+                      <span className={`tabular-nums font-medium ${e.amount > 0 ? 'text-pn-positive' : 'text-pn-negative'}`}>
                         {e.amount > 0 ? '+' : ''}
                         {e.amount}
                       </span>
                     )}
-                    <span className="text-[#A3A3A3]">{relativeDay(e.createdAt, locale)}</span>
+                    <span className="text-pn-muted">{relativeDay(e.createdAt, locale)}</span>
                   </span>
                 </li>
               ))}
@@ -453,7 +457,7 @@ export default function MemberActions({
             </div>
           }
         >
-          <p className="text-[14px] text-[#262626]">
+          <p className="text-[14px] text-pn-ink">
             {tr
               ? `${member.name || 'Üye'} için “${confirmReward.title}” verilecek ve bakiyeden ${confirmReward.cost} ${unitLabel(kind, confirmReward.cost, locale)} düşülecek.`
               : `“${confirmReward.title}” will be given to ${member.name || 'the member'} and ${confirmReward.cost} ${unitLabel(kind, confirmReward.cost, locale)} taken from the balance.`}
@@ -482,7 +486,7 @@ export default function MemberActions({
               height={260}
               className="mx-auto h-[260px] w-[260px]"
             />
-            <p className="mt-3 text-[13px] text-[#525252]">
+            <p className="mt-3 text-[13px] text-pn-muted">
               {tr
                 ? 'Müşteri telefon kamerasıyla okutunca kartı açılır. Kart bağlantısını kendisinden başkası görmesin.'
                 : 'The customer scans it with their phone camera to open their card. Keep the link private to them.'}

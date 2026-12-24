@@ -1,19 +1,15 @@
 'use client';
 
-// Sound on/off for the loyalty pages (CLAUDE.md §61): the customer's card,
-// the staff mode of the card and the panel counter. Also unlocks audio on
+// Sound on/off at the till (CLAUDE.md §61): the staff mode of the card and
+// the panel counter (the customer's switch is in their card options). Also unlocks audio on
 // the first tap anywhere on the page, so a stamp added later can play its
 // sound. One setting per device (`buaze:sound`).
 import { useEffect, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { isSoundOn, playSound, setSoundOn, soundSupported, unlockAudio } from '@/lib/loyalty-sound';
+import { isSoundOn, playSound, setSoundOn, soundSupported, unlockAudio, unlockOnFirstTouch } from '@/lib/loyalty-sound';
 
 const VARIANTS = {
-  /** Over a photo or brand colour (generic). */
-  overlay: 'h-11 w-11 rounded-full bg-black/35 text-white backdrop-blur-md hover:bg-black/50 focus-visible:ring-white',
-  /** Customer panel header: readable chip colours set by LoyaltyPortalFrame (--p-chip-*). */
-  band: 'h-11 w-11 rounded-full bg-[var(--p-chip-bg)] text-[color:var(--p-chip-fg)] backdrop-blur-md hover:bg-[var(--p-chip-hover)] focus-visible:ring-[color:var(--p-chip-fg)]',
-  /** On a coloured bar (staff mode header, purple). */
+  /** On the black bar of the staff mode. */
   dark: 'h-10 w-10 rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:ring-white',
   /** On a panel card: grey circle, no border (Pano icon button). */
   panel: 'h-10 w-10 rounded-full bg-pn-canvas text-[#525252] hover:bg-pn-line focus-visible:ring-[#111110]',
@@ -21,10 +17,10 @@ const VARIANTS = {
 
 export default function SoundToggle({
   locale,
-  variant = 'overlay',
+  variant,
 }: {
   locale: 'tr' | 'en';
-  variant?: keyof typeof VARIANTS;
+  variant: keyof typeof VARIANTS;
 }) {
   const tr = locale === 'tr';
   const [ready, setReady] = useState(false);
@@ -34,13 +30,7 @@ export default function SoundToggle({
     if (!soundSupported()) return;
     setReady(true);
     setOn(isSoundOn());
-    const unlock = () => unlockAudio();
-    document.addEventListener('pointerup', unlock, { once: true, capture: true });
-    document.addEventListener('keydown', unlock, { once: true, capture: true });
-    return () => {
-      document.removeEventListener('pointerup', unlock, { capture: true });
-      document.removeEventListener('keydown', unlock, { capture: true });
-    };
+    return unlockOnFirstTouch();
   }, []);
 
   if (!ready) return null;

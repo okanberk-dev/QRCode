@@ -33,6 +33,7 @@ test('safeNextPath only allows our own customer pages', () => {
   assert.equal(account.safeNextPath('/l/kafe-lale'), '/l/kafe-lale');
   assert.equal(account.safeNextPath('/l/kafe-lale?source=nfc'), '/l/kafe-lale?source=nfc');
   assert.equal(account.safeNextPath('/l/kafe/k/AbCdEfGhIjKlMnOpQrStUvWx12'), '/l/kafe/k/AbCdEfGhIjKlMnOpQrStUvWx12');
+  assert.equal(account.safeNextPath('/l/kafe/k/AbCdEfGhIjKlMnOpQrStUvWx12?ekle=1'), '/l/kafe/k/AbCdEfGhIjKlMnOpQrStUvWx12?ekle=1');
   assert.equal(account.safeNextPath('/hesap'), '/hesap');
   assert.equal(account.safeNextPath('https://evil.com'), '/hesap');
   assert.equal(account.safeNextPath('//evil.com'), '/hesap');

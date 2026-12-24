@@ -159,6 +159,30 @@ export function stampCardSize(rewards: LoyaltyRewardLike[]): number {
   return Math.min(LOYALTY_LIMITS.stampCostMax, Math.max(1, ...costs));
 }
 
+// ─── stamp shape ──────────────────────────────────────────────────────────
+
+/**
+ * What a collected stamp looks like. No star: next to a review product it
+ * would read as a rating. Stored NULL = tick.
+ */
+export const LOYALTY_STAMP_SHAPES = ['tick', 'cup', 'croissant', 'cutlery', 'scissors', 'flower', 'paw', 'logo'] as const;
+export type LoyaltyStampShape = (typeof LOYALTY_STAMP_SHAPES)[number];
+
+export const STAMP_SHAPE_LABELS: Record<LoyaltyStampShape, { tr: string; en: string }> = {
+  tick: { tr: 'Tik', en: 'Tick' },
+  cup: { tr: 'Fincan', en: 'Cup' },
+  croissant: { tr: 'Kruvasan', en: 'Croissant' },
+  cutlery: { tr: 'Çatal bıçak', en: 'Fork and knife' },
+  scissors: { tr: 'Makas', en: 'Scissors' },
+  flower: { tr: 'Çiçek', en: 'Flower' },
+  paw: { tr: 'Pati', en: 'Paw' },
+  logo: { tr: 'Logonuz', en: 'Your logo' },
+};
+
+export function readStampShape(value: unknown): LoyaltyStampShape {
+  return LOYALTY_STAMP_SHAPES.find((s) => s === value) ?? 'tick';
+}
+
 // ─── earning ──────────────────────────────────────────────────────────────
 
 /**
@@ -407,10 +431,144 @@ export function earnRuleLine(
   return tr ? `Kasada ${sentence} kazanırsınız.` : `You earn ${sentence} at the counter.`;
 }
 
+/** Reads inside a sentence: "Ücretsiz kahve" → "ücretsiz kahve". Other names stay as the owner wrote them ("Türk kahvesi"). */
+function rewardInSentence(title: string): string {
+  return title.replace(/^(Ücretsiz|Bedava|Bir|Free|One|A)(?=\s)/, (word) => word.toLocaleLowerCase('tr'));
+}
+
+/** What a new customer gets, in one line (join page): the reward they reach first, and the gift for joining. */
+export function joinLine(
+  program: Pick<LoyaltyProgramLike, 'kind' | 'welcomeBonus'> & { rewards: LoyaltyRewardLike[] },
+  locale: 'tr' | 'en',
+): string | null {
+  const [reward] = activeRewards(program.rewards);
+  if (!reward) return null;
+  const tr = locale !== 'en';
+  const stamps = normalizeKind(program.kind) === 'stamps';
+  const cost = reward.cost.toLocaleString(tr ? 'tr-TR' : 'en-GB');
+  const line = tr
+    ? `${cost} ${stamps ? 'damgaya' : 'puana'} ${rewardInSentence(reward.title)}`
+    : `${reward.title} for ${cost} ${unitLabel(stamps ? 'stamps' : 'points', reward.cost, 'en')}`;
+  const gift = program.welcomeBonus;
+  if (gift <= 0) return line;
+  if (tr) return `${line}. İlk ${gift === 1 ? '' : `${gift} `}${stamps ? 'damganız' : 'puanınız'} bizden.`;
+  return `${line}. Your first ${gift === 1 ? '' : `${gift} `}${unitLabel(stamps ? 'stamps' : 'points', gift, 'en')} ${gift === 1 ? 'is' : 'are'} on us.`;
+}
+
+/** The status speaks about lapsing only this close to it. */
+export const EXPIRY_NOTICE_DAYS = 30;
+
+export interface CardStatus {
+  kind: 'ready' | 'expiring' | 'progress';
+  text: string;
+}
+
+/**
+ * The one sentence a card says about itself (wallet, card, mails): a reward
+ * that is ready, else a balance about to lapse, else progress. Progress
+ * names the smaller number: collected up to half of the card, missing after.
+ */
+export function cardStatus(
+  program: Pick<LoyaltyProgramLike, 'kind' | 'expiryDays'> & { rewards: LoyaltyRewardLike[] },
+  member: Pick<LoyaltyMemberLike, 'balance' | 'lastVisitAt' | 'createdAt'>,
+  now: Date,
+  locale: 'tr' | 'en',
+): CardStatus {
+  const tr = locale !== 'en';
+  const kind = normalizeKind(program.kind);
+  const { balance } = member;
+
+  const ready = redeemableRewards(balance, program.rewards).at(-1);
+  if (ready) return { kind: 'ready', text: tr ? `${ready.title} hazır` : `${ready.title} is ready` };
+
+  const lapses = expiresAt(member, program.expiryDays);
+  const daysLeft = lapses ? Math.ceil((lapses.getTime() - now.getTime()) / 86_400_000) : Infinity;
+  if (daysLeft <= EXPIRY_NOTICE_DAYS) {
+    const what = tr ? (kind === 'stamps' ? 'Damgalarınız' : 'Puanlarınız') : unitLabel(kind, 2, 'en');
+    if (daysLeft <= 1) return { kind: 'expiring', text: tr ? `${what} için son gün` : `Last day for your ${what}` };
+    return { kind: 'expiring', text: tr ? `${what} için ${daysLeft} gün kaldı` : `${daysLeft} days left for your ${what}` };
+  }
+
+  const next = nextReward(balance, program.rewards);
+  if (next && balance <= 0) return { kind: 'progress', text: rewardRuleLine(kind, next.reward, locale) };
+  if (next && kind === 'stamps' && next.remaining === 1) {
+    const reward = rewardInSentence(next.reward.title);
+    return { kind: 'progress', text: tr ? `Bir ziyaret daha: ${reward}` : `One more visit: ${reward}` };
+  }
+  if (next && balance * 2 > next.reward.cost) {
+    const left = `${next.remaining} ${unitLabel(kind, next.remaining, locale)}`;
+    return { kind: 'progress', text: tr ? `${left} kaldı` : `${left} to go` };
+  }
+  return {
+    kind: 'progress',
+    text: tr ? `${balance} ${kind === 'stamps' ? 'damganız' : 'puanınız'} oldu` : `You have ${balance} ${unitLabel(kind, balance, 'en')}`,
+  };
+}
+
+/** One line of the card's history. `chip` is a signed number or "Kullanıldı". */
+export interface HistoryWords {
+  text: string;
+  chip: { tone: 'plus' | 'minus' | 'used'; text: string } | null;
+}
+
+/** A used reward is the good moment of the card, so it reads as something the customer got, never as a loss. */
+export function historyWords(
+  event: { type: string; amount: number; rewardTitle?: string | null },
+  kindOfCard: LoyaltyKind,
+  locale: 'tr' | 'en',
+): HistoryWords {
+  const tr = locale !== 'en';
+  const signed: HistoryWords['chip'] =
+    event.amount === 0 ? null : event.amount > 0 ? { tone: 'plus', text: `+${event.amount}` } : { tone: 'minus', text: `−${-event.amount}` };
+  switch (event.type) {
+    case 'join':
+      return { text: tr ? 'Kartınız açıldı' : 'Your card was opened', chip: signed };
+    case 'redeem':
+      return {
+        text: tr ? `${event.rewardTitle ?? 'Ödülünüzü'} aldınız` : `You got: ${event.rewardTitle ?? 'your reward'}`,
+        chip: { tone: 'used', text: tr ? 'Kullanıldı' : 'Used' },
+      };
+    case 'birthday': {
+      const label = tr ? 'Doğum günü hediyesi' : 'Birthday gift';
+      return { text: event.rewardTitle ? `${label}: ${event.rewardTitle}` : label, chip: signed };
+    }
+    case 'expire': {
+      const lost = `${Math.abs(event.amount)} ${unitLabel(kindOfCard, Math.abs(event.amount), locale)}`;
+      return { text: tr ? `Süresi dolan ${lost} silindi` : `${lost} expired`, chip: null };
+    }
+    case 'adjust':
+      return { text: tr ? 'Düzeltme' : 'Correction', chip: signed };
+    default:
+      return { text: tr ? 'Ziyaret' : 'Visit', chip: signed };
+  }
+}
+
+// ─── wallet ───────────────────────────────────────────────────────────────
+
+/** A card without a visit for this long is folded away in the wallet. */
+export const RARELY_USED_DAYS = 180;
+
+/**
+ * Order of the customer's wallet: the card used last on top (drawn in full),
+ * the others below it, cards not used for half a year folded. A card that
+ * was never used counts from the day it was opened. A card whose business
+ * paused it goes last: it is of no use at a till.
+ */
+export function groupWallet<T extends { lastVisitAt: string | null; createdAt: string; available: boolean }>(
+  cards: T[],
+  now: Date,
+): { first: T | null; others: T[]; rarely: T[] } {
+  const usedAt = (c: T) => new Date(c.lastVisitAt ?? c.createdAt).getTime();
+  const [first = null, ...rest] = [...cards].sort((a, b) => Number(b.available) - Number(a.available) || usedAt(b) - usedAt(a));
+  const since = now.getTime() - RARELY_USED_DAYS * 86_400_000;
+  return { first, others: rest.filter((c) => usedAt(c) >= since), rarely: rest.filter((c) => usedAt(c) < since) };
+}
+
 // ─── sector templates ─────────────────────────────────────────────────────
 
 export interface LoyaltyTemplate {
   key: 'cafe' | 'restaurant' | 'barber' | 'beauty' | 'bakery' | 'general';
+  stampShape: LoyaltyStampShape;
   label: { tr: string; en: string };
   hint: { tr: string; en: string };
   kind: LoyaltyKind;
@@ -429,6 +587,7 @@ export interface LoyaltyTemplate {
 export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   {
     key: 'cafe',
+    stampShape: 'cup',
     label: { tr: 'Kafe', en: 'Café' },
     hint: { tr: '9 kahveye 1 kahve hediye', en: 'buy 9 coffees, get 1 free' },
     kind: 'stamps',
@@ -445,6 +604,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   },
   {
     key: 'restaurant',
+    stampShape: 'cutlery',
     label: { tr: 'Restoran', en: 'Restaurant' },
     hint: { tr: 'harcamaya göre puan, puanla ikram', en: 'points on spend, treats for points' },
     kind: 'points',
@@ -467,6 +627,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   },
   {
     key: 'barber',
+    stampShape: 'scissors',
     label: { tr: 'Berber / Kuaför', en: 'Barber / Hair salon' },
     hint: { tr: '6 tıraşa 1 tıraş hediye', en: 'every 7th cut free' },
     kind: 'stamps',
@@ -485,6 +646,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   },
   {
     key: 'beauty',
+    stampShape: 'flower',
     label: { tr: 'Güzellik salonu', en: 'Beauty salon' },
     hint: { tr: 'harcamaya göre puan, sık gelene indirim', en: 'points on spend, discounts for regulars' },
     kind: 'points',
@@ -507,6 +669,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   },
   {
     key: 'bakery',
+    stampShape: 'croissant',
     label: { tr: 'Fırın / Pastane', en: 'Bakery' },
     hint: { tr: '10 alışverişe 1 ürün hediye', en: 'every 11th item free' },
     kind: 'stamps',
@@ -523,6 +686,7 @@ export const LOYALTY_TEMPLATES: readonly LoyaltyTemplate[] = [
   },
   {
     key: 'general',
+    stampShape: 'tick',
     label: { tr: 'Diğer işletmeler', en: 'Other businesses' },
     hint: { tr: '10 damgaya 1 ödül', en: '10 stamps, 1 reward' },
     kind: 'stamps',

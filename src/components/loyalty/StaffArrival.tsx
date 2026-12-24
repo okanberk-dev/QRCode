@@ -54,7 +54,7 @@ export default function StaffArrival({
           <span className={`${CORNER} bottom-0 right-0 rounded-br-[26px] border-b-4 border-r-4`} />
         </div>
         {/* Glow as its own soft layer: a box-shadow on the scaling disc smears into a square on some GPUs. */}
-        <span className="bzl-fade absolute inset-[6px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(220,211,246,0.4) 0%, rgba(220,211,246,0) 68%)' }} />
+        <span className="bzl-fade absolute inset-[6px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 68%)' }} />
         <span className="bzl-pop absolute inset-[34px] flex items-center justify-center rounded-full bg-white">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
             <path className="bzl-draw" d="M5 12.5l4.2 4.2L19 7" stroke="#111110" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -66,7 +66,7 @@ export default function StaffArrival({
       </p>
       <p
         className="bzl-rise mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em]"
-        style={{ fontFamily: 'var(--font-heading)', animationDelay: '200ms' }}
+        style={{ fontFamily: 'var(--font-jakarta), var(--font-inter), system-ui, sans-serif', animationDelay: '200ms' }}
       >
         {tr ? 'Kart okundu' : 'Card read'}
       </p>

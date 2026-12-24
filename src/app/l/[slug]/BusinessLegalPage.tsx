@@ -1,13 +1,14 @@
 // A business's own loyalty legal text (CLAUDE.md §61): membership terms or
 // privacy notice with the business as data controller. Same renderer as
-// the site's legal pages, framed by the business's customer panel colours.
-import Link from 'next/link';
+// the site's legal pages, in the frame of the business's customer pages.
 import { ChevronLeft } from 'lucide-react';
 import { renderLegalContentWithToc } from '@/lib/legal/render';
 import { loadLoyaltyLegal } from '@/lib/legal/loyalty-legal';
 import type { PublicLoyaltyProgram } from '@/lib/loyalty-server';
 import { readLoyaltyPortal } from '@/lib/loyalty-portal';
-import { portalStyle } from '@/components/loyalty/LoyaltyPortalFrame';
+import BusinessRow from '@/components/loyalty/customer/BusinessRow';
+import { CustomerPage } from '@/components/loyalty/customer/pieces';
+import { portalStyle } from '@/components/loyalty/portal-style';
 
 export default async function BusinessLegalPage({
   program,
@@ -29,30 +30,24 @@ export default async function BusinessLegalPage({
   const { blocks } = renderLegalContentWithToc(doc.content, locale);
   const tr = locale === 'tr';
   // The legal text stays on a light page for readability, whatever the theme.
-  const style = portalStyle({ ...portal, theme: portal.theme === 'dark' ? 'brand' : portal.theme }, program.accentColor);
+  const theme = portal.theme === 'dark' ? 'brand' : portal.theme;
   return (
-    <div style={style} className="min-h-dvh">
-      <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-6 sm:px-6">
-        <Link
-          href={`/l/${program.slug}${tr ? '' : '?lang=en'}`}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-full pl-3 pr-4 text-[14px] font-medium transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--p-accent)] focus-visible:ring-offset-2"
-          style={{ background: 'var(--p-surface)' }}
-        >
-          <ChevronLeft size={15} aria-hidden /> {r.name}
-        </Link>
-        <h1 className="mt-6 text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">{doc.title}</h1>
-        {doc.description && (
-          <p className="mt-3 text-[14.5px] leading-relaxed" style={{ color: 'var(--p-muted)' }}>
-            {doc.description}
-          </p>
-        )}
-        <article className="prose-legal mt-8 rounded-[24px] bg-white p-5 sm:p-8">
-          {blocks}
-        </article>
-        <p className="mt-6 text-center text-[12px]" style={{ color: 'var(--p-muted)' }}>
+    <div style={portalStyle({ theme }, program.accentColor)}>
+      <CustomerPage
+        start={
+          <a href={`/l/${program.slug}${tr ? '' : '?lang=en'}`} className="flex min-h-[44px] min-w-0 items-center gap-2 rounded-full">
+            <ChevronLeft size={20} className="shrink-0" aria-hidden="true" />
+            <BusinessRow name={r.name} logoUrl={portal.logoUrl} accentColor={program.accentColor} />
+          </a>
+        }
+      >
+        <h1 className="cp-title mt-3 px-1">{doc.title}</h1>
+        {doc.description && <p className="cp-quiet mt-3 px-1">{doc.description}</p>}
+        <article className="cp-card prose-legal mt-6 [overflow-wrap:anywhere]">{blocks}</article>
+        <p className="cp-quiet mt-5 px-1 !text-[14px]">
           {tr ? 'Bu metin Buaze altyapısında, işletmenin bilgileriyle hazırlanmıştır.' : 'Prepared on Buaze with the business’s details.'}
         </p>
-      </div>
+      </CustomerPage>
     </div>
   );
 }

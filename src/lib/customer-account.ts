@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { normalizePhone, phoneLast4 } from '@/lib/loyalty';
 import { rateLimit } from '@/lib/rate-limit';
 import { joinName } from '@/lib/loyalty-portal';
-import { loyaltyPublicBaseUrl } from '@/lib/loyalty-server';
+import { WALLET_CARD_SELECT, loyaltyPublicBaseUrl, toWalletCard, type WalletCard } from '@/lib/loyalty-server';
 import { recordConsentBatch } from '@/lib/legal/consent';
 import {
   CUSTOMER_SELECT,
@@ -98,55 +98,15 @@ export async function recordAccountConsents(
 
 // ─── cards ────────────────────────────────────────────────────────────────
 
-export async function listCustomerCards(accountId: string) {
+export async function listCustomerCards(accountId: string): Promise<WalletCard[]> {
   const rows = await prisma.loyaltyMember.findMany({
     where: { customerAccountId: accountId },
     orderBy: [{ lastVisitAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
-    select: {
-      id: true,
-      cardToken: true,
-      code: true,
-      balance: true,
-      visits: true,
-      lastVisitAt: true,
-      program: {
-        select: {
-          slug: true,
-          name: true,
-          kind: true,
-          accentColor: true,
-          isActive: true,
-          portal: true,
-          rewards: {
-            where: { isActive: true },
-            orderBy: { cost: 'asc' },
-            select: { id: true, title: true, cost: true },
-          },
-          restaurant: { select: { name: true, isActive: true, loyaltyEnabled: true } },
-        },
-      },
-    },
+    select: WALLET_CARD_SELECT,
     take: 100,
   });
-  return rows.map((r) => ({
-    id: r.id,
-    cardPath: `/l/${r.program.slug}/k/${r.cardToken}`,
-    portalPath: `/l/${r.program.slug}`,
-    code: r.code,
-    balance: r.balance,
-    visits: r.visits,
-    lastVisitAt: r.lastVisitAt?.toISOString() ?? null,
-    available: r.program.isActive && r.program.restaurant.isActive && r.program.restaurant.loyaltyEnabled,
-    program: {
-      name: r.program.name,
-      kind: r.program.kind === 'points' ? ('points' as const) : ('stamps' as const),
-      accentColor: r.program.accentColor,
-      rewards: r.program.rewards,
-    },
-    businessName: r.program.restaurant.name,
-  }));
+  return Promise.all(rows.map((row) => toWalletCard(row)));
 }
-export type CustomerCard = Awaited<ReturnType<typeof listCustomerCards>>[number];
 
 /**
  * Adds a card to the account. Holding the card link alone is not enough (a

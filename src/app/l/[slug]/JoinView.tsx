@@ -1,66 +1,46 @@
 'use client';
 
-// The way into a loyalty program (CLAUDE.md §60, §61), inside the
-// business's customer panel. One screen, no second sign-in page:
+// The way into a loyalty program (CLAUDE.md §60, §61), on the first screen of
+// the business's page:
 // - Signed-in Buaze customer → one tap, the card lands in "Kartlarım".
 // - "Google ile katıl" → the Google window, then the account is opened (or
 //   signed in) and the card is created in the same tap. A Google name
 //   without a last name asks for it once.
 // - "Google olmadan katıl" → first + last name only; phone, e-mail and
-//   birthday fold away as optional (the phone is never asked for, 2026-11-28).
-// Membership terms + privacy notice must be accepted (one box, which also
-// names the account terms for the Google path); marketing is opt-in for the
+//   birthday fold away as optional (2026-11-28).
+// Google: acceptance is the line under the button. The other two: one box
+// for the terms and the privacy notice. Marketing is an opt-in for the
 // business only (§19.1). The join tap also unlocks the card page's sound.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ChevronDown, Loader2, Nfc, ShieldCheck, Sparkles } from 'lucide-react';
-import LoyaltyCardFace from '@/components/loyalty/LoyaltyCardFace';
-import type { LoyaltyKind } from '@/lib/loyalty';
+import { ChevronDown } from 'lucide-react';
+import { Button, Field } from '@/components/loyalty/customer/pieces';
+import GoogleJoinButton from '@/components/loyalty/GoogleJoinButton';
 import { haptic, unlockAudio } from '@/lib/loyalty-sound';
-import { CARD_STORAGE_PREFIX, PUBLIC_COPY, type PublicLocale } from '../loyalty-public';
+import { CARD_STORAGE_PREFIX, JOIN_COPY, type PublicLocale } from '../loyalty-public';
 
 interface Props {
   locale: PublicLocale;
   slug: string;
-  businessName: string;
   source: 'qr' | 'nfc' | 'link';
   account: { firstName: string; lastName: string; phone: string | null; email: string; hasBirthday: boolean } | null;
-  program: {
-    name: string;
-    kind: LoyaltyKind;
-    accentColor: string | null;
-    welcomeBonus: number;
-    birthdayReward: string | null;
-    rewards: Array<{ title: string; cost: number }>;
-  };
+  /** A second person on this phone: straight to the name form, the phone's own card is not offered. */
+  someoneElse: boolean;
+  /** The programme gives a birthday gift, so the birthday is worth asking for. */
+  asksBirthday: boolean;
 }
-
-const MONTHS_TR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Survives the Google redirect fallback (popup blocked): what was ticked. */
 const INTENT_KEY = (slug: string) => `buaze:loyalty-google:${slug}`;
 
-// Pill fields and buttons on borderless 24 px cards; colours come from the
-// business's panel theme (--p-*), so only the shapes are Buaze's.
-const FIELD =
-  'h-[52px] rounded-full border px-5 text-[16px] outline-none transition-[border-color,box-shadow] duration-200 focus:border-[color:var(--p-strong)] focus:ring-2 focus:ring-[color:var(--p-strong)] bg-[var(--p-bg)] border-[color:var(--p-border)] text-[color:var(--p-text)] placeholder:text-[color:var(--p-muted)] placeholder:opacity-70 motion-reduce:transition-none';
-const INPUT = `mt-1.5 w-full ${FIELD}`;
-const PANEL = 'rounded-[28px] p-5 sm:p-6 space-y-4 bg-[var(--p-surface)] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-28px_rgba(0,0,0,0.25)]';
-const TITLE = 'text-[21px] font-medium leading-tight tracking-[-0.02em] [font-family:var(--font-heading)]';
-const PRIMARY =
-  'bzl-tap flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full text-[16.5px] font-semibold transition-[opacity,transform] duration-200 active:scale-[0.98] hover:opacity-95 disabled:opacity-40 motion-reduce:transition-none bg-[var(--p-accent)] text-[color:var(--p-on-accent)] shadow-[0_10px_24px_-14px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--p-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--p-surface)]';
-const SECONDARY =
-  'bzl-tap flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-medium transition-[opacity,transform] duration-200 active:scale-[0.98] hover:opacity-90 motion-reduce:transition-none bg-[var(--p-bg)] text-[color:var(--p-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--p-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--p-surface)]';
-
 type JoinResponse = { status?: string; cardPath?: string | null; emailSent?: boolean; code?: string } | null;
 
-export default function JoinView({ locale, slug, businessName, source, account, program }: Props) {
-  const t = PUBLIC_COPY[locale];
+export default function JoinView({ locale, slug, source, account, someoneElse, asksBirthday }: Props) {
+  const t = JOIN_COPY[locale];
+  const tr = locale === 'tr';
   const router = useRouter();
   const [saved, setSaved] = useState<string | null>(null);
-  // guest = the no-Google form; account = signed in; choose = Google first.
-  const [step, setStep] = useState<'choose' | 'guest' | 'account'>(account ? 'account' : 'choose');
+  const [step, setStep] = useState<'choose' | 'guest' | 'account'>(someoneElse ? 'guest' : account ? 'account' : 'choose');
   const [more, setMore] = useState(false);
   const [form, setForm] = useState({
     firstName: '',
@@ -76,35 +56,22 @@ export default function JoinView({ locale, slug, businessName, source, account, 
   const [busy, setBusy] = useState<null | 'google' | 'join'>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [consentError, setConsentError] = useState(false);
+  /** The customer pressed the button with something missing. */
+  const [checked, setChecked] = useState(false);
   // Google said yes but the name has no last name: ask once, then retry.
   const [googleName, setGoogleName] = useState<{ idToken: string } | null>(null);
-  const [showFloat, setShowFloat] = useState(false);
-  const formRef = useRef<HTMLDivElement>(null);
-  const consentRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const attempt = useRef(0);
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    if (someoneElse) return;
     try {
       setSaved(window.localStorage.getItem(`${CARD_STORAGE_PREFIX}${slug}`));
     } catch {
-      setSaved(null);
+      /* storage blocked: the page offers a new card */
     }
-  }, [locale, slug]);
-
-  // Floating "open my card" button while the form is off screen (phones).
-  useEffect(() => {
-    const el = formRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    // Only while the form is still below: past it (contact, footer) the button would cover content.
-    const io = new IntersectionObserver(
-      ([entry]) => setShowFloat(!entry.isIntersecting && entry.boundingClientRect.top > 0),
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  }, [locale, slug, someoneElse]);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -227,11 +194,13 @@ export default function JoinView({ locale, slug, businessName, source, account, 
     };
   }, [account, finishGoogle, slug]);
 
-  const requireConsent = () => {
-    if (form.consent) return true;
-    setConsentError(true);
-    consentRef.current?.focus();
-    return false;
+  const nameMissing = !form.firstName.trim() || !form.lastName.trim();
+
+  /** Shows what is missing and goes to it; true when nothing is. */
+  const complete = (missing: boolean) => {
+    setChecked(missing);
+    if (missing) window.setTimeout(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    return !missing;
   };
 
   // Classic Google button (2026-11-28, kullanıcı kararı): one tap opens
@@ -291,8 +260,9 @@ export default function JoinView({ locale, slug, businessName, source, account, 
     }
   };
 
-  const join = async (useAccount: boolean) => {
-    if (!requireConsent()) return;
+  const join = async (event: FormEvent, useAccount: boolean) => {
+    event.preventDefault();
+    if (!complete(!form.consent || (!useAccount && nameMissing))) return;
     unlockAudio();
     haptic(10);
     setBusy('join');
@@ -321,238 +291,193 @@ export default function JoinView({ locale, slug, businessName, source, account, 
     }
   };
 
-  const months = locale === 'tr' ? MONTHS_TR : MONTHS_EN;
-  const legalQ = locale === 'en' ? '?lang=en' : '';
-  const accountLegal = { terms: `/${locale}/musteri-hesabi-kosullari`, privacy: `/${locale}/musteri-hesabi-aydinlatma` };
-  const guestReady = Boolean(form.firstName.trim() && form.lastName.trim());
-  const label = 'px-1 text-[14px] font-medium';
-  const muted = { color: 'var(--p-muted)' } as const;
-  const linkCls = 'font-medium underline underline-offset-2';
+  const legalQ = tr ? '' : '?lang=en';
+  const doc = (href: string, text: string) => (
+    <a href={href} target="_blank" rel="noopener" className="underline underline-offset-[3px]">
+      {text}
+    </a>
+  );
+  const terms = `/l/${slug}/kosullar${legalQ}`;
+  const privacy = `/l/${slug}/aydinlatma${legalQ}`;
 
-  const consentBoxes = (withAccountTerms: boolean) => (
-    <div className="space-y-3 rounded-[20px] bg-[var(--p-bg)] p-4">
-      <label className="flex cursor-pointer items-start gap-3 text-[13.5px] leading-relaxed">
+  const messages = (error || notice) && (
+    <p className="cp-alert" data-tone={error ? undefined : 'good'} role={error ? 'alert' : 'status'}>
+      {error ?? notice}
+    </p>
+  );
+
+  const marketingBox = (
+    <label className="cp-check">
+      <input type="checkbox" checked={form.marketing} onChange={(e) => set('marketing', e.target.checked)} />
+      <span>{t.marketing}</span>
+    </label>
+  );
+
+  const consentBoxes = (
+    <div>
+      <label className="cp-check">
         <input
-          ref={consentRef}
           type="checkbox"
           checked={form.consent}
-          onChange={(e) => {
-            set('consent', e.target.checked);
-            if (e.target.checked) setConsentError(false);
-          }}
-          aria-invalid={consentError || undefined}
-          aria-describedby={consentError ? 'join-consent-error' : undefined}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[color:var(--p-text)]"
+          onChange={(e) => set('consent', e.target.checked)}
+          aria-invalid={(checked && !form.consent) || undefined}
+          aria-describedby={checked && !form.consent ? 'join-consent-error' : undefined}
         />
         <span>
-          {t.consentAll}{' '}
-          <a href={`/l/${slug}/kosullar${legalQ}`} target="_blank" rel="noopener" className={linkCls}>
-            {t.termsLink}
-          </a>
-          {' · '}
-          <a href={`/l/${slug}/aydinlatma${legalQ}`} target="_blank" rel="noopener" className={linkCls}>
-            {t.privacyLink}
-          </a>
-          {withAccountTerms && (
+          {tr ? (
             <>
-              <br />
-              <span style={muted}>
-                {t.consentGoogle}{' '}
-                <a href={accountLegal.terms} target="_blank" rel="noopener" className={linkCls}>
-                  {t.accountTermsLink}
-                </a>
-                {' · '}
-                <a href={accountLegal.privacy} target="_blank" rel="noopener" className={linkCls}>
-                  {t.accountPrivacyLink}
-                </a>
-              </span>
+              {doc(terms, 'Üyelik koşullarını')} kabul ediyorum, {doc(privacy, 'aydınlatma metnini')} okudum
+            </>
+          ) : (
+            <>
+              I accept the {doc(terms, 'membership terms')} and have read the {doc(privacy, 'privacy notice')}
             </>
           )}
         </span>
       </label>
-      {consentError && (
-        <p id="join-consent-error" className="rounded-[12px] bg-[#FEF3F2] px-3 py-2 text-[13px] font-medium text-[#B42318]" role="alert">
+      {checked && !form.consent && (
+        <p id="join-consent-error" role="alert" className="pb-1 pl-[34px] text-[14px] text-[color:var(--cp-red)]">
           {t.consentMissing}
         </p>
       )}
-      <label className="flex cursor-pointer items-start gap-3 text-[13.5px] leading-relaxed">
-        <input type="checkbox" checked={form.marketing} onChange={(e) => set('marketing', e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[color:var(--p-text)]" />
-        <span>{t.marketing}</span>
-      </label>
+      {marketingBox}
     </div>
-  );
-
-  const messages = (
-    <>
-      {error && (
-        <p className="rounded-[16px] bg-[#FEF3F2] px-4 py-3 text-[14px] leading-snug text-[#B42318]" role="alert">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p className="rounded-[16px] bg-[#EEF8F0] px-4 py-3 text-[14px] leading-snug text-[#1E7A35]" role="status">
-          {notice}
-        </p>
-      )}
-    </>
-  );
-
-  const birthdayFields = program.birthdayReward ? (
-    <fieldset>
-      <legend className={label}>{t.birthdayLabel}</legend>
-      <div className="mt-1.5 flex gap-2">
-        <SelectBox value={form.day} onChange={(e) => set('day', e.target.value)} className="w-28 shrink-0" aria-label={t.day}>
-          <option value="">{t.day}</option>
-          {Array.from({ length: 31 }, (_, i) => (
-            <option key={i + 1} value={i + 1}>
-              {i + 1}
-            </option>
-          ))}
-        </SelectBox>
-        <SelectBox value={form.month} onChange={(e) => set('month', e.target.value)} className="min-w-0 flex-1" aria-label={t.month}>
-          <option value="">{t.month}</option>
-          {months.map((m, i) => (
-            <option key={m} value={i + 1}>
-              {m}
-            </option>
-          ))}
-        </SelectBox>
-      </div>
-    </fieldset>
-  ) : null;
-
-  const phoneField = (
-    <label className="block">
-      <span className={label}>{t.phoneOptional}</span>
-      <input type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} className={INPUT} inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" enterKeyHint="done" />
-      <span className="mt-1.5 block text-[12.5px]" style={muted}>
-        {t.phoneHint}
-      </span>
-    </label>
-  );
-
-  const moreToggle = (text: string) => (
-    <button
-      type="button"
-      onClick={() => setMore((v) => !v)}
-      aria-expanded={more}
-      className="flex min-h-[44px] w-full items-center justify-between rounded-full px-1 text-left text-[14px] font-medium"
-      style={muted}
-    >
-      <span>{text}</span>
-      <ChevronDown size={18} aria-hidden="true" className={`transition-transform motion-reduce:transition-none ${more ? 'rotate-180' : ''}`} />
-    </button>
   );
 
   const nameFields = (
-    <div className="grid grid-cols-2 gap-3">
-      <label className="block">
-        <span className={label}>{t.firstName}</span>
-        <input required value={form.firstName} maxLength={40} onChange={(e) => set('firstName', e.target.value)} className={INPUT} autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" />
-      </label>
-      <label className="block">
-        <span className={label}>{t.lastName}</span>
-        <input required value={form.lastName} maxLength={40} onChange={(e) => set('lastName', e.target.value)} className={INPUT} autoComplete="family-name" autoCapitalize="words" enterKeyHint="done" />
-      </label>
+    <div className="grid grid-cols-2 items-start gap-2.5">
+      <Field
+        label={t.firstName}
+        error={checked && !form.firstName.trim() ? t.firstNameMissing : null}
+        value={form.firstName}
+        maxLength={40}
+        onChange={(e) => set('firstName', e.target.value)}
+        autoComplete="given-name"
+        autoCapitalize="words"
+        enterKeyHint="next"
+      />
+      <Field
+        label={t.lastName}
+        error={checked && !form.lastName.trim() ? t.lastNameMissing : null}
+        value={form.lastName}
+        maxLength={40}
+        onChange={(e) => set('lastName', e.target.value)}
+        autoComplete="family-name"
+        autoCapitalize="words"
+        enterKeyHint="done"
+      />
     </div>
   );
 
-  let body: React.ReactNode;
+  const optional = (label: string, fields: ReactNode) => (
+    <div>
+      <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-[15px] font-medium">
+        {label}
+        <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition-transform motion-reduce:transition-none ${more ? 'rotate-180' : ''}`} />
+      </button>
+      {more && <div className="grid gap-5 pt-2">{fields}</div>}
+    </div>
+  );
+
+  const phoneField = (
+    <Field label={t.phone} hint={t.phoneHint} type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" />
+  );
+
+  const birthdayField = asksBirthday && (
+    <fieldset>
+      <legend className="mb-2 text-[15px] font-semibold tracking-[-0.01em]">{t.birthday}</legend>
+      <div className="flex gap-2.5">
+        <Select value={form.day} onChange={(value) => set('day', value)} label={t.day} options={Array.from({ length: 31 }, (_, i) => String(i + 1))} className="w-28 shrink-0" />
+        <Select
+          value={form.month}
+          onChange={(value) => set('month', value)}
+          label={t.month}
+          options={Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2024, i, 1)).toLocaleDateString(tr ? 'tr-TR' : 'en-GB', { month: 'long', timeZone: 'UTC' }))}
+          className="min-w-0 flex-1"
+        />
+      </div>
+    </fieldset>
+  );
+
+  const go = (next: typeof step) => {
+    setStep(next);
+    setError(null);
+    setNotice(null);
+    setChecked(false);
+  };
+
   if (googleName) {
-    body = (
+    return (
       <form
-        className={PANEL}
+        ref={formRef}
+        noValidate
+        className="cp-card grid grid-cols-1 gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!guestReady) return;
-          void finishGoogle(googleName.idToken, form.marketing, { firstName: form.firstName.trim(), lastName: form.lastName.trim() });
+          if (complete(nameMissing)) void finishGoogle(googleName.idToken, form.marketing, { firstName: form.firstName.trim(), lastName: form.lastName.trim() });
         }}
       >
-        <div className="space-y-1 px-1">
-          <p className={TITLE}>{t.googleNameTitle}</p>
-          <p className="text-[13.5px]" style={muted}>
-            {t.googleNameLead}
-          </p>
+        <div>
+          <h2 className="text-[20px]">{t.googleNameTitle}</h2>
+          <p className="cp-quiet mt-1">{t.googleNameLead}</p>
         </div>
         {nameFields}
         {messages}
-        <button type="submit" disabled={busy !== null || !guestReady} className={PRIMARY}>
-          {busy ? <Loader2 size={18} className="animate-spin" /> : t.googleNameContinue}
-        </button>
+        <Button type="submit" big busy={busy !== null}>
+          {t.continue}
+        </Button>
       </form>
     );
-  } else if (account && step === 'account') {
-    body = (
-      <form
-        className={PANEL}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void join(true);
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--p-accent)] text-[18px] font-semibold text-[color:var(--p-on-accent)]">
-            {account.firstName.charAt(0)}
-          </span>
-          <div className="min-w-0">
-            <p className="text-[16px] font-semibold">
-              {account.firstName} {account.lastName}
-            </p>
-            <p className="truncate text-[13px]" style={muted}>
-              {account.email}
-            </p>
-          </div>
-        </div>
-        <p className="flex items-start gap-2 text-[12.5px]" style={muted}>
-          <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden /> {t.accountShares}
-        </p>
-        {(!account.phone || (program.birthdayReward && !account.hasBirthday)) && (
-          <>
-            {moreToggle(t.optionalMoreAccount)}
-            {more && (
-              <div className="bzl-fade space-y-4">
+  }
+
+  if (account && step === 'account') {
+    return (
+      <form ref={formRef} noValidate className="grid grid-cols-1 gap-3" onSubmit={(e) => void join(e, true)}>
+        <div className="cp-card !px-5 !py-3">
+          {consentBoxes}
+          {(!account.phone || (asksBirthday && !account.hasBirthday)) &&
+            optional(
+              t.optionalAccount,
+              <>
                 {!account.phone && phoneField}
-                {!account.hasBirthday && birthdayFields}
-              </div>
+                {!account.hasBirthday && birthdayField}
+              </>,
             )}
-          </>
-        )}
-        {consentBoxes(false)}
+        </div>
         {messages}
-        <button type="submit" disabled={busy !== null} className={PRIMARY}>
-          {busy ? <Loader2 size={18} className="animate-spin" /> : t.accountJoin(account.firstName)}
-        </button>
-        <button type="button" onClick={() => setStep('guest')} className="min-h-[44px] w-full text-center text-[13.5px] underline underline-offset-4" style={muted}>
+        <Button type="submit" big busy={busy !== null}>
+          {t.accountJoin(account.firstName)}
+        </Button>
+        <p className="cp-quiet px-4 text-center !text-[14px]">{t.accountShares}</p>
+        <button type="button" className="cp-link mx-auto" onClick={() => go('guest')}>
           {t.guestInstead}
         </button>
       </form>
     );
-  } else if (step === 'guest') {
-    body = (
-      <form
-        className={PANEL}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!guestReady) return;
-          void join(false);
-        }}
-      >
-        <p className={`px-1 ${TITLE}`}>{t.joinTitle}</p>
+  }
+
+  if (step === 'guest') {
+    return (
+      <form ref={formRef} noValidate className="cp-card grid grid-cols-1 gap-4" onSubmit={(e) => void join(e, false)}>
         {nameFields}
-        {moreToggle(t.optionalMore)}
-        {more && (
-          <div className="bzl-fade space-y-4">
+        {optional(
+          t.optional,
+          <>
             {phoneField}
-            <label className="block">
-              <span className={label}>{t.email}</span>
-              <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} className={INPUT} inputMode="email" autoComplete="email" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-              <span className="mt-1.5 block text-[12.5px]" style={muted}>
-                {t.emailHint}
-              </span>
-            </label>
-            {birthdayFields}
-          </div>
+            <Field
+              label={t.email}
+              hint={t.emailHint}
+              type="email"
+              value={form.email}
+              onChange={(e) => set('email', e.target.value)}
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            {birthdayField}
+          </>,
         )}
         {/* Honeypot: hidden from people, tempting for bots. */}
         <input
@@ -565,201 +490,65 @@ export default function JoinView({ locale, slug, businessName, source, account, 
           className="absolute -left-[9999px] h-0 w-0 opacity-0"
           aria-hidden="true"
         />
-        {consentBoxes(false)}
+        {consentBoxes}
         {messages}
-        <button type="submit" disabled={busy !== null || !guestReady} className={PRIMARY}>
-          {busy ? (
-            <>
-              <Loader2 size={18} className="animate-spin" /> {t.submitting}
-            </>
-          ) : (
-            t.submit
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setStep(account ? 'account' : 'choose');
-            setError(null);
-          }}
-          className="flex min-h-[44px] w-full items-center justify-center gap-1.5 text-center text-[13.5px] underline underline-offset-4"
-          style={muted}
-        >
-          {!account && <ArrowLeft size={14} aria-hidden="true" />}
-          {account ? t.useAccountInstead : t.backToGoogle}
+        <Button type="submit" big busy={busy !== null}>
+          {t.submit}
+        </Button>
+        <button type="button" className="cp-link mx-auto" onClick={() => go(account ? 'account' : 'choose')}>
+          {account ? t.accountInstead : t.googleJoin}
         </button>
       </form>
-    );
-  } else {
-    body = (
-      <div className={PANEL}>
-        <div className="space-y-1 px-1">
-          <p className={TITLE}>{t.joinTitle}</p>
-          <p className="text-[13.5px] leading-relaxed" style={muted}>
-            {t.googleJoinLead}
-          </p>
-        </div>
-        {messages}
-        <button
-          type="button"
-          onClick={() => void joinWithGoogle()}
-          disabled={busy !== null}
-          className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border border-[#DADCE0] bg-white px-5 text-[15px] font-medium text-[#1F1F1F] shadow-[0_1px_2px_rgba(60,64,67,0.15)] transition-[background-color,box-shadow,scale] duration-200 hover:bg-[#F8F9FA] hover:shadow-[0_1px_3px_rgba(60,64,67,0.25)] active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F1F1F] focus-visible:ring-offset-2"
-        >
-          {busy === 'google' ? (
-            <>
-              <Loader2 size={18} className="animate-spin" /> {t.googleJoinBusy}
-            </>
-          ) : (
-            <>
-              <GoogleMark />
-              {t.googleJoin}
-            </>
-          )}
-        </button>
-        <p className="px-1 text-center text-[12.5px] leading-relaxed" style={muted}>
-          {t.googleLegalPrefix}{' '}
-          <a href={`/l/${slug}/kosullar${legalQ}`} target="_blank" rel="noopener" className={linkCls}>
-            {t.googleLegalTerms}
-          </a>{' '}
-          {t.googleLegalAnd}{' '}
-          <a href={accountLegal.terms} target="_blank" rel="noopener" className={linkCls}>
-            {t.googleLegalAccount}
-          </a>{' '}
-          {t.googleLegalSuffix}{' '}
-          <a href={`/l/${slug}/aydinlatma${legalQ}`} target="_blank" rel="noopener" className={linkCls}>
-            {t.privacyLink}
-          </a>
-          {' · '}
-          <a href={accountLegal.privacy} target="_blank" rel="noopener" className={linkCls}>
-            {t.accountPrivacyLink}
-          </a>
-        </p>
-        <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-[var(--p-bg)] px-4 py-3 text-[13px] leading-relaxed">
-          <input
-            type="checkbox"
-            checked={form.marketing}
-            onChange={(e) => set('marketing', e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[color:var(--p-text)]"
-          />
-          <span>{t.marketing}</span>
-        </label>
-        <div className="flex items-center gap-3 text-[13px]" style={muted}>
-          <span className="h-px flex-1" style={{ background: 'var(--p-border)' }} />
-          {t.or}
-          <span className="h-px flex-1" style={{ background: 'var(--p-border)' }} />
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setStep('guest');
-            setError(null);
-          }}
-          disabled={busy !== null}
-          className={SECONDARY}
-        >
-          {t.withoutGoogle}
-        </button>
-        <a
-          href={`/hesap/giris?${locale === 'en' ? 'lang=en&' : ''}next=${encodeURIComponent(`/l/${slug}${source === 'nfc' ? '?source=nfc' : ''}`)}`}
-          className="block min-h-[44px] pt-2 text-center text-[13px] underline underline-offset-4"
-          style={muted}
-        >
-          {t.emailSignIn}
-        </a>
-      </div>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <div className="bzl-float">
-        <LoyaltyCardFace
-          businessName={businessName}
-          programName={program.name}
-          kind={program.kind}
-          balance={program.welcomeBonus}
-          rewards={program.rewards}
-          accentColor={program.accentColor}
-          locale={locale}
-          shine
-        />
-      </div>
-
-      {program.welcomeBonus > 0 && (
-        <p className="flex justify-center">
-          <span className="inline-flex min-h-[36px] items-center gap-2 rounded-full bg-[var(--p-surface)] py-1.5 pl-1.5 pr-4 text-[13.5px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--p-accent)] text-[color:var(--p-on-accent)]">
-              <Sparkles size={13} aria-hidden="true" />
-            </span>
-            {locale === 'tr'
-              ? `Katılınca ${program.welcomeBonus} ${program.kind === 'stamps' ? 'damga' : 'puan'} hediye`
-              : `${program.welcomeBonus} ${program.kind === 'stamps' ? (program.welcomeBonus === 1 ? 'stamp' : 'stamps') : 'points'} free when you join`}
-          </span>
-        </p>
-      )}
-
-      {source === 'nfc' && (
-        <p className="flex items-start gap-2.5 rounded-[20px] bg-[var(--p-surface)] px-4 py-3 text-[13px] leading-relaxed" style={muted}>
-          <Nfc size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--p-strong)' }} aria-hidden /> {t.nfcHint}
-        </p>
-      )}
-
+    <div className="grid grid-cols-1 gap-3">
       {saved && (
-        <a
-          href={saved}
-          className="bzl-tap flex min-h-[60px] items-center justify-between gap-3 rounded-full bg-[var(--p-surface)] py-2 pl-5 pr-2 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-transform duration-200 active:scale-[0.99] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--p-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--p-bg)]"
-        >
-          <span className="text-[14px] font-medium">{t.savedOnDevice}</span>
-          <span className="inline-flex h-11 shrink-0 items-center rounded-full bg-[var(--p-accent)] px-4 text-[14px] font-semibold text-[color:var(--p-on-accent)]">
-            {t.openMyCard} →
-          </span>
+        <a href={saved} className="cp-button !justify-between" data-size="big">
+          <span className="text-[16px]">{t.savedCard}</span>
+          <span className="underline underline-offset-4">{t.submit}</span>
         </a>
       )}
-
-      <div ref={formRef} id="katil" className="scroll-mt-6">
-        {body}
-      </div>
-
-      {showFloat && (
-        <div className="bzl-fade fixed inset-x-0 bottom-0 z-40 px-4 sm:hidden" style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}>
-          <button
-            type="button"
-            className={`${PRIMARY} mx-auto max-w-[480px] shadow-[0_16px_32px_-16px_rgba(0,0,0,0.45)]`}
-            onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          >
-            {t.submit}
-          </button>
-        </div>
-      )}
+      {messages}
+      <GoogleJoinButton label={busy === 'google' ? t.googleBusy : t.googleJoin} busy={busy === 'google'} onClick={() => void joinWithGoogle()} />
+      <p className="px-2 text-center text-[13px] leading-[1.45] text-[color:var(--cp-muted)]">
+        {tr ? (
+          <>
+            Devam ederek {doc(terms, 'üyelik')} ve {doc('/tr/musteri-hesabi-kosullari', 'Buaze hesap koşullarını')} kabul etmiş, {doc(privacy, 'işletmenin')} ve{' '}
+            {doc('/tr/musteri-hesabi-aydinlatma', 'Buaze’nin aydınlatma metinlerini')} okumuş olursunuz.
+          </>
+        ) : (
+          <>
+            By continuing you accept the {doc(terms, 'membership')} and {doc('/en/musteri-hesabi-kosullari', 'Buaze account terms')} and confirm you have read the privacy notices of{' '}
+            {doc(privacy, 'the business')} and {doc('/en/musteri-hesabi-aydinlatma', 'Buaze')}.
+          </>
+        )}
+      </p>
+      <div className="flex justify-center text-[color:var(--cp-muted)]">{marketingBox}</div>
+      <Button kind="canvas" big disabled={busy !== null} onClick={() => go('guest')}>
+        {t.withoutGoogle}
+      </Button>
+      <a className="cp-link mx-auto" href={`/hesap/giris?${tr ? '' : 'lang=en&'}next=${encodeURIComponent(`/l/${slug}${source === 'nfc' ? '?source=nfc' : ''}`)}`}>
+        {t.emailSignIn}
+      </a>
     </div>
   );
 }
 
-/** Native select in the pill field look; iOS draws no arrow once `appearance` is off. */
-function SelectBox({ className = '', children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+function Select({ value, onChange, label, options, className }: { value: string; onChange: (value: string) => void; label: string; options: string[]; className: string }) {
   return (
     <span className={`relative block ${className}`}>
-      <select {...rest} className={`${FIELD} w-full cursor-pointer appearance-none pr-10`}>
-        {children}
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="cp-input cursor-pointer appearance-none !pr-10">
+        <option value="">{label}</option>
+        {options.map((option, i) => (
+          <option key={option} value={i + 1}>
+            {option}
+          </option>
+        ))}
       </select>
-      <ChevronDown
-        size={16}
-        aria-hidden="true"
-        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"
-        style={{ color: 'var(--p-muted)' }}
-      />
+      {/* iOS draws no arrow once `appearance` is off. */}
+      <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" />
     </span>
-  );
-}
-
-function GoogleMark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
-      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
-    </svg>
   );
 }

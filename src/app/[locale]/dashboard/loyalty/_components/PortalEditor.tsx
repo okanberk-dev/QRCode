@@ -8,7 +8,11 @@ import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-react';
 import { AlertBanner, APSwitch } from '@/components/ui';
 import LoyaltyPortalFrame from '@/components/loyalty/LoyaltyPortalFrame';
+import GoogleJoinButton from '@/components/loyalty/GoogleJoinButton';
 import LoyaltyCardFace from '@/components/loyalty/LoyaltyCardFace';
+import PortalRewardsInfo from '@/components/loyalty/PortalRewardsInfo';
+import '@/components/loyalty/customer/customer.css';
+import { activeRewards, earnRuleLine, joinLine } from '@/lib/loyalty';
 import { PORTAL_LIMITS as P, portalPalette, type LoyaltyPortal, type PortalTheme } from '@/lib/loyalty-portal';
 import type { PortalBusinessDto } from '@/lib/loyalty-server';
 import { loyaltyFetch, loyaltyMessage, type ProgramDto } from './loyalty-client';
@@ -114,8 +118,8 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
     set('offers', next);
   };
 
-  const label = 'mb-1.5 block text-[13px] font-medium text-[#262626]';
-  const hint = 'mt-1 text-[12px] text-[#737373]';
+  const label = 'mb-1.5 block text-[13px] font-medium text-pn-ink';
+  const hint = 'mt-1 text-[12px] text-pn-muted';
   const card = 'bz-card space-y-4 p-4 sm:p-5';
   const disabled = !canManage;
 
@@ -130,13 +134,15 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
     whatsappUrl: null,
   };
 
+  const line = joinLine(program, locale);
+
   return (
     <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-[24px] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 max-sm:bg-[#F6F6F6]">
+        <div className="flex flex-col gap-3 rounded-[24px] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 max-sm:bg-pn-canvas">
           <div className="min-w-0">
             <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Müşterilerinizin gördüğü sayfa' : 'The page your customers see'}</p>
-            <p className="truncate text-[13px] text-[#737373]">{portalUrl}</p>
+            <p className="truncate text-[13px] text-pn-muted">{portalUrl}</p>
           </div>
           <a href={`/l/${program.slug}`} target="_blank" rel="noopener" className="bz-btn-ghost shrink-0">
             <ExternalLink size={14} className="mr-1.5 inline" aria-hidden /> {tr ? 'Sayfayı aç' : 'Open page'}
@@ -169,13 +175,13 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
                     <span className="my-3 mr-2 w-6 rounded-full" style={{ background: pal.accent }} />
                   </span>
                   <span className="mt-2 block text-[14px] font-medium">{tr ? th.tr : th.en}</span>
-                  <span className="block text-[12px] text-[#737373]">{tr ? th.hintTr : th.hintEn}</span>
+                  <span className="block text-[12px] text-pn-muted">{tr ? th.hintTr : th.hintEn}</span>
                 </button>
               );
             })}
           </div>
           <p className={hint}>
-            {tr ? 'Düğme ve bant rengi, Program sekmesindeki kart renginden gelir.' : 'Buttons and the band use the card colour from the Programme tab.'}
+            {tr ? 'Üst alan, Program sekmesindeki kart renginizi kullanır.' : 'The top of the page uses your card colour from the Programme tab.'}
           </p>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -245,7 +251,7 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
         <section className={card}>
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[15px] font-medium">{tr ? 'Kampanyalar ve haberler' : 'Offers and news'}</h3>
-            <span className="text-[12px] text-[#737373]">
+            <span className="text-[12px] text-pn-muted">
               {draft.offers.length}/{P.offersMax}
             </span>
           </div>
@@ -378,12 +384,12 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
         )}
         {canManage && (
           <div className="sticky bottom-[calc(12px+env(safe-area-inset-bottom,0px))] z-20 flex flex-col gap-2 rounded-[24px] bg-white p-2 pl-4 shadow-[0_14px_36px_-16px_rgba(17,17,16,0.28)] sm:flex-row sm:items-center sm:justify-between sm:rounded-[28px] lg:bottom-3">
-            <span className="text-[13px] text-[#525252]">
+            <span className="text-[13px] text-pn-muted">
               {notice ?? (dirty ? (tr ? 'Kaydedilmemiş değişiklikler var.' : 'You have unsaved changes.') : tr ? 'Değişiklik yok.' : 'No changes.')}
             </span>
             <div className="flex gap-2">
               {dirty && (
-                <button type="button" className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#F6F6F6] px-5 text-[14px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 sm:flex-none" onClick={() => setDraft(saved)} disabled={busy}>
+                <button type="button" className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-pn-canvas px-5 text-[14px] font-medium text-pn-ink transition-colors hover:bg-[#EBEBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent disabled:opacity-50 sm:flex-none" onClick={() => setDraft(saved)} disabled={busy}>
                   {tr ? 'Vazgeç' : 'Discard'}
                 </button>
               )}
@@ -407,25 +413,36 @@ export default function PortalEditor({ locale, restaurantId, program, business, 
               business={previewBusiness}
               accentColor={program.accentColor}
               programName={program.name}
+              stampShape={program.stampShape}
               preview
-            >
-              <div className="space-y-3">
-                <LoyaltyCardFace
-                  businessName={previewBusiness.name}
-                  programName={program.name}
-                  kind={program.kind}
-                  balance={program.welcomeBonus}
-                  rewards={program.rewards}
-                  accentColor={program.accentColor}
+              info={
+                <PortalRewardsInfo
                   locale={locale}
+                  kind={program.kind}
+                  earnLine={earnRuleLine(program, locale)}
+                  rewards={activeRewards(program.rewards)}
+                  birthdayReward={program.birthdayReward}
+                  tiers={program.tiers}
+                  terms={program.terms}
                 />
-                <div
-                  className="flex min-h-[50px] items-center justify-center rounded-[24px] text-[15px] font-medium"
-                  style={{ background: 'var(--p-accent)', color: 'var(--p-on-accent)' }}
-                >
-                  {tr ? 'Kartımı aç' : 'Open my card'}
-                </div>
+              }
+            >
+              <div>
+                {line && <p className="mb-5 mt-4 text-balance text-center text-[19px] font-semibold leading-[1.3] tracking-[-0.02em]">{line}</p>}
+                <GoogleJoinButton label={tr ? 'Google ile katıl' : 'Join with Google'} tabIndex={-1} />
               </div>
+              <LoyaltyCardFace
+                businessName={previewBusiness.name}
+                programName={program.name}
+                kind={program.kind}
+                balance={program.welcomeBonus}
+                rewards={program.rewards}
+                accentColor={program.accentColor}
+                stampShape={program.stampShape}
+                logoUrl={draft.logoUrl}
+                status={tr ? 'Kartınız böyle görünecek' : 'Your card will look like this'}
+                locale={locale}
+              />
             </LoyaltyPortalFrame>
           </div>
         </div>
@@ -466,7 +483,7 @@ function ImageField({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[13px] font-medium text-[#262626]">{title}</p>
+      <p className="mb-1.5 text-[13px] font-medium text-pn-ink">{title}</p>
       <div className="flex items-center gap-3">
         <div
           className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-pn-line-strong bg-pn-canvas ${square ? 'h-16 w-16' : 'h-16 w-28'}`}
@@ -474,7 +491,7 @@ function ImageField({
           {url ? (
             <img src={url} alt="" className={`h-full w-full ${square ? 'object-contain' : 'object-cover'}`} />
           ) : (
-            <ImagePlus size={18} className="text-[#A3A3A3]" aria-hidden />
+            <ImagePlus size={18} className="text-pn-muted" aria-hidden />
           )}
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -490,7 +507,7 @@ function ImageField({
         </div>
         <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
       </div>
-      <p className="mt-1 text-[12px] text-[#737373]">{hintText}</p>
+      <p className="mt-1 text-[12px] text-pn-muted">{hintText}</p>
     </div>
   );
 }

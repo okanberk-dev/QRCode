@@ -16,7 +16,7 @@ export interface LoyaltyWinbackMailParams {
   customerName: string | null;
   /** The business's own words, or null for the default text. */
   message: string | null;
-  /** "Kartınızda 4 damga var — 5 damga sonra: Ücretsiz kahve". */
+  /** What the card says about itself (`cardStatus`), or null for an empty card. */
   statusLine: string | null;
   cardUrl: string;
   unsubscribeUrl: string;

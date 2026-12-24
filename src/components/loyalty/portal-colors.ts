@@ -64,3 +64,38 @@ export function alpha(hex: string, a: number): string {
  */
 export const GRAIN_IMAGE =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+
+export interface CardColors {
+  /** The card's surface: the business's colour with a little light from the top left. */
+  background: string;
+  /** Text and lines. */
+  ink: string;
+  /** Secondary text. */
+  muted: string;
+  /** A collected stamp and what is drawn on it. */
+  stamp: string;
+  onStamp: string;
+}
+
+/**
+ * Colours of a loyalty card from the colour the business picked. Without
+ * one: Buaze black with lime stamps (§64).
+ */
+export function cardColors(accentColor: string | null | undefined): CardColors {
+  const own = isHexColor(accentColor);
+  const base = own ? accentColor : INK;
+  const ink = inkOn(base);
+  const light = ink === INK;
+  // Between black and white text there is no contrast to give away: the light
+  // only moves the surface away from the text, and secondary text is full ink.
+  const roomy = contrast(ink, base) >= 7;
+  const top = mix(base, WHITE, light ? 0.18 : roomy ? 0.1 : 0);
+  const bottom = mix(base, '#000000', light ? (roomy ? 0.05 : 0) : 0.16);
+  return {
+    background: `linear-gradient(150deg, ${top} 0%, ${base} 48%, ${bottom} 100%)`,
+    ink,
+    muted: roomy ? alpha(ink, light ? 0.78 : 0.82) : alpha(ink, 1),
+    stamp: own ? ink : BUAZE_LIME,
+    onStamp: own ? base : INK,
+  };
+}

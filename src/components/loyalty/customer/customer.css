@@ -1,0 +1,490 @@
+/* Pages of a business's customers: /hesap and /l (CLAUDE.md §61). The family
+   of the staff panel (src/app/personel/personel.css): grey canvas, white
+   surfaces, black pills, sentence case, no shadows. Inside a business's page
+   the colours are the business's (--p-*, LoyaltyPortalFrame); everywhere
+   else the defaults below. */
+
+/* Sheets and the counter pass bring their own copy: they also open on a page without `cp-page`. */
+:is(.cp-page, .cp-sheet, .cp-pass) {
+  --cp-ink: var(--p-text, #111110);
+  --cp-muted: var(--p-muted, #6b6b6b);
+  --cp-canvas: var(--p-bg, #f6f6f6);
+  --cp-surface: var(--p-surface, #fff);
+  --cp-line: var(--p-border, #e7e7e4);
+  /* Quiet fill on a surface: round buttons, icon tiles. */
+  --cp-soft: color-mix(in srgb, var(--cp-ink) 6%, var(--cp-surface));
+  /* The one bright accent, always with its own text colour on it. */
+  --cp-accent: var(--p-accent, #c6f24e);
+  --cp-on-accent: var(--p-on-accent, #111110);
+  --cp-red: var(--p-red, #c2261a);
+  --cp-dock-b: max(14px, env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.cp-page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--cp-canvas);
+  color: var(--cp-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(.cp-page, .cp-sheet) :is(h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+:is(.cp-page, .cp-sheet, .cp-pass) :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--cp-ink);
+  outline-offset: 2px;
+}
+
+/* One phone-wide column; a page of many cards may use the wide one. */
+.cp-column {
+  width: 100%;
+  max-width: 512px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.cp-column[data-wide] {
+  max-width: 1040px;
+}
+
+.cp-head {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.cp-main {
+  flex: 1;
+  padding-block: 4px 40px;
+}
+
+/* ─── words ────────────────────────────────────────────────────────────── */
+
+.cp-title {
+  font-size: clamp(28px, 7.8vw, 34px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.cp-quiet {
+  color: var(--cp-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.cp-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--cp-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+/* ─── surfaces ─────────────────────────────────────────────────────────── */
+
+.cp-card {
+  min-width: 0;
+  border-radius: 28px;
+  background: var(--cp-surface);
+  padding: 20px;
+}
+
+/* Something is ready: the only lime surface of a page. */
+.cp-strip {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+  padding: 8px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cp-alert {
+  border-radius: 20px;
+  background: #fdecec;
+  color: #7c1810;
+  padding: 14px 18px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.cp-alert[data-tone='good'] {
+  background: #e4f6e8;
+  color: #1a6b2f;
+}
+
+.cp-chip {
+  display: inline-flex;
+  min-height: 26px;
+  flex: none;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--cp-soft);
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.cp-chip[data-tone='minus'] {
+  color: var(--cp-muted);
+}
+
+.cp-chip[data-tone='used'] {
+  background: #f4fbdc;
+  color: #3f5200;
+}
+
+/* ─── buttons ──────────────────────────────────────────────────────────── */
+
+.cp-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 999px;
+  background: var(--cp-ink);
+  color: var(--cp-surface);
+  padding: 8px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-align: center;
+  touch-action: manipulation;
+  transition: transform 160ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+
+.cp-button:active {
+  transform: scale(0.98);
+}
+
+.cp-button:disabled {
+  opacity: 0.55;
+}
+
+/* The main action of a page. */
+.cp-button[data-size='big'] {
+  width: 100%;
+  min-height: 60px;
+  font-size: 18px;
+}
+
+.cp-button[data-kind='quiet'] {
+  background: var(--cp-soft);
+  color: var(--cp-ink);
+}
+
+.cp-button[data-kind='canvas'] {
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+}
+
+.cp-button[data-kind='danger'] {
+  background: #c2261a;
+  color: #fff;
+}
+
+.cp-round {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--cp-surface);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 140ms ease;
+}
+
+:is(.cp-card, .cp-sheet) .cp-round {
+  background: var(--cp-soft);
+}
+
+.cp-round:active {
+  transform: scale(0.94);
+}
+
+/* A main action that stays in reach of the thumb. */
+.cp-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  padding: 18px 0 var(--cp-dock-b);
+  background: linear-gradient(to top, var(--cp-canvas) 72%, transparent);
+}
+
+/* ─── rows ─────────────────────────────────────────────────────────────── */
+
+.cp-rows {
+  min-width: 0;
+  border-radius: 28px;
+  background: var(--cp-surface);
+  padding: 6px;
+}
+
+.cp-sheet .cp-rows {
+  /* The sheet is already the surface: the icons stand under its title. */
+  margin-inline: -14px;
+  padding: 0;
+}
+
+.cp-row {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: 14px;
+  border-radius: 22px;
+  padding: 9px 12px 9px 14px;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+@media (hover: hover) {
+  :is(a, button, summary).cp-row:hover {
+    background: var(--cp-soft);
+  }
+}
+
+.cp-row[data-danger] {
+  color: var(--cp-red);
+}
+
+/* ─── fields ───────────────────────────────────────────────────────────── */
+
+.cp-input {
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid color-mix(in srgb, var(--cp-ink) 48%, var(--cp-surface));
+  border-radius: 18px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  padding: 14px 16px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.cp-input::placeholder {
+  color: var(--cp-muted);
+}
+
+.cp-input[aria-invalid='true'] {
+  border-color: var(--cp-red);
+}
+
+.cp-check {
+  display: flex;
+  min-height: 44px;
+  cursor: pointer;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.cp-check > input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--cp-ink);
+}
+
+/* ─── sheet ────────────────────────────────────────────────────────────── */
+
+html:has(dialog:is(.cp-sheet, .cp-pass)[open]) {
+  overflow: hidden;
+}
+
+.cp-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: min(92dvh, 860px);
+  margin: auto auto 0;
+  border-radius: 30px 30px 0 0;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  overscroll-behavior: contain;
+  animation: cp-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cp-sheet::backdrop {
+  background: rgba(17, 17, 16, 0.45);
+  animation: cp-fade 200ms ease;
+}
+
+.cp-sheet[data-leaving] {
+  transform: translateY(24px);
+  opacity: 0;
+  transition: transform 160ms ease-in, opacity 160ms ease-in;
+}
+
+.cp-sheet-body {
+  display: grid;
+  gap: 18px;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.cp-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: -20px;
+  background: var(--cp-surface);
+  padding: 8px 12px 4px 20px;
+}
+
+/* ─── counter pass ─────────────────────────────────────────────────────── */
+
+/* Always white with black, on every theme: a till's reader wants contrast. */
+.cp-pass {
+  --cp-ink: #111110;
+  --cp-surface: #fff;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: #fff;
+  color: #111110;
+  animation: cp-fade 160ms ease;
+}
+
+.cp-pass[data-leaving] {
+  opacity: 0;
+  transition: opacity 180ms ease-in;
+}
+
+.cp-pass-body {
+  --cp-qr: min(80vw, 47dvh, 420px);
+  display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-block: calc(12px + env(safe-area-inset-top, 0px)) var(--cp-dock-b);
+}
+
+.cp-pass-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cp-pass-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cp-pass-one {
+  display: flex;
+  width: 100%;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.6dvh, 24px);
+  padding-inline: 16px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.cp-pass-code {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(34px, 11vw, 48px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.cp-pass-turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cp-pass-turn .cp-round {
+  background: var(--cp-soft);
+}
+
+.cp-pass-turn .cp-round:disabled {
+  opacity: 0.35;
+}
+
+.cp-pass-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c9c9c5;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.cp-pass-dot[data-on] {
+  width: 20px;
+  background: #111110;
+}
+
+@keyframes cp-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes cp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  .cp-head {
+    min-height: 76px;
+  }
+
+  .cp-sheet {
+    margin: auto;
+    border-radius: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-button,
+  .cp-round,
+  .cp-sheet[data-leaving],
+  .cp-pass[data-leaving] {
+    transition: none;
+  }
+
+  .cp-sheet,
+  .cp-sheet::backdrop,
+  .cp-pass {
+    animation: none;
+  }
+}

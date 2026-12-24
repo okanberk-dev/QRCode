@@ -1,0 +1,54 @@
+/* What only the customer account needs on top of customer.css: the camera,
+   cards on the way, the sample card of an empty wallet. */
+
+/* ─── the camera ───────────────────────────────────────────────────────── */
+
+html:has(dialog.hs-scan[open]) {
+  overflow: hidden;
+}
+
+.hs-scan {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  background: #111110;
+  color: #fff;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+}
+
+.hs-scan-frame {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(74vw, 48dvh, 360px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 36px;
+  box-shadow: 0 0 0 200vmax rgba(17, 17, 16, 0.55);
+  outline: 4px solid #fff;
+  transition: outline-color 160ms ease;
+}
+
+.hs-scan-frame[data-found] {
+  outline-color: #c6f24e;
+}
+
+.hs-scan button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ─── cards on the way, a card that is not there yet ───────────────────── */
+
+.hs-wait {
+  height: 95px;
+  border-radius: 24px;
+  background: #ececea;
+}
+
+.hs-sample {
+  opacity: 0.42;
+}

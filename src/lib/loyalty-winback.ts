@@ -8,7 +8,7 @@
  * opt-out in every mail and in the List-Unsubscribe header.
  */
 import { prisma } from '@/lib/prisma';
-import { loyaltyCardPath, nextReward, normalizeKind, redeemableRewards, unitLabel, type LoyaltyKind } from '@/lib/loyalty';
+import { cardStatus, expiredBalance, loyaltyCardPath } from '@/lib/loyalty';
 import { loyaltyPublicBaseUrl } from '@/lib/loyalty-server';
 import { readLoyaltyPortal } from '@/lib/loyalty-portal';
 import { plainLegalValue } from '@/lib/legal/loyalty-legal';
@@ -32,19 +32,6 @@ export function isWinbackDue(
   if (m.winbackSentAt && now.getTime() - m.winbackSentAt.getTime() < WINBACK_REPEAT_DAYS * DAY) return false;
   // Came back after the last mail: a new absence counts from the visit.
   return true;
-}
-
-/** "Kartınızda 4 damga var — 5 damga sonra: Ücretsiz kahve" / "Ödülünüz hazır: …". */
-export function winbackStatusLine(kind: LoyaltyKind, balance: number, rewards: Array<{ title: string; cost: number; isActive?: boolean }>, locale: 'tr' | 'en'): string | null {
-  const tr = locale === 'tr';
-  const ready = redeemableRewards(balance, rewards);
-  if (ready.length > 0) return tr ? `Ödülünüz hazır: ${ready[0].title}. Kasada isteyin.` : `Your reward is ready: ${ready[0].title}. Ask at the counter.`;
-  if (balance <= 0) return null;
-  const next = nextReward(balance, rewards);
-  const have = `${balance} ${unitLabel(kind, balance, locale)}`;
-  if (!next) return tr ? `Kartınızda ${have} var.` : `You have ${have} on your card.`;
-  const left = `${next.remaining} ${unitLabel(kind, next.remaining, locale)}`;
-  return tr ? `Kartınızda ${have} var — ${left} sonra: ${next.reward.title}` : `You have ${have} — ${left} more for ${next.reward.title}`;
 }
 
 export interface WinbackSummary {
@@ -73,6 +60,7 @@ export async function runWinbackMails(now = new Date(), opts: { maxTotal?: numbe
       slug: true,
       name: true,
       kind: true,
+      expiryDays: true,
       winbackDays: true,
       winbackMessage: true,
       portal: true,
@@ -96,11 +84,10 @@ export async function runWinbackMails(now = new Date(), opts: { maxTotal?: numbe
       },
       orderBy: { createdAt: 'asc' },
       take: perProgram,
-      select: { id: true, email: true, firstName: true, name: true, balance: true, cardToken: true, winbackSentAt: true },
+      select: { id: true, email: true, firstName: true, name: true, balance: true, lastVisitAt: true, createdAt: true, cardToken: true, winbackSentAt: true },
     });
     summary.due += members.length;
 
-    const kind = normalizeKind(p.kind);
     const portal = readLoyaltyPortal(p.portal);
     const r = p.restaurant;
     const senderLine =
@@ -129,7 +116,7 @@ export async function runWinbackMails(now = new Date(), opts: { maxTotal?: numbe
           programName: p.name,
           customerName: m.firstName?.trim() || m.name?.trim().split(/\s+/)[0] || null,
           message: p.winbackMessage,
-          statusLine: winbackStatusLine(kind, m.balance, p.rewards, 'tr'),
+          statusLine: m.balance > expiredBalance(m, p.expiryDays, now) ? cardStatus(p, m, now, 'tr').text : null,
           cardUrl: `${loyaltyPublicBaseUrl()}${loyaltyCardPath(p.slug, m.cardToken)}`,
           unsubscribeUrl,
           senderLine,

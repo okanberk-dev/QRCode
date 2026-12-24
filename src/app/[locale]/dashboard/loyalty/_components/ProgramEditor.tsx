@@ -13,11 +13,14 @@ import {
   WizardSteps,
 } from '@/components/ui/WizardSteps';
 import LoyaltyCardFace from '@/components/loyalty/LoyaltyCardFace';
+import StampGlyph from '@/components/loyalty/StampGlyph';
 import {
   earnRuleLine,
   LOYALTY_LIMITS as L,
+  LOYALTY_STAMP_SHAPES,
   LOYALTY_TEMPLATES,
   rewardRuleLine,
+  STAMP_SHAPE_LABELS,
   type LoyaltyKind,
   type LoyaltyTemplate,
 } from '@/lib/loyalty';
@@ -66,6 +69,7 @@ export function draftFromTemplate(key: LoyaltyTemplate['key'], locale: 'tr' | 'e
     accentColor: null,
     terms: '',
     template: t.key,
+    stampShape: t.stampShape,
     isActive: false,
     rewards: t.rewards.map((r) => ({ title: r.title[locale], description: '', cost: r.cost, isActive: true })),
   };
@@ -104,7 +108,7 @@ function NumberInput({
         }}
         className="bz-input w-24 tabular-nums"
       />
-      {suffix && <span className="text-[13px] text-[#737373]">{suffix}</span>}
+      {suffix && <span className="text-[13px] text-pn-muted">{suffix}</span>}
     </div>
   );
 }
@@ -115,6 +119,8 @@ interface Props {
   restaurantName: string;
   mode: 'wizard' | 'edit';
   initialDraft: ProgramDraft;
+  /** The business's logo (customer page): it can be the stamp. */
+  logoUrl?: string | null;
   /** Members already exist: the card type can no longer change. */
   kindLocked?: boolean;
   canManage: boolean;
@@ -129,6 +135,7 @@ export default function ProgramEditor({
   restaurantName,
   mode,
   initialDraft,
+  logoUrl = null,
   kindLocked = false,
   canManage,
   onSaved,
@@ -198,12 +205,14 @@ export default function ProgramEditor({
         balance={Math.max(draft.welcomeBonus, draft.kind === 'stamps' ? 3 : 120)}
         rewards={draft.rewards.filter((r) => r.title.trim())}
         accentColor={draft.accentColor}
+        stampShape={draft.stampShape}
+        logoUrl={logoUrl}
         memberName={tr ? 'Ayşe' : 'Alex'}
         code="KX7 M42"
         locale={locale}
       />
     ),
-    [draft, locale, restaurantName, tr],
+    [draft, locale, logoUrl, restaurantName, tr],
   );
 
   // ── sections ──────────────────────────────────────────────────────────
@@ -284,6 +293,35 @@ export default function ProgramEditor({
     </Field>
   );
 
+  const shapeField = (
+    <Field
+      label={tr ? 'Damganın şekli' : 'Stamp shape'}
+      hint={logoUrl ? undefined : tr ? 'Müşteri paneline logonuzu ekleyince damga olarak onu da seçebilirsiniz.' : 'Once your logo is on the customer page, it can be the stamp too.'}
+    >
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tr ? 'Damganın şekli' : 'Stamp shape'}>
+        {LOYALTY_STAMP_SHAPES.filter((shape) => shape !== 'logo' || logoUrl).map((shape) => {
+          const on = draft.stampShape === shape;
+          return (
+            <button
+              key={shape}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={STAMP_SHAPE_LABELS[shape][locale]}
+              title={STAMP_SHAPE_LABELS[shape][locale]}
+              onClick={() => set('stampShape', shape)}
+              className={`grid h-12 w-12 place-items-center rounded-full text-[22px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent focus-visible:ring-offset-2 ${
+                on ? 'bg-pn-accent text-white' : 'bg-pn-canvas text-pn-ink hover:bg-[#EDEDED]'
+              } ${shape === 'logo' ? 'p-2' : ''}`}
+            >
+              <StampGlyph shape={shape} logoUrl={logoUrl} inked={on} />
+            </button>
+          );
+        })}
+      </div>
+    </Field>
+  );
+
   const rulesSection = (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -302,10 +340,12 @@ export default function ProgramEditor({
 
       {colorField}
 
+      {draft.kind === 'stamps' && shapeField}
+
       {draft.kind === 'points' && (
         <div className="rounded-[18px] bg-pn-canvas p-4">
           <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Puan nasıl kazanılır?' : 'How points are earned'}</p>
-          <p className="mt-0.5 text-[13px] text-[#737373]">
+          <p className="mt-0.5 text-[13px] text-pn-muted">
             {tr ? 'Birini ya da ikisini kullanın; kullanmadığınıza 0 yazın.' : 'Use one or both; write 0 for the one you skip.'}
           </p>
           {/* Two sentences with the numbers inside them: the rule reads as it will be applied. */}
@@ -328,7 +368,7 @@ export default function ProgramEditor({
 
       <div>
         <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Ödüller' : 'Rewards'}</p>
-        <p className="mt-0.5 text-[13px] text-[#737373]">
+        <p className="mt-0.5 text-[13px] text-pn-muted">
           {tr ? `Ödülün adını ve kaç ${unit} istediğini yazın.` : `Name the reward and how many ${unit} it takes.`}
         </p>
         <ul className="mt-2 space-y-2">
@@ -425,11 +465,11 @@ export default function ProgramEditor({
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pn-accent [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
             <span className="block text-[14px] font-medium text-pn-ink">{tr ? 'Daha fazla ayar' : 'More options'}</span>
-            <span className="mt-0.5 block text-[13px] text-[#737373]">
+            <span className="mt-0.5 block text-[13px] text-pn-muted">
               {tr ? 'Bakiye süresi, doğum günü hediyesi, seviyeler ve koşullar.' : 'Balance expiry, birthday gift, tiers and terms.'}
             </span>
           </span>
-          <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-[#737373] transition-transform group-open:rotate-180" />
+          <ChevronDown size={16} aria-hidden="true" className="shrink-0 text-pn-muted transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-4 space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -457,12 +497,12 @@ export default function ProgramEditor({
 
           <div>
             <p className="text-[14px] font-medium text-pn-ink">{tr ? 'Seviyeler (en çok 3)' : 'Tiers (up to 3)'}</p>
-            <p className="mt-0.5 text-[13px] text-[#737373]">
+            <p className="mt-0.5 text-[13px] text-pn-muted">
               {tr ? 'Ziyaret sayısına göre; ayrıcalığı kasada siz uygularsınız.' : 'By visit count; staff applies the perk.'}
             </p>
             <ul className="mt-2 space-y-2">
               {draft.tiers.map((t, i) => (
-                <li key={i} className="grid gap-2 rounded-[16px] bg-white p-2.5 max-sm:bg-[#F6F6F6] sm:grid-cols-[1fr_auto_2fr_auto] sm:items-center">
+                <li key={i} className="grid gap-2 rounded-[16px] bg-white p-2.5 max-sm:bg-pn-canvas sm:grid-cols-[1fr_auto_2fr_auto] sm:items-center">
                   <input value={t.name} maxLength={L.tierNameMax} onChange={(e) => set('tiers', draft.tiers.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="bz-input" placeholder={tr ? 'Gümüş' : 'Silver'} aria-label={tr ? 'Seviye adı' : 'Tier name'} />
                   <NumberInput value={t.minVisits} min={1} max={L.tierMinVisitsMax} onChange={(n) => set('tiers', draft.tiers.map((x, j) => (j === i ? { ...x, minVisits: n } : x)))} suffix={tr ? 'ziyaret' : 'visits'} ariaLabel={tr ? 'Gereken ziyaret' : 'Visits needed'} />
                   <input value={t.perk} maxLength={L.tierPerkMax} onChange={(e) => set('tiers', draft.tiers.map((x, j) => (j === i ? { ...x, perk: e.target.value } : x)))} className="bz-input" placeholder={tr ? 'Her ziyarette ücretsiz içecek' : 'A free drink every visit'} aria-label={tr ? 'Ayrıcalık' : 'Perk'} />
@@ -526,7 +566,7 @@ export default function ProgramEditor({
     <ul className="space-y-2">
       {summaryLines.map((line, i) => (
         <li key={i} className="flex items-start gap-2.5 text-[14px] leading-5 text-pn-ink">
-          <Check size={15} strokeWidth={2.2} aria-hidden="true" className="mt-0.5 shrink-0 text-[#737373]" />
+          <Check size={15} strokeWidth={2.2} aria-hidden="true" className="mt-0.5 shrink-0 text-pn-muted" />
           <span className="min-w-0">{line}</span>
         </li>
       ))}
@@ -598,7 +638,7 @@ export default function ProgramEditor({
             <div hidden={step !== 1}>{rulesSection}</div>
             <div hidden={step !== 2} className="space-y-5">
               <div className="rounded-[18px] bg-pn-canvas p-4 sm:p-5">{summary}</div>
-              <p className="text-[13px] leading-[1.55] text-[#525252]">
+              <p className="text-[13px] leading-[1.55] text-pn-muted">
                 {tr ? 'Yayına alarak ' : 'By publishing you accept the '}
                 <a href={`/${locale}/sadakat-isletme-eki`} target="_blank" rel="noopener" className="font-medium text-pn-ink underline underline-offset-2">
                   {tr ? 'Sadakat programı işletme ekini' : 'loyalty programme business addendum'}
@@ -686,7 +726,7 @@ export default function ProgramEditor({
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-[20px] font-medium leading-[26px] tracking-[-0.015em] text-pn-ink">{tr ? 'Program ayarları' : 'Programme settings'}</h2>
-            <p className="mt-1 text-[14px] text-[#737373]">
+            <p className="mt-1 text-[14px] text-pn-muted">
               {tr ? 'Değişiklikler kaydedince müşterinin kartında hemen görünür.' : 'Changes show on customer cards as soon as you save.'}
             </p>
           </div>

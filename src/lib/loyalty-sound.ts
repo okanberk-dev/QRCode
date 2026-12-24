@@ -116,6 +116,18 @@ function thock(at: number, peak: number): void {
   osc.stop(at + 0.2);
 }
 
+/** The first touch anywhere on the page opens the sound for what comes later (a stamp from the till). Returns the clean-up. */
+export function unlockOnFirstTouch(): () => void {
+  const events = ['pointerup', 'keydown'] as const;
+  const stop = () => events.forEach((name) => document.removeEventListener(name, unlock, { capture: true }));
+  const unlock = () => {
+    unlockAudio();
+    stop();
+  };
+  events.forEach((name) => document.addEventListener(name, unlock, { capture: true }));
+  return stop;
+}
+
 /** Note frequencies (Hz) of each sound, for the tests and the design notes. */
 export const SOUND_NOTES: Record<LoyaltySound, number[]> = {
   // E5 · B5 · E6 — open, welcoming fifth + octave.

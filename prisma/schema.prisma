@@ -2918,6 +2918,8 @@ model LoyaltyProgram {
   accentColor          String?         @map("accent_color")
   terms                String?         @db.Text
   template             String?
+  // What a collected stamp looks like (LOYALTY_STAMP_SHAPES); NULL = tick.
+  stampShape           String?         @map("stamp_shape")
   // Customer panel look and content the business edits (§61) — read with
   // readLoyaltyPortal(); NULL = defaults.
   portal               Json?

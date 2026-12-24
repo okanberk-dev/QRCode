@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@/components/loyalty/loyalty-motion.css';
+import '@/components/loyalty/customer/customer.css';
 import RootHtml from '@/components/root/RootHtml';
 import { buildBaseMetadata, ROOT_VIEWPORT } from '@/lib/root-metadata';
 

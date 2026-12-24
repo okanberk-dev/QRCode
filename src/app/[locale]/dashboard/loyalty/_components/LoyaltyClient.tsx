@@ -293,6 +293,7 @@ export default function LoyaltyClient({
                 restaurantName={restaurant?.name ?? ''}
                 mode="edit"
                 initialDraft={draftFromProgram(data.program)}
+                logoUrl={data.program.portal.logoUrl}
                 kindLocked={(stats?.members ?? 0) > 0}
                 canManage={data.access.manage}
                 onSaved={onSaved}

@@ -1,90 +1,75 @@
-// "How it works" block of the customer panel (CLAUDE.md §61): earn rule,
-// rewards, birthday gift, tiers, terms. Themed through the --p-* variables
-// set by LoyaltyPortalFrame. No hooks.
-import { Cake, Crown, Gift, Store, Sparkles } from 'lucide-react';
-import type { LoyaltyTier } from '@/lib/loyalty';
+// "How it works" of a loyalty card (CLAUDE.md §61): how the card fills, what
+// it gives, the rules. Open on the join page, in a sheet on the card page
+// (there the rewards already stand on the page). No hooks.
+import { Cake, Crown, Gift, Store } from 'lucide-react';
+import { unitLabel, type LoyaltyKind, type LoyaltyTier } from '@/lib/loyalty';
+import { Row } from './customer/pieces';
 
 export default function PortalRewardsInfo({
   locale,
+  kind,
   earnLine,
-  rewardLines,
+  rewards = [],
   birthdayReward,
   tiers,
   terms,
   branchNames = [],
+  validUntil,
 }: {
   locale: 'tr' | 'en';
+  kind: LoyaltyKind;
   earnLine: string;
-  rewardLines: string[];
+  rewards?: Array<{ title: string; cost: number }>;
   birthdayReward: string | null;
   tiers: LoyaltyTier[];
   terms: string | null;
   /** Chain card (§61): the other businesses where it is valid. */
   branchNames?: string[];
+  /** The day this customer's balance lapses, written out. */
+  validUntil?: string | null;
 }) {
   const tr = locale === 'tr';
-  const row = 'flex items-center gap-3 rounded-[18px] px-3 py-2.5 text-[14px] leading-snug';
+  const hasRows = rewards.length > 0 || birthdayReward || tiers.length > 0 || branchNames.length > 0;
   return (
-    <section
-      aria-labelledby="portal-how"
-      className="rounded-[28px] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-      style={{ background: 'var(--p-surface)' }}
-    >
-      <h2 id="portal-how" className="text-[17px] font-medium tracking-[-0.01em] [font-family:var(--font-heading)]">
-        {tr ? 'Nasıl çalışır?' : 'How it works'}
-      </h2>
-      <p className="mt-2 flex items-start gap-2.5 text-[14px] leading-relaxed" style={{ color: 'var(--p-muted)' }}>
-        <Sparkles size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--p-strong)' }} aria-hidden="true" />
-        <span>{earnLine}</span>
-      </p>
-      {branchNames.length > 0 && (
-        <p className="mt-2 flex items-start gap-2.5 text-[13.5px] leading-relaxed">
-          <Store size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--p-strong)' }} aria-hidden="true" />
-          <span>
-            {tr ? 'Bu kart şu şubelerde de geçerli: ' : 'This card also works at: '}
-            <strong className="font-semibold">{branchNames.join(', ')}</strong>
-          </span>
-        </p>
+    <div className="grid grid-cols-1 gap-3">
+      <p className="text-[16px] leading-[1.5]">{earnLine}</p>
+      {hasRows && (
+        <div className="cp-rows">
+          {rewards.map((r) => (
+            <Row key={`${r.cost}-${r.title}`} icon={Gift} label={r.title} value={`${r.cost} ${unitLabel(kind, r.cost, locale)}`} />
+          ))}
+          {birthdayReward && <Row icon={Cake} label={tr ? 'Doğum günü hediyesi' : 'Birthday gift'} value={<Whole>{birthdayReward}</Whole>} />}
+          {tiers.map((tier) => (
+            <Row
+              key={tier.name}
+              icon={Crown}
+              label={tier.name}
+              value={<Whole>{[tr ? `${tier.minVisits}. ziyaretten sonra` : `From visit ${tier.minVisits}`, tier.perk].filter(Boolean).join(': ')}</Whole>}
+            />
+          ))}
+          {branchNames.length > 0 && <Row icon={Store} label={tr ? 'Geçerli olduğu diğer şubeler' : 'Also valid at'} value={<Whole>{branchNames.join(', ')}</Whole>} />}
+        </div>
       )}
-      <ul className="mt-3 space-y-1.5">
-        {rewardLines.map((line) => (
-          <li key={line} className={row} style={{ background: 'var(--p-bg)' }}>
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ background: 'var(--p-accent)', color: 'var(--p-on-accent)' }}
-            >
-              <Gift size={15} aria-hidden />
-            </span>
-            <span className="min-w-0 font-medium">{line}</span>
-          </li>
-        ))}
-        {birthdayReward && (
-          <li className={row} style={{ background: 'var(--p-bg)' }}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FCE7F3] text-[#BE185D]">
-              <Cake size={15} aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="font-medium">{tr ? 'Doğum günü hediyesi' : 'Birthday gift'}</span>: {birthdayReward}
-            </span>
-          </li>
+      <div className="cp-quiet space-y-2">
+        {validUntil && (
+          <p>
+            {tr
+              ? `${kind === 'stamps' ? 'Damgalarınız' : 'Puanlarınız'} ${validUntil} gününe kadar geçerli. Her ziyaret süreyi yeniler.`
+              : `Your ${unitLabel(kind, 2, 'en')} are valid until ${validUntil}. Every visit extends it.`}
+          </p>
         )}
-        {tiers.map((tier) => (
-          <li key={tier.name} className={row} style={{ background: 'var(--p-bg)' }}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#A16207]">
-              <Crown size={15} aria-hidden />
-            </span>
-            <span className="min-w-0">
-              <span className="font-medium">{tier.name}</span>: {tr ? `${tier.minVisits}. ziyaretten sonra` : `from visit ${tier.minVisits}`}
-              {tier.perk ? ` — ${tier.perk}` : ''}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {terms && (
-        <p className="mt-4 whitespace-pre-line border-t pt-3 text-[12.5px] leading-relaxed" style={{ borderColor: 'var(--p-border)', color: 'var(--p-muted)' }}>
-          {terms}
+        <p>
+          {tr
+            ? 'Kart yalnız ziyaret ve alışverişle dolar. Yorum ya da puan karşılığında damga verilmez.'
+            : 'The card fills with visits and purchases only, never for a review or a rating.'}
         </p>
-      )}
-    </section>
+        {terms && <p className="whitespace-pre-line">{terms}</p>}
+      </div>
+    </div>
   );
+}
+
+/** The rules are read in full: a row's second line would otherwise be cut. */
+function Whole({ children }: { children: string }) {
+  return <span className="whitespace-normal">{children}</span>;
 }

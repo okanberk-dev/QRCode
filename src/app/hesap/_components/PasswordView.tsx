@@ -3,10 +3,9 @@
 // Forgot password / set a new password from the link (CLAUDE.md §61).
 import { useState } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { Button, Field } from '@/components/loyalty/customer/pieces';
 import { ACCOUNT_COPY, accountError, customerApi, errorCode, type AccountLocale } from '../account-copy';
-import { ErrorLine, Labeled } from './AuthView';
-import { AuthTitle, BUTTON_DARK, FIELD, NOTE, TEXT_LINK } from '@/components/auth/auth-ui';
+import { PasswordInput } from './fields';
 
 export default function PasswordView({ locale, token }: { locale: AccountLocale; token: string | null }) {
   const c = ACCOUNT_COPY[locale];
@@ -22,12 +21,11 @@ export default function PasswordView({ locale, token }: { locale: AccountLocale;
     try {
       if (token) {
         await customerApi('/api/customer/auth/reset', { body: { token, password: value } });
-        setDone(true);
         window.setTimeout(() => window.location.assign('/hesap'), 1200);
       } else {
         await customerApi('/api/customer/auth/forgot', { body: { email: value } });
-        setDone(true);
       }
+      setDone(true);
     } catch (err) {
       setError(accountError(c, errorCode(err)));
     } finally {
@@ -37,34 +35,29 @@ export default function PasswordView({ locale, token }: { locale: AccountLocale;
 
   return (
     <section>
-      <AuthTitle title={token ? c.resetTitle : c.forgotTitle} lead={token ? undefined : c.forgotLead} />
+      <h1 className="cp-title">{token ? c.resetTitle : c.forgotTitle}</h1>
+      {!token && <p className="cp-quiet mt-3 !text-[17px]">{c.forgotLead}</p>}
       {done ? (
-        <p role="status" className={`mt-8 ${NOTE}`}>
+        <p role="status" className="cp-alert mt-7" data-tone="good">
           {token ? c.resetDone : c.forgotSent}
         </p>
       ) : (
-        <form onSubmit={submit} className="mt-8 space-y-5">
+        <form onSubmit={submit} className="mt-7 grid gap-5">
           {token ? (
-            <Labeled label={c.newPassword} id="pw-new" hint={c.passwordHint}>
-              <input id="pw-new" type="password" value={value} onChange={(e) => setValue(e.target.value)} className={FIELD} autoComplete="new-password" minLength={8} required />
-            </Labeled>
+            <Field label={c.newPassword} hint={c.passwordHint} error={error} id="pw-new">
+              <PasswordInput c={c} field="cp-input" id="pw-new" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="new-password" minLength={8} />
+            </Field>
           ) : (
-            <Labeled label={c.email} id="pw-email">
-              <input id="pw-email" type="email" value={value} onChange={(e) => setValue(e.target.value)} className={FIELD} autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck={false} required />
-            </Labeled>
+            <Field label={c.email} error={error} type="email" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck={false} required />
           )}
-          {error && <ErrorLine text={error} />}
-          <button type="submit" className={BUTTON_DARK} disabled={busy}>
-            {busy && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+          <Button type="submit" big busy={busy}>
             {token ? c.resetSave : c.forgotSend}
-          </button>
+          </Button>
         </form>
       )}
-      <p className="mt-6 text-[16px]">
-        <Link href="/hesap" className={TEXT_LINK}>
-          {c.back}
-        </Link>
-      </p>
+      <Link href={`/hesap/giris${locale === 'en' ? '?lang=en' : ''}`} className="cp-link mt-4">
+        {c.toLoginLink}
+      </Link>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 // Win-back e-mail, opt-out link and card notification rules (CLAUDE.md §61).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isWinbackDue, winbackStatusLine, WINBACK_REPEAT_DAYS } from '../src/lib/loyalty-winback';
+import { isWinbackDue, WINBACK_REPEAT_DAYS } from '../src/lib/loyalty-winback';
 import { loyaltyUnsubscribeSignature, verifyLoyaltyUnsubscribe } from '../src/lib/loyalty-unsubscribe';
 import { renderLoyaltyWinbackMail } from '../src/lib/email/templates/loyalty-winback';
 import { rewardsBecameReady } from '../src/lib/loyalty-push';
@@ -20,14 +20,6 @@ test('isWinbackDue: e-mail + consent + absence, once per 90 days', () => {
   assert.equal(isWinbackDue({ ...member, lastVisitAt: null, createdAt: ago(10) }, 30, now), false);
   assert.equal(isWinbackDue({ ...member, winbackSentAt: ago(WINBACK_REPEAT_DAYS - 1) }, 30, now), false);
   assert.equal(isWinbackDue({ ...member, winbackSentAt: ago(WINBACK_REPEAT_DAYS + 1) }, 30, now), true);
-});
-
-test('winbackStatusLine: ready reward first, then progress', () => {
-  const rewards = [{ title: 'Ücretsiz kahve', cost: 9 }];
-  assert.equal(winbackStatusLine('stamps', 9, rewards, 'tr'), 'Ödülünüz hazır: Ücretsiz kahve. Kasada isteyin.');
-  assert.equal(winbackStatusLine('stamps', 4, rewards, 'tr'), 'Kartınızda 4 damga var — 5 damga sonra: Ücretsiz kahve');
-  assert.equal(winbackStatusLine('stamps', 0, rewards, 'tr'), null);
-  assert.match(winbackStatusLine('points', 120, [{ title: 'Tatlı', cost: 200 }], 'en') ?? '', /120 points — 80 points more for Tatlı/);
 });
 
 test('opt-out link: signed per member, cannot be reused for another', () => {

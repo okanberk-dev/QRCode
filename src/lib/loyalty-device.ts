@@ -13,6 +13,11 @@ export function cardCookieName(slug: string): string {
   return `bzc_${slug}`;
 }
 
+/** Set once the welcome screen was seen here (ArrivalSplash writes it, the pages read it). Holds no secret. */
+export function arrivalCookieName(slug: string): string {
+  return `bzs_${slug}`;
+}
+
 function secureFlag(req?: NextRequest): boolean {
   return (
     process.env.NODE_ENV === 'production' &&

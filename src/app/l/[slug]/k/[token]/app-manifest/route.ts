@@ -45,7 +45,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     display: 'standalone',
     orientation: 'portrait',
     background_color: pal.bg,
-    theme_color: pal.band,
+    // The app always opens on the slim card page, whose top is the page colour.
+    theme_color: pal.bg,
     lang: 'tr',
     icons: [icon(192), icon(512), icon(512, true)],
   };

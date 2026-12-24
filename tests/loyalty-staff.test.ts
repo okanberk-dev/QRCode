@@ -32,6 +32,9 @@ test('staff mode never saves the customer card on the staff phone', () => {
   const staffView = readFileSync('src/app/l/[slug]/k/[token]/StaffCounterView.tsx', 'utf8');
   assert.equal(/remember=1|CARD_STORAGE_PREFIX|\/api\/public\/loyalty\/card/.test(staffView), false);
   const cardView = readFileSync('src/app/l/[slug]/k/[token]/CardView.tsx', 'utf8');
-  assert.match(cardView, /void refresh\(!staffHref\)/);
-  assert.match(cardView, /if \(!staffHref\) \{\s*try \{\s*window\.localStorage\.setItem/);
+  // Both ways a phone remembers a card (storage, cookie) stand in the one block a staff preview skips.
+  const block = /if \(!staffHref\) \{([\s\S]*?)\n    \}/.exec(cardView)?.[1] ?? '';
+  assert.match(block, /localStorage\.setItem/);
+  assert.match(block, /refresh\(true\)/);
+  assert.equal(cardView.split('localStorage.setItem').length + cardView.split('refresh(true)').length, 4);
 });

@@ -1,10 +1,9 @@
-import type { Metadata } from 'next';
-import { renderAccountPage, type AccountSearchParams } from '../_components/auth-page';
+import { accountMetadata, renderSignIn, type AccountSearchParams } from '../_components/sign-in-page';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Hesap oluştur · Buaze hesabım', robots: { index: false, follow: false } };
+export const generateMetadata = accountMetadata('Hesap oluştur', 'Create account');
 
 export default function AccountRegisterPage({ searchParams }: { searchParams: AccountSearchParams }) {
-  return renderAccountPage(searchParams, 'register');
+  return renderSignIn(searchParams, 'register');
 }

@@ -1,246 +1,131 @@
 'use client';
 
-// Arrival screen of a QR scan or NFC tap (CLAUDE.md §61). Branded, full
-// screen, one tap: the tap unlocks sound (browsers allow audio only after a
-// touch), plays the welcome chime + a short vibration, and the screen
-// closes into the point that was touched. Without a tap it fades away after
-// a few seconds, silently. Hidden entirely under prefers-reduced-motion.
+// The welcome of a QR scan or NFC tap (CLAUDE.md §61): the business's colour,
+// its logo, its name. One tap plays the chime (browsers allow sound only
+// after a touch) and closes the screen into the point that was touched;
+// without a tap it leaves silently. Once per phone and business: the cookie
+// written here is read by the pages before they draw it again. Never shown
+// under prefers-reduced-motion.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Hand, Nfc, ScanLine, Volume2, VolumeX } from 'lucide-react';
-import { haptic, isSoundOn, playSound, setSoundOn, soundSupported, unlockAudio } from '@/lib/loyalty-sound';
-import PortalRings from './PortalRings';
-import { GRAIN_IMAGE, INK, mix } from './portal-colors';
+import { arrivalCookieName } from '@/lib/loyalty-device';
+import { haptic, playSound, unlockAudio } from '@/lib/loyalty-sound';
+import BusinessMark from './BusinessMark';
 
-const AUTO_CLOSE_MS = 7000;
+const AUTO_CLOSE_MS = 6000;
 const EXIT_MS = 760;
+/** 400 days, the longest a browser keeps a cookie. */
+const REMEMBER_S = 400 * 86_400;
 
 export default function ArrivalSplash({
   locale,
-  mode,
-  source,
+  slug,
   businessName,
   logoUrl,
-  coverUrl,
+  accentColor,
   band,
   onBand,
-  accent,
-  firstName,
-  headline,
+  line,
 }: {
   locale: 'tr' | 'en';
-  /** `join`: first visit; `card`: a returning customer's card. */
-  mode: 'join' | 'card';
-  source: 'qr' | 'nfc' | 'link';
+  slug: string;
   businessName: string;
   logoUrl: string | null;
-  coverUrl: string | null;
+  accentColor: string | null;
   band: string;
   onBand: string;
-  accent: string;
-  firstName?: string | null;
-  headline?: string | null;
+  line: string;
 }) {
-  const tr = locale === 'tr';
   const [open, setOpen] = useState(true);
   const [leaving, setLeaving] = useState(false);
-  const [sound, setSound] = useState(true);
-  const [audioOk, setAudioOk] = useState(true);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
-  const close = useCallback((withSound: boolean, x?: number, y?: number) => {
-    if (leaving) return;
-    if (withSound) {
-      unlockAudio();
-      playSound(mode === 'join' ? 'welcome' : 'card');
-      haptic([10, 40, 18]);
-    }
-    const el = rootRef.current;
-    if (el && x !== undefined && y !== undefined) {
-      el.style.setProperty('--bzl-x', `${x}px`);
-      el.style.setProperty('--bzl-y', `${y}px`);
-    }
-    setLeaving(true);
-    window.setTimeout(() => setOpen(false), EXIT_MS);
-  }, [leaving, mode]);
+  const close = useCallback(
+    (at: { x: number; y: number } | null, tapped: boolean) => {
+      if (leaving) return;
+      if (tapped) {
+        unlockAudio();
+        playSound('welcome');
+        haptic([10, 40, 18]);
+      }
+      if (at) {
+        root.current?.style.setProperty('--bzl-x', `${at.x}px`);
+        root.current?.style.setProperty('--bzl-y', `${at.y}px`);
+      }
+      setLeaving(true);
+      window.setTimeout(() => setOpen(false), EXIT_MS);
+    },
+    [leaving],
+  );
 
   useEffect(() => {
+    document.cookie = `${arrivalCookieName(slug)}=1; path=/l/${slug}; max-age=${REMEMBER_S}; samesite=lax`;
     // CSS hides the screen under reduced motion; drop it without locking scroll.
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setOpen(false);
       return;
     }
-    setSound(isSoundOn());
-    setAudioOk(soundSupported());
-    buttonRef.current?.focus({ preventScroll: true });
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const timer = window.setTimeout(() => close(false), AUTO_CLOSE_MS);
-    return () => {
-      window.clearTimeout(timer);
-      document.body.style.overflow = prev;
-    };
-    // close is stable enough for the timer; run once on mount
+    root.current?.focus({ preventScroll: true });
+    const timer = window.setTimeout(() => close(null, false), AUTO_CLOSE_MS);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (!open) document.body.style.overflow = '';
+    if (!open) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = before;
+    };
   }, [open]);
 
   if (!open) return null;
-
-  const initial = businessName.trim().charAt(0).toLocaleUpperCase(tr ? 'tr-TR' : 'en-GB') || 'B';
-  // Tile and button stand out from the band: the band's own text colour as
-  // background, the band colour as ink (white on dark brands, graphite on light).
-  const chipBg = coverUrl ? '#FFFFFF' : onBand;
-  const chipInk = coverUrl ? '#111110' : band;
-  const ink = coverUrl ? '#FFFFFF' : onBand;
-  const inkIsDark = !coverUrl && onBand === INK;
-  // Soft glass on the band: a light veil on light brands, a dark one on dark brands and photos.
-  const glass = inkIsDark ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.16)';
-  const ring = inkIsDark ? 'rgba(17,17,16,0.22)' : 'rgba(255,255,255,0.5)';
-  const band2 = inkIsDark ? mix(band, '#000000', 0.12) : mix(band, '#FFFFFF', 0.12);
-  const title =
-    mode === 'card'
-      ? firstName
-        ? tr
-          ? `Tekrar hoş geldiniz, ${firstName}`
-          : `Welcome back, ${firstName}`
-        : tr
-          ? 'Kartınız hazır'
-          : 'Your card is ready'
-      : headline || (tr ? 'Sadakat kartınıza hoş geldiniz' : 'Welcome to your loyalty card');
-  const sourceLabel =
-    source === 'nfc' ? (tr ? 'NFC ile bağlandınız' : 'Connected by NFC') : tr ? 'QR kod okundu' : 'QR code scanned';
-
   return (
     <div
-      ref={rootRef}
-      data-leaving={leaving ? 'true' : 'false'}
-      className="bzl-splash bzl-tap fixed inset-0 z-[90] flex flex-col overflow-hidden"
-      style={{ background: `linear-gradient(165deg, ${band} 0%, ${band} 40%, ${band2} 100%)`, color: onBand }}
-      onPointerUp={(e) => close(true, e.clientX, e.clientY)}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close(false);
-      }}
+      ref={root}
+      role="dialog"
+      aria-modal="true"
+      aria-label={businessName}
+      tabIndex={-1}
+      data-leaving={leaving}
+      className="bzl-splash bzl-tap fixed inset-0 z-[90] flex flex-col px-6 text-center outline-none"
+      style={{ background: band, color: onBand, fontFamily: 'var(--font-jakarta), var(--font-inter), system-ui, sans-serif' }}
+      onPointerUp={(e) => close({ x: e.clientX, y: e.clientY }, true)}
+      onKeyDown={(e) => e.key === 'Escape' && close(null, false)}
     >
-      {/* Background: blurred cover photo or a slow aurora of the brand colour. */}
-      {coverUrl ? (
-        <>
-          { }
-          <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" aria-hidden="true" />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.7))' }} aria-hidden="true" />
-        </>
-      ) : (
-        <div className="absolute inset-0" aria-hidden="true">
-          <div
-            className="bzl-aurora absolute -left-1/4 -top-1/4 h-[80vh] w-[80vh] rounded-full opacity-60 blur-3xl"
-            style={{ background: `radial-gradient(circle, ${accent} 0%, transparent 65%)` }}
-          />
-          <div
-            className="bzl-aurora absolute -bottom-1/4 -right-1/4 h-[70vh] w-[70vh] rounded-full opacity-40 blur-3xl [animation-delay:-6s]"
-            style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.55) 0%, transparent 60%)' }}
-          />
-          <div className="absolute inset-0" style={{ backgroundImage: GRAIN_IMAGE, opacity: 0.12, mixBlendMode: 'soft-light' }} />
-          <PortalRings className="absolute -right-24 -top-24 h-[340px] w-[340px]" style={{ opacity: 0.14 }} />
-          <PortalRings className="absolute -bottom-32 -left-28 h-[300px] w-[300px]" style={{ opacity: 0.08 }} />
-        </div>
-      )}
-
-      <div className="relative flex justify-center px-6" style={{ paddingTop: 'max(20px, calc(env(safe-area-inset-top) + 12px))', color: ink }}>
-        <p
-          className="bzl-rise inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium backdrop-blur-md"
-          style={{ background: glass, animationDelay: '120ms' }}
-        >
-          {source === 'nfc' ? <Nfc size={14} aria-hidden="true" /> : <ScanLine size={14} aria-hidden="true" />}
-          {sourceLabel}
-        </p>
-      </div>
-
-      <div className="relative flex flex-1 flex-col items-center justify-center px-6 text-center" style={{ color: ink }}>
-
-        <div className="relative flex h-[132px] w-[132px] items-center justify-center">
-          {[0, 1, 2].map((i) => (
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <span className="relative">
+          {[0, 1].map((i) => (
             <span
               key={i}
               aria-hidden="true"
-              className="bzl-ripple absolute inset-0 rounded-[38px] border-2"
-              style={{ borderColor: ring, animationDelay: `${i * 0.8}s` }}
+              className="bzl-ripple absolute inset-0 rounded-[34px] border-[1.5px] border-current"
+              style={{ animationDelay: `${i * 1.1}s` }}
             />
           ))}
-          <div
-            className="bzl-pop relative flex h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-[32px] text-[46px] font-semibold shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)]"
-            style={{ background: logoUrl ? '#FFFFFF' : chipBg, color: chipInk, fontFamily: 'var(--font-space-grotesk), var(--font-inter), sans-serif' }}
-          >
-            {logoUrl ? (
-               
-              <img src={logoUrl} alt="" className="h-full w-full object-contain p-2" />
-            ) : (
-              <span aria-hidden="true">{initial}</span>
-            )}
-          </div>
-        </div>
-
+          <span className="bzl-pop relative block">
+            <BusinessMark name={businessName} logoUrl={logoUrl} accentColor={accentColor} size={112} onCard />
+          </span>
+        </span>
         <p
-          role="heading"
-          aria-level={2}
-          className="bzl-rise mt-9 max-w-[340px] text-[34px] font-medium leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]"
-          style={{ fontFamily: 'var(--font-space-grotesk), var(--font-inter), system-ui, sans-serif', animationDelay: '220ms' }}
+          className="bzl-rise mt-10 max-w-[340px] text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]"
+          style={{ animationDelay: '180ms' }}
         >
           {businessName}
         </p>
-        <p className="bzl-rise mt-3 max-w-[320px] text-[16px] leading-snug opacity-85" style={{ animationDelay: '320ms' }}>
-          {title}
+        <p className="bzl-rise mt-3 max-w-[300px] text-balance text-[17px] leading-[1.4]" style={{ animationDelay: '260ms' }}>
+          {line}
         </p>
       </div>
-
-      <div
-        className="relative flex flex-col items-center gap-3 px-6"
-        style={{ paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom) + 20px))', color: ink }}
+      <button
+        type="button"
+        // Enter and Space arrive as a click without a pointer; a finger is handled by the whole screen.
+        onClick={(e) => e.detail === 0 && close(null, true)}
+        className="mx-auto min-h-[60px] w-full max-w-[420px] rounded-full text-[18px] font-semibold tracking-[-0.01em] outline-current outline-offset-4 focus-visible:outline-2"
+        style={{ background: onBand, color: band, marginBottom: 'max(20px, env(safe-area-inset-bottom))' }}
       >
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={(e) => {
-            // Keyboard activation (Enter / Space) arrives as a click with no pointer.
-            if (e.detail === 0) close(true);
-          }}
-          className="bzl-breathe flex h-[84px] w-[84px] items-center justify-center rounded-full shadow-[0_18px_40px_-14px_rgba(0,0,0,0.55)] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
-          style={{ background: chipBg, color: chipInk }}
-          aria-label={tr ? 'Devam etmek için dokunun' : 'Tap to continue'}
-        >
-          <Hand size={32} aria-hidden="true" />
-        </button>
-        <p className="text-[15px] font-semibold">{tr ? 'Devam etmek için dokunun' : 'Tap to continue'}</p>
-        {audioOk && (
-          <span
-            role="switch"
-            aria-checked={sound}
-            tabIndex={0}
-            onPointerUp={(e) => {
-              e.stopPropagation();
-              const next = !sound;
-              setSound(next);
-              setSoundOn(next);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                const next = !sound;
-                setSound(next);
-                setSoundOn(next);
-              }
-            }}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
-            style={{ background: glass }}
-          >
-            {sound ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
-            {sound ? (tr ? 'Sesli karşılama açık' : 'Sound on') : tr ? 'Ses kapalı' : 'Sound off'}
-          </span>
-        )}
-      </div>
+        {locale === 'tr' ? 'Devam et' : 'Continue'}
+      </button>
     </div>
   );
 }

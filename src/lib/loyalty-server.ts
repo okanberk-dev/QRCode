@@ -11,6 +11,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { Prisma } from '@prisma/client';
+import QRCode from 'qrcode';
 import { prisma } from '@/lib/prisma';
 import type { PanelActor } from '@/lib/auth';
 import { canAccessRestaurant, canWriteRestaurant, getTeamMemberRole } from '@/lib/panel-access';
@@ -23,11 +24,14 @@ import {
   cooldownRemainingMs,
   expiredBalance,
   generateMemberCode,
+  loyaltyCardPath,
   normalizeKind,
   readLoyaltyTiers,
+  readStampShape,
   zonedMonthYear,
   type LookupQuery,
   type LoyaltyKind,
+  type LoyaltyStampShape,
   type LoyaltyTier,
   maskPhoneForDisplay,
 } from '@/lib/loyalty';
@@ -84,6 +88,7 @@ export const LOYALTY_PROGRAM_SELECT = {
   accentColor: true,
   terms: true,
   template: true,
+  stampShape: true,
   portal: true,
   isActive: true,
   winbackEnabled: true,
@@ -117,6 +122,7 @@ export interface LoyaltyProgramDto {
   accentColor: string | null;
   terms: string | null;
   template: string | null;
+  stampShape: LoyaltyStampShape;
   portal: LoyaltyPortal;
   isActive: boolean;
   winbackEnabled: boolean;
@@ -133,6 +139,7 @@ export function toProgramDto(row: LoyaltyProgramRow): LoyaltyProgramDto {
     ...row,
     kind: normalizeKind(row.kind),
     tiers: readLoyaltyTiers(row.tiers),
+    stampShape: readStampShape(row.stampShape),
     portal: readLoyaltyPortal(row.portal),
     winbackConfirmedAt: row.winbackConfirmedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
@@ -254,6 +261,8 @@ export interface ProgramInput {
   accentColor: string | null;
   terms: string | null;
   template: string | null;
+  /** Left out: the card keeps the shape it has. */
+  stampShape?: LoyaltyStampShape;
   isActive: boolean;
   rewards: Array<{ id?: string; title: string; description?: string | null; cost: number; isActive?: boolean }>;
 }
@@ -313,6 +322,7 @@ export async function saveLoyaltyProgram(restaurantId: string, input: ProgramInp
     accentColor: input.accentColor,
     terms: input.terms,
     template: input.template,
+    stampShape: input.stampShape === 'tick' ? null : input.stampShape,
     isActive: input.isActive,
   };
 
@@ -1024,6 +1034,7 @@ export function toPublicCardDto(card: PublicLoyaltyCard) {
       birthdayReward: program.birthdayReward,
       tiers: readLoyaltyTiers(program.tiers),
       terms: program.terms,
+      stampShape: readStampShape(program.stampShape),
       rewards: activeRewards(program.rewards).map((r) => ({ id: r.id, title: r.title, description: r.description, cost: r.cost })),
     },
     member: {
@@ -1044,6 +1055,82 @@ export function toPublicCardDto(card: PublicLoyaltyCard) {
   };
 }
 export type PublicCardDto = ReturnType<typeof toPublicCardDto>;
+
+/** The QR of a card as an image address: the card's own link, black on white. */
+export async function cardQrImage(slug: string, token: string): Promise<string> {
+  const svg = await QRCode.toString(`${loyaltyPublicBaseUrl()}${loyaltyCardPath(slug, token)}`, {
+    type: 'svg',
+    margin: 0,
+    errorCorrectionLevel: 'M',
+  });
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
+// ─── wallet (/hesap) ──────────────────────────────────────────────────────
+
+export const WALLET_CARD_SELECT = {
+  id: true,
+  cardToken: true,
+  code: true,
+  balance: true,
+  lastVisitAt: true,
+  createdAt: true,
+  customerAccountId: true,
+  events: { orderBy: { createdAt: 'desc' }, take: 1, select: { id: true, type: true, rewardTitle: true } },
+  program: {
+    select: {
+      slug: true,
+      name: true,
+      kind: true,
+      expiryDays: true,
+      accentColor: true,
+      stampShape: true,
+      isActive: true,
+      portal: true,
+      rewards: { where: { isActive: true }, orderBy: { cost: 'asc' }, select: { id: true, title: true, cost: true } },
+      restaurant: { select: { name: true, isActive: true, loyaltyEnabled: true } },
+    },
+  },
+} satisfies Prisma.LoyaltyMemberSelect;
+
+/** One card of the wallet with all it needs at a till, its QR included. */
+export async function toWalletCard(row: Prisma.LoyaltyMemberGetPayload<{ select: typeof WALLET_CARD_SELECT }>, now = new Date()) {
+  const { program } = row;
+  return {
+    id: row.id,
+    token: row.cardToken,
+    cardPath: loyaltyCardPath(program.slug, row.cardToken),
+    code: row.code,
+    // A lapsed balance is written off at the next visit; until then it is not shown as if it were still there.
+    balance: row.balance - expiredBalance(row, program.expiryDays, now),
+    lastVisitAt: row.lastVisitAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    /** What happened last, so an open wallet can tell a stamp from a used reward. */
+    lastEvent: row.events[0] ?? null,
+    /** Kept in a Buaze account (whose, nobody is told). */
+    inAccount: row.customerAccountId !== null,
+    /** The business runs the card right now. */
+    available: program.isActive && program.restaurant.isActive && program.restaurant.loyaltyEnabled,
+    businessName: program.restaurant.name,
+    logoUrl: readLoyaltyPortal(program.portal).logoUrl,
+    qr: await cardQrImage(program.slug, row.cardToken),
+    program: {
+      name: program.name,
+      kind: normalizeKind(program.kind),
+      expiryDays: program.expiryDays,
+      accentColor: program.accentColor,
+      stampShape: readStampShape(program.stampShape),
+      rewards: program.rewards,
+    },
+  };
+}
+export type WalletCard = Awaited<ReturnType<typeof toWalletCard>>;
+
+/** A card this phone knows by its link, for the wallet of somebody who is not signed in. */
+export async function loadWalletCard(token: string): Promise<WalletCard | null> {
+  const row = await prisma.loyaltyMember.findUnique({ where: { cardToken: token }, select: WALLET_CARD_SELECT });
+  return row ? toWalletCard(row) : null;
+}
 
 /** Business details the customer panel shows (only what the business published). */
 export function publicBusiness(program: PublicLoyaltyProgram) {

@@ -5,7 +5,7 @@ import { validateBody } from '@/lib/api/validate';
 import { writePanelAuditLog } from '@/lib/audit-log';
 import { withServerTiming } from '@/lib/server-timing';
 import { branchEditRefused, gateLoyaltyRoute, loyaltyErrorResponse } from '@/lib/loyalty-route';
-import { LOYALTY_LIMITS as L, templateForCategory } from '@/lib/loyalty';
+import { LOYALTY_LIMITS as L, LOYALTY_STAMP_SHAPES, templateForCategory } from '@/lib/loyalty';
 import {
   loadLoyaltyChain,
   loadLoyaltyProgram,
@@ -58,6 +58,7 @@ const ProgramBody = z
       .default(null),
     terms: z.string().trim().max(L.termsMax).nullable().default(null),
     template: z.string().max(20).nullable().default(null),
+    stampShape: z.enum(LOYALTY_STAMP_SHAPES).optional(),
     isActive: z.boolean().default(false),
     rewards: z.array(RewardInput).min(1).max(L.rewardsMax),
   })

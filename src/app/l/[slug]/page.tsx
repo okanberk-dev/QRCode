@@ -1,8 +1,7 @@
-// Loyalty join page = the business's customer panel (CLAUDE.md §60, §61):
-// cover, logo, welcome text, offers, contact, and the way in — "Google ile
-// katıl" (one tap: account + card), the signed-in account, or a name-only
-// guest form. No separate sign-in step: the header has no sign-in link here. Linked from the
-// counter QR (`?source=qr`) and NFC tags (`?source=nfc`). Not indexed.
+// Loyalty join page (CLAUDE.md §60, §61): the business's own page with the
+// way in on the first screen, then the card, rewards, campaigns, contact.
+// Linked from the counter QR (`?source=qr`) and NFC tags (`?source=nfc`).
+// Not indexed.
 //
 // Returning customers skip the form: when the signed-in account or this
 // phone (httpOnly cookie, src/lib/loyalty-device.ts) already has a card
@@ -13,17 +12,17 @@ import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata, Viewport } from 'next';
 import { prisma } from '@/lib/prisma';
-import { activeRewards, earnRuleLine, loyaltyCardPath, normalizeKind, readLoyaltyTiers, rewardRuleLine } from '@/lib/loyalty';
+import { activeRewards, earnRuleLine, joinLine, loyaltyCardPath, normalizeKind, readLoyaltyTiers, readStampShape } from '@/lib/loyalty';
 import { loadPublicLoyaltyProgram, publicBusiness } from '@/lib/loyalty-server';
 import { portalPalette, readLoyaltyPortal } from '@/lib/loyalty-portal';
 import { getCustomerFromCookies } from '@/lib/customer-auth';
-import { cardCookieName, readCardCookie } from '@/lib/loyalty-device';
+import { arrivalCookieName, cardCookieName, readCardCookie } from '@/lib/loyalty-device';
 import { ROOT_VIEWPORT } from '@/lib/root-metadata';
 import LoyaltyPortalFrame from '@/components/loyalty/LoyaltyPortalFrame';
 import PortalRewardsInfo from '@/components/loyalty/PortalRewardsInfo';
 import ArrivalSplash from '@/components/loyalty/ArrivalSplash';
-import SoundToggle from '@/components/loyalty/SoundToggle';
-import { pickPublicLocale } from '../loyalty-public';
+import LoyaltyCardFace from '@/components/loyalty/LoyaltyCardFace';
+import { JOIN_COPY, pickPublicLocale } from '../loyalty-public';
 import JoinView from './JoinView';
 
 export const dynamic = 'force-dynamic';
@@ -65,10 +64,12 @@ export default async function LoyaltyJoinPage({ params, searchParams }: PageProp
   const program = await getProgram(slug);
   if (!program) notFound();
   const account = await getCustomerFromCookies();
+  const jar = await cookies();
   const source = arrivalSource(sp.source);
   const via = source ? `?via=${source}` : '';
+  const someoneElse = sp.new === '1';
 
-  if (sp.new !== '1') {
+  if (!someoneElse) {
     // 1) The signed-in Buaze account has a card here.
     if (account) {
       const own = await prisma.loyaltyMember.findFirst({
@@ -78,7 +79,7 @@ export default async function LoyaltyJoinPage({ params, searchParams }: PageProp
       if (own) redirect(`${loyaltyCardPath(program.slug, own.cardToken)}${via}`);
     }
     // 2) This phone opened a card here before.
-    const remembered = readCardCookie((await cookies()).get(cardCookieName(program.slug))?.value);
+    const remembered = readCardCookie(jar.get(cardCookieName(program.slug))?.value);
     if (remembered) {
       const card = await prisma.loyaltyMember.findFirst({
         where: { programId: program.id, cardToken: remembered },
@@ -94,21 +95,21 @@ export default async function LoyaltyJoinPage({ params, searchParams }: PageProp
   const portal = readLoyaltyPortal(program.portal);
   const business = publicBusiness(program);
   const pal = portalPalette(portal.theme, program.accentColor);
+  const stampShape = readStampShape(program.stampShape);
+  const line = joinLine({ ...program, rewards }, locale);
 
   return (
     <>
-      {source && source !== 'link' && (
+      {(source === 'qr' || source === 'nfc') && !jar.has(arrivalCookieName(program.slug)) && (
         <ArrivalSplash
           locale={locale}
-          mode="join"
-          source={source}
+          slug={program.slug}
           businessName={business.name}
           logoUrl={portal.logoUrl}
-          coverUrl={portal.coverUrl}
+          accentColor={program.accentColor}
           band={pal.band}
           onBand={pal.onBand}
-          accent={pal.accent}
-          headline={portal.headline}
+          line={portal.headline ?? (locale === 'tr' ? 'Hoş geldiniz' : 'Welcome')}
         />
       )}
       <LoyaltyPortalFrame
@@ -118,14 +119,13 @@ export default async function LoyaltyJoinPage({ params, searchParams }: PageProp
         business={business}
         accentColor={program.accentColor}
         programName={program.name}
-        account={account ? { firstName: account.firstName } : null}
-        hideSignIn
-        headerStart={<SoundToggle locale={locale} variant="band" />}
+        stampShape={stampShape}
         info={
           <PortalRewardsInfo
             locale={locale}
+            kind={kind}
             earnLine={earnRuleLine(program, locale)}
-            rewardLines={rewards.map((r) => rewardRuleLine(kind, r, locale))}
+            rewards={rewards}
             birthdayReward={program.birthdayReward}
             tiers={readLoyaltyTiers(program.tiers)}
             terms={program.terms}
@@ -133,30 +133,36 @@ export default async function LoyaltyJoinPage({ params, searchParams }: PageProp
           />
         }
       >
-        <JoinView
+        <div>
+          {line && <p className="mx-auto mb-5 mt-4 max-w-[22em] text-balance text-center text-[19px] font-semibold leading-[1.3] tracking-[-0.02em]">{line}</p>}
+          <JoinView
+            locale={locale}
+            slug={program.slug}
+            source={source ?? 'link'}
+            account={
+              account && {
+                firstName: account.firstName,
+                lastName: account.lastName,
+                phone: account.phone,
+                email: account.email,
+                hasBirthday: account.birthMonth != null && account.birthDay != null,
+              }
+            }
+            someoneElse={someoneElse}
+            asksBirthday={program.birthdayReward !== null}
+          />
+        </div>
+        <LoyaltyCardFace
+          businessName={business.name}
+          programName={program.name}
+          kind={kind}
+          balance={program.welcomeBonus}
+          rewards={rewards}
+          accentColor={program.accentColor}
+          stampShape={stampShape}
+          logoUrl={portal.logoUrl}
+          status={JOIN_COPY[locale].preview}
           locale={locale}
-          slug={program.slug}
-          businessName={program.restaurant.name}
-          source={source ?? 'link'}
-          account={
-            account
-              ? {
-                  firstName: account.firstName,
-                  lastName: account.lastName,
-                  phone: account.phone,
-                  email: account.email,
-                  hasBirthday: account.birthMonth != null && account.birthDay != null,
-                }
-              : null
-          }
-          program={{
-            name: program.name,
-            kind,
-            accentColor: program.accentColor,
-            welcomeBonus: program.welcomeBonus,
-            birthdayReward: program.birthdayReward,
-            rewards: rewards.map((r) => ({ title: r.title, cost: r.cost })),
-          }}
         />
       </LoyaltyPortalFrame>
     </>

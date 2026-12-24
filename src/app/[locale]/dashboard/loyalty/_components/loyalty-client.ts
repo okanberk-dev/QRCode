@@ -1,5 +1,5 @@
 // Client-side types, API calls and messages for the loyalty page (§60).
-import type { LoyaltyKind, LoyaltyTier } from '@/lib/loyalty';
+import type { LoyaltyKind, LoyaltyStampShape, LoyaltyTier } from '@/lib/loyalty';
 
 import type { LoyaltyPortal } from '@/lib/loyalty-portal';
 
@@ -20,6 +20,7 @@ export interface ProgramDto {
   accentColor: string | null;
   terms: string | null;
   template: string | null;
+  stampShape: LoyaltyStampShape;
   isActive: boolean;
   /** The business's customer panel (§61). */
   portal: LoyaltyPortal;
@@ -103,6 +104,7 @@ export interface ProgramDraft {
   accentColor: string | null;
   terms: string;
   template: string | null;
+  stampShape: LoyaltyStampShape;
   isActive: boolean;
   rewards: Array<{ id?: string; title: string; description: string; cost: number; isActive: boolean }>;
 }
@@ -232,6 +234,7 @@ export function draftFromProgram(p: ProgramDto): ProgramDraft {
     accentColor: p.accentColor,
     terms: p.terms ?? '',
     template: p.template,
+    stampShape: p.stampShape,
     isActive: p.isActive,
     rewards: p.rewards.map((r) => ({ id: r.id, title: r.title, description: r.description ?? '', cost: r.cost, isActive: r.isActive })),
   };
@@ -252,6 +255,7 @@ export function draftToBody(d: ProgramDraft) {
     accentColor: d.accentColor,
     terms: d.terms.trim() || null,
     template: d.template,
+    stampShape: d.stampShape,
     isActive: d.isActive,
     rewards: d.rewards.map((r) => ({
       ...(r.id ? { id: r.id } : {}),

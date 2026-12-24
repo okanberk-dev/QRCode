@@ -2,7 +2,7 @@
 // added at the counter shows up within seconds. The token is the secret.
 import { NextRequest, NextResponse } from 'next/server';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { loadPublicLoyaltyCard, toPublicCardDto } from '@/lib/loyalty-server';
+import { loadPublicLoyaltyCard, loadWalletCard, toPublicCardDto } from '@/lib/loyalty-server';
 import { setCardCookie } from '@/lib/loyalty-device';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +19,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     rateLimit(`loyalty-card:token:${token}`, 40, 60_000),
   ]);
   if (!ipLimit.allowed || !cardLimit.allowed) return NextResponse.json({ error: 'rate_limit' }, { status: 429, headers: HEADERS });
+  // The wallet of a signed-out visitor (/hesap): the short form of the card, with its QR.
+  if (req.nextUrl.searchParams.get('wallet') === '1') {
+    const card = await loadWalletCard(token);
+    return card ? NextResponse.json({ card }, { headers: HEADERS }) : NextResponse.json({ error: 'not_found' }, { status: 404, headers: HEADERS });
+  }
   const card = await loadPublicLoyaltyCard(token);
   if (!card) return NextResponse.json({ error: 'not_found' }, { status: 404, headers: HEADERS });
   const res = NextResponse.json(toPublicCardDto(card), { headers: HEADERS });
