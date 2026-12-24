@@ -9,6 +9,7 @@ const FIGURE_FEATURE: Record<BlogFigureKey, FeatureId> = {
   'platform-links': 'platform-links',
   'loyalty-card': 'loyalty',
   'staff-hours': 'attendance',
+  'staff-panel': 'attendance',
   'qr-menu': 'menu',
   'menu-analytics': 'menu',
   survey: 'surveys',
