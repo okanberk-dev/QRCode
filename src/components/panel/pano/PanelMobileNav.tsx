@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import Link from '@/components/navigation/IntentLink';
 import { onBlockedLeave } from '@/components/panel/leave-blocked';
 import type { RailSection } from './PanelRail';
-import type { PanoNavChild, PanoNavEntry } from './PanelTopNav';
+import type { PanoNavLink } from './nav-types';
 
 /**
  * Pano phone and tablet chrome (docs/design/DASHBOARD_DESIGN.md §7, below
@@ -26,8 +26,8 @@ interface PanelMobileNavProps {
   brand: ReactNode;
   /** Round actions in the top row (search, notifications). */
   actions?: ReactNode;
-  /** The daily pages (links only): the first four sit in the dock, any others open the menu. */
-  tabs: PanoNavEntry[];
+  /** The daily pages: the first four sit in the dock, any others open the menu. */
+  tabs: PanoNavLink[];
   /** The rest of the menu, grouped as in the desktop sidebar. */
   sections: RailSection[];
   /** Above the pages in the menu (business switcher). */
@@ -46,7 +46,7 @@ function MenuGlyph() {
   return <span className="pn-dock-glyph" aria-hidden="true" />;
 }
 
-function MenuTile({ item }: { item: PanoNavChild }) {
+function MenuTile({ item }: { item: PanoNavLink }) {
   const Icon = item.icon;
   return (
     <Link href={item.href} aria-current={item.active ? 'page' : undefined} className="pn-menu-tile">
@@ -63,9 +63,8 @@ function MenuTile({ item }: { item: PanoNavChild }) {
 
 export function PanelMobileNav({ brand, actions, tabs, sections, menuTop, menuFoot, labels }: PanelMobileNavProps) {
   const pathname = usePathname();
-  const pages = tabs.flatMap((entry) => (entry.type === 'link' ? [entry] : []));
-  const daily = pages.slice(0, DOCK_TABS);
-  const groups = [{ id: 'daily', items: pages.slice(DOCK_TABS) } as RailSection, ...sections].filter(
+  const daily = tabs.slice(0, DOCK_TABS);
+  const groups = [{ id: 'daily', items: tabs.slice(DOCK_TABS) } as RailSection, ...sections].filter(
     (section) => section.items.length > 0,
   );
   const [open, setOpen] = useState(false);
@@ -239,7 +238,7 @@ export function PanelMobileNav({ brand, actions, tabs, sections, menuTop, menuFo
                       {Icon ? <Icon size={20} /> : tab.label.charAt(0)}
                       {tab.badge && <span className="pn-dock-count">{tab.badge}</span>}
                     </span>
-                    <span className="pn-dock-name">{tab.shortLabel ?? tab.label}</span>
+                    <span className="pn-dock-name">{tab.label}</span>
                     {tab.badge && tab.badgeLabel && <span className="sr-only">{tab.badgeLabel}</span>}
                   </Link>
                 );

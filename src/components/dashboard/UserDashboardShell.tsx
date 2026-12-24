@@ -7,7 +7,7 @@ import Link from '@/components/navigation/IntentLink';
 import { useIdlePrefetch } from '@/components/navigation/useIdlePrefetch';
 import nextDynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, Wrench, UsersRound } from 'lucide-react';
+import { BadgeCheck, BarChart3, Bell, Blocks, BookOpen, ClipboardCheck, ClipboardList, Clock, CreditCard, Gift, LayoutDashboard, LogOut, MessageSquareText, Plug, Plus, QrCode, Store, UserCircle, UtensilsCrossed, UsersRound, type LucideIcon } from 'lucide-react';
 import type { Locale } from '@/lib/translations';
 import AnnouncementBanner, { type DashboardAnnouncement } from './AnnouncementBanner';
 import type { PlanModuleKey } from '@/lib/plan-modules-catalog';
@@ -16,7 +16,8 @@ import ImpersonationBanner from './ImpersonationBanner';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 import BusinessSwitcher from './BusinessSwitcher';
 import { SearchTrigger } from '@/components/panel/search/SearchTrigger';
-import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTopNav';
+import { PanelTopNav } from '@/components/panel/pano/PanelTopNav';
+import type { PanoNavLink } from '@/components/panel/pano/nav-types';
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
 import { ShownWith } from '@/components/panel/pano/panel-menu';
@@ -438,62 +439,6 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     };
   }, [locale, isClinicMode]);
 
-  // Sidebar navigation — keep the daily entry point flat, then collapse
-  // related pages into operational groups so the sidebar stays compact.
-  type LucideIcon = typeof LayoutDashboard;
-  type NavItem = { type: 'item'; href: string; icon: LucideIcon; label: string; badge?: number };
-  // §38.56 — `isNew` opsiyonel: tasarım a/shell.jsx Kampanyalar item'ı "Yeni"
-  // badge ile gösterir. Tek-shot signal flag, badge text style "lime + 10px".
-  type NavChild = { href: string; icon: LucideIcon; label: string; isNew?: boolean; badge?: string; badgeLabel?: string };
-  type NavGroup = { type: 'group'; id: string; icon: LucideIcon; label: string; children: NavChild[] };
-  type Nav = NavItem | NavGroup;
-
-  // §57 — sidebar: seven core entries (the QR → rating → redirect → reply
-  // loop and the businesses it runs on), then "Araçlar" for the rest.
-  // Account, billing and notifications live in the account menu at the
-  // bottom of the sidebar (and Hesabım's own sections).
-  const toolItems: NavChild[] = [
-    { href: `/${locale}/dashboard/customers`, icon: UsersRound, label: copy.customers },
-    ...(!isClinicMode
-      ? [{ href: `/${locale}/dashboard/menu`, icon: UtensilsCrossed, label: copy.menu }]
-      : []),
-    ...(!isClinicMode
-      ? [{ href: `/${locale}/dashboard/loyalty`, icon: Gift, label: copy.loyalty }]
-      : []),
-    ...(showAttendance
-      ? [{ href: `/${locale}/dashboard/attendance`, icon: Clock, label: copy.attendance, ...staffRequestBadge(openStaffRequests, locale === 'tr') }]
-      : []),
-    ...(showSurveys
-      ? [{ href: `/${locale}/dashboard/surveys`, icon: ClipboardList, label: copy.surveys }]
-      : []),
-    ...(showAudits
-      ? [{ href: `/${locale}/dashboard/audits`, icon: ClipboardCheck, label: copy.audits }]
-      : []),
-    ...(showGuide
-      ? [{ href: `/${locale}/dashboard/guide`, icon: BookOpen, label: copy.guide }]
-      : []),
-  ];
-  const navItems: Nav[] = [
-    { type: 'item', href: `/${locale}/dashboard`, icon: LayoutDashboard, label: copy.dashboard },
-    { type: 'item', href: `/${locale}/dashboard/feedbacks`, icon: MessageSquareText, label: copy.feedbacks },
-    { type: 'item', href: `/${locale}/dashboard/qr`, icon: QrCode, label: copy.qr },
-    { type: 'item', href: `/${locale}/dashboard/analytics`, icon: BarChart3, label: copy.analytics },
-    // "Yönetim" (sidebar): Google İşletme Profili first, then the links and
-    // the businesses (`isManagePage` keeps the three out of the top row).
-    { type: 'item', href: `/${locale}/dashboard/google-profile`, icon: BadgeCheck, label: copy.googleProfile },
-    { type: 'item', href: `/${locale}/dashboard/modules`, icon: Blocks, label: copy.modules },
-    { type: 'item', href: `/${locale}/dashboard/platforms`, icon: Plug, label: copy.integrations },
-    { type: 'item', href: `/${locale}/dashboard/restaurants`, icon: Store, label: copy.restaurants },
-    {
-      type: 'group',
-      id: 'tools',
-      icon: Wrench,
-      label: locale === 'tr' ? 'Araçlar' : 'Tools',
-      children: toolItems,
-    },
-  ];
-
-
   // Business category label. `Restaurant.category` holds the Turkish label
   // ("Restoran"); English pages show the sector's English name.
   // "Restoran" and "Restoran & Kafe" are one sector: show its one name.
@@ -517,52 +462,51 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
   const locationCount = workspace?.locationCount ?? 0;
 
   const isTr = locale === 'tr';
-  // Google reviews are a tab of the Yorumlar page (ReviewSourceSwitch), so
-  // the Yorumlar entry stays active there too.
-  const navLink = (href: string) => ({
-    href: hrefWithActiveRestaurant(href),
-    active:
-      isPathActive(href) ||
-      (href.endsWith('/dashboard/feedbacks') && isPathActive(`/${locale}/dashboard/google-reviews`)),
+  const page = (path: string, icon: LucideIcon, label: string, extra: Partial<PanoNavLink> = {}): PanoNavLink => ({
+    href: hrefWithActiveRestaurant(`/${locale}/dashboard${path}`),
+    icon,
+    label,
+    active: isPathActive(`/${locale}/dashboard${path}`),
+    ...extra,
   });
-  // Pano navigation (docs/design/DASHBOARD_DESIGN.md §5.1): the core pages
-  // are pill tabs in the top row and the dock on phones; management and
-  // tools are named rows in the sidebar and tiles in the phone menu.
-  const panoEntries: PanoNavEntry[] = navItems.map((item) => {
-    if (item.type === 'item') {
-      const isPlatforms = item.href.endsWith('/platforms');
-      const isBusinesses = item.href.endsWith('/restaurants');
-      const isGoogleProfile = item.href.endsWith('/google-profile');
-      const isModules = item.href.endsWith('/modules');
-      return {
-        type: 'link' as const,
-        ...navLink(item.href),
-        label: item.label,
-        icon: item.icon,
-        ...(item.href.endsWith('/feedbacks') ? lowRatingBadge(lowRatings, locale === 'tr' ? 'tr' : 'en') : {}),
-        shortLabel: isPlatforms
-          ? (isTr ? 'Platformlar' : 'Platforms')
-          : isGoogleProfile
-            ? (isTr ? 'Google profili' : 'Google profile')
-            : undefined,
-        secondary: isPlatforms || isBusinesses || isGoogleProfile || isModules,
-      };
-    }
-    return {
-      type: 'group' as const,
-      id: item.id,
-      label: item.label,
-      icon: item.icon,
-      children: item.children.map((child) => ({
-        ...navLink(child.href),
-        label: child.label,
-        icon: child.icon,
-        isNew: child.isNew,
-        badge: child.badge,
-        badgeLabel: child.badgeLabel,
-      })),
-    };
-  });
+  // The whole map of the panel (CLAUDE.md §57): the daily pages (also the tabs
+  // over a folded menu and the phone's dock), management, then the tools. The
+  // account lives in the card at the foot.
+  const daily = [
+    page('', LayoutDashboard, copy.dashboard),
+    page('/feedbacks', MessageSquareText, copy.feedbacks, {
+      ...lowRatingBadge(lowRatings, locale),
+      // Google reviews are the second source on the same page.
+      ...(isPathActive(`/${locale}/dashboard/google-reviews`) ? { active: true } : {}),
+    }),
+    page('/qr', QrCode, copy.qr),
+    page('/analytics', BarChart3, copy.analytics),
+  ];
+  const railSections: RailSection[] = [
+    { id: 'daily', items: daily },
+    {
+      id: 'manage',
+      label: isTr ? 'Yönetim' : 'Manage',
+      items: [
+        page('/google-profile', BadgeCheck, copy.googleProfile),
+        page('/modules', Blocks, copy.modules),
+        page('/platforms', Plug, copy.integrations),
+        page('/restaurants', Store, copy.restaurants),
+      ],
+    },
+    {
+      id: 'tools',
+      label: isTr ? 'Araçlar' : 'Tools',
+      items: [
+        page('/customers', UsersRound, copy.customers),
+        ...(isClinicMode ? [] : [page('/menu', UtensilsCrossed, copy.menu), page('/loyalty', Gift, copy.loyalty)]),
+        ...(showAttendance ? [page('/attendance', Clock, copy.attendance, staffRequestBadge(openStaffRequests, isTr))] : []),
+        ...(showSurveys ? [page('/surveys', ClipboardList, copy.surveys)] : []),
+        ...(showAudits ? [page('/audits', ClipboardCheck, copy.audits)] : []),
+        ...(showGuide ? [page('/guide', BookOpen, copy.guide)] : []),
+      ],
+    },
+  ];
 
   const accountLinks: Array<{ href: string; icon: LucideIcon; label: string; short?: string }> = [
     { href: `/${locale}/dashboard/account`, icon: UserCircle, label: copy.account },
@@ -570,30 +514,6 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
     { href: `/${locale}/dashboard/account?section=notifications`, icon: Bell, label: copy.notifications },
     { href: `/${locale}/help`, icon: BookOpen, label: isTr ? 'Yardım merkezi' : 'Help center', short: isTr ? 'Yardım' : 'Help' },
   ];
-  // Top row: the daily pages. Sidebar: management, tools and account, all
-  // with their names visible (folds to icons below 1440px).
-  const isManagePage = (href: string) => /\/dashboard\/(google-profile|modules|platforms|restaurants)(\?|$)/.test(href);
-  const topEntries = panoEntries.filter((entry) => entry.type === 'link' && !isManagePage(entry.href));
-  const manageItems = panoEntries.flatMap((entry) =>
-    entry.type === 'link' && isManagePage(entry.href)
-      ? [{ href: entry.href, label: entry.label, icon: entry.icon, active: entry.active }]
-      : [],
-  );
-  const toolSectionItems = panoEntries.flatMap((entry) => (entry.type === 'group' ? entry.children : []));
-  // The sidebar is the whole map: the daily pages first (they are also the
-  // top tabs), then management and tools. The account lives in the card at
-  // the foot, so the list fits a 900px-tall screen without scrolling.
-  const dailyItems = topEntries.flatMap((entry) =>
-    entry.type === 'link'
-      ? [{ href: entry.href, label: entry.label, icon: entry.icon, active: entry.active, badge: entry.badge, badgeLabel: entry.badgeLabel }]
-      : [],
-  );
-  const railSections: RailSection[] = [
-    // The first four need no heading.
-    { id: 'daily', items: dailyItems },
-    { id: 'manage', label: isTr ? 'Yönetim' : 'Manage', items: manageItems },
-    { id: 'tools', label: isTr ? 'Araçlar' : 'Tools', items: toolSectionItems },
-  ].filter((section) => section.items.length > 0);
   const planLine =
     user.plan === 'trial'
       ? trialDaysLeft !== null && trialDaysLeft >= 0
@@ -740,23 +660,14 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
           name: displayName,
           sub: planLine,
           initial,
-          href: `/${locale}/dashboard/account`,
           label: copy.account,
           menu: accountMenu,
         }}
         ariaLabel={isTr ? 'Yan menü' : 'Side menu'}
         labels={{ fold: isTr ? 'Menüyü daralt' : 'Collapse menu', unfold: isTr ? 'Menüyü genişlet' : 'Expand menu' }}
-        newLabel={isTr ? 'Yeni' : 'New'}
       />
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
-      <PanelTopNav
-        entries={topEntries}
-        actions={foldedActions}
-        foldedOnly
-        ariaLabel={isTr ? 'Panel menüsü' : 'Panel menu'}
-        moreLabel={isTr ? 'Diğer' : 'More'}
-        newLabel={isTr ? 'Yeni' : 'New'}
-      />
+      <PanelTopNav tabs={daily} actions={foldedActions} ariaLabel={isTr ? 'Panel menüsü' : 'Panel menu'} />
 
       <PanelMobileNav
         brand={
@@ -776,8 +687,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
             brand
           )
         }
-        tabs={topEntries}
-        sections={railSections.filter((section) => section.id !== 'daily')}
+        tabs={daily}
+        sections={railSections.slice(1)}
         labels={{
           open: isTr ? 'Menüyü aç' : 'Open menu',
           close: isTr ? 'Menüyü kapat' : 'Close menu',
@@ -866,8 +777,8 @@ export default function UserDashboardShell({ locale, user, workspace, announceme
 
 
       {/* Cmd/Ctrl+K command palette — searchable launcher across pages,
-          locations, and reviews. The list of `navItems` here mirrors the
-          sidebar nav so the user can jump to any tab without scrolling. */}
+          locations and reviews: the menu's pages with the words people look
+          for them with. */}
       {paletteOpen && (
         <CommandPalette
           open={paletteOpen}

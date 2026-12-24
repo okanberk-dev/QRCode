@@ -7,7 +7,8 @@ import { LogOut, User } from 'lucide-react';
 import Link from '@/components/navigation/IntentLink';
 import BuazeLogo from '@/components/marketing/BuazeLogo';
 import { SearchTrigger } from '@/components/panel/search/SearchTrigger';
-import { PanelTopNav, type PanoNavEntry } from '@/components/panel/pano/PanelTopNav';
+import { PanelTopNav } from '@/components/panel/pano/PanelTopNav';
+import type { PanoNavLink } from '@/components/panel/pano/nav-types';
 import { PanelMobileNav } from '@/components/panel/pano/PanelMobileNav';
 import { lowRatingBadge, useLowRatingCount } from '@/components/notifications/useLowRatingCount';
 import { PanelRail, type RailSection } from '@/components/panel/pano/PanelRail';
@@ -16,7 +17,7 @@ import type { ReactNode } from 'react';
 import type { DashboardAnnouncement } from '@/components/dashboard/AnnouncementBanner';
 import type { AdminPanelProfile } from '@/lib/admin-profile';
 import { useAdminTranslation } from './AdminTranslationProvider';
-import { adminRoleLabel, getActiveAdminHref, getAdminNav, toAdminNavRole } from './admin-nav';
+import { adminRoleLabel, getActiveAdminHref, getAdminNav, toAdminNavRole, type AdminNavLeaf } from './admin-nav';
 import { initialOf } from '@/lib/initial';
 
 const NotificationBell = nextDynamic(() => import('@/components/notifications/NotificationBell'), {
@@ -28,8 +29,8 @@ const AdminCommandPalette = nextDynamic(() => import('@/components/admin/AdminCo
   loading: () => null,
 });
 
-/** Daily pages: first in the menu, not inside the "Operasyon" group. */
-const PROMOTED = new Set(['/admin/reviews', '/admin/restaurants']);
+/** Opened every day: first in the menu, not inside the "Operasyon" group. */
+const DAILY = new Set(['/admin/reviews', '/admin/restaurants']);
 const PROFILE_HREF = '/admin/profile';
 
 interface AdminPanoChromeProps {
@@ -62,45 +63,25 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
     tree.flatMap((entry) => (entry.type === 'item' ? [entry.href] : entry.children.map((child) => child.href))),
   );
 
-  const entries: PanoNavEntry[] = [];
+  const toLink = (leaf: AdminNavLeaf): PanoNavLink => ({
+    href: leaf.href,
+    label: leaf.label[navLocale],
+    icon: leaf.icon,
+    active: leaf.href === activeHref,
+    ...(leaf.href === '/admin/reviews' ? lowRatingBadge(lowRatings, navLocale) : {}),
+  });
+  const daily: PanoNavLink[] = [];
+  // Every page group with its pages visible (folded, each group is one button
+  // that opens its pages).
+  const groups: RailSection[] = [];
   for (const entry of tree) {
     if (entry.type === 'item') {
-      if (entry.href === PROFILE_HREF) continue;
-      entries.push({
-        type: 'link',
-        href: entry.href,
-        label: entry.label[navLocale],
-        icon: entry.icon,
-        active: entry.href === activeHref,
-      });
+      if (entry.href !== PROFILE_HREF) daily.push(toLink(entry));
       continue;
     }
-    const promoted = entry.children.filter((child) => PROMOTED.has(child.href));
-    for (const child of promoted) {
-      entries.push({
-        type: 'link',
-        href: child.href,
-        label: child.label[navLocale],
-        icon: child.icon,
-        active: child.href === activeHref,
-        secondary: true,
-        ...(child.href === '/admin/reviews' ? lowRatingBadge(lowRatings, navLocale) : {}),
-      });
-    }
-    const rest = entry.children.filter((child) => !PROMOTED.has(child.href));
-    if (rest.length === 0) continue;
-    entries.push({
-      type: 'group',
-      id: entry.id,
-      label: entry.label[navLocale],
-      icon: entry.icon,
-      children: rest.map((child) => ({
-        href: child.href,
-        label: child.label[navLocale],
-        icon: child.icon,
-        active: child.href === activeHref,
-      })),
-    });
+    daily.push(...entry.children.filter((leaf) => DAILY.has(leaf.href)).map(toLink));
+    const items = entry.children.filter((leaf) => !DAILY.has(leaf.href)).map(toLink);
+    if (items.length > 0) groups.push({ id: entry.id, label: entry.label[navLocale], icon: entry.icon, collapse: 'menu', items });
   }
 
   const displayName =
@@ -118,18 +99,6 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
   };
   const openSearch = () => window.dispatchEvent(new CustomEvent('buaze:admin-search-open'));
 
-  const topEntries = entries.flatMap((entry) => (entry.type === 'link' ? [entry] : []));
-  // Every page group with its pages visible (folded, each group is one button
-  // that opens its pages).
-  const groups: RailSection[] = entries.flatMap((entry) =>
-    entry.type === 'group'
-      ? [{ id: entry.id, label: entry.label, icon: entry.icon, collapse: 'menu' as const, items: entry.children }]
-      : [],
-  );
-  const daily: RailSection = {
-    id: 'daily',
-    items: topEntries.map(({ href, label, icon, active, badge, badgeLabel }) => ({ href, label, icon, active, badge, badgeLabel })),
-  };
   const profileLabel = isEn ? 'Profile' : 'Profilim';
   const railBrand = (
     <Link href="/admin/dashboard" className="pn-brand" aria-label="Buaze" title="Buaze">
@@ -175,17 +144,15 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
           </ShownWith>
         }
         search={<SearchTrigger locale={navLocale} variant="menu" onOpen={openSearch} />}
-        sections={[daily, ...groups]}
+        sections={[{ id: 'daily', items: daily }, ...groups]}
         ariaLabel={isEn ? 'Side menu' : 'Yan menü'}
-        user={{ name: displayName, sub: roleLabel, initial, href: PROFILE_HREF, label: profileLabel, menu: accountMenu }}
+        user={{ name: displayName, sub: roleLabel, initial, label: profileLabel, menu: accountMenu }}
         labels={{ fold: isEn ? 'Collapse menu' : 'Menüyü daralt', unfold: isEn ? 'Expand menu' : 'Menüyü genişlet' }}
       />
       <div className="flex min-w-0 flex-1 flex-col lg:min-h-0">
       <PanelTopNav
-        entries={topEntries}
-        foldedOnly
+        tabs={daily}
         ariaLabel={isEn ? 'Admin menu' : 'Yönetim menüsü'}
-        moreLabel={isEn ? 'More' : 'Diğer'}
         actions={
           <>
             <SearchTrigger locale={navLocale} variant="pill-xl" onOpen={openSearch} />
@@ -197,7 +164,7 @@ export default function AdminPanoChrome({ announcements = [], profile, role, per
       />
       <PanelMobileNav
         brand={brand}
-        tabs={topEntries}
+        tabs={daily}
         sections={groups}
         labels={{
           open: isEn ? 'Open menu' : 'Menüyü aç',

@@ -159,8 +159,8 @@ Sayfa başlığı başka boyda yazılmaz; kendi h1'ini çizen sayfa
 - **Daraltma** (`panel-menu.ts`): 1440 px'ten genişte açık, altında daraltılmış
   başlar; kişinin seçimi `localStorage` `buaze:panel:sidebar`'da kalır.
   Daraltılmış menüde ad ipucunda görünür (admin'de her grup tek düğmedir,
-  sayfaları yana açılır) ve **üst satır** (`PanelTopNav`,
-  `data-folded-only`) belirir: günlük sayfaların hapları, arama, bildirim.
+  sayfaları yana açılır) ve **üst satır** (`PanelTopNav`)
+  belirir: günlük sayfaların hapları, arama, bildirim.
   Menü açıkken üst satır çizilmez, sayfa yukarıdan başlar.
 - Pencere 950 px'ten kısaysa satırlar sıklaşır; yine sığmazsa liste kendi
   içinde kayar ve alt kenarı solar.

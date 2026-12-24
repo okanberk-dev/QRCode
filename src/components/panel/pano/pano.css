@@ -1,12 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────
  * Pano — owner + admin panel design system.
- * Spec: docs/design/DASHBOARD_DESIGN.md. Layout, palette and type follow the
- * Behance "Fintora" CRM concept (icon rail, pill tabs on a #F6F6F6 canvas,
- * white cards, Plus Jakarta Sans); the sliding tab pill, hero card and
- * grey fraction digits come from the earlier "lumin" concept. Colour:
- * black #111110 for primary/active fills (white text), Pulse lime #C6F24E
- * for highlights (black text), #F6F6F6 canvas, white cards.
- * Buaze's own content and logo.
+ * Spec: docs/design/DASHBOARD_DESIGN.md. One menu on the left, white cards
+ * on a #F6F6F6 canvas (on phones grey cards on white), Plus Jakarta Sans.
+ * Black #111110 for the main action and the page you are on (white text),
+ * Pulse lime #C6F24E for highlights (black text), everything else quiet.
  *
  * Every rule is scoped to `:root:has(.bz-panel)` — the panel shell root —
  * so portaled menus, selects and modals rendered into <body> get it too, and
@@ -874,27 +871,20 @@
     transition: background-color 180ms var(--pn-ease), color 180ms var(--pn-ease);
   }
   .pn-side-label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
-  .pn-side-new {
-    flex-shrink: 0;
-    border-radius: 999px;
-    padding: 2px 8px;
-    background: var(--pn-green);
-    color: var(--color-pn-ink);
-    font-size: 12px;
-  }
   .pn-side-item:hover:not([data-active="true"]) { background: var(--color-pn-canvas); color: var(--color-pn-ink); }
   .pn-side-item:hover:not([data-active="true"]) .pn-side-icon { color: var(--color-pn-ink); }
   .pn-side-item:active { transform: scale(0.98); }
   .pn-side-item:focus-visible { box-shadow: inset 0 0 0 2px var(--color-pn-ink); }
   .pn-side-item[data-active="true"] { background: var(--color-pn-ink); color: #FFF; }
   .pn-side-item[data-active="true"] .pn-side-icon { color: var(--pn-green); }
+  /* Foot: who is signed in (avatar + name over a grey line) and the fold switch. */
   .pn-side-foot {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 6px;
     flex-shrink: 0;
     margin-top: 6px;
-    padding-top: 8px;
+    padding-top: 10px;
     border-top: 1px solid var(--color-pn-line);
   }
   /* Count at the end of a row (unanswered reviews): lime on the black
@@ -911,9 +901,6 @@
     line-height: 18px;
     text-align: center;
   }
-  /* Account card at the foot: avatar + name over a grey line, then help and
-     the fold switch as small round buttons. */
-  .pn-side-foot--user { flex-direction: row; align-items: center; gap: 6px; padding-top: 10px; }
   .pn-side-user {
     position: relative;
     display: flex;
@@ -963,7 +950,6 @@
   .pn-side-user-text { display: flex; flex-direction: column; line-height: 1.25; }
   .pn-side-user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
   .pn-side-user-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--pn-text-3); }
-  .pn-side-foot-actions { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
   .pn-side-mini {
     position: relative;
     display: inline-flex;
@@ -987,7 +973,7 @@
   /* Folded: an explicit choice, or the default below 1440px. */
   .pn-side[data-collapsed="true"] { width: 76px; padding: 0 10px 12px; }
   .pn-side[data-collapsed="true"] .pn-side-brand { justify-content: center; padding-left: 0; }
-  .pn-side[data-collapsed="true"] :is(.pn-side-label, .pn-side-new, .pn-side-open-only) { display: none; }
+  .pn-side[data-collapsed="true"] :is(.pn-side-label, .pn-side-open-only) { display: none; }
   .pn-side[data-collapsed="true"] .pn-side-folded-only { display: revert; }
   .pn-side[data-collapsed="true"] .pn-side-folded-only.pn-side-list { display: flex; }
   /* The heading is only a line here, but its text still made the section as
@@ -996,23 +982,21 @@
   .pn-side[data-collapsed="true"] .pn-side-heading { height: 1px; margin: 0 4px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
   .pn-side[data-collapsed="true"] .pn-side-scroll { margin-right: 0; padding-right: 0; align-items: center; }
   .pn-side[data-collapsed="true"] .pn-side-item { width: 48px; padding: 7px; justify-content: center; }
-  .pn-side[data-collapsed="true"] .pn-side-foot--user { flex-direction: column; gap: 6px; }
+  .pn-side[data-collapsed="true"] .pn-side-foot { flex-direction: column; }
   .pn-side[data-collapsed="true"] .pn-side-user { flex: 0 0 auto; padding: 4px; }
-  .pn-side[data-collapsed="true"] .pn-side-foot-actions { flex-direction: column; }
   .pn-side[data-collapsed="true"] .pn-side-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
   @media (max-width: 1439.98px) {
     .pn-side[data-collapsed="auto"] { width: 76px; padding: 0 10px 12px; }
     .pn-side[data-collapsed="auto"] .pn-side-brand { justify-content: center; padding-left: 0; }
-    .pn-side[data-collapsed="auto"] :is(.pn-side-label, .pn-side-new, .pn-side-open-only) { display: none; }
+    .pn-side[data-collapsed="auto"] :is(.pn-side-label, .pn-side-open-only) { display: none; }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only { display: revert; }
     .pn-side[data-collapsed="auto"] .pn-side-folded-only.pn-side-list { display: flex; }
     .pn-side[data-collapsed="auto"] .pn-side-section { width: 48px; }
     .pn-side[data-collapsed="auto"] .pn-side-heading { height: 1px; margin: 0 4px 8px; padding: 0; overflow: hidden; color: transparent; background: var(--color-pn-line); }
     .pn-side[data-collapsed="auto"] .pn-side-scroll { margin-right: 0; padding-right: 0; align-items: center; }
     .pn-side[data-collapsed="auto"] .pn-side-item { width: 48px; padding: 7px; justify-content: center; }
-    .pn-side[data-collapsed="auto"] .pn-side-foot--user { flex-direction: column; gap: 6px; }
+    .pn-side[data-collapsed="auto"] .pn-side-foot { flex-direction: column; }
     .pn-side[data-collapsed="auto"] .pn-side-user { flex: 0 0 auto; padding: 4px; }
-    .pn-side[data-collapsed="auto"] .pn-side-foot-actions { flex-direction: column; }
     .pn-side[data-collapsed="auto"] .pn-side-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
   }
   /* Folded tooltips: the name appears to the right of the button. */
@@ -1178,9 +1162,9 @@
 
 /* The open side menu carries the daily pages, search and the bell, so the row over the page
    goes and the page starts at the top. Unlayered: the row's own `lg:flex` is a utility. */
-.pn-side[data-collapsed="false"] ~ div > .pn-topbar[data-folded-only] { display: none; }
+.pn-side[data-collapsed="false"] ~ div > .pn-topbar { display: none; }
 @media (min-width: 1440px) {
-  .pn-side[data-collapsed="auto"] ~ div > .pn-topbar[data-folded-only] { display: none; }
+  .pn-side[data-collapsed="auto"] ~ div > .pn-topbar { display: none; }
 }
 
 /* ── Safety net for markup written before Pano (unlayered on purpose) ─────
@@ -1350,8 +1334,8 @@
   font-weight: 400;
 }
 
-/* Charts (recharts) in the panels — §5.13: grey 12px ticks, dashed hairline
-   grid, axis lines off. */
+/* Charts (recharts) in the panels — §5.13: grey 12px ticks, hairline grid,
+   axis lines off. */
 :root:has(.bz-panel) .recharts-cartesian-axis-tick-value { fill: #616161; font-size: 12px; font-family: var(--font-body); }
 :root:has(.bz-panel) .recharts-cartesian-axis-line { display: none; }
 /* Solid: a dashed line means a target or a limit. */
@@ -1415,7 +1399,7 @@
 
 /* ── Dock and menu (below 1024px) ───────────────────────────────────────
  * The daily pages share one white bar; a single black pill slides to the
- * page you are on, exactly as in the desktop tabs. "Menü" is its own round
+ * page you are on. "Menü" is its own round
  * button: white, black while the page you are on lives in the menu, lime
  * while the menu is open. The page fades out behind the row, so nothing
  * shows through the names. --dash-bottom-nav-h is what sticky bars, toasts

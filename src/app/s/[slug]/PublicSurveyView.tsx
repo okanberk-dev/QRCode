@@ -5,8 +5,8 @@
 // (bundle a/nFAGytnqZwW98Ldy0d5Lig). Customer-facing mobile-first page
 // reached via QR scan at /s/[slug].
 //
-// Three stages (purple + white design, CLAUDE.md §63 palette):
-//   1. intro  — purple hero (#111110, white text), brand pill + table label
+// Three stages (black + white design, CLAUDE.md §64 palette):
+//   1. intro  — black hero (#111110, white text), brand pill + table label
 //               (only when ?table= is present), "type · minutes" line,
 //               bold h1, sub copy, "Neler soracağız" numbered list (first 4
 //               + overflow), pill CTA in the owner's accent (heroAccentPair),
@@ -18,7 +18,7 @@
 //   3. (optional) contact — same TopBar + white surface. Ad / E-posta /
 //                  Telefon fields with labels above, KVKK consent (required),
 //                  marketing consent (optional, opt-in, unchecked).
-//   4. thanks — purple hero with confetti burst, accent success circle,
+//   4. thanks — black hero with confetti burst, accent success circle,
 //               h2, response no (the last 6 characters of the REAL response
 //               id — never made up), optional coupon card (dashed border +
 //               scalloped cutouts + copy button).
@@ -67,7 +67,7 @@ import {
 import { contrastRatio } from '@/lib/qr-colors';
 import { initialOf } from '@/lib/initial';
 
-// Buaze chrome for the public survey: purple hero (intro / thanks) + white
+// Buaze chrome for the public survey: black hero (intro / thanks) + white
 // question screens. The owner's accent (resolveSurveyAccent) still paints the
 // CTAs, stars, progress and selected states — only Buaze's own surfaces,
 // labels and neutrals use these.
@@ -77,15 +77,15 @@ const SURVEY_TEXT = '#111110';
 const SURVEY_TEXT_2 = '#737373';
 const SURVEY_LINE = '#EBEBEB';
 const SURVEY_CANVAS = '#F6F6F6';
-const SURVEY_LAVENDER = '#F4FBDC';
-const SURVEY_LAVENDER_LINE = '#E3F4A6';
+const SURVEY_TINT = '#F4FBDC';
+const SURVEY_TINT_LINE = '#E3F4A6';
 const SURVEY_ERROR_TEXT = '#B42318';
 const SURVEY_ERROR = '#D92D20';
 
 /**
- * Fill + text for an accent painted on the purple hero. The accent stays
+ * Fill + text for an accent painted on the black hero. The accent stays
  * while it keeps >= 3:1 against the hero (non-text contrast); otherwise the
- * fill turns white with purple text (7.6:1). A kept accent is always much
+ * fill turns white with black text. A kept accent is always much
  * lighter than the hero, so its text is whichever of ink/white reads better.
  */
 function heroAccentPair(accent: string): AccentPair {
@@ -208,8 +208,8 @@ const SHORT_TYPE_LABEL: Record<QuestionType, string> = {
 };
 
 // KVKK / Açık Rıza / Ticari İleti links sit INSIDE a ConsentRow, which is
-// white (unchecked) or lavender #F4FBDC (checked). Purple reads on both
-// (7.6:1 on white, 6.2:1 on lavender).
+// white (unchecked) or light lime #F4FBDC (checked). Black reads on both
+// (18:1 on either).
 const LEGAL_LINK_STYLE: React.CSSProperties = {
   color: SURVEY_HERO,
   fontWeight: 500,
@@ -270,13 +270,13 @@ export default function PublicSurveyView({
 }) {
   const isPreview = preview !== undefined;
   // Contrast-protected fill + text pairs for the dark (intro/thanks) and
-  // light (question/contact) surfaces (lib/survey-accent.ts); the purple
+  // light (question/contact) surfaces (lib/survey-accent.ts); the black
   // hero gets its own pair below.
   const palette = useMemo(
     () => resolveSurveyAccent(survey.accentColor || survey.restaurant.primaryColor),
     [survey.accentColor, survey.restaurant.primaryColor],
   );
-  // Accent pair for the purple intro / thank-you hero.
+  // Accent pair for the black intro / thank-you hero.
   const heroAccent = useMemo(() => heroAccentPair(palette.accent), [palette.accent]);
   const brand = survey.restaurant.name;
   const table = useTableNumber(!isPreview);
@@ -707,7 +707,7 @@ function SurveyFrame({
       </div>
     );
   }
-  // Mobile (≤520px) — the stage takes the screen's own colour (purple hero
+  // Mobile (≤520px) — the stage takes the screen's own colour (black hero
   // or white) so overscroll never shows a seam. Desktop (>520px) — the
   // rounded 440px card sits on the #F6F6F6 canvas (survey.css).
   const surface = mode === 'dark' ? SURVEY_HERO : '#FFFFFF';
@@ -729,7 +729,7 @@ function SurveyFrame({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Intro screen — purple hero
+// Intro screen — black hero
 // ─────────────────────────────────────────────────────────────
 
 function IntroScreen({
@@ -740,7 +740,7 @@ function IntroScreen({
   onStart,
   compact,
 }: {
-  /** Contrast-protected fill + text for the purple hero (heroAccentPair). */
+  /** Contrast-protected fill + text for the black hero (heroAccentPair). */
   accent: AccentPair;
   brand: string;
   table: string | null;
@@ -1503,7 +1503,7 @@ function ContactScreen({
                 </a>{' '}
                 kapsamında iletişim onayı veriyorum{' '}
                 {/* inherits the row's ink; opacity keeps ≥ 4.5:1 on both
-                    the white and the lavender (checked) row. */}
+                    the white and the light lime (checked) row. */}
                 <span style={{ opacity: 0.7 }}>(opsiyonel)</span>.
               </span>
             }
@@ -1598,20 +1598,20 @@ function LabelledField({
   );
 }
 
-// Small Buaze label chip ("İsteğe bağlı", "Onay") — purple on lavender, 6.2:1.
+// Small Buaze label chip ("İsteğe bağlı", "Onay") — black on light lime.
 const CHIP_STYLE: React.CSSProperties = {
   display: 'inline-block',
   padding: '5px 12px',
   borderRadius: 999,
-  background: SURVEY_LAVENDER,
+  background: SURVEY_TINT,
   color: SURVEY_HERO,
   fontSize: 12.5,
   fontWeight: 600,
   lineHeight: 1.3,
 };
 
-// Consent rows are Buaze's legal chrome, so they use Buaze purple, not the
-// owner's accent: white row → lavender row when checked, purple tick box.
+// Consent rows are Buaze's legal chrome, so they use Buaze black, not the
+// owner's accent: white row → light lime row when checked, black tick box.
 function ConsentRow({
   checked,
   onChange,
@@ -1628,8 +1628,8 @@ function ConsentRow({
       className="bz-survey-tap bz-survey-consent flex cursor-pointer items-start gap-3 rounded-2xl border"
       style={{
         padding: '14px 16px',
-        borderColor: checked ? SURVEY_LAVENDER_LINE : SURVEY_LINE,
-        background: checked ? SURVEY_LAVENDER : '#fff',
+        borderColor: checked ? SURVEY_TINT_LINE : SURVEY_LINE,
+        background: checked ? SURVEY_TINT : '#fff',
         color: SURVEY_TEXT,
         position: 'relative',
       }}
@@ -1686,7 +1686,7 @@ function ConsentRow({
 }
 
 // ─────────────────────────────────────────────────────────────
-// Thanks screen — purple hero with confetti + coupon
+// Thanks screen — black hero with confetti + coupon
 // ─────────────────────────────────────────────────────────────
 
 function ThanksScreen({
@@ -1697,7 +1697,7 @@ function ThanksScreen({
   responseId,
   compact,
 }: {
-  /** Contrast-protected fill + text for the purple hero (heroAccentPair). */
+  /** Contrast-protected fill + text for the black hero (heroAccentPair). */
   accent: AccentPair;
   brand: string;
   survey: Survey;
@@ -1768,7 +1768,7 @@ function ThanksScreen({
                 width: 8,
                 height: 8,
                 borderRadius: i % 2 ? 999 : 2,
-                background: i % 3 === 0 ? '#FFF' : i % 3 === 1 ? accent.fill : SURVEY_LAVENDER_LINE,
+                background: i % 3 === 0 ? '#FFF' : i % 3 === 1 ? accent.fill : SURVEY_TINT_LINE,
                 ['--tx' as string]: `${Math.cos(angle) * r}px`,
                 ['--ty' as string]: `${Math.sin(angle) * r}px`,
                 animation: `bzConfettiPop 1100ms cubic-bezier(.2,.6,.3,1) ${i * 35}ms both`,

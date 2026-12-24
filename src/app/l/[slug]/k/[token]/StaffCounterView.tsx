@@ -7,8 +7,8 @@
 // (MemberActions + history); the phone keeps nothing of the customer.
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Camera, Eye } from 'lucide-react';
-// The panel's "Pano" look (purple pn-* tokens, pill bz-* buttons) for the
-// panel components shown here. Every rule is scoped to `.bz-panel`, so the
+// The panel's "Pano" look (pn-* tokens, pill bz-* buttons) for the panel
+// components shown here. Every rule is scoped to `.bz-panel`, so the
 // customer card pages under /l are not affected; the CSS ships only in this
 // staff-mode chunk.
 import '@/components/panel/pano/pano.css';

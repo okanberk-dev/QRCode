@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import Link from '@/components/navigation/IntentLink';
-import { MenuLinks, type PanoNavChild } from './PanelTopNav';
+import type { PanoNavLink } from './nav-types';
 import { toggleMenu, useMenuChoice } from './panel-menu';
 
 /**
@@ -26,14 +26,14 @@ export interface RailSection {
    *  that opens the section's pages. */
   collapse?: 'flat' | 'menu';
   icon?: LucideIcon;
-  items: PanoNavChild[];
+  items: PanoNavLink[];
 }
 
 function initial(label: string): string {
   return label.trim().charAt(0).toLocaleUpperCase('tr');
 }
 
-function SideLink({ item, newLabel }: { item: PanoNavChild; newLabel?: string }) {
+function SideLink({ item }: { item: PanoNavLink }) {
   const Icon = item.icon;
   return (
     <Link
@@ -52,12 +52,11 @@ function SideLink({ item, newLabel }: { item: PanoNavChild; newLabel?: string })
           {item.badge}
         </span>
       ) : null}
-      {item.isNew && newLabel && <span className="pn-side-new">{newLabel}</span>}
     </Link>
   );
 }
 
-function SectionMenu({ section, newLabel }: { section: RailSection; newLabel?: string }) {
+function SectionMenu({ section }: { section: RailSection }) {
   const Icon = section.icon;
   const active = section.items.some((item) => item.active);
   const label = section.label ?? '';
@@ -73,7 +72,17 @@ function SectionMenu({ section, newLabel }: { section: RailSection; newLabel?: s
       <DropdownMenu.Portal>
         <DropdownMenu.Content side="right" align="start" sideOffset={14} collisionPadding={12} className="bz-menu z-[70] min-w-[240px] focus:outline-none">
           {label && <DropdownMenu.Label className="bz-menu-label">{label}</DropdownMenu.Label>}
-          <MenuLinks items={section.items} newLabel={newLabel} />
+          {section.items.map((item) => {
+            const PageIcon = item.icon;
+            return (
+              <DropdownMenu.Item key={item.href} asChild>
+                <Link href={item.href} aria-current={item.active ? 'page' : undefined} className={`bz-menu-item ${item.active ? 'is-selected' : ''}`}>
+                  {PageIcon && <PageIcon size={17} aria-hidden="true" />}
+                  <span className="flex-1 truncate">{item.label}</span>
+                </Link>
+              </DropdownMenu.Item>
+            );
+          })}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -86,25 +95,10 @@ export interface RailUser {
   /** Second line: plan, role or e-mail. */
   sub?: string;
   initial: string;
-  href: string;
   /** Screen-reader / tooltip text, e.g. "Hesabım". */
   label: string;
-  /** Menu items the card opens (account, billing, sign out) instead of following `href`. */
-  menu?: ReactNode;
-}
-
-function UserLines({ user }: { user: RailUser }) {
-  return (
-    <>
-      <span className="pn-side-avatar" aria-hidden="true">
-        {user.initial}
-      </span>
-      <span className="pn-side-label pn-side-user-text">
-        <span className="pn-side-user-name">{user.name}</span>
-        {user.sub && <span className="pn-side-user-sub">{user.sub}</span>}
-      </span>
-    </>
-  );
+  /** What the card opens (account, billing, sign out). */
+  menu: ReactNode;
 }
 
 interface PanelRailProps {
@@ -119,15 +113,12 @@ interface PanelRailProps {
   /** First row of the list while the menu is open (search). */
   search?: ReactNode;
   sections: RailSection[];
-  footer?: PanoNavChild[];
-  /** Account card at the foot; footer links then sit next to it as icon buttons. */
-  user?: RailUser;
+  user: RailUser;
   ariaLabel: string;
   labels: { fold: string; unfold: string };
-  newLabel?: string;
 }
 
-export function PanelRail({ brand, brandAction, top, topFolded, search, sections, footer = [], user, ariaLabel, labels, newLabel }: PanelRailProps) {
+export function PanelRail({ brand, brandAction, top, topFolded, search, sections, user, ariaLabel, labels }: PanelRailProps) {
   // SSR and first paint follow the screen width (CSS, no layout shift);
   // a remembered choice is applied after mount.
   const choice = useMenuChoice();
@@ -171,74 +162,49 @@ export function PanelRail({ brand, brandAction, top, topFolded, search, sections
               <>
                 <div className="pn-side-list pn-side-open-only">
                   {section.items.map((item) => (
-                    <SideLink key={item.href} item={item} newLabel={newLabel} />
+                    <SideLink key={item.href} item={item} />
                   ))}
                 </div>
                 <div className="pn-side-list pn-side-folded-only">
-                  <SectionMenu section={section} newLabel={newLabel} />
+                  <SectionMenu section={section} />
                 </div>
               </>
             ) : (
               <div className="pn-side-list">
                 {section.items.map((item) => (
-                  <SideLink key={item.href} item={item} newLabel={newLabel} />
+                  <SideLink key={item.href} item={item} />
                 ))}
               </div>
             )}
           </div>
         ))}
       </nav>
-      {user ? (
-        // Account card: who is signed in, with help and the fold switch as
-        // round buttons beside it (folded: stacked under the avatar).
-        <div className="pn-side-foot pn-side-foot--user">
-          {user.menu ? (
-            <DropdownMenu.Root modal={false}>
-              <DropdownMenu.Trigger asChild>
-                <button type="button" className="pn-side-user" aria-label={`${user.label}: ${user.name}`} data-label={user.label}>
-                  <UserLines user={user} />
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content side="top" align="start" sideOffset={10} collisionPadding={12} className="bz-menu z-[70] min-w-[236px] focus:outline-none">
-                  {user.menu}
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-          ) : (
-            <Link href={user.href} className="pn-side-user" aria-label={`${user.label}: ${user.name}`} data-label={user.label}>
-              <UserLines user={user} />
-            </Link>
-          )}
-          <div className="pn-side-foot-actions">
-            {footer.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.href} href={item.href} className="pn-side-mini" aria-label={item.label} data-label={item.label}>
-                  {Icon ? <Icon size={17} aria-hidden="true" /> : initial(item.label)}
-                </Link>
-              );
-            })}
-            <button type="button" onClick={toggleMenu} className="pn-side-mini" aria-label={foldLabel} data-label={foldLabel}>
-              <PanelLeftClose size={17} className="pn-side-open-only" aria-hidden="true" />
-              <PanelLeftOpen size={17} className="pn-side-folded-only" aria-hidden="true" />
+      {/* Who is signed in, with the account menu, and the fold switch beside it
+          (folded: stacked under the avatar). */}
+      <div className="pn-side-foot">
+        <DropdownMenu.Root modal={false}>
+          <DropdownMenu.Trigger asChild>
+            <button type="button" className="pn-side-user" aria-label={`${user.label}: ${user.name}`} data-label={user.label}>
+              <span className="pn-side-avatar" aria-hidden="true">
+                {user.initial}
+              </span>
+              <span className="pn-side-label pn-side-user-text">
+                <span className="pn-side-user-name">{user.name}</span>
+                {user.sub && <span className="pn-side-user-sub">{user.sub}</span>}
+              </span>
             </button>
-          </div>
-        </div>
-      ) : (
-        <div className="pn-side-foot">
-          {footer.map((item) => (
-            <SideLink key={item.href} item={item} newLabel={newLabel} />
-          ))}
-          <button type="button" onClick={toggleMenu} className="pn-side-item" data-label={foldLabel} aria-label={foldLabel}>
-            <span className="pn-side-icon" aria-hidden="true">
-              <PanelLeftClose size={19} className="pn-side-open-only" />
-              <PanelLeftOpen size={19} className="pn-side-folded-only" />
-            </span>
-            <span className="pn-side-label">{labels.fold}</span>
-          </button>
-        </div>
-      )}
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content side="top" align="start" sideOffset={10} collisionPadding={12} className="bz-menu z-[70] min-w-[236px] focus:outline-none">
+              {user.menu}
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+        <button type="button" onClick={toggleMenu} className="pn-side-mini" aria-label={foldLabel} data-label={foldLabel}>
+          <PanelLeftClose size={17} className="pn-side-open-only" aria-hidden="true" />
+          <PanelLeftOpen size={17} className="pn-side-folded-only" aria-hidden="true" />
+        </button>
+      </div>
     </aside>
   );
 }

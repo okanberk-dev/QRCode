@@ -1,7 +1,7 @@
 /* ────────────────────────────────────────────────────────────────────────
    Stage 99 — Public survey page (/s/[slug])
    Design handoff a/nFAGytnqZwW98Ldy0d5Lig — Buaze Anket
-   Restyled 2026-11 to the purple + white public design (Getir-style palette).
+   Black + Pulse lime + white, like the other customer pages (§64).
 
    §40.7 + §38.187 — Extracted from globals.css to a route-scoped sheet so
    marketing surfaces (homepage + 67 marketing pages) no longer ship the
@@ -11,7 +11,7 @@
    ──────────────────────────────────────────────────────────────────────── */
 
 /* Outer stage — mobile (≤520px) takes the current screen's own colour
-   (purple hero or white, set inline as --bz-survey-stage-mobile) so
+   (black hero or white, set inline as --bz-survey-stage-mobile) so
    overscroll never shows a seam; desktop (>520px) is the #F6F6F6 canvas the
    rounded 440px card sits on. */
 .bz-survey-stage {
@@ -82,7 +82,7 @@
 .bz-survey-tap:active:not(:disabled) {
   transform: scale(0.96);
 }
-/* Keyboard focus — purple ring on white screens, white ring on the purple
+/* Keyboard focus — black ring on white screens, white ring on the black
    hero (intro / thanks). */
 .bz-survey-tap:focus-visible {
   outline: 2px solid #111110;
