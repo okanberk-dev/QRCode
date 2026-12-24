@@ -2,7 +2,15 @@
 
 Bu dosya yarım kalan işleri tutar. Bir iş bitince satırını sil; yeni iş çıkarsa ekle. Her madde tek başına alınabilecek kadar küçük yazılır.
 
-Son güncelleme: 2026-12-23
+Son güncelleme: 2026-12-24
+
+## Paneller, personel paneli ve fiyatlar (2026-12-24, CLAUDE.md §38.314–317)
+
+- [ ] **Yayından önce**: `20261226090000_standard_premium_plans` göçünü üretim veritabanının bir kopyasında bir kez çalıştır; paket başına aktif aboneyi say (Genel, Başlangıç, Büyüme abonesi kendi fiyatıyla kalır).
+- [ ] Kartla ödemeyi canlıda bir kez dene (Standart aylık, Premium yıllık, 1 ek işletme). Yerelde PayNKolay ayarı olmadığı için yalnız ödeme sayfasına kadar denendi.
+- [ ] Gerçek telefonla dene: personel davetini WhatsApp ve e-postadan açma, sahibin ekranındaki QR ile giriş, panelden "Kapıdaki kodu okut"; `/hesap` ve `/l`'de Google ile giriş (yerelde Firebase anahtarı yok), "Kasada göster" açıkken ekranın sönmemesi, kart bildirimleri ve sesler.
+- [ ] **Karar**: KVKK Kurulu'nun 2026/266 sayılı kararı (uyum için son tarih 28.02.2027), sadakat kartının kasada yalnız telefon numarasıyla kullanılmasında ek doğrulama ister. Seçenekler: kasada yalnız QR / kart kodu, ya da telefonla aramaya müşterinin ayrıca izin vermesi. Bugün telefonla arama açık; değişiklik yapılmadı.
+- [ ] Personel paneli aydınlatma metninin yeni cümlelerini (giriş bilgileri, izin ve rapor istekleri) avukat okusun; Mesai takibi maddesiyle birlikte gösterilebilir.
 
 ## Site yenilemesi (2026-12-22, CLAUDE.md §62, §67, §38.309)
 
@@ -38,11 +46,11 @@ Kullanıcı isteği: pazarlama sayfaları, paneller ve kalan her şey incelensin
 - [ ] Personel aydınlatma metni ile Veri İşleyici Sözleşmesi'ne, gizlilik ve çerez politikasına eklenen cümleleri bir avukat okusun (özellikle raporlu günler: sağlık verisi).
 - [ ] Sadakat üyesi ve müşteri hesabı aydınlatma metinleri, bu verileri almayan servisleri de (yapay zekâ, analitik) alıcı olarak sayıyor. Yayındaki metin olduğu için dokunulmadı; değişiklik hukuki karar.
 - [ ] Çerez politikasında sadakat kartı çerezi (`bzc_<işletme>`, 400 gün) yazmıyor.
-- Önerilip yapılmayanlar: haftalık vardiya planı (kim hangi gün hangi saatte), fazla mesai özeti, geç kalma için anlık bildirim, mesai takibini tek başına satma (fiyat kararı ister).
+- Önerilip yapılmayanlar: geç kalma için anlık bildirim, mesai takibini tek başına satma (fiyat kararı ister), personelin kendi arasında vardiya değişmesi.
 
 ## Owner paneli yenilemesi (2026-12-22, CLAUDE.md §38.310)
 
-- Önerilip yapılmayanlar: yanıtsız düşük puan için ertesi gün hatırlatma, telefona haftalık özet, Google puanı hedefi, garsona özel QR, çok dilli menü, fiyat listesi PDF'i; boş denetim başlarken tek dokunuşla eklenen madde önerileri.
+- Önerilip yapılmayanlar: yanıtsız düşük puan için ertesi gün hatırlatma, telefona haftalık özet, garsona özel QR, çok dilli menü, fiyat listesi PDF'i.
 
 ## İşletme araçları (2026-12-20, CLAUDE.md §66)
 

@@ -1,7 +1,7 @@
 # Buaze pazarlama stratejisi
 
-Son güncelleme: 2026-12-02. Fiyatlar ve modüller koddaki varsayılanlardır
-(`src/lib/plan-catalog.ts`, `src/lib/module-addons.ts`); yönetici `/admin/plans`'ta
+Son güncelleme: 2026-12-24. Fiyatlar koddaki varsayılanlardır
+(`src/lib/plan-catalog.ts`, kurallar CLAUDE.md §15.2); yönetici `/admin/plans`'ta
 değiştirebilir, sitede her zaman veritabanındaki güncel değer görünür. Metin
 kuralları CLAUDE.md §51'dedir; bu belge onları özetler, değiştirmez.
 
@@ -21,17 +21,18 @@ yorumlara düzenli yanıt vermesini sağlar.**
   Pulse AI yanıt taslağı. Panelde Google İşletme Profili sayfası profili ve
   "Google işletme sağlığı" skorunu gösterir.
 - Rakiplerden farkı: tek ürün içinde QR geri bildirim, 10 yorum platformu
-  bağlantısı, dijital menü, sadakat kartı ve anket; Türkçe arayüz ve destek;
-  kart istemeyen 14 günlük deneme, ardından ücretsiz Genel paket ve tek tek ücretli modüller.
+  bağlantısı, dijital menü, sadakat kartı, anket ve mesai takibi; Türkçe
+  arayüz ve destek; kart istemeyen 14 günlük deneme, ardından iki açık paket
+  (Standart 600 TL, Premium 900 TL).
 
 ## 2. İdeal müşteri
 
 | Segment | Tetikleyici | İlk değer | Uygun paket |
 |---|---|---|---|
-| Tek şubeli kafe / restoran | Google puanı düştü, rakip daha görünür | QR akışı + düşük puan e-postası + menü | Genel + menü modülü |
-| Kuaför / güzellik | Randevu öncesi müşteri yorumlara bakıyor | Google profil sağlığı + yorum bağlantısı | Genel, sadakat isterse modül |
-| Klinik | Hasta adres, saat ve yorumu Google'da arıyor | Profil kontrol listesi + özel geri bildirim | Genel |
-| 2–3 şubeli işletme | Şubeler arasında fark görmek istiyor | İşletmeler tablosu, şube raporu, ortak sadakat kartı | Genel + ek işletme + sadakat |
+| Tek şubeli kafe / restoran | Google puanı düştü, rakip daha görünür | QR akışı + düşük puan e-postası + menü | Standart |
+| Kuaför / güzellik | Randevu öncesi müşteri yorumlara bakıyor | Google profil sağlığı + yorum bağlantısı | Standart; sadakat kartı isterse Premium |
+| Klinik | Hasta adres, saat ve yorumu Google'da arıyor | Profil kontrol listesi + özel geri bildirim | Standart |
+| 2–3 şubeli işletme | Şubeler arasında fark görmek istiyor | İşletmeler tablosu, şube raporu, ortak sadakat kartı | Premium + ek işletme |
 | 10+ şubeli zincir / grup | Merkezden takip, şube bazlı yetki | Tüm işletmelerde platform matrisi, ekip yetkileri | Franchise (görüşme) |
 
 Karar veren: işletme sahibi ya da işletme müdürü. Satın alma kararı genelde
@@ -57,31 +58,40 @@ gerektirmemelidir.
    gelmezse `first-feedback-tips` ve `qr-not-downloaded` e-postaları devreye
    girer.
 5. **Ödeme**: deneme bitmeden paket seçimi (kartla, Türk lirası, otomatik
-   çekim yok). Ödeme yapılmazsa hesap **ücretsiz Genel pakette** devam
-   eder: mevcut işletmeleri açık kalır, yalnız Google yönlendirmesi; yeni
-   işletme ve modüller ücretlidir. Veriler silinmez.
-6. **Genişleme**: ek işletme, yeni modül ya da Franchise görüşmesi.
+   çekim yok). Ödeme yapılmazsa hesap kapanmaz: işletmeler ve QR kodları
+   açık kalır, yorumlar yalnız Google'a gider, paketlerin açtığı her şey
+   durur. Veriler silinmez. Bu ücretsiz kullanım bir paket değildir ve fiyat
+   sayfasında kartı yoktur.
+6. **Genişleme**: ek işletme, Standart'tan Premium'a geçiş ya da Franchise
+   görüşmesi.
 
-## 4. Fiyat mantığı (2026-12-14)
+## 4. Fiyat mantığı (2026-12-24)
 
-| Paket | Aylık | Dahil işletme | Ek işletme | Kartla en çok |
+| Paket | Aylık | Yıllık (10 ay) | Dahil işletme | Ek işletme |
 |---|---|---|---|---|
-| Genel | Ücretsiz | 1 | 499 TL ($10)/ay | 10 |
-| Franchise | Görüşme | Sınırsız | — | — |
+| Standart | 600 TL ($12) | 6.000 TL ($120) | 1 | 500 TL ($10)/ay |
+| Premium (öne çıkan) | 900 TL ($18) | 9.000 TL ($180) | 1 | 500 TL ($10)/ay |
+| Franchise | Görüşme | Görüşme | Sınırsız | — |
 
-- Deneme 14 gün, kart yok; deneme süresince Google yorum yanıtı dışındaki
-  tüm modüller açık. Deneme bitince hesap ücretsiz Genel pakette devam eder:
-  QR, yorum akışı, Google profil analizi, uyarılar, yanıt, analitik.
-- **Modüller** tek tek, aylık (hesabın tüm işletmelerinde açılır): Pulse AI
-  249 TL, AI analitik 199 TL, sadakat kartı 299 TL, anket 149 TL, dijital
-  menü 149 TL, Google dışı 9 yorum platformu 99 TL. Fiyatlar yönetim
-  panelinden değişir. Google yorum yanıtı satılmaz (Google erişimine bağlı).
-- Yıllık ödeme = 10 ay ("2 ay ücretsiz"), modüller ve ek işletmeler için.
-- Mesaj: "Ücretsiz başlayın; yalnız kullandığınız modüle ödeyin." Deneme
-  sonu e-postası ve panel, kapanacak modülleri fiyatlarıyla gösterir.
-- Başlangıç ve Büyüme satıştan kalktı; mevcut aboneleri dönemleri sürdükçe
-  kendi paketini uzatabilir.
-- Dönem ortasında ek işletme ya da modül değişirse kalan günlerin değeri
+- **Taban 600 TL** (kullanıcı kararı): altında paket satılmaz, modül tek
+  başına satılmaz. Seçim ikiye iner: "Standart yeter mi, Premium mu?"
+- **Standart**: dijital menü, anket, Google dışındaki 9 platform, mesai
+  takibi ve personel paneli. **Premium**: üstüne sadakat kartı, Pulse AI ve
+  AI analitik; denemede açık olan her şey. Aradaki 300 TL, en çok istenen
+  iki özelliğin (sadakat kartı, yanıt taslağı) bedelidir ve kart Premium'u
+  öne çıkarır.
+- **Dolar fiyatı** yalnız İngilizce sayfada görünür, tahsilat TL'dir. 600 TL
+  23 Aralık 2026 kuruyla (≈ 51,5 TL/$) 11,65 $ eder; 12 $ yuvarlaktır ve
+  kurdaki küçük oynamaya pay bırakır. Kur %10'dan fazla oynarsa dolar
+  fiyatını gözden geçir; TL fiyatı değişmez.
+- Yıllık ödeme = 10 ay ("2 ay ücretsiz"), ek işletmeler dahil. Kartla en çok
+  10 işletme; üstü Franchise görüşmesidir.
+- Mesaj: "14 gün ücretsiz deneyin, sonra ayda 600 TL'den başlar." Deneme
+  sonu e-postası ve panel, denemenin kapatacağı özellikleri adıyla sayar ve
+  onları açan paketi gösterir.
+- Genel, Başlangıç ve Büyüme satıştan kalktı. O paketlerde ödeyenler aynı
+  fiyata devam eder; dönem bitince bugünkü paketlerden seçer.
+- Dönem ortasında paket ya da ek işletme değişirse kalan günlerin değeri
   yeni seçime gün olarak aktarılır.
 
 ## 5. Kanallar
@@ -116,8 +126,8 @@ gerektirmemelidir.
   ödül vermez."
 - Doğrulanabilir bilgiler: 10 yorum platformu, 14 gün deneme, kredi kartı
   gerekmez, otomatik çekim yok, TR + EN, 3 ton Pulse AI.
-- Fiyatı yazacaksan veriden oku (`getActivePlans`, `getModuleAddonRows`);
-  sabit fiyatı yalnız `llms.txt` ve bu belge taşır.
+- Fiyatı yazacaksan veriden oku (`getActivePlans`); sabit fiyatı yalnız bu
+  belge taşır.
 - CTA her yerde aynı: "Ücretsiz deneyin" + "14 gün ücretsiz · Kredi kartı
   gerekmez" (`TRIAL_FACTS`).
 
@@ -151,8 +161,8 @@ gerektirmemelidir.
   panel metnini düzelt.
 
 **61–90 gün**
-- Deneme → ilk modül dönüşümünü incele: hangi modül ilk alınıyor, Genel'de
-  kalanlar hangi modülü kullanıyordu.
+- Deneme → ilk ödeme dönüşümünü incele: Standart mı Premium mu seçiliyor,
+  ödemeyenler denemede hangi özelliği kullanıyordu.
 - İzinli ve gerçek bir müşteriyle ilk vaka çalışması (yalnız işletmenin kendi
   verisi, kohort ve dönem belirtilerek, §35.8).
 - Yıllık ödeme oranına bak; düşükse yenileme e-postalarında yıllık
@@ -165,12 +175,11 @@ gerektirmemelidir.
 | Haftalık yeni kayıt | `/admin/analytics` → İş zekası → Kurulum hunisi (30/90/365 gün) |
 | Kayıt → ilk işletme → ilk QR → ilk puan oranları | Aynı kart ve BI CSV'sinin 5. bölümü (§31.6) |
 | Deneme → ücretli dönüşüm | `/admin/billing`, `billing_payments` (başarılı ilk ödeme) |
-| Ücretsiz pakete düşen hesaplar | `users.plan = 'free'` sayısı |
-| Modül eklentisi alımı | Aktif aboneliklerde eklenti modülleri |
+| Ücretsiz kullanıma düşen hesaplar | `users.plan = 'free'` sayısı |
+| Premium payı | Aktif aboneliklerin pakete göre dağılımı (`/admin/billing`) |
 | Ek işletme alımı | `billing_subscriptions.extra_businesses` |
 | Organik görünürlük | Google Search Console: hedef sorgularda gösterim ve tıklama |
 
-**Bugün ölçülemeyen**: kaydın kaynağı (QR oluşturucu, blog, reklam). Vercel
-Web Analytics kapalı ve kayıtta kaynak saklanmıyor. Kaynak ölçümü
-istenirse kayıtta `utm_*` / ilk sayfa bilgisini saklamak ayrı bir ürün
-işidir.
+Kaydın kaynağı (QR oluşturucu, blog, reklam) da ölçülür: çerez izni
+verenlerde `utm_*`, gelinen site ve ilk sayfa kayıtta saklanır; İş zekası
+"Kayıt kaynakları" kartında görünür (CLAUDE.md §38.294).
