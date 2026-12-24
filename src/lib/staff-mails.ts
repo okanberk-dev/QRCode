@@ -94,6 +94,6 @@ export async function mailAnswer(business: { id: string; name: string }, { reque
     to: staff.email,
     locale,
     restaurantId: business.id,
-    params: { name: staff.name, business: business.name, kind: request.kind, from: request.from, to: request.to, approved: request.status === 'approved', answer: request.answer, url: staffPanelUrl('/izin') },
+    params: { name: staff.name, business: business.name, kind: request.kind, from: request.from, to: request.to, approved: request.status === 'approved', answer: request.answer, url: staffPanelUrl(request.kind === 'time' ? '/saatler' : '/plan') },
   });
 }

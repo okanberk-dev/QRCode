@@ -9,7 +9,8 @@ ALTER TABLE "staff_members"
   ADD COLUMN "link_version" INTEGER NOT NULL DEFAULT 0,
   ADD COLUMN "invited_at" TIMESTAMP(3),
   ADD COLUMN "invited_via" TEXT,
-  ADD COLUMN "joined_at" TIMESTAMP(3);
+  ADD COLUMN "joined_at" TIMESTAMP(3),
+  ADD COLUMN "plan_seen_at" TIMESTAMP(3);
 
 CREATE INDEX "staff_members_email_idx" ON "staff_members"("email");
 CREATE INDEX "staff_members_phone_idx" ON "staff_members"("phone");
@@ -18,6 +19,10 @@ ALTER TABLE "staff_devices"
   ADD COLUMN "signed_in_at" TIMESTAMP(3),
   ADD COLUMN "label" TEXT,
   ADD COLUMN "phone_id" TEXT;
+
+ALTER TABLE "staff_shifts"
+  ADD COLUMN "first_in_at" TIMESTAMP(3),
+  ADD COLUMN "first_out_at" TIMESTAMP(3);
 
 ALTER TABLE "attendance_settings"
   ADD COLUMN "requests_open" BOOLEAN NOT NULL DEFAULT true,

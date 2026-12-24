@@ -3182,6 +3182,8 @@ model StaffMember {
   invitedVia   String?       @map("invited_via")
   /// The first time they signed in themselves.
   joinedAt     DateTime?     @map("joined_at")
+  /// Up to when they have seen their shift plan: days planned later are marked as new.
+  planSeenAt   DateTime?     @map("plan_seen_at")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   shifts       StaffShift[]
@@ -3224,6 +3226,9 @@ model StaffShift {
   /// Set when a manager added or corrected the record.
   editedAt     DateTime?   @map("edited_at")
   editedBy     String?     @map("edited_by")
+  /// What the door had written, kept at the first correction: the person sees both.
+  firstInAt    DateTime?   @map("first_in_at")
+  firstOutAt   DateTime?   @map("first_out_at")
   createdAt    DateTime    @default(now()) @map("created_at")
   updatedAt    DateTime    @updatedAt @map("updated_at")
 

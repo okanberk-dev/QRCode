@@ -428,6 +428,12 @@ export async function loadStaff(restaurantId: string): Promise<StaffView[]> {
   return sortStaff(rows.map(toStaffView));
 }
 
+/** One person of this business with the plan of the days around now; null when they are gone or have left. */
+export async function loadStaffMember(restaurantId: string, staffId: string, now: Date = new Date()): Promise<StaffView | null> {
+  const row = await prisma.staffMember.findFirst({ where: { id: staffId, restaurantId, archivedAt: null }, select: staffNow(now) });
+  return row && toStaffView(row);
+}
+
 const BY_NAME = new Intl.Collator('tr', { sensitivity: 'base' });
 
 /** People who work here by name, then the ones who left. */
@@ -735,6 +741,8 @@ export const SHIFT_SELECT = {
   flags: true,
   note: true,
   editedAt: true,
+  firstInAt: true,
+  firstOutAt: true,
 } satisfies Prisma.StaffShiftSelect;
 
 type ShiftRow = Prisma.StaffShiftGetPayload<{ select: typeof SHIFT_SELECT }>;
@@ -806,6 +814,8 @@ export interface OwnWeek {
   report: StaffReport<ShiftRow>;
   /** The week after it, once a shift is planned there; null until then. */
   next: StaffReport<ShiftRow> | null;
+  /** The same week whether planned or not: the usual hours go on. */
+  following: StaffReport<ShiftRow>;
 }
 
 /**
@@ -852,7 +862,8 @@ export async function loadOwnWeek(settings: AttendanceSettingsView, person: Staf
       now,
     })[0];
   const planned = [...(person.hours.days?.keys() ?? [])].some((d) => d >= nextWeek.from && d <= nextWeek.to);
-  return { state, activeDay, report: week({ from, to }, shifts), next: planned ? week(nextWeek, []) : null };
+  const following = week(nextWeek, []);
+  return { state, activeDay, report: week({ from, to }, shifts), next: planned ? following : null, following };
 }
 
 // ─── the door ─────────────────────────────────────────────────────────────
@@ -1124,7 +1135,7 @@ export async function saveShift(
     const existing = shiftId
       ? await tx.staffShift.findFirst({
           where: { id: shiftId, staffId, restaurantId },
-          select: { day: true, inAt: true, outAt: true, flags: true, outVia: true },
+          select: { day: true, inAt: true, outAt: true, flags: true, outVia: true, inVia: true, editedAt: true },
         })
       : null;
     if (shiftId && !existing) throw new AttendanceError('NOT_FOUND');
@@ -1164,10 +1175,13 @@ export async function saveShift(
       });
       return row.id;
     }
+    // What the door had written stays next to the first correction, for the person whose time it is.
+    const first = changed && existing.editedAt === null && existing.inVia !== 'manual' ? { firstInAt: existing.inAt, firstOutAt: existing.outAt } : {};
     const row = await tx.staffShift.update({
       where: { id: shiftId! },
       data: {
         ...data,
+        ...first,
         outVia: outAt ? existing.outVia ?? 'manual' : null,
         // Nothing is missing any more: there is a way out, or the person is at work right now.
         flags: { set: readShiftFlags(existing.flags).filter((flag) => flag !== 'no_out') },
@@ -1274,12 +1288,24 @@ export async function savePlan(restaurantId: string, changes: readonly PlanChang
     cells.set(`${change.staffId}|${change.day}`, change);
   }
   if (cells.size === 0) throw new AttendanceError('NOT_FOUND');
-  const wanted = [...cells.values()];
-  const byDay = new Map<string, string[]>();
-  for (const { staffId, day } of wanted) byDay.set(day, [...(byDay.get(day) ?? []), staffId]);
+  const days = [...new Set([...cells.values()].map((change) => change.day))];
   await prisma.$transaction(async (tx) => {
     // Two people planning at once: one after the other, never half of each.
     await lockSettings(tx, restaurantId);
+    const saved = await tx.staffDayPlan.findMany({
+      where: { restaurantId, day: { in: days }, staffId: { in: [...known.keys()] } },
+      select: { staffId: true, day: true, start: true, end: true },
+    });
+    const stands = new Map(saved.map((row) => [`${row.staffId}|${row.day}`, row]));
+    // The same hours once more are no change: a new row would tell the person that their day is another one.
+    const wanted = [...cells].flatMap(([key, change]) => {
+      const row = stands.get(key);
+      const same =
+        change.hours === null ? !row : row !== undefined && (change.hours === 'off' ? row.start === null : row.start === change.hours.start && row.end === change.hours.end);
+      return same ? [] : [change];
+    });
+    const byDay = new Map<string, string[]>();
+    for (const { staffId, day } of wanted) byDay.set(day, [...(byDay.get(day) ?? []), staffId]);
     for (const [day, ids] of byDay) await tx.staffDayPlan.deleteMany({ where: { restaurantId, day, staffId: { in: ids } } });
     await tx.staffDayPlan.createMany({
       data: wanted.flatMap(({ staffId, day, hours }) =>
