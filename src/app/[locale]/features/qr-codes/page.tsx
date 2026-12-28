@@ -11,7 +11,7 @@ import { relatedFeatureLinks } from '../_components/feature-catalog';
 // the customer page), QrPointsCard.tsx (scans, ratings and rating rate per
 // label over 7 / 30 / 90 days), PrintKitDialog.tsx (table tent, A6 card,
 // 6 cm sticker, check card, one code or all of them, optional menu + Wi-Fi
-// QR), the public /r/[slug] flow (threshold, TR + EN) and the branch report
+// QR), the public /r/[slug] flow (same screen at every rating, TR + EN) and the branch report
 // (scan counts). The static generator lives on /solutions/qr-generator;
 // scans of that code are not tracked.
 
@@ -54,8 +54,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         title: 'Geri bildirim QR kodu nedir?',
         paragraphs: [
           'Geri bildirim QR kodu, müşteri telefon kamerasıyla okuttuğunda işletmenize ait puan sayfasını açan karekoddur. Uygulama gerekmez; sayfa tarayıcıda Türkçe ya da İngilizce açılır.',
-          'Müşteri puan verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır; eşiğin altında müşteri önce size özel geri bildirim yazabilir ve herkese açık yorum bağlantısı aynı ekranda görünür.',
-          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte kaydedilir, okutmalar panelin QR sayfasında etiket etiket sayılır. Platform bağlantınızı ya da eşiğinizi değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
+          'Müşteri puan verir. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Müşteri birini ya da ikisini kullanır.',
+          'Panelde oluşturduğunuz kod işletmenize bağlıdır: masa etiketi geri bildirimle birlikte kaydedilir, okutmalar panelin QR sayfasında etiket etiket sayılır. Platform bağlantınızı değiştirdiğinizde aynı kod yeni ayarla çalışır, yeniden baskı gerekmez.',
         ],
         note: 'Hesap açmadan statik bir QR kod da oluşturabilirsiniz; ücretsiz QR kod oluşturucunun kodları tek bir bağlantıyı açar ve okutmaları takip edilmez.',
       },
@@ -69,7 +69,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Varsayılan akış ya da tek platform',
-            body: 'Kod varsayılan platformunuzu kullanabilir ya da tek bir platforma sabitlenebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Müşteri yine önce puan verir; eşik ve üzerindeki puanlarda o platformun yorum sayfası açılır.',
+            body: 'Kod varsayılan platformunuzu kullanabilir ya da tek bir platforma sabitlenebilir: paket servis için Yemeksepeti, otel için Booking.com gibi. Müşteri yine önce puan verir, sonra o platformun yorum düğmesini görür.',
           },
           {
             title: 'Renk ve okunurluk kontrolü',
@@ -94,7 +94,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Masaları yazın',
-            body: 'Tek bir kod için etiketini yazın (Masa 4, Kasa) ya da ilk ve son masa numarasını girip hepsini birden oluşturun. İsterseniz yüksek puanda açılacak yorum sayfasını seçin.',
+            body: 'Tek bir kod için etiketini yazın (Masa 4, Kasa) ya da ilk ve son masa numarasını girip hepsini birden oluşturun. İsterseniz yorum düğmesinin açacağı sayfayı seçin.',
           },
           {
             title: 'Rengi seçin',
@@ -140,7 +140,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Platform bağlantımı değiştirirsem QR kodu yeniden basmam gerekir mi?',
-            a: 'Hayır. Kod işletmenizin puan sayfasını açar; müşterinin gönderileceği platform bağlantısı panelden okunur. Bağlantıyı ya da eşiği değiştirdiğinizde basılı kodlar yeni ayarla çalışır.',
+            a: 'Hayır. Kod işletmenizin puan sayfasını açar; yorum düğmesinin bağlantısı panelden okunur. Bağlantıyı değiştirdiğinizde basılı kodlar yeni ayarla çalışır.',
           },
           {
             q: 'Her masa için ayrı QR kod oluşturmalı mıyım?',
@@ -148,11 +148,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'QR kodu Google’a sabitleyebilir miyim?',
-            a: 'Evet. Müşteri önce puan verir; eşik ve üzerindeki puanlarda Google yorum sayfanız açılır, altında müşteri önce size yazabilir ve Google bağlantısı aynı ekranda durur. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede bağlantısını eklediğiniz bütün platformlar yer alır.',
+            a: 'Evet. Müşteri önce puan verir, sonra Google yorum düğmesini ve size özel not alanını görür. Google için işletmenizi adıyla arayıp seçmeniz yeterlidir; yorum bağlantısı otomatik oluşur. Listede bağlantısını eklediğiniz bütün platformlar yer alır.',
           },
           {
             q: 'Düşük puan veren müşteri herkese açık yorum yazabilir mi?',
-            a: 'Evet. Eşiğinizin altındaki puanlarda müşteri önce size özel geri bildirim yazabilir; seçtiğiniz platformun herkese açık yorum bağlantısı aynı ekranda görünür. Buaze yorum silmez, gizlemez veya değiştirmez.',
+            a: 'Evet. Her müşteri, puanı ne olursa olsun aynı ekranı görür: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Buaze yorum silmez, gizlemez veya değiştirmez.',
           },
           {
             q: 'QR kodum kaç kez okutuldu, görebilir miyim?',
@@ -177,8 +177,8 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       title: 'What is a feedback QR code?',
       paragraphs: [
         'A feedback QR code opens your business’s rating page when a customer scans it with their phone camera. No app is needed; the page opens in the browser in Turkish or English.',
-        'The customer gives a rating. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens; below it, the customer can first send you private feedback, and the public review link is shown on the same screen.',
-        'A code made in the panel belongs to your business: the table label is saved with the feedback, and the panel’s QR page counts scans label by label. When you change your platform link or threshold, the same code follows the new setting, so there is nothing to reprint.',
+        'The customer gives a rating. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The customer can use either, or both.',
+        'A code made in the panel belongs to your business: the table label is saved with the feedback, and the panel’s QR page counts scans label by label. When you change your platform link, the same code follows the new setting, so there is nothing to reprint.',
       ],
       note: 'You can also make a static QR code without an account; codes from the free QR code generator open a single link and their scans are not tracked.',
     },
@@ -192,7 +192,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Default flow or one platform',
-          body: 'A code can use your default platform or be pinned to one platform, such as Yemeksepeti for delivery or Booking.com for a hotel. The customer still rates first; at or above your threshold, that platform’s review page opens.',
+          body: 'A code can use your default platform or be pinned to one platform, such as Yemeksepeti for delivery or Booking.com for a hotel. The customer still rates first, then sees that platform’s review button.',
         },
         {
           title: 'Colours with a readability check',
@@ -217,7 +217,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Name your tables',
-          body: 'Type the label of a single code (Table 4, Counter), or enter the first and last table number and create them all at once. If you like, choose the review page a high rating opens.',
+          body: 'Type the label of a single code (Table 4, Counter), or enter the first and last table number and create them all at once. If you like, choose the page the review button opens.',
         },
         {
           title: 'Pick the colour',
@@ -263,7 +263,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Do I need to reprint the QR code if I change my platform link?',
-          a: 'No. The code opens your business’s rating page, and the platform link the customer is sent to is read from the panel. When you change the link or the threshold, printed codes follow the new setting.',
+          a: 'No. The code opens your business’s rating page, and the link of the review button is read from the panel. When you change it, printed codes follow the new setting.',
         },
         {
           q: 'Should I create a separate QR code for every table?',
@@ -271,11 +271,11 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Can I pin a QR code to Google?',
-          a: 'Yes. The customer rates first; at or above your threshold your Google review page opens, and below it they can write to you first while the Google link stays on the same screen. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms whose links you added.',
+          a: 'Yes. The customer rates first, then sees the Google review button and a private note to you. For Google, search for your business by name and pick it; the review link is created automatically. The list shows the platforms whose links you added.',
         },
         {
           q: 'Can a customer who gives a low rating still post a public review?',
-          a: 'Yes. Below your threshold, the customer can first send you private feedback, and your chosen platform’s public review link is shown on the same screen. Buaze does not delete, hide or change reviews.',
+          a: 'Yes. Every customer sees the same screen, whatever the rating: a review button for your chosen platform and a private note to you. Buaze does not delete, hide or change reviews.',
         },
         {
           q: 'Can I see how many times my QR code was scanned?',

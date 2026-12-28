@@ -5,9 +5,8 @@
 // Content rules (marketing spec D1 + D9): every figure comes from the values
 // the visitor entered (src/lib/roi/roi-model.ts), recomputed on the server.
 // The mail says it is an estimate, makes no rating / revenue / cohort claims
-// and describes the QR flow exactly: below the business's threshold the
-// customer can send private feedback first and the public review link is on
-// the same screen.
+// and describes the QR flow exactly: whatever the rating, the customer sees
+// the public review button and a private note to the business.
 
 import { PULSE, FONTS } from '../tokens';
 import { pulseLayout } from '../layout';
@@ -239,20 +238,20 @@ export async function renderRoiCustomerReport(
     </div>
   `;
   const flowIntro = isTr
-    ? 'Müşteri QR kodu okutur ve puan verir. Yönlendirme eşiğini siz belirlersiniz (varsayılan 5 yıldız). Buaze hiçbir yorumu silmez, gizlemez ya da değiştirmez.'
-    : 'The customer scans the QR code and gives a rating. You set the redirect threshold (5 stars by default). Buaze never deletes, hides or edits a review.';
+    ? 'Müşteri QR kodu okutur ve puan verir. Puan ne olursa olsun sonraki ekran aynıdır. Buaze hiçbir yorumu silmez, gizlemez ya da değiştirmez.'
+    : 'The customer scans the QR code and gives a rating. Whatever the rating, the next screen is the same. Buaze never deletes, hides or edits a review.';
   const flowHigh = isTr
-    ? 'Seçtiğiniz platformun yorum sayfası açılır; müşteri yorumunu orada, kendi hesabıyla yazar.'
-    : 'Your chosen platform’s review page opens; the customer writes the review there, with their own account.';
+    ? 'Düğme seçtiğiniz platformun yorum sayfasını açar; müşteri yorumunu orada, kendi hesabıyla yazar.'
+    : 'The button opens your chosen platform’s review page; the customer writes the review there, with their own account.';
   const flowLow = isTr
-    ? 'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür. 1-3 yıldızlı geri bildirimde size anında e-posta gelir.'
-    : 'The customer can first send you private feedback; the public review link is shown on the same screen. Feedback rated 1-3 stars sends you an instant e-mail.';
+    ? 'Not yalnız size gelir ve panelinize düşer. 1-3 yıldızlı bir notta size anında e-posta gelir.'
+    : 'The note comes only to you and lands in your panel. A note with 1-3 stars sends you an instant e-mail.';
   const flowBlock = `
     <h2 style="margin:0 0 8px;text-wrap:balance;font-family:${FONTS.heading};font-size:18px;line-height:1.3;letter-spacing:-0.01em;color:${PULSE.graphite};font-weight:600;">${isTr ? 'Buaze QR akışı nasıl çalışır' : 'How the Buaze QR flow works'}</h2>
     <p style="margin:0 0 16px;font-family:${FONTS.body};font-size:13.5px;line-height:1.65;color:${PULSE.n500};">${escapeHtml(flowIntro)}</p>
-    ${flowCard(isTr ? 'Eşik ve üzeri' : 'At or above', PULSE.lime, PULSE.graphite, escapeHtml(flowHigh))}
+    ${flowCard(isTr ? 'Yorum düğmesi' : 'Review button', PULSE.lime, PULSE.graphite, escapeHtml(flowHigh))}
     ${spacer(10)}
-    ${flowCard(isTr ? 'Eşiğin altı' : 'Below', PULSE.graphite, PULSE.pure, escapeHtml(flowLow))}
+    ${flowCard(isTr ? 'Size özel not' : 'Private note', PULSE.graphite, PULSE.pure, escapeHtml(flowLow))}
   `;
 
   // ─── Suggestions (only when present — no orphan heading) ───────────────
@@ -350,8 +349,8 @@ export async function renderRoiCustomerReport(
         ]
       : []),
     `${isTr ? 'BUAZE QR AKIŞI' : 'THE BUAZE QR FLOW'}: ${flowIntro}`,
-    `- ${isTr ? 'Eşik ve üzeri' : 'At or above'}: ${flowHigh}`,
-    `- ${isTr ? 'Eşiğin altı' : 'Below'}: ${flowLow}`,
+    `- ${isTr ? 'Yorum düğmesi' : 'Review button'}: ${flowHigh}`,
+    `- ${isTr ? 'Size özel not' : 'Private note'}: ${flowLow}`,
     '',
     `${copyText.ctaTitle}: ${trialHref}`,
     `${isTr ? 'Bize yazın' : 'Write to us'}: ${SUPPORT_EMAIL} (${SUPPORT_HOURS[lang]})`,

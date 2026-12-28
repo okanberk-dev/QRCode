@@ -53,7 +53,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
   if (locale === 'tr') {
     return {
       title: 'Google yorumlarınız ve profiliniz tek bakışta',
-      lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur: müşteri QR kodunuzu okutup belirlediğiniz eşik ve üzerinde puan verdiğinde Google yorum ekranı açılır.',
+      lead: 'İşletmenizi adıyla arayıp seçin; panelin Google İşletme Profili sayfasında Google puanınız, yorum sayınız ve Google işletme sağlığı skorunuz görünür. Google yorum bağlantınız da hazır olur: QR kodunuzu okutup puan veren her müşteri Google yorum düğmesini görür.',
       secondary: { href: `${base}/solutions/google-profile-check`, label: 'Profilinizi ücretsiz analiz edin' },
       definition: {
         title: 'Google yorum bağlantısı nedir?',
@@ -71,7 +71,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         items: [
           {
             title: 'Adla bağlayın, yorum bağlantısı hazır',
-            body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir: eşik ve üzerindeki puanlarda müşteri bu bağlantıyla Google yorum ekranına gider, eşiğin altında önce size yazabilir ve Google bağlantısı aynı ekranda görünür.',
+            body: 'İşletmenizi adıyla arayıp doğru sonucu seçin. Google yorum yazma bağlantısı kendiliğinden oluşur ve QR akışınıza eklenir. Puan ne olursa olsun müşteri aynı ekranda Google yorum düğmesini ve size özel not alanını görür.',
           },
           {
             title: 'Puan, yorum sayısı ve yorumlar',
@@ -189,7 +189,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
 
   return {
     title: 'Your Google reviews and profile at a glance',
-    lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too: when a customer scans your QR code and rates at or above your threshold, the Google review screen opens.',
+    lead: 'Search for your business by name and pick it; the panel’s Google Business Profile page shows your Google rating, review count and Google profile health score. Your Google review link is ready too: every customer who scans your QR code and gives a rating sees the Google review button.',
     secondary: { href: `${base}/solutions/google-profile-check`, label: 'Check your profile for free' },
     definition: {
       title: 'What is a Google review link?',
@@ -207,7 +207,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
       items: [
         {
           title: 'Link by name, review link ready',
-          body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow: at or above your threshold, customers go to the Google review screen through it; below it, they can write to you first and the Google link stays on the same screen.',
+          body: 'Search for your business by name and pick the right result. The Google review link is created automatically and added to your QR flow. Whatever the rating, customers see the Google review button and a private note to you on the same screen.',
         },
         {
           title: 'Rating, review count and reviews',

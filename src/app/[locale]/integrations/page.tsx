@@ -93,7 +93,7 @@ const COPY = {
       },
       {
         title: 'Her QR koda bir platform',
-        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Belirlediğiniz eşik ve üzerinde puan veren müşteri için bu platformun yorum sayfası açılır; eşiğin altında puan veren müşteri aynı bağlantıyı geri bildirim formunun altında görür.',
+        body: 'Varsayılan platformunuzu seçersiniz; isterseniz her QR kodu ayrı bir platforma sabitlersiniz. Müşteri, puanı ne olursa olsun, puan verdikten sonra bu platformun yorum düğmesini görür.',
       },
       {
         title: 'Her gün otomatik kontrol',
@@ -112,7 +112,7 @@ const COPY = {
       {
         key: 'whatsapp',
         title: 'WhatsApp',
-        body: 'İsterseniz eşiğin altında puan veren müşteri, teşekkür ekranından size WhatsApp’tan yazabilir.',
+        body: 'İsterseniz 1–3 yıldız veren müşteri, notunu gönderdikten sonra size WhatsApp’tan da yazabilir.',
       },
       { key: 'web', title: 'Web sitesi ve rezervasyon', body: 'Web sitenizin ve rezervasyon sayfanızın adresi.' },
     ],
@@ -163,7 +163,7 @@ const COPY = {
       },
       {
         title: 'One platform per QR code',
-        body: 'You choose a default platform and, if you like, pin each QR code to a different one. For a customer who rates at or above your threshold, that platform’s review page opens; a customer who rates below it sees the same link under the feedback form.',
+        body: 'You choose a default platform and, if you like, pin each QR code to a different one. After rating, every customer sees the review button of that platform, whatever the rating.',
       },
       {
         title: 'Checked every day',
@@ -182,7 +182,7 @@ const COPY = {
       {
         key: 'whatsapp',
         title: 'WhatsApp',
-        body: 'If you switch it on, a customer who rates below your threshold can message you on WhatsApp from the thank-you screen.',
+        body: 'If you switch it on, a customer who gave 1–3 stars can also message you on WhatsApp after sending the note.',
       },
       { key: 'web', title: 'Website and booking', body: 'The address of your website and your booking page.' },
     ],

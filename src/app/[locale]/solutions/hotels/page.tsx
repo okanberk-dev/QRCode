@@ -17,11 +17,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Oteller için QR ile misafir geri bildirimi',
       description:
-        'Oteller için oda, restoran ve resepsiyon QR kodu: misafir puan verir, eşiğin altında önce size yazabilir. Google, Tripadvisor ve Booking.com bağlantıları.',
+        'Oteller için oda, restoran ve resepsiyon QR kodu: misafir puan verir, yorum yazar ya da size özel not bırakır. Google, Tripadvisor ve Booking.com bağlantıları.',
     },
     h1: 'Oteller için QR kodlu misafir geri bildirim sistemi',
     lead:
-      'Oda, restoran ve resepsiyondaki QR kodlarla misafir görüşünü konaklama sırasında iletir. Eşik ve üzerindeki puanlarda Google veya Tripadvisor gibi seçtiğiniz platformun yorum sayfası açılır; eşiğin altında misafir önce size yazabilir, herkese açık yorum bağlantısı aynı ekranda görünür.',
+      'Oda, restoran ve resepsiyondaki QR kodlarla misafir görüşünü konaklama sırasında iletir. Puan ne olursa olsun sonraki ekran aynıdır: Google veya Tripadvisor gibi seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Misafir birini ya da ikisini kullanır.',
     flow: {
       title: 'Otelde QR kodla misafir yorumu nasıl toplanır?',
       steps: [
@@ -33,7 +33,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'Misafir puan verir',
           body:
-            'Misafir QR kodu okutur ve 1–5 yıldız verir. Belirlediğiniz eşik ve üzerindeki puanlarda (varsayılan 5 yıldız) seçtiğiniz platformun yorum sayfası açılır. Eşiğin altındaki puanlarda misafir önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            'Misafir QR kodu okutur ve 1–5 yıldız verir. Puan ne olursa olsun sonraki ekran aynıdır: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Misafir birini ya da ikisini kullanır.',
         },
         {
           title: 'Misafir ilişkileri hemen görsün',
@@ -154,7 +154,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Düşük puan veren misafir Tripadvisor’da yorum yazabilir mi?',
-          a: 'Evet. Eşiğin altında puan veren misafir önce size özel geri bildirim yazabilir; aynı ekranda seçtiğiniz platformun yorum bağlantısı görünür ve misafir isterse oradan herkese açık yorum yazar. Buaze yorum silmez, gizlemez veya değiştirmez.',
+          a: 'Evet. Her misafir, puanı ne olursa olsun aynı ekranı görür: seçtiğiniz platformun yorum düğmesi ve size özel not alanı. Buaze yorum silmez, gizlemez veya değiştirmez.',
         },
         {
           q: 'Misafir verileri nerede saklanır?',
@@ -169,11 +169,11 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
     meta: {
       title: 'Hotel guest feedback system with QR codes',
       description:
-        'Hotel room, restaurant and reception QR codes: guests rate the stay and can write to you first below your threshold. Google, Tripadvisor and Booking.com links.',
+        'Hotel room, restaurant and reception QR codes: guests rate the stay, post a review or leave you a private note. Google, Tripadvisor and Booking.com links.',
     },
     h1: 'QR guest feedback system for hotels',
     lead:
-      'With QR codes in rooms, the restaurant and reception, guests share their views during their stay. At or above your threshold, the review page of your chosen platform, such as Google or Tripadvisor, opens; below it, the guest can write to you first, and the public review link is shown on the same screen.',
+      'With QR codes in rooms, the restaurant and reception, guests share their views during their stay. Whatever the rating, the next screen is the same: a review button for your chosen platform, such as Google or Tripadvisor, and a private note to you. The guest can use either, or both.',
     flow: {
       title: 'How do you collect guest feedback with a QR code in a hotel?',
       steps: [
@@ -185,7 +185,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         {
           title: 'The guest gives a rating',
           body:
-            'The guest scans the QR code and gives 1–5 stars. At or above the threshold you set (5 stars by default), your chosen platform’s review page opens. Below it, the guest can first send you private feedback; the public review link is shown on the same screen.',
+            'The guest scans the QR code and gives 1–5 stars. Whatever the rating, the next screen is the same: a review button for your chosen platform and a private note to you. The guest can use either, or both.',
         },
         {
           title: 'Guest relations sees it right away',
@@ -306,7 +306,7 @@ const CONTENT: Record<Locale, SolutionPageContent> = {
         },
         {
           q: 'Can a guest who gives a low rating still post on Tripadvisor?',
-          a: 'Yes. A guest who rates below your threshold can first send you private feedback; the review link of your chosen platform is shown on the same screen, and they can post a public review from there if they want. Buaze doesn’t delete, hide or edit reviews.',
+          a: 'Yes. Every guest sees the same screen, whatever the rating: a review button for your chosen platform and a private note to you. Buaze doesn’t delete, hide or edit reviews.',
         },
         {
           q: 'Where is guest data stored?',

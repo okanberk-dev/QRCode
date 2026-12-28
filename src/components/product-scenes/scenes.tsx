@@ -45,7 +45,7 @@ const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
       name: 'Örnek Kafe',
       initial: 'Ö',
       place: 'Masa A4',
-      ask: 'Bugünkü deneyiminizi puanlar mısınız?',
+      ask: 'Bugünkü deneyimini nasıl puanlardın?',
       complaint: ['Siparişimiz biraz geç geldi,', 'çorba da ılıktı.'],
       reward: '10 damgada ücretsiz kahve',
     },
@@ -63,7 +63,7 @@ const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
       name: 'Örnek Otel',
       initial: 'Ö',
       place: 'Oda 204',
-      ask: 'Konaklamanızı puanlar mısınız?',
+      ask: 'Konaklamanı nasıl puanlardın?',
       complaint: ['Odamız geç hazırlandı,', 'klima da gürültülüydü.'],
       reward: '10 konaklamada 1 gece hediye',
     },
@@ -81,7 +81,7 @@ const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
       name: 'Örnek Klinik',
       initial: 'Ö',
       place: 'Bekleme salonu',
-      ask: 'Bugünkü ziyaretinizi puanlar mısınız?',
+      ask: 'Bugünkü ziyaretini nasıl puanlardın?',
       complaint: ['Randevu saatinden 30 dakika', 'sonra içeri alındık.'],
       reward: '10 damgada ücretsiz kontrol',
     },
@@ -99,7 +99,7 @@ const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
       name: 'Örnek Kuaför',
       initial: 'Ö',
       place: 'Koltuk 2',
-      ask: 'Bugünkü hizmetimizi puanlar mısınız?',
+      ask: 'Bugünkü hizmetimizi nasıl puanlardın?',
       complaint: ['Randevumuz biraz gecikti,', 'bekleme alanı da kalabalıktı.'],
       reward: '10 damgada ücretsiz saç bakımı',
     },
@@ -117,7 +117,7 @@ const SAMPLES: Record<SceneSample, { tr: SampleCopy; en: SampleCopy }> = {
       name: 'Örnek Mağaza',
       initial: 'Ö',
       place: 'Kasa',
-      ask: 'Alışverişinizi puanlar mısınız?',
+      ask: 'Alışverişini nasıl puanlardın?',
       complaint: ['Aradığım beden yoktu,', 'kasada sıra da uzundu.'],
       reward: '10 damgada %20 indirim',
     },
@@ -170,6 +170,34 @@ function StarRow({ fillClass = '' }: { fillClass?: string }) {
 
 export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample }) {
   const biz = sampleCopy(sample, tr);
+  const choice = (writes: boolean) => (
+    <>
+      <div className="bf-qf__biz">
+        <span className="bf-logo">{biz.initial}</span>
+        <div>
+          <b>{biz.name}</b>
+          <span>{biz.place}</span>
+        </div>
+      </div>
+      <div className="bf-h4">{tr ? 'Deneyimini anlatmak ister misin?' : 'Would you like to tell us more?'}</div>
+      <span className={`bf-btn bf-qf__google${writes ? '' : ' bf-qf__google--tap bf-a'}`}>
+        <PlatformLogo id="google" size={16} rounded={8} />
+        {tr ? "Google'da yorum yaz" : 'Write a review on Google'}
+      </span>
+      <p className="bf-qf__label">{tr ? 'İşletmeye özel not' : 'A private note to the business'}</p>
+      <div className="bf-qf__field">
+        {writes ? (
+          <>
+            <span className="bf-qf__t1 bf-a">{biz.complaint[0]}</span>
+            <span className="bf-qf__t2 bf-a">{biz.complaint[1]}</span>
+          </>
+        ) : (
+          <span className="bf-qf__hint">{tr ? 'Ne iyiydi, ne daha iyi olabilirdi?' : 'What was good, what could be better?'}</span>
+        )}
+      </div>
+      <span className={`bf-btn bf-qf__send${writes ? ' bf-qf__send--on bf-a' : ''}`}>{tr ? 'Notu gönder' : 'Send the note'}</span>
+    </>
+  );
   return (
     <>
       <div className="bf-qf__tent bf-narrow-hide">
@@ -197,53 +225,22 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
           </div>
           <p className="bf-qf__note">
             {tr
-              ? 'Uygulama indirmeden, birkaç saniyede. Yorumunuzu nerede yazacağınıza siz karar verirsiniz.'
+              ? 'Uygulama indirmeden, birkaç saniyede. Yorumunu nerede yazacağına sen karar verirsin.'
               : 'No app, a few seconds. You decide where to write your review.'}
           </p>
         </div>
 
-        <div className="bf-screen bf-qf__b bf-a">
-          <span className="bf-qf__check">
-            <Check size={30} strokeWidth={3} />
-          </span>
-          <div className="bf-h4">{tr ? 'Teşekkürler!' : 'Thank you!'}</div>
-          <p>{tr ? 'Google yorum sayfanız açılıyor…' : 'Opening the Google review page…'}</p>
-          <span className="bf-qf__bar">
-            <i />
-          </span>
-          <span className="bf-qf__dest">
-            <PlatformLogo id="google" size={18} rounded={9} />
-            Google Maps
-          </span>
-        </div>
-
-        <div className="bf-screen bf-qf__c bf-a">
-          <div className="bf-qf__biz">
-            <span className="bf-logo">{biz.initial}</span>
-            <div>
-              <b>{biz.name}</b>
-              <span>{tr ? 'Size özel geri bildirim' : 'Private feedback'}</span>
-            </div>
-          </div>
-          <div className="bf-h4">{tr ? 'Üzgünüz. Ne oldu?' : "We're sorry. What happened?"}</div>
-          <div className="bf-qf__field">
-            <span className="bf-qf__t1 bf-a">{biz.complaint[0]}</span>
-            <span className="bf-qf__t2 bf-a">{biz.complaint[1]}</span>
-          </div>
-          <div className="bf-qf__input">{tr ? 'E-posta (isteğe bağlı)' : 'Email (optional)'}</div>
-          <span className="bf-btn">{tr ? 'Gönder' : 'Send'}</span>
-          <p className="bf-qf__public bf-a">
-            {tr ? 'Herkese açık yorum yazmak isterseniz: ' : 'Prefer to post publicly? '}
-            <b>{tr ? "Google'da yaz →" : 'Write on Google →'}</b>
-          </p>
-        </div>
+        {/* Five stars, then two: the same screen both times (§51 D1). The first
+            customer taps the review button, the second writes a note. */}
+        <div className="bf-screen bf-qf__b bf-a">{choice(false)}</div>
+        <div className="bf-screen bf-qf__c bf-a">{choice(true)}</div>
       </Phone>
 
       <div className="bf-qf__paths bf-narrow-hide">
-        <p className="bf-qf__threshold">{tr ? 'Eşik 5★, siz seçersiniz' : 'Threshold 5★, you choose'}</p>
+        <p className="bf-qf__same">{tr ? 'Her puanda aynı ekran' : 'The same screen at every rating'}</p>
         <div className="bf-qf__path bf-qf__path--high bf-a">
-          <b>5★</b>
-          {tr ? 'Seçtiğiniz platformun yorum sayfası açılır.' : 'The review page of the platform you chose opens.'}
+          <b>{tr ? 'Yorum düğmesi' : 'Review button'}</b>
+          {tr ? 'Seçtiğiniz platformun yorum sayfasını açar.' : 'Opens the review page of the platform you chose.'}
           <span className="bf-qf__logos">
             {REVIEW_PLATFORMS.map((platform) => (
               <span key={platform.key} className={platform.key === 'google' ? 'bf-qf__pick bf-a' : undefined}>
@@ -253,10 +250,8 @@ export function QrFlowScene({ tr, sample }: SceneProps & { sample?: SceneSample 
           </span>
         </div>
         <div className="bf-qf__path bf-qf__path--low bf-a">
-          <b>1–4★</b>
-          {tr
-            ? 'Müşteri önce size yazabilir; herkese açık yorum bağlantısı aynı ekranda kalır.'
-            : 'The customer can write to you first; the public review link stays on the same screen.'}
+          <b>{tr ? 'Size özel not' : 'A private note to you'}</b>
+          {tr ? 'Yalnız size gelir, panelinize düşer.' : 'It comes only to you and lands in your panel.'}
         </div>
       </div>
     </>

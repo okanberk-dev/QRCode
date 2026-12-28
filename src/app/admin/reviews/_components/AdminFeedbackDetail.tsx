@@ -8,7 +8,7 @@ import { FeedbackOrigin } from '@/components/dashboard/feedbacks/FeedbackOrigin'
 import { RatingBadge } from '@/components/dashboard/feedbacks/RatingBadge';
 import { FeedbackStatusChips } from '@/components/dashboard/feedbacks/FeedbackStatusChips';
 import type { AiSource, AiTone, FeedbackRow, ReplyTone, SentReply } from './types';
-import { formatDateTime, formatStamp, platformLabel, timeAgoLabel } from './utils';
+import { formatDateTime, formatStamp, timeAgoLabel } from './utils';
 import {
   ADMIN_REPLY_TEXTAREA_ID,
   AdminPulseAiCard,

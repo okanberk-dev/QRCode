@@ -46,7 +46,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Müşterinin puanını kaydetme',
           cells: {
-            buaze: { kind: 'yes', text: 'Yüksek puan kendiliğinden, düşük puan form gönderilince' },
+            buaze: { kind: 'yes', text: 'Yıldıza dokunulduğu anda' },
             qr: { kind: 'no', text: 'Yok, yalnızca bağlantıyı açar' },
             sheet: { kind: 'partial', text: 'Siz elle girersiniz' },
             paper: { kind: 'partial', text: 'Formları siz toplarsınız' },
@@ -64,7 +64,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Size özel geri bildirim formu',
           cells: {
-            buaze: { kind: 'yes', text: 'Eşiğin altındaki puanlarda' },
+            buaze: { kind: 'yes', text: 'Her puanda' },
             qr: { kind: 'no', text: 'Yok' },
             sheet: { kind: 'no', text: 'Yok' },
             paper: { kind: 'yes', text: 'Kâğıt üzerinde' },
@@ -126,7 +126,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Recording the customer’s rating',
           cells: {
-            buaze: { kind: 'yes', text: 'High ratings on their own, low ratings when the form is sent' },
+            buaze: { kind: 'yes', text: 'The moment a star is tapped' },
             qr: { kind: 'no', text: 'No, it only opens a link' },
             sheet: { kind: 'partial', text: 'You type it in' },
             paper: { kind: 'partial', text: 'You collect the forms' },
@@ -144,7 +144,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         {
           label: 'Private feedback form',
           cells: {
-            buaze: { kind: 'yes', text: 'For ratings below your threshold' },
+            buaze: { kind: 'yes', text: 'At every rating' },
             qr: { kind: 'no', text: 'None' },
             sheet: { kind: 'no', text: 'None' },
             paper: { kind: 'yes', text: 'On paper' },
@@ -243,7 +243,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         faqs: [
           {
             q: 'Statik QR kod ile Buaze QR kodu arasındaki fark nedir?',
-            a: 'Statik QR kod, içine yazılan tek bağlantıyı açar; puan kaydetmez ve bağlantı değişirse yeniden basılır. Buaze’deki QR kod önce puan ekranını açar. Belirlediğiniz eşik ve üzerindeki puanı kaydedip yorum sayfasını açar; altında özel geri bildirim formunu gösterir ve puanı form gönderilince kaydeder. Varsayılan platformu panelden değiştirirsiniz, kodu yeniden basmazsınız.',
+            a: 'Statik QR kod, içine yazılan tek bağlantıyı açar; puan kaydetmez ve bağlantı değişirse yeniden basılır. Buaze’deki QR kod önce puan ekranını açar. Puan hemen kaydedilir; ardından müşteri yorum düğmesini ve size özel not alanını görür. Varsayılan platformu panelden değiştirirsiniz, kodu yeniden basmazsınız.',
           },
           {
             q: 'Müşteri geri bildirimini Excel’de takip etmek yeterli mi?',
@@ -302,7 +302,7 @@ function buildCopy(locale: 'tr' | 'en', from: string) {
         faqs: [
           {
             q: 'What is the difference between a static QR code and a Buaze QR code?',
-            a: 'A static QR code opens the single link written into it; it records no rating and has to be reprinted when the link changes. A Buaze QR code opens a rating screen first. At or above the threshold you set, it records the rating and opens the review page; below it, it shows a private feedback form and records the rating when the form is sent. You change the default platform in the panel without reprinting.',
+            a: 'A static QR code opens the single link written into it; it records no rating and has to be reprinted when the link changes. A Buaze QR code opens a rating screen first. The rating is saved at once; then the customer sees a review button and a private note to you. You change the default platform in the panel without reprinting.',
           },
           {
             q: 'Is a spreadsheet enough to track customer feedback?',

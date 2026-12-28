@@ -4,7 +4,7 @@
  * matches what is on the page (spec D12).
  *
  * Every answer is true for the product today (spec D1/D2/D8): the review
- * flow is described with the owner's threshold, compliance is described as
+ * flow is the same screen at every rating (no threshold), compliance is described as
  * behaviour (never "uyumlu/certified"), prices are not printed here (they
  * live in the plan table), and the AI provider is named where data is
  * discussed.
@@ -38,11 +38,11 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
   tr: [
     {
       q: 'QR kodu okutan müşteri uygulama indirir mi, üye olur mu?',
-      a: 'Hayır. Müşteri QR kodu telefonunun kamerasıyla okutur, puan ekranı tarayıcıda açılır; uygulama indirmez, üye olmaz. Eşiğin altındaki puanda ad ve e-posta alanları isteğe bağlıdır. E-posta bırakırsa yanıtınızı yalnız o adresten alır.',
+      a: 'Hayır. Müşteri QR kodu telefonunun kamerasıyla okutur, puan ekranı tarayıcıda açılır; uygulama indirmez, üye olmaz. Size not yazarsa ad ve e-posta alanları isteğe bağlıdır. E-posta bırakırsa yanıtınızı yalnız o adresten alır.',
     },
     {
       q: "Buaze, Google'ın yorum kurallarına göre nasıl çalışır?",
-      a: 'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz. Herkese açık yorum bağlantısı her puanda gösterilir: eşik ve üzerindeki puanlarda yorum sayfası açılır, eşiğin altında ise bağlantı özel geri bildirim formuyla aynı ekranda yer alır. Eşiği 4 ya da 5 yıldız olarak siz belirlersiniz.',
+      a: 'Buaze yorum silmez, gizlemez veya değiştirmez; sahte yorum yazmaz ve yorum karşılığında indirim, hediye ya da ödül sunmaz. Puan ne olursa olsun müşteri aynı ekranı görür: yorum düğmesi ve size özel not alanı. Yorum sayfası kendiliğinden açılmaz.',
     },
     {
       q: 'Buaze’yi nasıl kurarım?',
@@ -58,17 +58,17 @@ export const HOME_FAQ: Record<'tr' | 'en', readonly HomeFaqItem[]> = {
     },
     {
       q: 'Buaze ücretli mi, deneme süresi var mı?',
-      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve denemede Premium paketindeki her şey açıktır. Sonra iki paketten birini seçersiniz: Standart’ta dijital menü, mesai takibi, anketler ve 10 yorum platformu, Premium’da bunlarla birlikte sadakat kartı ve yapay zekâ özellikleri vardır. Ödeme yapmazsanız hesabınız kapanmaz; işletmeleriniz açık kalır, müşterileriniz Google yorum sayfanıza yönlendirilir ve verileriniz silinmez. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur. Güncel fiyatlar fiyatlandırma sayfasındadır.',
+      a: '14 gün ücretsiz deneyebilirsiniz; kayıt sırasında kredi kartı istenmez ve denemede Premium paketindeki her şey açıktır. Sonra iki paketten birini seçersiniz: Standart’ta dijital menü, mesai takibi, anketler ve 10 yorum platformu, Premium’da bunlarla birlikte sadakat kartı ve yapay zekâ özellikleri vardır. Ödeme yapmazsanız hesabınız kapanmaz; işletmeleriniz açık kalır, müşterileriniz Google yorum düğmesini görmeye devam eder ve verileriniz silinmez. Kartla ödeme Türk lirası olarak alınır, otomatik çekim yoktur. Güncel fiyatlar fiyatlandırma sayfasındadır.',
     },
   ],
   en: [
     {
       q: 'Does the customer have to install an app or sign up?',
-      a: 'No. The customer scans the QR code with the phone camera and the rating screen opens in the browser; there is no app and no account. Below your threshold, the name and e-mail fields are optional. If they leave an e-mail address, your reply reaches them only there.',
+      a: 'No. The customer scans the QR code with the phone camera and the rating screen opens in the browser; there is no app and no account. If they write you a note, the name and e-mail fields are optional. If they leave an e-mail address, your reply reaches them only there.',
     },
     {
       q: "How does Buaze work with Google's review rules?",
-      a: 'Buaze does not delete, hide or edit reviews, does not write fake reviews and offers no discount, gift or reward in exchange for a review. The public review link is shown at every rating: at or above your threshold the review page opens, and below it the link appears on the same screen as the private feedback form. You set the threshold at 4 or 5 stars.',
+      a: 'Buaze does not delete, hide or edit reviews, does not write fake reviews and offers no discount, gift or reward in exchange for a review. Whatever the rating, the customer sees the same screen: a review button and a private note to you. The review page never opens on its own.',
     },
     {
       q: 'How do I set it up?',

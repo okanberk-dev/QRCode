@@ -13,7 +13,6 @@ import type { AiSource, AiTone, FeedbackRow, ReplyTone, SentReply } from './type
 import {
   formatDateTime,
   formatStamp,
-  platformLabel,
   timeAgoLabel,
 } from './utils';
 import { PulseAiSuggestionCard, ReplyComposerCard, focusReplyTextarea } from './FeedbackReplyComposer';

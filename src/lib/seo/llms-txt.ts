@@ -241,9 +241,9 @@ const LLMS_TEMPLATE = `# Buaze — site overview for AI systems
 Buaze (www.buaze.com) is a QR feedback and online reputation tool for local businesses:
 restaurants and cafés, hotels, clinics, salons, shops and other service businesses.
 The business places Buaze QR codes on tables, room cards, counters or delivery bags.
-Customers scan the code and rate their visit. They are then sent to the business's chosen
-public review page, or they leave private feedback for the business. The business handles
-all feedback in one panel, which includes:
+Customers scan the code and rate their visit. The same screen then offers every customer a
+button to the business's chosen public review page and a private note to the business. The
+business handles all feedback in one panel, which includes:
 - e-mail alerts for low ratings
 - Pulse AI reply drafts for feedback (Turkish or English, three tones); a person reads and
   sends each one. Automatic replies to Google reviews are a separate setting: off until the
@@ -258,10 +258,10 @@ all feedback in one panel, which includes:
 
 ## How the review flow works
 1. The customer scans the QR code and gives a rating from 1 to 5.
-2. If the rating meets or exceeds the threshold the business sets (5 stars by default,
-   optionally 4), the review page of the business's chosen platform opens.
-3. Below that threshold, the customer can first send private feedback to the business.
-   The public review link is shown on the same screen.
+2. Whatever the rating, the next screen is the same: a button to the review page of the
+   platform the business chose, and a private note to the business below it.
+3. The customer uses either, both or neither. The review page never opens on its own and
+   nothing on the screen depends on the rating.
 
 ## What Buaze does not do
 ${BUAZE_LIMITS.en.map((item) => wrapText(`- ${item}`, 88, '  ')).join('\n')}
@@ -351,7 +351,7 @@ drafts.
 - https://www.buaze.com/tr/solutions/qr-generator — free QR code generator (no account)
 - https://www.buaze.com/tr/solutions/google-profile-check — free Google Business Profile check (no account): rating, review count, six profile basics
 - https://www.buaze.com/tr/faq — frequently asked questions
-- https://www.buaze.com/tr/glossary — glossary: review gating, Place ID, rating threshold, Net
+- https://www.buaze.com/tr/glossary — glossary: review gating, Place ID, dynamic QR code, Net
   Promoter Score and other terms, each with a short definition
 - https://www.buaze.com/tr/help — help center
 - https://www.buaze.com/tr/blog — blog
@@ -370,22 +370,22 @@ drafts.
 
 ### What is Buaze?
 A QR feedback and online reputation tool for local businesses. Customers scan a QR code and
-rate their visit. They are then sent to the business's chosen review platform, or they leave
-private feedback. The business handles the feedback in one panel with alerts, AI reply
+rate their visit. The same screen then offers a button to the business's chosen review platform
+and a private note. The business handles the feedback in one panel with alerts, AI reply
 drafts and analytics.
 → https://www.buaze.com/en
 
 ### Does Buaze hide, filter or delete negative reviews?
 No. Buaze cannot edit or remove reviews on any platform and does not try to. Every customer
-sees the public review link. Below the rating threshold the business sets, the customer can
-first write to the business privately.
+sees the same screen, whatever the rating: a public review button and a private note to the
+business.
 → https://www.buaze.com/en/google-compliance
 
 ### Which platforms does Buaze work with?
 Buaze keeps the public review links of 10 platforms: Google, Yemeksepeti, Getir, Uber Eats Trendyol
-Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. When a rating is at or above the
-business's threshold, the review page of the platform it chose opens; below it, the same link stays
-under the private form. It does not import those platforms' reviews.
+Go, Tripadvisor, Booking.com, Airbnb, Yandex, Yelp and Foursquare. After rating, every
+customer sees a button that opens the review page of the platform the business chose. It does not
+import those platforms' reviews.
 → https://www.buaze.com/en/integrations
 
 ### How does Buaze handle personal data?

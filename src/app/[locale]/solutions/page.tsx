@@ -76,12 +76,12 @@ function getCopy(locale: Locale): HubCopy {
             body: 'Masadaki, odadaki ya da kasadaki QR kodu okutur ve 1–5 yıldız verir.',
           },
           {
-            title: 'Eşik ve üzerindeki puanlar',
-            body: 'Eşiği 4 ya da 5 yıldız olarak siz belirlersiniz; varsayılan 5 yıldızdır. Bu puanlarda seçtiğiniz platformun yorum sayfası açılır.',
+            title: 'İsterse herkese açık yorum yazar',
+            body: 'Puanı ne olursa olsun seçtiğiniz platformun yorum düğmesini görür; yorumunu orada, kendi hesabıyla yazar.',
           },
           {
-            title: 'Eşiğin altındaki puanlar',
-            body: 'Müşteri önce size özel geri bildirim yazabilir; herkese açık yorum bağlantısı aynı ekranda görünür.',
+            title: 'İsterse size özel not bırakır',
+            body: 'Not aynı ekrandadır ve doğrudan panelinize düşer. İkisini birden de yapabilir.',
           },
         ],
         footnote: '1–3 yıldızlık her geri bildirimde size anında e-posta, bildirimi açtıysanız telefon bildirimi gelir.',
@@ -163,12 +163,12 @@ function getCopy(locale: Locale): HubCopy {
           body: 'They scan the code on the table, in the room or at the till and give 1–5 stars.',
         },
         {
-          title: 'Ratings at or above your threshold',
-          body: 'You set the threshold at 4 or 5 stars; the default is 5. At these ratings, your chosen platform’s review page opens.',
+          title: 'They can write a public review',
+          body: 'Whatever the rating, they see the review button of the platform you chose and write there with their own account.',
         },
         {
-          title: 'Ratings below your threshold',
-          body: 'The customer can first send you private feedback; the public review link is shown on the same screen.',
+          title: 'They can leave you a private note',
+          body: 'The note is on the same screen and lands in your panel. They can do both, too.',
         },
       ],
       footnote: 'Every 1–3★ piece of feedback sends you an instant e-mail and, if turned on, a phone notification.',

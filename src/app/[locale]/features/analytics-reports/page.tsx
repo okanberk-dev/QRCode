@@ -74,7 +74,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             title: 'Kanal ve memnuniyet dağılımı',
-            body: 'Yüksek puan veren müşterilerin hangi platformun yorum sayfasına yönlendirildiğini ve memnuniyetin puanlara göre nasıl dağıldığını görün.',
+            body: 'Müşterilerin puandan sonra hangi platformun yorum sayfasını açtığını ve memnuniyetin puanlara göre nasıl dağıldığını görün.',
           },
           {
             title: 'Öne çıkan konular',
@@ -139,7 +139,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
           },
           {
             q: 'Diğer platformlardaki yorumlar rapora dahil mi?',
-            a: 'Hayır. Rapor, QR akışınızdan gelen geri bildirimlere dayanır. Kanal dağılımı, yüksek puan veren müşterilerin hangi platformun yorum sayfasına yönlendirildiğini gösterir; o platformlardaki yorumları saymaz.',
+            a: 'Hayır. Rapor, QR akışınızdan gelen geri bildirimlere dayanır. Kanal dağılımı, müşterilerin hangi platformun yorum sayfasını açtığını gösterir; o platformlardaki yorumları saymaz.',
           },
           {
             q: 'Haftalık özet e-postasında neler var?',
@@ -195,7 +195,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           title: 'Channel and satisfaction split',
-          body: 'See which platform’s review page your high-rating customers were sent to, and how satisfaction splits across ratings.',
+          body: 'See which platform’s review page your customers opened after rating, and how satisfaction splits across ratings.',
         },
         {
           title: 'Recurring topics',
@@ -260,7 +260,7 @@ function getCopy(locale: FeatureLocale): FeaturePageCopy {
         },
         {
           q: 'Are reviews from other platforms included in the report?',
-          a: 'No. The report is based on the feedback that comes through your QR flow. The channel split shows which platform’s review page your high-rating customers were sent to; it does not count the reviews on those platforms.',
+          a: 'No. The report is based on the feedback that comes through your QR flow. The channel split shows which platform’s review page your customers opened; it does not count the reviews on those platforms.',
         },
         {
           q: 'What is in the weekly summary e-mail?',

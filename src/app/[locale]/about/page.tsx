@@ -57,14 +57,14 @@ const COPY = {
       careersValue: 'Şu anda açık pozisyon yok. Genel başvurunuzu özgeçmişinizle destek adresine gönderebilirsiniz.',
     },
     flow: {
-      title: 'Müşteri puan verir, akış eşiğinize göre ilerler',
-      lead: 'Her müşteri herkese açık yorum bağlantısını görür; eşiğin altındaki puanlarda önce size yazabilir.',
+      title: 'Müşteri puan verir, nerede yazacağını kendi seçer',
+      lead: 'Puan ne olursa olsun herkes aynı ekranı görür: yorum düğmesi ve size özel not alanı.',
       steps: [
         { title: 'QR kodu okutur ve puan verir', body: '1 ile 5 yıldız arasında bir puan seçer. Uygulama indirmesi ya da hesap açması gerekmez.' },
-        { title: 'Eşik ve üzeri: yorum sayfası açılır', body: 'Müşteri, seçtiğiniz platformun (örneğin Google) yorum sayfasına geçer.' },
-        { title: 'Eşiğin altı: önce size yazabilir', body: 'Özel geri bildirim formu açılır; herkese açık yorum bağlantısı aynı ekranda görünür.' },
+        { title: 'İsterse herkese açık yorum yazar', body: 'Düğme, seçtiğiniz platformun (örneğin Google) yorum sayfasını açar.' },
+        { title: 'İsterse size özel not bırakır', body: 'Not panelinize düşer. E-postasını bıraktıysa yanıt verebilirsiniz.' },
       ],
-      note: 'Eşiği panelden 4 ya da 5 yıldız olarak siz seçersiniz; varsayılan değer 5 yıldızdır.',
+      note: 'Düğmenin hangi platformu açacağını panelden siz seçersiniz.',
     },
     product: {
       title: 'Panelde neler var',
@@ -150,14 +150,14 @@ const COPY = {
       careersValue: 'No open positions right now. You can send a general application with your CV to the support address.',
     },
     flow: {
-      title: 'The customer rates, and the flow follows your threshold',
-      lead: 'Every customer sees the public review link; below your threshold they can write to you first.',
+      title: 'The customer rates, then chooses where to write',
+      lead: 'Whatever the rating, everyone sees the same screen: a review button and a private note to you.',
       steps: [
         { title: 'Scans the QR code and rates', body: 'They pick 1 to 5 stars. No app to install and no account to open.' },
-        { title: 'At or above the threshold: the review page opens', body: "The customer goes on to your chosen platform's review page, for example Google." },
-        { title: 'Below it: they can write to you first', body: 'A private feedback form opens; the public review link is shown on the same screen.' },
+        { title: 'They can write a public review', body: "The button opens your chosen platform's review page, for example Google." },
+        { title: 'They can leave you a private note', body: 'The note lands in your panel. If they left an e-mail address, you can reply.' },
       ],
-      note: 'You choose the threshold in the panel: 4 or 5 stars. The default is 5 stars.',
+      note: 'You choose in the panel which platform the button opens.',
     },
     product: {
       title: "What's in the panel",
